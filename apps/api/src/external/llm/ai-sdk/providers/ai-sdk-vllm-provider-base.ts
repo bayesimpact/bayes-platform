@@ -9,6 +9,7 @@ import type { LLMCallContext, LLMConfig } from "@/common/interfaces/llm-provider
 import { getAgentModelKey } from "@/external/llm/agent-provider"
 import type { CallOrigin } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
 import { AISDKLLMProviderBase } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
+import { LlmUsageMeter } from "@/external/llm/usage/llm-usage-meter"
 import {
   MODEL_ENDPOINT_RESOLVER,
   type ModelEndpointResolver,
@@ -44,8 +45,9 @@ export abstract class AISDKVllmProviderBase<
     @Optional()
     @Inject(MODEL_ENDPOINT_RESOLVER)
     private readonly modelEndpointResolver?: ModelEndpointResolver,
+    @Optional() @Inject(LlmUsageMeter) llmUsageMeter?: LlmUsageMeter,
   ) {
-    super()
+    super(llmUsageMeter)
   }
 
   protected override async resolveEndpoint({

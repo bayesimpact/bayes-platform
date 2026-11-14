@@ -20,6 +20,7 @@ import type { SpecificProviderOptions } from "@/external/llm/ai-sdk/ai-sdk-llm-b
 import type { CallOrigin } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
 import { defineModelOptions, type ModelOptions } from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
 import { AISDKLLMProviderBase } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
+import { LlmUsageMeter } from "@/external/llm/usage/llm-usage-meter"
 import {
   defaultVertexLocations,
   pickVertexLocation,
@@ -111,8 +112,9 @@ export abstract class AISDKGeminiProviderBase<
     @Optional()
     @Inject(VERTEX_LOCATION_RESOLVER)
     private readonly vertexLocationResolver?: VertexLocationResolver,
+    @Optional() @Inject(LlmUsageMeter) llmUsageMeter?: LlmUsageMeter,
   ) {
-    super()
+    super(llmUsageMeter)
     this.vertexProject = process.env.GOOGLE_VERTEX_PROJECT || "caseai-connect"
 
     // One provider per location: models run in the zone the call resolved
