@@ -10,8 +10,6 @@ import {
   isPrivateAddress,
   toBareHostname,
 } from "@/common/network/public-address"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { GoogleIdTokenService } from "@/external/google-iam"
 import {
   buildMcpRequestHeaders,
   type McpConversationContext,
@@ -49,11 +47,6 @@ export type McpConnectionConfig = {
   headers?: Record<string, string>
   /** Conversation the tools will be called for (forwarded as headers). */
   context?: McpConversationContext
-  /**
-   * Root URL of an IAM-protected server (Cloud Run invoker): a freshly
-   * minted Google ID token is sent instead of a static API key.
-   */
-  googleIamAudience?: string
   /** A redirect fails the request unless this is true (servers the platform runs itself). */
   followRedirects?: boolean
   /**
@@ -80,8 +73,6 @@ export class McpClientService implements OnModuleDestroy {
 
   /** The dispatcher of the servers on public addresses, created on first use. */
   private publicAddressDispatcher?: Agent
-
-  constructor(private readonly googleIdTokenService: GoogleIdTokenService) {}
 
   async connect(config: McpConnectionConfig): Promise<McpSession> {
     let client: MCPClient | undefined
@@ -152,11 +143,6 @@ export class McpClientService implements OnModuleDestroy {
       staticHeaders: config.headers,
       context: config.context,
     })
-    if (config.googleIamAudience) {
-      headers.Authorization = await this.googleIdTokenService.getAuthorizationHeader(
-        config.googleIamAudience,
-      )
-    }
     return createMCPClient({
       transport: config.publicAddressesOnly
         ? new StreamableHTTPClientTransport(new URL(config.url), {
