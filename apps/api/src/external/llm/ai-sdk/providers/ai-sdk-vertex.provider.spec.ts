@@ -1,5 +1,6 @@
 import { AgentModel, AgentModelToAgentProvider, AgentProvider } from "@bayes-platform/api-contracts"
 import { afterAll, beforeAll } from "@jest/globals"
+import { ConfigService } from "@nestjs/config"
 import { BatchSpanProcessor, ConsoleSpanExporter } from "@opentelemetry/sdk-trace-base"
 import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node"
 import { getAgentModelKey } from "@/external/llm/agent-provider"
@@ -28,7 +29,7 @@ if (process.env.IS_TEST === "true" && process.env.VERTEX_TEST === "true") {
     beforeAll(async () => {
       const conf = process.env.GOOGLE_APPLICATION_CREDENTIALS
       if (!conf) return
-      provider = new AISDKVertexProvider()
+      provider = new AISDKVertexProvider(new ConfigService())
       traceProvider.register()
     })
     afterAll(async () => {

@@ -1,4 +1,8 @@
-import { getAppPublicUrl } from "./app-public-url"
+import { configServiceWith } from "@/common/test/config-service-with"
+import { getAppPublicUrl as getAppPublicUrlFrom } from "./app-public-url"
+
+const getAppPublicUrl = (env: Record<string, string | undefined>) =>
+  getAppPublicUrlFrom(configServiceWith(env))
 
 describe("getAppPublicUrl", () => {
   it("prefers APP_PUBLIC_URL", () => {

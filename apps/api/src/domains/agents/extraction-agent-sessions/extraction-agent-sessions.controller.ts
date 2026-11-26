@@ -10,6 +10,8 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import { filter, map, type Observable } from "rxjs"
 import type {
   EndpointRequestWithAgent,
@@ -51,6 +53,7 @@ export abstract class ExtractionAgentSessionsController {
   protected abstract readonly type: BaseAgentSessionType
 
   constructor(
+    private readonly configService: ConfigService,
     private readonly extractionAgentSessionsService: ExtractionAgentSessionsService,
     private readonly baseAgentSessionsService: BaseAgentSessionsService,
     private readonly sessionStatusStreamService: ExtractionAgentSessionStatusStreamService,
@@ -180,7 +183,7 @@ export abstract class ExtractionAgentSessionsController {
       agentId: request.agent.id,
       type: this.type,
     })
-    return { data: agentSessions.map(toSummaryDto(this.type)) }
+    return { data: agentSessions.map(toSummaryDto(this.configService, this.type)) }
   }
 
   protected async handleGetOne(
@@ -188,7 +191,7 @@ export abstract class ExtractionAgentSessionsController {
   ): Promise<Routes["getOne"]["response"]> {
     if (request.agentSession.type !== this.type) throw new NotFoundException()
 
-    return { data: toDto(this.type)(request.agentSession) }
+    return { data: toDto(this.configService, this.type)(request.agentSession) }
   }
 
   protected async handleDeleteOne(
@@ -269,10 +272,12 @@ export abstract class ExtractionAgentSessionsController {
   }
 }
 
-function toSummaryDto(agentSessionType: BaseAgentSessionType) {
+function toSummaryDto(configService: ConfigService, agentSessionType: BaseAgentSessionType) {
   return (entity: ExtractionAgentSession): ExtractionAgentSessionSummaryDto => {
     const traceUrl =
-      agentSessionType === "playground" ? telemetryTraceUrl(entity.traceId) : undefined
+      agentSessionType === "playground"
+        ? telemetryTraceUrl(configService, entity.traceId)
+        : undefined
     return {
       id: entity.id,
       agentId: entity.agentId,
@@ -288,10 +293,10 @@ function toSummaryDto(agentSessionType: BaseAgentSessionType) {
   }
 }
 
-function toDto(agentSessionType: BaseAgentSessionType) {
+function toDto(configService: ConfigService, agentSessionType: BaseAgentSessionType) {
   return (entity: ExtractionAgentSession): ExtractionAgentSessionDto => {
     return {
-      ...toSummaryDto(agentSessionType)(entity),
+      ...toSummaryDto(configService, agentSessionType)(entity),
       result: entity.result,
       errorCode: entity.errorCode,
       errorDetails: entity.errorDetails,

@@ -4,6 +4,7 @@ import type {
   LanguageModelV3StreamPart,
 } from "@ai-sdk/provider"
 import { AgentModel, type AgentModelOf, AgentProvider } from "@bayes-platform/api-contracts"
+import { ConfigService } from "@nestjs/config"
 import { simulateReadableStream, tool } from "ai"
 import { MockLanguageModelV3 } from "ai/test"
 import { z } from "zod"
@@ -37,7 +38,7 @@ class TestProvider<
     private readonly agentProvider: Provider,
     private readonly model: LanguageModelV3,
   ) {
-    super()
+    super(new ConfigService())
   }
 
   getAgentProvider(): Provider {

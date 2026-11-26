@@ -1,5 +1,7 @@
 import { OAuthRoutes } from "@bayes-platform/api-contracts"
 import { Body, Controller, Delete, Get, Param, Post, Query, Req, UseGuards } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import { SkipThrottle, ThrottlerGuard } from "@nestjs/throttler"
 import type { Request } from "express"
 import type { EndpointRequest } from "@/common/context/request.interface"
@@ -17,7 +19,10 @@ import { OAuthAuthorizationService } from "./oauth-authorization.service"
 @SkipThrottle({ ip: true, global: true, client: true })
 @Controller()
 export class OAuthConsentController {
-  constructor(private readonly oauthAuthorizationService: OAuthAuthorizationService) {}
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly oauthAuthorizationService: OAuthAuthorizationService,
+  ) {}
 
   @Get(OAuthRoutes.getConsent.path)
   async getConsent(
@@ -27,7 +32,7 @@ export class OAuthConsentController {
     const page = await this.oauthAuthorizationService.getConsentPage({
       userId: request.user.id,
       query,
-      urls: getOAuthServerUrls(request),
+      urls: getOAuthServerUrls(this.configService, request),
     })
     return { data: page }
   }
@@ -40,7 +45,7 @@ export class OAuthConsentController {
     const { redirectTo } = await this.oauthAuthorizationService.approveConsent({
       userId: request.user.id,
       payload,
-      urls: getOAuthServerUrls(request),
+      urls: getOAuthServerUrls(this.configService, request),
     })
     return { data: { redirectTo } }
   }

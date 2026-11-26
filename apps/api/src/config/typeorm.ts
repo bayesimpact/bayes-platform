@@ -1,5 +1,4 @@
-import * as process from "node:process"
-import { registerAs } from "@nestjs/config"
+import { ConfigService, registerAs } from "@nestjs/config"
 import type { TypeOrmModuleOptions } from "@nestjs/typeorm"
 import { config as dotenvConfig } from "dotenv"
 import { DataSource, type DataSourceOptions } from "typeorm"
@@ -7,32 +6,37 @@ import { databaseSslOptions } from "./database-ssl"
 
 dotenvConfig({ path: ".env" })
 
+// The TypeORM CLI loads this file outside Nest: this ConfigService reads the environment.
+const configService = new ConfigService()
+const databaseHost = configService.get<string>("DATABASE_HOST")
+const databasePort = configService.get<string>("DATABASE_PORT")
+
 let extra = {}
-if (process.env.DATABASE_HOST?.startsWith("/cloudsql")) {
+if (databaseHost?.startsWith("/cloudsql")) {
   extra = {
-    socketPath: process.env.DATABASE_HOST,
+    socketPath: databaseHost,
   }
 }
 
-const databaseUrl = process.env.DATABASE_URL
+const databaseUrl = configService.get<string>("DATABASE_URL")
 
 export const config: () => TypeOrmModuleOptions = () => ({
   type: "postgres",
   ...(databaseUrl
     ? { url: databaseUrl }
     : {
-        host: process.env.DATABASE_HOST,
-        port: process.env.DATABASE_PORT ? Number(process.env.DATABASE_PORT) : undefined,
-        username: process.env.DATABASE_USERNAME,
-        password: process.env.DATABASE_PASSWORD,
-        database: process.env.DATABASE_NAME,
+        host: databaseHost,
+        port: databasePort ? Number(databasePort) : undefined,
+        username: configService.get<string>("DATABASE_USERNAME"),
+        password: configService.get<string>("DATABASE_PASSWORD"),
+        database: configService.get<string>("DATABASE_NAME"),
       }),
-  ...databaseSslOptions(),
+  ...databaseSslOptions(configService),
   entities: [`${__dirname}/../**/*.entity.{js,ts}`],
   migrations: [`${__dirname}/../**/migrations/*.{js,ts}`],
   autoLoadEntities: true,
   synchronize: false,
-  logging: process.env.DATABASE_LOGGING === "true",
+  logging: configService.get<string>("DATABASE_LOGGING") === "true",
   extra,
 })
 

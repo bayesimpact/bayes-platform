@@ -1,4 +1,5 @@
 import { AgentModel } from "@bayes-platform/api-contracts"
+import { ConfigService } from "@nestjs/config"
 import { trace } from "@opentelemetry/api"
 import {
   InMemorySpanExporter,
@@ -62,7 +63,7 @@ const buildConfig = ({
   }) as LLMConfig
 
 describe("AISDKLLMErrorsMgmt - retries on specific errors", () => {
-  const provider = new AISDKMockProvider()
+  const provider = new AISDKMockProvider(new ConfigService())
   const exporter = new InMemorySpanExporter()
   const tracerProvider = new NodeTracerProvider({
     spanProcessors: [new SimpleSpanProcessor(exporter)],

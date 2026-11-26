@@ -1,4 +1,8 @@
-import { getSmtpConfig } from "./smtp-config"
+import { configServiceWith } from "@/common/test/config-service-with"
+import { getSmtpConfig as getSmtpConfigFrom } from "./smtp-config"
+
+const getSmtpConfig = (env: Record<string, string | undefined>) =>
+  getSmtpConfigFrom(configServiceWith(env))
 
 describe("getSmtpConfig", () => {
   it("is off without SMTP_HOST", () => {

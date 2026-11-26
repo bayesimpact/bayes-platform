@@ -1,3 +1,5 @@
+import type { ConfigService } from "@nestjs/config"
+
 /**
  * Settings of the OpenID Connect provider that authenticates platform users.
  *
@@ -10,8 +12,8 @@
  */
 
 /** Must equal the `iss` claim of the access tokens, trailing slash included. */
-export function getOidcIssuerUrl(env: NodeJS.ProcessEnv = process.env): string {
-  const issuerUrl = env.OIDC_ISSUER_URL?.trim()
+export function getOidcIssuerUrl(configService: ConfigService): string {
+  const issuerUrl = configService.get<string>("OIDC_ISSUER_URL")?.trim()
   if (!issuerUrl) {
     throw new Error("OIDC_ISSUER_URL is not configured")
   }
@@ -19,8 +21,8 @@ export function getOidcIssuerUrl(env: NodeJS.ProcessEnv = process.env): string {
 }
 
 /** Checked against the `aud` claim when set. Some providers (Keycloak by default) set none. */
-export function getOidcAudience(env: NodeJS.ProcessEnv = process.env): string | undefined {
-  return env.OIDC_AUDIENCE?.trim() || undefined
+export function getOidcAudience(configService: ConfigService): string | undefined {
+  return configService.get<string>("OIDC_AUDIENCE")?.trim() || undefined
 }
 
 /**
@@ -29,10 +31,8 @@ export function getOidcAudience(env: NodeJS.ProcessEnv = process.env): string | 
  * one organization, or `{"kc_idp_hint":"corporate"}` for Keycloak.
  * The web app sends them.
  */
-export function getOidcAuthorizationParams(
-  env: NodeJS.ProcessEnv = process.env,
-): Record<string, string> {
-  return parseOidcAuthorizationParams(env.OIDC_AUTHORIZATION_PARAMS)
+export function getOidcAuthorizationParams(configService: ConfigService): Record<string, string> {
+  return parseOidcAuthorizationParams(configService.get<string>("OIDC_AUTHORIZATION_PARAMS"))
 }
 
 export function parseOidcAuthorizationParams(raw: string | undefined): Record<string, string> {
@@ -70,12 +70,13 @@ export type OidcEmailLinkingPolicy = {
   trustUnverifiedEmail: boolean
 }
 
-export function getOidcEmailLinkingPolicy(
-  env: NodeJS.ProcessEnv = process.env,
-): OidcEmailLinkingPolicy {
+export function getOidcEmailLinkingPolicy(configService: ConfigService): OidcEmailLinkingPolicy {
   return {
-    allowEmailLinking: parseBoolean(env.OIDC_ALLOW_EMAIL_LINKING, true),
-    trustUnverifiedEmail: parseBoolean(env.OIDC_TRUST_UNVERIFIED_EMAIL, false),
+    allowEmailLinking: parseBoolean(configService.get<string>("OIDC_ALLOW_EMAIL_LINKING"), true),
+    trustUnverifiedEmail: parseBoolean(
+      configService.get<string>("OIDC_TRUST_UNVERIFIED_EMAIL"),
+      false,
+    ),
   }
 }
 

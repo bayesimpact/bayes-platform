@@ -1,5 +1,6 @@
 import { AgentModel, AgentModelToAgentProvider, AgentProvider } from "@bayes-platform/api-contracts"
 import { afterAll, beforeAll } from "@jest/globals"
+import { ConfigService } from "@nestjs/config"
 import { BatchSpanProcessor, ConsoleSpanExporter } from "@opentelemetry/sdk-trace-base"
 import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node"
 import { getAgentModelKey } from "@/external/llm/agent-provider"
@@ -26,7 +27,7 @@ if (process.env.IS_TEST === "true" && process.env.GEMMA_TEST === "true") {
     beforeAll(async () => {
       const conf = process.env.GOOGLE_APPLICATION_CREDENTIALS
       if (!conf) return
-      provider = new AISDKGemmaProvider()
+      provider = new AISDKGemmaProvider(new ConfigService())
       traceProvider.register()
     })
     afterAll(async () => {
@@ -116,7 +117,7 @@ class TestAISDKGemmaProvider extends AISDKGemmaProvider {
 
 describe("AISDKGemmaProvider.readStructuredOutput", () => {
   it("reads the object from the text, ignoring the output the AI SDK parsed", () => {
-    const provider = new TestAISDKGemmaProvider()
+    const provider = new TestAISDKGemmaProvider(new ConfigService())
 
     expect(provider.readStructuredOutputFor('```json\n{"title":"Pricing"}\n```')).toEqual({
       title: "Pricing",

@@ -7,6 +7,8 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { TransactionService } from "@/common/transaction/transaction.service"
@@ -36,6 +38,7 @@ export class ProjectEmbeddingModelsService {
   private readonly logger = new Logger(ProjectEmbeddingModelsService.name)
 
   constructor(
+    private readonly configService: ConfigService,
     private readonly projectEmbeddingModelRepository: ProjectEmbeddingModelRepository,
     @Inject(PROJECT_EMBEDDING_REEMBED_BATCH_SERVICE)
     private readonly reembedBatchService: ProjectEmbeddingReembedBatchService,
@@ -57,7 +60,7 @@ export class ProjectEmbeddingModelsService {
     if (await this.projectEmbeddingModelRepository.hasAny(connectScope.projectId)) return
     await this.projectEmbeddingModelRepository.createCompletedIgnoringConflicts(
       connectScope,
-      resolveEmbeddingModelNames() as EmbeddingModel[],
+      resolveEmbeddingModelNames(this.configService) as EmbeddingModel[],
     )
   }
 

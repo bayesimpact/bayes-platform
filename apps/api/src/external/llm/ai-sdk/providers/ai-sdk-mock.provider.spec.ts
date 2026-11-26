@@ -1,5 +1,6 @@
 import { AgentModel } from "@bayes-platform/api-contracts"
 import { beforeAll, beforeEach } from "@jest/globals"
+import { ConfigService } from "@nestjs/config"
 import { tool } from "ai"
 import { v4 } from "uuid"
 import { z } from "zod"
@@ -21,7 +22,7 @@ describe("AISDKMockProvider", () => {
   let config: LLMConfig
   let callContext: LLMCallContext
   beforeAll(async () => {
-    provider = new AISDKMockProvider()
+    provider = new AISDKMockProvider(new ConfigService())
     messages = [{ role: "user", content: "for test purpose" }]
     config = {
       model: AgentModel._Mock,
@@ -244,7 +245,7 @@ class TestAISDKMockProvider extends AISDKMockProvider {
 }
 
 describe("AISDKMockProvider.applySpecificToStructuredOutputMessage", () => {
-  const provider = new TestAISDKMockProvider()
+  const provider = new TestAISDKMockProvider(new ConfigService())
 
   it("swaps a message carrying a file for an inline fake PDF", () => {
     const swapped = provider.structuredOutputMessageFor({

@@ -4,6 +4,7 @@ import {
   VERTEX_LOCATIONS,
   type VertexLocation,
 } from "@bayes-platform/api-contracts"
+import { ConfigService } from "@nestjs/config"
 import type { LLMServiceTier } from "@/common/interfaces/llm-provider.interface"
 import type { AISDKLLMProviderBase } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
 import {
@@ -129,7 +130,7 @@ type ProviderUnderTest = {
 const PROVIDERS: ProviderUnderTest[] = [
   {
     provider: AgentProvider.Vertex3,
-    instance: new AISDKVertex3Provider(everyLocation),
+    instance: new AISDKVertex3Provider(new ConfigService(), everyLocation),
     locations: GEMINI_LOCATIONS,
     responseFor: {
       generateText: () => gemini.text("Hello"),
@@ -138,7 +139,7 @@ const PROVIDERS: ProviderUnderTest[] = [
   },
   {
     provider: AgentProvider.Vertex4,
-    instance: new AISDKVertex4Provider(everyLocation),
+    instance: new AISDKVertex4Provider(new ConfigService(), everyLocation),
     locations: GEMINI_LOCATIONS,
     responseFor: {
       generateText: () => gemini.text("Hello"),
@@ -147,7 +148,7 @@ const PROVIDERS: ProviderUnderTest[] = [
   },
   {
     provider: AgentProvider.Vertex,
-    instance: new AISDKVertexProvider(),
+    instance: new AISDKVertexProvider(new ConfigService()),
     locations: GEMINI_LOCATIONS,
     responseFor: {
       generateText: () => gemini.text("Hello"),
@@ -156,7 +157,7 @@ const PROVIDERS: ProviderUnderTest[] = [
   },
   {
     provider: AgentProvider.Gemma,
-    instance: new AISDKGemmaProvider(),
+    instance: new AISDKGemmaProvider(new ConfigService()),
     locations: GEMMA_LOCATIONS,
     responseFor: {
       generateText: () => openAiChat.text("Hello"),
@@ -165,7 +166,7 @@ const PROVIDERS: ProviderUnderTest[] = [
   },
   {
     provider: AgentProvider.Mistral,
-    instance: new AISDKMistralProvider(),
+    instance: new AISDKMistralProvider(new ConfigService()),
     locations: OPENAI_LOCATIONS,
     responseFor: {
       generateText: () => openAiChat.text("Hello"),
@@ -174,7 +175,7 @@ const PROVIDERS: ProviderUnderTest[] = [
   },
   {
     provider: AgentProvider.Qwen,
-    instance: new AISDKQwenProvider(),
+    instance: new AISDKQwenProvider(new ConfigService()),
     locations: OPENAI_LOCATIONS,
     responseFor: {
       generateText: () => openAiChat.text("Hello"),
@@ -183,7 +184,7 @@ const PROVIDERS: ProviderUnderTest[] = [
   },
   {
     provider: AgentProvider.MedGemma,
-    instance: new AISDKMedGemmaProvider(),
+    instance: new AISDKMedGemmaProvider(new ConfigService()),
     locations: OPENAI_LOCATIONS,
     responseFor: {
       // Plain text through the Open Responses API, the streamed chat through
@@ -194,7 +195,7 @@ const PROVIDERS: ProviderUnderTest[] = [
   },
   {
     provider: AgentProvider.Anthropic,
-    instance: new AISDKAnthropicProvider(),
+    instance: new AISDKAnthropicProvider(new ConfigService()),
     locations: ANTHROPIC_LOCATIONS,
     responseFor: {
       generateText: () => anthropicMessages.text("Hello"),
@@ -203,7 +204,7 @@ const PROVIDERS: ProviderUnderTest[] = [
   },
   {
     provider: AgentProvider.OpenAI,
-    instance: new AISDKOpenAIProvider(),
+    instance: new AISDKOpenAIProvider(new ConfigService()),
     locations: OPENAI_RESPONSES_LOCATIONS,
     responseFor: {
       generateText: () => openResponses.text("Hello"),

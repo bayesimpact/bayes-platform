@@ -10,6 +10,7 @@ import {
   outputJsonSchemaSchema,
 } from "@bayes-platform/api-contracts"
 import { McpServer } from "@modelcontextprotocol/server"
+import type { ConfigService } from "@nestjs/config"
 import { z } from "zod"
 import { getMcpServerTitle } from "@/config/mcp-server-title"
 import { AGENT_DEFAULT_MODELS } from "@/domains/agents/settings/agent-models.service"
@@ -303,18 +304,20 @@ const runEvaluationInputSchema = z.object({
  * endpoint is stateless, so nothing outlives the HTTP exchange.
  */
 export function buildAgentCreationMcpServer({
+  configService,
   caller,
   toolsService,
   evaluationToolsService,
   resourceLibraryToolsService,
 }: {
+  configService: ConfigService
   caller: McpCaller
   toolsService: McpAgentToolsService
   evaluationToolsService: McpEvaluationToolsService
   resourceLibraryToolsService: McpResourceLibraryToolsService
 }): McpServer {
   const server = new McpServer(
-    { name: MCP_SERVER_NAME, title: getMcpServerTitle(), version: MCP_SERVER_VERSION },
+    { name: MCP_SERVER_NAME, title: getMcpServerTitle(configService), version: MCP_SERVER_VERSION },
     { instructions: MCP_SERVER_INSTRUCTIONS },
   )
 

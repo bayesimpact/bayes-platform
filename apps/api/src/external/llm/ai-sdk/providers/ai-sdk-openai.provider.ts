@@ -59,10 +59,12 @@ export class AISDKOpenAIProvider extends AISDKLLMProviderBase<AgentProvider.Open
     [AgentModel.Gpt54Mini]: { servedOutsideEu: true },
   }
 
-  // The API key is read on each call, so the API starts without one.
-  private readonly openAIProvider = createOpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  // Without a key the AI SDK reads OPENAI_API_KEY on each call, so the API starts without one.
+  private readonly openAIProvider = createOpenAI({
+    apiKey: this.configService.get<string>("OPENAI_API_KEY"),
+  })
   private readonly openAIProviderWithExtendedTimeouts = createOpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
+    apiKey: this.configService.get<string>("OPENAI_API_KEY"),
     fetch: this.extendedTimeoutsFetch,
   })
 

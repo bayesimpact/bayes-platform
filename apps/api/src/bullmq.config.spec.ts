@@ -1,4 +1,8 @@
-import { getBullMqConnection } from "./bullmq.config"
+import { configServiceWith } from "@/common/test/config-service-with"
+import { getBullMqConnection as getBullMqConnectionFrom } from "./bullmq.config"
+
+const getBullMqConnection = (env: Record<string, string | undefined>) =>
+  getBullMqConnectionFrom(configServiceWith(env))
 
 describe("getBullMqConnection", () => {
   it("defaults to a plain local Redis", () => {

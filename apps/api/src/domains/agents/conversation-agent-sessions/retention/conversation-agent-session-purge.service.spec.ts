@@ -1,3 +1,4 @@
+import { ConfigService } from "@nestjs/config"
 import {
   type AllRepositories,
   clearTestDatabase,
@@ -41,7 +42,7 @@ describe("ConversationAgentSessionPurgeService", () => {
     service = new ConversationAgentSessionPurgeService(
       setup.dataSource,
       fileStorageFake,
-      new PdfPagesService(new PdfConverterClient()),
+      new PdfPagesService(new PdfConverterClient(new ConfigService())),
       new ConversationFormsService(repositories.conversationFormRepository),
     )
   })

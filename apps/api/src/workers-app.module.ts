@@ -109,8 +109,9 @@ const enabledWorkerModules = WORKER_MODULE_REGISTRY.filter((entry) =>
     }),
     BullModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: () => ({
-        connection: getBullMqConnection(),
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        connection: getBullMqConnection(configService),
       }),
     }),
     TransactionModule,

@@ -2,6 +2,7 @@ import "./external/llm/open-telemetry-init" // must be first — patches http/pg
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { Logger, ValidationPipe } from "@nestjs/common"
+import { ConfigService } from "@nestjs/config"
 import { NestFactory } from "@nestjs/core"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS
 import { NestExpressApplication } from "@nestjs/platform-express"
@@ -28,13 +29,14 @@ const logger = new Logger("Bootstrap")
 
 async function bootstrap() {
   enableDbListeners()
-  const frontendUrls = parseFrontendUrls(process.env.FRONTEND_URL, isProduction)
   const httpsOptions = loadHttpsCertificates()
   const logLevels = getLogLevels()
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: isProduction ? new StructuredLogger(logLevels) : logLevels,
     ...(httpsOptions && { httpsOptions }),
   })
+  const configService = app.get(ConfigService)
+  const frontendUrls = parseFrontendUrls(configService.get<string>("FRONTEND_URL"), isProduction)
   if (isProduction) {
     // Behind Cloud Run/reverse proxies, trust X-Forwarded-* so OIDC/cookies see HTTPS correctly.
     app.set("trust proxy", true)
@@ -47,7 +49,7 @@ async function bootstrap() {
     app.get(AgentEmbedConfigsService, { strict: false }).findByEmbedToken(embedToken),
   )
   // Web front served at / from this process in the app-runtime image (no-op otherwise).
-  registerWebApp(app)
+  registerWebApp(app, configService)
   app.useBodyParser("json", { limit: "500kb" })
   app.useGlobalPipes(
     new ValidationPipe({
@@ -80,7 +82,7 @@ async function bootstrap() {
   const streamingLlmService = app.get(StreamingLlmService, { strict: false })
   registerGracefulShutdown({
     close: () => app.close(),
-    timeoutMs: getApiShutdownTimeoutMs(),
+    timeoutMs: getApiShutdownTimeoutMs(configService),
     context: "Bootstrap",
     workLabel: "the requests in flight",
     onTimeout: async () => {
@@ -88,7 +90,7 @@ async function bootstrap() {
       logger.warn(`Settled ${aborted} streaming replies as aborted`)
     },
   })
-  const port = Number(process.env.PORT) || 3000
+  const port = Number(configService.get<string>("PORT")) || 3000
   await app.listen(port)
 }
 

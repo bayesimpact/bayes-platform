@@ -1,5 +1,7 @@
 import { URL } from "node:url"
 import { Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import { InjectRepository } from "@nestjs/typeorm"
 import type { FilePart, ImagePart, TextPart } from "ai"
 import { JSONParseError, TypeValidationError } from "ai"
@@ -50,10 +52,11 @@ export class ExtractionAgentSessionRunLlmService extends LlmServiceBase {
     private readonly projectRepository: ProjectRepository,
     private readonly pdfPagesService: PdfPagesService,
     private readonly documentsService: DocumentsService,
+    configService: ConfigService,
     @Inject(LLM_PROVIDERS)
     llmProviders: LlmProviders,
   ) {
-    super(llmProviders)
+    super(configService, llmProviders)
     this.sessionConnectRepository = new ConnectRepository(
       extractionAgentSessionRepository,
       "extractionAgentSession",

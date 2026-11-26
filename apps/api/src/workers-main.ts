@@ -1,5 +1,6 @@
 import "./external/llm/open-telemetry-init" // must be first — patches http/pg before they are imported
 import { Logger } from "@nestjs/common"
+import { ConfigService } from "@nestjs/config"
 import { NestFactory } from "@nestjs/core"
 import { registerGracefulShutdown } from "@/common/lifecycle/graceful-shutdown"
 import { getLogLevels, StructuredLogger } from "@/common/logger/structured-logger"
@@ -18,9 +19,11 @@ import { runDoclingSelfTestIfEnabled } from "@/external/docling/docling.self-tes
 import { WorkersAppModule } from "./workers-app.module"
 
 async function bootstrapWorkersMain() {
-  const healthCheckTimeoutMs = getWorkerDoclingHealthCheckTimeoutMs()
-  await ensureDoclingIsReadyForWorkers(healthCheckTimeoutMs)
-  await runDoclingSelfTestIfEnabled(healthCheckTimeoutMs)
+  // Nest is not up yet: this ConfigService reads the environment, as the app's will.
+  const configService = new ConfigService()
+  const healthCheckTimeoutMs = getWorkerDoclingHealthCheckTimeoutMs(configService)
+  await ensureDoclingIsReadyForWorkers(configService, healthCheckTimeoutMs)
+  await runDoclingSelfTestIfEnabled(configService, healthCheckTimeoutMs)
   const isProduction = process.env.NODE_ENV === "production"
   const logLevels = getLogLevels()
   const app = await NestFactory.create(WorkersAppModule, {
@@ -31,18 +34,21 @@ async function bootstrapWorkersMain() {
   // unfinished jobs back to the queue once their lock expires.
   registerGracefulShutdown({
     close: () => app.close(),
-    timeoutMs: getWorkerShutdownTimeoutMs(),
+    timeoutMs: getWorkerShutdownTimeoutMs(configService),
     context: "WorkersMain",
     workLabel: "the jobs in progress",
     timeoutHint: "; they go back to the queue",
   })
-  const port = getWorkerHealthPort()
+  const port = getWorkerHealthPort(configService)
   await app.listen(port)
   Logger.log(`Workers app started, health endpoint listening on :${port}/healthz`, "WorkersMain")
 }
 
-async function ensureDoclingIsReadyForWorkers(timeoutMs: number): Promise<void> {
-  if (!isDoclingEnabled()) {
+async function ensureDoclingIsReadyForWorkers(
+  configService: ConfigService,
+  timeoutMs: number,
+): Promise<void> {
+  if (!isDoclingEnabled(configService)) {
     Logger.log(
       "Docling check skipped because DOCUMENT_EXTRACTOR_DOCLING_ENABLED=false",
       "WorkersMain",
@@ -51,13 +57,13 @@ async function ensureDoclingIsReadyForWorkers(timeoutMs: number): Promise<void> 
   }
 
   try {
-    const version = await getDoclingVersion({
-      timeoutMs: getDoclingTimeoutMs(timeoutMs),
+    const version = await getDoclingVersion(configService, {
+      timeoutMs: getDoclingTimeoutMs(configService, timeoutMs),
     })
     Logger.log(`Docling health check passed (${version || "version unavailable"})`, "WorkersMain")
   } catch (error) {
     Logger.error(
-      `Docling health check failed. Command "${getDocumentChunkerCommand()} --docling-version" is not available or timed out.`,
+      `Docling health check failed. Command "${getDocumentChunkerCommand(configService)} --docling-version" is not available or timed out.`,
       error instanceof Error ? error.stack : String(error),
       "WorkersMain",
     )

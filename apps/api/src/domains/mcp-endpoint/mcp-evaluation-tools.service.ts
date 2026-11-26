@@ -5,6 +5,8 @@ import type {
   EvaluationConversationRunSummaryDto,
 } from "@bayes-platform/api-contracts"
 import { Injectable, NotFoundException } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { getAppPublicUrl } from "@/config/app-public-url"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -169,6 +171,7 @@ export type McpPage<Item> = { items: Item[]; total: number; page: number; limit:
 @Injectable()
 export class McpEvaluationToolsService {
   constructor(
+    private readonly configService: ConfigService,
     private readonly permissionService: PermissionService,
     private readonly projectRepository: ProjectRepository,
     private readonly agentSettingsService: AgentSettingsService,
@@ -424,7 +427,7 @@ export class McpEvaluationToolsService {
       })
       await this.trackActivity(caller, connectScope, "evaluationConversationRun.execute")
       run.agentSettings = agentSettings
-      return toMcpRun(run, connectScope)
+      return toMcpRun(this.configService, run, connectScope)
     })
   }
 
@@ -446,7 +449,7 @@ export class McpEvaluationToolsService {
     return {
       ok: true,
       value: {
-        items: runs.map((run) => toMcpRun(run, connectScope)),
+        items: runs.map((run) => toMcpRun(this.configService, run, connectScope)),
         total,
         page: input.page,
         limit: input.limit,
@@ -465,7 +468,7 @@ export class McpEvaluationToolsService {
 
     const run = await this.findRun(connectScope, input.runId)
     if (!run) return { ok: false, error: RUN_NOT_FOUND_ERROR }
-    return { ok: true, value: toMcpRun(run, connectScope) }
+    return { ok: true, value: toMcpRun(this.configService, run, connectScope) }
   }
 
   async listRunRecords(
@@ -726,6 +729,7 @@ export class McpEvaluationToolsService {
 }
 
 function toMcpRun(
+  configService: ConfigService,
   run: EvaluationConversationRun,
   connectScope: RequiredConnectScope,
 ): McpEvaluationRun {
@@ -743,7 +747,7 @@ function toMcpRun(
     description: run.description,
     summary: run.summary,
     createdAt: run.createdAt.toISOString(),
-    evalUrl: buildEvalRunUrl({
+    evalUrl: buildEvalRunUrl(configService, {
       ...connectScope,
       datasetId: run.evaluationConversationDatasetId,
       runId: run.id,
@@ -768,18 +772,21 @@ function toMcpJudgeInstruction(instruction: JudgeInstruction): McpJudgeInstructi
   }
 }
 
-function buildEvalRunUrl({
-  organizationId,
-  projectId,
-  datasetId,
-  runId,
-}: {
-  organizationId: string
-  projectId: string
-  datasetId: string
-  runId: string
-}): string | null {
-  const appPublicUrl = getAppPublicUrl()
+function buildEvalRunUrl(
+  configService: ConfigService,
+  {
+    organizationId,
+    projectId,
+    datasetId,
+    runId,
+  }: {
+    organizationId: string
+    projectId: string
+    datasetId: string
+    runId: string
+  },
+): string | null {
+  const appPublicUrl = getAppPublicUrl(configService)
   if (!appPublicUrl) return null
   return `${appPublicUrl}/eval/o/${organizationId}/p/${projectId}/conversation/${datasetId}/runs/${runId}`
 }

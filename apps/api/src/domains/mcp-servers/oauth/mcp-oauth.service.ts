@@ -71,14 +71,16 @@ export class McpOauthService {
     }
     const redirectUri = this.configService.getOrThrow<string>("MCP_OAUTH_REDIRECT_URL")
 
-    const discovery = await discoverOauthConfiguration(config.url).catch((error: unknown) => {
-      if (error instanceof DisallowedOutboundUrlError) {
-        throw new BadRequestException(
-          "The MCP server URL must be a public https URL to use OAuth authorization.",
-        )
-      }
-      throw error
-    })
+    const discovery = await discoverOauthConfiguration(this.configService, config.url).catch(
+      (error: unknown) => {
+        if (error instanceof DisallowedOutboundUrlError) {
+          throw new BadRequestException(
+            "The MCP server URL must be a public https URL to use OAuth authorization.",
+          )
+        }
+        throw error
+      },
+    )
     if (!discovery) {
       throw new BadRequestException(
         "This MCP server does not advertise OAuth authorization. Use an API key instead.",

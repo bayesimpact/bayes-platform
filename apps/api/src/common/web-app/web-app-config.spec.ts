@@ -1,13 +1,21 @@
 import { mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { configServiceWith } from "@/common/test/config-service-with"
 import {
-  buildWebAppRuntimeConfig,
-  getDeskAppSettings,
-  getEvalAppSettings,
-  getStudioAppSettings,
-  getWebAppSettings,
+  buildWebAppRuntimeConfig as buildWebAppRuntimeConfigFrom,
+  getDeskAppSettings as getDeskAppSettingsFrom,
+  getEvalAppSettings as getEvalAppSettingsFrom,
+  getStudioAppSettings as getStudioAppSettingsFrom,
+  getWebAppSettings as getWebAppSettingsFrom,
 } from "./web-app-config"
+
+type Env = Record<string, string | undefined>
+const getWebAppSettings = (env: Env) => getWebAppSettingsFrom(configServiceWith(env))
+const getDeskAppSettings = (env: Env) => getDeskAppSettingsFrom(configServiceWith(env))
+const getEvalAppSettings = (env: Env) => getEvalAppSettingsFrom(configServiceWith(env))
+const getStudioAppSettings = (env: Env) => getStudioAppSettingsFrom(configServiceWith(env))
+const buildWebAppRuntimeConfig = (env: Env) => buildWebAppRuntimeConfigFrom(configServiceWith(env))
 
 describe("getWebAppSettings", () => {
   it("is disabled when WEB_APP_DIST_DIR is unset", () => {

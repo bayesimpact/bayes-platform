@@ -1,5 +1,6 @@
 import { createHash, createHmac } from "node:crypto"
 import { ThrottlerStorageRedisService } from "@nest-lab/throttler-storage-redis"
+import type { ConfigService } from "@nestjs/config"
 import type { ThrottlerModuleOptions } from "@nestjs/throttler"
 import type { RedisOptions } from "ioredis"
 import { getBullMqConnection } from "@/bullmq.config"
@@ -21,22 +22,20 @@ const HOUR_MS = 60 * 60 * 1000
  * and no address is stored in clear. The key comes from the server's signing
  * key, so no new secret is needed.
  */
-function buildIpHasher(): (ip: string) => string {
-  const signingKey = process.env.OAUTH_SIGNING_PRIVATE_KEY
+function buildIpHasher(configService: ConfigService): (ip: string) => string {
+  const signingKey = configService.get<string>("OAUTH_SIGNING_PRIVATE_KEY")
   const secret = createHash("sha256")
     .update(signingKey ? normalizePem(signingKey) : "oauth-rate-limit")
     .digest()
   return (ip) => createHmac("sha256", secret).update(ip).digest("hex")
 }
 
-export function buildOAuthThrottlerOptions(
-  env: NodeJS.ProcessEnv = process.env,
-): ThrottlerModuleOptions {
-  const hashIp = buildIpHasher()
+export function buildOAuthThrottlerOptions(configService: ConfigService): ThrottlerModuleOptions {
+  const hashIp = buildIpHasher(configService)
   return {
     // Shared counters across API replicas. Tests count in memory.
-    ...(env.NODE_ENV !== "test" && {
-      storage: new ThrottlerStorageRedisService(getBullMqConnection(env) as RedisOptions),
+    ...(configService.get<string>("NODE_ENV") !== "test" && {
+      storage: new ThrottlerStorageRedisService(getBullMqConnection(configService) as RedisOptions),
     }),
     throttlers: [
       {

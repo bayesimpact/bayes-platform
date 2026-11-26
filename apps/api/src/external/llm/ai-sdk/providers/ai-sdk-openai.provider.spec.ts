@@ -1,4 +1,5 @@
 import { AgentModel, AgentProvider } from "@bayes-platform/api-contracts"
+import { ConfigService } from "@nestjs/config"
 import type {
   LLMConfig,
   LLMServiceTier,
@@ -37,7 +38,7 @@ const storedEffort = (reasoningEffort: unknown) => ({
 })
 
 describe("AISDKOpenAIProvider model options", () => {
-  const provider = new TestAISDKOpenAIProvider()
+  const provider = new TestAISDKOpenAIProvider(new ConfigService())
 
   it("serves GPT-5.4 and GPT-5.4 mini", () => {
     expect(OPENAI_MODELS.sort()).toEqual([AgentModel.Gpt54, AgentModel.Gpt54Mini].sort())
@@ -184,7 +185,7 @@ const CALLS: Call[] = ["generateText", "streamChatResponse"]
 
 /** The real AI SDK runs, only the network is replaced: checks the HTTP request to OpenAI. */
 describe("AISDKOpenAIProvider request", () => {
-  const provider = new AISDKOpenAIProvider()
+  const provider = new AISDKOpenAIProvider(new ConfigService())
   let fakeFetch: ReturnType<typeof installFakeFetch>
   let warningCollector: ReturnType<typeof installWarningCollector>
 

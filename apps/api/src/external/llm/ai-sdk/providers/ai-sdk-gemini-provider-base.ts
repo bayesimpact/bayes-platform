@@ -7,6 +7,8 @@ import {
   type VertexLocation,
 } from "@bayes-platform/api-contracts"
 import { Inject, Optional } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import type { LanguageModel } from "ai"
 import { z } from "zod"
 import type {
@@ -109,13 +111,14 @@ export abstract class AISDKGeminiProviderBase<
    * `WorkspaceModelsModule`, runs each model in the zones of the code's default.
    */
   constructor(
+    configService: ConfigService,
     @Optional()
     @Inject(VERTEX_LOCATION_RESOLVER)
     private readonly vertexLocationResolver?: VertexLocationResolver,
     @Optional() @Inject(LlmUsageMeter) llmUsageMeter?: LlmUsageMeter,
   ) {
-    super(llmUsageMeter)
-    this.vertexProject = process.env.GOOGLE_VERTEX_PROJECT || "caseai-connect"
+    super(configService, llmUsageMeter)
+    this.vertexProject = configService.get<string>("GOOGLE_VERTEX_PROJECT") || "caseai-connect"
 
     // One provider per location: models run in the zone the call resolved
     // (see `resolveConfig`), "eu" by default.

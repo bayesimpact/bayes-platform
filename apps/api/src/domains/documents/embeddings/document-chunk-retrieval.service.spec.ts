@@ -1,4 +1,5 @@
 import { EmbeddingModel } from "@bayes-platform/api-contracts"
+import { ConfigService } from "@nestjs/config"
 import { trace } from "@opentelemetry/api"
 import { embed } from "ai"
 import { DocumentChunkRetrievalService } from "./document-chunk-retrieval.service"
@@ -51,7 +52,7 @@ function buildOuterQueryBuilderMock(getRawMany: jest.Mock) {
 const mockListCompletedModelNames = jest.fn()
 const mockEmbedQueryOverHttp = jest.fn()
 // Vertex goes through the real service (on the mocked AI SDK); bge-m3 is stubbed.
-const vertexEmbedderService = new EmbedderService()
+const vertexEmbedderService = new EmbedderService(new ConfigService())
 const embedderService = {
   embedQuery: (params: { modelName: string; text: string }) =>
     params.modelName === EmbeddingModel.BgeM3

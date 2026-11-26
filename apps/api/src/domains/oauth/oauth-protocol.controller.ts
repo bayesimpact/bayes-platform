@@ -10,6 +10,8 @@ import {
   UseFilters,
   UseGuards,
 } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import { SkipThrottle, Throttle, ThrottlerGuard } from "@nestjs/throttler"
 import type { Request } from "express"
 import { getOAuthServerUrls } from "@/config/public-urls"
@@ -33,6 +35,7 @@ const HOUR_MS = 60 * 60 * 1000
 @Controller()
 export class OAuthProtocolController {
   constructor(
+    private readonly configService: ConfigService,
     private readonly oauthClientsService: OAuthClientsService,
     private readonly oauthAuthorizationService: OAuthAuthorizationService,
   ) {}
@@ -58,7 +61,7 @@ export class OAuthProtocolController {
   ): Promise<typeof OAuthRoutes.createToken.response> {
     return this.oauthAuthorizationService.createToken(
       body,
-      getOAuthServerUrls(request),
+      getOAuthServerUrls(this.configService, request),
       readClientSecretBasic(request),
     )
   }

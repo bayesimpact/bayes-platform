@@ -1,4 +1,5 @@
 import { AgentModel, AgentProvider } from "@bayes-platform/api-contracts"
+import { ConfigService } from "@nestjs/config"
 import type {
   BuildLLMConfigParams,
   LLMConfig,
@@ -24,7 +25,8 @@ const llmProviders: LlmProviders = {
 
 class TestLlmService extends LlmServiceBase {
   constructor() {
-    super(llmProviders)
+    // A real ConfigService reads process.env on every call, which the tests below set.
+    super(new ConfigService(), llmProviders)
   }
 
   build(params: BuildLLMConfigParams): LLMConfig {

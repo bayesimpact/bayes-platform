@@ -1,6 +1,8 @@
 import { createVertexAnthropic } from "@ai-sdk/google-vertex/anthropic"
 import { AgentModel, type AgentModelOf, AgentProvider } from "@bayes-platform/api-contracts"
 import { Inject, Injectable, Optional } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import type { LanguageModel } from "ai"
 import { z } from "zod"
 import type {
@@ -68,9 +70,12 @@ export class AISDKAnthropicProvider extends AISDKLLMProviderBase<AgentProvider.A
   private readonly anthropicProvider: ReturnType<typeof createVertexAnthropic>
   private readonly anthropicProviderWithExtendedTimeouts: ReturnType<typeof createVertexAnthropic>
 
-  constructor(@Optional() @Inject(LlmUsageMeter) llmUsageMeter?: LlmUsageMeter) {
-    super(llmUsageMeter)
-    this.vertexProject = process.env.GOOGLE_VERTEX_PROJECT || "caseai-connect"
+  constructor(
+    configService: ConfigService,
+    @Optional() @Inject(LlmUsageMeter) llmUsageMeter?: LlmUsageMeter,
+  ) {
+    super(configService, llmUsageMeter)
+    this.vertexProject = configService.get<string>("GOOGLE_VERTEX_PROJECT") || "caseai-connect"
 
     // Default provider: relies on the AI SDK / undici default fetch timeouts.
     this.anthropicProvider = createVertexAnthropic({

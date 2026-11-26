@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common"
-import { ConfigModule } from "@nestjs/config"
+import { ConfigModule, ConfigService } from "@nestjs/config"
 import { ThrottlerModule } from "@nestjs/throttler"
 import { AppsModule } from "@/domains/apps/apps.module"
 import { AuthModule } from "@/domains/auth/auth.module"
@@ -25,7 +25,11 @@ import { buildOAuthThrottlerOptions } from "./oauth-throttling"
   imports: [
     ConfigModule,
     // Global config, but only the OAuth controllers put the throttler guard on.
-    ThrottlerModule.forRootAsync({ useFactory: () => buildOAuthThrottlerOptions() }),
+    ThrottlerModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => buildOAuthThrottlerOptions(configService),
+    }),
     AppsModule,
     AuthModule,
     ProjectsModule,

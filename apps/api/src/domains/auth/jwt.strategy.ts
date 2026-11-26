@@ -1,4 +1,6 @@
 import { Injectable } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import { PassportStrategy } from "@nestjs/passport"
 import { passportJwtSecret } from "jwks-rsa"
 import { ExtractJwt, type SecretOrKeyProvider, Strategy } from "passport-jwt"
@@ -12,12 +14,12 @@ import { OidcDiscoveryService } from "./oidc-discovery.service"
  */
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(oidcDiscoveryService: OidcDiscoveryService) {
+  constructor(configService: ConfigService, oidcDiscoveryService: OidcDiscoveryService) {
     super({
-      secretOrKeyProvider: buildJwksKeyProvider(oidcDiscoveryService),
+      secretOrKeyProvider: buildJwksKeyProvider(configService, oidcDiscoveryService),
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-      audience: getOidcAudience(),
-      issuer: process.env.OIDC_ISSUER_URL?.trim() || undefined,
+      audience: getOidcAudience(configService),
+      issuer: configService.get<string>("OIDC_ISSUER_URL")?.trim() || undefined,
       algorithms: ["RS256"],
     })
   }
@@ -32,7 +34,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
  * first request rather than at boot so that the API starts even when the
  * provider is briefly unreachable.
  */
-function buildJwksKeyProvider(oidcDiscoveryService: OidcDiscoveryService): SecretOrKeyProvider {
+function buildJwksKeyProvider(
+  configService: ConfigService,
+  oidcDiscoveryService: OidcDiscoveryService,
+): SecretOrKeyProvider {
   let keyProvider: SecretOrKeyProvider | null = null
   return (request, rawJwtToken, done) => {
     if (keyProvider) {
@@ -40,7 +45,7 @@ function buildJwksKeyProvider(oidcDiscoveryService: OidcDiscoveryService): Secre
       return
     }
     try {
-      getOidcIssuerUrl()
+      getOidcIssuerUrl(configService)
     } catch (error) {
       done(error as Error)
       return

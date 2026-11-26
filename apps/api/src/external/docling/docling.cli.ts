@@ -5,6 +5,7 @@ import { readFile, unlink, writeFile } from "node:fs/promises"
 import { platform, tmpdir } from "node:os"
 import { join } from "node:path"
 import { promisify } from "node:util"
+import type { ConfigService } from "@nestjs/config"
 import { EXTENSION_BY_MIME_TYPE } from "./docling.constants"
 import type { DoclingOutput } from "./docling.types"
 
@@ -63,36 +64,40 @@ function isPowerShellScript(scriptPath: string): boolean {
   return scriptPath.toLowerCase().endsWith(".ps1")
 }
 
-function getPowerShellExecutable(): string {
+function getPowerShellExecutable(configService: ConfigService): string {
   return (
-    process.env.DOCUMENT_EXTRACTOR_DOCLING_POWERSHELL ?? (IS_WINDOWS ? "powershell.exe" : "pwsh")
+    configService.get<string>("DOCUMENT_EXTRACTOR_DOCLING_POWERSHELL") ??
+    (IS_WINDOWS ? "powershell.exe" : "pwsh")
   )
 }
 
-function buildDocumentChunkerInvocation(extraArgs: readonly string[]): {
+function buildDocumentChunkerInvocation(
+  configService: ConfigService,
+  extraArgs: readonly string[],
+): {
   executable: string
   args: string[]
 } {
-  const scriptPath = getDocumentChunkerCommand()
+  const scriptPath = getDocumentChunkerCommand(configService)
   if (isPowerShellScript(scriptPath)) {
     return {
-      executable: getPowerShellExecutable(),
+      executable: getPowerShellExecutable(configService),
       args: ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", scriptPath, ...extraArgs],
     }
   }
   return { executable: scriptPath, args: [...extraArgs] }
 }
 
-export function isDoclingEnabled(): boolean {
-  const value = process.env.DOCUMENT_EXTRACTOR_DOCLING_ENABLED
+export function isDoclingEnabled(configService: ConfigService): boolean {
+  const value = configService.get<string>("DOCUMENT_EXTRACTOR_DOCLING_ENABLED")
   if (!value) {
     return true
   }
   return value.toLowerCase() === "true"
 }
 
-export function getDocumentChunkerCommand(): string {
-  const envOverride = process.env.DOCUMENT_CHUNKER_COMMAND
+export function getDocumentChunkerCommand(configService: ConfigService): string {
+  const envOverride = configService.get<string>("DOCUMENT_CHUNKER_COMMAND")
   if (envOverride) {
     return envOverride
   }
@@ -123,8 +128,11 @@ export function getDocumentChunkerCommand(): string {
   return IS_WINDOWS ? ps1Candidates[1] : bashCandidates[1]
 }
 
-export function getDoclingTimeoutMs(defaultTimeoutMs = DEFAULT_DOCLING_TIMEOUT_MS): number {
-  const value = process.env.DOCUMENT_EXTRACTOR_DOCLING_TIMEOUT_MS
+export function getDoclingTimeoutMs(
+  configService: ConfigService,
+  defaultTimeoutMs = DEFAULT_DOCLING_TIMEOUT_MS,
+): number {
+  const value = configService.get<string>("DOCUMENT_EXTRACTOR_DOCLING_TIMEOUT_MS")
   if (!value) {
     return defaultTimeoutMs
   }
@@ -133,17 +141,20 @@ export function getDoclingTimeoutMs(defaultTimeoutMs = DEFAULT_DOCLING_TIMEOUT_M
   return Number.isNaN(parsed) ? defaultTimeoutMs : parsed
 }
 
-export async function extractTextWithDocling({
-  buffer,
-  mimeType,
-  timeoutMs,
-  maxBuffer,
-}: {
-  buffer: Buffer
-  mimeType: string
-  timeoutMs?: number
-  maxBuffer: number
-}): Promise<DoclingOutput> {
+export async function extractTextWithDocling(
+  configService: ConfigService,
+  {
+    buffer,
+    mimeType,
+    timeoutMs,
+    maxBuffer,
+  }: {
+    buffer: Buffer
+    mimeType: string
+    timeoutMs?: number
+    maxBuffer: number
+  },
+): Promise<DoclingOutput> {
   const extension = EXTENSION_BY_MIME_TYPE[mimeType]
   if (!extension) {
     throw new Error(`Docling does not support MIME type mapping: ${mimeType}`)
@@ -154,13 +165,13 @@ export async function extractTextWithDocling({
   await writeFile(inputPath, buffer)
 
   try {
-    const invocation = buildDocumentChunkerInvocation([
+    const invocation = buildDocumentChunkerInvocation(configService, [
       "--doc-path",
       inputPath,
       "--output-json",
       outputPath,
     ])
-    const timeout = timeoutMs ?? getDoclingTimeoutMs()
+    const timeout = timeoutMs ?? getDoclingTimeoutMs(configService)
     try {
       await runCommand(invocation.executable, invocation.args, { timeout, maxBuffer })
     } catch (error) {
@@ -194,16 +205,19 @@ export async function extractTextWithDocling({
   }
 }
 
-export async function getDoclingVersion({
-  timeoutMs,
-  maxBuffer = 1024 * 1024,
-}: {
-  timeoutMs?: number
-  maxBuffer?: number
-} = {}): Promise<string> {
-  const invocation = buildDocumentChunkerInvocation(["--docling-version"])
+export async function getDoclingVersion(
+  configService: ConfigService,
+  {
+    timeoutMs,
+    maxBuffer = 1024 * 1024,
+  }: {
+    timeoutMs?: number
+    maxBuffer?: number
+  } = {},
+): Promise<string> {
+  const invocation = buildDocumentChunkerInvocation(configService, ["--docling-version"])
   const { stdout } = await runCommand(invocation.executable, invocation.args, {
-    timeout: timeoutMs ?? getDoclingTimeoutMs(),
+    timeout: timeoutMs ?? getDoclingTimeoutMs(configService),
     maxBuffer,
   })
   return stdout.trim()

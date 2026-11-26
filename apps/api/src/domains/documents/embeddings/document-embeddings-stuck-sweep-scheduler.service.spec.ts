@@ -1,3 +1,4 @@
+import { ConfigService } from "@nestjs/config"
 import type { Queue } from "bullmq"
 import {
   DOCUMENT_EMBEDDINGS_STUCK_SWEEP_JOB_NAME,
@@ -34,7 +35,10 @@ describe("DocumentEmbeddingsStuckSweepSchedulerService", () => {
     const upsertJobScheduler = jest.fn().mockResolvedValue(undefined)
     const stuckSweepQueue = { upsertJobScheduler } as unknown as Queue
 
-    const scheduler = new DocumentEmbeddingsStuckSweepSchedulerService(stuckSweepQueue)
+    const scheduler = new DocumentEmbeddingsStuckSweepSchedulerService(
+      new ConfigService(),
+      stuckSweepQueue,
+    )
     await scheduler.onModuleInit()
 
     expect(upsertJobScheduler).toHaveBeenCalledWith(

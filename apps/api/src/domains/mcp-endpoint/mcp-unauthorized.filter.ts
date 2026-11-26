@@ -5,6 +5,8 @@ import {
   Logger,
   UnauthorizedException,
 } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import type { Request, Response } from "express"
 import { getProtectedResourceMetadataUrl } from "./mcp-endpoint.urls"
 
@@ -17,6 +19,8 @@ import { getProtectedResourceMetadataUrl } from "./mcp-endpoint.urls"
 export class McpUnauthorizedFilter implements ExceptionFilter {
   private readonly logger = new Logger(McpUnauthorizedFilter.name)
 
+  constructor(private readonly configService: ConfigService) {}
+
   catch(exception: UnauthorizedException, host: ArgumentsHost): void {
     const request = host.switchToHttp().getRequest<Request>()
     const response = host.switchToHttp().getResponse<Response>()
@@ -24,7 +28,7 @@ export class McpUnauthorizedFilter implements ExceptionFilter {
 
     const hasToken = Boolean(request.headers.authorization)
     const challenge = [
-      `resource_metadata="${getProtectedResourceMetadataUrl(request)}"`,
+      `resource_metadata="${getProtectedResourceMetadataUrl(this.configService, request)}"`,
       ...(hasToken ? ['error="invalid_token"'] : []),
     ].join(", ")
     response

@@ -1,5 +1,7 @@
 import { URL } from "node:url"
 import { Inject, Injectable, Logger } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import type { FilePart, ImagePart } from "ai"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type {
@@ -75,6 +77,7 @@ export class AgentLlmRequestService {
   private readonly logger = new Logger(AgentLlmRequestService.name)
 
   constructor(
+    private readonly configService: ConfigService,
     @Inject(FILE_STORAGE_SERVICE)
     private readonly fileStorageService: IFileStorage,
     private readonly agentMessageAttachmentDocumentsService: AgentMessageAttachmentDocumentsService,
@@ -251,7 +254,7 @@ export class AgentLlmRequestService {
     spanLabel?: string
   }): LLMCallContext {
     this.logger.log(
-      `Agent "${agent.name}" (${agent.id}) trace: ${telemetryTraceUrl(session.traceId) ?? session.traceId} (session ${session.id})`,
+      `Agent "${agent.name}" (${agent.id}) trace: ${telemetryTraceUrl(this.configService, session.traceId) ?? session.traceId} (session ${session.id})`,
     )
     return {
       traceId: session.traceId,

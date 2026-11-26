@@ -4,6 +4,8 @@ import {
   type TimeType,
 } from "@bayes-platform/api-contracts"
 import { Controller, Get, Req, UseGuards } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import { InjectRepository } from "@nestjs/typeorm"
 import { parseExpression } from "cron-parser"
 import type { Repository } from "typeorm"
@@ -23,6 +25,7 @@ const SWEEP_RUNS_PAGE_SIZE = 30
 @Controller()
 export class ConversationRetentionSweepRunsController {
   constructor(
+    private readonly configService: ConfigService,
     @InjectRepository(ConversationRetentionSweepRun)
     private readonly sweepRunRepository: Repository<ConversationRetentionSweepRun>,
   ) {}
@@ -41,7 +44,7 @@ export class ConversationRetentionSweepRunsController {
       take: SWEEP_RUNS_PAGE_SIZE,
     })
 
-    const nextRunAt = parseExpression(getConversationRetentionSweepCronPattern())
+    const nextRunAt = parseExpression(getConversationRetentionSweepCronPattern(this.configService))
       .next()
       .getTime() as TimeType
 

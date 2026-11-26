@@ -4,6 +4,7 @@ import {
   supportsServiceTiers,
 } from "@bayes-platform/api-contracts"
 import { NotImplementedException } from "@nestjs/common"
+import type { ConfigService } from "@nestjs/config"
 import type {
   BuildLLMConfigParams,
   LLMConfig,
@@ -14,7 +15,10 @@ import { readIntEnv } from "@/common/utils/read-int-env"
 import type { LlmProviders } from "@/external/llm/llm.module"
 
 export abstract class LlmServiceBase {
-  constructor(private readonly llmProviders: LlmProviders) {}
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly llmProviders: LlmProviders,
+  ) {}
 
   // An arrow function: services pass it on as a callback.
   protected getProviderForModel: (model: string) => LLMProvider = (model) => {
@@ -49,9 +53,10 @@ export abstract class LlmServiceBase {
         ...base,
         serviceTier: "flex",
         useExtendedTimeouts: true,
-        nbRetriesOnSpecificErrors: readIntEnv("LLM_WORKERS_NB_RETRIES", 0),
+        nbRetriesOnSpecificErrors: readIntEnv(this.configService, "LLM_WORKERS_NB_RETRIES", 0),
         fallbackToStandardTier:
-          process.env.LLM_WORKERS_ENABLE_FALLBACK_NORMAL_AFTER_RETRIES === "true",
+          this.configService.get<string>("LLM_WORKERS_ENABLE_FALLBACK_NORMAL_AFTER_RETRIES") ===
+          "true",
       }
     }
     let serviceTier: LLMServiceTier

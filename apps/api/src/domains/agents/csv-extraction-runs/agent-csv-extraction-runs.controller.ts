@@ -13,6 +13,8 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import type { Observable } from "rxjs"
 import { filter, map } from "rxjs/operators"
 import type {
@@ -87,6 +89,7 @@ export abstract class AgentCsvExtractionRunsController {
   private readonly logger = new Logger(AgentCsvExtractionRunsController.name)
 
   constructor(
+    private readonly configService: ConfigService,
     private readonly agentCsvExtractionRunsService: AgentCsvExtractionRunsService,
     private readonly csvExportService: AgentCsvExtractionRunCsvExportService,
     private readonly runStatusStreamService: AgentCsvExtractionRunStatusStreamService,
@@ -300,7 +303,9 @@ export abstract class AgentCsvExtractionRunsController {
 
     return {
       data: {
-        records: records.map(toAgentCsvExtractionRunRecordDto),
+        records: records.map((record) =>
+          toAgentCsvExtractionRunRecordDto(this.configService, record),
+        ),
         total,
         page,
         limit,
@@ -436,6 +441,7 @@ function toAgentCsvExtractionRunDto(run: AgentCsvExtractionRun): AgentCsvExtract
 }
 
 function toAgentCsvExtractionRunRecordDto(
+  configService: ConfigService,
   record: AgentCsvExtractionRunRecord,
 ): AgentCsvExtractionRunRecordDto {
   return {
@@ -446,7 +452,7 @@ function toAgentCsvExtractionRunRecordDto(
     inputData: record.inputData,
     agentRawOutput: record.agentRawOutput,
     errorDetails: record.errorDetails,
-    traceUrl: record.traceId ? (telemetryTraceUrl(record.traceId) ?? null) : null,
+    traceUrl: record.traceId ? (telemetryTraceUrl(configService, record.traceId) ?? null) : null,
     createdAt: record.createdAt.getTime(),
     updatedAt: record.updatedAt.getTime(),
   }

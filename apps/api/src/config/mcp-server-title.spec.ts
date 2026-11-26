@@ -1,4 +1,8 @@
-import { getMcpServerTitle } from "./mcp-server-title"
+import { configServiceWith } from "@/common/test/config-service-with"
+import { getMcpServerTitle as getMcpServerTitleFrom } from "./mcp-server-title"
+
+const getMcpServerTitle = (env: Record<string, string | undefined>) =>
+  getMcpServerTitleFrom(configServiceWith(env))
 
 describe("getMcpServerTitle", () => {
   it("uses MCP_SERVER_TITLE", () => {

@@ -1,4 +1,5 @@
 import { Logger } from "@nestjs/common"
+import type { ConfigService } from "@nestjs/config"
 import { trace } from "@opentelemetry/api"
 import type { ToolSet } from "ai"
 import type {
@@ -74,6 +75,7 @@ type BuildTools = (params: {
 }) => Promise<BuiltTools>
 
 export async function buildSubAgentTools({
+  configService,
   agentSubAgentsService,
   buildLLMConfig,
   buildTools,
@@ -87,6 +89,7 @@ export async function buildSubAgentTools({
   activeAgentController,
   formReader,
 }: {
+  configService: ConfigService
   agentSessionScope: AgentSessionScope
   agentSubAgentsService: AgentSubAgentsService
   buildLLMConfig: BuildLLMConfig
@@ -190,6 +193,7 @@ export async function buildSubAgentTools({
       onExecute,
       execute: (input) =>
         runSubAgentTool({
+          configService,
           agentSessionScope,
           buildLLMConfig,
           buildTools,
@@ -217,6 +221,7 @@ export async function buildSubAgentTools({
 }
 
 async function runSubAgentTool({
+  configService,
   agentSessionScope,
   buildLLMConfig,
   buildTools,
@@ -229,6 +234,7 @@ async function runSubAgentTool({
   subAgent,
   llmFeatures,
 }: {
+  configService: ConfigService
   agentSessionScope: AgentSessionScope
   buildLLMConfig: BuildLLMConfig
   buildTools: BuildTools
@@ -278,7 +284,7 @@ async function runSubAgentTool({
   // copyable pointer from the parent trace to the child's.
   const activeSpan = trace.getActiveSpan()
   activeSpan?.setAttribute("ai.telemetry.metadata.subAgentTraceId", subAgentTraceId)
-  const subAgentTraceUrl = telemetryTraceUrl(subAgentTraceId)
+  const subAgentTraceUrl = telemetryTraceUrl(configService, subAgentTraceId)
   if (subAgentTraceUrl) {
     activeSpan?.setAttribute("ai.telemetry.metadata.subAgentTraceUrl", subAgentTraceUrl)
   }
@@ -337,8 +343,8 @@ async function runSubAgentTool({
     })
 
     logger.log(
-      `Sub-agent "${childAgent.name}" (${childAgent.id}) trace: ${telemetryTraceUrl(subAgentTraceId) ?? subAgentTraceId} ` +
-        `(parent "${agentSessionScope.agent.name}" trace: ${telemetryTraceUrl(agentSessionScope.session.traceId) ?? agentSessionScope.session.traceId})`,
+      `Sub-agent "${childAgent.name}" (${childAgent.id}) trace: ${telemetryTraceUrl(configService, subAgentTraceId) ?? subAgentTraceId} ` +
+        `(parent "${agentSessionScope.agent.name}" trace: ${telemetryTraceUrl(configService, agentSessionScope.session.traceId) ?? agentSessionScope.session.traceId})`,
     )
 
     // Run the sub-agent's LLM call inside a fresh OTEL root span so its spans get

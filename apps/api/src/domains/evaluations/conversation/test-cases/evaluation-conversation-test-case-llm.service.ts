@@ -1,5 +1,7 @@
 import type { AgentModel } from "@bayes-platform/api-contracts"
 import { BadGatewayException, Inject, Injectable } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import { v4 } from "uuid"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type { LLMCallContext } from "@/common/interfaces/llm-provider.interface"
@@ -57,10 +59,11 @@ Rules:
 @Injectable()
 export class EvaluationConversationTestCaseLlmService extends LlmServiceBase {
   constructor(
+    configService: ConfigService,
     @Inject(LLM_PROVIDERS)
     llmProviders: LlmProviders,
   ) {
-    super(llmProviders)
+    super(configService, llmProviders)
   }
 
   /** A message that stands on its own, carrying what the earlier turns established. */

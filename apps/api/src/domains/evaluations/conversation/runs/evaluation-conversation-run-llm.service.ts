@@ -1,4 +1,6 @@
 import { Inject, Injectable, Logger } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import { v4 } from "uuid"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type { Agent } from "@/domains/agents/agent.entity"
@@ -17,10 +19,11 @@ export class EvaluationConversationRunLlmService extends LlmServiceBase {
 
   constructor(
     private readonly agentLlmRequestService: AgentLlmRequestService,
+    configService: ConfigService,
     @Inject(LLM_PROVIDERS)
     llmProviders: LlmProviders,
   ) {
-    super(llmProviders)
+    super(configService, llmProviders)
   }
   /**
    * Runs a single user turn against an agent without a persisted session, using

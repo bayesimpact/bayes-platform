@@ -6,6 +6,8 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import { InjectRepository } from "@nestjs/typeorm"
 import type { Repository } from "typeorm/repository/Repository"
 import { v4 } from "uuid"
@@ -53,10 +55,11 @@ export class StreamingLlmService extends LlmServiceBase {
     @InjectRepository(AgentMessage)
     agentMessageRepository: Repository<AgentMessage>,
 
+    configService: ConfigService,
     @Inject(LLM_PROVIDERS)
     llmProviders: LlmProviders,
   ) {
-    super(llmProviders)
+    super(configService, llmProviders)
 
     this.conversationAgentSessionRepository = conversationAgentSessionRepository
 

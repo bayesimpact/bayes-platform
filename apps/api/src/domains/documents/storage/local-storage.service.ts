@@ -28,8 +28,9 @@ export class LocalStorageService implements IFileStorage {
   >()
 
   constructor(private readonly configService: ConfigService) {
-    const envBaseUrl = process.env.LOCAL_STORAGE_SERVER_BASE_URL || "http://localhost:3000"
-    this.baseUrl = this.configService.get<string>("SERVER_BASE_URL", envBaseUrl as string)
+    const envBaseUrl =
+      this.configService.get<string>("LOCAL_STORAGE_SERVER_BASE_URL") || "http://localhost:3000"
+    this.baseUrl = this.configService.get<string>("SERVER_BASE_URL", envBaseUrl)
   }
 
   async generateSignedUploadUrl({

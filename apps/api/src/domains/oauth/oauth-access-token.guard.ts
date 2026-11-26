@@ -4,6 +4,8 @@ import {
   Injectable,
   UnauthorizedException,
 } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import type { Request } from "express"
 import { AUTH_ERRORS } from "@/common/errors/auth-errors"
 import { getMcpResourceUrl, getOAuthIssuer } from "@/config/public-urls"
@@ -28,6 +30,7 @@ export type OAuthAuthenticatedRequest = Request & {
 @Injectable()
 export class OAuthAccessTokenGuard implements CanActivate {
   constructor(
+    private readonly configService: ConfigService,
     private readonly oauthAuthorizationService: OAuthAuthorizationService,
     private readonly usersService: UsersService,
   ) {}
@@ -39,8 +42,8 @@ export class OAuthAccessTokenGuard implements CanActivate {
 
     try {
       const { userId, grant } = await this.oauthAuthorizationService.verifyAccessToken(token, {
-        issuer: getOAuthIssuer(request),
-        resource: getMcpResourceUrl(request),
+        issuer: getOAuthIssuer(this.configService, request),
+        resource: getMcpResourceUrl(this.configService, request),
       })
       const user = await this.usersService.findById(userId)
       if (!user) throw new UnauthorizedException(AUTH_ERRORS.USER_NOT_FOUND)

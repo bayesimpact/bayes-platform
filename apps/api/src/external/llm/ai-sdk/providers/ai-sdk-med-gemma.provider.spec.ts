@@ -1,5 +1,6 @@
 import { AgentModel, AgentModelToAgentProvider, AgentProvider } from "@bayes-platform/api-contracts"
 import { afterAll, beforeAll } from "@jest/globals"
+import { ConfigService } from "@nestjs/config"
 import { BatchSpanProcessor, ConsoleSpanExporter } from "@opentelemetry/sdk-trace-base"
 import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node"
 import { jsonSchema, tool } from "ai"
@@ -31,7 +32,7 @@ if (process.env.IS_TEST === "true" && process.env.MEDGEMMA_TEST === "true") {
     beforeAll(async () => {
       const conf = process.env.GOOGLE_APPLICATION_CREDENTIALS
       if (!conf) return
-      provider = new AISDKMedGemmaProvider()
+      provider = new AISDKMedGemmaProvider(new ConfigService())
       traceProvider.register()
     })
     afterAll(async () => {
@@ -120,7 +121,7 @@ class TestAISDKMedGemmaProvider extends AISDKMedGemmaProvider {
 
 describe("AISDKMedGemmaProvider.readStructuredOutput", () => {
   it("reads the object from the text, ignoring the output the AI SDK parsed", () => {
-    const provider = new TestAISDKMedGemmaProvider()
+    const provider = new TestAISDKMedGemmaProvider(new ConfigService())
 
     expect(provider.readStructuredOutputFor('```json\n{"title":"Pricing"}\n```')).toEqual({
       title: "Pricing",
@@ -207,7 +208,7 @@ describe("AISDKMedGemmaProvider through the AI SDK (vLLM simulated)", () => {
       )
       .mockResolvedValueOnce(sseTurn({ type: "answer", content: "Plans start at 10 euros." }))
 
-    const text = await collect(new AISDKMedGemmaProvider())
+    const text = await collect(new AISDKMedGemmaProvider(new ConfigService()))
 
     expect(text).toBe("Plans start at 10 euros.")
     // The second call carries the tool call and its result back to the model.
@@ -239,7 +240,7 @@ describe("AISDKMedGemmaProvider through the AI SDK (vLLM simulated)", () => {
       .mockResolvedValueOnce(sseTurn({ type: "answer", content: "Plans start at 10 euros." }))
 
     let text = ""
-    for await (const chunk of new AISDKMedGemmaProvider().streamChatResponse({
+    for await (const chunk of new AISDKMedGemmaProvider(new ConfigService()).streamChatResponse({
       additionalMetadata: {},
       messages: [{ role: "user", content: "What does it cost?" }],
       config: {
@@ -272,7 +273,9 @@ describe("AISDKMedGemmaProvider through the AI SDK (vLLM simulated)", () => {
         ]),
       )
 
-    await expect(collect(new AISDKMedGemmaProvider())).rejects.toThrow("context too long")
+    await expect(collect(new AISDKMedGemmaProvider(new ConfigService()))).rejects.toThrow(
+      "context too long",
+    )
   })
 
   it("reports an HTTP error with its status", async () => {
@@ -280,7 +283,9 @@ describe("AISDKMedGemmaProvider through the AI SDK (vLLM simulated)", () => {
       .spyOn(globalThis, "fetch")
       .mockResolvedValue(new Response('{"error":{"message":"bad request"}}', { status: 400 }))
 
-    await expect(collect(new AISDKMedGemmaProvider())).rejects.toThrow("status 400")
+    await expect(collect(new AISDKMedGemmaProvider(new ConfigService()))).rejects.toThrow(
+      "status 400",
+    )
   })
 
   it("returns the object of a structured output call", async () => {
@@ -296,7 +301,7 @@ describe("AISDKMedGemmaProvider through the AI SDK (vLLM simulated)", () => {
       ),
     )
 
-    const output = await new AISDKMedGemmaProvider().generateStructuredOutput({
+    const output = await new AISDKMedGemmaProvider(new ConfigService()).generateStructuredOutput({
       additionalMetadata: {},
       message: { role: "user", content: "Give it a title." },
       schema: { type: "object", properties: { title: { type: "string" } } },
@@ -310,7 +315,7 @@ describe("AISDKMedGemmaProvider through the AI SDK (vLLM simulated)", () => {
 
 describe("AISDKMedGemmaProvider.applySpecificToSystemPrompt", () => {
   it("lists the tools and their parameters, including an MCP tool, in a turn with tools", () => {
-    const prompt = new TestAISDKMedGemmaProvider().systemPromptFor({
+    const prompt = new TestAISDKMedGemmaProvider(new ConfigService()).systemPromptFor({
       config: {
         model: AgentModel.MedGemma10_27B,
         tools: {

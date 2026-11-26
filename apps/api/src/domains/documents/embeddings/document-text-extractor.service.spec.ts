@@ -1,4 +1,5 @@
 import { UnsupportedMediaTypeException } from "@nestjs/common"
+import { ConfigService } from "@nestjs/config"
 import * as doclingCli from "@/external/docling/docling.cli"
 import { DocumentTextExtractorService } from "./document-text-extractor.service"
 
@@ -26,7 +27,7 @@ describe("DocumentTextExtractorService", () => {
   })
 
   it("uses the chunker script for text/plain", async () => {
-    const extractor = new DocumentTextExtractorService()
+    const extractor = new DocumentTextExtractorService(new ConfigService())
     mockExtractTextWithDocling.mockResolvedValue({
       child_chunks: [
         {
@@ -57,7 +58,7 @@ describe("DocumentTextExtractorService", () => {
   })
 
   it("uses the chunker script for text/markdown", async () => {
-    const extractor = new DocumentTextExtractorService()
+    const extractor = new DocumentTextExtractorService(new ConfigService())
     mockExtractTextWithDocling.mockResolvedValue({
       child_chunks: [
         {
@@ -92,7 +93,7 @@ describe("DocumentTextExtractorService", () => {
     "text/csv",
     "text/markdown",
   ])("decodes %s from the buffer when docling is disabled", async (mimeType) => {
-    const extractor = new DocumentTextExtractorService()
+    const extractor = new DocumentTextExtractorService(new ConfigService())
     mockIsDoclingEnabled.mockReturnValue(false)
 
     const result = await extractor.extract(Buffer.from("# Sample Title"), mimeType)
@@ -105,7 +106,7 @@ describe("DocumentTextExtractorService", () => {
   })
 
   it("uses docling for supported non-text mime types", async () => {
-    const extractor = new DocumentTextExtractorService()
+    const extractor = new DocumentTextExtractorService(new ConfigService())
     mockExtractTextWithDocling.mockResolvedValue({
       child_chunks: [
         {
@@ -137,7 +138,7 @@ describe("DocumentTextExtractorService", () => {
 
   it("throws on unsupported mime types when docling is disabled", async () => {
     mockIsDoclingEnabled.mockReturnValue(false)
-    const extractor = new DocumentTextExtractorService()
+    const extractor = new DocumentTextExtractorService(new ConfigService())
 
     await expect(extractor.extract(Buffer.from("fake"), "image/png")).rejects.toBeInstanceOf(
       UnsupportedMediaTypeException,

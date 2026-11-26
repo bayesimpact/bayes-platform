@@ -2,6 +2,7 @@ import { createServer, type Server, type ServerResponse } from "node:http"
 import type { AddressInfo } from "node:net"
 import type { JSONSchema7Definition, LanguageModelV3CallOptions } from "@ai-sdk/provider"
 import { AgentModel, type AgentModelOf, AgentProvider } from "@bayes-platform/api-contracts"
+import { ConfigService } from "@nestjs/config"
 import { jsonSchema, type ToolSet, tool } from "ai"
 import { z } from "zod"
 import type { LLMCallContext, LLMConfig } from "@/common/interfaces/llm-provider.interface"
@@ -100,7 +101,7 @@ describe("AISDKVllmProviderBase", () => {
   beforeEach(() => {
     process.env[URL_ENV] = "https://gemma.example.com/v1"
     process.env[API_KEY_ENV] = "vllm-api-key"
-    provider = new TestVllmProvider()
+    provider = new TestVllmProvider(new ConfigService())
   })
 
   afterEach(() => {

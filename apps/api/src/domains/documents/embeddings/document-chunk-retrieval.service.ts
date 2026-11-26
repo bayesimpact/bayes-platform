@@ -1,5 +1,7 @@
 import type { EmbeddingModel } from "@bayes-platform/api-contracts"
 import { Injectable, Logger } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import { InjectDataSource } from "@nestjs/typeorm"
 import { trace } from "@opentelemetry/api"
 import { toSql } from "pgvector"
@@ -19,6 +21,7 @@ export class DocumentChunkRetrievalService {
   private readonly logger = new Logger(DocumentChunkRetrievalService.name)
 
   constructor(
+    private readonly configService: ConfigService,
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly projectEmbeddingModelsService: ProjectEmbeddingModelsService,
     private readonly embedderService: EmbedderService,
@@ -175,7 +178,7 @@ export class DocumentChunkRetrievalService {
     topK: number
     documentTagIds: string[]
   }): Promise<RetrievedDocumentChunk[]> {
-    const maxChunkCharacters = resolveMaxRetrievedChunkCharacters()
+    const maxChunkCharacters = resolveMaxRetrievedChunkCharacters(this.configService)
     const dedupedChunks = this.buildDedupedChunksQuery({
       connectScope,
       modelName,

@@ -1,4 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import { createTransport, type Transporter } from "nodemailer"
 import { getSmtpConfig, type SmtpConfig } from "./smtp-config"
 
@@ -13,8 +15,12 @@ export type MailMessage = {
 @Injectable()
 export class MailerService {
   private readonly logger = new Logger(MailerService.name)
-  private readonly config: SmtpConfig | null = getSmtpConfig()
+  private readonly config: SmtpConfig | null
   private transporter: Transporter | null = null
+
+  constructor(configService: ConfigService) {
+    this.config = getSmtpConfig(configService)
+  }
 
   isEnabled(): boolean {
     return this.config !== null

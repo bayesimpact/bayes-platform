@@ -1,4 +1,7 @@
 import type { AgentProvider } from "@bayes-platform/api-contracts"
+import { Injectable } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import { Agent, fetch as undiciFetch } from "undici"
 import type { LLMConfig } from "@/common/interfaces/llm-provider.interface"
 import { AISDKLLMModelMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
@@ -9,7 +12,11 @@ import { AISDKLLMModelMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
  * `config.useExtendedTimeouts` (e.g. extraction agent runs). Every provider
  * hands {@link fetchFor} (or {@link extendedTimeoutsFetch}) to the client it
  * builds, so none of them keeps the default timeouts on a long call.
+ *
+ * `@Injectable()` emits the constructor metadata that the providers without a
+ * constructor of their own inherit, so Nest injects their ConfigService.
  */
+@Injectable()
 export abstract class AISDKLLMFetchMgmt<
   Provider extends AgentProvider = AgentProvider,
 > extends AISDKLLMModelMgmt<Provider> {
@@ -21,6 +28,10 @@ export abstract class AISDKLLMFetchMgmt<
   private readonly defaultConnectTimeoutMs = 30 * 1000 // 30 seconds
 
   private extendedTimeoutsDispatcher?: Agent
+
+  constructor(protected readonly configService: ConfigService) {
+    super()
+  }
 
   /** The global fetch, read at call time so a fetch replaced later (a test spy) is the one used. */
   protected readonly defaultFetch: typeof globalThis.fetch = (input, init) =>
@@ -55,15 +66,15 @@ export abstract class AISDKLLMFetchMgmt<
   } {
     return {
       headersTimeout: this.readTimeoutMs(
-        process.env.LLM_FETCH_HEADERS_TIMEOUT_MS,
+        this.configService.get<string>("LLM_FETCH_HEADERS_TIMEOUT_MS"),
         this.defaultHeadersTimeoutMs,
       ),
       bodyTimeout: this.readTimeoutMs(
-        process.env.LLM_FETCH_BODY_TIMEOUT_MS,
+        this.configService.get<string>("LLM_FETCH_BODY_TIMEOUT_MS"),
         this.defaultBodyTimeoutMs,
       ),
       connectTimeout: this.readTimeoutMs(
-        process.env.LLM_FETCH_CONNECT_TIMEOUT_MS,
+        this.configService.get<string>("LLM_FETCH_CONNECT_TIMEOUT_MS"),
         this.defaultConnectTimeoutMs,
       ),
     }

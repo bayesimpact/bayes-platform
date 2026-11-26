@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs"
 import { join } from "node:path"
+import type { ConfigService } from "@nestjs/config"
 import { PRIVATE_API_PATH } from "@/config/api-prefix"
 import { parseOidcAuthorizationParams } from "@/domains/auth/oidc-config"
 
@@ -19,8 +20,8 @@ export type WebAppSettings = {
   indexHtmlPath: string
 }
 
-export function getWebAppSettings(env: NodeJS.ProcessEnv = process.env): WebAppSettings | null {
-  return readDistSettings(env.WEB_APP_DIST_DIR)
+export function getWebAppSettings(configService: ConfigService): WebAppSettings | null {
+  return readDistSettings(configService.get<string>("WEB_APP_DIST_DIR"))
 }
 
 /**
@@ -28,8 +29,8 @@ export function getWebAppSettings(env: NodeJS.ProcessEnv = process.env): WebAppS
  * `app-runtime` image. Enabled when DESK_APP_DIST_DIR points to a built `apps/desk/dist` folder,
  * whose files Vite built for the `/app/` base.
  */
-export function getDeskAppSettings(env: NodeJS.ProcessEnv = process.env): WebAppSettings | null {
-  return readDistSettings(env.DESK_APP_DIST_DIR)
+export function getDeskAppSettings(configService: ConfigService): WebAppSettings | null {
+  return readDistSettings(configService.get<string>("DESK_APP_DIST_DIR"))
 }
 
 /**
@@ -37,8 +38,8 @@ export function getDeskAppSettings(env: NodeJS.ProcessEnv = process.env): WebApp
  * `app-runtime` image. Enabled when EVAL_APP_DIST_DIR points to a built `apps/eval/dist` folder,
  * whose files Vite built for the `/eval/` base.
  */
-export function getEvalAppSettings(env: NodeJS.ProcessEnv = process.env): WebAppSettings | null {
-  return readDistSettings(env.EVAL_APP_DIST_DIR)
+export function getEvalAppSettings(configService: ConfigService): WebAppSettings | null {
+  return readDistSettings(configService.get<string>("EVAL_APP_DIST_DIR"))
 }
 
 /**
@@ -46,8 +47,8 @@ export function getEvalAppSettings(env: NodeJS.ProcessEnv = process.env): WebApp
  * the web front, from the `app-runtime` image. Enabled when STUDIO_APP_DIST_DIR points to a built
  * `apps/studio/dist` folder, whose files Vite built for the `/playground/` base.
  */
-export function getStudioAppSettings(env: NodeJS.ProcessEnv = process.env): WebAppSettings | null {
-  return readDistSettings(env.STUDIO_APP_DIST_DIR)
+export function getStudioAppSettings(configService: ConfigService): WebAppSettings | null {
+  return readDistSettings(configService.get<string>("STUDIO_APP_DIST_DIR"))
 }
 
 function readDistSettings(rawDistDir: string | undefined): WebAppSettings | null {
@@ -100,21 +101,20 @@ const ENV_TO_CONFIG_KEY: Record<string, string> = {
  * against. The SPA client id has no API-side counterpart (it is a public
  * client of its own), so WEB_OIDC_CLIENT_ID is always required.
  */
-export function buildWebAppRuntimeConfig(
-  env: NodeJS.ProcessEnv = process.env,
-): WebAppRuntimeConfig {
+export function buildWebAppRuntimeConfig(configService: ConfigService): WebAppRuntimeConfig {
   const config: WebAppRuntimeConfig = {
     apiUrl: PRIVATE_API_PATH,
-    oidcAuthority: env.OIDC_ISSUER_URL ?? "",
-    oidcAudience: env.OIDC_AUDIENCE ?? "",
+    oidcAuthority: configService.get<string>("OIDC_ISSUER_URL") ?? "",
+    oidcAudience: configService.get<string>("OIDC_AUDIENCE") ?? "",
   }
   for (const [envName, configKey] of Object.entries(ENV_TO_CONFIG_KEY)) {
-    const value = env[envName]
+    const value = configService.get<string>(envName)
     if (value !== undefined) config[configKey] = value
   }
   // Validated here, at boot, so a malformed value fails the start instead of the login.
   const authorizationParams = parseOidcAuthorizationParams(
-    env.WEB_OIDC_AUTHORIZATION_PARAMS ?? env.OIDC_AUTHORIZATION_PARAMS,
+    configService.get<string>("WEB_OIDC_AUTHORIZATION_PARAMS") ??
+      configService.get<string>("OIDC_AUTHORIZATION_PARAMS"),
   )
   if (Object.keys(authorizationParams).length > 0) {
     config.oidcAuthorizationParams = JSON.stringify(authorizationParams)

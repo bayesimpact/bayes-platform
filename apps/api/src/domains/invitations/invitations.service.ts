@@ -9,6 +9,8 @@ import {
   NotFoundException,
 } from "@nestjs/common"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { MailerService } from "@/common/mailer/mailer.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { TransactionService } from "@/common/transaction/transaction.service"
@@ -60,6 +62,7 @@ const DEFAULT_ROLE_BY_TARGET_TYPE = { project: "admin", agent: "member" } as con
 @Injectable()
 export class InvitationsService {
   constructor(
+    private readonly configService: ConfigService,
     private readonly transactionService: TransactionService,
     private readonly invitationRepository: InvitationRepository,
     private readonly invitationAccessService: InvitationAccessService,
@@ -222,7 +225,7 @@ export class InvitationsService {
     language?: InvitationEmailLanguageDto,
   ): Promise<boolean> {
     if (invitations.length === 0 || !this.mailerService.isEnabled()) return false
-    const appUrl = getAppPublicUrl()
+    const appUrl = getAppPublicUrl(this.configService)
     if (!appUrl) {
       this.logger.warn("SMTP is configured but APP_PUBLIC_URL and FRONTEND_URL are not set")
       return false

@@ -342,7 +342,7 @@ export class McpServersService {
     if (isConfiguredByPlatform(mcpServer)) return null
     if (this.isAllowedInternalHost(url)) return null
     try {
-      await assertAllowedOutboundUrl(url)
+      await assertAllowedOutboundUrl(this.configService, url)
       return null
     } catch (error) {
       if (!(error instanceof DisallowedOutboundUrlError)) throw error
@@ -359,7 +359,7 @@ export class McpServersService {
     return (
       !isConfiguredByPlatform(mcpServer) &&
       !this.isAllowedInternalHost(url) &&
-      !isInsecureLocalUrl(url)
+      !isInsecureLocalUrl(this.configService, url)
     )
   }
 

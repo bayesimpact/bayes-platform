@@ -1,5 +1,7 @@
 import type { FeatureFlagKey } from "@bayes-platform/api-contracts"
 import { Injectable } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import { In, type Repository } from "typeorm"
 import { ALL_ENTITIES } from "@/common/all-entities"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
@@ -22,7 +24,10 @@ export type ProjectRecord = {
 
 @Injectable()
 export class ProjectRepository {
-  constructor(private readonly transactionService: TransactionService) {}
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly transactionService: TransactionService,
+  ) {}
 
   /** Hydrates the projects of the map keys as models carrying their permissions. */
   async findAllByIds(permissionsByProjectId: Map<string, string[]>): Promise<ProjectModel[]> {
@@ -113,7 +118,9 @@ export class ProjectRepository {
     })
     return {
       priorityCalls,
-      flexWorkers: flexWorkers && process.env.LLM_WORKERS_ENABLE_LOW_PRIORITY_MODE === "true",
+      flexWorkers:
+        flexWorkers &&
+        this.configService.get<string>("LLM_WORKERS_ENABLE_LOW_PRIORITY_MODE") === "true",
     }
   }
   /** Queried through the featureFlags relation to keep this repository on the Project entity only. */

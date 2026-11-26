@@ -3,6 +3,8 @@ import { createOpenAI } from "@ai-sdk/openai"
 import type { JSONSchema7, JSONSchema7Definition, LanguageModelV3 } from "@ai-sdk/provider"
 import type { AgentProvider } from "@bayes-platform/api-contracts"
 import { Inject, Injectable, NotImplementedException, Optional } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import { asSchema, type ToolSet } from "ai"
 import { Agent, fetch as undiciFetch } from "undici"
 import type { LLMCallContext, LLMConfig } from "@/common/interfaces/llm-provider.interface"
@@ -42,12 +44,13 @@ export abstract class AISDKVllmProviderBase<
    * without `ModelEndpointsModule`, always uses the environment variables.
    */
   constructor(
+    configService: ConfigService,
     @Optional()
     @Inject(MODEL_ENDPOINT_RESOLVER)
     private readonly modelEndpointResolver?: ModelEndpointResolver,
     @Optional() @Inject(LlmUsageMeter) llmUsageMeter?: LlmUsageMeter,
   ) {
-    super(llmUsageMeter)
+    super(configService, llmUsageMeter)
   }
 
   protected override async resolveEndpoint({
@@ -169,19 +172,19 @@ export abstract class AISDKVllmProviderBase<
   private getEnvApiKeyFor(model: string, url: string): string | undefined {
     const agentModelKey = getAgentModelKey(model)?.toUpperCase()
     if (!agentModelKey) return undefined
-    const envUrl = process.env[`VLLM_${agentModelKey}_URL`]
+    const envUrl = this.configService.get<string>(`VLLM_${agentModelKey}_URL`)
     if (!envUrl || !isSameOrigin(envUrl, url)) return undefined
-    return process.env[`VLLM_${agentModelKey}_APIKEY`]
+    return this.configService.get<string>(`VLLM_${agentModelKey}_APIKEY`)
   }
 
   protected getModelEnvSettings(model: string): { url: string; apiKey: string } {
     const agentModelKey = getAgentModelKey(model)
     if (!agentModelKey) throw new NotImplementedException(`DEV - Unknown model: ${model}`)
     const envKeyUrl = `VLLM_${agentModelKey.toUpperCase()}_URL`
-    const url = process.env[envKeyUrl]
+    const url = this.configService.get<string>(envKeyUrl)
     if (!url) throw new NotImplementedException(`DEV - Missing environment variable: ${envKeyUrl}`)
     const envKeyApiKey = `VLLM_${agentModelKey.toUpperCase()}_APIKEY`
-    const apiKey = process.env[envKeyApiKey]
+    const apiKey = this.configService.get<string>(envKeyApiKey)
     if (!apiKey)
       throw new NotImplementedException(`DEV - Missing environment variable: ${envKeyApiKey}`)
     return { url, apiKey }

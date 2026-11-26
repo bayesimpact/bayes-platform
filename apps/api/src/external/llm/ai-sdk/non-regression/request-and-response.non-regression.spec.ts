@@ -1,4 +1,5 @@
 import { AgentModel } from "@bayes-platform/api-contracts"
+import { ConfigService } from "@nestjs/config"
 import { tool } from "ai"
 import { z } from "zod"
 import {
@@ -66,7 +67,7 @@ describe("AI SDK non-regression - request and response", () => {
   })
 
   describe("Gemini API (Vertex 3)", () => {
-    const provider = new AISDKVertex3Provider()
+    const provider = new AISDKVertex3Provider(new ConfigService())
     const model = AgentModel.Gemini35Flash
 
     it("calls the model on the EU endpoint of the project, with a Google access token", async () => {
@@ -236,7 +237,7 @@ describe("AI SDK non-regression - request and response", () => {
   })
 
   describe("OpenAI chat completions (vLLM, Gemma)", () => {
-    const provider = new AISDKGemmaProvider()
+    const provider = new AISDKGemmaProvider(new ConfigService())
     const model = AgentModel.Gemma4_26B
 
     it("calls the chat completions of the model's endpoint, with the model's API key", async () => {

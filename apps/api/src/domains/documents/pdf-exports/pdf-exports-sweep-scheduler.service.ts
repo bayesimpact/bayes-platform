@@ -1,5 +1,7 @@
 import { InjectQueue } from "@nestjs/bullmq"
 import { Injectable, Logger, type OnModuleInit } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import type { Queue } from "bullmq"
 import { getPdfExportSweepIntervalSeconds } from "./pdf-exports.config"
 import {
@@ -13,12 +15,13 @@ export class PdfExportsSweepSchedulerService implements OnModuleInit {
   private readonly logger = new Logger(PdfExportsSweepSchedulerService.name)
 
   constructor(
+    private readonly configService: ConfigService,
     @InjectQueue(PDF_EXPORTS_SWEEP_QUEUE_NAME)
     private readonly pdfExportsSweepQueue: Queue,
   ) {}
 
   async onModuleInit(): Promise<void> {
-    const sweepIntervalSeconds = getPdfExportSweepIntervalSeconds()
+    const sweepIntervalSeconds = getPdfExportSweepIntervalSeconds(this.configService)
 
     await this.pdfExportsSweepQueue.upsertJobScheduler(
       PDF_EXPORTS_SWEEP_SCHEDULER_ID,

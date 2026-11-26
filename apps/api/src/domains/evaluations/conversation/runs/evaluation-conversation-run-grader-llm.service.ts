@@ -1,5 +1,7 @@
 import { AgentModel, AgentModelToAgentProvider, AgentProvider } from "@bayes-platform/api-contracts"
 import { Inject, Injectable, UnprocessableEntityException } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ConfigService } from "@nestjs/config"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type { LLMCallContext } from "@/common/interfaces/llm-provider.interface"
 import { LlmServiceBase } from "@/external/llm"
@@ -19,10 +21,11 @@ import { telemetryAdditionalMetadata } from "@/external/llm/telemetry"
 @Injectable()
 export class EvaluationConversationRunGraderLlmService extends LlmServiceBase {
   constructor(
+    configService: ConfigService,
     @Inject(LLM_PROVIDERS)
     llmProviders: LlmProviders,
   ) {
-    super(llmProviders)
+    super(configService, llmProviders)
   }
 
   async gradeOutput({

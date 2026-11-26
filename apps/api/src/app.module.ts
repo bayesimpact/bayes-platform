@@ -49,7 +49,11 @@ import { UsersModule } from "./domains/users/users.module"
       load: [typeorm],
     }),
     BullModule.forRootAsync({
-      useFactory: () => ({ connection: getBullMqConnection() }),
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        connection: getBullMqConnection(configService),
+      }),
     }),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],

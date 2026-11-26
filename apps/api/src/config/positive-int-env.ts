@@ -1,3 +1,5 @@
+import type { ConfigService } from "@nestjs/config"
+
 const POSITIVE_INT_PATTERN = /^\d+$/
 
 export type PositiveIntEnvOptions = {
@@ -14,12 +16,13 @@ export type PositiveIntEnvOptions = {
  * back to `defaultValue` when one is given and throws otherwise.
  */
 export function readPositiveIntEnv(
+  configService: ConfigService,
   environmentVariableName: string,
   options: PositiveIntEnvOptions = {},
 ): number {
   const { defaultValue, unitWord } = options
   const unitSuffix = unitWord === undefined ? "" : ` (${unitWord})`
-  const rawValue = process.env[environmentVariableName]
+  const rawValue = configService.get<string>(environmentVariableName)
 
   if (rawValue === undefined || rawValue === "") {
     if (defaultValue === undefined) {

@@ -1,6 +1,6 @@
 import { BullModule } from "@nestjs/bullmq"
 import { Module } from "@nestjs/common"
-import { ConfigModule } from "@nestjs/config"
+import { ConfigModule, ConfigService } from "@nestjs/config"
 import { getBullMqConnection } from "@/bullmq.config"
 import { AuthModule } from "@/domains/auth/auth.module"
 import { BackofficeGuard } from "@/domains/backoffice/backoffice.guard"
@@ -16,7 +16,10 @@ import { MaintenanceJobsRegistryModule } from "./maintenance-jobs-registry.modul
   imports: [
     BullModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: () => ({ connection: getBullMqConnection() }),
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        connection: getBullMqConnection(configService),
+      }),
     }),
     BullModule.registerQueue({ name: MAINTENANCE_JOBS_QUEUE_NAME }),
     MaintenanceJobsRegistryModule,
