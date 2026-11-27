@@ -284,10 +284,6 @@ msgstr "Copier"
 msgid "Copy {label}"
 msgstr "Copier {label}"
 
-#: src/components/shared/HighlightedCodeBlock.tsx
-msgid "Copy the code"
-msgstr "Copier le code"
-
 #: src/features/extraction/components/ResultFileActions.tsx
 msgid "Copy the JSON"
 msgstr "Copier le JSON"
@@ -565,9 +561,7 @@ msgstr "Si cela se reproduit, contactez votre administrateur avec le message ci-
 msgid "If the page stays blank, its site does not allow being shown here: open it in a new tab."
 msgstr "Si la page reste vide, son site refuse d’être affiché ici : ouvrez-la dans un nouvel onglet."
 
-#. An image in a reply, which names none
 #. The kind of a document the person uploaded
-#: src/components/shared/Markdown.tsx
 #: src/features/extraction/file-kind-labels.ts
 msgid "Image"
 msgstr "Image"
@@ -645,9 +639,7 @@ msgstr "Nouvelle extraction"
 msgid "Next page"
 msgstr "Page suivante"
 
-#. A field an agent filled in with false
 #: src/features/extraction/components/FieldValue.tsx
-#: src/lib/field-text.ts
 msgid "No"
 msgstr "Non"
 
@@ -964,12 +956,10 @@ msgstr "Voir dans la réponse"
 msgid "Show in the reply: {passage}"
 msgstr "Voir dans la réponse : {passage}"
 
-#: src/components/shared/HighlightedCodeBlock.tsx
 #: src/features/conversation/components/UserMessageText.tsx
 msgid "Show less"
 msgstr "Afficher moins"
 
-#: src/components/shared/HighlightedCodeBlock.tsx
 #: src/features/conversation/components/UserMessageText.tsx
 msgid "Show more"
 msgstr "Afficher plus"
@@ -1062,11 +1052,6 @@ msgstr "Conditions"
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "tester"
 msgstr "testeur"
-
-#. The language of a code block that names none
-#: src/components/shared/HighlightedCodeBlock.tsx
-msgid "text"
-msgstr "texte"
 
 #. The kind of a document the person uploaded
 #: src/features/extraction/file-kind-labels.ts
@@ -1442,10 +1427,6 @@ msgstr "Qu'est-ce qui n'allait pas ?"
 msgid "When someone gives you access to an agent, it appears here."
 msgstr "Quand quelqu'un vous donne accès à un agent, il apparaît ici."
 
-#: src/components/shared/HighlightedCodeBlock.tsx
-msgid "Wrap long lines"
-msgstr "Renvoyer les longues lignes à la ligne"
-
 #: src/features/account/components/EditNameDialog.tsx
 msgid "Write a name of 1 to {maxLength} characters."
 msgstr "Écrivez un nom de 1 à {maxLength} caractères."
@@ -1458,9 +1439,7 @@ msgstr "Écrivez l'information en {maxLength} caractères au plus."
 msgid "Write the fact to remember."
 msgstr "Écrivez l'information à retenir."
 
-#. A field an agent filled in with true
 #: src/features/extraction/components/FieldValue.tsx
-#: src/lib/field-text.ts
 msgid "Yes"
 msgstr "Oui"
 

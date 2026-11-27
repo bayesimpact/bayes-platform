@@ -1,0 +1,44 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-11-27 10:00+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: it\n"
+
+#: ../../packages/chat/src/components/HighlightedCodeBlock.tsx
+msgid "Copy the code"
+msgstr "Copia il codice"
+
+#. An image in a reply, which names none
+#: ../../packages/chat/src/components/Markdown.tsx
+msgid "Image"
+msgstr "Immagine"
+
+#. A field an agent filled in with false
+#: ../../packages/chat/src/field-text.ts
+msgid "No"
+msgstr "No"
+
+#: ../../packages/chat/src/components/HighlightedCodeBlock.tsx
+msgid "Show less"
+msgstr "Mostra meno"
+
+#: ../../packages/chat/src/components/HighlightedCodeBlock.tsx
+msgid "Show more"
+msgstr "Mostra di più"
+
+#. The language of a code block that names none
+#: ../../packages/chat/src/components/HighlightedCodeBlock.tsx
+msgid "text"
+msgstr "testo"
+
+#: ../../packages/chat/src/components/HighlightedCodeBlock.tsx
+msgid "Wrap long lines"
+msgstr "Manda a capo le righe lunghe"
+
+#. A field an agent filled in with true
+#: ../../packages/chat/src/field-text.ts
+msgid "Yes"
+msgstr "Sì"

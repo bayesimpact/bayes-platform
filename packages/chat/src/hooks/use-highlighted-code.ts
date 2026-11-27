@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useState } from "react"
-import { loadHighlighter } from "@/lib/highlighter"
+import { loadHighlighter } from "../highlighter"
 
 type Highlighter = NonNullable<Awaited<ReturnType<typeof loadHighlighter>>>
 type GrammarState = Parameters<Highlighter["highlight"]>[1]

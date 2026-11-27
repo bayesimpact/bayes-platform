@@ -1,8 +1,7 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@caseai-connect/app-ui/components/tooltip"
-import { CITED_PASSAGE_ATTRIBUTE } from "@caseai-connect/chat"
+import { CITED_PASSAGE_ATTRIBUTE, InlineCode } from "@caseai-connect/chat"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
-import { InlineCode } from "@/components/shared/InlineCode"
 
 export type CitedPassageChipProps = {
   passage: string

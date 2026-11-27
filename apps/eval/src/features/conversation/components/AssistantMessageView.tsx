@@ -7,6 +7,7 @@ import {
   hasMeaningfulText,
   isBeingWritten,
   isLocalMessageId,
+  Markdown,
   type OpenedResource,
   QUOTABLE_ATTRIBUTE,
   type TaskChecks,
@@ -16,7 +17,6 @@ import type { ConversationParamsDto } from "@caseai-connect/eval-contracts"
 import { toolResultText } from "@caseai-connect/mcp-app-host"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { type ReactNode, useState } from "react"
-import { Markdown } from "@/components/shared/Markdown"
 import { FeedbackDialog } from "./FeedbackDialog"
 import { FollowUpQuestions } from "./FollowUpQuestions"
 import { GoodReplyButton } from "./GoodReplyButton"

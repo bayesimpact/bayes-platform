@@ -39,6 +39,10 @@ export {
   type ReplyFailure,
   toChatMessages,
 } from "./chat-messages"
+export { HighlightedCodeBlock } from "./components/HighlightedCodeBlock"
+export { InlineCode, inlineCodeClassName } from "./components/InlineCode"
+export { Markdown } from "./components/Markdown"
+export { fieldLabelOf, fieldTextOf } from "./field-text"
 export { isFormTool } from "./form-tools"
 export { type CitedPassages, useCitedPassages } from "./hooks/use-cited-passages"
 export { useConversationSend } from "./hooks/use-conversation-send"

@@ -1,4 +1,5 @@
-import { loadMessages } from "@caseai-connect/app-ui/locales"
+import { loadMessages as loadAppUiMessages } from "@caseai-connect/app-ui/locales"
+import { loadMessages as loadChatMessages } from "@caseai-connect/chat/locales"
 import { i18n } from "@lingui/core"
 
 export const LOCALES = ["en", "fr", "de", "it", "es", "pl"] as const
@@ -22,6 +23,12 @@ export const SPEECH_LANGUAGES: Record<Locale, string> = {
   es: "es-ES",
   pl: "pl-PL",
 }
+
+/**
+ * The catalogs of the shared packages the app loads, in the order they merge: the app's own
+ * catalog comes after them, and wins for a message they hold too.
+ */
+export const SHARED_CATALOGS = [loadAppUiMessages, loadChatMessages]
 
 const LOCALE_STORAGE_KEY = "eval.locale"
 
@@ -51,11 +58,11 @@ export function activeLocaleOf(locale: string): Locale {
 /** Loads a catalog and shows the app in its language. */
 export async function activateLocale(locale: Locale): Promise<void> {
   const [shared, { messages }] = await Promise.all([
-    loadMessages(locale),
+    Promise.all(SHARED_CATALOGS.map((loadMessages) => loadMessages(locale))),
     import(`../locales/${locale}.po`),
   ])
   // The app's catalog last: it wins for a message both hold.
-  i18n.loadAndActivate({ locale, messages: { ...shared, ...messages } })
+  i18n.loadAndActivate({ locale, messages: Object.assign({}, ...shared, messages) })
   document.documentElement.lang = locale
 }
 

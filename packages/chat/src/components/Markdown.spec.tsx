@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
-import { renderWithI18n } from "@/test/render-with-i18n"
+import { renderWithI18n } from "../test/render-with-i18n"
 import { Markdown } from "./Markdown"
 
 describe("Markdown", () => {

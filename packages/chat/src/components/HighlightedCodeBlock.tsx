@@ -14,7 +14,7 @@ import { Trans, useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
 import { ChevronDownIcon, WrapTextIcon } from "lucide-react"
 import { type ReactNode, useId, useState } from "react"
-import { useHighlightedCode } from "@/hooks/use-highlighted-code"
+import { useHighlightedCode } from "../hooks/use-highlighted-code"
 
 /** Beyond this many lines, a collapsible block shows its start, and the rest on demand. */
 const COLLAPSED_LINE_COUNT = 24

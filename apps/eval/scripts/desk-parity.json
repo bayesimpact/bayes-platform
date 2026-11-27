@@ -4,7 +4,7 @@
   "features/conversation/components/ConversationMenu.tsx": "f328631efe6480bf",
   "features/conversation/components/ConversationPage.tsx": "938faf3d8ef6329d",
   "features/conversation/components/ConversationTitle.tsx": "fcb55301100576ce",
-  "features/conversation/components/NewConversation.tsx": "d53fc5947db80e36",
+  "features/conversation/components/NewConversation.tsx": "a2233c4a1d2601c3",
   "features/conversation/components/ReadOnlyConversation.tsx": "bdf13cbbe8ae9469",
   "features/conversation/hooks/use-conversation-forms.ts": "ce753f8fb58793df",
   "features/conversation/hooks/use-conversation-title.ts": "827ca1ff8c9d35cc",

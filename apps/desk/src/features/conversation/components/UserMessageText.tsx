@@ -2,6 +2,7 @@ import { Button } from "@caseai-connect/app-ui/components/button"
 import {
   type CitedPassages,
   citedPassageKey,
+  InlineCode,
   messageSegmentsOf,
   taskChecksOf,
   useIsOverflowing,
@@ -9,7 +10,6 @@ import {
 import { Trans } from "@lingui/react/macro"
 import { cn } from "cn"
 import { useId, useRef, useState } from "react"
-import { InlineCode } from "@/components/shared/InlineCode"
 import { CitedPassageChip } from "./CitedPassageChip"
 import { TaskChecksList } from "./TaskChecksList"
 

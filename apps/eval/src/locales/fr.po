@@ -788,10 +788,6 @@ msgstr "Copié"
 msgid "Copy"
 msgstr "Copier"
 
-#: src/components/shared/HighlightedCodeBlock.tsx
-msgid "Copy the code"
-msgstr "Copier le code"
-
 #: src/features/campaigns/components/PendingInvitations.tsx
 msgid "Copy the invitation link"
 msgstr "Copier le lien d'invitation"
@@ -1436,11 +1432,6 @@ msgstr "Si la page reste vide, son site refuse d’être affiché ici : ouvrez-l
 msgid "Ignore"
 msgstr "Ignorer"
 
-#. An image in a reply, which names none
-#: src/components/shared/Markdown.tsx
-msgid "Image"
-msgstr "Image"
-
 #. The version of an agent its live channels run with
 #: src/components/shared/ProductionBadge.tsx
 msgid "In production"
@@ -1774,10 +1765,8 @@ msgstr "Suivant"
 msgid "Next page"
 msgstr "Page suivante"
 
-#. A field an agent filled in with false
 #. An answer to: Did the agent address your question?
 #: src/features/campaigns/campaign-defaults.ts
-#: src/lib/field-text.ts
 msgid "No"
 msgstr "Non"
 
@@ -2618,12 +2607,10 @@ msgstr "Voir dans la réponse"
 msgid "Show in the reply: {passage}"
 msgstr "Voir dans la réponse : {passage}"
 
-#: src/components/shared/HighlightedCodeBlock.tsx
 #: src/features/conversation/components/UserMessageText.tsx
 msgid "Show less"
 msgstr "Afficher moins"
 
-#: src/components/shared/HighlightedCodeBlock.tsx
 #: src/features/conversation/components/UserMessageText.tsx
 msgid "Show more"
 msgstr "Afficher plus"
@@ -2787,11 +2774,6 @@ msgstr "Retour du testeur"
 #: src/features/campaigns/components/AgentVersionField.tsx
 msgid "Testers chat with this version and reviewers read it, for the whole campaign."
 msgstr "Les testeurs discutent avec cette version et les relecteurs la lisent, pendant toute la campagne."
-
-#. The language of a code block that names none
-#: src/components/shared/HighlightedCodeBlock.tsx
-msgid "text"
-msgstr "texte"
 
 #: src/components/shared/ColumnFilters.tsx
 msgid "Text the column holds"
@@ -3584,10 +3566,6 @@ msgstr "Quand vous avez fini de tester, donnez une note d'ensemble à l'agent. C
 msgid "Where each record stands in each run, with how many of its compared fields match."
 msgstr "L'état de chaque enregistrement dans chaque exécution, avec le nombre de ses champs comparés qui sont identiques."
 
-#: src/components/shared/HighlightedCodeBlock.tsx
-msgid "Wrap long lines"
-msgstr "Renvoyer les longues lignes à la ligne"
-
 #: src/features/campaigns/components/InviteParticipantsForm.tsx
 msgid "Write 1 to {maxEmails} valid email addresses."
 msgstr "Écrivez de 1 à {maxEmails} adresses e-mail valides."
@@ -3608,10 +3586,8 @@ msgstr "Écrivez la question."
 msgid "Write two options at least."
 msgstr "Écrivez au moins deux options."
 
-#. A field an agent filled in with true
 #. An answer to: Did the agent address your question?
 #: src/features/campaigns/campaign-defaults.ts
-#: src/lib/field-text.ts
 msgid "Yes"
 msgstr "Oui"
 
