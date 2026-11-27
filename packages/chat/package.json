@@ -6,7 +6,9 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:components": "check-component-files",
+    "check": "npm run typecheck && biome check . && npm run check:components && npm run test"
   },
   "types": "./src/index.ts",
   "exports": {
@@ -51,6 +53,7 @@
   },
   "devDependencies": {
     "@caseai-connect/api-client": "*",
+    "@caseai-connect/frontend-config": "*",
     "@caseai-connect/schema-route": "*",
     "@lingui/babel-plugin-lingui-macro": "^6.10.0",
     "@lingui/core": "^6.10.0",

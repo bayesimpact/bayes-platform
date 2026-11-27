@@ -60,10 +60,8 @@ jobs:
           fi
           # Evaluation's checks run when Evaluation, its contracts, the chat's contracts and code, the MCP App host, the permissions, the schema
           # routes, the sign-in, the API client, the frontend config, the frontend lib or the shadcn
-          # components it shares or the dependencies changed,
-          # and when the Desk's chat changed: Evaluation's chat is a copy of it, which
-          # check:desk-parity compares.
-          if echo "$CHANGED" | grep -qE '^(apps/eval/|packages/eval-contracts/|packages/permissions/|packages/schema-route/|packages/chat-contracts/|packages/chat/|packages/mcp-app-host/|packages/sign-in/|packages/api-client/|packages/frontend-config/|packages/frontend-lib/|packages/app-ui/|apps/desk/src/features/conversation/|apps/desk/src/components/shared/(Markdown|HighlightedCodeBlock|InlineCode)\.tsx$|package\.json$|package-lock\.json$)'; then
+          # components it shares or the dependencies changed.
+          if echo "$CHANGED" | grep -qE '^(apps/eval/|packages/eval-contracts/|packages/permissions/|packages/schema-route/|packages/chat-contracts/|packages/chat/|packages/mcp-app-host/|packages/sign-in/|packages/api-client/|packages/frontend-config/|packages/frontend-lib/|packages/app-ui/|package\.json$|package-lock\.json$)'; then
             echo "eval-tests=true" >> "$GITHUB_OUTPUT"
           else
             echo "eval-tests=false" >> "$GITHUB_OUTPUT"
@@ -251,12 +249,16 @@ jobs:
       # The shadcn components and the compositions the Desk and Evaluation share.
       - name: Run app-ui tests
         if: needs.changes.outputs.desk-tests == 'true'
-        run: npm run test --workspace=@caseai-connect/app-ui
+        run: |
+          npm run check:components --workspace=@caseai-connect/app-ui
+          npm run test --workspace=@caseai-connect/app-ui
 
       # The chat's logic and hooks the Desk and Evaluation share.
       - name: Run chat tests
         if: needs.changes.outputs.desk-tests == 'true'
-        run: npm run test --workspace=@caseai-connect/chat
+        run: |
+          npm run check:components --workspace=@caseai-connect/chat
+          npm run test --workspace=@caseai-connect/chat
 
       - name: Build the Desk
         if: needs.changes.outputs.desk-tests == 'true'
@@ -268,7 +270,7 @@ jobs:
     steps:
       - name: Skip, nothing Evaluation's checks exercise changed
         if: needs.changes.outputs.eval-tests == 'false'
-        run: echo "Skipping Evaluation's checks, no change under apps/eval, packages/eval-contracts, packages/permissions, packages/schema-route, packages/chat-contracts, packages/chat, packages/mcp-app-host, packages/sign-in, packages/api-client, packages/frontend-config, packages/frontend-lib, packages/app-ui, the Desk's chat, package.json or package-lock.json"
+        run: echo "Skipping Evaluation's checks, no change under apps/eval, packages/eval-contracts, packages/permissions, packages/schema-route, packages/chat-contracts, packages/chat, packages/mcp-app-host, packages/sign-in, packages/api-client, packages/frontend-config, packages/frontend-lib, packages/app-ui, package.json or package-lock.json"
 
       - name: Checkout code
         if: needs.changes.outputs.eval-tests == 'true'
@@ -289,10 +291,6 @@ jobs:
         run: npm ci
 
       # The typecheck, Biome and check:boundaries run in ci-checks, through turbo.
-      - name: Check that the chat stays the Desk's
-        if: needs.changes.outputs.eval-tests == 'true'
-        run: npm run check:desk-parity --workspace=@caseai-connect/eval
-
       - name: Check the component files
         if: needs.changes.outputs.eval-tests == 'true'
         run: npm run check:components --workspace=@caseai-connect/eval
