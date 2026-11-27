@@ -1,8 +1,8 @@
+import { useChat } from "@caseai-connect/chat"
 import { useSpeechRecognition } from "@caseai-connect/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { useRef } from "react"
 import { toast } from "sonner"
-import { activeLocaleOf, SPEECH_LANGUAGES } from "@/app/i18n"
 
 type UseDictationOptions = {
   content: string
@@ -15,13 +15,13 @@ type UseDictationOptions = {
  */
 export function useDictation({ content, onContentChange }: UseDictationOptions) {
   const { t, i18n } = useLingui()
-  const locale = activeLocaleOf(i18n.locale)
+  const chat = useChat()
   // What the box held when the dictation started, which the spoken words follow.
   const prefixRef = useRef("")
   // Stopped by the person or a sent message: a late word must not write the box again.
   const isActiveRef = useRef(false)
   const recognition = useSpeechRecognition({
-    language: SPEECH_LANGUAGES[locale],
+    language: chat.speechLanguageOf(i18n.locale),
     onTranscript: (transcript) => {
       if (!isActiveRef.current || transcript === "") return
       onContentChange(`${prefixRef.current}${transcript}`)
@@ -29,7 +29,7 @@ export function useDictation({ content, onContentChange }: UseDictationOptions) 
     onFailure: (failure) =>
       toast.error(
         failure === "notAllowed"
-          ? t`Evaluation may not use your microphone. Allow it in your browser, then try again.`
+          ? t(chat.texts.microphoneRefused)
           : t`The dictation stopped. Try again.`,
       ),
   })

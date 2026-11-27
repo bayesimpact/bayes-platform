@@ -1,5 +1,5 @@
-import type { ChatMessage, ReplyFailure } from "@caseai-connect/chat"
-import { Trans } from "@lingui/react/macro"
+import { type ChatMessage, type ReplyFailure, useChat } from "@caseai-connect/chat"
+import { Trans, useLingui } from "@lingui/react/macro"
 import { CircleAlertIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
@@ -7,13 +7,15 @@ export type ReplyErrorProps = {
   message: ChatMessage
 }
 
-/** A reply that failed: the server's reason when it gave one, else the Desk's. */
+/** A reply that failed: the server's reason when it gave one, else the app's. */
 export function ReplyError({ message }: ReplyErrorProps) {
+  const { texts } = useChat()
+  const { t } = useLingui()
   const failureReasons: Record<ReplyFailure, ReactNode> = {
     upload: <Trans>The file could not be uploaded. Try again.</Trans>,
     ended: <Trans>The reply stopped before it finished.</Trans>,
-    unreachable: <Trans>The Desk could not reach the agent. Check your connection.</Trans>,
-    contract: <Trans>A new version of the Desk is available. Reload the page.</Trans>,
+    unreachable: t(texts.agentUnreachable),
+    contract: t(texts.newVersion),
   }
   return (
     <div

@@ -290,7 +290,7 @@ msgstr "Zbiór danych zawiera wiersze, które ewaluacja przekazuje agentowi. Jeg
 msgid "A new version of Evaluation is available"
 msgstr "Dostępna jest nowa wersja aplikacji Ewaluacja"
 
-#: src/features/conversation/components/ReplyError.tsx
+#: src/features/conversation/chat.ts
 msgid "A new version of Evaluation is available. Reload the page."
 msgstr "Dostępna jest nowa wersja aplikacji Ewaluacja. Odśwież stronę."
 
@@ -1111,11 +1111,11 @@ msgstr "Oceń odpowiedzi agenta i podziel się opinią."
 msgid "Evaluation"
 msgstr "Ewaluacja"
 
-#: src/features/conversation/components/ReplyError.tsx
+#: src/features/conversation/chat.ts
 msgid "Evaluation could not reach the agent. Check your connection."
 msgstr "Aplikacja Ewaluacja nie mogła połączyć się z agentem. Sprawdź połączenie."
 
-#: src/features/conversation/hooks/use-dictation.ts
+#: src/features/conversation/chat.ts
 msgid "Evaluation may not use your microphone. Allow it in your browser, then try again."
 msgstr "Aplikacja Ewaluacja nie ma dostępu do Twojego mikrofonu. Zezwól na dostęp w przeglądarce, a następnie spróbuj ponownie."
 

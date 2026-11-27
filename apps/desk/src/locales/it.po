@@ -125,7 +125,7 @@ msgstr "Un file CSV deve avere una prima riga con i nomi delle colonne. Aggiungi
 msgid "A new version of the Desk is available"
 msgstr "È disponibile una nuova versione del Desk"
 
-#: src/features/conversation/components/ReplyError.tsx
+#: src/features/conversation/chat.ts
 msgid "A new version of the Desk is available. Reload the page."
 msgstr "È disponibile una nuova versione del Desk. Ricarica la pagina."
 
@@ -1166,11 +1166,11 @@ msgstr "Impossibile eliminare la conversazione. Riprova."
 msgid "The conversation could not start. Try again."
 msgstr "Impossibile avviare la conversazione. Riprova."
 
-#: src/features/conversation/components/ReplyError.tsx
+#: src/features/conversation/chat.ts
 msgid "The Desk could not reach the agent. Check your connection."
 msgstr "Il Desk non è riuscito a raggiungere l'agente. Controlla la connessione."
 
-#: src/features/conversation/hooks/use-dictation.ts
+#: src/features/conversation/chat.ts
 msgid "The Desk may not use your microphone. Allow it in your browser, then try again."
 msgstr "Il Desk non può usare il tuo microfono. Autorizzalo nel browser, poi riprova."
 

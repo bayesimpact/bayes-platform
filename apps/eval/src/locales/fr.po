@@ -290,7 +290,7 @@ msgstr "Un jeu de données contient les lignes qu'une évaluation donne à l'age
 msgid "A new version of Evaluation is available"
 msgstr "Une nouvelle version d'Evaluation est disponible"
 
-#: src/features/conversation/components/ReplyError.tsx
+#: src/features/conversation/chat.ts
 msgid "A new version of Evaluation is available. Reload the page."
 msgstr "Une nouvelle version de l'Évaluation est disponible. Rechargez la page."
 
@@ -1111,11 +1111,11 @@ msgstr "Évaluez les réponses de l'agent et partagez votre retour."
 msgid "Evaluation"
 msgstr "Évaluation"
 
-#: src/features/conversation/components/ReplyError.tsx
+#: src/features/conversation/chat.ts
 msgid "Evaluation could not reach the agent. Check your connection."
 msgstr "L'Évaluation n'a pas pu joindre l'agent. Vérifiez votre connexion."
 
-#: src/features/conversation/hooks/use-dictation.ts
+#: src/features/conversation/chat.ts
 msgid "Evaluation may not use your microphone. Allow it in your browser, then try again."
 msgstr "L'Évaluation n'a pas le droit d'utiliser votre micro. Autorisez-le dans votre navigateur, puis réessayez."
 

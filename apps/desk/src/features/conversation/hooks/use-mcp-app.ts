@@ -1,11 +1,7 @@
-import type { ChatMcpApp } from "@caseai-connect/chat"
+import { type ChatMcpApp, useChat } from "@caseai-connect/chat"
 import { type McpAppCsp, type McpAppMount, mountMcpApp } from "@caseai-connect/mcp-app-host"
 import { useLingui } from "@lingui/react/macro"
 import { type RefObject, useEffect, useEffectEvent, useRef, useState } from "react"
-import { appConfig } from "@/app/config"
-
-/** How the Desk names itself to an app, at the handshake. */
-const HOST_INFO = { name: "caseai-connect-desk", version: "1.0.0" }
 
 export type McpAppStatus = "loading" | "ready" | "failed"
 
@@ -34,6 +30,7 @@ export function useMcpApp(
   frameRef: RefObject<HTMLIFrameElement | null>,
   { app, html, csp, mcpServerId, onMessage, onFailed }: UseMcpAppOptions,
 ): McpAppStatus {
+  const chat = useChat()
   const [status, setStatus] = useState<McpAppStatus>("loading")
   const { i18n } = useLingui()
   const { locale } = i18n
@@ -53,8 +50,8 @@ export function useMcpApp(
     const mounted = mountMcpApp(frame, {
       html,
       csp,
-      sandbox: { template: appConfig.mcpAppSandboxOrigin, key: mcpServerId },
-      hostInfo: HOST_INFO,
+      sandbox: { template: chat.mcpAppSandboxOrigin(), key: mcpServerId },
+      hostInfo: chat.host,
       locale: readLocale(),
       getToolData: () => readToolData(),
       onMessage: (text) => handleMessage(text),
@@ -71,7 +68,7 @@ export function useMcpApp(
       if (mountRef.current === mounted) mountRef.current = null
       mounted.unmount()
     }
-  }, [frameRef, html, csp, mcpServerId])
+  }, [frameRef, html, csp, mcpServerId, chat.host, chat.mcpAppSandboxOrigin])
 
   // The language lives in React, the app in its frame: an effect tells the app of a new one.
   useEffect(() => {

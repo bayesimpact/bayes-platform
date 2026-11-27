@@ -290,7 +290,7 @@ msgstr "Un conjunto de datos contiene las filas que una evaluación da al agente
 msgid "A new version of Evaluation is available"
 msgstr "Hay una nueva versión de Evaluación disponible"
 
-#: src/features/conversation/components/ReplyError.tsx
+#: src/features/conversation/chat.ts
 msgid "A new version of Evaluation is available. Reload the page."
 msgstr "Hay una nueva versión de Evaluación disponible. Recargue la página."
 
@@ -1111,11 +1111,11 @@ msgstr "Evalúe las respuestas del agente y comparta su opinión."
 msgid "Evaluation"
 msgstr "Evaluación"
 
-#: src/features/conversation/components/ReplyError.tsx
+#: src/features/conversation/chat.ts
 msgid "Evaluation could not reach the agent. Check your connection."
 msgstr "Evaluación no pudo conectar con el agente. Compruebe su conexión."
 
-#: src/features/conversation/hooks/use-dictation.ts
+#: src/features/conversation/chat.ts
 msgid "Evaluation may not use your microphone. Allow it in your browser, then try again."
 msgstr "Evaluación no tiene permiso para usar su micrófono. Autorícelo en su navegador e inténtelo de nuevo."
 

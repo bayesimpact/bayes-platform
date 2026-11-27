@@ -1,10 +1,11 @@
-import type { ChatMcpApp } from "@caseai-connect/chat"
+import { type ChatMcpApp, ChatProvider } from "@caseai-connect/chat"
 import type { McpAppMountOptions } from "@caseai-connect/mcp-app-host"
 import { I18nProvider } from "@lingui/react"
 import { act, renderHook, waitFor } from "@testing-library/react"
 import type { ReactNode } from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { activateLocale, i18n } from "@/app/i18n"
+import { chat } from "../chat"
 import { useMcpApp } from "./use-mcp-app"
 
 /** What the Desk asked the shared host to run, and what it told the running apps since. */
@@ -40,7 +41,9 @@ const app = (overrides: Partial<ChatMcpApp> = {}): ChatMcpApp => ({
 })
 
 const withI18n = ({ children }: { children: ReactNode }) => (
-  <I18nProvider i18n={i18n}>{children}</I18nProvider>
+  <I18nProvider i18n={i18n}>
+    <ChatProvider chat={chat}>{children}</ChatProvider>
+  </I18nProvider>
 )
 
 function renderCard(options: Partial<Parameters<typeof useMcpApp>[1]> = {}) {

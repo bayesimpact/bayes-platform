@@ -290,7 +290,7 @@ msgstr "A dataset holds the rows an evaluation gives the agent. Its records come
 msgid "A new version of Evaluation is available"
 msgstr "A new version of Evaluation is available"
 
-#: src/features/conversation/components/ReplyError.tsx
+#: src/features/conversation/chat.ts
 msgid "A new version of Evaluation is available. Reload the page."
 msgstr "A new version of Evaluation is available. Reload the page."
 
@@ -1111,11 +1111,11 @@ msgstr "Evaluate the agent's answers and share your feedback."
 msgid "Evaluation"
 msgstr "Evaluation"
 
-#: src/features/conversation/components/ReplyError.tsx
+#: src/features/conversation/chat.ts
 msgid "Evaluation could not reach the agent. Check your connection."
 msgstr "Evaluation could not reach the agent. Check your connection."
 
-#: src/features/conversation/hooks/use-dictation.ts
+#: src/features/conversation/chat.ts
 msgid "Evaluation may not use your microphone. Allow it in your browser, then try again."
 msgstr "Evaluation may not use your microphone. Allow it in your browser, then try again."
 
