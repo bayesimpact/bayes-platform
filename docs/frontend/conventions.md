@@ -86,8 +86,8 @@ apps/<app>/
                             `agent-params.ts`
     locales/                en.po (source), one catalog per other language
     stories/                stories of the whole app, one per state of its mocked world
-    styles/global.css       Tailwind, the shared stylesheet of `packages/app-ui`, then the
-                            app's own rules
+    styles/global.css       Tailwind, the shared stylesheet of `packages/app-ui`, the chat's
+                            (`packages/chat`), then the app's own rules
     test/                   setup, MSW handlers, fixture factories, render helpers
 ```
 
@@ -282,10 +282,11 @@ or editing the boundaries' configuration.
   [composition](https://base-ui.com/react/handbook/composition.md).
 - Tailwind only: no stylesheet, CSS module or inline style beyond `src/styles/global.css`, which
   loads Tailwind, then the stylesheet of `packages/app-ui` (the stylesheets shadcn relies on and
-  the design tokens), then the app's own rules. The token values are the platform's
-  (`packages/ui/src/global.css`). A token the components or every app read lives in the
-  package's `globals.css`; a token only the app's own code reads, such as the chat's, lives in
-  the app's `global.css`, after the import. The `--sidebar-*` tokens derive from `--primary`
+  the design tokens), then the chat's (`@caseai-connect/chat/chat.css`: its tokens, its highlights
+  and the Tailwind sources of its folder and of Streamdown), then the app's own rules. The token
+  values are the platform's (`packages/ui/src/global.css`). A token the components or every app
+  read lives in the package's `globals.css`; a token only the app's own code reads lives in the
+  app's `global.css`, after the imports. The `--sidebar-*` tokens derive from `--primary`
   (mixed in `oklab`, which keeps its hue), so the sidebar takes each install's color from its
   `theme.css`. Conditional classes go through `cn()`, colors and
   spacing come from the tokens, with no arbitrary values.
@@ -310,7 +311,8 @@ or editing the boundaries' configuration.
   other catalog of `src/locales/` in the same change: one per language the app's
   `lingui.config.ts` lists. A language with several plural forms gets them all (Polish: `one`,
   `few`, `many` and `other`). The same command writes the catalogs of the shared packages that
-  show text (`packages/app-ui/src/locales/`), which the app's `lingui.config.ts` declares: a text
+  show text (`packages/app-ui/src/locales/` and `packages/chat/src/locales/`), which the app's
+  `lingui.config.ts` declares: a text
   of a package is translated there, once, and the app loads it with its own
   ([shared-packages.md](shared-packages.md), Limits). The catalogs record each message's file, without its line: a change
   that moves a message to another file needs an extract too. `i18n:check` (`lingui check sync` and
@@ -333,7 +335,7 @@ or editing the boundaries' configuration.
   its story, and a changed screen updates its specs and stories in the same change. They show what
   a change breaks, on purpose or not, so a change without them is not done.
 - Vitest runs two projects: `*.spec.ts` in node for pure logic (the app's sign-in wrapper,
-  schemas; the shared packages that hold logic are tested in their own folders),
+  schemas; the shared packages that hold logic or components are tested in their own folders),
   and `*.spec.tsx` in happy-dom for components and routes. A test checks what a person sees,
   queries by role and label in English, and uses `data-testid` as a last resort.
 - The network is mocked with MSW only, never by mocking TanStack Query, `fetch` or the client.
