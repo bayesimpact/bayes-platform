@@ -11,6 +11,7 @@ import type {
 } from "@caseai-connect/chat"
 import type { ConversationParamsDto } from "@caseai-connect/desk-contracts"
 import { useLingui } from "@lingui/react/macro"
+import type { ReactNode } from "react"
 import { AssistantMessageView } from "./AssistantMessageView"
 import { AttachmentChip } from "./AttachmentChip"
 import { MessageActions } from "./MessageActions"
@@ -34,6 +35,8 @@ export type ChatMessageViewProps = {
   followUpQuestions: string[]
   /** Sends a suggested question as the person's next message. */
   onFollowUpQuestion: (question: string) => void
+  /** What the app adds to a reply, between its resources and its sources. */
+  renderReplyExtras?: (message: ChatMessage) => ReactNode
   /** Whether the message is only read, as a reviewer reads a tester's session. */
   isReadOnly?: boolean
 }
@@ -51,6 +54,7 @@ export function ChatMessageView({
   taskChecks,
   followUpQuestions,
   onFollowUpQuestion,
+  renderReplyExtras,
   isReadOnly = false,
 }: ChatMessageViewProps) {
   const { t } = useLingui()
@@ -97,6 +101,7 @@ export function ChatMessageView({
       taskChecks={taskChecks}
       followUpQuestions={followUpQuestions}
       onFollowUpQuestion={onFollowUpQuestion}
+      renderReplyExtras={renderReplyExtras}
       isReadOnly={isReadOnly}
     />
   )

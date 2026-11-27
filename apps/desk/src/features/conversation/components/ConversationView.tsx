@@ -10,6 +10,7 @@ import {
 import { HeaderActions } from "@caseai-connect/app-ui/compositions/HeaderActions"
 import {
   ANNOTATION_LAYER_ATTRIBUTE,
+  type ChatMessage,
   findRetryableMessage,
   isBeingWritten,
   lastReplyFollowUpQuestions,
@@ -18,19 +19,19 @@ import {
   useConversationSend,
   withAppMessage,
 } from "@caseai-connect/chat"
-import type { ConversationParamsDto } from "@caseai-connect/desk-contracts"
+import type {
+  ConversationFormOutputDto,
+  ConversationParamsDto,
+} from "@caseai-connect/desk-contracts"
 import { useNow } from "@caseai-connect/frontend-lib"
 import { Trans } from "@lingui/react/macro"
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
 import { ArrowDownIcon, RotateCcwIcon } from "lucide-react"
-import { useId, useState } from "react"
-import { MemoryButton, MemoryPanel } from "@/features/memory"
-import { useConversationForms } from "../hooks/use-conversation-forms"
+import { type ReactNode, useId, useState } from "react"
 import { useConversationPanel } from "../hooks/use-conversation-panel"
 import { ChatMessageView } from "./ChatMessageView"
 import { CitedPassageBadges } from "./CitedPassageBadges"
 import { Composer } from "./Composer"
-import { ConversationMenu } from "./ConversationMenu"
 import { FormsButton } from "./FormsButton"
 import { FormsPanel } from "./FormsPanel"
 import { QuoteReplyPopover } from "./QuoteReplyPopover"
@@ -42,6 +43,18 @@ const CLOCK_INTERVAL_IN_MILLISECONDS = 60_000
 export type ConversationViewProps = {
   conversation: ConversationParamsDto
   agentName: string
+  /** The forms the agents filled in during the conversation, which its owner loads. */
+  forms: ConversationFormOutputDto[]
+  /** What the owner shows in the bar above the conversation, before the chat's own buttons. */
+  headerStart?: ReactNode
+  /** What the owner shows there after them. */
+  headerEnd?: ReactNode
+  /** The owner's panel beside the conversation, or `null` while it is closed. */
+  sidePanel?: ReactNode
+  /** Called when the chat opens one of its own panels: the owner then closes its own. */
+  onSidePanelDismiss?: () => void
+  /** What the owner adds to a reply, between its resources and its sources. */
+  renderReplyExtras?: (message: ChatMessage) => ReactNode
   /** Whether the project shows the sources of a reply (its `sources-tool` feature). */
   hasSourcesTool: boolean
 }
@@ -53,6 +66,12 @@ export type ConversationViewProps = {
 export function ConversationView({
   conversation,
   agentName,
+  forms,
+  headerStart,
+  headerEnd,
+  sidePanel = null,
+  onSidePanelDismiss,
+  renderReplyExtras,
   hasSourcesTool,
 }: ConversationViewProps) {
   const chat = useChat()
@@ -63,10 +82,9 @@ export function ConversationView({
   const retryableMessage = isBusy ? null : findRetryableMessage(messages, now)
   const followUpQuestions = lastReplyFollowUpQuestions(messages, isBusy)
   const lastPosition = messages.length - 1
-  const forms = useConversationForms(conversation)
   const [draft, setDraft] = useState("")
   const composerId = useId()
-  const panel = useConversationPanel()
+  const panel = useConversationPanel(sidePanel !== null)
   // The element the messages render in, where the passages they quote are found.
   const [messageLayer, setMessageLayer] = useState<HTMLElement | null>(null)
   const citedPassages = useCitedPassages(messages, messageLayer)
@@ -94,19 +112,18 @@ export function ConversationView({
   return (
     <MessageScrollerProvider autoScroll>
       <HeaderActions>
-        <MemoryButton
-          agent={conversation}
-          isOpen={panel.isMemoryOpen}
-          onToggle={() => panel.toggle("memory")}
-        />
+        {headerStart}
         {forms.length > 0 ? (
           <FormsButton
             forms={forms}
             isOpen={panel.isFormsOpen}
-            onToggle={() => panel.toggle("forms")}
+            onToggle={() => {
+              if (!panel.isFormsOpen) onSidePanelDismiss?.()
+              panel.toggleForms()
+            }}
           />
         ) : null}
-        <ConversationMenu conversation={conversation} />
+        {headerEnd}
       </HeaderActions>
       <div className="flex min-h-0 min-w-0 flex-1">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -161,7 +178,11 @@ export function ConversationView({
                               hasSourcesTool={hasSourcesTool}
                               appsHtml={appsHtml}
                               onAppMessage={handleAppMessage}
-                              onOpenResource={panel.openResource}
+                              onOpenResource={(resource) => {
+                                panel.openResource(resource)
+                                onSidePanelDismiss?.()
+                              }}
+                              renderReplyExtras={renderReplyExtras}
                               citedPassages={citedPassages}
                               taskChecks={sending.taskChecks}
                               followUpQuestions={position === lastPosition ? followUpQuestions : []}
@@ -207,7 +228,7 @@ export function ConversationView({
             />
           </div>
         </div>
-        {panel.isMemoryOpen ? <MemoryPanel agent={conversation} onClose={panel.close} /> : null}
+        {sidePanel}
         {panel.isFormsOpen && forms.length > 0 ? (
           <FormsPanel forms={forms} onClose={panel.close} />
         ) : null}

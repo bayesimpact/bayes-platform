@@ -578,6 +578,46 @@ describe("a tester's session with the agent", () => {
     await waitFor(() => expect(screen.getAllByText("Feedback given")).toHaveLength(2))
   })
 
+  it("shows one panel at a time beside the conversation: the forms and the feedback", async () => {
+    const world = buildParticipantWorld()
+    const campaignId = campaignOf(world, "Support assistant pilot").id
+    const session = required(world.testerSessions[campaignId]?.[0], "the open session")
+    world.testerSessions[campaignId] = [
+      {
+        ...session,
+        forms: [
+          {
+            agentId: session.agentId,
+            status: "in_progress",
+            state: { plan: "Pro" },
+            updatedAt: Date.now(),
+          },
+        ],
+      },
+    ]
+    server.use(...worldHandlers(world))
+    renderApp(testerSessionUrlOf(world, "Support assistant pilot", 0))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Form in progress" }))
+    expect(await screen.findByRole("complementary", { name: "What the agent noted" })).toBeVisible()
+
+    // The feedback takes the place of the forms.
+    await userEvent.click(screen.getByRole("button", { name: "End the session and give feedback" }))
+    const feedback = await screen.findByRole("complementary", { name: "How was this session?" })
+    expect(screen.queryByRole("complementary", { name: "What the agent noted" })).toBeNull()
+
+    // Closing the feedback does not bring the forms back.
+    await userEvent.click(within(feedback).getByRole("button", { name: "Close the panel" }))
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
+
+    // The forms take the place of the feedback.
+    await userEvent.click(screen.getByRole("button", { name: "End the session and give feedback" }))
+    await screen.findByRole("complementary", { name: "How was this session?" })
+    await userEvent.click(screen.getByRole("button", { name: "Form in progress" }))
+    expect(await screen.findByRole("complementary", { name: "What the agent noted" })).toBeVisible()
+    expect(screen.queryByRole("complementary", { name: "How was this session?" })).toBeNull()
+  })
+
   it("keeps a session whose feedback is given readable, with no way to end it again", async () => {
     const world = buildParticipantWorld()
     server.use(...worldHandlers(world))

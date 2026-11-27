@@ -15,9 +15,8 @@ import {
 import type { ConversationParamsDto } from "@caseai-connect/desk-contracts"
 import { toolResultText } from "@caseai-connect/mcp-app-host"
 import { Trans, useLingui } from "@lingui/react/macro"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 import { Markdown } from "@/components/shared/Markdown"
-import { MemoryProposals, savedMemoryIdsOf } from "@/features/memory"
 import { FeedbackDialog } from "./FeedbackDialog"
 import { FollowUpQuestions } from "./FollowUpQuestions"
 import { GoodReplyButton } from "./GoodReplyButton"
@@ -44,13 +43,15 @@ export type AssistantMessageViewProps = {
   followUpQuestions: string[]
   /** Sends a suggested question as the person's next message. */
   onFollowUpQuestion: (question: string) => void
+  /** What the app adds to the reply, between its resources and its sources. */
+  renderReplyExtras?: (message: ChatMessage) => ReactNode
   /** Whether the reply is only read, as a reviewer reads a tester's: no feedback, no tick. */
   isReadOnly?: boolean
 }
 
 /**
  * A reply of the agent: its steps, its text, and what came with it (MCP App cards, resources,
- * remembered facts, sources), then its actions. A reply whose app cannot render shows the tool's
+ * what the app adds, sources), then its actions. A reply whose app cannot render shows the tool's
  * text instead, when its own says nothing.
  */
 export function AssistantMessageView({
@@ -64,12 +65,12 @@ export function AssistantMessageView({
   taskChecks,
   followUpQuestions,
   onFollowUpQuestion,
+  renderReplyExtras,
   isReadOnly = false,
 }: AssistantMessageViewProps) {
   const { t } = useLingui()
   const [failedAppIds, setFailedAppIds] = useState<string[]>([])
   const isWriting = isBeingWritten(message, now)
-  const memoryIds = savedMemoryIdsOf(message.toolResults)
   const isInterrupted =
     message.status === "aborted" || (message.status === "streaming" && !isWriting)
   const text =
@@ -117,9 +118,7 @@ export function AssistantMessageView({
         {message.resources.length > 0 ? (
           <ResourceCards resources={message.resources} onOpenResource={onOpenResource} />
         ) : null}
-        {memoryIds.length > 0 ? (
-          <MemoryProposals agent={conversation} memoryIds={memoryIds} />
-        ) : null}
+        {renderReplyExtras?.(message)}
         {hasSourcesTool && message.sources.length > 0 ? (
           <SourcesList conversation={conversation} sources={message.sources} />
         ) : null}

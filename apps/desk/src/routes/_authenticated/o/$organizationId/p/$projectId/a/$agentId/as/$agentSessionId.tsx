@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { hasSourcesTool, requireAgentType } from "@/features/agents"
 import {
+  ConversationPage,
   ConversationSkeleton,
-  ConversationView,
   chat,
   loadConversation,
 } from "@/features/conversation"
@@ -27,7 +27,7 @@ function ConversationRoute() {
   const { agent } = Route.useRouteContext()
   const params = Route.useParams()
   return (
-    <ConversationView
+    <ConversationPage
       key={params.agentSessionId}
       conversation={params}
       agentName={agent.name}

@@ -1,20 +1,26 @@
 import type { OpenedResource } from "@caseai-connect/chat"
 import { useState } from "react"
 
-/** A panel a button of the header opens and closes. */
-type ToggledPanel = "memory" | "forms"
+/** The panel of the chat that shows: the forms, a resource a reply points to, or none. */
+type ChatPanel = "forms" | OpenedResource | null
 
 /**
- * The panel docked beside the conversation, as an artifact in the Claude app: the memory, the
- * forms or a resource a reply points to, one at a time, or none.
+ * The panels docked beside the conversation, as artifacts in the Claude app: the chat's (the forms,
+ * or a resource a reply points to) and the owner's, one at a time. Opening the owner's panel closes
+ * the chat's, which does not come back when the owner's closes.
  */
-export function useConversationPanel() {
-  const [openPanel, setOpenPanel] = useState<ToggledPanel | OpenedResource | null>(null)
+export function useConversationPanel(isOwnerPanelOpen: boolean) {
+  const [openPanel, setOpenPanel] = useState<ChatPanel>(null)
+  const [wasOwnerPanelOpen, setWasOwnerPanelOpen] = useState(isOwnerPanelOpen)
+  // Adjusted while rendering, as React advises for a state that follows a prop.
+  if (isOwnerPanelOpen !== wasOwnerPanelOpen) {
+    setWasOwnerPanelOpen(isOwnerPanelOpen)
+    if (isOwnerPanelOpen) setOpenPanel(null)
+  }
   return {
-    isMemoryOpen: openPanel === "memory",
     isFormsOpen: openPanel === "forms",
     openedResource: typeof openPanel === "object" ? openPanel : null,
-    toggle: (panel: ToggledPanel) => setOpenPanel((current) => (current === panel ? null : panel)),
+    toggleForms: () => setOpenPanel((current) => (current === "forms" ? null : "forms")),
     openResource: (resource: OpenedResource) => setOpenPanel(resource),
     close: () => setOpenPanel(null),
   }

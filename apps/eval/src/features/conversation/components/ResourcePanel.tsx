@@ -3,7 +3,6 @@ import { ExternalLink } from "@caseai-connect/app-ui/compositions/ExternalLink"
 import { SidePanel } from "@caseai-connect/app-ui/compositions/SidePanel"
 import { type OpenedResource, youtubeEmbedUrlOf } from "@caseai-connect/chat"
 import { Trans } from "@lingui/react/macro"
-import { cn } from "cn"
 import { ExternalLinkIcon } from "lucide-react"
 
 export type ResourcePanelProps = {
@@ -26,7 +25,7 @@ export function ResourcePanel({ resource, onClose }: ResourcePanelProps) {
         <ExternalLink
           href={resource.url}
           hasIcon={false}
-          className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+          className={buttonVariants({ variant: "outline", size: "sm" })}
         >
           <ExternalLinkIcon data-icon="inline-start" aria-hidden />
           {resource.kind === "video" ? (

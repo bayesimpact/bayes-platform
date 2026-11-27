@@ -62,7 +62,7 @@ export function ResourcePanel({ resource, onClose }: ResourcePanelProps) {
               src={resource.url}
               title={title}
               className="min-h-96 w-full flex-1 rounded-lg border bg-background"
-              // The page runs as on its own site, apart from the Desk, and opens no window.
+              // The page runs as on its own site, apart from the app, and opens no window.
               sandbox="allow-scripts allow-same-origin allow-forms"
               referrerPolicy="no-referrer"
             />

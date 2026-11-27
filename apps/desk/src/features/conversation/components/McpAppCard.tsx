@@ -18,7 +18,7 @@ export type McpAppCardProps = {
 }
 
 /**
- * The interactive card of an MCP App, sandboxed away from the Desk. A placeholder covers it until
+ * The interactive card of an MCP App, sandboxed away from the app. A placeholder covers it until
  * the app is ready; the frame keeps its width meanwhile, so the app measures a real one.
  */
 export function McpAppCard({ app, html, csp, mcpServerId, onMessage, onFailed }: McpAppCardProps) {

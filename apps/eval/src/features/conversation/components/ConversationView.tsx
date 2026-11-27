@@ -10,6 +10,7 @@ import {
 import { HeaderActions } from "@caseai-connect/app-ui/compositions/HeaderActions"
 import {
   ANNOTATION_LAYER_ATTRIBUTE,
+  type ChatMessage,
   findRetryableMessage,
   isBeingWritten,
   lastReplyFollowUpQuestions,
@@ -44,15 +45,16 @@ export type ConversationViewProps = {
   agentName: string
   /** The forms the agents filled in during the conversation, which its owner loads. */
   forms: ConversationFormOutputDto[]
-  /** What the bar above the conversation shows before its own buttons, such as a way to end it. */
-  headerActions?: ReactNode
-  /**
-   * A panel of the owner docked beside the conversation, such as the feedback that ends it. While
-   * it shows, it takes the place of the conversation's own panels.
-   */
+  /** What the owner shows in the bar above the conversation, before the chat's own buttons. */
+  headerStart?: ReactNode
+  /** What the owner shows there after them. */
+  headerEnd?: ReactNode
+  /** The owner's panel beside the conversation, or `null` while it is closed. */
   sidePanel?: ReactNode
-  /** Called when the conversation opens one of its own panels: the owner then closes its own. */
+  /** Called when the chat opens one of its own panels: the owner then closes its own. */
   onSidePanelDismiss?: () => void
+  /** What the owner adds to a reply, between its resources and its sources. */
+  renderReplyExtras?: (message: ChatMessage) => ReactNode
   /** Whether the project shows the sources of a reply (its `sources-tool` feature). */
   hasSourcesTool: boolean
 }
@@ -65,9 +67,11 @@ export function ConversationView({
   conversation,
   agentName,
   forms,
-  headerActions,
+  headerStart,
+  headerEnd,
   sidePanel = null,
   onSidePanelDismiss,
+  renderReplyExtras,
   hasSourcesTool,
 }: ConversationViewProps) {
   const chat = useChat()
@@ -80,7 +84,7 @@ export function ConversationView({
   const lastPosition = messages.length - 1
   const [draft, setDraft] = useState("")
   const composerId = useId()
-  const panel = useConversationPanel()
+  const panel = useConversationPanel(sidePanel !== null)
   // The element the messages render in, where the passages they quote are found.
   const [messageLayer, setMessageLayer] = useState<HTMLElement | null>(null)
   const citedPassages = useCitedPassages(messages, messageLayer)
@@ -108,18 +112,18 @@ export function ConversationView({
   return (
     <MessageScrollerProvider autoScroll>
       <HeaderActions>
-        {headerActions}
+        {headerStart}
         {forms.length > 0 ? (
           <FormsButton
             forms={forms}
-            isOpen={panel.isFormsOpen && sidePanel === null}
+            isOpen={panel.isFormsOpen}
             onToggle={() => {
-              // With the owner's panel in the way, the button shows the forms in its place.
-              if (sidePanel === null || !panel.isFormsOpen) panel.toggle("forms")
-              onSidePanelDismiss?.()
+              if (!panel.isFormsOpen) onSidePanelDismiss?.()
+              panel.toggleForms()
             }}
           />
         ) : null}
+        {headerEnd}
       </HeaderActions>
       <div className="flex min-h-0 min-w-0 flex-1">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -178,6 +182,7 @@ export function ConversationView({
                                 panel.openResource(resource)
                                 onSidePanelDismiss?.()
                               }}
+                              renderReplyExtras={renderReplyExtras}
                               citedPassages={citedPassages}
                               taskChecks={sending.taskChecks}
                               followUpQuestions={position === lastPosition ? followUpQuestions : []}
@@ -224,10 +229,10 @@ export function ConversationView({
           </div>
         </div>
         {sidePanel}
-        {sidePanel === null && panel.isFormsOpen && forms.length > 0 ? (
+        {panel.isFormsOpen && forms.length > 0 ? (
           <FormsPanel forms={forms} onClose={panel.close} />
         ) : null}
-        {sidePanel === null && panel.openedResource ? (
+        {panel.openedResource ? (
           <ResourcePanel
             key={panel.openedResource.url}
             resource={panel.openedResource}

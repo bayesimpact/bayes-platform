@@ -62,7 +62,7 @@ export function TesterSessionPage({ sessionParams }: TesterSessionPageProps) {
         // tester cannot read: a reply that carries sources shows them.
         hasSourcesTool
         forms={session?.forms ?? []}
-        headerActions={
+        headerStart={
           canGiveFeedback ? (
             <Button
               size="sm"

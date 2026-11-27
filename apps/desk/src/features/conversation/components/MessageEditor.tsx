@@ -24,7 +24,7 @@ export type MessageEditorProps = {
 /**
  * The text field of the message box, as in the Claude app: a passage between backticks becomes a
  * chip as soon as its second backtick is typed or pasted, and leaves as that same text. The
- * editor lives outside React; the message stays a string for the rest of the Desk.
+ * editor lives outside React; the message stays a string for the rest of the app.
  */
 export function MessageEditor({
   id,
