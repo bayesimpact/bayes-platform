@@ -1,9 +1,9 @@
+import { ConversationView } from "@caseai-connect/chat"
 import type { ConversationParamsDto } from "@caseai-connect/desk-contracts"
 import { useState } from "react"
 import { MemoryButton, MemoryPanel, MemoryProposals, savedMemoryIdsOf } from "@/features/memory"
 import { useConversationForms } from "../hooks/use-conversation-forms"
 import { ConversationMenu } from "./ConversationMenu"
-import { ConversationView } from "./ConversationView"
 
 export type ConversationPageProps = {
   conversation: ConversationParamsDto

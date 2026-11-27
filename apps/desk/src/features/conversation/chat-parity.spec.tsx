@@ -1,10 +1,14 @@
-import { toChatMessages, useCitedPassages, useTaskChecks } from "@caseai-connect/chat"
+import {
+  ChatMessageView,
+  toChatMessages,
+  useCitedPassages,
+  useTaskChecks,
+} from "@caseai-connect/chat"
 import { TOOL_NAMES } from "@caseai-connect/desk-contracts"
 import { prettyDOM, screen } from "@testing-library/react"
 import { useState } from "react"
 import { describe, expect, it } from "vitest"
 import { randomConversationParams, renderWithQueryClient } from "@/test/render-with-query-client"
-import { ChatMessageView } from "./components/ChatMessageView"
 
 /**
  * The same conversation renders the same in the Desk and in Evaluation, whose chat is a copy of

@@ -1,5 +1,6 @@
 import {
   type AppsHtml,
+  ChatMessageView,
   toChatMessages,
   useCitedPassages,
   useTaskChecks,
@@ -10,7 +11,6 @@ import type {
 } from "@caseai-connect/eval-contracts"
 import { RELATIVE_TIME_INTERVAL_IN_MILLISECONDS, useNow } from "@caseai-connect/frontend-lib"
 import { useState } from "react"
-import { ChatMessageView } from "./ChatMessageView"
 
 export type ReadOnlyConversationProps = {
   /** The conversation the messages belong to, which the documents of their sources belong to. */

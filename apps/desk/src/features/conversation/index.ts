@@ -1,6 +1,6 @@
+export { ConversationSkeleton } from "@caseai-connect/chat"
 export { chat } from "./chat"
 export { ConversationPage } from "./components/ConversationPage"
-export { ConversationSkeleton } from "./components/ConversationSkeleton"
 export { ConversationTitle } from "./components/ConversationTitle"
 export { NewConversation } from "./components/NewConversation"
 export { loadConversation } from "./load-conversation"

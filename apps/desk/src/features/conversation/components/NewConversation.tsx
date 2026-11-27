@@ -1,11 +1,10 @@
 import { Message, MessageContent } from "@caseai-connect/app-ui/components/message"
-import { Markdown } from "@caseai-connect/chat"
+import { Composer, Markdown } from "@caseai-connect/chat"
 import type { AgentParamsDto } from "@caseai-connect/desk-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useState } from "react"
 import { toast } from "sonner"
 import { useStartConversation } from "../api/mutations"
-import { Composer } from "./Composer"
 
 export type NewConversationProps = {
   agent: AgentParamsDto
