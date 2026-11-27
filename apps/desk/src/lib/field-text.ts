@@ -2,7 +2,7 @@ import type { I18n } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 
 /**
- * A field's key as words, since the Desk does not show the agent's schema to the person:
+ * A field's key as words, since the app does not show the agent's schema to the person:
  * `numberOfParagraphs`, `number_of_paragraphs` and `number-of-paragraphs` read "Number of
  * paragraphs".
  */

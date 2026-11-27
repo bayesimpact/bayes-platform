@@ -3,7 +3,7 @@ import type { CSSProperties } from "react"
 import { createHighlighterCore, type GrammarState, type HighlighterCore } from "shiki/core"
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript"
 
-/** The languages the Desk highlights, each loaded the first time a code block uses it. */
+/** The languages the app highlights, each loaded the first time a code block uses it. */
 const LANGUAGES = {
   bash: () => import("shiki/langs/shellscript.mjs"),
   css: () => import("shiki/langs/css.mjs"),
@@ -56,7 +56,7 @@ function languageOf(language: string): Language | "ansi" | null {
 }
 
 /**
- * Loads a language and returns a highlighter for it, or `null` for a language the Desk does not
+ * Loads a language and returns a highlighter for it, or `null` for a language the app does not
  * highlight. Its `highlight` returns one React node per line, and the grammar state after the
  * last line, which a later call takes to go on where the code left off.
  */
