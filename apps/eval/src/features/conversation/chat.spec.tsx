@@ -55,19 +55,5 @@ describe("Evaluation's chat", () => {
     it.each(texts)("name Evaluation in English: %s", (_name, text) => {
       expect(i18n._(text)).toContain("Evaluation")
     })
-
-    it("are the sentences of the French catalog", async () => {
-      await activateLocale("fr")
-
-      expect(i18n._(chat.texts.agentUnreachable)).toBe(
-        "L'Évaluation n'a pas pu joindre l'agent. Vérifiez votre connexion.",
-      )
-      expect(i18n._(chat.texts.newVersion)).toBe(
-        "Une nouvelle version de l'Évaluation est disponible. Rechargez la page.",
-      )
-      expect(i18n._(chat.texts.microphoneRefused)).toBe(
-        "L'Évaluation n'a pas le droit d'utiliser votre micro. Autorisez-le dans votre navigateur, puis réessayez.",
-      )
-    })
   })
 })

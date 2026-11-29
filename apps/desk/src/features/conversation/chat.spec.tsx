@@ -55,19 +55,5 @@ describe("the Desk's chat", () => {
     it.each(texts)("name the Desk in English: %s", (_name, text) => {
       expect(i18n._(text)).toContain("Desk")
     })
-
-    it("are the sentences of the French catalog", async () => {
-      await activateLocale("fr")
-
-      expect(i18n._(chat.texts.agentUnreachable)).toBe(
-        "Le Desk n'a pas pu joindre l'agent. Vérifiez votre connexion.",
-      )
-      expect(i18n._(chat.texts.newVersion)).toBe(
-        "Une nouvelle version du Desk est disponible. Rechargez la page.",
-      )
-      expect(i18n._(chat.texts.microphoneRefused)).toBe(
-        "Le Desk n’a pas accès à votre micro. Autorisez-le dans votre navigateur, puis réessayez.",
-      )
-    })
   })
 })

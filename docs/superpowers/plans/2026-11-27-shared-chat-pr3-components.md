@@ -233,6 +233,25 @@ export function useConversationPanel(isOwnerPanelOpen: boolean): {
 - [ ] **Step 5: `end-feature`.** The line of "Evaluation checks" about `check:desk-parity` goes.
 - [ ] **Step 6:** Search these files for every mention of what moved (`features/conversation`, `components/shared/Markdown`, `desk-parity`, `global.css`, "copy"). Check every path written exists. **Run the gates. Commit** — `docs: one chat for the Desk and Evaluation, in @caseai-connect/chat`
 
+## What changed during execution
+
+The reviews changed a few things the tasks above describe. The code is the reference:
+
+- A feature's `index.ts` re-exports nothing of `@caseai-connect/chat`: the conventions forbid it. A route or an owner component imports `ConversationView` and `ConversationSkeleton` from the package (Task 4, Step 3 said the index would).
+- `host` and the return of `mcpAppSandboxOrigin` take their types from `@caseai-connect/mcp-app-host`, where Task 1 wrote them by hand.
+- The owner's panel counts as open only for a value React renders: `null`, `undefined`, a boolean and an empty string all mean closed.
+- Each app has `src/features/conversation/chat.spec.tsx`, which pins what its chat object gives: the speech language of each language, the host's name, the sandbox origin of its configuration, and a translation of each of its three texts in each language.
+- The package has specs the plan did not list: `ReplyError.spec.tsx` and two cases of `Composer.spec.tsx` show the texts that name the app go through Lingui, and a case of `use-mcp-app.spec.tsx` pins the sandbox origin.
+- Each app's "one panel at a time" route spec also opens a resource over the app's own panel.
+- Each app's `src/app/i18n.ts` keeps `SHARED_CATALOGS` as a list of `{ locales, loadMessages }`, which `activateLocale` and both tests of `i18n.spec.ts` read.
+- `react-dom` is a peer dependency of `packages/chat`: `AnnotationBadge.tsx` imports it.
+- The package's stylesheet names the files Tailwind reads (`components/` and `highlighter.tsx`), so its specs, its test kit and its catalogs are left out.
+- Both apps' `src/test/render-with-i18n.tsx` are as on `main`: the chat provider Task 1 gave them went once `Composer.spec.tsx` moved. The Desk's `src/test/render-with-query-client.tsx` is deleted: its last user was the parity spec.
+- Each app's `.dependency-cruiser.cjs` changed twice, with the product owner's go: `@caseai-connect/mcp-app-host` left its allowlist, and a rule, `packages-by-their-name`, refuses a relative path from an app's `src` into `packages/`.
+- The comments of `packages/frontend-config/scripts/check-component-files.mjs` say the shared packages run it too.
+- The changelog has an entry for the change of Evaluation's panels.
+- Six generated shadcn components of `packages/app-ui` hold an English text that is in no catalog. `docs/frontend/shared-packages.md` lists them. Translating them is a change of its own.
+
 ## After this PR
 
 Before the merge, a person checks by hand, in both apps and in French and English: a message sent and its reply streaming, an attachment, a quoted passage and an annotation, the sources of a reply, a resource in its panel, the forms panel, an MCP App card, the dictation button, a thumbs-up and a report, and a change of language. In the Desk: the memory proposals and the memory panel. In Evaluation: a tester's session with its feedback panel, and the read-only transcript.

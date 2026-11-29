@@ -3,8 +3,10 @@
    Tailwind and the stylesheet of @caseai-connect/app-ui. */
 /* Streamdown styles the Markdown it renders with Tailwind classes, which Tailwind finds here. */
 @source "../../../../node_modules/streamdown/dist/*.js";
-/* The classes of the package's own components. */
-@source "../";
+/* The classes of the package's own components, and of the code the highlighter colors. The specs,
+   the test kit and the catalogs are left out. */
+@source "../components";
+@source "../highlighter.tsx";
 
 /* The tokens of the chat, which only the chat reads: the sizes of its text, and the highlighter
    yellow of its annotations and quoted passages. The shared tokens are those of app-ui. */
