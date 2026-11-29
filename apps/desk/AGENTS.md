@@ -149,9 +149,11 @@ the conventions as they stand. When a rule changes, its reference file changes i
   `HeaderActionsContext`.
 - Shared compositions, in `src/components/shared/`: `DataTable` for every table,
   `RunStateIcon` for where a run stands, `NewReleaseBanner` for a new release. Code and JSON show
-  in the `HighlightedCodeBlock` of `@caseai-connect/chat`. The compositions that know no feature
-  (`SidePanel`, `ResizeHandle`, `HeaderActions`, `CopyButton`, `RelativeTime`, `ExternalLink`) come
-  from `@caseai-connect/app-ui/compositions/<Name>`. Shared hooks sit in `src/hooks/`
+  in the `HighlightedCodeBlock` of `@caseai-connect/chat`. The Markdown, the code block and the
+  field texts (`fieldLabelOf`, `fieldTextOf`) that the extraction uses come from that package too.
+  The compositions that know no feature (`SidePanel`, `ResizeHandle`, `HeaderActions`,
+  `CopyButton`, `RelativeTime`, `ExternalLink`) come from
+  `@caseai-connect/app-ui/compositions/<Name>`. Shared hooks sit in `src/hooks/`
   (`useAbortOnUnmount`, `useIsNewReleaseOut`, `useReloadWhenSafe`), and shared logic in
   `src/lib/`: `not-found.ts`, `agent-params.ts`, `run-state.ts`, `is-record.ts`, `app-update.ts`.
   The hooks and helpers the Desk shares with Evaluation come from

@@ -1,4 +1,5 @@
 import { Button } from "@caseai-connect/app-ui/components/button"
+import { ConversationView } from "@caseai-connect/chat"
 import type { CampaignSessionParamsDto } from "@caseai-connect/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
@@ -8,7 +9,6 @@ import { useState } from "react"
 import { BackLink } from "@/components/shared/BackLink"
 import { HeaderBack } from "@/components/shared/HeaderBack"
 import { useCampaignContext } from "@/features/campaign-context"
-import { ConversationView } from "@/features/conversation"
 import { testerSessionsQueryOptions } from "../api/queries"
 import { SessionFeedbackPanel } from "./SessionFeedbackPanel"
 

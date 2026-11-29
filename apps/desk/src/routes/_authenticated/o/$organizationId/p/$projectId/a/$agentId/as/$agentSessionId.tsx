@@ -1,12 +1,8 @@
+import { ConversationSkeleton } from "@caseai-connect/chat"
 import { createFileRoute } from "@tanstack/react-router"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { hasSourcesTool, requireAgentType } from "@/features/agents"
-import {
-  ConversationPage,
-  ConversationSkeleton,
-  chat,
-  loadConversation,
-} from "@/features/conversation"
+import { ConversationPage, chat, loadConversation } from "@/features/conversation"
 import { uuidParams } from "@/lib/not-found"
 
 /** A conversation with a conversation agent: its messages and the message box. */

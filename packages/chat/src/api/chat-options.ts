@@ -4,6 +4,7 @@ import type {
   ConversationRoutes,
   DocumentsRoutes,
 } from "@caseai-connect/chat-contracts"
+import type { McpAppMountOptions, McpAppSandboxSource } from "@caseai-connect/mcp-app-host"
 import type { MessageDescriptor } from "@lingui/core"
 import type { QueryClient } from "@tanstack/react-query"
 
@@ -30,9 +31,9 @@ export type ChatOptions = {
   routes: { conversation: ConversationRoutes; documents: DocumentsRoutes }
   api: ChatApi
   /** How the app names itself to an MCP App, at the handshake. */
-  host: { name: string; version: string }
+  host: McpAppMountOptions["hostInfo"]
   /** The template of the origin MCP Apps run on, as the app's configuration gives it. */
-  mcpAppSandboxOrigin: () => string | undefined
+  mcpAppSandboxOrigin: () => McpAppSandboxSource["template"]
   /** The speech language of dictation for a language of the app (Lingui's `i18n.locale`). */
   speechLanguageOf: (locale: string) => string
   texts: ChatTexts

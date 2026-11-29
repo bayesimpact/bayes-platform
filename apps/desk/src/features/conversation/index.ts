@@ -1,4 +1,3 @@
-export { ConversationSkeleton } from "@caseai-connect/chat"
 export { chat } from "./chat"
 export { ConversationPage } from "./components/ConversationPage"
 export { ConversationTitle } from "./components/ConversationTitle"

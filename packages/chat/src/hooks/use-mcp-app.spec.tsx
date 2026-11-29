@@ -48,13 +48,15 @@ async function activateLocale(locale: string) {
   i18n.loadAndActivate({ locale, messages: {} })
 }
 
-const withI18n = ({ children }: { children: ReactNode }) => (
-  <I18nProvider i18n={i18n}>
-    <ChatProvider chat={chat}>{children}</ChatProvider>
-  </I18nProvider>
-)
+function withI18n(appChat: typeof chat) {
+  return ({ children }: { children: ReactNode }) => (
+    <I18nProvider i18n={i18n}>
+      <ChatProvider chat={appChat}>{children}</ChatProvider>
+    </I18nProvider>
+  )
+}
 
-function renderCard(options: Partial<Parameters<typeof useMcpApp>[1]> = {}) {
+function renderCard(options: Partial<Parameters<typeof useMcpApp>[1]> = {}, appChat = chat) {
   // One ref for the card's life, as `useRef` gives: a new one would restart the app.
   const frameRef = { current: document.createElement("iframe") }
   return renderHook(
@@ -68,7 +70,7 @@ function renderCard(options: Partial<Parameters<typeof useMcpApp>[1]> = {}) {
         ...options,
         ...props,
       }),
-    { wrapper: withI18n, initialProps: {} },
+    { wrapper: withI18n(appChat), initialProps: {} },
   )
 }
 
@@ -141,6 +143,13 @@ describe("useMcpApp", () => {
 
     unmount()
     expect(host.unmounts).toBe(2)
+  })
+
+  it("gives the sandbox the origin template the app's chat holds", () => {
+    const template = "https://{label}.usercontent.example"
+    renderCard({}, createTestChat({ mcpAppSandboxOrigin: () => template }))
+
+    expect(lastMount().sandbox).toEqual({ template, key: "server-1" })
   })
 
   it("names the app's MCP server for its sandbox, and restarts the app for another server", () => {

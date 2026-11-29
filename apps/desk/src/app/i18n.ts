@@ -74,7 +74,8 @@ export async function activateLocale(locale: Locale): Promise<void> {
     import(`../locales/${locale}.po`),
   ])
   // The app's catalog last: it wins for a message both hold.
-  i18n.loadAndActivate({ locale, messages: Object.assign({}, ...shared, messages) })
+  const merged = shared.reduce<Messages>((all, catalog) => ({ ...all, ...catalog }), {})
+  i18n.loadAndActivate({ locale, messages: { ...merged, ...messages } })
   document.documentElement.lang = locale
 }
 
