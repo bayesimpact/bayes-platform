@@ -49,7 +49,7 @@ export type ConversationViewProps = {
   headerStart?: ReactNode
   /** What the owner shows there after them. */
   headerEnd?: ReactNode
-  /** The owner's panel beside the conversation, or `null` while it is closed. */
+  /** The owner's panel beside the conversation. `null`, `undefined` and `false` all mean it is closed. */
   sidePanel?: ReactNode
   /** Called when the chat opens one of its own panels: the owner then closes its own. */
   onSidePanelDismiss?: () => void
@@ -84,7 +84,7 @@ export function ConversationView({
   const lastPosition = messages.length - 1
   const [draft, setDraft] = useState("")
   const composerId = useId()
-  const panel = useConversationPanel(sidePanel !== null)
+  const panel = useConversationPanel(sidePanel != null && sidePanel !== false)
   // The element the messages render in, where the passages they quote are found.
   const [messageLayer, setMessageLayer] = useState<HTMLElement | null>(null)
   const citedPassages = useCitedPassages(messages, messageLayer)

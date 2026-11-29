@@ -1,5 +1,3 @@
-import { LOCALES as APP_UI_LOCALES } from "@caseai-connect/app-ui/locales"
-import { LOCALES as CHAT_LOCALES } from "@caseai-connect/chat/locales"
 import { hasOwnKey } from "@caseai-connect/frontend-lib"
 import { describe, expect, it } from "vitest"
 import { LOCALES, SHARED_CATALOGS, SPEECH_LANGUAGES } from "./i18n"
@@ -19,14 +17,16 @@ describe("the Desk's languages", () => {
   })
 
   it("has every one of its languages in the catalog of each shared package", () => {
-    for (const sharedLocales of [APP_UI_LOCALES, CHAT_LOCALES])
-      expect([...sharedLocales].sort()).toEqual(expect.arrayContaining([...LOCALES].sort()))
+    for (const catalog of SHARED_CATALOGS)
+      expect([...catalog.locales].sort()).toEqual(expect.arrayContaining([...LOCALES].sort()))
   })
 
   it("gives one translation to a message that any two of the catalogs it loads both hold", async () => {
     for (const locale of LOCALES) {
       const { messages } = await import(`../locales/${locale}.po`)
-      const shared = await Promise.all(SHARED_CATALOGS.map((loadMessages) => loadMessages(locale)))
+      const shared = await Promise.all(
+        SHARED_CATALOGS.map((catalog) => catalog.loadMessages(locale)),
+      )
       const catalogs = [...shared, messages]
       for (const [index, first] of catalogs.entries())
         for (const second of catalogs.slice(index + 1))

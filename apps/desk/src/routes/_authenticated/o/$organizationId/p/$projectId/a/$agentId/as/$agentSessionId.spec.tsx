@@ -638,12 +638,20 @@ describe("a conversation", () => {
 
     // The memory takes the place of the forms.
     await userEvent.click(screen.getByRole("button", { name: "Memory (2)" }))
-    const memory = await screen.findByRole("complementary", { name: "What the agent remembers" })
+    await screen.findByRole("complementary", { name: "What the agent remembers" })
     expect(screen.queryByRole("complementary", { name: "What the agent noted" })).toBeNull()
 
     // The forms take the place of the memory.
     await userEvent.click(screen.getByRole("button", { name: "Form in progress" }))
     expect(await screen.findByRole("complementary", { name: "What the agent noted" })).toBeVisible()
+    expect(screen.queryByRole("complementary", { name: "What the agent remembers" })).toBeNull()
+
+    // A resource of a reply takes the place of the memory.
+    await userEvent.click(screen.getByRole("button", { name: "Memory (2)" }))
+    await screen.findByRole("complementary", { name: "What the agent remembers" })
+    await userEvent.click(screen.getByRole("link", { name: /Product tour/ }))
+    expect(await screen.findByRole("complementary", { name: "Product tour" })).toBeVisible()
+    expect(screen.getAllByRole("complementary")).toHaveLength(1)
     expect(screen.queryByRole("complementary", { name: "What the agent remembers" })).toBeNull()
 
     // Closing the memory leaves no panel.
@@ -655,7 +663,6 @@ describe("a conversation", () => {
         { name: "Close the panel" },
       ),
     )
-    expect(memory).not.toBeInTheDocument()
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
   })
 

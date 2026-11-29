@@ -40,6 +40,10 @@ class FakeSpeechRecognition extends EventTarget {
     this.dispatchEvent(new Event("end"))
   }
 
+  fail(error: string) {
+    this.dispatchEvent(Object.assign(new Event("error"), { error }))
+  }
+
   say(transcript: string, isFinal: boolean) {
     const result = Object.assign([{ transcript }], { isFinal })
     this.dispatchEvent(Object.assign(new Event("result"), { resultIndex: 0, results: [result] }))
@@ -101,6 +105,40 @@ describe("the dictation", () => {
     await userEvent.click(screen.getByRole("button", { name: "Dictate your message" }))
 
     expect(FakeSpeechRecognition.current?.lang).toBe("fr-FR")
+  })
+
+  it("tells the person in their language when the browser refuses the microphone", async () => {
+    i18n.loadAndActivate({
+      locale: "fr",
+      messages: { "test.microphoneRefused": "L'application n'a pas le droit d'utiliser le micro" },
+    })
+    renderWithSpeech(
+      <>
+        <ComposerWithDraft onSend={vi.fn()} />
+        <Toaster />
+      </>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Dictate your message" }))
+
+    act(() => FakeSpeechRecognition.current?.fail("not-allowed"))
+
+    expect(
+      await screen.findByText("L'application n'a pas le droit d'utiliser le micro"),
+    ).toBeInTheDocument()
+  })
+
+  it("shows the app's text when the browser refuses the microphone", async () => {
+    renderWithSpeech(
+      <>
+        <ComposerWithDraft onSend={vi.fn()} />
+        <Toaster />
+      </>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Dictate your message" }))
+
+    act(() => FakeSpeechRecognition.current?.fail("not-allowed"))
+
+    expect(await screen.findByText("The app may not use your microphone")).toBeInTheDocument()
   })
 
   it("is not offered by a browser without speech recognition", () => {

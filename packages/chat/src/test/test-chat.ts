@@ -6,7 +6,7 @@ import { createChat } from "../api/create-chat"
 
 const PROJECT_PATH = "test/organizations/:organizationId/projects/:projectId"
 
-/** The routes of the test chat: the Desk's kind of session, under a path of the package's own. */
+/** The routes of the test chat: an app's kind of session, under a path of the package's own. */
 export const testRoutes = {
   conversation: conversationRoutesAt(PROJECT_PATH, "live"),
   documents: documentsRoutesAt(PROJECT_PATH),

@@ -1,8 +1,8 @@
-// The chat the Desk and Evaluation share: the chat object (`createChat`, which holds the calls to
-// the API and the stream of a reply) and its provider, the logic and hooks around it, and the
-// components that show a conversation: the view of a conversation, the message box and the view
-// of one reply. Only what the apps import is exported here, by name, so an export they stop
-// using shows as unused.
+// The chat the apps share: the chat object (`createChat`, which holds the calls to the API and
+// the stream of a reply) and its provider, the logic and hooks around it, and the components that
+// show a conversation: the view of a conversation, the message box and the view of one reply.
+// Only what the apps import is exported here, by name, so an export they stop using shows as
+// unused.
 export { composeMessage } from "./annotation"
 export { createChat } from "./api/create-chat"
 export { ChatProvider } from "./ChatProvider"

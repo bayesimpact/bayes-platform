@@ -13,6 +13,7 @@ import {
   routerPathOf,
   testerSessionUrlOf,
 } from "@/test/eval-urls"
+import { buildToolCall } from "@/test/factories/conversations.factory"
 import { buildEveryAccessWorld, buildParticipantWorld } from "@/test/factories/eval-world.factory"
 import { writeMessage } from "@/test/message-box"
 import { worldHandlers } from "@/test/msw/handlers"
@@ -595,6 +596,26 @@ describe("a tester's session with the agent", () => {
         ],
       },
     ]
+    // A reply of the session points to a resource.
+    const reply = required(
+      world.testerMessages[session.id]?.find((message) => (message.toolCalls?.length ?? 0) > 0),
+      "a reply with tools",
+    )
+    reply.toolCalls?.push(
+      buildToolCall({
+        name: TOOL_NAMES.surfaceResources,
+        arguments: {
+          resources: [
+            {
+              id: crypto.randomUUID(),
+              title: "Plan comparison",
+              description: "Every plan, side by side.",
+              link: "https://example.org/plans",
+            },
+          ],
+        },
+      }),
+    )
     server.use(...worldHandlers(world))
     renderApp(testerSessionUrlOf(world, "Support assistant pilot", 0))
 
@@ -615,6 +636,14 @@ describe("a tester's session with the agent", () => {
     await screen.findByRole("complementary", { name: "How was this session?" })
     await userEvent.click(screen.getByRole("button", { name: "Form in progress" }))
     expect(await screen.findByRole("complementary", { name: "What the agent noted" })).toBeVisible()
+    expect(screen.queryByRole("complementary", { name: "How was this session?" })).toBeNull()
+
+    // A resource of a reply takes the place of the feedback.
+    await userEvent.click(screen.getByRole("button", { name: "End the session and give feedback" }))
+    await screen.findByRole("complementary", { name: "How was this session?" })
+    await userEvent.click(screen.getByRole("link", { name: /Plan comparison/ }))
+    expect(await screen.findByRole("complementary", { name: "Plan comparison" })).toBeVisible()
+    expect(screen.getAllByRole("complementary")).toHaveLength(1)
     expect(screen.queryByRole("complementary", { name: "How was this session?" })).toBeNull()
   })
 
