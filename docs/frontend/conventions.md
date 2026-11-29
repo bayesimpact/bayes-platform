@@ -106,7 +106,8 @@ exports and dependencies:
   functions of `lib/auth/session.ts`, and the rest of the app imports it. The app reaches the
   permission catalog, the route helper and the chat's contracts through its contracts package
   only. It imports `@caseai-connect/frontend-lib` and `@caseai-connect/chat` directly, from any
-  folder, and keeps no file that re-exports them.
+  folder, and keeps no file that re-exports them. It imports a shared package by its name, which
+  reaches only what the package exports: a relative path into `packages/` fails the check.
 - `src/test/` serves the tests and the stories only: no app code imports it.
 - No cycles.
 
