@@ -227,7 +227,8 @@ apps/desk/
                             features
     locales/                en.po (source), fr.po
     stories/                stories of the whole Desk, one per state of its mocked world
-    styles/                 global.css (Tailwind, the shared stylesheet, the app's own rules)
+    styles/                 global.css (Tailwind, the shared stylesheet, the chat's, the app's own
+                            rules)
     test/                   setup, MSW handlers, fixture factories, render helpers
   .storybook/               Storybook on the MSW handlers
 packages/desk-contracts/    the Desk's routes and Zod schemas
@@ -385,9 +386,9 @@ opens it. Its limits:
   app's configuration (`app-update.ts`) or follows the app's own pages stays in the app, and
   one that shows a text goes with a package that has a catalog (the chat's `field-text.ts`); the
   hook shadcn's CLI writes (`use-mobile.ts`) lives in `packages/app-ui`, with the components. The
-  highlights of quoted passages take names no app owns (`caseai-quote`, `caseai-cited`, `caseai-cited-jump`),
-  which the chat's stylesheet styles: the prefix keeps them apart from any library's highlights
-  in the page's one registry.
+  highlights of quoted passages take names no app owns (`caseai-quote`, `caseai-cited`,
+  `caseai-cited-jump`), which the chat's stylesheet styles: the prefix keeps them apart from any
+  library's highlights in the page's one registry.
 * It depends on React and TanStack Query alone, as peers, so the app keeps one copy of each, and
   imports no other workspace package.
 * The apps import it directly: a file of `hooks/` or `lib/` that only re-exported it would be a
@@ -441,8 +442,8 @@ and the Tailwind sources of its folder and of Streamdown. Its limits:
 * The apps import it directly: the index, `./locales` and `./chat.css`. It follows the
   TypeScript options of the new stack, resolves through its `exports` with no build, and has its
   own specs, which render with a test kit of its own and which CI runs in the Desk's job, with its
-  `check` script (typecheck, Biome, the component files check and the specs). Its Vitest runs the
-  React Compiler, as the apps do, and its `biome.json` extends the apps' rules, as
+  component files check (`check:components`); the typecheck and Biome run for the whole
+  repository. Its Vitest runs the React Compiler, as the apps do, and its `biome.json` extends the apps' rules, as
   `packages/frontend-lib` does. knip does not run on it, so its `index.ts` exports by
   name only what the apps import: an export they stop using then shows as unused in the package.
 

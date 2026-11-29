@@ -40,7 +40,8 @@ holds what is specific to the Desk.
   also lists the agents a project evaluator only reads.
 - MCP Apps: a card runs in the sandbox of `@caseai-connect/mcp-app-host`
   (`packages/mcp-app-host`). The `useMcpApp` hook, `McpAppCard`, the placeholder and the lookup of
-  an app's HTML (`findMcpAppHtml`) come from `@caseai-connect/chat`.
+  an app's HTML (`findMcpAppHtml`) live in `packages/chat`, which exports none of them: the view of a reply
+  uses them.
 - Sign-in: `@caseai-connect/sign-in` (`packages/sign-in`). Only `src/lib/auth/` imports it:
   `session.ts`, which the rest of the
   Desk reads, and `adopt-desk-session.ts`, the move of the session the Desk held on its own before
@@ -148,13 +149,13 @@ the conventions as they stand. When a rule changes, its reference file changes i
   `HeaderActionsContext`.
 - Shared compositions, in `src/components/shared/`: `DataTable` for every table,
   `RunStateIcon` for where a run stands, `NewReleaseBanner` for a new release. Code and JSON show
-  in the `HighlightedCodeBlock` of `@caseai-connect/chat`. The compositions that know no feature (`SidePanel`,
-  `ResizeHandle`, `HeaderActions`, `CopyButton`, `RelativeTime`, `ExternalLink`) come from
-  `@caseai-connect/app-ui/compositions/<Name>`. Shared hooks sit in `src/hooks/` (`useAbortOnUnmount`,
-  `useIsNewReleaseOut`, `useReloadWhenSafe`), and shared logic in `src/lib/`: `not-found.ts`,
-  `agent-params.ts`, `run-state.ts`, `is-record.ts`, `app-update.ts`. The hooks
-  and helpers the Desk shares with Evaluation come from `@caseai-connect/frontend-lib`
-  (`packages/frontend-lib`, whose `src/index.ts` lists them).
+  in the `HighlightedCodeBlock` of `@caseai-connect/chat`. The compositions that know no feature
+  (`SidePanel`, `ResizeHandle`, `HeaderActions`, `CopyButton`, `RelativeTime`, `ExternalLink`) come
+  from `@caseai-connect/app-ui/compositions/<Name>`. Shared hooks sit in `src/hooks/`
+  (`useAbortOnUnmount`, `useIsNewReleaseOut`, `useReloadWhenSafe`), and shared logic in
+  `src/lib/`: `not-found.ts`, `agent-params.ts`, `run-state.ts`, `is-record.ts`, `app-update.ts`.
+  The hooks and helpers the Desk shares with Evaluation come from
+  `@caseai-connect/frontend-lib` (`packages/frontend-lib`, whose `src/index.ts` lists them).
 - A conversation keys its messages by position: a message keeps its element when its id changes
   (the local id, then the server's), which the message scroller would read as a new message to
   scroll to.
@@ -172,14 +173,14 @@ the conventions as they stand. When a rule changes, its reference file changes i
   (`renderReplyExtras`). One panel shows beside a conversation at a time: when the memory's panel
   opens, the chat's (the forms, or a resource) closes, and when the chat opens one, the memory's
   closes. `src/routes/_authenticated.tsx` gives the chat object to `<ChatProvider>`, and
-  `renderWithQueryClient` does the same in the tests: a hook of the package throws outside a
-  provider. The Desk loads the package's catalog next to its own (`SHARED_CATALOGS` in
-  `src/app/i18n.ts`, and `src/app/i18n.spec.ts` compares every pair of catalogs). A message keeps
-  the results of its tool calls, in which the Desk reads the facts its memory saved
-  (`savedMemoryIdsOf` of `features/memory`): the package knows no memory. The feature's `api/`
-  keeps `mutations.ts` for `useStartConversation`, which only the Desk has. A change to the
-  chat's components, Markdown or texts is a change to `packages/chat`, and reaches Evaluation too
-  (`docs/frontend/shared-packages.md`).
+  `StoryProviders` does the same in the stories (the route specs render the route): a hook of the
+  package throws outside a provider. The Desk loads the package's catalog next to its own
+  (`SHARED_CATALOGS` in `src/app/i18n.ts`, and `src/app/i18n.spec.ts` compares every pair of
+  catalogs). A message keeps the results of its tool calls, in which the Desk reads the facts its
+  memory saved (`savedMemoryIdsOf` of `features/memory`): the package knows no memory. The
+  feature's `api/` keeps `mutations.ts` for `useStartConversation`, which only the Desk has. A
+  change to the chat's components, Markdown or texts is a change to `packages/chat`, and reaches
+  Evaluation too (`docs/frontend/shared-packages.md`).
 - The API client: `src/lib/api-client.ts`, which creates the client of
   `@caseai-connect/api-client` (`packages/api-client`) on the app's session. The query client:
   `src/app/query-client.ts`, with the retry rule of that package (`shouldRetryQuery`).

@@ -253,7 +253,7 @@ jobs:
           npm run check:components --workspace=@caseai-connect/app-ui
           npm run test --workspace=@caseai-connect/app-ui
 
-      # The chat's logic and hooks the Desk and Evaluation share.
+      # The chat the Desk and Evaluation share: its logic, hooks and components.
       - name: Run chat tests
         if: needs.changes.outputs.desk-tests == 'true'
         run: |

@@ -288,8 +288,8 @@ or editing the boundaries' configuration.
   read lives in the package's `globals.css`; a token only the app's own code reads lives in the
   app's `global.css`, after the imports. The `--sidebar-*` tokens derive from `--primary`
   (mixed in `oklab`, which keeps its hue), so the sidebar takes each install's color from its
-  `theme.css`. Conditional classes go through `cn()`, colors and
-  spacing come from the tokens, with no arbitrary values.
+  `theme.css`. Conditional classes go through `cn()`, colors and spacing come from the tokens, with
+  no arbitrary values.
 - The install's theme (`theme.css`, logo, favicon) is read at runtime from `<base>/theme/`, where
   each install mounts its files over the defaults of `public/theme/`.
 - Semantic elements, a label on every field, keyboard navigation and a meaningful `alt` on every

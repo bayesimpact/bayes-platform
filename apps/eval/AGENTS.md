@@ -331,15 +331,16 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   opens, the chat's (the forms, or a resource) closes and does not come back when the feedback
   panel closes, and when the chat opens one, the feedback panel closes.
   `src/routes/_authenticated.tsx` gives the chat object to `<ChatProvider>`, and
-  `renderWithQueryClient` does the same in the tests. The app loads the package's catalog next to
-  its own (`SHARED_CATALOGS` in `src/app/i18n.ts`, and `src/app/i18n.spec.ts` compares every pair
-  of catalogs). The feature has no `api/` folder. Its `ReadOnlyConversation` shows the reviewer's
+  `StoryProviders` does the same in the stories (the route specs render the route). The app loads
+  the package's catalog next to its own (`SHARED_CATALOGS` in `src/app/i18n.ts`, and
+  `src/app/i18n.spec.ts` compares every pair of catalogs). The feature has no `api/` folder. Its `ReadOnlyConversation` shows the reviewer's
   transcript with the package's `ChatMessageView`, sources included. A change to the chat's
   components, Markdown or texts is a change to `packages/chat`, and reaches the Desk too
   (`docs/frontend/shared-packages.md`).
 - MCP Apps: a card runs in the sandbox of `@caseai-connect/mcp-app-host`
   (`packages/mcp-app-host`). The `useMcpApp` hook, `McpAppCard`, the placeholder and the lookup of
-  an app's HTML (`findMcpAppHtml`) come from `@caseai-connect/chat`.
+  an app's HTML (`findMcpAppHtml`) live in `packages/chat`, which exports none of them: the view of a reply
+  uses them.
 - A rating, a comment and the answers to a campaign's questions go through one form,
   `components/shared/RatedFeedbackForm.tsx` (`lib/rated-feedback.ts`), for the tester's feedback
   and survey and the reviewer's review. The API checks the rating only: the form holds the
