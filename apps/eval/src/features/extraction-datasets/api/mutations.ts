@@ -5,8 +5,8 @@ import {
   type ExtractionDatasetParamsDto,
   type ExtractionDatasetSetupInputDto,
   type ProjectParamsDto,
-} from "@caseai-connect/eval-contracts"
-import { putFileToSignedUrl } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/eval-contracts"
+import { putFileToSignedUrl } from "@bayes-platform/frontend-lib"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
 import { EXTRACTION_RUNS_QUERY_KEY } from "@/lib/run-query-keys"

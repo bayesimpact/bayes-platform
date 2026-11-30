@@ -1,12 +1,12 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
-import { Popover, PopoverContent } from "@caseai-connect/app-ui/components/popover"
-import { Textarea } from "@caseai-connect/app-ui/components/textarea"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@caseai-connect/app-ui/components/tooltip"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { Popover, PopoverContent } from "@bayes-platform/app-ui/components/popover"
+import { Textarea } from "@bayes-platform/app-ui/components/textarea"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
 import {
   clearQuoteHighlights,
   isPointInRange,
   showQuoteHighlights,
-} from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
 import { Trash2Icon } from "lucide-react"

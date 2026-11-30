@@ -1,4 +1,4 @@
-import { Toaster } from "@caseai-connect/app-ui/components/sonner"
+import { Toaster } from "@bayes-platform/app-ui/components/sonner"
 import { i18n } from "@lingui/core"
 import { act, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"

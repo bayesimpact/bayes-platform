@@ -1,6 +1,6 @@
 import { isIP } from "node:net"
 import { createMCPClient, type MCPClient } from "@ai-sdk/mcp"
-import type { McpServerConnectionErrorDto, McpServerToolDto } from "@caseai-connect/api-contracts"
+import type { McpServerConnectionErrorDto, McpServerToolDto } from "@bayes-platform/api-contracts"
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/client"
 import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common"
 import type { ToolSet } from "ai"
@@ -170,7 +170,7 @@ export class McpClientService implements OnModuleDestroy {
             redirect: config.followRedirects ? "follow" : "error",
             ...(Object.keys(headers).length > 0 ? { headers } : {}),
           },
-      name: "caseai-connect",
+      name: "bayes-platform",
       version: "1.0.0",
       capabilities: MCP_APP_CLIENT_CAPABILITIES,
     })

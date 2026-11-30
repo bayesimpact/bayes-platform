@@ -1,15 +1,15 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
-import { ButtonGroup } from "@caseai-connect/app-ui/components/button-group"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { ButtonGroup } from "@bayes-platform/app-ui/components/button-group"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@caseai-connect/app-ui/components/dropdown-menu"
+} from "@bayes-platform/app-ui/components/dropdown-menu"
 import type {
   ConversationDatasetParamsDto,
   ConversationDatasetRecordOutputDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { getCoreRowModel, useReactTable } from "@tanstack/react-table"

@@ -2,8 +2,8 @@ import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
-} from "@caseai-connect/app-ui/components/input-group"
-import { KbdGroup } from "@caseai-connect/app-ui/components/kbd"
+} from "@bayes-platform/app-ui/components/input-group"
+import { KbdGroup } from "@bayes-platform/app-ui/components/kbd"
 import { plural } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { cn } from "cn"

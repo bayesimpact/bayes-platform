@@ -1,4 +1,4 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -6,13 +6,13 @@ import {
   MessageScrollerItem,
   MessageScrollerProvider,
   MessageScrollerViewport,
-} from "@caseai-connect/app-ui/components/message-scroller"
-import { HeaderActions } from "@caseai-connect/app-ui/compositions/HeaderActions"
+} from "@bayes-platform/app-ui/components/message-scroller"
+import { HeaderActions } from "@bayes-platform/app-ui/compositions/HeaderActions"
 import type {
   ConversationFormOutputDto,
   ConversationParamsDto,
-} from "@caseai-connect/chat-contracts"
-import { useNow } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/chat-contracts"
+import { useNow } from "@bayes-platform/frontend-lib"
 import { Trans } from "@lingui/react/macro"
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
 import { ArrowDownIcon, RotateCcwIcon } from "lucide-react"

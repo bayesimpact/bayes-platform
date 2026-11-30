@@ -1,10 +1,10 @@
-import { Badge } from "@caseai-connect/app-ui/components/badge"
-import { Button, buttonVariants } from "@caseai-connect/app-ui/components/button"
+import { Badge } from "@bayes-platform/app-ui/components/badge"
+import { Button, buttonVariants } from "@bayes-platform/app-ui/components/button"
 import type {
   ReviewCampaignParamsDto,
   TesterSessionOutputDto,
-} from "@caseai-connect/eval-contracts"
-import { fullDateTimeOf } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/eval-contracts"
+import { fullDateTimeOf } from "@bayes-platform/frontend-lib"
 import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Link } from "@tanstack/react-router"

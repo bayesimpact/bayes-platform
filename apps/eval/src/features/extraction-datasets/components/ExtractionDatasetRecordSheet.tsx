@@ -1,15 +1,15 @@
-import { Badge } from "@caseai-connect/app-ui/components/badge"
+import { Badge } from "@bayes-platform/app-ui/components/badge"
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@caseai-connect/app-ui/components/sheet"
+} from "@bayes-platform/app-ui/components/sheet"
 import type {
   ExtractionDatasetColumnDto,
   ExtractionDatasetRecordOutputDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { cellTextOf } from "@/lib/extraction-columns"
 

@@ -1,4 +1,4 @@
-import { ConversationSkeleton } from "@caseai-connect/chat"
+import { ConversationSkeleton } from "@bayes-platform/chat"
 import { createFileRoute, notFound } from "@tanstack/react-router"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { loadCampaignContext } from "@/features/campaign-context"

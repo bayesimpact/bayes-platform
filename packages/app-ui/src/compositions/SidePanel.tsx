@@ -1,8 +1,8 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
-import { useSidebar } from "@caseai-connect/app-ui/components/sidebar"
-import { ResizeHandle } from "@caseai-connect/app-ui/compositions/ResizeHandle"
-import { SidePanelStorageKeyContext } from "@caseai-connect/app-ui/compositions/side-panel-storage-key-context"
-import { useInertPageBehind, useMediaQuery, useResizableWidth } from "@caseai-connect/frontend-lib"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { useSidebar } from "@bayes-platform/app-ui/components/sidebar"
+import { ResizeHandle } from "@bayes-platform/app-ui/compositions/ResizeHandle"
+import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
+import { useInertPageBehind, useMediaQuery, useResizableWidth } from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { XIcon } from "lucide-react"
 import {

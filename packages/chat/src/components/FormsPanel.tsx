@@ -1,5 +1,5 @@
-import { SidePanel } from "@caseai-connect/app-ui/compositions/SidePanel"
-import type { ConversationFormOutputDto } from "@caseai-connect/chat-contracts"
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
+import type { ConversationFormOutputDto } from "@bayes-platform/chat-contracts"
 import { Trans } from "@lingui/react/macro"
 import { FormFields } from "./FormFields"
 

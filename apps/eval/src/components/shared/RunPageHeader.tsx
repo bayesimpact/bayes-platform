@@ -1,13 +1,13 @@
-import { Badge } from "@caseai-connect/app-ui/components/badge"
-import { Button } from "@caseai-connect/app-ui/components/button"
+import { Badge } from "@bayes-platform/app-ui/components/badge"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@caseai-connect/app-ui/components/dropdown-menu"
-import type { AgentParamsDto } from "@caseai-connect/eval-contracts"
-import { durationOf, fullDateTimeOf } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/app-ui/components/dropdown-menu"
+import type { AgentParamsDto } from "@bayes-platform/eval-contracts"
+import { durationOf, fullDateTimeOf } from "@bayes-platform/frontend-lib"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
 import { useNavigate } from "@tanstack/react-router"
 import {

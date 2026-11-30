@@ -1,4 +1,4 @@
-import { TOOL_NAMES } from "@caseai-connect/chat-contracts"
+import { TOOL_NAMES } from "@bayes-platform/chat-contracts"
 
 /** The tools that change a form of the conversation. */
 const FORM_TOOLS: ReadonlySet<string> = new Set([TOOL_NAMES.fillForm, TOOL_NAMES.consolidateForm])

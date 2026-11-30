@@ -5,8 +5,8 @@ import {
   TraceCollapsibleTrigger,
   TraceLine,
   TraceTitle,
-} from "@caseai-connect/app-ui/components/trace"
-import type { ConversationParamsDto } from "@caseai-connect/chat-contracts"
+} from "@bayes-platform/app-ui/components/trace"
+import type { ConversationParamsDto } from "@bayes-platform/chat-contracts"
 import { Plural } from "@lingui/react/macro"
 import type { ChatSource } from "../chat-messages"
 import { SourceItem } from "./SourceItem"

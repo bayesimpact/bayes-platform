@@ -1,5 +1,5 @@
-import { Checkbox } from "@caseai-connect/app-ui/components/checkbox"
-import { fullDateTimeOf } from "@caseai-connect/frontend-lib"
+import { Checkbox } from "@bayes-platform/app-ui/components/checkbox"
+import { fullDateTimeOf } from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import type { Row } from "@tanstack/react-table"
 

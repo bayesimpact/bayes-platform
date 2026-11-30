@@ -2,7 +2,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@caseai-connect/app-ui/components/sidebar"
+} from "@bayes-platform/app-ui/components/sidebar"
 import { useLingui } from "@lingui/react/macro"
 import { ChevronsUpDownIcon } from "lucide-react"
 import { ShortcutHint } from "@/components/shared/ShortcutHint"

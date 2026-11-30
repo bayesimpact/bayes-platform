@@ -1,4 +1,4 @@
-import { conversationRoutesAt } from "@caseai-connect/chat-contracts"
+import { conversationRoutesAt } from "@bayes-platform/chat-contracts"
 import { PROJECT_PATH } from "../common/params.dto"
 
 /**

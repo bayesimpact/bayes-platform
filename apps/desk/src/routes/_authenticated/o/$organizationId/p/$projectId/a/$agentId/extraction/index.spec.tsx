@@ -1,5 +1,5 @@
-import { EXTRACTION_MAX_BYTES } from "@caseai-connect/desk-contracts"
-import { fileSizeOf } from "@caseai-connect/frontend-lib"
+import { EXTRACTION_MAX_BYTES } from "@bayes-platform/desk-contracts"
+import { fileSizeOf } from "@bayes-platform/frontend-lib"
 import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"

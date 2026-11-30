@@ -1,10 +1,10 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@caseai-connect/app-ui/components/collapsible"
-import { hasOwnKey } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/app-ui/components/collapsible"
+import { hasOwnKey } from "@bayes-platform/frontend-lib"
 import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"

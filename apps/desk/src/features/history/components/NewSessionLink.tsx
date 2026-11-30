@@ -2,7 +2,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@caseai-connect/app-ui/components/sidebar"
+} from "@bayes-platform/app-ui/components/sidebar"
 import { Trans } from "@lingui/react/macro"
 import { Link } from "@tanstack/react-router"
 import { SquarePenIcon } from "lucide-react"

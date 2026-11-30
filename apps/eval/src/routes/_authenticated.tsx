@@ -1,4 +1,4 @@
-import { ChatProvider } from "@caseai-connect/chat"
+import { ChatProvider } from "@bayes-platform/chat"
 import { createFileRoute, Outlet } from "@tanstack/react-router"
 import { AppShellSkeleton } from "@/components/shared/AppShellSkeleton"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
@@ -22,7 +22,7 @@ import {
  * least one project they can evaluate, then the page. A sign-in the API refuses shows here, and so
  * does a person without the evaluator role, before any page. Every page gets the command center
  * that switches agent, for a person with several, and the app's chat, which the hooks of
- * `@caseai-connect/chat` read.
+ * `@bayes-platform/chat` read.
  */
 export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ location }) => {

@@ -1,4 +1,4 @@
-import type { ConversationFormOutputDto } from "@caseai-connect/chat-contracts"
+import type { ConversationFormOutputDto } from "@bayes-platform/chat-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { formFieldsOf } from "../form-fields"
 

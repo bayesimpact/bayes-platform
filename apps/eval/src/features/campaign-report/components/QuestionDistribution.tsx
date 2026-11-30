@@ -1,6 +1,6 @@
-import { Badge } from "@caseai-connect/app-ui/components/badge"
-import { Progress } from "@caseai-connect/app-ui/components/progress"
-import type { CampaignReportDistributionOutputDto } from "@caseai-connect/eval-contracts"
+import { Badge } from "@bayes-platform/app-ui/components/badge"
+import { Progress } from "@bayes-platform/app-ui/components/progress"
+import type { CampaignReportDistributionOutputDto } from "@bayes-platform/eval-contracts"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
 
 export type QuestionDistributionProps = {

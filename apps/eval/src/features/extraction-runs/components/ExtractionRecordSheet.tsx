@@ -4,14 +4,14 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@caseai-connect/app-ui/components/sheet"
-import { ExternalLink } from "@caseai-connect/app-ui/compositions/ExternalLink"
+} from "@bayes-platform/app-ui/components/sheet"
+import { ExternalLink } from "@bayes-platform/app-ui/compositions/ExternalLink"
 import type {
   ExtractionDatasetColumnDto,
   ExtractionRunKeyMappingEntryDto,
   ExtractionRunRecordOutputDto,
-} from "@caseai-connect/eval-contracts"
-import { toHttpsUrl } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/eval-contracts"
+import { toHttpsUrl } from "@bayes-platform/frontend-lib"
 import { Trans } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { cn } from "cn"

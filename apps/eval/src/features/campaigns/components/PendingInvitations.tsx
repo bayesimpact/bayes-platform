@@ -1,13 +1,13 @@
-import { Badge } from "@caseai-connect/app-ui/components/badge"
-import { Button } from "@caseai-connect/app-ui/components/button"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@caseai-connect/app-ui/components/tooltip"
-import { RelativeTime } from "@caseai-connect/app-ui/compositions/RelativeTime"
+import { Badge } from "@bayes-platform/app-ui/components/badge"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
+import { RelativeTime } from "@bayes-platform/app-ui/compositions/RelativeTime"
 import type {
   CampaignInvitationOutputDto,
   ReviewCampaignParamsDto,
-} from "@caseai-connect/eval-contracts"
-import { reviewCampaignRoleSchema } from "@caseai-connect/eval-contracts"
-import { RELATIVE_TIME_INTERVAL_IN_MILLISECONDS, useNow } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/eval-contracts"
+import { reviewCampaignRoleSchema } from "@bayes-platform/eval-contracts"
+import { RELATIVE_TIME_INTERVAL_IN_MILLISECONDS, useNow } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { CopyIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"

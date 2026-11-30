@@ -1,4 +1,4 @@
-import { Badge } from "@caseai-connect/app-ui/components/badge"
+import { Badge } from "@bayes-platform/app-ui/components/badge"
 import { Trans } from "@lingui/react/macro"
 import { SUCCESS_BADGE_CLASSES } from "@/lib/success-classes"
 

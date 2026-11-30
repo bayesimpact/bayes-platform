@@ -1,5 +1,5 @@
-import type { ConversationParamsDto } from "@caseai-connect/desk-contracts"
-import { loaderStaleTime } from "@caseai-connect/frontend-lib"
+import type { ConversationParamsDto } from "@bayes-platform/desk-contracts"
+import { loaderStaleTime } from "@bayes-platform/frontend-lib"
 import type { QueryClient } from "@tanstack/react-query"
 import { orNotFound } from "@/lib/not-found"
 import { chat } from "./chat"

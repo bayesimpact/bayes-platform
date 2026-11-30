@@ -1,5 +1,5 @@
-import { SidebarMenuSubButton, SidebarMenuSubItem } from "@caseai-connect/app-ui/components/sidebar"
-import type { ReviewCampaignStatusDto } from "@caseai-connect/eval-contracts"
+import { SidebarMenuSubButton, SidebarMenuSubItem } from "@bayes-platform/app-ui/components/sidebar"
+import type { ReviewCampaignStatusDto } from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { Link, useParams } from "@tanstack/react-router"
 import { ClipboardCheckIcon, MessagesSquareIcon } from "lucide-react"

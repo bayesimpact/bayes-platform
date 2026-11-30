@@ -6,8 +6,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@caseai-connect/app-ui/components/alert-dialog"
-import { Button } from "@caseai-connect/app-ui/components/button"
+} from "@bayes-platform/app-ui/components/alert-dialog"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import { Trans } from "@lingui/react/macro"
 import type { ReactNode } from "react"
 

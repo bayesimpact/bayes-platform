@@ -1,9 +1,9 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from "@caseai-connect/app-ui/components/tooltip"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
 import {
   fullDateTimeOf,
   RELATIVE_TIME_INTERVAL_IN_MILLISECONDS,
   useNow,
-} from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
 import { timeAgoOf } from "@/lib/time-ago"

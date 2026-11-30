@@ -1,5 +1,5 @@
-import { buttonVariants } from "@caseai-connect/app-ui/components/button"
-import type { ReviewCampaignParamsDto } from "@caseai-connect/eval-contracts"
+import { buttonVariants } from "@bayes-platform/app-ui/components/button"
+import type { ReviewCampaignParamsDto } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { Link } from "@tanstack/react-router"
 import { cn } from "cn"

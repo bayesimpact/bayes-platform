@@ -1,5 +1,5 @@
-import { SidebarTrigger, useSidebar } from "@caseai-connect/app-ui/components/sidebar"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@caseai-connect/app-ui/components/tooltip"
+import { SidebarTrigger, useSidebar } from "@bayes-platform/app-ui/components/sidebar"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
 import { useLingui } from "@lingui/react/macro"
 import type { ComponentProps } from "react"
 import { ShortcutHint } from "./ShortcutHint"

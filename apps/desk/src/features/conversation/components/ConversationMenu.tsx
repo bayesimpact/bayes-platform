@@ -1,11 +1,11 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@caseai-connect/app-ui/components/dropdown-menu"
-import type { ConversationParamsDto } from "@caseai-connect/desk-contracts"
+} from "@bayes-platform/app-ui/components/dropdown-menu"
+import type { ConversationParamsDto } from "@bayes-platform/desk-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useNavigate } from "@tanstack/react-router"
 import { EllipsisIcon, Trash2Icon } from "lucide-react"

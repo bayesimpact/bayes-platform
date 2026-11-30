@@ -1,5 +1,5 @@
-import { Badge } from "@caseai-connect/app-ui/components/badge"
-import type { ConversationRunRecordStatusDto } from "@caseai-connect/eval-contracts"
+import { Badge } from "@bayes-platform/app-ui/components/badge"
+import type { ConversationRunRecordStatusDto } from "@bayes-platform/eval-contracts"
 import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { useLingui } from "@lingui/react/macro"

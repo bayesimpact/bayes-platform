@@ -2,19 +2,19 @@
 
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
-import { Button } from "@caseai-connect/app-ui/components/button"
-import { Input } from "@caseai-connect/app-ui/components/input"
-import { Separator } from "@caseai-connect/app-ui/components/separator"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { Input } from "@bayes-platform/app-ui/components/input"
+import { Separator } from "@bayes-platform/app-ui/components/separator"
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@caseai-connect/app-ui/components/sheet"
-import { Skeleton } from "@caseai-connect/app-ui/components/skeleton"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@caseai-connect/app-ui/components/tooltip"
-import { useIsMobile } from "@caseai-connect/app-ui/hooks/use-mobile"
+} from "@bayes-platform/app-ui/components/sheet"
+import { Skeleton } from "@bayes-platform/app-ui/components/skeleton"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
+import { useIsMobile } from "@bayes-platform/app-ui/hooks/use-mobile"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { PanelLeftIcon } from "lucide-react"

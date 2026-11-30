@@ -1,11 +1,11 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   FieldDescription,
   FieldError,
   FieldLegend,
   FieldSet,
-} from "@caseai-connect/app-ui/components/field"
-import type { AgentVersionOutputDto } from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/app-ui/components/field"
+import type { AgentVersionOutputDto } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { HistoryIcon } from "lucide-react"
 import { type ReactNode, useState } from "react"

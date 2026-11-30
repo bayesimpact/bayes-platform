@@ -1,4 +1,4 @@
-import { Skeleton } from "@caseai-connect/app-ui/components/skeleton"
+import { Skeleton } from "@bayes-platform/app-ui/components/skeleton"
 import { DeskShell } from "./DeskShell"
 import { SidebarEntriesSkeleton } from "./SidebarEntriesSkeleton"
 

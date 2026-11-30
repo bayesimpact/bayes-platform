@@ -5,16 +5,16 @@ import {
   CommandItem,
   CommandList,
   CommandShortcut,
-} from "@caseai-connect/app-ui/components/command"
+} from "@bayes-platform/app-ui/components/command"
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@caseai-connect/app-ui/components/dialog"
-import { Kbd } from "@caseai-connect/app-ui/components/kbd"
-import { type AgentTypeDto, agentTypeSchema } from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/app-ui/components/dialog"
+import { Kbd } from "@bayes-platform/app-ui/components/kbd"
+import { type AgentTypeDto, agentTypeSchema } from "@bayes-platform/eval-contracts"
 import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"

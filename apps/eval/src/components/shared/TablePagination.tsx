@@ -1,4 +1,4 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 

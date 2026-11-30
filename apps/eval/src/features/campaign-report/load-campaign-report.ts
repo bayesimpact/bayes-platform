@@ -1,5 +1,5 @@
-import type { ReviewCampaignParamsDto } from "@caseai-connect/eval-contracts"
-import { loaderStaleTime } from "@caseai-connect/frontend-lib"
+import type { ReviewCampaignParamsDto } from "@bayes-platform/eval-contracts"
+import { loaderStaleTime } from "@bayes-platform/frontend-lib"
 import type { QueryClient } from "@tanstack/react-query"
 import { orNotFound } from "@/lib/not-found"
 import { campaignReportQueryOptions } from "./api/queries"

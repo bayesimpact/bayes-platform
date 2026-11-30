@@ -1,17 +1,17 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
-import { ButtonGroup, ButtonGroupSeparator } from "@caseai-connect/app-ui/components/button-group"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { ButtonGroup, ButtonGroupSeparator } from "@bayes-platform/app-ui/components/button-group"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@caseai-connect/app-ui/components/dropdown-menu"
+} from "@bayes-platform/app-ui/components/dropdown-menu"
 import {
   PROJECT_REVIEW_CAMPAIGN_DELETE_PERMISSION,
   PROJECT_REVIEW_CAMPAIGN_UPDATE_PERMISSION,
   type ReviewCampaignDetailOutputDto,
   type ReviewCampaignParamsDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useNavigate } from "@tanstack/react-router"
 import { EllipsisIcon, RocketIcon, Trash2Icon } from "lucide-react"

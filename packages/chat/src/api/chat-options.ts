@@ -1,10 +1,10 @@
-import type { ApiClient, readServerSentEvents } from "@caseai-connect/api-client"
+import type { ApiClient, readServerSentEvents } from "@bayes-platform/api-client"
 import type {
   ConversationParamsDto,
   ConversationRoutes,
   DocumentsRoutes,
-} from "@caseai-connect/chat-contracts"
-import type { McpAppMountOptions, McpAppSandboxSource } from "@caseai-connect/mcp-app-host"
+} from "@bayes-platform/chat-contracts"
+import type { McpAppMountOptions, McpAppSandboxSource } from "@bayes-platform/mcp-app-host"
 import type { MessageDescriptor } from "@lingui/core"
 import type { QueryClient } from "@tanstack/react-query"
 

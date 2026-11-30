@@ -1,5 +1,5 @@
-import { HeaderActions } from "@caseai-connect/app-ui/compositions/HeaderActions"
-import { SidePanel } from "@caseai-connect/app-ui/compositions/SidePanel"
+import { HeaderActions } from "@bayes-platform/app-ui/compositions/HeaderActions"
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import {
   createMemoryHistory,
   createRootRoute,

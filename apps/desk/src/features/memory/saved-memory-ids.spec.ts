@@ -1,4 +1,4 @@
-import { TOOL_NAMES } from "@caseai-connect/desk-contracts"
+import { TOOL_NAMES } from "@bayes-platform/desk-contracts"
 import { describe, expect, it } from "vitest"
 import { savedMemoryIdsOf } from "./saved-memory-ids"
 

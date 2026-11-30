@@ -1,4 +1,4 @@
-import { loaderStaleTime } from "@caseai-connect/frontend-lib"
+import { loaderStaleTime } from "@bayes-platform/frontend-lib"
 import type { QueryClient } from "@tanstack/react-query"
 import { evaluationWorkspaceQueryOptions } from "./api/queries"
 import type { EvaluationWorkspace } from "./evaluation-agents"

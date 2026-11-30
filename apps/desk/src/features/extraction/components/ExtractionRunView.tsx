@@ -1,9 +1,9 @@
-import type { AgentParamsDto } from "@caseai-connect/desk-contracts"
+import type { AgentParamsDto } from "@bayes-platform/desk-contracts"
 import {
   durationOf,
   RELATIVE_TIME_INTERVAL_IN_MILLISECONDS,
   useNow,
-} from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"

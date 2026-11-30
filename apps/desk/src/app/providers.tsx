@@ -1,4 +1,4 @@
-import { Toaster } from "@caseai-connect/app-ui/components/sonner"
+import { Toaster } from "@bayes-platform/app-ui/components/sonner"
 import { I18nProvider } from "@lingui/react"
 import { type QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { RouterProvider } from "@tanstack/react-router"

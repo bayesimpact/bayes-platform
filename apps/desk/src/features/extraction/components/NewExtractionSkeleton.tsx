@@ -1,4 +1,4 @@
-import { Skeleton } from "@caseai-connect/app-ui/components/skeleton"
+import { Skeleton } from "@bayes-platform/app-ui/components/skeleton"
 
 /** A new extraction's page while the person's documents load. */
 export function NewExtractionSkeleton() {

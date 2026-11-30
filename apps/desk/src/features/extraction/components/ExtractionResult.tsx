@@ -1,4 +1,4 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@caseai-connect/app-ui/components/tabs"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@bayes-platform/app-ui/components/tabs"
 import { Trans } from "@lingui/react/macro"
 import { useState } from "react"
 import { extractedFieldsOf, resultFileNameOf, resultJsonOf } from "../extraction-fields"

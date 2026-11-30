@@ -1,5 +1,5 @@
-import { Button, buttonVariants } from "@caseai-connect/app-ui/components/button"
-import type { AgentParamsDto, CsvColumnRoleDto } from "@caseai-connect/desk-contracts"
+import { Button, buttonVariants } from "@bayes-platform/app-ui/components/button"
+import type { AgentParamsDto, CsvColumnRoleDto } from "@bayes-platform/desk-contracts"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"

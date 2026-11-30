@@ -1,6 +1,6 @@
-import type { ConversationParamsDto } from "@caseai-connect/chat-contracts"
-import { presignAttachmentInputSchema } from "@caseai-connect/chat-contracts"
-import { putFileToSignedUrl } from "@caseai-connect/frontend-lib"
+import type { ConversationParamsDto } from "@bayes-platform/chat-contracts"
+import { presignAttachmentInputSchema } from "@bayes-platform/chat-contracts"
+import { putFileToSignedUrl } from "@bayes-platform/frontend-lib"
 import type { ChatOptions } from "./chat-options"
 
 /**

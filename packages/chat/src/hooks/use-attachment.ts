@@ -1,5 +1,5 @@
-import { ATTACHMENT_MAX_BYTES, presignAttachmentInputSchema } from "@caseai-connect/chat-contracts"
-import { fileSizeOf } from "@caseai-connect/frontend-lib"
+import { ATTACHMENT_MAX_BYTES, presignAttachmentInputSchema } from "@bayes-platform/chat-contracts"
+import { fileSizeOf } from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { useState } from "react"
 import { toast } from "sonner"

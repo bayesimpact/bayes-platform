@@ -1,4 +1,4 @@
-import { buttonVariants } from "@caseai-connect/app-ui/components/button"
+import { buttonVariants } from "@bayes-platform/app-ui/components/button"
 import { Trans } from "@lingui/react/macro"
 import { Link } from "@tanstack/react-router"
 import { cn } from "cn"

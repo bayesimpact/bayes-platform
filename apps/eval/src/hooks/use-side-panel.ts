@@ -1,4 +1,4 @@
-import { useMediaQuery } from "@caseai-connect/frontend-lib"
+import { useMediaQuery } from "@bayes-platform/frontend-lib"
 import { useState } from "react"
 
 /** Tailwind's `lg`, from which a side panel docks beside the page. */

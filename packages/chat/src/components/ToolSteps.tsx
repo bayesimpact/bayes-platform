@@ -6,9 +6,9 @@ import {
   TraceIcon,
   TraceLine,
   TraceTitle,
-} from "@caseai-connect/app-ui/components/trace"
-import { TOOL_NAMES, type ToolName } from "@caseai-connect/chat-contracts"
-import { hasOwnKey } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/app-ui/components/trace"
+import { TOOL_NAMES, type ToolName } from "@bayes-platform/chat-contracts"
+import { hasOwnKey } from "@bayes-platform/frontend-lib"
 import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"

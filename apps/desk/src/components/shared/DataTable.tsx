@@ -5,7 +5,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@caseai-connect/app-ui/components/table"
+} from "@bayes-platform/app-ui/components/table"
 import {
   flexRender,
   type Header,

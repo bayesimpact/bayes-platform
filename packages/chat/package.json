@@ -1,5 +1,5 @@
 {
-  "name": "@caseai-connect/chat",
+  "name": "@bayes-platform/chat",
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
@@ -23,10 +23,10 @@
     "./src/**"
   ],
   "dependencies": {
-    "@caseai-connect/app-ui": "*",
-    "@caseai-connect/chat-contracts": "*",
-    "@caseai-connect/frontend-lib": "*",
-    "@caseai-connect/mcp-app-host": "*",
+    "@bayes-platform/app-ui": "*",
+    "@bayes-platform/chat-contracts": "*",
+    "@bayes-platform/frontend-lib": "*",
+    "@bayes-platform/mcp-app-host": "*",
     "@hookform/resolvers": "^5.2.2",
     "@tiptap/extension-code": "^3.32.0",
     "@tiptap/extension-document": "^3.32.0",
@@ -45,7 +45,7 @@
     "zod": "^4.4.3"
   },
   "peerDependencies": {
-    "@caseai-connect/api-client": "*",
+    "@bayes-platform/api-client": "*",
     "@lingui/core": "^6.10.0",
     "@lingui/react": "^6.10.0",
     "@tanstack/react-query": "^5.104.5",
@@ -53,9 +53,9 @@
     "react-dom": "^19.2.6"
   },
   "devDependencies": {
-    "@caseai-connect/api-client": "*",
-    "@caseai-connect/frontend-config": "*",
-    "@caseai-connect/schema-route": "*",
+    "@bayes-platform/api-client": "*",
+    "@bayes-platform/frontend-config": "*",
+    "@bayes-platform/schema-route": "*",
     "@lingui/babel-plugin-lingui-macro": "^6.10.0",
     "@lingui/core": "^6.10.0",
     "@lingui/react": "^6.10.0",

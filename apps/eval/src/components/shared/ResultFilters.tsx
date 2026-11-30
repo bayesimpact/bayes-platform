@@ -1,4 +1,4 @@
-import { ToggleGroup, ToggleGroupItem } from "@caseai-connect/app-ui/components/toggle-group"
+import { ToggleGroup, ToggleGroupItem } from "@bayes-platform/app-ui/components/toggle-group"
 import { Trans, useLingui } from "@lingui/react/macro"
 
 export type ResultFiltersProps<TFilter extends string> = {

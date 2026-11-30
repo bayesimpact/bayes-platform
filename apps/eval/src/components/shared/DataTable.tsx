@@ -1,4 +1,4 @@
-import { ScrollArea, ScrollBar } from "@caseai-connect/app-ui/components/scroll-area"
+import { ScrollArea, ScrollBar } from "@bayes-platform/app-ui/components/scroll-area"
 import {
   Table,
   TableBody,
@@ -6,7 +6,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@caseai-connect/app-ui/components/table"
+} from "@bayes-platform/app-ui/components/table"
 import { Trans } from "@lingui/react/macro"
 import {
   type Cell,

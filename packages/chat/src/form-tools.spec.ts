@@ -1,4 +1,4 @@
-import { TOOL_NAMES } from "@caseai-connect/chat-contracts"
+import { TOOL_NAMES } from "@bayes-platform/chat-contracts"
 import { describe, expect, it } from "vitest"
 import { isFormTool } from "./form-tools"
 

@@ -1,9 +1,9 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
-import { Checkbox } from "@caseai-connect/app-ui/components/checkbox"
-import { Field, FieldError, FieldLabel } from "@caseai-connect/app-ui/components/field"
-import { Input } from "@caseai-connect/app-ui/components/input"
-import { Label } from "@caseai-connect/app-ui/components/label"
-import { NativeSelect, NativeSelectOption } from "@caseai-connect/app-ui/components/native-select"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { Checkbox } from "@bayes-platform/app-ui/components/checkbox"
+import { Field, FieldError, FieldLabel } from "@bayes-platform/app-ui/components/field"
+import { Input } from "@bayes-platform/app-ui/components/input"
+import { Label } from "@bayes-platform/app-ui/components/label"
+import { NativeSelect, NativeSelectOption } from "@bayes-platform/app-ui/components/native-select"
 import {
   DATASET_NAME_MIN_LENGTH,
   type ExtractionDatasetColumnRoleDto,
@@ -12,7 +12,7 @@ import {
   type ExtractionDatasetParamsDto,
   extractionDatasetColumnRoleSchema,
   extractionDatasetSetupInputSchema,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
 import { Fragment, useId, useState } from "react"

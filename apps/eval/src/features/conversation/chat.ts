@@ -1,5 +1,5 @@
-import { createChat, isFormTool } from "@caseai-connect/chat"
-import { EvalConversationsRoutes, EvalDocumentsRoutes } from "@caseai-connect/eval-contracts"
+import { createChat, isFormTool } from "@bayes-platform/chat"
+import { EvalConversationsRoutes, EvalDocumentsRoutes } from "@bayes-platform/eval-contracts"
 import { msg } from "@lingui/core/macro"
 import { appConfig } from "@/app/config"
 import { activeLocaleOf, SPEECH_LANGUAGES } from "@/app/i18n"
@@ -10,7 +10,7 @@ import { invalidateTesterSession } from "@/lib/tester-session-keys"
 export const chat = createChat({
   routes: { conversation: EvalConversationsRoutes, documents: EvalDocumentsRoutes },
   api: { apiRequest, apiStreamResponse, readServerSentEvents },
-  host: { name: "caseai-connect-eval", version: "1.0.0" },
+  host: { name: "bayes-platform-eval", version: "1.0.0" },
   mcpAppSandboxOrigin: () => appConfig.mcpAppSandboxOrigin,
   speechLanguageOf: (locale) => SPEECH_LANGUAGES[activeLocaleOf(locale)],
   texts: {

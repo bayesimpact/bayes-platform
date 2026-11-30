@@ -1,4 +1,4 @@
-import { indexPassages, occurrenceAt } from "@caseai-connect/frontend-lib"
+import { indexPassages, occurrenceAt } from "@bayes-platform/frontend-lib"
 import { isLocalMessageId } from "./chat-messages"
 import { withoutTaskChecks } from "./task-checks"
 

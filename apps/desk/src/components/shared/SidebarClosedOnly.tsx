@@ -1,4 +1,4 @@
-import { useSidebar } from "@caseai-connect/app-ui/components/sidebar"
+import { useSidebar } from "@bayes-platform/app-ui/components/sidebar"
 import type { ReactNode } from "react"
 
 export type SidebarClosedOnlyProps = {

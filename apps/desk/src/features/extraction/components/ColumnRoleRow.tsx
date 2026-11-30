@@ -1,9 +1,9 @@
-import { ToggleGroup, ToggleGroupItem } from "@caseai-connect/app-ui/components/toggle-group"
+import { ToggleGroup, ToggleGroupItem } from "@bayes-platform/app-ui/components/toggle-group"
 import {
   type CsvColumnRoleDto,
   type CsvFileColumnOutputDto,
   csvColumnRoleSchema,
-} from "@caseai-connect/desk-contracts"
+} from "@bayes-platform/desk-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
 import { sampleOf } from "../csv-setup"

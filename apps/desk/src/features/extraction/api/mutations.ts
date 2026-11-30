@@ -1,4 +1,4 @@
-import type { AgentParamsDto } from "@caseai-connect/desk-contracts"
+import type { AgentParamsDto } from "@bayes-platform/desk-contracts"
 import {
   type CreateCsvExtractionRunInputDto,
   DeskCsvExtractionsRoutes,
@@ -6,8 +6,8 @@ import {
   DeskExtractionsRoutes,
   type ExecuteCsvExtractionRunInputDto,
   presignExtractionDocumentInputSchema,
-} from "@caseai-connect/desk-contracts"
-import { openInTab, putFileToSignedUrl } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/desk-contracts"
+import { openInTab, putFileToSignedUrl } from "@bayes-platform/frontend-lib"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { invalidateAgentHistory } from "@/features/history"
 import { apiRequest } from "@/lib/api-client"

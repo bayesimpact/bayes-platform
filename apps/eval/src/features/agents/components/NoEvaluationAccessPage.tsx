@@ -1,4 +1,4 @@
-import { Button, buttonVariants } from "@caseai-connect/app-ui/components/button"
+import { Button, buttonVariants } from "@bayes-platform/app-ui/components/button"
 import { Trans } from "@lingui/react/macro"
 import { cn } from "cn"
 import { HouseIcon, LockIcon, LogOutIcon } from "lucide-react"

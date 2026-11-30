@@ -2,7 +2,7 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@caseai-connect/app-ui/components/collapsible"
+} from "@bayes-platform/app-ui/components/collapsible"
 import { ChevronDownIcon } from "lucide-react"
 import type { ReactNode } from "react"
 

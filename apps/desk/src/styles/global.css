@@ -1,8 +1,8 @@
 /* The app's global stylesheet: Tailwind, then the stylesheet of the shared shadcn components
-   (@caseai-connect/app-ui), which holds the design tokens, then the stylesheet of the chat
-   (@caseai-connect/chat), which holds the chat's tokens and highlights and the folders Tailwind
+   (@bayes-platform/app-ui), which holds the design tokens, then the stylesheet of the chat
+   (@bayes-platform/chat), which holds the chat's tokens and highlights and the folders Tailwind
    reads for its classes, then what styles this app's own code. The app writes no other
    stylesheet. */
 @import "tailwindcss";
-@import "@caseai-connect/app-ui/globals.css";
-@import "@caseai-connect/chat/chat.css";
+@import "@bayes-platform/app-ui/globals.css";
+@import "@bayes-platform/chat/chat.css";

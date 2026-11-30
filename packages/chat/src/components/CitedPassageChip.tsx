@@ -1,4 +1,4 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from "@caseai-connect/app-ui/components/tooltip"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
 import { CITED_PASSAGE_ATTRIBUTE } from "../annotation"

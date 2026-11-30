@@ -9,4 +9,4 @@ export {
   type AgentParamsDto,
   agentParamsSchema,
   projectParamsSchema,
-} from "@caseai-connect/chat-contracts"
+} from "@bayes-platform/chat-contracts"

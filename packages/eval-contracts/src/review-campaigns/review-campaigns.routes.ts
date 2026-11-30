@@ -1,5 +1,5 @@
-import { mcpAppHtmlOutputSchema } from "@caseai-connect/chat-contracts"
-import { defineSchemaRoute } from "@caseai-connect/schema-route"
+import { mcpAppHtmlOutputSchema } from "@bayes-platform/chat-contracts"
+import { defineSchemaRoute } from "@bayes-platform/schema-route"
 import { z } from "zod"
 import { PROJECT_PATH, projectParamsSchema } from "../common/params.dto"
 import {

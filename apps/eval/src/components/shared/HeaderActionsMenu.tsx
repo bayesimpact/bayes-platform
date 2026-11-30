@@ -1,5 +1,5 @@
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
-import { Button } from "@caseai-connect/app-ui/components/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import { useLingui } from "@lingui/react/macro"
 import { EllipsisVerticalIcon } from "lucide-react"
 import { useState } from "react"

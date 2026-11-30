@@ -2,9 +2,9 @@ import type {
   AgentParamsDto,
   ProjectParamsDto,
   ReviewCampaignParamsDto,
-} from "@caseai-connect/eval-contracts"
-import { PROJECT_REVIEW_CAMPAIGN_READ_PERMISSION } from "@caseai-connect/eval-contracts"
-import { loaderStaleTime } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/eval-contracts"
+import { PROJECT_REVIEW_CAMPAIGN_READ_PERMISSION } from "@bayes-platform/eval-contracts"
+import { loaderStaleTime } from "@bayes-platform/frontend-lib"
 import type { QueryClient } from "@tanstack/react-query"
 import { notFound } from "@tanstack/react-router"
 import {

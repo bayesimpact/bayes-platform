@@ -2,8 +2,8 @@ import type {
   CampaignReportDistributionOutputDto,
   CampaignReportOutputDto,
   CampaignReportSessionOutputDto,
-} from "@caseai-connect/eval-contracts"
-import { hasOwnKey } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/eval-contracts"
+import { hasOwnKey } from "@bayes-platform/frontend-lib"
 
 const SESSION_HEADER = [
   "sessionId",

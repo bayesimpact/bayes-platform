@@ -1,10 +1,10 @@
-import { DropdownMenuItem } from "@caseai-connect/app-ui/components/dropdown-menu"
+import { DropdownMenuItem } from "@bayes-platform/app-ui/components/dropdown-menu"
 import type {
   AgentParamsDto,
   ExtractionDatasetParamsDto,
   ExtractionRunOutputDto,
-} from "@caseai-connect/eval-contracts"
-import { openBlankTab } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/eval-contracts"
+import { openBlankTab } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { getCoreRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table"

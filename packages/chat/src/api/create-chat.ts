@@ -3,7 +3,7 @@ import type {
   ConversationRoutes,
   MessageFeedbackInputDto,
   MessageParamsDto,
-} from "@caseai-connect/chat-contracts"
+} from "@bayes-platform/chat-contracts"
 import type { QueryClient } from "@tanstack/react-query"
 import type { z } from "zod"
 import type { OutgoingMessage } from "../chat-messages"

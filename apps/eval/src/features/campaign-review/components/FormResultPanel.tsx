@@ -1,5 +1,5 @@
-import { Badge } from "@caseai-connect/app-ui/components/badge"
-import type { ReviewerSessionOutputDto } from "@caseai-connect/eval-contracts"
+import { Badge } from "@bayes-platform/app-ui/components/badge"
+import type { ReviewerSessionOutputDto } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { PanelSection } from "@/components/shared/PanelSection"
 import { listFormResultFields } from "../form-result"

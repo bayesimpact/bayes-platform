@@ -1,4 +1,4 @@
-import { HeaderActions } from "@caseai-connect/app-ui/compositions/HeaderActions"
+import { HeaderActions } from "@bayes-platform/app-ui/compositions/HeaderActions"
 import type { ReactNode } from "react"
 import { HeaderBack } from "./HeaderBack"
 

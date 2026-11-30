@@ -1,5 +1,5 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
-import type { AgentParamsDto, ResolveMemoryProposalsInputDto } from "@caseai-connect/desk-contracts"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import type { AgentParamsDto, ResolveMemoryProposalsInputDto } from "@bayes-platform/desk-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
 import { BrainIcon, CheckIcon, PencilIcon, XIcon } from "lucide-react"

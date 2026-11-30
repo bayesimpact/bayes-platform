@@ -1,4 +1,4 @@
-import { Checkbox } from "@caseai-connect/app-ui/components/checkbox"
+import { Checkbox } from "@bayes-platform/app-ui/components/checkbox"
 import { useLingui } from "@lingui/react/macro"
 import type { Table } from "@tanstack/react-table"
 

@@ -1,5 +1,5 @@
-import type { ConversationFormOutputDto } from "@caseai-connect/chat-contracts"
-import { hasOwnKey } from "@caseai-connect/frontend-lib"
+import type { ConversationFormOutputDto } from "@bayes-platform/chat-contracts"
+import { hasOwnKey } from "@bayes-platform/frontend-lib"
 import type { I18n } from "@lingui/core"
 import { fieldLabelOf, fieldTextOf } from "./field-text"
 

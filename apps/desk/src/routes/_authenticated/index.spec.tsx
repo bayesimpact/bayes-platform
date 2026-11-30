@@ -1,5 +1,5 @@
-import { DeskAccountRoutes, DeskProjectsRoutes } from "@caseai-connect/desk-contracts"
-import { isApplePlatform } from "@caseai-connect/frontend-lib"
+import { DeskAccountRoutes, DeskProjectsRoutes } from "@bayes-platform/desk-contracts"
+import { isApplePlatform } from "@bayes-platform/frontend-lib"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { HttpResponse } from "msw"

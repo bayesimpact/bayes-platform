@@ -4,12 +4,12 @@ import {
   toChatMessages,
   useCitedPassages,
   useTaskChecks,
-} from "@caseai-connect/chat"
+} from "@bayes-platform/chat"
 import type {
   ConversationMessageOutputDto,
   ConversationParamsDto,
-} from "@caseai-connect/eval-contracts"
-import { RELATIVE_TIME_INTERVAL_IN_MILLISECONDS, useNow } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/eval-contracts"
+import { RELATIVE_TIME_INTERVAL_IN_MILLISECONDS, useNow } from "@bayes-platform/frontend-lib"
 import { useState } from "react"
 
 export type ReadOnlyConversationProps = {

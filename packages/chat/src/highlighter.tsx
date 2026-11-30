@@ -1,4 +1,4 @@
-import { hasOwnKey } from "@caseai-connect/frontend-lib"
+import { hasOwnKey } from "@bayes-platform/frontend-lib"
 import type { CSSProperties } from "react"
 import { createHighlighterCore, type GrammarState, type HighlighterCore } from "shiki/core"
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript"

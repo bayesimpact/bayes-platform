@@ -1,5 +1,5 @@
 {
-  "name": "@caseai-connect/eval",
+  "name": "@bayes-platform/eval",
   "private": true,
   "license": "MIT",
   "version": "0.0.0",
@@ -20,12 +20,12 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@caseai-connect/api-client": "*",
-    "@caseai-connect/app-ui": "*",
-    "@caseai-connect/chat": "*",
-    "@caseai-connect/eval-contracts": "*",
-    "@caseai-connect/frontend-lib": "*",
-    "@caseai-connect/sign-in": "*",
+    "@bayes-platform/api-client": "*",
+    "@bayes-platform/app-ui": "*",
+    "@bayes-platform/chat": "*",
+    "@bayes-platform/eval-contracts": "*",
+    "@bayes-platform/frontend-lib": "*",
+    "@bayes-platform/sign-in": "*",
     "@hookform/resolvers": "^5.2.2",
     "@lingui/core": "^6.10.0",
     "@lingui/react": "^6.10.0",
@@ -44,7 +44,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@caseai-connect/frontend-config": "*",
+    "@bayes-platform/frontend-config": "*",
     "@lingui/babel-plugin-lingui-macro": "^6.10.0",
     "@lingui/cli": "^6.10.0",
     "@lingui/format-po": "^6.10.0",

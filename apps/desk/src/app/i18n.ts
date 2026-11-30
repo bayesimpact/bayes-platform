@@ -1,11 +1,11 @@
 import {
   LOCALES as APP_UI_LOCALES,
   loadMessages as loadAppUiMessages,
-} from "@caseai-connect/app-ui/locales"
+} from "@bayes-platform/app-ui/locales"
 import {
   LOCALES as CHAT_LOCALES,
   loadMessages as loadChatMessages,
-} from "@caseai-connect/chat/locales"
+} from "@bayes-platform/chat/locales"
 import { i18n, type Messages } from "@lingui/core"
 
 export const LOCALES = ["en", "fr", "de", "it", "es", "pl"] as const

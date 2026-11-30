@@ -1,5 +1,5 @@
-import { ChatProvider } from "@caseai-connect/chat"
-import { startQuery } from "@caseai-connect/frontend-lib"
+import { ChatProvider } from "@bayes-platform/chat"
+import { startQuery } from "@bayes-platform/frontend-lib"
 import { createFileRoute, Outlet } from "@tanstack/react-router"
 import { Suspense } from "react"
 import { DeskShellSkeleton } from "@/components/shared/DeskShellSkeleton"
@@ -16,7 +16,7 @@ import {
 
 /**
  * Every page of the Desk but the sign-in callback: a session, the terms accepted, then the page in
- * its frame. Every page gets the app's chat, which the hooks of `@caseai-connect/chat` read.
+ * its frame. Every page gets the app's chat, which the hooks of `@bayes-platform/chat` read.
  */
 export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ location }) => {

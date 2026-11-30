@@ -1,4 +1,4 @@
-import { SidebarMenuButton } from "@caseai-connect/app-ui/components/sidebar"
+import { SidebarMenuButton } from "@bayes-platform/app-ui/components/sidebar"
 import { useLingui } from "@lingui/react/macro"
 import { Link } from "@tanstack/react-router"
 import { RunStateIcon } from "@/components/shared/RunStateIcon"

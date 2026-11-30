@@ -1,5 +1,5 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
-import { useCopyText } from "@caseai-connect/frontend-lib"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { useCopyText } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { CheckIcon, CopyIcon, MessageSquarePlusIcon } from "lucide-react"
 import { useEffect, useRef } from "react"

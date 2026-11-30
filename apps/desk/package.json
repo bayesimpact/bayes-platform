@@ -1,5 +1,5 @@
 {
-  "name": "@caseai-connect/desk",
+  "name": "@bayes-platform/desk",
   "private": true,
   "license": "MIT",
   "version": "0.0.0",
@@ -19,12 +19,12 @@
     "check": "npm run typecheck && biome check . && npm run check:components && npm run check:boundaries && npm run i18n:check && npm run test"
   },
   "dependencies": {
-    "@caseai-connect/api-client": "*",
-    "@caseai-connect/app-ui": "*",
-    "@caseai-connect/chat": "*",
-    "@caseai-connect/desk-contracts": "*",
-    "@caseai-connect/frontend-lib": "*",
-    "@caseai-connect/sign-in": "*",
+    "@bayes-platform/api-client": "*",
+    "@bayes-platform/app-ui": "*",
+    "@bayes-platform/chat": "*",
+    "@bayes-platform/desk-contracts": "*",
+    "@bayes-platform/frontend-lib": "*",
+    "@bayes-platform/sign-in": "*",
     "@hookform/resolvers": "^5.2.2",
     "@lingui/core": "^6.10.0",
     "@lingui/react": "^6.10.0",
@@ -41,7 +41,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@caseai-connect/frontend-config": "*",
+    "@bayes-platform/frontend-config": "*",
     "@lingui/babel-plugin-lingui-macro": "^6.10.0",
     "@lingui/cli": "^6.10.0",
     "@lingui/format-po": "^6.10.0",

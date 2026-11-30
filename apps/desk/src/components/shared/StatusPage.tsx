@@ -5,7 +5,7 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@caseai-connect/app-ui/components/empty"
+} from "@bayes-platform/app-ui/components/empty"
 import type { ReactNode } from "react"
 
 export type StatusPageProps = {

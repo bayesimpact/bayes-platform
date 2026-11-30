@@ -1,4 +1,4 @@
-import { buttonVariants } from "@caseai-connect/app-ui/components/button"
+import { buttonVariants } from "@bayes-platform/app-ui/components/button"
 import {
   Empty,
   EmptyContent,
@@ -6,8 +6,8 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@caseai-connect/app-ui/components/empty"
-import type { AgentParamsDto } from "@caseai-connect/desk-contracts"
+} from "@bayes-platform/app-ui/components/empty"
+import type { AgentParamsDto } from "@bayes-platform/desk-contracts"
 import { Trans } from "@lingui/react/macro"
 import { Link } from "@tanstack/react-router"
 import type { ReactNode } from "react"

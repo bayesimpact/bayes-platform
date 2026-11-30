@@ -1,4 +1,4 @@
-import { HeaderActionsContext } from "@caseai-connect/app-ui/compositions/header-actions-context"
+import { HeaderActionsContext } from "@bayes-platform/app-ui/compositions/header-actions-context"
 import { type ReactNode, useContext } from "react"
 import { createPortal } from "react-dom"
 

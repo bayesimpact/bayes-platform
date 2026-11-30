@@ -1,12 +1,12 @@
-import { Badge } from "@caseai-connect/app-ui/components/badge"
-import { Button } from "@caseai-connect/app-ui/components/button"
-import { ButtonGroup } from "@caseai-connect/app-ui/components/button-group"
+import { Badge } from "@bayes-platform/app-ui/components/badge"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { ButtonGroup } from "@bayes-platform/app-ui/components/button-group"
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@caseai-connect/app-ui/components/input-group"
-import { NativeSelect, NativeSelectOption } from "@caseai-connect/app-ui/components/native-select"
+} from "@bayes-platform/app-ui/components/input-group"
+import { NativeSelect, NativeSelectOption } from "@bayes-platform/app-ui/components/native-select"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { SearchIcon, XIcon } from "lucide-react"
 import { useState } from "react"

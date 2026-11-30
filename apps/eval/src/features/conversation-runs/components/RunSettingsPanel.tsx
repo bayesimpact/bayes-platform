@@ -1,10 +1,10 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@caseai-connect/app-ui/components/tabs"
-import { SidePanel } from "@caseai-connect/app-ui/compositions/SidePanel"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@bayes-platform/app-ui/components/tabs"
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import type {
   AgentParamsDto,
   AgentTypeDto,
   ConversationRunOutputDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { RunAgentFacts } from "@/components/shared/RunAgentFacts"

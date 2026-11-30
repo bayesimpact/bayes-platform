@@ -5,8 +5,8 @@ import {
   type ExtractionRunParamsDto,
   type ExtractionRunRecordsOutputDto,
   type ProjectParamsDto,
-} from "@caseai-connect/eval-contracts"
-import { pollWhile } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/eval-contracts"
+import { pollWhile } from "@bayes-platform/frontend-lib"
 import { keepPreviousData, queryOptions } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
 import { type RecordsSearch, recordsQueryOf } from "@/lib/records-search"

@@ -1,4 +1,4 @@
-import { taskListOf } from "@caseai-connect/frontend-lib"
+import { taskListOf } from "@bayes-platform/frontend-lib"
 import { useState } from "react"
 import type { ChatMessage } from "../chat-messages"
 import { savedTaskStatesOf, type TaskCheck } from "../task-checks"

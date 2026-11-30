@@ -1,4 +1,4 @@
-import { AgentModel } from "@caseai-connect/api-contracts"
+import { AgentModel } from "@bayes-platform/api-contracts"
 import { afterAll } from "@jest/globals"
 import { BadRequestException, UnprocessableEntityException } from "@nestjs/common"
 import {

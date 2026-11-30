@@ -1,5 +1,5 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
-import type { AgentParamsDto } from "@caseai-connect/eval-contracts"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import type { AgentParamsDto } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { useNavigate } from "@tanstack/react-router"
 import { FlaskConicalIcon, PlusIcon } from "lucide-react"

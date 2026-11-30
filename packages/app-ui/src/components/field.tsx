@@ -1,7 +1,7 @@
 "use client"
 
-import { Label } from "@caseai-connect/app-ui/components/label"
-import { Separator } from "@caseai-connect/app-ui/components/separator"
+import { Label } from "@bayes-platform/app-ui/components/label"
+import { Separator } from "@bayes-platform/app-ui/components/separator"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { useMemo } from "react"

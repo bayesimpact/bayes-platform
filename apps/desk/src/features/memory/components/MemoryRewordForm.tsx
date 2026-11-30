@@ -1,10 +1,10 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
-import { Field, FieldError, FieldLabel } from "@caseai-connect/app-ui/components/field"
-import { Textarea } from "@caseai-connect/app-ui/components/textarea"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { Field, FieldError, FieldLabel } from "@bayes-platform/app-ui/components/field"
+import { Textarea } from "@bayes-platform/app-ui/components/textarea"
 import {
   MEMORY_MAX_LENGTH,
   resolveMemoryProposalsInputSchema,
-} from "@caseai-connect/desk-contracts"
+} from "@bayes-platform/desk-contracts"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useId } from "react"

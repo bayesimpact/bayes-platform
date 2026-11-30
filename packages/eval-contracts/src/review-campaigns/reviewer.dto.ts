@@ -1,4 +1,4 @@
-import { toolCallOutputSchema } from "@caseai-connect/chat-contracts"
+import { toolCallOutputSchema } from "@bayes-platform/chat-contracts"
 import { z } from "zod"
 import { agentTypeSchema } from "../agents/agents.dto"
 import {

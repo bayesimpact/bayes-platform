@@ -1,13 +1,13 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
-import { Field, FieldError, FieldLabel } from "@caseai-connect/app-ui/components/field"
-import { Label } from "@caseai-connect/app-ui/components/label"
-import { RadioGroup, RadioGroupItem } from "@caseai-connect/app-ui/components/radio-group"
-import { Textarea } from "@caseai-connect/app-ui/components/textarea"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { Field, FieldError, FieldLabel } from "@bayes-platform/app-ui/components/field"
+import { Label } from "@bayes-platform/app-ui/components/label"
+import { RadioGroup, RadioGroupItem } from "@bayes-platform/app-ui/components/radio-group"
+import { Textarea } from "@bayes-platform/app-ui/components/textarea"
 import {
   CAMPAIGN_INVITATION_EMAILS_MAX,
   type ReviewCampaignParamsDto,
   reviewCampaignRoleSchema,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useId } from "react"

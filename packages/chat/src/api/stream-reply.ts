@@ -1,9 +1,9 @@
-import type { ServerSentEvent } from "@caseai-connect/api-client"
+import type { ServerSentEvent } from "@bayes-platform/api-client"
 import {
   type ConversationParamsDto,
   type ReplyStreamEventDto,
   replyStreamEventSchema,
-} from "@caseai-connect/chat-contracts"
+} from "@bayes-platform/chat-contracts"
 import type { QueryClient } from "@tanstack/react-query"
 import { z } from "zod"
 import {

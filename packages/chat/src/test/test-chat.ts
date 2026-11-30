@@ -1,5 +1,5 @@
-import { createApiClient, readServerSentEvents } from "@caseai-connect/api-client"
-import { conversationRoutesAt, documentsRoutesAt } from "@caseai-connect/chat-contracts"
+import { createApiClient, readServerSentEvents } from "@bayes-platform/api-client"
+import { conversationRoutesAt, documentsRoutesAt } from "@bayes-platform/chat-contracts"
 import { QueryClient } from "@tanstack/react-query"
 import type { ChatOptions } from "../api/chat-options"
 import { createChat } from "../api/create-chat"

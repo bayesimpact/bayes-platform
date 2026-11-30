@@ -12,18 +12,18 @@ file holds what is specific to Evaluation. It uses the same library versions as 
 
 - Served under `/eval/` (Vite's `base`, `appBasePath` in `src/app/config.ts`, the router's
   `basepath`), the path of the evaluation pages of apps/web, which this app replaces.
-- Contracts: `@caseai-connect/eval-contracts` (`packages/eval-contracts`), one folder per area,
+- Contracts: `@bayes-platform/eval-contracts` (`packages/eval-contracts`), one folder per area,
   with an `Eval{Area}Routes` object per area. It describes the API routes the app calls and the
-  fields it reads. The chat's schemas and routes come from `@caseai-connect/chat-contracts`
+  fields it reads. The chat's schemas and routes come from `@bayes-platform/chat-contracts`
   (`packages/chat-contracts`), which it re-exports, as the Desk's contracts do:
   `EvalConversationsRoutes` is the conversation routes under the `review_campaign_tester`
   sessions, and `EvalDocumentsRoutes` the documents' routes under `eval/`. The API requires its CommonJS build and serves every route under `eval/`, in
   `apps/api/src/domains/eval/`, with the same schemas. The app calls only `eval/` endpoints,
   with one exception: a resource card links to a library file at
   `organizations/.../resource-libraries/.../resources/.../file` (`toResourceUrl` of
-  `@caseai-connect/frontend-lib`), outside `eval/` and the contracts, until an Evaluation route
+  `@bayes-platform/frontend-lib`), outside `eval/` and the contracts, until an Evaluation route
   serves it.
-- Sign-in: `@caseai-connect/sign-in` (`packages/sign-in`), which the app shares with the Desk
+- Sign-in: `@bayes-platform/sign-in` (`packages/sign-in`), which the app shares with the Desk
   (ADR 0031, section 2.4), wrapped by `src/lib/auth/session.ts`, the only file that imports it.
   The sign-in comes back to `<origin>/eval/auth/callback` (`<origin>/eval/` after sign-out). It shares one session with every app of the origin (apps/web, the Desk): the user
   under `oidc.user:<authority>:<client>`, refreshed under the Web Lock `oidc-token-refresh`, and a
@@ -62,13 +62,13 @@ Run them from the repository root.
 
 | Command | What it does |
 |---|---|
-| `npm run dev -w @caseai-connect/eval` | Dev server on port 5179 at `/eval/`, forwarding `/api` to the local API |
-| `npm run storybook -w @caseai-connect/eval` | Storybook on port 6010: the whole app on the MSW handlers, with no API and no sign-in |
-| `npm run check -w @caseai-connect/eval` | Typecheck, Biome, the component files check, dependency-cruiser, knip, translation checks and Vitest |
-| `npm run test -w @caseai-connect/eval` | Vitest alone |
-| `npm run i18n:extract -w @caseai-connect/eval` | Writes every message to `src/locales/en.po` and to the catalog of each other language of `lingui.config.ts`, and the texts of the shared packages to their own catalogs (`packages/app-ui/src/locales/` and `packages/chat/src/locales/`), without line numbers, to translate in the same change |
-| `npm run build -w @caseai-connect/eval` | The production build, in `apps/eval/dist` |
-| `npm run preview -w @caseai-connect/eval` | Serves that build on port 5180 at `/eval/` |
+| `npm run dev -w @bayes-platform/eval` | Dev server on port 5179 at `/eval/`, forwarding `/api` to the local API |
+| `npm run storybook -w @bayes-platform/eval` | Storybook on port 6010: the whole app on the MSW handlers, with no API and no sign-in |
+| `npm run check -w @bayes-platform/eval` | Typecheck, Biome, the component files check, dependency-cruiser, knip, translation checks and Vitest |
+| `npm run test -w @bayes-platform/eval` | Vitest alone |
+| `npm run i18n:extract -w @bayes-platform/eval` | Writes every message to `src/locales/en.po` and to the catalog of each other language of `lingui.config.ts`, and the texts of the shared packages to their own catalogs (`packages/app-ui/src/locales/` and `packages/chat/src/locales/`), without line numbers, to translate in the same change |
+| `npm run build -w @bayes-platform/eval` | The production build, in `apps/eval/dist` |
+| `npm run preview -w @bayes-platform/eval` | Serves that build on port 5180 at `/eval/` |
 
 In a worktree with an environment, never start `dev` or Storybook on the host: the `eval` and
 `storybook-eval` services of `infra/worktree/docker-compose.yaml` run them, at `<WT_ORIGIN>/eval/`
@@ -130,7 +130,7 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   under `test/`. A tester's Sessions starts a session and lists theirs; a reviewer's lists the
   sessions to review.
 - The top bar of the page holds its way back and its actions: `PageHeader`'s `back` and `actions`
-  go there (`HeaderBack`, and `HeaderActions` of `@caseai-connect/app-ui/compositions/HeaderActions`), so they
+  go there (`HeaderBack`, and `HeaderActions` of `@bayes-platform/app-ui/compositions/HeaderActions`), so they
   stay in view as the page scrolls, and the title stays in the page. `AppShell` gives the
   element of the actions through the package's `HeaderActionsContext`, and the element of the
   back link through `HeaderBackContext` (`components/shared/header-back-context.ts`), a context
@@ -138,7 +138,7 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   in a menu (`HeaderActionsMenu`). A link styled as a button takes `cn(buttonVariants(...))`:
   without `cn`, the variant's border loses to the base's `border-transparent`.
 - A page in two parts is a `SplitPage` (`components/shared/`): the page on the left, a `SidePanel`
-  (`@caseai-connect/app-ui/compositions/SidePanel`, which `AppShell` gives the key of the width it
+  (`@bayes-platform/app-ui/compositions/SidePanel`, which `AppShell` gives the key of the width it
   saves, `eval.sidePanelWidth`, through `SidePanelStorageKeyContext`) on the right, each scrolling
   alone, with a `SidePanelToggle` in the bar above the page. `useSidePanel` shows the panel from
   the start where the window has room for it. Four pages use it: a run of an evaluation with what
@@ -314,7 +314,7 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   a session blind then whole, the review). `features/campaign-report` is the report both the
   managers and the reviewers read; its CSV is built in the browser from the report. Below its headline figures, one sub-tab per form
   shows how the answers spread, and a last one the sessions.
-- The conversation of a tester's session: the chat of `@caseai-connect/chat` (`packages/chat`),
+- The conversation of a tester's session: the chat of `@bayes-platform/chat` (`packages/chat`),
   which the app shares with the Desk, on the `review_campaign_tester` session routes, without the
   memory (the API gives a test session none) and the history. The package holds its logic, its
   hooks, its calls to the API, its components, its Markdown, its texts and its stylesheet. The
@@ -337,7 +337,7 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   transcript with the package's `ChatMessageView`, sources included. A change to the chat's
   components, Markdown or texts is a change to `packages/chat`, and reaches the Desk too
   (`docs/frontend/shared-packages.md`).
-- MCP Apps: a card runs in the sandbox of `@caseai-connect/mcp-app-host`
+- MCP Apps: a card runs in the sandbox of `@bayes-platform/mcp-app-host`
   (`packages/mcp-app-host`). The `useMcpApp` hook, `McpAppCard`, the placeholder and the lookup of
   an app's HTML (`findMcpAppHtml`) live in `packages/chat`, which exports none of them: the view of a reply
   uses them.
@@ -349,17 +349,17 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   on hover: `TimeAgo` (`components/shared/`), which follows the clock by itself and words the time with
   `date-fns` (`timeAgoOf` in `lib/time-ago.ts`), a library a human chose for it. Each language of
   `LOCALES` has its date-fns locale there, which the typecheck requires. The chat uses `RelativeTime`
-  of `@caseai-connect/app-ui/compositions/RelativeTime`, on `Intl`.
+  of `@bayes-platform/app-ui/compositions/RelativeTime`, on `Intl`.
 - The shadcn components, the design tokens and the stylesheet shadcn relies on come from
-  `@caseai-connect/app-ui` (`packages/app-ui`), which the app shares with the Desk:
+  `@bayes-platform/app-ui` (`packages/app-ui`), which the app shares with the Desk:
   `src/styles/global.css` imports its `globals.css`, then the chat's stylesheet
-  (`@caseai-connect/chat/chat.css`, which holds the chat's tokens and highlights), then holds the
+  (`@bayes-platform/chat/chat.css`, which holds the chat's tokens and highlights), then holds the
   app's own rules. `npx shadcn add`, run in
   `apps/eval`, writes into the package, whose own `check` lints it.
-- The hooks and helpers the app shares with the Desk come from `@caseai-connect/frontend-lib`
+- The hooks and helpers the app shares with the Desk come from `@bayes-platform/frontend-lib`
   (`packages/frontend-lib`, whose `src/index.ts` lists them).
 - The API client: `src/lib/api-client.ts`, which creates the client of
-  `@caseai-connect/api-client` (`packages/api-client`) on the app's session. The query client:
+  `@bayes-platform/api-client` (`packages/api-client`) on the app's session. The query client:
   `src/app/query-client.ts`, with the retry rule of that package (`shouldRetryQuery`).
 - The mocked API: `src/test/msw/handlers.ts`, with one file of handlers per area beside it
   (`campaign-handlers.ts`, `conversation-dataset-handlers.ts`, `conversation-run-handlers.ts`,

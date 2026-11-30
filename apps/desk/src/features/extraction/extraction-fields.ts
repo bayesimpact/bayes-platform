@@ -1,4 +1,4 @@
-import { fieldLabelOf } from "@caseai-connect/chat"
+import { fieldLabelOf } from "@bayes-platform/chat"
 
 /** One field the agent filled in: its key in the agent's schema, a label and its value. */
 export type ExtractedField = { key: string; label: string; value: unknown }

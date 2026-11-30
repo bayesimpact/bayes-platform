@@ -1,4 +1,4 @@
-import { useSpeechRecognition } from "@caseai-connect/frontend-lib"
+import { useSpeechRecognition } from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { useRef } from "react"
 import { toast } from "sonner"

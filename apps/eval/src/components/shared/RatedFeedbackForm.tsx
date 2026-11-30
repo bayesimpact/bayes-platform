@@ -1,10 +1,10 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
-import { Field, FieldError, FieldLabel } from "@caseai-connect/app-ui/components/field"
-import { Textarea } from "@caseai-connect/app-ui/components/textarea"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { Field, FieldError, FieldLabel } from "@bayes-platform/app-ui/components/field"
+import { Textarea } from "@bayes-platform/app-ui/components/textarea"
 import type {
   RatedFeedbackInputDto,
   ReviewCampaignQuestionDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Trans } from "@lingui/react/macro"
 import { type ReactNode, useId } from "react"

@@ -1,5 +1,5 @@
-import { Badge } from "@caseai-connect/app-ui/components/badge"
-import type { ConversationRunRecordOutputDto } from "@caseai-connect/eval-contracts"
+import { Badge } from "@bayes-platform/app-ui/components/badge"
+import type { ConversationRunRecordOutputDto } from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { scoreOf } from "../score"
 

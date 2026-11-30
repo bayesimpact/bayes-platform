@@ -7,7 +7,7 @@ import {
   JUMPED_HIGHLIGHT,
   type PassageIndex,
   showQuoteHighlights,
-} from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/frontend-lib"
 import { useEffect, useEffectEvent, useState } from "react"
 import { CITED_PASSAGE_ATTRIBUTE, citedPassagesOf, QUOTABLE_ATTRIBUTE } from "../annotation"
 import type { ChatMessage } from "../chat-messages"

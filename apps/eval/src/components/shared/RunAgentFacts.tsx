@@ -1,10 +1,10 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
-import { ExternalLink } from "@caseai-connect/app-ui/compositions/ExternalLink"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { ExternalLink } from "@bayes-platform/app-ui/compositions/ExternalLink"
 import type {
   AgentParamsDto,
   AgentTypeDto,
   AgentVersionOutputDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { type ReactNode, useState } from "react"
 import { AGENT_TYPE_LABELS } from "@/lib/agent-type-labels"

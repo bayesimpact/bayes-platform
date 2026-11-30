@@ -1,4 +1,4 @@
-import { measureRangeEnd } from "@caseai-connect/frontend-lib"
+import { measureRangeEnd } from "@bayes-platform/frontend-lib"
 import { useLayoutEffect, useState } from "react"
 
 /**

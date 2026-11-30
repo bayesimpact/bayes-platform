@@ -1,5 +1,5 @@
-import { Skeleton } from "@caseai-connect/app-ui/components/skeleton"
-import { durationOf } from "@caseai-connect/frontend-lib"
+import { Skeleton } from "@bayes-platform/app-ui/components/skeleton"
+import { durationOf } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
 

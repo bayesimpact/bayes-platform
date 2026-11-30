@@ -1,11 +1,11 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
-import { Checkbox } from "@caseai-connect/app-ui/components/checkbox"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { Checkbox } from "@bayes-platform/app-ui/components/checkbox"
 import {
   EXTRACTION_DATASET_FILE_MAX_SIZE,
   EXTRACTION_DATASET_FILE_MIME_TYPE,
   type ProjectParamsDto,
-} from "@caseai-connect/eval-contracts"
-import { fileSizeOf } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/eval-contracts"
+import { fileSizeOf } from "@bayes-platform/frontend-lib"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { cn } from "cn"

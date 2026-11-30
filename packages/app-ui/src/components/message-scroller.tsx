@@ -1,6 +1,6 @@
 "use client"
 
-import { Button } from "@caseai-connect/app-ui/components/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   MessageScroller as MessageScrollerPrimitive,
   useMessageScroller,

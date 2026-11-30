@@ -1,5 +1,5 @@
-import type { AgentParamsDto } from "@caseai-connect/desk-contracts"
-import { loaderStaleTime, startQuery } from "@caseai-connect/frontend-lib"
+import type { AgentParamsDto } from "@bayes-platform/desk-contracts"
+import { loaderStaleTime, startQuery } from "@bayes-platform/frontend-lib"
 import type { QueryClient } from "@tanstack/react-query"
 import { extractionDocumentsQueryOptions } from "@/features/history"
 import { orNotFound } from "@/lib/not-found"

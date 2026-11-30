@@ -1,4 +1,4 @@
-import type { ReviewCampaignParamsDto } from "@caseai-connect/eval-contracts"
+import type { ReviewCampaignParamsDto } from "@bayes-platform/eval-contracts"
 import { CAMPAIGN_TEST_QUERY_KEY, TESTER_SESSIONS_QUERY_KEY } from "@/lib/tester-session-keys"
 
 export const campaignTestKeys = {

@@ -1,4 +1,4 @@
-import type { AgentCreationType, AgentType } from "@caseai-connect/api-contracts"
+import type { AgentCreationType, AgentType } from "@bayes-platform/api-contracts"
 
 /** A result schema, as the settings store it. */
 type OutputJsonSchema = Record<string, unknown>

@@ -1,5 +1,5 @@
-import { ConversationView } from "@caseai-connect/chat"
-import type { ConversationParamsDto } from "@caseai-connect/desk-contracts"
+import { ConversationView } from "@bayes-platform/chat"
+import type { ConversationParamsDto } from "@bayes-platform/desk-contracts"
 import { useState } from "react"
 import { MemoryButton, MemoryPanel, MemoryProposals, savedMemoryIdsOf } from "@/features/memory"
 import { useConversationForms } from "../hooks/use-conversation-forms"

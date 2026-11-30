@@ -4,8 +4,8 @@ import {
   SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuItem,
-} from "@caseai-connect/app-ui/components/sidebar"
-import { RELATIVE_TIME_INTERVAL_IN_MILLISECONDS, useNow } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/app-ui/components/sidebar"
+import { RELATIVE_TIME_INTERVAL_IN_MILLISECONDS, useNow } from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import type { ReactNode } from "react"
 import {

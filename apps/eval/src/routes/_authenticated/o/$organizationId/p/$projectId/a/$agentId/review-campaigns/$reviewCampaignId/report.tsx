@@ -1,4 +1,4 @@
-import { TabsContent } from "@caseai-connect/app-ui/components/tabs"
+import { TabsContent } from "@bayes-platform/app-ui/components/tabs"
 import { createFileRoute } from "@tanstack/react-router"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import {

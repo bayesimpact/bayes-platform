@@ -1,4 +1,4 @@
-import { Skeleton } from "@caseai-connect/app-ui/components/skeleton"
+import { Skeleton } from "@bayes-platform/app-ui/components/skeleton"
 
 /** The table of a CSV run's rows while its page loads. */
 export function CsvRecordsSkeleton() {

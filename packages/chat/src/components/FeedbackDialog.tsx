@@ -1,4 +1,4 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   Dialog,
   DialogClose,
@@ -8,12 +8,12 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@caseai-connect/app-ui/components/dialog"
-import { Field, FieldError, FieldLabel } from "@caseai-connect/app-ui/components/field"
-import { Textarea } from "@caseai-connect/app-ui/components/textarea"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@caseai-connect/app-ui/components/tooltip"
-import type { ConversationParamsDto } from "@caseai-connect/chat-contracts"
-import { MESSAGE_FEEDBACK_MAX_LENGTH } from "@caseai-connect/chat-contracts"
+} from "@bayes-platform/app-ui/components/dialog"
+import { Field, FieldError, FieldLabel } from "@bayes-platform/app-ui/components/field"
+import { Textarea } from "@bayes-platform/app-ui/components/textarea"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
+import type { ConversationParamsDto } from "@bayes-platform/chat-contracts"
+import { MESSAGE_FEEDBACK_MAX_LENGTH } from "@bayes-platform/chat-contracts"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { ThumbsDownIcon } from "lucide-react"

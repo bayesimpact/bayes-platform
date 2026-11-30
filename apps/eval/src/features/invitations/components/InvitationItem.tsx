@@ -1,7 +1,7 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
-import { RelativeTime } from "@caseai-connect/app-ui/compositions/RelativeTime"
-import type { InvitationOutputDto, InvitationTargetTypeDto } from "@caseai-connect/eval-contracts"
-import { hasOwnKey } from "@caseai-connect/frontend-lib"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { RelativeTime } from "@bayes-platform/app-ui/compositions/RelativeTime"
+import type { InvitationOutputDto, InvitationTargetTypeDto } from "@bayes-platform/eval-contracts"
+import { hasOwnKey } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import type { InvitationAnswer } from "../api/mutations"
 

@@ -2,7 +2,7 @@ import {
   type AnySchemaRoute,
   type AnyStreamRoute,
   errorOutputSchema,
-} from "@caseai-connect/schema-route"
+} from "@bayes-platform/schema-route"
 import { delay, HttpResponse, http, type PathParams, type RequestHandlerOptions } from "msw"
 import { z } from "zod"
 

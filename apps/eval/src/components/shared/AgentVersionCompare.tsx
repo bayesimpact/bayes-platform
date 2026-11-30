@@ -1,13 +1,13 @@
-import { badgeVariants } from "@caseai-connect/app-ui/components/badge"
-import { Button } from "@caseai-connect/app-ui/components/button"
+import { badgeVariants } from "@bayes-platform/app-ui/components/badge"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
-} from "@caseai-connect/app-ui/components/empty"
-import { ToggleGroup, ToggleGroupItem } from "@caseai-connect/app-ui/components/toggle-group"
-import type { AgentVersionOutputDto } from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/app-ui/components/empty"
+import { ToggleGroup, ToggleGroupItem } from "@bayes-platform/app-ui/components/toggle-group"
+import type { AgentVersionOutputDto } from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
 import { CheckIcon } from "lucide-react"

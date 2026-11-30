@@ -12,7 +12,7 @@ describe("the Desk's chat", () => {
   })
 
   it("names the Desk to the MCP Apps it hosts", () => {
-    expect(chat.host.name).toBe("caseai-connect-desk")
+    expect(chat.host.name).toBe("bayes-platform-desk")
   })
 
   describe("the sandbox origin of MCP Apps", () => {

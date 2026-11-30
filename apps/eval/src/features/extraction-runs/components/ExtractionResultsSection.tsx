@@ -1,10 +1,10 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   EXTRACTION_RUN_RECORDS_PAGE_SIZE,
   type ExtractionDatasetOutputDto,
   type ExtractionRunOutputDto,
   type ExtractionRunParamsDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
 import { getCoreRowModel, useReactTable } from "@tanstack/react-table"

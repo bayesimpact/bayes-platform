@@ -1,6 +1,6 @@
-import { Checkbox } from "@caseai-connect/app-ui/components/checkbox"
-import { ExternalLink } from "@caseai-connect/app-ui/compositions/ExternalLink"
-import type { TermsDocumentOutputDto } from "@caseai-connect/desk-contracts"
+import { Checkbox } from "@bayes-platform/app-ui/components/checkbox"
+import { ExternalLink } from "@bayes-platform/app-ui/compositions/ExternalLink"
+import type { TermsDocumentOutputDto } from "@bayes-platform/desk-contracts"
 import { Trans } from "@lingui/react/macro"
 import { useId } from "react"
 

@@ -1,5 +1,5 @@
-import { Kbd, KbdGroup } from "@caseai-connect/app-ui/components/kbd"
-import { isApplePlatform } from "@caseai-connect/frontend-lib"
+import { Kbd, KbdGroup } from "@bayes-platform/app-ui/components/kbd"
+import { isApplePlatform } from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 
 export type ShortcutHintProps = {

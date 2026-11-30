@@ -1,4 +1,4 @@
-import { SidePanel } from "@caseai-connect/app-ui/compositions/SidePanel"
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import {
   createMemoryHistory,
   createRootRoute,

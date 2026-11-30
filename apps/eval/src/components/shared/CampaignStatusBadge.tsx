@@ -1,5 +1,5 @@
-import { Badge } from "@caseai-connect/app-ui/components/badge"
-import type { ReviewCampaignStatusDto } from "@caseai-connect/eval-contracts"
+import { Badge } from "@bayes-platform/app-ui/components/badge"
+import type { ReviewCampaignStatusDto } from "@bayes-platform/eval-contracts"
 import { useLingui } from "@lingui/react/macro"
 import { CAMPAIGN_STATUS_LABELS } from "@/lib/campaign-status"
 

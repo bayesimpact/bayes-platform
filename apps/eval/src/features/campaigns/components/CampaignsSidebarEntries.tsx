@@ -1,9 +1,9 @@
-import { SidebarMenuSubButton, SidebarMenuSubItem } from "@caseai-connect/app-ui/components/sidebar"
+import { SidebarMenuSubButton, SidebarMenuSubItem } from "@bayes-platform/app-ui/components/sidebar"
 import {
   type AgentParamsDto,
   PROJECT_REVIEW_CAMPAIGN_CREATE_PERMISSION,
   type ReviewCampaignStatusDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"

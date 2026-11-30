@@ -1,4 +1,4 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,9 +9,9 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@caseai-connect/app-ui/components/dropdown-menu"
-import { ExternalLink } from "@caseai-connect/app-ui/compositions/ExternalLink"
-import type { MeUserOutputDto } from "@caseai-connect/desk-contracts"
+} from "@bayes-platform/app-ui/components/dropdown-menu"
+import { ExternalLink } from "@bayes-platform/app-ui/compositions/ExternalLink"
+import type { MeUserOutputDto } from "@bayes-platform/desk-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { ChevronDownIcon, CircleHelpIcon, HouseIcon, LogOutIcon, PencilIcon } from "lucide-react"
 import { isLocale, type Locale, languageNameOf } from "@/app/i18n"

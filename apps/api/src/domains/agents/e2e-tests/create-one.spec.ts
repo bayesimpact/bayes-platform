@@ -1,4 +1,4 @@
-import { AgentsRoutes, DocumentsRagMode, EmbeddingModel } from "@caseai-connect/api-contracts"
+import { AgentsRoutes, DocumentsRagMode, EmbeddingModel } from "@bayes-platform/api-contracts"
 import { afterAll } from "@jest/globals"
 import type { INestApplication } from "@nestjs/common"
 import type { App } from "supertest/types"

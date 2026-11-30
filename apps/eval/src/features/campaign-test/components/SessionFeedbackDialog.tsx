@@ -4,11 +4,11 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@caseai-connect/app-ui/components/dialog"
+} from "@bayes-platform/app-ui/components/dialog"
 import type {
   CampaignContextOutputDto,
   ReviewCampaignParamsDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { SessionFeedbackForm } from "./SessionFeedbackForm"
 

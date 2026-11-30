@@ -1,4 +1,4 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   Dialog,
   DialogClose,
@@ -7,10 +7,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@caseai-connect/app-ui/components/dialog"
-import { Field, FieldError, FieldLabel } from "@caseai-connect/app-ui/components/field"
-import { Input } from "@caseai-connect/app-ui/components/input"
-import { USER_NAME_MAX_LENGTH, updateMeInputSchema } from "@caseai-connect/desk-contracts"
+} from "@bayes-platform/app-ui/components/dialog"
+import { Field, FieldError, FieldLabel } from "@bayes-platform/app-ui/components/field"
+import { Input } from "@bayes-platform/app-ui/components/input"
+import { USER_NAME_MAX_LENGTH, updateMeInputSchema } from "@bayes-platform/desk-contracts"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useId } from "react"

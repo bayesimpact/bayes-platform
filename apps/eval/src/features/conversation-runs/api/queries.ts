@@ -6,8 +6,8 @@ import {
   EvalAgentsRoutes,
   EvalConversationRunsRoutes,
   type ProjectParamsDto,
-} from "@caseai-connect/eval-contracts"
-import { pollWhile } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/eval-contracts"
+import { pollWhile } from "@bayes-platform/frontend-lib"
 import { queryOptions } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
 import { ACTIVE_RUN_REFETCH_INTERVAL_IN_MILLISECONDS, isRunActive } from "@/lib/run-status"

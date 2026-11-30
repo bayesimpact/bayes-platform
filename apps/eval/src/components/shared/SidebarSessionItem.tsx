@@ -1,4 +1,4 @@
-import { SidebarMenuSubButton, SidebarMenuSubItem } from "@caseai-connect/app-ui/components/sidebar"
+import { SidebarMenuSubButton, SidebarMenuSubItem } from "@bayes-platform/app-ui/components/sidebar"
 import { CheckCircle2Icon, CircleDashedIcon } from "lucide-react"
 import type { ReactElement } from "react"
 

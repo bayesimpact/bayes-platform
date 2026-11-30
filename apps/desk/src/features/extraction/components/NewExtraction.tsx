@@ -2,12 +2,12 @@ import {
   type AgentParamsDto,
   EXTRACTION_MAX_BYTES,
   type ExtractionDocumentOutputDto,
-} from "@caseai-connect/desk-contracts"
+} from "@bayes-platform/desk-contracts"
 import {
   fileSizeOf,
   RELATIVE_TIME_INTERVAL_IN_MILLISECONDS,
   useNow,
-} from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"

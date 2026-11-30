@@ -2,8 +2,8 @@ import type {
   ConversationParamsDto,
   MessageFeedbackInputDto,
   MessageParamsDto,
-} from "@caseai-connect/chat-contracts"
-import { openInTab } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/chat-contracts"
+import { openInTab } from "@bayes-platform/frontend-lib"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useChat } from "../chat-context"
 import type { OutgoingMessage } from "../chat-messages"

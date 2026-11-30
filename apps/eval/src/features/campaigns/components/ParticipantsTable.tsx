@@ -1,5 +1,5 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
-import type { ReviewCampaignParamsDto } from "@caseai-connect/eval-contracts"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import type { ReviewCampaignParamsDto } from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { getCoreRowModel, useReactTable } from "@tanstack/react-table"
 import { useState } from "react"

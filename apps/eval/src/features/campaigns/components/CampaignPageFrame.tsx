@@ -1,5 +1,5 @@
-import { Tabs, TabsList, TabsTrigger } from "@caseai-connect/app-ui/components/tabs"
-import type { AgentParamsDto, ReviewCampaignParamsDto } from "@caseai-connect/eval-contracts"
+import { Tabs, TabsList, TabsTrigger } from "@bayes-platform/app-ui/components/tabs"
+import type { AgentParamsDto, ReviewCampaignParamsDto } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"

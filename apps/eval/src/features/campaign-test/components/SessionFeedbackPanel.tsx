@@ -1,8 +1,8 @@
-import { SidePanel } from "@caseai-connect/app-ui/compositions/SidePanel"
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import type {
   CampaignContextOutputDto,
   CampaignSessionParamsDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { SessionFeedbackForm } from "./SessionFeedbackForm"
 

@@ -12,7 +12,7 @@ describe("Evaluation's chat", () => {
   })
 
   it("names Evaluation to the MCP Apps it hosts", () => {
-    expect(chat.host.name).toBe("caseai-connect-eval")
+    expect(chat.host.name).toBe("bayes-platform-eval")
   })
 
   describe("the sandbox origin of MCP Apps", () => {

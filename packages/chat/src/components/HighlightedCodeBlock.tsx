@@ -1,4 +1,4 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   CodeBlock,
   CodeBlockActions,
@@ -8,8 +8,8 @@ import {
   CodeBlockHeader,
   CodeBlockLine,
   CodeBlockTitle,
-} from "@caseai-connect/app-ui/components/code-block"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@caseai-connect/app-ui/components/tooltip"
+} from "@bayes-platform/app-ui/components/code-block"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
 import { ChevronDownIcon, WrapTextIcon } from "lucide-react"

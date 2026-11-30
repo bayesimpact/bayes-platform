@@ -1,5 +1,5 @@
-import { InputGroupButton } from "@caseai-connect/app-ui/components/input-group"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@caseai-connect/app-ui/components/tooltip"
+import { InputGroupButton } from "@bayes-platform/app-ui/components/input-group"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
 import { useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
 import { MicIcon } from "lucide-react"

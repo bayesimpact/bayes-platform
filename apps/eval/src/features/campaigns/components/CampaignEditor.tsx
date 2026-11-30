@@ -1,5 +1,5 @@
-import { TabsContent } from "@caseai-connect/app-ui/components/tabs"
-import type { AgentParamsDto, ReviewCampaignParamsDto } from "@caseai-connect/eval-contracts"
+import { TabsContent } from "@bayes-platform/app-ui/components/tabs"
+import type { AgentParamsDto, ReviewCampaignParamsDto } from "@bayes-platform/eval-contracts"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import type { EvaluationAgent } from "@/features/agents"
 import { campaignQueryOptions } from "../api/queries"

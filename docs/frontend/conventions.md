@@ -45,14 +45,14 @@ where it occurs, with `// biome-ignore lint/plugin/<plugin>: <why>`. What no too
 | App | React 19 with the React Compiler, Vite, TypeScript in strict mode |
 | Routing | TanStack Router, file-based through its Vite plugin |
 | Server state | TanStack Query |
-| API client | `@caseai-connect/api-client`, one `fetch` wrapper driven by the route objects and their schemas, created in the app's `lib/api-client.ts` |
+| API client | `@bayes-platform/api-client`, one `fetch` wrapper driven by the route objects and their schemas, created in the app's `lib/api-client.ts` |
 | Validation | Zod 4, in the app's contracts package: the schemas of what it sends and reads |
 | Forms | React Hook Form, `zodResolver`, shadcn `Field` components |
 | Tables | TanStack Table v8, rendered with the shadcn `Table` |
 | Text | Lingui: English in the components, each other language in a PO catalog |
 | UI | Tailwind CSS v4, shadcn/ui on Base UI generated into `packages/app-ui`, which the apps share, `cva`, `cn()` from `cn`, lucide-react, sonner |
-| Chat and content | `@shadcn/react` for the message scroller, streamdown and shiki for Markdown and code, `@caseai-connect/mcp-app-host` for MCP Apps, Tiptap for the message box (document, paragraph, text, code and hard break only: any other extension waits for a human's go) |
-| Sign-in | `@caseai-connect/sign-in`, on `oidc-client-ts`, wrapped by the app's `lib/auth/session.ts` |
+| Chat and content | `@shadcn/react` for the message scroller, streamdown and shiki for Markdown and code, `@bayes-platform/mcp-app-host` for MCP Apps, Tiptap for the message box (document, paragraph, text, code and hard break only: any other extension waits for a human's go) |
+| Sign-in | `@bayes-platform/sign-in`, on `oidc-client-ts`, wrapped by the app's `lib/auth/session.ts` |
 | Tests | Vitest with Testing Library and happy-dom, MSW 2, Storybook 10, Playwright |
 | Quality | Biome, dependency-cruiser, knip |
 
@@ -101,11 +101,11 @@ exports and dependencies:
 - The app imports nothing from another app or from a package another app owns. Its workspace
   dependencies are its contracts package and the shared packages, which no app owns
   ([shared-packages.md](shared-packages.md) lists them). Only `lib/auth/` imports
-  `@caseai-connect/sign-in`, no code of the app imports `oidc-client-ts`, and only
-  `lib/api-client.ts` imports `@caseai-connect/api-client`: it creates the app's client with the
+  `@bayes-platform/sign-in`, no code of the app imports `oidc-client-ts`, and only
+  `lib/api-client.ts` imports `@bayes-platform/api-client`: it creates the app's client with the
   functions of `lib/auth/session.ts`, and the rest of the app imports it. The app reaches the
   permission catalog, the route helper and the chat's contracts through its contracts package
-  only. It imports `@caseai-connect/frontend-lib` and `@caseai-connect/chat` directly, from any
+  only. It imports `@bayes-platform/frontend-lib` and `@bayes-platform/chat` directly, from any
   folder, and keeps no file that re-exports them. It imports a shared package by its name, which
   reaches only what the package exports: a relative path into `packages/` fails the check.
 - `src/test/` serves the tests and the stories only: no app code imports it.
@@ -124,7 +124,7 @@ or editing the boundaries' configuration.
 - **Exhaustive by construction.** A value per member of a union of the contracts is a map typed
   `satisfies Record<XxxDto, …>` (`CSV_RUN_STATES`), never `Record<string, …>` with a fallback, and
   a `switch` over a union ends with `default: return value satisfies never`. A key read from data
-  indexes an object only through `hasOwnKey` (`@caseai-connect/frontend-lib`): `in` and a plain
+  indexes an object only through `hasOwnKey` (`@bayes-platform/frontend-lib`): `in` and a plain
   lookup also match inherited keys such as `constructor`.
 - **Components.** One exported component per file, named like the file (`ProjectCard.tsx` exports
   `ProjectCard`), with named exports only; a default export is for config files
@@ -167,7 +167,7 @@ or editing the boundaries' configuration.
   in `loaderDeps`. Docs: [search params](https://tanstack.com/router/latest/docs/framework/react/guide/search-params.md), [path params](https://tanstack.com/router/latest/docs/framework/react/guide/path-params.md).
 - A loader starts every query its screen needs, in parallel, through the router context:
   `context.queryClient.query({ ...xxxQueryOptions(...), staleTime: loaderStaleTime })`
-  (`@caseai-connect/frontend-lib`): the cached data as it is, unless a mutation invalidated it,
+  (`@bayes-platform/frontend-lib`): the cached data as it is, unless a mutation invalidated it,
   which a plain `"static"` would ignore for a query no component observes. Loaders live in
   the feature's `load-*.ts` as `loadX(queryClient, params, deps?)`, where `params` are the route's,
   and wrap their reads in `orNotFound` (`lib/not-found.ts`), which turns the API's 403, 404 and 422
@@ -182,7 +182,7 @@ or editing the boundaries' configuration.
   (`defaultPendingMs`, `defaultPendingMinMs`), so a fast page shows none and a slow one does not
   flash it, and an `errorComponent` whose retry resets the query (`RouteErrorState` in
   `components/shared/`). A section that must not block its page starts its query unawaited in the
-  loader with `startQuery` (`@caseai-connect/frontend-lib`; `prefetchQuery` is deprecated) and
+  loader with `startQuery` (`@bayes-platform/frontend-lib`; `prefetchQuery` is deprecated) and
   waits in a local `Suspense` with its own skeleton, as the Desk's sidebar history does. `__root.tsx` holds the
   global error boundary and the not-found page.
 - `useQuery` is an exception, justified in a `// useQuery: <why>` comment in the same function,
@@ -203,7 +203,7 @@ or editing the boundaries' configuration.
   `features/conversation/chat.ts`. Every other network call lives in `features/<feature>/api` on
   top of `lib/api-client.ts`, streams and signed-URL uploads included, and takes its types from
   the route's schemas. The one call outside the API client is the PUT of an upload's bytes to its
-  signed URL, `putFileToSignedUrl` of `@caseai-connect/frontend-lib`, which a feature's mutation
+  signed URL, `putFileToSignedUrl` of `@bayes-platform/frontend-lib`, which a feature's mutation
   calls. No component calls `fetch`. An upload is one mutation that presigns, sends the bytes and
   confirms.
 - `apiRequest(route, { params, query, body, signal })` takes the params and the query as their
@@ -271,7 +271,7 @@ or editing the boundaries' configuration.
 ## UI and styling
 
 - The shadcn CLI generates the components into `packages/app-ui/src/components/`, which every
-  app of the stack imports (`@caseai-connect/app-ui/components/button`), on Base UI
+  app of the stack imports (`@bayes-platform/app-ui/components/button`), on Base UI
   (`"style": "base-nova"`). Add one with `npx shadcn@latest add <name>`, run in an app's folder:
   the app's `components.json` sends it, its hooks and its helpers to the package. Update one by
   generating it again (`add <name> --overwrite`). A change to the package reaches every app
@@ -283,7 +283,7 @@ or editing the boundaries' configuration.
   [composition](https://base-ui.com/react/handbook/composition.md).
 - Tailwind only: no stylesheet, CSS module or inline style beyond `src/styles/global.css`, which
   loads Tailwind, then the stylesheet of `packages/app-ui` (the stylesheets shadcn relies on and
-  the design tokens), then the chat's (`@caseai-connect/chat/chat.css`: its tokens, its highlights
+  the design tokens), then the chat's (`@bayes-platform/chat/chat.css`: its tokens, its highlights
   and the Tailwind sources of its folder and of Streamdown), then the app's own rules. The token
   values are the platform's (`packages/ui/src/global.css`). A token the components or every app
   read lives in the package's `globals.css`; a token only the app's own code reads lives in the
@@ -368,8 +368,8 @@ or editing the boundaries' configuration.
 
 Each app keeps, in a contracts package of its own (the Desk's is `packages/desk-contracts`,
 Evaluation's is `packages/eval-contracts`), the routes of the API it calls and the Zod schemas of what it sends and reads. The package depends on
-Zod, `@caseai-connect/permissions`, `@caseai-connect/schema-route` and
-`@caseai-connect/chat-contracts` alone, and imports nothing from `packages/api-contracts`. The
+Zod, `@bayes-platform/permissions`, `@bayes-platform/schema-route` and
+`@bayes-platform/chat-contracts` alone, and imports nothing from `packages/api-contracts`. The
 chat's contracts are the one part the apps share: each contracts package re-exports
 `packages/chat-contracts` ([shared-packages.md](shared-packages.md)) and declares its routes
 under its own path (`conversationRoutesAt(PROJECT_PATH, "live")`). The app reads its source. When the app
@@ -377,7 +377,7 @@ has endpoints of its own, as the Desk and Evaluation do, the API requires the pa
 build (`dist`) and serves its routes with the same schemas (see Endpoints). One folder per area holds `{area}.dto.ts` and `{area}.routes.ts`.
 
 - A route is declared with `defineSchemaRoute({ method, path, params, query, body, response })`,
-  which the package re-exports from `@caseai-connect/schema-route` (`packages/schema-route`) with
+  which the package re-exports from `@bayes-platform/schema-route` (`packages/schema-route`) with
   the error body. It returns `path`, `getPath` and `method`, as `defineRoute` does, plus its
   `schemas`, with no phantom `request` and `response`. It refuses at compile time a `params` schema whose keys
   differ from the path's `:name` segments, and adds the `{ payload }` and `{ data }` envelopes.
@@ -390,7 +390,7 @@ build (`dist`) and serves its routes with the same schemas (see Endpoints). One 
   never written by hand.
 - The package defines its own enums and constants with `z.enum` and `as const` objects. A
   permission string is never written there: the package re-exports the constant of
-  `@caseai-connect/permissions` (`packages/permissions`), the one declaration of the catalog
+  `@bayes-platform/permissions` (`packages/permissions`), the one declaration of the catalog
   (`DESK_UI_READ_PERMISSION`).
 - Response schemas use JSON types only, with no transform, pipe or codec. Dates are epoch
   milliseconds, as the API sends them. Ids are `z.uuid()`, enums `z.enum`, input objects

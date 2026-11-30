@@ -1,5 +1,5 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
-import type { MeOutputDto } from "@caseai-connect/desk-contracts"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import type { MeOutputDto } from "@bayes-platform/desk-contracts"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { LogOutIcon } from "lucide-react"

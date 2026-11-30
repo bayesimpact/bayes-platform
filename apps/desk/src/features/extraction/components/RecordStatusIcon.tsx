@@ -1,5 +1,5 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from "@caseai-connect/app-ui/components/tooltip"
-import type { CsvExtractionRecordOutputDto } from "@caseai-connect/desk-contracts"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
+import type { CsvExtractionRecordOutputDto } from "@bayes-platform/desk-contracts"
 import { useLingui } from "@lingui/react/macro"
 import { RunStateIcon } from "@/components/shared/RunStateIcon"
 import { RUN_STATE_LABELS } from "@/lib/run-state"

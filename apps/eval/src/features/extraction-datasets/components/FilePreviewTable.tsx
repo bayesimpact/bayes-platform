@@ -5,8 +5,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@caseai-connect/app-ui/components/table"
-import type { ExtractionDatasetFileColumnOutputDto } from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/app-ui/components/table"
+import type { ExtractionDatasetFileColumnOutputDto } from "@bayes-platform/eval-contracts"
 
 export type FilePreviewTableProps = {
   /** The columns of a file, each with its first values. */

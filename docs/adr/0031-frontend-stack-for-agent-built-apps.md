@@ -137,12 +137,12 @@ runtime.**
 | Routing | TanStack Router, file-based through its Vite plugin, base path `/app` |
 | Server state | TanStack Query |
 | API client | One `fetch` wrapper driven by the route objects and their schemas |
-| Validation | Zod 4, schemas shared with the API through `@caseai-connect/desk-contracts` |
+| Validation | Zod 4, schemas shared with the API through `@bayes-platform/desk-contracts` |
 | Forms | React Hook Form, `zodResolver`, shadcn `Field` components |
 | Tables | TanStack Table v8 (section 2.3), rendered with the shadcn `Table` |
 | Text | Lingui: English in the components, French in a PO catalog (section 2.10) |
 | UI | Tailwind CSS v4 and shadcn/ui components on Base UI, generated into `packages/app-ui`, which the apps share (section 2.4), `cva`, `cn()`, lucide-react, sonner |
-| Sign-in | `oidc-client-ts`, in `@caseai-connect/sign-in`, which every app of the stack imports (sections 2.4 and 2.9) |
+| Sign-in | `oidc-client-ts`, in `@bayes-platform/sign-in`, which every app of the stack imports (sections 2.4 and 2.9) |
 | Tests | Vitest with Testing Library and happy-dom, MSW 2, Storybook 10 (section 2.11), Playwright |
 | Quality | Biome, dependency-cruiser, knip |
 
@@ -152,11 +152,11 @@ allowed, for real global client state and with a human's go.
 ### 2.3 Versions and monorepo tooling
 
 The kit installs the latest versions with pnpm and TypeScript 7. The Desk joins the npm workspaces
-instead, as `@caseai-connect/desk` (private, 0.0.0). The shared lockfile and the root tooling
+instead, as `@bayes-platform/desk` (private, 0.0.0). The shared lockfile and the root tooling
 (Biome, turbo, CI) are the only ties it keeps with the other workspaces:
 
 * npm is the only package manager, and the root `package-lock.json` the only lockfile. Commands are
-  npm ones (`npm run <script> -w @caseai-connect/desk`, `npx`). No git hook: CI is the gate, as for
+  npm ones (`npm run <script> -w @bayes-platform/desk`, `npx`). No git hook: CI is the gate, as for
   the rest of the repo.
 * Runtime libraries keep one copy in the lockfile. The Desk's ranges admit the versions the
   monorepo resolves (React `^19.2.0`, Tailwind, React Hook Form and its resolvers, Vite, Vitest,
@@ -243,11 +243,11 @@ dependency-cruiser enforces the direction of imports between the folders of `src
 * `components/`, `hooks/` and `lib/` import neither `features/` nor `routes/`.
 * The Desk imports nothing from another app or from a package another app owns: `apps/web`,
   `apps/api`, `packages/ui` and `packages/api-contracts` are out of bounds. Its workspace
-  dependencies are `@caseai-connect/desk-contracts` and the shared packages an app imports,
+  dependencies are `@bayes-platform/desk-contracts` and the shared packages an app imports,
   which no app owns (see below, and `docs/frontend/shared-packages.md`). It reaches the
   permission catalog, the route helper and the chat's contracts through its contracts only.
-  Only `lib/auth/` imports `@caseai-connect/sign-in`, no code of the app imports
-  `oidc-client-ts`, and only `lib/api-client.ts` imports `@caseai-connect/api-client`.
+  Only `lib/auth/` imports `@bayes-platform/sign-in`, no code of the app imports
+  `oidc-client-ts`, and only `lib/api-client.ts` imports `@bayes-platform/api-client`.
 * No cycles.
 
 knip reports unused files, exports and dependencies. Both tools run in the Desk's
@@ -272,7 +272,7 @@ since. They, and those of
 section 2.12, keep the reasons each package was shared, with its limits as of that day: where
 one differs from the list, the list wins.
 
-**The shared sandbox of MCP Apps.** `packages/mcp-app-host` (`@caseai-connect/mcp-app-host`) runs an MCP
+**The shared sandbox of MCP Apps.** `packages/mcp-app-host` (`@bayes-platform/mcp-app-host`) runs an MCP
 App in its sandbox: the page of the outer frame, the transport between the frames, the handshake,
 the Content Security Policy built from the domains an app declares, and the checks on the links
 and messages an app asks for. `apps/web`, `apps/web-embed` and the
@@ -312,7 +312,7 @@ written through `srcdoc` has an opaque origin that only a random id can stand fo
 * Without a template, or for an app whose server is unknown, the host writes the page itself, as
   before. Local development, the tests and Storybook run that way.
 
-**The shared sign-in.** `packages/sign-in` (`@caseai-connect/sign-in`) is the sign-in of the apps
+**The shared sign-in.** `packages/sign-in` (`@bayes-platform/sign-in`) is the sign-in of the apps
 of the stack: the OIDC client on `oidc-client-ts` (section 2.9), the guards that keep an app from
 sending the person to the provider in a loop, the reading of the provider's refusals and of the
 API's (`SIGN_IN_REFUSALS`, a copy of `SIGN_IN_ERRORS` in `api-contracts`, which it cannot import),
@@ -344,7 +344,7 @@ It stays within the limits of the MCP App host, which keep each app a closed wor
   and has its own specs, among them the two apps that refresh one session at once. CI runs them in
   the Desk's job.
 
-**The shared API client.** `packages/api-client` (`@caseai-connect/api-client`) is the client of
+**The shared API client.** `packages/api-client` (`@bayes-platform/api-client`) is the client of
 the apps' endpoints (section 2.7): `createApiClient`, which builds a request from the route's
 schemas, parses the response, refreshes the token once after a 401 and then starts a new sign-in,
 the reading of a server-sent event stream (`readServerSentEvents`), and the rule of the queries
@@ -359,13 +359,13 @@ and every app rebuilt after Evaluation would copy it once more. It keeps the sam
   own `lib/auth/session.ts`, so the app's mock mode and sign-in guards stay the app's. The rest of
   the app imports that file, never the package, and `app/query-client.ts` keeps the app's
   `QueryClient` and its options.
-* It depends on Zod, `@caseai-connect/schema-route` and `@caseai-connect/sign-in` alone: the
+* It depends on Zod, `@bayes-platform/schema-route` and `@bayes-platform/sign-in` alone: the
   types of a route, the error body, and the sign-in errors it throws and the API's refusals it
   reads.
 * It follows the TypeScript options of the new stack, resolves through its `exports` with no build,
   and has its own specs, which CI runs in the Desk's job.
 
-**The shared hooks and helpers.** `packages/frontend-lib` (`@caseai-connect/frontend-lib`) holds
+**The shared hooks and helpers.** `packages/frontend-lib` (`@bayes-platform/frontend-lib`) holds
 the hooks and helpers that the Desk and Evaluation each held in `hooks/` and `lib/`, the same file
 in both apps: the loaders' `loaderStaleTime` and `startQuery`, `pollWhile`, `hasOwnKey`, the dates
 and durations of `Intl` (`relativeTimeOf`, `fullDateTimeOf`, `shortDateTimeOf`, `durationOf`), the
@@ -386,8 +386,8 @@ opens it. Its limits:
   app's configuration (`app-update.ts`) or follows the app's own pages stays in the app, and
   one that shows a text goes with a package that has a catalog (the chat's `field-text.ts`); the
   hook shadcn's CLI writes (`use-mobile.ts`) lives in `packages/app-ui`, with the components. The
-  highlights of quoted passages take names no app owns (`caseai-quote`, `caseai-cited`,
-  `caseai-cited-jump`), which the chat's stylesheet styles: the prefix keeps them apart from any
+  highlights of quoted passages take names no app owns (`bayes-platform-quote`, `bayes-platform-cited`,
+  `bayes-platform-cited-jump`), which the chat's stylesheet styles: the prefix keeps them apart from any
   library's highlights in the page's one registry.
 * It depends on React and TanStack Query alone, as peers, so the app keeps one copy of each, and
   imports no other workspace package.
@@ -399,7 +399,7 @@ opens it. Its limits:
   extends the apps' rules and GritQL plugins (`biome.app.json`, section 2.3), so a hook here meets
   the checks it would meet in an app. knip does not run on it.
 
-**The shared chat logic.** `packages/chat` (`@caseai-connect/chat`) holds the logic and the
+**The shared chat logic.** `packages/chat` (`@bayes-platform/chat`) holds the logic and the
 hooks of the chat that the Desk and Evaluation each held in `features/conversation`: the
 messages of a conversation and the stream of a reply (`toChatMessages`, `startTurn`,
 `applyReplyEvent`), the annotations and quoted passages of a reply and the hooks that follow the
@@ -426,7 +426,7 @@ shows: the forms, the ends of the header, a side panel and the extras of a reply
 beside a conversation at a time in both apps, which changed Evaluation: closing the feedback panel
 no longer brings the forms back. The package has a catalog of translations of its own, as
 `packages/app-ui` has, which each app declares in its `lingui.config.ts` and loads next to its
-own, and the chat's stylesheet (`@caseai-connect/chat/chat.css`) holds its tokens, its highlights
+own, and the chat's stylesheet (`@bayes-platform/chat/chat.css`) holds its tokens, its highlights
 and the Tailwind sources of its folder and of Streamdown. Its limits:
 
 * No app owns it, and it holds nothing only one app shows: a message keeps the results of its
@@ -434,10 +434,10 @@ and the Tailwind sources of its folder and of Streamdown. Its limits:
   package knows no memory. It writes no route by hand, has no client of its own (it calls the API
   through the routes and the client the app gives) and shows no text outside its catalog. A text
   that names an app is a message of the app's own catalog, which the app gives the chat object.
-* It depends on React and TanStack Query as peers, on Zod, on `@caseai-connect/app-ui`, which it
-  shares its look with, and on `@caseai-connect/chat-contracts`, `@caseai-connect/frontend-lib`
-  and `@caseai-connect/mcp-app-host`, which no app owns either, and on the libraries of its
-  Markdown, its message box and its forms. It imports the types of `@caseai-connect/api-client`,
+* It depends on React and TanStack Query as peers, on Zod, on `@bayes-platform/app-ui`, which it
+  shares its look with, and on `@bayes-platform/chat-contracts`, `@bayes-platform/frontend-lib`
+  and `@bayes-platform/mcp-app-host`, which no app owns either, and on the libraries of its
+  Markdown, its message box and its forms. It imports the types of `@bayes-platform/api-client`,
   and nothing else of it.
 * The apps import it directly: the index, `./locales` and `./chat.css`. It follows the
   TypeScript options of the new stack, resolves through its `exports` with no build, and has its
@@ -447,7 +447,7 @@ and the Tailwind sources of its folder and of Streamdown. Its limits:
   `packages/frontend-lib` does. knip does not run on it, so its `index.ts` exports by
   name only what the apps import: an export they stop using then shows as unused in the package.
 
-**The shared shadcn components.** `packages/app-ui` (`@caseai-connect/app-ui`) holds the shadcn
+**The shared shadcn components.** `packages/app-ui` (`@bayes-platform/app-ui`) holds the shadcn
 components on Base UI, the `use-mobile` hook shadcn's sidebar reads, `shadcn.css` and the
 stylesheet of the design tokens (`globals.css`). The Desk and Evaluation each held them in
 `src/components/ui/`, `src/hooks/` and `src/styles/`: 33 components in both, 30 of them the same
@@ -460,15 +460,15 @@ text the chat and other screens show must be translated once, so the package has
 own, which each app extracts and loads next to its own.
 
 * The CLI still generates the components, as section 2.9 says. Each app's `components.json`
-  points its `ui` alias at `@caseai-connect/app-ui/components` and its stylesheet at the
+  points its `ui` alias at `@bayes-platform/app-ui/components` and its stylesheet at the
   package's `globals.css`, and its `hooks` and `lib` aliases at the package too, so
   `npx shadcn@latest add <name>`, run in an app, writes the component, its hooks and its
   helpers into the package, and the variables it needs into that stylesheet. The package has
   its own `components.json`, with the same style, base color and icon library, and its
   components import each other by the package's name, as the CLI writes them.
-* An app imports a component by its path (`@caseai-connect/app-ui/components/button`), and
+* An app imports a component by its path (`@bayes-platform/app-ui/components/button`), and
   its `global.css` imports Tailwind, then the package's stylesheet
-  (`@caseai-connect/app-ui/globals.css`), then the chat's (`@caseai-connect/chat/chat.css`: its
+  (`@bayes-platform/app-ui/globals.css`), then the chat's (`@bayes-platform/chat/chat.css`: its
   tokens, the sizes of its text and the yellow of its annotations and quotes, and its highlights,
   which no component of `app-ui` reads), then styles its own code. The package's stylesheet adds
   its folders to Tailwind's sources (`@source`), which an app's own sources do not reach.
@@ -528,7 +528,7 @@ of this ADR that gives its reasons, and a row in the list.
   `"static"` returns even an invalidated query's data, so a mutation's invalidation of a query no
   component observes would never reach the next loader.
   A query a loader does not wait for starts the same way, its error swallowed for the section that
-  reads it (`startQuery` of `@caseai-connect/frontend-lib`), since `prefetchQuery` is deprecated
+  reads it (`startQuery` of `@bayes-platform/frontend-lib`), since `prefetchQuery` is deprecated
   too. Each feature's loaders sit in its `load-*.ts`, as `loadX(queryClient, params, deps?)`, and
   turn the API's 403, 404 and 422 into the not-found page (`orNotFound`).
 * Components read with `useSuspenseQuery` or `useSuspenseQueries`, so data is always defined: no
@@ -552,9 +552,9 @@ of this ADR that gives its reasons, and a row in the list.
 * The chat's calls live in `packages/chat`, on the routes and the client the app gives it (section
   2.4). Every other network call, streams and signed-URL uploads included, lives in
   `features/<feature>/api` on top of `lib/api-client.ts`, which wraps
-  `@caseai-connect/api-client` (section 2.4), and takes
+  `@bayes-platform/api-client` (section 2.4), and takes
   its types from the route's schemas. The one call outside the API client is the PUT of an
-  upload's bytes to its signed URL (`putFileToSignedUrl` of `@caseai-connect/frontend-lib`),
+  upload's bytes to its signed URL (`putFileToSignedUrl` of `@bayes-platform/frontend-lib`),
   which a feature's mutation calls.
   No component calls `fetch`. An upload is one mutation that presigns, sends the bytes and confirms.
 * Mutation hooks call the client and invalidate the affected keys on success, and on a 500 too,
@@ -605,7 +605,7 @@ status stream with `fetch` and a reader that also accepts the `id:` lines Nest w
   interrupted.
 * **Document and CSV run status, phase 1.** Until the Desk's status stream exists, the queries of
   a run and of the history poll while a run goes on (`pollWhile` of
-  `@caseai-connect/frontend-lib`): every 2 s on a run's page, every 5 s in the history, while the tab is visible, and no more after 3 failures
+  `@bayes-platform/frontend-lib`): every 2 s on a run's page, every 5 s in the history, while the tab is visible, and no more after 3 failures
   in a row. A CSV run keeps polling for a minute after it ends, while its results file arrives.
 * **Document and CSV run status.** One status stream per agent stays open while runs are in
   progress and a mounted screen reads it, and reconnects with an exponential backoff from 1 s to
@@ -623,7 +623,7 @@ edits the conversation's query.
   `oidc-client-ts`. Its sign-in module started as a copy of the one in `apps/web`
   (`src/external/oidcClient.ts`, `src/config/oidc.config.ts`, the `login_hint` and return-path
   helpers, and their specs), wired to the Desk's configuration, and never changes in step with
-  `apps/web`. Since 2026-11-25 it is `@caseai-connect/sign-in`, which every app of the stack
+  `apps/web`. Since 2026-11-25 it is `@bayes-platform/sign-in`, which every app of the stack
   imports (section 2.4), and the Desk's `lib/auth/session.ts` wraps it. It uses the identity provider and client
   of the install with redirect URIs of its own (`<origin>/app/auth/callback` after sign-in,
   `<origin>/app/` after sign-out). Every app of an origin shares one session: the stored user sits
@@ -697,7 +697,7 @@ export function ConversationListHeader({ count, onCreate }: ConversationListHead
 * `<Trans>` holds text in JSX, `t` from `useLingui()` text in attributes and toasts, `<Plural>` and
   `plural` counts, and `msg` text defined outside a component and translated where it renders.
   Variables and inline components go inside the message: `<Trans>Delete {title}?</Trans>`.
-* `npm run i18n:extract -w @caseai-connect/desk` (`lingui extract --clean`) writes every message to
+* `npm run i18n:extract -w @bayes-platform/desk` (`lingui extract --clean`) writes every message to
   `src/locales/fr.po`, with the file and line it comes from; `en.po` fills itself from the source.
   The agent that changes a text translates the new French entries in the same change.
 * `check` runs `lingui check sync` and `lingui check missing`, so a stale catalog or a missing
@@ -729,7 +729,7 @@ export function ConversationListHeader({ count, onCreate }: ConversationListHead
   Handlers live in `src/test/msw/`. Their fixtures come from factories whose output goes through the
   Desk response schemas, so a mock cannot drift from the contract. Stream handlers return a
   `ReadableStream`, since MSW's `sse()` only intercepts `EventSource`.
-* Storybook (`npm run storybook -w @caseai-connect/desk`) serves the Desk on the same handlers, to
+* Storybook (`npm run storybook -w @bayes-platform/desk`) serves the Desk on the same handlers, to
   build or check a screen without the API. Each story of `src/stories/` builds its own world of
   the handlers and opens the whole Desk at a page, with a memory history: the person navigates
   from there as in the Desk, so a story is both a state and the start of a journey. It takes the
@@ -747,7 +747,7 @@ export function ConversationListHeader({ count, onCreate }: ConversationListHead
   what it was asked. A change without its tests and stories is not done.
 * Every bug fix comes with the test that would have caught it. Ids in tests come from
   `randomUUID()`, since `z.uuid()` rejects the hand-written ids some existing specs use.
-* `npm run check -w @caseai-connect/desk` runs the typecheck, Biome, dependency-cruiser, knip, the
+* `npm run check -w @bayes-platform/desk` runs the typecheck, Biome, dependency-cruiser, knip, the
   translation checks and Vitest. It passes after each significant change, on top of the repo's
   completion criteria.
 * A rule a tool can check is checked by a tool, since an agent forgets a written rule and never a
@@ -765,14 +765,14 @@ export function ConversationListHeader({ count, onCreate }: ConversationListHead
 ### 2.12 The Desk contract
 
 Desk contracts live in a package of their own, `packages/desk-contracts`
-(`@caseai-connect/desk-contracts`), written the way `packages/api-contracts` is: one folder per area
+(`@bayes-platform/desk-contracts`), written the way `packages/api-contracts` is: one folder per area
 (`account`, `agent-sessions`, `agents`, `conversations`, `documents`, `extractions`,
 `invitations`, `memories`, `organizations`, `projects`, and `common` for the params every area
 extends), each with an `{area}.dto.ts` that holds the Zod schemas and an `{area}.routes.ts`, the
 `{ payload }` and `{ data }` envelopes, the CRUD keys `getAll`, `getOne`, `createOne`, `updateOne`
 and `deleteOne`, and one `Desk{Area}Routes` object per area. It depends on Zod,
-`@caseai-connect/permissions`, `@caseai-connect/schema-route` and
-`@caseai-connect/chat-contracts` alone, and imports nothing from `packages/api-contracts`. The Desk resolves it as source through its `exports`. The API requires its CommonJS build at runtime
+`@bayes-platform/permissions`, `@bayes-platform/schema-route` and
+`@bayes-platform/chat-contracts` alone, and imports nothing from `packages/api-contracts`. The Desk resolves it as source through its `exports`. The API requires its CommonJS build at runtime
 and maps it to its source in Jest, as it does for `api-contracts`. In phase 1 the API did not
 import it; it does since the Desk endpoints of 2026-11-23 (section 2.13).
 
@@ -780,7 +780,7 @@ import it; it does since the Desk endpoints of 2026-11-23 (section 2.13).
 (`desk.ui.read`, the session keys of an agent, the keys of Evaluation), and nothing checked that a
 copy still matched its source: a renamed key would have hidden a page or a button with no error.
 Since 2026-11-25 the catalog, `packages/permissions/src/index.ts`, is a package of its own,
-`@caseai-connect/permissions`, and its one declaration. `api-contracts` re-exports it, so the API and
+`@bayes-platform/permissions`, and its one declaration. `api-contracts` re-exports it, so the API and
 `apps/web` import it as before, and each contracts package re-exports the constants its app reads.
 Like the MCP App host, no app owns it, and it stays within limits that keep the apps closed worlds:
 no dependency and no import, strings, string unions and pure functions only, nothing a screen shows,
@@ -791,7 +791,7 @@ requires, which the API image and the `contracts` service of a worktree environm
 **The route helper.** Each contracts package first held its own `defineSchemaRoute` and error body,
 and the API declared the shape of a route a third time, so that a route of either package fit. The
 three copies had to keep one shape, and only the typecheck of the API's handlers checked it. Since
-2026-11-25, `packages/schema-route` (`@caseai-connect/schema-route`) holds `defineSchemaRoute`,
+2026-11-25, `packages/schema-route` (`@bayes-platform/schema-route`) holds `defineSchemaRoute`,
 `defineStreamRoute`, the types of a route and the error body. Each contracts package re-exports it,
 so the apps import it from their contracts as before, and the layer of the API takes its route
 types from it. No app owns it, and it stays within limits that keep the apps closed worlds: Zod as
@@ -804,7 +804,7 @@ conversation, of its forms and of the documents its replies cite, and the routes
 send its messages. The copies differed by their comments and by the file a schema lived in, and
 the routes by one segment of their path: the type of the session (`live` for the Desk,
 `review_campaign_tester` for Evaluation). Since 2026-11-26, `packages/chat-contracts`
-(`@caseai-connect/chat-contracts`) holds the schemas once, with `conversationRoutesAt(projectPath,
+(`@bayes-platform/chat-contracts`) holds the schemas once, with `conversationRoutesAt(projectPath,
 sessionType)` and `documentsRoutesAt(projectPath)`, which return the routes under the project path
 an app's contracts declare (`PROJECT_PATH`), so the prefix of the app's routes is written once. The
 type of a path keeps its `:name` segments, so `defineSchemaRoute` still checks each route's
@@ -813,12 +813,12 @@ own path, beside the routes only its app has (the Desk creates and deletes a con
 the apps and the API import them from their contracts as before, and the chat code the apps
 will share reads one type of route (`ConversationRoutes`, `DocumentsRoutes`). No app owns it,
 and it stays within limits that keep the apps closed worlds: Zod and
-`@caseai-connect/schema-route` as its dependencies, no route or schema only one app reads, no
+`@bayes-platform/schema-route` as its dependencies, no route or schema only one app reads, no
 React, nothing a screen shows, and the TypeScript options of the new stack. It has a CommonJS
 build the API requires through the contracts, which the API image and the `contracts` service
 of a worktree environment build after the route helper.
 
-* A route is declared with `defineSchemaRoute`, a helper of `@caseai-connect/schema-route` that the
+* A route is declared with `defineSchemaRoute`, a helper of `@bayes-platform/schema-route` that the
   package re-exports. It takes the method, the path and the schemas of the params, query, body and response, and infers the request and
   response types from them. A stream route is declared with `defineStreamRoute`, which takes an
   `event` schema in place of the response. `defineSchemaRoute` returns `path`, `getPath` and
@@ -873,7 +873,7 @@ of them the reply stream) starts with `desk/` and has a handler in `apps/api/src
 hold several controllers: `conversations/` has three. The Desk calls only these endpoints, with
 one exception: a resource card of a reply links to a library file at
 `organizations/.../resource-libraries/.../resources/.../file` (`toResourceUrl` of
-`@caseai-connect/frontend-lib`),
+`@bayes-platform/frontend-lib`),
 a route outside `desk/` and outside the contracts. The context
 resolvers come from `ResourceContextModule` in `apps/api/src/common/context/`, so the Desk module
 registers no entity of another domain. `apps/api/src/common/schema-route/` holds `@SchemaRoute`,
@@ -903,7 +903,7 @@ stays the target, and these parts wait for later changes:
   app's UI permission (`studio.ui.read`, `evaluation.ui.read` and so on).
 * Desk endpoints live in `apps/api/src/domains/desk/`, a cross-domain module in the read-model layer
   of ADR 0007 (still proposed), beside `me` and `analytics`, that also carries commands. It takes
-  its schemas from `@caseai-connect/desk-contracts`, maps domain records onto the Desk DTOs, and
+  its schemas from `@bayes-platform/desk-contracts`, maps domain records onto the Desk DTOs, and
   calls the exported services of the feature modules, never another domain's entities. Anything it
   persists itself goes through custom repositories (ADR 0020). The dependency-cruiser rules that
   list `me` and `analytics` list `desk` too. The context resolvers it needs come from a context
@@ -1008,7 +1008,7 @@ its own, as faithful copies, the way the Desk got them. Every route of
 conversation is one of these routes. Evaluation calls only these endpoints, with one exception: a
 resource card of a reply links to a library file at
 `organizations/.../resource-libraries/.../resources/.../file` (`toResourceUrl` of
-`@caseai-connect/frontend-lib`), a
+`@bayes-platform/frontend-lib`), a
 route outside `eval/` and outside the contracts. The folders follow the areas of the contracts, and
 the evaluations and the review campaigns have a folder for each feature. The context resolvers that the
 Desk does not use come from `EvaluationContextModule` in `apps/api/src/common/context/`, beside
@@ -1018,7 +1018,7 @@ API requires the CommonJS build of `eval-contracts`, as it does for the Desk, an
 package to its source. The layer in `apps/api/src/common/schema-route/` then declared the shape of
 a route itself and imported no contracts package, so a route of either package fit, and each
 contracts package kept its own `defineSchemaRoute`. Since 2026-11-25 both contracts packages
-re-export the helper from `@caseai-connect/schema-route`, and the layer takes its route types from
+re-export the helper from `@bayes-platform/schema-route`, and the layer takes its route types from
 it (section 2.12). Each Evaluation endpoint copies the endpoint the app called before: the same method, params, body and response, the same permission on the same
 resource, and the same status codes and tracked activities. Two things change: every schema refusal
 answers 400, and a response holds only the fields the contract declares. Two query schemas of the

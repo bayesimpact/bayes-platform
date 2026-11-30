@@ -1,18 +1,18 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "@caseai-connect/app-ui/components/field"
-import { NativeSelect, NativeSelectOption } from "@caseai-connect/app-ui/components/native-select"
-import { Textarea } from "@caseai-connect/app-ui/components/textarea"
-import { SidePanel } from "@caseai-connect/app-ui/compositions/SidePanel"
+} from "@bayes-platform/app-ui/components/field"
+import { NativeSelect, NativeSelectOption } from "@bayes-platform/app-ui/components/native-select"
+import { Textarea } from "@bayes-platform/app-ui/components/textarea"
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import {
   type AgentParamsDto,
   CONVERSATION_RUN_JUDGE_INSTRUCTIONS_MAX_LENGTH,
   type ConversationDatasetOutputDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"

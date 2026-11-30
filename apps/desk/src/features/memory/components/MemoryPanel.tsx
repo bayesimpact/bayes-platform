@@ -6,11 +6,11 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@caseai-connect/app-ui/components/alert-dialog"
-import { Badge } from "@caseai-connect/app-ui/components/badge"
-import { Button } from "@caseai-connect/app-ui/components/button"
-import { SidePanel } from "@caseai-connect/app-ui/compositions/SidePanel"
-import type { AgentParamsDto } from "@caseai-connect/desk-contracts"
+} from "@bayes-platform/app-ui/components/alert-dialog"
+import { Badge } from "@bayes-platform/app-ui/components/badge"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
+import type { AgentParamsDto } from "@bayes-platform/desk-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
 import { Trash2Icon } from "lucide-react"

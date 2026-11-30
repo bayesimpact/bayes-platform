@@ -2,7 +2,7 @@ import {
   SidebarGroup,
   SidebarMenu,
   SidebarMenuSkeleton,
-} from "@caseai-connect/app-ui/components/sidebar"
+} from "@bayes-platform/app-ui/components/sidebar"
 
 const PLACEHOLDER_ENTRIES = ["first", "second", "third", "fourth", "fifth"]
 

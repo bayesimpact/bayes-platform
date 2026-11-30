@@ -1,4 +1,4 @@
-import { SidePanel } from "@caseai-connect/app-ui/compositions/SidePanel"
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import { Trans } from "@lingui/react/macro"
 import { type Control, useWatch } from "react-hook-form"
 import { previewQuestionOf } from "../campaign-form"

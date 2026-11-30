@@ -13,11 +13,11 @@
   "iconLibrary": "lucide",
   "rtl": false,
   "aliases": {
-    "components": "@caseai-connect/app-ui/components",
+    "components": "@bayes-platform/app-ui/components",
     "utils": "cn",
-    "ui": "@caseai-connect/app-ui/components",
-    "lib": "@caseai-connect/app-ui/lib",
-    "hooks": "@caseai-connect/app-ui/hooks"
+    "ui": "@bayes-platform/app-ui/components",
+    "lib": "@bayes-platform/app-ui/lib",
+    "hooks": "@bayes-platform/app-ui/hooks"
   },
   "menuColor": "default",
   "menuAccent": "subtle",

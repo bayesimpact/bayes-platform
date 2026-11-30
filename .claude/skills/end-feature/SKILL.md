@@ -36,12 +36,12 @@ Then call `AskUserQuestion` once, with three **multi-select** questions (`multiS
 
 - **CI checks**: `make ci-checks` (Biome, typecheck, boundaries)
 - **API tests**: `make tests-only-parallel`
-- **Web tests**: `npm run test -w @caseai-connect/web`
+- **Web tests**: `npm run test -w @bayes-platform/web`
 
 **Question 3, `header: "App checks"`**
 
-- **Desk checks**: `npm run check -w @caseai-connect/desk`, then `npm run build -w @caseai-connect/desk`
-- **Evaluation checks**: `npm run check -w @caseai-connect/eval`, then `npm run build -w @caseai-connect/eval`
+- **Desk checks**: `npm run check -w @bayes-platform/desk`, then `npm run build -w @bayes-platform/desk`
+- **Evaluation checks**: `npm run check -w @bayes-platform/eval`, then `npm run build -w @bayes-platform/eval`
 
 Pre-select:
 
@@ -65,7 +65,7 @@ Only if checked. Read [`docs/changelog.md`](../../../docs/changelog.md) in full:
 
 Only if checked. Dispatch the `frontend-conventions-reviewer` subagent (Agent tool, `subagent_type: "frontend-conventions-reviewer"`) once per app the diff touches, and name the app in the brief: `apps/desk` for a change to the Desk or `packages/desk-contracts`, `apps/eval` for a change to Evaluation or `packages/eval-contracts`. A change to `docs/frontend/` or to a shared package alone goes to both. When both apps are reviewed, dispatch the two subagents in one message so they run in parallel. Each reports what breaks the rules no tool checks, and edits nothing.
 
-- Fix each finding. The app checks of step 4 then run on the fixed code; if the check of a reviewed app is unchecked, run `npm run check -w @caseai-connect/<desk|eval>` anyway.
+- Fix each finding. The app checks of step 4 then run on the fixed code; if the check of a reviewed app is unchecked, run `npm run check -w @bayes-platform/<desk|eval>` anyway.
 - A finding you disagree with goes to the user with your reasoning; do not skip it silently.
 - Commit the fixes with the feature's other changes.
 
@@ -90,9 +90,9 @@ Run each checked option from the repository root, in the order of the form. When
 
 - **CI checks**: `make ci-checks`. When Biome reports formatting, `npm run biome:check` fixes it; run `make ci-checks` again.
 - **API tests**: `make tests-only-parallel`. It starts the test database if needed, runs the migrations on it, then the API suite in parallel. In a worktree with an environment, it uses that environment's test database (see "Working in a Worktree" in `CLAUDE.md`).
-- **Web tests**: `npm run test -w @caseai-connect/web`.
-- **Desk checks**: `npm run check -w @caseai-connect/desk`, then `npm run build -w @caseai-connect/desk`.
-- **Evaluation checks**: `npm run check -w @caseai-connect/eval`, then `npm run build -w @caseai-connect/eval`.
+- **Web tests**: `npm run test -w @bayes-platform/web`.
+- **Desk checks**: `npm run check -w @bayes-platform/desk`, then `npm run build -w @bayes-platform/desk`.
+- **Evaluation checks**: `npm run check -w @bayes-platform/eval`, then `npm run build -w @bayes-platform/eval`.
 
 ## 5. Create a PR
 

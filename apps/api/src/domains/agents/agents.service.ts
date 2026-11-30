@@ -1,4 +1,4 @@
-import { type AgentCreationType, DocumentsRagMode } from "@caseai-connect/api-contracts"
+import { type AgentCreationType, DocumentsRagMode } from "@bayes-platform/api-contracts"
 import { Injectable, UnprocessableEntityException } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import { In, type Repository } from "typeorm"

@@ -1,6 +1,6 @@
-import { Checkbox } from "@caseai-connect/app-ui/components/checkbox"
-import { ExternalLink } from "@caseai-connect/app-ui/compositions/ExternalLink"
-import { withTaskStates } from "@caseai-connect/frontend-lib"
+import { Checkbox } from "@bayes-platform/app-ui/components/checkbox"
+import { ExternalLink } from "@bayes-platform/app-ui/compositions/ExternalLink"
+import { withTaskStates } from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { type ComponentProps, createContext, use, useId } from "react"
 import {

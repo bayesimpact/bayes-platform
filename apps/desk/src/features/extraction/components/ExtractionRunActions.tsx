@@ -1,14 +1,14 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@caseai-connect/app-ui/components/dropdown-menu"
-import { HeaderActions } from "@caseai-connect/app-ui/compositions/HeaderActions"
-import type { AgentParamsDto } from "@caseai-connect/desk-contracts"
-import { openBlankTab } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/app-ui/components/dropdown-menu"
+import { HeaderActions } from "@bayes-platform/app-ui/compositions/HeaderActions"
+import type { AgentParamsDto } from "@bayes-platform/desk-contracts"
+import { openBlankTab } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { EllipsisIcon, ExternalLinkIcon, RotateCcwIcon, Trash2Icon } from "lucide-react"
 import { toast } from "sonner"

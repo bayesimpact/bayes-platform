@@ -1,4 +1,4 @@
-import { Kbd } from "@caseai-connect/app-ui/components/kbd"
+import { Kbd } from "@bayes-platform/app-ui/components/kbd"
 import { Trans } from "@lingui/react/macro"
 import { CornerDownLeftIcon } from "lucide-react"
 

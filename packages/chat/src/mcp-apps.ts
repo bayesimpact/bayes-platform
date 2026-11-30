@@ -1,4 +1,4 @@
-import type { McpAppHtmlOutputDto } from "@caseai-connect/chat-contracts"
+import type { McpAppHtmlOutputDto } from "@bayes-platform/chat-contracts"
 import type { ChatMcpApp } from "./chat-messages"
 
 /**

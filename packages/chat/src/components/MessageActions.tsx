@@ -1,4 +1,4 @@
-import { MessageFooter } from "@caseai-connect/app-ui/components/message"
+import { MessageFooter } from "@bayes-platform/app-ui/components/message"
 import type { ReactNode } from "react"
 
 export type MessageActionsProps = {

@@ -1,5 +1,5 @@
 {
-  "name": "@caseai-connect/app-ui",
+  "name": "@bayes-platform/app-ui",
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
@@ -25,7 +25,7 @@
   ],
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@caseai-connect/frontend-lib": "*",
+    "@bayes-platform/frontend-lib": "*",
     "@shadcn/react": "^0.3.1",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
@@ -41,7 +41,7 @@
     "react-dom": "^19.2.6"
   },
   "devDependencies": {
-    "@caseai-connect/frontend-config": "*",
+    "@bayes-platform/frontend-config": "*",
     "@lingui/babel-plugin-lingui-macro": "^6.10.0",
     "@lingui/core": "^6.10.0",
     "@lingui/react": "^6.10.0",

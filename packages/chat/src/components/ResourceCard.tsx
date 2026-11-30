@@ -1,4 +1,4 @@
-import { toResourceUrl } from "@caseai-connect/frontend-lib"
+import { toResourceUrl } from "@bayes-platform/frontend-lib"
 import { cn } from "cn"
 import { ArrowUpRightIcon, PlayIcon } from "lucide-react"
 import { type MouseEvent, useState } from "react"

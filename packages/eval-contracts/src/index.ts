@@ -1,8 +1,8 @@
 // Route helper and error body
 
 // The chat's schemas and routes, shared with the Desk
-export * from "@caseai-connect/chat-contracts"
-export * from "@caseai-connect/schema-route"
+export * from "@bayes-platform/chat-contracts"
+export * from "@bayes-platform/schema-route"
 // Account
 export * from "./account/account.dto"
 export { EvalAccountRoutes } from "./account/account.routes"

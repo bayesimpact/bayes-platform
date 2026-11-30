@@ -4,8 +4,8 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@caseai-connect/app-ui/components/dialog"
-import { InputGroup, InputGroupAddon } from "@caseai-connect/app-ui/components/input-group"
+} from "@bayes-platform/app-ui/components/dialog"
+import { InputGroup, InputGroupAddon } from "@bayes-platform/app-ui/components/input-group"
 import { Command as CommandPrimitive } from "cmdk"
 import { cn } from "cn"
 import { CheckIcon, SearchIcon } from "lucide-react"

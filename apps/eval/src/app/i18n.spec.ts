@@ -1,4 +1,4 @@
-import { hasOwnKey } from "@caseai-connect/frontend-lib"
+import { hasOwnKey } from "@bayes-platform/frontend-lib"
 import { describe, expect, it } from "vitest"
 import { LOCALES, SHARED_CATALOGS, SPEECH_LANGUAGES } from "./i18n"
 

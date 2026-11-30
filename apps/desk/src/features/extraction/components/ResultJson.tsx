@@ -1,4 +1,4 @@
-import { HighlightedCodeBlock } from "@caseai-connect/chat"
+import { HighlightedCodeBlock } from "@bayes-platform/chat"
 import { FileJsonIcon } from "lucide-react"
 import { ResultFileActions } from "./ResultFileActions"
 

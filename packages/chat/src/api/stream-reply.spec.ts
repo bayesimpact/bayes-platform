@@ -1,4 +1,4 @@
-import { TOOL_NAMES } from "@caseai-connect/chat-contracts"
+import { TOOL_NAMES } from "@bayes-platform/chat-contracts"
 import { type QueryClient, QueryObserver } from "@tanstack/react-query"
 import { HttpResponse, http } from "msw"
 import { afterEach, describe, expect, it, vi } from "vitest"

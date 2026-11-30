@@ -1,5 +1,5 @@
-import { SidebarMenuSubButton, SidebarMenuSubItem } from "@caseai-connect/app-ui/components/sidebar"
-import type { AgentParamsDto } from "@caseai-connect/eval-contracts"
+import { SidebarMenuSubButton, SidebarMenuSubItem } from "@bayes-platform/app-ui/components/sidebar"
+import type { AgentParamsDto } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { Link, useParams } from "@tanstack/react-router"
 import type { ReactNode } from "react"

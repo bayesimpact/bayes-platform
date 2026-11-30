@@ -1,5 +1,5 @@
-import type { MeOutputDto } from "@caseai-connect/eval-contracts"
-import { loaderStaleTime } from "@caseai-connect/frontend-lib"
+import type { MeOutputDto } from "@bayes-platform/eval-contracts"
+import { loaderStaleTime } from "@bayes-platform/frontend-lib"
 import type { QueryClient } from "@tanstack/react-query"
 import { meQueryOptions } from "./api/queries"
 

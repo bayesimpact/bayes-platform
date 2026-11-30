@@ -2,8 +2,8 @@ import type {
   ConversationParamsDto,
   DocumentParamsDto,
   McpAppHtmlOutputDto,
-} from "@caseai-connect/chat-contracts"
-import { pollWhile } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/chat-contracts"
+import { pollWhile } from "@bayes-platform/frontend-lib"
 import { queryOptions } from "@tanstack/react-query"
 import { type ChatMessage, isBeingWritten, toChatMessages } from "../chat-messages"
 import type { ChatOptions } from "./chat-options"

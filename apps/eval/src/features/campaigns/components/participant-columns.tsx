@@ -1,4 +1,4 @@
-import { Badge } from "@caseai-connect/app-ui/components/badge"
+import { Badge } from "@bayes-platform/app-ui/components/badge"
 import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table"

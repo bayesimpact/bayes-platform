@@ -1,4 +1,4 @@
-import { conversationFormOutputSchema } from "@caseai-connect/chat-contracts"
+import { conversationFormOutputSchema } from "@bayes-platform/chat-contracts"
 import { z } from "zod"
 
 /** A conversation of the signed-in person with a conversation agent, newest first. */

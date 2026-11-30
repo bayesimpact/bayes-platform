@@ -1,4 +1,4 @@
-import { Skeleton } from "@caseai-connect/app-ui/components/skeleton"
+import { Skeleton } from "@bayes-platform/app-ui/components/skeleton"
 
 /** An extraction's page while it loads: its heading, then its content. */
 export function ExtractionSkeleton() {

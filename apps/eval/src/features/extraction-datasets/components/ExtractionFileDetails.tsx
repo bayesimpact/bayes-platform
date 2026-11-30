@@ -1,12 +1,12 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   Popover,
   PopoverContent,
   PopoverTitle,
   PopoverTrigger,
-} from "@caseai-connect/app-ui/components/popover"
-import type { ExtractionDatasetFileOutputDto } from "@caseai-connect/eval-contracts"
-import { fileSizeOf, fullDateTimeOf } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/app-ui/components/popover"
+import type { ExtractionDatasetFileOutputDto } from "@bayes-platform/eval-contracts"
+import { fileSizeOf, fullDateTimeOf } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { InfoIcon } from "lucide-react"
 

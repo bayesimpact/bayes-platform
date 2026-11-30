@@ -6,12 +6,12 @@ import {
   SidebarInset,
   SidebarProvider,
   useSidebar,
-} from "@caseai-connect/app-ui/components/sidebar"
-import { HeaderActionsContext } from "@caseai-connect/app-ui/compositions/header-actions-context"
-import { ResizeHandle } from "@caseai-connect/app-ui/compositions/ResizeHandle"
-import { SidePanelStorageKeyContext } from "@caseai-connect/app-ui/compositions/side-panel-storage-key-context"
-import { useIsMobile } from "@caseai-connect/app-ui/hooks/use-mobile"
-import { useResizableWidth } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/app-ui/components/sidebar"
+import { HeaderActionsContext } from "@bayes-platform/app-ui/compositions/header-actions-context"
+import { ResizeHandle } from "@bayes-platform/app-ui/compositions/ResizeHandle"
+import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
+import { useIsMobile } from "@bayes-platform/app-ui/hooks/use-mobile"
+import { useResizableWidth } from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { useRouter } from "@tanstack/react-router"
 import { cn } from "cn"

@@ -1,5 +1,5 @@
-import { conversationParamsSchema, conversationRoutesAt } from "@caseai-connect/chat-contracts"
-import { defineSchemaRoute } from "@caseai-connect/schema-route"
+import { conversationParamsSchema, conversationRoutesAt } from "@bayes-platform/chat-contracts"
+import { defineSchemaRoute } from "@bayes-platform/schema-route"
 import { z } from "zod"
 import { AGENT_PATH, agentParamsSchema, PROJECT_PATH } from "../common/params.dto"
 import { createdConversationOutputSchema } from "./conversations.dto"

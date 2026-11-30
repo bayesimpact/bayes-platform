@@ -1,5 +1,5 @@
-import { Progress } from "@caseai-connect/app-ui/components/progress"
-import type { CsvExtractionRunDetailOutputDto } from "@caseai-connect/desk-contracts"
+import { Progress } from "@bayes-platform/app-ui/components/progress"
+import type { CsvExtractionRunDetailOutputDto } from "@bayes-platform/desk-contracts"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
 import { isCsvRunLive } from "../api/queries"
 

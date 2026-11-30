@@ -1,5 +1,5 @@
-import { ExternalLink } from "@caseai-connect/app-ui/compositions/ExternalLink"
-import { HighlightedCodeBlock } from "@caseai-connect/chat"
+import { ExternalLink } from "@bayes-platform/app-ui/compositions/ExternalLink"
+import { HighlightedCodeBlock } from "@bayes-platform/chat"
 import { screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { renderWithI18n } from "@/test/render-with-i18n"

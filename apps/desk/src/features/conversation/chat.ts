@@ -1,9 +1,9 @@
-import { createChat, isFormTool } from "@caseai-connect/chat"
+import { createChat, isFormTool } from "@bayes-platform/chat"
 import {
   DeskConversationsRoutes,
   DeskDocumentsRoutes,
   TOOL_NAMES,
-} from "@caseai-connect/desk-contracts"
+} from "@bayes-platform/desk-contracts"
 import { msg } from "@lingui/core/macro"
 import { appConfig } from "@/app/config"
 import { activeLocaleOf, SPEECH_LANGUAGES } from "@/app/i18n"
@@ -18,7 +18,7 @@ const MEMORY_TOOLS: ReadonlySet<string> = new Set([TOOL_NAMES.saveMemory, TOOL_N
 export const chat = createChat({
   routes: { conversation: DeskConversationsRoutes, documents: DeskDocumentsRoutes },
   api: { apiRequest, apiStreamResponse, readServerSentEvents },
-  host: { name: "caseai-connect-desk", version: "1.0.0" },
+  host: { name: "bayes-platform-desk", version: "1.0.0" },
   mcpAppSandboxOrigin: () => appConfig.mcpAppSandboxOrigin,
   speechLanguageOf: (locale) => SPEECH_LANGUAGES[activeLocaleOf(locale)],
   texts: {

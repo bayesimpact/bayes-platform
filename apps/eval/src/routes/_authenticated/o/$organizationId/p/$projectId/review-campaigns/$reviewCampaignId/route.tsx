@@ -1,4 +1,4 @@
-import { SidebarMenu } from "@caseai-connect/app-ui/components/sidebar"
+import { SidebarMenu } from "@bayes-platform/app-ui/components/sidebar"
 import { createFileRoute, notFound, Outlet } from "@tanstack/react-router"
 import { AgentName } from "@/components/shared/AgentName"
 import { AppShell } from "@/components/shared/AppShell"

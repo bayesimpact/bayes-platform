@@ -1,4 +1,4 @@
-import { hasOwnKey } from "@caseai-connect/frontend-lib"
+import { hasOwnKey } from "@bayes-platform/frontend-lib"
 import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 

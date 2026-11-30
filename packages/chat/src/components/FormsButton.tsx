@@ -1,5 +1,5 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
-import type { ConversationFormOutputDto } from "@caseai-connect/chat-contracts"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import type { ConversationFormOutputDto } from "@bayes-platform/chat-contracts"
 import { Trans } from "@lingui/react/macro"
 import { ClipboardListIcon } from "lucide-react"
 

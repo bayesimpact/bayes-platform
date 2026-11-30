@@ -2,12 +2,12 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@caseai-connect/app-ui/components/collapsible"
+} from "@bayes-platform/app-ui/components/collapsible"
 import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
-} from "@caseai-connect/app-ui/components/sidebar"
+} from "@bayes-platform/app-ui/components/sidebar"
 import { ChevronDownIcon, type LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"
 

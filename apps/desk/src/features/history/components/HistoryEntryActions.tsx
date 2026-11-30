@@ -3,8 +3,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@caseai-connect/app-ui/components/dropdown-menu"
-import { SidebarMenuAction } from "@caseai-connect/app-ui/components/sidebar"
+} from "@bayes-platform/app-ui/components/dropdown-menu"
+import { SidebarMenuAction } from "@bayes-platform/app-ui/components/sidebar"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useNavigate, useParams } from "@tanstack/react-router"
 import { EllipsisIcon, Trash2Icon } from "lucide-react"

@@ -1,5 +1,5 @@
-import { CopyButton } from "@caseai-connect/app-ui/compositions/CopyButton"
-import { fieldTextOf } from "@caseai-connect/chat"
+import { CopyButton } from "@bayes-platform/app-ui/compositions/CopyButton"
+import { fieldTextOf } from "@bayes-platform/chat"
 import { useLingui } from "@lingui/react/macro"
 import type { ExtractedField } from "../extraction-fields"
 import { FieldValue } from "./FieldValue"

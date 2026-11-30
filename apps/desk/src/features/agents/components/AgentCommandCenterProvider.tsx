@@ -1,4 +1,4 @@
-import { isApplePlatform } from "@caseai-connect/frontend-lib"
+import { isApplePlatform } from "@bayes-platform/frontend-lib"
 import { useNavigate } from "@tanstack/react-router"
 import { type ReactNode, useEffect, useState } from "react"
 import { AgentCommandCenterContext } from "../agent-command-center-context"

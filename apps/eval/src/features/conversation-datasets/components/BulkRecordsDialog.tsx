@@ -1,4 +1,4 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   Dialog,
   DialogContent,
@@ -6,16 +6,16 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@caseai-connect/app-ui/components/dialog"
+} from "@bayes-platform/app-ui/components/dialog"
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "@caseai-connect/app-ui/components/field"
-import { Textarea } from "@caseai-connect/app-ui/components/textarea"
-import type { ConversationDatasetRecordInputDto } from "@caseai-connect/eval-contracts"
-import { CONVERSATION_DATASET_RECORD_MAX_LENGTH } from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/app-ui/components/field"
+import { Textarea } from "@bayes-platform/app-ui/components/textarea"
+import type { ConversationDatasetRecordInputDto } from "@bayes-platform/eval-contracts"
+import { CONVERSATION_DATASET_RECORD_MAX_LENGTH } from "@bayes-platform/eval-contracts"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
 import { useId, useState } from "react"
 import { parseBulkRecords } from "../bulk-records"

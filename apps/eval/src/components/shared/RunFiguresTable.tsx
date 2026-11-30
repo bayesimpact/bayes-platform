@@ -5,8 +5,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@caseai-connect/app-ui/components/table"
-import type { AgentParamsDto } from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/app-ui/components/table"
+import type { AgentParamsDto } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import type { ReactNode } from "react"
 import { ComparedRunHead } from "./ComparedRunHead"

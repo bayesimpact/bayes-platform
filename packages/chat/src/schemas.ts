@@ -1,4 +1,4 @@
-import { messageFeedbackContentSchema } from "@caseai-connect/chat-contracts"
+import { messageFeedbackContentSchema } from "@bayes-platform/chat-contracts"
 import { z } from "zod"
 
 /**

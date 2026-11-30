@@ -1,6 +1,6 @@
-import { Button } from "@caseai-connect/app-ui/components/button"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@caseai-connect/app-ui/components/tooltip"
-import { useCopyText } from "@caseai-connect/frontend-lib"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
+import { useCopyText } from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { CheckIcon, CopyIcon } from "lucide-react"
 

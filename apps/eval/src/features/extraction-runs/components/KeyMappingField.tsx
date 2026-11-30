@@ -3,12 +3,12 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
-} from "@caseai-connect/app-ui/components/field"
-import { NativeSelect, NativeSelectOption } from "@caseai-connect/app-ui/components/native-select"
+} from "@bayes-platform/app-ui/components/field"
+import { NativeSelect, NativeSelectOption } from "@bayes-platform/app-ui/components/native-select"
 import type {
   ExtractionDatasetColumnDto,
   ExtractionRunKeyMappingEntryDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import type { ReactNode } from "react"
 

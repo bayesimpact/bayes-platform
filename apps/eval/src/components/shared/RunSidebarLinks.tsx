@@ -2,9 +2,9 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
-} from "@caseai-connect/app-ui/components/sidebar"
-import type { AgentParamsDto } from "@caseai-connect/eval-contracts"
-import { shortDateTimeOf } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/app-ui/components/sidebar"
+import type { AgentParamsDto } from "@bayes-platform/eval-contracts"
+import { shortDateTimeOf } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { Link } from "@tanstack/react-router"
 import { RUN_STATUS_LABELS, RUN_STATUS_ORDER, type RunSummary } from "@/lib/run-status"

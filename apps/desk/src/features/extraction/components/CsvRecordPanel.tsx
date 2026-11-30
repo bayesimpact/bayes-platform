@@ -1,5 +1,5 @@
-import { SidePanel } from "@caseai-connect/app-ui/compositions/SidePanel"
-import type { CsvColumnDto, CsvExtractionRecordOutputDto } from "@caseai-connect/desk-contracts"
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
+import type { CsvColumnDto, CsvExtractionRecordOutputDto } from "@bayes-platform/desk-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { fileValueOf } from "../csv-records"
 import { extractedFieldsOf } from "../extraction-fields"

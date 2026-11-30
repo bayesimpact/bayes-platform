@@ -1,5 +1,5 @@
-import { ResizeHandle } from "@caseai-connect/app-ui/compositions/ResizeHandle"
-import { useResizableWidth } from "@caseai-connect/frontend-lib"
+import { ResizeHandle } from "@bayes-platform/app-ui/compositions/ResizeHandle"
+import { useResizableWidth } from "@bayes-platform/frontend-lib"
 import { fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 

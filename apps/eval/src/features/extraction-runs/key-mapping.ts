@@ -3,8 +3,8 @@ import type {
   ExtractionDatasetColumnDto,
   ExtractionRunKeyMappingEntryDto,
   ExtractionRunRecordOutputDto,
-} from "@caseai-connect/eval-contracts"
-import { hasOwnKey } from "@caseai-connect/frontend-lib"
+} from "@bayes-platform/eval-contracts"
+import { hasOwnKey } from "@bayes-platform/frontend-lib"
 
 /** The fields a version of an extraction agent returns: the properties of its output schema. */
 export function outputKeysOf(version: Pick<AgentVersionOutputDto, "outputJsonSchema">): string[] {

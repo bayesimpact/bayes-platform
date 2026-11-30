@@ -12,13 +12,13 @@ holds what is specific to the Desk.
 - Served under `/app/` (Vite's `base`, `appBasePath` in `src/app/config.ts`, the router's
   `basepath`). The URLs of today's Desk stay: `/app/o/$organizationId/p/$projectId` and the agent
   pages below it. `/app` is the home, and `/app/o/$organizationId` redirects to it.
-- Contracts: `@caseai-connect/desk-contracts` (`packages/desk-contracts`), one folder per area
+- Contracts: `@bayes-platform/desk-contracts` (`packages/desk-contracts`), one folder per area
   (`account`, `agent-sessions`, `agents`, `conversations`, `documents`, `extractions`,
   `invitations`, `memories`, `organizations`, `projects`), with `common/` for the paths every
   route starts with, the route helper and the error body it re-exports from
-  `@caseai-connect/schema-route` (`packages/schema-route`), and a `Desk{Area}Routes` object per
+  `@bayes-platform/schema-route` (`packages/schema-route`), and a `Desk{Area}Routes` object per
   area (`extractions` has two: documents and CSV files). The chat's schemas and routes come
-  from `@caseai-connect/chat-contracts` (`packages/chat-contracts`), which it re-exports, as
+  from `@bayes-platform/chat-contracts` (`packages/chat-contracts`), which it re-exports, as
   Evaluation's contracts do: `DeskConversationsRoutes` adds them, under the `live` sessions, to
   the creation and the deletion of a conversation, and `DeskDocumentsRoutes` is the documents'
   routes under `desk/`. The params every route extends (`AgentParamsDto`,
@@ -27,7 +27,7 @@ holds what is specific to the Desk.
   routes with the same schemas.
 - Endpoints: the Desk calls only its own endpoints, under `desk/`, with one exception: a resource
   card links to a library file at `organizations/.../resource-libraries/.../resources/.../file`
-  (`toResourceUrl` of `@caseai-connect/frontend-lib`), outside `desk/` and the contracts, until a
+  (`toResourceUrl` of `@bayes-platform/frontend-lib`), outside `desk/` and the contracts, until a
   Desk route serves it.
   `DeskModule` (`apps/api/src/domains/desk/`) serves the `desk/` routes with `@SchemaRoute`, and
   each one copies the endpoint the Desk called before, with the same permission on the same
@@ -38,11 +38,11 @@ holds what is specific to the Desk.
   keeps the agents whose
   `permissions` hold the session key of their type (`AGENT_SESSION_CREATE_PERMISSIONS`): the API
   also lists the agents a project evaluator only reads.
-- MCP Apps: a card runs in the sandbox of `@caseai-connect/mcp-app-host`
+- MCP Apps: a card runs in the sandbox of `@bayes-platform/mcp-app-host`
   (`packages/mcp-app-host`). The `useMcpApp` hook, `McpAppCard`, the placeholder and the lookup of
   an app's HTML (`findMcpAppHtml`) live in `packages/chat`, which exports none of them: the view of a reply
   uses them.
-- Sign-in: `@caseai-connect/sign-in` (`packages/sign-in`). Only `src/lib/auth/` imports it:
+- Sign-in: `@bayes-platform/sign-in` (`packages/sign-in`). Only `src/lib/auth/` imports it:
   `session.ts`, which the rest of the
   Desk reads, and `adopt-desk-session.ts`, the move of the session the Desk held on its own before
   every app shared one. The sign-in uses the install's client and comes back to
@@ -79,13 +79,13 @@ Run them from the repository root.
 
 | Command | What it does |
 |---|---|
-| `npm run dev -w @caseai-connect/desk` | Dev server on port 5177 at `/app/`, forwarding `/api` to the local API |
-| `npm run storybook -w @caseai-connect/desk` | Storybook on port 6009: the whole Desk on the MSW handlers, with no API and no sign-in, one story per state of its world |
-| `npm run check -w @caseai-connect/desk` | Typecheck, Biome, the component files check, dependency-cruiser, knip, translation checks and Vitest |
-| `npm run test -w @caseai-connect/desk` | Vitest alone; `npx vitest run <path>` in `apps/desk` runs one spec |
-| `npm run i18n:extract -w @caseai-connect/desk` | Writes every message to `src/locales/en.po` and to the catalog of each other language of `lingui.config.ts`, and the texts of the shared packages to their own catalogs (`packages/app-ui/src/locales/` and `packages/chat/src/locales/`), without line numbers, to translate in the same change |
-| `npm run build -w @caseai-connect/desk` | The production build, in `apps/desk/dist` |
-| `npm run preview -w @caseai-connect/desk` | Serves that build on port 5178 at `/app/` |
+| `npm run dev -w @bayes-platform/desk` | Dev server on port 5177 at `/app/`, forwarding `/api` to the local API |
+| `npm run storybook -w @bayes-platform/desk` | Storybook on port 6009: the whole Desk on the MSW handlers, with no API and no sign-in, one story per state of its world |
+| `npm run check -w @bayes-platform/desk` | Typecheck, Biome, the component files check, dependency-cruiser, knip, translation checks and Vitest |
+| `npm run test -w @bayes-platform/desk` | Vitest alone; `npx vitest run <path>` in `apps/desk` runs one spec |
+| `npm run i18n:extract -w @bayes-platform/desk` | Writes every message to `src/locales/en.po` and to the catalog of each other language of `lingui.config.ts`, and the texts of the shared packages to their own catalogs (`packages/app-ui/src/locales/` and `packages/chat/src/locales/`), without line numbers, to translate in the same change |
+| `npm run build -w @bayes-platform/desk` | The production build, in `apps/desk/dist` |
+| `npm run preview -w @bayes-platform/desk` | Serves that build on port 5178 at `/app/` |
 
 In a worktree with an environment, never start `dev` on the host: the environment's `desk` service
 runs it, under the `desk` profile (`bayes wt up --with desk`), at `<WT_ORIGIN>/app/`. Its Storybook
@@ -93,7 +93,7 @@ runs under the `storybook-desk` profile (`bayes wt up --with storybook-desk`, or
 preset), at `<WT_SCHEME>://<name>-desk-storybook.<WT_TOOLS_DOMAIN>`, the link to share. The browser
 of Claude Desktop blocks the scripts of that public domain: open it there at
 `http://<name>-desk-storybook.connect.localhost:8800`, which the environment serves too. In the
-main checkout, `npm run storybook -w @caseai-connect/desk` serves it on port 6009, with its MCP
+main checkout, `npm run storybook -w @bayes-platform/desk` serves it on port 6009, with its MCP
 server at `/mcp` (`storybook-desk` in `.mcp.json`). The `storybook-screenshot` skill captures its
 stories, with `--base-url` for an environment's.
 
@@ -124,7 +124,7 @@ the conventions as they stand. When a rule changes, its reference file changes i
   `src/routes/_authenticated.tsx`. The sidebar's footer, with the user menu and the invitations:
   `src/routes/-components/DeskSidebarFooter.tsx` (the router ignores `-` folders). The sign-in
   callback: `src/routes/auth/callback.tsx`, whose problems `signInCallbackProblemOf`
-  (`@caseai-connect/sign-in`) tells apart and `components/shared/SignInCallbackErrorPage.tsx`
+  (`@bayes-platform/sign-in`) tells apart and `components/shared/SignInCallbackErrorPage.tsx`
   explains.
 - An agent's pages: `src/routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/`, with
   a conversation (`features/conversation`) or, for an extraction agent, `extraction/` and its
@@ -134,34 +134,34 @@ the conventions as they stand. When a rule changes, its reference file changes i
   invitations `features/invitations`, the terms and the name `features/account`. Each feature's
   route loaders sit in its `load-*.ts`.
 - The shadcn components, the design tokens and the stylesheet shadcn relies on come from
-  `@caseai-connect/app-ui` (`packages/app-ui`), which the Desk shares with Evaluation:
+  `@bayes-platform/app-ui` (`packages/app-ui`), which the Desk shares with Evaluation:
   `src/styles/global.css` imports its `globals.css`, then the chat's stylesheet
-  (`@caseai-connect/chat/chat.css`, which holds the chat's tokens and highlights), then holds the
+  (`@bayes-platform/chat/chat.css`, which holds the chat's tokens and highlights), then holds the
   Desk's own rules. `npx shadcn add`, run in
   `apps/desk`, writes into the package. The sidebar takes each install's color from its
   `theme.css` (`docs/frontend/conventions.md`, UI and styling).
-- `SidePanel` for every panel docked beside a page comes from `@caseai-connect/app-ui`
+- `SidePanel` for every panel docked beside a page comes from `@bayes-platform/app-ui`
   (`compositions/SidePanel`): it makes the page behind inert where it covers it, and folds the
   sidebar when it opens or stretches so wide that the page, its previous sibling, keeps less than
   480 px. `DeskShell` gives it the key of the width it saves, `desk.sidePanelWidth`.
-- `HeaderActions` for the actions of the bar above the page comes from `@caseai-connect/app-ui`
+- `HeaderActions` for the actions of the bar above the page comes from `@bayes-platform/app-ui`
   (`compositions/HeaderActions`): `DeskShell` gives it the element of the bar through
   `HeaderActionsContext`.
 - Shared compositions, in `src/components/shared/`: `DataTable` for every table,
   `RunStateIcon` for where a run stands, `NewReleaseBanner` for a new release. Code and JSON show
-  in the `HighlightedCodeBlock` of `@caseai-connect/chat`. The Markdown, the code block and the
+  in the `HighlightedCodeBlock` of `@bayes-platform/chat`. The Markdown, the code block and the
   field texts (`fieldLabelOf`, `fieldTextOf`) that the extraction uses come from that package too.
   The compositions that know no feature (`SidePanel`, `ResizeHandle`, `HeaderActions`,
   `CopyButton`, `RelativeTime`, `ExternalLink`) come from
-  `@caseai-connect/app-ui/compositions/<Name>`. Shared hooks sit in `src/hooks/`
+  `@bayes-platform/app-ui/compositions/<Name>`. Shared hooks sit in `src/hooks/`
   (`useAbortOnUnmount`, `useIsNewReleaseOut`, `useReloadWhenSafe`), and shared logic in
   `src/lib/`: `not-found.ts`, `agent-params.ts`, `run-state.ts`, `is-record.ts`, `app-update.ts`.
   The hooks and helpers the Desk shares with Evaluation come from
-  `@caseai-connect/frontend-lib` (`packages/frontend-lib`, whose `src/index.ts` lists them).
+  `@bayes-platform/frontend-lib` (`packages/frontend-lib`, whose `src/index.ts` lists them).
 - A conversation keys its messages by position: a message keeps its element when its id changes
   (the local id, then the server's), which the message scroller would read as a new message to
   scroll to.
-- The chat comes from `@caseai-connect/chat` (`packages/chat`): its logic, its hooks, its calls to
+- The chat comes from `@bayes-platform/chat` (`packages/chat`): its logic, its hooks, its calls to
   the API, its components, its Markdown, its texts and its stylesheet. The Desk keeps four
   things. `src/features/conversation/chat.ts` creates the Desk's chat object with `createChat`:
   its routes (conversation and documents) and the functions of its API client, its settings
@@ -184,7 +184,7 @@ the conventions as they stand. When a rule changes, its reference file changes i
   change to the chat's components, Markdown or texts is a change to `packages/chat`, and reaches
   Evaluation too (`docs/frontend/shared-packages.md`).
 - The API client: `src/lib/api-client.ts`, which creates the client of
-  `@caseai-connect/api-client` (`packages/api-client`) on the app's session. The query client:
+  `@bayes-platform/api-client` (`packages/api-client`) on the app's session. The query client:
   `src/app/query-client.ts`, with the retry rule of that package (`shouldRetryQuery`).
 - The mocked API: `src/test/msw/handlers.ts` and `extraction-handlers.ts`, written with
   `mockRoute` and `mockStreamRoute` (`src/test/msw/mock-route.ts`) and fed by the factories of
