@@ -1,5 +1,4 @@
-import type { EmbedIntegrationMode } from "@bayes-platform/api-contracts"
-import type { AgentEmbedConfig } from "./agent-embed-configs.models"
+import type { AgentEmbedConfig, EmbedIntegrationMode } from "./agent-embed-configs.models"
 
 export interface IAgentEmbedConfigsSpi {
   getOne: (params: {

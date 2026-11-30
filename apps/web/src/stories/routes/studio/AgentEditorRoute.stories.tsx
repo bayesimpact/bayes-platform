@@ -94,6 +94,7 @@ const meta = {
     withSources: { control: "boolean" },
     withFollowUpQuestions: { control: "boolean" },
     productionRevision: { control: { type: "number", min: 1 } },
+    embedConfig: { control: "object" },
   },
   args: {
     ...studioStoryArgs,

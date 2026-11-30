@@ -1,4 +1,3 @@
-import type { EmbedIntegrationMode } from "@bayes-platform/api-contracts"
 import { Alert, AlertDescription } from "@bayes-platform/ui/shad/alert"
 import { Button } from "@bayes-platform/ui/shad/button"
 import {
@@ -34,7 +33,10 @@ import {
   toHelpPageUrl,
   toPublicApiOrigin,
 } from "@/studio/features/agents/agent-settings/components/tabs/embed-tab.helpers"
-import type { AgentEmbedConfig } from "../../../../agent-embed-configs/agent-embed-configs.models"
+import type {
+  AgentEmbedConfig,
+  EmbedIntegrationMode,
+} from "../../../../agent-embed-configs/agent-embed-configs.models"
 import { selectAgentEmbedConfig } from "../../../../agent-embed-configs/agent-embed-configs.selectors"
 import { agentEmbedConfigsActions } from "../../../../agent-embed-configs/agent-embed-configs.slice"
 import { LiveSettingsSection } from "../LiveSettingsSection"
@@ -108,7 +110,7 @@ function WithData({ onDirtyChange }: EmbedTabProps) {
   const agent = useValue(selectCurrentAgentData)
   const config = useValue(selectAgentEmbedConfig)
 
-  const [copied, setCopied] = useState<CopyTarget | null>(null)
+  const { copied, copy } = useCopied<CopyTarget>()
   const [form, setForm] = useState<EmbedFormState>(emptyFormState)
   // The entries of the last refused save that are not a site address.
   const [invalidOrigins, setInvalidOrigins] = useState<string[]>([])
@@ -151,10 +153,7 @@ function WithData({ onDirtyChange }: EmbedTabProps) {
 
   const handleCopy = async (target: CopyTarget) => {
     const text = copyTexts[target]
-    if (!text) return
-    await navigator.clipboard.writeText(text)
-    setCopied(target)
-    setTimeout(() => setCopied(null), 2000)
+    if (text) await copy(target, text)
   }
 
   const handleUpdate = () => {
@@ -177,7 +176,8 @@ function WithData({ onDirtyChange }: EmbedTabProps) {
     const { origins, invalid } = parseAllowedOriginsText(form.allowedOriginsText)
     setInvalidOrigins(invalid)
     if (invalid.length > 0) {
-      document.getElementById("allowed-origins")?.focus()
+      // After the confirmation dialog closed and gave the focus back to the Save button.
+      setTimeout(() => document.getElementById("allowed-origins")?.focus(), 300)
       return
     }
     dispatch(
@@ -258,9 +258,10 @@ function WithData({ onDirtyChange }: EmbedTabProps) {
               <RadioGroup
                 aria-label={t("agentSettings:embed.mode.title")}
                 value={form.integrationMode}
-                onValueChange={(value) =>
-                  setForm((prev) => ({ ...prev, integrationMode: value as EmbedIntegrationMode }))
-                }
+                onValueChange={(value) => {
+                  const integrationMode = INTEGRATION_MODES.find((mode) => mode === value)
+                  if (integrationMode) setForm((prev) => ({ ...prev, integrationMode }))
+                }}
                 className="grid gap-3 sm:grid-cols-2"
               >
                 {INTEGRATION_MODES.map((mode) => (
@@ -511,6 +512,17 @@ function WithData({ onDirtyChange }: EmbedTabProps) {
       </form>
     </LiveSettingsSection>
   )
+}
+
+/** Copies a text to the clipboard and says for two seconds which one was copied. */
+function useCopied<Target extends string>() {
+  const [copied, setCopied] = useState<Target | null>(null)
+  const copy = async (target: Target, text: string) => {
+    await navigator.clipboard.writeText(text)
+    setCopied(target)
+    setTimeout(() => setCopied(null), 2000)
+  }
+  return { copied, copy }
 }
 
 function HelpLink({ href, label }: { href: string; label: string }) {

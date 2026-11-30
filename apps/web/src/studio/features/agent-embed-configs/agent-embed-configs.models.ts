@@ -1,4 +1,10 @@
-import type { EmbedIntegrationMode, TimeType } from "@bayes-platform/api-contracts"
+import type {
+  EmbedIntegrationMode as EmbedIntegrationModeDto,
+  TimeType,
+} from "@bayes-platform/api-contracts"
+
+/** The platform's widget, or a chat the partner builds on the public API. */
+export type EmbedIntegrationMode = EmbedIntegrationModeDto
 
 export type AgentEmbedConfig = {
   id: string
