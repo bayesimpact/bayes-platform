@@ -417,6 +417,14 @@ web:
     logo: ""
     favicon: ""
 
+# The chat widget: the API serves it on the host of urls.webEmbed, which gets an Ingress to
+# the API. Set enabled to false when the widget is served elsewhere, such as static storage:
+# urls.webEmbed is then only the address the web front writes in the embed snippet, the chart
+# gives that host no Ingress and the API does not serve the widget. The allowed sites of an
+# agent's embed settings are checked by the browser only where the API serves the widget.
+webEmbed:
+  enabled: true
+
 help:
   enabled: true
   image: help

@@ -61,7 +61,7 @@ The GPU workers image is close to 10 GB (Torch with CUDA, Docling). Build it onl
 
 The web front is inside the `app` image: the API serves it at `/` (its own routes live under `/api` and `/public`) and hands the browser its configuration (`window.__CONFIG__`) from the `WEB_*` environment variables, so the same image works for every install. `help` is a static site served by nginx, configured the same way when its container starts.
 
-The chat widget is inside the `app` image too. The API serves it on the host of `urls.webEmbed`, and only there: its launcher (`/launcher.js`), the page the launcher frames on a partner's site (also the public page) and their assets. That host must differ from the hosts of `urls.web` and `urls.api`, so that a browser keeps the widget apart from the web front. The API builds the widget page for each embed token: it tells the browser which sites may frame it (the allowed sites of the agent's embed settings, as `frame-ancestors`) and refuses the page opened as a tab unless the agent's public page is on.
+The chat widget is inside the `app` image too. The API serves it on the host of `urls.webEmbed`, and only there: its launcher (`/launcher.js`), the page the launcher frames on a partner's site (also the public page) and their assets. That host must differ from the hosts of `urls.web` and `urls.api`, so that a browser keeps the widget apart from the web front. The API builds the widget page for each embed token: it tells the browser which sites may frame it (the allowed sites of the agent's embed settings, as `frame-ancestors`) and refuses the page opened as a tab unless the agent's public page is on. Set `webEmbed.enabled` to `false` when the widget is served elsewhere, such as static storage: the chart then gives the host of `urls.webEmbed` no Ingress, the API does not serve the widget, and no site is refused by the browser.
 
 ## Secrets
 
@@ -245,6 +245,7 @@ See `values.yaml`. Every key is documented in place. The main sections:
 | `redis`, `externalRedis` | bundled or external Redis |
 | `storage` | `local` volume or `s3` bucket |
 | `api`, `cpuWorkers`, `gpuWorkers`, `pdfConverter`, `help` | one block per component: replicas, resources, placement |
+| `webEmbed.enabled` | whether the API serves the chat widget on the host of `urls.webEmbed` |
 | `otelCollector`, `phoenix` | optional collector and Phoenix for the LLM traces (see "LLM traces") |
 | `migrations` | the migration Job |
 | `ingress` | class, annotations, cert-manager issuer, TLS |

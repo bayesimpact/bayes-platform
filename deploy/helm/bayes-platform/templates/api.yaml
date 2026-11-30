@@ -61,6 +61,11 @@ spec:
               value: {{ .Values.urls.webEmbed | quote }}
             - name: WEB_EMBED_API_URL
               value: {{ .Values.urls.api | quote }}
+            {{- if not .Values.webEmbed.enabled }}
+            # The widget is served elsewhere: the API leaves the build of its image aside.
+            - name: EMBED_APP_DIST_DIR
+              value: ""
+            {{- end }}
             - name: WEB_HELP_CENTER_URL
               value: {{ .Values.urls.help | quote }}
             {{- with .Values.urls.mcpAppSandbox }}

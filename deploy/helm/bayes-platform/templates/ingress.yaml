@@ -46,9 +46,11 @@ Both carry ingress.apiAnnotations (uploads, long answers).
 The chat widget (urls.webEmbed): a host of its own, apart from the web front's, that reaches
 the API. On that host the API serves the launcher, the widget page and their assets, and never
 the web front. The widget page is served per embed token, with the sites allowed to frame it.
+No Ingress when webEmbed.enabled is false: the widget is then served elsewhere, and
+urls.webEmbed may name a host this cluster does not own.
 */}}
 {{- $embedHost := include "bayes-platform.host" .Values.urls.webEmbed }}
-{{- if and .Values.api.enabled .Values.urls.webEmbed (ne $embedHost $webHost) (ne $embedHost $apiHost) }}
+{{- if and .Values.api.enabled .Values.webEmbed.enabled .Values.urls.webEmbed (ne $embedHost $webHost) (ne $embedHost $apiHost) }}
   {{- $rules = append $rules (dict "name" (printf "%s-web-embed" $apiService) "component" "api" "host" $embedHost "paths" (list "/") "service" $apiService "port" .Values.api.port "annotations" dict) }}
 {{- end }}
 {{- if .Values.help.enabled }}
