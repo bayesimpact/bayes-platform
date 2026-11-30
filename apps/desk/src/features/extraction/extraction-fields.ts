@@ -1,4 +1,4 @@
-import { fieldLabelOf } from "@/lib/field-text"
+import { fieldLabelOf } from "@caseai-connect/chat"
 
 /** One field the agent filled in: its key in the agent's schema, a label and its value. */
 export type ExtractedField = { key: string; label: string; value: unknown }

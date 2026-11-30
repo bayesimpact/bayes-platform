@@ -1,5 +1,5 @@
+import { HighlightedCodeBlock } from "@caseai-connect/chat"
 import { FileJsonIcon } from "lucide-react"
-import { HighlightedCodeBlock } from "@/components/shared/HighlightedCodeBlock"
 import { ResultFileActions } from "./ResultFileActions"
 
 export type ResultJsonProps = {

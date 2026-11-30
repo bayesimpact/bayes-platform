@@ -1,8 +1,9 @@
 /**
- * The highlights the app's global.css styles, as `::highlight(caseai-quote)` and the others: the
- * passages being annotated, as the browser's selection, the paler passages the messages quoted,
- * and the one a person just jumped to. The page has one registry of highlights for all its code,
- * so the names take a prefix that no library uses.
+ * The highlights the chat's stylesheet (`@caseai-connect/chat/chat.css`) styles, as
+ * `::highlight(caseai-quote)` and the others: the passages being annotated, as the browser's
+ * selection, the paler passages the messages quoted, and the one a person just jumped to. The
+ * page has one registry of highlights for all its code, so the names take a prefix that no
+ * library uses.
  */
 const QUOTE_HIGHLIGHT = "caseai-quote"
 export const CITED_HIGHLIGHT = "caseai-cited"

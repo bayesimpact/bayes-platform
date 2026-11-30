@@ -92,7 +92,7 @@ Run each checked option from the repository root, in the order of the form. When
 - **API tests**: `make tests-only-parallel`. It starts the test database if needed, runs the migrations on it, then the API suite in parallel. In a worktree with an environment, it uses that environment's test database (see "Working in a Worktree" in `CLAUDE.md`).
 - **Web tests**: `npm run test -w @caseai-connect/web`.
 - **Desk checks**: `npm run check -w @caseai-connect/desk`, then `npm run build -w @caseai-connect/desk`.
-- **Evaluation checks**: `npm run check -w @caseai-connect/eval`, then `npm run build -w @caseai-connect/eval`. Its `check:desk-parity` fails when the Desk's chat changed without Evaluation's copy: bring the copy in line, or record a wanted difference with `npm run check:desk-parity -w @caseai-connect/eval -- --update`, as `apps/eval/AGENTS.md` says.
+- **Evaluation checks**: `npm run check -w @caseai-connect/eval`, then `npm run build -w @caseai-connect/eval`.
 
 ## 5. Create a PR
 

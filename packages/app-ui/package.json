@@ -7,7 +7,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "tsc --noEmit && biome check . && vitest run"
+    "check:components": "check-component-files",
+    "check": "npm run typecheck && biome check . && npm run check:components && npm run test"
   },
   "exports": {
     "./globals.css": "./src/styles/globals.css",
@@ -40,6 +41,7 @@
     "react-dom": "^19.2.6"
   },
   "devDependencies": {
+    "@caseai-connect/frontend-config": "*",
     "@lingui/babel-plugin-lingui-macro": "^6.10.0",
     "@lingui/core": "^6.10.0",
     "@lingui/react": "^6.10.0",
@@ -50,6 +52,7 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.2.0",
+    "babel-plugin-react-compiler": "^1.0.0",
     "happy-dom": "^21.0.4",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",

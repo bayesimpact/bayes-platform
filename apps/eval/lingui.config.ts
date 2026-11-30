@@ -20,5 +20,10 @@ export default defineConfig({
       path: "<rootDir>/../../packages/app-ui/src/locales/{locale}",
       include: ["<rootDir>/../../packages/app-ui/src"],
     },
+    // The texts of packages/chat, loaded the same way.
+    {
+      path: "<rootDir>/../../packages/chat/src/locales/{locale}",
+      include: ["<rootDir>/../../packages/chat/src"],
+    },
   ],
 })

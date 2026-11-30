@@ -629,6 +629,59 @@ describe("a conversation", () => {
     expect(Object.values(world.memories).flat()).toEqual([])
   })
 
+  it("shows one panel at a time beside the conversation: the memory, the forms", async () => {
+    const world = serveDeskWorld()
+    renderApp(conversationUrlOf(world))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Form in progress" }))
+    expect(await screen.findByRole("complementary", { name: "What the agent noted" })).toBeVisible()
+
+    // The memory takes the place of the forms.
+    await userEvent.click(screen.getByRole("button", { name: "Memory (2)" }))
+    await screen.findByRole("complementary", { name: "What the agent remembers" })
+    expect(screen.queryByRole("complementary", { name: "What the agent noted" })).toBeNull()
+
+    // The forms take the place of the memory.
+    await userEvent.click(screen.getByRole("button", { name: "Form in progress" }))
+    expect(await screen.findByRole("complementary", { name: "What the agent noted" })).toBeVisible()
+    expect(screen.queryByRole("complementary", { name: "What the agent remembers" })).toBeNull()
+
+    // A resource of a reply takes the place of the memory.
+    await userEvent.click(screen.getByRole("button", { name: "Memory (2)" }))
+    await screen.findByRole("complementary", { name: "What the agent remembers" })
+    await userEvent.click(screen.getByRole("link", { name: /Product tour/ }))
+    expect(await screen.findByRole("complementary", { name: "Product tour" })).toBeVisible()
+    expect(screen.getAllByRole("complementary")).toHaveLength(1)
+    expect(screen.queryByRole("complementary", { name: "What the agent remembers" })).toBeNull()
+
+    // Closing the memory leaves no panel.
+    await userEvent.click(screen.getByRole("button", { name: "Memory (2)" }))
+    await screen.findByRole("complementary", { name: "What the agent remembers" })
+    await userEvent.click(
+      within(screen.getByRole("complementary", { name: "What the agent remembers" })).getByRole(
+        "button",
+        { name: "Close the panel" },
+      ),
+    )
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
+  })
+
+  it("shows what the agent proposes to remember after the resources of a reply and before its sources", async () => {
+    const world = serveDeskWorld()
+    renderApp(conversationUrlOf(world))
+
+    const resource = await screen.findByRole("link", { name: /Plan comparison/ })
+    const proposal = await screen.findByText("Should the agent remember this?")
+    const sources = screen.getByRole("button", { name: "Used 2 sources" })
+
+    expect(
+      resource.compareDocumentPosition(proposal) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(
+      proposal.compareDocumentPosition(sources) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
   it("shows the card of an MCP App while it loads, in a sandboxed frame", async () => {
     const world = serveDeskWorld()
     renderApp(conversationUrlOf(world, { position: 1 }))

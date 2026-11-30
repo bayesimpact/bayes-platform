@@ -6,7 +6,7 @@ import { createChat } from "../api/create-chat"
 
 const PROJECT_PATH = "test/organizations/:organizationId/projects/:projectId"
 
-/** The routes of the test chat: the Desk's kind of session, under a path of the package's own. */
+/** The routes of the test chat: an app's kind of session, under a path of the package's own. */
 export const testRoutes = {
   conversation: conversationRoutesAt(PROJECT_PATH, "live"),
   documents: documentsRoutesAt(PROJECT_PATH),
@@ -25,7 +25,25 @@ const testApi = {
 
 /** A chat on the test routes and the real client, which the specs answer with `mockRoute`. */
 export function createTestChat(overrides: Partial<ChatOptions> = {}) {
-  return createChat({ routes: testRoutes, api: testApi, ...overrides })
+  return createChat({
+    routes: testRoutes,
+    api: testApi,
+    host: { name: "test-host", version: "0.0.0" },
+    mcpAppSandboxOrigin: () => undefined,
+    speechLanguageOf: (locale) => locale,
+    texts: {
+      agentUnreachable: {
+        id: "test.agentUnreachable",
+        message: "The app could not reach the agent",
+      },
+      newVersion: { id: "test.newVersion", message: "A new version of the app is available" },
+      microphoneRefused: {
+        id: "test.microphoneRefused",
+        message: "The app may not use your microphone",
+      },
+    },
+    ...overrides,
+  })
 }
 
 /** A query client that never retries, so a failing route fails the spec at once. */

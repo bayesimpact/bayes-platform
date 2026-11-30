@@ -34,6 +34,9 @@
 * **Amended**: 2026-11-27, by Alexis: the chat's calls to the API are part of `packages/chat`, which
   each app gives its routes and its client through a chat object (sections 2.4, "The shared chat
   logic", 2.6 and 2.7)
+* **Amended**: 2026-11-27, by Alexis: the chat's components, its Markdown, its texts and its
+  stylesheet are part of `packages/chat`, which has a catalog of its own, so the chat is shared
+  whole and Evaluation's parity check is gone (sections 2.4 ("The shared chat logic") and 7)
 * **Amends**: [ADR 0010](0010-factory-per-model-and-story-per-route.md),
   [ADR 0011](0011-frontend-architecture.md) and [ADR 0012](0012-form-architecture.md), which keep
   governing `apps/web` until each of its apps is rebuilt on this stack, and
@@ -224,7 +227,8 @@ apps/desk/
                             features
     locales/                en.po (source), fr.po
     stories/                stories of the whole Desk, one per state of its mocked world
-    styles/                 global.css (Tailwind, the shared stylesheet, the app's own rules)
+    styles/                 global.css (Tailwind, the shared stylesheet, the chat's, the app's own
+                            rules)
     test/                   setup, MSW handlers, fixture factories, render helpers
   .storybook/               Storybook on the MSW handlers
 packages/desk-contracts/    the Desk's routes and Zod schemas
@@ -257,7 +261,8 @@ second one (section 7). Evaluation answered it on 2026-11-25 for the sign-in ("T
 sign-in" below), the route helper of the contracts (section 2.12) and the API client ("The shared
 API client" below), and on 2026-11-26 for the hooks and helpers held in the same copy ("The shared
 hooks and helpers" below) and for the shadcn components with their tokens ("The shared shadcn
-components" below). Each app keeps its other code.
+components" below), and on 2026-11-27 for the chat's components and texts ("The shared chat
+logic" below). Each app keeps its other code.
 
 `docs/frontend/shared-packages.md` is the one list of the shared packages: what each one holds,
 who imports it, what it may depend on and what it must not hold today, with the steps that add
@@ -378,12 +383,12 @@ opens it. Its limits:
   no contract and no configuration, and no route but the library file link `toResourceUrl` lets
   a reply open, which both apps hold until a route of their own serves it. Its one network call
   is the PUT of an upload's bytes to a signed URL (`putFileToSignedUrl`). A helper that reads the
-  app's configuration (`app-update.ts`), shows a text (`field-text.ts`) or follows the app's own
-  pages stays in the app; the hook shadcn's CLI writes (`use-mobile.ts`) lives in
-  `packages/app-ui`, with the components. The highlights of
-  quoted passages take names no app owns (`caseai-quote`, `caseai-cited`, `caseai-cited-jump`),
-  which each app's `global.css` styles: the prefix keeps them apart from any library's highlights
-  in the page's one registry.
+  app's configuration (`app-update.ts`) or follows the app's own pages stays in the app, and
+  one that shows a text goes with a package that has a catalog (the chat's `field-text.ts`); the
+  hook shadcn's CLI writes (`use-mobile.ts`) lives in `packages/app-ui`, with the components. The
+  highlights of quoted passages take names no app owns (`caseai-quote`, `caseai-cited`,
+  `caseai-cited-jump`), which the chat's stylesheet styles: the prefix keeps them apart from any
+  library's highlights in the page's one registry.
 * It depends on React and TanStack Query alone, as peers, so the app keeps one copy of each, and
   imports no other workspace package.
 * The apps import it directly: a file of `hooks/` or `lib/` that only re-exported it would be a
@@ -404,27 +409,42 @@ also makes the chat's calls to the API: the queries of a conversation's messages
 and of a document's public state, the hooks that send a message or a feedback and open a document
 or an attachment, the stream of a reply and the upload of an attachment. Each app creates one
 chat object in `features/conversation/chat.ts` with `createChat`, and gives it what it alone
-knows: its routes, the functions of its API client, and two callbacks, for what the app refreshes
-when a tool runs and when a reply ends. The layout route of the signed-in pages gives the object
-to `<ChatProvider>`, and a hook of the package throws outside a provider. Evaluation's chat
-started as a copy of the Desk's, which a parity check compared file by file; these files were
-the same in both apps but for their imports and comments, and the memory, which only the Desk
-has. Its limits:
+knows: its routes and the functions of its API client, its settings, the texts that name the app
+(messages of the app's own catalog) and two callbacks, for what the app refreshes when a tool runs
+and when a reply ends. The layout route of the signed-in pages gives the object to
+`<ChatProvider>`, and a hook of the package throws outside a provider.
+
+The same day the chat's components moved too: the view of a conversation (`ConversationView`),
+the message box, the view of a reply with its sources, resources, MCP App cards and feedback, the
+forms and resource panels, the Markdown and its highlighter, and the stylesheet of the chat. They
+had been the same in both apps but for their imports and comments, and the memory, which only the
+Desk has, and a parity check in Evaluation compared them file by file. That check, its baseline
+and its snapshot specs are deleted: a file that exists once cannot drift. The chat is shared
+whole. Each app writes the component that owns a conversation (`ConversationPage` in the Desk,
+`TesterSessionPage` in Evaluation), which gives `ConversationView` slots for what only that app
+shows: the forms, the ends of the header, a side panel and the extras of a reply. One panel shows
+beside a conversation at a time in both apps, which changed Evaluation: closing the feedback panel
+no longer brings the forms back. The package has a catalog of translations of its own, as
+`packages/app-ui` has, which each app declares in its `lingui.config.ts` and loads next to its
+own, and the chat's stylesheet (`@caseai-connect/chat/chat.css`) holds its tokens, its highlights
+and the Tailwind sources of its folder and of Streamdown. Its limits:
 
 * No app owns it, and it holds nothing only one app shows: a message keeps the results of its
   tool calls, without their arguments, in which the Desk reads the facts its memory saved, so the
-  package knows no memory. It holds no
-  component, style or text a screen shows, writes no route by hand and has no client of its own:
-  it calls the API through the routes and the client the app gives. The components, and the hooks
-  and helpers that show a text, stay in each app, which the parity check still compares, until a
-  next step moves them with a way for each app to give its texts.
-* It depends on React and TanStack Query as peers, on Zod, and on `@caseai-connect/chat-contracts`,
-  `@caseai-connect/frontend-lib` and `@caseai-connect/mcp-app-host`, which no app owns either. It
-  imports the types of `@caseai-connect/api-client`, and nothing else of it.
-* The apps import it directly. It follows the TypeScript options of the new stack, resolves
-  through its `exports` with no build, and has its own specs, which CI runs in the Desk's job.
-  Its hooks go through the React Compiler of each app, and its `biome.json` extends the apps'
-  rules, as `packages/frontend-lib` does. knip does not run on it, so its `index.ts` exports by
+  package knows no memory. It writes no route by hand, has no client of its own (it calls the API
+  through the routes and the client the app gives) and shows no text outside its catalog. A text
+  that names an app is a message of the app's own catalog, which the app gives the chat object.
+* It depends on React and TanStack Query as peers, on Zod, on `@caseai-connect/app-ui`, which it
+  shares its look with, and on `@caseai-connect/chat-contracts`, `@caseai-connect/frontend-lib`
+  and `@caseai-connect/mcp-app-host`, which no app owns either, and on the libraries of its
+  Markdown, its message box and its forms. It imports the types of `@caseai-connect/api-client`,
+  and nothing else of it.
+* The apps import it directly: the index, `./locales` and `./chat.css`. It follows the
+  TypeScript options of the new stack, resolves through its `exports` with no build, and has its
+  own specs, which render with a test kit of its own and which CI runs in the Desk's job, with its
+  component files check (`check:components`); the typecheck and Biome run for the whole
+  repository. Its Vitest runs the React Compiler, as the apps do, and its `biome.json` extends the apps' rules, as
+  `packages/frontend-lib` does. knip does not run on it, so its `index.ts` exports by
   name only what the apps import: an export they stop using then shows as unused in the package.
 
 **The shared shadcn components.** `packages/app-ui` (`@caseai-connect/app-ui`) holds the shadcn
@@ -448,10 +468,10 @@ own, which each app extracts and loads next to its own.
   components import each other by the package's name, as the CLI writes them.
 * An app imports a component by its path (`@caseai-connect/app-ui/components/button`), and
   its `global.css` imports Tailwind, then the package's stylesheet
-  (`@caseai-connect/app-ui/globals.css`), then styles its own code: the chat's tokens (the
-  sizes of its text, the yellow of its annotations and quotes) and its highlights, which no
-  component reads. Evaluation's parity check compares the two apps' stylesheets with the chat. The package's stylesheet adds its folders to Tailwind's sources (`@source`),
-  which an app's own sources do not reach.
+  (`@caseai-connect/app-ui/globals.css`), then the chat's (`@caseai-connect/chat/chat.css`: its
+  tokens, the sizes of its text and the yellow of its annotations and quotes, and its highlights,
+  which no component of `app-ui` reads), then styles its own code. The package's stylesheet adds
+  its folders to Tailwind's sources (`@source`), which an app's own sources do not reach.
 * It holds shadcn's components, and the compositions that know no feature (`src/compositions/`,
   written by hand, apart from `src/components/`, which the CLI writes). The other compositions
   an app builds on them stay in its `components/shared/`, and a generated component changes only
@@ -1289,8 +1309,9 @@ part of it invalidates.
   contracts, the API client and the Biome configuration with its checks are shared (sections 2.3,
   2.4 and 2.12), and the design system stays in each app. Decided on 2026-11-26: the hooks and
   helpers held in the same copy are shared too, and so are the shadcn components with their
-  tokens, which no app had changed (section 2.4). `docs/frontend/shared-packages.md` lists what
-  is shared since. Ask again when a third app joins.
+  tokens, which no app had changed (section 2.4). Decided on 2026-11-27: the chat is shared whole,
+  its components, its Markdown, its texts and its stylesheet included (section 2.4).
+  `docs/frontend/shared-packages.md` lists what is shared since. Ask again when a third app joins.
 * The API moves to NestJS 12, or TypeScript 7.1 ships a compiler API: a typecheck several times
   faster pays off with every agent run.
 * Parsing large transcripts shows in response times.

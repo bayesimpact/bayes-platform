@@ -1,5 +1,3 @@
 export { chat } from "./chat"
-export { ConversationSkeleton } from "./components/ConversationSkeleton"
-export { ConversationView } from "./components/ConversationView"
 export { ReadOnlyConversation } from "./components/ReadOnlyConversation"
 export { loadConversation } from "./load-conversation"

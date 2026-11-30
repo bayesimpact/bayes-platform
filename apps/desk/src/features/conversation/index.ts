@@ -1,6 +1,5 @@
 export { chat } from "./chat"
-export { ConversationSkeleton } from "./components/ConversationSkeleton"
+export { ConversationPage } from "./components/ConversationPage"
 export { ConversationTitle } from "./components/ConversationTitle"
-export { ConversationView } from "./components/ConversationView"
 export { NewConversation } from "./components/NewConversation"
 export { loadConversation } from "./load-conversation"

@@ -1,0 +1,390 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-11-27 10:00+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: de\n"
+
+#: ../../packages/chat/src/components/Composer.tsx
+msgid "{annotationCount, plural, one {# annotation} other {# annotations}}"
+msgstr "{annotationCount, plural, one {# Anmerkung} other {# Anmerkungen}}"
+
+#: ../../packages/chat/src/components/SourcesList.tsx
+msgid "{count, plural, one {Used # source} other {Used # sources}}"
+msgstr "{count, plural, one {# Quelle verwendet} other {# Quellen verwendet}}"
+
+#: ../../packages/chat/src/components/ToolSteps.tsx
+msgid "{count, plural, one {Used a tool} other {Used tools}}"
+msgstr "{count, plural, one {Tool verwendet} other {Tools verwendet}}"
+
+#: ../../packages/chat/src/components/Composer.tsx
+msgid "{taskCount, plural, one {# changed task} other {# changed tasks}}"
+msgstr "{taskCount, plural, one {# geänderten Aufgabe} other {# geänderten Aufgaben}}"
+
+#: ../../packages/chat/src/components/Composer.tsx
+msgid "<0/> to send"
+msgstr "<0/> zum Senden"
+
+#: ../../packages/chat/src/components/Composer.tsx
+msgid "<0><1/><2/></0> for a new line"
+msgstr "<0><1/><2/></0> für eine neue Zeile"
+
+#. The agent that fills in a form, when it has no name
+#: ../../packages/chat/src/components/FormsPanel.tsx
+msgctxt "form"
+msgid "Agent"
+msgstr "Agent"
+
+#. Opens a note on the passage of a reply the person selected
+#: ../../packages/chat/src/components/SelectionActions.tsx
+msgid "Annotate"
+msgstr "Anmerken"
+
+#: ../../packages/chat/src/components/QuoteReplyPopover.tsx
+msgid "Annotate and press Enter to keep it"
+msgstr "Anmerkung schreiben und mit Enter übernehmen"
+
+#: ../../packages/chat/src/components/Composer.tsx
+msgid "Attach a file"
+msgstr "Datei anhängen"
+
+#: ../../packages/chat/src/hooks/use-attachment.ts
+msgid "Attach a file of {maxSize} at most."
+msgstr "Hängen Sie eine Datei von höchstens {maxSize} an."
+
+#: ../../packages/chat/src/hooks/use-attachment.ts
+msgid "Attach a PDF, PNG or JPEG file."
+msgstr "Hängen Sie eine PDF-, PNG- oder JPEG-Datei an."
+
+#: ../../packages/chat/src/components/AttachmentChip.tsx
+msgid "Attachment"
+msgstr "Anhang"
+
+#: ../../packages/chat/src/components/FeedbackDialog.tsx
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: ../../packages/chat/src/components/FormsButton.tsx
+msgid "Completed form"
+msgstr "Formular abgeschlossen"
+
+#: ../../packages/chat/src/components/ToolSteps.tsx
+msgid "Completing the form"
+msgstr "Vervollständigen des Formulars"
+
+#. The copy button, once it copied its text
+#: ../../packages/chat/src/components/SelectionActions.tsx
+msgid "Copied"
+msgstr "Kopiert"
+
+#. Copies the passage of a reply the person selected
+#: ../../packages/chat/src/components/SelectionActions.tsx
+msgid "Copy"
+msgstr "Kopieren"
+
+#: ../../packages/chat/src/components/HighlightedCodeBlock.tsx
+msgid "Copy the code"
+msgstr "Code kopieren"
+
+#: ../../packages/chat/src/components/ChatMessageView.tsx
+msgid "Copy the message"
+msgstr "Nachricht kopieren"
+
+#: ../../packages/chat/src/components/AssistantMessageView.tsx
+msgid "Copy the reply"
+msgstr "Antwort kopieren"
+
+#: ../../packages/chat/src/components/FeedbackDialog.tsx
+msgid "Describe the problem in a few words, up to {maxLength} characters."
+msgstr "Beschreiben Sie das Problem in wenigen Worten, höchstens {maxLength} Zeichen."
+
+#: ../../packages/chat/src/components/DictationButton.tsx
+msgid "Dictate your message"
+msgstr "Nachricht diktieren"
+
+#: ../../packages/chat/src/components/QuoteReplyPopover.tsx
+msgid "Edit annotation {number}"
+msgstr "Anmerkung {number} bearbeiten"
+
+#. The keyboard key
+#: ../../packages/chat/src/components/EnterKey.tsx
+msgid "Enter"
+msgstr "Enter"
+
+#: ../../packages/chat/src/components/ToolSteps.tsx
+msgid "Filling in the form"
+msgstr "Ausfüllen des Formulars"
+
+#: ../../packages/chat/src/components/ToolSteps.tsx
+msgid "Forgetting what you asked"
+msgstr "Vergessen auf Ihren Wunsch"
+
+#: ../../packages/chat/src/components/FormsButton.tsx
+msgid "Form in progress"
+msgstr "Formular in Bearbeitung"
+
+#. The thumbs-up button under a reply
+#: ../../packages/chat/src/components/GoodReplyButton.tsx
+msgid "Good reply"
+msgstr "Gute Antwort"
+
+#: ../../packages/chat/src/components/ToolSteps.tsx
+msgid "Handing the conversation back"
+msgstr "Rückgabe der Unterhaltung"
+
+#: ../../packages/chat/src/components/ConversationView.tsx
+msgid "How can I help you today?"
+msgstr "Wie kann ich Ihnen heute helfen?"
+
+#: ../../packages/chat/src/components/ResourcePanel.tsx
+msgid "If the page stays blank, its site does not allow being shown here: open it in a new tab."
+msgstr "Wenn die Seite leer bleibt, erlaubt ihre Website die Anzeige hier nicht: Öffnen Sie sie in einem neuen Tab."
+
+#. An image in a reply, which names none
+#: ../../packages/chat/src/components/Markdown.tsx
+msgid "Image"
+msgstr "Bild"
+
+#: ../../packages/chat/src/components/McpAppCard.tsx
+msgid "Interactive card"
+msgstr "Interaktive Karte"
+
+#: ../../packages/chat/src/components/McpAppPlaceholder.tsx
+msgid "Loading the interactive card…"
+msgstr "Interaktive Karte wird geladen…"
+
+#: ../../packages/chat/src/components/Composer.tsx
+msgid "Message to {agentName}"
+msgstr "Nachricht an {agentName}"
+
+#. A field an agent filled in with false
+#: ../../packages/chat/src/field-text.ts
+msgid "No"
+msgstr "Nein"
+
+#: ../../packages/chat/src/components/SourceItem.tsx
+msgid "No passage to show."
+msgstr "Keine Passage zum Anzeigen."
+
+#: ../../packages/chat/src/components/FormFields.tsx
+msgid "Nothing noted yet."
+msgstr "Noch nichts notiert."
+
+#: ../../packages/chat/src/components/AttachmentChip.tsx
+msgid "Open {name}"
+msgstr "{name} öffnen"
+
+#: ../../packages/chat/src/components/SourceItem.tsx
+msgid "Open {title}"
+msgstr "{title} öffnen"
+
+#: ../../packages/chat/src/components/ResourcePanel.tsx
+msgid "Open in a new tab"
+msgstr "In einem neuen Tab öffnen"
+
+#: ../../packages/chat/src/components/ResourcePanel.tsx
+msgid "Open on YouTube"
+msgstr "Auf YouTube öffnen"
+
+#: ../../packages/chat/src/components/ToolSteps.tsx
+msgid "Picking useful resources"
+msgstr "Auswahl nützlicher Ressourcen"
+
+#: ../../packages/chat/src/components/ToolSteps.tsx
+msgid "Remembering what matters"
+msgstr "Merken des Wesentlichen"
+
+#: ../../packages/chat/src/components/Composer.tsx
+msgid "Remove {fileName}"
+msgstr "{fileName} entfernen"
+
+#: ../../packages/chat/src/components/QuoteReplyPopover.tsx
+msgid "Remove this annotation"
+msgstr "Diese Anmerkung entfernen"
+
+#: ../../packages/chat/src/components/FeedbackDialog.tsx
+msgid "Report a problem"
+msgstr "Problem melden"
+
+#: ../../packages/chat/src/components/FeedbackDialog.tsx
+msgid "Report a problem with this reply"
+msgstr "Problem mit dieser Antwort melden"
+
+#: ../../packages/chat/src/components/ConversationView.tsx
+msgid "Retry"
+msgstr "Erneut versuchen"
+
+#: ../../packages/chat/src/components/ConversationView.tsx
+msgid "Scroll to the latest message"
+msgstr "Zur neuesten Nachricht scrollen"
+
+#: ../../packages/chat/src/components/ToolSteps.tsx
+msgid "Searching the knowledge base"
+msgstr "Suche in der Wissensdatenbank"
+
+#: ../../packages/chat/src/components/ToolSteps.tsx
+msgid "Searching the resources"
+msgstr "Suche in den Ressourcen"
+
+#: ../../packages/chat/src/components/Composer.tsx
+msgid "Send"
+msgstr "Senden"
+
+#: ../../packages/chat/src/components/FeedbackDialog.tsx
+msgid "Send the report"
+msgstr "Meldung senden"
+
+#: ../../packages/chat/src/components/Composer.tsx
+msgid "Send with {annotations}"
+msgstr "Mit {annotations} senden"
+
+#: ../../packages/chat/src/components/Composer.tsx
+msgid "Send with {annotations} and {tasks}"
+msgstr "Mit {annotations} und {tasks} senden"
+
+#: ../../packages/chat/src/components/Composer.tsx
+msgid "Send with {tasks}"
+msgstr "Mit {tasks} senden"
+
+#. The keyboard key
+#: ../../packages/chat/src/components/ShiftKey.tsx
+msgid "Shift"
+msgstr "Umschalt"
+
+#: ../../packages/chat/src/components/CitedPassageBadges.tsx
+msgid "Show annotation {number} in its message"
+msgstr "Anmerkung {number} in ihrer Nachricht anzeigen"
+
+#: ../../packages/chat/src/components/CitedPassageChip.tsx
+msgid "Show in the reply"
+msgstr "In der Antwort anzeigen"
+
+#: ../../packages/chat/src/components/CitedPassageChip.tsx
+msgid "Show in the reply: {passage}"
+msgstr "In der Antwort anzeigen: {passage}"
+
+#: ../../packages/chat/src/components/HighlightedCodeBlock.tsx
+#: ../../packages/chat/src/components/UserMessageText.tsx
+msgid "Show less"
+msgstr "Weniger anzeigen"
+
+#: ../../packages/chat/src/components/HighlightedCodeBlock.tsx
+#: ../../packages/chat/src/components/UserMessageText.tsx
+msgid "Show more"
+msgstr "Mehr anzeigen"
+
+#: ../../packages/chat/src/components/DictationButton.tsx
+msgid "Stop the dictation"
+msgstr "Diktat stoppen"
+
+#: ../../packages/chat/src/components/FollowUpQuestions.tsx
+msgid "Suggested questions"
+msgstr "Vorgeschlagene Fragen"
+
+#. The language of a code block that names none
+#: ../../packages/chat/src/components/HighlightedCodeBlock.tsx
+msgid "text"
+msgstr "Text"
+
+#: ../../packages/chat/src/components/GoodReplyButton.tsx
+msgid "Thank you for your feedback."
+msgstr "Vielen Dank für Ihr Feedback."
+
+#: ../../packages/chat/src/components/FeedbackDialog.tsx
+msgid "Thank you. Your report was sent."
+msgstr "Vielen Dank. Ihre Meldung wurde gesendet."
+
+#: ../../packages/chat/src/components/ReplyError.tsx
+msgid "The agent could not answer."
+msgstr "Der Agent konnte nicht antworten."
+
+#: ../../packages/chat/src/components/Composer.tsx
+msgid "The agent is answering…"
+msgstr "Der Agent antwortet…"
+
+#: ../../packages/chat/src/components/FormsPanel.tsx
+msgid "The answers the agent collected from the conversation, as it fills them in."
+msgstr "Die Antworten, die der Agent in der Unterhaltung sammelt, während er das Formular ausfüllt."
+
+#: ../../packages/chat/src/hooks/use-dictation.ts
+msgid "The dictation stopped. Try again."
+msgstr "Das Diktat wurde abgebrochen. Versuchen Sie es erneut."
+
+#: ../../packages/chat/src/components/SourceItem.tsx
+msgid "The document could not be opened. Try again."
+msgstr "Das Dokument konnte nicht geöffnet werden. Versuchen Sie es erneut."
+
+#: ../../packages/chat/src/components/AttachmentChip.tsx
+msgid "The file could not be opened. Try again."
+msgstr "Die Datei konnte nicht geöffnet werden. Versuchen Sie es erneut."
+
+#: ../../packages/chat/src/components/ReplyError.tsx
+msgid "The file could not be uploaded. Try again."
+msgstr "Die Datei konnte nicht hochgeladen werden. Versuchen Sie es erneut."
+
+#: ../../packages/chat/src/components/FeedbackDialog.tsx
+msgid "The people who run this agent read every report to improve it."
+msgstr "Die Personen, die diesen Agenten betreuen, lesen jede Meldung, um ihn zu verbessern."
+
+#: ../../packages/chat/src/components/ReplyError.tsx
+msgid "The reply stopped before it finished."
+msgstr "Die Antwort ist vor dem Ende abgebrochen."
+
+#: ../../packages/chat/src/components/FeedbackDialog.tsx
+msgid "The report could not be sent. Try again."
+msgstr "Die Meldung konnte nicht gesendet werden. Versuchen Sie es erneut."
+
+#: ../../packages/chat/src/components/ToolSteps.tsx
+msgid "Thinking…"
+msgstr "Denkt nach…"
+
+#: ../../packages/chat/src/hooks/use-attachment.ts
+msgid "This file is empty."
+msgstr "Diese Datei ist leer."
+
+#: ../../packages/chat/src/components/AssistantMessageView.tsx
+msgid "This reply was interrupted before it finished."
+msgstr "Diese Antwort wurde vor dem Ende unterbrochen."
+
+#: ../../packages/chat/src/components/TaskChecksList.tsx
+msgid "Ticked: {text}"
+msgstr "Angehakt: {text}"
+
+#: ../../packages/chat/src/components/TaskChecksList.tsx
+msgid "Unticked: {text}"
+msgstr "Nicht angehakt: {text}"
+
+#: ../../packages/chat/src/components/SourceItem.tsx
+msgid "Untitled document"
+msgstr "Unbenanntes Dokument"
+
+#: ../../packages/chat/src/components/ToolSteps.tsx
+msgid "Using a tool"
+msgstr "Verwendung eines Tools"
+
+#: ../../packages/chat/src/components/FormsPanel.tsx
+msgid "What the agent noted"
+msgstr "Was der Agent notiert hat"
+
+#: ../../packages/chat/src/components/FeedbackDialog.tsx
+msgid "What went wrong?"
+msgstr "Was ist schiefgelaufen?"
+
+#: ../../packages/chat/src/components/HighlightedCodeBlock.tsx
+msgid "Wrap long lines"
+msgstr "Lange Zeilen umbrechen"
+
+#. A field an agent filled in with true
+#: ../../packages/chat/src/field-text.ts
+msgid "Yes"
+msgstr "Ja"
+
+#: ../../packages/chat/src/components/GoodReplyButton.tsx
+msgid "Your feedback could not be sent. Try again."
+msgstr "Ihr Feedback konnte nicht gesendet werden. Versuchen Sie es erneut."
+
+#: ../../packages/chat/src/components/QuoteReplyPopover.tsx
+msgid "Your note on this passage"
+msgstr "Ihre Anmerkung zu dieser Passage"

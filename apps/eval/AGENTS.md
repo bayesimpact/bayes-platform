@@ -64,9 +64,9 @@ Run them from the repository root.
 |---|---|
 | `npm run dev -w @caseai-connect/eval` | Dev server on port 5179 at `/eval/`, forwarding `/api` to the local API |
 | `npm run storybook -w @caseai-connect/eval` | Storybook on port 6010: the whole app on the MSW handlers, with no API and no sign-in |
-| `npm run check -w @caseai-connect/eval` | Typecheck, Biome, the component files check, the parity check with the Desk's chat, dependency-cruiser, knip, translation checks and Vitest |
+| `npm run check -w @caseai-connect/eval` | Typecheck, Biome, the component files check, dependency-cruiser, knip, translation checks and Vitest |
 | `npm run test -w @caseai-connect/eval` | Vitest alone |
-| `npm run i18n:extract -w @caseai-connect/eval` | Writes every message to `src/locales/en.po` and to the catalog of each other language of `lingui.config.ts`, and the texts of the shared packages to their own catalogs (`packages/app-ui/src/locales/`), without line numbers, to translate in the same change |
+| `npm run i18n:extract -w @caseai-connect/eval` | Writes every message to `src/locales/en.po` and to the catalog of each other language of `lingui.config.ts`, and the texts of the shared packages to their own catalogs (`packages/app-ui/src/locales/` and `packages/chat/src/locales/`), without line numbers, to translate in the same change |
 | `npm run build -w @caseai-connect/eval` | The production build, in `apps/eval/dist` |
 | `npm run preview -w @caseai-connect/eval` | Serves that build on port 5180 at `/eval/` |
 
@@ -314,26 +314,33 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   a session blind then whole, the review). `features/campaign-report` is the report both the
   managers and the reviewers read; its CSV is built in the browser from the report. Below its headline figures, one sub-tab per form
   shows how the answers spread, and a last one the sessions.
-- The conversation of a tester's session: `features/conversation`, the Desk's chat on the
-  `review_campaign_tester` session routes, without the memory (the API gives a test session
-  none) and the history. The logic, the hooks and the calls to the API that hold no text a
-  screen shows and no memory come from `@caseai-connect/chat` (`packages/chat`), which the app
-  shares with the Desk. `src/features/conversation/chat.ts` creates the app's chat object with
-  `createChat`: its routes (conversation and documents), the functions of its API client, and what
-  the app refreshes when a tool runs and when a reply ends, the tester's sessions through
-  `src/lib/tester-session-keys.ts`. `src/routes/_authenticated.tsx` gives it to `<ChatProvider>`,
-  and `renderWithQueryClient` does the same in the tests. The feature has no `api/` folder. The
-  rest is a copy of the Desk's: the components, and the hooks and helpers that show a text
-  (`use-mcp-app`, `form-fields.ts`). `npm run check:desk-parity` compares it, and the
-  Markdown it renders with, with the Desk's, and fails on any difference not recorded in
-  `scripts/desk-parity.json` (record a wanted one with `-- --update`). `chat-parity.spec.tsx`,
-  in both apps, renders one conversation to a snapshot that check compares too. The reviewer's
-  transcript shows each reply's sources with the same `SourcesList`. Its
-  owner gives it the session's forms.
+- The conversation of a tester's session: the chat of `@caseai-connect/chat` (`packages/chat`),
+  which the app shares with the Desk, on the `review_campaign_tester` session routes, without the
+  memory (the API gives a test session none) and the history. The package holds its logic, its
+  hooks, its calls to the API, its components, its Markdown, its texts and its stylesheet. The
+  app keeps four things. `src/features/conversation/chat.ts` creates the app's chat object with
+  `createChat`: its routes (conversation and documents) and the functions of its API client, its
+  settings (`host`, `mcpAppSandboxOrigin`, `speechLanguageOf`), the texts that name the app
+  (`texts`, as messages of the app's own catalog, written with `msg`) and what the app refreshes
+  when a tool runs (`onToolCalled`) and when a reply ends (`onReplySettled`), the tester's
+  sessions through `src/lib/tester-session-keys.ts`. `TesterSessionPage`
+  (`src/features/campaign-test/components/`) is the owner of the conversation: it renders the
+  package's `ConversationView` and gives it the session's forms (`forms`), the button that ends
+  the session (`headerStart`) and the feedback panel (`sidePanel`, closed by
+  `onSidePanelDismiss`). One panel shows beside a conversation at a time: when the feedback panel
+  opens, the chat's (the forms, or a resource) closes and does not come back when the feedback
+  panel closes, and when the chat opens one, the feedback panel closes.
+  `src/routes/_authenticated.tsx` gives the chat object to `<ChatProvider>`, and
+  `StoryProviders` does the same in the stories (the route specs render the route). The app loads
+  the package's catalog next to its own (`SHARED_CATALOGS` in `src/app/i18n.ts`, and
+  `src/app/i18n.spec.ts` compares every pair of catalogs). The feature has no `api/` folder. Its `ReadOnlyConversation` shows the reviewer's
+  transcript with the package's `ChatMessageView`, sources included. A change to the chat's
+  components, Markdown or texts is a change to `packages/chat`, and reaches the Desk too
+  (`docs/frontend/shared-packages.md`).
 - MCP Apps: a card runs in the sandbox of `@caseai-connect/mcp-app-host`
-  (`packages/mcp-app-host`). The chat keeps what is its own, as the Desk does: the
-  `useMcpApp` hook and `McpAppCard` in `features/conversation`. The lookup of an app's HTML
-  (`findMcpAppHtml`) comes from `@caseai-connect/chat`.
+  (`packages/mcp-app-host`). The `useMcpApp` hook, `McpAppCard`, the placeholder and the lookup of
+  an app's HTML (`findMcpAppHtml`) live in `packages/chat`, which exports none of them: the view of a reply
+  uses them.
 - A rating, a comment and the answers to a campaign's questions go through one form,
   `components/shared/RatedFeedbackForm.tsx` (`lib/rated-feedback.ts`), for the tester's feedback
   and survey and the reviewer's review. The API checks the rating only: the form holds the
@@ -345,8 +352,9 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   of `@caseai-connect/app-ui/compositions/RelativeTime`, on `Intl`.
 - The shadcn components, the design tokens and the stylesheet shadcn relies on come from
   `@caseai-connect/app-ui` (`packages/app-ui`), which the app shares with the Desk:
-  `src/styles/global.css` imports its `globals.css`, then holds the chat's tokens and
-  highlights, which `check:desk-parity` compares with the Desk's. `npx shadcn add`, run in
+  `src/styles/global.css` imports its `globals.css`, then the chat's stylesheet
+  (`@caseai-connect/chat/chat.css`, which holds the chat's tokens and highlights), then holds the
+  app's own rules. `npx shadcn add`, run in
   `apps/eval`, writes into the package, whose own `check` lints it.
 - The hooks and helpers the app shares with the Desk come from `@caseai-connect/frontend-lib`
   (`packages/frontend-lib`, whose `src/index.ts` lists them).
