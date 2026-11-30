@@ -119,6 +119,22 @@ export const InvalidAllowedSites: Story = {
   },
 }
 
+/**
+ * The integration is off: only the switch shows. The settings of the integration it had (a
+ * filled list, the public page) are kept, and come back when it is turned on again.
+ */
+export const Disabled: Story = {
+  ...Widget,
+  args: {
+    ...Widget.args,
+    embedConfig: {
+      isEnabled: false,
+      allowedOrigins: ["https://www.example.org"],
+      isPublicPageEnabled: true,
+    },
+  },
+}
+
 /** The same section on a deployment without a help center: no links to the guide and the reference. */
 export const WithoutHelpCenter: Story = {
   ...Widget,

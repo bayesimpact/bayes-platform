@@ -299,7 +299,7 @@
         "apiFilled": "Nur die Seiten dieser Websites können die API aufrufen. Für eine mobile App oder einen Server lassen Sie die Liste leer: Ihre Aufrufe tragen keine Website-Adresse."
       },
       "publicPageWarning": "Der Link gewährt Zugang: Wer ihn erhält, kann mit {{name}} sprechen, und keine Liste von Websites filtert ihn. Schalten Sie die Seite nur ein, wenn ein Link in Umlauf gehen muss.",
-      "allowedOriginsApiWarning": "Ein Skript oder ein Server kann diesen Filter umgehen: Er ersetzt die Ratenbegrenzung nicht."
+      "allowedOriginsApiWarning": "Dieser Filter ist eine erste Sicherheitsstufe. Er ist nicht unfehlbar: Ein Skript oder ein Server kann ihn umgehen."
     },
     "promptVariables": {
       "title": "Prompt-Variablen",

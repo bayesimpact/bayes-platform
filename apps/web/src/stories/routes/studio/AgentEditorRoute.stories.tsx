@@ -54,9 +54,12 @@ type StoryArgs = StudioStoryArgs & {
   withFollowUpQuestions?: boolean
   /** Saved revision in production; the newest saved one when unset. */
   productionRevision?: number
-  /** The saved embed configuration (Embed tab); the integration is on in every case. */
+  /** The saved embed configuration (Embed tab); the integration is on unless it says otherwise. */
   embedConfig?: Partial<
-    Pick<AgentEmbedConfig, "integrationMode" | "allowedOrigins" | "isPublicPageEnabled">
+    Pick<
+      AgentEmbedConfig,
+      "isEnabled" | "integrationMode" | "allowedOrigins" | "isPublicPageEnabled"
+    >
   >
 }
 

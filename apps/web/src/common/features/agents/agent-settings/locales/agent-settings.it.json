@@ -300,7 +300,7 @@
         "apiFilled": "Solo le pagine di questi siti possono chiamare l'API. Per un'app mobile o un server, lasciate l'elenco vuoto: le loro chiamate non portano un indirizzo di sito."
       },
       "publicPageWarning": "Il link dà accesso: chiunque lo riceva può parlare con {{name}}, e nessun elenco di siti lo filtra. Attivate la pagina solo se un link deve circolare.",
-      "allowedOriginsApiWarning": "Uno script o un server può aggirare questo filtro: non sostituisce il limite di frequenza."
+      "allowedOriginsApiWarning": "Questo filtro è un primo livello di sicurezza. Non è infallibile: uno script o un server può aggirarlo."
     },
     "promptVariables": {
       "title": "Variabili del prompt",

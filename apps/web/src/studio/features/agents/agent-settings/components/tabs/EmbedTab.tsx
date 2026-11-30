@@ -158,6 +158,22 @@ function WithData({ onDirtyChange }: EmbedTabProps) {
   }
 
   const handleUpdate = () => {
+    // Off, the settings are hidden: a save only turns the integration off and keeps them as saved.
+    if (!form.isEnabled && config) {
+      dispatch(
+        agentEmbedConfigsActions.updateConfig({
+          isEnabled: false,
+          integrationMode: config.integrationMode,
+          allowedOrigins: config.allowedOrigins,
+          isPublicPageEnabled: config.isPublicPageEnabled,
+          title: config.title,
+          logoUrl: config.logoUrl,
+          primaryColor: config.primaryColor,
+          bannerText: config.bannerText,
+        }),
+      )
+      return
+    }
     const { origins, invalid } = parseAllowedOriginsText(form.allowedOriginsText)
     setInvalidOrigins(invalid)
     if (invalid.length > 0) {
@@ -230,248 +246,267 @@ function WithData({ onDirtyChange }: EmbedTabProps) {
           />
         </section>
 
-        <section className="min-w-0 space-y-4 rounded-lg border p-4">
-          <AgentTabSectionHeader
-            title={t("agentSettings:embed.mode.title")}
-            description={t("agentSettings:embed.mode.description", { name: agent.name })}
-          />
-          <RadioGroup
-            aria-label={t("agentSettings:embed.mode.title")}
-            value={form.integrationMode}
-            onValueChange={(value) =>
-              setForm((prev) => ({ ...prev, integrationMode: value as EmbedIntegrationMode }))
-            }
-            className="grid gap-3 sm:grid-cols-2"
-          >
-            {INTEGRATION_MODES.map((mode) => (
-              <FieldLabel key={mode} htmlFor={`embed-mode-${mode}`} className="cursor-pointer">
-                <Field orientation="horizontal">
-                  <FieldContent>
-                    <FieldTitle>{t(`agentSettings:embed.mode.${mode}.label`)}</FieldTitle>
-                    <FieldDescription>
-                      {t(`agentSettings:embed.mode.${mode}.description`)}
-                    </FieldDescription>
-                  </FieldContent>
-                  <RadioGroupItem value={mode} id={`embed-mode-${mode}`} />
-                </Field>
-              </FieldLabel>
-            ))}
-          </RadioGroup>
+        {/* Off, the integration shows nothing of its settings: they are kept, and come back
+            when it is turned on again. */}
+        {form.isEnabled && (
+          <>
+            <section className="min-w-0 space-y-4 rounded-lg border p-4">
+              <AgentTabSectionHeader
+                title={t("agentSettings:embed.mode.title")}
+                description={t("agentSettings:embed.mode.description", { name: agent.name })}
+              />
+              <RadioGroup
+                aria-label={t("agentSettings:embed.mode.title")}
+                value={form.integrationMode}
+                onValueChange={(value) =>
+                  setForm((prev) => ({ ...prev, integrationMode: value as EmbedIntegrationMode }))
+                }
+                className="grid gap-3 sm:grid-cols-2"
+              >
+                {INTEGRATION_MODES.map((mode) => (
+                  <FieldLabel key={mode} htmlFor={`embed-mode-${mode}`} className="cursor-pointer">
+                    <Field orientation="horizontal">
+                      <FieldContent>
+                        <FieldTitle>{t(`agentSettings:embed.mode.${mode}.label`)}</FieldTitle>
+                        <FieldDescription>
+                          {t(`agentSettings:embed.mode.${mode}.description`)}
+                        </FieldDescription>
+                      </FieldContent>
+                      <RadioGroupItem value={mode} id={`embed-mode-${mode}`} />
+                    </Field>
+                  </FieldLabel>
+                ))}
+              </RadioGroup>
 
-          {config && isWidget && (
-            <Field>
-              <FieldLabel htmlFor="embed-snippet">
-                {t("agentSettings:embed.snippetLabel")}
-              </FieldLabel>
-              <FieldDescription>{t("agentSettings:embed.snippetDescription")}</FieldDescription>
-              <div className="flex gap-2 items-start">
-                <Textarea
-                  id="embed-snippet"
-                  readOnly
-                  value={embedSnippet}
-                  rows={2}
-                  className="font-mono text-xs resize-none"
+              {config && isWidget && (
+                <Field>
+                  <FieldLabel htmlFor="embed-snippet">
+                    {t("agentSettings:embed.snippetLabel")}
+                  </FieldLabel>
+                  <FieldDescription>{t("agentSettings:embed.snippetDescription")}</FieldDescription>
+                  <div className="flex gap-2 items-start">
+                    <Textarea
+                      id="embed-snippet"
+                      readOnly
+                      value={embedSnippet}
+                      rows={2}
+                      className="font-mono text-xs resize-none"
+                    />
+                    {copyButton("snippet")}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {t("agentSettings:embed.snippetHint")}
+                  </p>
+                </Field>
+              )}
+              {config && !isWidget && (
+                <Field>
+                  <FieldLabel htmlFor="embed-api-base-url">
+                    {t("agentSettings:embed.apiBaseUrlLabel")}
+                  </FieldLabel>
+                  <FieldDescription>
+                    {t("agentSettings:embed.apiBaseUrlDescription")}
+                  </FieldDescription>
+                  <div className="flex gap-2 items-start">
+                    <Input
+                      id="embed-api-base-url"
+                      readOnly
+                      value={apiBaseUrl}
+                      className="font-mono text-xs"
+                    />
+                    {copyButton("apiBaseUrl")}
+                  </div>
+                </Field>
+              )}
+              {isWidget && widgetGuideUrl && (
+                <HelpLink href={widgetGuideUrl} label={t("agentSettings:embed.widgetGuideLink")} />
+              )}
+              {!isWidget && apiReferenceUrl && (
+                <HelpLink
+                  href={apiReferenceUrl}
+                  label={t("agentSettings:embed.apiReferenceLink")}
                 />
-                {copyButton("snippet")}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {t("agentSettings:embed.snippetHint")}
-              </p>
-            </Field>
-          )}
-          {config && !isWidget && (
-            <Field>
-              <FieldLabel htmlFor="embed-api-base-url">
-                {t("agentSettings:embed.apiBaseUrlLabel")}
-              </FieldLabel>
-              <FieldDescription>{t("agentSettings:embed.apiBaseUrlDescription")}</FieldDescription>
-              <div className="flex gap-2 items-start">
-                <Input
-                  id="embed-api-base-url"
-                  readOnly
-                  value={apiBaseUrl}
+              )}
+            </section>
+
+            <section className="min-w-0 space-y-4 rounded-lg border p-4">
+              <AgentTabSectionHeader
+                title={t("agentSettings:embed.allowedOriginsLabel")}
+                description={t(
+                  isWidget
+                    ? "agentSettings:embed.allowedOriginsSection.widget"
+                    : "agentSettings:embed.allowedOriginsSection.api",
+                  { name: agent.name },
+                )}
+              />
+              <Field data-invalid={invalidOrigins.length > 0}>
+                <FieldDescription id="allowed-origins-format">
+                  {t("agentSettings:embed.allowedOriginsDescription")}
+                </FieldDescription>
+                <Textarea
+                  id="allowed-origins"
+                  aria-label={t("agentSettings:embed.allowedOriginsLabel")}
+                  aria-describedby="allowed-origins-format"
+                  aria-invalid={invalidOrigins.length > 0}
+                  value={form.allowedOriginsText}
+                  onChange={(e) => {
+                    setForm((prev) => ({ ...prev, allowedOriginsText: e.target.value }))
+                    setInvalidOrigins([])
+                  }}
+                  placeholder={t("agentSettings:embed.allowedOriginsPlaceholder")}
+                  rows={3}
                   className="font-mono text-xs"
                 />
-                {copyButton("apiBaseUrl")}
-              </div>
-            </Field>
-          )}
-          {isWidget && widgetGuideUrl && (
-            <HelpLink href={widgetGuideUrl} label={t("agentSettings:embed.widgetGuideLink")} />
-          )}
-          {!isWidget && apiReferenceUrl && (
-            <HelpLink href={apiReferenceUrl} label={t("agentSettings:embed.apiReferenceLink")} />
-          )}
-        </section>
-
-        <section className="min-w-0 space-y-4 rounded-lg border p-4">
-          <AgentTabSectionHeader
-            title={t("agentSettings:embed.allowedOriginsLabel")}
-            description={t(
-              isWidget
-                ? "agentSettings:embed.allowedOriginsSection.widget"
-                : "agentSettings:embed.allowedOriginsSection.api",
-              { name: agent.name },
-            )}
-          />
-          <Field data-invalid={invalidOrigins.length > 0}>
-            <FieldDescription id="allowed-origins-format">
-              {t("agentSettings:embed.allowedOriginsDescription")}
-            </FieldDescription>
-            <Textarea
-              id="allowed-origins"
-              aria-label={t("agentSettings:embed.allowedOriginsLabel")}
-              aria-describedby="allowed-origins-format"
-              aria-invalid={invalidOrigins.length > 0}
-              value={form.allowedOriginsText}
-              onChange={(e) => {
-                setForm((prev) => ({ ...prev, allowedOriginsText: e.target.value }))
-                setInvalidOrigins([])
-              }}
-              placeholder={t("agentSettings:embed.allowedOriginsPlaceholder")}
-              rows={3}
-              className="font-mono text-xs"
-            />
-            {invalidOrigins.length > 0 ? (
-              <FieldError>
-                {t("agentSettings:embed.allowedOriginsInvalid", {
-                  entries: invalidOrigins.join(", "),
-                })}
-              </FieldError>
-            ) : (
-              <p className="text-sm">{allowedOriginsEffect}</p>
-            )}
-          </Field>
-          {/* The list only binds browsers: a script or a proxy writes the origin it wants. */}
-          {!isWidget && (
-            <Alert variant="warning">
-              <TriangleAlertIcon />
-              <AlertDescription>
-                {t("agentSettings:embed.allowedOriginsApiWarning")}
-              </AlertDescription>
-            </Alert>
-          )}
-        </section>
-
-        {isWidget && (
-          <section className="min-w-0 space-y-4 rounded-lg border p-4">
-            <AgentTabSectionHeader
-              title={t("agentSettings:embed.publicPageLabel")}
-              description={t("agentSettings:embed.publicPageDescription", { name: agent.name })}
-              action={
-                <Switch
-                  id="embed-public-page-enabled"
-                  aria-label={t("agentSettings:embed.publicPageLabel")}
-                  checked={form.isPublicPageEnabled}
-                  onCheckedChange={(isPublicPageEnabled) =>
-                    setForm((prev) => ({ ...prev, isPublicPageEnabled }))
-                  }
-                />
-              }
-            />
-            {config && form.isPublicPageEnabled && (
-              <>
+                {invalidOrigins.length > 0 ? (
+                  <FieldError>
+                    {t("agentSettings:embed.allowedOriginsInvalid", {
+                      entries: invalidOrigins.join(", "),
+                    })}
+                  </FieldError>
+                ) : (
+                  <p className="text-sm">{allowedOriginsEffect}</p>
+                )}
+              </Field>
+              {/* The list only binds browsers: a script or a proxy writes the origin it wants. */}
+              {!isWidget && (
                 <Alert variant="warning">
                   <TriangleAlertIcon />
                   <AlertDescription>
-                    {t("agentSettings:embed.publicPageWarning", { name: agent.name })}
+                    {t("agentSettings:embed.allowedOriginsApiWarning")}
                   </AlertDescription>
                 </Alert>
-                <div className="flex gap-2 items-start">
-                  <Input
-                    id="embed-public-page-url"
-                    aria-label={t("agentSettings:embed.publicPageLabel")}
-                    readOnly
-                    value={publicPageUrl}
-                    className="font-mono text-xs"
-                  />
-                  {copyButton("publicPage")}
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {t("agentSettings:embed.publicPageHint")}
-                </p>
-              </>
+              )}
+            </section>
+
+            {isWidget && (
+              <section className="min-w-0 space-y-4 rounded-lg border p-4">
+                <AgentTabSectionHeader
+                  title={t("agentSettings:embed.publicPageLabel")}
+                  description={t("agentSettings:embed.publicPageDescription", { name: agent.name })}
+                  action={
+                    <Switch
+                      id="embed-public-page-enabled"
+                      aria-label={t("agentSettings:embed.publicPageLabel")}
+                      checked={form.isPublicPageEnabled}
+                      onCheckedChange={(isPublicPageEnabled) =>
+                        setForm((prev) => ({ ...prev, isPublicPageEnabled }))
+                      }
+                    />
+                  }
+                />
+                {config && form.isPublicPageEnabled && (
+                  <>
+                    <Alert variant="warning">
+                      <TriangleAlertIcon />
+                      <AlertDescription>
+                        {t("agentSettings:embed.publicPageWarning", { name: agent.name })}
+                      </AlertDescription>
+                    </Alert>
+                    <div className="flex gap-2 items-start">
+                      <Input
+                        id="embed-public-page-url"
+                        aria-label={t("agentSettings:embed.publicPageLabel")}
+                        readOnly
+                        value={publicPageUrl}
+                        className="font-mono text-xs"
+                      />
+                      {copyButton("publicPage")}
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {t("agentSettings:embed.publicPageHint")}
+                    </p>
+                  </>
+                )}
+              </section>
             )}
-          </section>
-        )}
 
-        {isWidget && (
-          <section className="min-w-0 space-y-4 rounded-lg border p-4">
-            <AgentTabSectionHeader
-              title={t("agentSettings:embed.appearance.title")}
-              description={t("agentSettings:embed.appearance.description")}
-            />
-            <FieldGroup>
-              <Field>
-                <FieldLabel htmlFor="embed-title">{t("agentSettings:embed.titleLabel")}</FieldLabel>
-                <FieldDescription>
-                  {t("agentSettings:embed.titleDescription", { name: agent.name })}
-                </FieldDescription>
-                <Input
-                  id="embed-title"
-                  value={form.title}
-                  onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
-                  placeholder={agent.name}
+            {isWidget && (
+              <section className="min-w-0 space-y-4 rounded-lg border p-4">
+                <AgentTabSectionHeader
+                  title={t("agentSettings:embed.appearance.title")}
+                  description={t("agentSettings:embed.appearance.description")}
                 />
-              </Field>
+                <FieldGroup>
+                  <Field>
+                    <FieldLabel htmlFor="embed-title">
+                      {t("agentSettings:embed.titleLabel")}
+                    </FieldLabel>
+                    <FieldDescription>
+                      {t("agentSettings:embed.titleDescription", { name: agent.name })}
+                    </FieldDescription>
+                    <Input
+                      id="embed-title"
+                      value={form.title}
+                      onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
+                      placeholder={agent.name}
+                    />
+                  </Field>
 
-              <Field>
-                <FieldLabel htmlFor="embed-logo-url">
-                  {t("agentSettings:embed.logoUrlLabel")}
-                </FieldLabel>
-                <FieldDescription>{t("agentSettings:embed.logoUrlDescription")}</FieldDescription>
-                <Input
-                  id="embed-logo-url"
-                  type="url"
-                  value={form.logoUrl}
-                  onChange={(e) => setForm((prev) => ({ ...prev, logoUrl: e.target.value }))}
-                  placeholder={t("agentSettings:embed.logoUrlPlaceholder")}
-                />
-              </Field>
+                  <Field>
+                    <FieldLabel htmlFor="embed-logo-url">
+                      {t("agentSettings:embed.logoUrlLabel")}
+                    </FieldLabel>
+                    <FieldDescription>
+                      {t("agentSettings:embed.logoUrlDescription")}
+                    </FieldDescription>
+                    <Input
+                      id="embed-logo-url"
+                      type="url"
+                      value={form.logoUrl}
+                      onChange={(e) => setForm((prev) => ({ ...prev, logoUrl: e.target.value }))}
+                      placeholder={t("agentSettings:embed.logoUrlPlaceholder")}
+                    />
+                  </Field>
 
-              <Field>
-                <FieldLabel htmlFor="embed-primary-color">
-                  {t("agentSettings:embed.primaryColorLabel")}
-                </FieldLabel>
-                <FieldDescription>
-                  {t("agentSettings:embed.primaryColorDescription")}
-                </FieldDescription>
-                <div className="flex items-center gap-2">
-                  <input
-                    id="embed-primary-color-picker"
-                    type="color"
-                    value={form.primaryColor || "#000000"}
-                    onChange={(e) => setForm((prev) => ({ ...prev, primaryColor: e.target.value }))}
-                    className="h-9 w-10 cursor-pointer rounded border border-input p-0.5"
-                  />
-                  <Input
-                    id="embed-primary-color"
-                    value={form.primaryColor}
-                    onChange={(e) => setForm((prev) => ({ ...prev, primaryColor: e.target.value }))}
-                    placeholder="#000000"
-                    className="font-mono"
-                  />
-                </div>
-              </Field>
+                  <Field>
+                    <FieldLabel htmlFor="embed-primary-color">
+                      {t("agentSettings:embed.primaryColorLabel")}
+                    </FieldLabel>
+                    <FieldDescription>
+                      {t("agentSettings:embed.primaryColorDescription")}
+                    </FieldDescription>
+                    <div className="flex items-center gap-2">
+                      <input
+                        id="embed-primary-color-picker"
+                        type="color"
+                        value={form.primaryColor || "#000000"}
+                        onChange={(e) =>
+                          setForm((prev) => ({ ...prev, primaryColor: e.target.value }))
+                        }
+                        className="h-9 w-10 cursor-pointer rounded border border-input p-0.5"
+                      />
+                      <Input
+                        id="embed-primary-color"
+                        value={form.primaryColor}
+                        onChange={(e) =>
+                          setForm((prev) => ({ ...prev, primaryColor: e.target.value }))
+                        }
+                        placeholder="#000000"
+                        className="font-mono"
+                      />
+                    </div>
+                  </Field>
 
-              <Field>
-                <FieldLabel htmlFor="embed-banner-text">
-                  {t("agentSettings:embed.bannerTextLabel")}
-                </FieldLabel>
-                <FieldDescription>
-                  {t("agentSettings:embed.bannerTextDescription")}
-                </FieldDescription>
-                <Textarea
-                  id="embed-banner-text"
-                  value={form.bannerText}
-                  onChange={(e) => setForm((prev) => ({ ...prev, bannerText: e.target.value }))}
-                  placeholder={t("agentSettings:embed.bannerTextPlaceholder")}
-                  rows={2}
-                  maxLength={300}
-                />
-              </Field>
-            </FieldGroup>
-          </section>
+                  <Field>
+                    <FieldLabel htmlFor="embed-banner-text">
+                      {t("agentSettings:embed.bannerTextLabel")}
+                    </FieldLabel>
+                    <FieldDescription>
+                      {t("agentSettings:embed.bannerTextDescription")}
+                    </FieldDescription>
+                    <Textarea
+                      id="embed-banner-text"
+                      value={form.bannerText}
+                      onChange={(e) => setForm((prev) => ({ ...prev, bannerText: e.target.value }))}
+                      placeholder={t("agentSettings:embed.bannerTextPlaceholder")}
+                      rows={2}
+                      maxLength={300}
+                    />
+                  </Field>
+                </FieldGroup>
+              </section>
+            )}
+          </>
         )}
       </form>
     </LiveSettingsSection>

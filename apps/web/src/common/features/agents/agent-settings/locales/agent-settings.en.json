@@ -299,7 +299,7 @@
         "apiFilled": "Only the pages of these sites can call the API. For a mobile app or a server, leave the list empty: their calls carry no site address."
       },
       "publicPageWarning": "The link gives access: anyone who gets it can talk to {{name}}, and no list of sites filters it. Turn the page on only if a link must circulate.",
-      "allowedOriginsApiWarning": "A script or a server can get around this filter: it does not replace the rate limit."
+      "allowedOriginsApiWarning": "This filter is a first level of security. It is not infallible: a script or a server can get around it."
     },
     "promptVariables": {
       "title": "Prompt variables",

@@ -303,7 +303,7 @@
         "apiFilled": "Tylko strony tych witryn mogą wywoływać API. Dla aplikacji mobilnej lub serwera zostaw listę pustą: ich wywołania nie zawierają adresu witryny."
       },
       "publicPageWarning": "Link daje dostęp: każdy, kto go otrzyma, może rozmawiać z {{name}}, i żadna lista witryn go nie filtruje. Włącz stronę tylko wtedy, gdy link ma krążyć.",
-      "allowedOriginsApiWarning": "Skrypt lub serwer może obejść ten filtr: nie zastępuje on limitu liczby żądań."
+      "allowedOriginsApiWarning": "Ten filtr to pierwszy poziom zabezpieczeń. Nie jest niezawodny: skrypt lub serwer może go obejść."
     },
     "promptVariables": {
       "title": "Zmienne promptu",
