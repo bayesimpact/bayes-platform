@@ -9,6 +9,16 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Added
 
+### Changed
+
+### Fixed
+
+### Security
+
+## [26.11.5] - 2026-11-30
+
+### Added
+
 - Agent versions: managers discard the draft and delete old versions from the version history.
 - Backoffice languages: the backoffice notifications are available in German, Italian, Spanish and Polish.
 - Workspace models: superadmins add self-hosted models on a workspace's own servers for its agents to pick.
