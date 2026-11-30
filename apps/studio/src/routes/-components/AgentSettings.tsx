@@ -30,6 +30,7 @@ export function AgentSettings({ agent, agentParams }: AgentSettingsProps) {
       agentName={agent.name}
       canEdit={canUpdateAgent(agent)}
       featureFlags={agent.project.featureFlags}
+      projectPermissions={agent.project.permissions}
       otherAgents={otherAgents}
     />
   )

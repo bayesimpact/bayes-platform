@@ -44,6 +44,9 @@ export function AgentNameField({ agent, agentName, isDisabled }: AgentNameFieldP
       <Input
         id={id}
         value={name}
+        // The field keeps half the width of a wide panel; its description takes the whole line.
+        className="@2xl:w-1/2"
+        placeholder={t`Enter agent name`}
         disabled={isDisabled}
         aria-invalid={!parsed.success}
         onChange={(event) => setName(event.target.value)}

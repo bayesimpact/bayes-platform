@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest"
 import {
   fieldsOf,
   fieldsProblemOf,
+  fieldTypeOf,
+  hasQuestionOrder,
   moveField,
   newField,
   readOutputSchema,
   schemaOf,
+  withBound,
   withType,
 } from "./output-schema"
 
@@ -37,12 +40,55 @@ describe("the fields of a schema", () => {
     expect(schemaOf(fieldsOf(schema), false)).not.toHaveProperty("propertyOrdering")
   })
 
-  it("make no schema while a name is blank or used twice", () => {
+  it("leave out a field whose name is blank or used before, and say so", () => {
     const [title, summary] = fieldsOf(schema)
     if (!title || !summary) throw new Error("The schema has two fields")
-    expect(fieldsProblemOf([title, { ...summary, name: " " }])).toBe("emptyName")
-    expect(fieldsProblemOf([title, { ...summary, name: "title" }])).toBe("duplicateName")
+    const blank = [title, { ...summary, name: " " }]
+    const twice = [title, { ...summary, name: "title" }]
+
+    expect(fieldsProblemOf(blank)).toBe("emptyName")
+    expect(Object.keys(schemaOf(blank, true).properties)).toEqual(["title"])
+    expect(fieldsProblemOf(twice)).toBe("duplicateName")
+    expect(schemaOf(twice, true)).toEqual({
+      type: "object",
+      properties: { title: { type: "string" } },
+      required: ["title"],
+      propertyOrdering: ["title"],
+    })
     expect(fieldsProblemOf([title, summary])).toBeNull()
+  })
+
+  it("keep an order of the questions only when the author set one", () => {
+    expect(hasQuestionOrder(schema)).toBe(true)
+    expect(hasQuestionOrder({ type: "object", properties: {} })).toBe(true)
+    expect(hasQuestionOrder({ type: "object", properties: { title: { type: "string" } } })).toBe(
+      false,
+    )
+  })
+
+  it("turn a text into a choice and back, a choice with no value yet being a plain text", () => {
+    const [title] = fieldsOf(schema)
+    if (!title) throw new Error("The schema has a field")
+    const choice = withType(title, "enum")
+
+    expect(fieldTypeOf(choice)).toBe("enum")
+    expect(schemaOf([choice], false).properties.title).toEqual({ type: "string" })
+    const filled = { ...choice, property: { ...choice.property, enum: ["Low", "High"] } }
+    expect(schemaOf([filled], false).properties.title).toEqual({
+      type: "string",
+      enum: ["Low", "High"],
+    })
+    expect(withType(filled, "number").property).toEqual({ type: "number" })
+  })
+
+  it("set and clear the bounds of a number", () => {
+    const [, , score] = fieldsOf(schema)
+    if (!score) throw new Error("The schema has three fields")
+    const bounded = withBound(withBound(score, "minimum", "0"), "maximum", " 10 ")
+
+    expect(bounded.property).toEqual({ type: "number", minimum: 0, maximum: 10 })
+    expect(withBound(bounded, "minimum", "").property).toEqual({ type: "number", maximum: 10 })
+    expect(withBound(bounded, "maximum", "many").property).toEqual({ type: "number", minimum: 0 })
   })
 
   it("change type, move and grow", () => {
@@ -57,7 +103,7 @@ describe("the fields of a schema", () => {
       "score",
     ])
     expect(moveField(fields, 0, -1)).toBe(fields)
-    expect(newField(fields).name).toBe("field_4")
+    expect(newField()).toMatchObject({ name: "", property: { type: "string" } })
   })
 })
 

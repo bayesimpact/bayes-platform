@@ -1,3 +1,4 @@
+import { projectParamsSchema } from "@bayes-platform/chat-contracts"
 import { z } from "zod"
 
 /** The longest greeting an agent can send. */
@@ -133,8 +134,10 @@ export const agentModelOutputSchema = z.object({
   isAvailable: z.boolean(),
   /** Runs on a server of the operator of the platform. */
   selfHosted: z.boolean(),
-  /** Set for a model its provider retires, with the day (`YYYY-MM-DD`). */
-  deprecation: z.object({ deprecatedOn: z.string() }).nullable(),
+  /** Set for a model its provider retires: the day (`YYYY-MM-DD`) and the model to move to. */
+  deprecation: z
+    .object({ deprecatedOn: z.string(), recommendedReplacement: z.string() })
+    .nullable(),
   servedOutsideEu: z.boolean(),
   /** The JSON Schema of its options: a temperature, a thinking level, or neither. */
   optionsSchema: z.record(z.string(), z.unknown()),
@@ -152,6 +155,8 @@ export const agentModelsOutputSchema = z.object({
   defaults: z.object({ agent: z.string() }),
   /** The models the workspace added on servers of its own. */
   customModels: z.array(z.object({ id: z.uuid(), name: z.string(), baseModel: z.string() })),
+  /** Who runs the self-hosted models, for their badge: `null` when the platform does not say. */
+  selfHostedBy: z.string().nullable(),
 })
 
 export type AgentModelsOutputDto = z.output<typeof agentModelsOutputSchema>
@@ -178,15 +183,58 @@ export const documentTagOutputSchema = z.object({
 
 export type DocumentTagOutputDto = z.output<typeof documentTagOutputSchema>
 
+/** The tag the platform gives the documents a person may download from a reply's sources. */
+export const PUBLIC_DOCUMENTS_TAG_NAME = "public-documents" as const
+
+/** A new tag of a project's documents, by its name. */
+export const createDocumentTagInputSchema = z.strictObject({ name: z.string().trim().min(1) })
+
 /** A resource library of a project. */
 export const resourceLibraryOutputSchema = z.object({ id: z.uuid(), title: z.string() })
 
 export type ResourceLibraryOutputDto = z.output<typeof resourceLibraryOutputSchema>
 
-/** An embedding model of a project: its documents are searchable with it once it is completed. */
+/**
+ * The embedding models of the platform, as the API names them, with the name the apps show and
+ * the size of their vectors. A project embeds its documents with those it enabled.
+ */
+export const EMBEDDING_MODELS = [
+  { name: "gemini-embedding-001", label: "Gemini Embedding 001", dimensions: 3072 },
+  { name: "BAAI/bge-m3", label: "BGE-M3", dimensions: 1024 },
+] as const
+
+/**
+ * An embedding model of a project: its documents are searchable with it once it is completed.
+ * While it is pending or processing, a job embeds the project's chunks and `processedChunks`
+ * grows; a failed one says why in `error`, and enabling it again goes on from there.
+ */
 export const projectEmbeddingModelOutputSchema = z.object({
+  id: z.uuid(),
   modelName: z.string(),
   status: z.enum(["pending", "processing", "completed", "failed"]),
+  totalChunks: z.number(),
+  processedChunks: z.number(),
+  error: z.string().nullish(),
+  /** The model new agents of the project search with: one per project. */
+  isDefault: z.boolean(),
+})
+
+export type ProjectEmbeddingModelOutputDto = z.output<typeof projectEmbeddingModelOutputSchema>
+
+/** Enables an embedding model on a project, which embeds the project's documents with it. */
+export const enableEmbeddingModelInputSchema = z.strictObject({
+  modelName: z.enum(EMBEDDING_MODELS.map((model) => model.name)),
+})
+
+export type EmbeddingModelNameDto = z.output<typeof enableEmbeddingModelInputSchema>["modelName"]
+
+/** Makes a completed model the project's default: the only change a model takes. */
+export const defaultEmbeddingModelInputSchema = z.strictObject({ isDefault: z.literal(true) })
+
+/** The path params of an embedding model of a project. */
+export const projectEmbeddingModelParamsSchema = z.strictObject({
+  ...projectParamsSchema.shape,
+  projectEmbeddingModelId: z.uuid(),
 })
 
 /** A project of an organization, with the categories its agents' conversations are sorted in. */

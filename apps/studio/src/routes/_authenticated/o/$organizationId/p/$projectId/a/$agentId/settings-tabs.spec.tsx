@@ -65,9 +65,7 @@ describe("the tabs of an agent's settings", () => {
       "Tools",
       "Conversation categories",
     ])
-    expect(
-      within(panel).queryByRole("radio", { name: "Ask before saving" }),
-    ).not.toBeInTheDocument()
+    expect(within(panel).queryByRole("button", { name: /^Memory/ })).not.toBeInTheDocument()
   })
 
   it("are those of an extraction agent: its output in place of the conversation's tabs", async () => {
@@ -154,8 +152,11 @@ describe("the Sources tab", () => {
     await userEvent.click(
       await screen.findByRole("menuitemradio", { name: "Search by document tags" }),
     )
-    await userEvent.click(await within(panel).findByRole("checkbox", { name: "Pricing" }))
+    // The tags are added one at a time, from a list with a search.
+    await userEvent.click(await within(panel).findByRole("button", { name: "Add tag" }))
+    await userEvent.click(await screen.findByRole("option", { name: "Pricing" }))
 
+    expect(await within(panel).findByRole("button", { name: "Remove Pricing" })).toBeInTheDocument()
     await waitFor(
       () =>
         expect(world.settingsUpdates).toEqual([
@@ -175,7 +176,8 @@ describe("the Sources tab", () => {
     const panel = await openSettingsTab("Sources")
     const guides = required(world.resourceLibraries[1], "the Product guides library")
 
-    await userEvent.click(await within(panel).findByRole("checkbox", { name: "Product guides" }))
+    await userEvent.click(await within(panel).findByRole("button", { name: "Add library" }))
+    await userEvent.click(await screen.findByRole("option", { name: "Product guides" }))
 
     await waitFor(
       () => expect(world.settingsUpdates).toEqual([{ resourceLibraryIds: [guides.id] }]),
@@ -192,6 +194,12 @@ describe("the form of the fillForm tool, in the Tools tab", () => {
     const names = within(panel).getAllByRole("textbox", { name: "Field name" })
     expect(names.map((name) => (name as HTMLInputElement).value)).toEqual(["title", "summary"])
     await userEvent.click(within(panel).getByRole("button", { name: "Add field" }))
+    // A new field has no name yet, and joins the form once it has one.
+    const added = required(
+      within(panel).getAllByRole("textbox", { name: "Field name" })[2],
+      "the new field",
+    )
+    await userEvent.type(added, "priority")
 
     await waitFor(
       () =>
@@ -201,17 +209,73 @@ describe("the form of the fillForm tool, in the Tools tab", () => {
             properties: {
               title: { type: "string", description: "A short title of the request" },
               summary: { type: "string", description: "What the person asks, in one sentence" },
-              field_3: { type: "string" },
+              priority: { type: "string" },
             },
             required: ["title"],
-            propertyOrdering: ["title", "summary", "field_3"],
+            propertyOrdering: ["title", "summary", "priority"],
           },
         }),
       AFTER_AUTOSAVE,
     )
   })
 
-  it("keeps the last form while two fields share a name", async () => {
+  it("gives a choice its values and a number its range", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("Tools")
+
+    const [titleType] = await within(panel).findAllByRole("button", { name: "Type: Text" })
+    await userEvent.click(required(titleType, "the type of the first field"))
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "Choice" }))
+    await userEvent.type(within(panel).getByRole("textbox", { name: "Add choice" }), "Low{Enter}")
+    await userEvent.type(within(panel).getByRole("textbox", { name: "Add choice" }), "High{Enter}")
+    await userEvent.click(within(panel).getByRole("button", { name: "Type: Text" }))
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "Number" }))
+    await userEvent.type(within(panel).getByRole("spinbutton", { name: "Maximum" }), "5")
+
+    await waitFor(
+      () =>
+        expect(world.settingsUpdates.at(-1)).toEqual({
+          outputJsonSchema: {
+            type: "object",
+            properties: {
+              title: {
+                type: "string",
+                description: "A short title of the request",
+                enum: ["Low", "High"],
+              },
+              summary: {
+                type: "number",
+                description: "What the person asks, in one sentence",
+                maximum: 5,
+              },
+            },
+            required: ["title"],
+            propertyOrdering: ["title", "summary"],
+          },
+        }),
+      AFTER_AUTOSAVE,
+    )
+  })
+
+  it("lets the agent choose the order of its questions", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("Tools")
+
+    await userEvent.click(
+      await within(panel).findByRole("checkbox", { name: "Ask questions in this order" }),
+    )
+
+    await waitFor(
+      () =>
+        expect(world.settingsUpdates.at(-1)?.outputJsonSchema).not.toHaveProperty(
+          "propertyOrdering",
+        ),
+      AFTER_AUTOSAVE,
+    )
+    expect(within(panel).queryByRole("button", { name: "Move title down" })).not.toBeInTheDocument()
+  })
+
+  it("saves the first of two fields that share a name, and says so", async () => {
     const world = renderSettingsWorld()
     const panel = await openSettingsTab("Tools")
 
@@ -220,7 +284,13 @@ describe("the form of the fillForm tool, in the Tools tab", () => {
     await userEvent.type(required(summary, "the second field"), "title")
 
     expect(await within(panel).findByRole("alert")).toHaveTextContent("Two fields share a name")
-    expect(world.settingsUpdates).toEqual([])
+    await waitFor(
+      () =>
+        expect(
+          Object.keys(world.settingsUpdates.at(-1)?.outputJsonSchema?.properties ?? {}),
+        ).toEqual(["title"]),
+      AFTER_AUTOSAVE,
+    )
   })
 
   it("shows the form as JSON Schema in its second sub-tab", async () => {

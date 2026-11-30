@@ -1,5 +1,7 @@
 import type {
   AgentParamsDto,
+  EmbeddingModelNameDto,
+  ProjectParamsDto,
   SubAgentInputDto,
   UpdateAgentSettingsInputDto,
   UpdateEmbedConfigInputDto,
@@ -9,7 +11,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { refreshStudioWorkspace } from "@/features/agents"
 import { agentVersionsQueryOptions } from "@/features/conversation"
 import { apiRequest } from "@/lib/api-client"
-import { embedConfigQueryOptions, subAgentsQueryOptions } from "./queries"
+import {
+  documentTagsQueryOptions,
+  embedConfigQueryOptions,
+  embeddingModelsQueryOptions,
+  subAgentsQueryOptions,
+} from "./queries"
 
 /**
  * Writes a change to the draft of an agent's settings, then reads its versions again: the draft
@@ -79,5 +86,49 @@ export function useUpdateEmbedConfig(agent: AgentParamsDto) {
     },
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: embedConfigQueryOptions(agent).queryKey }),
+  })
+}
+
+/** Enables an embedding model on a project, which starts the embedding of its documents. */
+export function useEnableEmbeddingModel(project: ProjectParamsDto) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (modelName: EmbeddingModelNameDto) =>
+      apiRequest(StudioAgentSettingsRoutes.enableEmbeddingModel, {
+        params: project,
+        body: { modelName },
+      }),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: embeddingModelsQueryOptions(project).queryKey }),
+  })
+}
+
+/** Makes a ready embedding model the one new agents of the project search with. */
+export function useSetDefaultEmbeddingModel(project: ProjectParamsDto) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (projectEmbeddingModelId: string) =>
+      apiRequest(StudioAgentSettingsRoutes.setDefaultEmbeddingModel, {
+        params: { ...project, projectEmbeddingModelId },
+        body: { isDefault: true },
+      }),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: embeddingModelsQueryOptions(project).queryKey }),
+  })
+}
+
+/** Creates a tag of the project's documents, and adds it to the tags the tab lists. */
+export function useCreateDocumentTag(project: ProjectParamsDto) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (name: string) =>
+      apiRequest(StudioAgentSettingsRoutes.createDocumentTag, { params: project, body: { name } }),
+    onSuccess: (created) => {
+      queryClient.setQueryData(documentTagsQueryOptions(project).queryKey, (tags) =>
+        [...(tags ?? []), created].sort((first, second) => first.name.localeCompare(second.name)),
+      )
+    },
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: documentTagsQueryOptions(project).queryKey }),
   })
 }

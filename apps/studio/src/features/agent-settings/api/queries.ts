@@ -1,4 +1,9 @@
-import type { AgentParamsDto, ProjectParamsDto } from "@bayes-platform/studio-contracts"
+import { pollWhile } from "@bayes-platform/frontend-lib"
+import type {
+  AgentParamsDto,
+  ProjectEmbeddingModelOutputDto,
+  ProjectParamsDto,
+} from "@bayes-platform/studio-contracts"
 import { StudioAgentSettingsRoutes } from "@bayes-platform/studio-contracts"
 import { queryOptions } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
@@ -38,17 +43,24 @@ export const resourceLibrariesQueryOptions = (project: ProjectParamsDto) =>
     },
   })
 
-/** The embedding models a project finished embedding its documents with: an agent can search with them. */
-export const readyEmbeddingModelsQueryOptions = (project: ProjectParamsDto) =>
+/** How often a project's embedding models are read again while one embeds the documents. */
+const EMBEDDING_POLL_IN_MILLISECONDS = 3000
+
+/**
+ * The embedding models of a project, with how far each one's embedding is. Read again while a
+ * model is pending or processing, so its progress shows and it joins the agent's choices once ready.
+ */
+export const embeddingModelsQueryOptions = (project: ProjectParamsDto) =>
   queryOptions({
     queryKey: agentSettingsKeys.embeddingModels(project.projectId),
-    queryFn: async ({ signal }) => {
-      const models = await apiRequest(StudioAgentSettingsRoutes.getEmbeddingModels, {
-        params: project,
-        signal,
-      })
-      return models.filter((model) => model.status === "completed").map((model) => model.modelName)
-    },
+    queryFn: ({ signal }) =>
+      apiRequest(StudioAgentSettingsRoutes.getEmbeddingModels, { params: project, signal }),
+    refetchInterval: pollWhile<ProjectEmbeddingModelOutputDto[]>(
+      (models) =>
+        models?.some((model) => model.status === "pending" || model.status === "processing") ??
+        false,
+      EMBEDDING_POLL_IN_MILLISECONDS,
+    ),
   })
 
 /** The categories the conversations of a project's agents are sorted in. */

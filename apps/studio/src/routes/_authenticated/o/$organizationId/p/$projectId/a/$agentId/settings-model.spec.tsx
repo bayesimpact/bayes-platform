@@ -55,12 +55,13 @@ describe("the model of an agent, in its settings", () => {
 
     const options = await screen.findAllByRole("option")
     expect(options.map((option) => option.textContent)).toEqual([
-      "model-smallRecommended",
-      "model-largeServed outside the EU",
-      "Team modelSelf-hosted",
+      // The readable name over the technical id, which are the same for a model with no name here.
+      "model-smallmodel-smallRecommendedAdjustable reasoning",
+      "model-largemodel-largeOutside the EUAdjustable reasoning",
+      "Team modelmodel-smallSelf-hosted",
     ])
     expect(screen.getByText("Google")).toBeInTheDocument()
-    expect(screen.getByText("Models your workspace added")).toBeInTheDocument()
+    expect(screen.getByText("Models of this workspace")).toBeInTheDocument()
   })
 
   it("saves a picked model with its own default options", async () => {
@@ -118,7 +119,7 @@ describe("the model of an agent, in its settings", () => {
     for (const project of world.projects) project.featureFlags = [PRIORITY_CALLS_FEATURE_FLAG]
     const panel = await openModelTab(world)
 
-    await userEvent.click(await within(panel).findByRole("checkbox", { name: "Priority calls" }))
+    await userEvent.click(await within(panel).findByRole("switch", { name: "Priority calls" }))
     await waitFor(
       () => expect(world.settingsUpdates).toEqual([{ priorityCallsEnabled: true }]),
       AFTER_AUTOSAVE,
@@ -130,18 +131,14 @@ describe("the model of an agent, in its settings", () => {
       () => expect(world.settingsUpdates.at(-1)).toMatchObject({ priorityCallsEnabled: false }),
       AFTER_AUTOSAVE,
     )
-    expect(
-      within(panel).queryByRole("checkbox", { name: "Priority calls" }),
-    ).not.toBeInTheDocument()
+    expect(within(panel).queryByRole("switch", { name: "Priority calls" })).not.toBeInTheDocument()
   })
 
   it("offers no priority tier in a project without the feature", async () => {
     const panel = await openModelTab(buildStudioWorld())
 
     await within(panel).findByRole("button", { name: /^Model/ })
-    expect(
-      within(panel).queryByRole("checkbox", { name: "Priority calls" }),
-    ).not.toBeInTheDocument()
+    expect(within(panel).queryByRole("switch", { name: "Priority calls" })).not.toBeInTheDocument()
   })
 
   it("says so when the project no longer offers the agent's model, which stays listed", async () => {
@@ -152,7 +149,9 @@ describe("the model of an agent, in its settings", () => {
     const panel = await openModelTab(world)
 
     expect(
-      await within(panel).findByText("This project no longer offers this model. Pick another one."),
+      await within(panel).findByText(
+        "This model is no longer available. Select a new model from the list.",
+      ),
     ).toBeInTheDocument()
     await userEvent.click(within(panel).getByRole("button", { name: /^Model/ }))
     expect(await screen.findByRole("option", { name: /model-retired/ })).toHaveAttribute(

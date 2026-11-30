@@ -1,7 +1,11 @@
 import { z } from "zod"
 
 /** The permissions that read a project and open its Studio (see the catalog). */
-export { PROJECT_READ_PERMISSION, STUDIO_UI_READ_PERMISSION } from "@bayes-platform/permissions"
+export {
+  DOCUMENT_UPDATE_PERMISSION,
+  PROJECT_READ_PERMISSION,
+  STUDIO_UI_READ_PERMISSION,
+} from "@bayes-platform/permissions"
 
 /** The feature flag of a project that shows the sources a reply relied on. */
 export const SOURCES_TOOL_FEATURE_FLAG = "sources-tool" as const

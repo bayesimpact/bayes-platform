@@ -103,7 +103,7 @@ export function buildAgentModels(): AgentModelsOutputDto {
         provider: "VERTEX",
         isAvailable: false,
         selfHosted: false,
-        deprecation: { deprecatedOn: "2026-01-31" },
+        deprecation: { deprecatedOn: "2026-01-31", recommendedReplacement: "model-small" },
         servedOutsideEu: false,
         optionsSchema: {},
         defaultOptions: {},
@@ -111,5 +111,6 @@ export function buildAgentModels(): AgentModelsOutputDto {
     ],
     defaults: { agent: "model-small" },
     customModels: [{ id: crypto.randomUUID(), name: "Team model", baseModel: "model-small" }],
+    selfHostedBy: null,
   })
 }

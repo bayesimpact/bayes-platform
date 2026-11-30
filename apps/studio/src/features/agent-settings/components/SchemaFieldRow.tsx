@@ -1,21 +1,30 @@
 import { Button } from "@bayes-platform/app-ui/components/button"
-import { Checkbox } from "@bayes-platform/app-ui/components/checkbox"
 import { Field, FieldLabel } from "@bayes-platform/app-ui/components/field"
 import { Input } from "@bayes-platform/app-ui/components/input"
-import { type OutputFieldTypeDto, outputFieldTypeSchema } from "@bayes-platform/studio-contracts"
+import { Textarea } from "@bayes-platform/app-ui/components/textarea"
 import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { ArrowDownIcon, ArrowUpIcon, Trash2Icon } from "lucide-react"
 import { useId } from "react"
-import { type SchemaField, withType } from "../output-schema"
+import { Switch } from "@/components/shared/Switch"
+import {
+  fieldTypeOf,
+  SCHEMA_FIELD_TYPES,
+  type SchemaField,
+  type SchemaFieldType,
+  withBound,
+  withType,
+} from "../output-schema"
 import { ChoiceMenu } from "./ChoiceMenu"
+import { SchemaChoicesEditor } from "./SchemaChoicesEditor"
+import { SchemaRangeEditor } from "./SchemaRangeEditor"
 
 export type SchemaFieldRowProps = {
   field: SchemaField
   isDisabled: boolean
-  /** Whether the fields have an order the person sets: those of a form do. */
-  hasOrdering: boolean
+  /** The place of the field in the order of the questions, when the author sets one. */
+  position: number | null
   isFirst: boolean
   isLast: boolean
   onChange: (field: SchemaField) => void
@@ -28,14 +37,18 @@ const TYPE_LABELS = {
   number: msg({ message: "Number", comment: "The type of a field of a form" }),
   boolean: msg({ message: "Yes / No", comment: "The type of a field of a form" }),
   array: msg({ message: "List", comment: "The type of a field of a form" }),
-  object: msg({ message: "Object", comment: "The type of a field of a form" }),
-} satisfies Record<OutputFieldTypeDto, MessageDescriptor>
+  enum: msg({ message: "Choice", comment: "The type of a field of a form" }),
+} satisfies Record<SchemaFieldType, MessageDescriptor>
 
-/** One field of a form or an output: its name, its type, what it is for, and whether it is required. */
+/**
+ * One field of a form or an output, with what the Studio of apps/web edits of it: its name, its
+ * type, the choices of a choice or the range of a number, what it is for, and whether it is
+ * required. With an order of the questions, it shows its place and moves up or down.
+ */
 export function SchemaFieldRow({
   field,
   isDisabled,
-  hasOrdering,
+  position,
   isFirst,
   isLast,
   onChange,
@@ -44,11 +57,16 @@ export function SchemaFieldRow({
 }: SchemaFieldRowProps) {
   const { t, i18n } = useLingui()
   const id = useId()
-  const name = field.name
+  const name = field.name.trim() || t`Set field name`
+  const type = fieldTypeOf(field)
+  const choices = field.property.enum ?? []
   return (
     <li className="flex flex-col gap-3 rounded-lg border p-3">
-      <div className="flex items-end gap-2">
-        <Field className="min-w-0 flex-1">
+      <div className="flex flex-wrap items-end gap-2">
+        {position === null ? null : (
+          <span className="pb-2 text-sm text-muted-foreground tabular-nums">{position}</span>
+        )}
+        <Field className="min-w-40 flex-1">
           <FieldLabel htmlFor={`${id}-name`}>
             <Trans>Field name</Trans>
           </FieldLabel>
@@ -56,28 +74,57 @@ export function SchemaFieldRow({
             id={`${id}-name`}
             value={field.name}
             disabled={isDisabled}
+            placeholder={t`e.g. country`}
             onChange={(event) => onChange({ ...field, name: event.target.value })}
           />
         </Field>
-        <ChoiceMenu
-          label={t`Type of ${name}`}
-          value={field.property.type}
-          options={outputFieldTypeSchema.options.map((type) => ({
-            value: type,
-            label: i18n._(TYPE_LABELS[type]),
-          }))}
-          isDisabled={isDisabled}
-          onChange={(type) => onChange(withType(field, type))}
-        />
+        <Field className="w-36">
+          <FieldLabel>
+            <Trans comment="The type of a field of a form: text, number, choice">Type</Trans>
+          </FieldLabel>
+          <ChoiceMenu
+            label={t`Type`}
+            // An object, which only the JSON holds, shows as it is until the person picks a type.
+            value={type}
+            placeholder={t({ message: "Object", comment: "The type of a field of a form" })}
+            options={SCHEMA_FIELD_TYPES.map((fieldType) => ({
+              value: fieldType,
+              label: i18n._(TYPE_LABELS[fieldType]),
+            }))}
+            isDisabled={isDisabled}
+            onChange={(fieldType) => {
+              if (fieldType !== "object") onChange(withType(field, fieldType))
+            }}
+          />
+        </Field>
       </div>
+      {type === "enum" ? (
+        <SchemaChoicesEditor
+          values={choices}
+          isDisabled={isDisabled}
+          onChange={(values) =>
+            onChange({ ...field, property: { ...field.property, enum: values } })
+          }
+        />
+      ) : null}
+      {type === "number" ? (
+        <SchemaRangeEditor
+          minimum={field.property.minimum}
+          maximum={field.property.maximum}
+          isDisabled={isDisabled}
+          onChange={(bound, text) => onChange(withBound(field, bound, text))}
+        />
+      ) : null}
       <Field>
         <FieldLabel htmlFor={`${id}-description`}>
           <Trans>Description</Trans>
         </FieldLabel>
-        <Input
+        <Textarea
           id={`${id}-description`}
+          className="min-h-9 resize-none"
           value={field.property.description ?? ""}
           disabled={isDisabled}
+          placeholder={t`Question or hint the assistant uses to fill this field`}
           onChange={(event) =>
             onChange({
               ...field,
@@ -87,19 +134,19 @@ export function SchemaFieldRow({
         />
       </Field>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Field orientation="horizontal" className="w-auto">
-          <Checkbox
+        <div className="flex items-center gap-2">
+          <Switch
             id={`${id}-required`}
             checked={field.isRequired}
             disabled={isDisabled}
-            onCheckedChange={(isChecked) => onChange({ ...field, isRequired: isChecked === true })}
+            onCheckedChange={(isChecked) => onChange({ ...field, isRequired: isChecked })}
           />
           <FieldLabel htmlFor={`${id}-required`} className="font-normal">
             <Trans>Required</Trans>
           </FieldLabel>
-        </Field>
+        </div>
         <div className="flex gap-1">
-          {hasOrdering ? (
+          {position === null ? null : (
             <>
               <Button
                 type="button"
@@ -122,12 +169,13 @@ export function SchemaFieldRow({
                 <ArrowDownIcon aria-hidden />
               </Button>
             </>
-          ) : null}
+          )}
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label={t`Remove ${name}`}
+            aria-label={t`Remove field`}
+            className="text-muted-foreground hover:text-destructive"
             disabled={isDisabled}
             onClick={onRemove}
           >

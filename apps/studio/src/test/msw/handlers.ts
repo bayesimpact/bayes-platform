@@ -21,7 +21,11 @@ import {
   buildConversationSession,
 } from "../factories/agent-sessions.factory"
 import { buildAgentVersion } from "../factories/agents.factory"
-import { buildStudioWorld, type StudioWorld } from "../factories/studio-world.factory"
+import {
+  buildEmbeddingModel,
+  buildStudioWorld,
+  type StudioWorld,
+} from "../factories/studio-world.factory"
 import { apiError, type MockStreamFrame, mockRoute, mockStreamRoute } from "./mock-route"
 
 /**
@@ -138,8 +142,31 @@ function agentSettingsHandlers(world: StudioWorld) {
       return { success: true }
     }),
     mockRoute(StudioAgentSettingsRoutes.getDocumentTags, () => world.documentTags),
+    mockRoute(StudioAgentSettingsRoutes.createDocumentTag, ({ payload }) => {
+      const created = { id: crypto.randomUUID(), name: payload.name }
+      world.documentTags.push(created)
+      return created
+    }),
     mockRoute(StudioAgentSettingsRoutes.getResourceLibraries, () => world.resourceLibraries),
     mockRoute(StudioAgentSettingsRoutes.getEmbeddingModels, () => world.embeddingModels),
+    mockRoute(StudioAgentSettingsRoutes.enableEmbeddingModel, ({ payload }) => {
+      // Enabling a model starts its embedding, or starts a failed one again.
+      const known = world.embeddingModels.find((model) => model.modelName === payload.modelName)
+      const enabled =
+        known ?? buildEmbeddingModel({ modelName: payload.modelName, processedChunks: 0 })
+      enabled.status = "pending"
+      enabled.error = null
+      if (!known) world.embeddingModels.push(enabled)
+      return enabled
+    }),
+    mockRoute(StudioAgentSettingsRoutes.setDefaultEmbeddingModel, ({ params }) => {
+      const chosen = world.embeddingModels.find(
+        (model) => model.id === params.projectEmbeddingModelId,
+      )
+      if (!chosen) return apiError(404)
+      for (const model of world.embeddingModels) model.isDefault = model === chosen
+      return chosen
+    }),
     mockRoute(StudioAgentSettingsRoutes.getOrganizationProjects, ({ params }) =>
       world.projects
         .filter((project) => project.organizationId === params.organizationId)

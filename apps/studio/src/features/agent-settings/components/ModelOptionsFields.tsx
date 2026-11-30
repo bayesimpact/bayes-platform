@@ -11,6 +11,8 @@ export type ModelOptionsFieldsProps = {
   fields: ModelOptionFields
   value: Record<string, unknown>
   isDisabled: boolean
+  /** Whether the temperature is out of the range the model takes. */
+  isTemperatureInvalid?: boolean
   onChange: (value: Record<string, unknown>) => void
 }
 
@@ -31,6 +33,7 @@ export function ModelOptionsFields({
   fields,
   value,
   isDisabled,
+  isTemperatureInvalid = false,
   onChange,
 }: ModelOptionsFieldsProps) {
   const { i18n, t } = useLingui()
@@ -41,7 +44,7 @@ export function ModelOptionsFields({
   return (
     <>
       {fields.temperature ? (
-        <Field>
+        <Field data-invalid={isTemperatureInvalid}>
           <FieldLabel htmlFor={`${id}-temperature`}>
             <Trans>Temperature</Trans>
           </FieldLabel>
@@ -53,6 +56,8 @@ export function ModelOptionsFields({
             max={fields.temperature.maximum}
             value={typeof temperature === "number" && !Number.isNaN(temperature) ? temperature : ""}
             disabled={isDisabled}
+            aria-invalid={isTemperatureInvalid}
+            placeholder={t`Enter temperature 0.0 - 2.0`}
             onChange={(event) =>
               onChange(writeModelOption(value, ["temperature"], event.target.valueAsNumber))
             }

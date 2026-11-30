@@ -1,4 +1,5 @@
 import {
+  type AgentModelsOutputDto,
   type AgentVersionOutputDto,
   agentSettingsFieldsSchema,
   FOLLOW_UP_SUGGESTIONS_INSTRUCTIONS_MAX_LENGTH,
@@ -6,7 +7,9 @@ import {
   type UpdateAgentSettingsInputDto,
 } from "@bayes-platform/studio-contracts"
 import { z } from "zod"
+import { readModelOption } from "@/lib/model-options"
 import { extractPromptVariables } from "@/lib/prompt-variables"
+import { isTemperatureValid } from "./model-choices"
 import { readOutputSchema } from "./output-schema"
 
 const fields = agentSettingsFieldsSchema.shape
@@ -16,7 +19,7 @@ const fields = agentSettingsFieldsSchema.shape
  * takes `null`, a variable with no default holds "", and the form or the output is kept as it is
  * stored. The rules are those of the contracts, with the two the API checks across fields.
  */
-export const agentSettingsFormSchema = z
+const agentSettingsFormSchema = z
   .object({
     instructions: fields.instructions,
     greetingMessage: z.string().max(GREETING_MESSAGE_MAX_LENGTH),
@@ -46,6 +49,24 @@ export const agentSettingsFormSchema = z
   )
 
 export type AgentSettingsFormValues = z.output<typeof agentSettingsFormSchema>
+
+/**
+ * The rules of the form with the one that needs the project's model catalog: the temperature is
+ * a number within the range of the model picked. Until the catalog is known, the form keeps its
+ * other rules.
+ */
+export function agentSettingsFormSchemaFor(catalog: AgentModelsOutputDto | undefined) {
+  if (!catalog) return agentSettingsFormSchema
+  return agentSettingsFormSchema.refine(
+    (values) =>
+      isTemperatureValid(
+        catalog,
+        values.model,
+        readModelOption(values.providerOptions, ["temperature"]),
+      ),
+    { path: ["providerOptions"] },
+  )
+}
 
 /** What the panel's fields hold for a version of the agent's settings. */
 export function formValuesOf(version: AgentVersionOutputDto): AgentSettingsFormValues {

@@ -5,6 +5,7 @@ import {
   type AgentParamsDto,
   type AgentTypeDto,
   type AgentVersionOutputDto,
+  DOCUMENT_UPDATE_PERMISSION,
   EMBEDDING_MODELS_FEATURE_FLAG,
   PRIORITY_CALLS_FEATURE_FLAG,
   PROMPT_VARIABLES_FEATURE_FLAG,
@@ -36,9 +37,13 @@ export type AgentSettingsFormProps = {
   agentName: string
   /** The version the panel edits: the draft, else the newest saved one, read again after a save. */
   version: AgentVersionOutputDto
+  /** The newest saved version, which the draft started from: `undefined` for an agent never saved. */
+  savedVersion: AgentVersionOutputDto | undefined
   canEdit: boolean
   /** The feature flags of the agent's project, which open some tabs and some settings. */
   featureFlags: string[]
+  /** What the person may do on the agent's project. */
+  projectPermissions: string[]
   /** The other agents of the project, which the agent can call. */
   otherAgents: SubAgentCandidate[]
   onClose: () => void
@@ -79,8 +84,10 @@ export function AgentSettingsForm({
   agentType,
   agentName,
   version,
+  savedVersion,
   canEdit,
   featureFlags,
+  projectPermissions,
   otherAgents,
   onClose,
 }: AgentSettingsFormProps) {
@@ -101,6 +108,7 @@ export function AgentSettingsForm({
           isDisabled={isDisabled}
           hasGreeting={agentType === "conversation"}
           hasPromptVariables={has(PROMPT_VARIABLES_FEATURE_FLAG)}
+          savedVersion={savedVersion}
         />
       </div>
     ),
@@ -112,10 +120,20 @@ export function AgentSettingsForm({
         isDisabled={isDisabled}
         hasPriorityCalls={has(PRIORITY_CALLS_FEATURE_FLAG)}
         hasEmbeddingModels={has(EMBEDDING_MODELS_FEATURE_FLAG)}
+        // Enabling a model embeds every document of the project again.
+        canManageEmbeddingModels={
+          canEdit && projectPermissions.includes(DOCUMENT_UPDATE_PERMISSION)
+        }
+        onOpenSources={tabs.includes("sources") ? () => setShownTab("sources") : undefined}
       />
     ),
     sources: () => (
-      <SourcesSettingsFields control={form.control} project={agent} isDisabled={isDisabled} />
+      <SourcesSettingsFields
+        control={form.control}
+        project={agent}
+        isDisabled={isDisabled}
+        onOpenModel={has(EMBEDDING_MODELS_FEATURE_FLAG) ? () => setShownTab("model") : undefined}
+      />
     ),
     tools: () => (
       <ToolsSettingsFields

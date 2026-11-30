@@ -11,9 +11,21 @@ msgstr ""
 msgid "\"{title}\" and its messages will be deleted. This cannot be undone."
 msgstr "Rozmowa „{title}” i jej wiadomości zostaną usunięte. Tej operacji nie można cofnąć."
 
+#: src/features/agent-settings/components/InstructionsField.tsx
+msgid "{count, plural, one {# character} other {# characters}}"
+msgstr "{count, plural, one {# znak} few {# znaki} many {# znaków} other {# znaku}}"
+
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
 msgstr "{count, plural, one {# oczekujące zaproszenie} few {# oczekujące zaproszenia} many {# oczekujących zaproszeń} other {# oczekującego zaproszenia}}"
+
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "{count} dimensions"
+msgstr "{count} wymiarów"
+
+#: src/features/agent-settings/components/GeneralSettingsFields.tsx
+msgid "{current} / {max} characters"
+msgstr "{current} / {max} znaków"
 
 #: src/features/agent-settings/components/McpServersSettings.tsx
 msgid "{name} could not be changed. Try again."
@@ -23,6 +35,10 @@ msgstr "Nie udało się zmienić {name}. Spróbuj ponownie."
 #: src/features/account/components/UserMenu.tsx
 msgid "{name}, menu of {email}"
 msgstr "{name}, menu konta {email}"
+
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "{processed} / {total} chunks"
+msgstr "{processed} / {total} fragmentów"
 
 #. A project and its organization, above its agents in the list that switches agent
 #: src/features/agents/components/AgentCommandCenter.tsx
@@ -37,6 +53,14 @@ msgstr "<0>{place}</0> · {typeName}"
 #: src/features/agent-settings/components/LiveSettingNotice.tsx
 msgid "A change here applies at once <0>in production</0>."
 msgstr "Zmiana w tym miejscu działa od razu <0>w wersji produkcyjnej</0>."
+
+#: src/features/agent-settings/components/SchemaFieldsEditor.tsx
+msgid "A field with no name is not saved: give every field a name."
+msgstr "Pole bez nazwy nie jest zapisywane: nadaj nazwę każdemu polu."
+
+#: src/features/agent-settings/components/EmbeddingModelField.tsx
+msgid "A model appears once the project finished embedding its documents with it."
+msgstr "Model pojawi się, gdy projekt zakończy tworzenie embeddingów swoich dokumentów za jego pomocą."
 
 #: src/components/shared/RouteErrorState.tsx
 msgid "A new version of the app is available"
@@ -71,6 +95,8 @@ msgid "Actions on {title}"
 msgstr "Akcje: {title}"
 
 #. Adds an agent to the sub-agents another agent can call
+#. Creates the item the person searched for and adds it
+#: src/features/agent-settings/components/AddItemPicker.tsx
 #: src/features/agent-settings/components/SubAgentsForm.tsx
 msgid "Add"
 msgstr "Dodaj"
@@ -79,13 +105,37 @@ msgstr "Dodaj"
 msgid "Add {name}"
 msgstr "Dodaj {name}"
 
+#: src/features/agent-settings/components/SchemaChoicesEditor.tsx
+msgid "Add a choice"
+msgstr "Dodaj opcję"
+
+#: src/features/agent-settings/components/SchemaChoicesEditor.tsx
+msgid "Add choice"
+msgstr "Dodaj opcję"
+
 #: src/features/agent-settings/components/SchemaFieldsEditor.tsx
 msgid "Add field"
 msgstr "Dodaj pole"
 
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Add library"
+msgstr "Dodaj bibliotekę"
+
 #: src/features/agent-settings/components/McpServersSettings.tsx
 msgid "Add MCP servers to this project to give your agents access to external tools."
 msgstr "Dodaj serwery MCP do tego projektu, aby dać agentom dostęp do zewnętrznych narzędzi."
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Add one tag at least, or choose another answer source."
+msgstr "Dodaj co najmniej jeden tag lub wybierz inne źródło odpowiedzi."
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Add tag"
+msgstr "Dodaj tag"
+
+#: src/features/agent-settings/components/ModelTagBadge.tsx
+msgid "Adjustable reasoning"
+msgstr "Regulowane rozumowanie"
 
 #. The role an invitation grants
 #: src/features/invitations/components/InvitationItem.tsx
@@ -93,9 +143,14 @@ msgid "admin"
 msgstr "administrator"
 
 #. The sub-tab that shows a form as JSON Schema
+#: src/features/agent-settings/components/InstructionsField.tsx
 #: src/features/agent-settings/components/OutputSchemaEditor.tsx
 msgid "Advanced mode"
 msgstr "Tryb zaawansowany"
+
+#: src/features/agent-settings/components/ToolsSettingsFields.tsx
+msgid "After an answer, the agent can suggest short questions that the user can click to continue the conversation."
+msgstr "Po odpowiedzi agent może zaproponować krótkie pytania, które użytkownik może kliknąć, aby kontynuować rozmowę."
 
 #. What an invitation gives access to
 #: src/features/invitations/components/InvitationItem.tsx
@@ -151,6 +206,10 @@ msgstr "Obiekt z właściwościami: każda ma typ i może mieć opis, dozwolone 
 msgid "Answer from model knowledge only"
 msgstr "Odpowiadaj tylko na podstawie wiedzy modelu"
 
+#: src/features/agent-settings/components/ModelSettingsFields.tsx
+msgid "Answer generation"
+msgstr "Generowanie odpowiedzi"
+
 #. Which documents of its project an agent searches
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 #: src/features/agent-versions/version-diff.ts
@@ -168,6 +227,10 @@ msgstr "Jako {role}"
 #: src/features/agent-settings/components/ToolsSettingsFields.tsx
 msgid "Ask before saving"
 msgstr "Pytaj przed zapisaniem"
+
+#: src/features/agent-settings/components/SchemaFieldsEditor.tsx
+msgid "Ask questions in this order"
+msgstr "Zadawaj pytania w tej kolejności"
 
 #: src/features/agent-settings/components/SubAgentsForm.tsx
 msgid "Available conversation agents"
@@ -225,6 +288,19 @@ msgstr "Zmiany w tej wersji"
 msgid "Check your connection, then try again."
 msgstr "Sprawdź połączenie, a następnie spróbuj ponownie."
 
+#. The type of a field of a form
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+msgid "Choice"
+msgstr "Wybór"
+
+#: src/features/agent-settings/components/EmbeddingModelField.tsx
+msgid "Choose the documents searched"
+msgstr "Wybierz przeszukiwane dokumenty"
+
+#: src/features/agent-settings/components/PromptVariableDefaults.tsx
+msgid "Clear {name}"
+msgstr "Wyczyść: {name}"
+
 #. The label of the choice of what a version is compared with
 #: src/features/agent-versions/components/VersionCompare.tsx
 msgid "Compare with"
@@ -267,9 +343,17 @@ msgstr "Kopiuj link do strony publicznej"
 msgid "Copy the snippet"
 msgstr "Kopiuj kod"
 
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Could not change the default embedding model"
+msgstr "Nie udało się zmienić domyślnego modelu embeddingu"
+
 #: src/features/agent-versions/components/SetProductionButton.tsx
 msgid "Could not change the version in production"
 msgstr "Nie udało się zmienić wersji produkcyjnej"
+
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Could not enable the embedding model"
+msgstr "Nie udało się włączyć modelu embeddingu"
 
 #. The Control key of a keyboard
 #. The Control key of a keyboard
@@ -291,9 +375,18 @@ msgstr "Odrzuć"
 msgid "Decline the invitation to {name}"
 msgstr "Odrzuć zaproszenie do: {name}"
 
-#: src/features/agent-settings/components/GeneralSettingsFields.tsx
+#. The embedding model new agents of the project search with
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Default"
+msgstr "Domyślny"
+
+#: src/features/agent-settings/components/PromptVariableDefaults.tsx
 msgid "Default values for the variables the agent declares in its instructions. Used when a session starts without a value for one of them."
 msgstr "Domyślne wartości zmiennych zadeklarowanych przez agenta w instrukcjach. Używane, gdy sesja rozpoczyna się bez wartości dla którejś z nich."
+
+#: src/features/agent-settings/components/FillFormFields.tsx
+msgid "Define the form fields the agent should fill. The field order is the order in which the agent asks its questions."
+msgstr "Zdefiniuj pola formularza, które agent ma wypełnić. Kolejność pól to kolejność, w jakiej agent zadaje pytania."
 
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 #: src/features/history/components/DeleteEntryDialog.tsx
@@ -325,9 +418,25 @@ msgstr "Odrzuć wersję roboczą"
 msgid "Discard the draft?"
 msgstr "Odrzucić wersję roboczą?"
 
+#: src/features/agent-settings/components/EmbeddingModelField.tsx
+msgid "Document search"
+msgstr "Wyszukiwanie w dokumentach"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Document tag created successfully"
+msgstr "Utworzono tag dokumentów"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Document tag creation failed"
+msgstr "Nie udało się utworzyć tagu dokumentów"
+
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "Document Tags"
 msgstr "Tagi dokumentów"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Documents"
+msgstr "Dokumenty"
 
 #. A settings version not saved yet
 #: src/features/agent-versions/components/VersionStatusBadge.tsx
@@ -341,6 +450,10 @@ msgstr "Wersja robocza odrzucona"
 #: src/features/agent-settings/components/SaveStatus.tsx
 msgid "Draft saved"
 msgstr "Zapisano wersję roboczą"
+
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+msgid "e.g. country"
+msgstr "np. kraj"
 
 #: src/features/agent-settings/components/AgentSettingsForm.tsx
 msgid "Each change is saved to the draft, which the playground runs first."
@@ -369,6 +482,26 @@ msgstr "Zaktualizowano konfigurację osadzania"
 msgid "Embedding model"
 msgstr "Model embeddingu"
 
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Embedding model {modelName} enabled, re-embedding documents"
+msgstr "Model embeddingu {modelName} włączony, dokumenty są ponownie przetwarzane"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Embedding model: {model}"
+msgstr "Model embeddingów: {model}"
+
+#: src/features/agent-settings/components/EmbeddingModelManager.tsx
+msgid "Embedding models"
+msgstr "Modele embeddingu"
+
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Embedding of the project's documents"
+msgstr "Przetwarzanie dokumentów projektu"
+
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Enable"
+msgstr "Włącz"
+
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Enable embed"
 msgstr "Włącz osadzanie"
@@ -380,9 +513,25 @@ msgstr "Włącz osadzanie"
 msgid "Enabled"
 msgstr "Włączony"
 
-#: src/features/agent-settings/components/GeneralSettingsFields.tsx
+#: src/features/agent-settings/components/EmbeddingModelManager.tsx
+msgid "Enabling a model embeds every document of the project with it. Once done, agents can retrieve with it. New agents use the default model."
+msgstr "Włączenie modelu przetwarza nim wszystkie dokumenty projektu. Po zakończeniu agenci mogą z niego korzystać przy wyszukiwaniu. Nowi agenci używają modelu domyślnego."
+
+#: src/features/agent-settings/components/PromptVariableDefaults.tsx
+msgid "Enter a value"
+msgstr "Wpisz wartość"
+
+#: src/features/agent-settings/components/AgentNameField.tsx
+msgid "Enter agent name"
+msgstr "Wpisz nazwę agenta"
+
+#: src/features/agent-settings/components/InstructionsField.tsx
 msgid "Enter instructions for the agent to follow when responding to user input"
 msgstr "Wpisz instrukcje, którymi agent ma się kierować, odpowiadając użytkownikowi"
+
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "Enter temperature 0.0 - 2.0"
+msgstr "Wpisz temperaturę 0.0–2.0"
 
 #. The Escape key of a keyboard
 #: src/features/agents/components/AgentCommandCenter.tsx
@@ -398,6 +547,8 @@ msgid "Extraction agents"
 msgstr "Agenci ekstrakcji"
 
 #. A run that ended with an error
+#. An embedding model whose embedding stopped on an error
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
 #: src/features/history/components/HistoryEntryLink.tsx
 msgid "Failed"
 msgstr "Niepowodzenie"
@@ -420,6 +571,10 @@ msgstr "Instrukcje dla pytań uzupełniających"
 msgid "Follow-up questions"
 msgstr "Pytania uzupełniające"
 
+#: src/features/agent-settings/components/ToolsSettingsFields.tsx
+msgid "For example: only when the answer contains a difficult term."
+msgstr "Na przykład: tylko gdy odpowiedź zawiera trudne pojęcie."
+
 #. Whether an agent fills a form during a conversation
 #: src/features/agent-settings/components/FillFormFields.tsx
 #: src/features/agent-versions/version-diff.ts
@@ -431,17 +586,9 @@ msgstr "Wypełnianie formularza"
 msgid "General"
 msgstr "Ogólne"
 
-#: src/features/agent-settings/components/ToolsSettingsFields.tsx
-msgid "Give a number from 1 to {maxQuestions}."
-msgstr "Podaj liczbę od 1 do {maxQuestions}."
-
 #: src/features/conversation/components/NewConversation.tsx
 msgid "Give a value to each variable that has no default."
 msgstr "Podaj wartość każdej zmiennej bez wartości domyślnej."
-
-#: src/features/agent-settings/components/SchemaFieldsEditor.tsx
-msgid "Give every field a name: the fields are not saved until then."
-msgstr "Nadaj nazwę każdemu polu: do tego czasu pola nie są zapisywane."
 
 #. The first message of an agent in a conversation
 #: src/features/agent-settings/components/GeneralSettingsFields.tsx
@@ -485,11 +632,15 @@ msgid "In progress"
 msgstr "W toku"
 
 #. The instructions of an agent
-#: src/features/agent-settings/components/GeneralSettingsFields.tsx
+#: src/features/agent-settings/components/InstructionsField.tsx
 #: src/features/agent-settings/components/ToolsSettingsFields.tsx
 #: src/features/agent-versions/version-diff.ts
 msgid "Instructions"
 msgstr "Instrukcje"
+
+#: src/features/agent-settings/components/InstructionsField.tsx
+msgid "Instructions are required"
+msgstr "Instrukcje są wymagane"
 
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "Invitations"
@@ -510,6 +661,10 @@ msgstr "Na razie pozostaw puste. Widżet łączy się z platformą z adresu {emb
 #: src/features/agent-settings/components/FillFormFields.tsx
 msgid "Let the agent fill a structured form from the user's answers during the conversation."
 msgstr "Pozwól agentowi wypełniać ustrukturyzowany formularz na podstawie odpowiedzi użytkownika podczas rozmowy."
+
+#: src/features/agent-settings/components/ToolsSettingsFields.tsx
+msgid "Let the agent remember facts about each signed-in user between conversations. Users see and delete what it remembers."
+msgstr "Pozwól agentowi zapamiętywać fakty o każdym zalogowanym użytkowniku między rozmowami. Użytkownicy widzą i mogą usuwać to, co agent pamięta."
 
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "Letters, digits, dashes and underscores only, 64 at most."
@@ -533,9 +688,22 @@ msgstr "Niski"
 msgid "Lower and more stable response time, at a higher cost per call."
 msgstr "Krótszy i stabilniejszy czas odpowiedzi przy wyższym koszcie wywołania."
 
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Make default"
+msgstr "Ustaw jako domyślny"
+
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Makes {agentName} available outside the platform: the widget, the public page and the public API. When off, all three stop working."
 msgstr "Udostępnia agenta {agentName} poza platformą: widżet, stronę publiczną i publiczne API. Po wyłączeniu wszystkie trzy przestają działać."
+
+#: src/features/agent-settings/components/EmbeddingModelManager.tsx
+msgid "Manage models"
+msgstr "Zarządzaj modelami"
+
+#. The highest value a number field takes
+#: src/features/agent-settings/components/SchemaRangeEditor.tsx
+msgid "Maximum"
+msgstr "Maksimum"
 
 #: src/features/agent-settings/components/ToolsSettingsFields.tsx
 msgid "Maximum per answer"
@@ -565,6 +733,11 @@ msgstr "Pamięć"
 msgid "Minimal"
 msgstr "Minimalny"
 
+#. The lowest value a number field takes
+#: src/features/agent-settings/components/SchemaRangeEditor.tsx
+msgid "Minimum"
+msgstr "Minimum"
+
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "Missing agent"
 msgstr "Brakujący agent"
@@ -587,8 +760,8 @@ msgid "Model options"
 msgstr "Opcje modelu"
 
 #: src/features/agent-settings/components/ModelPicker.tsx
-msgid "Models your workspace added"
-msgstr "Modele dodane przez Twój obszar roboczy"
+msgid "Models of this workspace"
+msgstr "Modele tego obszaru roboczego"
 
 #. How many follow-up questions an agent suggests at most
 #: src/features/agent-versions/version-diff.ts
@@ -632,9 +805,13 @@ msgstr "Brak różnic"
 msgid "No fields yet. Add a field to get started."
 msgstr "Brak pól. Dodaj pole, aby zacząć."
 
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "No libraries found"
+msgstr "Nie znaleziono bibliotek"
+
 #: src/features/agent-settings/components/ModelPicker.tsx
-msgid "No model matches this search."
-msgstr "Żaden model nie pasuje do tego wyszukiwania."
+msgid "No model found"
+msgstr "Nie znaleziono modelu"
 
 #: src/features/agent-settings/components/SubAgentsForm.tsx
 msgid "No other conversation agents are available."
@@ -648,6 +825,10 @@ msgstr "Brak rozmów w playgroundzie"
 msgid "No playground extractions yet"
 msgstr "Brak ekstrakcji w playgroundzie"
 
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "No tags found"
+msgstr "Nie znaleziono tagów"
+
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 msgid "No version was saved yet, so the draft is this agent's only settings."
 msgstr "Nie zapisano jeszcze żadnej wersji, więc wersja robocza to jedyne ustawienia tego agenta."
@@ -656,6 +837,10 @@ msgstr "Nie zapisano jeszcze żadnej wersji, więc wersja robocza to jedyne usta
 #: src/features/agent-settings/components/ModelOptionsFields.tsx
 msgid "None"
 msgstr "Brak"
+
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Not enabled"
+msgstr "Niewłączony"
 
 #. The type of a field of a form
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
@@ -700,6 +885,10 @@ msgstr "Opcjonalne"
 msgid "Optional greeting the agent sends first when a new conversation starts"
 msgstr "Opcjonalne powitanie wysyłane przez agenta na początku nowej rozmowy"
 
+#: src/features/agent-settings/components/SchemaRangeEditor.tsx
+msgid "Optional. Leave a bound empty to keep that side unbounded."
+msgstr "Opcjonalne. Pozostaw jedną z granic pustą, aby nie ograniczać zakresu z tej strony."
+
 #: src/features/agent-settings/components/ToolsSettingsFields.tsx
 msgid "Optional. Tell the agent when and how to write the questions."
 msgstr "Opcjonalne. Określ, kiedy i jak agent ma tworzyć pytania."
@@ -719,6 +908,16 @@ msgstr "Wynik"
 msgid "Output JSON Schema"
 msgstr "Schemat JSON wyniku"
 
+#: src/features/agent-settings/components/FillFormFields.tsx
+#: src/features/agent-settings/components/SchemaJsonEditor.tsx
+msgid "Output JSON schema must be a valid JSON object"
+msgstr "Schemat JSON wyniku musi być prawidłowym obiektem JSON"
+
+#. A model served from outside the European Union
+#: src/features/agent-settings/components/ModelTagBadge.tsx
+msgid "Outside the EU"
+msgstr "Poza UE"
+
 #. The role an invitation grants
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "owner"
@@ -731,6 +930,11 @@ msgstr "Nie znaleziono strony"
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Paste this <script> tag before the closing </body> tag on each page where the chat widget must appear."
 msgstr "Wklej ten tag <script> przed zamykającym tagiem </body> na każdej stronie, na której ma się pojawić widżet czatu."
+
+#. An embedding model whose embedding waits to start
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Pending"
+msgstr "Oczekuje"
 
 #. The test area of an agent, in the Studio
 #: src/features/conversation/components/PlaygroundBackdrop.tsx
@@ -753,11 +957,21 @@ msgstr "Poprzednie 7 dni"
 msgid "Primary color used in the chat widget header. Enter a hex value (e.g. #2563eb)."
 msgstr "Główny kolor nagłówka widżetu czatu. Wpisz wartość szesnastkową (np. #2563eb)."
 
+#. The model the agent calls on its provider's priority tier
+#: src/features/agent-settings/components/ModelTagBadge.tsx
+msgid "Priority"
+msgstr "Priorytet"
+
 #. Whether an agent's calls to its model go first
 #: src/features/agent-settings/components/ModelSettingsFields.tsx
 #: src/features/agent-versions/version-diff.ts
 msgid "Priority calls"
 msgstr "Wywołania priorytetowe"
+
+#. An embedding model that embeds the project's documents now
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Processing"
+msgstr "Przetwarzanie"
 
 #. What an invitation gives access to
 #: src/features/invitations/components/InvitationItem.tsx
@@ -765,7 +979,7 @@ msgid "Project"
 msgstr "Projekt"
 
 #. The default values of the variables of an agent's instructions
-#: src/features/agent-settings/components/GeneralSettingsFields.tsx
+#: src/features/agent-settings/components/PromptVariableDefaults.tsx
 #: src/features/agent-versions/version-diff.ts
 msgid "Prompt variables"
 msgstr "Zmienne promptu"
@@ -786,8 +1000,17 @@ msgstr "Wdróż tę wersję na produkcję"
 msgid "Put version {revision} in production?"
 msgstr "Wdrożyć wersję {revision} na produkcję?"
 
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+msgid "Question or hint the assistant uses to fill this field"
+msgstr "Pytanie lub wskazówka, której asystent używa do wypełnienia tego pola"
+
+#. An embedding model the project finished embedding with
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Ready"
+msgstr "Gotowe"
+
 #. The model a new agent starts on
-#: src/features/agent-settings/components/ModelPicker.tsx
+#: src/features/agent-settings/components/ModelTagBadge.tsx
 msgid "Recommended"
 msgstr "Zalecany"
 
@@ -804,10 +1027,18 @@ msgstr "Odśwież stronę, aby kontynuować."
 msgid "Reloading the page clears what you have not sent or saved."
 msgstr "Odświeżenie strony usuwa to, czego jeszcze nie wysłano ani nie zapisano."
 
-#: src/features/agent-settings/components/SchemaFieldRow.tsx
+#: src/features/agent-settings/components/RemovableBadge.tsx
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "Remove {name}"
 msgstr "Usuń {name}"
+
+#: src/features/agent-settings/components/SchemaChoicesEditor.tsx
+msgid "Remove choice {value}"
+msgstr "Usuń opcję {value}"
+
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+msgid "Remove field"
+msgstr "Usuń pole"
 
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Required"
@@ -834,9 +1065,21 @@ msgstr "Przywróć tę wersję"
 msgid "Restore version {revision}?"
 msgstr "Przywrócić wersję {revision}?"
 
-#: src/features/agent-settings/components/ModelPicker.tsx
-msgid "Retires on {retirementDay}"
-msgstr "Wycofanie: {retirementDay}"
+#: src/features/agent-settings/components/ModelLine.tsx
+msgid "Retired on {date}"
+msgstr "Wycofany {date}"
+
+#: src/features/agent-settings/components/ModelLine.tsx
+msgid "Retires on {date}"
+msgstr "Wycofanie {date}"
+
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Retry"
+msgstr "Ponów"
+
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Retry picks up where it left off: {processed} / {total} chunks already embedded."
+msgstr "Ponowna próba zaczyna od miejsca przerwania: {processed} / {total} fragmentów jest już przetworzonych."
 
 #. What an invitation gives access to
 #: src/features/invitations/components/InvitationItem.tsx
@@ -878,10 +1121,6 @@ msgstr "Zapisywanie…"
 msgid "Search a model"
 msgstr "Szukaj modelu"
 
-#: src/features/agent-settings/components/ModelPicker.tsx
-msgid "Search a model…"
-msgstr "Szukaj modelu…"
-
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "Search across all documents"
 msgstr "Przeszukuj wszystkie dokumenty"
@@ -902,22 +1141,46 @@ msgstr "Szukaj agenta lub projektu…"
 msgid "Search by document tags"
 msgstr "Przeszukuj według tagów dokumentów"
 
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Search libraries..."
+msgstr "Szukaj bibliotek..."
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Search tags..."
+msgstr "Szukaj tagów..."
+
 #: src/features/agent-settings/components/CategoriesSettingsFields.tsx
 msgid "Select all"
 msgstr "Zaznacz wszystko"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Select document usage"
+msgstr "Wybierz sposób użycia dokumentów"
+
+#: src/features/agent-settings/components/EmbeddingModelField.tsx
+msgid "Select embedding model"
+msgstr "Wybierz model embeddingów"
+
+#: src/features/agent-settings/components/ModelPicker.tsx
+msgid "Select model"
+msgstr "Wybierz model"
 
 #: src/features/agent-settings/components/ModelOptionsFields.tsx
 msgid "Select thinking level"
 msgstr "Wybierz poziom rozumowania"
 
 #. A model that runs on a server of the operator
-#: src/features/agent-settings/components/ModelPicker.tsx
+#: src/features/agent-settings/components/ModelTagBadge.tsx
 msgid "Self-hosted"
 msgstr "Hostowany samodzielnie"
 
-#: src/features/agent-settings/components/ModelPicker.tsx
-msgid "Served outside the EU"
-msgstr "Obsługiwany poza UE"
+#: src/features/agent-settings/components/ModelTagBadge.tsx
+msgid "Self-hosted by {selfHostedBy}"
+msgstr "Hostowany przez {selfHostedBy}"
+
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+msgid "Set field name"
+msgstr "Ustaw nazwę pola"
 
 #. The button that opens the settings of the agent beside the playground
 #: src/features/agent-settings/components/AgentSettingsButton.tsx
@@ -992,6 +1255,10 @@ msgstr "Przejmuje rozmowę"
 msgid "Temperature"
 msgstr "Temperatura"
 
+#: src/features/agent-settings/components/ModelSettingsFields.tsx
+msgid "Temperature must be between 0.0 and 2.0"
+msgstr "Temperatura musi mieścić się w zakresie od 0.0 do 2.0"
+
 #. The role an invitation grants
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "tester"
@@ -1034,6 +1301,10 @@ msgstr "Aplikacja, osadzenie, publiczne API i agenci wywołujący tego agenta b�
 msgid "The assistant can surface resources from the selected libraries when a user's request matches a resource's title or description."
 msgstr "Asystent może pokazywać zasoby z wybranych bibliotek, gdy prośba użytkownika pasuje do tytułu lub opisu zasobu."
 
+#: src/features/agent-settings/components/SchemaChoicesEditor.tsx
+msgid "The assistant may only pick one of these values."
+msgstr "Asystent może wybrać tylko jedną z tych wartości."
+
 #: src/features/agent-settings/components/CategoriesSettingsFields.tsx
 msgid "The categories of this project could not load."
 msgstr "Nie udało się wczytać kategorii tego projektu."
@@ -1071,8 +1342,8 @@ msgid "The fields the agent extracts from each document."
 msgstr "Pola, które agent wyodrębnia z każdego dokumentu."
 
 #: src/features/agent-settings/components/GeneralSettingsFields.tsx
-msgid "The greeting holds {greetingLimit} characters at most."
-msgstr "Wiadomość powitalna może mieć maksymalnie {greetingLimit} znaków."
+msgid "The greeting holds {max} characters at most."
+msgstr "Wiadomość powitalna może mieć maksymalnie {max} znaków."
 
 #: src/features/history/components/AgentHistorySection.tsx
 msgid "The history could not load."
@@ -1091,12 +1362,20 @@ msgid "The MCP servers of this project could not load."
 msgstr "Nie udało się wczytać serwerów MCP tego projektu."
 
 #: src/features/agent-settings/components/EmbeddingModelField.tsx
-msgid "The model that finds the passages of the project's documents that match each question. A model appears once the project finished embedding its documents with it."
-msgstr "Model, który wyszukuje fragmenty dokumentów projektu pasujące do każdego pytania. Model pojawi się, gdy projekt zakończy tworzenie embeddingów swoich dokumentów za jego pomocą."
+msgid "The model that finds the passages of the project's documents that match each question."
+msgstr "Model, który wyszukuje fragmenty dokumentów projektu pasujące do każdego pytania."
+
+#: src/features/agent-settings/components/ModelSettingsFields.tsx
+msgid "The model that writes the agent's answers."
+msgstr "Model, który pisze odpowiedzi agenta."
 
 #: src/features/agent-settings/components/ModelSettingsFields.tsx
 msgid "The models of this project could not load."
 msgstr "Nie udało się wczytać modeli tego projektu."
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "The project's documents the agent searches to answer."
+msgstr "Dokumenty projektu, które agent przeszukuje, aby odpowiedzieć."
 
 #: src/features/agent-settings/components/AgentSettingsPanel.tsx
 msgid "The settings of this agent could not load."
@@ -1134,6 +1413,10 @@ msgstr "Nie udało się usunąć wersji. Spróbuj ponownie."
 msgid "These changes could not be saved. Try again."
 msgstr "Nie udało się zapisać tych zmian. Spróbuj ponownie."
 
+#: src/features/agent-settings/components/ToolsSettingsFields.tsx
+msgid "These instructions are too long."
+msgstr "Te instrukcje są zbyt długie."
+
 #: src/features/agent-versions/components/VersionChanges.tsx
 msgid "These two versions have identical settings."
 msgstr "Te dwie wersje mają identyczne ustawienia."
@@ -1154,10 +1437,6 @@ msgstr "Ten agent ma tylko jedną wersję ustawień, więc nie ma jeszcze czego 
 msgid "This change could not be saved"
 msgstr "Nie udało się zapisać tej zmiany"
 
-#: src/features/agent-settings/components/SchemaJsonEditor.tsx
-msgid "This is not a schema the agent can use yet: it is not saved until it is one."
-msgstr "To jeszcze nie jest schemat, którego agent może użyć: do tego czasu nie zostanie zapisany."
-
 #: src/features/agent-versions/components/SaveVersionForm.tsx
 msgid "This is the first saved version of the agent, so it goes in production."
 msgstr "To pierwsza zapisana wersja agenta, więc staje się wersją produkcyjną."
@@ -1165,6 +1444,10 @@ msgstr "To pierwsza zapisana wersja agenta, więc staje się wersją produkcyjn�
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 msgid "This is the newest version: the next draft starts from it. Save a newer version first."
 msgstr "To najnowsza wersja: od niej zaczyna się następna wersja robocza. Najpierw zapisz nowszą wersję."
+
+#: src/features/agent-settings/components/ModelSettingsFields.tsx
+msgid "This model is no longer available. Select a new model from the list."
+msgstr "Ten model nie jest już dostępny. Wybierz nowy model z listy."
 
 #: src/features/agent-settings/components/AgentNameField.tsx
 msgid "This name identifies the agent in the Studio and in the app. The agent does not know it: when asked for its name, it does not answer with this one. To give it a name, write it in the instructions."
@@ -1178,17 +1461,9 @@ msgstr "Nie udało się wczytać tej strony"
 msgid "This page does not exist, or you cannot open it."
 msgstr "Ta strona nie istnieje lub nie możesz jej otworzyć."
 
-#: src/features/agent-settings/components/SourcesSettingsFields.tsx
-msgid "This project has no resource library yet."
-msgstr "Ten projekt nie ma jeszcze biblioteki zasobów."
-
 #: src/features/agent-settings/components/CategoriesSettingsFields.tsx
 msgid "This project has no session category yet."
 msgstr "Ten projekt nie ma jeszcze kategorii sesji."
-
-#: src/features/agent-settings/components/ModelSettingsFields.tsx
-msgid "This project no longer offers this model. Pick another one."
-msgstr "Ten projekt nie oferuje już tego modelu. Wybierz inny."
 
 #: src/components/shared/SignInProblemPage.tsx
 msgid "This sign-in started too long ago, or another tab started a new one, and this tab can no longer complete it."
@@ -1197,10 +1472,6 @@ msgstr "To logowanie rozpoczęto zbyt dawno lub inna karta rozpoczęła nowe, wi
 #: src/features/conversation/components/PromptVariablesFields.tsx
 msgid "This variable has no default: give it a value."
 msgstr "Ta zmienna nie ma wartości domyślnej: podaj jej wartość."
-
-#: src/features/agent-settings/components/SourcesSettingsFields.tsx
-msgid "Tick one tag at least, or choose another way to search."
-msgstr "Zaznacz co najmniej jeden tag lub wybierz inny sposób wyszukiwania."
 
 #. What the arrow keys do in the list that switches agent
 #: src/features/agents/components/AgentCommandCenter.tsx
@@ -1248,12 +1519,21 @@ msgid "Try again to sign in. If this page comes back, close the other tabs of th
 msgstr "Spróbuj zalogować się ponownie. Jeśli ta strona wróci, zamknij inne karty aplikacji."
 
 #: src/features/agent-settings/components/SchemaFieldsEditor.tsx
-msgid "Two fields share a name: the fields are not saved until each has its own."
-msgstr "Dwa pola mają tę samą nazwę: pola nie zostaną zapisane, dopóki każde nie będzie miało własnej."
+msgid "Two fields share a name: only the first one is saved."
+msgstr "Dwa pola mają tę samą nazwę: zapisywane jest tylko pierwsze."
 
+#. The type of a field of a form: text, number, choice
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
-msgid "Type of {name}"
-msgstr "Typ pola {name}"
+msgid "Type"
+msgstr "Typ"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Unknown library"
+msgstr "Nieznana biblioteka"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Unknown Tag"
+msgstr "Nieznany tag"
 
 #: src/features/history/history-entries.ts
 msgid "Untitled document"
@@ -1329,9 +1609,17 @@ msgstr "Nazwa wersji"
 msgid "Visual editor"
 msgstr "Edytor wizualny"
 
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "When a document with this tag appears as a source in a chat conversation, it can be downloaded by the user."
+msgstr "Gdy dokument z tym tagiem pojawi się jako źródło w rozmowie na czacie, użytkownik może go pobrać."
+
 #: src/features/agents/components/NoAgentState.tsx
 msgid "When an agent is created in one of your projects, it appears here."
 msgstr "Gdy w jednym z Twoich projektów powstanie agent, pojawi się on tutaj."
+
+#: src/features/agent-settings/components/SchemaFieldsEditor.tsx
+msgid "When on, the assistant asks for each field in the order below. Turn off to let it choose the order."
+msgstr "Po włączeniu asystent pyta o pola w kolejności podanej niżej. Wyłącz, aby sam wybierał kolejność."
 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Widget on a website"
@@ -1349,6 +1637,10 @@ msgstr "Tak / Nie"
 #: src/features/history/components/HistoryList.tsx
 msgid "Yesterday"
 msgstr "Wczoraj"
+
+#: src/features/agent-settings/components/InstructionsField.tsx
+msgid "You compare the draft with v{revision}, the last saved version. Your changes go to the draft."
+msgstr "Porównujesz wersję roboczą z v{revision}, ostatnią zapisaną wersją. Twoje zmiany trafiają do wersji roboczej."
 
 #: src/features/invitations/api/mutations.ts
 msgid "You declined the invitation to {targetName}."

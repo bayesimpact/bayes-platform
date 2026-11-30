@@ -64,9 +64,7 @@ export function SchemaJsonEditor({ value, isDisabled, onChange }: SchemaJsonEdit
         </FieldDescription>
       ) : (
         <FieldError>
-          <Trans>
-            This is not a schema the agent can use yet: it is not saved until it is one.
-          </Trans>
+          <Trans>Output JSON schema must be a valid JSON object</Trans>
         </FieldError>
       )}
     </Field>

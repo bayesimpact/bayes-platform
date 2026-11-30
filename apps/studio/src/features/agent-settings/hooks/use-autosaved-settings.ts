@@ -1,9 +1,15 @@
 import type { AgentParamsDto } from "@bayes-platform/studio-contracts"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useQuery } from "@tanstack/react-query"
 import { useEffect, useEffectEvent, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { useUpdateDraftSettings } from "../api/mutations"
-import { type AgentSettingsFormValues, agentSettingsFormSchema, draftChangesOf } from "../schemas"
+import { agentModelsQueryOptions } from "../api/queries"
+import {
+  type AgentSettingsFormValues,
+  agentSettingsFormSchemaFor,
+  draftChangesOf,
+} from "../schemas"
 
 /** How long the person must pause before a change is saved. */
 const AUTOSAVE_DELAY_IN_MILLISECONDS = 700
@@ -23,8 +29,11 @@ export function useAutosavedSettings(
   initialValues: AgentSettingsFormValues,
   canEdit: boolean,
 ) {
+  // useQuery: the catalog adds one rule, the range of the temperature, once it is known; the
+  // form does not wait for it.
+  const { data: catalog } = useQuery(agentModelsQueryOptions(agent))
   const form = useForm({
-    resolver: zodResolver(agentSettingsFormSchema),
+    resolver: zodResolver(agentSettingsFormSchemaFor(catalog)),
     defaultValues: initialValues,
     mode: "onChange",
   })

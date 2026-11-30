@@ -140,14 +140,15 @@ describe("the settings of an agent, beside its playground", () => {
     const panel = await openSettings()
 
     await userEvent.click(await within(panel).findByRole("tab", { name: "Tools" }))
-    await userEvent.click(within(panel).getByRole("radio", { name: "Ask before saving" }))
+    await userEvent.click(within(panel).getByRole("button", { name: "Memory: Off" }))
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "Ask before saving" }))
     await userEvent.click(
-      within(panel).getByRole("checkbox", { name: "Suggest follow-up questions" }),
+      within(panel).getByRole("switch", { name: "Suggest follow-up questions" }),
     )
 
     expect(
-      await within(panel).findByRole("spinbutton", { name: "Maximum per answer" }),
-    ).toHaveValue(2)
+      await within(panel).findByRole("button", { name: "Maximum per answer: 2" }),
+    ).toBeInTheDocument()
     await waitFor(
       () =>
         expect(world.settingsUpdates).toEqual([
@@ -162,18 +163,16 @@ describe("the settings of an agent, beside its playground", () => {
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
     const panel = await openSettings()
-    await userEvent.click(await within(panel).findByRole("tab", { name: "Tools" }))
-    await userEvent.click(
-      within(panel).getByRole("checkbox", { name: "Suggest follow-up questions" }),
-    )
+    await userEvent.click(await within(panel).findByRole("tab", { name: "Model" }))
 
-    const max = await within(panel).findByRole("spinbutton", {
-      name: "Maximum per answer",
-    })
-    await userEvent.clear(max)
-    await userEvent.type(max, "9")
+    // The model takes a temperature from 0 to 2.
+    const temperature = await within(panel).findByRole("spinbutton", { name: "Temperature" })
+    await userEvent.clear(temperature)
+    await userEvent.type(temperature, "9")
 
-    expect(await within(panel).findByText("Give a number from 1 to 4.")).toBeInTheDocument()
+    expect(
+      await within(panel).findByText("Temperature must be between 0.0 and 2.0"),
+    ).toBeInTheDocument()
     expect(within(panel).getByRole("status")).toHaveTextContent("This change could not be saved")
   })
 
@@ -210,9 +209,9 @@ describe("the settings of an agent, beside its playground", () => {
     renderApp(agentUrlOf(world))
     const panel = await openSettings()
 
-    const plan = await within(panel).findByRole("textbox", { name: "plan" })
+    const plan = await within(panel).findByRole("textbox", { name: "{{ plan }}" })
     expect(plan).toHaveValue("Pro")
-    await userEvent.type(within(panel).getByRole("textbox", { name: "customer_name" }), "Ada")
+    await userEvent.type(within(panel).getByRole("textbox", { name: "{{ customer_name }}" }), "Ada")
 
     await waitFor(
       () =>

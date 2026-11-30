@@ -16,6 +16,8 @@ export type AgentSettingsPanelProps = {
   canEdit: boolean
   /** The feature flags of the agent's project, which open some tabs and some settings. */
   featureFlags: string[]
+  /** What the person may do on the agent's project. */
+  projectPermissions: string[]
   /** The other agents of the project, which the agent can call. */
   otherAgents: SubAgentCandidate[]
 }
@@ -30,6 +32,7 @@ export function AgentSettingsPanel({
   agentName,
   canEdit,
   featureFlags,
+  projectPermissions,
   otherAgents,
 }: AgentSettingsPanelProps) {
   const panel = useAgentSettingsPanel()
@@ -63,8 +66,11 @@ export function AgentSettingsPanel({
       agentType={agentType}
       agentName={agentName}
       version={edited}
+      // The versions come draft first, then the saved ones, newest first.
+      savedVersion={versions.data?.find((version) => !version.isDraft)}
       canEdit={canEdit}
       featureFlags={featureFlags}
+      projectPermissions={projectPermissions}
       otherAgents={otherAgents}
       onClose={panel.close}
     />

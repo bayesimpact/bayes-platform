@@ -4,13 +4,17 @@ import { z } from "zod"
 import { AGENT_PATH, PROJECT_PATH } from "../common/params.dto"
 import {
   agentMcpServerParamsSchema,
-  agentRevisionParamsSchema,
   agentModelsOutputSchema,
+  agentRevisionParamsSchema,
+  createDocumentTagInputSchema,
+  defaultEmbeddingModelInputSchema,
   documentTagOutputSchema,
   embedConfigOutputSchema,
+  enableEmbeddingModelInputSchema,
   mcpServerOutputSchema,
   projectCategoriesOutputSchema,
   projectEmbeddingModelOutputSchema,
+  projectEmbeddingModelParamsSchema,
   renameAgentInputSchema,
   replaceSubAgentsInputSchema,
   resourceLibraryOutputSchema,
@@ -59,6 +63,14 @@ export const StudioAgentSettingsRoutes = {
     params: projectParamsSchema,
     response: z.array(documentTagOutputSchema),
   }),
+  /** Creates a tag of the project's documents, which an agent's search can then be kept to. */
+  createDocumentTag: defineSchemaRoute({
+    method: "post",
+    path: `${PROJECT_PATH}/document-tags`,
+    params: projectParamsSchema,
+    body: createDocumentTagInputSchema,
+    response: documentTagOutputSchema,
+  }),
   getResourceLibraries: defineSchemaRoute({
     method: "get",
     path: `${PROJECT_PATH}/resource-libraries`,
@@ -70,6 +82,22 @@ export const StudioAgentSettingsRoutes = {
     path: `${PROJECT_PATH}/embedding-models`,
     params: projectParamsSchema,
     response: z.array(projectEmbeddingModelOutputSchema),
+  }),
+  /** Enables a model on the project and starts the embedding of its documents: `document.update`. */
+  enableEmbeddingModel: defineSchemaRoute({
+    method: "post",
+    path: `${PROJECT_PATH}/embedding-models`,
+    params: projectParamsSchema,
+    body: enableEmbeddingModelInputSchema,
+    response: projectEmbeddingModelOutputSchema,
+  }),
+  /** Makes a completed model the one new agents of the project search with. */
+  setDefaultEmbeddingModel: defineSchemaRoute({
+    method: "patch",
+    path: `${PROJECT_PATH}/embedding-models/:projectEmbeddingModelId`,
+    params: projectEmbeddingModelParamsSchema,
+    body: defaultEmbeddingModelInputSchema,
+    response: projectEmbeddingModelOutputSchema,
   }),
   /** The projects of an organization, read for the session categories of the agent's own. */
   getOrganizationProjects: defineSchemaRoute({

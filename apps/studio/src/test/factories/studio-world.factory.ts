@@ -12,6 +12,7 @@ import type {
   MyOrganizationOutputDto,
   MyProjectOutputDto,
   ProjectAgentOutputDto,
+  ProjectEmbeddingModelOutputDto,
   ResourceLibraryOutputDto,
   SubAgentInputDto,
   UpdateAgentSettingsInputDto,
@@ -25,6 +26,7 @@ import {
   PRIORITY_CALLS_FEATURE_FLAG,
   PROJECT_READ_PERMISSION,
   PROMPT_VARIABLES_FEATURE_FLAG,
+  projectEmbeddingModelOutputSchema,
   STUDIO_UI_READ_PERMISSION,
 } from "@bayes-platform/studio-contracts"
 import {
@@ -68,10 +70,7 @@ export type StudioWorld = {
   /** The resource libraries of every project. */
   resourceLibraries: ResourceLibraryOutputDto[]
   /** The embedding models of every project, with how far each one's embedding is. */
-  embeddingModels: {
-    modelName: string
-    status: "pending" | "processing" | "completed" | "failed"
-  }[]
+  embeddingModels: ProjectEmbeddingModelOutputDto[]
   /** The session categories of every project. */
   sessionCategories: { id: string; name: string }[]
   /** The MCP servers of every project. */
@@ -271,9 +270,13 @@ export function buildAgentSettingsWorld(): StudioWorld {
     documentTags,
     resourceLibraries,
     embeddingModels: [
-      { modelName: "embedding-small", status: "completed" },
-      { modelName: "embedding-large", status: "completed" },
-      { modelName: "embedding-next", status: "processing" },
+      buildEmbeddingModel({ modelName: "embedding-small", isDefault: true }),
+      buildEmbeddingModel({ modelName: "embedding-large" }),
+      buildEmbeddingModel({
+        modelName: "embedding-next",
+        status: "processing",
+        processedChunks: 40,
+      }),
     ],
     sessionCategories,
     mcpServers,
@@ -489,4 +492,20 @@ export function buildNoStudioAccessWorld(): StudioWorld {
     myInvitations: [],
     ...noSession(),
   }
+}
+
+/** An embedding model of a project: ready, with every chunk embedded, unless told otherwise. */
+export function buildEmbeddingModel(
+  overrides: Partial<ProjectEmbeddingModelOutputDto> = {},
+): ProjectEmbeddingModelOutputDto {
+  return projectEmbeddingModelOutputSchema.parse({
+    id: crypto.randomUUID(),
+    modelName: "embedding-small",
+    status: "completed",
+    totalChunks: 120,
+    processedChunks: 120,
+    error: null,
+    isDefault: false,
+    ...overrides,
+  })
 }
