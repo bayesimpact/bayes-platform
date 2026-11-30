@@ -1,6 +1,6 @@
+import { Badge } from "@bayes-platform/app-ui/components/badge"
 import type { ConversationRunRecordOutputDto } from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
-import { Badge } from "@/components/ui/badge"
 import { scoreOf } from "../score"
 
 export type RunRecordScoreProps = {

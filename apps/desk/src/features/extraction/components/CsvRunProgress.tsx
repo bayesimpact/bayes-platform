@@ -1,6 +1,6 @@
+import { Progress } from "@bayes-platform/app-ui/components/progress"
 import type { CsvExtractionRunDetailOutputDto } from "@bayes-platform/desk-contracts"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
-import { Progress } from "@/components/ui/progress"
 import { isCsvRunLive } from "../api/queries"
 
 export type CsvRunProgressProps = {

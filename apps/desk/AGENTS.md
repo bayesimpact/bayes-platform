@@ -2,7 +2,9 @@
 
 The Desk: where project members use the published agents of their projects. It follows the shared
 rules of [docs/frontend/conventions.md](../../docs/frontend/conventions.md), and
-[ADR 0031](../../docs/adr/0031-frontend-stack-for-agent-built-apps.md) keeps the reasons. This file
+[ADR 0031](../../docs/adr/0031-frontend-stack-for-agent-built-apps.md) keeps the reasons.
+[docs/frontend/shared-packages.md](../../docs/frontend/shared-packages.md) lists the packages
+it shares with the other apps, and their limits. This file
 holds what is specific to the Desk.
 
 ## The Desk at a glance
@@ -12,15 +14,21 @@ holds what is specific to the Desk.
   pages below it. `/app` is the home, and `/app/o/$organizationId` redirects to it.
 - Contracts: `@bayes-platform/desk-contracts` (`packages/desk-contracts`), one folder per area
   (`account`, `agent-sessions`, `agents`, `conversations`, `documents`, `extractions`,
-  `invitations`, `memories`, `organizations`, `projects`), with `common/` for the params every
-  route extends (`AgentParamsDto`, `ConversationParamsDto`), the route helper and the error body
-  it re-exports from `@bayes-platform/schema-route` (`packages/schema-route`), and a
-  `Desk{Area}Routes` object per area (`extractions` has two: documents and CSV files). It
+  `invitations`, `memories`, `organizations`, `projects`), with `common/` for the paths every
+  route starts with, the route helper and the error body it re-exports from
+  `@bayes-platform/schema-route` (`packages/schema-route`), and a `Desk{Area}Routes` object per
+  area (`extractions` has two: documents and CSV files). The chat's schemas and routes come
+  from `@bayes-platform/chat-contracts` (`packages/chat-contracts`), which it re-exports, as
+  Evaluation's contracts do: `DeskConversationsRoutes` adds them, under the `live` sessions, to
+  the creation and the deletion of a conversation, and `DeskDocumentsRoutes` is the documents'
+  routes under `desk/`. The params every route extends (`AgentParamsDto`,
+  `ConversationParamsDto`) come from it too. It
   describes the `desk/` routes the Desk calls and the fields it reads, and the API serves these
   routes with the same schemas.
 - Endpoints: the Desk calls only its own endpoints, under `desk/`, with one exception: a resource
   card links to a library file at `organizations/.../resource-libraries/.../resources/.../file`
-  (`src/lib/safe-url.ts`), outside `desk/` and the contracts, until a Desk route serves it.
+  (`toResourceUrl` of `@bayes-platform/frontend-lib`), outside `desk/` and the contracts, until a
+  Desk route serves it.
   `DeskModule` (`apps/api/src/domains/desk/`) serves the `desk/` routes with `@SchemaRoute`, and
   each one copies the endpoint the Desk called before, with the same permission on the same
   resource. A new or changed endpoint is contract first (`docs/frontend/conventions.md`,
@@ -31,13 +39,11 @@ holds what is specific to the Desk.
   `permissions` hold the session key of their type (`AGENT_SESSION_CREATE_PERMISSIONS`): the API
   also lists the agents a project evaluator only reads.
 - MCP Apps: a card runs in the sandbox of `@bayes-platform/mcp-app-host`
-  (`packages/mcp-app-host`), one of the two packages the Desk shares with `apps/web` and
-  `apps/web-embed` (ADR 0031, section 2.4). The other is the permission catalog,
-  `@bayes-platform/permissions`, which the Desk reads only through the constants its contracts
-  re-export (section 2.12). The Desk keeps what is its own: the `useMcpApp` hook and `McpAppCard`
-  in `features/conversation`, the placeholder, and the lookup of an app's HTML (`mcp-apps.ts`).
-- Sign-in: `@bayes-platform/sign-in` (`packages/sign-in`), which the Desk shares with Evaluation
-  (ADR 0031, section 2.4). Only `src/lib/auth/` imports it: `session.ts`, which the rest of the
+  (`packages/mcp-app-host`). The Desk keeps what is its own: the `useMcpApp` hook and `McpAppCard`
+  in `features/conversation` and the placeholder. The lookup of an app's HTML (`findMcpAppHtml`)
+  comes from `@bayes-platform/chat`.
+- Sign-in: `@bayes-platform/sign-in` (`packages/sign-in`). Only `src/lib/auth/` imports it:
+  `session.ts`, which the rest of the
   Desk reads, and `adopt-desk-session.ts`, the move of the session the Desk held on its own before
   every app shared one. The sign-in uses the install's client and comes back to
   `<origin>/app/auth/callback` (`<origin>/app/` after sign-out). Its session is the one every app
@@ -75,10 +81,10 @@ Run them from the repository root.
 |---|---|
 | `npm run dev -w @bayes-platform/desk` | Dev server on port 5177 at `/app/`, forwarding `/api` to the local API |
 | `npm run storybook -w @bayes-platform/desk` | Storybook on port 6009: the whole Desk on the MSW handlers, with no API and no sign-in, one story per state of its world |
-| `npm run check -w @bayes-platform/desk` | Typecheck, Biome, dependency-cruiser, knip, translation checks and Vitest |
+| `npm run check -w @bayes-platform/desk` | Typecheck, Biome, the component files check, dependency-cruiser, knip, translation checks and Vitest |
 | `npm run test -w @bayes-platform/desk` | Vitest alone; `npx vitest run <path>` in `apps/desk` runs one spec |
 | `npm run check:desk-parity -w @bayes-platform/eval` | Compares the Desk's chat with Evaluation's copy of it: run it after a change to the chat |
-| `npm run i18n:extract -w @bayes-platform/desk` | Writes every message to `src/locales/en.po` and to the catalog of each other language of `lingui.config.ts`, without line numbers, to translate in the same change |
+| `npm run i18n:extract -w @bayes-platform/desk` | Writes every message to `src/locales/en.po` and to the catalog of each other language of `lingui.config.ts`, and the texts of the shared packages to their own catalogs (`packages/app-ui/src/locales/`), without line numbers, to translate in the same change |
 | `npm run build -w @bayes-platform/desk` | The production build, in `apps/desk/dist` |
 | `npm run preview -w @bayes-platform/desk` | Serves that build on port 5178 at `/app/` |
 
@@ -105,7 +111,7 @@ the conventions as they stand. When a rule changes, its reference file changes i
 | A mutation and its cache refresh | `src/features/account/api/mutations.ts` |
 | A form | `src/features/account/components/EditNameDialog.tsx` |
 | A table, its columns and its skeleton | `src/features/extraction/components/CsvRecordsTable.tsx`, `csv-record-columns.tsx`, `CsvRecordsSkeleton.tsx` |
-| A stream | `src/features/conversation/api/stream-reply.ts` |
+| A stream | `packages/chat/src/api/stream-reply.ts`, which calls the client the app gives; a stream of another feature calls `apiStreamResponse` of `@/lib/api-client` directly |
 | A route's spec | `src/routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/csv-runs/$csvRunId.spec.tsx` |
 | An MSW handler and its factory | `src/test/msw/extraction-handlers.ts`, `src/test/factories/extractions.factory.ts` |
 | A story | `src/stories/Extraction.stories.tsx` |
@@ -128,29 +134,50 @@ the conventions as they stand. When a rule changes, its reference file changes i
   `hasSourcesTool`) `features/agents`, what an agent remembers `features/memory`, the envelope of
   invitations `features/invitations`, the terms and the name `features/account`. Each feature's
   route loaders sit in its `load-*.ts`.
-- The sidebar's colors, in `src/styles/global.css`: unlike the platform's other tokens, the
-  `--sidebar-*` ones derive from `--primary` (mixed in `oklab`, which keeps its hue), so the
-  sidebar takes each install's color from its `theme.css`.
-- Shared compositions, in `src/components/shared/`: `SidePanel` for every panel docked beside a
-  page (it makes the page behind inert where it covers it), `HeaderActions` for the actions of the
-  bar above it, `DataTable` for every table, `ExternalLink` for a link to a new tab,
+- The shadcn components, the design tokens and the stylesheet shadcn relies on come from
+  `@bayes-platform/app-ui` (`packages/app-ui`), which the Desk shares with Evaluation:
+  `src/styles/global.css` imports its `globals.css`, then holds the chat's tokens and
+  highlights, which Evaluation's parity check compares with its copy. `npx shadcn add`, run in
+  `apps/desk`, writes into the package. The sidebar takes each install's color from its
+  `theme.css` (`docs/frontend/conventions.md`, UI and styling).
+- `SidePanel` for every panel docked beside a page comes from `@bayes-platform/app-ui`
+  (`compositions/SidePanel`): it makes the page behind inert where it covers it, and folds the
+  sidebar when it opens or stretches so wide that the page, its previous sibling, keeps less than
+  480 px. `DeskShell` gives it the key of the width it saves, `desk.sidePanelWidth`.
+- `HeaderActions` for the actions of the bar above the page comes from `@bayes-platform/app-ui`
+  (`compositions/HeaderActions`): `DeskShell` gives it the element of the bar through
+  `HeaderActionsContext`.
+- Shared compositions, in `src/components/shared/`: `DataTable` for every table,
   `HighlightedCodeBlock` for code and JSON, `RunStateIcon` for where a run stands,
-  `NewReleaseBanner` for a new release. Shared hooks sit in `src/hooks/` (`useNow`,
-  `useMediaQuery`, `useAbortOnUnmount`, `useIsNewReleaseOut`, `useReloadWhenSafe`), and shared
-  logic in `src/lib/`: `polling.ts`, `not-found.ts`, `start-query.ts`, `agent-params.ts`,
-  `field-text.ts`, `file-size.ts`, `format-time.ts`, `run-state.ts`, `has-own-key.ts`,
-  `is-record.ts`, `app-update.ts`.
+  `NewReleaseBanner` for a new release. The compositions that know no feature (`SidePanel`,
+  `ResizeHandle`, `HeaderActions`, `CopyButton`, `RelativeTime`, `ExternalLink`) come from
+  `@bayes-platform/app-ui/compositions/<Name>`. Shared hooks sit in `src/hooks/` (`useAbortOnUnmount`,
+  `useIsNewReleaseOut`, `useReloadWhenSafe`), and shared logic in `src/lib/`: `not-found.ts`,
+  `agent-params.ts`, `field-text.ts`, `run-state.ts`, `is-record.ts`, `app-update.ts`. The hooks
+  and helpers the Desk shares with Evaluation come from `@bayes-platform/frontend-lib`
+  (`packages/frontend-lib`, whose `src/index.ts` lists them).
 - A conversation keys its messages by position: a message keeps its element when its id changes
   (the local id, then the server's), which the message scroller would read as a new message to
   scroll to.
-- Evaluation (`apps/eval`) holds a copy of the chat: `src/features/conversation/`, and `Markdown`,
-  `HighlightedCodeBlock` and `InlineCode` of `src/components/shared/`. The apps share no chat code,
-  so a change to one of these files goes to the copy too, in the same PR.
+- The chat's logic, hooks and calls to the API come from `@bayes-platform/chat`
+  (`packages/chat`). `src/features/conversation/chat.ts` creates the Desk's chat object with
+  `createChat`: its routes (conversation and documents), the functions of its API client, and what
+  the Desk refreshes when a tool runs (`onToolCalled`) and when a reply ends (`onReplySettled`).
+  `src/routes/_authenticated.tsx` gives it to `<ChatProvider>`, and `renderWithQueryClient` does
+  the same in the tests: a hook of the package throws outside a provider. A message keeps the
+  results of its tool calls, in which the Desk reads the facts its memory saved
+  (`savedMemoryIdsOf` of `features/memory`): the package knows no memory. The feature's `api/`
+  keeps `mutations.ts` for `useStartConversation`, which only the Desk has.
+- Evaluation (`apps/eval`) holds a copy of what is still in the Desk's
+  `src/features/conversation/`: its components and the hooks and helpers that show a text, and
+  `Markdown`, `HighlightedCodeBlock` and `InlineCode` of `src/components/shared/`. Its calls to the
+  API are not among them. A change to one of these files goes to the copy too, in the same PR.
   `npm run check:desk-parity -w @bayes-platform/eval` compares the two, and fails on any
   difference not recorded in `apps/eval/scripts/desk-parity.json`. That file holds a fingerprint
-  of each wanted difference, a file only the Desk has included (`ConversationMenu.tsx`): record
-  one with `-- --update`. `chat-parity.spec.tsx`, in both apps, renders one conversation to a
-  snapshot the check compares too. The Desk's `check` does not run it: CI's `eval-tests` job does.
+  of each wanted difference, a file only one app has included (`ConversationMenu.tsx`,
+  `api/mutations.ts`): record one with `-- --update`. `chat-parity.spec.tsx`, in both apps,
+  renders one conversation to a snapshot the check compares too. The Desk's `check` does not run
+  it: CI's `eval-tests` job does.
 - The API client: `src/lib/api-client.ts`, which creates the client of
   `@bayes-platform/api-client` (`packages/api-client`) on the app's session. The query client:
   `src/app/query-client.ts`, with the retry rule of that package (`shouldRetryQuery`).
@@ -165,7 +192,7 @@ the conventions as they stand. When a rule changes, its reference file changes i
   of `src/stories/desk-meta.tsx`. Each one sets its `desk` parameter with `desk()` (a world,
   handlers that win over it, a starting page), which `src/test/msw/story-api.ts` serves with ids
   that are the same on every load. A new state of the Desk is a new story in the file of its
-  folder; a component's own story gets the i18n and query providers from
+  folder; a component's own story gets the i18n and query providers, and the Desk's chat, from
   `src/stories/StoryProviders.tsx`.
   `src/stories/Desk.stories.spec.tsx` renders every story in the tests.
 

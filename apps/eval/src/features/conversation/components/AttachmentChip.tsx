@@ -1,11 +1,11 @@
+import { Button } from "@bayes-platform/app-ui/components/button"
+import type { ChatAttachment } from "@bayes-platform/chat"
+import { useOpenAttachment } from "@bayes-platform/chat"
 import type { ConversationParamsDto } from "@bayes-platform/eval-contracts"
+import { openBlankTab } from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { ExternalLinkIcon, FileIcon } from "lucide-react"
 import { toast } from "sonner"
-import { Button } from "@/components/ui/button"
-import { openBlankTab } from "@/lib/safe-url"
-import { useOpenAttachment } from "../api/mutations"
-import type { ChatAttachment } from "../chat-messages"
 
 export type AttachmentChipProps = {
   conversation: ConversationParamsDto

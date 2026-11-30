@@ -1,14 +1,23 @@
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { Popover, PopoverContent } from "@bayes-platform/app-ui/components/popover"
+import { Textarea } from "@bayes-platform/app-ui/components/textarea"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
+import {
+  type Annotation,
+  isSameRange,
+  type ReplyClick,
+  readQuotableSelection,
+  useSettledSelection,
+} from "@bayes-platform/chat"
+import {
+  clearQuoteHighlights,
+  isPointInRange,
+  showQuoteHighlights,
+} from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
 import { Trash2Icon } from "lucide-react"
 import { type KeyboardEvent, type ReactNode, useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Popover, PopoverContent } from "@/components/ui/popover"
-import { Textarea } from "@/components/ui/textarea"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { clearQuoteHighlights, isPointInRange, showQuoteHighlights } from "@/lib/quote-highlight"
-import { type Annotation, isSameRange, readQuotableSelection } from "../annotation"
-import { type ReplyClick, useSettledSelection } from "../hooks/use-settled-selection"
 import { AnnotationBadge } from "./AnnotationBadge"
 import { SelectionActions } from "./SelectionActions"
 

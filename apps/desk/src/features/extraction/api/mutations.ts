@@ -7,11 +7,10 @@ import {
   type ExecuteCsvExtractionRunInputDto,
   presignExtractionDocumentInputSchema,
 } from "@bayes-platform/desk-contracts"
+import { openInTab, putFileToSignedUrl } from "@bayes-platform/frontend-lib"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { invalidateAgentHistory } from "@/features/history"
 import { apiRequest } from "@/lib/api-client"
-import { openInTab } from "@/lib/safe-url"
-import { putFileToSignedUrl } from "@/lib/upload-file"
 import { extractionMimeTypeOf } from "../extraction-files"
 import { extractionKeys } from "./keys"
 import { csvRunQueryOptions } from "./queries"

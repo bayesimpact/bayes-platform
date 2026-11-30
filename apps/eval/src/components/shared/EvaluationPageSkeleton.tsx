@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton"
+import { Skeleton } from "@bayes-platform/app-ui/components/skeleton"
 import { PageContainer } from "./PageContainer"
 
 export type EvaluationPageSkeletonProps = {

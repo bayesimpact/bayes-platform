@@ -1,7 +1,7 @@
+import { temporaryUrlOutputSchema } from "@bayes-platform/chat-contracts"
 import { defineSchemaRoute } from "@bayes-platform/schema-route"
 import { z } from "zod"
 import { AGENT_PATH, agentParamsSchema } from "../common/params.dto"
-import { temporaryUrlOutputSchema } from "../documents/documents.dto"
 import {
   confirmExtractionDocumentInputSchema,
   createCsvExtractionRunInputSchema,

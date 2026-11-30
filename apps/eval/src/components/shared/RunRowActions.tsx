@@ -1,18 +1,18 @@
-import type { AgentParamsDto } from "@bayes-platform/eval-contracts"
-import { Trans, useLingui } from "@lingui/react/macro"
-import { Link } from "@tanstack/react-router"
-import { cn } from "cn"
-import { EllipsisIcon, Trash2Icon } from "lucide-react"
-import type { ReactNode } from "react"
-import { Button, buttonVariants } from "@/components/ui/button"
-import { ButtonGroup } from "@/components/ui/button-group"
+import { Button, buttonVariants } from "@bayes-platform/app-ui/components/button"
+import { ButtonGroup } from "@bayes-platform/app-ui/components/button-group"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { fullDateTimeOf } from "@/lib/format-time"
+} from "@bayes-platform/app-ui/components/dropdown-menu"
+import type { AgentParamsDto } from "@bayes-platform/eval-contracts"
+import { fullDateTimeOf } from "@bayes-platform/frontend-lib"
+import { Trans, useLingui } from "@lingui/react/macro"
+import { Link } from "@tanstack/react-router"
+import { cn } from "cn"
+import { EllipsisIcon, Trash2Icon } from "lucide-react"
+import type { ReactNode } from "react"
 
 export type RunRowActionsProps = {
   agentParams: AgentParamsDto

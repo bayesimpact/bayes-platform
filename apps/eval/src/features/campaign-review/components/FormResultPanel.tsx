@@ -1,7 +1,7 @@
+import { Badge } from "@bayes-platform/app-ui/components/badge"
 import type { ReviewerSessionOutputDto } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { PanelSection } from "@/components/shared/PanelSection"
-import { Badge } from "@/components/ui/badge"
 import { listFormResultFields } from "../form-result"
 
 export type FormResultPanelProps = {

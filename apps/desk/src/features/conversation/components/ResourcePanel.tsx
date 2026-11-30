@@ -1,9 +1,9 @@
+import { buttonVariants } from "@bayes-platform/app-ui/components/button"
+import { ExternalLink } from "@bayes-platform/app-ui/compositions/ExternalLink"
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
+import { type OpenedResource, youtubeEmbedUrlOf } from "@bayes-platform/chat"
 import { Trans } from "@lingui/react/macro"
 import { ExternalLinkIcon } from "lucide-react"
-import { ExternalLink } from "@/components/shared/ExternalLink"
-import { SidePanel } from "@/components/shared/SidePanel"
-import { buttonVariants } from "@/components/ui/button"
-import { type OpenedResource, youtubeEmbedUrlOf } from "../resource-media"
 
 export type ResourcePanelProps = {
   resource: OpenedResource

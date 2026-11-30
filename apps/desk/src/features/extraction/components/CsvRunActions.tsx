@@ -1,19 +1,19 @@
-import type {
-  AgentParamsDto,
-  CsvExtractionRunDetailOutputDto,
-} from "@bayes-platform/desk-contracts"
-import { Trans, useLingui } from "@lingui/react/macro"
-import { DownloadIcon, EllipsisIcon, RotateCcwIcon, Trash2Icon } from "lucide-react"
-import { toast } from "sonner"
-import { HeaderActions } from "@/components/shared/HeaderActions"
-import { Button } from "@/components/ui/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { openBlankTab } from "@/lib/safe-url"
+} from "@bayes-platform/app-ui/components/dropdown-menu"
+import { HeaderActions } from "@bayes-platform/app-ui/compositions/HeaderActions"
+import type {
+  AgentParamsDto,
+  CsvExtractionRunDetailOutputDto,
+} from "@bayes-platform/desk-contracts"
+import { openBlankTab } from "@bayes-platform/frontend-lib"
+import { Trans, useLingui } from "@lingui/react/macro"
+import { DownloadIcon, EllipsisIcon, RotateCcwIcon, Trash2Icon } from "lucide-react"
+import { toast } from "sonner"
 import {
   useCancelCsvExtraction,
   useOpenExtractionFile,

@@ -3,7 +3,9 @@
 Evaluation: where project members evaluate their agents (datasets, runs), manage review
 campaigns, and where the testers and reviewers of a campaign take part in it. It follows the shared rules of
 [docs/frontend/conventions.md](../../docs/frontend/conventions.md), and
-[ADR 0031](../../docs/adr/0031-frontend-stack-for-agent-built-apps.md) keeps the reasons. This
+[ADR 0031](../../docs/adr/0031-frontend-stack-for-agent-built-apps.md) keeps the reasons.
+[docs/frontend/shared-packages.md](../../docs/frontend/shared-packages.md) lists the packages
+it shares with the other apps, and their limits. This
 file holds what is specific to Evaluation. It uses the same library versions as the Desk.
 
 ## Evaluation at a glance
@@ -12,11 +14,15 @@ file holds what is specific to Evaluation. It uses the same library versions as 
   `basepath`), the path of the evaluation pages of apps/web, which this app replaces.
 - Contracts: `@bayes-platform/eval-contracts` (`packages/eval-contracts`), one folder per area,
   with an `Eval{Area}Routes` object per area. It describes the API routes the app calls and the
-  fields it reads. The API requires its CommonJS build and serves every route under `eval/`, in
+  fields it reads. The chat's schemas and routes come from `@bayes-platform/chat-contracts`
+  (`packages/chat-contracts`), which it re-exports, as the Desk's contracts do:
+  `EvalConversationsRoutes` is the conversation routes under the `review_campaign_tester`
+  sessions, and `EvalDocumentsRoutes` the documents' routes under `eval/`. The API requires its CommonJS build and serves every route under `eval/`, in
   `apps/api/src/domains/eval/`, with the same schemas. The app calls only `eval/` endpoints,
   with one exception: a resource card links to a library file at
-  `organizations/.../resource-libraries/.../resources/.../file` (`src/lib/safe-url.ts`), outside
-  `eval/` and the contracts, until an Evaluation route serves it.
+  `organizations/.../resource-libraries/.../resources/.../file` (`toResourceUrl` of
+  `@bayes-platform/frontend-lib`), outside `eval/` and the contracts, until an Evaluation route
+  serves it.
 - Sign-in: `@bayes-platform/sign-in` (`packages/sign-in`), which the app shares with the Desk
   (ADR 0031, section 2.4), wrapped by `src/lib/auth/session.ts`, the only file that imports it.
   The sign-in comes back to `<origin>/eval/auth/callback` (`<origin>/eval/` after sign-out). It shares one session with every app of the origin (apps/web, the Desk): the user
@@ -58,9 +64,9 @@ Run them from the repository root.
 |---|---|
 | `npm run dev -w @bayes-platform/eval` | Dev server on port 5179 at `/eval/`, forwarding `/api` to the local API |
 | `npm run storybook -w @bayes-platform/eval` | Storybook on port 6010: the whole app on the MSW handlers, with no API and no sign-in |
-| `npm run check -w @bayes-platform/eval` | Typecheck, Biome, dependency-cruiser, knip, translation checks and Vitest |
+| `npm run check -w @bayes-platform/eval` | Typecheck, Biome, the component files check, the parity check with the Desk's chat, dependency-cruiser, knip, translation checks and Vitest |
 | `npm run test -w @bayes-platform/eval` | Vitest alone |
-| `npm run i18n:extract -w @bayes-platform/eval` | Writes every message to `src/locales/en.po` and to the catalog of each other language of `lingui.config.ts`, without line numbers, to translate in the same change |
+| `npm run i18n:extract -w @bayes-platform/eval` | Writes every message to `src/locales/en.po` and to the catalog of each other language of `lingui.config.ts`, and the texts of the shared packages to their own catalogs (`packages/app-ui/src/locales/`), without line numbers, to translate in the same change |
 | `npm run build -w @bayes-platform/eval` | The production build, in `apps/eval/dist` |
 | `npm run preview -w @bayes-platform/eval` | Serves that build on port 5180 at `/eval/` |
 
@@ -124,21 +130,27 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   under `test/`. A tester's Sessions starts a session and lists theirs; a reviewer's lists the
   sessions to review.
 - The top bar of the page holds its way back and its actions: `PageHeader`'s `back` and `actions`
-  go there (`HeaderBack`, `HeaderActions`), so they stay in view as the page scrolls, and the
-  title stays in the page. At phone width, the back link keeps its arrow only and the actions go
+  go there (`HeaderBack`, and `HeaderActions` of `@bayes-platform/app-ui/compositions/HeaderActions`), so they
+  stay in view as the page scrolls, and the title stays in the page. `AppShell` gives the
+  element of the actions through the package's `HeaderActionsContext`, and the element of the
+  back link through `HeaderBackContext` (`components/shared/header-back-context.ts`), a context
+  of Evaluation's own. At phone width, the back link keeps its arrow only and the actions go
   in a menu (`HeaderActionsMenu`). A link styled as a button takes `cn(buttonVariants(...))`:
   without `cn`, the variant's border loses to the base's `border-transparent`.
 - A page in two parts is a `SplitPage` (`components/shared/`): the page on the left, a `SidePanel`
-  on the right, each scrolling alone, with a `SidePanelToggle` in the bar above the page.
-  `useSidePanel` shows the panel from the start where the window has room for it. Four pages use
-  it: a run of an evaluation with what it used, a campaign's setup with the preview of its forms (the `preview` search param), a session
-  with the reviewer's review, and a tester's conversation with the feedback that ends it
+  (`@bayes-platform/app-ui/compositions/SidePanel`, which `AppShell` gives the key of the width it
+  saves, `eval.sidePanelWidth`, through `SidePanelStorageKeyContext`) on the right, each scrolling
+  alone, with a `SidePanelToggle` in the bar above the page. `useSidePanel` shows the panel from
+  the start where the window has room for it. Four pages use it: a run of an evaluation with what
+  it used, a campaign's setup with the preview of its forms (the `preview` search param), a
+  session with the reviewer's review, and a tester's conversation with the feedback that ends it
   (`ConversationView`'s `sidePanel`). The blocks of a panel are `PanelSection`s.
 - The command center that switches agent (`AgentCommandCenterProvider` in `features/agents`,
   around every signed-in page): ⌘K, or Ctrl+K outside Apple systems, the button at the top of an
   agent's sidebar and the app's home open it. It lists every agent by project,
   with a search on the names of the agents, projects and organizations. A person with a single
-  agent gets none. It is shadcn's `Command` (`components/ui/command.tsx`) on `cmdk`, a library a
+  agent gets none. It is shadcn's `Command` (`command.tsx` of `packages/app-ui`, the shadcn
+  components the app shares with the Desk) on `cmdk`, a library a
   human chose for it: `cmdk` brings a few Radix primitives of its own, which the app's code does
   not import.
 - The home: `src/routes/_authenticated/index.tsx`, with no page of its own while the person has
@@ -177,7 +189,7 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   instructions for the judge, and all the records or the first ones. It creates the run, starts it,
   then opens its page. The Runs tab (`ConversationRunsSection`) lists the agent's runs of the dataset (a run
   of another agent of the project shows on that agent's pages), in one sub-tab per status that holds runs (`RUN_STATUS_ORDER`). Each run shows by its short id, which opens it, and how long ago it started, the
-  shared `RelativeTime`. A run's version opens the
+  shared `TimeAgo`. A run's version opens the
   history of the agent's versions on it, the shared `AgentVersionsSheet` without its choice, to
   compare it with the others. A run's page, `evaluations/$datasetId/runs/$runId`
   (`ConversationRunPage`), shows its figures and all its records, with what it used in a side panel of two tabs (`RunSettingsPanel`): Agent, with its
@@ -304,18 +316,24 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   shows how the answers spread, and a last one the sessions.
 - The conversation of a tester's session: `features/conversation`, the Desk's chat on the
   `review_campaign_tester` session routes, without the memory (the API gives a test session
-  none) and the history. It stays the Desk's: `npm run check:desk-parity` compares it, and the
+  none) and the history. The logic, the hooks and the calls to the API that hold no text a
+  screen shows and no memory come from `@bayes-platform/chat` (`packages/chat`), which the app
+  shares with the Desk. `src/features/conversation/chat.ts` creates the app's chat object with
+  `createChat`: its routes (conversation and documents), the functions of its API client, and what
+  the app refreshes when a tool runs and when a reply ends, the tester's sessions through
+  `src/lib/tester-session-keys.ts`. `src/routes/_authenticated.tsx` gives it to `<ChatProvider>`,
+  and `renderWithQueryClient` does the same in the tests. The feature has no `api/` folder. The
+  rest is a copy of the Desk's: the components, and the hooks and helpers that show a text
+  (`use-mcp-app`, `form-fields.ts`). `npm run check:desk-parity` compares it, and the
   Markdown it renders with, with the Desk's, and fails on any difference not recorded in
   `scripts/desk-parity.json` (record a wanted one with `-- --update`). `chat-parity.spec.tsx`,
   in both apps, renders one conversation to a snapshot that check compares too. The reviewer's
   transcript shows each reply's sources with the same `SourcesList`. Its
-  owner gives it the session's forms and loads them again when the agent fills one in.
+  owner gives it the session's forms.
 - MCP Apps: a card runs in the sandbox of `@bayes-platform/mcp-app-host`
-  (`packages/mcp-app-host`), one of the two packages the app shares with the Desk, `apps/web` and
-  `apps/web-embed` (ADR 0031, section 2.4). The other is the permission catalog,
-  `@bayes-platform/permissions`, which the app reads only through the constants its contracts
-  re-export (section 2.12). The chat keeps what is its own, as the Desk does: the
-  `useMcpApp` hook and `McpAppCard` in `features/conversation`, and the lookup of an app's HTML.
+  (`packages/mcp-app-host`). The chat keeps what is its own, as the Desk does: the
+  `useMcpApp` hook and `McpAppCard` in `features/conversation`. The lookup of an app's HTML
+  (`findMcpAppHtml`) comes from `@bayes-platform/chat`.
 - A rating, a comment and the answers to a campaign's questions go through one form,
   `components/shared/RatedFeedbackForm.tsx` (`lib/rated-feedback.ts`), for the tester's feedback
   and survey and the reviewer's review. The API checks the rating only: the form holds the
@@ -323,8 +341,15 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
 - A date in a table or under a title reads as how long ago it was, with the full date and time
   on hover: `TimeAgo` (`components/shared/`), which follows the clock by itself and words the time with
   `date-fns` (`timeAgoOf` in `lib/time-ago.ts`), a library a human chose for it. Each language of
-  `LOCALES` has its date-fns locale there, which the typecheck requires. The chat keeps the Desk's
-  `RelativeTime`, on `Intl`.
+  `LOCALES` has its date-fns locale there, which the typecheck requires. The chat uses `RelativeTime`
+  of `@bayes-platform/app-ui/compositions/RelativeTime`, on `Intl`.
+- The shadcn components, the design tokens and the stylesheet shadcn relies on come from
+  `@bayes-platform/app-ui` (`packages/app-ui`), which the app shares with the Desk:
+  `src/styles/global.css` imports its `globals.css`, then holds the chat's tokens and
+  highlights, which `check:desk-parity` compares with the Desk's. `npx shadcn add`, run in
+  `apps/eval`, writes into the package, whose own `check` lints it.
+- The hooks and helpers the app shares with the Desk come from `@bayes-platform/frontend-lib`
+  (`packages/frontend-lib`, whose `src/index.ts` lists them).
 - The API client: `src/lib/api-client.ts`, which creates the client of
   `@bayes-platform/api-client` (`packages/api-client`) on the app's session. The query client:
   `src/app/query-client.ts`, with the retry rule of that package (`shouldRetryQuery`).

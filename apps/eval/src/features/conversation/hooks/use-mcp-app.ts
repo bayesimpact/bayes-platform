@@ -1,8 +1,8 @@
+import type { ChatMcpApp } from "@bayes-platform/chat"
 import { type McpAppCsp, type McpAppMount, mountMcpApp } from "@bayes-platform/mcp-app-host"
 import { useLingui } from "@lingui/react/macro"
 import { type RefObject, useEffect, useEffectEvent, useRef, useState } from "react"
 import { appConfig } from "@/app/config"
-import type { ChatMcpApp } from "../chat-messages"
 
 /** How Evaluation names itself to an app, at the handshake. */
 const HOST_INFO = { name: "bayes-platform-eval", version: "1.0.0" }

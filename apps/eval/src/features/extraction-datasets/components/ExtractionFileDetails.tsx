@@ -1,10 +1,14 @@
+import { Button } from "@bayes-platform/app-ui/components/button"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@bayes-platform/app-ui/components/popover"
 import type { ExtractionDatasetFileOutputDto } from "@bayes-platform/eval-contracts"
+import { fileSizeOf, fullDateTimeOf } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { InfoIcon } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover"
-import { fileSizeOf } from "@/lib/file-size"
-import { fullDateTimeOf } from "@/lib/format-time"
 
 export type ExtractionFileDetailsProps = {
   file: ExtractionDatasetFileOutputDto

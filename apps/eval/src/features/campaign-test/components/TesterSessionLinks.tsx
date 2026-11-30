@@ -1,10 +1,10 @@
+import { SidebarMenuSub } from "@bayes-platform/app-ui/components/sidebar"
 import type { ReviewCampaignParamsDto } from "@bayes-platform/eval-contracts"
+import { shortDateTimeOf } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { SidebarSessionItem } from "@/components/shared/SidebarSessionItem"
-import { SidebarMenuSub } from "@/components/ui/sidebar"
-import { shortDateTimeOf } from "@/lib/format-time"
 import { testerSessionsQueryOptions } from "../api/queries"
 
 export type TesterSessionLinksProps = {

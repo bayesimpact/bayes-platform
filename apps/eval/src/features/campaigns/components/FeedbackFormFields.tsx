@@ -1,10 +1,10 @@
+import { Field, FieldLabel } from "@bayes-platform/app-ui/components/field"
+import { Textarea } from "@bayes-platform/app-ui/components/textarea"
 import type { ReviewCampaignQuestionDto } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import type { ReactNode } from "react"
 import { QuestionField } from "@/components/shared/QuestionField"
 import { StarRatingInput } from "@/components/shared/StarRatingInput"
-import { Field, FieldLabel } from "@/components/ui/field"
-import { Textarea } from "@/components/ui/textarea"
 
 const ignoreChange = () => {}
 

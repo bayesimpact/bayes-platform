@@ -1,5 +1,3 @@
-import type { ConversationParamsDto } from "@bayes-platform/eval-contracts"
-import { Plural } from "@lingui/react/macro"
 import {
   Trace,
   TraceCollapsible,
@@ -7,8 +5,10 @@ import {
   TraceCollapsibleTrigger,
   TraceLine,
   TraceTitle,
-} from "@/components/ui/trace"
-import type { ChatSource } from "../chat-messages"
+} from "@bayes-platform/app-ui/components/trace"
+import type { ChatSource } from "@bayes-platform/chat"
+import type { ConversationParamsDto } from "@bayes-platform/eval-contracts"
+import { Plural } from "@lingui/react/macro"
 import { SourceItem } from "./SourceItem"
 
 export type SourcesListProps = {

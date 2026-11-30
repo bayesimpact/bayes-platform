@@ -1,15 +1,15 @@
-import type {
-  CampaignContextOutputDto,
-  ReviewCampaignParamsDto,
-} from "@bayes-platform/eval-contracts"
-import { Trans } from "@lingui/react/macro"
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
+} from "@bayes-platform/app-ui/components/dialog"
+import type {
+  CampaignContextOutputDto,
+  ReviewCampaignParamsDto,
+} from "@bayes-platform/eval-contracts"
+import { Trans } from "@lingui/react/macro"
 import { SessionFeedbackForm } from "./SessionFeedbackForm"
 
 export type SessionFeedbackDialogProps = {

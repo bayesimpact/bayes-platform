@@ -1,9 +1,13 @@
+import {
+  type ChatResource,
+  type OpenedResource,
+  openedResourceOf,
+  resourceMediaOf,
+} from "@bayes-platform/chat"
+import { toResourceUrl } from "@bayes-platform/frontend-lib"
 import { cn } from "cn"
 import { ArrowUpRightIcon, PlayIcon } from "lucide-react"
 import { type MouseEvent, useState } from "react"
-import { toResourceUrl } from "@/lib/safe-url"
-import type { ChatResource } from "../chat-messages"
-import { type OpenedResource, openedResourceOf, resourceMediaOf } from "../resource-media"
 
 export type ResourceCardProps = {
   resource: ChatResource

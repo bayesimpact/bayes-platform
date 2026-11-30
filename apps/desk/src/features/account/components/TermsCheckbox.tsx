@@ -1,8 +1,8 @@
+import { Checkbox } from "@bayes-platform/app-ui/components/checkbox"
+import { ExternalLink } from "@bayes-platform/app-ui/compositions/ExternalLink"
 import type { TermsDocumentOutputDto } from "@bayes-platform/desk-contracts"
 import { Trans } from "@lingui/react/macro"
 import { useId } from "react"
-import { ExternalLink } from "@/components/shared/ExternalLink"
-import { Checkbox } from "@/components/ui/checkbox"
 
 export type TermsCheckboxProps = {
   label: string

@@ -6,9 +6,9 @@ import type {
   ExtractionRunDetailOutputDto,
 } from "@bayes-platform/desk-contracts"
 import { DeskCsvExtractionsRoutes, DeskExtractionsRoutes } from "@bayes-platform/desk-contracts"
+import { pollWhile } from "@bayes-platform/frontend-lib"
 import { keepPreviousData, queryOptions } from "@tanstack/react-query"
 import { ApiError, apiRequest } from "@/lib/api-client"
-import { pollWhile } from "@/lib/polling"
 import type { CsvRecordsPage } from "../schemas"
 import { extractionKeys } from "./keys"
 

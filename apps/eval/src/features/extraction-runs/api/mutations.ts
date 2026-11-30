@@ -4,9 +4,9 @@ import {
   type ExtractionRunInputDto,
   type ProjectParamsDto,
 } from "@bayes-platform/eval-contracts"
+import { openInTab } from "@bayes-platform/frontend-lib"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
-import { openInTab } from "@/lib/safe-url"
 import { extractionRunKeys } from "./keys"
 import { extractionRunQueryOptions } from "./queries"
 

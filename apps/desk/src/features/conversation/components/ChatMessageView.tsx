@@ -1,14 +1,16 @@
+import { Bubble, BubbleContent } from "@bayes-platform/app-ui/components/bubble"
+import { Message, MessageContent } from "@bayes-platform/app-ui/components/message"
+import { CopyButton } from "@bayes-platform/app-ui/compositions/CopyButton"
+import { RelativeTime } from "@bayes-platform/app-ui/compositions/RelativeTime"
+import type {
+  AppsHtml,
+  ChatMessage,
+  CitedPassages,
+  OpenedResource,
+  TaskChecks,
+} from "@bayes-platform/chat"
 import type { ConversationParamsDto } from "@bayes-platform/desk-contracts"
 import { useLingui } from "@lingui/react/macro"
-import { CopyButton } from "@/components/shared/CopyButton"
-import { RelativeTime } from "@/components/shared/RelativeTime"
-import { Bubble, BubbleContent } from "@/components/ui/bubble"
-import { Message, MessageContent } from "@/components/ui/message"
-import type { ChatMessage } from "../chat-messages"
-import type { CitedPassages } from "../hooks/use-cited-passages"
-import type { TaskChecks } from "../hooks/use-task-checks"
-import type { AppsHtml } from "../mcp-apps"
-import type { OpenedResource } from "../resource-media"
 import { AssistantMessageView } from "./AssistantMessageView"
 import { AttachmentChip } from "./AttachmentChip"
 import { MessageActions } from "./MessageActions"

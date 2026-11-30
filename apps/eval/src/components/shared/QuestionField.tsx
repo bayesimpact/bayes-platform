@@ -1,10 +1,10 @@
+import { Field, FieldError, FieldLabel } from "@bayes-platform/app-ui/components/field"
+import { Label } from "@bayes-platform/app-ui/components/label"
+import { RadioGroup, RadioGroupItem } from "@bayes-platform/app-ui/components/radio-group"
+import { Textarea } from "@bayes-platform/app-ui/components/textarea"
 import type { ReviewCampaignQuestionDto } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { useId } from "react"
-import { Field, FieldError, FieldLabel } from "@/components/ui/field"
-import { Label } from "@/components/ui/label"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Textarea } from "@/components/ui/textarea"
 import { StarRatingInput } from "./StarRatingInput"
 
 export type QuestionFieldProps = {

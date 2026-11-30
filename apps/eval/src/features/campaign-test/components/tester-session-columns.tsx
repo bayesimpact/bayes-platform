@@ -1,7 +1,10 @@
+import { Badge } from "@bayes-platform/app-ui/components/badge"
+import { Button, buttonVariants } from "@bayes-platform/app-ui/components/button"
 import type {
   ReviewCampaignParamsDto,
   TesterSessionOutputDto,
 } from "@bayes-platform/eval-contracts"
+import { fullDateTimeOf } from "@bayes-platform/frontend-lib"
 import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Link } from "@tanstack/react-router"
@@ -9,9 +12,6 @@ import { type ColumnDef, createColumnHelper } from "@tanstack/react-table"
 import { cn } from "cn"
 import { CheckCircle2Icon, CircleDashedIcon, Trash2Icon } from "lucide-react"
 import { TimeAgo } from "@/components/shared/TimeAgo"
-import { Badge } from "@/components/ui/badge"
-import { Button, buttonVariants } from "@/components/ui/button"
-import { fullDateTimeOf } from "@/lib/format-time"
 
 const columnHelper = createColumnHelper<TesterSessionOutputDto>()
 

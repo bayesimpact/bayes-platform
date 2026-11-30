@@ -1,8 +1,8 @@
 import type { ConversationDatasetParamsDto, ProjectParamsDto } from "@bayes-platform/eval-contracts"
+import { loaderStaleTime } from "@bayes-platform/frontend-lib"
 import type { QueryClient } from "@tanstack/react-query"
 import { notFound } from "@tanstack/react-router"
 import { orNotFound } from "@/lib/not-found"
-import { loaderStaleTime } from "@/lib/start-query"
 import {
   conversationDatasetRecordsQueryOptions,
   projectConversationDatasetsQueryOptions,

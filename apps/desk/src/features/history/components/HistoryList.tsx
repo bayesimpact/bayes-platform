@@ -1,13 +1,13 @@
-import { useLingui } from "@lingui/react/macro"
-import type { ReactNode } from "react"
 import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuItem,
-} from "@/components/ui/sidebar"
-import { RELATIVE_TIME_INTERVAL_IN_MILLISECONDS, useNow } from "@/hooks/use-now"
+} from "@bayes-platform/app-ui/components/sidebar"
+import { RELATIVE_TIME_INTERVAL_IN_MILLISECONDS, useNow } from "@bayes-platform/frontend-lib"
+import { useLingui } from "@lingui/react/macro"
+import type { ReactNode } from "react"
 import {
   entryTitleOf,
   groupByPeriod,

@@ -1,12 +1,4 @@
-import type { ConversationParamsDto } from "@bayes-platform/eval-contracts"
-import { MESSAGE_FEEDBACK_MAX_LENGTH } from "@bayes-platform/eval-contracts"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { Trans, useLingui } from "@lingui/react/macro"
-import { ThumbsDownIcon } from "lucide-react"
-import { useId, useState } from "react"
-import { Controller, useForm } from "react-hook-form"
-import { toast } from "sonner"
-import { Button } from "@/components/ui/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   Dialog,
   DialogClose,
@@ -16,12 +8,19 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Field, FieldError, FieldLabel } from "@/components/ui/field"
-import { Textarea } from "@/components/ui/textarea"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { useSendFeedback } from "../api/mutations"
-import { reportFormSchema } from "../schemas"
+} from "@bayes-platform/app-ui/components/dialog"
+import { Field, FieldError, FieldLabel } from "@bayes-platform/app-ui/components/field"
+import { Textarea } from "@bayes-platform/app-ui/components/textarea"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
+import { reportFormSchema, useSendFeedback } from "@bayes-platform/chat"
+import type { ConversationParamsDto } from "@bayes-platform/eval-contracts"
+import { MESSAGE_FEEDBACK_MAX_LENGTH } from "@bayes-platform/eval-contracts"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Trans, useLingui } from "@lingui/react/macro"
+import { ThumbsDownIcon } from "lucide-react"
+import { useId, useState } from "react"
+import { Controller, useForm } from "react-hook-form"
+import { toast } from "sonner"
 
 export type FeedbackDialogProps = {
   conversation: ConversationParamsDto

@@ -1,11 +1,11 @@
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
+import { useSendFeedback } from "@bayes-platform/chat"
 import type { ConversationParamsDto } from "@bayes-platform/desk-contracts"
 import { useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
 import { ThumbsUpIcon } from "lucide-react"
 import { toast } from "sonner"
-import { Button } from "@/components/ui/button"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { useSendFeedback } from "../api/mutations"
 
 export type GoodReplyButtonProps = {
   conversation: ConversationParamsDto

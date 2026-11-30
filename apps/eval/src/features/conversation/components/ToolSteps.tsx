@@ -1,8 +1,3 @@
-import { TOOL_NAMES, type ToolName } from "@bayes-platform/eval-contracts"
-import type { MessageDescriptor } from "@lingui/core"
-import { msg } from "@lingui/core/macro"
-import { Plural, Trans, useLingui } from "@lingui/react/macro"
-import { CheckIcon, SparklesIcon } from "lucide-react"
 import {
   Trace,
   TraceCollapsible,
@@ -11,8 +6,13 @@ import {
   TraceIcon,
   TraceLine,
   TraceTitle,
-} from "@/components/ui/trace"
-import { hasOwnKey } from "@/lib/has-own-key"
+} from "@bayes-platform/app-ui/components/trace"
+import { TOOL_NAMES, type ToolName } from "@bayes-platform/eval-contracts"
+import { hasOwnKey } from "@bayes-platform/frontend-lib"
+import type { MessageDescriptor } from "@lingui/core"
+import { msg } from "@lingui/core/macro"
+import { Plural, Trans, useLingui } from "@lingui/react/macro"
+import { CheckIcon, SparklesIcon } from "lucide-react"
 
 /** What a person reads while the agent uses a tool. The tools missing here read as a generic step. */
 const TOOL_LABELS = {

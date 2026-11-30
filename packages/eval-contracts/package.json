@@ -21,6 +21,7 @@
     "./src/**"
   ],
   "dependencies": {
+    "@bayes-platform/chat-contracts": "*",
     "@bayes-platform/permissions": "*",
     "@bayes-platform/schema-route": "*",
     "zod": "^4.4.3"

@@ -1,6 +1,6 @@
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import type { ConversationFormOutputDto } from "@bayes-platform/desk-contracts"
 import { Trans } from "@lingui/react/macro"
-import { SidePanel } from "@/components/shared/SidePanel"
 import { FormFields } from "./FormFields"
 
 export type FormsPanelProps = {

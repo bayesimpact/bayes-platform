@@ -1,10 +1,4 @@
-import type { ConversationParamsDto } from "@bayes-platform/desk-contracts"
-import { Trans } from "@lingui/react/macro"
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
-import { ArrowDownIcon, RotateCcwIcon } from "lucide-react"
-import { useId, useState } from "react"
-import { HeaderActions } from "@/components/shared/HeaderActions"
-import { Button } from "@/components/ui/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -12,17 +6,27 @@ import {
   MessageScrollerItem,
   MessageScrollerProvider,
   MessageScrollerViewport,
-} from "@/components/ui/message-scroller"
+} from "@bayes-platform/app-ui/components/message-scroller"
+import { HeaderActions } from "@bayes-platform/app-ui/compositions/HeaderActions"
+import {
+  ANNOTATION_LAYER_ATTRIBUTE,
+  findRetryableMessage,
+  isBeingWritten,
+  lastReplyFollowUpQuestions,
+  useChat,
+  useCitedPassages,
+  useConversationSend,
+  withAppMessage,
+} from "@bayes-platform/chat"
+import type { ConversationParamsDto } from "@bayes-platform/desk-contracts"
+import { useNow } from "@bayes-platform/frontend-lib"
+import { Trans } from "@lingui/react/macro"
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
+import { ArrowDownIcon, RotateCcwIcon } from "lucide-react"
+import { useId, useState } from "react"
 import { MemoryButton, MemoryPanel } from "@/features/memory"
-import { useNow } from "@/hooks/use-now"
-import { ANNOTATION_LAYER_ATTRIBUTE } from "../annotation"
-import { mcpAppsHtmlQueryOptions, messagesQueryOptions } from "../api/queries"
-import { findRetryableMessage, isBeingWritten, lastReplyFollowUpQuestions } from "../chat-messages"
-import { useCitedPassages } from "../hooks/use-cited-passages"
 import { useConversationForms } from "../hooks/use-conversation-forms"
 import { useConversationPanel } from "../hooks/use-conversation-panel"
-import { useConversationSend } from "../hooks/use-conversation-send"
-import { withAppMessage } from "../mcp-apps"
 import { ChatMessageView } from "./ChatMessageView"
 import { CitedPassageBadges } from "./CitedPassageBadges"
 import { Composer } from "./Composer"
@@ -51,7 +55,8 @@ export function ConversationView({
   agentName,
   hasSourcesTool,
 }: ConversationViewProps) {
-  const { data: messages } = useSuspenseQuery(messagesQueryOptions(conversation))
+  const chat = useChat()
+  const { data: messages } = useSuspenseQuery(chat.messagesQueryOptions(conversation))
   const sending = useConversationSend(conversation, messages)
   const now = useNow(CLOCK_INTERVAL_IN_MILLISECONDS, true)
   const isBusy = sending.isSending || messages.some((message) => isBeingWritten(message, now))
@@ -70,7 +75,7 @@ export function ConversationView({
   )
   // useQuery: optional data, read once a reply shows an MCP App, which must not hold it back.
   const mcpAppsHtml = useQuery({
-    ...mcpAppsHtmlQueryOptions(conversation),
+    ...chat.mcpAppsHtmlQueryOptions(conversation),
     enabled: hasSettledApps,
   })
   const appsHtml = { htmls: mcpAppsHtml.data ?? [], isPending: mcpAppsHtml.isPending }

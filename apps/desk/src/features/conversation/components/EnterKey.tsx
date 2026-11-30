@@ -1,6 +1,6 @@
+import { Kbd } from "@bayes-platform/app-ui/components/kbd"
 import { Trans } from "@lingui/react/macro"
 import { CornerDownLeftIcon } from "lucide-react"
-import { Kbd } from "@/components/ui/kbd"
 
 export type EnterKeyProps = {
   className?: string

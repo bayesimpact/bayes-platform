@@ -1,9 +1,8 @@
 import type { AgentParamsDto } from "@bayes-platform/desk-contracts"
 import { DeskAgentSessionsRoutes, DeskExtractionsRoutes } from "@bayes-platform/desk-contracts"
+import { pollWhile, startQuery } from "@bayes-platform/frontend-lib"
 import { type QueryClient, queryOptions } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
-import { pollWhile } from "@/lib/polling"
-import { startQuery } from "@/lib/start-query"
 import { type HistoryAgent, hasPendingCsvRun, hasPendingExtractionRun } from "../history-entries"
 import { historyKeys } from "./keys"
 

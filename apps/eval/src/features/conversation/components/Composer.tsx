@@ -1,11 +1,15 @@
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+} from "@bayes-platform/app-ui/components/input-group"
+import { KbdGroup } from "@bayes-platform/app-ui/components/kbd"
+import type { OutgoingMessage } from "@bayes-platform/chat"
 import { plural } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
 import { ArrowUpIcon, FileIcon, PaperclipIcon, XIcon } from "lucide-react"
 import { type ChangeEvent, type FormEvent, useId, useRef } from "react"
-import { InputGroup, InputGroupAddon, InputGroupButton } from "@/components/ui/input-group"
-import { KbdGroup } from "@/components/ui/kbd"
-import type { OutgoingMessage } from "../chat-messages"
 import { useAttachment } from "../hooks/use-attachment"
 import { useDictation } from "../hooks/use-dictation"
 import { DictationButton } from "./DictationButton"

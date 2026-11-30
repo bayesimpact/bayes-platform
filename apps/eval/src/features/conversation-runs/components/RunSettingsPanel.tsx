@@ -1,3 +1,5 @@
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@bayes-platform/app-ui/components/tabs"
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import type {
   AgentParamsDto,
   AgentTypeDto,
@@ -7,8 +9,6 @@ import { Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { RunAgentFacts } from "@/components/shared/RunAgentFacts"
 import { RunFact } from "@/components/shared/RunFact"
-import { SidePanel } from "@/components/shared/SidePanel"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { agentVersionsQueryOptions } from "@/features/agents"
 import { DOCUMENT_SEARCH_LABELS } from "@/lib/document-search-labels"
 import { temperatureOf, thinkingLevelLabelOf, thinkingLevelOf } from "../thinking-level"

@@ -1,8 +1,8 @@
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { RelativeTime } from "@bayes-platform/app-ui/compositions/RelativeTime"
 import type { InvitationOutputDto, InvitationTargetTypeDto } from "@bayes-platform/eval-contracts"
+import { hasOwnKey } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
-import { RelativeTime } from "@/components/shared/RelativeTime"
-import { Button } from "@/components/ui/button"
-import { hasOwnKey } from "@/lib/has-own-key"
 import type { InvitationAnswer } from "../api/mutations"
 
 export type InvitationItemProps = {

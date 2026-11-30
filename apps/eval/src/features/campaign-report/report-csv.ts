@@ -3,7 +3,7 @@ import type {
   CampaignReportOutputDto,
   CampaignReportSessionOutputDto,
 } from "@bayes-platform/eval-contracts"
-import { hasOwnKey } from "@/lib/has-own-key"
+import { hasOwnKey } from "@bayes-platform/frontend-lib"
 
 const SESSION_HEADER = [
   "sessionId",

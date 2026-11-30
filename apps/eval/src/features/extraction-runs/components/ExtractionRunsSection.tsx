@@ -1,8 +1,10 @@
+import { DropdownMenuItem } from "@bayes-platform/app-ui/components/dropdown-menu"
 import type {
   AgentParamsDto,
   ExtractionDatasetParamsDto,
   ExtractionRunOutputDto,
 } from "@bayes-platform/eval-contracts"
+import { openBlankTab } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { getCoreRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table"
@@ -12,10 +14,8 @@ import { DataTable } from "@/components/shared/DataTable"
 import { RunRowActions } from "@/components/shared/RunRowActions"
 import { RunsSection, type RunsTableSlot } from "@/components/shared/RunsSection"
 import { RunVersionButton } from "@/components/shared/RunVersionButton"
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { agentVersionsQueryOptions } from "@/features/agents"
 import { pickedAfterSelection, rowSelectionOf } from "@/lib/run-selection"
-import { openBlankTab } from "@/lib/safe-url"
 import { useDeleteExtractionRun, useOpenRunCsv } from "../api/mutations"
 import { projectExtractionRunsQueryOptions } from "../api/queries"
 import { extractionRunColumnsOf } from "./extraction-run-columns"

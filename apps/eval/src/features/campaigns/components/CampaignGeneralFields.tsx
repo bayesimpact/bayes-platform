@@ -1,10 +1,10 @@
+import { Field, FieldError, FieldLabel } from "@bayes-platform/app-ui/components/field"
+import { Input } from "@bayes-platform/app-ui/components/input"
+import { Textarea } from "@bayes-platform/app-ui/components/textarea"
 import type { AgentParamsDto } from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useId } from "react"
 import { Controller, type UseFormReturn } from "react-hook-form"
-import { Field, FieldError, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
 import type { CampaignFormValues } from "../schemas"
 import { AgentVersionField } from "./AgentVersionField"
 

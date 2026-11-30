@@ -1,4 +1,7 @@
 // Route helper and error body
+
+// The chat's schemas and routes, shared with the Desk
+export * from "@bayes-platform/chat-contracts"
 export * from "@bayes-platform/schema-route"
 // Account
 export * from "./account/account.dto"
@@ -10,10 +13,8 @@ export { EvalAgentsRoutes } from "./agents/agents.routes"
 // Common
 export * from "./common/params.dto"
 // Conversations
-export * from "./conversations/conversations.dto"
 export { EvalConversationsRoutes } from "./conversations/conversations.routes"
 // Documents
-export * from "./documents/documents.dto"
 export { EvalDocumentsRoutes } from "./documents/documents.routes"
 // Evaluations
 export * from "./evaluations/conversation-datasets.dto"

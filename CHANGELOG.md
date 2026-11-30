@@ -18,9 +18,13 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Changed
 
+- Agent creation: a new agent starts as a draft, and nothing uses it until someone publishes a version.
+- MCP: AI assistants create agents as drafts, with the default instructions of their type when they give none.
 - Models: superadmins choose in the backoffice which models each workspace offers, replacing the model feature flags.
 - Review campaign report: the campaign's managers read the free-text answers, and the CSV file holds every answer.
+- Desk side panels: a panel that opens or grows too wide for the page folds the sidebar.
 - (beta) Embedded chat: the message box takes one line when empty and grows with the text.
+- (beta) Embedded chat: links in a reply take the color of the widget.
 
 ### Fixed
 
@@ -28,6 +32,8 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - CSV extraction and extraction evaluations: a file's columns are those of its header line, whatever its first row holds.
 - (beta) Embedded chat: a reply with an interactive card no longer blanks the chat on an http page.
 - CSV extraction: a CSV file with no data row or no header line no longer shows "Page not found".
+- (beta) Agent orchestration: the default tool name of a sub-agent keeps each accented letter, without its accent.
+- (beta) Agent orchestration: the interactive card of a sub-agent that takes over is displayed in the conversation.
 
 ### Security
 

@@ -1,4 +1,13 @@
+import { Badge } from "@bayes-platform/app-ui/components/badge"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@bayes-platform/app-ui/components/dropdown-menu"
 import type { AgentParamsDto } from "@bayes-platform/eval-contracts"
+import { durationOf, fullDateTimeOf } from "@bayes-platform/frontend-lib"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
 import { useNavigate } from "@tanstack/react-router"
 import {
@@ -10,15 +19,6 @@ import {
 } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import { toast } from "sonner"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { durationOf, fullDateTimeOf } from "@/lib/format-time"
 import { isRunActive, type RunSummary } from "@/lib/run-status"
 import { shortIdOf } from "@/lib/short-id"
 import { BackLink } from "./BackLink"
