@@ -10,6 +10,7 @@ import { StackTraceLoggingExceptionFilter } from "./common/filters/stack-trace-l
 import { registerGracefulShutdown } from "./common/lifecycle/graceful-shutdown"
 import { getLogLevels, StructuredLogger } from "./common/logger/structured-logger"
 import { enableDbListeners } from "./common/sse/postgres-status-stream.service"
+import { getEmbedAppSettings, registerEmbedApp } from "./common/web-app/embed-app.middleware"
 import { registerWebApp } from "./common/web-app/web-app.middleware"
 import { configureGlobalPrefix } from "./config/api-prefix"
 import { buildCorsOptionsDelegate, parseFrontendUrls } from "./config/cors"
@@ -17,6 +18,7 @@ import { withOpenProtocolCors } from "./config/protocol-cors"
 import { getApiShutdownTimeoutMs } from "./config/shutdown-timeouts.config"
 import { StreamingLlmService } from "./domains/agents/shared/agent-session-messages/streaming/streaming-llm.service"
 import { BuiltInMcpServersService } from "./domains/mcp-servers/built-in/built-in-mcp-servers.service"
+import { AgentEmbedConfigsService } from "./domains/public-chat/agent-embed-configs/agent-embed-configs.service"
 
 const isProduction = process.env.NODE_ENV === "production"
 const logger = new Logger("Bootstrap")
@@ -36,6 +38,11 @@ async function bootstrap() {
   }
   // Private API under /api, public chat API at /public (see config/api-prefix).
   configureGlobalPrefix(app)
+  // Chat widget served on its own host from this process in the app-runtime image (no-op
+  // otherwise). Ahead of the web front, which would answer the widget's page with the Studio.
+  registerEmbedApp(app, getEmbedAppSettings(), (embedToken) =>
+    app.get(AgentEmbedConfigsService, { strict: false }).findByEmbedToken(embedToken),
+  )
   // Web front served at / from this process in the app-runtime image (no-op otherwise).
   registerWebApp(app)
   app.useBodyParser("json", { limit: "500kb" })

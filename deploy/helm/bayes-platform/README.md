@@ -4,11 +4,10 @@ This chart installs the full platform on a Kubernetes cluster:
 
 | Component | What it is | Image |
 |---|---|---|
-| api | NestJS API (`/api`, `/public`), and the web front it serves at `/` | `app` |
+| api | NestJS API (`/api`, `/public`), the web front it serves at `/`, and the chat widget it serves on the host of `urls.webEmbed` | `app` |
 | cpu-workers | async jobs (extraction, evaluations, maintenance jobs) | `cpu-workers` |
 | gpu-workers | document embeddings with Docling on one GPU (optional) | `gpu-workers` |
 | pdf-converter | PDF to page images for image-only LLMs (`s3` storage) | `pdf-converter` |
-| web-embed | the embeddable widget and its `launcher.js` | `web-embed` |
 | help | the help center | `help` |
 | postgresql | bundled Postgres with pgvector (optional) | `pgvector/pgvector` |
 | redis | bundled Redis for the job queues (optional) | `redis` |
@@ -53,7 +52,6 @@ docker build -f apps/api/Dockerfile --target app-runtime         -t $REGISTRY/ap
 docker build -f apps/api/Dockerfile --target cpu-workers-runtime -t $REGISTRY/cpu-workers:$TAG .
 docker build -f apps/api/Dockerfile --target gpu-workers-runtime -t $REGISTRY/gpu-workers:$TAG .
 docker build -f apps/pdf-converter/Dockerfile                    -t $REGISTRY/pdf-converter:$TAG .
-docker build -f apps/web-embed/Dockerfile                        -t $REGISTRY/web-embed:$TAG .
 docker build -f apps/help/Dockerfile                             -t $REGISTRY/help:$TAG .
 ```
 
@@ -61,7 +59,9 @@ Push them to your registry, then set `global.image.registry` and `global.image.t
 
 The GPU workers image is close to 10 GB (Torch with CUDA, Docling). Build it only if you enable `gpuWorkers`.
 
-The web front is inside the `app` image: the API serves it at `/` (its own routes live under `/api` and `/public`) and hands the browser its configuration (`window.__CONFIG__`) from the `WEB_*` environment variables, so the same image works for every install. `web-embed` and `help` are static sites served by nginx, configured the same way when their container starts.
+The web front is inside the `app` image: the API serves it at `/` (its own routes live under `/api` and `/public`) and hands the browser its configuration (`window.__CONFIG__`) from the `WEB_*` environment variables, so the same image works for every install. `help` is a static site served by nginx, configured the same way when its container starts.
+
+The chat widget is inside the `app` image too. The API serves it on the host of `urls.webEmbed`, and only there: its launcher (`/launcher.js`), the page the launcher frames on a partner's site (also the public page) and their assets. That host must differ from the hosts of `urls.web` and `urls.api`, so that a browser keeps the widget apart from the web front. The API builds the widget page for each embed token: it tells the browser which sites may frame it (the allowed sites of the agent's embed settings, as `frame-ancestors`) and refuses the page opened as a tab unless the agent's public page is on.
 
 ## Secrets
 
@@ -244,7 +244,7 @@ See `values.yaml`. Every key is documented in place. The main sections:
 | `postgresql`, `externalDatabase` | bundled or external database |
 | `redis`, `externalRedis` | bundled or external Redis |
 | `storage` | `local` volume or `s3` bucket |
-| `api`, `cpuWorkers`, `gpuWorkers`, `pdfConverter`, `webEmbed`, `help` | one block per component: replicas, resources, placement |
+| `api`, `cpuWorkers`, `gpuWorkers`, `pdfConverter`, `help` | one block per component: replicas, resources, placement |
 | `otelCollector`, `phoenix` | optional collector and Phoenix for the LLM traces (see "LLM traces") |
 | `migrations` | the migration Job |
 | `ingress` | class, annotations, cert-manager issuer, TLS |

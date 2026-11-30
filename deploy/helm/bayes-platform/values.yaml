@@ -417,17 +417,6 @@ web:
     logo: ""
     favicon: ""
 
-webEmbed:
-  enabled: true
-  image: web-embed
-  replicas: 1
-  resources:
-    requests:
-      cpu: 50m
-      memory: 64Mi
-    limits:
-      memory: 128Mi
-
 help:
   enabled: true
   image: help

@@ -248,6 +248,31 @@ COPY packages/typescript-config ./packages/typescript-config
 RUN cd apps/eval && npm run build
 
 #
+# 💬 Chat widget build (only used by the app-runtime target)
+#
+# Builds apps/web-embed: the widget page (dist/) and the launcher script partner pages load
+# (dist-launcher/). The API serves both on the widget's own host. No VITE_* value is baked in:
+# the widget reads the configuration the API injects into its page, and an empty VITE_API_URL
+# makes it call the API on its own host when none is injected.
+#
+FROM node:24.21.0-trixie-slim AS embed-build
+
+WORKDIR /app
+COPY package.json package-lock.json turbo.json ./
+COPY apps/web-embed ./apps/web-embed
+COPY packages ./packages
+
+RUN npm ci \
+    --workspace=@bayes-platform/web-embed \
+    --workspace=@bayes-platform/api-contracts \
+    --workspace=@bayes-platform/mcp-app-host \
+    --workspace=@bayes-platform/permissions \
+    --include-workspace-root
+
+ENV VITE_API_URL=""
+RUN npx turbo run build --filter=@bayes-platform/web-embed
+
+#
 # 🚀 Runtime Base (shared)
 #
 FROM node:24.21.0-trixie-slim AS runtime-base
@@ -306,6 +331,11 @@ COPY --from=desk-build /app/apps/desk/dist /app/apps/desk/dist
 ENV DESK_APP_DIST_DIR=/app/apps/desk/dist
 COPY --from=eval-build /app/apps/eval/dist /app/apps/eval/dist
 ENV EVAL_APP_DIST_DIR=/app/apps/eval/dist
+# The chat widget, served on its own host (WEB_AGENT_EMBED_URL): its page and assets, and the
+# launcher partner pages load as /launcher.js.
+COPY --from=embed-build /app/apps/web-embed/dist /app/apps/web-embed/dist
+COPY --from=embed-build /app/apps/web-embed/dist-launcher/launcher.iife.js /app/apps/web-embed/dist/launcher.js
+ENV EMBED_APP_DIST_DIR=/app/apps/web-embed/dist
 
 #
 # 🚀 CPU Workers Runtime (no Docling)

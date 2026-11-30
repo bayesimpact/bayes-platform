@@ -42,9 +42,14 @@ Both carry ingress.apiAnnotations (uploads, long answers).
   {{- $rules = append $rules (dict "name" (printf "%s-mcp-app-sandbox" $apiService) "component" "api" "host" $sandboxHost "paths" (list "/mcp-app-sandbox.html") "pathType" "Exact" "tlsSecret" $root.Values.ingress.mcpAppSandboxTlsSecret "service" $apiService "port" $root.Values.api.port "annotations" $root.Values.ingress.mcpAppSandboxAnnotations) }}
   {{- end }}
 {{- end }}
-{{- if .Values.webEmbed.enabled }}
-  {{- $s := include "bayes-platform.componentName" (dict "root" $root "component" "web-embed") }}
-  {{- $rules = append $rules (dict "name" $s "component" "web-embed" "host" (include "bayes-platform.host" .Values.urls.webEmbed) "paths" (list "/") "service" $s "port" 80 "annotations" dict) }}
+{{- /*
+The chat widget (urls.webEmbed): a host of its own, apart from the web front's, that reaches
+the API. On that host the API serves the launcher, the widget page and their assets, and never
+the web front. The widget page is served per embed token, with the sites allowed to frame it.
+*/}}
+{{- $embedHost := include "bayes-platform.host" .Values.urls.webEmbed }}
+{{- if and .Values.api.enabled .Values.urls.webEmbed (ne $embedHost $webHost) (ne $embedHost $apiHost) }}
+  {{- $rules = append $rules (dict "name" (printf "%s-web-embed" $apiService) "component" "api" "host" $embedHost "paths" (list "/") "service" $apiService "port" .Values.api.port "annotations" dict) }}
 {{- end }}
 {{- if .Values.help.enabled }}
   {{- $s := include "bayes-platform.componentName" (dict "root" $root "component" "help") }}
