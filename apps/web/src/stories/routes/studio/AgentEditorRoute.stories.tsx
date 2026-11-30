@@ -15,7 +15,10 @@ import {
   buildAgentVersions,
   buildAgentVersionsBackend,
 } from "@/stories/routes/studio/agent/agent-versions"
-import { buildMockAgentsService } from "@/stories/routes/studio/agent-editor"
+import {
+  buildAgentWithPromptVariables,
+  buildMockAgentsService,
+} from "@/stories/routes/studio/agent-editor"
 import {
   buildStudioData,
   type StudioStoryArgs,
@@ -32,7 +35,7 @@ import { resourceLibraryFactory } from "@/studio/features/resource-libraries/res
 import { StudioRoutes } from "@/studio/routes/helpers"
 import { studioRoutes } from "@/studio/routes/StudioRoutes"
 
-export type StoryArgs = StudioStoryArgs & {
+type StoryArgs = StudioStoryArgs & {
   withSubAgents?: boolean
   /** Unpublished draft revision — drives whether the header's publish button is enabled. */
   withDraft?: boolean
@@ -65,8 +68,12 @@ function buildMockProjectEmbeddingModelsService(
     },
   }
 }
+/**
+ * The agent editor as it opens, on its General section: one story per state of the agent. The
+ * other sections have a story file each, in a folder beside this one, and reuse this meta.
+ */
 const meta = {
-  title: "routes/studio/project/agent/edit",
+  title: "routes/studio/project/agent/edit/general",
   parameters: { layout: "fullscreen" },
   argTypes: {
     ...studioStoryArgTypes,
@@ -257,20 +264,61 @@ export const ConversationAgent: Story = {
  * The managers keep version 1 in production while versions 2 and 3 are saved: the editor works on
  * the newest one, and the header says plainly that another version is live.
  */
-export const ConversationAgentOlderVersionInProduction: Story = {
+export const OlderVersionInProduction: Story = {
   args: { withDraft: false, productionRevision: 1 },
   decorators: ConversationAgent.decorators,
 }
 
 /** A fresh copy of an agent opens here: its settings are a draft that was never published. */
-export const ConversationAgentUnpublishedCopy: Story = {
+export const UnpublishedCopy: Story = {
   args: { unpublished: true, withSubAgents: true },
   decorators: ConversationAgent.decorators,
 }
 
-export const ConversationAgentOnDeprecatedModel: Story = {
+export const OnDeprecatedModel: Story = {
   args: { withDeprecatedModel: true },
   decorators: ConversationAgent.decorators,
+}
+
+/**
+ * The General section with the prompt-variables part: the agent's instructions (edited right
+ * above it) declare `{{topic}}` and the settings hold a default for it, so the part renders
+ * with that default filled in.
+ */
+export const WithPromptVariables: Story = {
+  args: {
+    featureFlags: ["agent-prompt-variables"],
+    withAgents: true,
+  },
+  decorators: [
+    buildDecorator<StoryArgs>((args) => {
+      const { baseSeeds, agents, project } = buildStudioData({ ...args, withAgents: true })
+      const [firstAgent] = agents
+      if (!firstAgent) {
+        throw new Error("Prompt variables route story requires an agent")
+      }
+      const { agent, agentSettings } = buildAgentWithPromptVariables({
+        project,
+        agentId: firstAgent.id,
+      })
+
+      return {
+        state: mergeSeeds(
+          baseSeeds,
+          seed.agents([agent], { currentId: agent.id }),
+          seed.studio.agentHistory({ agentId: agent.id, versions: [agentSettings] }),
+          seed.conversationAgentSessions({ [agent.id]: [] }),
+          seed.studio.documentTags([]),
+          seed.studio.mcpServers([]),
+        ),
+        services: {
+          agents: buildMockAgentsService(() => [agent]),
+          agentSettings: buildAgentVersionsBackend({ agent, versions: [agentSettings] })
+            .agentSettings,
+        },
+      }
+    }),
+  ],
 }
 
 /**
