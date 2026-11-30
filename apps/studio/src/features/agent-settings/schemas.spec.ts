@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest"
+import { buildAgentVersion } from "@/test/factories/agents.factory"
+import { draftChangesOf, formValuesOf } from "./schemas"
+
+const saved = formValuesOf(
+  buildAgentVersion({
+    instructions: "You help {{customer_name}}, on the {{plan}} plan.",
+    greetingMessage: "Hello!",
+    variables: { plan: "Pro" },
+  }),
+)
+
+describe("draftChangesOf", () => {
+  it("sends nothing while no field differs from what was saved", () => {
+    expect(draftChangesOf(saved, saved)).toEqual({})
+  })
+
+  it("sends the settings that changed, and no other", () => {
+    expect(
+      draftChangesOf(
+        { ...saved, instructions: "You help {{customer_name}}.", memoryMode: "ask" },
+        saved,
+      ),
+    ).toEqual({ instructions: "You help {{customer_name}}.", memoryMode: "ask", variables: null })
+  })
+
+  it("takes a blank greeting and blank guidance away", () => {
+    const before = { ...saved, followUpSuggestionsInstructions: "Stay short." }
+    expect(
+      draftChangesOf(
+        { ...before, greetingMessage: " ", followUpSuggestionsInstructions: "" },
+        before,
+      ),
+    ).toEqual({ greetingMessage: null, followUpSuggestionsInstructions: null })
+  })
+
+  it("sends the defaults of the declared variables only, the blank ones left out", () => {
+    expect(
+      draftChangesOf(
+        { ...saved, variables: { plan: "Team", customer_name: " ", gone: "old" } },
+        saved,
+      ),
+    ).toEqual({ variables: { plan: "Team" } })
+  })
+})

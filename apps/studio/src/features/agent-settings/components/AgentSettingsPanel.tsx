@@ -1,0 +1,72 @@
+import { Skeleton } from "@bayes-platform/app-ui/components/skeleton"
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
+import type { AgentParamsDto, AgentTypeDto } from "@bayes-platform/studio-contracts"
+import { Trans } from "@lingui/react/macro"
+import { useQuery } from "@tanstack/react-query"
+import { agentVersionsQueryOptions } from "@/features/conversation"
+import { useAgentSettingsPanel } from "../agent-settings-panel-context"
+import type { SubAgentCandidate } from "../sub-agents"
+import { AgentSettingsForm } from "./AgentSettingsForm"
+
+export type AgentSettingsPanelProps = {
+  agent: AgentParamsDto
+  agentType: AgentTypeDto
+  agentName: string
+  /** Whether the person may change the agent's settings. */
+  canEdit: boolean
+  /** The feature flags of the agent's project, which open some tabs and some settings. */
+  featureFlags: string[]
+  /** The other agents of the project, which the agent can call. */
+  otherAgents: SubAgentCandidate[]
+}
+
+/**
+ * The panel of the agent's settings beside the playground, while the person keeps it open. It
+ * edits the draft, or starts one from the newest saved version: the versions come draft first.
+ */
+export function AgentSettingsPanel({
+  agent,
+  agentType,
+  agentName,
+  canEdit,
+  featureFlags,
+  otherAgents,
+}: AgentSettingsPanelProps) {
+  const panel = useAgentSettingsPanel()
+  // useQuery: the panel shows beside a page that must not wait for it, with its own skeleton and
+  // its own failure.
+  const versions = useQuery({ ...agentVersionsQueryOptions(agent), enabled: panel.isOpen })
+  if (!panel.isOpen) return null
+  const [edited] = versions.data ?? []
+  if (!edited) {
+    return (
+      <SidePanel title={<Trans>Agent Settings</Trans>} onClose={panel.close}>
+        {versions.isPending ? (
+          <div aria-busy="true" className="flex flex-col gap-3">
+            <Skeleton className="h-8 w-40" />
+            <Skeleton className="h-48 w-full" />
+            <Skeleton className="h-20 w-full" />
+          </div>
+        ) : (
+          <p role="alert" className="text-sm text-muted-foreground">
+            <Trans>The settings of this agent could not load.</Trans>
+          </p>
+        )}
+      </SidePanel>
+    )
+  }
+  return (
+    <AgentSettingsForm
+      // Another agent's settings start a form of their own.
+      key={agent.agentId}
+      agent={agent}
+      agentType={agentType}
+      agentName={agentName}
+      version={edited}
+      canEdit={canEdit}
+      featureFlags={featureFlags}
+      otherAgents={otherAgents}
+      onClose={panel.close}
+    />
+  )
+}

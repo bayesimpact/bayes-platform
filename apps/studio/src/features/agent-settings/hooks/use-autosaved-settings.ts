@@ -1,0 +1,67 @@
+import type { AgentParamsDto } from "@bayes-platform/studio-contracts"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useEffect, useEffectEvent, useState } from "react"
+import { useForm, useWatch } from "react-hook-form"
+import { useUpdateDraftSettings } from "../api/mutations"
+import { type AgentSettingsFormValues, agentSettingsFormSchema, draftChangesOf } from "../schemas"
+
+/** How long the person must pause before a change is saved. */
+const AUTOSAVE_DELAY_IN_MILLISECONDS = 700
+
+/**
+ * Where the panel stands with its changes: the draft holds them all, a save is on its way, or
+ * they cannot be saved as they are (a value the rules refuse, a request that failed).
+ */
+export type SaveState = "saved" | "saving" | "unsaved"
+
+/**
+ * The form of the agent's settings, which saves itself to the draft as the person edits: after a
+ * short pause, one save at a time, with only the settings that changed since the last save.
+ */
+export function useAutosavedSettings(
+  agent: AgentParamsDto,
+  initialValues: AgentSettingsFormValues,
+  canEdit: boolean,
+) {
+  const form = useForm({
+    resolver: zodResolver(agentSettingsFormSchema),
+    defaultValues: initialValues,
+    mode: "onChange",
+  })
+  const update = useUpdateDraftSettings(agent)
+  // What the draft holds: the form is compared with it, never with its own dirty state, which a
+  // save does not reset.
+  const [saved, setSaved] = useState(initialValues)
+  // The values a save just failed on: they wait for a change before another try.
+  const [failedValues, setFailedValues] = useState<string | null>(null)
+  const current = JSON.stringify(useWatch({ control: form.control }))
+  const isChanged = current !== JSON.stringify(saved)
+  const hasFailed = current === failedValues
+  // The values a save waits for, or `null` while none does: each new change starts the pause again.
+  const waitingValues = canEdit && isChanged && !hasFailed && !update.isPending ? current : null
+
+  const save = useEffectEvent(() => {
+    void form.handleSubmit((values) => {
+      const changes = draftChangesOf(values, saved)
+      if (Object.keys(changes).length === 0) return setSaved(values)
+      update.mutate(changes, {
+        onSuccess: () => setSaved(values),
+        onError: () => setFailedValues(JSON.stringify(values)),
+      })
+    })()
+  })
+
+  // The pause before a save is a timer, which an effect arms and each new change starts again.
+  useEffect(() => {
+    if (waitingValues === null) return
+    const timer = setTimeout(save, AUTOSAVE_DELAY_IN_MILLISECONDS)
+    return () => clearTimeout(timer)
+  }, [waitingValues])
+
+  const state: SaveState = !isChanged
+    ? "saved"
+    : hasFailed || !form.formState.isValid
+      ? "unsaved"
+      : "saving"
+  return { form, state }
+}

@@ -1,0 +1,310 @@
+import { z } from "zod"
+
+/** The longest greeting an agent can send. */
+export const GREETING_MESSAGE_MAX_LENGTH = 2000
+/** The most follow-up questions an agent may suggest after one answer. */
+export const FOLLOW_UP_SUGGESTIONS_MAX = 4
+/** The longest guidance on the follow-up questions. */
+export const FOLLOW_UP_SUGGESTIONS_INSTRUCTIONS_MAX_LENGTH = 2000
+
+/**
+ * Whether the agent remembers facts about the person from one conversation to the next: never,
+ * after asking, or by itself.
+ */
+export const agentMemoryModeSchema = z.enum(["off", "ask", "auto"])
+
+export type AgentMemoryModeDto = z.output<typeof agentMemoryModeSchema>
+
+/** Which documents of its project an agent searches: all of them, none, or those of some tags. */
+export const documentsRagModeSchema = z.enum(["all", "none", "tags"])
+
+export type DocumentsRagModeDto = z.output<typeof documentsRagModeSchema>
+
+/** The types a field of an agent's form or output can take. */
+export const outputFieldTypeSchema = z.enum(["string", "number", "boolean", "object", "array"])
+
+export type OutputFieldTypeDto = z.output<typeof outputFieldTypeSchema>
+
+/**
+ * A field of the form an agent fills, or of what an extraction agent returns: the subset of JSON
+ * Schema the providers' structured output reads. `items` describes the elements of an array.
+ */
+export const outputJsonSchemaPropertySchema = z.object({
+  type: outputFieldTypeSchema,
+  description: z.string().optional(),
+  enum: z.array(z.string()).min(1).optional(),
+  minimum: z.number().optional(),
+  maximum: z.number().optional(),
+  get items() {
+    return outputJsonSchemaPropertySchema.optional()
+  },
+})
+
+export type OutputJsonSchemaPropertyDto = z.output<typeof outputJsonSchemaPropertySchema>
+
+/**
+ * The form an agent fills (its fillForm tool) or the output of an extraction agent, with the
+ * rules the API checks it with: the required and the ordered fields are fields of the schema.
+ */
+export const outputJsonSchemaSchema = z
+  .object({
+    type: z.literal("object"),
+    required: z.array(z.string()).optional(),
+    properties: z.record(z.string(), outputJsonSchemaPropertySchema),
+    /** The order of the questions: a map keeps none once stored. */
+    propertyOrdering: z.array(z.string()).optional(),
+  })
+  .refine(
+    (schema) => (schema.required ?? []).every((key) => Object.hasOwn(schema.properties, key)),
+    "All required keys must be defined in properties",
+  )
+  .refine(
+    (schema) =>
+      (schema.propertyOrdering ?? []).every((key) => Object.hasOwn(schema.properties, key)),
+    "All propertyOrdering keys must be defined in properties",
+  )
+
+export type OutputJsonSchemaDto = z.output<typeof outputJsonSchemaSchema>
+
+/**
+ * The settings of an agent the app edits, with the rules the API checks them with
+ * (`agentSettingsValidationSchema` of `packages/api-contracts`).
+ */
+export const agentSettingsFieldsSchema = z.strictObject({
+  instructions: z.string(),
+  /** `null` takes the greeting away. */
+  greetingMessage: z.string().max(GREETING_MESSAGE_MAX_LENGTH).nullable(),
+  /** The defaults of the `{{variables}}` the instructions declare. `null` clears them. */
+  variables: z.record(z.string(), z.string()).nullable(),
+  memoryMode: agentMemoryModeSchema,
+  /** The model the agent runs: a model of the platform, or the one an added model runs on. */
+  model: z.string(),
+  /** Set when the agent runs a model its workspace added; `model` is then that model's type. */
+  customModelId: z.uuid().nullable(),
+  /** The options of the model, such as its temperature, as its options schema describes them. */
+  providerOptions: z.record(z.string(), z.unknown()),
+  /** Whether the agent's calls take the priority tier of a provider that has one. */
+  priorityCallsEnabled: z.boolean(),
+  /** The embedding model the agent searches its project's documents with. */
+  embeddingModel: z.string(),
+  documentsRagMode: documentsRagModeSchema,
+  /** The tags whose documents the agent searches, in the `tags` mode. */
+  documentTagIds: z.array(z.string()),
+  /** The resource libraries the agent can point to. */
+  resourceLibraryIds: z.array(z.uuid()),
+  /** Whether a conversation agent fills a form during the conversation. */
+  fillFormEnabled: z.boolean(),
+  /** The form the fillForm tool fills, or what an extraction agent returns. */
+  outputJsonSchema: outputJsonSchemaSchema.optional(),
+  /** The categories of the project the agent's conversations are sorted in. */
+  projectAgentSessionCategoryIds: z.array(z.uuid()),
+  followUpSuggestionsEnabled: z.boolean(),
+  followUpSuggestionsInstructions: z
+    .string()
+    .trim()
+    .max(FOLLOW_UP_SUGGESTIONS_INSTRUCTIONS_MAX_LENGTH)
+    .nullable(),
+  followUpSuggestionsMax: z.number().int().min(1).max(FOLLOW_UP_SUGGESTIONS_MAX),
+})
+
+/**
+ * A change to an agent's draft: any subset of its settings. The API writes it to the draft, which
+ * it creates from the newest saved version when the agent has none.
+ */
+export const updateAgentSettingsInputSchema = agentSettingsFieldsSchema.partial().extend({
+  /** The tags that join `documentTagIds`, and those that leave it: the API asks for both. */
+  tagsToAdd: z.array(z.string()).optional(),
+  tagsToRemove: z.array(z.string()).optional(),
+})
+
+export type UpdateAgentSettingsInputDto = z.input<typeof updateAgentSettingsInputSchema>
+
+export const updateAgentSettingsOutputSchema = z.object({ success: z.boolean() })
+
+/** The feature flag of a project whose agents may call their model on the priority tier. */
+export const PRIORITY_CALLS_FEATURE_FLAG = "llm-priority-calls" as const
+
+/** A model of the platform, as the catalog of a project lists it. */
+export const agentModelOutputSchema = z.object({
+  model: z.string(),
+  /** The provider that serves it, as the API names it (`VERTEX-3`, `ANTHROPIC`). */
+  provider: z.string(),
+  /** Whether the project may pick it: not a model behind a flag it lacks, nor a retired one. */
+  isAvailable: z.boolean(),
+  /** Runs on a server of the operator of the platform. */
+  selfHosted: z.boolean(),
+  /** Set for a model its provider retires, with the day (`YYYY-MM-DD`). */
+  deprecation: z.object({ deprecatedOn: z.string() }).nullable(),
+  servedOutsideEu: z.boolean(),
+  /** The JSON Schema of its options: a temperature, a thinking level, or neither. */
+  optionsSchema: z.record(z.string(), z.unknown()),
+  /** The options a model starts on when it is picked. */
+  defaultOptions: z.record(z.string(), z.unknown()),
+})
+
+export type AgentModelOutputDto = z.output<typeof agentModelOutputSchema>
+
+/** The models an agent of a project can run, as `GET .../agent-models` returns them. */
+export const agentModelsOutputSchema = z.object({
+  /** Every model of the platform, available or not, in catalog order. */
+  models: z.array(agentModelOutputSchema),
+  /** The model a new agent starts on. */
+  defaults: z.object({ agent: z.string() }),
+  /** The models the workspace added on servers of its own. */
+  customModels: z.array(z.object({ id: z.uuid(), name: z.string(), baseModel: z.string() })),
+})
+
+export type AgentModelsOutputDto = z.output<typeof agentModelsOutputSchema>
+
+/** The feature flags of a project that open a part of an agent's settings. */
+export const EMBEDDING_MODELS_FEATURE_FLAG = "embedding-models" as const
+export const AGENT_MEMORY_FEATURE_FLAG = "agent-memory" as const
+export const AGENT_MCP_FEATURE_FLAG = "agent-mcp" as const
+export const AGENT_ORCHESTRATION_FEATURE_FLAG = "agent-orchestration" as const
+export const AGENT_EMBED_FEATURE_FLAG = "agent-embed" as const
+
+/** The name of an agent, with the rule the API checks it with. */
+export const renameAgentInputSchema = z.strictObject({ name: z.string().trim().min(3) })
+
+/** The shortest name an agent can have. */
+export const AGENT_NAME_MIN_LENGTH = 3
+
+/** A tag of a project's documents. */
+export const documentTagOutputSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string().optional(),
+})
+
+export type DocumentTagOutputDto = z.output<typeof documentTagOutputSchema>
+
+/** A resource library of a project. */
+export const resourceLibraryOutputSchema = z.object({ id: z.uuid(), title: z.string() })
+
+export type ResourceLibraryOutputDto = z.output<typeof resourceLibraryOutputSchema>
+
+/** An embedding model of a project: its documents are searchable with it once it is completed. */
+export const projectEmbeddingModelOutputSchema = z.object({
+  modelName: z.string(),
+  status: z.enum(["pending", "processing", "completed", "failed"]),
+})
+
+/** A project of an organization, with the categories its agents' conversations are sorted in. */
+export const projectCategoriesOutputSchema = z.object({
+  id: z.uuid(),
+  agentSessionCategories: z.array(z.object({ id: z.uuid(), name: z.string() })),
+})
+
+/** An MCP server of a project, or one the platform provides to every project. */
+export const mcpServerOutputSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  url: z.string(),
+  /** Provided by the platform: only turned on or off for an agent. */
+  isBuiltIn: z.boolean(),
+})
+
+export type McpServerOutputDto = z.output<typeof mcpServerOutputSchema>
+
+/** The params of the routes that turn an MCP server on or off for an agent. */
+export const agentMcpServerParamsSchema = z.strictObject({
+  organizationId: z.uuid(),
+  projectId: z.uuid(),
+  mcpServerId: z.uuid(),
+  agentId: z.uuid(),
+})
+
+/**
+ * How an agent uses a sub-agent: it calls it as a tool for one exchange and answers itself, or
+ * hands the conversation over to it until the sub-agent hands it back.
+ */
+export const subAgentModeSchema = z.enum(["relay", "handoff"])
+
+export type SubAgentModeDto = z.output<typeof subAgentModeSchema>
+
+/** The longest description of a sub-agent's tool. */
+export const SUB_AGENT_DESCRIPTION_MAX_LENGTH = 2000
+/** The most sub-agents an agent can call. */
+export const SUB_AGENTS_MAX = 20
+
+/** A sub-agent an agent can call, as `GET .../sub-agents` returns it. */
+export const subAgentOutputSchema = z.object({
+  childAgentId: z.uuid(),
+  toolName: z.string(),
+  description: z.string(),
+  enabled: z.boolean(),
+  mode: subAgentModeSchema,
+})
+
+/** A sub-agent to save, with the rules the API checks it with. */
+export const subAgentInputSchema = z.strictObject({
+  childAgentId: z.uuid(),
+  toolName: z
+    .string()
+    .trim()
+    .min(1)
+    .max(64)
+    .regex(/^[a-zA-Z0-9_-]+$/),
+  description: z.string().trim().max(SUB_AGENT_DESCRIPTION_MAX_LENGTH),
+  enabled: z.boolean(),
+  mode: subAgentModeSchema,
+})
+
+export type SubAgentInputDto = z.output<typeof subAgentInputSchema>
+
+/** Every sub-agent of an agent: a save replaces them all. */
+export const replaceSubAgentsInputSchema = z.strictObject({
+  subAgents: z.array(subAgentInputSchema).max(SUB_AGENTS_MAX),
+})
+
+/** How an agent is embedded outside the platform, as `GET .../embed-config` returns it. */
+export const embedConfigOutputSchema = z.object({
+  embedToken: z.string(),
+  isEnabled: z.boolean(),
+  allowedOrigins: z.array(z.string()),
+  title: z.string().nullable(),
+  logoUrl: z.string().nullable(),
+  primaryColor: z.string().nullable(),
+  /** A notice pinned above the conversation in the public page and the widget. */
+  bannerText: z.string().nullable(),
+})
+
+export type EmbedConfigOutputDto = z.output<typeof embedConfigOutputSchema>
+
+/** A change to how an agent is embedded: any subset of its configuration. */
+export const updateEmbedConfigInputSchema = z.strictObject({
+  isEnabled: z.boolean().optional(),
+  allowedOrigins: z.array(z.string()).optional(),
+  title: z.string().nullable().optional(),
+  logoUrl: z.string().nullable().optional(),
+  primaryColor: z.string().nullable().optional(),
+  bannerText: z.string().nullable().optional(),
+})
+
+export type UpdateEmbedConfigInputDto = z.input<typeof updateEmbedConfigInputSchema>
+
+/** The params of the routes that act on one version of an agent's settings, by its revision. */
+export const agentRevisionParamsSchema = z.strictObject({
+  organizationId: z.uuid(),
+  projectId: z.uuid(),
+  agentId: z.uuid(),
+  /** A whole number, which travels in the path as text. */
+  revision: z.codec(z.string().trim().min(1), z.number().int(), {
+    decode: (text) => Number(text),
+    encode: (revision) => String(revision),
+  }),
+})
+
+export type AgentRevisionParamsDto = z.output<typeof agentRevisionParamsSchema>
+
+/**
+ * What saving the draft as a version takes: a name and a description, both optional, and whether
+ * the version goes in production at once. The first saved version always does.
+ */
+export const saveVersionInputSchema = z.strictObject({
+  revisionName: z.string().optional(),
+  revisionDesc: z.string().optional(),
+  setAsProduction: z.boolean().optional(),
+})
+
+export type SaveVersionInputDto = z.input<typeof saveVersionInputSchema>

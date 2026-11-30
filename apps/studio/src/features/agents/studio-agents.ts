@@ -1,0 +1,92 @@
+import {
+  AGENT_UPDATE_PERMISSION,
+  PROMPT_VARIABLES_FEATURE_FLAG,
+  type ProjectAgentOutputDto,
+  SOURCES_TOOL_FEATURE_FLAG,
+} from "@bayes-platform/studio-contracts"
+import type { StudioProject } from "./studio-projects"
+
+/** An agent whose Studio the person can open, with its project and organization. */
+export type StudioAgent = Pick<ProjectAgentOutputDto, "id" | "name" | "type"> & {
+  project: StudioProject
+  /**
+   * The message a playground conversation opens with: the greeting of the settings the
+   * playground runs, the draft first, then the newest saved ones. `null` when they have none.
+   */
+  greetingMessage: string | null
+  /** The permission keys the person holds on the agent. */
+  permissions: string[]
+}
+
+/** Whether the person may change the agent's settings: its managers do. */
+export const canUpdateAgent = (agent: StudioAgent): boolean =>
+  agent.permissions.includes(AGENT_UPDATE_PERMISSION)
+
+/** Whether the agent's project shows the sources a reply relied on (its `sources-tool` feature). */
+export const hasSourcesTool = (agent: StudioAgent): boolean =>
+  agent.project.featureFlags.includes(SOURCES_TOOL_FEATURE_FLAG)
+
+/**
+ * Whether the playground of the agent's project asks the values of its `{{variables}}` (its
+ * `agent-prompt-variables` feature), as the Studio of apps/web does.
+ */
+export const hasPromptVariables = (agent: StudioAgent): boolean =>
+  agent.project.featureFlags.includes(PROMPT_VARIABLES_FEATURE_FLAG)
+
+/** The greeting of the settings the playground runs for an agent. */
+function playgroundGreetingOf(agent: ProjectAgentOutputDto): string | null {
+  const revision = agent.draftRevision ?? agent.latestSavedRevision ?? agent.currentRevision
+  return revision?.greetingMessage?.trim() || null
+}
+
+/** The agents of a project, in the order the menu shows them. */
+export type StudioProjectAgents = {
+  project: StudioProject
+  agents: StudioAgent[]
+}
+
+/**
+ * What the app holds for the person: the projects whose Studio they can open, and their agents
+ * grouped by project, without the projects that have none.
+ */
+export type StudioWorkspace = {
+  projects: StudioProject[]
+  groups: StudioProjectAgents[]
+}
+
+/**
+ * The agents of every project, grouped by project in the order of `listStudioProjects`, with
+ * the agents in the API's order. A project with no agent is left out.
+ */
+export function groupStudioAgents(
+  projects: StudioProject[],
+  agentsOfProjects: ProjectAgentOutputDto[][],
+): StudioProjectAgents[] {
+  return projects.flatMap((project, index) => {
+    const agents = (agentsOfProjects[index] ?? []).map((agent) => ({
+      id: agent.id,
+      name: agent.name,
+      type: agent.type,
+      project,
+      greetingMessage: playgroundGreetingOf(agent),
+      permissions: agent.permissions,
+    }))
+    return agents.length > 0 ? [{ project, agents }] : []
+  })
+}
+
+/** Every agent of the groups, in the menu's order. */
+export function flattenStudioAgents(groups: StudioProjectAgents[]): StudioAgent[] {
+  return groups.flatMap((group) => group.agents)
+}
+
+/**
+ * The agent the app opens on: the last one the person opened, when it is still theirs, else the
+ * first one of the menu. `null` when the person has no agent.
+ */
+export function chooseDefaultAgent(
+  agents: StudioAgent[],
+  lastAgentId: string | null,
+): StudioAgent | null {
+  return agents.find((agent) => agent.id === lastAgentId) ?? agents[0] ?? null
+}

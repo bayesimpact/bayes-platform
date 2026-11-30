@@ -231,6 +231,12 @@ describe("the Desk's home", () => {
     renderApp("/app/")
 
     await userEvent.click(await screen.findByRole("button", { name: /menu of alex@example\.org$/ }))
+    // The languages are in a sub-menu of the person's menu.
+    await userEvent.click(
+      await screen.findByRole("menuitem", {
+        name: /^(Language|Langue|Sprache|Lingua|Idioma|Język)/,
+      }),
+    )
     await userEvent.click(await screen.findByRole("menuitemradio", { name: "Français" }))
 
     expect(
@@ -244,6 +250,12 @@ describe("the Desk's home", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: /menu of alex@example\.org$/ }))
 
+    // The languages are in a sub-menu of the person's menu.
+    await userEvent.click(
+      await screen.findByRole("menuitem", {
+        name: /^(Language|Langue|Sprache|Lingua|Idioma|Język)/,
+      }),
+    )
     const languages = await screen.findAllByRole("menuitemradio")
     expect(languages.map((language) => language.textContent)).toEqual([
       "English",

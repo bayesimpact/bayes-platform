@@ -1,0 +1,492 @@
+import type {
+  AgentModelsOutputDto,
+  AgentVersionOutputDto,
+  ConversationMessageOutputDto,
+  ConversationSessionOutputDto,
+  CreateConversationInputDto,
+  DocumentTagOutputDto,
+  EmbedConfigOutputDto,
+  ExtractionRunOutputDto,
+  InvitationOutputDto,
+  McpServerOutputDto,
+  MyOrganizationOutputDto,
+  MyProjectOutputDto,
+  ProjectAgentOutputDto,
+  ResourceLibraryOutputDto,
+  SubAgentInputDto,
+  UpdateAgentSettingsInputDto,
+} from "@bayes-platform/studio-contracts"
+import {
+  AGENT_EMBED_FEATURE_FLAG,
+  AGENT_MCP_FEATURE_FLAG,
+  AGENT_MEMORY_FEATURE_FLAG,
+  AGENT_ORCHESTRATION_FEATURE_FLAG,
+  EMBEDDING_MODELS_FEATURE_FLAG,
+  PRIORITY_CALLS_FEATURE_FLAG,
+  PROJECT_READ_PERMISSION,
+  PROMPT_VARIABLES_FEATURE_FLAG,
+  STUDIO_UI_READ_PERMISSION,
+} from "@bayes-platform/studio-contracts"
+import {
+  buildConversationMessage,
+  buildConversationSession,
+  buildExtractionRun,
+} from "./agent-sessions.factory"
+import { buildAgentModels, buildAgentVersion, buildProjectAgent } from "./agents.factory"
+import { buildInvitation, daysAgo } from "./invitations.factory"
+import { buildMyOrganization, buildMyProject } from "./projects.factory"
+
+/** Everything the mocked API answers: the person's organizations, projects, agents and invitations. */
+export type StudioWorld = {
+  organizations: MyOrganizationOutputDto[]
+  projects: MyProjectOutputDto[]
+  agents: ProjectAgentOutputDto[]
+  /** The signed-in person's pending invitations. */
+  myInvitations: InvitationOutputDto[]
+  /** The person's playground conversations, by agent id: none for an agent with no entry. */
+  conversationSessions: Record<string, ConversationSessionOutputDto[]>
+  /** The messages of each playground conversation, by session id, oldest first. */
+  messages: Record<string, ConversationMessageOutputDto[]>
+  /** The settings revision that wrote a reply, by message id: none for a message with no entry. */
+  messageRevisions: Record<string, number>
+  /** The person's playground extractions, by agent id: none for an agent with no entry. */
+  extractionRuns: Record<string, ExtractionRunOutputDto[]>
+  /** The versions of each agent's settings, by agent id: none for an agent with no entry. */
+  agentVersions: Record<string, AgentVersionOutputDto[]>
+  /** What each playground conversation started here was created with, oldest first. */
+  startedConversations: CreateConversationInputDto[]
+  /** The settings revision each reply asked here was sent with, oldest first. */
+  replyRevisions: (number | undefined)[]
+  /** The changes sent here to the draft of an agent's settings, oldest first. */
+  settingsUpdates: UpdateAgentSettingsInputDto[]
+  /** The model catalog of every project. */
+  agentModels: AgentModelsOutputDto
+  /** The names agents were given here, oldest first. */
+  agentRenames: string[]
+  /** The tags of every project's documents. */
+  documentTags: DocumentTagOutputDto[]
+  /** The resource libraries of every project. */
+  resourceLibraries: ResourceLibraryOutputDto[]
+  /** The embedding models of every project, with how far each one's embedding is. */
+  embeddingModels: {
+    modelName: string
+    status: "pending" | "processing" | "completed" | "failed"
+  }[]
+  /** The session categories of every project. */
+  sessionCategories: { id: string; name: string }[]
+  /** The MCP servers of every project. */
+  mcpServers: McpServerOutputDto[]
+  /** The sub-agents of each agent, by agent id: none for an agent with no entry. */
+  subAgents: Record<string, SubAgentInputDto[]>
+  /** How each agent is embedded, by agent id: off, with a token, for an agent with no entry. */
+  embedConfigs: Record<string, EmbedConfigOutputDto>
+}
+
+/** A world's sessions before the person opened a playground. */
+const noSession = () =>
+  ({
+    conversationSessions: {},
+    messages: {},
+    messageRevisions: {},
+    extractionRuns: {},
+    agentVersions: {},
+    startedConversations: [],
+    replyRevisions: [],
+    settingsUpdates: [],
+    agentModels: buildAgentModels(),
+    agentRenames: [],
+    documentTags: [],
+    resourceLibraries: [],
+    embeddingModels: [],
+    sessionCategories: [],
+    mcpServers: [],
+    subAgents: {},
+    embedConfigs: {},
+  }) satisfies Partial<StudioWorld>
+
+/** The greeting of the agents of the stories, which a conversation opens with. */
+const GREETING = "Hello! Ask me anything about our plans."
+
+/** A short exchange, as a playground conversation holds once the person asked something. */
+function buildExchange(question: string, createdAt: number): ConversationMessageOutputDto[] {
+  return [
+    buildConversationMessage({ content: GREETING, createdAt }),
+    buildConversationMessage({ role: "user", content: question, createdAt: createdAt + 1000 }),
+    buildConversationMessage({
+      content: "It depends on your plan. The **Pro** plan covers several teams.",
+      createdAt: createdAt + 2000,
+    }),
+  ]
+}
+
+/**
+ * The main case: the owner of one project, which has one agent, with playground conversations of
+ * today, of this week and of long ago, one of them without a title yet.
+ */
+export function buildStudioWorld(): StudioWorld {
+  const organization = buildMyOrganization()
+  const project = buildMyProject(organization)
+  const agent = buildProjectAgent(project, { draftRevision: { greetingMessage: GREETING } })
+  const sessions = [
+    buildConversationSession({ title: "Pricing of the yearly plan" }),
+    buildConversationSession({ title: undefined, createdAt: daysAgo(0) - 1000 }),
+    buildConversationSession({ title: "Refund after a downgrade", createdAt: daysAgo(1) }),
+    buildConversationSession({ title: "Discount for a large team", createdAt: daysAgo(5) }),
+    buildConversationSession({ title: "First test of the greeting", createdAt: daysAgo(90) }),
+  ]
+  const messages = Object.fromEntries(
+    sessions.map((session) => [
+      session.id,
+      session.title
+        ? buildExchange(session.title, session.createdAt)
+        : [buildConversationMessage({ content: GREETING, createdAt: session.createdAt })],
+    ]),
+  )
+  return {
+    organizations: [organization],
+    projects: [project],
+    agents: [agent],
+    myInvitations: [],
+    ...noSession(),
+    // Every reply so far was written by the version in production.
+    messageRevisions: Object.fromEntries(
+      Object.values(messages)
+        .flat()
+        .filter((message) => message.role === "assistant")
+        .map((message) => [message.id, 2]),
+    ),
+    agentVersions: {
+      [agent.id]: [
+        buildAgentVersion({
+          revision: 3,
+          isDraft: true,
+          updatedAt: Date.now(),
+          greetingMessage: GREETING,
+        }),
+        buildAgentVersion({ revision: 2, name: "Spring release", isProduction: true }),
+        buildAgentVersion({ revision: 1 }),
+      ],
+    },
+    conversationSessions: { [agent.id]: sessions },
+    messages,
+  }
+}
+
+/**
+ * The owner of a project whose playground asks the variables of an agent: the draft of its one
+ * agent declares two, one of them with a default, and its saved version declares none.
+ */
+export function buildPromptVariablesWorld(): StudioWorld {
+  const organization = buildMyOrganization()
+  const project = buildMyProject(organization, {
+    featureFlags: [PROMPT_VARIABLES_FEATURE_FLAG],
+    permissions: [PROJECT_READ_PERMISSION, STUDIO_UI_READ_PERMISSION],
+  })
+  const agent = buildProjectAgent(project)
+  return {
+    organizations: [organization],
+    projects: [project],
+    agents: [agent],
+    myInvitations: [],
+    ...noSession(),
+    agentVersions: {
+      [agent.id]: [
+        buildAgentVersion({
+          revision: 2,
+          isDraft: true,
+          updatedAt: Date.now(),
+          instructions: "You help {{customer_name}}, who is on the {{plan}} plan.",
+          variables: { plan: "Pro" },
+        }),
+        buildAgentVersion({ revision: 1, name: "First release", isProduction: true }),
+      ],
+    },
+  }
+}
+
+/**
+ * The owner of a project with every feature an agent's settings follow, so the panel shows each
+ * of its tabs: a conversation agent with a form to fill, a category in use and one MCP server
+ * on, two other conversation agents it can call, one of them already, and an extraction agent
+ * with its output.
+ */
+export function buildAgentSettingsWorld(): StudioWorld {
+  const organization = buildMyOrganization()
+  const project = buildMyProject(organization, {
+    featureFlags: [
+      PROMPT_VARIABLES_FEATURE_FLAG,
+      PRIORITY_CALLS_FEATURE_FLAG,
+      EMBEDDING_MODELS_FEATURE_FLAG,
+      AGENT_MEMORY_FEATURE_FLAG,
+      AGENT_MCP_FEATURE_FLAG,
+      AGENT_ORCHESTRATION_FEATURE_FLAG,
+      AGENT_EMBED_FEATURE_FLAG,
+    ],
+  })
+  const assistant = buildProjectAgent(project)
+  const writer = buildProjectAgent(project, { name: "Writing Helper" })
+  const advisor = buildProjectAgent(project, { name: "Plan Advisor" })
+  const reader = buildProjectAgent(project, { name: "Document Reader", type: "extraction" })
+  const documentTags = [
+    { id: crypto.randomUUID(), name: "Pricing", description: "Plans, prices and discounts" },
+    { id: crypto.randomUUID(), name: "Product" },
+    { id: crypto.randomUUID(), name: "Support" },
+  ]
+  const resourceLibraries = [
+    { id: crypto.randomUUID(), title: "Help center articles" },
+    { id: crypto.randomUUID(), title: "Product guides" },
+  ]
+  const sessionCategories = [
+    { id: crypto.randomUUID(), name: "Pricing" },
+    { id: crypto.randomUUID(), name: "Product" },
+    { id: crypto.randomUUID(), name: "Support" },
+  ]
+  const mcpServers = [
+    {
+      id: crypto.randomUUID(),
+      name: "Ticket tracker",
+      url: "https://tickets.example.org/mcp",
+      isBuiltIn: false,
+    },
+    {
+      id: crypto.randomUUID(),
+      name: "PDF export",
+      url: "https://pdf.example.org/mcp",
+      isBuiltIn: true,
+    },
+  ]
+  const [pricingCategory] = sessionCategories
+  const serversOf = (enabledName?: string) =>
+    mcpServers.map((server) => ({
+      id: server.id,
+      name: server.name,
+      enabled: server.name === enabledName,
+    }))
+  return {
+    organizations: [organization],
+    projects: [project],
+    agents: [assistant, writer, advisor, reader],
+    myInvitations: [],
+    ...noSession(),
+    documentTags,
+    resourceLibraries,
+    embeddingModels: [
+      { modelName: "embedding-small", status: "completed" },
+      { modelName: "embedding-large", status: "completed" },
+      { modelName: "embedding-next", status: "processing" },
+    ],
+    sessionCategories,
+    mcpServers,
+    subAgents: {
+      [assistant.id]: [
+        {
+          childAgentId: writer.id,
+          toolName: "writing_helper",
+          description: "Ask it to rewrite a text in a clear style.",
+          enabled: true,
+          mode: "relay",
+        },
+      ],
+    },
+    embedConfigs: {
+      [assistant.id]: {
+        embedToken: "embed-token-helpful-assistant",
+        isEnabled: false,
+        allowedOrigins: [],
+        title: null,
+        logoUrl: null,
+        primaryColor: null,
+        bannerText: null,
+      },
+    },
+    agentVersions: {
+      [assistant.id]: [
+        buildAgentVersion({
+          revision: 2,
+          isDraft: true,
+          updatedAt: Date.now(),
+          fillFormEnabled: true,
+          outputJsonSchema: {
+            type: "object",
+            properties: {
+              title: { type: "string", description: "A short title of the request" },
+              summary: { type: "string", description: "What the person asks, in one sentence" },
+            },
+            required: ["title"],
+            propertyOrdering: ["title", "summary"],
+          },
+          projectAgentSessionCategoryIds: pricingCategory ? [pricingCategory.id] : [],
+          usedProjectAgentSessionCategoryIds: pricingCategory ? [pricingCategory.id] : [],
+          mcpServers: serversOf("Ticket tracker"),
+        }),
+        buildAgentVersion({ revision: 1, name: "First release", isProduction: true }),
+      ],
+      [reader.id]: [
+        buildAgentVersion({
+          revision: 1,
+          isDraft: true,
+          updatedAt: Date.now(),
+          instructions: "Read the document and return its title and its summary.",
+          outputJsonSchema: {
+            type: "object",
+            properties: {
+              title: { type: "string", description: "The title of the document" },
+              summary: { type: "string" },
+            },
+            required: ["title"],
+          },
+          mcpServers: serversOf(),
+        }),
+      ],
+    },
+  }
+}
+
+/** The main person before their first playground session with the agent. */
+export function buildNoSessionWorld(): StudioWorld {
+  const world = buildStudioWorld()
+  return { ...world, ...noSession(), agentVersions: world.agentVersions }
+}
+
+/**
+ * The owner of a project whose one agent extracts fields, with playground extractions: one under
+ * way, one that failed, one done and one whose document has no name.
+ */
+export function buildExtractionSessionsWorld(): StudioWorld {
+  const organization = buildMyOrganization()
+  const project = buildMyProject(organization)
+  const agent = buildProjectAgent(project, { name: "Document Reader", type: "extraction" })
+  return {
+    organizations: [organization],
+    projects: [project],
+    agents: [agent],
+    myInvitations: [],
+    ...noSession(),
+    extractionRuns: {
+      [agent.id]: [
+        buildExtractionRun({ documentFileName: "contract.pdf", status: "pending" }),
+        buildExtractionRun({
+          documentFileName: "scan.pdf",
+          status: "failed",
+          createdAt: daysAgo(0) - 1000,
+        }),
+        buildExtractionRun({ documentFileName: "invoice.pdf", createdAt: daysAgo(1) }),
+        buildExtractionRun({ documentFileName: null, createdAt: daysAgo(12) }),
+      ],
+    },
+  }
+}
+
+/** The main person, with two invitations to answer: one to an agent, one to another project. */
+export function buildPendingInvitationsWorld(): StudioWorld {
+  return {
+    ...buildStudioWorld(),
+    myInvitations: [
+      buildInvitation({ invitedAt: daysAgo(0) }),
+      buildInvitation({
+        organizationName: "Operations",
+        projectName: "Onboarding",
+        targetType: "project",
+        targetName: "Onboarding",
+        role: "member",
+        invitedAt: daysAgo(2),
+      }),
+    ],
+  }
+}
+
+/**
+ * The owner of two projects in two organizations, with agents of both types, and a project they
+ * only read, whose agents stay out of the switcher.
+ */
+export function buildSeveralProjectsWorld(): StudioWorld {
+  const product = buildMyOrganization({ name: "Product" })
+  const operations = buildMyOrganization({ name: "Operations" })
+  const pricing = buildMyProject(product, { name: "Pricing" })
+  const onboarding = buildMyProject(operations, { name: "Onboarding" })
+  const readOnly = buildMyProject(operations, {
+    name: "Help desk",
+    permissions: [PROJECT_READ_PERMISSION],
+  })
+  return {
+    organizations: [product, operations],
+    projects: [pricing, onboarding, readOnly],
+    agents: [
+      buildProjectAgent(pricing, { name: "Helpful Assistant" }),
+      buildProjectAgent(pricing, { name: "Document Reader", type: "extraction" }),
+      buildProjectAgent(onboarding, { name: "Writing Helper" }),
+      buildProjectAgent(readOnly, { name: "Support Assistant" }),
+    ],
+    myInvitations: [],
+    ...noSession(),
+  }
+}
+
+/**
+ * The owner of many projects in three organizations, each with several agents: the case the
+ * list of agents and the command center must stay easy to read in.
+ */
+export function buildManyAgentsWorld(): StudioWorld {
+  const product = buildMyOrganization({ name: "Product" })
+  const operations = buildMyOrganization({ name: "Operations" })
+  const support = buildMyOrganization({ name: "Support" })
+  const agentsByProject: [MyOrganizationOutputDto, string, string[]][] = [
+    [product, "Pricing", ["Helpful Assistant", "Plan Advisor", "Quote Reader"]],
+    [product, "Product tour", ["Feature Guide", "Release Notes Writer"]],
+    [
+      operations,
+      "Onboarding",
+      ["Writing Helper", "Welcome Assistant", "Form Reader", "Checklist Guide"],
+    ],
+    [operations, "Billing", ["Invoice Reader", "Billing Assistant"]],
+    [support, "Help center", ["Support Assistant", "Article Writer", "Ticket Reader"]],
+    [support, "Feedback", ["Survey Reader", "Summary Writer"]],
+  ]
+  const projects = agentsByProject.map(([organization, name]) =>
+    buildMyProject(organization, { name }),
+  )
+  return {
+    organizations: [product, operations, support],
+    projects,
+    agents: agentsByProject.flatMap(([, , agentNames], index) => {
+      const project = projects[index]
+      if (!project) return []
+      return agentNames.map((name) =>
+        buildProjectAgent(project, {
+          name,
+          type: name.endsWith("Reader") ? "extraction" : "conversation",
+        }),
+      )
+    }),
+    myInvitations: [],
+    ...noSession(),
+  }
+}
+
+/** The owner of a project that has no agent yet. */
+export function buildNoAgentWorld(): StudioWorld {
+  const organization = buildMyOrganization()
+  return {
+    organizations: [organization],
+    projects: [buildMyProject(organization)],
+    agents: [],
+    myInvitations: [],
+    ...noSession(),
+  }
+}
+
+/** A person the app holds nothing for: they only read their one project. */
+export function buildNoStudioAccessWorld(): StudioWorld {
+  const organization = buildMyOrganization()
+  const project = buildMyProject(organization, {
+    name: "Support",
+    permissions: [PROJECT_READ_PERMISSION],
+  })
+  return {
+    organizations: [organization],
+    projects: [project],
+    agents: [buildProjectAgent(project)],
+    myInvitations: [],
+    ...noSession(),
+  }
+}

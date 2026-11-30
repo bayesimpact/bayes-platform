@@ -433,7 +433,8 @@ endpoint the app called before, with the same permission on the same resource.
 - A 400 from the input guard keeps Nest's body and adds `issues: [{ path, code, message }]`. A
   response that breaks its schema answers 500.
 
-An app with no endpoints of its own yet is built on the API as it is.
+An app with no endpoints of its own yet, as the new Studio (`apps/studio`) is, is built on the
+API as it is.
 `apps/api` changes as little as possible, and only in its usual way: its backend is rebuilt once
 the app's screens are right.
 

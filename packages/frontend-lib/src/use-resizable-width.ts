@@ -117,6 +117,8 @@ export function useResizableWidth({
   return {
     width,
     isResizing,
+    /** Gives the element a width asked elsewhere than on its edge, such as a preset. */
+    resizeTo,
     handleProps: {
       role: "separator",
       "aria-orientation": "vertical",

@@ -1,0 +1,32 @@
+{
+  "name": "@bayes-platform/studio-contracts",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "main": "./dist/index.js",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "./src/**"
+  ],
+  "dependencies": {
+    "@bayes-platform/chat-contracts": "*",
+    "@bayes-platform/permissions": "*",
+    "@bayes-platform/schema-route": "*",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "*"
+  }
+}

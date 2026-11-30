@@ -1,0 +1,115 @@
+import {
+  AGENT_UPDATE_PERMISSION,
+  type AgentModelsOutputDto,
+  type AgentVersionOutputDto,
+  agentModelsOutputSchema,
+  agentVersionOutputSchema,
+  type MyProjectOutputDto,
+  type ProjectAgentOutputDto,
+  projectAgentOutputSchema,
+} from "@bayes-platform/studio-contracts"
+
+/** An agent of `GET .../projects/:projectId/agents-with-drafts`, checked against the contract. */
+export function buildProjectAgent(
+  project: MyProjectOutputDto,
+  overrides: Partial<ProjectAgentOutputDto> = {},
+): ProjectAgentOutputDto {
+  return projectAgentOutputSchema.parse({
+    id: crypto.randomUUID(),
+    name: "Helpful Assistant",
+    type: "conversation",
+    projectId: project.id,
+    permissions: [AGENT_UPDATE_PERMISSION],
+    ...overrides,
+  })
+}
+
+const DAY = 24 * 60 * 60 * 1000
+
+/** A version of an agent's settings, saved and without variables unless `overrides` says otherwise. */
+export function buildAgentVersion(
+  overrides: Partial<AgentVersionOutputDto> = {},
+): AgentVersionOutputDto {
+  return agentVersionOutputSchema.parse({
+    id: crypto.randomUUID(),
+    revision: 1,
+    isDraft: false,
+    isProduction: false,
+    updatedAt: Date.now() - 10 * DAY,
+    instructions: "You are a helpful assistant. Answer the customer's questions about the product.",
+    variables: null,
+    memoryMode: "off",
+    model: "model-small",
+    customModelId: null,
+    providerOptions: { temperature: 1 },
+    priorityCallsEnabled: false,
+    embeddingModel: "embedding-small",
+    documentsRagMode: "all",
+    documentTagIds: [],
+    resourceLibraryIds: [],
+    fillFormEnabled: false,
+    projectAgentSessionCategoryIds: [],
+    usedProjectAgentSessionCategoryIds: [],
+    mcpServers: [],
+    followUpSuggestionsEnabled: false,
+    followUpSuggestionsInstructions: null,
+    followUpSuggestionsMax: 2,
+    ...overrides,
+  })
+}
+
+/**
+ * The model catalog of a project: a small model of a provider with a priority tier, which takes
+ * a temperature and a thinking level, a large one served outside the EU, with a thinking level
+ * alone, a retired one, and a model the workspace added.
+ */
+export function buildAgentModels(): AgentModelsOutputDto {
+  return agentModelsOutputSchema.parse({
+    models: [
+      {
+        model: "model-small",
+        provider: "VERTEX-3",
+        isAvailable: true,
+        selfHosted: false,
+        deprecation: null,
+        servedOutsideEu: false,
+        optionsSchema: {
+          type: "object",
+          properties: {
+            temperature: { type: "number", minimum: 0, maximum: 2 },
+            thinkingConfig: {
+              type: "object",
+              properties: { thinkingLevel: { type: "string", enum: ["low", "high"] } },
+            },
+          },
+        },
+        defaultOptions: { temperature: 1, thinkingConfig: { thinkingLevel: "low" } },
+      },
+      {
+        model: "model-large",
+        provider: "ANTHROPIC",
+        isAvailable: true,
+        selfHosted: false,
+        deprecation: null,
+        servedOutsideEu: true,
+        optionsSchema: {
+          type: "object",
+          properties: { effort: { type: "string", enum: ["low", "medium", "high"] } },
+        },
+        defaultOptions: { effort: "medium" },
+      },
+      {
+        model: "model-retired",
+        provider: "VERTEX",
+        isAvailable: false,
+        selfHosted: false,
+        deprecation: { deprecatedOn: "2026-01-31" },
+        servedOutsideEu: false,
+        optionsSchema: {},
+        defaultOptions: {},
+      },
+    ],
+    defaults: { agent: "model-small" },
+    customModels: [{ id: crypto.randomUUID(), name: "Team model", baseModel: "model-small" }],
+  })
+}

@@ -1,0 +1,85 @@
+import { z } from "zod"
+import { agentMemoryModeSchema, documentsRagModeSchema } from "../agent-settings/agent-settings.dto"
+
+/** The permission, held on an agent, that lets its managers change it and its settings. */
+export { AGENT_UPDATE_PERMISSION } from "@bayes-platform/permissions"
+
+/** What an agent does: hold a conversation, or extract data from documents. */
+export const agentTypeSchema = z.enum(["conversation", "extraction"])
+
+export type AgentTypeDto = z.output<typeof agentTypeSchema>
+
+/** The settings of an agent at one revision. The app reads only this field. */
+const agentRevisionOutputSchema = z.object({
+  /** The message a conversation opens with, when the agent has one. */
+  greetingMessage: z.string().optional(),
+})
+
+/**
+ * An agent of a project, as
+ * `GET organizations/:organizationId/projects/:projectId/agents-with-drafts` returns it: every
+ * agent the person can read, the ones never saved included, since the Studio is where a draft
+ * is written. The app reads only these fields.
+ */
+export const projectAgentOutputSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  type: agentTypeSchema,
+  projectId: z.uuid(),
+  /** The permission keys the person holds on the agent. */
+  permissions: z.array(z.string()),
+  /** The draft of its settings, when it has one: what the playground runs first. */
+  draftRevision: agentRevisionOutputSchema.optional(),
+  /** Its newest saved settings, which the playground runs when there is no draft. */
+  latestSavedRevision: agentRevisionOutputSchema.optional(),
+  /** Its settings in production. Missing while the agent was never saved. */
+  currentRevision: agentRevisionOutputSchema.optional(),
+})
+
+export type ProjectAgentOutputDto = z.output<typeof projectAgentOutputSchema>
+
+/**
+ * A version of an agent's settings, as `GET .../agents/:agentId/settings` returns it: the saved
+ * versions and the draft when there is one. An archived version is not listed. The app reads
+ * only these fields.
+ */
+export const agentVersionOutputSchema = z.object({
+  id: z.uuid(),
+  revision: z.number(),
+  /** The name its author gave it when saving it: none for a draft, which the API sends as null. */
+  name: z.string().nullish(),
+  /** What its author said it changes, when saving it. */
+  description: z.string().nullish(),
+  isDraft: z.boolean(),
+  /** The version every live channel runs with: one at most, never the draft. */
+  isProduction: z.boolean(),
+  updatedAt: z.number(),
+  /** Its instructions, which declare its `{{variables}}`. */
+  instructions: z.string(),
+  /** The defaults of the `{{variables}}` its instructions declare. */
+  variables: z.record(z.string(), z.string()).nullable(),
+  /** The message a conversation opens with, when the version has one. */
+  greetingMessage: z.string().optional(),
+  memoryMode: agentMemoryModeSchema,
+  model: z.string(),
+  customModelId: z.uuid().nullable(),
+  providerOptions: z.record(z.string(), z.unknown()),
+  priorityCallsEnabled: z.boolean(),
+  embeddingModel: z.string(),
+  documentsRagMode: documentsRagModeSchema,
+  documentTagIds: z.array(z.string()),
+  resourceLibraryIds: z.array(z.string()),
+  fillFormEnabled: z.boolean(),
+  /** The form of the fillForm tool, or an extraction agent's output: read as it is stored. */
+  outputJsonSchema: z.record(z.string(), z.unknown()).optional(),
+  projectAgentSessionCategoryIds: z.array(z.string()),
+  /** The categories a conversation of the agent already holds: they cannot be taken away. */
+  usedProjectAgentSessionCategoryIds: z.array(z.string()),
+  /** The MCP servers of the project, each on or off for the agent. */
+  mcpServers: z.array(z.object({ id: z.string(), name: z.string(), enabled: z.boolean() })),
+  followUpSuggestionsEnabled: z.boolean(),
+  followUpSuggestionsInstructions: z.string().nullable(),
+  followUpSuggestionsMax: z.number(),
+})
+
+export type AgentVersionOutputDto = z.output<typeof agentVersionOutputSchema>

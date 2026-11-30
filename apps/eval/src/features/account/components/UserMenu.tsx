@@ -8,12 +8,15 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@bayes-platform/app-ui/components/dropdown-menu"
 import { ExternalLink } from "@bayes-platform/app-ui/compositions/ExternalLink"
 import type { MeUserOutputDto } from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
-import { ChevronDownIcon, CircleHelpIcon, HouseIcon, LogOutIcon } from "lucide-react"
+import { ChevronDownIcon, CircleHelpIcon, HouseIcon, LanguagesIcon, LogOutIcon } from "lucide-react"
 import { isLocale, type Locale, languageNameOf } from "@/app/i18n"
 
 export type UserMenuProps = {
@@ -61,23 +64,30 @@ export function UserMenu({
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>
+        {/* One line that names the language on screen; the list opens beside it. */}
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className="[&>svg:last-child]:ml-0">
+            <LanguagesIcon aria-hidden />
             <Trans>Language</Trans>
-          </DropdownMenuLabel>
-          <DropdownMenuRadioGroup
-            value={locale}
-            onValueChange={(value) => {
-              if (isLocale(value)) onLocaleChange(value)
-            }}
-          >
-            {locales.map((code) => (
-              <DropdownMenuRadioItem key={code} value={code} lang={code}>
-                {languageNameOf(code)}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuGroup>
+            <span lang={locale} className="ml-auto text-muted-foreground">
+              {languageNameOf(locale)}
+            </span>
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuRadioGroup
+              value={locale}
+              onValueChange={(value) => {
+                if (isLocale(value)) onLocaleChange(value)
+              }}
+            >
+              {locales.map((code) => (
+                <DropdownMenuRadioItem key={code} value={code} lang={code}>
+                  {languageNameOf(code)}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
         <DropdownMenuSeparator />
         {/* Another app of the platform: a plain link, which leaves the app's router. */}
         {/* biome-ignore lint/a11y/useAnchorContent: Base UI renders the item's icon and text inside the link. */}

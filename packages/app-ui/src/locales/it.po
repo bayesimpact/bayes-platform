@@ -20,10 +20,19 @@ msgstr "Chiudi il pannello"
 msgid "Copied"
 msgstr "Copiato"
 
+#. A width of the side panel the person set by hand, beside the preset widths
+#: ../../packages/app-ui/src/compositions/SidePanel.tsx
+msgid "Custom"
+msgstr "Personalizzata"
+
 #. Something that happened less than a minute ago
 #: ../../packages/app-ui/src/compositions/RelativeTime.tsx
 msgid "just now"
 msgstr "proprio ora"
+
+#: ../../packages/app-ui/src/compositions/SidePanel.tsx
+msgid "Panel width"
+msgstr "Larghezza del pannello"
 
 #: ../../packages/app-ui/src/compositions/SidePanel.tsx
 msgid "Resize the panel"

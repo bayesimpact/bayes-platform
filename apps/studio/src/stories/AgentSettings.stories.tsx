@@ -1,0 +1,64 @@
+import type { Meta, StoryObj } from "@storybook/react-vite"
+import { userEvent, within } from "storybook/test"
+import { buildAgentSettingsWorld } from "@/test/factories/studio-world.factory"
+import { studio } from "@/test/msw/story-api"
+import { agentUrlOf } from "@/test/studio-urls"
+import { studioMeta } from "./studio-meta"
+
+/**
+ * The settings of an agent, in the panel beside its playground, in a project with every feature
+ * the settings follow: each story opens one tab.
+ */
+const meta = {
+  title: "Studio/Agent settings",
+  ...studioMeta,
+  // The agent's own page: the home of a person with several agents opens the command center.
+  parameters: studio({
+    world: buildAgentSettingsWorld,
+    url: (world) => agentUrlOf(world, "Helpful Assistant"),
+  }),
+} satisfies Meta
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+/** A story that opens the panel on one of its tabs. */
+const tab = (tabName: string): Story["play"] =>
+  async function openTab({ canvasElement }) {
+    const canvas = within(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "Settings" }))
+    await userEvent.click(await canvas.findByRole("tab", { name: tabName }))
+  }
+
+/** The agent's name, which applies at once, its instructions and its greeting. */
+export const General: Story = { play: tab("General") }
+
+/** The model, its options, and the embedding model the agent searches documents with. */
+export const Model: Story = { play: tab("Model") }
+
+/** The documents the agent searches and the resource libraries it points to. */
+export const Sources: Story = { play: tab("Sources") }
+
+/** The form the agent fills, in its two sub-tabs, its follow-up questions and its memory. */
+export const Tools: Story = { play: tab("Tools") }
+
+/** The MCP servers of the project, each on or off for the agent, at once. */
+export const McpServers: Story = { play: tab("MCP Servers") }
+
+/** The agents of the project this one calls, saved when the person saves. */
+export const SubAgents: Story = { play: tab("Orchestration") }
+
+/** The categories the agent sorts its conversations in: one in use cannot be taken away. */
+export const Categories: Story = { play: tab("Conversation categories") }
+
+/** How the agent is embedded outside the platform, and what to copy to embed it. */
+export const Embed: Story = { play: tab("Embed") }
+
+/** An extraction agent: the fields it returns, in place of the conversation's tabs. */
+export const ExtractionOutput: Story = {
+  parameters: studio({
+    world: buildAgentSettingsWorld,
+    url: (world) => agentUrlOf(world, "Document Reader"),
+  }),
+  play: tab("Output"),
+}

@@ -10,10 +10,12 @@ This is a Turborepo monorepo with the following structure:
 - `apps/pdf-converter` - Go service rendering PDFs to PNG page images in the platform bucket (S3-compatible) for image-only LLMs (Gemma, MedGemma), runs on port 3002 and serves the PDF export MCP endpoint at `/mcp`; `npm run dev` starts it when Go is installed and `apps/pdf-converter/.env` exists
 - `apps/desk` - The Desk, rebuilt on the frontend stack of ADR 0031 (Vite, TanStack Router and Query, shadcn on Base UI, Lingui), runs on port 5177 at `/app/`; see `apps/desk/AGENTS.md`
 - `apps/eval` - Evaluation, rebuilt on the same frontend stack of ADR 0031, runs on port 5179 at `/eval/`; see `apps/eval/AGENTS.md`
+- `apps/studio` - The Studio, being rebuilt on the same frontend stack of ADR 0031, runs on port 5181 at `/studio/`: its setup only for now, while `apps/web` still holds the Studio people use; see `apps/studio/AGENTS.md`
 - `apps/web` - Vite + React frontend application (runs on port 5173)
 - `packages/@bayes-platform/api-contracts` - Shared API contracts and DTOs
 - `packages/@bayes-platform/desk-contracts` - The Desk's contracts: its `desk/` routes and their Zod schemas. `apps/desk` reads its source and checks each response; `apps/api` requires its CommonJS build and checks each request and each JSON response with the same schemas
 - `packages/@bayes-platform/eval-contracts` - Evaluation's contracts: its `eval/` routes and their Zod schemas. `apps/eval` reads its source and checks each response; `apps/api` requires its CommonJS build and checks each request and each JSON response with the same schemas
+- `packages/@bayes-platform/studio-contracts` - The new Studio's contracts: the routes of the API it calls, at their existing paths, and the Zod schemas of what it reads. `apps/studio` reads its source; the API does not require it yet
 - `packages/@bayes-platform/{permissions,schema-route,chat-contracts,sign-in,api-client,frontend-lib,chat,app-ui,frontend-config,mcp-app-host}` - The shared packages: no app owns them, and the apps of the ADR 0031 stack (the Desk, Evaluation) import them, the API, `apps/web` and `apps/web-embed` too for some. `docs/frontend/shared-packages.md` is the one list of them: what each one holds, who imports it, what it may depend on, what it must not hold and what to run after a change. Read a package's row before you change it, and follow its last section before you add one
 - `packages/@repo/typescript-config` - Shared TypeScript configurations
 - `packages/@bayes-platform/ui` - Shared React component library
@@ -63,6 +65,11 @@ All commands should be run from the root directory using Turbo (via npm scripts)
 - The second app rebuilt on the stack of [ADR 0031](docs/adr/0031-frontend-stack-for-agent-built-apps.md): an app of its own that shares no code with `apps/web` beyond the shared packages. It calls only its own endpoints, under `eval/` (one exception, a library file link, is named in `apps/eval/AGENTS.md`), which `apps/api/src/domains/eval/` serves with `@SchemaRoute` (see `apps/api/CLAUDE.md`)
 - Its rules: `docs/frontend/conventions.md`, shared by every app of that stack, and `apps/eval/AGENTS.md`
 - Its gate: `npm run check -w @bayes-platform/eval`, on top of the completion criteria below
+
+### Studio Application (new)
+- The third app on the stack of [ADR 0031](docs/adr/0031-frontend-stack-for-agent-built-apps.md), set up to replace the Studio of `apps/web` feature by feature: an app of its own that shares no code with `apps/web` beyond the shared packages. It has no endpoints of its own yet: it calls the existing API routes its contracts declare (`docs/frontend/conventions.md`, "Endpoints")
+- Its rules: `docs/frontend/conventions.md`, shared by every app of that stack, and `apps/studio/AGENTS.md`
+- Its gate: `npm run check -w @bayes-platform/studio`, on top of the completion criteria below
 
 ### Web Application
 - Vite + React (SPA) with React Compiler enabled via `babel-plugin-react-compiler`

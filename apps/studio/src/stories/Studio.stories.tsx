@@ -1,0 +1,184 @@
+import { StudioAgentSessionsRoutes, StudioProjectsRoutes } from "@bayes-platform/studio-contracts"
+import type { Meta, StoryObj } from "@storybook/react-vite"
+import { delay } from "msw"
+import { userEvent, within } from "storybook/test"
+import { appUpdate } from "@/lib/app-update"
+import {
+  buildExtractionSessionsWorld,
+  buildManyAgentsWorld,
+  buildNoAgentWorld,
+  buildNoSessionWorld,
+  buildNoStudioAccessWorld,
+  buildPendingInvitationsWorld,
+  buildPromptVariablesWorld,
+  buildSeveralProjectsWorld,
+} from "@/test/factories/studio-world.factory"
+import { apiError, mockRoute } from "@/test/msw/mock-route"
+import { studio } from "@/test/msw/story-api"
+import { agentUrlOf, sessionUrlOf } from "@/test/studio-urls"
+import { studioMeta } from "./studio-meta"
+
+/** The app around its pages: the agents and projects, the access, and its failures. */
+const meta = {
+  title: "Studio/General",
+  ...studioMeta,
+} satisfies Meta
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+/**
+ * The owner of a project with one agent: the home opens it, its first page greets them, and the
+ * sidebar lists their playground conversations with it, by period.
+ */
+export const Home: Story = {}
+
+/**
+ * The sidebar hidden, then peeking over the page while the pointer rests on the button that shows
+ * it, as in Claude Desktop. It hides a moment after the pointer leaves the button and the sidebar.
+ */
+export const SidebarPeek: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "Hide the sidebar" }))
+    await userEvent.hover(await canvas.findByRole("button", { name: "Show the sidebar" }))
+  },
+}
+
+/**
+ * The same person, with two invitations to answer: the envelope beside their menu opens them, to
+ * accept or decline each one, as in the Desk.
+ */
+export const PendingInvitations: Story = {
+  parameters: studio({ world: buildPendingInvitationsWorld }),
+}
+
+/**
+ * The owner of several projects in several organizations: the home opens their first agent,
+ * with the command center over it, so the person can go elsewhere at once.
+ */
+export const SeveralProjects: Story = {
+  parameters: studio({ world: buildSeveralProjectsWorld }),
+}
+
+/**
+ * The owner of many projects with several agents each: the command center, which the home
+ * opens and ⌘K or Ctrl+K opens again, lists them by project and finds one by its names.
+ */
+export const ManyAgents: Story = {
+  parameters: studio({ world: buildManyAgentsWorld }),
+}
+
+/**
+ * One agent of the owner of several projects: the button at the top of the sidebar opens the
+ * command center.
+ */
+export const AgentAmongSeveral: Story = {
+  parameters: studio({
+    world: buildSeveralProjectsWorld,
+    url: (world) => agentUrlOf(world, "Writing Helper"),
+  }),
+}
+
+/** A playground conversation, which the sidebar's history opens: its name and its date for now. */
+export const Session: Story = {
+  parameters: studio({ url: (world) => sessionUrlOf(world, "Refund after a downgrade") }),
+}
+
+/**
+ * The history of the agent's versions, which the mark under a reply opens on the version that
+ * wrote it: every version, what each one changed, and what the person does with them.
+ */
+export const VersionHistory: Story = {
+  parameters: studio({ url: (world) => sessionUrlOf(world, "Refund after a downgrade") }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const [mark] = await canvas.findAllByRole("button", {
+      name: "Answered with version 2",
+    })
+    if (mark) await userEvent.click(mark)
+  },
+}
+
+/**
+ * A project whose playground asks the variables of an agent: the draft declares two, one with a
+ * default shown in its field. The saved version declares none: choosing it hides the fields.
+ */
+export const PromptVariables: Story = {
+  parameters: studio({ world: buildPromptVariablesWorld }),
+}
+
+/** The same person before their first playground session with the agent. */
+export const NoSession: Story = {
+  parameters: studio({ world: buildNoSessionWorld }),
+}
+
+/**
+ * An extraction agent: the history lists the person's playground extractions, with a mark on the
+ * one under way and on the one that failed.
+ */
+export const ExtractionSessions: Story = {
+  parameters: studio({ world: buildExtractionSessionsWorld }),
+}
+
+/** The history fails to load: the failure stays in the sidebar, with a retry, and the page shows. */
+export const HistoryFailsToLoad: Story = {
+  parameters: studio({
+    handlers: () => [mockRoute(StudioAgentSessionsRoutes.getConversations, () => apiError(503))],
+  }),
+}
+
+/** The owner of a project that has no agent yet. */
+export const NoAgent: Story = {
+  parameters: studio({ world: buildNoAgentWorld }),
+}
+
+/** A person no project opens its Studio to. */
+export const NoStudioAccess: Story = {
+  parameters: studio({ world: buildNoStudioAccessWorld }),
+}
+
+/** An agent that is not in the world, nor the person's. */
+export const PageNotFound: Story = {
+  parameters: studio({
+    url: (world) =>
+      `/studio/o/${world.organizations[0]?.id}/p/${world.projects[0]?.id}/a/${crypto.randomUUID()}`,
+  }),
+}
+
+export const ProjectsFailToLoad: Story = {
+  parameters: studio({
+    handlers: () => [mockRoute(StudioProjectsRoutes.getAllMine, () => apiError(503))],
+  }),
+}
+
+/**
+ * A new release of the app is out: a banner above the page offers to reload. The story reports it
+ * as a file of this release gone from the server would, which counts at once.
+ */
+export const NewReleaseOut: Story = {
+  play: () => {
+    appUpdate.reportStaleBuild()
+  },
+}
+
+/** A page fails once a new release is out: only a reload brings it back, so no retry is offered. */
+export const PageFailsAfterNewRelease: Story = {
+  parameters: studio({
+    handlers: () => [mockRoute(StudioProjectsRoutes.getAllMine, () => apiError(503))],
+  }),
+  play: () => {
+    appUpdate.reportStaleBuild()
+  },
+}
+
+export const Loading: Story = {
+  parameters: studio({
+    handlers: () => [
+      mockRoute(StudioProjectsRoutes.getAllMine, async () => {
+        await delay("infinite")
+        return []
+      }),
+    ],
+  }),
+}

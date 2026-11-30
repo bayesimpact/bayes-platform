@@ -1,0 +1,396 @@
+import { screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { describe, expect, it } from "vitest"
+import { buildAgentSettingsWorld, buildStudioWorld } from "@/test/factories/studio-world.factory"
+import { worldHandlers } from "@/test/msw/handlers"
+import { server } from "@/test/msw/server"
+import { renderApp } from "@/test/render-app"
+import { required } from "@/test/required"
+import { agentUrlOf } from "@/test/studio-urls"
+
+/** Opens the settings panel on one of its tabs, and returns the panel. */
+async function openSettingsTab(tabName: string) {
+  await userEvent.click(await screen.findByRole("button", { name: "Settings" }))
+  const panel = await screen.findByRole("complementary", { name: "Agent Settings" })
+  await userEvent.click(await within(panel).findByRole("tab", { name: tabName }))
+  return panel
+}
+
+/** Renders the page of an agent of the world with every feature, and returns the world. */
+function renderSettingsWorld(agentName = "Helpful Assistant") {
+  const world = buildAgentSettingsWorld()
+  server.use(...worldHandlers(world))
+  renderApp(agentUrlOf(world, agentName))
+  return world
+}
+
+/** The names of the panel's tabs: those of its first list, before the sub-tabs of a tab. */
+const tabNamesOf = (panel: HTMLElement) =>
+  within(required(within(panel).getAllByRole("tablist")[0], "the list of tabs"))
+    .getAllByRole("tab")
+    .map((tab) => tab.textContent)
+
+/** The pause of the autosave, then its request: longer than a query's usual wait. */
+const AFTER_AUTOSAVE = { timeout: 3000 }
+
+describe("the tabs of an agent's settings", () => {
+  it("are those of a conversation agent, with the tabs the project's features open", async () => {
+    renderSettingsWorld()
+
+    const panel = await openSettingsTab("General")
+
+    expect(tabNamesOf(panel)).toEqual([
+      "General",
+      "Model",
+      "Sources",
+      "Tools",
+      "MCP Servers",
+      "Orchestration",
+      "Conversation categories",
+      "Embed",
+    ])
+  })
+
+  it("leave out what a project without these features does not have", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    const panel = await openSettingsTab("Tools")
+
+    expect(tabNamesOf(panel)).toEqual([
+      "General",
+      "Model",
+      "Sources",
+      "Tools",
+      "Conversation categories",
+    ])
+    expect(
+      within(panel).queryByRole("radio", { name: "Ask before saving" }),
+    ).not.toBeInTheDocument()
+  })
+
+  it("are those of an extraction agent: its output in place of the conversation's tabs", async () => {
+    renderSettingsWorld("Document Reader")
+
+    const panel = await openSettingsTab("Output")
+
+    expect(tabNamesOf(panel)).toEqual(["General", "Model", "Output", "MCP Servers"])
+    expect(within(panel).getAllByRole("textbox", { name: "Field name" })).toHaveLength(2)
+  })
+})
+
+describe("the General tab", () => {
+  it("opens on a draft the API names null", async () => {
+    const world = buildAgentSettingsWorld()
+    const agent = required(world.agents[0], "the agent")
+    world.agentVersions[agent.id] = (world.agentVersions[agent.id] ?? []).map((version) =>
+      version.isDraft ? { ...version, name: null } : version,
+    )
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    const panel = await openSettingsTab("General")
+
+    expect(within(panel).getByRole("textbox", { name: "Name" })).toHaveValue("Helpful Assistant")
+  })
+
+  it("renames the agent at once, when the person leaves the field", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("General")
+
+    const name = within(panel).getByRole("textbox", { name: "Name" })
+    await userEvent.clear(name)
+    await userEvent.type(name, "Pricing Guide")
+    await userEvent.tab()
+
+    await waitFor(() => expect(world.agentRenames).toEqual(["Pricing Guide"]))
+    expect(world.settingsUpdates).toEqual([])
+  })
+
+  it("refuses a name too short, and renames nothing", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("General")
+
+    const name = within(panel).getByRole("textbox", { name: "Name" })
+    await userEvent.clear(name)
+    await userEvent.type(name, "Hi")
+    await userEvent.tab()
+
+    expect(within(panel).getByText("Name must be at least 3 characters")).toBeInTheDocument()
+    expect(world.agentRenames).toEqual([])
+  })
+})
+
+describe("the Model tab", () => {
+  it("offers the embedding models the project finished embedding with", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("Model")
+
+    await userEvent.click(
+      await within(panel).findByRole("button", { name: "Embedding model: embedding-small" }),
+    )
+    expect(screen.queryByRole("menuitemradio", { name: "embedding-next" })).not.toBeInTheDocument()
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "embedding-large" }))
+
+    await waitFor(
+      () => expect(world.settingsUpdates).toEqual([{ embeddingModel: "embedding-large" }]),
+      AFTER_AUTOSAVE,
+    )
+  })
+})
+
+describe("the Sources tab", () => {
+  it("saves the tags to search once one is ticked, with those that join", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("Sources")
+    const pricing = required(world.documentTags[0], "the Pricing tag")
+
+    await userEvent.click(
+      await within(panel).findByRole("button", {
+        name: "Answer source: Search across all documents",
+      }),
+    )
+    await userEvent.click(
+      await screen.findByRole("menuitemradio", { name: "Search by document tags" }),
+    )
+    await userEvent.click(await within(panel).findByRole("checkbox", { name: "Pricing" }))
+
+    await waitFor(
+      () =>
+        expect(world.settingsUpdates).toEqual([
+          {
+            documentsRagMode: "tags",
+            documentTagIds: [pricing.id],
+            tagsToAdd: [pricing.id],
+            tagsToRemove: [],
+          },
+        ]),
+      AFTER_AUTOSAVE,
+    )
+  })
+
+  it("saves the resource libraries the agent can point to", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("Sources")
+    const guides = required(world.resourceLibraries[1], "the Product guides library")
+
+    await userEvent.click(await within(panel).findByRole("checkbox", { name: "Product guides" }))
+
+    await waitFor(
+      () => expect(world.settingsUpdates).toEqual([{ resourceLibraryIds: [guides.id] }]),
+      AFTER_AUTOSAVE,
+    )
+  })
+})
+
+describe("the form of the fillForm tool, in the Tools tab", () => {
+  it("shows the fields of the form in their order, and saves a field the person adds", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("Tools")
+
+    const names = within(panel).getAllByRole("textbox", { name: "Field name" })
+    expect(names.map((name) => (name as HTMLInputElement).value)).toEqual(["title", "summary"])
+    await userEvent.click(within(panel).getByRole("button", { name: "Add field" }))
+
+    await waitFor(
+      () =>
+        expect(world.settingsUpdates.at(-1)).toEqual({
+          outputJsonSchema: {
+            type: "object",
+            properties: {
+              title: { type: "string", description: "A short title of the request" },
+              summary: { type: "string", description: "What the person asks, in one sentence" },
+              field_3: { type: "string" },
+            },
+            required: ["title"],
+            propertyOrdering: ["title", "summary", "field_3"],
+          },
+        }),
+      AFTER_AUTOSAVE,
+    )
+  })
+
+  it("keeps the last form while two fields share a name", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("Tools")
+
+    const [, summary] = within(panel).getAllByRole("textbox", { name: "Field name" })
+    await userEvent.clear(required(summary, "the second field"))
+    await userEvent.type(required(summary, "the second field"), "title")
+
+    expect(await within(panel).findByRole("alert")).toHaveTextContent("Two fields share a name")
+    expect(world.settingsUpdates).toEqual([])
+  })
+
+  it("shows the form as JSON Schema in its second sub-tab", async () => {
+    renderSettingsWorld()
+    const panel = await openSettingsTab("Tools")
+
+    await userEvent.click(within(panel).getByRole("tab", { name: "Advanced mode" }))
+
+    const json = await within(panel).findByRole("textbox", { name: "JSON Schema" })
+    expect((json as HTMLTextAreaElement).value).toContain('"propertyOrdering"')
+  })
+})
+
+describe("the Output tab of an extraction agent", () => {
+  it("saves what a field is for", async () => {
+    const world = renderSettingsWorld("Document Reader")
+    const panel = await openSettingsTab("Output")
+
+    const [, summary] = within(panel).getAllByRole("textbox", {
+      name: "Description",
+    })
+    await userEvent.type(required(summary, "the second field"), "In two sentences")
+
+    await waitFor(
+      () =>
+        expect(world.settingsUpdates.at(-1)).toEqual({
+          outputJsonSchema: {
+            type: "object",
+            properties: {
+              title: { type: "string", description: "The title of the document" },
+              summary: { type: "string", description: "In two sentences" },
+            },
+            required: ["title"],
+          },
+        }),
+      AFTER_AUTOSAVE,
+    )
+  })
+})
+
+describe("the Categories tab", () => {
+  it("saves the categories ticked, and keeps a category in use ticked", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("Conversation categories")
+    const [pricing, product] = world.sessionCategories
+
+    expect(await within(panel).findByRole("checkbox", { name: "Pricing" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    )
+    await userEvent.click(within(panel).getByRole("checkbox", { name: "Product" }))
+
+    await waitFor(
+      () =>
+        expect(world.settingsUpdates).toEqual([
+          { projectAgentSessionCategoryIds: [pricing?.id, product?.id] },
+        ]),
+      AFTER_AUTOSAVE,
+    )
+  })
+})
+
+describe("the MCP servers tab", () => {
+  it("turns a server on for the agent at once, outside the draft", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("MCP Servers")
+    const agent = required(world.agents[0], "the agent")
+
+    expect(await within(panel).findByRole("checkbox", { name: /Ticket tracker/ })).toBeChecked()
+    await userEvent.click(within(panel).getByRole("checkbox", { name: /PDF export/ }))
+
+    await waitFor(() =>
+      expect(within(panel).getByRole("checkbox", { name: /PDF export/ })).toBeChecked(),
+    )
+    expect(
+      world.agentVersions[agent.id]?.[0]?.mcpServers.filter((server) => server.enabled),
+    ).toHaveLength(2)
+    expect(world.settingsUpdates).toEqual([])
+  })
+
+  it("offers an extraction agent the servers the platform provides alone", async () => {
+    renderSettingsWorld("Document Reader")
+    const panel = await openSettingsTab("MCP Servers")
+
+    expect(await within(panel).findByRole("checkbox", { name: /PDF export/ })).not.toBeChecked()
+    expect(
+      within(panel).queryByRole("checkbox", { name: /Ticket tracker/ }),
+    ).not.toBeInTheDocument()
+  })
+})
+
+describe("the Sub-agents tab", () => {
+  it("saves the sub-agents when the person saves, and nothing before", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("Orchestration")
+    const [assistant, writer, advisor] = world.agents
+
+    expect(await within(panel).findByRole("textbox", { name: "Tool name" })).toHaveValue(
+      "writing_helper",
+    )
+    // An extraction agent is an agent of the project too: the API decides which ones it takes.
+    await userEvent.click(within(panel).getByRole("button", { name: "Add Plan Advisor" }))
+    expect(world.subAgents[assistant?.id ?? ""]).toHaveLength(1)
+    await userEvent.click(within(panel).getByRole("button", { name: "Save" }))
+
+    await waitFor(() =>
+      expect(world.subAgents[assistant?.id ?? ""]).toEqual([
+        {
+          childAgentId: writer?.id,
+          toolName: "writing_helper",
+          description: "Ask it to rewrite a text in a clear style.",
+          enabled: true,
+          mode: "relay",
+        },
+        {
+          childAgentId: advisor?.id,
+          toolName: "plan_advisor",
+          description: "Route specialized requests to Plan Advisor.",
+          enabled: true,
+          mode: "relay",
+        },
+      ]),
+    )
+  })
+
+  it("puts the tab back as it was last saved", async () => {
+    renderSettingsWorld()
+    const panel = await openSettingsTab("Orchestration")
+
+    await userEvent.click(
+      await within(panel).findByRole("button", { name: "Remove Writing Helper" }),
+    )
+    expect(
+      within(panel).getByText("This agent answers directly without delegating to another agent."),
+    ).toBeInTheDocument()
+    await userEvent.click(within(panel).getByRole("button", { name: "Reset" }))
+
+    expect(within(panel).getByRole("textbox", { name: "Tool name" })).toHaveValue("writing_helper")
+  })
+})
+
+describe("the Embed tab", () => {
+  it("shows what to copy, and saves the embedding when the person saves", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("Embed")
+    const agent = required(world.agents[0], "the agent")
+
+    expect(
+      await within(panel).findByText(
+        '<script src="https://embed.example.org/launcher.js" data-token="embed-token-helpful-assistant"></script>',
+      ),
+    ).toBeInTheDocument()
+    await userEvent.click(within(panel).getByRole("checkbox", { name: "Enable embed" }))
+    await userEvent.type(
+      within(panel).getByRole("textbox", { name: "Allowed origins" }),
+      "https://www.example.org",
+    )
+    await userEvent.click(within(panel).getByRole("button", { name: "Save" }))
+
+    await waitFor(() =>
+      expect(world.embedConfigs[agent.id]).toEqual({
+        embedToken: "embed-token-helpful-assistant",
+        isEnabled: true,
+        allowedOrigins: ["https://www.example.org"],
+        title: null,
+        logoUrl: null,
+        primaryColor: null,
+        bannerText: null,
+      }),
+    )
+    expect(world.settingsUpdates).toEqual([])
+  })
+})
