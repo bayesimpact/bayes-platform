@@ -19,10 +19,6 @@ msgstr "{agentName} responde a los registros de {datasetName}, y un modelo juez 
 msgid "{agentName} reads the records of {datasetName}, and each field it returns is compared with the value expected."
 msgstr "{agentName} lee los registros de {datasetName}, y cada campo que devuelve se compara con el valor esperado."
 
-#: src/features/conversation/components/Composer.tsx
-msgid "{annotationCount, plural, one {# annotation} other {# annotations}}"
-msgstr "{annotationCount, plural, one {# anotación} other {# anotaciones}}"
-
 #: src/features/extraction-datasets/components/ExtractionColumnsForm.tsx
 msgid "{checkedCount, plural, one {# column selected} other {# columns selected}}"
 msgstr "{checkedCount, plural, one {# columna seleccionada} other {# columnas seleccionadas}}"
@@ -51,14 +47,6 @@ msgstr "{count, plural, one {# invitación pendiente} other {# invitaciones pend
 #: src/features/campaign-review/components/OtherReviews.tsx
 msgid "{count, plural, one {# review} other {# reviews}}"
 msgstr "{count, plural, one {# revisión} other {# revisiones}}"
-
-#: src/features/conversation/components/SourcesList.tsx
-msgid "{count, plural, one {Used # source} other {Used # sources}}"
-msgstr "{count, plural, one {# fuente utilizada} other {# fuentes utilizadas}}"
-
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "{count, plural, one {Used a tool} other {Used tools}}"
-msgstr "{count, plural, one {Usó una herramienta} other {Usó herramientas}}"
 
 #: src/features/campaign-report/components/QuestionDistribution.tsx
 msgid "{count} answers, {percent}"
@@ -239,10 +227,6 @@ msgstr "{star, plural, one {# estrella} other {# estrellas}}"
 msgid "{statusName} ({count})"
 msgstr "{statusName} ({count})"
 
-#: src/features/conversation/components/Composer.tsx
-msgid "{taskCount, plural, one {# changed task} other {# changed tasks}}"
-msgstr "{taskCount, plural, one {# tarea modificada} other {# tareas modificadas}}"
-
 #: src/features/campaign-report/components/CampaignReportContent.tsx
 #: src/features/campaigns/components/ParticipantsPanel.tsx
 msgid "{testerCount, plural, one {# tester} other {# testers}}"
@@ -260,18 +244,10 @@ msgstr "{total, plural, =0 {Aún no hay registros} one {# registro} other {# reg
 msgid "{total, plural, one {# session} other {# sessions}}"
 msgstr "{total, plural, one {# sesión} other {# sesiones}}"
 
-#: src/features/conversation/components/Composer.tsx
-msgid "<0/> to send"
-msgstr "<0/> para enviar"
-
 #. A section of the list that switches agent: where its agents are, then their type
 #: src/features/agents/components/AgentCommandCenter.tsx
 msgid "<0>{place}</0> · {typeName}"
 msgstr "<0>{place}</0> · {typeName}"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "<0><1/><2/></0> for a new line"
-msgstr "<0><1/><2/></0> para un salto de línea"
 
 #. Before the comment a person wrote in the Studio when they saved an answer as a test case
 #: src/features/conversation-datasets/components/conversation-record-columns.tsx
@@ -290,7 +266,7 @@ msgstr "Un conjunto de datos contiene las filas que una evaluación da al agente
 msgid "A new version of Evaluation is available"
 msgstr "Hay una nueva versión de Evaluación disponible"
 
-#: src/features/conversation/components/ReplyError.tsx
+#: src/features/conversation/chat.ts
 msgid "A new version of Evaluation is available. Reload the page."
 msgstr "Hay una nueva versión de Evaluación disponible. Recargue la página."
 
@@ -403,12 +379,6 @@ msgstr "agente"
 msgid "Agent"
 msgstr "Agente"
 
-#. The agent that fills in a form, when it has no name
-#: src/features/conversation/components/FormsPanel.tsx
-msgctxt "form"
-msgid "Agent"
-msgstr "Agente"
-
 #: src/features/extraction-runs/components/ExtractionRunPage.tsx
 #: src/features/extraction-runs/components/ExtractionRunPanel.tsx
 msgid "Agent and fields"
@@ -466,15 +436,6 @@ msgstr "Una versión archivada"
 msgid "An evaluation sends the input to the agent, then grades its answer against the expected output."
 msgstr "Una evaluación envía la entrada al agente y luego califica su respuesta frente a la respuesta esperada."
 
-#. Opens a note on the passage of a reply the person selected
-#: src/features/conversation/components/SelectionActions.tsx
-msgid "Annotate"
-msgstr "Anotar"
-
-#: src/features/conversation/components/QuoteReplyPopover.tsx
-msgid "Annotate and press Enter to keep it"
-msgstr "Anote y pulse Intro para conservar la nota"
-
 #: src/components/shared/QuestionField.tsx
 msgid "Answer this question."
 msgstr "Responda a esta pregunta."
@@ -506,22 +467,6 @@ msgstr "Se plantean una vez, cuando un tester termina su participación."
 #: src/features/campaigns/components/CampaignSetupWizard.tsx
 msgid "Asked to a reviewer for each session they review."
 msgstr "Se plantean a un revisor por cada sesión que revisa."
-
-#: src/features/conversation/components/Composer.tsx
-msgid "Attach a file"
-msgstr "Adjuntar un archivo"
-
-#: src/features/conversation/hooks/use-attachment.ts
-msgid "Attach a file of {maxSize} at most."
-msgstr "Adjunte un archivo de {maxSize} como máximo."
-
-#: src/features/conversation/hooks/use-attachment.ts
-msgid "Attach a PDF, PNG or JPEG file."
-msgstr "Adjunte un archivo PDF, PNG o JPEG."
-
-#: src/features/conversation/components/AttachmentChip.tsx
-msgid "Attachment"
-msgstr "Archivo adjunto"
 
 #. The average score of a run
 #. The average score of a run
@@ -601,7 +546,6 @@ msgstr "¿Se puede cambiar de plan más adelante?, Sí, en cualquier momento, de
 #: src/features/conversation-datasets/components/BulkRecordsDialog.tsx
 #: src/features/conversation-datasets/components/RecordDialog.tsx
 #: src/features/conversation-runs/components/RunEvaluationPanel.tsx
-#: src/features/conversation/components/FeedbackDialog.tsx
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
 msgid "Cancel"
 msgstr "Cancelar"
@@ -758,14 +702,6 @@ msgstr "Comparado con {columnName}"
 msgid "Completed"
 msgstr "Completada"
 
-#: src/features/conversation/components/FormsButton.tsx
-msgid "Completed form"
-msgstr "Formulario completado"
-
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Completing the form"
-msgstr "Completando el formulario"
-
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Contact your administrator."
 msgstr "Póngase en contacto con su administrador."
@@ -778,20 +714,6 @@ msgstr "Agentes conversacionales"
 msgid "Conversational agent"
 msgstr "Agente conversacional"
 
-#. The copy button, once it copied its text
-#: src/features/conversation/components/SelectionActions.tsx
-msgid "Copied"
-msgstr "Copiado"
-
-#. Copies the passage of a reply the person selected
-#: src/features/conversation/components/SelectionActions.tsx
-msgid "Copy"
-msgstr "Copiar"
-
-#: src/components/shared/HighlightedCodeBlock.tsx
-msgid "Copy the code"
-msgstr "Copiar el código"
-
 #: src/features/campaigns/components/PendingInvitations.tsx
 msgid "Copy the invitation link"
 msgstr "Copiar el enlace de invitación"
@@ -799,14 +721,6 @@ msgstr "Copiar el enlace de invitación"
 #: src/features/campaigns/components/PendingInvitations.tsx
 msgid "Copy the invitation link of {email}"
 msgstr "Copiar el enlace de invitación de {email}"
-
-#: src/features/conversation/components/ChatMessageView.tsx
-msgid "Copy the message"
-msgstr "Copiar el mensaje"
-
-#: src/features/conversation/components/AssistantMessageView.tsx
-msgid "Copy the reply"
-msgstr "Copiar la respuesta"
 
 #: src/features/campaigns/components/CampaignsEmptyState.tsx
 msgid "Create a campaign so testers and reviewers can evaluate this agent."
@@ -929,10 +843,6 @@ msgstr "¿Eliminar esta ejecución?"
 msgid "Delete this session?"
 msgstr "¿Eliminar esta sesión?"
 
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "Describe the problem in a few words, up to {maxLength} characters."
-msgstr "Describa el problema en pocas palabras, hasta {maxLength} caracteres."
-
 #: src/features/campaigns/components/CampaignGeneralFields.tsx
 #: src/features/campaigns/components/CampaignSetupView.tsx
 msgid "Description"
@@ -946,10 +856,6 @@ msgstr "Deseleccionar"
 #: src/features/extraction-datasets/components/ExtractionFileDetails.tsx
 msgid "Details of {fileName}"
 msgstr "Detalles de {fileName}"
-
-#: src/features/conversation/components/DictationButton.tsx
-msgid "Dictate your message"
-msgstr "Dictar su mensaje"
 
 #: src/features/campaigns/campaign-defaults.ts
 msgid "Did the agent address your question?"
@@ -1022,10 +928,6 @@ msgstr "La valoración del tester de cada sesión frente a las de sus revisores.
 msgid "Edit"
 msgstr "Editar"
 
-#: src/features/conversation/components/QuoteReplyPopover.tsx
-msgid "Edit annotation {number}"
-msgstr "Editar la anotación {number}"
-
 #: src/features/campaign-test/components/SurveyCard.tsx
 msgid "Edit my survey"
 msgstr "Editar mi encuesta"
@@ -1055,11 +957,6 @@ msgstr "Modelo de embedding"
 #: src/features/campaign-test/components/TesterSessionPage.tsx
 msgid "End the session and give feedback"
 msgstr "Terminar la sesión y dar mi opinión"
-
-#. The keyboard key
-#: src/features/conversation/components/EnterKey.tsx
-msgid "Enter"
-msgstr "Intro"
 
 #. A record of a run an error stopped
 #. A record of a run an error stopped
@@ -1111,11 +1008,11 @@ msgstr "Evalúe las respuestas del agente y comparta su opinión."
 msgid "Evaluation"
 msgstr "Evaluación"
 
-#: src/features/conversation/components/ReplyError.tsx
+#: src/features/conversation/chat.ts
 msgid "Evaluation could not reach the agent. Check your connection."
 msgstr "Evaluación no pudo conectar con el agente. Compruebe su conexión."
 
-#: src/features/conversation/hooks/use-dictation.ts
+#: src/features/conversation/chat.ts
 msgid "Evaluation may not use your microphone. Allow it in your browser, then try again."
 msgstr "Evaluación no tiene permiso para usar su micrófono. Autorícelo en su navegador e inténtelo de nuevo."
 
@@ -1214,10 +1111,6 @@ msgstr "Rellenar la encuesta final"
 msgid "Filled form"
 msgstr "Formulario rellenado"
 
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Filling in the form"
-msgstr "Rellenando el formulario"
-
 #. The button that adds a filter to a table: a column and the text it holds
 #: src/components/shared/ColumnFilters.tsx
 msgid "Filter"
@@ -1271,10 +1164,6 @@ msgstr "Número máximo de preguntas de seguimiento"
 msgid "Follow-up suggestions instructions"
 msgstr "Instrucciones de las preguntas de seguimiento"
 
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Forgetting what you asked"
-msgstr "Olvidando lo que pidió"
-
 #. The form an agent fills during a conversation
 #: src/lib/agent-version-diff.ts
 msgid "Form"
@@ -1284,10 +1173,6 @@ msgstr "Formulario"
 #: src/lib/agent-version-diff.ts
 msgid "Form filling"
 msgstr "Completar formularios"
-
-#: src/features/conversation/components/FormsButton.tsx
-msgid "Form in progress"
-msgstr "Formulario en curso"
 
 #. A question answered with a text
 #. A question answered with a text
@@ -1339,11 +1224,6 @@ msgstr "Asignar un rol a la selección…"
 msgid "Give this agent the rows of a dataset, and compare what it extracts with the values expected."
 msgstr "Dé a este agente las filas de un conjunto de datos y compare lo que extrae con los valores esperados."
 
-#. The thumbs-up button under a reply
-#: src/features/conversation/components/GoodReplyButton.tsx
-msgid "Good reply"
-msgstr "Buena respuesta"
-
 #. How many records of a run are graded
 #. How many records of a run the judge graded
 #. How many records of a run the judge graded
@@ -1369,10 +1249,6 @@ msgstr "Mensaje de bienvenida"
 msgid "Greeting message:"
 msgstr "Mensaje de bienvenida:"
 
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Handing the conversation back"
-msgstr "Devolviendo la conversación"
-
 #: src/features/campaigns/components/CampaignsPage.tsx
 msgid "Have testers try this agent, and reviewers read their sessions."
 msgstr "Haga que unos testers prueben este agente y que unos revisores lean sus sesiones."
@@ -1394,10 +1270,6 @@ msgstr "Alto"
 #: src/features/account/components/UserMenu.tsx
 msgid "Home"
 msgstr "Inicio"
-
-#: src/features/conversation/components/ConversationView.tsx
-msgid "How can I help you today?"
-msgstr "¿En qué puedo ayudarle hoy?"
 
 #: src/components/shared/RunScopeField.tsx
 msgid "How many records"
@@ -1427,19 +1299,10 @@ msgstr "ID"
 msgid "If it keeps happening, contact your administrator with the message below."
 msgstr "Si sigue ocurriendo, póngase en contacto con su administrador e indíquele el mensaje de abajo."
 
-#: src/features/conversation/components/ResourcePanel.tsx
-msgid "If the page stays blank, its site does not allow being shown here: open it in a new tab."
-msgstr "Si la página queda en blanco, su sitio no permite mostrarla aquí: ábrala en una nueva pestaña."
-
 #. The role of a dataset's column that is left out
 #: src/lib/extraction-columns.ts
 msgid "Ignore"
 msgstr "Ignorar"
-
-#. An image in a reply, which names none
-#: src/components/shared/Markdown.tsx
-msgid "Image"
-msgstr "Imagen"
 
 #. The version of an agent its live channels run with
 #: src/components/shared/ProductionBadge.tsx
@@ -1486,10 +1349,6 @@ msgstr "Instrucciones para el juez"
 #: src/features/conversation-runs/components/RunEvaluationPanel.tsx
 msgid "Instructions for the judge (optional)"
 msgstr "Instrucciones para el juez (opcional)"
-
-#: src/features/conversation/components/McpAppCard.tsx
-msgid "Interactive card"
-msgstr "Tarjeta interactiva"
 
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "Invitations"
@@ -1566,10 +1425,6 @@ msgstr "Ver todo"
 msgid "List all datasets"
 msgstr "Ver todos los conjuntos de datos"
 
-#: src/features/conversation/components/McpAppPlaceholder.tsx
-msgid "Loading the interactive card…"
-msgstr "Cargando la tarjeta interactiva…"
-
 #: src/features/extraction-datasets/components/ExtractionRecordsSection.tsx
 msgid "Loading the records…"
 msgstr "Cargando los registros…"
@@ -1640,10 +1495,6 @@ msgstr "Medio"
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "member"
 msgstr "miembro"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "Message to {agentName}"
-msgstr "Mensaje para {agentName}"
 
 #. How many messages a session holds
 #: src/features/campaign-review/components/reviewer-session-columns.tsx
@@ -1774,10 +1625,8 @@ msgstr "Siguiente"
 msgid "Next page"
 msgstr "Página siguiente"
 
-#. A field an agent filled in with false
 #. An answer to: Did the agent address your question?
 #: src/features/campaigns/campaign-defaults.ts
-#: src/lib/field-text.ts
 msgid "No"
 msgstr "No"
 
@@ -1831,10 +1680,6 @@ msgstr "Ningún modelo de este proyecto puede juzgar una evaluación. Pida a un 
 #: src/features/campaigns/components/ParticipantsTable.tsx
 msgid "No participant yet."
 msgstr "Aún no hay participantes."
-
-#: src/features/conversation/components/SourceItem.tsx
-msgid "No passage to show."
-msgstr "No hay ningún pasaje que mostrar."
 
 #: src/features/campaigns/components/QuestionListEditor.tsx
 msgid "No question yet."
@@ -1924,10 +1769,6 @@ msgstr "No comparado"
 msgid "Not set"
 msgstr "Sin definir"
 
-#: src/features/conversation/components/FormFields.tsx
-msgid "Nothing noted yet."
-msgstr "Aún no hay nada anotado."
-
 #: src/routes/-components/AgentHubPage.tsx
 msgid "Nothing to open for this agent"
 msgstr "Nada que abrir para este agente"
@@ -1990,26 +1831,13 @@ msgid "Open"
 msgstr "Abrir"
 
 #: src/components/shared/DatasetRowActions.tsx
-#: src/features/conversation/components/AttachmentChip.tsx
 msgid "Open {name}"
 msgstr "Abrir {name}"
-
-#: src/features/conversation/components/SourceItem.tsx
-msgid "Open {title}"
-msgstr "Abrir {title}"
-
-#: src/features/conversation/components/ResourcePanel.tsx
-msgid "Open in a new tab"
-msgstr "Abrir en una nueva pestaña"
 
 #. A link to the page of the agent in the Studio, where it is set up
 #: src/components/shared/RunAgentFacts.tsx
 msgid "Open in Studio"
 msgstr "Abrir en el Studio"
-
-#: src/features/conversation/components/ResourcePanel.tsx
-msgid "Open on YouTube"
-msgstr "Abrir en YouTube"
 
 #: src/features/extraction-datasets/components/ExtractionRecordsSection.tsx
 msgid "Open the record of row {rowNumber}"
@@ -2097,10 +1925,6 @@ msgstr "Invitaciones pendientes"
 #: src/features/campaigns/components/ParticipantsPanel.tsx
 msgid "People invited to this campaign who have not answered yet."
 msgstr "Personas invitadas a esta campaña que aún no han respondido."
-
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Picking useful resources"
-msgstr "Seleccionando recursos útiles"
 
 #. The button that shows the forms testers and reviewers will fill
 #. The panel that shows the forms of a campaign
@@ -2213,18 +2037,10 @@ msgstr "Recargue la página para continuar."
 msgid "Reloading the page clears what you have not sent or saved."
 msgstr "Al recargar la página se borra lo que no haya enviado o guardado."
 
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Remembering what matters"
-msgstr "Recordando lo importante"
-
 #. Removes a question from a campaign's list
 #: src/features/campaigns/components/QuestionListEditor.tsx
 msgid "Remove"
 msgstr "Quitar"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "Remove {fileName}"
-msgstr "Quitar {fileName}"
 
 #: src/features/campaigns/components/QuestionEditor.tsx
 msgid "Remove question {position}"
@@ -2237,10 +2053,6 @@ msgstr "¿Quitar la pregunta {removedPosition}?"
 #: src/components/shared/ColumnFilters.tsx
 msgid "Remove the filter on {columnName}"
 msgstr "Quitar el filtro de {columnName}"
-
-#: src/features/conversation/components/QuoteReplyPopover.tsx
-msgid "Remove this annotation"
-msgstr "Quitar esta anotación"
 
 #. Renames a dataset
 #. Renames a dataset
@@ -2260,14 +2072,6 @@ msgstr "Renombrar el conjunto de datos"
 #: src/features/campaigns/components/CampaignPageFrame.tsx
 msgid "Report"
 msgstr "Informe"
-
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "Report a problem"
-msgstr "Notificar un problema"
-
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "Report a problem with this reply"
-msgstr "Notificar un problema con esta respuesta"
 
 #. A question that must be answered
 #: src/features/campaigns/components/QuestionEditor.tsx
@@ -2296,7 +2100,6 @@ msgstr "Resultados"
 
 #. Asks again the records of a run that failed
 #: src/components/shared/RunPageHeader.tsx
-#: src/features/conversation/components/ConversationView.tsx
 msgid "Retry"
 msgstr "Reintentar"
 
@@ -2474,10 +2277,6 @@ msgstr "Puntuación"
 msgid "Scroll sideways to see every column."
 msgstr "Desplácese hacia los lados para ver todas las columnas."
 
-#: src/features/conversation/components/ConversationView.tsx
-msgid "Scroll to the latest message"
-msgstr "Ir al último mensaje"
-
 #: src/features/agents/components/AgentCommandCenter.tsx
 msgid "Search an agent"
 msgstr "Buscar un agente"
@@ -2489,14 +2288,6 @@ msgstr "Buscar un agente por su nombre, su proyecto o su organización."
 #: src/features/agents/components/AgentCommandCenter.tsx
 msgid "Search an agent or a project…"
 msgstr "Buscar un agente o un proyecto…"
-
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Searching the knowledge base"
-msgstr "Buscando en la base de conocimientos"
-
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Searching the resources"
-msgstr "Buscando en los recursos"
 
 #: src/routes/-components/AgentSectionsNav.tsx
 msgid "Sections of {agentName}"
@@ -2530,26 +2321,6 @@ msgstr "Seleccionar esta versión"
 #: src/components/shared/AgentVersionCompare.tsx
 msgid "Selected"
 msgstr "Seleccionada"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "Send"
-msgstr "Enviar"
-
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "Send the report"
-msgstr "Enviar la notificación"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "Send with {annotations}"
-msgstr "Enviar con {annotations}"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "Send with {annotations} and {tasks}"
-msgstr "Enviar con {annotations} y {tasks}"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "Send with {tasks}"
-msgstr "Enviar con {tasks}"
 
 #. A tester's session with the agent
 #. A tester's session with the agent
@@ -2600,33 +2371,6 @@ msgstr "Configuración"
 #: src/features/campaign-test/components/TesterSurveyPage.tsx
 msgid "Share your overall experience, so the team can evaluate this agent."
 msgstr "Comparta su experiencia general para que el equipo pueda evaluar este agente."
-
-#. The keyboard key
-#: src/features/conversation/components/ShiftKey.tsx
-msgid "Shift"
-msgstr "Mayús"
-
-#: src/features/conversation/components/CitedPassageBadges.tsx
-msgid "Show annotation {number} in its message"
-msgstr "Ver la anotación {number} en su mensaje"
-
-#: src/features/conversation/components/CitedPassageChip.tsx
-msgid "Show in the reply"
-msgstr "Ver en la respuesta"
-
-#: src/features/conversation/components/CitedPassageChip.tsx
-msgid "Show in the reply: {passage}"
-msgstr "Ver en la respuesta: {passage}"
-
-#: src/components/shared/HighlightedCodeBlock.tsx
-#: src/features/conversation/components/UserMessageText.tsx
-msgid "Show less"
-msgstr "Mostrar menos"
-
-#: src/components/shared/HighlightedCodeBlock.tsx
-#: src/features/conversation/components/UserMessageText.tsx
-msgid "Show more"
-msgstr "Mostrar más"
 
 #: src/components/shared/SidebarToggle.tsx
 msgid "Show the sidebar"
@@ -2708,10 +2452,6 @@ msgstr "Estado"
 msgid "Steps of the setup"
 msgstr "Pasos de la configuración"
 
-#: src/features/conversation/components/DictationButton.tsx
-msgid "Stop the dictation"
-msgstr "Detener el dictado"
-
 #: src/features/campaign-test/components/SessionFeedbackForm.tsx
 msgid "Submit feedback"
 msgstr "Enviar mi opinión"
@@ -2728,10 +2468,6 @@ msgstr "Enviar la encuesta"
 #: src/features/campaign-review/components/reviewer-session-columns.tsx
 msgid "Submitted"
 msgstr "Enviada"
-
-#: src/features/conversation/components/FollowUpQuestions.tsx
-msgid "Suggested questions"
-msgstr "Preguntas sugeridas"
 
 #. The tab with the first figures of a closed campaign
 #: src/features/campaigns/components/CampaignPageFrame.tsx
@@ -2788,38 +2524,13 @@ msgstr "Opinión del tester"
 msgid "Testers chat with this version and reviewers read it, for the whole campaign."
 msgstr "Los testers conversan con esta versión y los revisores la leen, durante toda la campaña."
 
-#. The language of a code block that names none
-#: src/components/shared/HighlightedCodeBlock.tsx
-msgid "text"
-msgstr "texto"
-
 #: src/components/shared/ColumnFilters.tsx
 msgid "Text the column holds"
 msgstr "Texto que contiene la columna"
 
-#: src/features/conversation/components/GoodReplyButton.tsx
-msgid "Thank you for your feedback."
-msgstr "Gracias por sus comentarios."
-
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "Thank you. Your report was sent."
-msgstr "Gracias. Su notificación se ha enviado."
-
-#: src/features/conversation/components/ReplyError.tsx
-msgid "The agent could not answer."
-msgstr "El agente no pudo responder."
-
-#: src/features/conversation/components/Composer.tsx
-msgid "The agent is answering…"
-msgstr "El agente está respondiendo…"
-
 #: src/features/campaign-review/components/FormResultPanel.tsx
 msgid "The agent's form has no field."
 msgstr "El formulario del agente no tiene ningún campo."
-
-#: src/features/conversation/components/FormsPanel.tsx
-msgid "The answers the agent collected from the conversation, as it fills them in."
-msgstr "Las respuestas que el agente ha recogido en la conversación, a medida que las rellena."
 
 #: src/components/shared/SignInProblemPage.tsx
 msgid "The app needs it to find your invitations. Contact your administrator."
@@ -2916,14 +2627,6 @@ msgstr "El conjunto de datos se ha renombrado."
 msgid "The dataset, its records and its runs are deleted for good."
 msgstr "El conjunto de datos, sus registros y sus ejecuciones se eliminan de forma permanente."
 
-#: src/features/conversation/hooks/use-dictation.ts
-msgid "The dictation stopped. Try again."
-msgstr "El dictado se detuvo. Inténtelo de nuevo."
-
-#: src/features/conversation/components/SourceItem.tsx
-msgid "The document could not be opened. Try again."
-msgstr "No se pudo abrir el documento. Inténtelo de nuevo."
-
 #. An agent searches the documents that carry its tags
 #: src/lib/document-search-labels.ts
 msgid "The documents of its tags"
@@ -2964,17 +2667,9 @@ msgstr "La evaluación se ha iniciado."
 msgid "The evaluation uses this version"
 msgstr "La evaluación usa esta versión"
 
-#: src/features/conversation/components/AttachmentChip.tsx
-msgid "The file could not be opened. Try again."
-msgstr "No se pudo abrir el archivo. Inténtelo de nuevo."
-
 #: src/features/extraction-datasets/components/ExtractionDatasetSetup.tsx
 msgid "The file could not be read. Choose another file, or try again."
 msgstr "No se pudo leer el archivo. Elija otro archivo o inténtelo de nuevo."
-
-#: src/features/conversation/components/ReplyError.tsx
-msgid "The file could not be uploaded. Try again."
-msgstr "No se pudo subir el archivo. Inténtelo de nuevo."
 
 #: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
 msgid "The files are deleted for good. The datasets already built from them keep their records."
@@ -3032,10 +2727,6 @@ msgstr "No se pudo invitar a las personas. Inténtelo de nuevo."
 msgid "The people were invited. Send them their invitation link."
 msgstr "Las personas han sido invitadas. Envíeles su enlace de invitación."
 
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "The people who run this agent read every report to improve it."
-msgstr "Las personas que gestionan este agente leen cada notificación para mejorarlo."
-
 #: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
 msgid "The project has no CSV file yet. Upload one, or drop it here, to start."
 msgstr "El proyecto aún no tiene ningún archivo CSV. Suba uno, o suéltelo aquí, para empezar."
@@ -3087,14 +2778,6 @@ msgstr "Los registros del conjunto de datos proceden de las filas de un archivo 
 #: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
 msgid "The records were added."
 msgstr "Los registros se han añadido."
-
-#: src/features/conversation/components/ReplyError.tsx
-msgid "The reply stopped before it finished."
-msgstr "La respuesta se detuvo antes de terminar."
-
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "The report could not be sent. Try again."
-msgstr "No se pudo enviar la notificación. Inténtelo de nuevo."
 
 #: src/features/extraction-runs/components/ExtractionComparisonRecords.tsx
 #: src/features/extraction-runs/components/ExtractionResultsSection.tsx
@@ -3214,10 +2897,6 @@ msgstr "Estas dos versiones tienen la misma configuración."
 msgid "Thinking level"
 msgstr "Nivel de razonamiento"
 
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Thinking…"
-msgstr "Pensando…"
-
 #: src/components/shared/AgentVersionCompare.tsx
 msgid "This agent has a single saved version: there is nothing to compare."
 msgstr "Este agente tiene una sola versión guardada: no hay nada que comparar."
@@ -3255,10 +2934,6 @@ msgstr "Este archivo no tiene columnas. Elija otro archivo."
 msgid "This file has no data row. Choose another file."
 msgstr "Este archivo no tiene filas de datos. Elija otro archivo."
 
-#: src/features/conversation/hooks/use-attachment.ts
-msgid "This file is empty."
-msgstr "Este archivo está vacío."
-
 #: src/features/campaign-report/components/CampaignReportContent.tsx
 msgid "This form asks no question."
 msgstr "Este formulario no plantea ninguna pregunta."
@@ -3286,10 +2961,6 @@ msgstr "Esta persona pierde este rol en la campaña. Lo que ya envió se conserv
 #: src/components/shared/QuestionField.tsx
 msgid "This question has no option yet."
 msgstr "Esta pregunta aún no tiene opciones."
-
-#: src/features/conversation/components/AssistantMessageView.tsx
-msgid "This reply was interrupted before it finished."
-msgstr "Esta respuesta se interrumpió antes de terminar."
 
 #: src/features/conversation-runs/components/RunResultsSection.tsx
 #: src/features/extraction-runs/components/ExtractionResultsSection.tsx
@@ -3320,10 +2991,6 @@ msgstr "Esta versión no devuelve ningún campo: no tiene esquema de salida."
 #: src/features/extraction-runs/components/ExtractionRunPanel.tsx
 msgid "This version was archived: its settings no longer show."
 msgstr "Esta versión se archivó: su configuración ya no se muestra."
-
-#: src/features/conversation/components/TaskChecksList.tsx
-msgid "Ticked: {text}"
-msgstr "Marcada: {text}"
 
 #. The reviewer did not review a session yet
 #: src/features/campaign-review/components/reviewer-session-columns.tsx
@@ -3377,18 +3044,10 @@ msgstr "Tipo"
 msgid "Type of question {position}"
 msgstr "Tipo de la pregunta {position}"
 
-#: src/features/conversation/components/TaskChecksList.tsx
-msgid "Unticked: {text}"
-msgstr "Desmarcada: {text}"
-
 #. A question whose text is still empty
 #: src/components/shared/QuestionField.tsx
 msgid "Untitled"
 msgstr "Sin título"
-
-#: src/features/conversation/components/SourceItem.tsx
-msgid "Untitled document"
-msgstr "Documento sin título"
 
 #. When a dataset last changed
 #. When a file last changed
@@ -3427,10 +3086,6 @@ msgstr "Usar el archivo {fileName}"
 #: src/features/extraction-datasets/components/ExtractionFileRow.tsx
 msgid "Use this file"
 msgstr "Usar este archivo"
-
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Using a tool"
-msgstr "Usando una herramienta"
 
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Verify your email"
@@ -3535,10 +3190,6 @@ msgstr "¿Qué deben evaluar los testers y los revisores?"
 msgid "What the agent got, what it should answer, and what it answered."
 msgstr "Lo que recibió el agente, lo que debía responder y lo que respondió."
 
-#: src/features/conversation/components/FormsPanel.tsx
-msgid "What the agent noted"
-msgstr "Lo que el agente anotó"
-
 #: src/features/extraction-runs/components/ExtractionRecordSheet.tsx
 msgid "What the agent read, and each field it returned beside the value expected."
 msgstr "Lo que leyó el agente y cada campo que devolvió, junto al valor esperado."
@@ -3560,10 +3211,6 @@ msgstr "Lo que el tester indicó sobre lo ocurrido en esta sesión."
 msgid "What went well? What could be better?"
 msgstr "¿Qué fue bien? ¿Qué se podría mejorar?"
 
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "What went wrong?"
-msgstr "¿Qué salió mal?"
-
 #: src/features/campaign-review/components/ReviewPanel.tsx
 msgid "What worked, and what did not?"
 msgstr "¿Qué funcionó y qué no?"
@@ -3583,10 +3230,6 @@ msgstr "Cuando termine de probar, comparta una valoración global del agente. Es
 #: src/features/extraction-runs/components/ExtractionComparisonRecords.tsx
 msgid "Where each record stands in each run, with how many of its compared fields match."
 msgstr "El estado de cada registro en cada ejecución, con cuántos de sus campos comparados coinciden."
-
-#: src/components/shared/HighlightedCodeBlock.tsx
-msgid "Wrap long lines"
-msgstr "Ajustar las líneas largas"
 
 #: src/features/campaigns/components/InviteParticipantsForm.tsx
 msgid "Write 1 to {maxEmails} valid email addresses."
@@ -3608,10 +3251,8 @@ msgstr "Escriba la pregunta."
 msgid "Write two options at least."
 msgstr "Escriba al menos dos opciones."
 
-#. A field an agent filled in with true
 #. An answer to: Did the agent address your question?
 #: src/features/campaigns/campaign-defaults.ts
-#: src/lib/field-text.ts
 msgid "Yes"
 msgstr "Sí"
 
@@ -3652,10 +3293,6 @@ msgstr "Sus campañas"
 msgid "Your feedback could not be saved. Try again."
 msgstr "No se pudo guardar su opinión. Inténtelo de nuevo."
 
-#: src/features/conversation/components/GoodReplyButton.tsx
-msgid "Your feedback could not be sent. Try again."
-msgstr "No se pudieron enviar sus comentarios. Inténtelo de nuevo."
-
 #: src/features/campaign-test/components/SessionFeedbackDialog.tsx
 #: src/features/campaign-test/components/SessionFeedbackPanel.tsx
 msgid "Your feedback ends the session and helps improve the agent. You cannot change it afterwards."
@@ -3672,10 +3309,6 @@ msgstr "Su proveedor de identidad no compartió su dirección de correo electró
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Your identity provider refused the sign-in."
 msgstr "Su proveedor de identidad rechazó el inicio de sesión."
-
-#: src/features/conversation/components/QuoteReplyPopover.tsx
-msgid "Your note on this passage"
-msgstr "Su nota sobre este pasaje"
 
 #: src/features/agents/components/NoAgentState.tsx
 msgid "Your projects have no agent yet"

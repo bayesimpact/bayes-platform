@@ -1,4 +1,5 @@
 import { Button } from "@bayes-platform/app-ui/components/button"
+import { ConversationView } from "@bayes-platform/chat"
 import type { CampaignSessionParamsDto } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
@@ -8,7 +9,6 @@ import { useState } from "react"
 import { BackLink } from "@/components/shared/BackLink"
 import { HeaderBack } from "@/components/shared/HeaderBack"
 import { useCampaignContext } from "@/features/campaign-context"
-import { ConversationView } from "@/features/conversation"
 import { testerSessionsQueryOptions } from "../api/queries"
 import { SessionFeedbackPanel } from "./SessionFeedbackPanel"
 
@@ -62,7 +62,7 @@ export function TesterSessionPage({ sessionParams }: TesterSessionPageProps) {
         // tester cannot read: a reply that carries sources shows them.
         hasSourcesTool
         forms={session?.forms ?? []}
-        headerActions={
+        headerStart={
           canGiveFeedback ? (
             <Button
               size="sm"

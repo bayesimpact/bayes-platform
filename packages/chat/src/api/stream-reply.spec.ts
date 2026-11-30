@@ -323,7 +323,7 @@ describe("streamReply", () => {
     const firstReply = messages.find((message) => message.id === firstReplyId)
     const secondReply = messages.find((message) => message.id === secondReplyId)
     expect(firstReply?.content).toBe("Writing")
-    // Today's behaviour, kept from the Desk when two turns overlap: the first reply, still
+    // Today's behaviour, kept from the apps when two turns overlap: the first reply, still
     // streaming when the second turn ends, is failed as `ended` by that turn's closing check.
     expect([firstReply?.status, firstReply?.failure]).toEqual(["error", "ended"])
     expect([secondReply?.content, secondReply?.status, secondReply?.failure]).toEqual([

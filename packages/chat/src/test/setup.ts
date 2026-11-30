@@ -1,7 +1,11 @@
 import "@testing-library/jest-dom/vitest"
+import { i18n } from "@lingui/core"
 import { cleanup } from "@testing-library/react"
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest"
 import { server } from "./server"
+
+// The specs read the English source of each message: no catalog is loaded.
+i18n.loadAndActivate({ locale: "en", messages: {} })
 
 beforeAll(() => {
   server.listen({ onUnhandledRequest: "error" })

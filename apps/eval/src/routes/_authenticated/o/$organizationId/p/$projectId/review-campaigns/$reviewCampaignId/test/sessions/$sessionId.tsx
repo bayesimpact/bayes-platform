@@ -1,8 +1,9 @@
+import { ConversationSkeleton } from "@bayes-platform/chat"
 import { createFileRoute, notFound } from "@tanstack/react-router"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { loadCampaignContext } from "@/features/campaign-context"
 import { loadTesterSession, TesterSessionPage } from "@/features/campaign-test"
-import { ConversationSkeleton, chat } from "@/features/conversation"
+import { chat } from "@/features/conversation"
 import { uuidParams } from "@/lib/not-found"
 
 /** A tester's session with the campaign's agent. */

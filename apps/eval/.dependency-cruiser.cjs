@@ -19,18 +19,28 @@ module.exports = {
         "The app imports nothing from another app or from a package another app owns. Its " +
         "workspace dependencies are @bayes-platform/eval-contracts and the packages no app " +
         "owns: @bayes-platform/api-client, @bayes-platform/app-ui, @bayes-platform/chat, " +
-        "@bayes-platform/frontend-lib, @bayes-platform/mcp-app-host and " +
-        "@bayes-platform/sign-in (ADR 0031, section 2.4).",
+        "@bayes-platform/frontend-lib and @bayes-platform/sign-in (ADR 0031, section 2.4).",
       from: { path: "^src/" },
       to: {
         path: [
           // Another app: a sibling of apps/eval.
           "^\\.\\./(?!\\.\\./|eval/)[^/]+/",
-          "^\\.\\./\\.\\./packages/(?!(api-client|app-ui|chat|eval-contracts|frontend-lib|mcp-app-host|sign-in)/)",
-          "node_modules/@bayes-platform/(?!(api-client|app-ui|chat|eval-contracts|frontend-lib|mcp-app-host|sign-in)(/|$))",
+          "^\\.\\./\\.\\./packages/(?!(api-client|app-ui|chat|eval-contracts|frontend-lib|sign-in)/)",
+          "node_modules/@bayes-platform/(?!(api-client|app-ui|chat|eval-contracts|frontend-lib|sign-in)(/|$))",
           "node_modules/@repo/",
         ],
       },
+    },
+    {
+      name: "packages-by-their-name",
+      severity: "error",
+      comment:
+        "A shared package is imported by its name (@bayes-platform/chat), which reaches only " +
+        "what its package.json exports. A relative path into packages/ would reach any of its " +
+        "files, behind its index.",
+      from: { path: "^src/" },
+      // An import by name resolves to the same files, with another dependency type.
+      to: { path: "^\\.\\./\\.\\./packages/", dependencyTypes: ["local"] },
     },
     {
       name: "routes-import-feature-entries",

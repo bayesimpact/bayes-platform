@@ -6,12 +6,12 @@ import {
   SheetTitle,
 } from "@bayes-platform/app-ui/components/sheet"
 import { ExternalLink } from "@bayes-platform/app-ui/compositions/ExternalLink"
+import { Markdown } from "@bayes-platform/chat"
 import type { ConversationRunRecordOutputDto } from "@bayes-platform/eval-contracts"
 import { toHttpsUrl } from "@bayes-platform/frontend-lib"
 import { Trans } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import type { ReactNode } from "react"
-import { Markdown } from "@/components/shared/Markdown"
 import { canReadTracesQueryOptions } from "@/features/account"
 import { FilledForm } from "./FilledForm"
 import { RunRecordScore } from "./RunRecordScore"

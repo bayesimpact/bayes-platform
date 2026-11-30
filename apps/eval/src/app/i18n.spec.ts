@@ -1,7 +1,6 @@
-import { loadMessages, LOCALES as SHARED_LOCALES } from "@bayes-platform/app-ui/locales"
 import { hasOwnKey } from "@bayes-platform/frontend-lib"
 import { describe, expect, it } from "vitest"
-import { LOCALES, SPEECH_LANGUAGES } from "./i18n"
+import { LOCALES, SHARED_CATALOGS, SPEECH_LANGUAGES } from "./i18n"
 
 describe("the app's languages", () => {
   it("are those that have a catalog, which `lingui extract` writes from lingui.config.ts", () => {
@@ -18,15 +17,21 @@ describe("the app's languages", () => {
   })
 
   it("has every one of its languages in the catalog of each shared package", () => {
-    expect([...SHARED_LOCALES].sort()).toEqual(expect.arrayContaining([...LOCALES].sort()))
+    for (const catalog of SHARED_CATALOGS)
+      expect([...catalog.locales].sort()).toEqual(expect.arrayContaining([...LOCALES].sort()))
   })
 
-  it("gives one translation to a message that two of its catalogs hold", async () => {
+  it("gives one translation to a message that any two of the catalogs it loads both hold", async () => {
     for (const locale of LOCALES) {
-      const shared = await loadMessages(locale)
       const { messages } = await import(`../locales/${locale}.po`)
-      for (const id of Object.keys(messages).filter((key) => hasOwnKey(shared, key)))
-        expect(messages[id], `${locale}: ${id}`).toEqual(shared[id])
+      const shared = await Promise.all(
+        SHARED_CATALOGS.map((catalog) => catalog.loadMessages(locale)),
+      )
+      const catalogs = [...shared, messages]
+      for (const [index, first] of catalogs.entries())
+        for (const second of catalogs.slice(index + 1))
+          for (const id of Object.keys(first).filter((key) => hasOwnKey(second, key)))
+            expect(first[id], `${locale}: ${id}`).toEqual(second[id])
     }
   })
 })

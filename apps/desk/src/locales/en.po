@@ -25,21 +25,9 @@ msgstr "(optional)"
 msgid "(required)"
 msgstr "(required)"
 
-#: src/features/conversation/components/Composer.tsx
-msgid "{annotationCount, plural, one {# annotation} other {# annotations}}"
-msgstr "{annotationCount, plural, one {# annotation} other {# annotations}}"
-
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
 msgstr "{count, plural, one {# pending invitation} other {# pending invitations}}"
-
-#: src/features/conversation/components/SourcesList.tsx
-msgid "{count, plural, one {Used # source} other {Used # sources}}"
-msgstr "{count, plural, one {Used # source} other {Used # sources}}"
-
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "{count, plural, one {Used a tool} other {Used tools}}"
-msgstr "{count, plural, one {Used a tool} other {Used tools}}"
 
 #: src/features/extraction/components/CsvRunProgress.tsx
 msgid "{errors, plural, one {# failed} other {# failed}}"
@@ -95,22 +83,10 @@ msgstr "{rowCount, plural, one {Extract the first row} other {Extract the first 
 msgid "{running, plural, one {# running} other {# running}}"
 msgstr "{running, plural, one {# running} other {# running}}"
 
-#: src/features/conversation/components/Composer.tsx
-msgid "{taskCount, plural, one {# changed task} other {# changed tasks}}"
-msgstr "{taskCount, plural, one {# changed task} other {# changed tasks}}"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "<0/> to send"
-msgstr "<0/> to send"
-
 #. A section of the list that switches agent: where its agents are, then their type
 #: src/features/agents/components/AgentCommandCenter.tsx
 msgid "<0>{place}</0> · {typeName}"
 msgstr "<0>{place}</0> · {typeName}"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "<0><1/><2/></0> for a new line"
-msgstr "<0><1/><2/></0> for a new line"
 
 #: src/features/extraction/components/CsvSetup.tsx
 msgid "<0>Read</0>: the agent reads it. <1>Keep</1>: shown beside the results. <2>Skip</2>: left out."
@@ -125,7 +101,7 @@ msgstr "A CSV file needs a first line that names its columns. Add one, then uplo
 msgid "A new version of the Desk is available"
 msgstr "A new version of the Desk is available"
 
-#: src/features/conversation/components/ReplyError.tsx
+#: src/features/conversation/chat.ts
 msgid "A new version of the Desk is available. Reload the page."
 msgstr "A new version of the Desk is available. Reload the page."
 
@@ -167,12 +143,6 @@ msgstr "admin"
 msgid "Agent"
 msgstr "Agent"
 
-#. The agent that fills in a form, when it has no name
-#: src/features/conversation/components/FormsPanel.tsx
-msgctxt "form"
-msgid "Agent"
-msgstr "Agent"
-
 #: src/features/extraction/components/csv-record-columns.tsx
 #: src/features/extraction/components/CsvRecordPanel.tsx
 msgid "Agent's answers"
@@ -186,34 +156,9 @@ msgstr "AI systems usage policy"
 msgid "An account already exists for your email address, and this platform does not link a new sign-in to an existing account."
 msgstr "An account already exists for your email address, and this platform does not link a new sign-in to an existing account."
 
-#. Opens a note on the passage of a reply the person selected
-#: src/features/conversation/components/SelectionActions.tsx
-msgid "Annotate"
-msgstr "Annotate"
-
-#: src/features/conversation/components/QuoteReplyPopover.tsx
-msgid "Annotate and press Enter to keep it"
-msgstr "Annotate and press Enter to keep it"
-
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "As {role}"
 msgstr "As {role}"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "Attach a file"
-msgstr "Attach a file"
-
-#: src/features/conversation/hooks/use-attachment.ts
-msgid "Attach a file of {maxSize} at most."
-msgstr "Attach a file of {maxSize} at most."
-
-#: src/features/conversation/hooks/use-attachment.ts
-msgid "Attach a PDF, PNG or JPEG file."
-msgstr "Attach a PDF, PNG or JPEG file."
-
-#: src/features/conversation/components/AttachmentChip.tsx
-msgid "Attachment"
-msgstr "Attachment"
 
 #: src/components/shared/NotFoundState.tsx
 msgid "Back to the Desk"
@@ -224,7 +169,6 @@ msgid "Before you start"
 msgstr "Before you start"
 
 #: src/features/account/components/EditNameDialog.tsx
-#: src/features/conversation/components/FeedbackDialog.tsx
 #: src/features/extraction/components/CsvSetup.tsx
 #: src/features/extraction/components/DeleteDocumentDialog.tsx
 #: src/features/extraction/components/StopCsvRunButton.tsx
@@ -254,14 +198,6 @@ msgstr "Choose at least one column for the agent to read."
 msgid "Columns"
 msgstr "Columns"
 
-#: src/features/conversation/components/FormsButton.tsx
-msgid "Completed form"
-msgstr "Completed form"
-
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Completing the form"
-msgstr "Completing the form"
-
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Contact your administrator."
 msgstr "Contact your administrator."
@@ -270,35 +206,13 @@ msgstr "Contact your administrator."
 msgid "Conversation agents"
 msgstr "Conversation agents"
 
-#. The copy button, once it copied its text
-#: src/features/conversation/components/SelectionActions.tsx
-msgid "Copied"
-msgstr "Copied"
-
-#. Copies the passage of a reply the person selected
-#: src/features/conversation/components/SelectionActions.tsx
-msgid "Copy"
-msgstr "Copy"
-
 #: src/features/extraction/components/ResultFields.tsx
 msgid "Copy {label}"
 msgstr "Copy {label}"
 
-#: src/components/shared/HighlightedCodeBlock.tsx
-msgid "Copy the code"
-msgstr "Copy the code"
-
 #: src/features/extraction/components/ResultFileActions.tsx
 msgid "Copy the JSON"
 msgstr "Copy the JSON"
-
-#: src/features/conversation/components/ChatMessageView.tsx
-msgid "Copy the message"
-msgstr "Copy the message"
-
-#: src/features/conversation/components/AssistantMessageView.tsx
-msgid "Copy the reply"
-msgstr "Copy the reply"
 
 #. The kind of a document the person uploaded
 #: src/features/extraction/file-kind-labels.ts
@@ -358,10 +272,6 @@ msgstr "Delete this document?"
 msgid "Delete this extraction?"
 msgstr "Delete this extraction?"
 
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "Describe the problem in a few words, up to {maxLength} characters."
-msgstr "Describe the problem in a few words, up to {maxLength} characters."
-
 #. Shows the API's own words on why the extraction failed
 #: src/features/extraction/components/ExtractionFailure.tsx
 msgid "Details"
@@ -370,10 +280,6 @@ msgstr "Details"
 #: src/features/extraction/components/DocumentRow.tsx
 msgid "Details of {name}"
 msgstr "Details of {name}"
-
-#: src/features/conversation/components/DictationButton.tsx
-msgid "Dictate your message"
-msgstr "Dictate your message"
 
 #: src/features/memory/components/MemoryProposals.tsx
 msgid "Don't remember"
@@ -404,10 +310,6 @@ msgstr "Drop the file to extract it"
 msgid "Each new sign-in ended at once, so the Desk stopped starting new ones."
 msgstr "Each new sign-in ended at once, so the Desk stopped starting new ones."
 
-#: src/features/conversation/components/QuoteReplyPopover.tsx
-msgid "Edit annotation {number}"
-msgstr "Edit annotation {number}"
-
 #: src/features/account/components/EditNameDialog.tsx
 #: src/features/account/components/UserMenu.tsx
 msgid "Edit your name"
@@ -416,11 +318,6 @@ msgstr "Edit your name"
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Email address missing"
 msgstr "Email address missing"
-
-#. The keyboard key
-#: src/features/conversation/components/EnterKey.tsx
-msgid "Enter"
-msgstr "Enter"
 
 #. The Escape key of a keyboard
 #: src/features/agents/components/AgentCommandCenter.tsx
@@ -477,10 +374,6 @@ msgstr "File name"
 msgid "File to extract"
 msgstr "File to extract"
 
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Filling in the form"
-msgstr "Filling in the form"
-
 #: src/features/memory/components/MemoryPanel.tsx
 msgid "Forget \"{content}\""
 msgstr "Forget \"{content}\""
@@ -492,14 +385,6 @@ msgstr "Forget everything"
 #: src/features/memory/components/MemoryPanel.tsx
 msgid "Forget everything?"
 msgstr "Forget everything?"
-
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Forgetting what you asked"
-msgstr "Forgetting what you asked"
-
-#: src/features/conversation/components/FormsButton.tsx
-msgid "Form in progress"
-msgstr "Form in progress"
 
 #: src/features/extraction/components/csv-record-columns.tsx
 #: src/features/extraction/components/CsvRecordPanel.tsx
@@ -513,15 +398,6 @@ msgstr "general conditions of service"
 #: src/features/extraction/components/NewExtraction.tsx
 msgid "Give the agent one file at a time."
 msgstr "Give the agent one file at a time."
-
-#. The thumbs-up button under a reply
-#: src/features/conversation/components/GoodReplyButton.tsx
-msgid "Good reply"
-msgstr "Good reply"
-
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Handing the conversation back"
-msgstr "Handing the conversation back"
 
 #: src/features/account/components/UserMenu.tsx
 msgid "Help center"
@@ -540,7 +416,6 @@ msgstr "Home"
 msgid "Home of the Desk"
 msgstr "Home of the Desk"
 
-#: src/features/conversation/components/ConversationView.tsx
 #: src/features/conversation/components/NewConversation.tsx
 msgid "How can I help you today?"
 msgstr "How can I help you today?"
@@ -561,13 +436,7 @@ msgstr "I accept the privacy policy"
 msgid "If it keeps happening, contact your administrator with the message below."
 msgstr "If it keeps happening, contact your administrator with the message below."
 
-#: src/features/conversation/components/ResourcePanel.tsx
-msgid "If the page stays blank, its site does not allow being shown here: open it in a new tab."
-msgstr "If the page stays blank, its site does not allow being shown here: open it in a new tab."
-
-#. An image in a reply, which names none
 #. The kind of a document the person uploaded
-#: src/components/shared/Markdown.tsx
 #: src/features/extraction/file-kind-labels.ts
 msgid "Image"
 msgstr "Image"
@@ -576,10 +445,6 @@ msgstr "Image"
 #: src/lib/run-state.ts
 msgid "In progress"
 msgstr "In progress"
-
-#: src/features/conversation/components/McpAppCard.tsx
-msgid "Interactive card"
-msgstr "Interactive card"
 
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "Invitations"
@@ -599,10 +464,6 @@ msgstr "Language"
 msgid "Last updated"
 msgstr "Last updated"
 
-#: src/features/conversation/components/McpAppPlaceholder.tsx
-msgid "Loading the interactive card…"
-msgstr "Loading the interactive card…"
-
 #. The role an invitation grants
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "member"
@@ -612,10 +473,6 @@ msgstr "member"
 #: src/features/memory/components/MemoryButton.tsx
 msgid "Memory ({count})"
 msgstr "Memory ({count})"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "Message to {agentName}"
-msgstr "Message to {agentName}"
 
 #: src/features/conversation/components/ConversationMenu.tsx
 #: src/features/extraction/components/CsvRunActions.tsx
@@ -645,9 +502,7 @@ msgstr "New extraction"
 msgid "Next page"
 msgstr "Next page"
 
-#. A field an agent filled in with false
 #: src/features/extraction/components/FieldValue.tsx
-#: src/lib/field-text.ts
 msgid "No"
 msgstr "No"
 
@@ -663,10 +518,6 @@ msgstr "No conversations yet"
 msgid "No extractions yet"
 msgstr "No extractions yet"
 
-#: src/features/conversation/components/SourceItem.tsx
-msgid "No passage to show."
-msgstr "No passage to show."
-
 #: src/features/extraction/components/CsvRecordsTable.tsx
 msgid "No rows"
 msgstr "No rows"
@@ -679,10 +530,6 @@ msgstr "No values in the first rows"
 #: src/features/extraction/components/FieldValue.tsx
 msgid "Not found"
 msgstr "Not found"
-
-#: src/features/conversation/components/FormFields.tsx
-msgid "Nothing noted yet."
-msgstr "Nothing noted yet."
 
 #: src/features/extraction/components/CsvRowScope.tsx
 msgid "Number of rows to try"
@@ -697,22 +544,6 @@ msgstr "Older"
 #: src/features/history/hooks/use-finished-run-toasts.ts
 msgid "Open"
 msgstr "Open"
-
-#: src/features/conversation/components/AttachmentChip.tsx
-msgid "Open {name}"
-msgstr "Open {name}"
-
-#: src/features/conversation/components/SourceItem.tsx
-msgid "Open {title}"
-msgstr "Open {title}"
-
-#: src/features/conversation/components/ResourcePanel.tsx
-msgid "Open in a new tab"
-msgstr "Open in a new tab"
-
-#: src/features/conversation/components/ResourcePanel.tsx
-msgid "Open on YouTube"
-msgstr "Open on YouTube"
 
 #: src/features/extraction/components/CsvRecordsTable.tsx
 msgid "Open row {rowNumber}"
@@ -747,10 +578,6 @@ msgstr "PDF"
 #: src/features/extraction/components/FileDropZone.tsx
 msgid "PDF, image, text or CSV file, up to {maxSize}. A CSV file runs row by row."
 msgstr "PDF, image, text or CSV file, up to {maxSize}. A CSV file runs row by row."
-
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Picking useful resources"
-msgstr "Picking useful resources"
 
 #: src/features/history/components/HistoryList.tsx
 msgid "Previous 30 days"
@@ -812,26 +639,6 @@ msgstr "Reloading the page clears what you have not sent or saved."
 msgid "Remember"
 msgstr "Remember"
 
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Remembering what matters"
-msgstr "Remembering what matters"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "Remove {fileName}"
-msgstr "Remove {fileName}"
-
-#: src/features/conversation/components/QuoteReplyPopover.tsx
-msgid "Remove this annotation"
-msgstr "Remove this annotation"
-
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "Report a problem"
-msgstr "Report a problem"
-
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "Report a problem with this reply"
-msgstr "Report a problem with this reply"
-
 #: src/components/shared/DeskShell.tsx
 msgid "Resize the sidebar"
 msgstr "Resize the sidebar"
@@ -839,10 +646,6 @@ msgstr "Resize the sidebar"
 #: src/features/extraction/components/CsvRecordsTable.tsx
 msgid "Results"
 msgstr "Results"
-
-#: src/features/conversation/components/ConversationView.tsx
-msgid "Retry"
-msgstr "Retry"
 
 #. What an invitation gives access to
 #: src/features/invitations/components/InvitationItem.tsx
@@ -885,10 +688,6 @@ msgstr "Rows done"
 msgid "Save"
 msgstr "Save"
 
-#: src/features/conversation/components/ConversationView.tsx
-msgid "Scroll to the latest message"
-msgstr "Scroll to the latest message"
-
 #: src/features/agents/components/AgentCommandCenter.tsx
 msgid "Search an agent"
 msgstr "Search an agent"
@@ -900,34 +699,6 @@ msgstr "Search an agent by its name, its project or its organization."
 #: src/features/agents/components/AgentCommandCenter.tsx
 msgid "Search an agent or a project…"
 msgstr "Search an agent or a project…"
-
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Searching the knowledge base"
-msgstr "Searching the knowledge base"
-
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Searching the resources"
-msgstr "Searching the resources"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "Send"
-msgstr "Send"
-
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "Send the report"
-msgstr "Send the report"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "Send with {annotations}"
-msgstr "Send with {annotations}"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "Send with {annotations} and {tasks}"
-msgstr "Send with {annotations} and {tasks}"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "Send with {tasks}"
-msgstr "Send with {tasks}"
 
 #. Opens the setup of a CSV file's extraction
 #: src/features/extraction/components/DocumentRow.tsx
@@ -943,36 +714,9 @@ msgstr "Set up the extraction"
 msgid "Set up the extraction of {name}"
 msgstr "Set up the extraction of {name}"
 
-#. The keyboard key
-#: src/features/conversation/components/ShiftKey.tsx
-msgid "Shift"
-msgstr "Shift"
-
 #: src/features/memory/components/MemoryProposals.tsx
 msgid "Should the agent remember this?"
 msgstr "Should the agent remember this?"
-
-#: src/features/conversation/components/CitedPassageBadges.tsx
-msgid "Show annotation {number} in its message"
-msgstr "Show annotation {number} in its message"
-
-#: src/features/conversation/components/CitedPassageChip.tsx
-msgid "Show in the reply"
-msgstr "Show in the reply"
-
-#: src/features/conversation/components/CitedPassageChip.tsx
-msgid "Show in the reply: {passage}"
-msgstr "Show in the reply: {passage}"
-
-#: src/components/shared/HighlightedCodeBlock.tsx
-#: src/features/conversation/components/UserMessageText.tsx
-msgid "Show less"
-msgstr "Show less"
-
-#: src/components/shared/HighlightedCodeBlock.tsx
-#: src/features/conversation/components/UserMessageText.tsx
-msgid "Show more"
-msgstr "Show more"
 
 #: src/components/shared/SidebarToggle.tsx
 msgid "Show the sidebar"
@@ -1029,10 +773,6 @@ msgstr "Status"
 msgid "Stop"
 msgstr "Stop"
 
-#: src/features/conversation/components/DictationButton.tsx
-msgid "Stop the dictation"
-msgstr "Stop the dictation"
-
 #: src/features/extraction/components/StopCsvRunButton.tsx
 msgid "Stop this extraction?"
 msgstr "Stop this extraction?"
@@ -1041,10 +781,6 @@ msgstr "Stop this extraction?"
 #: src/lib/run-state.ts
 msgid "Stopped"
 msgstr "Stopped"
-
-#: src/features/conversation/components/FollowUpQuestions.tsx
-msgid "Suggested questions"
-msgstr "Suggested questions"
 
 #: src/features/agents/components/AgentCommandCenter.tsx
 msgid "Switch agent"
@@ -1063,11 +799,6 @@ msgstr "Terms"
 msgid "tester"
 msgstr "tester"
 
-#. The language of a code block that names none
-#: src/components/shared/HighlightedCodeBlock.tsx
-msgid "text"
-msgstr "text"
-
 #. The kind of a document the person uploaded
 #: src/features/extraction/file-kind-labels.ts
 msgid "Text"
@@ -1077,22 +808,10 @@ msgstr "Text"
 msgid "Text read in the document"
 msgstr "Text read in the document"
 
-#: src/features/conversation/components/GoodReplyButton.tsx
-msgid "Thank you for your feedback."
-msgstr "Thank you for your feedback."
-
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "Thank you. Your report was sent."
-msgstr "Thank you. Your report was sent."
-
 #: src/features/extraction/components/csv-record-columns.tsx
 #: src/features/extraction/components/CsvRecordPanel.tsx
 msgid "The agent could not answer for this row."
 msgstr "The agent could not answer for this row."
-
-#: src/features/conversation/components/ReplyError.tsx
-msgid "The agent could not answer."
-msgstr "The agent could not answer."
 
 #: src/features/extraction/components/ExtractionFailure.tsx
 msgid "The agent could not read the document"
@@ -1105,10 +824,6 @@ msgstr "The agent forgot everything about you."
 #: src/features/extraction/components/ExtractionResult.tsx
 msgid "The agent found nothing to fill in in this document."
 msgstr "The agent found nothing to fill in in this document."
-
-#: src/features/conversation/components/Composer.tsx
-msgid "The agent is answering…"
-msgstr "The agent is answering…"
 
 #: src/features/extraction/components/ExtractionPending.tsx
 msgid "The agent is reading the document"
@@ -1154,10 +869,6 @@ msgstr "The agent will remember it."
 msgid "The agent's answer did not fit the fields it fills in. Extracting again often works."
 msgstr "The agent's answer did not fit the fields it fills in. Extracting again often works."
 
-#: src/features/conversation/components/FormsPanel.tsx
-msgid "The answers the agent collected from the conversation, as it fills them in."
-msgstr "The answers the agent collected from the conversation, as it fills them in."
-
 #: src/features/history/components/DeleteEntryDialog.tsx
 msgid "The conversation could not be deleted. Try again."
 msgstr "The conversation could not be deleted. Try again."
@@ -1166,21 +877,17 @@ msgstr "The conversation could not be deleted. Try again."
 msgid "The conversation could not start. Try again."
 msgstr "The conversation could not start. Try again."
 
-#: src/features/conversation/components/ReplyError.tsx
+#: src/features/conversation/chat.ts
 msgid "The Desk could not reach the agent. Check your connection."
 msgstr "The Desk could not reach the agent. Check your connection."
 
-#: src/features/conversation/hooks/use-dictation.ts
+#: src/features/conversation/chat.ts
 msgid "The Desk may not use your microphone. Allow it in your browser, then try again."
 msgstr "The Desk may not use your microphone. Allow it in your browser, then try again."
 
 #: src/components/shared/SignInProblemPage.tsx
 msgid "The Desk needs it to find your invitations. Contact your administrator."
 msgstr "The Desk needs it to find your invitations. Contact your administrator."
-
-#: src/features/conversation/hooks/use-dictation.ts
-msgid "The dictation stopped. Try again."
-msgstr "The dictation stopped. Try again."
 
 #: src/features/extraction/components/DeleteDocumentDialog.tsx
 msgid "The document could not be deleted. Try again."
@@ -1189,10 +896,6 @@ msgstr "The document could not be deleted. Try again."
 #: src/features/extraction/components/ExtractionRunActions.tsx
 msgid "The document could not be opened."
 msgstr "The document could not be opened."
-
-#: src/features/conversation/components/SourceItem.tsx
-msgid "The document could not be opened. Try again."
-msgstr "The document could not be opened. Try again."
 
 #: src/features/extraction/components/ExtractionFailure.tsx
 msgid "The document has more pages than the agent can read at once. Split it, then extract each part."
@@ -1224,14 +927,6 @@ msgstr "The fact could not be forgotten. Try again."
 msgid "The fact to remember"
 msgstr "The fact to remember"
 
-#: src/features/conversation/components/AttachmentChip.tsx
-msgid "The file could not be opened. Try again."
-msgstr "The file could not be opened. Try again."
-
-#: src/features/conversation/components/ReplyError.tsx
-msgid "The file could not be uploaded. Try again."
-msgstr "The file could not be uploaded. Try again."
-
 #: src/features/extraction/components/CsvRecordsTable.tsx
 msgid "The first rows come in a moment…"
 msgstr "The first rows come in a moment…"
@@ -1259,18 +954,6 @@ msgstr "The model that reads the document did not answer. Try again in a moment.
 #: src/features/account/components/EditNameDialog.tsx
 msgid "The people of your projects see you by this name."
 msgstr "The people of your projects see you by this name."
-
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "The people who run this agent read every report to improve it."
-msgstr "The people who run this agent read every report to improve it."
-
-#: src/features/conversation/components/ReplyError.tsx
-msgid "The reply stopped before it finished."
-msgstr "The reply stopped before it finished."
-
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "The report could not be sent. Try again."
-msgstr "The report could not be sent. Try again."
 
 #: src/features/extraction/components/CsvRunActions.tsx
 msgid "The results file could not be opened."
@@ -1308,10 +991,6 @@ msgstr "The run stopped. The rows done stay."
 msgid "The sign-in keeps failing"
 msgstr "The sign-in keeps failing"
 
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Thinking…"
-msgstr "Thinking…"
-
 #: src/features/extraction/components/CsvFileWithoutColumns.tsx
 msgid "This file has no columns"
 msgstr "This file has no columns"
@@ -1319,10 +998,6 @@ msgstr "This file has no columns"
 #: src/features/extraction/components/CsvFileWithoutRows.tsx
 msgid "This file has no rows"
 msgstr "This file has no rows"
-
-#: src/features/conversation/hooks/use-attachment.ts
-msgid "This file is empty."
-msgstr "This file is empty."
 
 #: src/components/shared/RouteErrorState.tsx
 msgid "This page could not load"
@@ -1332,17 +1007,9 @@ msgstr "This page could not load"
 msgid "This page does not exist, or you cannot open it."
 msgstr "This page does not exist, or you cannot open it."
 
-#: src/features/conversation/components/AssistantMessageView.tsx
-msgid "This reply was interrupted before it finished."
-msgstr "This reply was interrupted before it finished."
-
 #: src/components/shared/SignInProblemPage.tsx
 msgid "This sign-in started too long ago, or another tab started a new one, and this tab can no longer complete it."
 msgstr "This sign-in started too long ago, or another tab started a new one, and this tab can no longer complete it."
-
-#: src/features/conversation/components/TaskChecksList.tsx
-msgid "Ticked: {text}"
-msgstr "Ticked: {text}"
 
 #. What the arrow keys do in the list that switches agent
 #: src/features/agents/components/AgentCommandCenter.tsx
@@ -1384,11 +1051,6 @@ msgstr "Try again to sign in. If this page comes back, close the other tabs of t
 msgid "Type"
 msgstr "Type"
 
-#: src/features/conversation/components/TaskChecksList.tsx
-msgid "Unticked: {text}"
-msgstr "Unticked: {text}"
-
-#: src/features/conversation/components/SourceItem.tsx
 #: src/features/extraction/components/DeleteDocumentDialog.tsx
 #: src/features/extraction/components/DocumentPanel.tsx
 #: src/features/extraction/components/DocumentRow.tsx
@@ -1400,10 +1062,6 @@ msgstr "Untitled document"
 #: src/features/extraction/components/FileDropZone.tsx
 msgid "Uploading…"
 msgstr "Uploading…"
-
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Using a tool"
-msgstr "Using a tool"
 
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Verify your email"
@@ -1426,25 +1084,13 @@ msgstr "What should {agentName} read?"
 msgid "What the agent does with {name}"
 msgstr "What the agent does with {name}"
 
-#: src/features/conversation/components/FormsPanel.tsx
-msgid "What the agent noted"
-msgstr "What the agent noted"
-
 #: src/features/memory/components/MemoryPanel.tsx
 msgid "What the agent remembers"
 msgstr "What the agent remembers"
 
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "What went wrong?"
-msgstr "What went wrong?"
-
 #: src/features/agents/components/NoAgentState.tsx
 msgid "When someone gives you access to an agent, it appears here."
 msgstr "When someone gives you access to an agent, it appears here."
-
-#: src/components/shared/HighlightedCodeBlock.tsx
-msgid "Wrap long lines"
-msgstr "Wrap long lines"
 
 #: src/features/account/components/EditNameDialog.tsx
 msgid "Write a name of 1 to {maxLength} characters."
@@ -1458,9 +1104,7 @@ msgstr "Write the fact in {maxLength} characters at most."
 msgid "Write the fact to remember."
 msgstr "Write the fact to remember."
 
-#. A field an agent filled in with true
 #: src/features/extraction/components/FieldValue.tsx
-#: src/lib/field-text.ts
 msgid "Yes"
 msgstr "Yes"
 
@@ -1493,10 +1137,6 @@ msgstr "Your answer could not be saved. Try again."
 msgid "Your documents"
 msgstr "Your documents"
 
-#: src/features/conversation/components/GoodReplyButton.tsx
-msgid "Your feedback could not be sent. Try again."
-msgstr "Your feedback could not be sent. Try again."
-
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Your identity provider did not share your email address with the Desk."
 msgstr "Your identity provider did not share your email address with the Desk."
@@ -1516,7 +1156,3 @@ msgstr "Your name could not be saved. Try again."
 #: src/features/account/components/EditNameDialog.tsx
 msgid "Your name was saved."
 msgstr "Your name was saved."
-
-#: src/features/conversation/components/QuoteReplyPopover.tsx
-msgid "Your note on this passage"
-msgstr "Your note on this passage"

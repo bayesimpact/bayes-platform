@@ -1,11 +1,10 @@
 import { Message, MessageContent } from "@bayes-platform/app-ui/components/message"
+import { Composer, Markdown } from "@bayes-platform/chat"
 import type { AgentParamsDto } from "@bayes-platform/desk-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useState } from "react"
 import { toast } from "sonner"
-import { Markdown } from "@/components/shared/Markdown"
 import { useStartConversation } from "../api/mutations"
-import { Composer } from "./Composer"
 
 export type NewConversationProps = {
   agent: AgentParamsDto

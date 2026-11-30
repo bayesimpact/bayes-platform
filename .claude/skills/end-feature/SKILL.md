@@ -92,7 +92,7 @@ Run each checked option from the repository root, in the order of the form. When
 - **API tests**: `make tests-only-parallel`. It starts the test database if needed, runs the migrations on it, then the API suite in parallel. In a worktree with an environment, it uses that environment's test database (see "Working in a Worktree" in `CLAUDE.md`).
 - **Web tests**: `npm run test -w @bayes-platform/web`.
 - **Desk checks**: `npm run check -w @bayes-platform/desk`, then `npm run build -w @bayes-platform/desk`.
-- **Evaluation checks**: `npm run check -w @bayes-platform/eval`, then `npm run build -w @bayes-platform/eval`. Its `check:desk-parity` fails when the Desk's chat changed without Evaluation's copy: bring the copy in line, or record a wanted difference with `npm run check:desk-parity -w @bayes-platform/eval -- --update`, as `apps/eval/AGENTS.md` says.
+- **Evaluation checks**: `npm run check -w @bayes-platform/eval`, then `npm run build -w @bayes-platform/eval`.
 
 ## 5. Create a PR
 

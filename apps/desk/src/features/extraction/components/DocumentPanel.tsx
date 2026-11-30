@@ -1,11 +1,11 @@
 import { Button } from "@bayes-platform/app-ui/components/button"
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
+import { Markdown } from "@bayes-platform/chat"
 import type { ExtractionDocumentOutputDto } from "@bayes-platform/desk-contracts"
 import { fileSizeOf, fullDateTimeOf } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { LoaderCircleIcon } from "lucide-react"
 import type { ReactNode } from "react"
-import { Markdown } from "@/components/shared/Markdown"
 import { fileKindOf } from "../extraction-files"
 import { FILE_KIND_LABELS } from "../file-kind-labels"
 

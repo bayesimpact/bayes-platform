@@ -13,6 +13,7 @@ import {
   routerPathOf,
   testerSessionUrlOf,
 } from "@/test/eval-urls"
+import { buildToolCall } from "@/test/factories/conversations.factory"
 import { buildEveryAccessWorld, buildParticipantWorld } from "@/test/factories/eval-world.factory"
 import { writeMessage } from "@/test/message-box"
 import { worldHandlers } from "@/test/msw/handlers"
@@ -576,6 +577,74 @@ describe("a tester's session with the agent", () => {
 
     expect(await screen.findByRole("heading", { name: "Your sessions" })).toBeInTheDocument()
     await waitFor(() => expect(screen.getAllByText("Feedback given")).toHaveLength(2))
+  })
+
+  it("shows one panel at a time beside the conversation: the forms and the feedback", async () => {
+    const world = buildParticipantWorld()
+    const campaignId = campaignOf(world, "Support assistant pilot").id
+    const session = required(world.testerSessions[campaignId]?.[0], "the open session")
+    world.testerSessions[campaignId] = [
+      {
+        ...session,
+        forms: [
+          {
+            agentId: session.agentId,
+            status: "in_progress",
+            state: { plan: "Pro" },
+            updatedAt: Date.now(),
+          },
+        ],
+      },
+    ]
+    // A reply of the session points to a resource.
+    const reply = required(
+      world.testerMessages[session.id]?.find((message) => (message.toolCalls?.length ?? 0) > 0),
+      "a reply with tools",
+    )
+    reply.toolCalls?.push(
+      buildToolCall({
+        name: TOOL_NAMES.surfaceResources,
+        arguments: {
+          resources: [
+            {
+              id: crypto.randomUUID(),
+              title: "Plan comparison",
+              description: "Every plan, side by side.",
+              link: "https://example.org/plans",
+            },
+          ],
+        },
+      }),
+    )
+    server.use(...worldHandlers(world))
+    renderApp(testerSessionUrlOf(world, "Support assistant pilot", 0))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Form in progress" }))
+    expect(await screen.findByRole("complementary", { name: "What the agent noted" })).toBeVisible()
+
+    // The feedback takes the place of the forms.
+    await userEvent.click(screen.getByRole("button", { name: "End the session and give feedback" }))
+    const feedback = await screen.findByRole("complementary", { name: "How was this session?" })
+    expect(screen.queryByRole("complementary", { name: "What the agent noted" })).toBeNull()
+
+    // Closing the feedback does not bring the forms back.
+    await userEvent.click(within(feedback).getByRole("button", { name: "Close the panel" }))
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
+
+    // The forms take the place of the feedback.
+    await userEvent.click(screen.getByRole("button", { name: "End the session and give feedback" }))
+    await screen.findByRole("complementary", { name: "How was this session?" })
+    await userEvent.click(screen.getByRole("button", { name: "Form in progress" }))
+    expect(await screen.findByRole("complementary", { name: "What the agent noted" })).toBeVisible()
+    expect(screen.queryByRole("complementary", { name: "How was this session?" })).toBeNull()
+
+    // A resource of a reply takes the place of the feedback.
+    await userEvent.click(screen.getByRole("button", { name: "End the session and give feedback" }))
+    await screen.findByRole("complementary", { name: "How was this session?" })
+    await userEvent.click(screen.getByRole("link", { name: /Plan comparison/ }))
+    expect(await screen.findByRole("complementary", { name: "Plan comparison" })).toBeVisible()
+    expect(screen.getAllByRole("complementary")).toHaveLength(1)
+    expect(screen.queryByRole("complementary", { name: "How was this session?" })).toBeNull()
   })
 
   it("keeps a session whose feedback is given readable, with no way to end it again", async () => {

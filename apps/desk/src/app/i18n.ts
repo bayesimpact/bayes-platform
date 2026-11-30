@@ -1,5 +1,12 @@
-import { loadMessages } from "@bayes-platform/app-ui/locales"
-import { i18n } from "@lingui/core"
+import {
+  LOCALES as APP_UI_LOCALES,
+  loadMessages as loadAppUiMessages,
+} from "@bayes-platform/app-ui/locales"
+import {
+  LOCALES as CHAT_LOCALES,
+  loadMessages as loadChatMessages,
+} from "@bayes-platform/chat/locales"
+import { i18n, type Messages } from "@lingui/core"
 
 export const LOCALES = ["en", "fr", "de", "it", "es", "pl"] as const
 export type Locale = (typeof LOCALES)[number]
@@ -22,6 +29,18 @@ export const SPEECH_LANGUAGES: Record<Locale, string> = {
   es: "es-ES",
   pl: "pl-PL",
 }
+
+/**
+ * The catalogs of the shared packages the app loads, in the order they merge: the app's own
+ * catalog comes after them, and wins for a message they hold too.
+ */
+export const SHARED_CATALOGS: ReadonlyArray<{
+  locales: readonly Locale[]
+  loadMessages: (locale: Locale) => Promise<Messages>
+}> = [
+  { locales: APP_UI_LOCALES, loadMessages: loadAppUiMessages },
+  { locales: CHAT_LOCALES, loadMessages: loadChatMessages },
+]
 
 const LOCALE_STORAGE_KEY = "desk.locale"
 
@@ -51,11 +70,12 @@ export function activeLocaleOf(locale: string): Locale {
 /** Loads a catalog and shows the Desk in its language. */
 export async function activateLocale(locale: Locale): Promise<void> {
   const [shared, { messages }] = await Promise.all([
-    loadMessages(locale),
+    Promise.all(SHARED_CATALOGS.map((catalog) => catalog.loadMessages(locale))),
     import(`../locales/${locale}.po`),
   ])
   // The app's catalog last: it wins for a message both hold.
-  i18n.loadAndActivate({ locale, messages: { ...shared, ...messages } })
+  const merged = shared.reduce<Messages>((all, catalog) => ({ ...all, ...catalog }), {})
+  i18n.loadAndActivate({ locale, messages: { ...merged, ...messages } })
   document.documentElement.lang = locale
 }
 

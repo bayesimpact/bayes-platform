@@ -11,6 +11,17 @@ const conversation = {
 }
 
 describe("createChat", () => {
+  it("gives back the settings and the texts its options hold", () => {
+    const chat = createTestChat({ speechLanguageOf: (locale) => `${locale}-XX` })
+
+    expect(chat.host).toEqual({ name: "test-host", version: "0.0.0" })
+    expect(chat.mcpAppSandboxOrigin()).toBeUndefined()
+    expect(chat.speechLanguageOf("fr")).toBe("fr-XX")
+    expect(chat.texts.agentUnreachable.id).toBe("test.agentUnreachable")
+    expect(chat.texts.newVersion.id).toBe("test.newVersion")
+    expect(chat.texts.microphoneRefused.id).toBe("test.microphoneRefused")
+  })
+
   it("keeps the query keys the apps' caches and invalidations use", () => {
     const chat = createTestChat()
     const documentId = crypto.randomUUID()
