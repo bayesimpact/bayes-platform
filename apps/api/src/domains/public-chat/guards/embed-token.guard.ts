@@ -39,15 +39,42 @@ export class EmbedTokenGuard implements CanActivate {
     }
 
     const origin = request.headers.origin
-    if (
-      embedConfig.allowedOrigins.length > 0 &&
-      origin &&
-      !embedConfig.allowedOrigins.includes(origin)
-    ) {
+    const allowedOrigins = allowedCallerOrigins(embedConfig)
+    if (allowedOrigins && origin && !allowedOrigins.includes(origin)) {
       throw new ForbiddenException("Origin not allowed")
     }
 
     request.embedConfig = embedConfig
     return true
   }
+}
+
+/**
+ * The origins whose pages may call the public API with this embed token, or null when any may.
+ *
+ * An empty list of allowed sites checks nothing, in both modes. With a filled list:
+ * - API mode: the partner's own pages call the API, so the caller is one of the allowed sites.
+ * - Widget mode: the allowed sites frame the platform's widget, and the widget is what calls the
+ *   API, from its own origin (WEB_AGENT_EMBED_URL). The browser checks the framing site
+ *   (`frame-ancestors` on the widget page), and the API accepts the widget alone. Where the
+ *   API does not know the widget's origin, it checks nothing.
+ *
+ * A request without an `Origin` header passes in every case: a script or a server writes the
+ * header it wants, so the list only binds browsers.
+ */
+export function allowedCallerOrigins(
+  embedConfig: Pick<AgentEmbedConfig, "integrationMode" | "allowedOrigins">,
+  env: NodeJS.ProcessEnv = process.env,
+): string[] | null {
+  if (embedConfig.allowedOrigins.length === 0) return null
+  if (embedConfig.integrationMode === "api") return embedConfig.allowedOrigins
+  const widgetOrigin = toOrigin(env.WEB_AGENT_EMBED_URL)
+  return widgetOrigin ? [widgetOrigin] : null
+}
+
+function toOrigin(url: string | undefined): string | null {
+  const trimmed = url?.trim()
+  if (!trimmed) return null
+  const withScheme = /^https?:\/\//.test(trimmed) ? trimmed : `https://${trimmed}`
+  return URL.canParse(withScheme) ? new URL(withScheme).origin : null
 }

@@ -4,8 +4,8 @@ highlight: API
 description: Build your own chat client on a public agent. Routes, headers, server-sent events, error codes and limits of the public chat API, version 1.
 category: developers
 order: 1
-updated: 2026-11-18
-apiVersion: "1.6"
+updated: 2026-11-30
+apiVersion: "1.7"
 ---
 
 import PublicApiBaseUrl from "@/components/PublicApiBaseUrl.astro"
@@ -26,8 +26,9 @@ This API is a versioned contract. Read the
   **Public page link** (`embedToken`).
 - Embedding must be turned on for the agent (**Enable embed** on the same tab). The API
   answers `403` while it is off.
-- The embed token identifies the agent. It is not a secret. Restrict **Allowed origins**
-  when browsers call the API from your pages.
+- The embed token identifies the agent. It is not a secret. When browsers call the API
+  from your pages, set the integration mode to **API** on the Embed tab and fill **Allowed
+  sites** with the addresses of your sites.
 - No API key is needed. Server-to-server calls work with the embed token alone.
 
 ## Base URL
@@ -38,7 +39,7 @@ All routes of version 1 start with `/public/v1/agents/{embedToken}`.
 
 ## Version
 
-This page documents version **1.6**. The major version is in the path (`v1`). Minor versions
+This page documents version **1.7**. The major version is in the path (`v1`). Minor versions
 add fields or routes and never change existing ones. The
 [changelog](/en/public-chat-api-changelog) lists every version. Your client must ignore
 unknown fields and unknown event types. This keeps it compatible with future minor versions.
@@ -450,7 +451,7 @@ Error responses are JSON:
 |---|---|---|---|
 | `401` | `Invalid embed token` | Unknown embed token | Check the token on the Embed tab |
 | `403` | `Embed access is disabled for this agent` | **Enable embed** is off | Turn embedding on |
-| `403` | `Origin not allowed` | The browser `Origin` is not in **Allowed origins** | Add your origin, or clear the list |
+| `403` | `Origin not allowed` | The browser `Origin` is not in **Allowed sites**, or the integration is in **Widget** mode with allowed sites | In **API** mode, add your site or clear the list. To call the API from your own pages, switch the integration to **API** mode |
 | `401` | `Missing session token` | No `X-Session-Token` header | Send the header |
 | `401` | `Invalid session token` | Token and session do not match | Create a new session |
 | `401` | `Session does not belong to this agent` | Session created with another embed token | Create a new session |
@@ -473,9 +474,19 @@ Browsers on any origin can call these routes:
   `Content-Type`.
 - No cookies and no credentials are used.
 
-When **Allowed origins** is set on the Embed tab, the API compares the browser `Origin`
-header to that list and answers `403 Origin not allowed` on a mismatch. Server-to-server
-calls send no `Origin` header and are not filtered by the list.
+**Allowed sites**, on the Embed tab, filters the pages that call the API. What it compares
+depends on the integration mode of the agent:
+
+| Mode | Allowed sites empty | Allowed sites filled |
+|---|---|---|
+| **API** | Any page can call the API | The API compares the browser `Origin` header to the list |
+| **Widget** | Any page can call the API | The API accepts the platform's widget alone. The listed sites show the widget in a frame, and their own pages cannot call the API |
+
+On a mismatch the API answers `403 Origin not allowed`.
+
+This filter is a first level of security. Only a browser tells the truth about the page that
+calls: server-to-server calls send no `Origin` header, or the one they choose, and are not
+filtered by the list.
 
 ## Limits and lifetimes
 
