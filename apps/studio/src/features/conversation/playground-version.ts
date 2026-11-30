@@ -20,6 +20,15 @@ export function chooseRevision(agentId: string, revision: number): void {
   for (const listener of listeners) listener()
 }
 
+/**
+ * Forgets the choice made for an agent: a new conversation starts on the agent's latest version,
+ * whatever the conversation before it ran.
+ */
+export function forgetChosenRevision(agentId: string): void {
+  if (!chosenRevisions.delete(agentId)) return
+  for (const listener of listeners) listener()
+}
+
 /** Forgets every choice, as a new tab does: the tests and the stories start from none. */
 export function forgetChosenRevisions(): void {
   chosenRevisions.clear()

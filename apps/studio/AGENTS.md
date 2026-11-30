@@ -164,7 +164,8 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   playground's own stream route in place of the chat's (`streamReplyAtRevision`, at the same
   path, whose body adds `agentSettingsRevision`) with the choice read from that store. With no
   choice, a reply asks no revision and the API runs the draft first. A new conversation is
-  created on the revision the select shows. A version takes the colours of apps/web's Studio
+  created on the revision the select shows, and its page forgets the choice as it opens (`onEnter`
+  of the agent's first page), so it starts on the latest version, the draft when there is one. A version takes the colours of apps/web's Studio
   wherever it is named (`lib/version-status.ts`, `VersionStatusMark` in `components/shared/`):
   the draft in amber and production in green, each with a dot, the others neutral.
   The select's button, its menu, the version under a reply (`ReplyVersion`) and the history of

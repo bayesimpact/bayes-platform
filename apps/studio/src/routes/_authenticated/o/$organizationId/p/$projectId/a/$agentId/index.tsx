@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { AgentSettingsButton } from "@/features/agent-settings"
 import { useVersionHistory } from "@/features/agent-versions"
 import { hasPromptVariables } from "@/features/agents"
-import { NewConversation } from "@/features/conversation"
+import { forgetChosenRevision, NewConversation } from "@/features/conversation"
 import { AgentHomePage } from "@/routes/-components/AgentHomePage"
 import { AgentSettings } from "@/routes/-components/AgentSettings"
 
@@ -13,6 +13,9 @@ import { AgentSettings } from "@/routes/-components/AgentSettings"
  * extraction agent, whose playground is not built here yet, opens on a greeting.
  */
 export const Route = createFileRoute("/_authenticated/o/$organizationId/p/$projectId/a/$agentId/")({
+  // A new conversation starts on the agent's latest version, the draft when there is one: the
+  // version chosen in the conversation the person comes from does not follow them here.
+  onEnter: ({ params }) => forgetChosenRevision(params.agentId),
   component: AgentRoute,
 })
 

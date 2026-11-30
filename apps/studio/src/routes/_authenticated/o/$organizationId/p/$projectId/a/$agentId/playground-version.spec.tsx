@@ -80,6 +80,24 @@ describe("the version the playground runs", () => {
     )
   })
 
+  it("is the latest one again in a new conversation, whatever the one before ran", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(sessionUrlOf(world, "Refund after a downgrade"))
+    await chooseVersion(/^v2/)
+
+    // The link to a new conversation is the first: a conversation without a title reads the same.
+    const [newConversationLink] = screen.getAllByRole("link", { name: "New conversation" })
+    if (!newConversationLink) throw new Error("No link to a new conversation")
+    await userEvent.click(newConversationLink)
+
+    await waitFor(async () =>
+      expect(await versionButton()).toHaveAccessibleName(
+        "Settings version new messages run with: v3 · Draft",
+      ),
+    )
+  })
+
   it("changes in an open conversation, for its next replies", async () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
