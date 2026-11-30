@@ -1,3 +1,4 @@
+import type { EmbedIntegrationMode } from "@bayes-platform/api-contracts"
 import type { AgentEmbedConfig } from "./agent-embed-configs.models"
 
 export interface IAgentEmbedConfigsSpi {
@@ -10,7 +11,9 @@ export interface IAgentEmbedConfigsSpi {
     params: { organizationId: string; projectId: string; agentId: string },
     payload: {
       isEnabled?: boolean
+      integrationMode?: EmbedIntegrationMode
       allowedOrigins?: string[]
+      isPublicPageEnabled?: boolean
       title?: string | null
       logoUrl?: string | null
       primaryColor?: string | null

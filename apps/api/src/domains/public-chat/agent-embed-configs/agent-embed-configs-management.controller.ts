@@ -44,10 +44,21 @@ export class AgentEmbedConfigsManagementController {
     @Req() request: EndpointRequestWithAgent,
     @Body() { payload }: typeof AgentEmbedConfigsRoutes.updateOne.request,
   ): Promise<typeof AgentEmbedConfigsRoutes.updateOne.response> {
-    const { isEnabled, allowedOrigins, title, logoUrl, primaryColor, bannerText } = payload ?? {}
+    const {
+      isEnabled,
+      integrationMode,
+      allowedOrigins,
+      isPublicPageEnabled,
+      title,
+      logoUrl,
+      primaryColor,
+      bannerText,
+    } = payload ?? {}
     await this.agentEmbedConfigsService.update(request.agent.id, {
       isEnabled,
+      integrationMode,
       allowedOrigins,
+      isPublicPageEnabled,
       title,
       logoUrl,
       primaryColor,
@@ -63,7 +74,9 @@ function toAgentEmbedConfigDto(entity: AgentEmbedConfig): AgentEmbedConfigDto {
     agentId: entity.agentId,
     embedToken: entity.embedToken,
     isEnabled: entity.isEnabled,
+    integrationMode: entity.integrationMode,
     allowedOrigins: entity.allowedOrigins,
+    isPublicPageEnabled: entity.isPublicPageEnabled,
     title: entity.title,
     logoUrl: entity.logoUrl,
     primaryColor: entity.primaryColor,

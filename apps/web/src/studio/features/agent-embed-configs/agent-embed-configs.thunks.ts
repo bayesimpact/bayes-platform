@@ -1,3 +1,4 @@
+import type { EmbedIntegrationMode } from "@bayes-platform/api-contracts"
 import { createAsyncThunk } from "@reduxjs/toolkit"
 import { getCurrentId } from "@/common/features/helpers"
 import type { RootState, ThunkExtraArg } from "@/common/store"
@@ -18,7 +19,9 @@ const fetchConfig = createAsyncThunk<AgentEmbedConfig, void, ThunkConfig>(
 
 type UpdateConfigPayload = {
   isEnabled: boolean
+  integrationMode: EmbedIntegrationMode
   allowedOrigins: string[]
+  isPublicPageEnabled: boolean
   title?: string | null
   logoUrl?: string | null
   primaryColor?: string | null
@@ -27,18 +30,12 @@ type UpdateConfigPayload = {
 
 const updateConfig = createAsyncThunk<void, UpdateConfigPayload, ThunkConfig>(
   "agentEmbedConfigs/updateConfig",
-  async (
-    { isEnabled, allowedOrigins, title, logoUrl, primaryColor, bannerText },
-    { extra: { services }, getState },
-  ) => {
+  async (payload, { extra: { services }, getState }) => {
     const state = getState()
     const organizationId = getCurrentId({ state, name: "organizationId" })
     const projectId = getCurrentId({ state, name: "projectId" })
     const agentId = getCurrentId({ state, name: "agentId" })
-    await services.agentEmbedConfigs.updateOne(
-      { organizationId, projectId, agentId },
-      { isEnabled, allowedOrigins, title, logoUrl, primaryColor, bannerText },
-    )
+    await services.agentEmbedConfigs.updateOne({ organizationId, projectId, agentId }, payload)
   },
 )
 

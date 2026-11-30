@@ -248,15 +248,15 @@
       "loadError": "Failed to load embed configuration.",
       "enabledLabel": "Enable embed",
       "enabledDescription": "Makes {{name}} available outside the platform: the widget, the public page and the public API. When off, all three stop working.",
-      "snippetLabel": "Widget on a website",
+      "snippetLabel": "Script tag",
       "snippetDescription": "Paste this <script> tag before the closing </body> tag on each page where the chat widget must appear.",
       "snippetHint": "Optional attributes: data-color=\"#2563eb\" (button color), data-locale=\"fr\" (widget language), data-display-mode=\"drawer\" (side panel instead of bubble), data-hint=\"Need help?\" (tooltip shown on load and hover).",
       "publicPageLabel": "Public page",
-      "publicPageDescription": "Share this link, or a QR code of it, to make {{name}} available without a host website.",
-      "publicPageHint": "The page only works while embedding is enabled. Add &locale=fr to force the language.",
-      "allowedOriginsLabel": "Allowed origins",
-      "allowedOriginsDescription": "Leave empty for now. The widget calls the platform from {{embedOrigin}}, not from your website: a list without this address blocks the widget. The check of the website that shows the widget is not available yet.",
-      "allowedOriginsPlaceholder": "https://app.example.com, https://staging.example.com",
+      "publicPageDescription": "Opens the chat with {{name}} as a page of its own, from a link or a QR code, without a host site.",
+      "publicPageHint": "Add &locale=fr to force the language.",
+      "allowedOriginsLabel": "Allowed sites",
+      "allowedOriginsDescription": "One address per line, such as https://www.example.org, with no path.",
+      "allowedOriginsPlaceholder": "https://www.example.org\nhttps://app.example.org",
       "titleLabel": "Widget title",
       "titleDescription": "Title shown in the chat header. Defaults to {{name}} when left empty.",
       "logoUrlLabel": "Logo URL",
@@ -271,14 +271,35 @@
         "title": "Appearance",
         "description": "Shown in the header of the widget and of the public page."
       },
-      "apiSection": {
-        "title": "Public API",
-        "description": "To build your own chat interface, call the API directly instead of using the widget."
-      },
       "apiBaseUrlLabel": "Base URL",
       "apiBaseUrlDescription": "Every route of the API starts with this URL. It contains the embed token of this agent.",
       "apiReferenceLink": "Read the API reference",
-      "widgetGuideLink": "Read the widget guide"
+      "widgetGuideLink": "Read the widget guide",
+      "mode": {
+        "title": "Integration mode",
+        "description": "How {{name}} reaches its users. The mode also says who checks the allowed sites.",
+        "widget": {
+          "label": "Widget",
+          "description": "Our chat, in a frame on your site or on a public page. No development."
+        },
+        "api": {
+          "label": "API",
+          "description": "Your own chat interface, which calls the public API."
+        }
+      },
+      "allowedOriginsSection": {
+        "widget": "The sites that may show the widget. The visitor's browser refuses to show it anywhere else.",
+        "api": "The sites whose pages may call the API from a browser."
+      },
+      "allowedOriginsInvalid": "Not a site address: {{entries}}. Write each one as https://www.example.org, with no path.",
+      "allowedOriginsEffect": {
+        "widgetEmpty": "Empty list: any site can show the widget.",
+        "widgetFilled": "Only these sites can show the widget.",
+        "apiEmpty": "Empty list: any page can call the API.",
+        "apiFilled": "Only the pages of these sites can call the API. For a mobile app or a server, leave the list empty: their calls carry no site address."
+      },
+      "publicPageWarning": "The link gives access: anyone who gets it can talk to {{name}}, and no list of sites filters it. Turn the page on only if a link must circulate.",
+      "allowedOriginsApiWarning": "A script or a server can get around this filter: it does not replace the rate limit."
     },
     "promptVariables": {
       "title": "Prompt variables",

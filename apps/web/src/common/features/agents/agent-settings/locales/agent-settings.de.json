@@ -248,15 +248,15 @@
       "loadError": "Einbettungskonfiguration konnte nicht geladen werden.",
       "enabledLabel": "Einbettung aktivieren",
       "enabledDescription": "Macht {{name}} außerhalb der Plattform verfügbar: Widget, öffentliche Seite und öffentliche API. Wenn deaktiviert, funktionieren alle drei nicht mehr.",
-      "snippetLabel": "Widget auf einer Website",
+      "snippetLabel": "Script-Tag",
       "snippetDescription": "Fügen Sie diesen <script>-Tag vor dem schließenden </body>-Tag auf jeder Seite ein, auf der das Chat-Widget erscheinen soll.",
       "snippetHint": "Optionale Attribute: data-color=\"#2563eb\" (Farbe der Schaltfläche), data-locale=\"fr\" (Sprache des Widgets), data-display-mode=\"drawer\" (Seitenleiste statt Chat-Blase), data-hint=\"Need help?\" (Tooltip, der beim Laden und beim Darüberfahren mit der Maus erscheint).",
       "publicPageLabel": "Öffentliche Seite",
-      "publicPageDescription": "Teilen Sie diesen Link oder einen QR-Code davon, um {{name}} ohne Host-Website verfügbar zu machen.",
-      "publicPageHint": "Die Seite funktioniert nur, solange die Einbettung aktiviert ist. Fügen Sie &locale=fr hinzu, um die Sprache festzulegen.",
-      "allowedOriginsLabel": "Zulässige Ursprünge",
-      "allowedOriginsDescription": "Vorerst leer lassen. Das Widget ruft die Plattform von {{embedOrigin}} aus auf, nicht von Ihrer Website: Eine Liste ohne diese Adresse blockiert das Widget. Die Prüfung der Website, die das Widget anzeigt, ist noch nicht verfügbar.",
-      "allowedOriginsPlaceholder": "https://app.example.com, https://staging.example.com",
+      "publicPageDescription": "Öffnet den Chat mit {{name}} als eigene Seite, über einen Link oder einen QR-Code, ohne Host-Website.",
+      "publicPageHint": "Fügen Sie &locale=fr hinzu, um die Sprache festzulegen.",
+      "allowedOriginsLabel": "Zugelassene Websites",
+      "allowedOriginsDescription": "Eine Adresse pro Zeile, zum Beispiel https://www.example.org, ohne Pfad.",
+      "allowedOriginsPlaceholder": "https://www.example.org\nhttps://app.example.org",
       "titleLabel": "Widget-Titel",
       "titleDescription": "Titel in der Kopfzeile des Chats. Standardmäßig {{name}}, wenn leer.",
       "logoUrlLabel": "Logo-URL",
@@ -271,14 +271,35 @@
         "title": "Darstellung",
         "description": "Wird in der Kopfzeile des Widgets und der öffentlichen Seite angezeigt."
       },
-      "apiSection": {
-        "title": "Öffentliche API",
-        "description": "Um eine eigene Chat-Oberfläche zu bauen, rufen Sie die API direkt auf, statt das Widget zu verwenden."
-      },
       "apiBaseUrlLabel": "Basis-URL",
       "apiBaseUrlDescription": "Jede Route der API beginnt mit dieser URL. Sie enthält das Einbettungstoken dieses Agenten.",
       "apiReferenceLink": "API-Referenz lesen",
-      "widgetGuideLink": "Widget-Leitfaden lesen"
+      "widgetGuideLink": "Widget-Leitfaden lesen",
+      "mode": {
+        "title": "Integrationsmodus",
+        "description": "Wie {{name}} seine Nutzer erreicht. Der Modus legt auch fest, wer die zugelassenen Websites prüft.",
+        "widget": {
+          "label": "Widget",
+          "description": "Unser Chat, in einem Rahmen auf Ihrer Website oder auf einer öffentlichen Seite. Ohne Entwicklung."
+        },
+        "api": {
+          "label": "API",
+          "description": "Ihre eigene Chat-Oberfläche, die die öffentliche API aufruft."
+        }
+      },
+      "allowedOriginsSection": {
+        "widget": "Die Websites, die das Widget anzeigen dürfen. Der Browser des Besuchers zeigt es nirgendwo sonst an.",
+        "api": "Die Websites, deren Seiten die API aus einem Browser aufrufen dürfen."
+      },
+      "allowedOriginsInvalid": "Keine Website-Adresse: {{entries}}. Schreiben Sie jede in der Form https://www.example.org, ohne Pfad.",
+      "allowedOriginsEffect": {
+        "widgetEmpty": "Leere Liste: Jede Website kann das Widget anzeigen.",
+        "widgetFilled": "Nur diese Websites können das Widget anzeigen.",
+        "apiEmpty": "Leere Liste: Jede Seite kann die API aufrufen.",
+        "apiFilled": "Nur die Seiten dieser Websites können die API aufrufen. Für eine mobile App oder einen Server lassen Sie die Liste leer: Ihre Aufrufe tragen keine Website-Adresse."
+      },
+      "publicPageWarning": "Der Link gewährt Zugang: Wer ihn erhält, kann mit {{name}} sprechen, und keine Liste von Websites filtert ihn. Schalten Sie die Seite nur ein, wenn ein Link in Umlauf gehen muss.",
+      "allowedOriginsApiWarning": "Ein Skript oder ein Server kann diesen Filter umgehen: Er ersetzt die Ratenbegrenzung nicht."
     },
     "promptVariables": {
       "title": "Prompt-Variablen",
