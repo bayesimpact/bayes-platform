@@ -16,9 +16,9 @@ const logger = new Logger("EmbedApp")
  * frame (also the public page, opened as a tab), and their assets.
  *
  * Enabled when EMBED_APP_DIST_DIR points to a built `apps/web-embed/dist` folder that also holds
- * `launcher.js`, and WEB_AGENT_EMBED_URL names the widget's host. That host must not be a host of
- * the Studio (FRONTEND_URL): a browser then keeps the two apart, so a flaw in the widget cannot
- * reach a Studio session.
+ * `launcher.js`, and WEB_AGENT_EMBED_URL names the widget's host. That host must not be the
+ * Studio's (APP_PUBLIC_URL, or the first entry of FRONTEND_URL): a browser then keeps the two
+ * apart, so a flaw in the widget cannot reach a Studio session.
  */
 export type EmbedAppSettings = {
   distDir: string
@@ -39,8 +39,10 @@ export function getEmbedAppSettings(env: NodeJS.ProcessEnv = process.env): Embed
     logger.warn("EMBED_APP_DIST_DIR is set without WEB_AGENT_EMBED_URL: the widget is not served")
     return null
   }
-  const studioHostnames = (env.FRONTEND_URL ?? "").split(",").map(toHostname)
-  if (studioHostnames.includes(hostname)) {
+  // The Studio's own URL, as the links of emails take it. The other entries of FRONTEND_URL are
+  // origins allowed to call the private API, and the widget's may be one of them.
+  const studioHostname = toHostname(env.APP_PUBLIC_URL ?? env.FRONTEND_URL?.split(",")[0])
+  if (studioHostname === hostname) {
     logger.error(
       `WEB_AGENT_EMBED_URL is on a host of the Studio (${hostname}): the widget needs a host of its own and is not served`,
     )

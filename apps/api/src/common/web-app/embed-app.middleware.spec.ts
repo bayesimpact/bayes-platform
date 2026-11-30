@@ -89,9 +89,16 @@ describe("getEmbedAppSettings", () => {
   })
 
   it("serves nothing when the widget would share a host with the Studio", () => {
-    expect(
-      getEmbedAppSettings({ ...env, FRONTEND_URL: `https://other.test, ${EMBED_HOST}` }),
-    ).toBeNull()
+    expect(getEmbedAppSettings({ ...env, FRONTEND_URL: `https://${EMBED_HOST}` })).toBeNull()
+    expect(getEmbedAppSettings({ ...env, APP_PUBLIC_URL: `https://${EMBED_HOST}` })).toBeNull()
+  })
+
+  it("serves the widget when its origin is only allowed to call the private API", () => {
+    const settings = getEmbedAppSettings({
+      ...env,
+      FRONTEND_URL: `https://${STUDIO_HOST}, https://${EMBED_HOST}`,
+    })
+    expect(settings?.hostname).toBe(EMBED_HOST)
   })
 })
 
