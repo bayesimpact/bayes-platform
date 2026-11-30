@@ -45,17 +45,17 @@
   background-color: var(--quote-mark);
 }
 
-::highlight(caseai-quote) {
+::highlight(bayes-platform-quote) {
   background-color: var(--quote-mark);
 }
 
 /* The passages the messages sent quoted stay highlighted in their reply, paler, and the one a
    person jumps to from its chip stands out a moment (useCitedPassages of
    @bayes-platform/chat). */
-::highlight(caseai-cited) {
+::highlight(bayes-platform-cited) {
   background-color: var(--quote-cited);
 }
 
-::highlight(caseai-cited-jump) {
+::highlight(bayes-platform-cited-jump) {
   background-color: var(--quote-jump);
 }

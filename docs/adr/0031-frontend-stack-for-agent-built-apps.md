@@ -381,8 +381,8 @@ opens it. Its limits:
   app's configuration (`app-update.ts`), shows a text (`field-text.ts`) or follows the app's own
   pages stays in the app; the hook shadcn's CLI writes (`use-mobile.ts`) lives in
   `packages/app-ui`, with the components. The highlights of
-  quoted passages take names no app owns (`caseai-quote`, `caseai-cited`, `caseai-cited-jump`),
-  which each app's `global.css` styles: the prefix keeps them apart from any library's highlights
+  quoted passages take names no app owns (`bayes-platform-quote`, `bayes-platform-cited`,
+  `bayes-platform-cited-jump`), which each app's `global.css` styles: the prefix keeps them apart from any library's highlights
   in the page's one registry.
 * It depends on React and TanStack Query alone, as peers, so the app keeps one copy of each, and
   imports no other workspace package.

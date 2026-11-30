@@ -1,12 +1,12 @@
 /**
- * The highlights the app's global.css styles, as `::highlight(caseai-quote)` and the others: the
- * passages being annotated, as the browser's selection, the paler passages the messages quoted,
- * and the one a person just jumped to. The page has one registry of highlights for all its code,
+ * The highlights the app's global.css styles, as `::highlight(bayes-platform-quote)` and the
+ * others: the passages being annotated, as the browser's selection, the paler passages the
+ * messages quoted, and the one a person just jumped to. The page has one registry of highlights for all its code,
  * so the names take a prefix that no library uses.
  */
-const QUOTE_HIGHLIGHT = "caseai-quote"
-export const CITED_HIGHLIGHT = "caseai-cited"
-export const JUMPED_HIGHLIGHT = "caseai-cited-jump"
+const QUOTE_HIGHLIGHT = "bayes-platform-quote"
+export const CITED_HIGHLIGHT = "bayes-platform-cited"
+export const JUMPED_HIGHLIGHT = "bayes-platform-cited-jump"
 
 type HighlightName = typeof QUOTE_HIGHLIGHT | typeof CITED_HIGHLIGHT | typeof JUMPED_HIGHLIGHT
 
