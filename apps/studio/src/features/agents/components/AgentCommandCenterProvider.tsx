@@ -7,6 +7,7 @@ import { useStudioWorkspace } from "../hooks/use-studio-workspace"
 import { flattenStudioAgents, listEmptyStudioProjects, type StudioAgent } from "../studio-agents"
 import type { StudioProject } from "../studio-projects"
 import { AgentCommandCenter } from "./AgentCommandCenter"
+import { CreateAgentDialog } from "./CreateAgentDialog"
 
 export type AgentCommandCenterProviderProps = {
   children: ReactNode
@@ -28,6 +29,8 @@ export function AgentCommandCenterProvider({ children }: AgentCommandCenterProvi
   const { agentId, projectId } = useParams({ strict: false })
   const isAskedByUrl = useSearch({ strict: false, select: (search) => search.switchAgent === true })
   const [isOpenedHere, setIsOpenedHere] = useState(false)
+  // The project whose first agent the person creates from the command center.
+  const [projectToCreateIn, setProjectToCreateIn] = useState<StudioProject | null>(null)
   const hasSeveralPlaces = flattenStudioAgents(groups).length + emptyProjects.length > 1
   // The page of a project shows while the URL names it and no agent.
   const currentProjectId = agentId === undefined ? projectId : undefined
@@ -83,6 +86,12 @@ export function AgentCommandCenterProvider({ children }: AgentCommandCenterProvi
     })
   }
 
+  /** The dialog that creates an agent takes the place of the command center. */
+  const handleCreateAgent = (project: StudioProject) => {
+    handleOpenChange(false)
+    setProjectToCreateIn(project)
+  }
+
   return (
     <AgentCommandCenterContext value={hasSeveralPlaces ? () => setIsOpenedHere(true) : null}>
       {children}
@@ -96,6 +105,16 @@ export function AgentCommandCenterProvider({ children }: AgentCommandCenterProvi
           onOpenChange={handleOpenChange}
           onSelect={handleSelect}
           onSelectProject={handleSelectProject}
+          onCreateAgent={handleCreateAgent}
+        />
+      ) : null}
+      {projectToCreateIn ? (
+        <CreateAgentDialog
+          project={projectToCreateIn}
+          isOpen
+          onOpenChange={(isNowOpen) => {
+            if (!isNowOpen) setProjectToCreateIn(null)
+          }}
         />
       ) : null}
     </AgentCommandCenterContext>

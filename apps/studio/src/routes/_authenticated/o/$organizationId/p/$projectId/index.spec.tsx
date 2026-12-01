@@ -70,7 +70,7 @@ describe("the page of a project with no agent", () => {
 
     expect(await screen.findByText("Help desk has no agent yet")).toBeInTheDocument()
     expect(
-      screen.getByText("When an agent is created in this project, it appears here."),
+      screen.getByText("When an agent is created in this workspace, it appears here."),
     ).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Create Agent" })).not.toBeInTheDocument()
   })
@@ -88,17 +88,34 @@ describe("the page of a project with no agent", () => {
     expect(within(switcher).getByText("Pricing")).toBeInTheDocument()
     await userEvent.click(switcher)
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
-    // The project with no agent has its tab, which holds the way to its page.
+    // The project with no agent has its tab, which offers to create its first agent there.
     expect(sectionsOf(dialog)).toEqual(["Conversation agents"])
     await userEvent.click(within(dialog).getByRole("tab", { name: "Onboarding 0" }))
-    expect(sectionsOf(dialog)).toEqual(["Projects with no agent"])
-    await userEvent.click(within(dialog).getByRole("option", { name: /Onboarding/ }))
+    expect(sectionsOf(dialog)).toEqual(["Onboarding has no agent yet"])
+    await userEvent.click(
+      within(dialog).getByRole("option", { name: "Create an agent in this workspace" }),
+    )
+
+    // The dialog that creates an agent takes the place of the command center.
+    const creation = await screen.findByRole("dialog", { name: "New Agent" })
+    expect(screen.queryByRole("dialog", { name: "Switch agent" })).not.toBeInTheDocument()
+    await userEvent.type(within(creation).getByRole("textbox", { name: "Name" }), "Welcome Guide")
+    await userEvent.click(within(creation).getByRole("button", { name: "Create" }))
 
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe(routerPathOf(projectUrlOf(world, "Onboarding"))),
+      expect(world.createdAgents).toEqual([{ name: "Welcome Guide", type: "conversation" }]),
     )
-    expect(await screen.findByText("Onboarding has no agent yet")).toBeInTheDocument()
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    const created = required(
+      world.agents.find((agent) => agent.name === "Welcome Guide"),
+      "the new agent",
+    )
+    expect(created.projectId).toBe(
+      required(
+        world.projects.find((project) => project.name === "Onboarding"),
+        "the project",
+      ).id,
+    )
+    await waitFor(() => expect(router.state.location.pathname).toContain(created.id))
   })
 
   it("leaves the project unnamed in the switcher of a person with a single project", async () => {
@@ -125,7 +142,7 @@ describe("the page of a project with no agent", () => {
       within(dialog)
         .getAllByRole("option")
         .map((option) => option.textContent),
-    ).toEqual(["OnboardingCurrent"])
+    ).toEqual(["Create an agent in this workspace"])
     await userEvent.type(
       within(dialog).getByRole("combobox", { name: "Search an agent" }),
       "onboarding",
@@ -179,8 +196,13 @@ describe("the home of a person whose projects have no agent", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Switch agent" }))
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
-    expect(sectionsOf(dialog)).toEqual(["Projects with no agent"])
-    await userEvent.click(within(dialog).getByRole("tab", { name: "Pricing 0" }))
+    expect(sectionsOf(dialog)).toEqual(["Onboarding has no agent yet"])
+    // The other project is a search away: its line opens its page.
+    await userEvent.type(
+      within(dialog).getByRole("combobox", { name: "Search an agent" }),
+      "pricing",
+    )
+    expect(sectionsOf(dialog)).toEqual(["Workspaces with no agent"])
     await userEvent.click(within(dialog).getByRole("option", { name: /Pricing/ }))
 
     expect(await screen.findByText("Pricing has no agent yet")).toBeInTheDocument()
@@ -192,7 +214,7 @@ describe("the home of a person whose projects have no agent", () => {
     server.use(...worldHandlers(world))
     const { router } = renderApp("/studio/")
 
-    expect(await screen.findByText("Your projects have no agent yet")).toBeInTheDocument()
+    expect(await screen.findByText("Your workspaces have no agent yet")).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/")
     expect(screen.getByRole("button", { name: "Create Agent" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Switch agent" })).not.toBeInTheDocument()

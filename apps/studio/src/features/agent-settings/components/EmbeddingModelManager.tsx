@@ -32,7 +32,7 @@ export function EmbeddingModelManager({ project }: EmbeddingModelManagerProps) {
           </p>
           <p className="text-xs text-muted-foreground">
             <Trans>
-              Enabling a model embeds every document of the project with it. Once done, agents can
+              Enabling a model embeds every document of the workspace with it. Once done, agents can
               retrieve with it. New agents use the default model.
             </Trans>
           </p>

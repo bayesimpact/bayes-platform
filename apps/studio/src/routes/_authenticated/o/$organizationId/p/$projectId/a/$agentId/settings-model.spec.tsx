@@ -184,7 +184,7 @@ describe("the model of an agent, in its settings", () => {
     )
 
     expect(
-      await within(panel).findByText("The models of this project could not load."),
+      await within(panel).findByText("The models of this workspace could not load."),
     ).toBeInTheDocument()
   })
 })

@@ -51,7 +51,7 @@ export function McpServersSettings({
           </EmptyTitle>
           <EmptyDescription>
             <Trans>
-              Add MCP servers to this project to give your agents access to external tools.
+              Add MCP servers to this workspace to give your agents access to external tools.
             </Trans>
           </EmptyDescription>
         </EmptyHeader>

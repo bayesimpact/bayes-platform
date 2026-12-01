@@ -41,16 +41,16 @@ export function NoAgentState({ project }: NoAgentStateProps) {
           project ? (
             <Trans>{projectName} has no agent yet</Trans>
           ) : (
-            <Trans>Your projects have no agent yet</Trans>
+            <Trans>Your workspaces have no agent yet</Trans>
           )
         }
         description={
           projectToCreateIn ? (
             <Trans>An agent can perform specific tasks based on its type and configuration.</Trans>
           ) : project ? (
-            <Trans>When an agent is created in this project, it appears here.</Trans>
+            <Trans>When an agent is created in this workspace, it appears here.</Trans>
           ) : (
-            <Trans>When an agent is created in one of your projects, it appears here.</Trans>
+            <Trans>When an agent is created in one of your workspaces, it appears here.</Trans>
           )
         }
         action={

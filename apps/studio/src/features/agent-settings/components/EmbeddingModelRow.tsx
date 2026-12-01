@@ -103,7 +103,10 @@ export function EmbeddingModelRow({
 
       {isRunning ? (
         <div className="flex flex-col gap-1">
-          <Progress value={progressPercent} aria-label={t`Embedding of the project's documents`} />
+          <Progress
+            value={progressPercent}
+            aria-label={t`Embedding of the workspace's documents`}
+          />
           <p className="text-xs text-muted-foreground">
             <Trans>
               {processed} / {total} chunks

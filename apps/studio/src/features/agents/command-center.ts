@@ -14,6 +14,9 @@ export function matchesEveryWord(names: string[], search: string): number {
   return words.every((word) => text.includes(word)) ? 1 : 0
 }
 
+/** How a section of the command center's list sets its heading. */
+export const COMMAND_GROUP_CLASSES = "**:[[cmdk-group-heading]]:px-3 **:[[cmdk-group-heading]]:pt-3"
+
 /** The agents of one type in one project, as the command center lists them together. */
 export type CommandSection = {
   key: string

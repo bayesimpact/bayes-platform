@@ -22,6 +22,8 @@ export type AgentCommandCenterProps = {
   onOpenChange: (isOpen: boolean) => void
   onSelect: (agent: StudioAgent) => void
   onSelectProject: (project: StudioProject) => void
+  /** Starts the creation of the first agent of a project with none. */
+  onCreateAgent: (project: StudioProject) => void
 }
 
 /**
@@ -44,7 +46,7 @@ export function AgentCommandCenter({ isOpen, onOpenChange, ...search }: AgentCom
             <Trans>Switch agent</Trans>
           </DialogTitle>
           <DialogDescription>
-            <Trans>Search an agent by its name, its project or its organization.</Trans>
+            <Trans>Search an agent by its name, its workspace or its organization.</Trans>
           </DialogDescription>
         </DialogHeader>
         <AgentCommandSearch {...search} />

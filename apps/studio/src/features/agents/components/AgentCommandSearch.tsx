@@ -14,6 +14,7 @@ import { useState } from "react"
 import { AgentTypeIcon } from "@/components/shared/AgentTypeIcon"
 import { CommandSearchInput } from "@/components/shared/CommandSearchInput"
 import {
+  COMMAND_GROUP_CLASSES,
   commandSectionsOf,
   matchesEveryWord,
   openedProjectIdOf,
@@ -22,7 +23,8 @@ import {
 } from "../command-center"
 import { RECENT_AGENTS_MAX, readRecentAgentIds } from "../recent-agents"
 import { flattenStudioAgents, type StudioAgent, type StudioProjectAgents } from "../studio-agents"
-import type { StudioProject } from "../studio-projects"
+import { canCreateAgent, type StudioProject } from "../studio-projects"
+import { CommandCenterEmptyWorkspace } from "./CommandCenterEmptyWorkspace"
 import { CommandCenterItem } from "./CommandCenterItem"
 import { CommandCenterProjectTabs } from "./CommandCenterProjectTabs"
 
@@ -35,9 +37,6 @@ const AGENT_TYPE_SECTIONS = {
 /** The tab of the agents opened last, beside the tabs of the projects, which take their ids. */
 const RECENT_TAB = "recent"
 
-/** How a section of the list sets its heading. */
-const GROUP_CLASSES = "**:[[cmdk-group-heading]]:px-3 **:[[cmdk-group-heading]]:pt-3"
-
 export type AgentCommandSearchProps = {
   groups: StudioProjectAgents[]
   /** The projects with no agent yet: each opens its own page. */
@@ -48,6 +47,8 @@ export type AgentCommandSearchProps = {
   currentProjectId: string | undefined
   onSelect: (agent: StudioAgent) => void
   onSelectProject: (project: StudioProject) => void
+  /** Starts the creation of the first agent of a project with none. */
+  onCreateAgent: (project: StudioProject) => void
 }
 
 /**
@@ -56,8 +57,8 @@ export type AgentCommandSearchProps = {
  * the list opens on, then a tab per project, whose agents the list holds by type, conversation
  * agents first. A search looks in every project, the shown one first, on the names of the
  * agents, projects and organizations. A person with one project gets no tab: the agents opened
- * last head the list, once there are more agents than these few. A project with no agent opens
- * its page, where its first one is created.
+ * last head the list, once there are more agents than these few. The tab of a project with no
+ * agent offers to create its first one; a search lists such a project, which opens its page.
  */
 export function AgentCommandSearch({
   groups,
@@ -66,6 +67,7 @@ export function AgentCommandSearch({
   currentProjectId,
   onSelect,
   onSelectProject,
+  onCreateAgent,
 }: AgentCommandSearchProps) {
   const { t, i18n } = useLingui()
   const [search, setSearch] = useState("")
@@ -107,9 +109,11 @@ export function AgentCommandSearch({
   const shownSections = isByTab
     ? sections.filter((section) => section.project.id === shownTab)
     : sectionsFromProject(sections, shownTab)
-  const shownEmptyProjects = isByTab
-    ? emptyProjects.filter((project) => project.id === shownTab)
-    : emptyProjects
+  // A project with no agent has its tab, which offers its first agent; a search lists it.
+  const shownEmptyProject = isByTab
+    ? emptyProjects.find((project) => project.id === shownTab)
+    : undefined
+  const listedEmptyProjects = isByTab ? [] : emptyProjects
   // With one project, the agents opened last head the list: with a handful of agents, they
   // would only repeat it.
   const hasRecentGroup =
@@ -129,7 +133,7 @@ export function AgentCommandSearch({
       <CommandSearchInput
         value={search}
         onValueChange={setSearch}
-        placeholder={t`Search an agent or a project…`}
+        placeholder={t`Search an agent or a workspace…`}
         end={
           <Kbd className="hidden sm:inline-flex">
             {t({ message: "Esc", comment: "The Escape key of a keyboard" })}
@@ -173,7 +177,7 @@ export function AgentCommandSearch({
                 ? undefined
                 : t({ message: "Recent", comment: "The agents the person opened last" })
             }
-            className={GROUP_CLASSES}
+            className={COMMAND_GROUP_CLASSES}
           >
             {recentAgents.map((agent) => (
               <CommandCenterItem
@@ -206,7 +210,7 @@ export function AgentCommandSearch({
                   typeName
                 )
               }
-              className={GROUP_CLASSES}
+              className={COMMAND_GROUP_CLASSES}
             >
               {section.agents.map((agent) => (
                 <CommandCenterItem
@@ -222,9 +226,17 @@ export function AgentCommandSearch({
             </CommandGroup>
           )
         })}
-        {!isShowingRecent && shownEmptyProjects.length > 0 ? (
-          <CommandGroup heading={t`Projects with no agent`} className={GROUP_CLASSES}>
-            {shownEmptyProjects.map((project) => (
+        {shownEmptyProject ? (
+          <CommandCenterEmptyWorkspace
+            projectName={placeOf(shownEmptyProject)}
+            onCreate={
+              canCreateAgent(shownEmptyProject) ? () => onCreateAgent(shownEmptyProject) : undefined
+            }
+          />
+        ) : null}
+        {listedEmptyProjects.length > 0 ? (
+          <CommandGroup heading={t`Workspaces with no agent`} className={COMMAND_GROUP_CLASSES}>
+            {listedEmptyProjects.map((project) => (
               <CommandCenterItem
                 key={project.id}
                 value={project.id}

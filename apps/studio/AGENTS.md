@@ -229,6 +229,9 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   never wraps, by a container query on the panel's width, which the person
   sets (the edge, or the width menu of the shared `SidePanel`: 33%, 50% or 100%). A menu of
   one choice closes once the person chose (`ChoiceMenu`, the menu of the versions).
+- The interface says workspace where the code says project: no text, label, placeholder or
+  `aria-label` shows the word project to a person, in any language. Identifiers, comments and
+  these docs keep project, as the API and the contracts do.
 - The texts of the settings, of the versions and of their history are those of the Studio of
   apps/web, with its translations (`agent-settings.*.json` there): a screen rebuilt here
   takes its words from the screen it replaces, and writes new ones only for what is new.
@@ -376,9 +379,10 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   first, on the names of the agents, projects and organizations. Before any search, the list
   opens on the agents the person opened last, the one on screen first: the device remembers
   five (`recent-agents.ts`, in `localStorage`, which also gives the agent the home opens). A
-  project with no agent has its tab too (`listEmptyStudioProjects`), which holds the way to
-  its page. A person with a single place to go, agents and such projects counted together,
-  gets no command center.
+  project with no agent has its tab too (`listEmptyStudioProjects`), which offers to create
+  its first agent to a person who may (`CommandCenterEmptyWorkspace`); a search lists it, and
+  its line opens its page. A person with a single place to go, agents and such projects
+  counted together, gets no command center.
 - The home: `src/routes/_authenticated/index.tsx`, with no page of its own while the person has
   an agent. It opens the agent used last, else the first one, and with several adds `switchAgent`
   to the URL (`agentSearchSchema` in `features/agents`), which opens the command center over the

@@ -37,7 +37,7 @@ export function CommandCenterProjectTabs({
       <TabsList
         variant="line"
         className="justify-start gap-x-1 gap-y-2 group-data-horizontal/tabs:h-auto sm:w-full sm:flex-wrap"
-        aria-label={t`Projects`}
+        aria-label={t`Workspaces`}
         // The keys that move in the tabs and pick one are theirs: the list around them would
         // take Enter for its own line, and open an agent. Escape still closes the dialog.
         onKeyDown={(event) => {

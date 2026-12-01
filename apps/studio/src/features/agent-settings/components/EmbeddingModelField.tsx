@@ -43,7 +43,7 @@ export function EmbeddingModelField({
       title={<Trans>Document search</Trans>}
       description={
         <Trans>
-          The model that finds the passages of the project's documents that match each question.
+          The model that finds the passages of the workspace's documents that match each question.
         </Trans>
       }
       action={canManageModels ? <EmbeddingModelManager project={project} /> : null}
@@ -77,7 +77,7 @@ export function EmbeddingModelField({
             />
             <FieldDescription>
               <Trans>
-                A model appears once the project finished embedding its documents with it.
+                A model appears once the workspace finished embedding its documents with it.
               </Trans>
             </FieldDescription>
           </Field>

@@ -76,7 +76,7 @@ export function ModelSettingsFields({
   if (!catalog.data) {
     return (
       <p role="alert" className="text-sm text-muted-foreground">
-        <Trans>The models of this project could not load.</Trans>
+        <Trans>The models of this workspace could not load.</Trans>
       </p>
     )
   }

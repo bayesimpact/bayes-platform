@@ -14,8 +14,8 @@ export function NoStudioAccessPage() {
       title={<Trans>You have no access to the Studio yet</Trans>}
       description={
         <Trans>
-          The Studio opens to the owners and the admins of a project. Ask a project admin to give
-          you access.
+          The Studio opens to the owners and the admins of a workspace. Ask a workspace admin to
+          give you access.
         </Trans>
       }
       action={

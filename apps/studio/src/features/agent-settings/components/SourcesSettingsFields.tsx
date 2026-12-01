@@ -58,7 +58,7 @@ export function SourcesSettingsFields({
     <div className="flex flex-col gap-4">
       <SettingsSection
         title={<Trans>Documents</Trans>}
-        description={<Trans>The project's documents the agent searches to answer.</Trans>}
+        description={<Trans>The workspace's documents the agent searches to answer.</Trans>}
         action={
           mode !== "none" && onOpenModel ? (
             <SettingsTabLink onClick={onOpenModel}>

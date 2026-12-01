@@ -31,7 +31,7 @@ export function CategoriesSettingsFields({
     return (
       <TabLoadState
         isPending={categories.isPending}
-        failure={<Trans>The categories of this project could not load.</Trans>}
+        failure={<Trans>The categories of this workspace could not load.</Trans>}
       />
     )
   }
@@ -39,7 +39,7 @@ export function CategoriesSettingsFields({
   if (all.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        <Trans>This project has no session category yet.</Trans>
+        <Trans>This workspace has no session category yet.</Trans>
       </p>
     )
   }

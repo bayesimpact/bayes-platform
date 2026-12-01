@@ -102,7 +102,7 @@ describe("the actions on an agent, in its More menu", () => {
 
     await waitFor(() => expect(world.agents).toEqual([]))
     // The person's last agent is gone: the home says so, and offers to create one.
-    expect(await screen.findByText("Your projects have no agent yet")).toBeInTheDocument()
+    expect(await screen.findByText("Your workspaces have no agent yet")).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(routerPathOf("/"))
     expect(screen.getByRole("button", { name: "Create Agent" })).toBeInTheDocument()
   })

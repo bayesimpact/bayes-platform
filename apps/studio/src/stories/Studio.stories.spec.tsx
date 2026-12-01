@@ -94,7 +94,7 @@ const PAGES = {
   },
   NoAgent: {
     Story: pageStories.NoAgent,
-    loaded: () => screen.findByText("Your projects have no agent yet"),
+    loaded: () => screen.findByText("Your workspaces have no agent yet"),
   },
   EmptyProject: {
     Story: pageStories.EmptyProject,
