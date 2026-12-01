@@ -69,6 +69,14 @@ msgstr "Osoba {email} nie będzie już mogła zaakceptować tego zaproszenia."
 msgid "{email} will no longer get {agentName}. The rest of the invitation stays."
 msgstr "{email} nie otrzyma już dostępu do {agentName}. Reszta zaproszenia pozostaje bez zmian."
 
+#: src/features/analytics/components/EmptySessionsNotice.tsx
+msgid "{emptyCount} of {sessionCount} sessions ({share}) were opened without a user message. They are not counted as conversations. This often happens when an integration creates the session when the page loads, not on the first message."
+msgstr "{emptyCount} z {sessionCount} sesji ({share}) otwarto bez wiadomości użytkownika. Nie są liczone jako rozmowy. Zdarza się to często, gdy integracja tworzy sesję przy wczytaniu strony, a nie przy pierwszej wiadomości."
+
+#: src/features/analytics/components/EmptySessionsNotice.tsx
+msgid "{emptySessionTotal, plural, one {{emptyCount} session opened without a question is not counted ({share} of {sessionCount} sessions).} other {{emptyCount} sessions opened without a question are not counted ({share} of {sessionCount} sessions).}}"
+msgstr "{emptySessionTotal, plural, one {Pominięto {emptyCount} sesję otwartą bez pytania ({share} z {sessionCount} sesji).} few {Pominięto {emptyCount} sesje otwarte bez pytania ({share} z {sessionCount} sesji).} many {Pominięto {emptyCount} sesji otwartych bez pytania ({share} z {sessionCount} sesji).} other {Pominięto {emptyCount} sesji otwartych bez pytania ({share} z {sessionCount} sesji).}}"
+
 #: src/features/agent-members/components/AddRolesDialog.tsx
 msgid "{memberCount, plural, one {Add roles to # member} other {Add roles to # members}}"
 msgstr "{memberCount, plural, one {Dodaj role # członkowi} few {Dodaj role # członkom} many {Dodaj role # członkom} other {Dodaj role # członka}}"
@@ -244,6 +252,10 @@ msgstr "Agent"
 msgid "Agent access"
 msgstr "Dostęp do agentów"
 
+#: src/features/analytics/components/AnalyticsPage.tsx
+msgid "Agent analytics"
+msgstr "Analityka agenta"
+
 #: src/features/agents/components/CreateAgentDialog.tsx
 msgid "Agent created as a draft"
 msgstr "Utworzono agenta"
@@ -333,6 +345,11 @@ msgstr "LLM zamieni to w odpowiedź, jakiej powinien był udzielić agent. Zapis
 msgid "An object with its properties: each one has a type, and may have a description, the values it accepts (enum), a range, or the type of its elements (items)."
 msgstr "Obiekt z właściwościami: każda ma typ i może mieć opis, dozwolone wartości (enum), zakres lub typ swoich elementów (items)."
 
+#. The page of the analytics of an agent's conversations
+#: src/routes/-components/AgentPagesNav.tsx
+msgid "Analytics"
+msgstr "Analityka"
+
 #: src/features/test-cases/components/TestCaseReviewStep.tsx
 msgid "Anonymize"
 msgstr "Zanonimizuj"
@@ -403,6 +420,14 @@ msgstr "Wymagana autoryzacja"
 msgid "Available conversation agents"
 msgstr "Dostępni agenci konwersacyjni"
 
+#: src/features/analytics/components/AnalyticsPage.tsx
+msgid "Average user messages per session per day for this agent"
+msgstr "Średnia liczba wiadomości użytkownika na sesję w danym dniu dla tego agenta"
+
+#: src/features/analytics/components/AnalyticsPage.tsx
+msgid "Avg. user questions per session"
+msgstr "Śr. liczba pytań użytkownika na sesję"
+
 #. Goes back to the step before, in a dialog
 #. Goes back to the step before, in a dialog
 #: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
@@ -468,7 +493,13 @@ msgstr "Anuluj"
 msgid "Categories already used in this agent's conversations cannot be unchecked."
 msgstr "Kategorii użytych już w rozmowach tego agenta nie można odznaczyć."
 
+#: src/features/analytics/components/CategoryRankingCard.tsx
+msgid "Categories ranked by conversation volume over the period for this agent. Click a row to see its daily volume."
+msgstr "Kategorie uszeregowane według liczby rozmów tego agenta w okresie. Kliknij wiersz, aby zobaczyć dzienną liczbę."
+
 #. The category whose sessions the review lists
+#. The header of the column of the categories, in their ranking
+#: src/features/analytics/components/CategoryRankingCard.tsx
 #: src/features/safety-review/components/ReviewSessionsByCategory.tsx
 msgid "Category"
 msgstr "Kategoria"
@@ -585,6 +616,29 @@ msgstr "Kategorie rozmów"
 msgid "Conversation context"
 msgstr "Kontekst rozmowy"
 
+#: src/features/analytics/components/AnalyticsPage.tsx
+msgid "Conversational sessions started each day for this agent"
+msgstr "Sesje konwersacyjne tego agenta rozpoczęte każdego dnia"
+
+#. The conversations a category tagged, as a column and a chart name them
+#. The conversations a category tagged, as a column and a chart name them
+#: src/features/analytics/components/CategoryRankingCard.tsx
+#: src/features/analytics/components/CategoryRankingRow.tsx
+msgid "Conversations"
+msgstr "Rozmowy"
+
+#: src/features/analytics/components/CategoryRankingCard.tsx
+msgid "Conversations by category"
+msgstr "Rozmowy według kategorii"
+
+#: src/features/analytics/components/AnalyticsPage.tsx
+msgid "Conversations per day"
+msgstr "Rozmowy dziennie"
+
+#: src/features/analytics/components/CategoryRankingRow.tsx
+msgid "Conversations per day: {name}"
+msgstr "Rozmowy dziennie: {name}"
+
 #: src/features/agent-members/components/PendingInvitationCard.tsx
 msgid "Copy invitation link"
 msgstr "Skopiuj link z zaproszeniem"
@@ -634,6 +688,12 @@ msgstr "Ctrl"
 msgid "Current"
 msgstr "Bieżący"
 
+#. A period whose two days the person picks
+#: src/features/analytics/components/DateRangeFilter.tsx
+msgctxt "period"
+msgid "Custom"
+msgstr "Niestandardowy"
+
 #. The dataset a test case is saved to
 #. The dataset a test case is saved to
 #: src/features/test-cases/components/TestCaseJudgeStep.tsx
@@ -644,6 +704,15 @@ msgstr "Zbiór danych"
 #: src/features/safety-review/components/ReviewSessionsByCategory.tsx
 msgid "Date"
 msgstr "Data"
+
+#: src/features/analytics/components/DateRangeFilter.tsx
+msgid "Date range"
+msgstr "Zakres dat"
+
+#. The header of the column of the days, in the table of a chart
+#: src/features/analytics/components/DailyBarChart.tsx
+msgid "Day"
+msgstr "Dzień"
 
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "Decline"
@@ -1052,6 +1121,11 @@ msgstr "Formularz"
 msgid "Form filling"
 msgstr "Wypełnianie formularza"
 
+#. The first day of a period
+#: src/features/analytics/components/DateRangeFilter.tsx
+msgid "From"
+msgstr "Od"
+
 #. The tab of an agent's name, instructions and greeting
 #: src/features/agent-settings/components/AgentSettingsForm.tsx
 msgid "General"
@@ -1184,6 +1258,14 @@ msgstr "przed chwilą"
 #: src/features/account/components/UserMenu.tsx
 msgid "Language"
 msgstr "Język"
+
+#: src/features/analytics/components/DateRangeFilter.tsx
+msgid "Last 30 days"
+msgstr "Ostatnie 30 dni"
+
+#: src/features/analytics/components/DateRangeFilter.tsx
+msgid "Last 7 days"
+msgstr "Ostatnie 7 dni"
 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Leave empty for now. The widget calls the platform from {embedOrigin}, not from your website: a list without this address blocks the widget. The check of the website that shows the widget is not available yet."
@@ -1356,6 +1438,10 @@ msgstr "Więcej"
 msgid "Most follow-up questions"
 msgstr "Maksymalna liczba pytań uzupełniających"
 
+#: src/features/analytics/components/EmptySessionsNotice.tsx
+msgid "Most sessions have no question"
+msgstr "Większość sesji nie zawiera pytania"
+
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Move {name} down"
 msgstr "Przesuń {name} w dół"
@@ -1418,9 +1504,17 @@ msgstr "Następna strona"
 msgid "No agent matches this search."
 msgstr "Żaden agent nie pasuje do tego wyszukiwania."
 
+#: src/features/analytics/components/CategoryRankingCard.tsx
+msgid "No categorized sessions found in this date range."
+msgstr "Brak skategoryzowanych sesji w tym zakresie dat."
+
 #: src/features/safety-review/components/ReviewSessionsByCategory.tsx
 msgid "No category"
 msgstr "Bez kategorii"
+
+#: src/features/analytics/components/DailyBarChart.tsx
+msgid "No day"
+msgstr "Brak dnia"
 
 #: src/features/agent-versions/components/VersionChanges.tsx
 msgid "No differences"
@@ -1674,6 +1768,11 @@ msgstr "Osoby zaproszone do tego agenta, które jeszcze nie odpowiedziały."
 #: src/features/agent-members/components/InviteMembersDialog.tsx
 msgid "People to invite"
 msgstr "Osoby do zaproszenia"
+
+#. The headline figure of a chart: the mean of its daily values
+#: src/features/analytics/components/AnalyticsPage.tsx
+msgid "Per day"
+msgstr "Dziennie"
 
 #: src/features/agent-members/components/AddRolesDialog.tsx
 msgid "Pick at least one role."
@@ -2110,6 +2209,11 @@ msgstr "Wersja ustawień dla nowych wiadomości"
 #: src/features/conversation/components/PlaygroundVersionSelect.tsx
 msgid "Settings version new messages run with: {current}"
 msgstr "Wersja ustawień dla nowych wiadomości: {current}"
+
+#. The part of the conversations a category tagged
+#: src/features/analytics/components/CategoryRankingCard.tsx
+msgid "Share"
+msgstr "Udział"
 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Share this link, or a QR code of it, to make {agentName} available without a host website."
@@ -2613,6 +2717,11 @@ msgstr "Tytuł wyświetlany w nagłówku czatu. Domyślnie {agentName}, jeśli p
 msgid "to"
 msgstr "do"
 
+#. The last day of a period
+#: src/features/analytics/components/DateRangeFilter.tsx
+msgid "To"
+msgstr "Do"
+
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "To build your own chat interface, call the API directly instead of using the widget."
 msgstr "Aby zbudować własny interfejs czatu, wywołuj API bezpośrednio zamiast korzystać z widżetu."
@@ -2657,10 +2766,21 @@ msgstr "Narzędzia serwera {name}"
 msgid "Tools: {names}"
 msgstr "Narzędzia: {names}"
 
+#: src/features/analytics/components/AnalyticsPage.tsx
+msgid "Total conversations"
+msgstr "Łącznie rozmów"
+
 #. The link to the technical trace of a session
 #: src/components/shared/TraceLink.tsx
 msgid "Trace"
 msgstr "Ślad"
+
+#. How a category's conversations moved over the period
+#. How a category's conversations moved over the period
+#: src/features/analytics/components/CategoryRankingCard.tsx
+#: src/features/analytics/components/CategoryRankingRow.tsx
+msgid "Trend"
+msgstr "Trend"
 
 #: src/features/conversation/components/NewConversation.tsx
 msgid "Try {agentName} in the playground"
@@ -2698,6 +2818,10 @@ msgstr "Dwa pola mają tę samą nazwę: zapisywane jest tylko pierwsze."
 #: src/features/safety-review/components/ReviewSessionsByCategory.tsx
 msgid "Type"
 msgstr "Typ"
+
+#: src/features/analytics/components/CategoryRankingRow.tsx
+msgid "Uncategorized"
+msgstr "Bez kategorii"
 
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "Unknown library"

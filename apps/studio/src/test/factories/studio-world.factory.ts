@@ -3,6 +3,7 @@ import type {
   AgentMemberOutputDto,
   AgentModelsOutputDto,
   AgentVersionOutputDto,
+  AnalyticsRangeDto,
   ConversationMessageOutputDto,
   ConversationSessionOutputDto,
   CreateConversationInputDto,
@@ -14,6 +15,7 @@ import type {
   InviteAgentMembersInputDto,
   McpServerOutputDto,
   MemoryOutputDto,
+  MeOutputDto,
   MessageFeedbackOutputDto,
   MyOrganizationOutputDto,
   MyProjectOutputDto,
@@ -35,22 +37,40 @@ import {
   DOCUMENT_UPDATE_PERMISSION,
   EMBEDDING_MODELS_FEATURE_FLAG,
   PRIORITY_CALLS_FEATURE_FLAG,
+  PROJECT_ANALYTICS_FEATURE_FLAG,
   PROJECT_READ_PERMISSION,
   PROMPT_VARIABLES_FEATURE_FLAG,
   projectEmbeddingModelOutputSchema,
   STUDIO_UI_READ_PERMISSION,
 } from "@bayes-platform/studio-contracts"
+import { buildMe } from "./account.factory"
+import { AGENT_ROLES, buildAgentInvitation, buildAgentMember } from "./agent-members.factory"
 import {
   buildConversationMessage,
   buildConversationSession,
   buildExtractionRun,
 } from "./agent-sessions.factory"
 import { buildAgentModels, buildAgentVersion, buildProjectAgent } from "./agents.factory"
+import { buildMessageFeedback } from "./feedback.factory"
 import { buildInvitation, daysAgo } from "./invitations.factory"
 import { buildMyOrganization, buildMyProject } from "./projects.factory"
 
+/** What the analytics of an agent hold for one day, as `2026-11-03` (a UTC date). */
+export type AgentAnalyticsDay = {
+  date: string
+  conversations: number
+  averageQuestions: number
+  emptySessions: number
+  /** The conversations each category tagged that day, by the category's name. */
+  categories: Record<string, number>
+  /** The conversations no category tagged that day. */
+  uncategorized: number
+}
+
 /** Everything the mocked API answers: the person's organizations, projects, agents and invitations. */
 export type StudioWorld = {
+  /** The signed-in person, for a world that names them: a default one otherwise. */
+  me?: MeOutputDto
   organizations: MyOrganizationOutputDto[]
   projects: MyProjectOutputDto[]
   agents: ProjectAgentOutputDto[]
@@ -87,6 +107,13 @@ export type StudioWorld = {
   sendsInvitationEmails: boolean
   /** The invitations sent here, as the app asked for them, oldest first. */
   sentInvitations: InviteAgentMembersInputDto[]
+  /**
+   * The analytics of each agent, by agent id: what a day of the period holds. An agent with
+   * no entry had no session.
+   */
+  agentAnalytics: Record<string, AgentAnalyticsDay[]>
+  /** The periods the analytics were asked for here, oldest first. */
+  analyticsRanges: AnalyticsRangeDto[]
   /** The feedback people left on each agent's replies, by agent id. */
   feedbacks: Record<string, MessageFeedbackOutputDto[]>
   /** The conversation datasets of every project, which a reply saved as a test case joins. */
@@ -137,6 +164,8 @@ const noSession = () =>
     memories: {},
     testCaseDatasets: [],
     feedbacks: {},
+    agentAnalytics: {},
+    analyticsRanges: [],
     agentMembers: {},
     agentInvitations: {},
     sendsInvitationEmails: false,
@@ -284,6 +313,7 @@ export function buildAgentSettingsWorld(): StudioWorld {
       AGENT_MCP_FEATURE_FLAG,
       AGENT_ORCHESTRATION_FEATURE_FLAG,
       AGENT_EMBED_FEATURE_FLAG,
+      PROJECT_ANALYTICS_FEATURE_FLAG,
     ],
   })
   const assistant = buildProjectAgent(project)
@@ -574,4 +604,127 @@ export function buildEmbeddingModel(
     isDefault: false,
     ...overrides,
   })
+}
+
+/** A day some days ago, as the analytics name it: a UTC date such as `2026-11-03`. */
+const analyticsDayAgo = (days: number): string => new Date(daysAgo(days)).toISOString().slice(0, 10)
+
+/**
+ * The world of the pages about an agent, beside its playground: the project with every feature,
+ * whose first agent has a month of analytics with categories, members and pending invitations,
+ * feedback on its replies and a session to review, for a person granted its safety review.
+ */
+export function buildAgentPagesWorld(): StudioWorld {
+  const world = buildAgentSettingsWorld()
+  const [assistant, writer] = world.agents
+  if (!assistant || !writer) return world
+  const me = buildMe({ conversationReviewAgentIds: [assistant.id] })
+  const reviewedSessionId = crypto.randomUUID()
+  return {
+    ...world,
+    me,
+    agentAnalytics: {
+      // A month of conversations, busier on some days, with a few sessions left without a question.
+      [assistant.id]: Array.from({ length: 30 }, (_, index) => {
+        const conversations = 6 + ((index * 7) % 11) + (index % 7 === 2 ? 9 : 0)
+        const pricing = Math.round(conversations * 0.45)
+        const support = Math.round(conversations * 0.25)
+        return {
+          date: analyticsDayAgo(index),
+          conversations,
+          averageQuestions: 2 + ((index * 3) % 5) / 2,
+          emptySessions: index % 4 === 0 ? 2 : 0,
+          categories: { Pricing: pricing, Support: support, Product: index % 3 === 0 ? 2 : 0 },
+          uncategorized: Math.max(0, conversations - pricing - support - 2),
+        }
+      }),
+    },
+    agentMembers: {
+      [assistant.id]: [
+        buildAgentMember({
+          userId: me.user.id,
+          userName: me.user.name,
+          userEmail: me.user.email,
+          roles: [AGENT_ROLES.owner],
+          createdAt: daysAgo(200),
+        }),
+        buildAgentMember({ roles: [AGENT_ROLES.admin, AGENT_ROLES.member] }),
+        buildAgentMember({
+          userName: "Robin Reader",
+          userEmail: "robin@example.org",
+          createdAt: daysAgo(12),
+        }),
+        buildAgentMember({
+          userName: null,
+          userEmail: "newcomer@example.org",
+          userHasSignedIn: false,
+          createdAt: daysAgo(2),
+        }),
+      ],
+    },
+    agentInvitations: {
+      [assistant.id]: [
+        buildAgentInvitation({ invitedEmail: "taylor@example.org" }),
+        buildAgentInvitation({
+          targetType: "project",
+          invitedEmail: "jordan@example.org",
+          role: "member",
+          invitedAt: daysAgo(3),
+          agents: [
+            { id: assistant.id, name: assistant.name },
+            { id: writer.id, name: writer.name },
+          ],
+        }),
+      ],
+    },
+    feedbacks: {
+      [assistant.id]: [
+        buildMessageFeedback({ userId: me.user.id }),
+        buildMessageFeedback({
+          rating: "positive",
+          content: "",
+          agentMessageContent: "You can change plan at any time, from your account page.",
+          createdAt: daysAgo(4),
+        }),
+      ],
+    },
+    reviewedSessions: {
+      [reviewedSessionId]: {
+        sessionId: reviewedSessionId,
+        kind: "conversation",
+        type: "live",
+        title: "Question about a refund",
+        isSubSession: false,
+        isPurged: false,
+        createdAt: daysAgo(1),
+        messages: [
+          {
+            id: crypto.randomUUID(),
+            role: "user",
+            content: "Can I get a refund after a downgrade?",
+            toolNames: [],
+            createdAt: daysAgo(1),
+          },
+          {
+            id: crypto.randomUUID(),
+            role: "assistant",
+            content: "Yes, within **30 days** of the change.",
+            toolNames: ["lookup_knowledge_base"],
+            createdAt: daysAgo(1) + 4000,
+          },
+        ],
+      },
+    },
+    reviewSessionRows: {
+      [world.sessionCategories[0]?.id ?? "uncategorized"]: [
+        {
+          sessionId: reviewedSessionId,
+          kind: "conversation",
+          conversationType: "live",
+          isSubSession: false,
+          createdAt: daysAgo(1),
+        },
+      ],
+    },
+  }
 }

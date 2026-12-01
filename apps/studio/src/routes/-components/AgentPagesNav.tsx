@@ -7,12 +7,13 @@ import {
 } from "@bayes-platform/app-ui/components/sidebar"
 import { Trans } from "@lingui/react/macro"
 import { Link } from "@tanstack/react-router"
-import { MessageSquareWarningIcon, ShieldCheckIcon, UsersIcon } from "lucide-react"
+import { ChartColumnIcon, MessageSquareWarningIcon, ShieldCheckIcon, UsersIcon } from "lucide-react"
 import { useMe } from "@/features/account"
 import {
   agentMemberAccessOf,
   agentPathParams,
   canUpdateAgent,
+  hasAgentAnalytics,
   type StudioAgent,
 } from "@/features/agents"
 
@@ -32,7 +33,8 @@ export function AgentPagesNav({ agent }: AgentPagesNavProps) {
   // The safety review opens to the people granted it on this agent, whatever their role.
   const hasSafetyReview = useMe().user.conversationReviewAgentIds.includes(agent.id)
   const hasMembers = agentMemberAccessOf(agent).canRead
-  if (!hasFeedback && !hasMembers && !hasSafetyReview) return null
+  const hasAnalytics = hasAgentAnalytics(agent)
+  if (!hasAnalytics && !hasFeedback && !hasMembers && !hasSafetyReview) return null
   return (
     <SidebarGroup>
       <SidebarGroupLabel>
@@ -41,6 +43,20 @@ export function AgentPagesNav({ agent }: AgentPagesNavProps) {
         </Trans>
       </SidebarGroupLabel>
       <SidebarMenu>
+        {hasAnalytics ? (
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              render={
+                <Link to="/o/$organizationId/p/$projectId/a/$agentId/analytics" params={params} />
+              }
+            >
+              <ChartColumnIcon aria-hidden />
+              <Trans comment="The page of the analytics of an agent's conversations">
+                Analytics
+              </Trans>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        ) : null}
         {hasFeedback ? (
           <SidebarMenuItem>
             <SidebarMenuButton

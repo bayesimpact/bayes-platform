@@ -14,6 +14,7 @@ import {
   StudioAgentSessionsRoutes,
   StudioAgentSettingsRoutes,
   StudioAgentsRoutes,
+  StudioAnalyticsRoutes,
   StudioConversationsRoutes,
   StudioDocumentsRoutes,
   StudioFeedbackRoutes,
@@ -98,7 +99,7 @@ function withRevisions(world: StudioWorld, agent: ProjectAgentOutputDto): Projec
 }
 
 /** The routes that read a world, for the signed-in person: projects, agents and invitations. */
-export function worldHandlers(world: StudioWorld, me = buildMe()) {
+export function worldHandlers(world: StudioWorld, me = world.me ?? buildMe()) {
   return [
     mockRoute(StudioAccountRoutes.getMe, () => me),
     mockRoute(StudioProjectsRoutes.getAllMine, () => world.projects),
@@ -199,6 +200,64 @@ export function worldHandlers(world: StudioWorld, me = buildMe()) {
     })),
     ...testCaseHandlers(world),
     ...agentMembersHandlers(world, me),
+    ...analyticsHandlers(world),
+  ]
+}
+
+/**
+ * The analytics of an agent: one point per day of the period asked, as the API fills them, with
+ * 0 for a day the world holds nothing for.
+ */
+function analyticsHandlers(world: StudioWorld) {
+  const DAY = 24 * 60 * 60 * 1000
+  /** The days of a period, as the API buckets them: UTC dates. */
+  const daysOf = (range: { startAt: number; endAt: number }) => {
+    world.analyticsRanges.push(range)
+    const days: string[] = []
+    const first = new Date(range.startAt).setUTCHours(0, 0, 0, 0)
+    for (let moment = first; moment <= range.endAt; moment += DAY) {
+      days.push(new Date(moment).toISOString().slice(0, 10))
+    }
+    return days
+  }
+  const dayOf = (agentId: string, date: string) =>
+    (world.agentAnalytics[agentId] ?? []).find((day) => day.date === date)
+  return [
+    mockRoute(StudioAnalyticsRoutes.getConversationsPerDay, ({ params, query }) =>
+      daysOf(query).map((date) => ({
+        date,
+        value: dayOf(params.agentId, date)?.conversations ?? 0,
+      })),
+    ),
+    mockRoute(StudioAnalyticsRoutes.getAvgUserQuestionsPerSessionPerDay, ({ params, query }) =>
+      daysOf(query).map((date) => ({
+        date,
+        value: dayOf(params.agentId, date)?.averageQuestions ?? 0,
+      })),
+    ),
+    mockRoute(StudioAnalyticsRoutes.getEmptySessionsPerDay, ({ params, query }) =>
+      daysOf(query).map((date) => ({
+        date,
+        value: dayOf(params.agentId, date)?.emptySessions ?? 0,
+      })),
+    ),
+    mockRoute(StudioAnalyticsRoutes.getConversationsByCategoryPerDay, ({ params, query }) =>
+      daysOf(query).flatMap((date) => {
+        const day = dayOf(params.agentId, date)
+        if (!day) return []
+        const tagged = Object.entries(day.categories).map(([categoryName, value]) => ({
+          date,
+          categoryId: world.sessionCategories.find((category) => category.name === categoryName)
+            ?.id,
+          categoryName,
+          value,
+          isUncategorized: false,
+        }))
+        return day.uncategorized > 0
+          ? [...tagged, { date, categoryName: "", value: day.uncategorized, isUncategorized: true }]
+          : tagged
+      }),
+    ),
   ]
 }
 

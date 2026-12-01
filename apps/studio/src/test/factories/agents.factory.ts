@@ -1,4 +1,5 @@
 import {
+  AGENT_ANALYTICS_READ_PERMISSION,
   AGENT_MEMBER_DELETE_PERMISSION,
   AGENT_MEMBER_INVITE_PERMISSION,
   AGENT_MEMBER_READ_PERMISSION,
@@ -26,6 +27,7 @@ export function buildProjectAgent(
     // What an owner of the agent holds, among the permissions the app reads.
     permissions: [
       AGENT_UPDATE_PERMISSION,
+      AGENT_ANALYTICS_READ_PERMISSION,
       AGENT_MEMBER_READ_PERMISSION,
       AGENT_MEMBER_INVITE_PERMISSION,
       AGENT_MEMBER_UPDATE_PERMISSION,

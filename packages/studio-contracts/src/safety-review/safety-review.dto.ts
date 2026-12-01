@@ -1,5 +1,6 @@
 import { agentParamsSchema } from "@bayes-platform/chat-contracts"
 import { z } from "zod"
+import { queryNumberSchema } from "../common/query-number"
 
 /** The params of the route that opens one session of an agent for a safety review. */
 export const reviewedSessionParamsSchema = agentParamsSchema.extend({ agentSessionId: z.uuid() })
@@ -60,13 +61,6 @@ export const UNCATEGORIZED_REVIEW_CATEGORY = "uncategorized" as const
 
 /** The sessions a page of the review list shows at once. */
 export const REVIEW_SESSIONS_PAGE_SIZE = 20
-
-/** A whole number of the query, sent as text. An empty text is refused: `Number("")` is 0. */
-const queryNumberSchema = (numberSchema: z.ZodNumber) =>
-  z.codec(z.string().trim().min(1), numberSchema, {
-    decode: (text) => Number(text),
-    encode: (value) => String(value),
-  })
 
 /** A page of the sessions a category tagged. Pages count from 1. */
 export const reviewSessionsQuerySchema = z.strictObject({

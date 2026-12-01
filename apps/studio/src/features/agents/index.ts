@@ -13,6 +13,7 @@ export {
   canUpdateAgent,
   chooseDefaultAgent,
   flattenStudioAgents,
+  hasAgentAnalytics,
   hasPromptVariables,
   hasSourcesTool,
   type StudioAgent,

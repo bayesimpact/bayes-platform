@@ -71,6 +71,16 @@ describe("the members of an agent", () => {
     const robin = rowOf("robin@example.org")
     expect(within(robin).getByText("Never signed in")).toBeInTheDocument()
     expect(within(robin).getByText("Admin")).toBeInTheDocument()
+    // By name, whatever the case: an email sorts among the names.
+    const names = within(screen.getByRole("table"))
+      .getAllByRole("row")
+      .slice(1)
+      .map((row) => within(row).getAllByRole("cell")[1]?.textContent)
+    expect(names).toEqual([
+      expect.stringContaining(me.user.name),
+      expect.stringContaining("robin@example.org"),
+      expect.stringContaining("Sam Sample"),
+    ])
     // Nobody waits for an answer: the pending invitations do not show.
     expect(screen.queryByRole("heading", { name: "Pending invitations" })).not.toBeInTheDocument()
   })

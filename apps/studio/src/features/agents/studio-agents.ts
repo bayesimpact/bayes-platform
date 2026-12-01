@@ -1,9 +1,11 @@
 import {
+  AGENT_ANALYTICS_READ_PERMISSION,
   AGENT_MEMBER_DELETE_PERMISSION,
   AGENT_MEMBER_INVITE_PERMISSION,
   AGENT_MEMBER_READ_PERMISSION,
   AGENT_MEMBER_UPDATE_PERMISSION,
   AGENT_UPDATE_PERMISSION,
+  PROJECT_ANALYTICS_FEATURE_FLAG,
   PROMPT_VARIABLES_FEATURE_FLAG,
   type ProjectAgentOutputDto,
   SOURCES_TOOL_FEATURE_FLAG,
@@ -42,6 +44,15 @@ export const agentMemberAccessOf = (agent: StudioAgent) => ({
   canUpdateRoles: agent.permissions.includes(AGENT_MEMBER_UPDATE_PERMISSION),
   canRemove: agent.permissions.includes(AGENT_MEMBER_DELETE_PERMISSION),
 })
+
+/**
+ * Whether the agent shows its analytics, as the Studio of apps/web decides: a conversation
+ * agent of a project with the `project-analytics` feature, to a person who may read them.
+ */
+export const hasAgentAnalytics = (agent: StudioAgent): boolean =>
+  agent.type === "conversation" &&
+  agent.project.featureFlags.includes(PROJECT_ANALYTICS_FEATURE_FLAG) &&
+  agent.permissions.includes(AGENT_ANALYTICS_READ_PERMISSION)
 
 /** Whether the agent's project shows the sources a reply relied on (its `sources-tool` feature). */
 export const hasSourcesTool = (agent: StudioAgent): boolean =>

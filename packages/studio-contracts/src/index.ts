@@ -17,6 +17,9 @@ export { StudioAgentSettingsRoutes } from "./agent-settings/agent-settings.route
 // Agents
 export * from "./agents/agents.dto"
 export { StudioAgentsRoutes } from "./agents/agents.routes"
+// Analytics
+export * from "./analytics/analytics.dto"
+export { StudioAnalyticsRoutes } from "./analytics/analytics.routes"
 // Common
 export * from "./common/params.dto"
 // Conversations

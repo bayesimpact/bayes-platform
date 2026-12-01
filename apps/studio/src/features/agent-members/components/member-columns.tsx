@@ -44,6 +44,9 @@ export function memberColumnsOf({
     columnHelper.accessor(memberNameOf, {
       id: "member",
       header: translate(memberColumnLabels.member),
+      // Named, since the table would guess a sort that puts every capital before the small
+      // letters: an email would come after every name.
+      sortingFn: "text",
       cell: (context) => (
         <MemberNameCell
           member={context.row.original}
