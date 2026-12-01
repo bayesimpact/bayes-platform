@@ -1,8 +1,12 @@
 import { Tabs, TabsList, TabsTrigger } from "@bayes-platform/app-ui/components/tabs"
 import { useLingui } from "@lingui/react/macro"
 
-/** The keys the list of the command center acts on, which a tab keeps for itself. */
-const KEYS_OF_THE_LIST = ["Enter", "ArrowUp", "ArrowDown", "Home", "End"]
+/**
+ * The keys a tab keeps for itself, which the list of the command center acts on too: Enter
+ * picks the tab, Home and End go to the first and the last one. The arrows up and down stay
+ * the list's, from a tab too.
+ */
+const KEYS_OF_A_TAB = ["Enter", "Home", "End"]
 
 export type CommandCenterProjectTabsProps = {
   /**
@@ -38,10 +42,10 @@ export function CommandCenterProjectTabs({
         variant="line"
         className="justify-start gap-x-1 gap-y-2 group-data-horizontal/tabs:h-auto sm:w-full sm:flex-wrap"
         aria-label={t`Workspaces`}
-        // The keys that move in the tabs and pick one are theirs: the list around them would
-        // take Enter for its own line, and open an agent. Escape still closes the dialog.
+        // The list around the tabs would take Enter for its own line, and open an agent.
+        // Escape still closes the dialog.
         onKeyDown={(event) => {
-          if (KEYS_OF_THE_LIST.includes(event.key)) event.stopPropagation()
+          if (KEYS_OF_A_TAB.includes(event.key)) event.stopPropagation()
         }}
       >
         {tabs.map((tab) => (

@@ -10,7 +10,7 @@ import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { FolderIcon } from "lucide-react"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { AgentTypeIcon } from "@/components/shared/AgentTypeIcon"
 import { CommandSearchInput } from "@/components/shared/CommandSearchInput"
 import {
@@ -71,6 +71,7 @@ export function AgentCommandSearch({
 }: AgentCommandSearchProps) {
   const { t, i18n } = useLingui()
   const [search, setSearch] = useState("")
+  const searchRef = useRef<HTMLInputElement>(null)
   const [pickedTab, setPickedTab] = useState<string | undefined>(undefined)
   // Read once as the dialog opens: the agent it opens next joins them for the next time.
   const [recentAgentIds] = useState(readRecentAgentIds)
@@ -131,6 +132,7 @@ export function AgentCommandSearch({
       filter={(_value, typed, names = []) => matchesEveryWord(names, typed)}
     >
       <CommandSearchInput
+        ref={searchRef}
         value={search}
         onValueChange={setSearch}
         placeholder={t`Search an agent or a workspace…`}
@@ -160,6 +162,9 @@ export function AgentCommandSearch({
           shownTab={isSearching ? undefined : shownTab}
           onShow={(tab) => {
             setPickedTab(tab)
+            // Back to the search, where the arrows move in the list and a word searches:
+            // the person picked a tab to choose in it.
+            searchRef.current?.focus()
             // A tab shows what it holds: a search, which looks everywhere, gives way to it.
             setSearch("")
           }}

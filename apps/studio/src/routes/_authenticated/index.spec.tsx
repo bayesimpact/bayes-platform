@@ -191,6 +191,28 @@ describe("the app's home", () => {
     )
   })
 
+  it("keeps the arrows on the list after a click on a tab", async () => {
+    const world = buildSeveralProjectsWorld()
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(agentUrlOf(world, "Writing Helper"))
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Switch agent, current agent: Writing Helper" }),
+    )
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    await userEvent.click(within(dialog).getByRole("tab", { name: /^Pricing/ }))
+
+    // The search takes the keys again: the arrows move in the list, and Enter opens the agent.
+    expect(within(dialog).getByRole("combobox", { name: "Search an agent" })).toHaveFocus()
+    await userEvent.keyboard("{ArrowDown}{Enter}")
+
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(
+        `${routerPathOf(agentUrlOf(world, "Document Reader"))}/extraction`,
+      ),
+    )
+  })
+
   it("shows no tab of recent agents while only the agent on screen was opened", async () => {
     const world = buildSeveralProjectsWorld()
     server.use(...worldHandlers(world))
