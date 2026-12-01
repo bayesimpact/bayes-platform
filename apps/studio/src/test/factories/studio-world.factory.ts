@@ -492,8 +492,10 @@ export function buildAgentSettingsWorld(): StudioWorld {
     embedConfigs: {
       [assistant.id]: {
         embedToken: "embed-token-helpful-assistant",
-        isEnabled: false,
+        isEnabled: true,
+        integrationMode: "widget",
         allowedOrigins: [],
+        isPublicPageEnabled: false,
         title: null,
         logoUrl: null,
         primaryColor: null,

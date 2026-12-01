@@ -367,7 +367,9 @@ function agentSettingsHandlers(world: StudioWorld) {
     world.embedConfigs[agentId] ?? {
       embedToken: `embed-token-${agentId}`,
       isEnabled: false,
+      integrationMode: "widget" as const,
       allowedOrigins: [],
+      isPublicPageEnabled: false,
       title: null,
       logoUrl: null,
       primaryColor: null,

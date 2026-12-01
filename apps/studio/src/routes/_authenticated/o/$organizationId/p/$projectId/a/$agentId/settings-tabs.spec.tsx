@@ -570,30 +570,45 @@ describe("the Sub-agents tab", () => {
 })
 
 describe("the Embed tab", () => {
-  it("shows what to copy, and saves the embedding when the person saves", async () => {
-    const world = renderSettingsWorld()
-    const panel = await openSettingsTab("Embed")
-    const agent = required(world.agents[0], "the agent")
-
-    expect(await within(panel).findByRole("textbox", { name: "Widget on a website" })).toHaveValue(
-      '<script src="https://embed.example.org/launcher.js" data-token="embed-token-helpful-assistant"></script>',
-    )
-    await userEvent.click(within(panel).getByRole("switch", { name: "Enable embed" }))
-    await userEvent.type(
-      within(panel).getByRole("textbox", { name: "Allowed origins" }),
-      "https://www.example.org",
-    )
+  /** Saves the tab, through the confirmation its settings ask for. */
+  const save = async (panel: HTMLElement) => {
     await userEvent.click(within(panel).getByRole("button", { name: "Save" }))
     const confirmation = await screen.findByRole("alertdialog", {
       name: "Apply these settings now?",
     })
     await userEvent.click(within(confirmation).getByRole("button", { name: "Save" }))
+  }
+
+  it("shows what to copy for the widget, and saves the sites and the public page", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("Embed")
+    const agent = required(world.agents[0], "the agent")
+
+    expect(await within(panel).findByRole("textbox", { name: "Script tag" })).toHaveValue(
+      '<script src="https://embed.example.org/launcher.js" data-token="embed-token-helpful-assistant"></script>',
+    )
+    expect(within(panel).getByText("Empty list: any site can show the widget.")).toBeInTheDocument()
+    await userEvent.type(
+      within(panel).getByRole("textbox", { name: "Allowed sites" }),
+      "https://www.example.org/",
+    )
+    expect(within(panel).getByText("Only these sites can show the widget.")).toBeInTheDocument()
+    // The link of the public page shows once the page is on, with what it gives access to.
+    expect(within(panel).queryByRole("textbox", { name: "Public page" })).not.toBeInTheDocument()
+    await userEvent.click(within(panel).getByRole("switch", { name: "Public page" }))
+    expect(within(panel).getByRole("textbox", { name: "Public page" })).toHaveValue(
+      "https://embed.example.org/index.html?embedToken=embed-token-helpful-assistant&displayMode=drawer",
+    )
+    expect(within(panel).getByText(/The link gives access/)).toBeInTheDocument()
+    await save(panel)
 
     await waitFor(() =>
       expect(world.embedConfigs[agent.id]).toEqual({
         embedToken: "embed-token-helpful-assistant",
         isEnabled: true,
+        integrationMode: "widget",
         allowedOrigins: ["https://www.example.org"],
+        isPublicPageEnabled: true,
         title: null,
         logoUrl: null,
         primaryColor: null,
@@ -601,5 +616,64 @@ describe("the Embed tab", () => {
       }),
     )
     expect(world.settingsUpdates).toEqual([])
+  })
+
+  it("shows the API's base URL in the API mode, without the widget's own settings", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("Embed")
+    const agent = required(world.agents[0], "the agent")
+
+    await userEvent.click(await within(panel).findByRole("radio", { name: /^API/ }))
+
+    expect(within(panel).getByRole("textbox", { name: "Base URL" })).toHaveValue(
+      `${window.location.origin}/public/v1/agents/embed-token-helpful-assistant`,
+    )
+    expect(within(panel).queryByRole("textbox", { name: "Script tag" })).not.toBeInTheDocument()
+    expect(within(panel).queryByRole("switch", { name: "Public page" })).not.toBeInTheDocument()
+    expect(within(panel).queryByRole("textbox", { name: "Widget title" })).not.toBeInTheDocument()
+    expect(within(panel).getByText("Empty list: any page can call the API.")).toBeInTheDocument()
+    expect(within(panel).getByText(/This filter is a first level of security/)).toBeInTheDocument()
+    await save(panel)
+
+    await waitFor(() => expect(world.embedConfigs[agent.id]?.integrationMode).toBe("api"))
+  })
+
+  it("refuses an entry that is no site address, and saves nothing", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("Embed")
+    const agent = required(world.agents[0], "the agent")
+    const sites = await within(panel).findByRole("textbox", { name: "Allowed sites" })
+
+    await userEvent.type(sites, "example.org/help")
+    await save(panel)
+
+    expect(
+      await within(panel).findByText(
+        "Not a site address: example.org/help. Write each one as https://www.example.org, with no path.",
+      ),
+    ).toBeInTheDocument()
+    expect(world.embedConfigs[agent.id]?.allowedOrigins).toEqual([])
+    // The refusal goes once the person edits the list.
+    await userEvent.type(sites, "x")
+    expect(within(panel).queryByText(/Not a site address/)).not.toBeInTheDocument()
+  })
+
+  it("hides its settings once turned off, and only turns the integration off", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("Embed")
+    const agent = required(world.agents[0], "the agent")
+
+    await userEvent.type(
+      await within(panel).findByRole("textbox", { name: "Widget title" }),
+      "Ask us",
+    )
+    await userEvent.click(within(panel).getByRole("switch", { name: "Enable embed" }))
+
+    expect(within(panel).queryByRole("radiogroup", { name: "Integration mode" })).toBeNull()
+    expect(within(panel).queryByRole("textbox", { name: "Allowed sites" })).toBeNull()
+    await save(panel)
+
+    await waitFor(() => expect(world.embedConfigs[agent.id]?.isEnabled).toBe(false))
+    expect(world.embedConfigs[agent.id]?.title).toBeNull()
   })
 })

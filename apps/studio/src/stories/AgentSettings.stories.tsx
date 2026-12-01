@@ -51,8 +51,17 @@ export const SubAgents: Story = { play: tab("Orchestration") }
 /** The categories the agent sorts its conversations in: one in use cannot be taken away. */
 export const Categories: Story = { play: tab("Conversation categories") }
 
-/** How the agent is embedded outside the platform, and what to copy to embed it. */
+/** How the agent is embedded outside the platform, with the widget, and what to copy to embed it. */
 export const Embed: Story = { play: tab("Embed") }
+
+/** The agent on its public API: the base URL to call, and the sites whose pages may call it. */
+export const EmbedApiMode: Story = {
+  play: async function pickApiMode(context) {
+    const canvas = within(context.canvasElement)
+    await tab("Embed")?.(context)
+    await userEvent.click(await canvas.findByRole("radio", { name: /^API/ }))
+  },
+}
 
 /** An extraction agent: the fields it returns, in place of the conversation's tabs. */
 export const ExtractionOutput: Story = {

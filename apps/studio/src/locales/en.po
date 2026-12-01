@@ -263,6 +263,10 @@ msgstr "Add"
 msgid "Add {name}"
 msgstr "Add {name}"
 
+#: src/features/agent-settings/components/EmbedPublicPageSection.tsx
+msgid "Add &locale=fr to force the language."
+msgstr "Add &locale=fr to force the language."
+
 #: src/features/agent-settings/components/SchemaChoicesEditor.tsx
 msgid "Add a choice"
 msgstr "Add a choice"
@@ -412,9 +416,9 @@ msgstr "All changes made since the last saved version are lost. The editor goes 
 msgid "All roles"
 msgstr "All roles"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
-msgid "Allowed origins"
-msgstr "Allowed origins"
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "Allowed sites"
+msgstr "Allowed sites"
 
 #: src/components/shared/SignInProblemPage.tsx
 msgid "An account already exists for your email address, and this platform does not link a new sign-in to an existing account."
@@ -471,6 +475,11 @@ msgstr "Answer source"
 msgid "Answered with version {revision}"
 msgstr "Answered with version {revision}"
 
+#. A way to integrate an agent: its public API
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "API"
+msgstr "API"
+
 #. A session held in an app installed in another tool
 #. The link to the app the users of an agent talk to it in
 #: src/features/agents/components/AgentMoreActions.tsx
@@ -479,7 +488,7 @@ msgid "App"
 msgstr "App"
 
 #. How an agent's widget and public page look
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
 msgid "Appearance"
 msgstr "Appearance"
 
@@ -545,11 +554,11 @@ msgstr "Back to the app"
 msgid "Bad answer"
 msgstr "Bad answer"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
 msgid "Banner text"
 msgstr "Banner text"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedModeSection.tsx
 msgid "Base URL"
 msgstr "Base URL"
 
@@ -557,7 +566,7 @@ msgstr "Base URL"
 msgid "Before you start"
 msgstr "Before you start"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
 msgid "Brand color"
 msgstr "Brand color"
 
@@ -765,7 +774,7 @@ msgstr "Copy {label}"
 msgid "Copy invitation link"
 msgstr "Copy invitation link"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedModeSection.tsx
 msgid "Copy the base URL of the public API"
 msgstr "Copy the base URL of the public API"
 
@@ -773,11 +782,11 @@ msgstr "Copy the base URL of the public API"
 msgid "Copy the JSON"
 msgstr "Copy the JSON"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedPublicPageSection.tsx
 msgid "Copy the link of the public page"
 msgstr "Copy the link of the public page"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedModeSection.tsx
 msgid "Copy the snippet"
 msgstr "Copy the snippet"
 
@@ -1108,6 +1117,14 @@ msgstr "Embedding models"
 msgid "Embedding of the project's documents"
 msgstr "Embedding of the project's documents"
 
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "Empty list: any page can call the API."
+msgstr "Empty list: any page can call the API."
+
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "Empty list: any site can show the widget."
+msgstr "Empty list: any site can show the widget."
+
 #: src/features/agent-settings/components/EmbeddingModelRow.tsx
 msgid "Enable"
 msgstr "Enable"
@@ -1185,7 +1202,7 @@ msgstr "Evaluator"
 msgid "Every agent"
 msgstr "Every agent"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedModeSection.tsx
 msgid "Every route of the API starts with this URL. It contains the embed token of this agent."
 msgstr "Every route of the API starts with this URL. It contains the embed token of this agent."
 
@@ -1411,6 +1428,10 @@ msgstr "High"
 msgid "Home"
 msgstr "Home"
 
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "How {agentName} reaches its users. The mode also says who checks the allowed sites."
+msgstr "How {agentName} reaches its users. The mode also says who checks the allowed sites."
+
 #: src/features/test-cases/components/TestCaseReviewStep.tsx
 msgid "How the input is built"
 msgstr "How the input is built"
@@ -1463,6 +1484,10 @@ msgstr "Instructions"
 #: src/features/agent-settings/components/InstructionsField.tsx
 msgid "Instructions are required"
 msgstr "Instructions are required"
+
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "Integration mode"
+msgstr "Integration mode"
 
 #. A reply that was stopped before its end
 #: src/features/safety-review/components/ReviewedSession.tsx
@@ -1536,10 +1561,6 @@ msgstr "Last 7 days"
 msgid "Last updated"
 msgstr "Last updated"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
-msgid "Leave empty for now. The widget calls the platform from {embedOrigin}, not from your website: a list without this address blocks the widget. The check of the website that shows the widget is not available yet."
-msgstr "Leave empty for now. The widget calls the platform from {embedOrigin}, not from your website: a list without this address blocks the widget. The check of the website that shows the widget is not available yet."
-
 #: src/features/agent-settings/components/FillFormFields.tsx
 msgid "Let the agent fill a structured form from the user's answers during the conversation."
 msgstr "Let the agent fill a structured form from the user's answers during the conversation."
@@ -1562,7 +1583,7 @@ msgstr "List"
 msgid "Live"
 msgstr "Live"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
 msgid "Logo URL"
 msgstr "Logo URL"
 
@@ -1888,6 +1909,10 @@ msgstr "No version was saved yet, so the draft is this agent's only settings."
 msgid "None"
 msgstr "None"
 
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "Not a site address: {entries}. Write each one as https://www.example.org, with no path."
+msgstr "Not a site address: {entries}. Write each one as https://www.example.org, with no path."
+
 #. An MCP server whose connection could not be checked
 #: src/features/agent-settings/components/McpServerConnectionBadge.tsx
 msgid "Not checked"
@@ -1936,6 +1961,10 @@ msgstr "Off"
 msgid "Older"
 msgstr "Older"
 
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "One address per line, such as https://www.example.org, with no path."
+msgstr "One address per line, such as https://www.example.org, with no path."
+
 #: src/features/agent-versions/components/VersionChanges.tsx
 msgid "Only one version"
 msgstr "Only one version"
@@ -1943,6 +1972,14 @@ msgstr "Only one version"
 #: src/features/agent-settings/components/AgentSettingsForm.tsx
 msgid "Only the managers of this agent can change its settings."
 msgstr "Only the managers of this agent can change its settings."
+
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "Only the pages of these sites can call the API. For a mobile app or a server, leave the list empty: their calls carry no site address."
+msgstr "Only the pages of these sites can call the API. For a mobile app or a server, leave the list empty: their calls carry no site address."
+
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "Only these sites can show the widget."
+msgstr "Only these sites can show the widget."
 
 #. Opens the extraction a toast says ended
 #. Opens the session whose id the person entered
@@ -1972,13 +2009,17 @@ msgstr "Open the verification email your identity provider sent you, and check y
 msgid "Open the version history to change the version in production"
 msgstr "Open the version history to change the version in production"
 
+#: src/features/agent-settings/components/EmbedPublicPageSection.tsx
+msgid "Opens the chat with {agentName} as a page of its own, from a link or a QR code, without a host site."
+msgstr "Opens the chat with {agentName} as a page of its own, from a link or a QR code, without a host site."
+
 #. A field the person may leave blank
 #. A field the person may leave blank
 #: src/features/agent-versions/components/SaveVersionForm.tsx
 msgid "Optional"
 msgstr "Optional"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedModeSection.tsx
 msgid "Optional attributes: data-color=\"#2563eb\" (button color), data-locale=\"fr\" (widget language), data-display-mode=\"drawer\" (side panel instead of bubble), data-hint=\"Need help?\" (tooltip shown on load and hover)."
 msgstr "Optional attributes: data-color=\"#2563eb\" (button color), data-locale=\"fr\" (widget language), data-display-mode=\"drawer\" (side panel instead of bubble), data-hint=\"Need help?\" (tooltip shown on load and hover)."
 
@@ -1986,7 +2027,7 @@ msgstr "Optional attributes: data-color=\"#2563eb\" (button color), data-locale=
 msgid "Optional greeting the agent sends first when a new conversation starts"
 msgstr "Optional greeting the agent sends first when a new conversation starts"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
 msgid "Optional notice pinned above the conversation, on the public page and in the widget. Use it to state the context, such as a test version or the intended audience."
 msgstr "Optional notice pinned above the conversation, on the public page and in the widget. Use it to state the context, such as a test version or the intended audience."
 
@@ -2006,6 +2047,10 @@ msgstr "Optional. Tell the agent when and how to write the questions."
 #: src/features/agent-settings/components/AgentSettingsForm.tsx
 msgid "Orchestration"
 msgstr "Orchestration"
+
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "Our chat, in a frame on your site or on a public page. No development."
+msgstr "Our chat, in a frame on your site or on a public page. No development."
 
 #. The tab of what an extraction agent returns
 #: src/features/agent-settings/components/AgentSettingsForm.tsx
@@ -2058,7 +2103,7 @@ msgstr "Pages of the table"
 msgid "Paste a session id or pick one from the list to read it."
 msgstr "Paste a session id or pick one from the list to read it."
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedModeSection.tsx
 msgid "Paste this <script> tag before the closing </body> tag on each page where the chat widget must appear."
 msgstr "Paste this <script> tag before the closing </body> tag on each page where the chat widget must appear."
 
@@ -2103,7 +2148,7 @@ msgstr "Per day"
 msgid "Pick at least one role."
 msgstr "Pick at least one role."
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
 msgid "Pick the brand color"
 msgstr "Pick the brand color"
 
@@ -2132,7 +2177,7 @@ msgstr "Previous 7 days"
 msgid "Previous page"
 msgstr "Previous page"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
 msgid "Primary color used in the chat widget header. Enter a hex value (e.g. #2563eb)."
 msgstr "Primary color used in the chat widget header. Enter a hex value (e.g. #2563eb)."
 
@@ -2176,11 +2221,7 @@ msgstr "Projects with no agent"
 msgid "Prompt variables"
 msgstr "Prompt variables"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
-msgid "Public API"
-msgstr "Public API"
-
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedPublicPageSection.tsx
 msgid "Public page"
 msgstr "Public page"
 
@@ -2227,11 +2268,11 @@ msgstr "Read and accept the terms of the Studio to continue."
 msgid "Read it<0>: the {documentName}</0>"
 msgstr "Read it<0>: the {documentName}</0>"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedModeSection.tsx
 msgid "Read the API reference"
 msgstr "Read the API reference"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedModeSection.tsx
 msgid "Read the widget guide"
 msgstr "Read the widget guide"
 
@@ -2487,6 +2528,10 @@ msgstr "Say what is wrong with this answer."
 msgid "Say what is wrong, and an LLM drafts the answer to aim for."
 msgstr "Say what is wrong, and an LLM drafts the answer to aim for."
 
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "Script tag"
+msgstr "Script tag"
+
 #: src/components/shared/DataTable.tsx
 msgid "Scroll sideways to see every column."
 msgstr "Scroll sideways to see every column."
@@ -2631,10 +2676,6 @@ msgstr "Settings version the extraction ran with"
 msgid "Share"
 msgstr "Share"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
-msgid "Share this link, or a QR code of it, to make {agentName} available without a host website."
-msgstr "Share this link, or a QR code of it, to make {agentName} available without a host website."
-
 #: src/features/memory/components/MemoryProposals.tsx
 msgid "Should the agent remember this?"
 msgstr "Should the agent remember this?"
@@ -2655,7 +2696,7 @@ msgstr "Show the sidebar"
 msgid "Showing changes from version {beforeRevision} to version {afterRevision}."
 msgstr "Showing changes from version {beforeRevision} to version {afterRevision}."
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
 msgid "Shown in the header of the widget and of the public page."
 msgstr "Shown in the header of the widget and of the public page."
 
@@ -2797,7 +2838,7 @@ msgstr "Terms"
 msgid "Test case saved to {name}"
 msgstr "Test case saved to {name}"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
 msgid "Test version, for the pilot team only"
 msgstr "Test version, for the pilot team only"
 
@@ -3044,6 +3085,10 @@ msgstr "The invitation could not be answered. Try again."
 msgid "The invitation could not be deleted. Try again."
 msgstr "The invitation could not be deleted. Try again."
 
+#: src/features/agent-settings/components/EmbedPublicPageSection.tsx
+msgid "The link gives access: anyone who gets it can talk to {agentName}, and no list of sites filters it. Turn the page on only if a link must circulate."
+msgstr "The link gives access: anyone who gets it can talk to {agentName}, and no list of sites filters it. Turn the page on only if a link must circulate."
+
 #: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
 msgid "The LLM did not answer. Try again, or go back and change your choices."
 msgstr "The LLM did not answer. Try again, or go back and change your choices."
@@ -3079,10 +3124,6 @@ msgstr "The orchestrator calls this agent for one exchange and answers the user 
 #: src/features/agent-members/components/MemberRolesCell.tsx
 msgid "The owner role is set when the workspace or the agent is created, and is not changed here."
 msgstr "The owner role is set when the workspace or the agent is created, and is not changed here."
-
-#: src/features/agent-settings/components/EmbedForm.tsx
-msgid "The page only works while embedding is enabled. Add &locale=fr to force the language."
-msgstr "The page only works while embedding is enabled. Add &locale=fr to force the language."
 
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "The project's documents the agent searches to answer."
@@ -3168,6 +3209,14 @@ msgstr "The settings of version {revision} are copied into the draft, so you can
 #: src/components/shared/SignInProblemPage.tsx
 msgid "The sign-in keeps failing"
 msgstr "The sign-in keeps failing"
+
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "The sites that may show the widget. The visitor's browser refuses to show it anywhere else."
+msgstr "The sites that may show the widget. The visitor's browser refuses to show it anywhere else."
+
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "The sites whose pages may call the API from a browser."
+msgstr "The sites whose pages may call the API from a browser."
 
 #: src/features/conversation/chat.ts
 msgid "The Studio could not reach the agent. Check your connection."
@@ -3257,6 +3306,10 @@ msgstr "This file has no columns"
 msgid "This file has no rows"
 msgstr "This file has no rows"
 
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "This filter is a first level of security. It is not infallible: a script or a server can get around it."
+msgstr "This filter is a first level of security. It is not infallible: a script or a server can get around it."
+
 #: src/features/agent-versions/components/SaveVersionForm.tsx
 msgid "This is the first saved version of the agent, so it goes in production."
 msgstr "This is the first saved version of the agent, so it goes in production."
@@ -3309,7 +3362,7 @@ msgstr "This URL is not allowed. Use a public https address."
 msgid "This variable has no default: give it a value."
 msgstr "This variable has no default: give it a value."
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
 msgid "Title shown in the chat header. Defaults to {agentName} when left empty."
 msgstr "Title shown in the chat header. Defaults to {agentName} when left empty."
 
@@ -3322,10 +3375,6 @@ msgstr "to"
 #: src/features/analytics/components/DateRangeFilter.tsx
 msgid "To"
 msgstr "To"
-
-#: src/features/agent-settings/components/EmbedForm.tsx
-msgid "To build your own chat interface, call the API directly instead of using the widget."
-msgstr "To build your own chat interface, call the API directly instead of using the widget."
 
 #. What the arrow keys do in the list that switches agent
 #: src/features/agents/components/AgentCommandCenter.tsx
@@ -3462,7 +3511,7 @@ msgstr "Update this agent to {replacement} and re-test it before that date. Afte
 msgid "Uploading…"
 msgstr "Uploading…"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
 msgid "URL of the logo image shown in the chat header."
 msgstr "URL of the logo image shown in the chat header."
 
@@ -3610,11 +3659,12 @@ msgstr "When an agent is created in this project, it appears here."
 msgid "When on, the assistant asks for each field in the order below. Turn off to let it choose the order."
 msgstr "When on, the assistant asks for each field in the order below. Turn off to let it choose the order."
 
-#: src/features/agent-settings/components/EmbedForm.tsx
-msgid "Widget on a website"
-msgstr "Widget on a website"
+#. A way to integrate an agent: the platform's chat
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "Widget"
+msgstr "Widget"
 
-#: src/features/agent-settings/components/EmbedForm.tsx
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
 msgid "Widget title"
 msgstr "Widget title"
 
@@ -3692,6 +3742,10 @@ msgstr "Your identity provider did not share your email address with the app."
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Your identity provider refused the sign-in."
 msgstr "Your identity provider refused the sign-in."
+
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "Your own chat interface, which calls the public API."
+msgstr "Your own chat interface, which calls the public API."
 
 #: src/features/agents/components/NoAgentState.tsx
 msgid "Your projects have no agent yet"

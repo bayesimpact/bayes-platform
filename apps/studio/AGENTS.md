@@ -259,7 +259,14 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
     added takes the tool name apps/web gives it (`defaultToolNameOf`: `ask_`, then the agent's
     name), cut to the 64 characters the API takes. The Embed tab builds its snippet, its public page
     and the API's base URL on `agentEmbedUrl` of the configuration (`VITE_AGENT_EMBED_URL`,
-    the page's origin when unset).
+    the page's origin when unset). Its sections are those of apps/web's tab, one component
+    each: the integration mode, the platform's widget or a chat built on the public API
+    (`EmbedModeSection`), the sites allowed to use the agent, one per line
+    (`EmbedSitesSection`), then, for the widget alone, the public page
+    (`EmbedPublicPageSection`) and the looks (`EmbedAppearanceSection`). Off, the tab hides
+    them and a save only turns the integration off. `parseAllowedSites` (`embed-form.ts`)
+    reads the sites as the API does: an entry that is no site address keeps the save from
+    being sent, and the tab names it.
   Still to come from apps/web's editor: the document tags' tree, and the custom headers and
   OAuth of an MCP server, which stay in the project's settings.
 - The history of the agent's versions (`features/agent-versions`), in a sheet over the page:

@@ -348,11 +348,26 @@ export const replaceSubAgentsInputSchema = z.strictObject({
   subAgents: z.array(subAgentInputSchema).max(SUB_AGENTS_MAX),
 })
 
+/**
+ * How an agent is integrated outside the platform, which says who checks the allowed sites: the
+ * platform's own chat, in a frame on a site or on the public page (`widget`), or a chat its
+ * owner builds on the public API (`api`).
+ */
+export const EMBED_INTEGRATION_MODES = ["widget", "api"] as const
+
+export const embedIntegrationModeSchema = z.enum(EMBED_INTEGRATION_MODES)
+
+export type EmbedIntegrationModeDto = z.output<typeof embedIntegrationModeSchema>
+
 /** How an agent is embedded outside the platform, as `GET .../embed-config` returns it. */
 export const embedConfigOutputSchema = z.object({
   embedToken: z.string(),
   isEnabled: z.boolean(),
+  integrationMode: embedIntegrationModeSchema,
+  /** The origins (`https://site.example`) allowed to use the agent: none means no check. */
   allowedOrigins: z.array(z.string()),
+  /** Whether the chat opens as a page of its own, outside a frame, from a link or a QR code. */
+  isPublicPageEnabled: z.boolean(),
   title: z.string().nullable(),
   logoUrl: z.string().nullable(),
   primaryColor: z.string().nullable(),
@@ -365,7 +380,10 @@ export type EmbedConfigOutputDto = z.output<typeof embedConfigOutputSchema>
 /** A change to how an agent is embedded: any subset of its configuration. */
 export const updateEmbedConfigInputSchema = z.strictObject({
   isEnabled: z.boolean().optional(),
+  integrationMode: embedIntegrationModeSchema.optional(),
+  /** Each entry is an origin, `http(s)://host[:port]`, with no path: the API refuses any other. */
   allowedOrigins: z.array(z.string()).optional(),
+  isPublicPageEnabled: z.boolean().optional(),
   title: z.string().nullable().optional(),
   logoUrl: z.string().nullable().optional(),
   primaryColor: z.string().nullable().optional(),
