@@ -6,6 +6,7 @@ import type {
   AnalyticsRangeDto,
   ConversationMessageOutputDto,
   ConversationSessionOutputDto,
+  ConversationSubSessionOutputDto,
   CreateConversationInputDto,
   CreateTestCaseInputDto,
   CsvExtractionRecordOutputDto,
@@ -94,6 +95,8 @@ export type StudioWorld = {
   conversationSessions: Record<string, ConversationSessionOutputDto[]>
   /** The messages of each playground conversation, by session id, oldest first. */
   messages: Record<string, ConversationMessageOutputDto[]>
+  /** The sub-sessions of each playground conversation, by session id: none with no entry. */
+  subSessions: Record<string, ConversationSubSessionOutputDto[]>
   /** The settings revision that wrote a reply, by message id: none for a message with no entry. */
   messageRevisions: Record<string, number>
   /** The person's playground extractions, by agent id: none for an agent with no entry. */
@@ -182,6 +185,7 @@ const noSession = () =>
     conversationSessions: {},
     messages: {},
     messageRevisions: {},
+    subSessions: {},
     extractionRuns: {},
     csvExtractionRuns: {},
     extractionDocuments: {},

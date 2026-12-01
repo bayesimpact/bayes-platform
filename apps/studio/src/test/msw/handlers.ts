@@ -199,6 +199,10 @@ export function worldHandlers(world: StudioWorld, me = world.me ?? buildMe()) {
     mockRoute(StudioFeedbackRoutes.getAllOfAgent, ({ params }) => ({
       feedbacks: world.feedbacks[params.agentId] ?? [],
     })),
+    mockRoute(
+      StudioAgentSessionsRoutes.getSubSessions,
+      ({ params }) => world.subSessions[params.agentSessionId] ?? [],
+    ),
     ...testCaseHandlers(world),
     ...agentMembersHandlers(world, me),
     ...analyticsHandlers(world),

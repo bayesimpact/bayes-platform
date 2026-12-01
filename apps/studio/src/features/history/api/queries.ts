@@ -1,5 +1,5 @@
 import { pollWhile, startQuery } from "@bayes-platform/frontend-lib"
-import type { AgentParamsDto } from "@bayes-platform/studio-contracts"
+import type { AgentParamsDto, AgentSessionParamsDto } from "@bayes-platform/studio-contracts"
 import {
   StudioAgentSessionsRoutes,
   StudioExtractionsRoutes,
@@ -40,6 +40,17 @@ export const extractionRunsQueryOptions = (agent: AgentParamsDto) =>
       return [...runs].sort((first, second) => second.createdAt - first.createdAt)
     },
     refetchInterval: pollWhile(hasPendingExtractionRun, PENDING_INTERVAL_IN_MILLISECONDS),
+  })
+
+/**
+ * The sub-sessions of a playground conversation, where its relay sub-agents fill their forms
+ * in. Its key sits under the agent's history, which a reply refreshes when it ends.
+ */
+export const subSessionsQueryOptions = (conversation: AgentSessionParamsDto) =>
+  queryOptions({
+    queryKey: historyKeys.subSessions(conversation.agentId, conversation.agentSessionId),
+    queryFn: ({ signal }) =>
+      apiRequest(StudioAgentSessionsRoutes.getSubSessions, { params: conversation, signal }),
   })
 
 /** The person's own playground extractions of a CSV file, polled as the above. */

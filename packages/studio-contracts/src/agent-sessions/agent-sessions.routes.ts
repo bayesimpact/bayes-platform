@@ -6,6 +6,7 @@ import { csvExtractionRunDetailOutputSchema } from "../extractions/extractions.d
 import {
   agentSessionParamsSchema,
   conversationSessionOutputSchema,
+  conversationSubSessionOutputSchema,
   deletionOutputSchema,
   extractionRunOutputSchema,
 } from "./agent-sessions.dto"
@@ -35,6 +36,16 @@ export const StudioAgentSessionsRoutes = {
     path: extractionRunsPath,
     params: agentParamsSchema,
     response: z.array(extractionRunOutputSchema),
+  }),
+  /**
+   * The sub-sessions of a playground conversation, one per relay sub-agent that fills a form
+   * in: the parent agent and its session name the conversation.
+   */
+  getSubSessions: defineSchemaRoute({
+    method: "post",
+    path: `${conversationsPath}/:agentSessionId/sub-sessions`,
+    params: agentSessionParamsSchema,
+    response: z.array(conversationSubSessionOutputSchema),
   }),
   /** The person's own playground extractions of a CSV file by an extraction agent. */
   getCsvExtractionRuns: defineSchemaRoute({

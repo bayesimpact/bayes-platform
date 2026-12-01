@@ -116,6 +116,47 @@ describe("a sub-agent in a playground conversation", () => {
   })
 })
 
+describe("the form of a relay sub-agent", () => {
+  it("shows what a sub-agent filled in its own sub-session, beside the conversation", async () => {
+    const world = buildStudioWorld()
+    // The conversation itself holds no form: its relay sub-agents each fill one in a sub-session.
+    const outputJsonSchema = {
+      properties: { title: { type: "string", description: "A short title of the request" } },
+    }
+    world.subSessions[sessionOf(world, CONVERSATION).id] = [
+      {
+        agentId: crypto.randomUUID(),
+        agentName: "Ticket Writer",
+        outputJsonSchema,
+        session: { forms: [] },
+      },
+      {
+        agentId: crypto.randomUUID(),
+        agentName: "Plan Advisor",
+        outputJsonSchema,
+        session: { forms: [] },
+      },
+    ]
+    server.use(...worldHandlers(world))
+    renderApp(sessionUrlOf(world, CONVERSATION))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Form in progress" }))
+    const panel = await screen.findByRole("complementary", { name: "What the agent noted" })
+    // With several forms, each names the agent that fills it.
+    expect(within(panel).getByRole("heading", { name: "Ticket Writer" })).toBeInTheDocument()
+    expect(within(panel).getByRole("heading", { name: "Plan Advisor" })).toBeInTheDocument()
+  })
+
+  it("offers no form in a conversation without one", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(sessionUrlOf(world, CONVERSATION))
+
+    await screen.findByText(/It depends on your plan/)
+    expect(screen.queryByRole("button", { name: "Form in progress" })).not.toBeInTheDocument()
+  })
+})
+
 describe("the ways out to the other apps, in the More menu", () => {
   it("opens the agent in the app its users see, with its version in production", async () => {
     const world = buildStudioWorld()

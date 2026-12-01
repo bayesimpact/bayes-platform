@@ -81,9 +81,9 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
 - CI: no job runs `npm run check -w @bayes-platform/studio`.
 - In the playground of an extraction agent: the trace of a row of a CSV run, which the API
   sends and no page shows yet.
-- What apps/web's playground still adds to a conversation: the forms of a relay sub-agent's
-  sub-sessions and the navigator that jumps to a message. They go in the slots of
-  `ConversationView`, as the memory does.
+- What apps/web's playground still adds to a conversation: the navigator that jumps to a
+  message, the launcher of the help agent, and the preview of the reply in the dialog that
+  reports a problem. The first and the last belong to the shared chat (`packages/chat`).
 - The pages of a project (analytics, sources, MCP servers, connected apps, members, admin): they
   stay in the Studio of apps/web. A link to one of them is left out here: the libraries and the
   MCP servers of the settings, the page of a member.
@@ -279,7 +279,9 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   wrote it (`SubAgentReply`), the reply saved as a test case of Evaluation
   (`features/test-cases`, in three steps), what the agent remembers and proposes to remember
   (`features/memory`, as in the Desk, on the `playground` routes), and, in the top bar, the
-  agent that answers, the link to the trace and the deletion (`SessionHeaderActions`).
+  agent that answers, the link to the trace and the deletion (`SessionHeaderActions`). The
+  forms of the conversation hold those its relay sub-agents fill in, each in a sub-session
+  (`useConversationForms`, `withSubSessionForms`, on `POST .../sub-sessions`).
 - The pages about an agent, beside its playground: `AgentPagesNav`
   (`routes/-components/`) lists in the sidebar the ones the person may open, and
   `AgentPageHeader` (`components/shared/`) heads each with the way back to the agent. Only the

@@ -1,4 +1,8 @@
-import { agentParamsSchema, conversationFormOutputSchema } from "@bayes-platform/chat-contracts"
+import {
+  agentParamsSchema,
+  conversationFormOutputSchema,
+  formSchemaOutputSchema,
+} from "@bayes-platform/chat-contracts"
 import { z } from "zod"
 
 /** The params of the routes under one session of an agent. */
@@ -45,3 +49,18 @@ export type ExtractionRunOutputDto = z.output<typeof extractionRunOutputSchema>
 
 /** The answer of a deleted session. */
 export const deletionOutputSchema = z.object({ success: z.boolean() })
+
+/**
+ * A sub-session of a conversation: where a relay sub-agent, which the conversation's agent
+ * calls as a tool, fills its own form in. The app reads the sub-agent, its form's schema and
+ * what it filled in.
+ */
+export const conversationSubSessionOutputSchema = z.object({
+  agentId: z.uuid(),
+  agentName: z.string(),
+  /** Left out when the sub-agent fills no form in. */
+  outputJsonSchema: formSchemaOutputSchema.optional(),
+  session: z.object({ forms: z.array(conversationFormOutputSchema) }),
+})
+
+export type ConversationSubSessionOutputDto = z.output<typeof conversationSubSessionOutputSchema>

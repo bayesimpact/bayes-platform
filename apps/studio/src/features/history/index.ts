@@ -4,6 +4,7 @@ export {
   extractionRunsQueryOptions,
   invalidateAgentHistory,
   prefetchAgentHistory,
+  subSessionsQueryOptions,
 } from "./api/queries"
 export { AgentHistorySection } from "./components/AgentHistorySection"
 export { DeleteEntryDialog } from "./components/DeleteEntryDialog"
