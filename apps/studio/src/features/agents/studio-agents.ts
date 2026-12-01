@@ -1,4 +1,8 @@
 import {
+  AGENT_MEMBER_DELETE_PERMISSION,
+  AGENT_MEMBER_INVITE_PERMISSION,
+  AGENT_MEMBER_READ_PERMISSION,
+  AGENT_MEMBER_UPDATE_PERMISSION,
   AGENT_UPDATE_PERMISSION,
   PROMPT_VARIABLES_FEATURE_FLAG,
   type ProjectAgentOutputDto,
@@ -27,6 +31,17 @@ export type StudioAgent = Pick<ProjectAgentOutputDto, "id" | "name" | "type"> & 
 /** Whether the person may change the agent's settings: its managers do. */
 export const canUpdateAgent = (agent: StudioAgent): boolean =>
   agent.permissions.includes(AGENT_UPDATE_PERMISSION)
+
+/**
+ * What the person may do with the members of the agent, from the permissions they hold on it:
+ * a project's role gives none of them.
+ */
+export const agentMemberAccessOf = (agent: StudioAgent) => ({
+  canRead: agent.permissions.includes(AGENT_MEMBER_READ_PERMISSION),
+  canInvite: agent.permissions.includes(AGENT_MEMBER_INVITE_PERMISSION),
+  canUpdateRoles: agent.permissions.includes(AGENT_MEMBER_UPDATE_PERMISSION),
+  canRemove: agent.permissions.includes(AGENT_MEMBER_DELETE_PERMISSION),
+})
 
 /** Whether the agent's project shows the sources a reply relied on (its `sources-tool` feature). */
 export const hasSourcesTool = (agent: StudioAgent): boolean =>

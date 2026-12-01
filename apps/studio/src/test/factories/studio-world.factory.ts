@@ -1,4 +1,6 @@
 import type {
+  AgentInvitationOutputDto,
+  AgentMemberOutputDto,
   AgentModelsOutputDto,
   AgentVersionOutputDto,
   ConversationMessageOutputDto,
@@ -9,6 +11,7 @@ import type {
   EmbedConfigOutputDto,
   ExtractionRunOutputDto,
   InvitationOutputDto,
+  InviteAgentMembersInputDto,
   McpServerOutputDto,
   MemoryOutputDto,
   MessageFeedbackOutputDto,
@@ -73,6 +76,17 @@ export type StudioWorld = {
   reviewSessionRows: Record<string, ReviewSessionRowOutputDto[]>
   /** The sessions opened for a safety review here, oldest first: each is recorded. */
   openedReviews: string[]
+  /**
+   * The members of each agent, by agent id. An agent with no entry has one member: the
+   * signed-in person, who owns it.
+   */
+  agentMembers: Record<string, AgentMemberOutputDto[]>
+  /** The pending invitations that give each agent, by agent id. */
+  agentInvitations: Record<string, AgentInvitationOutputDto[]>
+  /** Whether the platform emails the people invited here. */
+  sendsInvitationEmails: boolean
+  /** The invitations sent here, as the app asked for them, oldest first. */
+  sentInvitations: InviteAgentMembersInputDto[]
   /** The feedback people left on each agent's replies, by agent id. */
   feedbacks: Record<string, MessageFeedbackOutputDto[]>
   /** The conversation datasets of every project, which a reply saved as a test case joins. */
@@ -123,6 +137,10 @@ const noSession = () =>
     memories: {},
     testCaseDatasets: [],
     feedbacks: {},
+    agentMembers: {},
+    agentInvitations: {},
+    sendsInvitationEmails: false,
+    sentInvitations: [],
     reviewedSessions: {},
     reviewSessionRows: {},
     openedReviews: [],

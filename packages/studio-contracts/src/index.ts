@@ -5,6 +5,9 @@ export * from "@bayes-platform/schema-route"
 // Account
 export * from "./account/account.dto"
 export { StudioAccountRoutes } from "./account/account.routes"
+// Agent members
+export * from "./agent-members/agent-members.dto"
+export { StudioAgentMembersRoutes } from "./agent-members/agent-members.routes"
 // Agent sessions
 export * from "./agent-sessions/agent-sessions.dto"
 export { StudioAgentSessionsRoutes } from "./agent-sessions/agent-sessions.routes"

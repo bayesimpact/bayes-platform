@@ -7,9 +7,14 @@ import {
 } from "@bayes-platform/app-ui/components/sidebar"
 import { Trans } from "@lingui/react/macro"
 import { Link } from "@tanstack/react-router"
-import { MessageSquareWarningIcon, ShieldCheckIcon } from "lucide-react"
+import { MessageSquareWarningIcon, ShieldCheckIcon, UsersIcon } from "lucide-react"
 import { useMe } from "@/features/account"
-import { agentPathParams, canUpdateAgent, type StudioAgent } from "@/features/agents"
+import {
+  agentMemberAccessOf,
+  agentPathParams,
+  canUpdateAgent,
+  type StudioAgent,
+} from "@/features/agents"
 
 export type AgentPagesNavProps = {
   agent: StudioAgent
@@ -26,7 +31,8 @@ export function AgentPagesNav({ agent }: AgentPagesNavProps) {
   const hasFeedback = canManage && agent.type === "conversation"
   // The safety review opens to the people granted it on this agent, whatever their role.
   const hasSafetyReview = useMe().user.conversationReviewAgentIds.includes(agent.id)
-  if (!hasFeedback && !hasSafetyReview) return null
+  const hasMembers = agentMemberAccessOf(agent).canRead
+  if (!hasFeedback && !hasMembers && !hasSafetyReview) return null
   return (
     <SidebarGroup>
       <SidebarGroupLabel>
@@ -42,6 +48,18 @@ export function AgentPagesNav({ agent }: AgentPagesNavProps) {
             >
               <MessageSquareWarningIcon aria-hidden />
               <Trans comment="The page of the feedback on an agent's replies">Feedback</Trans>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        ) : null}
+        {hasMembers ? (
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              render={
+                <Link to="/o/$organizationId/p/$projectId/a/$agentId/members" params={params} />
+              }
+            >
+              <UsersIcon aria-hidden />
+              <Trans comment="The page of the people who can use an agent">Members</Trans>
             </SidebarMenuButton>
           </SidebarMenuItem>
         ) : null}

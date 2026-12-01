@@ -20,6 +20,10 @@ msgstr "{0} (nuevo)"
 msgid "{count, plural, one {# character} other {# characters}}"
 msgstr "{count, plural, one {# carácter} other {# caracteres}}"
 
+#: src/features/agent-members/components/MembersSelectionActions.tsx
+msgid "{count, plural, one {# member removed} other {# members removed}}"
+msgstr "{count, plural, one {# miembro eliminado} many {# miembros eliminados} other {# miembros eliminados}}"
+
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
 msgstr "{count, plural, one {# invitación pendiente} other {# invitaciones pendientes}}"
@@ -28,9 +32,17 @@ msgstr "{count, plural, one {# invitación pendiente} other {# invitaciones pend
 msgid "{count, plural, one {# record} other {# records}}"
 msgstr "{count, plural, one {# registro} many {# registros} other {# registros}}"
 
+#: src/features/agent-members/components/MembersToolbar.tsx
+msgid "{count, plural, one {# role} other {# roles}}"
+msgstr "{count, plural, one {# rol} other {# roles}}"
+
 #: src/features/agent-settings/components/McpServerToolsDialog.tsx
 msgid "{count, plural, one {# tool} other {# tools}}"
 msgstr "{count, plural, one {# herramienta} other {# herramientas}}"
+
+#: src/features/agent-members/components/MembersSelectionActions.tsx
+msgid "{count, plural, one {Remove {name}?} other {Remove # members?}}"
+msgstr "{count, plural, one {¿Quitar a {name}?} other {¿Quitar a # miembros?}}"
 
 #: src/features/agent-settings/components/EmbeddingModelRow.tsx
 msgid "{count} dimensions"
@@ -49,6 +61,22 @@ msgstr "{earlierTurnCount, plural, one {El último mensaje del usuario tal como 
 msgid "{earlierTurnCount, plural, one {Written by an LLM from the earlier turn, so the question stands on its own when a run replays it.} other {Written by an LLM from the # earlier turns, so the question stands on its own when a run replays it.}}"
 msgstr "{earlierTurnCount, plural, one {Redactada por un LLM a partir del turno anterior, para que la pregunta se entienda por sí sola cuando una ejecución la reproduzca.} many {Redactada por un LLM a partir de los # turnos anteriores, para que la pregunta se entienda por sí sola cuando una ejecución la reproduzca.} other {Redactada por un LLM a partir de los # turnos anteriores, para que la pregunta se entienda por sí sola cuando una ejecución la reproduzca.}}"
 
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "{email} will no longer be able to accept this invitation."
+msgstr "{email} ya no podrá aceptar esta invitación."
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "{email} will no longer get {agentName}. The rest of the invitation stays."
+msgstr "{email} ya no tendrá acceso a {agentName}. El resto de la invitación se mantiene."
+
+#: src/features/agent-members/components/AddRolesDialog.tsx
+msgid "{memberCount, plural, one {Add roles to # member} other {Add roles to # members}}"
+msgstr "{memberCount, plural, one {Añadir roles a # miembro} many {Añadir roles a # miembros} other {Añadir roles a # miembros}}"
+
+#: src/features/agent-members/components/AddRolesDialog.tsx
+msgid "{memberCount, plural, one {Roles added to # member} other {Roles added to # members}}"
+msgstr "{memberCount, plural, one {Roles añadidos a # miembro} many {Roles añadidos a # miembros} other {Roles añadidos a # miembros}}"
+
 #: src/features/agents/components/DuplicateAgentDialog.tsx
 msgid "{name} (copy)"
 msgstr "{name} (copia)"
@@ -66,6 +94,10 @@ msgstr "{processed} / {total} fragmentos"
 #: src/features/agents/components/AgentCommandCenter.tsx
 msgid "{projectName} · {organizationName}"
 msgstr "{projectName} · {organizationName}"
+
+#: src/features/agent-members/components/MembersBulkBar.tsx
+msgid "{selectedCount, plural, one {# member selected} other {# members selected}}"
+msgstr "{selectedCount, plural, one {# miembro seleccionado} many {# miembros seleccionados} other {# miembros seleccionados}}"
 
 #. A section of the list that switches agent: where its agents are, then their type
 #: src/features/agents/components/AgentCommandCenter.tsx
@@ -129,7 +161,9 @@ msgid "Actions on {title}"
 msgstr "Acciones sobre {title}"
 
 #. Adds an agent to the sub-agents another agent can call
+#. Adds the email typed to the list of people to invite
 #. Creates the item the person searched for and adds it
+#: src/features/agent-members/components/InviteMembersDialog.tsx
 #: src/features/agent-settings/components/AddItemPicker.tsx
 #: src/features/agent-settings/components/SubAgentsForm.tsx
 msgid "Add"
@@ -163,6 +197,11 @@ msgstr "Añada servidores MCP a este proyecto para dar a sus agentes acceso a he
 msgid "Add one tag at least, or choose another answer source."
 msgstr "Añada al menos una etiqueta o elija otra fuente de respuesta."
 
+#: src/features/agent-members/components/AddRolesDialog.tsx
+#: src/features/agent-members/components/MembersBulkBar.tsx
+msgid "Add roles"
+msgstr "Añadir roles"
+
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "Add tag"
 msgstr "Añadir etiqueta"
@@ -175,6 +214,12 @@ msgstr "Razonamiento ajustable"
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "admin"
 msgstr "administrador"
+
+#. A role: who manages a workspace or an agent
+#. A role: who manages a workspace or an agent
+#: src/features/agent-members/agent-members.ts
+msgid "Admin"
+msgstr "Administración"
 
 #. The sub-tab that shows a form as JSON Schema
 #: src/features/agent-settings/components/InstructionsField.tsx
@@ -194,6 +239,10 @@ msgstr "Después de una respuesta, el agente puede sugerir preguntas cortas en l
 #: src/routes/-components/AgentPagesNav.tsx
 msgid "Agent"
 msgstr "Agente"
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Agent access"
+msgstr "Acceso a los agentes"
 
 #: src/features/agents/components/CreateAgentDialog.tsx
 msgid "Agent created as a draft"
@@ -252,6 +301,10 @@ msgstr "Versión del agente guardada"
 msgid "All changes made since the last saved version are lost. The editor goes back to the last saved version. The version in production does not change."
 msgstr "Se pierden todos los cambios hechos desde la última versión guardada. El editor vuelve a la última versión guardada. La versión en producción no cambia."
 
+#: src/features/agent-members/components/MembersToolbar.tsx
+msgid "All roles"
+msgstr "Todos los roles"
+
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Allowed origins"
 msgstr "Orígenes permitidos"
@@ -267,6 +320,10 @@ msgstr "Hay una cuenta esperando su dirección de correo electrónico, pero su p
 #: src/features/agents/components/NoAgentState.tsx
 msgid "An agent can perform specific tasks based on its type and configuration."
 msgstr "Un agente puede realizar tareas específicas según su tipo y su configuración."
+
+#: src/features/agent-members/components/MembersBulkBar.tsx
+msgid "An agent's owners are not removed here. Unselect them to remove the others."
+msgstr "Los propietarios de un agente no se quitan aquí. Deselecciónelos para quitar a los demás."
 
 #: src/features/test-cases/components/TestCaseJudgeStep.tsx
 msgid "An LLM turns it into the answer the agent should have given. Kept with the test case."
@@ -398,6 +455,7 @@ msgid "By category"
 msgstr "Por categoría"
 
 #: src/components/shared/ConfirmDialog.tsx
+#: src/features/agent-members/components/AddRolesDialog.tsx
 #: src/features/agent-settings/components/LiveSettingsSection.tsx
 #: src/features/history/components/DeleteEntryDialog.tsx
 #: src/features/memory/components/MemoryPanel.tsx
@@ -464,6 +522,11 @@ msgstr "Elija el tipo antes de configurar su agente."
 msgid "Clear {name}"
 msgstr "Borrar {name}"
 
+#: src/features/agent-members/components/MembersTable.tsx
+#: src/features/agent-members/components/MembersToolbar.tsx
+msgid "Clear filters"
+msgstr "Borrar filtros"
+
 #. The label of the choice of what a version is compared with
 #: src/features/agent-versions/components/VersionCompare.tsx
 msgid "Compare with"
@@ -476,6 +539,10 @@ msgstr "Comparar con el borrador"
 #: src/features/agent-versions/components/VersionCompare.tsx
 msgid "Compare with production"
 msgstr "Comparar con producción"
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Confirm"
+msgstr "Confirmar"
 
 #. An MCP server that answers
 #: src/features/agent-settings/components/McpServerConnectionBadge.tsx
@@ -517,6 +584,10 @@ msgstr "Categorías de conversación"
 #: src/features/test-cases/components/TestCaseReviewStep.tsx
 msgid "Conversation context"
 msgstr "Contexto de la conversación"
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Copy invitation link"
+msgstr "Copiar enlace de invitación"
 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Copy the base URL of the public API"
@@ -606,6 +677,14 @@ msgstr "Eliminar"
 msgid "Delete Agent"
 msgstr "Eliminar agente"
 
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Delete invitation"
+msgstr "Eliminar invitación"
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Delete invitation?"
+msgstr "¿Eliminar la invitación?"
+
 #: src/features/history/components/SessionHeaderActions.tsx
 msgid "Delete this conversation"
 msgstr "Eliminar esta conversación"
@@ -625,6 +704,11 @@ msgstr "¿Eliminar la versión {revision}?"
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Description"
 msgstr "Descripción"
+
+#. Lets go of the rows picked in a table
+#: src/features/agent-members/components/MembersBulkBar.tsx
+msgid "Deselect"
+msgstr "Deseleccionar"
 
 #. A sub-agent the agent may not call for now
 #: src/features/agent-settings/components/SubAgentCard.tsx
@@ -723,9 +807,17 @@ msgstr "Cada cambio se guarda en el borrador, que el playground usa primero."
 msgid "Each new sign-in ended at once, so the app stopped starting new ones."
 msgstr "Cada nuevo inicio de sesión terminó de inmediato, así que la aplicación dejó de iniciar otros."
 
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Email address"
+msgstr "Dirección de correo electrónico"
+
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Email address missing"
 msgstr "Falta la dirección de correo electrónico"
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Email already added"
+msgstr "Correo electrónico ya añadido"
 
 #. A session held in the widget embedded on a website
 #. The tab of how an agent is embedded outside the platform
@@ -798,6 +890,10 @@ msgstr "Introduzca el nombre del agente"
 msgid "Enter dataset name"
 msgstr "Introduzca el nombre del conjunto de datos"
 
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Enter email address"
+msgstr "Introduzca la dirección de correo electrónico"
+
 #: src/features/agent-settings/components/InstructionsField.tsx
 msgid "Enter instructions for the agent to follow when responding to user input"
 msgstr "Introduzca las instrucciones que el agente debe seguir al responder al usuario"
@@ -805,6 +901,10 @@ msgstr "Introduzca las instrucciones que el agente debe seguir al responder al u
 #: src/features/agent-settings/components/ModelOptionsFields.tsx
 msgid "Enter temperature 0.0 - 2.0"
 msgstr "Introduzca la temperatura 0.0 - 2.0"
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Enter the email addresses of the people who should use this agent. They accept the invitation after signing in."
+msgstr "Introduzca las direcciones de correo electrónico de las personas que deben usar este agente. Aceptarán la invitación después de iniciar sesión."
 
 #: src/features/safety-review/components/ReviewedSession.tsx
 msgid "Error code: {code}"
@@ -820,6 +920,15 @@ msgstr "Esc"
 msgid "Evaluation"
 msgstr "Evaluación"
 
+#. A role: who evaluates the agents
+#: src/features/agent-members/agent-members.ts
+msgid "Evaluator"
+msgstr "Evaluador"
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Every agent"
+msgstr "Todos los agentes"
+
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Every route of the API starts with this URL. It contains the embed token of this agent."
 msgstr "Todas las rutas de la API empiezan con esta URL. Contiene el token de integración de este agente."
@@ -827,6 +936,10 @@ msgstr "Todas las rutas de la API empiezan con esta URL. Contiene el token de in
 #: src/features/safety-review/components/SafetyReviewPage.tsx
 msgid "Every session you open here is recorded in the activity log."
 msgstr "Cada sesión que abra aquí queda registrada en el registro de actividad."
+
+#: src/features/agent-members/components/MembersPage.tsx
+msgid "Everyone who can use this agent, and the roles they hold on it."
+msgstr "Todas las personas que pueden usar este agente y los roles que tienen en él."
 
 #: src/features/test-cases/components/TestCaseReviewStep.tsx
 msgid "Exact last message"
@@ -867,6 +980,10 @@ msgstr "No se pudo desactivar el servidor MCP"
 msgid "Failed to enable MCP server"
 msgstr "No se pudo activar el servidor MCP"
 
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Failed to invite people"
+msgstr "No se pudo invitar a las personas"
+
 #: src/features/safety-review/components/ReviewSessionsByCategory.tsx
 msgid "Failed to load the session list."
 msgstr "No se pudo cargar la lista de sesiones."
@@ -893,6 +1010,10 @@ msgstr "Comentarios"
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Field name"
 msgstr "Nombre del campo"
+
+#: src/features/agent-members/components/MembersToolbar.tsx
+msgid "Filter by role"
+msgstr "Filtrar por rol"
 
 #. How an agent writes its follow-up questions
 #: src/features/agent-versions/version-diff.ts
@@ -1015,17 +1136,50 @@ msgstr "Las instrucciones son obligatorias"
 msgid "Interrupted"
 msgstr "Interrumpido"
 
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Invalid email address"
+msgstr "Dirección de correo electrónico no válida"
+
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "Invitations"
 msgstr "Invitaciones"
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Invitations sent by email"
+msgstr "Invitaciones enviadas por correo electrónico"
+
+#. Opens the dialog that invites people to an agent
+#. Sends the invitations to the people listed
+#: src/features/agent-members/components/InviteMembersButton.tsx
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Invite"
+msgstr "Invitar"
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Invite users"
+msgstr "Invitar a usuarios"
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Invited {invitedAt}"
+msgstr "Invitación enviada {invitedAt}"
 
 #: src/features/test-cases/components/TestCaseJudgeStep.tsx
 msgid "Is this the answer the agent should give?"
 msgstr "¿Es esta la respuesta que debería dar el agente?"
 
+#. The header of the column of when a member joined
+#: src/features/agent-members/components/member-columns.tsx
+msgid "Joined"
+msgstr "Incorporación"
+
 #: src/features/agent-settings/components/SchemaJsonEditor.tsx
 msgid "JSON Schema"
 msgstr "JSON Schema"
+
+#. Something that happened less than a minute ago
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "just now"
+msgstr "ahora mismo"
 
 #: src/features/account/components/UserMenu.tsx
 msgid "Language"
@@ -1123,6 +1277,25 @@ msgstr "Medio"
 msgid "member"
 msgstr "miembro"
 
+#. A role: who uses a workspace or an agent
+#. A role: who uses a workspace or an agent
+#: src/features/agent-members/agent-members.ts
+msgid "Member"
+msgstr "Miembro"
+
+#. The header of the column of the members' names, in the list of an agent's members
+#: src/features/agent-members/components/member-columns.tsx
+msgctxt "column"
+msgid "Member"
+msgstr "Miembro"
+
+#. The page of the people who can use an agent
+#. The page of the people who can use an agent
+#: src/features/agent-members/components/MembersPage.tsx
+#: src/routes/-components/AgentPagesNav.tsx
+msgid "Members"
+msgstr "Miembros"
+
 #: src/features/agent-settings/components/ToolsSettingsFields.tsx
 msgid "Memory"
 msgstr "Memoria"
@@ -1203,6 +1376,10 @@ msgstr "Nombre"
 msgid "Name must be at least 3 characters"
 msgstr "El nombre debe tener al menos 3 caracteres"
 
+#: src/features/agent-members/components/MemberNameCell.tsx
+msgid "Never signed in"
+msgstr "Nunca ha iniciado sesión"
+
 #: src/features/agents/components/AgentMoreActions.tsx
 #: src/features/agents/components/CreateAgentDialog.tsx
 msgid "New Agent"
@@ -1232,6 +1409,10 @@ msgstr "Nombre del nuevo conjunto de datos"
 #: src/features/test-cases/components/TestCaseJudgeStep.tsx
 msgid "Next"
 msgstr "Siguiente"
+
+#: src/components/shared/TablePagination.tsx
+msgid "Next page"
+msgstr "Página siguiente"
 
 #: src/features/agents/components/AgentCommandCenter.tsx
 msgid "No agent matches this search."
@@ -1269,6 +1450,10 @@ msgstr "Ningún servidor MCP responde en esta URL ({status}). Comprueba la ruta.
 msgid "No MCP servers"
 msgstr "No hay servidores MCP"
 
+#: src/features/agent-members/components/MembersTable.tsx
+msgid "No member matches"
+msgstr "Ningún miembro coincide"
+
 #: src/features/agent-settings/components/ModelPicker.tsx
 msgid "No model found"
 msgstr "No se encontró ningún modelo"
@@ -1284,6 +1469,10 @@ msgstr "Aún no hay conversaciones en el playground"
 #: src/features/history/components/AgentHistory.tsx
 msgid "No playground extractions yet"
 msgstr "Aún no hay extracciones en el playground"
+
+#: src/features/agent-members/components/MemberRolesCell.tsx
+msgid "No role"
+msgstr "Sin rol"
 
 #: src/features/safety-review/components/ReviewPanel.tsx
 msgid "No session of this agent has this session id."
@@ -1437,6 +1626,12 @@ msgstr "Fuera de la UE"
 msgid "owner"
 msgstr "propietario"
 
+#. A role: who owns a workspace or an agent
+#. A role: who owns a workspace or an agent
+#: src/features/agent-members/agent-members.ts
+msgid "Owner"
+msgstr "Propietario"
+
 #: src/features/safety-review/components/ReviewSessionsByCategory.tsx
 msgid "Page {page} of {pages} · {total} sessions"
 msgstr "Página {page} de {pages} · {total} sesiones"
@@ -1444,6 +1639,10 @@ msgstr "Página {page} de {pages} · {total} sesiones"
 #: src/components/shared/NotFoundState.tsx
 msgid "Page not found"
 msgstr "Página no encontrada"
+
+#: src/components/shared/TablePagination.tsx
+msgid "Pages of the table"
+msgstr "Páginas de la tabla"
 
 #: src/features/safety-review/components/ReviewPanel.tsx
 msgid "Paste a session id or pick one from the list to read it."
@@ -1459,6 +1658,26 @@ msgstr "Pegue esta etiqueta <script> antes de la etiqueta de cierre </body> en c
 #: src/features/safety-review/components/ReviewedSession.tsx
 msgid "Pending"
 msgstr "Pendiente"
+
+#: src/features/agent-members/components/PendingInvitations.tsx
+msgid "Pending invitations"
+msgstr "Invitaciones pendientes"
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "People invited"
+msgstr "Personas invitadas"
+
+#: src/features/agent-members/components/PendingInvitations.tsx
+msgid "People invited to this agent who have not answered yet."
+msgstr "Personas invitadas a este agente que aún no han respondido."
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "People to invite"
+msgstr "Personas a invitar"
+
+#: src/features/agent-members/components/AddRolesDialog.tsx
+msgid "Pick at least one role."
+msgstr "Elija al menos un rol."
 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Pick the brand color"
@@ -1487,6 +1706,10 @@ msgstr "Últimos 30 días"
 #: src/features/history/components/HistoryList.tsx
 msgid "Previous 7 days"
 msgstr "Últimos 7 días"
+
+#: src/components/shared/TablePagination.tsx
+msgid "Previous page"
+msgstr "Página anterior"
 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Primary color used in the chat widget header. Enter a hex value (e.g. #2563eb)."
@@ -1599,11 +1822,20 @@ msgstr "Al recargar la página se borra lo que no haya enviado o guardado."
 msgid "Remember"
 msgstr "Recordar"
 
+#. Removes the members picked from the agent
+#. Removes the members picked from the agent
+#. Removes the members picked from the agent
 #. Takes an agent out of the sub-agents
 #. Takes an agent out of the sub-agents
+#: src/features/agent-members/components/MembersBulkBar.tsx
+#: src/features/agent-members/components/MembersSelectionActions.tsx
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "Remove"
 msgstr "Quitar"
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Remove {email}"
+msgstr "Quitar {email}"
 
 #: src/features/agent-settings/components/RemovableBadge.tsx
 #: src/features/agent-settings/components/SubAgentCard.tsx
@@ -1621,6 +1853,14 @@ msgstr "Quitar la opción {value}"
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Remove field"
 msgstr "Quitar campo"
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Remove this agent from the invitation"
+msgstr "Quitar este agente de la invitación"
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Remove this agent from the invitation?"
+msgstr "¿Quitar este agente de la invitación?"
 
 #: src/features/feedback/components/FeedbackItem.tsx
 msgid "Reported problem"
@@ -1681,9 +1921,25 @@ msgstr "revisor"
 msgid "Reword"
 msgstr "Reformular"
 
+#. What an invitation gives: the role on the agent
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Role"
+msgstr "Rol"
+
+#. The header of the column of a member's roles
+#: src/features/agent-members/components/AddRolesDialog.tsx
+#: src/features/agent-members/components/member-columns.tsx
+msgid "Roles"
+msgstr "Roles"
+
 #: src/features/agent-settings/components/SubAgentsForm.tsx
 msgid "Route specialized requests to {name}."
 msgstr "Derivar las solicitudes especializadas a {name}."
+
+#. Which rows of a table show, such as: Rows 11–20 of 42
+#: src/components/shared/TablePagination.tsx
+msgid "Rows {first}–{last} of {count}"
+msgstr "Filas {first}–{last} de {count}"
 
 #: src/features/agent-settings/components/DeprecatedModelBanner.tsx
 msgid "Runs on {model} now fail. Update this agent to {replacement} and re-test it."
@@ -1742,6 +1998,10 @@ msgstr "Indique qué está mal en esta respuesta."
 msgid "Say what is wrong, and an LLM drafts the answer to aim for."
 msgstr "Indique qué está mal y un LLM redactará la respuesta esperada."
 
+#: src/components/shared/DataTable.tsx
+msgid "Scroll sideways to see every column."
+msgstr "Desplácese hacia los lados para ver todas las columnas."
+
 #: src/features/agent-settings/components/ModelPicker.tsx
 msgid "Search a model"
 msgstr "Buscar un modelo"
@@ -1766,6 +2026,10 @@ msgstr "Buscar un agente o un proyecto…"
 msgid "Search by document tags"
 msgstr "Buscar por etiquetas de documentos"
 
+#: src/features/agent-members/components/MembersToolbar.tsx
+msgid "Search by name or email…"
+msgstr "Buscar por nombre o correo electrónico…"
+
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "Search libraries..."
 msgstr "Buscar bibliotecas..."
@@ -1774,6 +2038,11 @@ msgstr "Buscar bibliotecas..."
 msgid "Search tags..."
 msgstr "Buscar etiquetas..."
 
+#: src/features/agent-members/components/MemberSelectCheckbox.tsx
+msgid "Select {name}"
+msgstr "Seleccionar a {name}"
+
+#: src/features/agent-members/components/SelectAllMembersCheckbox.tsx
 #: src/features/agent-settings/components/CategoriesSettingsFields.tsx
 msgid "Select all"
 msgstr "Seleccionar todo"
@@ -1802,6 +2071,10 @@ msgstr "Autoalojado"
 #: src/features/agent-settings/components/ModelTagBadge.tsx
 msgid "Self-hosted by {selfHostedBy}"
 msgstr "Alojado por {selfHostedBy}"
+
+#: src/features/agent-members/components/PendingInvitations.tsx
+msgid "Send each person their invitation link. They must sign in, or sign up, with the exact email address shown on their invitation, otherwise they will not see it."
+msgstr "Envíe a cada persona su enlace de invitación. Debe iniciar sesión, o registrarse, con la misma dirección de correo electrónico que aparece en su invitación; de lo contrario, no la verá."
 
 #. The column of a session's id
 #: src/features/safety-review/components/ReviewSessionsByCategory.tsx
@@ -2118,9 +2391,17 @@ msgstr "Las instrucciones de esta versión usan variables. Un campo vacío toma 
 msgid "The invitation could not be answered. Try again."
 msgstr "No se pudo responder a la invitación. Inténtelo de nuevo."
 
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "The invitation could not be deleted. Try again."
+msgstr "No se pudo eliminar la invitación. Inténtelo de nuevo."
+
 #: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
 msgid "The LLM did not answer. Try again, or go back and change your choices."
 msgstr "El LLM no respondió. Inténtelo de nuevo, o vuelva atrás y cambie sus opciones."
+
+#: src/features/agent-members/components/MembersSelectionActions.tsx
+msgid "The members could not be removed. Try again."
+msgstr "No se pudo quitar a los miembros. Inténtelo de nuevo."
 
 #: src/features/memory/components/MemoryPanel.tsx
 msgid "The memory could not be cleared. Try again."
@@ -2153,6 +2434,14 @@ msgstr "Los documentos del proyecto en los que el agente busca para responder."
 #: src/features/test-cases/components/TestCaseReviewStep.tsx
 msgid "The question could not be drafted. Try again, or write it yourself."
 msgstr "No se pudo redactar la pregunta. Inténtelo de nuevo o escríbala usted mismo."
+
+#: src/features/agent-members/components/AddRolesDialog.tsx
+msgid "The roles add to the ones they already hold. Their permissions on this agent change right away."
+msgstr "Los roles se suman a los que ya tienen. Sus permisos en este agente cambian de inmediato."
+
+#: src/features/agent-members/components/AddRolesDialog.tsx
+msgid "The roles could not be added. Try again."
+msgstr "No se pudieron añadir los roles. Inténtelo de nuevo."
 
 #: src/features/agent-settings/components/McpServerToolsDialog.tsx
 msgid "The server answered with an error ({status})."
@@ -2234,6 +2523,10 @@ msgstr "Estas instrucciones son demasiado largas."
 #: src/features/agent-versions/components/VersionChanges.tsx
 msgid "These two versions have identical settings."
 msgstr "Estas dos versiones tienen la misma configuración."
+
+#: src/features/agent-members/components/MembersSelectionActions.tsx
+msgid "They lose their roles on this agent and stay members of the workspace. This cannot be undone."
+msgstr "Perderán sus roles en este agente y seguirán siendo miembros del espacio de trabajo. Esta acción no se puede deshacer."
 
 #: src/features/agent-settings/components/ModelOptionsFields.tsx
 msgid "Thinking level"
@@ -2386,6 +2679,10 @@ msgstr "Inténtelo de nuevo en un momento. Si esta página vuelve a aparecer, ci
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Try again to sign in. If this page comes back, close the other tabs of the app."
 msgstr "Intente iniciar sesión de nuevo. Si esta página vuelve a aparecer, cierre las demás pestañas de la aplicación."
+
+#: src/features/agent-members/components/MembersTable.tsx
+msgid "Try another search or remove a filter."
+msgstr "Pruebe con otra búsqueda o quite un filtro."
 
 #: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
 msgid "Turn this answer into a test case, replayed every time the dataset runs."
@@ -2565,6 +2862,10 @@ msgstr "Widget en un sitio web"
 msgid "Widget title"
 msgstr "Título del widget"
 
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Workspace role"
+msgstr "Rol en el espacio de trabajo"
+
 #: src/features/memory/components/MemoryRewordForm.tsx
 msgid "Write the fact in {maxLength} characters at most."
 msgstr "Escriba el dato en {maxLength} caracteres como máximo."
@@ -2581,6 +2882,15 @@ msgstr "Sí / No"
 #: src/features/history/components/HistoryList.tsx
 msgid "Yesterday"
 msgstr "Ayer"
+
+#. Marks the signed-in person's own row in a list of members
+#: src/features/agent-members/components/MemberNameCell.tsx
+msgid "You"
+msgstr "Usted"
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "You can invite {maximum} people at most in one go."
+msgstr "Puede invitar como máximo a {maximum} personas a la vez."
 
 #: src/features/agent-settings/components/InstructionsField.tsx
 msgid "You compare the draft with v{revision}, the last saved version. Your changes go to the draft."

@@ -1,4 +1,8 @@
 import {
+  AGENT_MEMBER_DELETE_PERMISSION,
+  AGENT_MEMBER_INVITE_PERMISSION,
+  AGENT_MEMBER_READ_PERMISSION,
+  AGENT_MEMBER_UPDATE_PERMISSION,
   AGENT_UPDATE_PERMISSION,
   type AgentModelsOutputDto,
   type AgentVersionOutputDto,
@@ -19,7 +23,14 @@ export function buildProjectAgent(
     name: "Helpful Assistant",
     type: "conversation",
     projectId: project.id,
-    permissions: [AGENT_UPDATE_PERMISSION],
+    // What an owner of the agent holds, among the permissions the app reads.
+    permissions: [
+      AGENT_UPDATE_PERMISSION,
+      AGENT_MEMBER_READ_PERMISSION,
+      AGENT_MEMBER_INVITE_PERMISSION,
+      AGENT_MEMBER_UPDATE_PERMISSION,
+      AGENT_MEMBER_DELETE_PERMISSION,
+    ],
     ...overrides,
   })
 }

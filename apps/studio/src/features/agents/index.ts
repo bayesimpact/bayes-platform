@@ -9,6 +9,7 @@ export { forgetLastAgent, readLastAgentId, rememberLastAgent } from "./last-agen
 export { loadStudioWorkspace, refreshStudioWorkspace } from "./load-studio-workspace"
 export { agentSearchSchema } from "./schemas"
 export {
+  agentMemberAccessOf,
   canUpdateAgent,
   chooseDefaultAgent,
   flattenStudioAgents,

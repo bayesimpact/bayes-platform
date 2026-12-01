@@ -51,7 +51,7 @@ describe("the history of an agent", () => {
     // conversation without a title yet reads as a new one too.
     expect(historyGroups()).toEqual([
       ["New conversation"],
-      ["Feedback"],
+      ["Feedback", "Members"],
       ["Pricing of the yearly plan", "New conversation"],
       ["Refund after a downgrade"],
       ["Discount for a large team"],

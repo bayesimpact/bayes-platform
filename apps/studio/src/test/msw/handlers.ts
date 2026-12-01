@@ -1,6 +1,7 @@
 import type {
   AgentVersionOutputDto,
   MemoryOutputDto,
+  MeOutputDto,
   ProjectAgentOutputDto,
 } from "@bayes-platform/studio-contracts"
 import {
@@ -9,6 +10,7 @@ import {
   conversationParamsSchema,
   defineSchemaRoute,
   StudioAccountRoutes,
+  StudioAgentMembersRoutes,
   StudioAgentSessionsRoutes,
   StudioAgentSettingsRoutes,
   StudioAgentsRoutes,
@@ -25,6 +27,12 @@ import {
 import { HttpResponse, http } from "msw"
 import { z } from "zod"
 import { buildMe } from "../factories/account.factory"
+import {
+  AGENT_ROLES,
+  ASSIGNABLE_AGENT_ROLES,
+  buildAgentInvitation,
+  buildAgentMember,
+} from "../factories/agent-members.factory"
 import {
   buildConversationMessage,
   buildConversationSession,
@@ -190,6 +198,72 @@ export function worldHandlers(world: StudioWorld, me = buildMe()) {
       feedbacks: world.feedbacks[params.agentId] ?? [],
     })),
     ...testCaseHandlers(world),
+    ...agentMembersHandlers(world, me),
+  ]
+}
+
+/**
+ * The members of an agent and the invitations to it. An agent the world lists no member for has
+ * one: the signed-in person, who owns it.
+ */
+function agentMembersHandlers(world: StudioWorld, me: MeOutputDto) {
+  const membersOf = (agentId: string) => {
+    const known = world.agentMembers[agentId]
+    if (known) return known
+    const owner = buildAgentMember({
+      userId: me.user.id,
+      userName: me.user.name,
+      userEmail: me.user.email,
+      roles: [AGENT_ROLES.owner],
+    })
+    world.agentMembers[agentId] = [owner]
+    return [owner]
+  }
+  return [
+    mockRoute(StudioAgentMembersRoutes.getAll, ({ params }) => membersOf(params.agentId)),
+    mockRoute(StudioAgentMembersRoutes.getAssignableRoles, () => ({
+      agent: ASSIGNABLE_AGENT_ROLES,
+    })),
+    mockRoute(StudioAgentMembersRoutes.addRoles, ({ params, payload }) => {
+      const added = ASSIGNABLE_AGENT_ROLES.filter((role) => payload.roleKeys.includes(role.key))
+      world.agentMembers[params.agentId] = membersOf(params.agentId).map((member) =>
+        payload.userIds.includes(member.userId)
+          ? {
+              ...member,
+              roles: [
+                ...member.roles,
+                ...added.filter((role) => !member.roles.some((held) => held.key === role.key)),
+              ],
+            }
+          : member,
+      )
+      return { success: true }
+    }),
+    mockRoute(StudioAgentMembersRoutes.removeMany, ({ params, payload }) => {
+      world.agentMembers[params.agentId] = membersOf(params.agentId).filter(
+        (member) => !payload.userIds.includes(member.userId),
+      )
+      return { success: true }
+    }),
+    mockRoute(StudioAgentMembersRoutes.getInvitations, ({ params }) => ({
+      invitations: world.agentInvitations[params.agentId] ?? [],
+    })),
+    mockRoute(StudioAgentMembersRoutes.invite, ({ params, payload }) => {
+      world.sentInvitations.push(payload)
+      const pending = world.agentInvitations[params.agentId] ?? []
+      // As the API does: an email that already has a pending invitation gets no second one.
+      const invited = payload.emails
+        .filter((email) => !pending.some((invitation) => invitation.invitedEmail === email))
+        .map((email) => buildAgentInvitation({ invitedEmail: email, invitedAt: Date.now() }))
+      world.agentInvitations[params.agentId] = [...pending, ...invited]
+      return { emailSent: world.sendsInvitationEmails }
+    }),
+    mockRoute(StudioAgentMembersRoutes.revokeInvitation, ({ params }) => {
+      world.agentInvitations[params.agentId] = (
+        world.agentInvitations[params.agentId] ?? []
+      ).filter((invitation) => invitation.id !== params.invitationId)
+      return { success: true }
+    }),
   ]
 }
 
