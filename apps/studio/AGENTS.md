@@ -310,7 +310,9 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
 - What a playground conversation adds to the chat (`ConversationPage`, in the slots of
   `ConversationView`): the version each reply ran with (`ReplyVersion`), the sub-agent that
   wrote it (`SubAgentReply`), the reply saved as a test case of Evaluation
-  (`features/test-cases`, in three steps), what the agent remembers and proposes to remember
+  (`features/test-cases`, in three steps), these three at the start of the reply's actions,
+  before the copy button (`renderReplyActions` of `ConversationView`), so out of the way as
+  the chat's own actions are until the pointer is over the reply, what the agent remembers and proposes to remember
   (`features/memory`, as in the Desk, on the `playground` routes), and, in the top bar, the
   agent that answers, the link to the trace and the deletion (`SessionHeaderActions`). While
   the sidebar is closed and the bar names the agent, the deletion sits just after that name

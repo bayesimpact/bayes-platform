@@ -63,6 +63,11 @@ export type ConversationViewProps = {
   composerDecoration?: (state: { isBusy: boolean }) => ReactNode
   /** What the owner adds to a reply, between its resources and its sources. */
   renderReplyExtras?: (message: ChatMessage) => ReactNode
+  /**
+   * What the owner adds at the start of a reply's actions, before the copy button: `null` for
+   * a reply it adds nothing to.
+   */
+  renderReplyActions?: (message: ChatMessage) => ReactNode
   /** Whether the project shows the sources of a reply (its `sources-tool` feature). */
   hasSourcesTool: boolean
 }
@@ -82,6 +87,7 @@ export function ConversationView({
   composerToolbar,
   composerDecoration,
   renderReplyExtras,
+  renderReplyActions,
   hasSourcesTool,
 }: ConversationViewProps) {
   const chat = useChat()
@@ -195,6 +201,7 @@ export function ConversationView({
                                 onSidePanelDismiss?.()
                               }}
                               renderReplyExtras={renderReplyExtras}
+                              renderReplyActions={renderReplyActions}
                               citedPassages={citedPassages}
                               taskChecks={sending.taskChecks}
                               followUpQuestions={position === lastPosition ? followUpQuestions : []}

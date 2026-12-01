@@ -99,42 +99,44 @@ export function ConversationPage({
         />
       }
       composerDecoration={({ isBusy }) => <ComposerGlow isBusy={isBusy} />}
+      // The facts the reply saved or proposes to remember, which the person answers in the reply.
       renderReplyExtras={(message) => {
         const memoryIds = savedMemoryIdsOf(message.toolResults)
+        return memoryIds.length > 0 ? (
+          <MemoryProposals agent={conversation} memoryIds={memoryIds} />
+        ) : null
+      }}
+      // With the chat's own actions under the reply, before the copy button, and out of the way
+      // as they are until the pointer is over the reply: who wrote it, and its test case.
+      renderReplyActions={(message) => {
         const written = revisions?.get(message.id)
         const version = versions.find((candidate) => candidate.revision === written?.revision)
-        // The same two places whatever is known: the memory keeps its state when the version
-        // of the reply arrives after it.
+        // A reply that ended as it should can become a test case of the project.
+        const canBeTestCase = message.status === "completed" && message.failure === null
+        if (written === undefined && !canBeTestCase) return null
         return (
-          <>
-            {/* The facts the reply saved or proposes to remember, which the person answers here. */}
-            {memoryIds.length > 0 ? (
-              <MemoryProposals agent={conversation} memoryIds={memoryIds} />
+          <span className="mr-1 flex items-center gap-1">
+            {written === undefined ? null : written.agentId !== undefined &&
+              written.agentId !== conversation.agentId ? (
+              // A sub-agent that holds the conversation writes its replies itself: its name says
+              // so, since its revision is none of this agent's versions.
+              <SubAgentReply agentName={agentNameOf?.(written.agentId) ?? null} />
+            ) : (
+              <ReplyVersion
+                revision={written.revision}
+                status={versionStatusOf(version)}
+                version={version}
+                onShow={version && onShowVersion ? () => onShowVersion(written.revision) : null}
+              />
+            )}
+            {canBeTestCase ? (
+              <SaveAsTestCase
+                project={conversation}
+                projectPermissions={projectPermissions}
+                source={{ agentMessageId: message.id, answer: message.content, feedback: null }}
+              />
             ) : null}
-            <div className="flex items-center gap-2 empty:hidden">
-              {written === undefined ? null : written.agentId !== undefined &&
-                written.agentId !== conversation.agentId ? (
-                // A sub-agent that holds the conversation writes its replies itself: its name says
-                // so, since its revision is none of this agent's versions.
-                <SubAgentReply agentName={agentNameOf?.(written.agentId) ?? null} />
-              ) : (
-                <ReplyVersion
-                  revision={written.revision}
-                  status={versionStatusOf(version)}
-                  version={version}
-                  onShow={version && onShowVersion ? () => onShowVersion(written.revision) : null}
-                />
-              )}
-              {/* A reply that ended as it should can become a test case of the project. */}
-              {message.status === "completed" && message.failure === null ? (
-                <SaveAsTestCase
-                  project={conversation}
-                  projectPermissions={projectPermissions}
-                  source={{ agentMessageId: message.id, answer: message.content, feedback: null }}
-                />
-              ) : null}
-            </div>
-          </>
+          </span>
         )
       }}
       hasSourcesTool={hasSourcesTool}

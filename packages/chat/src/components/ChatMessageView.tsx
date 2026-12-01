@@ -35,6 +35,8 @@ export type ChatMessageViewProps = {
   onFollowUpQuestion: (question: string) => void
   /** What the app adds to a reply, between its resources and its sources. */
   renderReplyExtras?: (message: ChatMessage) => ReactNode
+  /** What the app adds at the start of a reply's actions, before the copy button. */
+  renderReplyActions?: (message: ChatMessage) => ReactNode
   /** Whether the message is only read, as a reviewer reads a tester's session. */
   isReadOnly?: boolean
 }
@@ -53,6 +55,7 @@ export function ChatMessageView({
   followUpQuestions,
   onFollowUpQuestion,
   renderReplyExtras,
+  renderReplyActions,
   isReadOnly = false,
 }: ChatMessageViewProps) {
   const { t } = useLingui()
@@ -100,6 +103,7 @@ export function ChatMessageView({
       followUpQuestions={followUpQuestions}
       onFollowUpQuestion={onFollowUpQuestion}
       renderReplyExtras={renderReplyExtras}
+      renderReplyActions={renderReplyActions}
       isReadOnly={isReadOnly}
     />
   )
