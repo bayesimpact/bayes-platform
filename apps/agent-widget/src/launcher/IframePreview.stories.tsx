@@ -5,9 +5,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
  * dev server at http://localhost:5175.
  *
  * ⚠️  The Vite dev server must be running:
- *       npm run dev   (from apps/web-embed)
+ *       npm run dev   (from apps/agent-widget)
  *     or from the repo root:
- *       npx turbo dev --filter=web-embed
+ *       npx turbo dev --filter=@bayes-platform/agent-widget
  *
  * URL params supported by the preview page:
  *   primaryColor  — any CSS colour value (URI-encoded)

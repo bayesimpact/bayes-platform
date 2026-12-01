@@ -27,6 +27,7 @@ import {
 } from "@/stories/routes/studio/helpers"
 import { mergeSeeds, seed } from "@/stories/seed"
 import { agentEmbedConfigFactory } from "@/studio/features/agent-embed-configs/agent-embed-configs.factory"
+import type { AgentEmbedConfig } from "@/studio/features/agent-embed-configs/agent-embed-configs.models"
 import { agentSubAgentFactory } from "@/studio/features/agent-sub-agents/agent-sub-agents.factory"
 import { documentTagFactory } from "@/studio/features/document-tags/document-tags.factory"
 import { projectEmbeddingModelFactory } from "@/studio/features/project-embedding-models/project-embedding-models.factory"
@@ -53,6 +54,13 @@ type StoryArgs = StudioStoryArgs & {
   withFollowUpQuestions?: boolean
   /** Saved revision in production; the newest saved one when unset. */
   productionRevision?: number
+  /** The saved embed configuration (Embed tab); the integration is on unless it says otherwise. */
+  embedConfig?: Partial<
+    Pick<
+      AgentEmbedConfig,
+      "isEnabled" | "integrationMode" | "allowedOrigins" | "isPublicPageEnabled"
+    >
+  >
 }
 
 function buildMockProjectEmbeddingModelsService(
@@ -86,6 +94,7 @@ const meta = {
     withSources: { control: "boolean" },
     withFollowUpQuestions: { control: "boolean" },
     productionRevision: { control: { type: "number", min: 1 } },
+    embedConfig: { control: "object" },
   },
   args: {
     ...studioStoryArgs,
@@ -119,6 +128,7 @@ export const ConversationAgent: Story = {
         withSources,
         withFollowUpQuestions,
         productionRevision,
+        embedConfig,
         ...args
       }) => {
         const { baseSeeds, agents, project } = buildStudioData({ ...args, withAgents: true })
@@ -245,7 +255,7 @@ export const ConversationAgent: Story = {
             seed.studio.agentEmbedConfig(
               agentEmbedConfigFactory
                 .transient({ agent: rawParentAgent })
-                .build({ isEnabled: true }),
+                .build({ isEnabled: true, ...embedConfig }),
             ),
             embeddingSeeds,
           ),

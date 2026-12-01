@@ -466,7 +466,7 @@ Each front end has its own Storybook, which renders screens and components with 
 | Package | Command | URL |
 |---------|---------|-----|
 | `apps/web` | `cd apps/web && npm run storybook` | `http://localhost:6006` |
-| `apps/web-embed` | `cd apps/web-embed && npm run storybook` | `http://localhost:6007` |
+| `apps/agent-widget` | `cd apps/agent-widget && npm run storybook` | `http://localhost:6007` |
 | `packages/ui` | `cd packages/ui && npm run storybook` | `http://localhost:6008` |
 
 #### Storybook MCP servers for Claude Code

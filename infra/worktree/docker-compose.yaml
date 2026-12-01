@@ -1,4 +1,4 @@
-# The dev environment of one git worktree: web app, Desk, Evaluation, API, workers, web-embed, help
+# The dev environment of one git worktree: web app, Desk, Evaluation, API, workers, agent widget, help
 # site, pdf-converter, the five Storybooks, Grafana, a sign-in (oidc-picker), a Redis and two
 # databases on the shared Postgres. The worktree tooling writes infra/worktree/.env
 # (COMPOSE_PROJECT_NAME=wt-<name> and the WT_* values below), then runs `docker compose up -d`
@@ -51,7 +51,7 @@ x-node-volumes: &node-volumes
   - { type: volume, source: nm-eval, target: "${WT_PATH}/apps/eval/node_modules" }
   - { type: volume, source: nm-help, target: "${WT_PATH}/apps/help/node_modules" }
   - { type: volume, source: nm-web, target: "${WT_PATH}/apps/web/node_modules" }
-  - { type: volume, source: nm-web-embed, target: "${WT_PATH}/apps/web-embed/node_modules" }
+  - { type: volume, source: nm-agent-widget, target: "${WT_PATH}/apps/agent-widget/node_modules" }
   - { type: volume, source: nm-api-contracts, target: "${WT_PATH}/packages/api-contracts/node_modules" }
   - { type: volume, source: nm-ui, target: "${WT_PATH}/packages/ui/node_modules" }
 
@@ -178,7 +178,7 @@ services:
       - { type: volume, source: nm-eval, target: "${WT_PATH}/apps/eval/node_modules" }
       - { type: volume, source: nm-help, target: "${WT_PATH}/apps/help/node_modules" }
       - { type: volume, source: nm-web, target: "${WT_PATH}/apps/web/node_modules" }
-      - { type: volume, source: nm-web-embed, target: "${WT_PATH}/apps/web-embed/node_modules" }
+      - { type: volume, source: nm-agent-widget, target: "${WT_PATH}/apps/agent-widget/node_modules" }
       - { type: volume, source: nm-api-contracts, target: "${WT_PATH}/packages/api-contracts/node_modules" }
       - { type: volume, source: nm-ui, target: "${WT_PATH}/packages/ui/node_modules" }
     environment:
@@ -488,7 +488,7 @@ services:
   embed:
     <<: *node
     profiles: [embed]
-    working_dir: ${WT_PATH}/apps/web-embed
+    working_dir: ${WT_PATH}/apps/agent-widget
     networks: [default, shared]
     environment:
       <<: *node-env
@@ -592,7 +592,7 @@ services:
   storybook-embed:
     <<: *node
     profiles: [storybook-embed]
-    working_dir: ${WT_PATH}/apps/web-embed
+    working_dir: ${WT_PATH}/apps/agent-widget
     networks: [default, shared]
     environment: *tools-env
     depends_on: *after-init
@@ -784,6 +784,6 @@ volumes:
   nm-eval: {}
   nm-help: {}
   nm-web: {}
-  nm-web-embed: {}
+  nm-agent-widget: {}
   nm-api-contracts: {}
   nm-ui: {}

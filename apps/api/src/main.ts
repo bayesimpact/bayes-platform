@@ -17,6 +17,11 @@ import { withOpenProtocolCors } from "./config/protocol-cors"
 import { getApiShutdownTimeoutMs } from "./config/shutdown-timeouts.config"
 import { StreamingLlmService } from "./domains/agents/shared/agent-session-messages/streaming/streaming-llm.service"
 import { BuiltInMcpServersService } from "./domains/mcp-servers/built-in/built-in-mcp-servers.service"
+import { AgentEmbedConfigsService } from "./domains/public-chat/agent-embed-configs/agent-embed-configs.service"
+import {
+  getAgentWidgetAppSettings,
+  registerAgentWidgetApp,
+} from "./domains/public-chat/widget-app/widget-app.middleware"
 
 const isProduction = process.env.NODE_ENV === "production"
 const logger = new Logger("Bootstrap")
@@ -36,6 +41,11 @@ async function bootstrap() {
   }
   // Private API under /api, public chat API at /public (see config/api-prefix).
   configureGlobalPrefix(app)
+  // Chat widget served on its own host from this process in the app-runtime image (no-op
+  // otherwise). Ahead of the web front, which would answer the widget's page with the Studio.
+  registerAgentWidgetApp(app, getAgentWidgetAppSettings(), (embedToken) =>
+    app.get(AgentEmbedConfigsService, { strict: false }).findByEmbedToken(embedToken),
+  )
   // Web front served at / from this process in the app-runtime image (no-op otherwise).
   registerWebApp(app)
   app.useBodyParser("json", { limit: "500kb" })

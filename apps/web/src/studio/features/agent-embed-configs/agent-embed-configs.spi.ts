@@ -1,4 +1,4 @@
-import type { AgentEmbedConfig } from "./agent-embed-configs.models"
+import type { AgentEmbedConfig, EmbedIntegrationMode } from "./agent-embed-configs.models"
 
 export interface IAgentEmbedConfigsSpi {
   getOne: (params: {
@@ -10,7 +10,9 @@ export interface IAgentEmbedConfigsSpi {
     params: { organizationId: string; projectId: string; agentId: string },
     payload: {
       isEnabled?: boolean
+      integrationMode?: EmbedIntegrationMode
       allowedOrigins?: string[]
+      isPublicPageEnabled?: boolean
       title?: string | null
       logoUrl?: string | null
       primaryColor?: string | null
