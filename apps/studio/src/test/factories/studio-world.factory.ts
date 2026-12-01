@@ -764,6 +764,7 @@ export function buildAgentPagesWorld(): StudioWorld {
   if (!assistant || !writer) return world
   const me = buildMe({ conversationReviewAgentIds: [assistant.id] })
   const reviewedSessionId = crypto.randomUUID()
+  const priceReport = buildMessageFeedback({ userId: me.user.id })
   return {
     ...world,
     me,
@@ -830,12 +831,34 @@ export function buildAgentPagesWorld(): StudioWorld {
     },
     feedbacks: {
       [assistant.id]: [
-        buildMessageFeedback({ userId: me.user.id }),
+        priceReport,
+        // Two people spoke of the same reply: it shows once, with what each said.
+        buildMessageFeedback({
+          agentMessageId: priceReport.agentMessageId,
+          agentSessionId: priceReport.agentSessionId,
+          rating: "positive",
+          content: "",
+          createdAt: daysAgo(2),
+        }),
         buildMessageFeedback({
           rating: "positive",
           content: "",
           agentMessageContent: "You can change plan at any time, from your account page.",
           createdAt: daysAgo(4),
+        }),
+        // A long reply shows its start, and the rest when asked.
+        buildMessageFeedback({
+          content: "Too long: the answer is in the last line.",
+          agentMessageContent: [
+            "Here is how the plans compare.",
+            "- **Starter**: one team, the shared library, support by email.",
+            "- **Pro**: several teams, the library of each team, support in a day.",
+            "- **Enterprise**: single sign-on, a contact of your own, support in an hour.",
+            "A plan changes at the end of the month it is asked in. The seats added in the month are counted from the day they are added.",
+            "A team that goes over its seats is not blocked: the seats over are added to the next invoice.",
+            "To answer your question: yes, the Pro plan covers several teams.",
+          ].join("\n\n"),
+          createdAt: daysAgo(6),
         }),
       ],
     },

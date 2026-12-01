@@ -33,15 +33,93 @@ describe("the feedback on an agent's replies", () => {
 
     expect(await screen.findByRole("heading", { name: "Feedback" })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(routerPathOf(`${agentUrlOf(world)}/f`))
+    // A card per reply: what was said of it first, then the reply.
     const [reported, liked] = screen
       .getAllByRole("listitem")
       .filter((item) => within(item).queryByText(/^Session ID:/))
     expect(reported).toHaveTextContent("The price is the yearly one, not the monthly one.")
     expect(reported).toHaveTextContent("Reported problem")
+    expect(reported).toHaveTextContent("The Pro plan costs 20 per seat, each month.")
     expect(liked).toHaveTextContent("Good answer")
     expect(liked).toHaveTextContent("You can change plan at any time.")
     // A page about the agent is not its playground: it wears no frame of it.
     expect(screen.queryByText("Playground")).not.toBeInTheDocument()
+  })
+
+  it("shows a reply once, with everything people said of it", async () => {
+    const world = buildStudioWorld()
+    const [agent] = world.agents
+    const report = buildMessageFeedback()
+    world.feedbacks[required(agent, "the agent").id] = [
+      report,
+      buildMessageFeedback({
+        agentMessageId: report.agentMessageId,
+        agentSessionId: report.agentSessionId,
+        rating: "positive",
+        content: "",
+      }),
+    ]
+    server.use(...worldHandlers(world))
+    renderApp(`${agentUrlOf(world)}/f`)
+
+    const [card, ...others] = (await screen.findAllByRole("listitem")).filter((item) =>
+      within(item).queryByText(/^Session ID:/),
+    )
+    expect(others).toHaveLength(0)
+    expect(card).toHaveTextContent("Reported problem")
+    expect(card).toHaveTextContent("Good answer")
+    expect(screen.getAllByText("Agent's reply")).toHaveLength(1)
+  })
+
+  it("keeps the reported problems or the good answers, in the URL", async () => {
+    const world = buildStudioWorld()
+    const [agent] = world.agents
+    world.feedbacks[required(agent, "the agent").id] = [
+      buildMessageFeedback(),
+      buildMessageFeedback({ content: "It names the wrong plan." }),
+      buildMessageFeedback({
+        rating: "positive",
+        content: "",
+        agentMessageContent: "You can change plan at any time.",
+      }),
+    ]
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(`${agentUrlOf(world)}/f`)
+    const filter = await screen.findByRole("group", { name: "Feedback to list" })
+
+    // Each choice says how many feedbacks it lists.
+    expect(within(filter).getByRole("button", { name: "All 3" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    )
+    await userEvent.click(within(filter).getByRole("button", { name: "Good answers 1" }))
+
+    expect(screen.getByText("You can change plan at any time.")).toBeInTheDocument()
+    expect(screen.queryByText("It names the wrong plan.")).not.toBeInTheDocument()
+    expect(router.state.location.search).toMatchObject({ rating: "positive" })
+    await userEvent.click(within(filter).getByRole("button", { name: "Reported problems 2" }))
+
+    expect(screen.getByText("It names the wrong plan.")).toBeInTheDocument()
+    expect(screen.queryByText("You can change plan at any time.")).not.toBeInTheDocument()
+  })
+
+  it("shows the start of a long reply, and the rest when asked", async () => {
+    const world = buildStudioWorld()
+    const [agent] = world.agents
+    world.feedbacks[required(agent, "the agent").id] = [
+      buildMessageFeedback({ agentMessageContent: "A line of the reply.\n\n".repeat(12) }),
+    ]
+    server.use(...worldHandlers(world))
+    renderApp(`${agentUrlOf(world)}/f`)
+
+    const more = await screen.findByRole("button", { name: "Show more" })
+    expect(more).toHaveAttribute("aria-expanded", "false")
+    await userEvent.click(more)
+
+    expect(screen.getByRole("button", { name: "Show less" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    )
   })
 
   it("says so when nobody left a feedback yet", async () => {
@@ -50,6 +128,8 @@ describe("the feedback on an agent's replies", () => {
     renderApp(`${agentUrlOf(world)}/f`)
 
     expect(await screen.findByText("No feedback yet")).toBeInTheDocument()
+    // With nothing to list, there is nothing to choose from.
+    expect(screen.queryByRole("group", { name: "Feedback to list" })).not.toBeInTheDocument()
   })
 
   it("saves a reported reply as a test case, starting from the report", async () => {
@@ -89,7 +169,7 @@ describe("the feedback on an agent's replies", () => {
     ]
     server.use(...worldHandlers(world, buildMe({ globalPermissions: [TRACE_READ_PERMISSION] })))
     renderApp(`${agentUrlOf(world)}/f`)
-    await screen.findByText("Reported problem", { exact: false })
+    await screen.findByText("Agent's reply")
 
     await userEvent.keyboard("{Control}")
 

@@ -404,9 +404,19 @@ msgstr "Version de l'agent enregistrée"
 msgid "Agent's answers"
 msgstr "Réponses de l’agent"
 
+#. Heads the reply of the agent a feedback is about
+#: src/features/feedback/components/FeedbackReplyCard.tsx
+msgid "Agent's reply"
+msgstr "Réponse de l'agent"
+
 #: src/features/account/components/TermsPage.tsx
 msgid "AI systems usage policy"
 msgstr "politique d’utilisation des systèmes d’intelligence artificielle"
+
+#. Lists every feedback, whatever it says
+#: src/features/feedback/components/FeedbackRatingFilter.tsx
+msgid "All"
+msgstr "Tous"
 
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 msgid "All changes made since the last saved version are lost. The editor goes back to the last saved version. The version in production does not change."
@@ -1303,6 +1313,10 @@ msgstr "La mise à jour des sous-agents a échoué"
 msgid "Feedback"
 msgstr "Retours utilisateurs"
 
+#: src/features/feedback/components/FeedbackRatingFilter.tsx
+msgid "Feedback to list"
+msgstr "Retours à afficher"
+
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Field name"
 msgstr "Nom du champ"
@@ -1398,11 +1412,15 @@ msgid "Give the agent one file at a time."
 msgstr "Donnez un seul fichier à la fois à l’agent."
 
 #. A feedback that says a reply was good
-#: src/features/feedback/components/FeedbackItem.tsx
+#: src/features/feedback/components/FeedbackRatingBadge.tsx
 #: src/features/test-cases/components/TestCaseJudgeStep.tsx
 #: src/features/test-cases/components/TestCaseReviewStep.tsx
 msgid "Good answer"
 msgstr "Bonne réponse"
+
+#: src/features/feedback/components/FeedbackRatingFilter.tsx
+msgid "Good answers"
+msgstr "Bonnes réponses"
 
 #. The first message of an agent in a conversation
 #: src/features/agent-settings/components/GeneralSettingsFields.tsx
@@ -1673,9 +1691,9 @@ msgstr "Mémoire"
 msgid "Memory ({count})"
 msgstr "Mémoire ({count})"
 
-#: src/features/feedback/components/FeedbackItem.tsx
-msgid "Message ID: {agentMessageId}"
-msgstr "ID du message : {agentMessageId}"
+#: src/features/feedback/components/FeedbackReplyCard.tsx
+msgid "Message ID: <0>{agentMessageId}</0>"
+msgstr "ID du message : <0>{agentMessageId}</0>"
 
 #. A thinking level of a model
 #: src/features/agent-settings/components/ModelOptionsFields.tsx
@@ -2357,9 +2375,13 @@ msgstr "Retirer cet agent de l'invitation"
 msgid "Remove this agent from the invitation?"
 msgstr "Retirer cet agent de l'invitation ?"
 
-#: src/features/feedback/components/FeedbackItem.tsx
+#: src/features/feedback/components/FeedbackRatingBadge.tsx
 msgid "Reported problem"
 msgstr "Problème signalé"
+
+#: src/features/feedback/components/FeedbackRatingFilter.tsx
+msgid "Reported problems"
+msgstr "Problèmes signalés"
 
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Required"
@@ -2616,9 +2638,9 @@ msgstr "Session"
 msgid "Session id"
 msgstr "Identifiant de session"
 
-#: src/features/feedback/components/FeedbackItem.tsx
-msgid "Session ID: {agentSessionId}"
-msgstr "ID de session : {agentSessionId}"
+#: src/features/feedback/components/FeedbackReplyCard.tsx
+msgid "Session ID: <0>{agentSessionId}</0>"
+msgstr "ID de session : <0>{agentSessionId}</0>"
 
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Set field name"
@@ -2677,10 +2699,12 @@ msgid "Should the agent remember this?"
 msgstr "L'agent doit-il retenir ceci ?"
 
 #: src/features/agent-settings/components/McpServerToolItem.tsx
+#: src/features/feedback/components/ReplyExcerpt.tsx
 msgid "Show less"
 msgstr "Afficher moins"
 
 #: src/features/agent-settings/components/McpServerToolItem.tsx
+#: src/features/feedback/components/ReplyExcerpt.tsx
 msgid "Show more"
 msgstr "Afficher plus"
 

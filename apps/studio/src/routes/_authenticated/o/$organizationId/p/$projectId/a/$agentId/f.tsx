@@ -4,7 +4,7 @@ import { PageSkeleton } from "@/components/shared/PageSkeleton"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { useMe } from "@/features/account"
 import { canUpdateAgent } from "@/features/agents"
-import { FeedbackPage, loadAgentFeedback } from "@/features/feedback"
+import { FeedbackPage, feedbackSearchSchema, loadAgentFeedback } from "@/features/feedback"
 
 /**
  * The feedback people left on the replies of an agent, at the path of the Studio of apps/web.
@@ -13,6 +13,7 @@ import { FeedbackPage, loadAgentFeedback } from "@/features/feedback"
  */
 export const Route = createFileRoute("/_authenticated/o/$organizationId/p/$projectId/a/$agentId/f")(
   {
+    validateSearch: feedbackSearchSchema,
     loader: async ({ context, params }) => {
       if (context.agent.type !== "conversation" || !canUpdateAgent(context.agent)) throw notFound()
       await loadAgentFeedback(context.queryClient, params)
@@ -25,6 +26,8 @@ export const Route = createFileRoute("/_authenticated/o/$organizationId/p/$proje
 
 function FeedbackRoute() {
   const { agent, historyAgent } = Route.useRouteContext()
+  const { rating } = Route.useSearch()
+  const navigate = Route.useNavigate()
   const { user } = useMe()
   return (
     <FeedbackPage
@@ -35,6 +38,10 @@ function FeedbackRoute() {
       canReviewConversations={user.conversationReviewAgentIds.includes(agent.id)}
       canViewTraces={user.globalPermissions.includes(TRACE_READ_PERMISSION)}
       projectPermissions={agent.project.permissions}
+      rating={rating}
+      onRatingChange={(next) =>
+        void navigate({ search: (previous) => ({ ...previous, rating: next }), replace: true })
+      }
     />
   )
 }

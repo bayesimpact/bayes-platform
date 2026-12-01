@@ -340,7 +340,11 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
     today once (`periodOf`). `layoutChart` (`chart-layout.ts`) places every mark of a chart in
     pixels, on the width `useElementWidth` measures.
   - `a/$agentId/f` (`features/feedback`): the feedback on the replies of a conversation agent,
-    for its managers.
+    for its managers. A card per reply (`groupFeedbackByReply` in `feedback-list.ts`,
+    `FeedbackReplyCard`): what each person said of it first, with a mark in red for a reported
+    problem and in green for a good answer, then the reply, set back, cut to its start when
+    long (`ReplyExcerpt`), and the ids that find it again. The person keeps all of it, the
+    reported problems or the good answers (`rating` in the URL, `FeedbackRatingFilter`).
   - `a/$agentId/members` (`features/agent-members`): the members and their roles, the roles
     added and the members removed in bulk, the invitations by email and the pending ones, each
     behind its own `agent.member.*` permission (`agentMemberAccessOf`). The search, the roles

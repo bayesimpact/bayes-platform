@@ -5,6 +5,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@bayes-platform/app-ui/components/empty"
+import { RELATIVE_TIME_INTERVAL_IN_MILLISECONDS, useNow } from "@bayes-platform/frontend-lib"
 import type { AgentParamsDto, AgentTypeDto } from "@bayes-platform/studio-contracts"
 import { Trans } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
@@ -13,7 +14,14 @@ import { AgentPageHeader } from "@/components/shared/AgentPageHeader"
 import { PageContainer } from "@/components/shared/PageContainer"
 import { SaveAsTestCase } from "@/features/test-cases"
 import { agentFeedbackQueryOptions } from "../api/queries"
-import { FeedbackItem } from "./FeedbackItem"
+import {
+  countFeedbackByRating,
+  type FeedbackRating,
+  groupFeedbackByReply,
+  keepFeedbackRating,
+} from "../feedback-list"
+import { FeedbackRatingFilter } from "./FeedbackRatingFilter"
+import { FeedbackReplyCard } from "./FeedbackReplyCard"
 
 export type FeedbackPageProps = {
   agent: AgentParamsDto
@@ -27,11 +35,15 @@ export type FeedbackPageProps = {
   canViewTraces: boolean
   /** What the person may do on the agent's project. */
   projectPermissions: string[]
+  /** The feedback the person kept, as the URL holds it: all of it while `undefined`. */
+  rating: FeedbackRating | undefined
+  onRatingChange: (rating: FeedbackRating | undefined) => void
 }
 
 /**
- * The feedback people left on the replies of an agent, as the Studio of apps/web lists it: each
- * reply with what was said of it. A reply can be saved as a test case by a person who may read
+ * The feedback people left on the replies of an agent, with what the Studio of apps/web lists:
+ * a card per reply, with what each person said of it. The person keeps all of it, the reported
+ * problems or the good answers. A reply can be saved as a test case by a person who may read
  * the conversation behind it: their own, or any of the agent's for a safety reviewer.
  */
 export function FeedbackPage({
@@ -42,8 +54,12 @@ export function FeedbackPage({
   canReviewConversations,
   canViewTraces,
   projectPermissions,
+  rating,
+  onRatingChange,
 }: FeedbackPageProps) {
   const { data: feedbacks } = useSuspenseQuery(agentFeedbackQueryOptions(agent))
+  const now = useNow(RELATIVE_TIME_INTERVAL_IN_MILLISECONDS, true)
+  const replies = groupFeedbackByReply(keepFeedbackRating(feedbacks, rating))
   return (
     <PageContainer>
       <AgentPageHeader
@@ -52,7 +68,14 @@ export function FeedbackPage({
         agentName={agentName}
         agentType={agentType}
       />
-      {feedbacks.length === 0 ? (
+      {feedbacks.length > 0 ? (
+        <FeedbackRatingFilter
+          rating={rating}
+          counts={countFeedbackByRating(feedbacks)}
+          onRatingChange={onRatingChange}
+        />
+      ) : null}
+      {replies.length === 0 ? (
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -67,13 +90,14 @@ export function FeedbackPage({
           </EmptyHeader>
         </Empty>
       ) : (
-        <ul className="flex flex-col divide-y-4 divide-muted">
-          {feedbacks.map((feedback) => (
-            <FeedbackItem
-              key={feedback.id}
-              feedback={feedback}
+        <ul className="flex flex-col gap-4">
+          {replies.map((reply) => (
+            <FeedbackReplyCard
+              key={reply.agentMessageId}
+              reply={reply}
+              now={now}
               canViewTraces={canViewTraces}
-              actions={
+              actionsOf={(feedback) =>
                 canReviewConversations || feedback.userId === userId ? (
                   <SaveAsTestCase
                     hasLabel
