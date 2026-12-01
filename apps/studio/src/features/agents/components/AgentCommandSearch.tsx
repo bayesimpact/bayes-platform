@@ -17,18 +17,19 @@ import {
   COMMAND_GROUP_CLASSES,
   commandSectionsOf,
   matchesEveryWord,
-  openedProjectIdOf,
   recentAgentsOf,
   sectionsFromProject,
   tabBeside,
   tabOfDigit,
 } from "../command-center"
+import { RECENT_TAB, useCommandCenterTabs } from "../hooks/use-command-center-tabs"
 import { RECENT_AGENTS_MAX, readRecentAgentIds } from "../recent-agents"
 import { flattenStudioAgents, type StudioAgent, type StudioProjectAgents } from "../studio-agents"
 import { canCreateAgent, type StudioProject } from "../studio-projects"
 import { CommandCenterEmptyWorkspace } from "./CommandCenterEmptyWorkspace"
 import { CommandCenterItem } from "./CommandCenterItem"
 import { CommandCenterKeys } from "./CommandCenterKeys"
+import { CommandCenterOrganizationMenu } from "./CommandCenterOrganizationMenu"
 import { CommandCenterProjectTabs } from "./CommandCenterProjectTabs"
 
 /** One section per type of agent, each named once rather than on every line. */
@@ -36,9 +37,6 @@ const AGENT_TYPE_SECTIONS = {
   conversation: msg`Conversation agents`,
   extraction: msg`Extraction agents`,
 } satisfies Record<AgentTypeDto, MessageDescriptor>
-
-/** The tab of the agents opened last, beside the tabs of the projects, which take their ids. */
-const RECENT_TAB = "recent"
 
 export type AgentCommandSearchProps = {
   groups: StudioProjectAgents[]
@@ -60,10 +58,12 @@ export type AgentCommandSearchProps = {
  * the list opens on, then a tab per project, whose agents the list holds by type, conversation
  * agents first. Tab goes one tab to the right and Shift+Tab to the left, and a digit opens the
  * tab of its rank while the search is empty. A search looks in every project, the shown one
- * first, on the names of the agents, projects and organizations. A person with one project
- * gets no tab: the agents opened
- * last head the list, once there are more agents than these few. The tab of a project with no
- * agent offers to create its first one; a search lists such a project, which opens its page.
+ * first, on the names of the agents, projects and organizations. With several organizations,
+ * the row of the tabs starts with the choice of the one whose projects they are, while a search
+ * and the recent agents span them all. A person with one project gets no tab: the agents
+ * opened last head the list, once there are more agents than these few. The tab of a project
+ * with no agent offers to create its first one; a search lists such a project, which opens its
+ * page.
  */
 export function AgentCommandSearch({
   groups,
@@ -77,27 +77,22 @@ export function AgentCommandSearch({
   const { t, i18n } = useLingui()
   const [search, setSearch] = useState("")
   const searchRef = useRef<HTMLInputElement>(null)
-  const [pickedTab, setPickedTab] = useState<string | undefined>(undefined)
   // Read once as the dialog opens: the agent it opens next joins them for the next time.
   const [recentAgentIds] = useState(readRecentAgentIds)
   const agents = flattenStudioAgents(groups)
   const projects = [...groups.map((group) => group.project), ...emptyProjects]
   const hasSeveralProjects = projects.length > 1
-  const hasSeveralOrganizations =
-    new Set(projects.map((project) => project.organization.id)).size > 1
   const isSearching = search.trim() !== ""
   const isByTab = hasSeveralProjects && !isSearching
   const recentAgents = recentAgentsOf(recentAgentIds, agents, currentAgentId)
-  // The agent on screen alone is no list of recent ones.
-  const hasRecentTab = hasSeveralProjects && recentAgents.length > 1
-  const shownTab =
-    pickedTab ??
-    (hasRecentTab
-      ? RECENT_TAB
-      : openedProjectIdOf(projects, agents, {
-          agentId: currentAgentId,
-          projectId: currentProjectId,
-        }))
+  const { tabs, shownTab, organizations, shownOrganizationId, ...pick } = useCommandCenterTabs({
+    projects,
+    agents,
+    recentAgents,
+    currentAgentId,
+    currentProjectId,
+  })
+  const hasSeveralOrganizations = organizations.length > 1
   const isShowingRecent = isByTab && shownTab === RECENT_TAB
   /** A project as the list names it: with its organization when the person has several. */
   const placeOf = (project: StudioProject) => {
@@ -129,25 +124,8 @@ export function AgentCommandSearch({
       recentAgents.length > 1 &&
       agents.length > RECENT_AGENTS_MAX)
 
-  const tabs = hasSeveralProjects
-    ? [
-        ...(hasRecentTab
-          ? [
-              {
-                id: RECENT_TAB,
-                name: t({ message: "Recent", comment: "The agents the person opened last" }),
-              },
-            ]
-          : []),
-        ...projects.map((project) => ({
-          id: project.id,
-          name: placeOf(project),
-          agentCount: agents.filter((agent) => agent.project.id === project.id).length,
-        })),
-      ]
-    : []
   const showTab = (tab: string) => {
-    setPickedTab(tab)
+    pick.showTab(tab)
     // Back to the search, where the arrows move in the list and a word searches: the person
     // picked a tab to choose in it.
     searchRef.current?.focus()
@@ -177,6 +155,8 @@ export function AgentCommandSearch({
     <Command
       label={t`Search an agent`}
       className="rounded-none! p-0"
+      value={pick.highlighted}
+      onValueChange={pick.setHighlighted}
       onKeyDown={handleKeyDown}
       // A line's value is an id, which a search must not match: only its names do.
       filter={(_value, typed, names = []) => matchesEveryWord(names, typed)}
@@ -197,6 +177,19 @@ export function AgentCommandSearch({
           tabs={tabs}
           shownTab={isSearching ? undefined : shownTab}
           onShow={showTab}
+          start={
+            hasSeveralOrganizations ? (
+              <CommandCenterOrganizationMenu
+                organizations={organizations}
+                shownOrganizationId={shownOrganizationId}
+                focusAfter={searchRef}
+                onShow={(organizationId) => {
+                  pick.showOrganization(organizationId)
+                  setSearch("")
+                }}
+              />
+            ) : null
+          }
         />
       ) : null}
       <CommandList className="max-h-96 p-2">

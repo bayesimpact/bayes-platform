@@ -2067,6 +2067,10 @@ msgstr "Opcjonalne. Określ, kiedy i jak agent ma tworzyć pytania."
 msgid "Orchestration"
 msgstr "Orkiestracja"
 
+#: src/features/agents/components/CommandCenterOrganizationMenu.tsx
+msgid "Organization"
+msgstr "Organizacja"
+
 #: src/features/agent-settings/components/EmbedModeSection.tsx
 msgid "Our chat, in a frame on your site or on a public page. No development."
 msgstr "Nasz czat, w ramce na Twojej witrynie lub na stronie publicznej. Bez programowania."
@@ -2294,6 +2298,7 @@ msgstr "Gotowe"
 #. The agents the person opened last
 #. The agents the person opened last
 #: src/features/agents/components/AgentCommandSearch.tsx
+#: src/features/agents/hooks/use-command-center-tabs.ts
 msgid "Recent"
 msgstr "Ostatnie"
 

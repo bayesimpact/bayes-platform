@@ -2067,6 +2067,10 @@ msgstr "Optional. Tell the agent when and how to write the questions."
 msgid "Orchestration"
 msgstr "Orchestration"
 
+#: src/features/agents/components/CommandCenterOrganizationMenu.tsx
+msgid "Organization"
+msgstr "Organization"
+
 #: src/features/agent-settings/components/EmbedModeSection.tsx
 msgid "Our chat, in a frame on your site or on a public page. No development."
 msgstr "Our chat, in a frame on your site or on a public page. No development."
@@ -2294,6 +2298,7 @@ msgstr "Ready"
 #. The agents the person opened last
 #. The agents the person opened last
 #: src/features/agents/components/AgentCommandSearch.tsx
+#: src/features/agents/hooks/use-command-center-tabs.ts
 msgid "Recent"
 msgstr "Recent"
 

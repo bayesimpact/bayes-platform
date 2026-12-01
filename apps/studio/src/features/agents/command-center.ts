@@ -1,4 +1,8 @@
-import { type AgentTypeDto, agentTypeSchema } from "@bayes-platform/studio-contracts"
+import {
+  type AgentTypeDto,
+  agentTypeSchema,
+  type MyOrganizationOutputDto,
+} from "@bayes-platform/studio-contracts"
 import { withRecentAgent } from "./recent-agents"
 import type { StudioAgent, StudioProjectAgents } from "./studio-agents"
 import type { StudioProject } from "./studio-projects"
@@ -61,6 +65,14 @@ export function recentAgentsOf(
 ): StudioAgent[] {
   const agentIds = currentAgentId ? withRecentAgent(recentAgentIds, currentAgentId) : recentAgentIds
   return agentIds.flatMap((agentId) => agents.find((agent) => agent.id === agentId) ?? [])
+}
+
+/** The organizations of the projects, each once, in the order of the projects. */
+export function organizationsOf(projects: StudioProject[]): MyOrganizationOutputDto[] {
+  const organizations = new Map(
+    projects.map((project) => [project.organization.id, project.organization]),
+  )
+  return [...organizations.values()]
 }
 
 /**

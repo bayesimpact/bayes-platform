@@ -3,6 +3,7 @@ import {
   commandSectionsOf,
   matchesEveryWord,
   openedProjectIdOf,
+  organizationsOf,
   recentAgentsOf,
   sectionsFromProject,
   tabBeside,
@@ -101,6 +102,16 @@ describe("the keys of the tabs", () => {
     expect(tabOfDigit(tabs, "4")).toBeUndefined()
     expect(tabOfDigit(tabs, "0")).toBeUndefined()
     expect(tabOfDigit(tabs, "a")).toBeUndefined()
+  })
+})
+
+describe("organizationsOf", () => {
+  it("lists each organization of the projects once, in the order of the projects", () => {
+    const operations = { id: crypto.randomUUID(), name: "Operations" }
+    const billing = { ...project("Billing"), organization: operations }
+
+    expect(organizationsOf([onboarding, billing, pricing])).toEqual([organization, operations])
+    expect(organizationsOf([])).toEqual([])
   })
 })
 

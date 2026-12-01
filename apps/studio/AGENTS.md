@@ -375,7 +375,15 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   search, with its number of agents, and the list holds the agents of one project at a time, by
   type (`AgentCommandSearch`, `CommandCenterProjectTabs`, on the pure functions of
   `command-center.ts`). The tabs go on as many lines as they need, and scroll sideways on a
-  phone. A person with one project gets no tab. A search looks in every project, the shown one
+  phone. A person with one project gets no tab. With several organizations, the row of the
+  tabs starts with the choice of the organization whose projects they are
+  (`CommandCenterOrganizationMenu`, `useCommandCenterTabs`), the one of the agent on screen
+  first; the recent agents and a search span them all. The keys stay in the search: the
+  arrows move in the list, Tab and Shift+Tab go to the next and the previous tab, and a digit
+  opens the tab of its rank while the search is empty. A tab or an organization just picked
+  gives the focus back to the search and the keys to the first line of the list. The foot
+  names these keys (`CommandCenterKeys`), each on the background of the page, since the grey
+  of a key does not show on the grey of the foot. A search looks in every project, the shown one
   first, on the names of the agents, projects and organizations. Before any search, the list
   opens on the agents the person opened last, the one on screen first: the device remembers
   five (`recent-agents.ts`, in `localStorage`, which also gives the agent the home opens). A

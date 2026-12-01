@@ -8,6 +8,7 @@ import {
 } from "@bayes-platform/app-ui/components/dropdown-menu"
 import { cn } from "cn"
 import { ChevronDownIcon } from "lucide-react"
+import type { RefObject } from "react"
 
 export type ChoiceMenuProps<TValue extends string> = {
   /** What the choice sets, which names the button for screen readers with its current value. */
@@ -19,6 +20,8 @@ export type ChoiceMenuProps<TValue extends string> = {
   placeholder?: string
   /** Classes of the button, such as its width. */
   className?: string
+  /** Where the focus goes once the menu closes: its button, unless told otherwise. */
+  finalFocus?: RefObject<HTMLElement | null>
   onChange: (value: TValue) => void
 }
 
@@ -30,6 +33,7 @@ export function ChoiceMenu<TValue extends string>({
   isDisabled = false,
   placeholder,
   className,
+  finalFocus,
   onChange,
 }: ChoiceMenuProps<TValue>) {
   const current = options.find((option) => option.value === value)?.label ?? placeholder ?? value
@@ -47,10 +51,10 @@ export function ChoiceMenu<TValue extends string>({
           />
         }
       >
-        {current}
+        <span className="truncate">{current}</span>
         <ChevronDownIcon aria-hidden className="text-muted-foreground" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
+      <DropdownMenuContent align="start" finalFocus={finalFocus}>
         <DropdownMenuRadioGroup
           value={value}
           onValueChange={(next) => {
