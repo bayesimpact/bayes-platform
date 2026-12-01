@@ -20,6 +20,8 @@ export type AgentSettingsPanelProps = {
   projectPermissions: string[]
   /** The other agents of the project, which the agent can call. */
   otherAgents: SubAgentCandidate[]
+  /** Opens the history of the agent's versions, on a revision when one is given. */
+  onShowVersions: (revision?: number) => void
 }
 
 /**
@@ -34,6 +36,7 @@ export function AgentSettingsPanel({
   featureFlags,
   projectPermissions,
   otherAgents,
+  onShowVersions,
 }: AgentSettingsPanelProps) {
   const panel = useAgentSettingsPanel()
   // useQuery: the panel shows beside a page that must not wait for it, with its own skeleton and
@@ -68,6 +71,8 @@ export function AgentSettingsPanel({
       version={edited}
       // The versions come draft first, then the saved ones, newest first.
       savedVersion={versions.data?.find((version) => !version.isDraft)}
+      productionVersion={versions.data?.find((version) => version.isProduction)}
+      onShowVersions={onShowVersions}
       canEdit={canEdit}
       featureFlags={featureFlags}
       projectPermissions={projectPermissions}

@@ -173,10 +173,12 @@ describe("the settings of an agent, beside its playground", () => {
     expect(
       await within(panel).findByText("Temperature must be between 0.0 and 2.0"),
     ).toBeInTheDocument()
-    expect(within(panel).getByRole("status")).toHaveTextContent("This change could not be saved")
+    expect(within(panel).getByRole("status")).toHaveTextContent("Unsaved changes")
+    // Nothing reached the API: there is no save to try again.
+    expect(within(panel).queryByRole("button", { name: "Retry" })).not.toBeInTheDocument()
   })
 
-  it("say that a change is not saved when the API refuses it, and try again on a new change", async () => {
+  it("say why the API refuses a change, and try again on a new change", async () => {
     const world = buildStudioWorld()
     server.use(
       mockRoute(StudioAgentSettingsRoutes.updateDraft, () => apiError(500), { once: true }),
@@ -188,12 +190,11 @@ describe("the settings of an agent, beside its playground", () => {
     const instructions = await within(panel).findByRole("textbox", { name: "Instructions" })
     await userEvent.type(instructions, " One.")
     await waitFor(
-      () =>
-        expect(within(panel).getByRole("status")).toHaveTextContent(
-          "This change could not be saved",
-        ),
+      () => expect(within(panel).getByRole("status")).toHaveTextContent("Unsaved changes"),
       AFTER_AUTOSAVE,
     )
+    // Why the save failed, as the API says it, above the fields.
+    expect(within(panel).getByRole("alert")).toHaveTextContent("This change could not be saved")
     await userEvent.type(instructions, " Two.")
 
     await waitFor(
@@ -201,6 +202,41 @@ describe("the settings of an agent, beside its playground", () => {
       AFTER_AUTOSAVE,
     )
     expect(world.settingsUpdates).toHaveLength(1)
+  })
+
+  it("try a refused save again when the person asks", async () => {
+    const world = buildStudioWorld()
+    server.use(
+      mockRoute(StudioAgentSettingsRoutes.updateDraft, () => apiError(500), { once: true }),
+      ...worldHandlers(world),
+    )
+    renderApp(agentUrlOf(world))
+    const panel = await openSettings()
+
+    await userEvent.type(
+      await within(panel).findByRole("textbox", { name: "Instructions" }),
+      " One.",
+    )
+    await userEvent.click(
+      await within(panel).findByRole("button", { name: "Retry" }, AFTER_AUTOSAVE),
+    )
+
+    await waitFor(
+      () => expect(within(panel).getByRole("status")).toHaveTextContent("Draft saved"),
+      AFTER_AUTOSAVE,
+    )
+    expect(world.settingsUpdates).toHaveLength(1)
+  })
+
+  it("name the version in production at the foot, and open the history of the versions", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+    const panel = await openSettings()
+
+    await userEvent.click(await within(panel).findByRole("button", { name: /In production v2/ }))
+
+    expect(await screen.findByRole("dialog", { name: "Version history" })).toBeInTheDocument()
   })
 
   it("edit the default of each variable the instructions declare", async () => {

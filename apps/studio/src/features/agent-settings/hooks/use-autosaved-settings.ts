@@ -41,11 +41,12 @@ export function useAutosavedSettings(
   // What the draft holds: the form is compared with it, never with its own dirty state, which a
   // save does not reset.
   const [saved, setSaved] = useState(initialValues)
-  // The values a save just failed on: they wait for a change before another try.
-  const [failedValues, setFailedValues] = useState<string | null>(null)
+  // The values a save just failed on, with why when the failure says: they wait for a change,
+  // or for the person to try again.
+  const [failure, setFailure] = useState<{ values: string; reason?: string } | null>(null)
   const current = JSON.stringify(useWatch({ control: form.control }))
   const isChanged = current !== JSON.stringify(saved)
-  const hasFailed = current === failedValues
+  const hasFailed = current === failure?.values
   // The values a save waits for, or `null` while none does: each new change starts the pause again.
   const waitingValues = canEdit && isChanged && !hasFailed && !update.isPending ? current : null
 
@@ -55,7 +56,11 @@ export function useAutosavedSettings(
       if (Object.keys(changes).length === 0) return setSaved(values)
       update.mutate(changes, {
         onSuccess: () => setSaved(values),
-        onError: () => setFailedValues(JSON.stringify(values)),
+        onError: (error) =>
+          setFailure({
+            values: JSON.stringify(values),
+            reason: error instanceof Error && error.message.trim() ? error.message : undefined,
+          }),
       })
     })()
   })
@@ -72,5 +77,12 @@ export function useAutosavedSettings(
     : hasFailed || !form.formState.isValid
       ? "unsaved"
       : "saving"
-  return { form, state }
+  return {
+    form,
+    state,
+    /** Why the API refused the last save, when it said: shown above the fields it concerns. */
+    refusal: hasFailed ? failure?.reason : undefined,
+    /** Tries the failed save again, after the usual pause: `undefined` when no save failed. */
+    retry: hasFailed ? () => setFailure(null) : undefined,
+  }
 }

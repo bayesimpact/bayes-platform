@@ -160,6 +160,22 @@ describe("the model of an agent, in its settings", () => {
     )
   })
 
+  it("warns above the page that the agent's model was retired, with the model to move to", async () => {
+    const world = buildStudioWorld()
+    for (const versions of Object.values(world.agentVersions)) {
+      for (const version of versions) version.model = "model-retired"
+    }
+    await openModelTab(world)
+
+    const warning = await screen.findByText(/^ACTION REQUIRED: model-retired was retired on/)
+    expect(warning).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        "Runs on model-retired now fail. Update this agent to model-small and re-test it.",
+      ),
+    ).toBeInTheDocument()
+  })
+
   it("says so when the models cannot load", async () => {
     const world = buildStudioWorld()
     const panel = await openModelTab(

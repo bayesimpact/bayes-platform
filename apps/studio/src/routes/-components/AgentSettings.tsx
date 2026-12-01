@@ -1,5 +1,6 @@
 import type { AgentParamsDto } from "@bayes-platform/studio-contracts"
 import { AgentSettingsPanel } from "@/features/agent-settings"
+import { useVersionHistory } from "@/features/agent-versions"
 import { canUpdateAgent, type StudioAgent, useStudioWorkspace } from "@/features/agents"
 
 export type AgentSettingsProps = {
@@ -14,6 +15,7 @@ export type AgentSettingsProps = {
  */
 export function AgentSettings({ agent, agentParams }: AgentSettingsProps) {
   const { groups } = useStudioWorkspace()
+  const versionHistory = useVersionHistory()
   const otherAgents = groups
     .flatMap((group) => group.agents)
     .filter(
@@ -36,6 +38,7 @@ export function AgentSettings({ agent, agentParams }: AgentSettingsProps) {
       featureFlags={agent.project.featureFlags}
       projectPermissions={agent.project.permissions}
       otherAgents={otherAgents}
+      onShowVersions={versionHistory.show}
     />
   )
 }

@@ -15,6 +15,7 @@ import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
+import { TriangleAlertIcon } from "lucide-react"
 import { useState } from "react"
 import { mcpServersQueryOptions, sessionCategoriesQueryOptions } from "../api/queries"
 import { useAutosavedSettings } from "../hooks/use-autosaved-settings"
@@ -28,7 +29,7 @@ import { GeneralSettingsFields } from "./GeneralSettingsFields"
 import { McpServersSettings } from "./McpServersSettings"
 import { ModelSettingsFields } from "./ModelSettingsFields"
 import { OutputSettingsFields } from "./OutputSettingsFields"
-import { SaveStatus } from "./SaveStatus"
+import { SettingsPanelFooter } from "./SettingsPanelFooter"
 import { SettingsTabsNav } from "./SettingsTabsNav"
 import { SourcesSettingsFields } from "./SourcesSettingsFields"
 import { SubAgentsSettings } from "./SubAgentsSettings"
@@ -42,6 +43,10 @@ export type AgentSettingsFormProps = {
   version: AgentVersionOutputDto
   /** The newest saved version, which the draft started from: `undefined` for an agent never saved. */
   savedVersion: AgentVersionOutputDto | undefined
+  /** The version in production, or `undefined` for an agent never saved. */
+  productionVersion: AgentVersionOutputDto | undefined
+  /** Opens the history of the agent's versions, on a revision when one is given. */
+  onShowVersions: (revision?: number) => void
   canEdit: boolean
   /** The feature flags of the agent's project, which open some tabs and some settings. */
   featureFlags: string[]
@@ -88,6 +93,8 @@ export function AgentSettingsForm({
   agentName,
   version,
   savedVersion,
+  productionVersion,
+  onShowVersions,
   canEdit,
   featureFlags,
   projectPermissions,
@@ -97,7 +104,7 @@ export function AgentSettingsForm({
   const { i18n } = useLingui()
   // What the panel opened with: the form starts from it, and it never follows a later read.
   const [openedWith] = useState(() => formValuesOf(version))
-  const { form, state } = useAutosavedSettings(agent, openedWith, canEdit)
+  const { form, state, refusal, retry } = useAutosavedSettings(agent, openedWith, canEdit)
   const has = (flag: string) => featureFlags.includes(flag)
   // useQuery: optional lists that open a tab once they hold something, beside a panel that
   // does not wait for them.
@@ -195,7 +202,15 @@ export function AgentSettingsForm({
         )
       }
       onClose={onClose}
-      footer={canEdit ? <SaveStatus state={state} version={version} /> : null}
+      footer={
+        <SettingsPanelFooter
+          state={canEdit ? state : null}
+          version={version}
+          production={productionVersion}
+          onRetry={retry}
+          onShowVersions={onShowVersions}
+        />
+      }
     >
       <Tabs
         value={shownTab}
@@ -207,6 +222,23 @@ export function AgentSettingsForm({
         <SettingsTabsNav
           tabs={tabs.map((tab) => ({ value: tab, label: i18n._(TAB_LABELS[tab]) }))}
         />
+        <div className="flex flex-col gap-3 pt-4 empty:hidden">
+          {/* Why the API refused the save, right above the fields it concerns. */}
+          {state === "unsaved" && refusal ? (
+            <div
+              role="alert"
+              className="flex items-start gap-3 rounded-lg border border-destructive/30 px-4 py-3 text-sm text-destructive"
+            >
+              <TriangleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+              <div className="flex flex-col gap-1">
+                <p className="font-medium">
+                  <Trans>This change could not be saved</Trans>
+                </p>
+                <p className="break-words">{refusal}</p>
+              </div>
+            </div>
+          ) : null}
+        </div>
         {tabs.map((tab) => (
           <TabsContent key={tab} value={tab} className="pt-4">
             {contents[tab]()}

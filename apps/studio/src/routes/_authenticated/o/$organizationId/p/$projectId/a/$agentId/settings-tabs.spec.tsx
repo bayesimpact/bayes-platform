@@ -1,3 +1,4 @@
+import { DOCUMENT_UPDATE_PERMISSION } from "@bayes-platform/studio-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
@@ -132,7 +133,116 @@ describe("the Model tab", () => {
   })
 })
 
+describe("the embedding models of the project, in the Model tab", () => {
+  it("enables a model of the platform, which starts the embedding of the documents", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("Model")
+
+    await userEvent.click(await within(panel).findByRole("button", { name: "Manage models" }))
+    const [enable] = await screen.findAllByRole("button", { name: "Enable" })
+    await userEvent.click(required(enable, "the button of the first model"))
+
+    expect(
+      await screen.findByText(
+        "Embedding model gemini-embedding-001 enabled, re-embedding documents",
+      ),
+    ).toBeInTheDocument()
+    expect(world.embeddingModels.at(-1)).toMatchObject({
+      modelName: "gemini-embedding-001",
+      status: "pending",
+    })
+    // The model shows that it waits, in place of the button.
+    expect(await screen.findByText("Pending")).toBeInTheDocument()
+  })
+
+  it("is not offered to a person who may not change the project's documents", async () => {
+    const world = buildAgentSettingsWorld()
+    for (const project of world.projects) {
+      project.permissions = project.permissions.filter(
+        (permission) => permission !== DOCUMENT_UPDATE_PERMISSION,
+      )
+    }
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+    const panel = await openSettingsTab("Model")
+
+    await within(panel).findByRole("button", { name: "Embedding model: embedding-small" })
+    expect(within(panel).queryByRole("button", { name: "Manage models" })).not.toBeInTheDocument()
+  })
+
+  it("opens the tab of the documents searched, and comes back from it", async () => {
+    renderSettingsWorld()
+    const panel = await openSettingsTab("Model")
+
+    await userEvent.click(
+      await within(panel).findByRole("button", { name: "Choose the documents searched" }),
+    )
+    await userEvent.click(
+      await within(panel).findByRole("button", { name: "Embedding model: embedding-small" }),
+    )
+
+    expect(await within(panel).findByRole("button", { name: "Manage models" })).toBeInTheDocument()
+  })
+})
+
+describe("the advanced mode of the instructions", () => {
+  it("compares the draft with the last saved version", async () => {
+    renderSettingsWorld()
+    const panel = await openSettingsTab("General")
+
+    await userEvent.click(await within(panel).findByRole("switch", { name: "Advanced mode" }))
+
+    expect(
+      await within(panel).findByText(
+        "You compare the draft with v1, the last saved version. Your changes go to the draft.",
+      ),
+    ).toBeInTheDocument()
+    // The diff takes the place of the field.
+    expect(within(panel).queryByRole("textbox", { name: "Instructions" })).not.toBeInTheDocument()
+  })
+
+  it("is not offered for an agent never saved, which has nothing to compare with", async () => {
+    const world = buildAgentSettingsWorld()
+    for (const [agentId, versions] of Object.entries(world.agentVersions)) {
+      world.agentVersions[agentId] = versions.filter((version) => version.isDraft)
+    }
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+    const panel = await openSettingsTab("General")
+
+    await within(panel).findByRole("textbox", { name: "Instructions" })
+    expect(within(panel).queryByRole("switch", { name: "Advanced mode" })).not.toBeInTheDocument()
+  })
+})
+
 describe("the Sources tab", () => {
+  it("creates a tag from the list of tags, and adds it to the search", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("Sources")
+
+    await userEvent.click(
+      await within(panel).findByRole("button", {
+        name: "Answer source: Search across all documents",
+      }),
+    )
+    await userEvent.click(
+      await screen.findByRole("menuitemradio", { name: "Search by document tags" }),
+    )
+    await userEvent.click(await within(panel).findByRole("button", { name: "Add tag" }))
+    await userEvent.type(await screen.findByPlaceholderText("Search tags..."), "Legal")
+    await userEvent.click(await screen.findByRole("option", { name: "Add" }))
+
+    expect(await within(panel).findByRole("button", { name: "Remove Legal" })).toBeInTheDocument()
+    const legal = required(
+      world.documentTags.find((tag) => tag.name === "Legal"),
+      "the new tag",
+    )
+    await waitFor(
+      () => expect(world.settingsUpdates.at(-1)).toMatchObject({ tagsToAdd: [legal.id] }),
+      AFTER_AUTOSAVE,
+    )
+  })
+
   it("saves the tags to search once one is ticked, with those that join", async () => {
     const world = renderSettingsWorld()
     const panel = await openSettingsTab("Sources")

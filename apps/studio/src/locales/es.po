@@ -87,6 +87,14 @@ msgstr "Aceptar la invitación a {name}"
 msgid "Account already exists"
 msgstr "La cuenta ya existe"
 
+#: src/features/agent-settings/components/DeprecatedModelBanner.tsx
+msgid "ACTION REQUIRED: {model} is being retired on {date}"
+msgstr "ACCIÓN NECESARIA: {model} se retirará el {date}"
+
+#: src/features/agent-settings/components/DeprecatedModelBanner.tsx
+msgid "ACTION REQUIRED: {model} was retired on {date}"
+msgstr "ACCIÓN NECESARIA: {model} se retiró el {date}"
+
 #: src/components/shared/HeaderActionsMenu.tsx
 msgid "Actions of the page"
 msgstr "Acciones de la página"
@@ -686,6 +694,7 @@ msgstr "Inicio"
 msgid "If it keeps happening, contact your administrator with the message below."
 msgstr "Si sigue ocurriendo, póngase en contacto con su administrador e indíquele el mensaje de abajo."
 
+#: src/features/agent-settings/components/ProductionVersionButton.tsx
 #: src/features/agent-versions/components/VersionStatusBadge.tsx
 msgid "In production"
 msgstr "En producción"
@@ -764,6 +773,10 @@ msgstr "Hace que {agentName} esté disponible fuera de la plataforma: el widget,
 #: src/features/agent-settings/components/EmbeddingModelManager.tsx
 msgid "Manage models"
 msgstr "Gestionar modelos"
+
+#: src/features/agent-settings/components/SettingsPanelFooter.tsx
+msgid "Manage versions"
+msgstr "Gestionar versiones"
 
 #. The highest value a number field takes
 #: src/features/agent-settings/components/SchemaRangeEditor.tsx
@@ -931,6 +944,10 @@ msgstr "Sin comprobar"
 msgid "Not enabled"
 msgstr "No activado"
 
+#: src/features/agent-settings/components/ProductionVersionButton.tsx
+msgid "Not in production"
+msgstr "Sin producción"
+
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "Not offered to the orchestrator until it is published."
 msgstr "No se ofrece al orquestador hasta que se publique."
@@ -967,6 +984,10 @@ msgstr "Solo los responsables de este agente pueden cambiar sus ajustes."
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Open the verification email your identity provider sent you, and check your spam folder. Click the link it contains, then try again."
 msgstr "Abra el correo de verificación que le envió su proveedor de identidad y revise también la carpeta de spam. Haga clic en el enlace que contiene y luego inténtelo de nuevo."
+
+#: src/features/agent-settings/components/ProductionVersionButton.tsx
+msgid "Open the version history to change the version in production"
+msgstr "Abrir el historial de versiones para cambiar la versión en producción"
 
 #. A field the person may leave blank
 #. A field the person may leave blank
@@ -1201,6 +1222,7 @@ msgid "Retires on {date}"
 msgstr "Se retira el {date}"
 
 #: src/features/agent-settings/components/EmbeddingModelRow.tsx
+#: src/features/agent-settings/components/SaveStatus.tsx
 msgid "Retry"
 msgstr "Reintentar"
 
@@ -1222,11 +1244,19 @@ msgstr "revisor"
 msgid "Route specialized requests to {name}."
 msgstr "Derivar las solicitudes especializadas a {name}."
 
+#: src/features/agent-settings/components/DeprecatedModelBanner.tsx
+msgid "Runs on {model} now fail. Update this agent to {replacement} and re-test it."
+msgstr "Las ejecuciones con {model} ahora fallan. Actualice este agente a {replacement} y vuelva a probarlo."
+
 #. Saves settings that apply at once, outside the draft
 #. Saves settings that apply at once, outside the draft
 #: src/features/agent-settings/components/LiveSettingsSection.tsx
 msgid "Save"
 msgstr "Guardar"
+
+#: src/features/agent-settings/components/ProductionVersionButton.tsx
+msgid "Save a version to make this agent available in the app, the embed and the public API."
+msgstr "Guarde una versión para que este agente esté disponible en la aplicación, la integración y la API pública."
 
 #: src/features/agent-settings/components/ToolsSettingsFields.tsx
 msgid "Save automatically"
@@ -1622,7 +1652,7 @@ msgstr "Este agente tiene una sola versión de configuración, así que aún no 
 msgid "This agent talks to the user directly until its part is done, then hands the conversation back."
 msgstr "Este agente habla directamente con el usuario hasta terminar su parte y luego devuelve la conversación."
 
-#: src/features/agent-settings/components/SaveStatus.tsx
+#: src/features/agent-settings/components/AgentSettingsForm.tsx
 msgid "This change could not be saved"
 msgstr "No se pudo guardar este cambio"
 
@@ -1748,9 +1778,17 @@ msgstr "Biblioteca desconocida"
 msgid "Unknown Tag"
 msgstr "Etiqueta desconocida"
 
+#: src/features/agent-settings/components/SaveStatus.tsx
+msgid "Unsaved changes"
+msgstr "Cambios sin guardar"
+
 #: src/features/history/history-entries.ts
 msgid "Untitled document"
 msgstr "Documento sin título"
+
+#: src/features/agent-settings/components/DeprecatedModelBanner.tsx
+msgid "Update this agent to {replacement} and re-test it before that date. After it, runs on {model} will start failing."
+msgstr "Actualice este agente a {replacement} y vuelva a probarlo antes de esa fecha. Después, las ejecuciones con {model} empezarán a fallar."
 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "URL of the logo image shown in the chat header."

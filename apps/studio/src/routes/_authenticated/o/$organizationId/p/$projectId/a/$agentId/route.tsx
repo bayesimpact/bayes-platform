@@ -4,7 +4,7 @@ import { AppShell } from "@/components/shared/AppShell"
 import { AppShellSkeleton } from "@/components/shared/AppShellSkeleton"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { SidebarClosedOnly } from "@/components/shared/SidebarClosedOnly"
-import { AgentSettingsPanelProvider } from "@/features/agent-settings"
+import { AgentSettingsPanelProvider, DeprecatedModelBanner } from "@/features/agent-settings"
 import { VersionHistoryProvider } from "@/features/agent-versions"
 import {
   AgentSidebarHeader,
@@ -72,6 +72,10 @@ function AgentLayout() {
           canManage={canUpdateAgent(agent)}
         >
           <PlaygroundBackdrop agent={historyAgent}>
+            {/* Above every page of the agent, under the playground's tag: it cannot be dismissed. */}
+            <div className="px-6 pt-10 empty:hidden">
+              <DeprecatedModelBanner agent={historyAgent} />
+            </div>
             <Outlet />
           </PlaygroundBackdrop>
         </VersionHistoryProvider>

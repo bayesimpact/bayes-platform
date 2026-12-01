@@ -22,6 +22,7 @@ import {
   AGENT_MCP_FEATURE_FLAG,
   AGENT_MEMORY_FEATURE_FLAG,
   AGENT_ORCHESTRATION_FEATURE_FLAG,
+  DOCUMENT_UPDATE_PERMISSION,
   EMBEDDING_MODELS_FEATURE_FLAG,
   PRIORITY_CALLS_FEATURE_FLAG,
   PROJECT_READ_PERMISSION,
@@ -212,6 +213,7 @@ export function buildPromptVariablesWorld(): StudioWorld {
 export function buildAgentSettingsWorld(): StudioWorld {
   const organization = buildMyOrganization()
   const project = buildMyProject(organization, {
+    permissions: [PROJECT_READ_PERMISSION, STUDIO_UI_READ_PERMISSION, DOCUMENT_UPDATE_PERMISSION],
     featureFlags: [
       PROMPT_VARIABLES_FEATURE_FLAG,
       PRIORITY_CALLS_FEATURE_FLAG,
