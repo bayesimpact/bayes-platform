@@ -275,7 +275,7 @@ one differs from the list, the list wins.
 **The shared sandbox of MCP Apps.** `packages/mcp-app-host` (`@bayes-platform/mcp-app-host`) runs an MCP
 App in its sandbox: the page of the outer frame, the transport between the frames, the handshake,
 the Content Security Policy built from the domains an app declares, and the checks on the links
-and messages an app asks for. `apps/web`, `apps/web-embed` and the
+and messages an app asks for. `apps/web`, `apps/agent-widget` and the
 Desk all import it. It is the security boundary between an MCP server's HTML and the person's
 session, so it has one implementation: its three copies had already drifted (one checked
 the messages it received, two did not), and a fix made in one copy left the two others
@@ -300,7 +300,7 @@ written through `srcdoc` has an opaque origin that only a random id can stand fo
   apps of one server share an origin, which no other server has. The package computes it, so the
   three apps cannot disagree.
 * Each app reads the origin's template in its own configuration (`mcpAppSandboxOrigin` for
-  `apps/web` and the Desk, `VITE_MCP_APP_SANDBOX_ORIGIN` for `apps/web-embed`) and passes it to
+  `apps/web` and the Desk, `VITE_MCP_APP_SANDBOX_ORIGIN` for `apps/agent-widget`) and passes it to
   the package. The build of `apps/web` publishes the page of the outer frame at
   `/mcp-app-sandbox.html`, from the package's `sandbox-page` export, and the install lets the
   sandbox origin reach that one path.
@@ -1240,14 +1240,14 @@ part of it invalidates.
   apps and nothing to register in each install, but the Desk would move with the code and the
   releases of `apps/web`.
 * **A sandbox of MCP Apps in each app.** It was the first state: the Desk, `apps/web` and
-  `apps/web-embed` each had their copy. It kept the Desk free of any shared code, but a security
+  `apps/agent-widget` each had their copy. It kept the Desk free of any shared code, but a security
   boundary in three copies is three boundaries to review and to fix.
 * **Desk contracts as a folder of `packages/api-contracts`.** One build less, but the Desk would
   import a package shared with Studio, with its TypeScript 5.5 build and the enums of its shared
   files.
 * **Radix, as in `packages/ui`.** shadcn still supports it, but its new projects, its docs and its
   new components start from Base UI, and the Desk has no Radix code to stay compatible with.
-* **A host of its own, as `apps/web-embed` has.** It needs a CORS origin, a new image, Helm
+* **A host of its own, as `apps/agent-widget` has.** It needs a CORS origin, a new image, Helm
   component and ingress, and links from Studio to another host.
 * **A GET reply stream after a POST that creates the message.** Nest would see the client leave
   with no extra code, but the generation service would have to hold a pending message between the

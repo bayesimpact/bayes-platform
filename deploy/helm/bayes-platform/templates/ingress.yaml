@@ -51,14 +51,14 @@ urls.webEmbed may name a host this cluster does not own.
 */}}
 {{- $embedHost := include "bayes-platform.host" .Values.urls.webEmbed }}
 {{- if and .Values.api.enabled (include "bayes-platform.agentWidgetEnabled" .) .Values.urls.webEmbed (ne $embedHost $webHost) (ne $embedHost $apiHost) }}
-  {{- $rules = append $rules (dict "name" (printf "%s-web-embed" $apiService) "component" "api" "host" $embedHost "paths" (list "/") "service" $apiService "port" .Values.api.port "annotations" dict) }}
+  {{- $rules = append $rules (dict "name" (printf "%s-agent-widget" $apiService) "component" "api" "host" $embedHost "paths" (list "/") "service" $apiService "port" .Values.api.port "annotations" dict) }}
   {{- /* The widget's other addresses (agentWidget.extraUrls): one Ingress each, to the API too. */}}
   {{- $widgetHosts := list $embedHost }}
   {{- range $index, $extraUrl := .Values.agentWidget.extraUrls }}
     {{- $extraHost := include "bayes-platform.host" $extraUrl }}
     {{- if and (ne $extraHost $webHost) (ne $extraHost $apiHost) (not (has $extraHost $widgetHosts)) }}
       {{- $widgetHosts = append $widgetHosts $extraHost }}
-      {{- $rules = append $rules (dict "name" (printf "%s-web-embed-%d" $apiService (add1 $index)) "component" "api" "host" $extraHost "paths" (list "/") "service" $apiService "port" $root.Values.api.port "annotations" dict) }}
+      {{- $rules = append $rules (dict "name" (printf "%s-agent-widget-%d" $apiService (add1 $index)) "component" "api" "host" $extraHost "paths" (list "/") "service" $apiService "port" $root.Values.api.port "annotations" dict) }}
     {{- end }}
   {{- end }}
 {{- end }}

@@ -68,7 +68,7 @@ describe("getAgentWidgetAppSettings", () => {
   it("reads the host of the widget and its browser configuration", () => {
     const settings = getAgentWidgetAppSettings({
       ...env,
-      WEB_EMBED_API_URL: "https://api.platform.test/",
+      AGENT_WIDGET_API_URL: "https://api.platform.test/",
       WEB_MCP_APP_SANDBOX_ORIGIN: "https://{label}.usercontent.test",
     })
     expect(settings?.hostnames).toEqual([EMBED_HOST])
@@ -228,7 +228,7 @@ describe("registerAgentWidgetApp", () => {
         AGENT_WIDGET_APP_DIST_DIR: buildEmbedDist(),
         WEB_AGENT_EMBED_URL: `https://${EMBED_HOST}`,
         WEB_AGENT_EMBED_EXTRA_URLS: `https://${FORMER_EMBED_HOST}`,
-        WEB_EMBED_API_URL: "https://api.platform.test",
+        AGENT_WIDGET_API_URL: "https://api.platform.test",
       }),
       async (embedToken) => configs.get(embedToken) ?? null,
     )

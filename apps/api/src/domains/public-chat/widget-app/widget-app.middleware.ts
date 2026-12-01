@@ -12,11 +12,11 @@ import { getAgentWidgetAppUrls } from "./widget-app-urls"
 const logger = new Logger("AgentWidgetApp")
 
 /**
- * The chat widget (apps/web-embed) served by the API on a host of its own, from the
+ * The chat widget (apps/agent-widget) served by the API on a host of its own, from the
  * `app-runtime` image: the launcher script partner pages load, the page the launcher puts in a
  * frame (also the public page, opened as a tab), and their assets.
  *
- * Enabled when AGENT_WIDGET_APP_DIST_DIR points to a built `apps/web-embed/dist` folder that also holds
+ * Enabled when AGENT_WIDGET_APP_DIST_DIR points to a built `apps/agent-widget/dist` folder that also holds
  * `launcher.js`, and WEB_AGENT_EMBED_URL names the widget's host. That host must not be the
  * Studio's (APP_PUBLIC_URL, or the first entry of FRONTEND_URL): a browser then keeps the two
  * apart, so a flaw in the widget cannot reach a Studio session. The hosts of
@@ -30,7 +30,7 @@ export type AgentWidgetAppSettings = {
    * host of WEB_AGENT_EMBED_URL, the others those of WEB_AGENT_EMBED_EXTRA_URLS.
    */
   hostnames: string[]
-  /** What the widget page reads as `window.__CONFIG__` (apps/web-embed/src/api/api-base.ts). */
+  /** What the widget page reads as `window.__CONFIG__` (apps/agent-widget/src/api/api-base.ts). */
   runtimeConfig: Record<string, string>
 }
 
@@ -70,7 +70,7 @@ export function getAgentWidgetAppSettings(
   ]
   const runtimeConfig: Record<string, string> = {}
   // The origin of the public API, which the widget calls from the visitor's browser.
-  const apiUrl = (env.WEB_EMBED_API_URL ?? env.API_PUBLIC_URL)?.trim().replace(/\/+$/, "")
+  const apiUrl = (env.AGENT_WIDGET_API_URL ?? env.API_PUBLIC_URL)?.trim().replace(/\/+$/, "")
   if (apiUrl) runtimeConfig.apiUrl = apiUrl
   const sandboxOrigin = env.WEB_MCP_APP_SANDBOX_ORIGIN?.trim()
   if (sandboxOrigin) runtimeConfig.mcpAppSandboxOrigin = sandboxOrigin

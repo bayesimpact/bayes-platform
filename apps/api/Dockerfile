@@ -250,27 +250,27 @@ RUN cd apps/eval && npm run build
 #
 # 💬 Chat widget build (only used by the app-runtime target)
 #
-# Builds apps/web-embed: the widget page (dist/) and the launcher script partner pages load
+# Builds apps/agent-widget: the widget page (dist/) and the launcher script partner pages load
 # (dist-launcher/). The API serves both on the widget's own host. No VITE_* value is baked in:
 # the widget reads the configuration the API injects into its page, and an empty VITE_API_URL
 # makes it call the API on its own host when none is injected.
 #
-FROM node:24.21.0-trixie-slim AS embed-build
+FROM node:24.21.0-trixie-slim AS agent-widget-build
 
 WORKDIR /app
 COPY package.json package-lock.json turbo.json ./
-COPY apps/web-embed ./apps/web-embed
+COPY apps/agent-widget ./apps/agent-widget
 COPY packages ./packages
 
 RUN npm ci \
-    --workspace=@bayes-platform/web-embed \
+    --workspace=@bayes-platform/agent-widget \
     --workspace=@bayes-platform/api-contracts \
     --workspace=@bayes-platform/mcp-app-host \
     --workspace=@bayes-platform/permissions \
     --include-workspace-root
 
 ENV VITE_API_URL=""
-RUN npx turbo run build --filter=@bayes-platform/web-embed
+RUN npx turbo run build --filter=@bayes-platform/agent-widget
 
 #
 # 🚀 Runtime Base (shared)
@@ -333,9 +333,9 @@ COPY --from=eval-build /app/apps/eval/dist /app/apps/eval/dist
 ENV EVAL_APP_DIST_DIR=/app/apps/eval/dist
 # The chat widget, served on its own host (WEB_AGENT_EMBED_URL): its page and assets, and the
 # launcher partner pages load as /launcher.js.
-COPY --from=embed-build /app/apps/web-embed/dist /app/apps/web-embed/dist
-COPY --from=embed-build /app/apps/web-embed/dist-launcher/launcher.iife.js /app/apps/web-embed/dist/launcher.js
-ENV AGENT_WIDGET_APP_DIST_DIR=/app/apps/web-embed/dist
+COPY --from=agent-widget-build /app/apps/agent-widget/dist /app/apps/agent-widget/dist
+COPY --from=agent-widget-build /app/apps/agent-widget/dist-launcher/launcher.iife.js /app/apps/agent-widget/dist/launcher.js
+ENV AGENT_WIDGET_APP_DIST_DIR=/app/apps/agent-widget/dist
 
 #
 # 🚀 CPU Workers Runtime (no Docling)
