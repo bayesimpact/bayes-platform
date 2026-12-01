@@ -311,3 +311,14 @@ Ingress host from a URL: strip the scheme and any path.
 {{- define "bayes-platform.host" -}}
 {{- . | trimPrefix "https://" | trimPrefix "http://" | splitList "/" | first -}}
 {{- end -}}
+
+{{/*
+Whether the API serves the chat widget: "true" or empty. agentWidget.enabled decides. Its
+former name, webEmbed.enabled, still turns the widget off when a values file sets it to false,
+so an install that serves the widget from static storage gets no Ingress on that host.
+*/}}
+{{- define "bayes-platform.agentWidgetEnabled" -}}
+{{- $former := .Values.webEmbed | default dict -}}
+{{- $formerOff := and (hasKey $former "enabled") (eq (toString $former.enabled) "false") -}}
+{{- if and .Values.agentWidget.enabled (not $formerOff) -}}true{{- end -}}
+{{- end }}

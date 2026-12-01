@@ -422,7 +422,9 @@ web:
 # urls.webEmbed is then only the address the web front writes in the embed snippet, the chart
 # gives that host no Ingress and the API does not serve the widget. The allowed sites of an
 # agent's embed settings are checked by the browser only where the API serves the widget.
-webEmbed:
+# This switch was named webEmbed.enabled: a values file that still sets webEmbed.enabled to
+# false keeps the widget off.
+agentWidget:
   enabled: true
 
 help:

@@ -61,7 +61,7 @@ spec:
               value: {{ .Values.urls.webEmbed | quote }}
             - name: WEB_EMBED_API_URL
               value: {{ .Values.urls.api | quote }}
-            {{- if not .Values.webEmbed.enabled }}
+            {{- if not (include "bayes-platform.agentWidgetEnabled" .) }}
             # The widget is served elsewhere: the API leaves the build of its image aside.
             - name: EMBED_APP_DIST_DIR
               value: ""
