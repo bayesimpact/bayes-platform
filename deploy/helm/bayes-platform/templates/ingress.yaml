@@ -51,7 +51,14 @@ urls.webEmbed may name a host this cluster does not own.
 */}}
 {{- $embedHost := include "bayes-platform.host" .Values.urls.webEmbed }}
 {{- if and .Values.api.enabled (include "bayes-platform.agentWidgetEnabled" .) .Values.urls.webEmbed (ne $embedHost $webHost) (ne $embedHost $apiHost) }}
-  {{- $rules = append $rules (dict "name" (printf "%s-agent-widget" $apiService) "component" "api" "host" $embedHost "paths" (list "/") "service" $apiService "port" .Values.api.port "annotations" dict) }}
+  {{- /*
+  This Ingress keeps the name it had when a web-embed Deployment served the widget
+  (<fullname>-web-embed). An upgrade then changes it in place. Under a new name, Helm would
+  create it while the former one still holds the host, and ingress-nginx refuses two Ingresses
+  with the same host and path: the upgrade would fail.
+  */}}
+  {{- $widgetIngress := include "bayes-platform.componentName" (dict "root" $root "component" "web-embed") }}
+  {{- $rules = append $rules (dict "name" $widgetIngress "component" "api" "host" $embedHost "paths" (list "/") "service" $apiService "port" .Values.api.port "annotations" dict) }}
   {{- /* The widget's other addresses (agentWidget.extraUrls): one Ingress each, to the API too. */}}
   {{- $widgetHosts := list $embedHost }}
   {{- range $index, $extraUrl := .Values.agentWidget.extraUrls }}
