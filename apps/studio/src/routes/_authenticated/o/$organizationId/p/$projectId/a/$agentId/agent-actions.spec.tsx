@@ -1,0 +1,128 @@
+import { AGENT_CREATE_PERMISSION } from "@bayes-platform/studio-contracts"
+import { screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { describe, expect, it } from "vitest"
+import { buildStudioWorld, type StudioWorld } from "@/test/factories/studio-world.factory"
+import { worldHandlers } from "@/test/msw/handlers"
+import { server } from "@/test/msw/server"
+import { renderApp } from "@/test/render-app"
+import { required } from "@/test/required"
+import { agentUrlOf, routerPathOf } from "@/test/studio-urls"
+
+/** Renders the first page of the world's agent, and opens its "More" menu on one of its actions. */
+async function openMoreAction(world: StudioWorld, action: string) {
+  server.use(...worldHandlers(world))
+  const app = renderApp(agentUrlOf(world))
+  await userEvent.click(await screen.findByRole("button", { name: "More" }))
+  await userEvent.click(await screen.findByRole("menuitem", { name: action }))
+  return app
+}
+
+describe("the actions on an agent, in its More menu", () => {
+  it("creates an agent of a type, and opens its page with its settings", async () => {
+    const world = buildStudioWorld()
+    const { router } = await openMoreAction(world, "New Agent")
+    const dialog = await screen.findByRole("dialog", { name: "New Agent" })
+
+    await userEvent.click(within(dialog).getByRole("button", { name: "Extraction" }))
+    await userEvent.type(within(dialog).getByRole("textbox", { name: "Name" }), "Invoice Reader")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create" }))
+
+    await waitFor(() =>
+      expect(world.createdAgents).toEqual([{ name: "Invoice Reader", type: "extraction" }]),
+    )
+    const created = required(
+      world.agents.find((agent) => agent.name === "Invoice Reader"),
+      "the new agent",
+    )
+    await waitFor(() => expect(router.state.location.pathname).toContain(created.id))
+    // A new agent is a draft to write: its settings come next.
+    expect(await screen.findByRole("complementary", { name: "Agent Settings" })).toBeInTheDocument()
+    expect(await screen.findByText("Agent created as a draft")).toBeInTheDocument()
+  })
+
+  it("refuses a name that is too short", async () => {
+    const world = buildStudioWorld()
+    await openMoreAction(world, "New Agent")
+    const dialog = await screen.findByRole("dialog", { name: "New Agent" })
+
+    await userEvent.type(within(dialog).getByRole("textbox", { name: "Name" }), "Ab")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create" }))
+
+    expect(
+      await within(dialog).findByText("Name must be at least 3 characters"),
+    ).toBeInTheDocument()
+    expect(world.createdAgents).toEqual([])
+  })
+
+  it("copies an agent from its draft or its version in production, as the person picks", async () => {
+    const world = buildStudioWorld()
+    const [agent] = world.agents
+    await openMoreAction(world, "Duplicate")
+    const dialog = await screen.findByRole("dialog", { name: "Duplicate Agent" })
+
+    expect(within(dialog).getByRole("textbox", { name: "Name" })).toHaveValue(
+      "Helpful Assistant (copy)",
+    )
+    // The draft comes first: it is what the settings show.
+    expect(within(dialog).getByRole("radio", { name: /^Draft \(version 3\)/ })).toBeChecked()
+    await userEvent.click(within(dialog).getByRole("radio", { name: /^Published version 2/ }))
+    await userEvent.click(within(dialog).getByRole("button", { name: "Duplicate" }))
+
+    await waitFor(() =>
+      expect(world.duplicatedAgents).toEqual([
+        { agentId: agent?.id, name: "Helpful Assistant (copy)", source: "published" },
+      ]),
+    )
+    expect(await screen.findByText("Agent duplicated as a draft")).toBeInTheDocument()
+  })
+
+  it("deletes an agent after a confirmation, and leaves its pages", async () => {
+    const world = buildStudioWorld()
+    const { router } = await openMoreAction(world, "Delete")
+    const confirmation = await screen.findByRole("alertdialog", { name: "Delete Agent" })
+    expect(confirmation).toHaveTextContent(
+      'Are you sure you want to delete "Helpful Assistant"? This action is irreversible.',
+    )
+
+    await userEvent.click(within(confirmation).getByRole("button", { name: "Delete" }))
+
+    await waitFor(() => expect(world.agents).toEqual([]))
+    // The person's last agent is gone: the home says so, and offers to create one.
+    expect(await screen.findByText("Your projects have no agent yet")).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(routerPathOf("/"))
+    expect(screen.getByRole("button", { name: "Create Agent" })).toBeInTheDocument()
+  })
+
+  it("keeps to what the person may do: no copy without the right to create agents", async () => {
+    const world = buildStudioWorld()
+    for (const project of world.projects) {
+      project.permissions = project.permissions.filter(
+        (permission) => permission !== AGENT_CREATE_PERMISSION,
+      )
+    }
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await userEvent.click(await screen.findByRole("button", { name: "More" }))
+
+    expect(await screen.findByRole("menuitem", { name: "Delete" })).toBeInTheDocument()
+    expect(screen.queryByRole("menuitem", { name: "Duplicate" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("menuitem", { name: "New Agent" })).not.toBeInTheDocument()
+  })
+
+  it("shows no menu to a person who may neither create agents nor change this one", async () => {
+    const world = buildStudioWorld()
+    for (const project of world.projects) {
+      project.permissions = project.permissions.filter(
+        (permission) => permission !== AGENT_CREATE_PERMISSION,
+      )
+    }
+    for (const agent of world.agents) agent.permissions = []
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await screen.findByRole("button", { name: "Settings" })
+    expect(screen.queryByRole("button", { name: "More" })).not.toBeInTheDocument()
+  })
+})

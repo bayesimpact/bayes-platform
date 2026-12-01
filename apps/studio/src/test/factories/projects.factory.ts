@@ -1,4 +1,5 @@
 import {
+  AGENT_CREATE_PERMISSION,
   type MyOrganizationOutputDto,
   type MyProjectOutputDto,
   myOrganizationOutputSchema,
@@ -28,7 +29,8 @@ export function buildMyProject(
     name: "Pricing",
     organizationId: organization.id,
     featureFlags: [],
-    permissions: [PROJECT_READ_PERMISSION, STUDIO_UI_READ_PERMISSION],
+    // What an owner of the project holds, among the permissions the app reads.
+    permissions: [PROJECT_READ_PERMISSION, STUDIO_UI_READ_PERMISSION, AGENT_CREATE_PERMISSION],
     ...overrides,
   })
 }

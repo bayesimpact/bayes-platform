@@ -2,15 +2,17 @@ import { z } from "zod"
 import { agentMemoryModeSchema, documentsRagModeSchema } from "../agent-settings/agent-settings.dto"
 
 /** The permission, held on an agent, that lets its managers change it and its settings. */
-export { AGENT_UPDATE_PERMISSION } from "@bayes-platform/permissions"
+export { AGENT_CREATE_PERMISSION, AGENT_UPDATE_PERMISSION } from "@bayes-platform/permissions"
 
 /** What an agent does: hold a conversation, or extract data from documents. */
 export const agentTypeSchema = z.enum(["conversation", "extraction"])
 
 export type AgentTypeDto = z.output<typeof agentTypeSchema>
 
-/** The settings of an agent at one revision. The app reads only this field. */
+/** The settings of an agent at one revision. The app reads only these fields. */
 const agentRevisionOutputSchema = z.object({
+  /** The number of the revision, which names it: v3. */
+  number: z.number(),
   /** The message a conversation opens with, when the agent has one. */
   greetingMessage: z.string().optional(),
 })
@@ -37,6 +39,41 @@ export const projectAgentOutputSchema = z.object({
 })
 
 export type ProjectAgentOutputDto = z.output<typeof projectAgentOutputSchema>
+
+/** The shortest name an agent can have. */
+const agentNameSchema = z.string().trim().min(3)
+
+/**
+ * What a new agent starts as. "form" is not a type of agent: it is a conversation agent with its
+ * fillForm tool on and an example form.
+ */
+export const agentCreationTypeSchema = z.enum(["conversation", "extraction", "form"])
+
+export type AgentCreationTypeDto = z.output<typeof agentCreationTypeSchema>
+
+/**
+ * A new agent: a name and what it starts as. The API sets everything else from the type, and the
+ * agent's settings start as a draft.
+ */
+export const createAgentInputSchema = z.strictObject({
+  name: agentNameSchema,
+  type: agentCreationTypeSchema,
+})
+
+/**
+ * The settings a copy of an agent starts from: the version in production, or the draft the
+ * editor shows. An agent without a draft gives its version in production, and one never saved
+ * gives its draft, whatever the choice.
+ */
+export const agentDuplicationSourceSchema = z.enum(["published", "draft"])
+
+export type AgentDuplicationSourceDto = z.output<typeof agentDuplicationSourceSchema>
+
+/** A copy of an agent: its name, and the settings it starts from. */
+export const duplicateAgentInputSchema = z.strictObject({
+  name: agentNameSchema,
+  source: agentDuplicationSourceSchema,
+})
 
 /**
  * A version of an agent's settings, as `GET .../agents/:agentId/settings` returns it: the saved

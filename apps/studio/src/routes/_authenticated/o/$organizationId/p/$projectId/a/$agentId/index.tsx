@@ -2,7 +2,7 @@ import { HeaderActions } from "@bayes-platform/app-ui/compositions/HeaderActions
 import { createFileRoute } from "@tanstack/react-router"
 import { AgentSettingsButton } from "@/features/agent-settings"
 import { useVersionHistory } from "@/features/agent-versions"
-import { hasPromptVariables } from "@/features/agents"
+import { AgentMoreActions, hasPromptVariables } from "@/features/agents"
 import { forgetChosenRevision, NewConversation } from "@/features/conversation"
 import { AgentHomePage } from "@/routes/-components/AgentHomePage"
 import { AgentSettings } from "@/routes/-components/AgentSettings"
@@ -28,6 +28,7 @@ function AgentRoute() {
         {/* In the top bar, at its end, as on an open conversation. */}
         <HeaderActions>
           <AgentSettingsButton />
+          <AgentMoreActions agent={agent} />
         </HeaderActions>
         {agent.type === "conversation" ? (
           <NewConversation

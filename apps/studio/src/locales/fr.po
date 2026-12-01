@@ -32,6 +32,10 @@ msgstr "{count} dimensions"
 msgid "{current} / {max} characters"
 msgstr "{current} / {max} caractères"
 
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "{name} (copy)"
+msgstr "{name} (copie)"
+
 #. The button of the person's menu, which shows their name
 #: src/features/account/components/UserMenu.tsx
 msgid "{name}, menu of {email}"
@@ -166,10 +170,38 @@ msgstr "Après une réponse, l'agent peut suggérer des questions courtes. L'uti
 msgid "Agent"
 msgstr "Agent"
 
+#: src/features/agents/components/CreateAgentDialog.tsx
+msgid "Agent created as a draft"
+msgstr "Agent créé en brouillon"
+
+#: src/features/agents/components/CreateAgentDialog.tsx
+msgid "Agent creation failed"
+msgstr "La création de l'agent a échoué"
+
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "Agent deleted successfully"
+msgstr "Agent supprimé avec succès"
+
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "Agent deletion failed"
+msgstr "La suppression de l'agent a échoué"
+
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "Agent duplicated as a draft"
+msgstr "Agent dupliqué en brouillon"
+
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "Agent duplication failed"
+msgstr "La duplication de l'agent a échoué"
+
 #: src/features/agent-settings/components/AgentSettingsForm.tsx
 #: src/features/agent-settings/components/AgentSettingsPanel.tsx
 msgid "Agent Settings"
 msgstr "Paramètres de l'agent"
+
+#: src/features/agents/components/CreateAgentDialog.tsx
+msgid "Agent type"
+msgstr "Type d'agent"
 
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 msgid "Agent version deleted"
@@ -207,6 +239,10 @@ msgstr "Un compte existe déjà pour votre adresse email, et cette plateforme ne
 msgid "An account is waiting for your email address, but your identity provider has not verified it yet."
 msgstr "Un compte attend votre adresse email, mais votre fournisseur d’identité ne l’a pas encore vérifiée."
 
+#: src/features/agents/components/NoAgentState.tsx
+msgid "An agent can perform specific tasks based on its type and configuration."
+msgstr "Un agent peut effectuer des tâches spécifiques en fonction de son type et de sa configuration."
+
 #: src/features/agent-settings/components/SchemaJsonEditor.tsx
 msgid "An object with its properties: each one has a type, and may have a description, the values it accepts (enum), a range, or the type of its elements (items)."
 msgstr "Un objet avec ses propriétés : chacune a un type, et peut avoir une description, les valeurs acceptées (enum), une plage, ou le type de ses éléments (items)."
@@ -237,6 +273,10 @@ msgstr "Apparence"
 #: src/features/agent-settings/components/LiveSettingsSection.tsx
 msgid "Apply these settings now?"
 msgstr "Appliquer ces réglages maintenant ?"
+
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "Are you sure you want to delete \"{name}\"? This action is irreversible."
+msgstr "Êtes-vous sûr de vouloir supprimer \"{name}\" ? Cette action est irréversible."
 
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "As {role}"
@@ -336,6 +376,10 @@ msgstr "Choix"
 msgid "Choose the documents searched"
 msgstr "Choisir les documents consultés"
 
+#: src/features/agents/components/CreateAgentDialog.tsx
+msgid "Choose the type before configuring your agent."
+msgstr "Choisissez le type avant de configurer votre agent."
+
 #: src/features/agent-settings/components/PromptVariableDefaults.tsx
 msgid "Clear {name}"
 msgstr "Effacer {name}"
@@ -370,6 +414,11 @@ msgstr "Consulté"
 msgid "Contact your administrator."
 msgstr "Contactez votre administrateur."
 
+#. A type of agent to create
+#: src/features/agents/components/CreateAgentDialog.tsx
+msgid "Conversation"
+msgstr "Conversation"
+
 #: src/features/agents/components/AgentCommandCenter.tsx
 msgid "Conversation agents"
 msgstr "Agents de conversation"
@@ -402,6 +451,15 @@ msgstr "Impossible de changer la version en production"
 #: src/features/agent-settings/components/EmbeddingModelRow.tsx
 msgid "Could not enable the embedding model"
 msgstr "Impossible d'activer le modèle d'embedding"
+
+#. Creates the agent the dialog describes
+#: src/features/agents/components/CreateAgentDialog.tsx
+msgid "Create"
+msgstr "Créer"
+
+#: src/features/agents/components/NoAgentState.tsx
+msgid "Create Agent"
+msgstr "Créer un agent"
 
 #. The Control key of a keyboard
 #. The Control key of a keyboard
@@ -437,10 +495,15 @@ msgid "Define the form fields the agent should fill. The field order is the orde
 msgstr "Définissez les champs du formulaire que l'agent doit remplir. L'ordre des champs est l'ordre dans lequel l'agent pose ses questions."
 
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
+#: src/features/agents/components/AgentMoreActions.tsx
 #: src/features/history/components/DeleteEntryDialog.tsx
 #: src/features/history/components/HistoryEntryActions.tsx
 msgid "Delete"
 msgstr "Supprimer"
+
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "Delete Agent"
+msgstr "Supprimer l'agent"
 
 #: src/features/history/components/DeleteEntryDialog.tsx
 msgid "Delete this conversation?"
@@ -498,6 +561,10 @@ msgstr "Documents"
 msgid "Draft"
 msgstr "Brouillon"
 
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "Draft (version {draftNumber})"
+msgstr "Brouillon (version {draftNumber})"
+
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 msgid "Draft discarded"
 msgstr "Brouillon abandonné"
@@ -505,6 +572,15 @@ msgstr "Brouillon abandonné"
 #: src/features/agent-settings/components/SaveStatus.tsx
 msgid "Draft saved"
 msgstr "Brouillon enregistré"
+
+#: src/features/agents/components/AgentMoreActions.tsx
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "Duplicate"
+msgstr "Dupliquer"
+
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "Duplicate Agent"
+msgstr "Dupliquer l'agent"
 
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "e.g. country"
@@ -578,6 +654,8 @@ msgid "Enter a value"
 msgstr "Saisir une valeur"
 
 #: src/features/agent-settings/components/AgentNameField.tsx
+#: src/features/agents/components/CreateAgentDialog.tsx
+#: src/features/agents/components/DuplicateAgentDialog.tsx
 msgid "Enter agent name"
 msgstr "Entrez le nom de l'agent"
 
@@ -597,6 +675,11 @@ msgstr "Échap"
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Every route of the API starts with this URL. It contains the embed token of this agent."
 msgstr "Toutes les routes de l'API commencent par cette URL. Elle contient le token d'intégration de cet agent."
+
+#. A type of agent to create
+#: src/features/agents/components/CreateAgentDialog.tsx
+msgid "Extraction"
+msgstr "Extraction"
 
 #: src/features/agents/components/AgentCommandCenter.tsx
 msgid "Extraction agents"
@@ -646,6 +729,11 @@ msgstr "Questions de relance"
 #: src/features/agent-settings/components/ToolsSettingsFields.tsx
 msgid "For example: only when the answer contains a difficult term."
 msgstr "Par exemple : seulement quand la réponse contient un mot difficile."
+
+#. A type of agent to create
+#: src/features/agents/components/CreateAgentDialog.tsx
+msgid "Form"
+msgstr "Formulaire"
 
 #. Whether an agent fills a form during a conversation
 #: src/features/agent-settings/components/FillFormFields.tsx
@@ -848,6 +936,10 @@ msgstr "Options du modèle"
 msgid "Models of this workspace"
 msgstr "Modèles de ce workspace"
 
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "More"
+msgstr "Plus"
+
 #. How many follow-up questions an agent suggests at most
 #: src/features/agent-versions/version-diff.ts
 msgid "Most follow-up questions"
@@ -862,12 +954,21 @@ msgid "Move {name} up"
 msgstr "Monter {name}"
 
 #: src/features/agent-settings/components/AgentNameField.tsx
+#: src/features/agents/components/CreateAgentDialog.tsx
+#: src/features/agents/components/DuplicateAgentDialog.tsx
 msgid "Name"
 msgstr "Nom"
 
 #: src/features/agent-settings/components/AgentNameField.tsx
+#: src/features/agents/components/CreateAgentDialog.tsx
+#: src/features/agents/components/DuplicateAgentDialog.tsx
 msgid "Name must be at least 3 characters"
 msgstr "Le nom doit comporter au moins 3 caractères"
+
+#: src/features/agents/components/AgentMoreActions.tsx
+#: src/features/agents/components/CreateAgentDialog.tsx
+msgid "New Agent"
+msgstr "Nouvel agent"
 
 #: src/features/history/components/NewSessionLink.tsx
 #: src/features/history/history-entries.ts
@@ -1118,6 +1219,10 @@ msgstr "API publique"
 msgid "Public page"
 msgstr "Page publique"
 
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "Published version {publishedNumber}"
+msgstr "Version publiée {publishedNumber}"
+
 #: src/features/agent-versions/components/SetProductionButton.tsx
 msgid "Put in production"
 msgstr "Mettre en production"
@@ -1345,6 +1450,10 @@ msgstr "Définir le nom du champ"
 msgid "Settings"
 msgstr "Réglages"
 
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "Settings to copy"
+msgstr "Réglages à copier"
+
 #: src/features/conversation/components/PlaygroundVersionSelect.tsx
 msgid "Settings version new messages run with"
 msgstr "Version des paramètres utilisée par les nouveaux messages"
@@ -1498,6 +1607,10 @@ msgstr "La conversation n'a pas pu être supprimée. Réessayez."
 #: src/features/conversation/components/NewConversation.tsx
 msgid "The conversation could not start. Try again."
 msgstr "La conversation n'a pas pu démarrer. Réessayez."
+
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "The copy gets the settings, tools, sub-agents and sources of \"{name}\". It starts as a draft: publish it from its editor when it is ready. Conversations, analytics and embed settings are not copied."
+msgstr "La copie reprend les réglages, les outils, les sous-agents et les sources de \"{name}\". Elle démarre en brouillon : publiez-la depuis son éditeur quand elle est prête. Les conversations, l'analytique et les réglages d'intégration ne sont pas copiés."
 
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 msgid "The draft could not be discarded. Try again."
@@ -1868,9 +1981,17 @@ msgstr "Voir les outils"
 msgid "Visual editor"
 msgstr "Éditeur visuel"
 
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "What the editor shows, not published yet."
+msgstr "Ce que montre l'éditeur, pas encore publié."
+
 #: src/features/agent-settings/components/McpServerToolsDialog.tsx
 msgid "What this server provides to the agents it is enabled on."
 msgstr "Ce que ce serveur fournit aux agents sur lesquels il est activé."
+
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "What users talk to today."
+msgstr "Ce que les utilisateurs utilisent aujourd'hui."
 
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "When a document with this tag appears as a source in a chat conversation, it can be downloaded by the user."

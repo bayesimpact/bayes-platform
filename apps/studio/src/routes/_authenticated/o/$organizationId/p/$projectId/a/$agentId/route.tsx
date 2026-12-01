@@ -46,6 +46,7 @@ export const Route = createFileRoute("/_authenticated/o/$organizationId/p/$proje
 
 function AgentLayout() {
   const { agent, historyAgent } = Route.useRouteContext()
+  const { settings: isSettingsAsked } = Route.useSearch()
   return (
     <AppShell
       header={<AgentSidebarHeader currentAgent={agent} />}
@@ -64,7 +65,7 @@ function AgentLayout() {
       }
     >
       {/* The settings panel stays as the person left it from one page of the agent to the next. */}
-      <AgentSettingsPanelProvider key={agent.id}>
+      <AgentSettingsPanelProvider key={agent.id} isInitiallyOpen={isSettingsAsked === true}>
         {/* The history of the versions opens over any page of the agent. */}
         <VersionHistoryProvider
           agent={historyAgent}

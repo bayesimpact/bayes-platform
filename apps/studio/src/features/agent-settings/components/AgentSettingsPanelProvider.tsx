@@ -11,6 +11,8 @@ import { AgentSettingsPanelContext } from "../agent-settings-panel-context"
 export const SETTINGS_SHORTCUT_KEY = "J"
 
 export type AgentSettingsPanelProviderProps = {
+  /** Whether the panel shows when the agent's pages open, as its URL asks. */
+  isInitiallyOpen?: boolean
   children: ReactNode
 }
 
@@ -19,8 +21,11 @@ export type AgentSettingsPanelProviderProps = {
  * opened on a new conversation is still there once their first message opened the conversation.
  * Its shortcut opens and closes it from anywhere on these pages, a field included.
  */
-export function AgentSettingsPanelProvider({ children }: AgentSettingsPanelProviderProps) {
-  const [isOpen, setIsOpen] = useState(false)
+export function AgentSettingsPanelProvider({
+  isInitiallyOpen = false,
+  children,
+}: AgentSettingsPanelProviderProps) {
+  const [isOpen, setIsOpen] = useState(isInitiallyOpen)
   // The shortcut is a key of the window, which an effect subscribes to.
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

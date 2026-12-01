@@ -14,6 +14,10 @@ export type StudioAgent = Pick<ProjectAgentOutputDto, "id" | "name" | "type"> & 
    * playground runs, the draft first, then the newest saved ones. `null` when they have none.
    */
   greetingMessage: string | null
+  /** The number of the draft of its settings, or `null` while it has none. */
+  draftRevision: number | null
+  /** The number of its version in production, or `null` for an agent never saved. */
+  productionRevision: number | null
   /** Whether a version of the agent is in production: `false` for an agent never saved. */
   isPublished: boolean
   /** The permission keys the person holds on the agent. */
@@ -71,6 +75,8 @@ export function groupStudioAgents(
       type: agent.type,
       project,
       greetingMessage: playgroundGreetingOf(agent),
+      draftRevision: agent.draftRevision?.number ?? null,
+      productionRevision: agent.currentRevision?.number ?? null,
       isPublished: agent.currentRevision !== undefined,
       permissions: agent.permissions,
     }))

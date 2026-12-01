@@ -11,7 +11,7 @@ import {
 
 /** An agent of `GET .../projects/:projectId/agents-with-drafts`, checked against the contract. */
 export function buildProjectAgent(
-  project: MyProjectOutputDto,
+  project: Pick<MyProjectOutputDto, "id">,
   overrides: Partial<ProjectAgentOutputDto> = {},
 ): ProjectAgentOutputDto {
   return projectAgentOutputSchema.parse({

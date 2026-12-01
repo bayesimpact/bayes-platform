@@ -1,3 +1,4 @@
+import type { AgentVersionOutputDto, ProjectAgentOutputDto } from "@bayes-platform/studio-contracts"
 import {
   AGENT_PATH,
   conversationMessageOutputSchema,
@@ -20,7 +21,7 @@ import {
   buildConversationMessage,
   buildConversationSession,
 } from "../factories/agent-sessions.factory"
-import { buildAgentVersion } from "../factories/agents.factory"
+import { buildAgentVersion, buildProjectAgent } from "../factories/agents.factory"
 import {
   buildEmbeddingModel,
   buildStudioWorld,
@@ -56,6 +57,27 @@ function chunksOf(text: string): string[] {
   return chunks
 }
 
+/**
+ * An agent as the API lists it: with the revisions its versions make, unless the world gave it
+ * its own. The draft, the newest saved version and the one in production each say their number
+ * and their greeting.
+ */
+function withRevisions(world: StudioWorld, agent: ProjectAgentOutputDto): ProjectAgentOutputDto {
+  const versions = world.agentVersions[agent.id] ?? []
+  const summaryOf = (version: AgentVersionOutputDto | undefined) =>
+    version
+      ? { number: version.revision, greetingMessage: version.greetingMessage ?? undefined }
+      : undefined
+  return {
+    ...agent,
+    draftRevision: agent.draftRevision ?? summaryOf(versions.find((version) => version.isDraft)),
+    latestSavedRevision:
+      agent.latestSavedRevision ?? summaryOf(versions.find((version) => !version.isDraft)),
+    currentRevision:
+      agent.currentRevision ?? summaryOf(versions.find((version) => version.isProduction)),
+  }
+}
+
 /** The routes that read a world, for the signed-in person: projects, agents and invitations. */
 export function worldHandlers(world: StudioWorld, me = buildMe()) {
   return [
@@ -63,8 +85,39 @@ export function worldHandlers(world: StudioWorld, me = buildMe()) {
     mockRoute(StudioProjectsRoutes.getAllMine, () => world.projects),
     mockRoute(StudioOrganizationsRoutes.getAllMine, () => world.organizations),
     mockRoute(StudioAgentsRoutes.getAllOfProject, ({ params }) =>
-      world.agents.filter((agent) => agent.projectId === params.projectId),
+      world.agents
+        .filter((agent) => agent.projectId === params.projectId)
+        .map((agent) => withRevisions(world, agent)),
     ),
+    mockRoute(StudioAgentsRoutes.createOne, ({ params, payload }) => {
+      // As the API does: a form is a conversation agent, and a new agent starts as a draft.
+      const created = buildProjectAgent(
+        { id: params.projectId },
+        { name: payload.name, type: payload.type === "extraction" ? "extraction" : "conversation" },
+      )
+      world.agents.push(created)
+      world.agentVersions[created.id] = [
+        buildAgentVersion({ isDraft: true, fillFormEnabled: payload.type === "form" }),
+      ]
+      world.createdAgents.push(payload)
+      return withRevisions(world, created)
+    }),
+    mockRoute(StudioAgentsRoutes.duplicateOne, ({ params, payload }) => {
+      const source = world.agents.find((candidate) => candidate.id === params.agentId)
+      if (!source) return apiError(404)
+      const copy = buildProjectAgent(
+        { id: source.projectId },
+        { name: payload.name, type: source.type },
+      )
+      world.agents.push(copy)
+      world.agentVersions[copy.id] = [buildAgentVersion({ isDraft: true })]
+      world.duplicatedAgents.push({ agentId: source.id, ...payload })
+      return withRevisions(world, copy)
+    }),
+    mockRoute(StudioAgentsRoutes.deleteOne, ({ params }) => {
+      world.agents = world.agents.filter((candidate) => candidate.id !== params.agentId)
+      return { success: true }
+    }),
     mockRoute(
       StudioAgentsRoutes.getVersions,
       ({ params }) => world.agentVersions[params.agentId] ?? [],

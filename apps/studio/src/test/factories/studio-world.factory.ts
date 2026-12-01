@@ -18,6 +18,7 @@ import type {
   UpdateAgentSettingsInputDto,
 } from "@bayes-platform/studio-contracts"
 import {
+  AGENT_CREATE_PERMISSION,
   AGENT_EMBED_FEATURE_FLAG,
   AGENT_MCP_FEATURE_FLAG,
   AGENT_MEMORY_FEATURE_FLAG,
@@ -66,6 +67,10 @@ export type StudioWorld = {
   agentModels: AgentModelsOutputDto
   /** The names agents were given here, oldest first. */
   agentRenames: string[]
+  /** The agents created here, as the app asked for them, oldest first. */
+  createdAgents: { name: string; type: string }[]
+  /** The copies of agents asked here, oldest first. */
+  duplicatedAgents: { agentId: string; name: string; source: string }[]
   /** The tags of every project's documents. */
   documentTags: DocumentTagOutputDto[]
   /** The resource libraries of every project. */
@@ -95,6 +100,8 @@ const noSession = () =>
     settingsUpdates: [],
     agentModels: buildAgentModels(),
     agentRenames: [],
+    createdAgents: [],
+    duplicatedAgents: [],
     documentTags: [],
     resourceLibraries: [],
     embeddingModels: [],
@@ -126,7 +133,9 @@ function buildExchange(question: string, createdAt: number): ConversationMessage
 export function buildStudioWorld(): StudioWorld {
   const organization = buildMyOrganization()
   const project = buildMyProject(organization)
-  const agent = buildProjectAgent(project, { draftRevision: { greetingMessage: GREETING } })
+  const agent = buildProjectAgent(project, {
+    draftRevision: { number: 3, greetingMessage: GREETING },
+  })
   const sessions = [
     buildConversationSession({ title: "Pricing of the yearly plan" }),
     buildConversationSession({ title: undefined, createdAt: daysAgo(0) - 1000 }),
@@ -213,7 +222,12 @@ export function buildPromptVariablesWorld(): StudioWorld {
 export function buildAgentSettingsWorld(): StudioWorld {
   const organization = buildMyOrganization()
   const project = buildMyProject(organization, {
-    permissions: [PROJECT_READ_PERMISSION, STUDIO_UI_READ_PERMISSION, DOCUMENT_UPDATE_PERMISSION],
+    permissions: [
+      PROJECT_READ_PERMISSION,
+      STUDIO_UI_READ_PERMISSION,
+      AGENT_CREATE_PERMISSION,
+      DOCUMENT_UPDATE_PERMISSION,
+    ],
     featureFlags: [
       PROMPT_VARIABLES_FEATURE_FLAG,
       PRIORITY_CALLS_FEATURE_FLAG,

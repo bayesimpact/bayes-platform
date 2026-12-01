@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { AgentSettingsButton, useAgentSettingsPanel } from "@/features/agent-settings"
 import { useVersionHistory } from "@/features/agent-versions"
-import { hasSourcesTool } from "@/features/agents"
+import { AgentMoreActions, hasSourcesTool } from "@/features/agents"
 import { ConversationPage, chat, loadConversation } from "@/features/conversation"
 import { loadExtractionEntry, SessionPage } from "@/features/history"
 import { uuidParams } from "@/lib/not-found"
@@ -47,7 +47,12 @@ function SessionRoute() {
       agentName={agent.name}
       hasSourcesTool={hasSourcesTool(agent)}
       onShowVersion={versionHistory.show}
-      headerEnd={<AgentSettingsButton />}
+      headerEnd={
+        <>
+          <AgentSettingsButton />
+          <AgentMoreActions agent={agent} />
+        </>
+      }
       // One panel shows beside a conversation at a time: the chat's own closes the settings.
       onSidePanelDismiss={settingsPanel.close}
       sidePanel={

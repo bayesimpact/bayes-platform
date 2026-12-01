@@ -1,4 +1,5 @@
 export { AgentCommandCenterProvider } from "./components/AgentCommandCenterProvider"
+export { AgentMoreActions } from "./components/AgentMoreActions"
 export { AgentSidebarHeader } from "./components/AgentSidebarHeader"
 export { NoAgentState } from "./components/NoAgentState"
 export { StudioAccessGate } from "./components/StudioAccessGate"
