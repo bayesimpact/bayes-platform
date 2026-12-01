@@ -4,7 +4,7 @@ This chart installs the full platform on a Kubernetes cluster:
 
 | Component | What it is | Image |
 |---|---|---|
-| api | NestJS API (`/api`, `/public`), the web front it serves at `/`, and the chat widget it serves on the host of `urls.webEmbed` | `app` |
+| api | NestJS API (`/api`, `/public`), the web front it serves at `/`, and the chat widget it serves on the host of `urls.agentWidget` | `app` |
 | cpu-workers | async jobs (extraction, evaluations, maintenance jobs) | `cpu-workers` |
 | gpu-workers | document embeddings with Docling on one GPU (optional) | `gpu-workers` |
 | pdf-converter | PDF to page images for image-only LLMs (`s3` storage) | `pdf-converter` |
@@ -61,7 +61,9 @@ The GPU workers image is close to 10 GB (Torch with CUDA, Docling). Build it onl
 
 The web front is inside the `app` image: the API serves it at `/` (its own routes live under `/api` and `/public`) and hands the browser its configuration (`window.__CONFIG__`) from the `WEB_*` environment variables, so the same image works for every install. `help` is a static site served by nginx, configured the same way when its container starts.
 
-The chat widget is inside the `app` image too. The API serves it on the host of `urls.webEmbed`, and only there: its launcher (`/launcher.js`), the page the launcher frames on a partner's site (also the public page) and their assets. That host must differ from the hosts of `urls.web` and `urls.api`, so that a browser keeps the widget apart from the web front. The API builds the widget page for each embed token: it tells the browser which sites may frame it (the allowed sites of the agent's embed settings, as `frame-ancestors`) and refuses the page opened as a tab unless the agent's public page is on. Set `agentWidget.enabled` to `false` when the widget is served elsewhere, such as static storage: the chart then gives the host of `urls.webEmbed` no Ingress, the API does not serve the widget, and no site is refused by the browser.
+The chat widget is inside the `app` image too. The API serves it on the host of `urls.agentWidget`, and only there: its launcher (`/launcher.js`), the page the launcher frames on a partner's site (also the public page) and their assets. That host must differ from the hosts of `urls.web`, `urls.api` and `urls.webEmbed`, so that a browser keeps the widget apart from the web front. The API builds the widget page for each embed token: it tells the browser which sites may frame it (the allowed sites of the agent's embed settings, as `frame-ancestors`) and refuses the page opened as a tab unless the agent's public page is on. With `urls.agentWidget` empty, or `agentWidget.enabled` set to `false`, the API does not serve the widget and the chart gives it no Ingress.
+
+The `web-embed` Deployment is the former way to serve the widget, as a static front end on the host of `urls.webEmbed`. It is deprecated and goes away in a later release. It stays on by default so that an upgrade changes nothing for the pages that load the widget from that address: move them to `urls.agentWidget`, then set `webEmbed.enabled` to `false`. A new install sets it to `false` from the start. The web front writes the address of `urls.agentWidget` in the embed snippets, and that of `urls.webEmbed` where the API does not serve the widget. On the former address no site is refused by the browser.
 
 ## Secrets
 
@@ -99,8 +101,11 @@ helm upgrade --install platform deploy/helm/bayes-platform \
 urls:
   web: https://platform.example.org        # the web front at /, which calls /api on its own origin
   api: https://api.platform.example.org    # the API for everything else (/api, /public, MCP OAuth metadata); may equal web
-  webEmbed: https://embed.platform.example.org
+  agentWidget: https://widget.platform.example.org   # the chat widget, on a host of its own
   help: https://help.platform.example.org
+
+webEmbed:
+  enabled: false   # deprecated copy of the widget: off on a new install
 
 config:
   OIDC_ISSUER_URL: https://idp.example.org/realms/platform   # must equal the `iss` claim
@@ -124,7 +129,7 @@ ingress:
 
 To run MCP App cards on an origin of their own, set `urls.mcpAppSandbox` to a domain apart from the platform's, with `{label}` for the label of each MCP server (`https://{label}.usercontent.example.org`), and give it a wildcard DNS record and a wildcard certificate (`ingress.mcpAppSandboxTlsSecret`, or cert-manager with a DNS-01 issuer). That host serves the sandbox page alone.
 
-Point the three DNS names (`api`, `webEmbed`, `help`) at the ingress controller. `/api/healthz` is not reachable through it (403): the probes call the pod directly, and the endpoint queries the database on every call. Set `ingress.healthzAllowFrom` to the ranges of an uptime checker that must call it. In the identity provider, add the `web` URL to the redirect URIs, post-logout redirect URIs and web origins of the web app client. The Desk, which the same image serves at `/app` with the same client, needs two more: `<web URL>/app/auth/callback` as a redirect URI and `<web URL>/app/` as a post-logout redirect URI. The Evaluation app, served at `/eval`, needs its own two: `<web URL>/eval/auth/callback` and `<web URL>/eval/`.
+Point the three DNS names (`api`, `agentWidget`, `help`) at the ingress controller. `/api/healthz` is not reachable through it (403): the probes call the pod directly, and the endpoint queries the database on every call. Set `ingress.healthzAllowFrom` to the ranges of an uptime checker that must call it. In the identity provider, add the `web` URL to the redirect URIs, post-logout redirect URIs and web origins of the web app client. The Desk, which the same image serves at `/app` with the same client, needs two more: `<web URL>/app/auth/callback` as a redirect URI and `<web URL>/app/` as a post-logout redirect URI. The Evaluation app, served at `/eval`, needs its own two: `<web URL>/eval/auth/callback` and `<web URL>/eval/`.
 
 The database migrations run as a Job after the first install and before every upgrade. The Job of the last run stays, succeeded or failed, until the next upgrade replaces it. To read its output:
 
@@ -245,8 +250,9 @@ See `values.yaml`. Every key is documented in place. The main sections:
 | `redis`, `externalRedis` | bundled or external Redis |
 | `storage` | `local` volume or `s3` bucket |
 | `api`, `cpuWorkers`, `gpuWorkers`, `pdfConverter`, `help` | one block per component: replicas, resources, placement |
-| `agentWidget.enabled` | whether the API serves the chat widget on the host of `urls.webEmbed`. A values file that still sets its former name, `webEmbed.enabled`, to `false` keeps the widget off |
-| `agentWidget.extraUrls` | other addresses that show the same widget, each with an Ingress to the API: a former address kept while the widget moves to `urls.webEmbed`. Their hosts must differ from those of `urls.web` and `urls.api` |
+| `agentWidget.enabled` | whether the API serves the chat widget on the host of `urls.agentWidget`. An empty `urls.agentWidget` keeps the widget off too |
+| `agentWidget.extraUrls` | other addresses that show the same widget, each with an Ingress to the API. Their hosts must differ from those of `urls.web`, `urls.api` and `urls.webEmbed` |
+| `webEmbed.enabled` | deprecated: the `web-embed` Deployment, the former copy of the widget on the host of `urls.webEmbed` |
 | `otelCollector`, `phoenix` | optional collector and Phoenix for the LLM traces (see "LLM traces") |
 | `migrations` | the migration Job |
 | `ingress` | class, annotations, cert-manager issuer, TLS |
