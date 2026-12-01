@@ -6,6 +6,7 @@ import type { NestExpressApplication } from "@nestjs/platform-express"
 import type { NextFunction, Request, Response } from "express"
 import { isReservedPath } from "@/config/api-prefix"
 import { parseAllowedOrigins } from "@/domains/public-chat/agent-embed-configs/allowed-origins"
+import { getEmbedAppUrls } from "./embed-app-urls"
 import { serializeForInlineScript } from "./web-app-html"
 
 const logger = new Logger("EmbedApp")
@@ -18,13 +19,17 @@ const logger = new Logger("EmbedApp")
  * Enabled when EMBED_APP_DIST_DIR points to a built `apps/web-embed/dist` folder that also holds
  * `launcher.js`, and WEB_AGENT_EMBED_URL names the widget's host. That host must not be the
  * Studio's (APP_PUBLIC_URL, or the first entry of FRONTEND_URL): a browser then keeps the two
- * apart, so a flaw in the widget cannot reach a Studio session.
+ * apart, so a flaw in the widget cannot reach a Studio session. The hosts of
+ * WEB_AGENT_EMBED_EXTRA_URLS get the same widget, under the same rule.
  */
 export type EmbedAppSettings = {
   distDir: string
   indexHtmlPath: string
-  /** Host name of WEB_AGENT_EMBED_URL, lowercase: only requests to it get the widget. */
-  hostname: string
+  /**
+   * Host names of the widget, lowercase: only requests to them get the widget. The first is the
+   * host of WEB_AGENT_EMBED_URL, the others those of WEB_AGENT_EMBED_EXTRA_URLS.
+   */
+  hostnames: string[]
   /** What the widget page reads as `window.__CONFIG__` (apps/web-embed/src/api/api-base.ts). */
   runtimeConfig: Record<string, string>
 }
@@ -34,7 +39,7 @@ export function getEmbedAppSettings(env: NodeJS.ProcessEnv = process.env): Embed
   if (!distDir) return null
   const indexHtmlPath = join(distDir, "index.html")
   if (!existsSync(indexHtmlPath) || !existsSync(join(distDir, LAUNCHER_FILE))) return null
-  const hostname = toHostname(env.WEB_AGENT_EMBED_URL)
+  const [hostname, ...extraHostnames] = getEmbedAppUrls(env).map((url) => url.hostname)
   if (!hostname) {
     logger.warn("EMBED_APP_DIST_DIR is set without WEB_AGENT_EMBED_URL: the widget is not served")
     return null
@@ -48,13 +53,24 @@ export function getEmbedAppSettings(env: NodeJS.ProcessEnv = process.env): Embed
     )
     return null
   }
+  if (studioHostname && extraHostnames.includes(studioHostname)) {
+    logger.error(
+      `WEB_AGENT_EMBED_EXTRA_URLS names a host of the Studio (${studioHostname}): the widget is not served on it`,
+    )
+  }
+  const hostnames = [
+    hostname,
+    ...extraHostnames.filter(
+      (extraHostname) => extraHostname !== studioHostname && extraHostname !== hostname,
+    ),
+  ]
   const runtimeConfig: Record<string, string> = {}
   // The origin of the public API, which the widget calls from the visitor's browser.
   const apiUrl = (env.WEB_EMBED_API_URL ?? env.API_PUBLIC_URL)?.trim().replace(/\/+$/, "")
   if (apiUrl) runtimeConfig.apiUrl = apiUrl
   const sandboxOrigin = env.WEB_MCP_APP_SANDBOX_ORIGIN?.trim()
   if (sandboxOrigin) runtimeConfig.mcpAppSandboxOrigin = sandboxOrigin
-  return { distDir, indexHtmlPath, hostname, runtimeConfig }
+  return { distDir, indexHtmlPath, hostnames, runtimeConfig }
 }
 
 function toHostname(url: string | undefined): string | null {
@@ -130,7 +146,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 
 /**
  * Registers the widget ahead of the web front. A request to another host passes through
- * untouched. On the widget's host:
+ * untouched. On each of the widget's hosts:
  * - `/launcher.js` is the script of partner pages: a short cache, so a release reaches them
  *   within minutes, and readable from any origin;
  * - `/` and `/index.html` are the widget page, served per embed token (`decideEmbedPage`);
@@ -144,11 +160,12 @@ export function registerEmbedApp(
   findConfig: FindEmbedPageConfig,
 ): void {
   if (!settings) return
-  logger.log(`Serving the chat widget from ${settings.distDir} on ${settings.hostname}`)
+  logger.log(`Serving the chat widget from ${settings.distDir} on ${settings.hostnames.join(", ")}`)
   const template = readFileSync(settings.indexHtmlPath, "utf8")
 
   app.use((request: Request, response: Response, next: NextFunction): void => {
-    if (request.hostname.toLowerCase() !== settings.hostname || isReservedPath(request.path)) {
+    const isWidgetHost = settings.hostnames.includes(request.hostname.toLowerCase())
+    if (!isWidgetHost || isReservedPath(request.path)) {
       next()
       return
     }

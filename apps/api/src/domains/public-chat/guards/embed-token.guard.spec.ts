@@ -21,6 +21,15 @@ describe("allowedCallerOrigins", () => {
     )
   })
 
+  it("accepts each address of the widget in widget mode, when it has several", () => {
+    expect(
+      allowedCallerOrigins(
+        { integrationMode: "widget", allowedOrigins: sites },
+        { ...env, WEB_AGENT_EMBED_EXTRA_URLS: "https://widget.platform.example, " },
+      ),
+    ).toEqual(["https://embed.platform.example", "https://widget.platform.example"])
+  })
+
   it("checks nothing in widget mode when the API does not know the widget's origin", () => {
     expect(
       allowedCallerOrigins({ integrationMode: "widget", allowedOrigins: sites }, {}),
@@ -28,7 +37,10 @@ describe("allowedCallerOrigins", () => {
     expect(
       allowedCallerOrigins(
         { integrationMode: "widget", allowedOrigins: sites },
-        { WEB_AGENT_EMBED_URL: "  " },
+        {
+          WEB_AGENT_EMBED_URL: "  ",
+          WEB_AGENT_EMBED_EXTRA_URLS: "https://widget.platform.example",
+        },
       ),
     ).toBeNull()
   })

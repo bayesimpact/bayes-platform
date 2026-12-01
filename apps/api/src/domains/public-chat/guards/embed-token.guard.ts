@@ -7,6 +7,7 @@ import {
 } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import type { Repository } from "typeorm"
+import { getEmbedAppUrls } from "@/common/web-app/embed-app-urls"
 import { AgentEmbedConfig } from "../agent-embed-configs/agent-embed-config.entity"
 import type { PublicChatRequest } from "../public-chat.request"
 
@@ -55,9 +56,10 @@ export class EmbedTokenGuard implements CanActivate {
  * An empty list of allowed sites checks nothing, in both modes. With a filled list:
  * - API mode: the partner's own pages call the API, so the caller is one of the allowed sites.
  * - Widget mode: the allowed sites frame the platform's widget, and the widget is what calls the
- *   API, from its own origin (WEB_AGENT_EMBED_URL). The browser checks the framing site
- *   (`frame-ancestors` on the widget page), and the API accepts the widget alone. Where the
- *   API does not know the widget's origin, it checks nothing.
+ *   API, from its own origin (WEB_AGENT_EMBED_URL, and each of WEB_AGENT_EMBED_EXTRA_URLS when
+ *   the widget has several addresses). The browser checks the framing site (`frame-ancestors`
+ *   on the widget page), and the API accepts the widget alone. Where the API does not know the
+ *   widget's origin, it checks nothing.
  *
  * A request without an `Origin` header passes in every case: a script or a server writes the
  * header it wants, so the list only binds browsers.
@@ -68,13 +70,6 @@ export function allowedCallerOrigins(
 ): string[] | null {
   if (embedConfig.allowedOrigins.length === 0) return null
   if (embedConfig.integrationMode === "api") return embedConfig.allowedOrigins
-  const widgetOrigin = toOrigin(env.WEB_AGENT_EMBED_URL)
-  return widgetOrigin ? [widgetOrigin] : null
-}
-
-function toOrigin(url: string | undefined): string | null {
-  const trimmed = url?.trim()
-  if (!trimmed) return null
-  const withScheme = /^https?:\/\//.test(trimmed) ? trimmed : `https://${trimmed}`
-  return URL.canParse(withScheme) ? new URL(withScheme).origin : null
+  const widgetOrigins = getEmbedAppUrls(env).map((url) => url.origin)
+  return widgetOrigins.length > 0 ? widgetOrigins : null
 }

@@ -25,6 +25,7 @@ class PublicPingController {
 }
 
 const EMBED_HOST = "embed.platform.test"
+const FORMER_EMBED_HOST = "former-embed.platform.test"
 const STUDIO_HOST = "platform.test"
 
 function buildEmbedDist(): string {
@@ -70,7 +71,7 @@ describe("getEmbedAppSettings", () => {
       WEB_EMBED_API_URL: "https://api.platform.test/",
       WEB_MCP_APP_SANDBOX_ORIGIN: "https://{label}.usercontent.test",
     })
-    expect(settings?.hostname).toBe(EMBED_HOST)
+    expect(settings?.hostnames).toEqual([EMBED_HOST])
     expect(settings?.runtimeConfig).toEqual({
       apiUrl: "https://api.platform.test",
       mcpAppSandboxOrigin: "https://{label}.usercontent.test",
@@ -98,7 +99,41 @@ describe("getEmbedAppSettings", () => {
       ...env,
       FRONTEND_URL: `https://${STUDIO_HOST}, https://${EMBED_HOST}`,
     })
-    expect(settings?.hostname).toBe(EMBED_HOST)
+    expect(settings?.hostnames).toEqual([EMBED_HOST])
+  })
+})
+
+describe("getEmbedAppSettings with extra addresses", () => {
+  const env = {
+    EMBED_APP_DIST_DIR: buildEmbedDist(),
+    WEB_AGENT_EMBED_URL: `https://${EMBED_HOST}`,
+    FRONTEND_URL: `https://${STUDIO_HOST}`,
+  }
+
+  it("serves the widget on its host first, then on each extra host, once", () => {
+    const settings = getEmbedAppSettings({
+      ...env,
+      WEB_AGENT_EMBED_EXTRA_URLS: ` https://${FORMER_EMBED_HOST}/ , ${EMBED_HOST}, not a url, `,
+    })
+    expect(settings?.hostnames).toEqual([EMBED_HOST, FORMER_EMBED_HOST])
+  })
+
+  it("never serves the widget on the Studio's host, and keeps the other hosts", () => {
+    const settings = getEmbedAppSettings({
+      ...env,
+      WEB_AGENT_EMBED_EXTRA_URLS: `https://${STUDIO_HOST},https://${FORMER_EMBED_HOST}`,
+    })
+    expect(settings?.hostnames).toEqual([EMBED_HOST, FORMER_EMBED_HOST])
+  })
+
+  it("serves nothing on the extra hosts without the widget's own address", () => {
+    expect(
+      getEmbedAppSettings({
+        ...env,
+        WEB_AGENT_EMBED_URL: undefined,
+        WEB_AGENT_EMBED_EXTRA_URLS: `https://${FORMER_EMBED_HOST}`,
+      }),
+    ).toBeNull()
   })
 })
 
@@ -185,6 +220,7 @@ describe("registerEmbedApp", () => {
       getEmbedAppSettings({
         EMBED_APP_DIST_DIR: buildEmbedDist(),
         WEB_AGENT_EMBED_URL: `https://${EMBED_HOST}`,
+        WEB_AGENT_EMBED_EXTRA_URLS: `https://${FORMER_EMBED_HOST}`,
         WEB_EMBED_API_URL: "https://api.platform.test",
       }),
       async (embedToken) => configs.get(embedToken) ?? null,
@@ -278,6 +314,29 @@ describe("registerEmbedApp", () => {
 
     const studioRoute = await onEmbedHost("/studio").accept("text/html")
     expect(studioRoute.status).toBe(404)
+  })
+
+  it("serves the same widget on an extra host, with the same checks", async () => {
+    const onFormerHost = (path: string) =>
+      request(app.getHttpServer()).get(path).set("Host", FORMER_EMBED_HOST)
+
+    expect((await onFormerHost("/launcher.js")).status).toBe(200)
+
+    const page = await onFormerHost(`/index.html?embedToken=${restrictedToken}`).set(
+      "Sec-Fetch-Dest",
+      "iframe",
+    )
+    expect(page.status).toBe(200)
+    expect(page.headers["content-security-policy"]).toBe(
+      "frame-ancestors https://a.test https://b.test",
+    )
+
+    const tab = await onFormerHost(`/index.html?embedToken=${openToken}`).set(
+      "Sec-Fetch-Dest",
+      "document",
+    )
+    expect(tab.status).toBe(404)
+    expect((await onFormerHost("/studio").accept("text/html")).status).toBe(404)
   })
 
   it("leaves the Studio's host to the Studio", async () => {

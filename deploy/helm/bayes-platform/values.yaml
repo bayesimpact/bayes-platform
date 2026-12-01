@@ -426,6 +426,11 @@ web:
 # false keeps the widget off.
 agentWidget:
   enabled: true
+  # Other addresses that show the same widget, each with its own Ingress to the API: a former
+  # address that partner pages still load while the widget moves to urls.webEmbed, for
+  # example. The snippets of the web front keep the address of urls.webEmbed.
+  extraUrls: []
+  # - https://former-embed.platform.example.org
 
 help:
   enabled: true

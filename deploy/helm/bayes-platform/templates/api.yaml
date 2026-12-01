@@ -59,6 +59,10 @@ spec:
             # Chat widget served on its own host (urls.webEmbed), and the API it calls.
             - name: WEB_AGENT_EMBED_URL
               value: {{ .Values.urls.webEmbed | quote }}
+            {{- with .Values.agentWidget.extraUrls }}
+            - name: WEB_AGENT_EMBED_EXTRA_URLS
+              value: {{ join "," . | quote }}
+            {{- end }}
             - name: WEB_EMBED_API_URL
               value: {{ .Values.urls.api | quote }}
             {{- if not (include "bayes-platform.agentWidgetEnabled" .) }}

@@ -246,6 +246,7 @@ See `values.yaml`. Every key is documented in place. The main sections:
 | `storage` | `local` volume or `s3` bucket |
 | `api`, `cpuWorkers`, `gpuWorkers`, `pdfConverter`, `help` | one block per component: replicas, resources, placement |
 | `agentWidget.enabled` | whether the API serves the chat widget on the host of `urls.webEmbed`. A values file that still sets its former name, `webEmbed.enabled`, to `false` keeps the widget off |
+| `agentWidget.extraUrls` | other addresses that show the same widget, each with an Ingress to the API: a former address kept while the widget moves to `urls.webEmbed`. Their hosts must differ from those of `urls.web` and `urls.api` |
 | `otelCollector`, `phoenix` | optional collector and Phoenix for the LLM traces (see "LLM traces") |
 | `migrations` | the migration Job |
 | `ingress` | class, annotations, cert-manager issuer, TLS |
