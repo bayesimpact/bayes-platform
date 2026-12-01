@@ -149,7 +149,7 @@ msgid "{processed} of {total, plural, one {# row} other {# rows}}"
 msgstr "{processed} of {total, plural, one {# row} other {# rows}}"
 
 #. A project and its organization, above its agents in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "{projectName} · {organizationName}"
 msgstr "{projectName} · {organizationName}"
 
@@ -174,7 +174,7 @@ msgid "{selectedCount, plural, one {# member selected} other {# members selected
 msgstr "{selectedCount, plural, one {# member selected} other {# members selected}}"
 
 #. A section of the list that switches agent: where its agents are, then their type
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "<0>{place}</0> · {typeName}"
 msgstr "<0>{place}</0> · {typeName}"
 
@@ -740,7 +740,7 @@ msgstr "Content deleted by the retention policy"
 msgid "Conversation"
 msgstr "Conversation"
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Conversation agents"
 msgstr "Conversation agents"
 
@@ -844,7 +844,7 @@ msgid "Ctrl"
 msgstr "Ctrl"
 
 #. Marks the agent whose pages show, in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/CommandCenterItem.tsx
 msgid "Current"
 msgstr "Current"
 
@@ -1194,7 +1194,7 @@ msgid "Error code: {code}"
 msgstr "Error code: {code}"
 
 #. The Escape key of a keyboard
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Esc"
 msgstr "Esc"
 
@@ -1264,7 +1264,7 @@ msgstr "Extract every row"
 msgid "Extraction"
 msgstr "Extraction"
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Extraction agents"
 msgstr "Extraction agents"
 
@@ -1818,7 +1818,7 @@ msgstr "Next page"
 msgid "No"
 msgstr "No"
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "No agent matches this search."
 msgstr "No agent matches this search."
 
@@ -2225,7 +2225,11 @@ msgstr "Production"
 msgid "Project"
 msgstr "Project"
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/CommandCenterProjectTabs.tsx
+msgid "Projects"
+msgstr "Projects"
+
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Projects with no agent"
 msgstr "Projects with no agent"
 
@@ -2294,6 +2298,12 @@ msgstr "Read the widget guide"
 #: src/features/agent-settings/components/EmbeddingModelRow.tsx
 msgid "Ready"
 msgstr "Ready"
+
+#. The agents the person opened last
+#. The agents the person opened last
+#: src/features/agents/components/AgentCommandSearch.tsx
+msgid "Recent"
+msgstr "Recent"
 
 #. The model a new agent starts on
 #: src/features/agent-settings/components/ModelTagBadge.tsx
@@ -2562,7 +2572,7 @@ msgstr "Search a model"
 msgid "Search across all documents"
 msgstr "Search across all documents"
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Search an agent"
 msgstr "Search an agent"
 
@@ -2570,7 +2580,7 @@ msgstr "Search an agent"
 msgid "Search an agent by its name, its project or its organization."
 msgstr "Search an agent by its name, its project or its organization."
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Search an agent or a project…"
 msgstr "Search an agent or a project…"
 
@@ -3397,12 +3407,12 @@ msgid "To"
 msgstr "To"
 
 #. What the arrow keys do in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "to move"
 msgstr "to move"
 
 #. What the Enter key does in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "to open"
 msgstr "to open"
 

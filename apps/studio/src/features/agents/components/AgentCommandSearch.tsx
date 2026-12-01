@@ -1,0 +1,255 @@
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandList,
+} from "@bayes-platform/app-ui/components/command"
+import { Kbd } from "@bayes-platform/app-ui/components/kbd"
+import type { AgentTypeDto } from "@bayes-platform/studio-contracts"
+import type { MessageDescriptor } from "@lingui/core"
+import { msg } from "@lingui/core/macro"
+import { Trans, useLingui } from "@lingui/react/macro"
+import { FolderIcon } from "lucide-react"
+import { useState } from "react"
+import { AgentTypeIcon } from "@/components/shared/AgentTypeIcon"
+import { CommandSearchInput } from "@/components/shared/CommandSearchInput"
+import {
+  commandSectionsOf,
+  matchesEveryWord,
+  openedProjectIdOf,
+  recentAgentsOf,
+  sectionsFromProject,
+} from "../command-center"
+import { RECENT_AGENTS_MAX, readRecentAgentIds } from "../recent-agents"
+import { flattenStudioAgents, type StudioAgent, type StudioProjectAgents } from "../studio-agents"
+import type { StudioProject } from "../studio-projects"
+import { CommandCenterItem } from "./CommandCenterItem"
+import { CommandCenterProjectTabs } from "./CommandCenterProjectTabs"
+
+/** One section per type of agent, each named once rather than on every line. */
+const AGENT_TYPE_SECTIONS = {
+  conversation: msg`Conversation agents`,
+  extraction: msg`Extraction agents`,
+} satisfies Record<AgentTypeDto, MessageDescriptor>
+
+/** The tab of the agents opened last, beside the tabs of the projects, which take their ids. */
+const RECENT_TAB = "recent"
+
+/** How a section of the list sets its heading. */
+const GROUP_CLASSES = "**:[[cmdk-group-heading]]:px-3 **:[[cmdk-group-heading]]:pt-3"
+
+export type AgentCommandSearchProps = {
+  groups: StudioProjectAgents[]
+  /** The projects with no agent yet: each opens its own page. */
+  emptyProjects: StudioProject[]
+  /** The agent whose pages show, which the list marks. */
+  currentAgentId: string | undefined
+  /** The project with no agent whose page shows, which the list marks. */
+  currentProjectId: string | undefined
+  onSelect: (agent: StudioAgent) => void
+  onSelectProject: (project: StudioProject) => void
+}
+
+/**
+ * The search and the list of the command center. With several projects, tabs sit under the
+ * search: first the agents the person opened last on this device, the one on screen first, which
+ * the list opens on, then a tab per project, whose agents the list holds by type, conversation
+ * agents first. A search looks in every project, the shown one first, on the names of the
+ * agents, projects and organizations. A person with one project gets no tab: the agents opened
+ * last head the list, once there are more agents than these few. A project with no agent opens
+ * its page, where its first one is created.
+ */
+export function AgentCommandSearch({
+  groups,
+  emptyProjects,
+  currentAgentId,
+  currentProjectId,
+  onSelect,
+  onSelectProject,
+}: AgentCommandSearchProps) {
+  const { t, i18n } = useLingui()
+  const [search, setSearch] = useState("")
+  const [pickedTab, setPickedTab] = useState<string | undefined>(undefined)
+  // Read once as the dialog opens: the agent it opens next joins them for the next time.
+  const [recentAgentIds] = useState(readRecentAgentIds)
+  const agents = flattenStudioAgents(groups)
+  const projects = [...groups.map((group) => group.project), ...emptyProjects]
+  const hasSeveralProjects = projects.length > 1
+  const hasSeveralOrganizations =
+    new Set(projects.map((project) => project.organization.id)).size > 1
+  const isSearching = search.trim() !== ""
+  const isByTab = hasSeveralProjects && !isSearching
+  const recentAgents = recentAgentsOf(recentAgentIds, agents, currentAgentId)
+  // The agent on screen alone is no list of recent ones.
+  const hasRecentTab = hasSeveralProjects && recentAgents.length > 1
+  const shownTab =
+    pickedTab ??
+    (hasRecentTab
+      ? RECENT_TAB
+      : openedProjectIdOf(projects, agents, {
+          agentId: currentAgentId,
+          projectId: currentProjectId,
+        }))
+  const isShowingRecent = isByTab && shownTab === RECENT_TAB
+  /** A project as the list names it: with its organization when the person has several. */
+  const placeOf = (project: StudioProject) => {
+    const projectName = project.name
+    const organizationName = project.organization.name
+    return hasSeveralOrganizations
+      ? t({
+          message: `${projectName} · ${organizationName}`,
+          comment:
+            "A project and its organization, above its agents in the list that switches agent",
+        })
+      : projectName
+  }
+  const sections = commandSectionsOf(groups)
+  const shownSections = isByTab
+    ? sections.filter((section) => section.project.id === shownTab)
+    : sectionsFromProject(sections, shownTab)
+  const shownEmptyProjects = isByTab
+    ? emptyProjects.filter((project) => project.id === shownTab)
+    : emptyProjects
+  // With one project, the agents opened last head the list: with a handful of agents, they
+  // would only repeat it.
+  const hasRecentGroup =
+    isShowingRecent ||
+    (!hasSeveralProjects &&
+      !isSearching &&
+      recentAgents.length > 1 &&
+      agents.length > RECENT_AGENTS_MAX)
+
+  return (
+    <Command
+      label={t`Search an agent`}
+      className="rounded-none! p-0"
+      // A line's value is an id, which a search must not match: only its names do.
+      filter={(_value, typed, names = []) => matchesEveryWord(names, typed)}
+    >
+      <CommandSearchInput
+        value={search}
+        onValueChange={setSearch}
+        placeholder={t`Search an agent or a project…`}
+        end={
+          <Kbd className="hidden sm:inline-flex">
+            {t({ message: "Esc", comment: "The Escape key of a keyboard" })}
+          </Kbd>
+        }
+      />
+      {hasSeveralProjects ? (
+        <CommandCenterProjectTabs
+          tabs={[
+            ...(hasRecentTab
+              ? [
+                  {
+                    id: RECENT_TAB,
+                    name: t({ message: "Recent", comment: "The agents the person opened last" }),
+                  },
+                ]
+              : []),
+            ...projects.map((project) => ({
+              id: project.id,
+              name: placeOf(project),
+              agentCount: agents.filter((agent) => agent.project.id === project.id).length,
+            })),
+          ]}
+          shownTab={isSearching ? undefined : shownTab}
+          onShow={(tab) => {
+            setPickedTab(tab)
+            // A tab shows what it holds: a search, which looks everywhere, gives way to it.
+            setSearch("")
+          }}
+        />
+      ) : null}
+      <CommandList className="max-h-96 p-2">
+        <CommandEmpty>
+          <Trans>No agent matches this search.</Trans>
+        </CommandEmpty>
+        {hasRecentGroup ? (
+          <CommandGroup
+            // Its tab names it; with one project, there is no tab, and its heading does.
+            heading={
+              isShowingRecent
+                ? undefined
+                : t({ message: "Recent", comment: "The agents the person opened last" })
+            }
+            className={GROUP_CLASSES}
+          >
+            {recentAgents.map((agent) => (
+              <CommandCenterItem
+                key={agent.id}
+                // An agent is also a line of its project: the two lines differ by their value.
+                value={`recent-${agent.id}`}
+                icon={<AgentTypeIcon type={agent.type} />}
+                name={agent.name}
+                detail={hasSeveralProjects ? placeOf(agent.project) : undefined}
+                keywords={[agent.name, agent.project.name, agent.project.organization.name]}
+                isCurrent={agent.id === currentAgentId}
+                onSelect={() => onSelect(agent)}
+              />
+            ))}
+          </CommandGroup>
+        ) : null}
+        {(isShowingRecent ? [] : shownSections).map((section) => {
+          const place = placeOf(section.project)
+          const typeName = i18n._(AGENT_TYPE_SECTIONS[section.type])
+          return (
+            <CommandGroup
+              key={section.key}
+              heading={
+                // The tab names the project; a search, which mixes them, names it on each section.
+                hasSeveralProjects && isSearching ? (
+                  <Trans comment="A section of the list that switches agent: where its agents are, then their type">
+                    <span className="text-foreground">{place}</span> · {typeName}
+                  </Trans>
+                ) : (
+                  typeName
+                )
+              }
+              className={GROUP_CLASSES}
+            >
+              {section.agents.map((agent) => (
+                <CommandCenterItem
+                  key={agent.id}
+                  value={agent.id}
+                  icon={<AgentTypeIcon type={agent.type} />}
+                  name={agent.name}
+                  keywords={[agent.name, agent.project.name, agent.project.organization.name]}
+                  isCurrent={agent.id === currentAgentId}
+                  onSelect={() => onSelect(agent)}
+                />
+              ))}
+            </CommandGroup>
+          )
+        })}
+        {!isShowingRecent && shownEmptyProjects.length > 0 ? (
+          <CommandGroup heading={t`Projects with no agent`} className={GROUP_CLASSES}>
+            {shownEmptyProjects.map((project) => (
+              <CommandCenterItem
+                key={project.id}
+                value={project.id}
+                icon={<FolderIcon aria-hidden />}
+                name={placeOf(project)}
+                keywords={[project.name, project.organization.name]}
+                isCurrent={project.id === currentProjectId}
+                onSelect={() => onSelectProject(project)}
+              />
+            ))}
+          </CommandGroup>
+        ) : null}
+      </CommandList>
+      {/* The keys of the list, for who has a keyboard: a phone shows none. */}
+      <div className="hidden flex-wrap items-center gap-x-5 gap-y-1 border-t bg-muted/50 px-4 py-2.5 text-xs text-muted-foreground sm:flex">
+        <span className="flex items-center gap-1.5">
+          <Kbd>↑</Kbd>
+          <Kbd>↓</Kbd>
+          <Trans comment="What the arrow keys do in the list that switches agent">to move</Trans>
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Kbd>↵</Kbd>
+          <Trans comment="What the Enter key does in the list that switches agent">to open</Trans>
+        </span>
+      </div>
+    </Command>
+  )
+}

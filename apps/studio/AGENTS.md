@@ -368,10 +368,17 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   table guesses one that puts every capital first.
 - The command center that switches agent (`AgentCommandCenterProvider` in `features/agents`,
   around every signed-in page): ⌘K, or Ctrl+K outside Apple systems, the button at the top of an
-  agent's sidebar and the app's home open it. It lists every agent by project, with a search on
-  the names of the agents, projects and organizations. Its last section lists the projects with
-  no agent (`listEmptyStudioProjects`). A person with a single place to go, agents and such
-  projects counted together, gets none.
+  agent's sidebar and the app's home open it. With several projects, each has its tab under the
+  search, with its number of agents, and the list holds the agents of one project at a time, by
+  type (`AgentCommandSearch`, `CommandCenterProjectTabs`, on the pure functions of
+  `command-center.ts`). The tabs go on as many lines as they need, and scroll sideways on a
+  phone. A person with one project gets no tab. A search looks in every project, the shown one
+  first, on the names of the agents, projects and organizations. Before any search, the list
+  opens on the agents the person opened last, the one on screen first: the device remembers
+  five (`recent-agents.ts`, in `localStorage`, which also gives the agent the home opens). A
+  project with no agent has its tab too (`listEmptyStudioProjects`), which holds the way to
+  its page. A person with a single place to go, agents and such projects counted together,
+  gets no command center.
 - The home: `src/routes/_authenticated/index.tsx`, with no page of its own while the person has
   an agent. It opens the agent used last, else the first one, and with several adds `switchAgent`
   to the URL (`agentSearchSchema` in `features/agents`), which opens the command center over the

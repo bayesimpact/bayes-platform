@@ -52,23 +52,34 @@ describe("the app's home", () => {
     expect(router.state.location.pathname).toBe(
       routerPathOf(agentUrlOf(world, "Helpful Assistant")),
     )
-    // By project, Operations before Product, then by type within a project, without the project
-    // the person only reads.
-    expect(
+    /** The headings of the sections of the list, in order. */
+    const sections = () =>
       within(dialog)
         .getAllByRole("group")
         .map((group) => group.getAttribute("aria-labelledby"))
-        .map((id) => (id ? document.getElementById(id)?.textContent : null)),
-    ).toEqual([
-      "Onboarding · Operations · Conversation agents",
-      "Pricing · Product · Conversation agents",
-      "Pricing · Product · Extraction agents",
-    ])
-    expect(
+        .map((id) => (id ? document.getElementById(id)?.textContent : null))
+    const options = () =>
       within(dialog)
         .getAllByRole("option")
-        .map((option) => option.textContent),
-    ).toEqual(["Writing Helper", "Helpful AssistantCurrent", "Document Reader"])
+        .map((option) => option.textContent)
+    // A tab per project, Operations before Product, each with its number of agents, without the
+    // project the person only reads.
+    expect(
+      within(dialog)
+        .getAllByRole("tab")
+        .map((tab) => tab.textContent),
+    ).toEqual(["Onboarding · Operations1", "Pricing · Product2"])
+    // The list opens on the project of the agent on screen, by type.
+    expect(within(dialog).getByRole("tab", { name: /^Pricing/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+    expect(sections()).toEqual(["Conversation agents", "Extraction agents"])
+    expect(options()).toEqual(["Helpful AssistantCurrent", "Document Reader"])
+    await userEvent.click(within(dialog).getByRole("tab", { name: /^Onboarding/ }))
+
+    expect(sections()).toEqual(["Conversation agents"])
+    expect(options()).toEqual(["Writing Helper"])
     expect(within(dialog).queryByText("Support Assistant")).not.toBeInTheDocument()
 
     // Closing it keeps the agent, and a reload does not bring the dialog back.
@@ -115,6 +126,9 @@ describe("the app's home", () => {
       await screen.findByRole("button", { name: "Switch agent, current agent: Writing Helper" }),
     )
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    // The list holds the agents of one project: another project is a tab away.
+    expect(within(dialog).queryByRole("option", { name: /Document Reader/ })).toBeNull()
+    await userEvent.click(within(dialog).getByRole("tab", { name: /^Pricing/ }))
     await userEvent.click(within(dialog).getByRole("option", { name: /Document Reader/ }))
 
     await waitFor(() =>
@@ -124,6 +138,75 @@ describe("the app's home", () => {
       ),
     )
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+  })
+
+  it("opens on the tab of the agents opened last, the one on screen first, with several projects", async () => {
+    const world = buildSeveralProjectsWorld()
+    server.use(...worldHandlers(world))
+    const idOf = (name: string) => world.agents.find((agent) => agent.name === name)?.id ?? ""
+    rememberLastAgent(idOf("Document Reader"))
+    rememberLastAgent(idOf("Writing Helper"))
+    const { router } = renderApp(agentUrlOf(world, "Helpful Assistant"))
+
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Switch agent, current agent: Helpful Assistant",
+      }),
+    )
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    const options = () =>
+      within(dialog)
+        .getAllByRole("option")
+        .map((option) => option.textContent)
+    // The first tab, before the projects, and the one the list opens on.
+    expect(
+      within(dialog)
+        .getAllByRole("tab")
+        .map((tab) => tab.textContent),
+    ).toEqual(["Recent", "Onboarding · Operations1", "Pricing · Product2"])
+    expect(within(dialog).getByRole("tab", { name: "Recent" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+    // The agent on screen first, since it is the newest, and the project of each.
+    expect(options()).toEqual([
+      "Helpful AssistantPricing · ProductCurrent",
+      "Writing HelperOnboarding · Operations",
+      "Document ReaderPricing · Product",
+    ])
+    // A project's tab holds its agents alone, and a search looks in every project.
+    await userEvent.click(within(dialog).getByRole("tab", { name: /^Onboarding/ }))
+    expect(options()).toEqual(["Writing Helper"])
+    const search = within(dialog).getByRole("combobox", { name: "Search an agent" })
+    await userEvent.type(search, "reader")
+    expect(options()).toEqual(["Document Reader"])
+    await userEvent.clear(search)
+    await userEvent.click(within(dialog).getByRole("tab", { name: "Recent" }))
+    await userEvent.click(within(dialog).getByRole("option", { name: /Writing Helper/ }))
+
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(
+        routerPathOf(agentUrlOf(world, "Writing Helper")),
+      ),
+    )
+  })
+
+  it("shows no tab of recent agents while only the agent on screen was opened", async () => {
+    const world = buildSeveralProjectsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world, "Helpful Assistant"))
+
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Switch agent, current agent: Helpful Assistant",
+      }),
+    )
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    expect(within(dialog).queryByRole("tab", { name: "Recent" })).not.toBeInTheDocument()
+    expect(within(dialog).getByRole("tab", { name: /^Pricing/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
   })
 
   it("opens the command center with its shortcut, and says so when no agent matches", async () => {

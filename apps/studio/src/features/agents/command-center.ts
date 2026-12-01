@@ -1,0 +1,75 @@
+import { type AgentTypeDto, agentTypeSchema } from "@bayes-platform/studio-contracts"
+import { withRecentAgent } from "./recent-agents"
+import type { StudioAgent, StudioProjectAgents } from "./studio-agents"
+import type { StudioProject } from "./studio-projects"
+
+/**
+ * Whether an agent's names hold every word of the search, in any order: "billing reader" finds
+ * the Invoice Reader of the Billing project. A fuzzy match would also find names that only hold
+ * the letters, which reads as noise in a list of names.
+ */
+export function matchesEveryWord(names: string[], search: string): number {
+  const text = names.join(" ").toLocaleLowerCase()
+  const words = search.toLocaleLowerCase().split(/\s+/).filter(Boolean)
+  return words.every((word) => text.includes(word)) ? 1 : 0
+}
+
+/** The agents of one type in one project, as the command center lists them together. */
+export type CommandSection = {
+  key: string
+  project: StudioProject
+  type: AgentTypeDto
+  agents: StudioAgent[]
+}
+
+/**
+ * One section per project and type, in the order of the contracts: a search that leaves no agent
+ * of a type in a project hides that section alone.
+ */
+export function commandSectionsOf(groups: StudioProjectAgents[]): CommandSection[] {
+  return groups.flatMap(({ project, agents }) =>
+    agentTypeSchema.options.flatMap((type) => {
+      const agentsOfType = agents.filter((agent) => agent.type === type)
+      if (agentsOfType.length === 0) return []
+      return [{ key: `${project.id}-${type}`, project, type, agents: agentsOfType }]
+    }),
+  )
+}
+
+/** The sections of a project first, then the others in their order: what a search lists. */
+export function sectionsFromProject(
+  sections: CommandSection[],
+  projectId: string | undefined,
+): CommandSection[] {
+  return [
+    ...sections.filter((section) => section.project.id === projectId),
+    ...sections.filter((section) => section.project.id !== projectId),
+  ]
+}
+
+/**
+ * The agents the person opened last, the newest first, among those they still hold. The one on
+ * screen is the newest, so it comes first, whatever the device remembers.
+ */
+export function recentAgentsOf(
+  recentAgentIds: string[],
+  agents: StudioAgent[],
+  currentAgentId: string | undefined,
+): StudioAgent[] {
+  const agentIds = currentAgentId ? withRecentAgent(recentAgentIds, currentAgentId) : recentAgentIds
+  return agentIds.flatMap((agentId) => agents.find((agent) => agent.id === agentId) ?? [])
+}
+
+/**
+ * The project the command center opens on: the one of the agent on screen, else the project
+ * whose page shows, else the first one.
+ */
+export function openedProjectIdOf(
+  projects: StudioProject[],
+  agents: StudioAgent[],
+  current: { agentId: string | undefined; projectId: string | undefined },
+): string | undefined {
+  const ofAgent = agents.find((agent) => agent.id === current.agentId)?.project.id
+  const ofPage = projects.find((project) => project.id === current.projectId)?.id
+  return ofAgent ?? ofPage ?? projects[0]?.id
+}

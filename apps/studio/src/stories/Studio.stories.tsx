@@ -16,6 +16,7 @@ import {
   buildPendingInvitationsWorld,
   buildPromptVariablesWorld,
   buildSeveralProjectsWorld,
+  buildTenProjectsWorld,
   buildTermsToAcceptWorld,
   LONG_CONVERSATION_TITLE,
 } from "@/test/factories/studio-world.factory"
@@ -73,6 +74,15 @@ export const SeveralProjects: Story = {
  */
 export const ManyAgents: Story = {
   parameters: studio({ world: buildManyAgentsWorld }),
+}
+
+/**
+ * The owner of ten projects, one with no agent yet: the command center gives each project its
+ * tab under the search, with its number of agents, and lists the agents of one project at a
+ * time. The tabs go on as many lines as they need, and scroll sideways on a phone.
+ */
+export const TenProjects: Story = {
+  parameters: studio({ world: buildTenProjectsWorld }),
 }
 
 /**

@@ -1,6 +1,6 @@
 import { getResponse, type RequestHandler } from "msw"
 import { appBasePath } from "@/app/config"
-import { forgetLastAgent } from "@/features/agents"
+import { forgetRecentAgents } from "@/features/agents"
 import { forgetChosenRevisions } from "@/features/conversation/playground-version"
 import { appUpdate } from "@/lib/app-update"
 import { buildStudioWorld, type StudioWorld } from "../factories/studio-world.factory"
@@ -50,7 +50,7 @@ function mockFetch(): void {
 export function serveStoryWorld(parameters: StudioStoryParameters = {}): string {
   mockFetch()
   // The agent a previous story left open would decide which one this story opens.
-  forgetLastAgent()
+  forgetRecentAgents()
   // A new release a previous story announced would show its banner here too.
   appUpdate.reset()
   // The version a previous story chose would run here too.

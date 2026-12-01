@@ -648,31 +648,16 @@ export function buildSeveralProjectsWorld(): StudioWorld {
   }
 }
 
-/**
- * The owner of many projects in three organizations, each with several agents: the case the
- * list of agents and the command center must stay easy to read in.
- */
-export function buildManyAgentsWorld(): StudioWorld {
-  const product = buildMyOrganization({ name: "Product" })
-  const operations = buildMyOrganization({ name: "Operations" })
-  const support = buildMyOrganization({ name: "Support" })
-  const agentsByProject: [MyOrganizationOutputDto, string, string[]][] = [
-    [product, "Pricing", ["Helpful Assistant", "Plan Advisor", "Quote Reader"]],
-    [product, "Product tour", ["Feature Guide", "Release Notes Writer"]],
-    [
-      operations,
-      "Onboarding",
-      ["Writing Helper", "Welcome Assistant", "Form Reader", "Checklist Guide"],
-    ],
-    [operations, "Billing", ["Invoice Reader", "Billing Assistant"]],
-    [support, "Help center", ["Support Assistant", "Article Writer", "Ticket Reader"]],
-    [support, "Feedback", ["Survey Reader", "Summary Writer"]],
-  ]
+/** A world of projects with their agents, each project in its organization, with no session. */
+function buildProjectsWorld(
+  organizations: MyOrganizationOutputDto[],
+  agentsByProject: [MyOrganizationOutputDto, string, string[]][],
+): StudioWorld {
   const projects = agentsByProject.map(([organization, name]) =>
     buildMyProject(organization, { name }),
   )
   return {
-    organizations: [product, operations, support],
+    organizations,
     projects,
     agents: agentsByProject.flatMap(([, , agentNames], index) => {
       const project = projects[index]
@@ -687,6 +672,55 @@ export function buildManyAgentsWorld(): StudioWorld {
     myInvitations: [],
     ...noSession(),
   }
+}
+
+/**
+ * The owner of many projects in three organizations, each with several agents: the case the
+ * list of agents and the command center must stay easy to read in.
+ */
+export function buildManyAgentsWorld(): StudioWorld {
+  const product = buildMyOrganization({ name: "Product" })
+  const operations = buildMyOrganization({ name: "Operations" })
+  const support = buildMyOrganization({ name: "Support" })
+  return buildProjectsWorld(
+    [product, operations, support],
+    [
+      [product, "Pricing", ["Helpful Assistant", "Plan Advisor", "Quote Reader"]],
+      [product, "Product tour", ["Feature Guide", "Release Notes Writer"]],
+      [
+        operations,
+        "Onboarding",
+        ["Writing Helper", "Welcome Assistant", "Form Reader", "Checklist Guide"],
+      ],
+      [operations, "Billing", ["Invoice Reader", "Billing Assistant"]],
+      [support, "Help center", ["Support Assistant", "Article Writer", "Ticket Reader"]],
+      [support, "Feedback", ["Survey Reader", "Summary Writer"]],
+    ],
+  )
+}
+
+/**
+ * The owner of ten projects of one organization, one of them with no agent yet: the case the
+ * tabs of the command center must hold, one tab per project.
+ */
+export function buildTenProjectsWorld(): StudioWorld {
+  const organization = buildMyOrganization({ name: "Product" })
+  const agentsByProject: [string, string[]][] = [
+    ["Pricing", ["Helpful Assistant", "Plan Advisor", "Quote Reader"]],
+    ["Product tour", ["Feature Guide", "Release Notes Writer"]],
+    ["Onboarding", ["Writing Helper", "Welcome Assistant", "Form Reader", "Checklist Guide"]],
+    ["Billing", ["Invoice Reader", "Billing Assistant"]],
+    ["Help center", ["Support Assistant", "Article Writer", "Ticket Reader"]],
+    ["Feedback", ["Survey Reader", "Summary Writer"]],
+    ["Partner portal", ["Partner Guide"]],
+    ["Internal knowledge base", ["Knowledge Assistant", "Policy Reader"]],
+    ["Events", ["Agenda Writer"]],
+    ["Research", []],
+  ]
+  return buildProjectsWorld(
+    [organization],
+    agentsByProject.map(([name, agentNames]) => [organization, name, agentNames]),
+  )
 }
 
 /** The owner of a project that has no agent yet. */

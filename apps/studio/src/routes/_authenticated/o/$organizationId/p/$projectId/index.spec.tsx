@@ -88,7 +88,10 @@ describe("the page of a project with no agent", () => {
     expect(within(switcher).getByText("Pricing")).toBeInTheDocument()
     await userEvent.click(switcher)
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
-    expect(sectionsOf(dialog)).toEqual(["Pricing · Conversation agents", "Projects with no agent"])
+    // The project with no agent has its tab, which holds the way to its page.
+    expect(sectionsOf(dialog)).toEqual(["Conversation agents"])
+    await userEvent.click(within(dialog).getByRole("tab", { name: "Onboarding 0" }))
+    expect(sectionsOf(dialog)).toEqual(["Projects with no agent"])
     await userEvent.click(within(dialog).getByRole("option", { name: /Onboarding/ }))
 
     await waitFor(() =>
@@ -117,12 +120,12 @@ describe("the page of a project with no agent", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "Switch agent" }))
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
-    // The project on screen is the current one.
+    // The list opens on the project on screen, which is the current one.
     expect(
       within(dialog)
         .getAllByRole("option")
         .map((option) => option.textContent),
-    ).toEqual(["Helpful Assistant", "OnboardingCurrent"])
+    ).toEqual(["OnboardingCurrent"])
     await userEvent.type(
       within(dialog).getByRole("combobox", { name: "Search an agent" }),
       "onboarding",
@@ -133,7 +136,10 @@ describe("the page of a project with no agent", () => {
         .map((option) => option.textContent),
     ).toEqual(["OnboardingCurrent"])
 
-    await userEvent.clear(within(dialog).getByRole("combobox", { name: "Search an agent" }))
+    // A search looks in every project: the agent of the other one is one word away.
+    const search = within(dialog).getByRole("combobox", { name: "Search an agent" })
+    await userEvent.clear(search)
+    await userEvent.type(search, "helpful")
     await userEvent.click(within(dialog).getByRole("option", { name: /Helpful Assistant/ }))
 
     await waitFor(() =>
@@ -174,6 +180,7 @@ describe("the home of a person whose projects have no agent", () => {
     await userEvent.click(screen.getByRole("button", { name: "Switch agent" }))
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
     expect(sectionsOf(dialog)).toEqual(["Projects with no agent"])
+    await userEvent.click(within(dialog).getByRole("tab", { name: "Pricing 0" }))
     await userEvent.click(within(dialog).getByRole("option", { name: /Pricing/ }))
 
     expect(await screen.findByText("Pricing has no agent yet")).toBeInTheDocument()

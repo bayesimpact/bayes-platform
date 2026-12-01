@@ -25,7 +25,7 @@ import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 import { VERSION_BADGE_CLASSES } from "@/lib/version-status"
 import { useDeleteAgent } from "../api/mutations"
 import { agentPathParams } from "../find-agent"
-import { forgetLastAgent } from "../last-agent"
+import { forgetAgent } from "../recent-agents"
 import { canUpdateAgent, type StudioAgent } from "../studio-agents"
 import { canCreateAgent } from "../studio-projects"
 import { CreateAgentDialog } from "./CreateAgentDialog"
@@ -61,7 +61,7 @@ export function AgentMoreActions({ agent }: AgentMoreActionsProps) {
       onSuccess: () => {
         toast.success(t`Agent deleted successfully`)
         closeDialog()
-        forgetLastAgent()
+        forgetAgent(agent.id)
         // The home opens another agent of the person, or says that none is left.
         void navigate({ to: "/", replace: true })
       },

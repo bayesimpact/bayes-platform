@@ -44,6 +44,13 @@ const PAGES = {
     Story: pageStories.ManyAgents,
     loaded: () => screen.findByRole("dialog", { name: "Switch agent" }),
   },
+  TenProjects: {
+    Story: pageStories.TenProjects,
+    loaded: async () =>
+      within(await screen.findByRole("dialog", { name: "Switch agent" })).findByRole("tab", {
+        name: "Research 0",
+      }),
+  },
   AgentAmongSeveral: {
     Story: pageStories.AgentAmongSeveral,
     loaded: () =>
