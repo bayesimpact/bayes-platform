@@ -6,10 +6,6 @@ import { NestFactory } from "@nestjs/core"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS
 import { NestExpressApplication } from "@nestjs/platform-express"
 import { AppModule } from "./app.module"
-import {
-  getAgentWidgetAppSettings,
-  registerAgentWidgetApp,
-} from "./common/agent-widget-app/agent-widget-app.middleware"
 import { StackTraceLoggingExceptionFilter } from "./common/filters/stack-trace-logging-exception.filter"
 import { registerGracefulShutdown } from "./common/lifecycle/graceful-shutdown"
 import { getLogLevels, StructuredLogger } from "./common/logger/structured-logger"
@@ -22,6 +18,10 @@ import { getApiShutdownTimeoutMs } from "./config/shutdown-timeouts.config"
 import { StreamingLlmService } from "./domains/agents/shared/agent-session-messages/streaming/streaming-llm.service"
 import { BuiltInMcpServersService } from "./domains/mcp-servers/built-in/built-in-mcp-servers.service"
 import { AgentEmbedConfigsService } from "./domains/public-chat/agent-embed-configs/agent-embed-configs.service"
+import {
+  getAgentWidgetAppSettings,
+  registerAgentWidgetApp,
+} from "./domains/public-chat/widget-app/widget-app.middleware"
 
 const isProduction = process.env.NODE_ENV === "production"
 const logger = new Logger("Bootstrap")

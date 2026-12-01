@@ -1,6 +1,6 @@
 /**
  * The widget's configuration. The API injects it into the page as `window.__CONFIG__` when it
- * serves the widget (`apps/api/src/common/agent-widget-app/agent-widget-app.middleware.ts`). Without it (`vite
+ * serves the widget (`apps/api/src/domains/public-chat/widget-app/widget-app.middleware.ts`). Without it (`vite
  * dev`, Storybook, the static build), the `VITE_*` values of the build apply.
  */
 type EmbedRuntimeConfig = {

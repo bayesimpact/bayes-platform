@@ -6,8 +6,8 @@ import type { NestExpressApplication } from "@nestjs/platform-express"
 import type { NextFunction, Request, Response } from "express"
 import { serializeForInlineScript } from "@/common/web-app/web-app-html"
 import { isReservedPath } from "@/config/api-prefix"
-import { parseAllowedOrigins } from "@/domains/public-chat/agent-embed-configs/allowed-origins"
-import { getAgentWidgetAppUrls } from "./agent-widget-app-urls"
+import { parseAllowedOrigins } from "../agent-embed-configs/allowed-origins"
+import { getAgentWidgetAppUrls } from "./widget-app-urls"
 
 const logger = new Logger("AgentWidgetApp")
 

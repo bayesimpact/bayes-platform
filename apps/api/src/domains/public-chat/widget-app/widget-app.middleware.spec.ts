@@ -14,7 +14,7 @@ import {
   type EmbedPageConfig,
   getAgentWidgetAppSettings,
   registerAgentWidgetApp,
-} from "./agent-widget-app.middleware"
+} from "./widget-app.middleware"
 
 @Controller("public/ping")
 class PublicPingController {

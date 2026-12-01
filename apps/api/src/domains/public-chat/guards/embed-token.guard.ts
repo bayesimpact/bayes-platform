@@ -7,9 +7,9 @@ import {
 } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import type { Repository } from "typeorm"
-import { getAgentWidgetAppUrls } from "@/common/agent-widget-app/agent-widget-app-urls"
 import { AgentEmbedConfig } from "../agent-embed-configs/agent-embed-config.entity"
 import type { PublicChatRequest } from "../public-chat.request"
+import { getAgentWidgetAppUrls } from "../widget-app/widget-app-urls"
 
 @Injectable()
 export class EmbedTokenGuard implements CanActivate {
