@@ -7,7 +7,7 @@ import {
 } from "./studio-agents"
 import type { StudioProject } from "./studio-projects"
 
-const organization = { id: crypto.randomUUID(), name: "Product" }
+const organization = { id: crypto.randomUUID(), name: "Product", permissions: [] }
 const pricing: StudioProject = {
   id: crypto.randomUUID(),
   name: "Pricing",

@@ -15,6 +15,8 @@ export function buildMyOrganization(
   return myOrganizationOutputSchema.parse({
     id: crypto.randomUUID(),
     name: "Product",
+    // A member of the organization: its admins also create projects in it.
+    permissions: [],
     ...overrides,
   })
 }

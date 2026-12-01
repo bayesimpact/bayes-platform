@@ -814,9 +814,15 @@ msgid "Could not enable the embedding model"
 msgstr "Could not enable the embedding model"
 
 #. Creates the agent the dialog describes
+#. Creates the workspace the dialog describes
 #: src/features/agents/components/CreateAgentDialog.tsx
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
 msgid "Create"
 msgstr "Create"
+
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+msgid "Create a new workspace for {organizationName}"
+msgstr "Create a new workspace for {organizationName}"
 
 #: src/features/agents/components/NoAgentState.tsx
 msgid "Create Agent"
@@ -825,6 +831,10 @@ msgstr "Create Agent"
 #: src/features/agents/components/CommandCenterEmptyWorkspace.tsx
 msgid "Create an agent in this workspace"
 msgstr "Create an agent in this workspace"
+
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+msgid "Create workspace"
+msgstr "Create workspace"
 
 #. The kind of a document the person uploaded
 #: src/features/extraction/file-kind-labels.ts
@@ -1193,6 +1203,10 @@ msgstr "Enter temperature 0.0 - 2.0"
 #: src/features/agent-members/components/InviteMembersDialog.tsx
 msgid "Enter the email addresses of the people who should use this agent. They accept the invitation after signing in."
 msgstr "Enter the email addresses of the people who should use this agent. They accept the invitation after signing in."
+
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+msgid "Enter workspace name"
+msgstr "Enter workspace name"
 
 #: src/features/safety-review/components/ReviewedSession.tsx
 msgid "Error code: {code}"
@@ -1766,6 +1780,7 @@ msgstr "Move {name} up"
 
 #: src/features/agent-settings/components/AgentNameField.tsx
 #: src/features/agents/components/CreateAgentDialog.tsx
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
 #: src/features/agents/components/DuplicateAgentDialog.tsx
 msgid "Name"
 msgstr "Name"
@@ -1806,6 +1821,10 @@ msgstr "New dataset name"
 #: src/features/history/components/NewSessionLink.tsx
 msgid "New extraction"
 msgstr "New extraction"
+
+#: src/features/agents/components/CreateWorkspaceButton.tsx
+msgid "New workspace"
+msgstr "New workspace"
 
 #. Goes to the next page of a list
 #. Goes to the next step of a dialog
@@ -3710,6 +3729,18 @@ msgstr "Widget title"
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "Workspace"
 msgstr "Workspace"
+
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+msgid "Workspace created"
+msgstr "Workspace created"
+
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+msgid "Workspace creation failed"
+msgstr "Workspace creation failed"
+
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+msgid "Workspace name is required"
+msgstr "Workspace name is required"
 
 #: src/features/agent-members/components/PendingInvitationCard.tsx
 msgid "Workspace role"

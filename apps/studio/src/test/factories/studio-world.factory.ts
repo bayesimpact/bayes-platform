@@ -45,6 +45,7 @@ import {
   EMBEDDING_MODELS_FEATURE_FLAG,
   PRIORITY_CALLS_FEATURE_FLAG,
   PROJECT_ANALYTICS_FEATURE_FLAG,
+  PROJECT_CREATE_PERMISSION,
   PROJECT_READ_PERMISSION,
   PROMPT_VARIABLES_FEATURE_FLAG,
   projectEmbeddingModelOutputSchema,
@@ -626,7 +627,11 @@ export function buildPendingInvitationsWorld(): StudioWorld {
  * only read, whose agents stay out of the switcher.
  */
 export function buildSeveralProjectsWorld(): StudioWorld {
-  const product = buildMyOrganization({ name: "Product" })
+  // An admin of Product, who creates projects there, and a member of Operations.
+  const product = buildMyOrganization({
+    name: "Product",
+    permissions: [PROJECT_CREATE_PERMISSION],
+  })
   const operations = buildMyOrganization({ name: "Operations" })
   const pricing = buildMyProject(product, { name: "Pricing" })
   const onboarding = buildMyProject(operations, { name: "Onboarding" })
@@ -704,7 +709,10 @@ export function buildManyAgentsWorld(): StudioWorld {
  * tabs of the command center must hold, one tab per project.
  */
 export function buildTenProjectsWorld(): StudioWorld {
-  const organization = buildMyOrganization({ name: "Product" })
+  const organization = buildMyOrganization({
+    name: "Product",
+    permissions: [PROJECT_CREATE_PERMISSION],
+  })
   const agentsByProject: [string, string[]][] = [
     ["Pricing", ["Helpful Assistant", "Plan Advisor", "Quote Reader"]],
     ["Product tour", ["Feature Guide", "Release Notes Writer"]],

@@ -1,8 +1,10 @@
+import { PROJECT_CREATE_PERMISSION } from "@bayes-platform/studio-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { activateLocale, detectLocale } from "@/app/i18n"
 import { rememberLastAgent } from "@/features/agents"
+import { buildProjectAgent } from "@/test/factories/agents.factory"
 import {
   buildManyAgentsWorld,
   buildNoAgentWorld,
@@ -14,7 +16,7 @@ import {
 import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
-import { agentUrlOf, routerPathOf } from "@/test/studio-urls"
+import { agentUrlOf, projectUrlOf, routerPathOf } from "@/test/studio-urls"
 
 /** ⌘K on an Apple system, Ctrl+K elsewhere: the keys of both, whichever system runs the tests. */
 const COMMAND_CENTER_SHORTCUT = "{Meta>}{Control>}k{/Control}{/Meta}"
@@ -325,6 +327,79 @@ describe("the app's home", () => {
     expect(search).toHaveValue("9")
     await userEvent.keyboard("2")
     expect(search).toHaveValue("92")
+  })
+
+  it("creates a workspace from the end of the tabs, in the organization they are of", async () => {
+    const world = buildSeveralProjectsWorld()
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(agentUrlOf(world, "Writing Helper"))
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Switch agent, current agent: Writing Helper" }),
+    )
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    // A member of Operations creates no workspace there; an admin of Product does.
+    expect(within(dialog).queryByRole("button", { name: "New workspace" })).toBeNull()
+    await showOrganization(dialog, "Operations", "Product")
+    await userEvent.click(within(dialog).getByRole("button", { name: "New workspace" }))
+
+    // Its dialog takes the place of the command center, and names the organization.
+    const creation = await screen.findByRole("dialog", { name: "Create workspace" })
+    expect(screen.queryByRole("dialog", { name: "Switch agent" })).toBeNull()
+    expect(within(creation).getByText("Create a new workspace for Product")).toBeInTheDocument()
+    await userEvent.click(within(creation).getByRole("button", { name: "Create" }))
+    expect(await within(creation).findByText("Workspace name is required")).toBeInTheDocument()
+    expect(world.projects.map((project) => project.name)).not.toContain("Partner portal")
+    await userEvent.type(within(creation).getByRole("textbox", { name: "Name" }), "Partner portal")
+    await userEvent.click(within(creation).getByRole("button", { name: "Create" }))
+
+    // Its page opens, which offers its first agent.
+    expect(await screen.findByText("Partner portal has no agent yet")).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(routerPathOf(projectUrlOf(world, "Partner portal")))
+    expect(await screen.findByText("Workspace created")).toBeInTheDocument()
+    expect(screen.queryByRole("dialog", { name: "Create workspace" })).toBeNull()
+  })
+
+  it("says so when a workspace cannot be created, and keeps its dialog", async () => {
+    const world = buildSeveralProjectsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world, "Helpful Assistant"))
+
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Switch agent, current agent: Helpful Assistant",
+      }),
+    )
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    await userEvent.click(within(dialog).getByRole("button", { name: "New workspace" }))
+    const creation = await screen.findByRole("dialog", { name: "Create workspace" })
+    // The person lost the right meanwhile: the API refuses.
+    for (const organization of world.organizations) organization.permissions = []
+    await userEvent.type(within(creation).getByRole("textbox", { name: "Name" }), "Partner portal")
+    await userEvent.click(within(creation).getByRole("button", { name: "Create" }))
+
+    expect(await screen.findByText("Workspace creation failed")).toBeInTheDocument()
+    expect(screen.getByRole("dialog", { name: "Create workspace" })).toBeInTheDocument()
+  })
+
+  it("offers to create a workspace with no tab to a person with one workspace", async () => {
+    const world = buildStudioWorld()
+    const [organization] = world.organizations
+    const [project] = world.projects
+    if (!organization || !project) throw new Error("The main world has a project")
+    organization.permissions = [PROJECT_CREATE_PERMISSION]
+    world.agents.push(buildProjectAgent(project, { name: "Writing Helper" }))
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Switch agent, current agent: Helpful Assistant",
+      }),
+    )
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    expect(within(dialog).queryByRole("tab")).toBeNull()
+    expect(within(dialog).getByRole("button", { name: "New workspace" })).toBeInTheDocument()
   })
 
   it("shows no tab of recent agents while only the agent on screen was opened", async () => {

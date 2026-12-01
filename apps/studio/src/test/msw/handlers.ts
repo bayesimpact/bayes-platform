@@ -9,6 +9,7 @@ import {
   conversationMessageOutputSchema,
   conversationParamsSchema,
   defineSchemaRoute,
+  PROJECT_CREATE_PERMISSION,
   StudioAccountRoutes,
   StudioAgentMembersRoutes,
   StudioAgentSessionsRoutes,
@@ -39,6 +40,7 @@ import {
   buildConversationSession,
 } from "../factories/agent-sessions.factory"
 import { buildAgentVersion, buildProjectAgent } from "../factories/agents.factory"
+import { buildMyProject } from "../factories/projects.factory"
 import {
   buildEmbeddingModel,
   buildStudioWorld,
@@ -115,6 +117,16 @@ export function worldHandlers(world: StudioWorld, me = world.me ?? buildMe()) {
     }),
     mockRoute(StudioProjectsRoutes.getAllMine, () => world.projects),
     mockRoute(StudioOrganizationsRoutes.getAllMine, () => world.organizations),
+    mockRoute(StudioProjectsRoutes.createOne, ({ params, payload }) => {
+      const organization = world.organizations.find(
+        (candidate) => candidate.id === params.organizationId,
+      )
+      // As the API does: only who may create projects in the organization, who then owns it.
+      if (!organization?.permissions.includes(PROJECT_CREATE_PERMISSION)) return apiError(403)
+      const created = buildMyProject(organization, { name: payload.name })
+      world.projects.push(created)
+      return created
+    }),
     mockRoute(StudioAgentsRoutes.getAllOfProject, ({ params }) =>
       world.agents
         .filter((agent) => agent.projectId === params.projectId)

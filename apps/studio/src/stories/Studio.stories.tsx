@@ -86,6 +86,19 @@ export const TenProjects: Story = {
 }
 
 /**
+ * The owner of many projects who opened several agents before: the command center opens on its
+ * first tab, Recent, which lists the agents opened last, the one on screen first, each with its
+ * project and its organization.
+ */
+export const RecentAgents: Story = {
+  parameters: studio({
+    world: buildManyAgentsWorld,
+    url: (world) => `${agentUrlOf(world, "Writing Helper")}?switchAgent=true`,
+    recentAgents: ["Quote Reader", "Support Assistant", "Billing Assistant", "Helpful Assistant"],
+  }),
+}
+
+/**
  * One agent of the owner of several projects: the button at the top of the sidebar opens the
  * command center.
  */

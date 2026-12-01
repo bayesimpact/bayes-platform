@@ -12,7 +12,7 @@ import {
 import { flattenStudioAgents, groupStudioAgents } from "./studio-agents"
 import type { StudioProject } from "./studio-projects"
 
-const organization = { id: crypto.randomUUID(), name: "Product" }
+const organization = { id: crypto.randomUUID(), name: "Product", permissions: [] }
 const project = (name: string): StudioProject => ({
   id: crypto.randomUUID(),
   name,
@@ -107,7 +107,7 @@ describe("the keys of the tabs", () => {
 
 describe("organizationsOf", () => {
   it("lists each organization of the projects once, in the order of the projects", () => {
-    const operations = { id: crypto.randomUUID(), name: "Operations" }
+    const operations = { id: crypto.randomUUID(), name: "Operations", permissions: [] }
     const billing = { ...project("Billing"), organization: operations }
 
     expect(organizationsOf([onboarding, billing, pricing])).toEqual([organization, operations])

@@ -389,8 +389,16 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   five (`recent-agents.ts`, in `localStorage`, which also gives the agent the home opens). A
   project with no agent has its tab too (`listEmptyStudioProjects`), which offers to create
   its first agent to a person who may (`CommandCenterEmptyWorkspace`); a search lists it, and
-  its line opens its page. A person with a single place to go, agents and such projects
-  counted together, gets no command center.
+  its line opens its page. The row of the tabs ends with the button that creates a project
+  (`CreateWorkspaceButton`), for a person who holds `project.create` on the organization
+  the tabs are of (`canCreateProject`, on the `permissions` of `GET organizations/mine`):
+  its dialog (`CreateWorkspaceDialog`, `POST organizations/:organizationId/projects`) takes
+  the place of the command center, and the page of the new project opens, which offers its
+  first agent. With one project, the row holds that button alone, with no tab. The two ends
+  of the row stand on the line of the first tabs. An organization where the person has no
+  project the Studio opens is not listed yet, so no project is created there from here. A
+  person with a single place to go, agents and such projects counted together, gets no
+  command center.
 - The home: `src/routes/_authenticated/index.tsx`, with no page of its own while the person has
   an agent. It opens the agent used last, else the first one, and with several adds `switchAgent`
   to the URL (`agentSearchSchema` in `features/agents`), which opens the command center over the
@@ -426,7 +434,8 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
 - The mocked API: `src/test/msw/handlers.ts`, written with `mockRoute` and `mockStreamRoute`
   (`src/test/msw/mock-route.ts`) and fed by the factories of `src/test/factories/`, whose
   `studio-world.factory.ts` builds the worlds: the owner of a project with one agent (the main
-  one), an owner of several projects, of many agents, of a project with no agent, of an empty
+  one), an owner of several projects, who also creates projects in one of their two
+  organizations, of many agents, of ten projects of one organization, of a project with no agent, of an empty
   project beside one with an agent (`buildEmptyProjectWorld`), a person with
   pending invitations, a person with terms to accept (`buildTermsToAcceptWorld`), a person no
   project opens its Studio to, the owner of an agent never saved (`buildNeverSavedAgentWorld`),
@@ -435,7 +444,9 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   `src/test/studio-urls.ts`.
 - The stories, in the `Studio/General` folder of Storybook (`src/stories/Studio.stories.tsx`),
   with the meta of `src/stories/studio-meta.tsx`. `src/stories/Studio.stories.spec.tsx` renders
-  every story in the tests. `Studio/Agent pages` (`AgentPages.stories.tsx`) opens each page
+  every story in the tests. A story names the agents its person opened before in
+  `recentAgents` of its `studio` parameter, as `RecentAgents` does: without it a story
+  starts with none, and the command center shows no Recent tab. `Studio/Agent pages` (`AgentPages.stories.tsx`) opens each page
   about an agent on `buildAgentPagesWorld`, and `Studio/Extraction playground`
   (`Extraction.stories.tsx`) the pages of an extraction agent. A feature adds its folder and its stories file beside them, as
   `Studio/Agent settings` does (`src/stories/AgentSettings.stories.tsx`, one story per tab).

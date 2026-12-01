@@ -1,13 +1,23 @@
 import {
   AGENT_CREATE_PERMISSION,
+  PROJECT_CREATE_PERMISSION,
   PROJECT_READ_PERMISSION,
   STUDIO_UI_READ_PERMISSION,
 } from "@bayes-platform/studio-contracts"
 import { describe, expect, it } from "vitest"
-import { chooseProjectToStartIn, findStudioProject, listStudioProjects } from "./studio-projects"
+import {
+  canCreateProject,
+  chooseProjectToStartIn,
+  findStudioProject,
+  listStudioProjects,
+} from "./studio-projects"
 
-const blue = { id: crypto.randomUUID(), name: "Blue organization" }
-const amber = { id: crypto.randomUUID(), name: "Amber organization" }
+const blue = {
+  id: crypto.randomUUID(),
+  name: "Blue organization",
+  permissions: [PROJECT_CREATE_PERMISSION],
+}
+const amber = { id: crypto.randomUUID(), name: "Amber organization", permissions: [] }
 
 const project = (
   name: string,
@@ -37,6 +47,13 @@ describe("listStudioProjects", () => {
 
   it("leaves out a project whose organization the person cannot read", () => {
     expect(listStudioProjects([project("Pricing", crypto.randomUUID())], [blue])).toEqual([])
+  })
+})
+
+describe("canCreateProject", () => {
+  it("follows the permission the person holds on the organization", () => {
+    expect(canCreateProject(blue)).toBe(true)
+    expect(canCreateProject(amber)).toBe(false)
   })
 })
 

@@ -5,7 +5,7 @@ import {
   CommandList,
 } from "@bayes-platform/app-ui/components/command"
 import { Kbd } from "@bayes-platform/app-ui/components/kbd"
-import type { AgentTypeDto } from "@bayes-platform/studio-contracts"
+import type { AgentTypeDto, MyOrganizationOutputDto } from "@bayes-platform/studio-contracts"
 import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
@@ -25,12 +25,13 @@ import {
 import { RECENT_TAB, useCommandCenterTabs } from "../hooks/use-command-center-tabs"
 import { RECENT_AGENTS_MAX, readRecentAgentIds } from "../recent-agents"
 import { flattenStudioAgents, type StudioAgent, type StudioProjectAgents } from "../studio-agents"
-import { canCreateAgent, type StudioProject } from "../studio-projects"
+import { canCreateAgent, canCreateProject, type StudioProject } from "../studio-projects"
 import { CommandCenterEmptyWorkspace } from "./CommandCenterEmptyWorkspace"
 import { CommandCenterItem } from "./CommandCenterItem"
 import { CommandCenterKeys } from "./CommandCenterKeys"
 import { CommandCenterOrganizationMenu } from "./CommandCenterOrganizationMenu"
 import { CommandCenterProjectTabs } from "./CommandCenterProjectTabs"
+import { CreateWorkspaceButton } from "./CreateWorkspaceButton"
 
 /** One section per type of agent, each named once rather than on every line. */
 const AGENT_TYPE_SECTIONS = {
@@ -50,6 +51,8 @@ export type AgentCommandSearchProps = {
   onSelectProject: (project: StudioProject) => void
   /** Starts the creation of the first agent of a project with none. */
   onCreateAgent: (project: StudioProject) => void
+  /** Starts the creation of a project in an organization. */
+  onCreateProject: (organization: MyOrganizationOutputDto) => void
 }
 
 /**
@@ -63,7 +66,8 @@ export type AgentCommandSearchProps = {
  * and the recent agents span them all. A person with one project gets no tab: the agents
  * opened last head the list, once there are more agents than these few. The tab of a project
  * with no agent offers to create its first one; a search lists such a project, which opens its
- * page.
+ * page. The row of the tabs ends with the button that creates a project, for a person who may
+ * in the organization the tabs are of: with one project, the row holds that button alone.
  */
 export function AgentCommandSearch({
   groups,
@@ -73,6 +77,7 @@ export function AgentCommandSearch({
   onSelect,
   onSelectProject,
   onCreateAgent,
+  onCreateProject,
 }: AgentCommandSearchProps) {
   const { t, i18n } = useLingui()
   const [search, setSearch] = useState("")
@@ -93,6 +98,10 @@ export function AgentCommandSearch({
     currentProjectId,
   })
   const hasSeveralOrganizations = organizations.length > 1
+  // A project is created in the organization the tabs are of, by a person who may.
+  const organizationToCreateIn = organizations.find(
+    (organization) => organization.id === shownOrganizationId && canCreateProject(organization),
+  )
   const isShowingRecent = isByTab && shownTab === RECENT_TAB
   /** A project as the list names it: with its organization when the person has several. */
   const placeOf = (project: StudioProject) => {
@@ -172,7 +181,7 @@ export function AgentCommandSearch({
           </Kbd>
         }
       />
-      {tabs.length > 0 ? (
+      {tabs.length > 0 || organizationToCreateIn ? (
         <CommandCenterProjectTabs
           tabs={tabs}
           shownTab={isSearching ? undefined : shownTab}
@@ -188,6 +197,11 @@ export function AgentCommandSearch({
                   setSearch("")
                 }}
               />
+            ) : null
+          }
+          end={
+            organizationToCreateIn ? (
+              <CreateWorkspaceButton onCreate={() => onCreateProject(organizationToCreateIn)} />
             ) : null
           }
         />

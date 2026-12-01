@@ -2,6 +2,7 @@ import {
   AGENT_CREATE_PERMISSION,
   type MyOrganizationOutputDto,
   type MyProjectOutputDto,
+  PROJECT_CREATE_PERMISSION,
   type ProjectParamsDto,
   STUDIO_UI_READ_PERMISSION,
 } from "@bayes-platform/studio-contracts"
@@ -50,6 +51,10 @@ export function listStudioProjects(
 /** Whether the person may create agents in the project, as the API checks it. */
 export const canCreateAgent = (project: StudioProject): boolean =>
   project.permissions.includes(AGENT_CREATE_PERMISSION)
+
+/** Whether the person may create projects in the organization, as the API checks it. */
+export const canCreateProject = (organization: MyOrganizationOutputDto): boolean =>
+  organization.permissions.includes(PROJECT_CREATE_PERMISSION)
 
 /** The project of a URL, when the app opens it for the person and it sits in that organization. */
 export function findStudioProject(

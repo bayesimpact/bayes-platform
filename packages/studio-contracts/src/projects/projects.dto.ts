@@ -26,3 +26,14 @@ export const myProjectOutputSchema = z.object({
 })
 
 export type MyProjectOutputDto = z.output<typeof myProjectOutputSchema>
+
+/** The organization a project is created in. */
+export const organizationParamsSchema = z.strictObject({ organizationId: z.uuid() })
+
+/** A new project: its name. The API sets everything else, and its creator owns it. */
+export const createProjectInputSchema = z.strictObject({
+  name: z.string().trim().min(1),
+})
+
+/** The project just created, of which the app reads the id: it loads the rest again. */
+export const createdProjectOutputSchema = z.object({ id: z.uuid() })

@@ -814,9 +814,15 @@ msgid "Could not enable the embedding model"
 msgstr "No se pudo activar el modelo de embedding"
 
 #. Creates the agent the dialog describes
+#. Creates the workspace the dialog describes
 #: src/features/agents/components/CreateAgentDialog.tsx
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
 msgid "Create"
 msgstr "Crear"
+
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+msgid "Create a new workspace for {organizationName}"
+msgstr "Crear un nuevo espacio de trabajo para {organizationName}"
 
 #: src/features/agents/components/NoAgentState.tsx
 msgid "Create Agent"
@@ -825,6 +831,10 @@ msgstr "Crear agente"
 #: src/features/agents/components/CommandCenterEmptyWorkspace.tsx
 msgid "Create an agent in this workspace"
 msgstr "Crear un agente en este espacio de trabajo"
+
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+msgid "Create workspace"
+msgstr "Crear espacio de trabajo"
 
 #. The kind of a document the person uploaded
 #: src/features/extraction/file-kind-labels.ts
@@ -1193,6 +1203,10 @@ msgstr "Introduzca la temperatura 0.0 - 2.0"
 #: src/features/agent-members/components/InviteMembersDialog.tsx
 msgid "Enter the email addresses of the people who should use this agent. They accept the invitation after signing in."
 msgstr "Introduzca las direcciones de correo electrónico de las personas que deben usar este agente. Aceptarán la invitación después de iniciar sesión."
+
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+msgid "Enter workspace name"
+msgstr "Introduzca el nombre del espacio de trabajo"
 
 #: src/features/safety-review/components/ReviewedSession.tsx
 msgid "Error code: {code}"
@@ -1766,6 +1780,7 @@ msgstr "Subir {name}"
 
 #: src/features/agent-settings/components/AgentNameField.tsx
 #: src/features/agents/components/CreateAgentDialog.tsx
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
 #: src/features/agents/components/DuplicateAgentDialog.tsx
 msgid "Name"
 msgstr "Nombre"
@@ -1806,6 +1821,10 @@ msgstr "Nombre del nuevo conjunto de datos"
 #: src/features/history/components/NewSessionLink.tsx
 msgid "New extraction"
 msgstr "Nueva extracción"
+
+#: src/features/agents/components/CreateWorkspaceButton.tsx
+msgid "New workspace"
+msgstr "Nuevo espacio de trabajo"
 
 #. Goes to the next page of a list
 #. Goes to the next step of a dialog
@@ -3710,6 +3729,18 @@ msgstr "Título del widget"
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "Workspace"
 msgstr "Espacio de trabajo"
+
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+msgid "Workspace created"
+msgstr "Espacio de trabajo creado"
+
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+msgid "Workspace creation failed"
+msgstr "No se pudo crear el espacio de trabajo"
+
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+msgid "Workspace name is required"
+msgstr "El nombre del espacio de trabajo es obligatorio"
 
 #: src/features/agent-members/components/PendingInvitationCard.tsx
 msgid "Workspace role"

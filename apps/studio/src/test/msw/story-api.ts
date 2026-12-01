@@ -1,6 +1,6 @@
 import { getResponse, type RequestHandler } from "msw"
 import { appBasePath } from "@/app/config"
-import { forgetRecentAgents } from "@/features/agents"
+import { forgetRecentAgents, rememberLastAgent } from "@/features/agents"
 import { forgetChosenRevisions } from "@/features/conversation/playground-version"
 import { appUpdate } from "@/lib/app-update"
 import { buildStudioWorld, type StudioWorld } from "../factories/studio-world.factory"
@@ -15,6 +15,11 @@ export type StudioStoryParameters = {
   handlers?: (world: StudioWorld) => RequestHandler[]
   /** The page the story opens: the home by default. */
   url?: (world: StudioWorld) => string
+  /**
+   * The names of the agents the person opened before, the oldest first: none by default,
+   * as on a device that opens the app for the first time.
+   */
+  recentAgents?: string[]
 }
 
 /** The `parameters` of a story of the whole app, typed. */
@@ -57,6 +62,10 @@ export function serveStoryWorld(parameters: StudioStoryParameters = {}): string 
   forgetChosenRevisions()
   installStableIds()
   const world = (parameters.world ?? buildStudioWorld)()
+  for (const name of parameters.recentAgents ?? []) {
+    const agent = world.agents.find((candidate) => candidate.name === name)
+    if (agent) rememberLastAgent(agent.id)
+  }
   storyHandlers = [...(parameters.handlers?.(world) ?? []), ...studioHandlers(world)]
   return parameters.url?.(world) ?? appBasePath
 }

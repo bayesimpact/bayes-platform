@@ -44,6 +44,15 @@ const PAGES = {
     Story: pageStories.ManyAgents,
     loaded: () => screen.findByRole("dialog", { name: "Switch agent" }),
   },
+  RecentAgents: {
+    Story: pageStories.RecentAgents,
+    loaded: async () => {
+      const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+      // The list opens on the agents opened last, the one on screen first.
+      await within(dialog).findByRole("tab", { name: "Recent", selected: true })
+      return within(dialog).findByRole("option", { name: /Writing Helper.*Current/ })
+    },
+  },
   TenProjects: {
     Story: pageStories.TenProjects,
     loaded: async () =>

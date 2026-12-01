@@ -5,6 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@bayes-platform/app-ui/components/dialog"
+import type { MyOrganizationOutputDto } from "@bayes-platform/studio-contracts"
 import { Trans } from "@lingui/react/macro"
 import type { StudioAgent, StudioProjectAgents } from "../studio-agents"
 import type { StudioProject } from "../studio-projects"
@@ -24,6 +25,8 @@ export type AgentCommandCenterProps = {
   onSelectProject: (project: StudioProject) => void
   /** Starts the creation of the first agent of a project with none. */
   onCreateAgent: (project: StudioProject) => void
+  /** Starts the creation of a project in an organization. */
+  onCreateProject: (organization: MyOrganizationOutputDto) => void
 }
 
 /**

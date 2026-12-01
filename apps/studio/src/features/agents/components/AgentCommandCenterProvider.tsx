@@ -1,4 +1,5 @@
 import { isApplePlatform } from "@bayes-platform/frontend-lib"
+import type { MyOrganizationOutputDto } from "@bayes-platform/studio-contracts"
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router"
 import { type ReactNode, useEffect, useState } from "react"
 import { AgentCommandCenterContext } from "../agent-command-center-context"
@@ -8,6 +9,7 @@ import { flattenStudioAgents, listEmptyStudioProjects, type StudioAgent } from "
 import type { StudioProject } from "../studio-projects"
 import { AgentCommandCenter } from "./AgentCommandCenter"
 import { CreateAgentDialog } from "./CreateAgentDialog"
+import { CreateWorkspaceDialog } from "./CreateWorkspaceDialog"
 
 export type AgentCommandCenterProviderProps = {
   children: ReactNode
@@ -17,7 +19,8 @@ export type AgentCommandCenterProviderProps = {
  * Gives every signed-in page the command center that switches agent, which ⌘K opens (Ctrl+K
  * outside Apple systems), and so do the buttons that read `useOpenAgentCommandCenter` and an
  * agent's URL with `switchAgent`, where the app's home sends a person with several agents. It
- * lists the agents, then the projects with no agent yet, whose page creates their first one. A
+ * lists the agents, then the projects with no agent yet, whose page creates their first one,
+ * and creates a project for a person who may. A
  * person with a single place to go, one agent or one such project, gets none: no dialog, and
  * the shortcut stays the browser's.
  */
@@ -31,6 +34,9 @@ export function AgentCommandCenterProvider({ children }: AgentCommandCenterProvi
   const [isOpenedHere, setIsOpenedHere] = useState(false)
   // The project whose first agent the person creates from the command center.
   const [projectToCreateIn, setProjectToCreateIn] = useState<StudioProject | null>(null)
+  // The organization the person creates a project in from the command center.
+  const [organizationToCreateIn, setOrganizationToCreateIn] =
+    useState<MyOrganizationOutputDto | null>(null)
   const hasSeveralPlaces = flattenStudioAgents(groups).length + emptyProjects.length > 1
   // The page of a project shows while the URL names it and no agent.
   const currentProjectId = agentId === undefined ? projectId : undefined
@@ -92,6 +98,12 @@ export function AgentCommandCenterProvider({ children }: AgentCommandCenterProvi
     setProjectToCreateIn(project)
   }
 
+  /** The dialog that creates a project takes the place of the command center too. */
+  const handleCreateProject = (organization: MyOrganizationOutputDto) => {
+    handleOpenChange(false)
+    setOrganizationToCreateIn(organization)
+  }
+
   return (
     <AgentCommandCenterContext value={hasSeveralPlaces ? () => setIsOpenedHere(true) : null}>
       {children}
@@ -106,6 +118,7 @@ export function AgentCommandCenterProvider({ children }: AgentCommandCenterProvi
           onSelect={handleSelect}
           onSelectProject={handleSelectProject}
           onCreateAgent={handleCreateAgent}
+          onCreateProject={handleCreateProject}
         />
       ) : null}
       {projectToCreateIn ? (
@@ -114,6 +127,15 @@ export function AgentCommandCenterProvider({ children }: AgentCommandCenterProvi
           isOpen
           onOpenChange={(isNowOpen) => {
             if (!isNowOpen) setProjectToCreateIn(null)
+          }}
+        />
+      ) : null}
+      {organizationToCreateIn ? (
+        <CreateWorkspaceDialog
+          organization={organizationToCreateIn}
+          isOpen
+          onOpenChange={(isNowOpen) => {
+            if (!isNowOpen) setOrganizationToCreateIn(null)
           }}
         />
       ) : null}
