@@ -25,6 +25,10 @@ export type StudioAgent = Pick<ProjectAgentOutputDto, "id" | "name" | "type"> & 
   draftRevision: number | null
   /** The number of its version in production, or `null` for an agent never saved. */
   productionRevision: number | null
+  /** The name its author gave the version in production, or `null` when it has none. */
+  productionName: string | null
+  /** What its author said the version in production changes, or `null` when they said nothing. */
+  productionDescription: string | null
   /** Whether a version of the agent is in production: `false` for an agent never saved. */
   isPublished: boolean
   /** The permission keys the person holds on the agent. */
@@ -93,6 +97,15 @@ export type StudioWorkspace = {
 }
 
 /**
+ * The projects the app opens for the person that have no agent yet, in the workspace's order:
+ * each has a page of its own, where its first agent is created.
+ */
+export function listEmptyStudioProjects({ projects, groups }: StudioWorkspace): StudioProject[] {
+  const projectIdsWithAgents = new Set(groups.map((group) => group.project.id))
+  return projects.filter((project) => !projectIdsWithAgents.has(project.id))
+}
+
+/**
  * The agents of every project, grouped by project in the order of `listStudioProjects`, with
  * the agents in the API's order. A project with no agent is left out.
  */
@@ -109,6 +122,8 @@ export function groupStudioAgents(
       greetingMessage: playgroundGreetingOf(agent),
       draftRevision: agent.draftRevision?.number ?? null,
       productionRevision: agent.currentRevision?.number ?? null,
+      productionName: agent.currentRevision?.name?.trim() || null,
+      productionDescription: agent.currentRevision?.description?.trim() || null,
       isPublished: agent.currentRevision !== undefined,
       permissions: agent.permissions,
     }))

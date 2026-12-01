@@ -58,8 +58,12 @@ export function useToggleMcpServer(agent: AgentParamsDto) {
   })
 }
 
-/** Replaces the sub-agents an agent can call, and keeps what the API answers. */
-export function useReplaceSubAgents(agent: AgentParamsDto) {
+/**
+ * Replaces the sub-agents an agent can call, and keeps what the API answers. `onSaved` runs here,
+ * not where the save is asked: the tab that asked may be gone before the answer, when another
+ * tab shows, and the panel must still forget the changes it kept for it.
+ */
+export function useReplaceSubAgents(agent: AgentParamsDto, onSaved: () => void) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (subAgents: SubAgentInputDto[]) =>
@@ -69,20 +73,25 @@ export function useReplaceSubAgents(agent: AgentParamsDto) {
       }),
     onSuccess: (saved) => {
       queryClient.setQueryData(subAgentsQueryOptions(agent).queryKey, saved)
+      onSaved()
     },
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: subAgentsQueryOptions(agent).queryKey }),
   })
 }
 
-/** Changes how an agent is embedded, and keeps what the API answers. */
-export function useUpdateEmbedConfig(agent: AgentParamsDto) {
+/**
+ * Changes how an agent is embedded, and keeps what the API answers. `onSaved` runs here, not
+ * where the save is asked, as for the sub-agents: the tab that asked may be gone before the answer.
+ */
+export function useUpdateEmbedConfig(agent: AgentParamsDto, onSaved: () => void) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (changes: UpdateEmbedConfigInputDto) =>
       apiRequest(StudioAgentSettingsRoutes.updateEmbedConfig, { params: agent, body: changes }),
     onSuccess: (saved) => {
       queryClient.setQueryData(embedConfigQueryOptions(agent).queryKey, saved)
+      onSaved()
     },
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: embedConfigQueryOptions(agent).queryKey }),

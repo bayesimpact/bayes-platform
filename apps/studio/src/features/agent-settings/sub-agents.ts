@@ -1,3 +1,4 @@
+import { hasOwnKey } from "@bayes-platform/frontend-lib"
 import type { SubAgentInputDto } from "@bayes-platform/studio-contracts"
 
 /** An agent another agent of its project can call. */
@@ -8,19 +9,31 @@ export type SubAgentCandidate = {
   isPublished: boolean
 }
 
+/** The longest tool name the API takes. */
+const TOOL_NAME_MAX_LENGTH = 64
+
+/** The letters Unicode does not split into a base letter and an accent, as a tool name spells them. */
+const LETTERS_WITHOUT_DECOMPOSITION = { æ: "ae", œ: "oe", ø: "o", ß: "ss" }
+
 /**
- * The tool name a sub-agent starts with: its agent's name in the letters a tool name takes, the
- * accents taken off rather than lost.
+ * The tool name a sub-agent starts with, as the Studio of apps/web builds it: `ask_`, then its
+ * agent's name in lower case, the accents taken off rather than lost, with `_` between the words.
+ * "Grand âge" gives `ask_grand_age`. A name longer than the API takes is cut to what it takes.
  */
 export function defaultToolNameOf(agentName: string): string {
-  const plain = agentName
+  const slug = agentName
+    .trim()
+    .toLowerCase()
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
-    .replace(/[^a-zA-Z0-9_-]+/g, "_")
+    .replace(/[æœøß]/g, (letter) =>
+      hasOwnKey(LETTERS_WITHOUT_DECOMPOSITION, letter)
+        ? LETTERS_WITHOUT_DECOMPOSITION[letter]
+        : letter,
+    )
+    .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "")
-    .toLowerCase()
-    .slice(0, 64)
-  return plain || "agent"
+  return `ask_${slug || "sub_agent"}`.slice(0, TOOL_NAME_MAX_LENGTH).replace(/_+$/, "")
 }
 
 /** A sub-agent just added: a tool the agent calls for one exchange, on at once. */

@@ -1,5 +1,5 @@
 import { RelativeTime } from "@bayes-platform/app-ui/compositions/RelativeTime"
-import type { AgentMemberOutputDto } from "@bayes-platform/studio-contracts"
+import type { AgentMemberOutputDto, MemberRoleOutputDto } from "@bayes-platform/studio-contracts"
 import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table"
@@ -24,17 +24,21 @@ const memberColumnLabels = {
 
 /**
  * The columns of an agent's members: who they are, their roles and when they joined. A person
- * who may change roles or remove members gets a first column of boxes, to pick the members.
+ * who may change roles or remove members gets a first column of boxes, to pick the members, and
+ * one who may change roles removes each role of another member on its own.
  */
 export function memberColumnsOf({
   currentUserId,
   canSelect,
+  onRemoveRole,
   now,
   translate,
 }: {
-  /** The signed-in person, whose row is marked. */
+  /** The signed-in person, whose row is marked, and whose own roles stay as they are. */
   currentUserId: string
   canSelect: boolean
+  /** Asks to take one role from a member; none for a person who may not change roles. */
+  onRemoveRole: ((member: AgentMemberOutputDto, role: MemberRoleOutputDto) => void) | null
   /** The moment the dates are told from, as "5 minutes ago". */
   now: number
   translate: (descriptor: MessageDescriptor) => string
@@ -57,7 +61,20 @@ export function memberColumnsOf({
     columnHelper.display({
       id: "roles",
       header: translate(memberColumnLabels.roles),
-      cell: (context) => <MemberRolesCell roles={context.row.original.roles} />,
+      cell: (context) => {
+        const member = context.row.original
+        return (
+          <MemberRolesCell
+            roles={member.roles}
+            // Nobody changes their own roles: the API refuses it too.
+            onRemoveRole={
+              onRemoveRole && member.userId !== currentUserId
+                ? (role) => onRemoveRole(member, role)
+                : null
+            }
+          />
+        )
+      },
     }),
     columnHelper.accessor("createdAt", {
       id: "joined",

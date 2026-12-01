@@ -1,8 +1,13 @@
 import { StudioAccountRoutes } from "@bayes-platform/studio-contracts"
 import { screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { claimAutomaticSignIn } from "@/lib/auth/session"
-import { buildNoStudioAccessWorld } from "@/test/factories/studio-world.factory"
+import { buildMe } from "@/test/factories/account.factory"
+import {
+  buildNoStudioAccessWorld,
+  buildTermsToAcceptWorld,
+} from "@/test/factories/studio-world.factory"
 import { worldHandlers } from "@/test/msw/handlers"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
@@ -98,5 +103,108 @@ describe("the access to the app", () => {
       "href",
       "/onboarding",
     )
+  })
+})
+
+describe("the terms", () => {
+  it("come before the Studio, which opens once the required ones are accepted", async () => {
+    const world = buildTermsToAcceptWorld()
+    server.use(...worldHandlers(world))
+    renderApp("/studio/")
+
+    expect(await screen.findByRole("heading", { name: "Before you start" })).toBeInTheDocument()
+    expect(
+      screen.getByText("Read and accept the terms of the Studio to continue."),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole("heading", { name: "New conversation with Helpful Assistant" }),
+    ).not.toBeInTheDocument()
+
+    await userEvent.click(
+      screen.getByRole("checkbox", {
+        name: "I accept the general conditions of service (required)",
+      }),
+    )
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: "I accept the privacy policy (required)" }),
+    )
+    expect(screen.getByRole("link", { name: /^Read it.*the privacy policy/ })).toHaveAttribute(
+      "href",
+      "https://example.org/terms/privacy-policy",
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Accept and continue" }))
+
+    expect(
+      await screen.findByRole("heading", { name: "New conversation with Helpful Assistant" }),
+    ).toBeInTheDocument()
+    // The AI usage policy is the person's choice: left unchecked, it is sent as refused.
+    expect(world.termsAcceptances).toEqual([{ aiUsagePolicyAccepted: false }])
+  })
+
+  it("send the AI usage policy as accepted when the person ticks it", async () => {
+    const world = buildTermsToAcceptWorld()
+    server.use(...worldHandlers(world))
+    renderApp("/studio/")
+
+    for (const name of [
+      "I accept the general conditions of service (required)",
+      "I accept the privacy policy (required)",
+      "I accept the AI systems usage policy (optional)",
+    ]) {
+      await userEvent.click(await screen.findByRole("checkbox", { name }))
+    }
+    await userEvent.click(screen.getByRole("button", { name: "Accept and continue" }))
+
+    await vi.waitFor(() =>
+      expect(world.termsAcceptances).toEqual([{ aiUsagePolicyAccepted: true }]),
+    )
+  })
+
+  it("say which ones are required when the person sends the form with them unchecked", async () => {
+    const world = buildTermsToAcceptWorld()
+    server.use(...worldHandlers(world))
+    renderApp("/studio/")
+
+    await userEvent.click(await screen.findByRole("button", { name: "Accept and continue" }))
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Accept the general conditions and the privacy policy to continue.",
+    )
+    expect(
+      screen.getByRole("checkbox", { name: "I accept the privacy policy (required)" }),
+    ).toHaveAttribute("aria-invalid", "true")
+    expect(screen.getByRole("heading", { name: "Before you start" })).toBeInTheDocument()
+    expect(world.termsAcceptances).toEqual([])
+  })
+
+  it("say so in a toast when the answer is not saved, and stay", async () => {
+    server.use(
+      mockRoute(StudioAccountRoutes.acceptTerms, () => apiError(500)),
+      ...worldHandlers(buildTermsToAcceptWorld()),
+    )
+    renderApp("/studio/")
+
+    await userEvent.click(
+      await screen.findByRole("checkbox", {
+        name: "I accept the general conditions of service (required)",
+      }),
+    )
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: "I accept the privacy policy (required)" }),
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Accept and continue" }))
+
+    expect(
+      await screen.findByText("Your answer could not be saved. Try again."),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Before you start" })).toBeInTheDocument()
+  })
+
+  it("come before the page that says a person has no access to the Studio", async () => {
+    server.use(...worldHandlers(buildNoStudioAccessWorld(), buildMe({ termsAccepted: false })))
+    renderApp("/studio/")
+
+    expect(await screen.findByRole("heading", { name: "Before you start" })).toBeInTheDocument()
+    expect(screen.queryByText("You have no access to the Studio yet")).not.toBeInTheDocument()
   })
 })

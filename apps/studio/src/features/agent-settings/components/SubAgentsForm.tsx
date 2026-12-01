@@ -16,11 +16,11 @@ import {
 } from "@bayes-platform/studio-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { BotIcon, PlusIcon } from "lucide-react"
-import { useState } from "react"
 import { toast } from "sonner"
 import { AgentTypeIcon } from "@/components/shared/AgentTypeIcon"
 import { VERSION_BADGE_CLASSES } from "@/lib/version-status"
 import { useReplaceSubAgents } from "../api/mutations"
+import { useLiveDraft } from "../hooks/use-live-draft"
 import { newSubAgent, type SubAgentCandidate } from "../sub-agents"
 import { AgentInstructionsSheet } from "./AgentInstructionsSheet"
 import { LiveSettingsSection } from "./LiveSettingsSection"
@@ -38,12 +38,17 @@ export type SubAgentsFormProps = {
 /**
  * The sub-agents an agent can call, and the agents of its project it could call too. They are
  * not part of the draft: nothing is saved until the person saves, and a save applies at once.
+ * The panel keeps what is not saved yet (`useLiveDraft`), so it outlives the tab.
  */
 export function SubAgentsForm({ agent, saved, candidates, isDisabled }: SubAgentsFormProps) {
   const { t } = useLingui()
-  const replace = useReplaceSubAgents(agent)
-  const [subAgents, setSubAgents] = useState(saved)
-  const hasChanges = JSON.stringify(subAgents) !== JSON.stringify(saved)
+  const {
+    value: subAgents,
+    hasChanges,
+    setValue: setSubAgents,
+    reset,
+  } = useLiveDraft("subAgents", saved)
+  const replace = useReplaceSubAgents(agent, reset)
   const parsed = replaceSubAgentsInputSchema.safeParse({ subAgents })
   const calledIds = subAgents.map((subAgent) => subAgent.childAgentId)
   const available = candidates
@@ -53,10 +58,7 @@ export function SubAgentsForm({ agent, saved, candidates, isDisabled }: SubAgent
   const handleSave = () => {
     if (!parsed.success) return
     replace.mutate(parsed.data.subAgents, {
-      onSuccess: (next) => {
-        setSubAgents(next)
-        toast.success(t`Sub-agents updated successfully`)
-      },
+      onSuccess: () => toast.success(t`Sub-agents updated successfully`),
       onError: () => toast.error(t`Failed to update sub-agents`),
     })
   }
@@ -69,7 +71,7 @@ export function SubAgentsForm({ agent, saved, candidates, isDisabled }: SubAgent
       hasFailed={replace.isError}
       isDisabled={isDisabled}
       onSave={handleSave}
-      onReset={() => setSubAgents(saved)}
+      onReset={reset}
     >
       <Field>
         <FieldLabel>

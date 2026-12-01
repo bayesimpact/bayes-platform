@@ -319,3 +319,168 @@ describe("the settings of an agent, beside its playground", () => {
     ).toBeInTheDocument()
   })
 })
+
+/** The instructions of the main world's draft, before a test adds to them. */
+const INSTRUCTIONS =
+  "You are a helpful assistant. Answer the customer's questions about the product."
+
+const expectSettingsClosed = () =>
+  waitFor(() =>
+    expect(screen.queryByRole("complementary", { name: "Agent Settings" })).not.toBeInTheDocument(),
+  )
+
+/** Gives the model a temperature its rules refuse, and waits for the panel to say so. */
+async function typeRefusedTemperature(panel: HTMLElement) {
+  await userEvent.click(await within(panel).findByRole("tab", { name: "Model" }))
+  const temperature = await within(panel).findByRole("spinbutton", { name: "Temperature" })
+  await userEvent.clear(temperature)
+  await userEvent.type(temperature, "9")
+  await waitFor(() =>
+    expect(within(panel).getByRole("status")).toHaveTextContent("Unsaved changes"),
+  )
+}
+
+describe("the changes of the settings, when their panel goes away", () => {
+  it("are saved at once when the panel closes from its button, with no pause", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+    const panel = await openSettings()
+
+    await userEvent.type(
+      await within(panel).findByRole("textbox", { name: "Instructions" }),
+      " Be brief.",
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Settings" }))
+
+    // The panel closes once the draft holds the change.
+    await expectSettingsClosed()
+    expect(world.settingsUpdates).toEqual([{ instructions: `${INSTRUCTIONS} Be brief.` }])
+  })
+
+  it("are saved at once when the panel closes from its shortcut or its own button", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+    const panel = await openSettings()
+
+    const instructions = await within(panel).findByRole("textbox", { name: "Instructions" })
+    await userEvent.type(instructions, " One.")
+    await userEvent.keyboard("{Meta>}{Control>}j{/Control}{/Meta}")
+    await expectSettingsClosed()
+    expect(world.settingsUpdates).toEqual([{ instructions: `${INSTRUCTIONS} One.` }])
+
+    const reopened = await openSettings()
+    await userEvent.type(
+      await within(reopened).findByRole("textbox", { name: "Instructions" }),
+      " Two.",
+    )
+    await userEvent.click(within(reopened).getByRole("button", { name: "Close the panel" }))
+    await expectSettingsClosed()
+    expect(world.settingsUpdates.at(-1)).toEqual({ instructions: `${INSTRUCTIONS} One. Two.` })
+  })
+
+  it("ask before the panel closes on a value the rules refuse, and are dropped on a yes", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+    const panel = await openSettings()
+    await typeRefusedTemperature(panel)
+
+    await userEvent.click(screen.getByRole("button", { name: "Settings" }))
+    const question = await screen.findByRole("alertdialog", { name: "Unsaved changes" })
+    expect(question).toHaveTextContent(
+      "You have unsaved changes that will be lost. Do you want to discard them?",
+    )
+    // The person stays: the panel and the value are still there.
+    await userEvent.click(within(question).getByRole("button", { name: "Cancel" }))
+    expect(within(panel).getByRole("spinbutton", { name: "Temperature" })).toHaveValue(9)
+
+    await userEvent.click(screen.getByRole("button", { name: "Settings" }))
+    await userEvent.click(
+      within(await screen.findByRole("alertdialog", { name: "Unsaved changes" })).getByRole(
+        "button",
+        { name: "Discard" },
+      ),
+    )
+
+    await expectSettingsClosed()
+    expect(world.settingsUpdates).toEqual([])
+  })
+
+  it("ask before the panel closes on a save the API refused", async () => {
+    const world = buildStudioWorld()
+    server.use(
+      mockRoute(StudioAgentSettingsRoutes.updateDraft, () => apiError(500)),
+      ...worldHandlers(world),
+    )
+    renderApp(agentUrlOf(world))
+    const panel = await openSettings()
+
+    await userEvent.type(
+      await within(panel).findByRole("textbox", { name: "Instructions" }),
+      " One.",
+    )
+    // The save the close asks for is refused: the panel stays, and asks.
+    await userEvent.click(screen.getByRole("button", { name: "Settings" }))
+    const question = await screen.findByRole("alertdialog", { name: "Unsaved changes" })
+    await userEvent.click(within(question).getByRole("button", { name: "Cancel" }))
+    expect(within(panel).getByRole("status")).toHaveTextContent("Unsaved changes")
+
+    await userEvent.click(screen.getByRole("button", { name: "Settings" }))
+    await userEvent.click(
+      within(await screen.findByRole("alertdialog", { name: "Unsaved changes" })).getByRole(
+        "button",
+        { name: "Discard" },
+      ),
+    )
+    await expectSettingsClosed()
+  })
+
+  it("are saved before another page of the agent takes the place of the panel's page", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+    const panel = await openSettings()
+
+    await userEvent.type(
+      await within(panel).findByRole("textbox", { name: "Instructions" }),
+      " Be brief.",
+    )
+    await userEvent.click(screen.getByRole("link", { name: "Refund after a downgrade" }))
+
+    // The panel of the conversation opens on the draft, which holds the change.
+    expect(await screen.findByText(/It depends on your plan/)).toBeInTheDocument()
+    expect(world.settingsUpdates).toEqual([{ instructions: `${INSTRUCTIONS} Be brief.` }])
+    const next = screen.getByRole("complementary", { name: "Agent Settings" })
+    expect(await within(next).findByRole("textbox", { name: "Instructions" })).toHaveValue(
+      `${INSTRUCTIONS} Be brief.`,
+    )
+  })
+
+  it("ask before a page change drops a value the rules refuse", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+    const panel = await openSettings()
+    await typeRefusedTemperature(panel)
+
+    await userEvent.click(screen.getByRole("link", { name: "Refund after a downgrade" }))
+    const question = await screen.findByRole("alertdialog", { name: "Unsaved changes" })
+    await userEvent.click(within(question).getByRole("button", { name: "Cancel" }))
+    // The person stays on the page, with the value they typed.
+    expect(within(panel).getByRole("spinbutton", { name: "Temperature" })).toHaveValue(9)
+    expect(screen.queryByText(/It depends on your plan/)).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole("link", { name: "Refund after a downgrade" }))
+    await userEvent.click(
+      within(await screen.findByRole("alertdialog", { name: "Unsaved changes" })).getByRole(
+        "button",
+        { name: "Discard" },
+      ),
+    )
+
+    expect(await screen.findByText(/It depends on your plan/)).toBeInTheDocument()
+    expect(world.settingsUpdates).toEqual([])
+  })
+})

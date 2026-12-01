@@ -9,7 +9,13 @@ export function buildMe(overrides: Partial<MeOutputDto["user"]> = {}): MeOutputD
       email: "alex@example.org",
       globalPermissions: [],
       conversationReviewAgentIds: [],
+      termsAccepted: true,
       ...overrides,
+    },
+    currentTerms: {
+      generalConditions: { url: "https://example.org/terms/general-conditions", version: 2 },
+      privacyPolicy: { url: "https://example.org/terms/privacy-policy", version: 3 },
+      aiUsagePolicy: { url: "https://example.org/terms/ai-usage-policy", version: 1 },
     },
   })
 }

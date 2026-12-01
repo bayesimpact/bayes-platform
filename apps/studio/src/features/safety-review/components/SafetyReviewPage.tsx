@@ -4,6 +4,7 @@ import { Trans } from "@lingui/react/macro"
 import { ShieldAlertIcon } from "lucide-react"
 import { AgentPageHeader } from "@/components/shared/AgentPageHeader"
 import { PageContainer } from "@/components/shared/PageContainer"
+import { useReviewedSession } from "../api/mutations"
 import type { SafetyReviewSearch } from "../schemas"
 import { ReviewPanel } from "./ReviewPanel"
 import { ReviewSessionsByCategory } from "./ReviewSessionsByCategory"
@@ -34,6 +35,18 @@ export function SafetyReviewPage({
   search,
   onSearchChange,
 }: SafetyReviewPageProps) {
+  // The session open in the panel lives here, in this page, and not in the URL, where the
+  // conventions put a page's state. On purpose: the API writes each read of a session to the
+  // activity log, so a URL that named one would open it again, and record it again, on a
+  // reload, a step back in the browser or a link passed on. As in the Studio of apps/web, the
+  // page forgets the session once the person leaves it, and a session is read once per opening
+  // the person makes. The route gives this page a key per agent, so it never outlives its agent.
+  const reviewed = useReviewedSession(agent)
+  const handleSelectSession = (agentSessionId: string) => {
+    // The row of the session already open does nothing, as in apps/web: the form opens it again.
+    if (reviewed.session && agentSessionId === reviewed.sessionId) return
+    reviewed.open(agentSessionId)
+  }
   return (
     <PageContainer isWide>
       <AgentPageHeader
@@ -63,10 +76,7 @@ export function SafetyReviewPage({
               </TabsTrigger>
             </TabsList>
             <TabsContent value="session-id" className="pt-4">
-              <SessionLookupForm
-                agentSessionId={search.session}
-                onSubmit={(session) => onSearchChange({ session })}
-              />
+              <SessionLookupForm onSubmit={reviewed.open} />
             </TabsContent>
             <TabsContent value="by-category" className="pt-4">
               <ReviewSessionsByCategory
@@ -74,15 +84,19 @@ export function SafetyReviewPage({
                 categories={categories}
                 categoryId={search.category}
                 page={search.page}
-                selectedSessionId={search.session}
+                selectedSessionId={reviewed.sessionId}
                 onCategoryChange={(category) => onSearchChange({ category, page: 1 })}
                 onPageChange={(page) => onSearchChange({ page })}
-                onSelectSession={(session) => onSearchChange({ session })}
+                onSelectSession={handleSelectSession}
               />
             </TabsContent>
           </Tabs>
         </div>
-        <ReviewPanel agent={agent} agentSessionId={search.session} />
+        <ReviewPanel
+          session={reviewed.session}
+          isOpening={reviewed.isOpening}
+          hasFailed={reviewed.hasFailed}
+        />
       </div>
     </PageContainer>
   )

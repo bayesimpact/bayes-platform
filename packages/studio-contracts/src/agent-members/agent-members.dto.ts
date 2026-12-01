@@ -69,6 +69,15 @@ export const removeAgentMembersInputSchema = z.strictObject({
 
 export type RemoveAgentMembersInputDto = z.input<typeof removeAgentMembersInputSchema>
 
+/** The params of the route under one role of one member of an agent. */
+export const agentMemberRoleParamsSchema = agentParamsSchema.extend({
+  userId: z.uuid(),
+  /** A role of the catalog the member holds on the agent: `agent_admin`, `agent_member`. */
+  roleKey: z.string().min(1),
+})
+
+export type AgentMemberRoleParamsDto = z.output<typeof agentMemberRoleParamsSchema>
+
 /** The answer of a change to an agent's members or invitations. */
 export const memberChangeOutputSchema = z.object({ success: z.boolean() })
 

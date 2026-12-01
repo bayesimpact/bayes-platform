@@ -7,22 +7,6 @@ import { keepPreviousData, queryOptions } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
 import { safetyReviewKeys } from "./keys"
 
-/**
- * A session of the agent, opened for a safety review. Opening it is recorded in the activity
- * log, so it is read once and kept: reading it again must not record another opening.
- */
-export const reviewedSessionQueryOptions = (agent: AgentParamsDto, agentSessionId: string) =>
-  queryOptions({
-    queryKey: safetyReviewKeys.session(agent.agentId, agentSessionId),
-    queryFn: ({ signal }) =>
-      apiRequest(StudioSafetyReviewRoutes.getSession, {
-        params: { ...agent, agentSessionId },
-        signal,
-      }),
-    staleTime: Number.POSITIVE_INFINITY,
-    retry: false,
-  })
-
 /** A page of the sessions of the agent a category tagged, which stays on screen while the next loads. */
 export const reviewSessionsQueryOptions = (
   agent: AgentParamsDto,

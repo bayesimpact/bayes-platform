@@ -87,7 +87,12 @@ function withRevisions(world: StudioWorld, agent: ProjectAgentOutputDto): Projec
   const versions = world.agentVersions[agent.id] ?? []
   const summaryOf = (version: AgentVersionOutputDto | undefined) =>
     version
-      ? { number: version.revision, greetingMessage: version.greetingMessage ?? undefined }
+      ? {
+          number: version.revision,
+          name: version.name,
+          description: version.description,
+          greetingMessage: version.greetingMessage ?? undefined,
+        }
       : undefined
   return {
     ...agent,
@@ -103,6 +108,11 @@ function withRevisions(world: StudioWorld, agent: ProjectAgentOutputDto): Projec
 export function worldHandlers(world: StudioWorld, me = world.me ?? buildMe()) {
   return [
     mockRoute(StudioAccountRoutes.getMe, () => me),
+    mockRoute(StudioAccountRoutes.acceptTerms, ({ payload }) => {
+      world.termsAcceptances.push(payload)
+      me.user.termsAccepted = true
+      return { success: true }
+    }),
     mockRoute(StudioProjectsRoutes.getAllMine, () => world.projects),
     mockRoute(StudioOrganizationsRoutes.getAllMine, () => world.organizations),
     mockRoute(StudioAgentsRoutes.getAllOfProject, ({ params }) =>
@@ -308,6 +318,24 @@ function agentMembersHandlers(world: StudioWorld, me: MeOutputDto) {
       world.agentMembers[params.agentId] = membersOf(params.agentId).filter(
         (member) => !payload.userIds.includes(member.userId),
       )
+      return { success: true }
+    }),
+    // As the API does: nobody changes their own roles, an owner's role stays, and a member left
+    // with no role is no longer listed.
+    mockRoute(StudioAgentMembersRoutes.removeRole, ({ params }) => {
+      if (params.userId === me.user.id || params.roleKey === AGENT_ROLES.owner.key) {
+        return apiError(403)
+      }
+      const members = membersOf(params.agentId)
+      const holder = members.find((member) => member.userId === params.userId)
+      if (!holder?.roles.some((role) => role.key === params.roleKey)) return apiError(404)
+      world.agentMembers[params.agentId] = members
+        .map((member) =>
+          member === holder
+            ? { ...member, roles: member.roles.filter((role) => role.key !== params.roleKey) }
+            : member,
+        )
+        .filter((member) => member.roles.length > 0)
       return { success: true }
     }),
     mockRoute(StudioAgentMembersRoutes.getInvitations, ({ params }) => ({

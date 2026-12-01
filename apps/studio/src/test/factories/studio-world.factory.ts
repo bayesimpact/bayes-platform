@@ -1,4 +1,5 @@
 import type {
+  AcceptTermsInputDto,
   AgentInvitationOutputDto,
   AgentMemberOutputDto,
   AgentModelsOutputDto,
@@ -91,6 +92,8 @@ export type StudioWorld = {
   agents: ProjectAgentOutputDto[]
   /** The signed-in person's pending invitations. */
   myInvitations: InvitationOutputDto[]
+  /** What the person answered to the terms here, oldest first. */
+  termsAcceptances: AcceptTermsInputDto[]
   /** The person's playground conversations, by agent id: none for an agent with no entry. */
   conversationSessions: Record<string, ConversationSessionOutputDto[]>
   /** The messages of each playground conversation, by session id, oldest first. */
@@ -182,6 +185,7 @@ export type StudioWorld = {
 /** A world's sessions before the person opened a playground. */
 const noSession = () =>
   ({
+    termsAcceptances: [],
     conversationSessions: {},
     messages: {},
     messageRevisions: {},
@@ -328,6 +332,31 @@ export function buildLongConversationWorld(): StudioWorld {
   ])
   world.conversationSessions[agent.id] = [session, ...(world.conversationSessions[agent.id] ?? [])]
   world.messages[session.id] = messages
+  return world
+}
+
+/**
+ * The main case, with an agent that fills a form in: its draft notes a title and a summary, and
+ * its version in production a topic alone. No conversation holds a form yet.
+ */
+export function buildFormAgentWorld(): StudioWorld {
+  const world = buildStudioWorld()
+  const [agent] = world.agents
+  if (!agent) throw new Error("The main world has an agent")
+  world.agentVersions[agent.id] = (world.agentVersions[agent.id] ?? []).map((version) => ({
+    ...version,
+    fillFormEnabled: true,
+    outputJsonSchema: version.isDraft
+      ? {
+          type: "object",
+          properties: {
+            title: { type: "string", description: "A short title of the request" },
+            summary: { type: "string", description: "What the person asks, in one sentence" },
+          },
+          propertyOrdering: ["title", "summary"],
+        }
+      : { type: "object", properties: { topic: { type: "string" } } },
+  }))
   return world
 }
 
@@ -521,6 +550,26 @@ export function buildNoSessionWorld(): StudioWorld {
 }
 
 /**
+ * The main person's agent before its first saved version: a draft alone, and nothing in
+ * production, which the band of its playground says.
+ */
+export function buildNeverSavedAgentWorld(): StudioWorld {
+  const world = buildNoSessionWorld()
+  const [agent] = world.agents
+  if (!agent) throw new Error("The main world has an agent")
+  agent.draftRevision = { number: 1, greetingMessage: GREETING }
+  world.agentVersions[agent.id] = [
+    buildAgentVersion({
+      revision: 1,
+      isDraft: true,
+      updatedAt: Date.now(),
+      greetingMessage: GREETING,
+    }),
+  ]
+  return world
+}
+
+/**
  * The owner of a project whose one agent extracts fields, with playground extractions: one under
  * way, one that failed, one done and one whose document has no name.
  */
@@ -650,6 +699,23 @@ export function buildNoAgentWorld(): StudioWorld {
   }
 }
 
+/**
+ * The main person with one more project, which has no agent yet: its page offers to create its
+ * first one, and the command center lists it after the agents.
+ */
+export function buildEmptyProjectWorld(): StudioWorld {
+  const world = buildStudioWorld()
+  const [organization] = world.organizations
+  if (!organization) throw new Error("The main world has an organization")
+  world.projects.push(buildMyProject(organization, { name: "Onboarding" }))
+  return world
+}
+
+/** The main person before they accepted the current terms, which come before any page. */
+export function buildTermsToAcceptWorld(): StudioWorld {
+  return { ...buildStudioWorld(), me: buildMe({ termsAccepted: false }) }
+}
+
 /** A person the app holds nothing for: they only read their one project. */
 export function buildNoStudioAccessWorld(): StudioWorld {
   const organization = buildMyOrganization()
@@ -725,6 +791,13 @@ export function buildAgentPagesWorld(): StudioWorld {
           createdAt: daysAgo(200),
         }),
         buildAgentMember({ roles: [AGENT_ROLES.admin, AGENT_ROLES.member] }),
+        // Another owner: their owner role is locked, where the other roles are removed one by one.
+        buildAgentMember({
+          userName: "Jo Owner",
+          userEmail: "jo@example.org",
+          roles: [AGENT_ROLES.owner, AGENT_ROLES.admin],
+          createdAt: daysAgo(180),
+        }),
         buildAgentMember({
           userName: "Robin Reader",
           userEmail: "robin@example.org",

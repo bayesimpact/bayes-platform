@@ -5,6 +5,7 @@ import {
   addAgentMemberRolesInputSchema,
   agentInvitationParamsSchema,
   agentInvitationsOutputSchema,
+  agentMemberRoleParamsSchema,
   agentMembersOutputSchema,
   assignableRolesOutputSchema,
   inviteAgentMembersInputSchema,
@@ -36,6 +37,17 @@ export const StudioAgentMembersRoutes = {
     path: `${AGENT_PATH}/users/delete`,
     params: agentParamsSchema,
     body: removeAgentMembersInputSchema,
+    response: memberChangeOutputSchema,
+  }),
+  /**
+   * Takes one role on the agent from a member, who keeps the others: `agent.member.update`. The
+   * API refuses the owner's role, and a person's own roles. A member left with no role is no
+   * longer listed among the agent's members.
+   */
+  removeRole: defineSchemaRoute({
+    method: "delete",
+    path: `${AGENT_PATH}/users/:userId/roles/:roleKey`,
+    params: agentMemberRoleParamsSchema,
     response: memberChangeOutputSchema,
   }),
   /** The roles a member can be given, by kind of resource: `project.member.read`. */

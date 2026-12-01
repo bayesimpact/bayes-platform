@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { withSubSessionForms } from "./conversation-forms"
+import { buildAgentVersion } from "@/test/factories/agents.factory"
+import { ownFormSchemaOf, withOwnForm, withSubSessionForms } from "./conversation-forms"
 
 const SCHEMA = { properties: { title: { type: "string" } } }
+const DRAFT_SCHEMA = { properties: { title: { type: "string" }, summary: { type: "string" } } }
 
 const form = (agentId: string, state: Record<string, unknown> = {}) => ({
   agentId,
@@ -85,5 +87,82 @@ describe("withSubSessionForms", () => {
     )
     expect(forms).toHaveLength(1)
     expect(forms[0]?.state).toEqual({ title: "New" })
+  })
+})
+
+describe("ownFormSchemaOf", () => {
+  it("is the form of a version whose fillForm tool is on, as the chat reads it", () => {
+    const version = buildAgentVersion({
+      fillFormEnabled: true,
+      outputJsonSchema: { type: "object", required: ["title"], ...DRAFT_SCHEMA },
+    })
+    expect(ownFormSchemaOf(version)).toEqual(DRAFT_SCHEMA)
+  })
+
+  it("is no form for a version whose fillForm tool is off, even with a schema", () => {
+    expect(ownFormSchemaOf(buildAgentVersion({ outputJsonSchema: DRAFT_SCHEMA }))).toBeNull()
+  })
+
+  it("is no form for a version whose tool is on with nothing that makes a form", () => {
+    expect(ownFormSchemaOf(buildAgentVersion({ fillFormEnabled: true }))).toBeNull()
+    expect(
+      ownFormSchemaOf(buildAgentVersion({ fillFormEnabled: true, outputJsonSchema: {} })),
+    ).toBeNull()
+  })
+
+  it("is not known while the version is not", () => {
+    expect(ownFormSchemaOf(null)).toBeUndefined()
+  })
+})
+
+describe("withOwnForm", () => {
+  const assistantId = crypto.randomUUID()
+  const writerId = crypto.randomUUID()
+  const own = { agentId: assistantId, agentName: "Helpful Assistant", schema: DRAFT_SCHEMA }
+
+  it("shows the agent's form from the start, empty, before the agent wrote in it", () => {
+    expect(withOwnForm([], own)).toEqual([
+      {
+        agentId: assistantId,
+        agentName: "Helpful Assistant",
+        status: "in_progress",
+        state: {},
+        outputJsonSchema: DRAFT_SCHEMA,
+        updatedAt: 0,
+      },
+    ])
+  })
+
+  it("keeps what the agent noted, on the schema of the version the playground runs", () => {
+    const filled = { ...form(assistantId, { title: "Refund" }), status: "concluded" as const }
+    expect(withOwnForm([filled], own)).toEqual([
+      {
+        agentId: assistantId,
+        agentName: "Helpful Assistant",
+        status: "concluded",
+        state: { title: "Refund" },
+        outputJsonSchema: DRAFT_SCHEMA,
+        updatedAt: 10,
+      },
+    ])
+  })
+
+  it("puts the agent's form first, before the form of a sub-agent that held the conversation", () => {
+    const handedOver = form(writerId, { title: "Rewrite" })
+    const forms = withOwnForm([handedOver, form(assistantId)], own)
+    expect(forms.map((each) => each.agentId)).toEqual([assistantId, writerId])
+    expect(forms[1]).toEqual(handedOver)
+  })
+
+  it("shows no form for the agent on a version that fills none in", () => {
+    const handedOver = form(writerId)
+    expect(withOwnForm([form(assistantId), handedOver], { ...own, schema: null })).toEqual([
+      handedOver,
+    ])
+  })
+
+  it("keeps the forms as the conversation holds them while the version is not known", () => {
+    const forms = [form(assistantId)]
+    expect(withOwnForm(forms, { ...own, schema: undefined })).toEqual(forms)
   })
 })

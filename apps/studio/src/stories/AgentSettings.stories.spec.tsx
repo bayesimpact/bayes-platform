@@ -1,12 +1,12 @@
 import { composeStories, setProjectAnnotations } from "@storybook/react-vite"
-import { act, render, screen, within } from "@testing-library/react"
+import { act, render, screen, waitFor, within } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import previewAnnotations from "../../.storybook/preview"
 import * as settingsStories from "./AgentSettings.stories"
 
 setProjectAnnotations(previewAnnotations)
 
-const stories = composeStories(settingsStories)
+const { UnsavedChanges, ...stories } = composeStories(settingsStories)
 
 /** Each story, the tab it opens and something that tab shows: every story is listed. */
 const TABS = {
@@ -28,6 +28,10 @@ const TABS = {
     tab: "Output",
     shows: () => screen.findByText("The fields the agent extracts from each document."),
   },
+  OldEditorLink: {
+    tab: "Embed",
+    shows: () => screen.findByRole("switch", { name: "Enable embed" }),
+  },
 } satisfies Record<keyof typeof stories, unknown>
 
 describe("the stories of an agent's settings", () => {
@@ -39,8 +43,24 @@ describe("the stories of an agent's settings", () => {
     await screen.findByRole("button", { name: "Settings" })
     await act(() => Story.play?.({ canvasElement: container }))
 
-    const panel = await screen.findByRole("complementary", { name: "Agent Settings" })
-    expect(within(panel).getByRole("tab", { name: tab })).toHaveAttribute("aria-selected", "true")
+    // A panel its URL opens shows its skeleton first: the panel is read again until its tab shows.
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole("complementary", { name: "Agent Settings" })).getByRole("tab", {
+          name: tab,
+        }),
+      ).toHaveAttribute("aria-selected", "true"),
+    )
     expect(await shows()).toBeInTheDocument()
+  })
+
+  it("UnsavedChanges asks before the panel closes on a change that is not saved", async () => {
+    await UnsavedChanges.load()
+    const { container } = render(<UnsavedChanges />)
+    await screen.findByRole("button", { name: "Settings" })
+    await act(() => UnsavedChanges.play?.({ canvasElement: container }))
+
+    const question = await screen.findByRole("alertdialog", { name: "Unsaved changes" })
+    expect(within(question).getByRole("button", { name: "Discard" })).toBeInTheDocument()
   })
 })

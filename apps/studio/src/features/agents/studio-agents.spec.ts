@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest"
-import { chooseDefaultAgent, flattenStudioAgents, groupStudioAgents } from "./studio-agents"
+import {
+  chooseDefaultAgent,
+  flattenStudioAgents,
+  groupStudioAgents,
+  listEmptyStudioProjects,
+} from "./studio-agents"
 import type { StudioProject } from "./studio-projects"
 
 const organization = { id: crypto.randomUUID(), name: "Product" }
@@ -38,6 +43,16 @@ describe("groupStudioAgents", () => {
       "Helpful Assistant",
       "Writing Helper",
     ])
+  })
+})
+
+describe("listEmptyStudioProjects", () => {
+  it("lists the projects with no agent, in the workspace's order", () => {
+    const projects = [pricing, support]
+    const groups = groupStudioAgents(projects, [[], [agent("Helpful Assistant", support)]])
+
+    expect(listEmptyStudioProjects({ projects, groups })).toEqual([pricing])
+    expect(listEmptyStudioProjects({ projects, groups: [] })).toEqual([pricing, support])
   })
 })
 

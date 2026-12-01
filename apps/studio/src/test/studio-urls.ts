@@ -14,6 +14,15 @@ export function agentUrlOf(world: StudioWorld, agentName?: string): string {
   return `/studio/o/${project.organizationId}/p/${project.id}/a/${agent.id}`
 }
 
+/** The URL of a project of the world, by its name: where its default agent or its empty state shows. */
+export function projectUrlOf(world: StudioWorld, projectName: string): string {
+  const project = required(
+    world.projects.find((candidate) => candidate.name === projectName),
+    `the project ${projectName}`,
+  )
+  return `/studio/o/${project.organizationId}/p/${project.id}`
+}
+
 /** The URL of a playground conversation of the world's first agent, by its title. */
 export function sessionUrlOf(world: StudioWorld, title: string): string {
   const session = required(

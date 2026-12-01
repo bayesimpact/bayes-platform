@@ -4,20 +4,24 @@ import { delay } from "msw"
 import { userEvent, within } from "storybook/test"
 import { appUpdate } from "@/lib/app-update"
 import {
+  buildEmptyProjectWorld,
   buildExtractionSessionsWorld,
+  buildFormAgentWorld,
   buildLongConversationWorld,
   buildManyAgentsWorld,
+  buildNeverSavedAgentWorld,
   buildNoAgentWorld,
   buildNoSessionWorld,
   buildNoStudioAccessWorld,
   buildPendingInvitationsWorld,
   buildPromptVariablesWorld,
   buildSeveralProjectsWorld,
+  buildTermsToAcceptWorld,
   LONG_CONVERSATION_TITLE,
 } from "@/test/factories/studio-world.factory"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { studio } from "@/test/msw/story-api"
-import { agentUrlOf, sessionUrlOf } from "@/test/studio-urls"
+import { agentUrlOf, projectUrlOf, sessionUrlOf } from "@/test/studio-urls"
 import { studioMeta } from "./studio-meta"
 
 /** The app around its pages: the agents and projects, the access, and its failures. */
@@ -103,6 +107,22 @@ export const LongConversation: Story = {
 }
 
 /**
+ * A conversation of an agent that fills a form in: its form is there before the agent wrote in
+ * it, empty, with the fields of the version the playground runs. Choosing the version in
+ * production shows the one field that version asks.
+ */
+export const SessionWithForm: Story = {
+  parameters: studio({
+    world: buildFormAgentWorld,
+    url: (world) => sessionUrlOf(world, "Refund after a downgrade"),
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "Form in progress" }))
+  },
+}
+
+/**
  * The history of the agent's versions, which the mark under a reply opens on the version that
  * wrote it: every version, what each one changed, and what the person does with them.
  */
@@ -123,6 +143,14 @@ export const VersionHistory: Story = {
  */
 export const PromptVariables: Story = {
   parameters: studio({ world: buildPromptVariablesWorld }),
+}
+
+/**
+ * An agent never saved: the band above its playground says that it is not in production, and
+ * how to get there, where the other stories name the version in production.
+ */
+export const NotInProduction: Story = {
+  parameters: studio({ world: buildNeverSavedAgentWorld }),
 }
 
 /** The same person before their first playground session with the agent. */
@@ -148,6 +176,22 @@ export const HistoryFailsToLoad: Story = {
 /** The owner of a project that has no agent yet. */
 export const NoAgent: Story = {
   parameters: studio({ world: buildNoAgentWorld }),
+}
+
+/**
+ * A project with no agent yet, of a person who has an agent in another one: its page names it
+ * and creates its first agent, and the command center, which lists it last, leads elsewhere.
+ */
+export const EmptyProject: Story = {
+  parameters: studio({
+    world: buildEmptyProjectWorld,
+    url: (world) => projectUrlOf(world, "Onboarding"),
+  }),
+}
+
+/** A person who has not accepted the current terms yet: they come before any page. */
+export const TermsToAccept: Story = {
+  parameters: studio({ world: buildTermsToAcceptWorld }),
 }
 
 /** A person no project opens its Studio to. */

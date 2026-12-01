@@ -1,9 +1,10 @@
 import {
+  AGENT_CREATE_PERMISSION,
   PROJECT_READ_PERMISSION,
   STUDIO_UI_READ_PERMISSION,
 } from "@bayes-platform/studio-contracts"
 import { describe, expect, it } from "vitest"
-import { listStudioProjects } from "./studio-projects"
+import { chooseProjectToStartIn, findStudioProject, listStudioProjects } from "./studio-projects"
 
 const blue = { id: crypto.randomUUID(), name: "Blue organization" }
 const amber = { id: crypto.randomUUID(), name: "Amber organization" }
@@ -36,5 +37,52 @@ describe("listStudioProjects", () => {
 
   it("leaves out a project whose organization the person cannot read", () => {
     expect(listStudioProjects([project("Pricing", crypto.randomUUID())], [blue])).toEqual([])
+  })
+})
+
+describe("findStudioProject", () => {
+  const [pricing] = listStudioProjects([project("Pricing", blue.id)], [blue, amber])
+
+  it("finds the project of a URL in its organization", () => {
+    expect(
+      findStudioProject(pricing ? [pricing] : [], {
+        organizationId: blue.id,
+        projectId: pricing?.id ?? "",
+      }),
+    ).toBe(pricing)
+  })
+
+  it("finds nothing under another organization, or for a project the app does not hold", () => {
+    const projects = pricing ? [pricing] : []
+    expect(
+      findStudioProject(projects, { organizationId: amber.id, projectId: pricing?.id ?? "" }),
+    ).toBeNull()
+    expect(
+      findStudioProject(projects, { organizationId: blue.id, projectId: crypto.randomUUID() }),
+    ).toBeNull()
+  })
+})
+
+describe("chooseProjectToStartIn", () => {
+  it("prefers the first project the person may create an agent in", () => {
+    const studioProjects = listStudioProjects(
+      [
+        project("Pricing", blue.id),
+        project("Reports", blue.id, [STUDIO_UI_READ_PERMISSION, AGENT_CREATE_PERMISSION]),
+      ],
+      [blue],
+    )
+
+    expect(chooseProjectToStartIn(studioProjects)?.name).toBe("Reports")
+  })
+
+  it("takes the first project when the person may create an agent in none, and none without a project", () => {
+    const studioProjects = listStudioProjects(
+      [project("Reports", blue.id), project("Pricing", blue.id)],
+      [blue],
+    )
+
+    expect(chooseProjectToStartIn(studioProjects)?.name).toBe("Pricing")
+    expect(chooseProjectToStartIn([])).toBeNull()
   })
 })

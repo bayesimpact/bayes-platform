@@ -57,6 +57,7 @@ export function MembersPage({
       </p>
       <MembersTable
         agent={agent}
+        agentName={agentName}
         members={members}
         roles={roles}
         currentUserId={currentUserId}

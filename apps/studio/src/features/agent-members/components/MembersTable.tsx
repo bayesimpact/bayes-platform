@@ -22,9 +22,12 @@ import type { AgentMembersSearch } from "../schemas"
 import { MembersSelectionActions } from "./MembersSelectionActions"
 import { MembersToolbar } from "./MembersToolbar"
 import { memberColumnsOf } from "./member-columns"
+import { RemoveRoleDialog } from "./RemoveRoleDialog"
 
 export type MembersTableProps = {
   agent: AgentParamsDto
+  /** The agent's name, which the dialog that removes a role says. */
+  agentName: string
   members: AgentMemberOutputDto[]
   /** The roles a member can be given on the agent. An owner's role is never given here. */
   roles: MemberRoleOutputDto[]
@@ -40,10 +43,13 @@ export type MembersTableProps = {
 /**
  * The members of an agent, as the Studio of apps/web lists them: a search on their names and
  * emails, a filter on their roles, and, for a person who may, boxes that pick members to give
- * them roles or to remove them. The list is loaded whole: it sorts, filters and pages here.
+ * them roles or to remove them. A person who may change roles also takes one role from a member
+ * and leaves them the others, which apps/web does on the page of a member. The list is loaded
+ * whole: it sorts, filters and pages here.
  */
 export function MembersTable({
   agent,
+  agentName,
   members,
   roles,
   currentUserId,
@@ -58,6 +64,11 @@ export function MembersTable({
   const now = useNow(RELATIVE_TIME_INTERVAL_IN_MILLISECONDS, true)
   const [sorting, setSorting] = useState<SortingState>([{ id: "member", desc: false }])
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+  // The role the person asked to take from a member, until they confirm or give up.
+  const [roleRemoval, setRoleRemoval] = useState<{
+    member: AgentMemberOutputDto
+    role: MemberRoleOutputDto
+  } | null>(null)
   // What the person types, kept here: the URL follows a moment later, and a field that read it
   // back would drop the letters typed meanwhile.
   const [searchText, setSearchText] = useState(search.q)
@@ -74,6 +85,7 @@ export function MembersTable({
     columns: memberColumnsOf({
       currentUserId,
       canSelect,
+      onRemoveRole: canUpdateRoles ? (member, role) => setRoleRemoval({ member, role }) : null,
       now,
       translate: (descriptor) => i18n._(descriptor),
     }),
@@ -134,6 +146,15 @@ export function MembersTable({
         total={filteredMembers.length}
         onPageChange={(page) => onSearchChange({ page: page + 1 })}
       />
+      {roleRemoval ? (
+        <RemoveRoleDialog
+          agent={agent}
+          agentName={agentName}
+          member={roleRemoval.member}
+          role={roleRemoval.role}
+          onClose={() => setRoleRemoval(null)}
+        />
+      ) : null}
     </div>
   )
 }

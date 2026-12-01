@@ -19,18 +19,25 @@ import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
-import { ArrowRightIcon } from "lucide-react"
+import { ArrowRightIcon, FolderIcon } from "lucide-react"
+import type { ReactNode } from "react"
 import { AgentTypeIcon } from "@/components/shared/AgentTypeIcon"
 import { CommandSearchInput } from "@/components/shared/CommandSearchInput"
 import type { StudioAgent, StudioProjectAgents } from "../studio-agents"
+import type { StudioProject } from "../studio-projects"
 
 export type AgentCommandCenterProps = {
   groups: StudioProjectAgents[]
+  /** The projects with no agent yet, which the list ends with: each opens its own page. */
+  emptyProjects: StudioProject[]
   /** The agent whose pages show, which the list marks. */
   currentAgentId: string | undefined
+  /** The project with no agent whose page shows, which the list marks. */
+  currentProjectId: string | undefined
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
   onSelect: (agent: StudioAgent) => void
+  onSelectProject: (project: StudioProject) => void
 }
 
 /**
@@ -57,35 +64,44 @@ const AGENT_TYPE_SECTIONS = {
  * The command center that switches agent: every agent of the person, by project, then within
  * a project by type, conversation agents first, in a wide
  * dialog near the top of the window, with a search on the names of the agents, projects and
- * organizations. The arrows move in the list and Enter opens the agent.
+ * organizations. The arrows move in the list and Enter opens the agent. The projects with no
+ * agent yet come last, in a section of their own: each opens its page, where its first agent
+ * is created.
  */
 export function AgentCommandCenter({
   groups,
+  emptyProjects,
   currentAgentId,
+  currentProjectId,
   isOpen,
   onOpenChange,
   onSelect,
+  onSelectProject,
 }: AgentCommandCenterProps) {
   const { t, i18n } = useLingui()
-  const hasSeveralProjects = groups.length > 1
+  const projects = [...groups.map((group) => group.project), ...emptyProjects]
+  const hasSeveralProjects = projects.length > 1
   const hasSeveralOrganizations =
-    new Set(groups.map((group) => group.project.organization.id)).size > 1
+    new Set(projects.map((project) => project.organization.id)).size > 1
+  /** A project as the list names it: with its organization when the person has several. */
+  const placeOf = (project: StudioProject) => {
+    const projectName = project.name
+    const organizationName = project.organization.name
+    return hasSeveralOrganizations
+      ? t({
+          message: `${projectName} · ${organizationName}`,
+          comment:
+            "A project and its organization, above its agents in the list that switches agent",
+        })
+      : projectName
+  }
   // One section per project and type: a search that leaves no agent of a type in a project hides
   // that section alone, and the project's name stays on the other one.
   const sections = groups.flatMap(({ project, agents }) =>
     agentTypeSchema.options.flatMap((type) => {
       const agentsOfType = agents.filter((agent) => agent.type === type)
       if (agentsOfType.length === 0) return []
-      const projectName = project.name
-      const organizationName = project.organization.name
-      const place = hasSeveralOrganizations
-        ? t({
-            message: `${projectName} · ${organizationName}`,
-            comment:
-              "A project and its organization, above its agents in the list that switches agent",
-          })
-        : projectName
-      return [{ key: `${project.id}-${type}`, place, type, agents: agentsOfType }]
+      return [{ key: `${project.id}-${type}`, place: placeOf(project), type, agents: agentsOfType }]
     }),
   )
 
@@ -141,9 +157,11 @@ export function AgentCommandCenter({
                   className="**:[[cmdk-group-heading]]:px-3 **:[[cmdk-group-heading]]:pt-3"
                 >
                   {section.agents.map((agent) => (
-                    <AgentCommandItem
+                    <CommandCenterItem
                       key={agent.id}
-                      agent={agent}
+                      value={agent.id}
+                      icon={<AgentTypeIcon type={agent.type} />}
+                      name={agent.name}
                       keywords={[agent.name, agent.project.name, agent.project.organization.name]}
                       isCurrent={agent.id === currentAgentId}
                       onSelect={() => onSelect(agent)}
@@ -152,6 +170,24 @@ export function AgentCommandCenter({
                 </CommandGroup>
               )
             })}
+            {emptyProjects.length > 0 ? (
+              <CommandGroup
+                heading={t`Projects with no agent`}
+                className="**:[[cmdk-group-heading]]:px-3 **:[[cmdk-group-heading]]:pt-3"
+              >
+                {emptyProjects.map((project) => (
+                  <CommandCenterItem
+                    key={project.id}
+                    value={project.id}
+                    icon={<FolderIcon aria-hidden />}
+                    name={placeOf(project)}
+                    keywords={[project.name, project.organization.name]}
+                    isCurrent={project.id === currentProjectId}
+                    onSelect={() => onSelectProject(project)}
+                  />
+                ))}
+              </CommandGroup>
+            ) : null}
           </CommandList>
           {/* The keys of the list, for who has a keyboard: a phone shows none. */}
           <div className="hidden flex-wrap items-center gap-x-5 gap-y-1 border-t bg-muted/50 px-4 py-2.5 text-xs text-muted-foreground sm:flex">
@@ -175,20 +211,30 @@ export function AgentCommandCenter({
   )
 }
 
-type AgentCommandItemProps = {
-  agent: { id: string; name: string; type: AgentTypeDto }
+type CommandCenterItemProps = {
+  /** The id of the agent or of the project, which a search never matches. */
+  value: string
+  icon: ReactNode
+  name: string
   /** The names a search matches: the agent's, and where it is. */
   keywords: string[]
-  /** Whether the agent's pages show: it takes the color of the sidebar's active link. */
+  /** Whether its pages show: it takes the color of the sidebar's active link. */
   isCurrent: boolean
   onSelect: () => void
 }
 
-/** An agent of the list, with the icon of its type and, for the current one, its mark. */
-function AgentCommandItem({ agent, keywords, isCurrent, onSelect }: AgentCommandItemProps) {
+/** A line of the list, an agent with the icon of its type or a project, with its mark when current. */
+function CommandCenterItem({
+  value,
+  icon,
+  name,
+  keywords,
+  isCurrent,
+  onSelect,
+}: CommandCenterItemProps) {
   return (
     <CommandItem
-      value={agent.id}
+      value={value}
       keywords={keywords}
       onSelect={onSelect}
       className={cn(
@@ -197,8 +243,8 @@ function AgentCommandItem({ agent, keywords, isCurrent, onSelect }: AgentCommand
           "text-primary *:[svg]:text-primary data-selected:text-primary data-selected:*:[svg]:text-primary",
       )}
     >
-      <AgentTypeIcon type={agent.type} />
-      <span className="min-w-0 truncate font-medium">{agent.name}</span>
+      {icon}
+      <span className="min-w-0 truncate font-medium">{name}</span>
       <CommandShortcut className="flex items-center gap-2 tracking-normal">
         {isCurrent ? (
           <span className="rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">

@@ -6,6 +6,7 @@ import { MemoryButton, MemoryPanel, MemoryProposals, savedMemoryIdsOf } from "@/
 import { SaveAsTestCase } from "@/features/test-cases"
 import { versionStatusOf } from "@/lib/version-status"
 import { messageRevisionsQueryOptions } from "../api/queries"
+import { ownFormSchemaOf } from "../conversation-forms"
 import { useConversationForms } from "../hooks/use-conversation-forms"
 import { usePlaygroundVersion } from "../hooks/use-playground-version"
 import { ComposerGlow } from "./ComposerGlow"
@@ -49,12 +50,17 @@ export function ConversationPage({
   sidePanel,
   onSidePanelDismiss,
 }: ConversationPageProps) {
-  const forms = useConversationForms(conversation)
+  const { versions, version: runningVersion } = usePlaygroundVersion(conversation)
+  // The agent's own form reads its fields from the version the playground runs, so a draft
+  // that changed the form shows the fields its replies fill in.
+  const forms = useConversationForms(conversation, {
+    agentName,
+    schema: ownFormSchemaOf(runningVersion),
+  })
   const [isMemoryOpen, setIsMemoryOpen] = useState(false)
   // One panel shows beside a conversation at a time: the owner's, such as the settings, takes
   // the place of the memory, which then stays closed.
   if (sidePanel && isMemoryOpen) setIsMemoryOpen(false)
-  const { versions } = usePlaygroundVersion(conversation)
   // useQuery: optional data, shown under each reply once known, which must not hold the
   // conversation back.
   const { data: revisions } = useQuery(messageRevisionsQueryOptions(conversation))

@@ -15,6 +15,16 @@ msgstr "\"{name}\" ya no se ofrecerá para una extracción. Sus extracciones ant
 msgid "\"{title}\" and its messages will be deleted. This cannot be undone."
 msgstr "\"{title}\" y sus mensajes se eliminarán. Esta acción no se puede deshacer."
 
+#. A document the person may accept or not
+#: src/features/account/components/TermsCheckbox.tsx
+msgid "(optional)"
+msgstr "(opcional)"
+
+#. A document the person must accept
+#: src/features/account/components/TermsCheckbox.tsx
+msgid "(required)"
+msgstr "(obligatorio)"
+
 #. placeholder {0}: judgement.target.name
 #: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
 msgid "{0} (new)"
@@ -143,6 +153,14 @@ msgstr "{processed} de {total, plural, one {# fila} other {# filas}}"
 msgid "{projectName} · {organizationName}"
 msgstr "{projectName} · {organizationName}"
 
+#: src/features/agents/components/NoAgentState.tsx
+msgid "{projectName} has no agent yet"
+msgstr "{projectName} aún no tiene ningún agente"
+
+#: src/features/agent-members/components/MemberRolesCell.tsx
+msgid "{role} cannot be removed"
+msgstr "No se puede quitar {role}"
+
 #: src/features/extraction/components/CsvSetup.tsx
 msgid "{rowCount, plural, one {Extract the first row} other {Extract the first # rows}}"
 msgstr "{rowCount, plural, one {Extraer la primera fila} other {Extraer las # primeras filas}}"
@@ -199,6 +217,14 @@ msgstr "Hay una nueva versión del Studio disponible. Recargue la página."
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "Accept"
 msgstr "Aceptar"
+
+#: src/features/account/components/TermsPage.tsx
+msgid "Accept and continue"
+msgstr "Aceptar y continuar"
+
+#: src/features/account/components/TermsPage.tsx
+msgid "Accept the general conditions and the privacy policy to continue."
+msgstr "Acepte las condiciones generales y la política de privacidad para continuar."
 
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "Accept the invitation to {name}"
@@ -374,6 +400,10 @@ msgstr "Versión del agente guardada"
 msgid "Agent's answers"
 msgstr "Respuestas del agente"
 
+#: src/features/account/components/TermsPage.tsx
+msgid "AI systems usage policy"
+msgstr "política de uso de sistemas de IA"
+
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 msgid "All changes made since the last saved version are lost. The editor goes back to the last saved version. The version in production does not change."
 msgstr "Se pierden todos los cambios hechos desde la última versión guardada. El editor vuelve a la última versión guardada. La versión en producción no cambia."
@@ -522,6 +552,10 @@ msgstr "Texto del aviso"
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Base URL"
 msgstr "URL base"
+
+#: src/features/account/components/TermsPage.tsx
+msgid "Before you start"
+msgstr "Antes de empezar"
 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Brand color"
@@ -911,6 +945,11 @@ msgstr "Detalles de {name}"
 msgid "Disabled"
 msgstr "Desactivado"
 
+#. Drops the changes of a form that are not saved
+#: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
+msgid "Discard"
+msgstr "Descartar"
+
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 msgid "Discard draft"
 msgstr "Descartar el borrador"
@@ -1273,6 +1312,10 @@ msgstr "Archivo para extraer"
 msgid "Filter by role"
 msgstr "Filtrar por rol"
 
+#: src/features/agent-versions/components/VersionHistoryProvider.tsx
+msgid "Fix the unsaved changes before you manage versions"
+msgstr "Corrija los cambios sin guardar antes de gestionar las versiones"
+
 #. How an agent writes its follow-up questions
 #: src/features/agent-versions/version-diff.ts
 msgid "Follow-up question instructions"
@@ -1325,6 +1368,10 @@ msgstr "Del archivo"
 msgid "General"
 msgstr "General"
 
+#: src/features/account/components/TermsPage.tsx
+msgid "general conditions of service"
+msgstr "condiciones generales del servicio"
+
 #: src/features/conversation/components/NewConversation.tsx
 msgid "Give a value to each variable that has no default."
 msgstr "Dé un valor a cada variable sin valor predeterminado."
@@ -1368,6 +1415,18 @@ msgstr "Inicio"
 msgid "How the input is built"
 msgstr "Cómo se construye la entrada"
 
+#: src/features/account/components/TermsPage.tsx
+msgid "I accept the AI systems usage policy"
+msgstr "Acepto la política de uso de sistemas de IA"
+
+#: src/features/account/components/TermsPage.tsx
+msgid "I accept the general conditions of service"
+msgstr "Acepto las condiciones generales del servicio"
+
+#: src/features/account/components/TermsPage.tsx
+msgid "I accept the privacy policy"
+msgstr "Acepto la política de privacidad"
+
 #: src/components/shared/SignInProblemPage.tsx
 msgid "If it keeps happening, contact your administrator with the message below."
 msgstr "Si sigue ocurriendo, póngase en contacto con su administrador e indíquele el mensaje de abajo."
@@ -1377,6 +1436,7 @@ msgstr "Si sigue ocurriendo, póngase en contacto con su administrador e indíqu
 msgid "Image"
 msgstr "Imagen"
 
+#: src/components/shared/ProductionBand.tsx
 #: src/features/agent-settings/components/ProductionVersionButton.tsx
 #: src/features/agent-versions/components/VersionStatusBadge.tsx
 msgid "In production"
@@ -1842,6 +1902,7 @@ msgstr "No activado"
 msgid "Not found"
 msgstr "No encontrado"
 
+#: src/components/shared/ProductionBand.tsx
 #: src/features/agent-settings/components/ProductionVersionButton.tsx
 msgid "Not in production"
 msgstr "Sin producción"
@@ -1906,6 +1967,7 @@ msgstr "Abrir la sesión {sessionId}"
 msgid "Open the verification email your identity provider sent you, and check your spam folder. Click the link it contains, then try again."
 msgstr "Abra el correo de verificación que le envió su proveedor de identidad y revise también la carpeta de spam. Haga clic en el enlace que contiene y luego inténtelo de nuevo."
 
+#: src/components/shared/ProductionBand.tsx
 #: src/features/agent-settings/components/ProductionVersionButton.tsx
 msgid "Open the version history to change the version in production"
 msgstr "Abrir el historial de versiones para cambiar la versión en producción"
@@ -2085,6 +2147,10 @@ msgstr "Prioritario"
 msgid "Priority calls"
 msgstr "Llamadas prioritarias"
 
+#: src/features/account/components/TermsPage.tsx
+msgid "privacy policy"
+msgstr "política de privacidad"
+
 #. An embedding model that embeds the project's documents now
 #: src/features/agent-settings/components/EmbeddingModelRow.tsx
 msgid "Processing"
@@ -2099,6 +2165,10 @@ msgstr "Producción"
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "Project"
 msgstr "Proyecto"
+
+#: src/features/agents/components/AgentCommandCenter.tsx
+msgid "Projects with no agent"
+msgstr "Proyectos sin agentes"
 
 #. The default values of the variables of an agent's instructions
 #: src/features/agent-settings/components/PromptVariableDefaults.tsx
@@ -2148,6 +2218,15 @@ msgstr "Leer"
 msgid "Read all"
 msgstr "Leer todo"
 
+#: src/features/account/components/TermsPage.tsx
+msgid "Read and accept the terms of the Studio to continue."
+msgstr "Lea y acepte las condiciones del Studio para continuar."
+
+#. The link to a document of the terms, named after it for screen readers
+#: src/features/account/components/TermsCheckbox.tsx
+msgid "Read it<0>: the {documentName}</0>"
+msgstr "Leer<0>: {documentName}</0>"
+
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Read the API reference"
 msgstr "Leer la referencia de la API"
@@ -2194,10 +2273,12 @@ msgstr "Recordar"
 #. Removes the members picked from the agent
 #. Removes the members picked from the agent
 #. Removes the members picked from the agent
+#. Takes a role from a member of the agent
 #. Takes an agent out of the sub-agents
 #. Takes an agent out of the sub-agents
 #: src/features/agent-members/components/MembersBulkBar.tsx
 #: src/features/agent-members/components/MembersSelectionActions.tsx
+#: src/features/agent-members/components/RemoveRoleDialog.tsx
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "Remove"
 msgstr "Quitar"
@@ -2214,6 +2295,14 @@ msgstr "Quitar {name}"
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "Remove {name} from the sub-agents?"
 msgstr "¿Quitar {name} de los subagentes?"
+
+#: src/features/agent-members/components/MemberRolesCell.tsx
+msgid "Remove {role}"
+msgstr "Quitar {role}"
+
+#: src/features/agent-members/components/RemoveRoleDialog.tsx
+msgid "Remove {role} on {resource}?"
+msgstr "¿Quitar {role} en {resource}?"
 
 #: src/features/agent-settings/components/SchemaChoicesEditor.tsx
 msgid "Remove choice {value}"
@@ -2299,6 +2388,10 @@ msgstr "Reformular"
 msgid "Role"
 msgstr "Rol"
 
+#: src/features/agent-members/components/RemoveRoleDialog.tsx
+msgid "Role removed"
+msgstr "Rol eliminado"
+
 #. The header of the column of a member's roles
 #: src/features/agent-members/components/AddRolesDialog.tsx
 #: src/features/agent-members/components/member-columns.tsx
@@ -2355,6 +2448,7 @@ msgstr "Revisión de seguridad"
 msgid "Save"
 msgstr "Guardar"
 
+#: src/components/shared/ProductionBand.tsx
 #: src/features/agent-settings/components/ProductionVersionButton.tsx
 msgid "Save a version to make this agent available in the app, the embed and the public API."
 msgstr "Guarde una versión para que este agente esté disponible en la aplicación, la integración y la API pública."
@@ -2566,6 +2660,7 @@ msgid "Shown in the header of the widget and of the public page."
 msgstr "Se muestra en la cabecera del widget y de la página pública."
 
 #: src/components/shared/SignInProblemPage.tsx
+#: src/features/account/components/TermsPage.tsx
 #: src/features/account/components/UserMenu.tsx
 #: src/features/agents/components/NoStudioAccessPage.tsx
 msgid "Sign out"
@@ -2666,6 +2761,7 @@ msgid "Suggest follow-up questions"
 msgstr "Sugerir preguntas de seguimiento"
 
 #: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/NoAgentState.tsx
 msgid "Switch agent"
 msgstr "Cambiar de agente"
 
@@ -2692,6 +2788,10 @@ msgstr "Temperatura"
 #: src/features/agent-settings/components/ModelSettingsFields.tsx
 msgid "Temperature must be between 0.0 and 2.0"
 msgstr "La temperatura debe estar entre 0.0 y 2.0"
+
+#: src/features/account/components/TermsPage.tsx
+msgid "Terms"
+msgstr "Condiciones"
 
 #: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
 msgid "Test case saved to {name}"
@@ -2805,6 +2905,10 @@ msgstr "La respuesta pasa a ser la referencia con la que se califica al agente."
 #: src/components/shared/SignInProblemPage.tsx
 msgid "The app needs it to find your invitations. Contact your administrator."
 msgstr "La aplicación la necesita para encontrar sus invitaciones. Póngase en contacto con su administrador."
+
+#: src/components/shared/ProductionBand.tsx
+msgid "The app, the embed and the public API start new conversations with this version."
+msgstr "La aplicación, la integración y la API pública inician las nuevas conversaciones con esta versión."
 
 #: src/features/agent-versions/components/SaveVersionForm.tsx
 msgid "The app, the embed and the public API will start new conversations with it. Otherwise version {productionRevision} stays in production."
@@ -2972,6 +3076,10 @@ msgstr "No se pudieron cargar los modelos de este proyecto."
 msgid "The orchestrator calls this agent for one exchange and answers the user itself."
 msgstr "El orquestador consulta a este agente durante un intercambio y responde él mismo al usuario."
 
+#: src/features/agent-members/components/MemberRolesCell.tsx
+msgid "The owner role is set when the workspace or the agent is created, and is not changed here."
+msgstr "El rol de propietario se asigna al crear el espacio de trabajo o el agente, y no se cambia aquí."
+
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "The page only works while embedding is enabled. Add &locale=fr to force the language."
 msgstr "La página solo funciona mientras la integración está activada. Añada &locale=fr para forzar el idioma."
@@ -2987,6 +3095,10 @@ msgstr "No se pudo redactar la pregunta. Inténtelo de nuevo o escríbala usted 
 #: src/features/extraction/components/CsvRunActions.tsx
 msgid "The results file could not be opened."
 msgstr "No se pudo abrir el archivo de resultados."
+
+#: src/features/agent-members/components/RemoveRoleDialog.tsx
+msgid "The role could not be removed. Try again."
+msgstr "No se pudo quitar el rol. Inténtelo de nuevo."
 
 #: src/features/agent-members/components/AddRolesDialog.tsx
 msgid "The roles add to the ones they already hold. Their permissions on this agent change right away."
@@ -3088,6 +3200,10 @@ msgstr "Se perderán el nombre de la herramienta y su descripción."
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 msgid "The version could not be deleted. Try again."
 msgstr "No se pudo eliminar la versión. Inténtelo de nuevo."
+
+#: src/features/agent-members/components/RemoveRoleDialog.tsx
+msgid "Their permissions on this agent change right away."
+msgstr "Sus permisos en este agente cambian de inmediato."
 
 #: src/features/agent-settings/components/LiveSettingsSection.tsx
 msgid "These changes apply to the agent <0>in production</0> as soon as you save."
@@ -3325,6 +3441,7 @@ msgstr "Biblioteca desconocida"
 msgid "Unknown Tag"
 msgstr "Etiqueta desconocida"
 
+#: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
 #: src/features/agent-settings/components/SaveStatus.tsx
 msgid "Unsaved changes"
 msgstr "Cambios sin guardar"
@@ -3485,6 +3602,10 @@ msgstr "Cuando un documento con esta etiqueta aparece como fuente en una convers
 msgid "When an agent is created in one of your projects, it appears here."
 msgstr "Cuando se cree un agente en uno de sus proyectos, aparecerá aquí."
 
+#: src/features/agents/components/NoAgentState.tsx
+msgid "When an agent is created in this project, it appears here."
+msgstr "Cuando se cree un agente en este proyecto, aparecerá aquí."
+
 #: src/features/agent-settings/components/SchemaFieldsEditor.tsx
 msgid "When on, the assistant asks for each field in the order below. Turn off to let it choose the order."
 msgstr "Si está activado, el asistente pide cada campo en el orden siguiente. Desactívelo para que elija el orden."
@@ -3547,10 +3668,15 @@ msgstr "Ha rechazado la invitación a {targetName}."
 msgid "You have no access to the Studio yet"
 msgstr "Aún no tiene acceso al Studio"
 
+#: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
+msgid "You have unsaved changes that will be lost. Do you want to discard them?"
+msgstr "Tiene cambios sin guardar que se perderán. ¿Desea descartarlos?"
+
 #: src/features/invitations/api/mutations.ts
 msgid "You joined {targetName}."
 msgstr "Se ha unido a {targetName}."
 
+#: src/features/account/components/TermsPage.tsx
 #: src/features/memory/components/MemoryProposals.tsx
 msgid "Your answer could not be saved. Try again."
 msgstr "No se pudo guardar su respuesta. Inténtelo de nuevo."

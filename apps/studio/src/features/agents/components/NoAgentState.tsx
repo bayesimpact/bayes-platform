@@ -1,45 +1,88 @@
 import { Button } from "@bayes-platform/app-ui/components/button"
-import { AGENT_CREATE_PERMISSION } from "@bayes-platform/studio-contracts"
 import { Trans } from "@lingui/react/macro"
-import { BotIcon, PlusIcon } from "lucide-react"
+import { ArrowLeftRightIcon, BotIcon, PlusIcon } from "lucide-react"
 import { useState } from "react"
 import { StatusPage } from "@/components/shared/StatusPage"
+import { useOpenAgentCommandCenter } from "../agent-command-center-context"
 import { useStudioWorkspace } from "../hooks/use-studio-workspace"
+import { canCreateAgent, type StudioProject } from "../studio-projects"
 import { CreateAgentDialog } from "./CreateAgentDialog"
 
+export type NoAgentStateProps = {
+  /**
+   * The project whose page this is: the state names it, and its first agent is created there.
+   * None on the app's home, which stands for all the person's projects.
+   */
+  project?: StudioProject
+}
+
 /**
- * The app of a person whose projects have no agent yet. A person who may create agents in one of
- * their projects creates the first one here, in the first such project.
+ * What a person reads where there is no agent yet: on the page of a project with none, and on
+ * the app's home when none of their projects has one. A person who may create agents in the
+ * project creates the first one here, as the project's page of the Studio of apps/web offers
+ * it; on the home, in the first project they may create one in. With somewhere else to go, an
+ * agent or another such project, the command center is one click away.
  */
-export function NoAgentState() {
+export function NoAgentState({ project }: NoAgentStateProps) {
   const { projects } = useStudioWorkspace()
+  const openCommandCenter = useOpenAgentCommandCenter()
   const [isCreating, setIsCreating] = useState(false)
-  const project = projects.find((candidate) =>
-    candidate.permissions.includes(AGENT_CREATE_PERMISSION),
-  )
+  const projectToCreateIn = project
+    ? canCreateAgent(project)
+      ? project
+      : undefined
+    : projects.find(canCreateAgent)
+  const projectName = project?.name
   return (
     <>
       <StatusPage
         icon={<BotIcon aria-hidden />}
-        title={<Trans>Your projects have no agent yet</Trans>}
-        description={
+        title={
           project ? (
+            <Trans>{projectName} has no agent yet</Trans>
+          ) : (
+            <Trans>Your projects have no agent yet</Trans>
+          )
+        }
+        description={
+          projectToCreateIn ? (
             <Trans>An agent can perform specific tasks based on its type and configuration.</Trans>
+          ) : project ? (
+            <Trans>When an agent is created in this project, it appears here.</Trans>
           ) : (
             <Trans>When an agent is created in one of your projects, it appears here.</Trans>
           )
         }
         action={
-          project ? (
-            <Button type="button" onClick={() => setIsCreating(true)}>
-              <PlusIcon aria-hidden />
-              <Trans>Create Agent</Trans>
-            </Button>
+          projectToCreateIn || openCommandCenter ? (
+            <div className="flex flex-wrap justify-center gap-2">
+              {projectToCreateIn ? (
+                <Button type="button" onClick={() => setIsCreating(true)}>
+                  <PlusIcon aria-hidden />
+                  <Trans>Create Agent</Trans>
+                </Button>
+              ) : null}
+              {openCommandCenter ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  aria-haspopup="dialog"
+                  onClick={openCommandCenter}
+                >
+                  <ArrowLeftRightIcon aria-hidden />
+                  <Trans>Switch agent</Trans>
+                </Button>
+              ) : null}
+            </div>
           ) : null
         }
       />
-      {project ? (
-        <CreateAgentDialog project={project} isOpen={isCreating} onOpenChange={setIsCreating} />
+      {projectToCreateIn ? (
+        <CreateAgentDialog
+          project={projectToCreateIn}
+          isOpen={isCreating}
+          onOpenChange={setIsCreating}
+        />
       ) : null}
     </>
   )

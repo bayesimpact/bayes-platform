@@ -8,18 +8,20 @@ import { Controller, useForm } from "react-hook-form"
 import { sessionLookupSchema } from "../schemas"
 
 export type SessionLookupFormProps = {
-  /** The session open in the panel, which the field starts with. */
-  agentSessionId: string | undefined
   onSubmit: (agentSessionId: string) => void
 }
 
-/** Opens a session by its id, which a reviewer pastes from a report or the activity log. */
-export function SessionLookupForm({ agentSessionId, onSubmit }: SessionLookupFormProps) {
+/**
+ * Opens a session by its id, which a reviewer pastes from a report or the activity log. The
+ * field starts empty, as in the Studio of apps/web: the page keeps no session from a visit to
+ * the next.
+ */
+export function SessionLookupForm({ onSubmit }: SessionLookupFormProps) {
   const { t } = useLingui()
   const id = useId()
   const form = useForm({
     resolver: zodResolver(sessionLookupSchema),
-    defaultValues: { agentSessionId: agentSessionId ?? "" },
+    defaultValues: { agentSessionId: "" },
   })
   return (
     <form

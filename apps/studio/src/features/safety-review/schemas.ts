@@ -1,14 +1,13 @@
 import { z } from "zod"
 
 /**
- * What the safety review page shows, as its URL keeps it: the tab, the session open in the
- * panel, and the category whose sessions are listed with their page. A value that does not fit
- * falls back to none.
+ * What the safety review page shows, as its URL keeps it: the tab, and the category whose
+ * sessions are listed with their page. A value that does not fit falls back to none. The session
+ * open in the panel is not here, on purpose: a URL that named it would open it again, and the
+ * API records each opening (see `SafetyReviewPage`).
  */
 export const safetyReviewSearchSchema = z.object({
   tab: z.enum(["session-id", "by-category"]).default("session-id").catch("session-id"),
-  /** The session read in the panel. */
-  session: z.uuid().optional().catch(undefined),
   /** A category of the project, or `uncategorized`. */
   category: z.string().optional().catch(undefined),
   /** The page of the category's sessions, from 1. */

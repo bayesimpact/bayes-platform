@@ -1,6 +1,8 @@
 import {
+  AGENT_CREATE_PERMISSION,
   type MyOrganizationOutputDto,
   type MyProjectOutputDto,
+  type ProjectParamsDto,
   STUDIO_UI_READ_PERMISSION,
 } from "@bayes-platform/studio-contracts"
 
@@ -43,4 +45,29 @@ export function listStudioProjects(
         first.organization.name.localeCompare(second.organization.name) ||
         first.name.localeCompare(second.name),
     )
+}
+
+/** Whether the person may create agents in the project, as the API checks it. */
+export const canCreateAgent = (project: StudioProject): boolean =>
+  project.permissions.includes(AGENT_CREATE_PERMISSION)
+
+/** The project of a URL, when the app opens it for the person and it sits in that organization. */
+export function findStudioProject(
+  projects: StudioProject[],
+  params: ProjectParamsDto,
+): StudioProject | null {
+  return (
+    projects.find(
+      (project) =>
+        project.id === params.projectId && project.organization.id === params.organizationId,
+    ) ?? null
+  )
+}
+
+/**
+ * The project the home opens for a person with several projects and no agent: the first one
+ * they may create an agent in, else the first one. `null` when the person has no project.
+ */
+export function chooseProjectToStartIn(projects: StudioProject[]): StudioProject | null {
+  return projects.find(canCreateAgent) ?? projects[0] ?? null
 }

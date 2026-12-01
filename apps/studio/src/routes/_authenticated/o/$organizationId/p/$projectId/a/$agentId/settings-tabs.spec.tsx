@@ -532,13 +532,18 @@ describe("the Sub-agents tab", () => {
         },
         {
           childAgentId: advisor?.id,
-          toolName: "plan_advisor",
+          toolName: "ask_plan_advisor",
           description: "Route specialized requests to Plan Advisor.",
           enabled: true,
           mode: "relay",
         },
       ]),
     )
+    // Nothing is left to save or to put back.
+    await waitFor(() =>
+      expect(within(panel).getByRole("button", { name: "Cancel" })).toBeDisabled(),
+    )
+    expect(within(panel).getAllByRole("textbox", { name: "Tool name" })).toHaveLength(2)
   })
 
   it("puts the tab back as it was last saved", async () => {

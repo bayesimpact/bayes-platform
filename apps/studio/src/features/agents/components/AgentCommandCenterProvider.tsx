@@ -4,7 +4,8 @@ import { type ReactNode, useEffect, useState } from "react"
 import { AgentCommandCenterContext } from "../agent-command-center-context"
 import { agentPathParams } from "../find-agent"
 import { useStudioWorkspace } from "../hooks/use-studio-workspace"
-import { flattenStudioAgents, type StudioAgent } from "../studio-agents"
+import { flattenStudioAgents, listEmptyStudioProjects, type StudioAgent } from "../studio-agents"
+import type { StudioProject } from "../studio-projects"
 import { AgentCommandCenter } from "./AgentCommandCenter"
 
 export type AgentCommandCenterProviderProps = {
@@ -14,21 +15,27 @@ export type AgentCommandCenterProviderProps = {
 /**
  * Gives every signed-in page the command center that switches agent, which ⌘K opens (Ctrl+K
  * outside Apple systems), and so do the buttons that read `useOpenAgentCommandCenter` and an
- * agent's URL with `switchAgent`, where the app's home sends a person with several agents. A
- * person with a single agent gets none: no dialog, and the shortcut stays the browser's.
+ * agent's URL with `switchAgent`, where the app's home sends a person with several agents. It
+ * lists the agents, then the projects with no agent yet, whose page creates their first one. A
+ * person with a single place to go, one agent or one such project, gets none: no dialog, and
+ * the shortcut stays the browser's.
  */
 export function AgentCommandCenterProvider({ children }: AgentCommandCenterProviderProps) {
-  const { groups } = useStudioWorkspace()
+  const workspace = useStudioWorkspace()
+  const { groups } = workspace
+  const emptyProjects = listEmptyStudioProjects(workspace)
   const navigate = useNavigate()
-  const { agentId } = useParams({ strict: false })
+  const { agentId, projectId } = useParams({ strict: false })
   const isAskedByUrl = useSearch({ strict: false, select: (search) => search.switchAgent === true })
   const [isOpenedHere, setIsOpenedHere] = useState(false)
-  const hasSeveralAgents = flattenStudioAgents(groups).length > 1
+  const hasSeveralPlaces = flattenStudioAgents(groups).length + emptyProjects.length > 1
+  // The page of a project shows while the URL names it and no agent.
+  const currentProjectId = agentId === undefined ? projectId : undefined
   const isOpen = isOpenedHere || isAskedByUrl
 
   // The shortcut is a key of the window, which an effect subscribes to.
   useEffect(() => {
-    if (!hasSeveralAgents) return
+    if (!hasSeveralPlaces) return
     const handleKeyDown = (event: KeyboardEvent) => {
       const hasModifier = isApplePlatform() ? event.metaKey : event.ctrlKey
       if (!hasModifier || event.altKey || event.shiftKey || event.key.toLowerCase() !== "k") return
@@ -37,7 +44,7 @@ export function AgentCommandCenterProvider({ children }: AgentCommandCenterProvi
     }
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [hasSeveralAgents])
+  }, [hasSeveralPlaces])
 
   /** Forgets the URL's request, so the page shows without the dialog, and a reload too. */
   const forgetUrlRequest = () =>
@@ -66,16 +73,29 @@ export function AgentCommandCenterProvider({ children }: AgentCommandCenterProvi
     })
   }
 
+  const handleSelectProject = (project: StudioProject) => {
+    setIsOpenedHere(false)
+    if (project.id === currentProjectId) return
+    void navigate({
+      to: "/o/$organizationId/p/$projectId",
+      params: { organizationId: project.organization.id, projectId: project.id },
+      replace: isAskedByUrl,
+    })
+  }
+
   return (
-    <AgentCommandCenterContext value={hasSeveralAgents ? () => setIsOpenedHere(true) : null}>
+    <AgentCommandCenterContext value={hasSeveralPlaces ? () => setIsOpenedHere(true) : null}>
       {children}
-      {hasSeveralAgents ? (
+      {hasSeveralPlaces ? (
         <AgentCommandCenter
           groups={groups}
+          emptyProjects={emptyProjects}
           currentAgentId={agentId}
+          currentProjectId={currentProjectId}
           isOpen={isOpen}
           onOpenChange={handleOpenChange}
           onSelect={handleSelect}
+          onSelectProject={handleSelectProject}
         />
       ) : null}
     </AgentCommandCenterContext>

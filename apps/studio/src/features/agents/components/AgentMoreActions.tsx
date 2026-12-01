@@ -8,10 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@bayes-platform/app-ui/components/dropdown-menu"
 import { ExternalLink } from "@bayes-platform/app-ui/compositions/ExternalLink"
-import {
-  AGENT_CREATE_PERMISSION,
-  EVALUATION_UI_READ_PERMISSION,
-} from "@bayes-platform/studio-contracts"
+import { EVALUATION_UI_READ_PERMISSION } from "@bayes-platform/studio-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useNavigate } from "@tanstack/react-router"
 import {
@@ -30,6 +27,7 @@ import { useDeleteAgent } from "../api/mutations"
 import { agentPathParams } from "../find-agent"
 import { forgetLastAgent } from "../last-agent"
 import { canUpdateAgent, type StudioAgent } from "../studio-agents"
+import { canCreateAgent } from "../studio-projects"
 import { CreateAgentDialog } from "./CreateAgentDialog"
 import { DuplicateAgentDialog } from "./DuplicateAgentDialog"
 
@@ -49,7 +47,7 @@ export function AgentMoreActions({ agent }: AgentMoreActionsProps) {
   const remove = useDeleteAgent(agentPathParams(agent))
   const [openDialog, setOpenDialog] = useState<"create" | "duplicate" | "delete" | null>(null)
   const closeDialog = () => setOpenDialog(null)
-  const canCreate = agent.project.permissions.includes(AGENT_CREATE_PERMISSION)
+  const canCreate = canCreateAgent(agent.project)
   const canManage = canUpdateAgent(agent)
   const name = agent.name
   const { organizationId, projectId, agentId } = agentPathParams(agent)

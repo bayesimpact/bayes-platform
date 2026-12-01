@@ -99,3 +99,4 @@ apps/web-embed/dist-launcher/
 
 # TanStack Router plugin's temporary files
 apps/desk/.tanstack/
+apps/studio/.tanstack/

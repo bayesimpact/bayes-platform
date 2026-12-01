@@ -1,9 +1,11 @@
+import { StudioAgentSettingsRoutes } from "@bayes-platform/studio-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { buildAgentVersion } from "@/test/factories/agents.factory"
 import { buildStudioWorld } from "@/test/factories/studio-world.factory"
 import { worldHandlers } from "@/test/msw/handlers"
+import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
@@ -194,5 +196,98 @@ describe("the history of an agent's versions", () => {
     expect(await within(sheet).findByRole("heading", { name: /^Version 3/ })).toBeInTheDocument()
     expect(within(sheet).queryByRole("button", { name: "Save version" })).not.toBeInTheDocument()
     expect(within(sheet).queryByRole("button", { name: "Discard draft" })).not.toBeInTheDocument()
+  })
+})
+
+/** Opens the settings panel from the button of the page, and returns it. */
+async function openSettings() {
+  await userEvent.click(await screen.findByRole("button", { name: "Settings" }))
+  return screen.findByRole("complementary", { name: "Agent Settings" })
+}
+
+/** Gives the model a temperature its rules refuse, and waits for the panel to say so. */
+async function typeRefusedTemperature(panel: HTMLElement) {
+  await userEvent.click(await within(panel).findByRole("tab", { name: "Model" }))
+  const temperature = await within(panel).findByRole("spinbutton", { name: "Temperature" })
+  await userEvent.clear(temperature)
+  await userEvent.type(temperature, "9")
+  await waitFor(() =>
+    expect(within(panel).getByRole("status")).toHaveTextContent("Unsaved changes"),
+  )
+}
+
+describe("the history of the versions, while the settings hold changes", () => {
+  it("opens once the draft holds a change that waited for its pause", async () => {
+    const { world } = buildVersionsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+    const panel = await openSettings()
+
+    await userEvent.type(
+      await within(panel).findByRole("textbox", { name: "Instructions" }),
+      " Be brief.",
+    )
+    await userEvent.click(within(panel).getByRole("button", { name: "Manage versions" }))
+
+    const sheet = await screen.findByRole("dialog", { name: "Version history" })
+    expect(world.settingsUpdates).toHaveLength(1)
+    // The draft the history shows holds the change.
+    expect(await within(sheet).findByRole("heading", { name: /^Version 3/ })).toBeInTheDocument()
+    expect(within(sheet).getByRole("link", { name: "Instructions" })).toBeInTheDocument()
+  })
+
+  it("stays closed on a change the settings cannot save, and says to fix it first", async () => {
+    const { world } = buildVersionsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+    const panel = await openSettings()
+    await typeRefusedTemperature(panel)
+
+    await userEvent.click(within(panel).getByRole("button", { name: "Manage versions" }))
+
+    expect(
+      await screen.findByText("Fix the unsaved changes before you manage versions"),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole("dialog", { name: "Version history" })).not.toBeInTheDocument()
+  })
+
+  it("stays closed from the menu of the versions too, while the panel is open", async () => {
+    const { world } = buildVersionsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+    const panel = await openSettings()
+    await typeRefusedTemperature(panel)
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: /^Settings version new messages run with/ }),
+    )
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Version history" }))
+
+    expect(
+      await screen.findByText("Fix the unsaved changes before you manage versions"),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole("dialog", { name: "Version history" })).not.toBeInTheDocument()
+  })
+
+  it("stays closed on a save the API refused, which the history waited for", async () => {
+    const { world } = buildVersionsWorld()
+    server.use(
+      mockRoute(StudioAgentSettingsRoutes.updateDraft, () => apiError(500)),
+      ...worldHandlers(world),
+    )
+    renderApp(agentUrlOf(world))
+    const panel = await openSettings()
+
+    await userEvent.type(
+      await within(panel).findByRole("textbox", { name: "Instructions" }),
+      " Be brief.",
+    )
+    await userEvent.click(within(panel).getByRole("button", { name: "Manage versions" }))
+
+    expect(
+      await screen.findByText("Fix the unsaved changes before you manage versions"),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole("dialog", { name: "Version history" })).not.toBeInTheDocument()
+    expect(within(panel).getByRole("status")).toHaveTextContent("Unsaved changes")
   })
 })

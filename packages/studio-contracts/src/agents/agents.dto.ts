@@ -13,6 +13,10 @@ export type AgentTypeDto = z.output<typeof agentTypeSchema>
 const agentRevisionOutputSchema = z.object({
   /** The number of the revision, which names it: v3. */
   number: z.number(),
+  /** The name its author gave it when saving it: none for a draft. */
+  name: z.string().nullish(),
+  /** What its author said it changes, when saving it. */
+  description: z.string().nullish(),
   /** The message a conversation opens with, when the agent has one. */
   greetingMessage: z.string().optional(),
 })

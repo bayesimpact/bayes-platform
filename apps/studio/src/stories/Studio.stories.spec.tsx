@@ -57,6 +57,10 @@ const PAGES = {
     Story: pageStories.LongConversation,
     loaded: () => screen.findByText(/takes two months off/),
   },
+  SessionWithForm: {
+    Story: pageStories.SessionWithForm,
+    loaded: () => screen.findByRole("button", { name: "Form in progress" }),
+  },
   VersionHistory: {
     Story: pageStories.VersionHistory,
     loaded: () => screen.findByText(/It depends on your plan/),
@@ -64,6 +68,10 @@ const PAGES = {
   PromptVariables: {
     Story: pageStories.PromptVariables,
     loaded: () => screen.findByRole("textbox", { name: "customer_name" }),
+  },
+  NotInProduction: {
+    Story: pageStories.NotInProduction,
+    loaded: () => screen.findByRole("button", { name: "Not in production" }),
   },
   NoSession: {
     Story: pageStories.NoSession,
@@ -80,6 +88,14 @@ const PAGES = {
   NoAgent: {
     Story: pageStories.NoAgent,
     loaded: () => screen.findByText("Your projects have no agent yet"),
+  },
+  EmptyProject: {
+    Story: pageStories.EmptyProject,
+    loaded: () => screen.findByText("Onboarding has no agent yet"),
+  },
+  TermsToAccept: {
+    Story: pageStories.TermsToAccept,
+    loaded: () => screen.findByRole("heading", { name: "Before you start" }),
   },
   NoStudioAccess: {
     Story: pageStories.NoStudioAccess,

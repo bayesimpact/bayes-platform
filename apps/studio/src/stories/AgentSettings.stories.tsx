@@ -62,3 +62,27 @@ export const ExtractionOutput: Story = {
   }),
   play: tab("Output"),
 }
+
+/**
+ * A sub-agent added and not saved, then the panel closed: it asks before the change is lost.
+ * Cancel keeps the panel as it is, with the sub-agent in its tab.
+ */
+export const UnsavedChanges: Story = {
+  play: async function closeWithUnsavedChanges(context) {
+    const canvas = within(context.canvasElement)
+    await tab("Orchestration")?.(context)
+    await userEvent.click(await canvas.findByRole("button", { name: "Add Plan Advisor" }))
+    await userEvent.click(canvas.getByRole("button", { name: "Settings" }))
+  },
+}
+
+/**
+ * A link to the agent's editor in the Studio of apps/web, on its Embed section: the agent's
+ * page opens with the settings on that tab.
+ */
+export const OldEditorLink: Story = {
+  parameters: studio({
+    world: buildAgentSettingsWorld,
+    url: (world) => `${agentUrlOf(world, "Helpful Assistant")}/edit?tab=embed`,
+  }),
+}

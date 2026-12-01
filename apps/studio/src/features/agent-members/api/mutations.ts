@@ -1,5 +1,6 @@
 import {
   type AddAgentMemberRolesInputDto,
+  type AgentMemberRoleParamsDto,
   type AgentParamsDto,
   type InviteAgentMembersInputDto,
   type RemoveAgentMembersInputDto,
@@ -29,6 +30,20 @@ export function useRemoveMembers(agent: AgentParamsDto) {
   return useMutation({
     mutationFn: (input: RemoveAgentMembersInputDto) =>
       apiRequest(StudioAgentMembersRoutes.removeMany, { params: agent, body: input }),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: agentMembersKeys.members(agent.agentId) }),
+  })
+}
+
+/**
+ * Takes one role on an agent from a member, then reads the members again: a member left with
+ * no role leaves the list.
+ */
+export function useRemoveMemberRole(agent: AgentParamsDto) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (role: Pick<AgentMemberRoleParamsDto, "userId" | "roleKey">) =>
+      apiRequest(StudioAgentMembersRoutes.removeRole, { params: { ...agent, ...role } }),
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: agentMembersKeys.members(agent.agentId) }),
   })

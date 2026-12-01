@@ -1,3 +1,4 @@
+import { hasOwnKey } from "@bayes-platform/frontend-lib"
 import {
   AGENT_EMBED_FEATURE_FLAG,
   AGENT_MCP_FEATURE_FLAG,
@@ -60,4 +61,26 @@ export function settingsTabsOf(
     ...(isConversation && has(AGENT_ORCHESTRATION_FEATURE_FLAG) ? (["subAgents"] as const) : []),
     ...(isConversation && has(AGENT_EMBED_FEATURE_FLAG) ? (["embed"] as const) : []),
   ]
+}
+
+/**
+ * The tab the panel shows: the one the URL names when the agent has it, else the first one. A
+ * tab that waits for its list (the categories, the MCP servers) shows once the list opens it.
+ */
+export function shownTabOf(tabs: SettingsTab[], asked: string | undefined): SettingsTab {
+  return tabs.find((tab) => tab === asked) ?? "general"
+}
+
+/** The tabs the editor of apps/web's Studio names otherwise in its `?tab=` links. */
+const TABS_OF_OLD_NAMES = {
+  mcpServers: "mcp",
+  orchestration: "subAgents",
+} satisfies Record<string, SettingsTab>
+
+/**
+ * The tab a link to the editor of apps/web's Studio (`/edit?tab=`) asks for, under its name
+ * here. The other tabs keep their name, and a name no tab has is left to `shownTabOf`.
+ */
+export function tabOfOldEditorLink(tab: string | undefined): string | undefined {
+  return tab !== undefined && hasOwnKey(TABS_OF_OLD_NAMES, tab) ? TABS_OF_OLD_NAMES[tab] : tab
 }

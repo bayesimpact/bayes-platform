@@ -14,11 +14,12 @@ import {
   type EmbedConfigOutputDto,
 } from "@bayes-platform/studio-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
-import { useId, useState } from "react"
+import { useId } from "react"
 import { toast } from "sonner"
 import { appConfig } from "@/app/config"
 import { useUpdateEmbedConfig } from "../api/mutations"
 import { embedConfigOf, embedFormValuesOf, embedLinksOf, helpPageUrlOf } from "../embed-form"
+import { useLiveDraft } from "../hooks/use-live-draft"
 import { EmbedCopyField } from "./EmbedCopyField"
 import { LiveSettingsSection } from "./LiveSettingsSection"
 import { SettingsSection } from "./SettingsSection"
@@ -34,15 +35,19 @@ export type EmbedFormProps = {
  * How an agent is embedded outside the platform, in the sections of the Studio of apps/web:
  * whether it is, how its widget looks, the widget on a website with the sites that may show it,
  * its public page, and its public API. It is not part of the draft: nothing is saved until the
- * person saves, and a save applies at once.
+ * person saves, and a save applies at once. The panel keeps what is not saved yet
+ * (`useLiveDraft`), so it outlives the tab.
  */
 export function EmbedForm({ agent, agentName, config, isDisabled }: EmbedFormProps) {
   const { t, i18n } = useLingui()
   const id = useId()
-  const update = useUpdateEmbedConfig(agent)
-  const saved = embedFormValuesOf(config)
-  const [values, setValues] = useState(saved)
-  const hasChanges = JSON.stringify(values) !== JSON.stringify(saved)
+  const {
+    value: values,
+    hasChanges,
+    setValue: setValues,
+    reset,
+  } = useLiveDraft("embed", embedFormValuesOf(config))
+  const update = useUpdateEmbedConfig(agent, reset)
   // Where the widget calls the platform from: the origin of the embed bundle.
   const embedOrigin = appConfig.agentEmbedUrl ?? window.location.origin
   const links = embedLinksOf(config.embedToken, embedOrigin, window.location.origin)
@@ -53,10 +58,7 @@ export function EmbedForm({ agent, agentName, config, isDisabled }: EmbedFormPro
 
   const handleSave = () =>
     update.mutate(embedConfigOf(values), {
-      onSuccess: (next) => {
-        setValues(embedFormValuesOf(next))
-        toast.success(t`Embed config updated successfully`)
-      },
+      onSuccess: () => toast.success(t`Embed config updated successfully`),
       onError: () => toast.error(t`Failed to update embed config`),
     })
 
@@ -68,7 +70,7 @@ export function EmbedForm({ agent, agentName, config, isDisabled }: EmbedFormPro
       hasFailed={update.isError}
       isDisabled={isDisabled}
       onSave={handleSave}
-      onReset={() => setValues(saved)}
+      onReset={reset}
     >
       <SettingsSection
         title={<Trans>Enable embed</Trans>}

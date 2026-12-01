@@ -7,7 +7,7 @@ export { agentPathParams, findAgent, findProjectDefaultAgent } from "./find-agen
 export { useStudioWorkspace } from "./hooks/use-studio-workspace"
 export { forgetLastAgent, readLastAgentId, rememberLastAgent } from "./last-agent"
 export { loadStudioWorkspace, refreshStudioWorkspace } from "./load-studio-workspace"
-export { agentSearchSchema } from "./schemas"
+export { agentSearchSchema, keepSettingsTab } from "./schemas"
 export {
   agentMemberAccessOf,
   canUpdateAgent,
@@ -19,3 +19,4 @@ export {
   requireAgentType,
   type StudioAgent,
 } from "./studio-agents"
+export { chooseProjectToStartIn, findStudioProject } from "./studio-projects"

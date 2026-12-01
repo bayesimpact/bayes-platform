@@ -16,11 +16,12 @@ import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
 import { TriangleAlertIcon } from "lucide-react"
-import { useState } from "react"
+import { useImperativeHandle, useState } from "react"
+import { useAgentSettingsPanel } from "../agent-settings-panel-context"
 import { mcpServersQueryOptions, sessionCategoriesQueryOptions } from "../api/queries"
 import { useAutosavedSettings } from "../hooks/use-autosaved-settings"
 import { formValuesOf } from "../schemas"
-import { mcpServersFor, type SettingsTab, settingsTabsOf } from "../settings-tabs"
+import { mcpServersFor, type SettingsTab, settingsTabsOf, shownTabOf } from "../settings-tabs"
 import type { SubAgentCandidate } from "../sub-agents"
 import { AgentNameField } from "./AgentNameField"
 import { CategoriesSettingsFields } from "./CategoriesSettingsFields"
@@ -102,9 +103,21 @@ export function AgentSettingsForm({
   onClose,
 }: AgentSettingsFormProps) {
   const { i18n } = useLingui()
+  const panel = useAgentSettingsPanel()
   // What the panel opened with: the form starts from it, and it never follows a later read.
   const [openedWith] = useState(() => formValuesOf(version))
-  const { form, state, refusal, retry } = useAutosavedSettings(agent, openedWith, canEdit)
+  const { form, state, refusal, retry, flush, discard } = useAutosavedSettings(
+    agent,
+    openedWith,
+    canEdit,
+  )
+  // The panel asks the form where its autosave stands before the form could go away: when it
+  // closes, when the page changes, when the history of the versions opens.
+  useImperativeHandle(panel.autosaveRef, () => ({
+    isSaved: () => state === "saved",
+    flush,
+    discard,
+  }))
   const has = (flag: string) => featureFlags.includes(flag)
   // useQuery: optional lists that open a tab once they hold something, beside a panel that
   // does not wait for them.
@@ -122,7 +135,9 @@ export function AgentSettingsForm({
     hasCategories: categories.length > 0,
     hasMcpServers: mcpServers.length > 0,
   })
-  const [shownTab, setShownTab] = useState<SettingsTab>("general")
+  // The tab is in the URL, so a link opens the settings on it and it follows the person from
+  // one page of the agent to the next.
+  const shownTab = shownTabOf(tabs, panel.tab)
   const isDisabled = !canEdit
   const contents = {
     general: () => (
@@ -149,7 +164,7 @@ export function AgentSettingsForm({
         canManageEmbeddingModels={
           canEdit && projectPermissions.includes(DOCUMENT_UPDATE_PERMISSION)
         }
-        onOpenSources={tabs.includes("sources") ? () => setShownTab("sources") : undefined}
+        onOpenSources={tabs.includes("sources") ? () => panel.showTab("sources") : undefined}
       />
     ),
     sources: () => (
@@ -157,7 +172,7 @@ export function AgentSettingsForm({
         control={form.control}
         project={agent}
         isDisabled={isDisabled}
-        onOpenModel={has(EMBEDDING_MODELS_FEATURE_FLAG) ? () => setShownTab("model") : undefined}
+        onOpenModel={has(EMBEDDING_MODELS_FEATURE_FLAG) ? () => panel.showTab("model") : undefined}
       />
     ),
     tools: () => (
@@ -216,7 +231,7 @@ export function AgentSettingsForm({
         value={shownTab}
         onValueChange={(next) => {
           const picked = tabs.find((tab) => tab === next)
-          if (picked) setShownTab(picked)
+          if (picked) panel.showTab(picked)
         }}
       >
         <SettingsTabsNav

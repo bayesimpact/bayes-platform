@@ -1,0 +1,100 @@
+import { screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { describe, expect, it } from "vitest"
+import {
+  buildAgentPagesWorld,
+  buildExtractionAgentWorld,
+  buildNeverSavedAgentWorld,
+  buildStudioWorld,
+} from "@/test/factories/studio-world.factory"
+import { worldHandlers } from "@/test/msw/handlers"
+import { server } from "@/test/msw/server"
+import { renderApp } from "@/test/render-app"
+import { required } from "@/test/required"
+import { agentUrlOf, extractionUrlsOf, sessionUrlOf } from "@/test/studio-urls"
+
+const IN_PRODUCTION =
+  "The app, the embed and the public API start new conversations with this version."
+const NOT_IN_PRODUCTION =
+  "Save a version to make this agent available in the app, the embed and the public API."
+
+describe("the band about the version in production", () => {
+  it("names the version on a new conversation, and opens the history on it", async () => {
+    const world = buildStudioWorld()
+    const agent = required(world.agents[0], "the agent")
+    const production = required(
+      world.agentVersions[agent.id]?.find((version) => version.isProduction),
+      "the version in production",
+    )
+    production.description = "Shorter answers about the plans"
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    const mark = await screen.findByRole("button", {
+      name: "In production v2 Spring release Shorter answers about the plans",
+    })
+    expect(screen.getByText(IN_PRODUCTION)).toBeInTheDocument()
+
+    await userEvent.click(mark)
+
+    const sheet = await screen.findByRole("dialog", { name: "Version history" })
+    expect(await within(sheet).findByRole("heading", { name: /^Version 2/ })).toBeInTheDocument()
+  })
+
+  it("shows on an open conversation", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(sessionUrlOf(world, "Refund after a downgrade"))
+
+    expect(
+      await screen.findByRole("button", { name: "In production v2 Spring release" }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(IN_PRODUCTION)).toBeInTheDocument()
+  })
+
+  it("says that an agent never saved is not in production, and opens the history to save it", async () => {
+    const world = buildNeverSavedAgentWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    const mark = await screen.findByRole("button", { name: "Not in production" })
+    expect(screen.getByText(NOT_IN_PRODUCTION)).toBeInTheDocument()
+    expect(screen.queryByText(IN_PRODUCTION)).not.toBeInTheDocument()
+
+    await userEvent.click(mark)
+
+    const sheet = await screen.findByRole("dialog", { name: "Version history" })
+    expect(await within(sheet).findByRole("heading", { name: /^Version 1/ })).toBeInTheDocument()
+  })
+
+  it("shows on the playground of an extraction agent", async () => {
+    const world = buildExtractionAgentWorld()
+    server.use(...worldHandlers(world))
+    renderApp(extractionUrlsOf(world).newExtractionUrl)
+
+    expect(await screen.findByRole("button", { name: "Not in production" })).toBeInTheDocument()
+    expect(screen.getByText(NOT_IN_PRODUCTION)).toBeInTheDocument()
+  })
+
+  it("only says the version to a person who may not change the agent", async () => {
+    const world = buildStudioWorld()
+    const agent = required(world.agents[0], "the agent")
+    agent.permissions = []
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    expect(await screen.findByText(IN_PRODUCTION)).toBeInTheDocument()
+    expect(screen.getByText("Spring release")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /^In production/ })).not.toBeInTheDocument()
+  })
+
+  it("stays out of the pages about the agent", async () => {
+    const world = buildAgentPagesWorld()
+    server.use(...worldHandlers(world))
+    renderApp(`${agentUrlOf(world)}/f`)
+
+    expect(await screen.findByRole("heading", { name: "Feedback" })).toBeInTheDocument()
+    expect(screen.queryByText(IN_PRODUCTION)).not.toBeInTheDocument()
+    expect(screen.queryByText(NOT_IN_PRODUCTION)).not.toBeInTheDocument()
+  })
+})

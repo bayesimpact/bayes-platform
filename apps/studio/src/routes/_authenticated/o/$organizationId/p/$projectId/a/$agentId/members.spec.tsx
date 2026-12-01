@@ -1,4 +1,9 @@
-import { AGENT_UPDATE_PERMISSION } from "@bayes-platform/studio-contracts"
+import {
+  AGENT_MEMBER_DELETE_PERMISSION,
+  AGENT_MEMBER_READ_PERMISSION,
+  AGENT_UPDATE_PERMISSION,
+  StudioAgentMembersRoutes,
+} from "@bayes-platform/studio-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
@@ -10,6 +15,7 @@ import {
 } from "@/test/factories/agent-members.factory"
 import { buildStudioWorld, type StudioWorld } from "@/test/factories/studio-world.factory"
 import { worldHandlers } from "@/test/msw/handlers"
+import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
@@ -162,6 +168,144 @@ describe("the members of an agent", () => {
     expect(await screen.findByText("1 member removed")).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByText("Sam Sample")).not.toBeInTheDocument())
     expect(screen.getByText("Jo Owner")).toBeInTheDocument()
+  })
+
+  it("takes one role from a member, who keeps the others", async () => {
+    const world = buildStudioWorld()
+    addMembers(world)
+    const agent = required(world.agents[0], "the agent")
+    required(world.agentMembers[agent.id], "the members").push(
+      buildAgentMember({
+        userName: "Dana Double",
+        userEmail: "dana@example.org",
+        roles: [AGENT_ROLES.admin, AGENT_ROLES.member],
+      }),
+    )
+    server.use(...worldHandlers(world, me))
+    renderApp(`${agentUrlOf(world)}/members`)
+
+    await screen.findByText("Dana Double")
+    await userEvent.click(
+      within(rowOf("Dana Double")).getByRole("button", { name: "Remove Admin" }),
+    )
+    const title = `Remove Admin on ${agent.name}?`
+    // Giving up changes nothing.
+    await userEvent.click(
+      within(await screen.findByRole("alertdialog", { name: title })).getByRole("button", {
+        name: "Cancel",
+      }),
+    )
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument())
+    expect(within(rowOf("Dana Double")).getByText("Admin")).toBeInTheDocument()
+
+    await userEvent.click(
+      within(rowOf("Dana Double")).getByRole("button", { name: "Remove Admin" }),
+    )
+    const dialog = await screen.findByRole("alertdialog", { name: title })
+    // The table has many rows: the dialog names whose role goes.
+    expect(within(dialog).getByText("Dana Double")).toBeInTheDocument()
+    expect(
+      within(dialog).getByText("Their permissions on this agent change right away."),
+    ).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole("button", { name: "Remove" }))
+
+    expect(await screen.findByText("Role removed")).toBeInTheDocument()
+    await waitFor(() =>
+      expect(within(rowOf("Dana Double")).queryByText("Admin")).not.toBeInTheDocument(),
+    )
+    expect(within(rowOf("Dana Double")).getByText("Member")).toBeInTheDocument()
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
+    // The others keep theirs.
+    expect(within(rowOf("robin@example.org")).getByText("Admin")).toBeInTheDocument()
+  })
+
+  it("takes a member's last role, and they leave the list", async () => {
+    const world = buildStudioWorld()
+    addMembers(world)
+    server.use(...worldHandlers(world, me))
+    renderApp(`${agentUrlOf(world)}/members`)
+
+    await screen.findByText("Sam Sample")
+    await userEvent.click(
+      within(rowOf("Sam Sample")).getByRole("button", { name: "Remove Member" }),
+    )
+    const dialog = await screen.findByRole("alertdialog")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Remove" }))
+
+    expect(await screen.findByText("Role removed")).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText("Sam Sample")).not.toBeInTheDocument())
+    expect(screen.getByText("robin@example.org")).toBeInTheDocument()
+  })
+
+  it("removes neither the person's own roles nor an owner's role", async () => {
+    const world = buildStudioWorld()
+    addMembers(world)
+    const members = required(world.agentMembers[agentIdOf(world)], "the members")
+    // The signed-in person holds a role anyone else would lose here.
+    required(members[0], "the person's own row").roles.push(AGENT_ROLES.admin)
+    members.push(
+      buildAgentMember({
+        userName: "Jo Owner",
+        userEmail: "jo@example.org",
+        roles: [AGENT_ROLES.owner, AGENT_ROLES.admin],
+      }),
+    )
+    server.use(...worldHandlers(world, me))
+    renderApp(`${agentUrlOf(world)}/members`)
+
+    await screen.findByText("Jo Owner")
+    // Nobody changes their own roles: the person's row offers nothing.
+    const mine = rowOf(me.user.name)
+    expect(within(mine).getByText("Admin")).toBeInTheDocument()
+    expect(within(mine).queryByRole("button")).not.toBeInTheDocument()
+
+    // An owner's role stays, and says so; their other roles go as anyone's.
+    const jo = rowOf("Jo Owner")
+    const locked = within(jo).getByRole("button", { name: "Owner cannot be removed" })
+    expect(locked).toHaveAttribute("aria-disabled", "true")
+    await userEvent.click(locked)
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
+    expect(within(jo).getByRole("button", { name: "Remove Admin" })).toBeInTheDocument()
+  })
+
+  it("says so when a role could not be removed, and keeps it", async () => {
+    const world = buildStudioWorld()
+    addMembers(world)
+    server.use(
+      mockRoute(StudioAgentMembersRoutes.removeRole, () => apiError(500)),
+      ...worldHandlers(world, me),
+    )
+    renderApp(`${agentUrlOf(world)}/members`)
+
+    await screen.findByText("Sam Sample")
+    await userEvent.click(
+      within(rowOf("Sam Sample")).getByRole("button", { name: "Remove Member" }),
+    )
+    const dialog = await screen.findByRole("alertdialog")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Remove" }))
+
+    expect(await screen.findByText("The role could not be removed. Try again.")).toBeInTheDocument()
+    // The dialog stays, for another try.
+    await userEvent.click(
+      within(screen.getByRole("alertdialog")).getByRole("button", { name: "Cancel" }),
+    )
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument())
+    expect(within(rowOf("Sam Sample")).getByText("Member")).toBeInTheDocument()
+  })
+
+  it("leaves the roles as they are for a person who may remove members but not change roles", async () => {
+    const world = buildStudioWorld()
+    addMembers(world)
+    required(world.agents[0], "the agent").permissions = [
+      AGENT_UPDATE_PERMISSION,
+      AGENT_MEMBER_READ_PERMISSION,
+      AGENT_MEMBER_DELETE_PERMISSION,
+    ]
+    server.use(...worldHandlers(world, me))
+    renderApp(`${agentUrlOf(world)}/members`)
+
+    expect(await screen.findByRole("checkbox", { name: "Select Sam Sample" })).toBeInTheDocument()
+    expect(within(rowOf("Sam Sample")).queryByRole("button")).not.toBeInTheDocument()
   })
 
   it("invites people by email, and lists them among the pending invitations", async () => {

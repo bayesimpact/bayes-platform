@@ -2,7 +2,7 @@ import { ChatProvider } from "@bayes-platform/chat"
 import { createFileRoute, Outlet } from "@tanstack/react-router"
 import { AppShellSkeleton } from "@/components/shared/AppShellSkeleton"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
-import { loadMe } from "@/features/account"
+import { loadMe, TermsGate } from "@/features/account"
 import {
   AgentCommandCenterProvider,
   loadStudioWorkspace,
@@ -18,11 +18,11 @@ import {
 } from "@/lib/auth/session"
 
 /**
- * Every page of the app but the sign-in callback: a session, the signed-in person (`GET me`), at
- * least one project whose Studio they can open, then the page. A sign-in the API refuses shows
- * here, and so does a person no project opens its Studio to, before any page. Every page gets
- * the command center that switches agent, for a person with several, and the app's chat, which
- * the hooks of `@bayes-platform/chat` read.
+ * Every page of the app but the sign-in callback: a session, the signed-in person (`GET me`), the
+ * terms accepted, at least one project whose Studio they can open, then the page. A sign-in the
+ * API refuses shows here, and so do the terms to accept and a person no project opens its
+ * Studio to, before any page. Every page gets the command center that switches agent, for a
+ * person with several, and the app's chat, which the hooks of `@bayes-platform/chat` read.
  */
 export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ location }) => {
@@ -44,12 +44,14 @@ export const Route = createFileRoute("/_authenticated")({
 
 function AuthenticatedLayout() {
   return (
-    <StudioAccessGate>
-      <AgentCommandCenterProvider>
-        <ChatProvider chat={chat}>
-          <Outlet />
-        </ChatProvider>
-      </AgentCommandCenterProvider>
-    </StudioAccessGate>
+    <TermsGate>
+      <StudioAccessGate>
+        <AgentCommandCenterProvider>
+          <ChatProvider chat={chat}>
+            <Outlet />
+          </ChatProvider>
+        </AgentCommandCenterProvider>
+      </StudioAccessGate>
+    </TermsGate>
   )
 }

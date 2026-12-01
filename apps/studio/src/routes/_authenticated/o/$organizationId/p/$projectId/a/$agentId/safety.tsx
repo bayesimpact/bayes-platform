@@ -30,6 +30,8 @@ function SafetyReviewRoute() {
   const categories = useSessionCategories(historyAgent)
   return (
     <SafetyReviewPage
+      // A page per agent: the session open in it never shows under another agent.
+      key={agent.id}
       agent={historyAgent}
       agentName={agent.name}
       agentType={agent.type}

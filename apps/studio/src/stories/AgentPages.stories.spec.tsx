@@ -34,4 +34,14 @@ describe("the stories of the pages about an agent", () => {
     ).toBeInTheDocument()
     expect(await screen.findByText("Pricing")).toBeInTheDocument()
   })
+
+  it("Members offers to take a role from a member, and locks an owner's", async () => {
+    await stories.Members.load()
+    render(<stories.Members />)
+    expect(
+      await screen.findByRole("button", { name: "Owner cannot be removed" }),
+    ).toBeInTheDocument()
+    // Two members hold the admin role beside another one.
+    expect(screen.getAllByRole("button", { name: "Remove Admin" })).toHaveLength(2)
+  })
 })

@@ -12,6 +12,7 @@ import {
   agentSearchSchema,
   canUpdateAgent,
   findAgent,
+  keepSettingsTab,
   loadStudioWorkspace,
   rememberLastAgent,
 } from "@/features/agents"
@@ -20,6 +21,7 @@ import { AgentHistorySection, NewSessionLink, prefetchAgentHistory } from "@/fea
 import { uuidParams } from "@/lib/not-found"
 import { AgentPagesNav } from "@/routes/-components/AgentPagesNav"
 import { AppSidebarFooter } from "@/routes/-components/AppSidebarFooter"
+import { PlaygroundProductionBand } from "@/routes/-components/PlaygroundProductionBand"
 
 /**
  * The frame of every page of an agent: the sidebar with the agent switcher, the person's
@@ -29,6 +31,8 @@ import { AppSidebarFooter } from "@/routes/-components/AppSidebarFooter"
 export const Route = createFileRoute("/_authenticated/o/$organizationId/p/$projectId/a/$agentId")({
   params: { parse: uuidParams("organizationId", "projectId", "agentId") },
   validateSearch: agentSearchSchema,
+  // The tab of the settings stays in the URL from one page of the agent to the next.
+  search: { middlewares: [keepSettingsTab] },
   beforeLoad: async ({ context, params }) => {
     const { groups } = await loadStudioWorkspace(context.queryClient)
     const agent = findAgent(groups, params)
@@ -91,9 +95,13 @@ function AgentLayout() {
           {/* The playground wears its frame; a page about the agent, such as its feedback, does not. */}
           {isPlayground ? (
             <PlaygroundBackdrop agent={historyAgent}>
-              {/* Above the playground, under its tag: it cannot be dismissed. */}
-              <div className="px-6 pt-10 empty:hidden">
+              {/*
+                Above the playground, under its tag: the warning, which cannot be dismissed, then
+                the band about the version in production, on one line.
+              */}
+              <div className="flex flex-col gap-2 px-6 pt-10">
                 <DeprecatedModelBanner agent={historyAgent} />
+                <PlaygroundProductionBand agent={agent} />
               </div>
               <Outlet />
             </PlaygroundBackdrop>
