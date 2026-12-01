@@ -27,7 +27,9 @@ const {
   Loading,
   NewReleaseOut,
   PageFailsAfterNewRelease,
+  RecentAgents,
   SidebarClosed,
+  TenProjects,
   ...generalPages
 } = composeStories(generalStories)
 const { ReplyFails, PassageSelected, ...conversationPages } = composeStories(conversationStories)
@@ -204,15 +206,67 @@ describe("the stories of the Desk", () => {
     ])
   })
 
-  it("AgentCommandCenterOpen opens the command center on the agents of every project", async () => {
+  it("AgentCommandCenterOpen opens the command center on the project of the agent on screen", async () => {
     await AgentCommandCenterOpen.load()
     const { container } = render(<AgentCommandCenterOpen />)
     await AgentCommandCenterOpen.play?.({ canvasElement: container })
 
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
     expect(within(dialog).getByRole("combobox", { name: "Search an agent" })).toHaveFocus()
-    expect(within(dialog).getAllByRole("group").length).toBeGreaterThan(1)
+    // The projects of the organization of the agent on screen, which the row names first.
+    expect(within(dialog).getByRole("button", { name: "Organization: Product" })).toBeVisible()
+    expect(within(dialog).getAllByRole("tab")).toHaveLength(2)
+    expect(within(dialog).getByRole("tab", { name: "Support 2", selected: true })).toBeVisible()
     expect(within(dialog).getByText("Current")).toBeInTheDocument()
+  })
+
+  it("RecentAgents opens the command center on the agents opened last, the one on screen first", async () => {
+    await RecentAgents.load()
+    const { container } = render(<RecentAgents />)
+    await RecentAgents.play?.({ canvasElement: container })
+
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    expect(within(dialog).getByRole("tab", { name: "Recent", selected: true })).toBeVisible()
+    expect(
+      within(dialog)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual([
+      "Helpful AssistantSupport · ProductCurrent",
+      "Pricing AssistantPricing · Product",
+      "Document ReaderSupport · Product",
+      "Help Center GuideHelp center · Operations",
+    ])
+  })
+
+  it("TenProjects opens the command center with a tab per project, and its number of agents", async () => {
+    await TenProjects.load()
+    const { container } = render(<TenProjects />)
+    await TenProjects.play?.({ canvasElement: container })
+
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    expect(
+      within(dialog)
+        .getAllByRole("tab")
+        .map((tab) => tab.textContent),
+    ).toEqual([
+      "Billing2",
+      "Events1",
+      "Feedback2",
+      "Help center3",
+      "Internal knowledge base2",
+      "Onboarding4",
+      "Partner portal1",
+      "Pricing3",
+      "Product tour2",
+      "Research1",
+    ])
+    // The list holds the agents of the project of the agent on screen, and no other.
+    expect(
+      within(dialog)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Billing Assistant", "Invoice ReaderCurrent"])
   })
 
   it("SidebarClosed peeks at the sidebar while the pointer is on its button, and hides it after", async () => {

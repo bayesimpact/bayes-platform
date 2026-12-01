@@ -147,9 +147,31 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   (`ConversationView`'s `sidePanel`). The blocks of a panel are `PanelSection`s.
 - The command center that switches agent (`AgentCommandCenterProvider` in `features/agents`,
   around every signed-in page): ⌘K, or Ctrl+K outside Apple systems, the button at the top of an
-  agent's sidebar and the app's home open it. It lists every agent by project,
-  with a search on the names of the agents, projects and organizations. A person with a single
-  agent gets none. It is shadcn's `Command` (`command.tsx` of `packages/app-ui`, the shadcn
+  agent's sidebar and the app's home open it. With two tabs or more to show, tabs sit under
+  the search (`AgentCommandSearch`, `CommandCenterProjectTabs`, `useCommandCenterTabs`, on
+  the pure functions of `command-center.ts`): a tab per project, with its number of agents,
+  then one for the agents the person reaches only through their campaigns (Your campaigns),
+  and the list holds the agents of one tab at a time, by type. The tabs go on as many lines
+  as they need, and scroll sideways on a phone. One project and no such campaign, or such
+  campaigns alone: no tab. With several organizations, the row of the tabs starts with the
+  choice of the organization whose projects they are (`CommandCenterOrganizationMenu`, on
+  the `ChoiceMenu` of `components/shared/`), the one of the agent on screen first; the
+  recent agents, the campaigns and a search span them all. The keys stay in the search: the
+  arrows move in the list, Tab and Shift+Tab go to the next and the previous tab, and a
+  digit opens the tab of its rank while the search is empty. A tab or an organization just
+  picked gives the focus back to the search and the keys to the first line of the list. The
+  foot names these keys (`CommandCenterKeys`). A search looks in every project and in the
+  campaigns, the shown tab first, on the names of the agents, projects, organizations and
+  campaigns. The device remembers the five agents opened last (`recent-agents.ts`, in
+  `localStorage`, which also gives the agent the home opens, and reads the one agent kept
+  under `eval.lastAgentId` before): with tabs, Recent is the first tab once two were
+  opened, and the list opens on it, the agent on screen first; with no tab, they head the
+  list once the person has more than five agents. An agent reached through a campaign alone
+  is never a recent one, and the list opens on Your campaigns while it is on screen. In the
+  command center the interface says workspace where the code says project. A person with a
+  single agent gets none. It is the Studio's command center, written here again since no
+  app imports another's code: a change to one is made in the other by hand. The Studio
+  alone creates a workspace from it. It is shadcn's `Command` (`command.tsx` of `packages/app-ui`, the shadcn
   components the app shares with the Desk) on `cmdk`, a library a
   human chose for it: `cmdk` brings a few Radix primitives of its own, which the app's code does
   not import.
@@ -376,4 +398,6 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   `Review campaigns` (`Campaigns.stories.tsx`), `Reviewer`
   (`Reviewer.stories.tsx`) and `Tester` (`Tester.stories.tsx`), with the meta of
   `src/stories/eval-meta.tsx`. `src/stories/Eval.stories.spec.tsx` renders every story in the
-  tests.
+  tests. A story names the agents its person opened before in `recentAgents` of its
+  `evaluation` parameter, as `RecentAgents` does: without it a story starts with none, and
+  the command center shows no Recent tab.

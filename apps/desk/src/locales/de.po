@@ -71,7 +71,7 @@ msgid "{processed} of {total, plural, one {# row} other {# rows}}"
 msgstr "{processed} von {total, plural, one {# Zeile} other {# Zeilen}}"
 
 #. A project and its organization, above its agents in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "{projectName} · {organizationName}"
 msgstr "{projectName} · {organizationName}"
 
@@ -84,7 +84,7 @@ msgid "{running, plural, one {# running} other {# running}}"
 msgstr "{running, plural, one {# läuft} other {# laufen}}"
 
 #. A section of the list that switches agent: where its agents are, then their type
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "<0>{place}</0> · {typeName}"
 msgstr "<0>{place}</0> · {typeName}"
 
@@ -202,7 +202,7 @@ msgstr "Spalten"
 msgid "Contact your administrator."
 msgstr "Wenden Sie sich an Ihren Administrator."
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Conversation agents"
 msgstr "Konversationsagenten"
 
@@ -235,7 +235,7 @@ msgid "Ctrl"
 msgstr "Strg"
 
 #. Marks the agent whose pages show, in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/CommandCenterItem.tsx
 msgid "Current"
 msgstr "Aktuell"
 
@@ -320,7 +320,7 @@ msgid "Email address missing"
 msgstr "E-Mail-Adresse fehlt"
 
 #. The Escape key of a keyboard
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Esc"
 msgstr "Esc"
 
@@ -347,7 +347,7 @@ msgstr "Erneut extrahieren"
 msgid "Extract every row"
 msgstr "Alle Zeilen extrahieren"
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Extraction agents"
 msgstr "Extraktionsagenten"
 
@@ -506,7 +506,7 @@ msgstr "Nächste Seite"
 msgid "No"
 msgstr "Nein"
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "No agent matches this search."
 msgstr "Kein Agent entspricht dieser Suche."
 
@@ -556,6 +556,10 @@ msgstr "Dokument öffnen"
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Open the verification email your identity provider sent you, and check your spam folder. Click the link it contains, then try again."
 msgstr "Öffnen Sie die Bestätigungs-E-Mail Ihres Identitätsanbieters und prüfen Sie auch Ihren Spam-Ordner. Klicken Sie auf den enthaltenen Link und versuchen Sie es dann erneut."
+
+#: src/features/agents/components/CommandCenterOrganizationMenu.tsx
+msgid "Organization"
+msgstr "Organisation"
 
 #. The role an invitation grants
 #: src/features/invitations/components/InvitationItem.tsx
@@ -618,6 +622,13 @@ msgstr "Lesen und akzeptieren Sie die Bedingungen des Desk, um fortzufahren."
 #: src/features/account/components/TermsCheckbox.tsx
 msgid "Read it<0>: the {documentName}</0>"
 msgstr "Lesen<0>: {documentName}</0>"
+
+#. The agents the person opened last
+#. The agents the person opened last
+#: src/features/agents/components/AgentCommandSearch.tsx
+#: src/features/agents/hooks/use-command-center-tabs.ts
+msgid "Recent"
+msgstr "Zuletzt geöffnet"
 
 #: src/components/shared/NewReleaseBanner.tsx
 #: src/components/shared/RouteErrorState.tsx
@@ -688,17 +699,17 @@ msgstr "Verarbeitete Zeilen"
 msgid "Save"
 msgstr "Speichern"
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Search an agent"
 msgstr "Agent suchen"
 
 #: src/features/agents/components/AgentCommandCenter.tsx
-msgid "Search an agent by its name, its project or its organization."
-msgstr "Suchen Sie einen Agenten nach seinem Namen, seinem Projekt oder seiner Organisation."
+msgid "Search an agent by its name, its workspace or its organization."
+msgstr "Suchen Sie einen Agenten nach seinem Namen, seinem Arbeitsbereich oder seiner Organisation."
 
-#: src/features/agents/components/AgentCommandCenter.tsx
-msgid "Search an agent or a project…"
-msgstr "Agent oder Projekt suchen…"
+#: src/features/agents/components/AgentCommandSearch.tsx
+msgid "Search an agent or a workspace…"
+msgstr "Agent oder Arbeitsbereich suchen…"
 
 #. Opens the setup of a CSV file's extraction
 #: src/features/extraction/components/DocumentRow.tsx
@@ -789,6 +800,11 @@ msgstr "Agent wechseln"
 #: src/features/agents/components/AgentSwitcher.tsx
 msgid "Switch agent, current agent: {agentName}"
 msgstr "Agent wechseln, aktueller Agent: {agentName}"
+
+#. The Tab key of a keyboard
+#: src/features/agents/components/CommandCenterKeys.tsx
+msgid "Tab"
+msgstr "Tab"
 
 #: src/features/account/components/TermsPage.tsx
 msgid "Terms"
@@ -1011,13 +1027,18 @@ msgstr "Diese Seite existiert nicht oder Sie können sie nicht öffnen."
 msgid "This sign-in started too long ago, or another tab started a new one, and this tab can no longer complete it."
 msgstr "Diese Anmeldung wurde vor zu langer Zeit gestartet oder ein anderer Tab hat eine neue begonnen, sodass dieser Tab sie nicht mehr abschließen kann."
 
+#. What the Tab key and the digits do in the list that switches agent
+#: src/features/agents/components/CommandCenterKeys.tsx
+msgid "to change tab"
+msgstr "zum Wechseln des Tabs"
+
 #. What the arrow keys do in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/CommandCenterKeys.tsx
 msgid "to move"
 msgstr "zum Navigieren"
 
 #. What the Enter key does in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/CommandCenterKeys.tsx
 msgid "to open"
 msgstr "zum Öffnen"
 
@@ -1091,6 +1112,10 @@ msgstr "Was sich der Agent merkt"
 #: src/features/agents/components/NoAgentState.tsx
 msgid "When someone gives you access to an agent, it appears here."
 msgstr "Sobald Ihnen jemand Zugriff auf einen Agenten gibt, erscheint er hier."
+
+#: src/features/agents/components/CommandCenterProjectTabs.tsx
+msgid "Workspaces"
+msgstr "Arbeitsbereiche"
 
 #: src/features/account/components/EditNameDialog.tsx
 msgid "Write a name of 1 to {maxLength} characters."

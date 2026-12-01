@@ -148,7 +148,7 @@ msgid "{processed} of {total} records processed. This may take a few minutes."
 msgstr "{processed} de {total} registros procesados. Esto puede tardar unos minutos."
 
 #. A project and its organization, above its agents in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "{projectName} · {organizationName}"
 msgstr "{projectName} · {organizationName}"
 
@@ -245,7 +245,7 @@ msgid "{total, plural, one {# session} other {# sessions}}"
 msgstr "{total, plural, one {# sesión} other {# sesiones}}"
 
 #. A section of the list that switches agent: where its agents are, then their type
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "<0>{place}</0> · {typeName}"
 msgstr "<0>{place}</0> · {typeName}"
 
@@ -706,7 +706,7 @@ msgstr "Completada"
 msgid "Contact your administrator."
 msgstr "Póngase en contacto con su administrador."
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Conversation agents"
 msgstr "Agentes conversacionales"
 
@@ -760,7 +760,7 @@ msgid "Ctrl"
 msgstr "Ctrl"
 
 #. Marks the agent whose pages show, in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/CommandCenterItem.tsx
 msgid "Current"
 msgstr "Actual"
 
@@ -995,7 +995,7 @@ msgid "Errors"
 msgstr "Errores"
 
 #. The Escape key of a keyboard
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Esc"
 msgstr "Esc"
 
@@ -1049,7 +1049,7 @@ msgstr "Respuesta esperada"
 msgid "Extraction agent"
 msgstr "Agente de extracción"
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Extraction agents"
 msgstr "Agentes de extracción"
 
@@ -1630,7 +1630,7 @@ msgstr "Página siguiente"
 msgid "No"
 msgstr "No"
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "No agent matches this search."
 msgstr "Ningún agente coincide con esta búsqueda."
 
@@ -1867,6 +1867,10 @@ msgstr "Abra el correo de verificación que le envió su proveedor de identidad 
 msgid "Options, separated by commas"
 msgstr "Opciones, separadas por comas"
 
+#: src/features/agents/components/CommandCenterOrganizationMenu.tsx
+msgid "Organization"
+msgstr "Organización"
+
 #: src/features/campaign-review/components/OtherReviews.tsx
 msgid "Other reviewers"
 msgstr "Otros revisores"
@@ -1982,6 +1986,11 @@ msgstr "Leyendo el archivo…"
 #: src/features/campaigns/components/ActivateStep.tsx
 msgid "Ready to open “{name}”?"
 msgstr "¿Todo listo para abrir \"{name}\"?"
+
+#. The agents the person opened last
+#: src/features/agents/hooks/use-command-center-tabs.ts
+msgid "Recent"
+msgstr "Recientes"
 
 #. The header of the column of the records compared
 #. The title of the sheet that shows one record of a dataset
@@ -2277,17 +2286,17 @@ msgstr "Puntuación"
 msgid "Scroll sideways to see every column."
 msgstr "Desplácese hacia los lados para ver todas las columnas."
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Search an agent"
 msgstr "Buscar un agente"
 
 #: src/features/agents/components/AgentCommandCenter.tsx
-msgid "Search an agent by its name, its project or its organization."
-msgstr "Buscar un agente por su nombre, su proyecto o su organización."
+msgid "Search an agent by its name, its workspace or its organization."
+msgstr "Buscar un agente por su nombre, su espacio de trabajo o su organización."
 
-#: src/features/agents/components/AgentCommandCenter.tsx
-msgid "Search an agent or a project…"
-msgstr "Buscar un agente o un proyecto…"
+#: src/features/agents/components/AgentCommandSearch.tsx
+msgid "Search an agent or a workspace…"
+msgstr "Buscar un agente o un espacio de trabajo…"
 
 #: src/routes/-components/AgentSectionsNav.tsx
 msgid "Sections of {agentName}"
@@ -2481,6 +2490,11 @@ msgstr "Cambiar de agente"
 #: src/features/agents/components/AgentSwitcher.tsx
 msgid "Switch agent, current agent: {agentName}"
 msgstr "Cambiar de agente, agente actual: {agentName}"
+
+#. The Tab key of a keyboard
+#: src/features/agents/components/CommandCenterKeys.tsx
+msgid "Tab"
+msgstr "Tab"
 
 #. The badge of a column that holds the value expected, in lower case
 #: src/features/extraction-runs/components/extraction-run-record-columns.tsx
@@ -2992,18 +3006,23 @@ msgstr "Esta versión no devuelve ningún campo: no tiene esquema de salida."
 msgid "This version was archived: its settings no longer show."
 msgstr "Esta versión se archivó: su configuración ya no se muestra."
 
+#. What the Tab key and the digits do in the list that switches agent
+#: src/features/agents/components/CommandCenterKeys.tsx
+msgid "to change tab"
+msgstr "para cambiar de pestaña"
+
 #. The reviewer did not review a session yet
 #: src/features/campaign-review/components/reviewer-session-columns.tsx
 msgid "To do"
 msgstr "Pendiente"
 
 #. What the arrow keys do in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/CommandCenterKeys.tsx
 msgid "to move"
 msgstr "para moverse"
 
 #. What the Enter key does in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/CommandCenterKeys.tsx
 msgid "to open"
 msgstr "para abrir"
 
@@ -3231,6 +3250,10 @@ msgstr "Cuando termine de probar, comparta una valoración global del agente. Es
 msgid "Where each record stands in each run, with how many of its compared fields match."
 msgstr "El estado de cada registro en cada ejecución, con cuántos de sus campos comparados coinciden."
 
+#: src/features/agents/components/CommandCenterProjectTabs.tsx
+msgid "Workspaces"
+msgstr "Espacios de trabajo"
+
 #: src/features/campaigns/components/InviteParticipantsForm.tsx
 msgid "Write 1 to {maxEmails} valid email addresses."
 msgstr "Escriba de 1 a {maxEmails} direcciones de correo electrónico válidas."
@@ -3285,7 +3308,7 @@ msgid "You joined {targetName}."
 msgstr "Se ha unido a {targetName}."
 
 #. The section of the agents the person reaches through the campaigns they test or review
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/hooks/use-command-center-tabs.ts
 msgid "Your campaigns"
 msgstr "Sus campañas"
 

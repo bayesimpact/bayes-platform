@@ -9,6 +9,7 @@ import {
   buildReadOnlyAgentWorld,
   buildSeveralAgentsWorld,
   buildSeveralProjectsWorld,
+  buildTenProjectsWorld,
 } from "@/test/factories/desk-world.factory"
 import { termsHandlers } from "@/test/msw/handlers"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
@@ -57,11 +58,47 @@ export const SeveralProjects: Story = {
 }
 
 /**
- * The command center that switches agent, open: the agents of every project, by project then by
- * type, the current one marked. ⌘K (Ctrl+K outside Apple systems) opens it too.
+ * The command center that switches agent, open, for a person of two organizations: the row
+ * under the search starts with the organization of the agent on screen, then a tab per project
+ * of that organization, with its number of agents. The list holds the agents of one project at
+ * a time, by type, the current one marked. ⌘K (Ctrl+K outside Apple systems) opens it too.
  */
 export const AgentCommandCenterOpen: Story = {
-  parameters: desk({ world: buildSeveralProjectsWorld }),
+  parameters: desk({
+    world: buildSeveralProjectsWorld,
+    url: (world) => agentUrlOf(world, "Helpful Assistant"),
+  }),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      await within(canvasElement).findByRole("button", { name: /Switch agent/ }),
+    )
+  },
+}
+
+/**
+ * A person who opened several agents before: the command center opens on its first tab, Recent,
+ * which lists the agents opened last, the one on screen first, each with its project and its
+ * organization.
+ */
+export const RecentAgents: Story = {
+  parameters: desk({
+    world: buildSeveralProjectsWorld,
+    url: (world) => agentUrlOf(world, "Helpful Assistant"),
+    recentAgents: ["Help Center Guide", "Document Reader", "Pricing Assistant"],
+  }),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      await within(canvasElement).findByRole("button", { name: /Switch agent/ }),
+    )
+  },
+}
+
+/**
+ * A person with ten projects: the command center, open, gives each project its tab. The tabs go
+ * on as many lines as they need, and scroll sideways on a phone.
+ */
+export const TenProjects: Story = {
+  parameters: desk({ world: buildTenProjectsWorld }),
   play: async ({ canvasElement }) => {
     await userEvent.click(
       await within(canvasElement).findByRole("button", { name: /Switch agent/ }),

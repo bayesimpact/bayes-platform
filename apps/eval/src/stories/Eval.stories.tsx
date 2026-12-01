@@ -12,6 +12,7 @@ import {
   buildNoEvaluationAccessWorld,
   buildPendingInvitationsWorld,
   buildSeveralProjectsWorld,
+  buildTenProjectsWorld,
 } from "@/test/factories/eval-world.factory"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { evaluation } from "@/test/msw/story-api"
@@ -71,11 +72,36 @@ export const SeveralProjects: Story = {
 }
 
 /**
- * An evaluator of many projects with several agents each: the command center, which the home
- * opens and ⌘K or Ctrl+K opens again, lists them by project and finds one by its names.
+ * An evaluator of many projects with several agents each, in three organizations: the command
+ * center, which the home opens and ⌘K or Ctrl+K opens again, gives a tab to each project of one
+ * organization, chosen at the start of their row, and finds an agent of any by its names.
  */
 export const ManyAgents: Story = {
   parameters: evaluation({ world: buildManyAgentsWorld }),
+}
+
+/**
+ * An evaluator of ten projects, who also tests a campaign on an agent of another project: the
+ * command center gives each project its tab under the search, with its number of agents, then a
+ * tab to the agents of their campaigns, and lists the agents of one tab at a time. The tabs go
+ * on as many lines as they need, and scroll sideways on a phone.
+ */
+export const TenProjects: Story = {
+  parameters: evaluation({ world: buildTenProjectsWorld }),
+}
+
+/**
+ * An evaluator of many projects in three organizations who opened several agents before: the
+ * command center opens on its first tab, Recent, which lists the agents opened last, the one on
+ * screen first, each with its project and its organization. The row of the tabs starts with the
+ * choice of the organization whose projects they are.
+ */
+export const RecentAgents: Story = {
+  parameters: evaluation({
+    world: buildManyAgentsWorld,
+    url: (world) => `${agentUrlOf(world, "Writing Helper")}?switchAgent=true`,
+    recentAgents: ["Quote Reader", "Support Assistant", "Billing Assistant", "Helpful Assistant"],
+  }),
 }
 
 /**

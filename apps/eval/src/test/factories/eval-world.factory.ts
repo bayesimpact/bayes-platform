@@ -459,12 +459,23 @@ export function buildManyAgentsWorld(): EvalWorld {
     [support, "Help center", ["Support Assistant", "Article Writer", "Ticket Reader"]],
     [support, "Feedback", ["Survey Reader", "Summary Writer"]],
   ]
+  return buildProjectsWorld([product, operations, support], agentsByProject)
+}
+
+/**
+ * The evaluator of projects that manage no campaign, each with its agents by their names: a
+ * Reader is an extraction agent, any other a conversation agent.
+ */
+function buildProjectsWorld(
+  organizations: MyOrganizationOutputDto[],
+  agentsByProject: [MyOrganizationOutputDto, string, string[]][],
+): EvalWorld {
   const projects = agentsByProject.map(([organization, name]) =>
     buildMyProject(organization, { name }),
   )
   return {
     ...emptyCampaignData,
-    organizations: [product, operations, support],
+    organizations,
     projects,
     agents: agentsByProject.flatMap(([, , agentNames], index) => {
       const project = projects[index]
@@ -476,6 +487,58 @@ export function buildManyAgentsWorld(): EvalWorld {
         }),
       )
     }),
+  }
+}
+
+/**
+ * The evaluator of ten projects of one organization, who also tests a campaign on an agent of a
+ * project they hold no role in: the case the tabs of the command center must hold, one tab per
+ * project, then the tab of the agents of their campaigns.
+ */
+export function buildTenProjectsWorld(): EvalWorld {
+  const organization = buildMyOrganization({ name: "Product" })
+  const agentsByProject: [string, string[]][] = [
+    ["Pricing", ["Helpful Assistant", "Plan Advisor", "Quote Reader"]],
+    ["Product tour", ["Feature Guide", "Release Notes Writer"]],
+    ["Onboarding", ["Writing Helper", "Welcome Assistant", "Form Reader", "Checklist Guide"]],
+    ["Billing", ["Invoice Reader", "Billing Assistant"]],
+    ["Help center", ["Support Assistant", "Article Writer", "Ticket Reader"]],
+    ["Feedback", ["Survey Reader", "Summary Writer"]],
+    ["Partner portal", ["Partner Guide"]],
+    ["Internal knowledge base", ["Knowledge Assistant", "Policy Reader"]],
+    ["Events", ["Agenda Writer"]],
+    ["Research", ["Interview Reader"]],
+  ]
+  return withNewsletterPilot(
+    buildProjectsWorld(
+      [organization],
+      agentsByProject.map(([name, agentNames]) => [organization, name, agentNames]),
+    ),
+  )
+}
+
+/**
+ * A world whose person also tests a campaign, the Newsletter pilot, on an agent of a project they
+ * hold no role in, the Newsletter Writer: the command center lists it in the tab of Your campaigns.
+ */
+export function withNewsletterPilot(world: EvalWorld): EvalWorld {
+  const [organization] = world.organizations
+  if (!organization) throw new Error("The world has an organization")
+  // Not among the person's projects: its agent is theirs through the campaign alone.
+  const otherProject = buildMyProject(organization, { permissions: [PROJECT_READ_PERMISSION] })
+  const writer = buildProjectAgent(otherProject, { name: "Newsletter Writer" })
+  const newsletterPilot = buildReviewCampaign(writer, organization.id, {
+    name: "Newsletter pilot",
+    description: "Try the writer on the newsletter of next month.",
+    status: "active",
+  })
+  return {
+    ...world,
+    agents: [...world.agents, writer],
+    campaigns: [...world.campaigns, newsletterPilot],
+    myCampaignRoles: { ...world.myCampaignRoles, [newsletterPilot.id]: ["tester"] },
+    testerSessions: { ...world.testerSessions, [newsletterPilot.id]: [] },
+    testerSurveys: { ...world.testerSurveys, [newsletterPilot.id]: null },
   }
 }
 
@@ -645,7 +708,8 @@ export function buildSeveralCampaignAgentsWorld(): EvalWorld {
 
 /**
  * The owner of the main world's project, who also tests a campaign on an agent of a project they
- * hold no role in: the command center lists both agents, the second under Your campaigns.
+ * hold no role in: the command center gives a tab to their project and one to Your campaigns,
+ * which holds the second agent.
  */
 export function buildProjectAndCampaignAgentWorld(): EvalWorld {
   const world = buildEvalWorld()

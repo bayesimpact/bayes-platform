@@ -85,6 +85,8 @@ describe("the Desk's home", () => {
     await expectSwitcherOptions(["Helpful Assistant", "Writing Helper", "Document Reader Current"])
     await expectSwitcherGroups(["Conversation agents", "Extraction agents"])
     expect(within(dialog).getByRole("combobox", { name: "Search an agent" })).toHaveFocus()
+    // One project needs no tab.
+    expect(within(dialog).queryByRole("tab")).not.toBeInTheDocument()
 
     await userEvent.click(within(dialog).getByRole("option", { name: "Helpful Assistant" }))
 
@@ -128,18 +130,34 @@ describe("the Desk's home", () => {
     await expectSwitcherOptions(["Helpful Assistant", "Document Reader Current"])
   })
 
-  it("groups the agents by project, then by type, when the person has several projects", async () => {
-    server.use(...worldHandlers(buildSeveralProjectsWorld()))
+  it("gives each project its tab, and lists the agents of one project by type, when the person has several", async () => {
+    const world = buildSeveralProjectsWorld()
+    server.use(...worldHandlers(world))
+    rememberLastAgent(agentOf(world, "Pricing Assistant").id)
     renderApp("/app/")
 
     await userEvent.click(await screen.findByRole("button", { name: /Switch agent/ }))
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
 
-    await expectSwitcherGroups([
-      "Help center · Operations · Conversation agents",
-      "Pricing · Product · Conversation agents",
-      "Support · Product · Conversation agents",
-      "Support · Product · Extraction agents",
-    ])
+    // A tab per project of the organization of the agent on screen, by name, each with its
+    // number of agents.
+    expect(
+      within(within(dialog).getByRole("tablist", { name: "Workspaces" }))
+        .getAllByRole("tab")
+        .map((tab) => tab.textContent),
+    ).toEqual(["Pricing1", "Support2"])
+    // The list opens on the project of the agent on screen.
+    expect(within(dialog).getByRole("tab", { name: /^Pricing/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+    await expectSwitcherGroups(["Conversation agents"])
+    await expectSwitcherOptions(["Pricing Assistant Current"])
+
+    await userEvent.click(within(dialog).getByRole("tab", { name: /^Support/ }))
+
+    await expectSwitcherGroups(["Conversation agents", "Extraction agents"])
+    await expectSwitcherOptions(["Helpful Assistant", "Document Reader"])
   })
 
   it("finds an agent by every word of its names in the command center", async () => {

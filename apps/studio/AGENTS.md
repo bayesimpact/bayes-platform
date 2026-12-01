@@ -398,7 +398,9 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   of the row stand on the line of the first tabs. An organization where the person has no
   project the Studio opens is not listed yet, so no project is created there from here. A
   person with a single place to go, agents and such projects counted together, gets no
-  command center.
+  command center. The Desk and Evaluation have their own copy of this command center, without
+  the creation of a project and the projects with no agent: a change to it is made in theirs
+  by hand.
 - The home: `src/routes/_authenticated/index.tsx`, with no page of its own while the person has
   an agent. It opens the agent used last, else the first one, and with several adds `switchAgent`
   to the URL (`agentSearchSchema` in `features/agents`), which opens the command center over the

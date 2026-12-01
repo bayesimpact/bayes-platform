@@ -411,6 +411,41 @@ export function buildSeveralProjectsWorld(): DeskWorld {
   return world
 }
 
+/**
+ * Ten projects of one organization, each with its agents: the case the tabs of the command
+ * center must hold, one tab per project.
+ */
+export function buildTenProjectsWorld(): DeskWorld {
+  const world = emptyWorld()
+  const product = buildMyOrganization({ name: "Product" })
+  const agentsByProject: [string, string[]][] = [
+    ["Pricing", ["Helpful Assistant", "Plan Advisor", "Quote Reader"]],
+    ["Product tour", ["Feature Guide", "Release Notes Writer"]],
+    ["Onboarding", ["Writing Helper", "Welcome Assistant", "Form Reader", "Checklist Guide"]],
+    ["Billing", ["Invoice Reader", "Billing Assistant"]],
+    ["Help center", ["Support Assistant", "Article Writer", "Ticket Reader"]],
+    ["Feedback", ["Survey Reader", "Summary Writer"]],
+    ["Partner portal", ["Partner Guide"]],
+    ["Internal knowledge base", ["Knowledge Assistant", "Policy Reader"]],
+    ["Events", ["Agenda Writer"]],
+    ["Research", ["Research Assistant"]],
+  ]
+  world.organizations = [product]
+  for (const [projectName, agentNames] of agentsByProject) {
+    const project = buildMyProject(product, { name: projectName })
+    world.projects.push(project)
+    world.agents.push(
+      ...agentNames.map((name) =>
+        buildProjectAgent(project, {
+          name,
+          type: name.endsWith("Reader") ? "extraction" : "conversation",
+        }),
+      ),
+    )
+  }
+  return world
+}
+
 /** A single extraction agent. */
 export function buildExtractionAgentWorld(): DeskWorld {
   const world = emptyWorld()
