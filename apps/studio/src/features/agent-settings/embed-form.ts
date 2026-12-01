@@ -6,7 +6,7 @@ import type {
 /** How an agent is embedded, as the fields of its tab hold it: "" where the API takes `null`. */
 export type EmbedFormValues = {
   isEnabled: boolean
-  /** The origins allowed to embed the agent, one per line or separated by commas. */
+  /** The origins allowed to embed the agent, separated by commas. */
   allowedOrigins: string
   title: string
   logoUrl: string
@@ -17,7 +17,7 @@ export type EmbedFormValues = {
 export function embedFormValuesOf(config: EmbedConfigOutputDto): EmbedFormValues {
   return {
     isEnabled: config.isEnabled,
-    allowedOrigins: config.allowedOrigins.join("\n"),
+    allowedOrigins: config.allowedOrigins.join(", "),
     title: config.title ?? "",
     logoUrl: config.logoUrl ?? "",
     primaryColor: config.primaryColor ?? "",
@@ -51,4 +51,18 @@ export function embedLinksOf(embedToken: string, embedBaseUrl: string, apiOrigin
     /** The base URL of the public chat API of the agent. */
     apiBaseUrl: `${apiOrigin.replace(/\/+$/, "")}/public/v1/agents/${embedToken}`,
   }
+}
+
+/**
+ * A page of the help center in the person's language, or `null` when the install has no help
+ * center. The help center is written in French and in English: any other language reads English.
+ */
+export function helpPageUrlOf(
+  helpCenterUrl: string | undefined,
+  locale: string,
+  slug: string,
+): string | null {
+  if (!helpCenterUrl) return null
+  const language = locale.toLowerCase().startsWith("fr") ? "fr" : "en"
+  return `${helpCenterUrl.replace(/\/+$/, "")}/${language}/${slug}`
 }

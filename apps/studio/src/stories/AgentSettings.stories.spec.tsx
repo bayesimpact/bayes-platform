@@ -23,7 +23,7 @@ const TABS = {
     tab: "Conversation categories",
     shows: () => screen.findByRole("checkbox", { name: "Support" }),
   },
-  Embed: { tab: "Embed", shows: () => screen.findByText("Widget on a website") },
+  Embed: { tab: "Embed", shows: () => screen.findByRole("switch", { name: "Enable embed" }) },
   ExtractionOutput: {
     tab: "Output",
     shows: () => screen.findByText("The fields the agent extracts from each document."),

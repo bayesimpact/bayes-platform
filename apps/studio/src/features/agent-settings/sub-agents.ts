@@ -1,7 +1,12 @@
 import type { SubAgentInputDto } from "@bayes-platform/studio-contracts"
 
 /** An agent another agent of its project can call. */
-export type SubAgentCandidate = { id: string; name: string }
+export type SubAgentCandidate = {
+  id: string
+  name: string
+  /** Whether the agent was saved at least once: the orchestrator only gets one that was. */
+  isPublished: boolean
+}
 
 /**
  * The tool name a sub-agent starts with: its agent's name in the letters a tool name takes, the

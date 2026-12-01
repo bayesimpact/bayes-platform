@@ -11,6 +11,8 @@ export const agentSettingsKeys = {
   sessionCategories: (projectId: string) =>
     [...agentSettingsKeys.all, "session-categories", projectId] as const,
   mcpServers: (projectId: string) => [...agentSettingsKeys.all, "mcp-servers", projectId] as const,
+  mcpServerInspection: (mcpServerId: string) =>
+    [...agentSettingsKeys.all, "mcp-server-inspection", mcpServerId] as const,
   subAgents: (agentId: string) => [...agentSettingsKeys.all, "sub-agents", agentId] as const,
   embedConfig: (agentId: string) => [...agentSettingsKeys.all, "embed-config", agentId] as const,
 }

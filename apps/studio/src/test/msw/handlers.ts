@@ -173,6 +173,14 @@ function agentSettingsHandlers(world: StudioWorld) {
         .map((project) => ({ id: project.id, agentSessionCategories: world.sessionCategories })),
     ),
     mockRoute(StudioAgentSettingsRoutes.getMcpServers, () => world.mcpServers),
+    mockRoute(StudioAgentSettingsRoutes.inspectMcpServer, () => ({
+      status: "connected" as const,
+      tools: [
+        { name: "search_tickets", description: "Find the tickets that match a few words." },
+        { name: "create_ticket", description: null },
+      ],
+      error: null,
+    })),
     mockRoute(StudioAgentSettingsRoutes.enableMcpServer, ({ params }) =>
       setMcpServer(params.agentId, params.mcpServerId, true),
     ),

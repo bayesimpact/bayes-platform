@@ -19,17 +19,18 @@ msgstr "{count, plural, one {# znak} few {# znaki} many {# znaków} other {# zna
 msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
 msgstr "{count, plural, one {# oczekujące zaproszenie} few {# oczekujące zaproszenia} many {# oczekujących zaproszeń} other {# oczekującego zaproszenia}}"
 
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "{count, plural, one {# tool} other {# tools}}"
+msgstr "{count, plural, one {# narzędzie} few {# narzędzia} many {# narzędzi} other {# narzędzia}}"
+
 #: src/features/agent-settings/components/EmbeddingModelRow.tsx
 msgid "{count} dimensions"
 msgstr "{count} wymiarów"
 
 #: src/features/agent-settings/components/GeneralSettingsFields.tsx
+#: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "{current} / {max} characters"
 msgstr "{current} / {max} znaków"
-
-#: src/features/agent-settings/components/McpServersSettings.tsx
-msgid "{name} could not be changed. Try again."
-msgstr "Nie udało się zmienić {name}. Spróbuj ponownie."
 
 #. The button of the person's menu, which shows their name
 #: src/features/account/components/UserMenu.tsx
@@ -220,6 +221,15 @@ msgstr "Źródło odpowiedzi"
 msgid "Answered with version {revision}"
 msgstr "Odpowiedź udzielona w wersji {revision}"
 
+#. How an agent's widget and public page look
+#: src/features/agent-settings/components/EmbedForm.tsx
+msgid "Appearance"
+msgstr "Wygląd"
+
+#: src/features/agent-settings/components/LiveSettingsSection.tsx
+msgid "Apply these settings now?"
+msgstr "Zastosować te ustawienia teraz?"
+
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "As {role}"
 msgstr "Jako {role}"
@@ -231,6 +241,14 @@ msgstr "Pytaj przed zapisaniem"
 #: src/features/agent-settings/components/SchemaFieldsEditor.tsx
 msgid "Ask questions in this order"
 msgstr "Zadawaj pytania w tej kolejności"
+
+#: src/features/agent-settings/components/McpServerConnectionBadge.tsx
+msgid "Authorization expired"
+msgstr "Autoryzacja wygasła"
+
+#: src/features/agent-settings/components/McpServerConnectionBadge.tsx
+msgid "Authorization required"
+msgstr "Wymagana autoryzacja"
 
 #: src/features/agent-settings/components/SubAgentsForm.tsx
 msgid "Available conversation agents"
@@ -262,12 +280,17 @@ msgstr "Kolor marki"
 msgid "Browse, compare and restore the versions of {agentName}, and choose the one in production."
 msgstr "Przeglądaj, porównuj i przywracaj wersje agenta {agentName} oraz wybierz tę na produkcji."
 
+#: src/features/agent-settings/components/McpServerRow.tsx
+msgid "Built into the platform, no configuration needed."
+msgstr "Wbudowany w platformę, nie wymaga konfiguracji."
+
 #. An MCP server the platform provides to every project
-#: src/features/agent-settings/components/McpServersSettings.tsx
+#: src/features/agent-settings/components/McpServerRow.tsx
 msgid "Built-in"
 msgstr "Wbudowany"
 
 #: src/components/shared/ConfirmDialog.tsx
+#: src/features/agent-settings/components/LiveSettingsSection.tsx
 #: src/features/history/components/DeleteEntryDialog.tsx
 msgid "Cancel"
 msgstr "Anuluj"
@@ -280,6 +303,10 @@ msgstr "Kategorii użytych już w rozmowach tego agenta nie można odznaczyć."
 msgid "Changed fields:"
 msgstr "Zmienione pola:"
 
+#: src/features/agent-settings/components/LiveSettingsSection.tsx
+msgid "Changes here apply to the agent in production as soon as you save."
+msgstr "Zmiany w tym miejscu obowiązują w produkcyjnej wersji agenta zaraz po zapisaniu."
+
 #: src/features/agent-versions/components/VersionCompare.tsx
 msgid "Changes in this version"
 msgstr "Zmiany w tej wersji"
@@ -287,6 +314,10 @@ msgstr "Zmiany w tej wersji"
 #: src/components/shared/RouteErrorState.tsx
 msgid "Check your connection, then try again."
 msgstr "Sprawdź połączenie, a następnie spróbuj ponownie."
+
+#: src/features/agent-settings/components/McpServerConnectionBadge.tsx
+msgid "Checking…"
+msgstr "Sprawdzanie…"
 
 #. The type of a field of a form
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
@@ -313,6 +344,15 @@ msgstr "Porównaj z wersją roboczą"
 #: src/features/agent-versions/components/VersionCompare.tsx
 msgid "Compare with production"
 msgstr "Porównaj z wersją produkcyjną"
+
+#. An MCP server that answers
+#: src/features/agent-settings/components/McpServerConnectionBadge.tsx
+msgid "Connected"
+msgstr "Połączono"
+
+#: src/features/agent-settings/components/McpServerConnectionBadge.tsx
+msgid "Connection failed"
+msgstr "Połączenie nieudane"
 
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "Consulted"
@@ -410,6 +450,11 @@ msgstr "Usunąć wersję {revision}?"
 msgid "Description"
 msgstr "Opis"
 
+#. A sub-agent the agent may not call for now
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "Disabled"
+msgstr "Wyłączony"
+
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 msgid "Discard draft"
 msgstr "Odrzuć wersję roboczą"
@@ -439,6 +484,8 @@ msgid "Documents"
 msgstr "Dokumenty"
 
 #. A settings version not saved yet
+#: src/features/agent-settings/components/SubAgentCard.tsx
+#: src/features/agent-settings/components/SubAgentsForm.tsx
 #: src/features/agent-versions/components/VersionStatusBadge.tsx
 msgid "Draft"
 msgstr "Wersja robocza"
@@ -508,6 +555,7 @@ msgstr "Włącz osadzanie"
 
 #. A setting of an agent that is turned on, in a diff
 #. A sub-agent the agent may call
+#. A sub-agent the agent may call
 #: src/features/agent-settings/components/SubAgentCard.tsx
 #: src/features/agent-versions/version-diff.ts
 msgid "Enabled"
@@ -553,9 +601,25 @@ msgstr "Agenci ekstrakcji"
 msgid "Failed"
 msgstr "Niepowodzenie"
 
+#: src/features/agent-settings/components/McpServersSettings.tsx
+msgid "Failed to disable MCP server"
+msgstr "Nie udało się wyłączyć serwera MCP"
+
+#: src/features/agent-settings/components/McpServersSettings.tsx
+msgid "Failed to enable MCP server"
+msgstr "Nie udało się włączyć serwera MCP"
+
 #: src/features/agent-versions/components/VersionHistoryBrowser.tsx
 msgid "Failed to load version history"
 msgstr "Nie udało się wczytać historii wersji"
+
+#: src/features/agent-settings/components/EmbedForm.tsx
+msgid "Failed to update embed config"
+msgstr "Nie udało się zaktualizować konfiguracji osadzania"
+
+#: src/features/agent-settings/components/SubAgentsForm.tsx
+msgid "Failed to update sub-agents"
+msgstr "Nie udało się zaktualizować subagentów"
 
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Field name"
@@ -632,6 +696,7 @@ msgid "In progress"
 msgstr "W toku"
 
 #. The instructions of an agent
+#: src/features/agent-settings/components/AgentInstructionsSheet.tsx
 #: src/features/agent-settings/components/InstructionsField.tsx
 #: src/features/agent-settings/components/ToolsSettingsFields.tsx
 #: src/features/agent-versions/version-diff.ts
@@ -709,8 +774,17 @@ msgstr "Maksimum"
 msgid "Maximum per answer"
 msgstr "Maksymalnie na odpowiedź"
 
+#: src/features/agent-settings/components/McpServersSettings.tsx
+msgid "MCP server disabled"
+msgstr "Wyłączono serwer MCP"
+
+#: src/features/agent-settings/components/McpServersSettings.tsx
+msgid "MCP server enabled"
+msgstr "Włączono serwer MCP"
+
 #. The tab of the MCP servers an agent can use
 #: src/features/agent-settings/components/AgentSettingsForm.tsx
+#: src/features/agent-settings/components/McpServersSettings.tsx
 msgid "MCP Servers"
 msgstr "Serwery MCP"
 
@@ -738,10 +812,8 @@ msgstr "Minimalny"
 msgid "Minimum"
 msgstr "Minimum"
 
-#: src/features/agent-settings/components/SubAgentCard.tsx
-msgid "Missing agent"
-msgstr "Brakujący agent"
-
+#. How an agent uses a sub-agent
+#. How an agent uses a sub-agent
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "Mode"
 msgstr "Tryb"
@@ -809,6 +881,14 @@ msgstr "Brak pól. Dodaj pole, aby zacząć."
 msgid "No libraries found"
 msgstr "Nie znaleziono bibliotek"
 
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "No MCP server answers at this URL ({status}). Check the path."
+msgstr "Pod tym adresem URL nie odpowiada żaden serwer MCP ({status}). Sprawdź ścieżkę."
+
+#: src/features/agent-settings/components/McpServersSettings.tsx
+msgid "No MCP servers"
+msgstr "Brak serwerów MCP"
+
 #: src/features/agent-settings/components/ModelPicker.tsx
 msgid "No model found"
 msgstr "Nie znaleziono modelu"
@@ -825,6 +905,10 @@ msgstr "Brak rozmów w playgroundzie"
 msgid "No playground extractions yet"
 msgstr "Brak ekstrakcji w playgroundzie"
 
+#: src/features/agent-settings/components/SubAgentsForm.tsx
+msgid "No sub-agents"
+msgstr "Brak subagentów"
+
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "No tags found"
 msgstr "Nie znaleziono tagów"
@@ -838,9 +922,18 @@ msgstr "Nie zapisano jeszcze żadnej wersji, więc wersja robocza to jedyne usta
 msgid "None"
 msgstr "Brak"
 
+#. An MCP server whose connection could not be checked
+#: src/features/agent-settings/components/McpServerConnectionBadge.tsx
+msgid "Not checked"
+msgstr "Nie sprawdzono"
+
 #: src/features/agent-settings/components/EmbeddingModelRow.tsx
 msgid "Not enabled"
 msgstr "Niewłączony"
+
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "Not offered to the orchestrator until it is published."
+msgstr "Niedostępny dla orkiestratora, dopóki nie zostanie opublikowany."
 
 #. The type of a field of a form
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
@@ -881,9 +974,17 @@ msgstr "Otwórz wiadomość weryfikacyjną od dostawcy tożsamości i sprawdź f
 msgid "Optional"
 msgstr "Opcjonalne"
 
+#: src/features/agent-settings/components/EmbedForm.tsx
+msgid "Optional attributes: data-color=\"#2563eb\" (button color), data-locale=\"fr\" (widget language), data-display-mode=\"drawer\" (side panel instead of bubble), data-hint=\"Need help?\" (tooltip shown on load and hover)."
+msgstr "Opcjonalne atrybuty: data-color=\"#2563eb\" (kolor przycisku), data-locale=\"fr\" (język widżetu), data-display-mode=\"drawer\" (panel boczny zamiast dymka), data-hint=\"Potrzebujesz pomocy?\" (podpowiedź wyświetlana po wczytaniu i najechaniu)."
+
 #: src/features/agent-settings/components/GeneralSettingsFields.tsx
 msgid "Optional greeting the agent sends first when a new conversation starts"
 msgstr "Opcjonalne powitanie wysyłane przez agenta na początku nowej rozmowy"
+
+#: src/features/agent-settings/components/EmbedForm.tsx
+msgid "Optional notice pinned above the conversation, on the public page and in the widget. Use it to state the context, such as a test version or the intended audience."
+msgstr "Opcjonalna informacja przypięta nad rozmową na stronie publicznej i w widżecie. Służy do określenia kontekstu, np. wersji testowej lub grupy docelowej."
 
 #: src/features/agent-settings/components/SchemaRangeEditor.tsx
 msgid "Optional. Leave a bound empty to keep that side unbounded."
@@ -936,6 +1037,10 @@ msgstr "Wklej ten tag <script> przed zamykającym tagiem </body> na każdej stro
 msgid "Pending"
 msgstr "Oczekuje"
 
+#: src/features/agent-settings/components/EmbedForm.tsx
+msgid "Pick the brand color"
+msgstr "Wybierz kolor marki"
+
 #. The test area of an agent, in the Studio
 #: src/features/conversation/components/PlaygroundBackdrop.tsx
 msgid "Playground"
@@ -985,6 +1090,10 @@ msgid "Prompt variables"
 msgstr "Zmienne promptu"
 
 #: src/features/agent-settings/components/EmbedForm.tsx
+msgid "Public API"
+msgstr "Publiczne API"
+
+#: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Public page"
 msgstr "Strona publiczna"
 
@@ -1004,6 +1113,14 @@ msgstr "Wdrożyć wersję {revision} na produkcję?"
 msgid "Question or hint the assistant uses to fill this field"
 msgstr "Pytanie lub wskazówka, której asystent używa do wypełnienia tego pola"
 
+#: src/features/agent-settings/components/EmbedForm.tsx
+msgid "Read the API reference"
+msgstr "Przeczytaj dokumentację API"
+
+#: src/features/agent-settings/components/EmbedForm.tsx
+msgid "Read the widget guide"
+msgstr "Przeczytaj przewodnik po widżecie"
+
 #. An embedding model the project finished embedding with
 #: src/features/agent-settings/components/EmbeddingModelRow.tsx
 msgid "Ready"
@@ -1013,6 +1130,11 @@ msgstr "Gotowe"
 #: src/features/agent-settings/components/ModelTagBadge.tsx
 msgid "Recommended"
 msgstr "Zalecany"
+
+#. Connects to an MCP server again to read its tools
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "Refresh"
+msgstr "Odśwież"
 
 #: src/components/shared/NewReleaseBanner.tsx
 #: src/components/shared/RouteErrorState.tsx
@@ -1027,10 +1149,20 @@ msgstr "Odśwież stronę, aby kontynuować."
 msgid "Reloading the page clears what you have not sent or saved."
 msgstr "Odświeżenie strony usuwa to, czego jeszcze nie wysłano ani nie zapisano."
 
+#. Takes an agent out of the sub-agents
+#. Takes an agent out of the sub-agents
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "Remove"
+msgstr "Usuń"
+
 #: src/features/agent-settings/components/RemovableBadge.tsx
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "Remove {name}"
 msgstr "Usuń {name}"
+
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "Remove {name} from the sub-agents?"
+msgstr "Usunąć {name} z subagentów?"
 
 #: src/features/agent-settings/components/SchemaChoicesEditor.tsx
 msgid "Remove choice {value}"
@@ -1043,11 +1175,6 @@ msgstr "Usuń pole"
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Required"
 msgstr "Wymagane"
-
-#. Puts a tab's settings back as they were last saved
-#: src/features/agent-settings/components/LiveSaveBar.tsx
-msgid "Reset"
-msgstr "Przywróć"
 
 #: src/components/shared/AppShell.tsx
 msgid "Resize the sidebar"
@@ -1096,7 +1223,8 @@ msgid "Route specialized requests to {name}."
 msgstr "Przekazuj specjalistyczne prośby do agenta {name}."
 
 #. Saves settings that apply at once, outside the draft
-#: src/features/agent-settings/components/LiveSaveBar.tsx
+#. Saves settings that apply at once, outside the draft
+#: src/features/agent-settings/components/LiveSettingsSection.tsx
 msgid "Save"
 msgstr "Zapisz"
 
@@ -1199,6 +1327,14 @@ msgstr "Wersja ustawień dla nowych wiadomości: {current}"
 msgid "Share this link, or a QR code of it, to make {agentName} available without a host website."
 msgstr "Udostępnij ten link lub jego kod QR, aby agent {agentName} był dostępny bez strony hosta."
 
+#: src/features/agent-settings/components/McpServerToolItem.tsx
+msgid "Show less"
+msgstr "Pokaż mniej"
+
+#: src/features/agent-settings/components/McpServerToolItem.tsx
+msgid "Show more"
+msgstr "Pokaż więcej"
+
 #: src/components/shared/SidebarToggle.tsx
 msgid "Show the sidebar"
 msgstr "Pokaż pasek boczny"
@@ -1206,6 +1342,10 @@ msgstr "Pokaż pasek boczny"
 #: src/features/agent-versions/components/VersionCompare.tsx
 msgid "Showing changes from version {beforeRevision} to version {afterRevision}."
 msgstr "Zmiany od wersji {beforeRevision} do wersji {afterRevision}."
+
+#: src/features/agent-settings/components/EmbedForm.tsx
+msgid "Shown in the header of the widget and of the public page."
+msgstr "Wyświetlany w nagłówku widżetu i strony publicznej."
 
 #: src/components/shared/SignInProblemPage.tsx
 #: src/features/account/components/UserMenu.tsx
@@ -1230,6 +1370,10 @@ msgstr "Źródła"
 #: src/components/shared/AppLogo.tsx
 msgid "Studio"
 msgstr "Studio"
+
+#: src/features/agent-settings/components/SubAgentsForm.tsx
+msgid "Sub-agents"
+msgstr "Subagenci"
 
 #: src/features/agent-settings/components/SubAgentsForm.tsx
 msgid "Sub-agents updated successfully"
@@ -1258,6 +1402,10 @@ msgstr "Temperatura"
 #: src/features/agent-settings/components/ModelSettingsFields.tsx
 msgid "Temperature must be between 0.0 and 2.0"
 msgstr "Temperatura musi mieścić się w zakresie od 0.0 do 2.0"
+
+#: src/features/agent-settings/components/EmbedForm.tsx
+msgid "Test version, for the pilot team only"
+msgstr "Wersja testowa, tylko dla zespołu pilotażowego"
 
 #. The role an invitation grants
 #: src/features/invitations/components/InvitationItem.tsx
@@ -1309,6 +1457,10 @@ msgstr "Asystent może wybrać tylko jedną z tych wartości."
 msgid "The categories of this project could not load."
 msgstr "Nie udało się wczytać kategorii tego projektu."
 
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "The connection failed."
+msgstr "Połączenie nie powiodło się."
+
 #: src/features/history/components/DeleteEntryDialog.tsx
 msgid "The conversation could not be deleted. Try again."
 msgstr "Nie udało się usunąć rozmowy. Spróbuj ponownie."
@@ -1357,10 +1509,6 @@ msgstr "Instrukcje tej wersji używają zmiennych. Puste pole przyjmuje wartoś�
 msgid "The invitation could not be answered. Try again."
 msgstr "Nie udało się odpowiedzieć na zaproszenie. Spróbuj ponownie."
 
-#: src/features/agent-settings/components/McpServersSettings.tsx
-msgid "The MCP servers of this project could not load."
-msgstr "Nie udało się wczytać serwerów MCP tego projektu."
-
 #: src/features/agent-settings/components/EmbeddingModelField.tsx
 msgid "The model that finds the passages of the project's documents that match each question."
 msgstr "Model, który wyszukuje fragmenty dokumentów projektu pasujące do każdego pytania."
@@ -1373,10 +1521,39 @@ msgstr "Model, który pisze odpowiedzi agenta."
 msgid "The models of this project could not load."
 msgstr "Nie udało się wczytać modeli tego projektu."
 
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "The orchestrator calls this agent for one exchange and answers the user itself."
+msgstr "Orkiestrator wywołuje tego agenta na jedną wymianę i sam odpowiada użytkownikowi."
+
+#: src/features/agent-settings/components/EmbedForm.tsx
+msgid "The page only works while embedding is enabled. Add &locale=fr to force the language."
+msgstr "Strona działa tylko przy włączonym osadzaniu. Dodaj &locale=fr, aby wymusić język."
+
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "The project's documents the agent searches to answer."
 msgstr "Dokumenty projektu, które agent przeszukuje, aby odpowiedzieć."
 
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "The server answered with an error ({status})."
+msgstr "Serwer odpowiedział błędem ({status})."
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "The server cannot be reached. Check the address, and that the server is running."
+msgstr "Serwer jest nieosiągalny. Sprawdź adres i to, czy serwer jest uruchomiony."
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "The server did not answer in time."
+msgstr "Serwer nie odpowiedział na czas."
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "The server refused access (403). The credentials are valid but may not use this endpoint."
+msgstr "Serwer odmówił dostępu (403). Dane uwierzytelniające są poprawne, ale nie mają dostępu do tego punktu końcowego."
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "The server refused the credentials (401). Check the API key or the headers."
+msgstr "Serwer odrzucił dane uwierzytelniające (401). Sprawdź klucz API lub nagłówki."
+
+#: src/features/agent-settings/components/AgentInstructionsSheet.tsx
 #: src/features/agent-settings/components/AgentSettingsPanel.tsx
 msgid "The settings of this agent could not load."
 msgstr "Nie udało się wczytać ustawień tego agenta."
@@ -1405,11 +1582,19 @@ msgstr "Studio jest dostępne dla właścicieli i administratorów projektu. Pop
 msgid "The sub-agents of this agent could not load."
 msgstr "Nie udało się wczytać podagentów tego agenta."
 
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "The tool name and its description will be lost."
+msgstr "Nazwa narzędzia i jego opis zostaną utracone."
+
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 msgid "The version could not be deleted. Try again."
 msgstr "Nie udało się usunąć wersji. Spróbuj ponownie."
 
-#: src/features/agent-settings/components/LiveSaveBar.tsx
+#: src/features/agent-settings/components/LiveSettingsSection.tsx
+msgid "These changes apply to the agent <0>in production</0> as soon as you save."
+msgstr "Te zmiany obowiązują w agencie <0>w wersji produkcyjnej</0> zaraz po zapisaniu."
+
+#: src/features/agent-settings/components/LiveSettingsSection.tsx
 msgid "These changes could not be saved. Try again."
 msgstr "Nie udało się zapisać tych zmian. Spróbuj ponownie."
 
@@ -1432,6 +1617,10 @@ msgstr "Ten agent odpowiada bezpośrednio, bez przekazywania zadań innemu agent
 #: src/features/agent-versions/components/VersionChanges.tsx
 msgid "This agent has a single settings version, so there is nothing to compare yet."
 msgstr "Ten agent ma tylko jedną wersję ustawień, więc nie ma jeszcze czego porównywać."
+
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "This agent talks to the user directly until its part is done, then hands the conversation back."
+msgstr "Ten agent rozmawia z użytkownikiem bezpośrednio, aż wykona swoją część, a potem oddaje rozmowę."
 
 #: src/features/agent-settings/components/SaveStatus.tsx
 msgid "This change could not be saved"
@@ -1465,13 +1654,33 @@ msgstr "Ta strona nie istnieje lub nie możesz jej otworzyć."
 msgid "This project has no session category yet."
 msgstr "Ten projekt nie ma jeszcze kategorii sesji."
 
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "This server answers, but exposes no tools."
+msgstr "Ten serwer odpowiada, ale nie udostępnia żadnych narzędzi."
+
 #: src/components/shared/SignInProblemPage.tsx
 msgid "This sign-in started too long ago, or another tab started a new one, and this tab can no longer complete it."
 msgstr "To logowanie rozpoczęto zbyt dawno lub inna karta rozpoczęła nowe, więc ta karta nie może go już dokończyć."
 
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "This URL answers, but not with the MCP protocol."
+msgstr "Ten adres URL odpowiada, ale nie protokołem MCP."
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "This URL is not allowed. Use a public https address."
+msgstr "Ten adres URL jest niedozwolony. Użyj publicznego adresu https."
+
 #: src/features/conversation/components/PromptVariablesFields.tsx
 msgid "This variable has no default: give it a value."
 msgstr "Ta zmienna nie ma wartości domyślnej: podaj jej wartość."
+
+#: src/features/agent-settings/components/EmbedForm.tsx
+msgid "Title shown in the chat header. Defaults to {agentName} when left empty."
+msgstr "Tytuł wyświetlany w nagłówku czatu. Domyślnie {agentName}, jeśli pole jest puste."
+
+#: src/features/agent-settings/components/EmbedForm.tsx
+msgid "To build your own chat interface, call the API directly instead of using the widget."
+msgstr "Aby zbudować własny interfejs czatu, wywołuj API bezpośrednio zamiast korzystać z widżetu."
 
 #. What the arrow keys do in the list that switches agent
 #: src/features/agents/components/AgentCommandCenter.tsx
@@ -1499,6 +1708,10 @@ msgstr "Nazwa narzędzia"
 #: src/features/agent-settings/components/AgentSettingsForm.tsx
 msgid "Tools"
 msgstr "Narzędzia"
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "Tools of {name}"
+msgstr "Narzędzia serwera {name}"
 
 #: src/features/conversation/components/NewConversation.tsx
 msgid "Try {agentName} in the playground"
@@ -1538,6 +1751,10 @@ msgstr "Nieznany tag"
 #: src/features/history/history-entries.ts
 msgid "Untitled document"
 msgstr "Dokument bez tytułu"
+
+#: src/features/agent-settings/components/EmbedForm.tsx
+msgid "URL of the logo image shown in the chat header."
+msgstr "URL obrazu logo wyświetlanego w nagłówku czatu."
 
 #: src/features/conversation/components/PlaygroundVersionSelect.tsx
 #: src/features/conversation/components/ReplyVersion.tsx
@@ -1604,10 +1821,18 @@ msgstr "Historia wersji"
 msgid "Version name"
 msgstr "Nazwa wersji"
 
+#: src/features/agent-settings/components/McpServerRow.tsx
+msgid "View tools"
+msgstr "Zobacz narzędzia"
+
 #. The sub-tab that lists the fields of a form, one card each
 #: src/features/agent-settings/components/OutputSchemaEditor.tsx
 msgid "Visual editor"
 msgstr "Edytor wizualny"
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "What this server provides to the agents it is enabled on."
+msgstr "To, co ten serwer udostępnia agentom, dla których jest włączony."
 
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "When a document with this tag appears as a source in a chat conversation, it can be downloaded by the user."

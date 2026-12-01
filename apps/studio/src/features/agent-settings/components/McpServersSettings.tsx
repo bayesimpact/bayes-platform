@@ -1,93 +1,102 @@
-import { Badge } from "@bayes-platform/app-ui/components/badge"
-import { Checkbox } from "@bayes-platform/app-ui/components/checkbox"
-import { Field, FieldDescription, FieldLabel } from "@bayes-platform/app-ui/components/field"
-import type { AgentParamsDto, AgentTypeDto } from "@bayes-platform/studio-contracts"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@bayes-platform/app-ui/components/empty"
+import type { AgentParamsDto, McpServerOutputDto } from "@bayes-platform/studio-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
-import { useQuery } from "@tanstack/react-query"
-import { useId } from "react"
+import { ServerIcon } from "lucide-react"
+import { useState } from "react"
 import { toast } from "sonner"
 import { useToggleMcpServer } from "../api/mutations"
-import { mcpServersQueryOptions } from "../api/queries"
 import { LiveSettingNotice } from "./LiveSettingNotice"
-import { TabLoadState } from "./TabLoadState"
+import { McpServerRow } from "./McpServerRow"
+import { McpServerToolsDialog } from "./McpServerToolsDialog"
 
 export type McpServersSettingsProps = {
   agent: AgentParamsDto
-  agentType: AgentTypeDto
+  /** The servers of the project this agent may turn on. */
+  servers: McpServerOutputDto[]
   /** The MCP servers that are on for the agent. */
   enabledServerIds: string[]
   isDisabled: boolean
 }
 
 /**
- * The MCP servers the agent can call tools of: each server of the project, on or off for this
- * agent. A tick applies at once. An extraction agent gets the servers the platform provides.
+ * The MCP servers the agent can call tools of: each server of the project it may use, on or off
+ * for this agent, with a look at the tools the server provides. A switch applies at once.
  */
 export function McpServersSettings({
   agent,
-  agentType,
+  servers,
   enabledServerIds,
   isDisabled,
 }: McpServersSettingsProps) {
   const { t } = useLingui()
-  const id = useId()
   const toggle = useToggleMcpServer(agent)
-  // useQuery: the tab waits for its list with its own skeleton, beside a page that goes on.
-  const servers = useQuery(mcpServersQueryOptions(agent))
-  if (!servers.data) {
+  const [inspectedServerId, setInspectedServerId] = useState<string | null>(null)
+  const inspectedServer = servers.find((server) => server.id === inspectedServerId)
+
+  if (servers.length === 0) {
     return (
-      <TabLoadState
-        isPending={servers.isPending}
-        failure={<Trans>The MCP servers of this project could not load.</Trans>}
-      />
+      <Empty className="border">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <ServerIcon aria-hidden />
+          </EmptyMedia>
+          <EmptyTitle>
+            <Trans>No MCP servers</Trans>
+          </EmptyTitle>
+          <EmptyDescription>
+            <Trans>
+              Add MCP servers to this project to give your agents access to external tools.
+            </Trans>
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     )
   }
-  const offered = servers.data.filter((server) => agentType === "conversation" || server.isBuiltIn)
-  if (offered.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        <Trans>Add MCP servers to this project to give your agents access to external tools.</Trans>
-      </p>
-    )
-  }
+
   return (
     <div className="flex flex-col gap-3">
+      <span className="text-sm font-medium">
+        <Trans>MCP Servers</Trans>
+      </span>
       <LiveSettingNotice />
       <ul className="flex flex-col gap-3">
-        {offered.map((server) => {
-          const name = server.name
-          return (
-            <li key={server.id}>
-              <Field orientation="horizontal">
-                <Checkbox
-                  id={`${id}-${server.id}`}
-                  checked={enabledServerIds.includes(server.id)}
-                  disabled={isDisabled || toggle.isPending}
-                  onCheckedChange={(isChecked) =>
-                    toggle.mutate(
-                      { mcpServerId: server.id, isEnabled: isChecked === true },
-                      { onError: () => toast.error(t`${name} could not be changed. Try again.`) },
-                    )
-                  }
-                />
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <FieldLabel htmlFor={`${id}-${server.id}`} className="font-normal">
-                    {name}
-                    {server.isBuiltIn ? (
-                      <Badge variant="secondary">
-                        <Trans comment="An MCP server the platform provides to every project">
-                          Built-in
-                        </Trans>
-                      </Badge>
-                    ) : null}
-                  </FieldLabel>
-                  <FieldDescription className="truncate">{server.url}</FieldDescription>
-                </div>
-              </Field>
-            </li>
-          )
-        })}
+        {servers.map((server) => (
+          <McpServerRow
+            key={server.id}
+            project={agent}
+            server={server}
+            isEnabled={enabledServerIds.includes(server.id)}
+            isDisabled={isDisabled || toggle.isPending}
+            onViewTools={() => setInspectedServerId(server.id)}
+            onToggle={(isEnabled) =>
+              toggle.mutate(
+                { mcpServerId: server.id, isEnabled },
+                {
+                  onSuccess: () =>
+                    toast.success(isEnabled ? t`MCP server enabled` : t`MCP server disabled`),
+                  onError: () =>
+                    toast.error(
+                      isEnabled ? t`Failed to enable MCP server` : t`Failed to disable MCP server`,
+                    ),
+                },
+              )
+            }
+          />
+        ))}
       </ul>
+      {inspectedServer ? (
+        <McpServerToolsDialog
+          project={agent}
+          server={inspectedServer}
+          onClose={() => setInspectedServerId(null)}
+        />
+      ) : null}
     </div>
   )
 }

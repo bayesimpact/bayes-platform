@@ -168,6 +168,9 @@ export const AGENT_MCP_FEATURE_FLAG = "agent-mcp" as const
 export const AGENT_ORCHESTRATION_FEATURE_FLAG = "agent-orchestration" as const
 export const AGENT_EMBED_FEATURE_FLAG = "agent-embed" as const
 
+/** The longest notice pinned above an embedded conversation. */
+export const EMBED_BANNER_TEXT_MAX_LENGTH = 300
+
 /** The name of an agent, with the rule the API checks it with. */
 export const renameAgentInputSchema = z.strictObject({ name: z.string().trim().min(3) })
 
@@ -250,9 +253,49 @@ export const mcpServerOutputSchema = z.object({
   url: z.string(),
   /** Provided by the platform: only turned on or off for an agent. */
   isBuiltIn: z.boolean(),
+  /** How the server is signed in to: an OAuth one may wait for its authorization, or have lost it. */
+  authStatus: z.enum(["none", "apiKey", "oauthPending", "oauthConnected", "oauthExpired"]),
 })
 
 export type McpServerOutputDto = z.output<typeof mcpServerOutputSchema>
+
+/** Why a connection to an MCP server failed, as the API sorts it. */
+export const mcpServerConnectionErrorCodeSchema = z.enum([
+  "unauthorized",
+  "forbidden",
+  "notFound",
+  "httpError",
+  "unreachable",
+  "timeout",
+  "notMcp",
+  "urlNotAllowed",
+  "unknown",
+])
+
+export type McpServerConnectionErrorCodeDto = z.output<typeof mcpServerConnectionErrorCodeSchema>
+
+/** One live connection to an MCP server: whether it answers, and with which tools. */
+export const mcpServerInspectionOutputSchema = z.object({
+  status: z.enum(["connected", "authorizationRequired", "failed"]),
+  tools: z.array(z.object({ name: z.string(), description: z.string().nullable() })),
+  error: z
+    .object({
+      code: mcpServerConnectionErrorCodeSchema,
+      /** The HTTP status the server answered with, when it answered. */
+      httpStatus: z.number().nullable(),
+      /** What the client reported, shortened. */
+      detail: z.string(),
+    })
+    .nullable(),
+})
+
+export type McpServerInspectionOutputDto = z.output<typeof mcpServerInspectionOutputSchema>
+
+/** The path params of an MCP server of a project. */
+export const mcpServerParamsSchema = z.strictObject({
+  ...projectParamsSchema.shape,
+  mcpServerId: z.uuid(),
+})
 
 /** The params of the routes that turn an MCP server on or off for an agent. */
 export const agentMcpServerParamsSchema = z.strictObject({

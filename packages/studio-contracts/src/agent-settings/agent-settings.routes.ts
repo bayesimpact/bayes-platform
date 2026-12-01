@@ -11,7 +11,9 @@ import {
   documentTagOutputSchema,
   embedConfigOutputSchema,
   enableEmbeddingModelInputSchema,
+  mcpServerInspectionOutputSchema,
   mcpServerOutputSchema,
+  mcpServerParamsSchema,
   projectCategoriesOutputSchema,
   projectEmbeddingModelOutputSchema,
   projectEmbeddingModelParamsSchema,
@@ -111,6 +113,13 @@ export const StudioAgentSettingsRoutes = {
     path: `${PROJECT_PATH}/mcp-servers`,
     params: projectParamsSchema,
     response: z.array(mcpServerOutputSchema),
+  }),
+  /** Connects to an MCP server now, to tell whether it answers and which tools it provides. */
+  inspectMcpServer: defineSchemaRoute({
+    method: "post",
+    path: `${PROJECT_PATH}/mcp-servers/:mcpServerId/inspect`,
+    params: mcpServerParamsSchema,
+    response: mcpServerInspectionOutputSchema,
   }),
   /** Turns an MCP server on for an agent, at once and outside its draft. */
   enableMcpServer: defineSchemaRoute({

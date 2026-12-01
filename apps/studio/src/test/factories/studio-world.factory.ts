@@ -246,12 +246,14 @@ export function buildAgentSettingsWorld(): StudioWorld {
       name: "Ticket tracker",
       url: "https://tickets.example.org/mcp",
       isBuiltIn: false,
+      authStatus: "apiKey" as const,
     },
     {
       id: crypto.randomUUID(),
       name: "PDF export",
       url: "https://pdf.example.org/mcp",
       isBuiltIn: true,
+      authStatus: "none" as const,
     },
   ]
   const [pricingCategory] = sessionCategories

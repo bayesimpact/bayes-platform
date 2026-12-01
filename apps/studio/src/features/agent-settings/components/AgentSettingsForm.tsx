@@ -1,6 +1,7 @@
 import { Tabs, TabsContent } from "@bayes-platform/app-ui/components/tabs"
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import {
+  AGENT_MCP_FEATURE_FLAG,
   AGENT_MEMORY_FEATURE_FLAG,
   type AgentParamsDto,
   type AgentTypeDto,
@@ -13,10 +14,12 @@ import {
 import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
+import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
+import { mcpServersQueryOptions, sessionCategoriesQueryOptions } from "../api/queries"
 import { useAutosavedSettings } from "../hooks/use-autosaved-settings"
 import { formValuesOf } from "../schemas"
-import { type SettingsTab, settingsTabsOf } from "../settings-tabs"
+import { mcpServersFor, type SettingsTab, settingsTabsOf } from "../settings-tabs"
 import type { SubAgentCandidate } from "../sub-agents"
 import { AgentNameField } from "./AgentNameField"
 import { CategoriesSettingsFields } from "./CategoriesSettingsFields"
@@ -95,9 +98,24 @@ export function AgentSettingsForm({
   // What the panel opened with: the form starts from it, and it never follows a later read.
   const [openedWith] = useState(() => formValuesOf(version))
   const { form, state } = useAutosavedSettings(agent, openedWith, canEdit)
-  const tabs = settingsTabsOf(agentType, featureFlags)
-  const [shownTab, setShownTab] = useState<SettingsTab>("general")
   const has = (flag: string) => featureFlags.includes(flag)
+  // useQuery: optional lists that open a tab once they hold something, beside a panel that
+  // does not wait for them.
+  const { data: categories = [] } = useQuery({
+    ...sessionCategoriesQueryOptions(agent),
+    enabled: agentType === "conversation",
+  })
+  const { data: projectMcpServers = [] } = useQuery({
+    ...mcpServersQueryOptions(agent),
+    enabled: has(AGENT_MCP_FEATURE_FLAG),
+  })
+  const mcpServers = mcpServersFor(agentType, projectMcpServers)
+  const tabs = settingsTabsOf(agentType, {
+    featureFlags,
+    hasCategories: categories.length > 0,
+    hasMcpServers: mcpServers.length > 0,
+  })
+  const [shownTab, setShownTab] = useState<SettingsTab>("general")
   const isDisabled = !canEdit
   const contents = {
     general: () => (
@@ -146,7 +164,7 @@ export function AgentSettingsForm({
     mcp: () => (
       <McpServersSettings
         agent={agent}
-        agentType={agentType}
+        servers={mcpServers}
         enabledServerIds={version.mcpServers
           .filter((server) => server.enabled)
           .map((server) => server.id)}

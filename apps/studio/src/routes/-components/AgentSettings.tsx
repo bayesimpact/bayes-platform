@@ -22,7 +22,11 @@ export function AgentSettings({ agent, agentParams }: AgentSettingsProps) {
         candidate.id !== agent.id &&
         candidate.type === "conversation",
     )
-    .map((candidate) => ({ id: candidate.id, name: candidate.name }))
+    .map((candidate) => ({
+      id: candidate.id,
+      name: candidate.name,
+      isPublished: candidate.isPublished,
+    }))
   return (
     <AgentSettingsPanel
       agent={agentParams}

@@ -44,9 +44,9 @@ describe("the tabs of an agent's settings", () => {
       "Model",
       "Sources",
       "Tools",
+      "Conversation categories",
       "MCP Servers",
       "Orchestration",
-      "Conversation categories",
       "Embed",
     ])
   })
@@ -58,13 +58,7 @@ describe("the tabs of an agent's settings", () => {
 
     const panel = await openSettingsTab("Tools")
 
-    expect(tabNamesOf(panel)).toEqual([
-      "General",
-      "Model",
-      "Sources",
-      "Tools",
-      "Conversation categories",
-    ])
+    expect(tabNamesOf(panel)).toEqual(["General", "Model", "Sources", "Tools"])
     expect(within(panel).queryByRole("button", { name: /^Memory/ })).not.toBeInTheDocument()
   })
 
@@ -359,26 +353,41 @@ describe("the MCP servers tab", () => {
     const panel = await openSettingsTab("MCP Servers")
     const agent = required(world.agents[0], "the agent")
 
-    expect(await within(panel).findByRole("checkbox", { name: /Ticket tracker/ })).toBeChecked()
-    await userEvent.click(within(panel).getByRole("checkbox", { name: /PDF export/ }))
+    expect(await within(panel).findByRole("switch", { name: "Ticket tracker" })).toBeChecked()
+    await userEvent.click(within(panel).getByRole("switch", { name: "PDF export" }))
 
     await waitFor(() =>
-      expect(within(panel).getByRole("checkbox", { name: /PDF export/ })).toBeChecked(),
+      expect(within(panel).getByRole("switch", { name: "PDF export" })).toBeChecked(),
     )
+    expect(await screen.findByText("MCP server enabled")).toBeInTheDocument()
     expect(
       world.agentVersions[agent.id]?.[0]?.mcpServers.filter((server) => server.enabled),
     ).toHaveLength(2)
     expect(world.settingsUpdates).toEqual([])
   })
 
-  it("offers an extraction agent the servers the platform provides alone", async () => {
+  it("offers an extraction agent the project's own servers, without the platform's", async () => {
     renderSettingsWorld("Document Reader")
     const panel = await openSettingsTab("MCP Servers")
 
-    expect(await within(panel).findByRole("checkbox", { name: /PDF export/ })).not.toBeChecked()
-    expect(
-      within(panel).queryByRole("checkbox", { name: /Ticket tracker/ }),
-    ).not.toBeInTheDocument()
+    // A server of the platform attaches what it makes to a reply, which an extraction has not.
+    expect(await within(panel).findByRole("switch", { name: "Ticket tracker" })).not.toBeChecked()
+    expect(within(panel).queryByRole("switch", { name: "PDF export" })).not.toBeInTheDocument()
+  })
+
+  it("connects to a server to show its tools, when the person asks", async () => {
+    renderSettingsWorld()
+    const panel = await openSettingsTab("MCP Servers")
+
+    const [viewTools] = await within(panel).findAllByRole("button", { name: "View tools" })
+    // Nothing is known of a server nobody asked about.
+    expect(within(panel).queryByText("Connected")).not.toBeInTheDocument()
+    await userEvent.click(required(viewTools, "the button of the first server"))
+
+    const dialog = await screen.findByRole("dialog", { name: "Tools of Ticket tracker" })
+    expect(await within(dialog).findByText("search_tickets")).toBeInTheDocument()
+    expect(within(dialog).getByText("2 tools")).toBeInTheDocument()
+    expect(within(dialog).getByText("Connected")).toBeInTheDocument()
   })
 })
 
@@ -395,6 +404,12 @@ describe("the Sub-agents tab", () => {
     await userEvent.click(within(panel).getByRole("button", { name: "Add Plan Advisor" }))
     expect(world.subAgents[assistant?.id ?? ""]).toHaveLength(1)
     await userEvent.click(within(panel).getByRole("button", { name: "Save" }))
+    // A save applies in production at once: it asks first.
+    const confirmation = await screen.findByRole("alertdialog", {
+      name: "Apply these settings now?",
+    })
+    expect(world.subAgents[assistant?.id ?? ""]).toHaveLength(1)
+    await userEvent.click(within(confirmation).getByRole("button", { name: "Save" }))
 
     await waitFor(() =>
       expect(world.subAgents[assistant?.id ?? ""]).toEqual([
@@ -423,10 +438,17 @@ describe("the Sub-agents tab", () => {
     await userEvent.click(
       await within(panel).findByRole("button", { name: "Remove Writing Helper" }),
     )
+    // Removing drops the tool name and the description the person wrote: it asks first.
+    const confirmation = await screen.findByRole("alertdialog", {
+      name: "Remove Writing Helper from the sub-agents?",
+    })
+    await userEvent.click(within(confirmation).getByRole("button", { name: "Remove" }))
     expect(
-      within(panel).getByText("This agent answers directly without delegating to another agent."),
+      await within(panel).findByText(
+        "This agent answers directly without delegating to another agent.",
+      ),
     ).toBeInTheDocument()
-    await userEvent.click(within(panel).getByRole("button", { name: "Reset" }))
+    await userEvent.click(within(panel).getByRole("button", { name: "Cancel" }))
 
     expect(within(panel).getByRole("textbox", { name: "Tool name" })).toHaveValue("writing_helper")
   })
@@ -438,17 +460,19 @@ describe("the Embed tab", () => {
     const panel = await openSettingsTab("Embed")
     const agent = required(world.agents[0], "the agent")
 
-    expect(
-      await within(panel).findByText(
-        '<script src="https://embed.example.org/launcher.js" data-token="embed-token-helpful-assistant"></script>',
-      ),
-    ).toBeInTheDocument()
-    await userEvent.click(within(panel).getByRole("checkbox", { name: "Enable embed" }))
+    expect(await within(panel).findByRole("textbox", { name: "Widget on a website" })).toHaveValue(
+      '<script src="https://embed.example.org/launcher.js" data-token="embed-token-helpful-assistant"></script>',
+    )
+    await userEvent.click(within(panel).getByRole("switch", { name: "Enable embed" }))
     await userEvent.type(
       within(panel).getByRole("textbox", { name: "Allowed origins" }),
       "https://www.example.org",
     )
     await userEvent.click(within(panel).getByRole("button", { name: "Save" }))
+    const confirmation = await screen.findByRole("alertdialog", {
+      name: "Apply these settings now?",
+    })
+    await userEvent.click(within(confirmation).getByRole("button", { name: "Save" }))
 
     await waitFor(() =>
       expect(world.embedConfigs[agent.id]).toEqual({

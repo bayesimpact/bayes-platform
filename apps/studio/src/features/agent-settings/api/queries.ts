@@ -88,6 +88,23 @@ export const mcpServersQueryOptions = (project: ProjectParamsDto) =>
       apiRequest(StudioAgentSettingsRoutes.getMcpServers, { params: project, signal }),
   })
 
+/**
+ * A live connection to an MCP server: whether it answers, and its tools. It is asked for only
+ * when a person wants to see the tools, and kept until they ask again: opening an agent must
+ * not connect to every server of the project.
+ */
+export const mcpServerInspectionQueryOptions = (project: ProjectParamsDto, mcpServerId: string) =>
+  queryOptions({
+    queryKey: agentSettingsKeys.mcpServerInspection(mcpServerId),
+    queryFn: ({ signal }) =>
+      apiRequest(StudioAgentSettingsRoutes.inspectMcpServer, {
+        params: { ...project, mcpServerId },
+        signal,
+      }),
+    staleTime: Number.POSITIVE_INFINITY,
+    retry: false,
+  })
+
 /** The sub-agents an agent can call. */
 export const subAgentsQueryOptions = (agent: AgentParamsDto) =>
   queryOptions({
