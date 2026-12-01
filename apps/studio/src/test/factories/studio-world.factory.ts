@@ -61,6 +61,8 @@ export type StudioWorld = {
   startedConversations: CreateConversationInputDto[]
   /** The settings revision each reply asked here was sent with, oldest first. */
   replyRevisions: (number | undefined)[]
+  /** The agent that wrote a message, by message id, where a sub-agent wrote it itself. */
+  messageAgents: Record<string, string>
   /** The changes sent here to the draft of an agent's settings, oldest first. */
   settingsUpdates: UpdateAgentSettingsInputDto[]
   /** The model catalog of every project. */
@@ -97,6 +99,7 @@ const noSession = () =>
     agentVersions: {},
     startedConversations: [],
     replyRevisions: [],
+    messageAgents: {},
     settingsUpdates: [],
     agentModels: buildAgentModels(),
     agentRenames: [],

@@ -9,6 +9,7 @@ import { usePlaygroundVersion } from "../hooks/use-playground-version"
 import { ComposerGlow } from "./ComposerGlow"
 import { PlaygroundVersionSelect } from "./PlaygroundVersionSelect"
 import { ReplyVersion } from "./ReplyVersion"
+import { SubAgentReply } from "./SubAgentReply"
 
 export type ConversationPageProps = {
   conversation: ConversationParamsDto
@@ -17,6 +18,8 @@ export type ConversationPageProps = {
   hasSourcesTool: boolean
   /** Shows the history of the agent's versions, on a revision when one is given. */
   onShowVersion?: (revision?: number) => void
+  /** The name of an agent of the project, by its id, for the replies a sub-agent wrote itself. */
+  agentNameOf?: (agentId: string) => string | undefined
   /** What the page's owner shows at the end of the bar above the conversation. */
   headerEnd?: ReactNode
   /** The owner's panel beside the conversation, such as the agent's settings. */
@@ -36,6 +39,7 @@ export function ConversationPage({
   agentName,
   hasSourcesTool,
   onShowVersion,
+  agentNameOf,
   headerEnd,
   sidePanel,
   onSidePanelDismiss,
@@ -61,13 +65,20 @@ export function ConversationPage({
       }
       composerDecoration={({ isBusy }) => <ComposerGlow isBusy={isBusy} />}
       renderReplyExtras={(message) => {
-        const revision = revisions?.get(message.id)
-        if (revision === undefined) return null
+        const written = revisions?.get(message.id)
+        if (written === undefined) return null
+        // A sub-agent that holds the conversation writes its replies itself: its name says so,
+        // since its revision is none of this agent's versions.
+        if (written.agentId !== undefined && written.agentId !== conversation.agentId) {
+          return <SubAgentReply agentName={agentNameOf?.(written.agentId) ?? null} />
+        }
+        const revision = written.revision
         const version = versions.find((candidate) => candidate.revision === revision)
         return (
           <ReplyVersion
             revision={revision}
             status={versionStatusOf(version)}
+            version={version}
             onShow={version && onShowVersion ? () => onShowVersion(revision) : null}
           />
         )

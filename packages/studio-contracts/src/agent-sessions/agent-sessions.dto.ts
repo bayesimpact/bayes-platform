@@ -17,6 +17,13 @@ export const conversationSessionOutputSchema = z.object({
   createdAt: z.number(),
   /** The forms the agents filled in during the conversation. */
   forms: z.array(conversationFormOutputSchema),
+  /** Where the trace of the session reads, for who may read traces. */
+  traceUrl: z.string().optional(),
+  /**
+   * The sub-agent the person talks to right now, while it holds the conversation. Left out
+   * while the session's own agent answers.
+   */
+  activeAgentId: z.string().optional(),
 })
 
 export type ConversationSessionOutputDto = z.output<typeof conversationSessionOutputSchema>

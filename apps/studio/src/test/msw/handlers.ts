@@ -38,7 +38,10 @@ const messagesWithRevisionRoute = defineSchemaRoute({
   path: `${AGENT_PATH}/agent-sessions/playground/:agentSessionId/messages`,
   params: conversationParamsSchema,
   response: z.array(
-    conversationMessageOutputSchema.extend({ agentRevision: z.number().optional() }),
+    conversationMessageOutputSchema.extend({
+      agentRevision: z.number().optional(),
+      agentId: z.string().optional(),
+    }),
   ),
 })
 
@@ -379,6 +382,7 @@ function conversationHandlers(world: StudioWorld) {
       return messages.map((message) => ({
         ...message,
         agentRevision: world.messageRevisions[message.id],
+        agentId: world.messageAgents[message.id],
       }))
     }),
     // The route the app sends in place of the chat's `streamReply`, at the same path.

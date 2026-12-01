@@ -3,6 +3,7 @@ import { z } from "zod"
 /** The permissions that read a project and open its Studio (see the catalog). */
 export {
   DOCUMENT_UPDATE_PERMISSION,
+  EVALUATION_UI_READ_PERMISSION,
   PROJECT_READ_PERMISSION,
   STUDIO_UI_READ_PERMISSION,
 } from "@bayes-platform/permissions"

@@ -111,7 +111,7 @@ describe("the actions on an agent, in its More menu", () => {
     expect(screen.queryByRole("menuitem", { name: "New Agent" })).not.toBeInTheDocument()
   })
 
-  it("shows no menu to a person who may neither create agents nor change this one", async () => {
+  it("shows no menu to a person with nothing to do there: no agent to create, change or open", async () => {
     const world = buildStudioWorld()
     for (const project of world.projects) {
       project.permissions = project.permissions.filter(
@@ -119,6 +119,10 @@ describe("the actions on an agent, in its More menu", () => {
       )
     }
     for (const agent of world.agents) agent.permissions = []
+    // An agent never saved is in no other app: the menu has no way out to show either.
+    for (const [agentId, versions] of Object.entries(world.agentVersions)) {
+      world.agentVersions[agentId] = versions.filter((version) => version.isDraft)
+    }
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 

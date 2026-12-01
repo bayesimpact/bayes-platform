@@ -34,7 +34,9 @@ export const messageRevisionsQueryOptions = (conversation: ConversationParamsDto
       })
       return new Map(
         messages.flatMap((message) =>
-          message.agentRevision === undefined ? [] : [[message.id, message.agentRevision]],
+          message.agentRevision === undefined
+            ? []
+            : [[message.id, { revision: message.agentRevision, agentId: message.agentId }]],
         ),
       )
     },

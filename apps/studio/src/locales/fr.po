@@ -265,6 +265,11 @@ msgstr "Source de réponse"
 msgid "Answered with version {revision}"
 msgstr "Répondu avec la version {revision}"
 
+#. The link to the app the users of an agent talk to it in
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "App"
+msgstr "Application"
+
 #. How an agent's widget and public page look
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Appearance"
@@ -505,6 +510,10 @@ msgstr "Supprimer"
 msgid "Delete Agent"
 msgstr "Supprimer l'agent"
 
+#: src/features/history/components/SessionHeaderActions.tsx
+msgid "Delete this conversation"
+msgstr "Supprimer cette conversation"
+
 #: src/features/history/components/DeleteEntryDialog.tsx
 msgid "Delete this conversation?"
 msgstr "Supprimer cette conversation ?"
@@ -671,6 +680,11 @@ msgstr "Entrez la température 0.0 - 2.0"
 #: src/features/agents/components/AgentCommandCenter.tsx
 msgid "Esc"
 msgstr "Échap"
+
+#. The link to the app that evaluates an agent
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "Evaluation"
+msgstr "Évaluation"
 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Every route of the API starts with this URL. It contains the embed token of this agent."
@@ -889,6 +903,10 @@ msgstr "Serveur MCP activé"
 msgid "MCP Servers"
 msgstr "Serveurs MCP"
 
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "Measure the agent's answers on a dataset."
+msgstr "Mesurez les réponses de l'agent sur un jeu de données."
+
 #. A thinking level of a model
 #: src/features/agent-settings/components/ModelOptionsFields.tsx
 msgid "Medium"
@@ -912,6 +930,11 @@ msgstr "Minimal"
 #: src/features/agent-settings/components/SchemaRangeEditor.tsx
 msgid "Minimum"
 msgstr "Minimum"
+
+#: src/features/conversation/components/SubAgentReply.tsx
+#: src/features/history/components/SessionHeaderActions.tsx
+msgid "Missing agent"
+msgstr "Agent manquant"
 
 #. How an agent uses a sub-agent
 #. How an agent uses a sub-agent
@@ -971,6 +994,7 @@ msgid "New Agent"
 msgstr "Nouvel agent"
 
 #: src/features/history/components/NewSessionLink.tsx
+#: src/features/history/components/SessionHeaderActions.tsx
 #: src/features/history/history-entries.ts
 msgid "New conversation"
 msgstr "Nouvelle conversation"
@@ -1199,6 +1223,11 @@ msgstr "Appels prioritaires"
 #: src/features/agent-settings/components/EmbeddingModelRow.tsx
 msgid "Processing"
 msgstr "En cours"
+
+#. The version of an agent its users talk to
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "Production"
+msgstr "Production"
 
 #. What an invitation gives access to
 #: src/features/invitations/components/InvitationItem.tsx
@@ -1534,6 +1563,10 @@ msgstr "Changer d'agent, agent actuel : {agentName}"
 msgid "Takes over"
 msgstr "Prend la main"
 
+#: src/features/history/components/SessionHeaderActions.tsx
+msgid "Talking to {activeAgentName}"
+msgstr "En conversation avec {activeAgentName}"
+
 #: src/features/agent-settings/components/ModelOptionsFields.tsx
 msgid "Temperature"
 msgstr "Température"
@@ -1555,6 +1588,10 @@ msgstr "testeur"
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Text"
 msgstr "Texte"
+
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "The agent as its users see it, in its published version."
+msgstr "L'agent tel que ses utilisateurs le voient, dans sa version publiée."
 
 #: src/features/agent-settings/components/AgentNameField.tsx
 msgid "The agent could not be renamed. Try again."
@@ -1855,6 +1892,11 @@ msgstr "Outils"
 #: src/features/agent-settings/components/McpServerToolsDialog.tsx
 msgid "Tools of {name}"
 msgstr "Outils de {name}"
+
+#. The link to the technical trace of a session
+#: src/features/history/components/SessionHeaderActions.tsx
+msgid "Trace"
+msgstr "Trace"
 
 #: src/features/conversation/components/NewConversation.tsx
 msgid "Try {agentName} in the playground"

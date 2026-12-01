@@ -1,3 +1,4 @@
+import { Badge } from "@bayes-platform/app-ui/components/badge"
 import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   DropdownMenu,
@@ -6,13 +7,25 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@bayes-platform/app-ui/components/dropdown-menu"
-import { AGENT_CREATE_PERMISSION } from "@bayes-platform/studio-contracts"
+import { ExternalLink } from "@bayes-platform/app-ui/compositions/ExternalLink"
+import {
+  AGENT_CREATE_PERMISSION,
+  EVALUATION_UI_READ_PERMISSION,
+} from "@bayes-platform/studio-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useNavigate } from "@tanstack/react-router"
-import { CopyIcon, EllipsisIcon, PlusIcon, Trash2Icon } from "lucide-react"
+import {
+  CircleCheckIcon,
+  CopyIcon,
+  EllipsisIcon,
+  MessageSquareIcon,
+  PlusIcon,
+  Trash2Icon,
+} from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
+import { VERSION_BADGE_CLASSES } from "@/lib/version-status"
 import { useDeleteAgent } from "../api/mutations"
 import { agentPathParams } from "../find-agent"
 import { forgetLastAgent } from "../last-agent"
@@ -39,7 +52,11 @@ export function AgentMoreActions({ agent }: AgentMoreActionsProps) {
   const canCreate = agent.project.permissions.includes(AGENT_CREATE_PERMISSION)
   const canManage = canUpdateAgent(agent)
   const name = agent.name
-  if (!canCreate && !canManage) return null
+  const { organizationId, projectId, agentId } = agentPathParams(agent)
+  // The app lists no agent that only has a draft: its link shows once a version is in production.
+  const productionRevision = agent.productionRevision
+  const canOpenEvaluation = agent.project.permissions.includes(EVALUATION_UI_READ_PERMISSION)
+  if (!canCreate && !canManage && productionRevision === null && !canOpenEvaluation) return null
 
   const handleDelete = () =>
     remove.mutate(undefined, {
@@ -61,7 +78,41 @@ export function AgentMoreActions({ agent }: AgentMoreActionsProps) {
         >
           <EllipsisIcon aria-hidden />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent align="end" className="min-w-56">
+          {/* The other apps open in a new tab, with a full page load: they are apps of their own. */}
+          {productionRevision === null ? null : (
+            <DropdownMenuItem
+              render={
+                <ExternalLink
+                  href={`/app/o/${organizationId}/p/${projectId}/a/${agentId}`}
+                  title={t`The agent as its users see it, in its published version.`}
+                />
+              }
+            >
+              <MessageSquareIcon aria-hidden />
+              <Trans comment="The link to the app the users of an agent talk to it in">App</Trans>
+              <Badge className={VERSION_BADGE_CLASSES.production}>
+                <Trans comment="The version of an agent its users talk to">Production</Trans>
+                <span className="font-bold">v{productionRevision}</span>
+              </Badge>
+            </DropdownMenuItem>
+          )}
+          {canOpenEvaluation ? (
+            <DropdownMenuItem
+              render={
+                <ExternalLink
+                  href={`/eval/o/${organizationId}/p/${projectId}/${agent.type}`}
+                  title={t`Measure the agent's answers on a dataset.`}
+                />
+              }
+            >
+              <CircleCheckIcon aria-hidden />
+              <Trans comment="The link to the app that evaluates an agent">Evaluation</Trans>
+            </DropdownMenuItem>
+          ) : null}
+          {(productionRevision !== null || canOpenEvaluation) && (canCreate || canManage) ? (
+            <DropdownMenuSeparator />
+          ) : null}
           {canCreate ? (
             <DropdownMenuItem onClick={() => setOpenDialog("create")}>
               <PlusIcon aria-hidden />

@@ -1,11 +1,18 @@
 import { ConversationSkeleton } from "@bayes-platform/chat"
+import { TRACE_READ_PERMISSION } from "@bayes-platform/studio-contracts"
 import { createFileRoute } from "@tanstack/react-router"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
+import { useMe } from "@/features/account"
 import { AgentSettingsButton, useAgentSettingsPanel } from "@/features/agent-settings"
 import { useVersionHistory } from "@/features/agent-versions"
-import { AgentMoreActions, hasSourcesTool } from "@/features/agents"
+import {
+  AgentMoreActions,
+  flattenStudioAgents,
+  hasSourcesTool,
+  useStudioWorkspace,
+} from "@/features/agents"
 import { ConversationPage, chat, loadConversation } from "@/features/conversation"
-import { loadExtractionEntry, SessionPage } from "@/features/history"
+import { loadExtractionEntry, SessionHeaderActions, SessionPage } from "@/features/history"
 import { uuidParams } from "@/lib/not-found"
 import { AgentSettings } from "@/routes/-components/AgentSettings"
 
@@ -39,6 +46,13 @@ function SessionRoute() {
   const { extraction } = Route.useLoaderData()
   const settingsPanel = useAgentSettingsPanel()
   const versionHistory = useVersionHistory()
+  const me = useMe()
+  const { groups } = useStudioWorkspace()
+  // The agents of the project, which name a sub-agent where the conversation shows one.
+  const agentNameOf = (agentId: string) =>
+    flattenStudioAgents(groups).find(
+      (candidate) => candidate.id === agentId && candidate.project.id === agent.project.id,
+    )?.name
   if (extraction) return <SessionPage entry={extraction} />
   return (
     <ConversationPage
@@ -47,8 +61,15 @@ function SessionRoute() {
       agentName={agent.name}
       hasSourcesTool={hasSourcesTool(agent)}
       onShowVersion={versionHistory.show}
+      agentNameOf={agentNameOf}
       headerEnd={
         <>
+          <SessionHeaderActions
+            agent={historyAgent}
+            agentSessionId={params.agentSessionId}
+            canViewTraces={me.user.globalPermissions.includes(TRACE_READ_PERMISSION)}
+            agentNameOf={agentNameOf}
+          />
           <AgentSettingsButton />
           <AgentMoreActions agent={agent} />
         </>

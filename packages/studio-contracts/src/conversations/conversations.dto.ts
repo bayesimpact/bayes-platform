@@ -28,6 +28,8 @@ export const messageRevisionOutputSchema = z.object({
   id: z.uuid(),
   /** Left out on a message no agent wrote, such as the person's. */
   agentRevision: z.number().optional(),
+  /** The agent that wrote the message: a sub-agent's id on a reply it wrote itself. */
+  agentId: z.string().optional(),
 })
 
 export type MessageRevisionOutputDto = z.output<typeof messageRevisionOutputSchema>
