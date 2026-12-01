@@ -188,7 +188,9 @@ msgstr "Po odpowiedzi agent może zaproponować krótkie pytania, które użytko
 
 #. The group of links to the pages about an agent, in the sidebar
 #. What an invitation gives access to
+#. Who wrote a message: the agent
 #: src/features/invitations/components/InvitationItem.tsx
+#: src/features/safety-review/components/ReviewedSession.tsx
 #: src/routes/-components/AgentPagesNav.tsx
 msgid "Agent"
 msgstr "Agent"
@@ -300,8 +302,10 @@ msgstr "Źródło odpowiedzi"
 msgid "Answered with version {revision}"
 msgstr "Odpowiedź udzielona w wersji {revision}"
 
+#. A session held in an app installed in another tool
 #. The link to the app the users of an agent talk to it in
 #: src/features/agents/components/AgentMoreActions.tsx
+#: src/features/safety-review/session-labels.ts
 msgid "App"
 msgstr "Aplikacja"
 
@@ -389,6 +393,10 @@ msgstr "Wbudowany w platformę, nie wymaga konfiguracji."
 msgid "Built-in"
 msgstr "Wbudowany"
 
+#: src/features/safety-review/components/SafetyReviewPage.tsx
+msgid "By category"
+msgstr "Według kategorii"
+
 #: src/components/shared/ConfirmDialog.tsx
 #: src/features/agent-settings/components/LiveSettingsSection.tsx
 #: src/features/history/components/DeleteEntryDialog.tsx
@@ -401,6 +409,11 @@ msgstr "Anuluj"
 #: src/features/agent-settings/components/CategoriesSettingsFields.tsx
 msgid "Categories already used in this agent's conversations cannot be unchecked."
 msgstr "Kategorii użytych już w rozmowach tego agenta nie można odznaczyć."
+
+#. The category whose sessions the review lists
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "Category"
+msgstr "Kategoria"
 
 #: src/features/agent-versions/components/VersionChanges.tsx
 msgid "Changed fields:"
@@ -430,6 +443,14 @@ msgstr "Sprawdzanie…"
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Choice"
 msgstr "Wybór"
+
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "Choose a category"
+msgstr "Wybierz kategorię"
+
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "Choose a category to list its sessions."
+msgstr "Wybierz kategorię, aby wyświetlić jej sesje."
 
 #: src/features/agent-settings/components/EmbeddingModelField.tsx
 msgid "Choose the documents searched"
@@ -472,6 +493,10 @@ msgstr "Konsultowany"
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Contact your administrator."
 msgstr "Skontaktuj się z administratorem."
+
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Content deleted by the retention policy"
+msgstr "Treść usunięta zgodnie z polityką przechowywania"
 
 #. A type of agent to create
 #. The type of an agent that holds conversations
@@ -543,6 +568,11 @@ msgstr "Bieżący"
 #: src/features/test-cases/components/TestCaseJudgeStep.tsx
 msgid "Dataset"
 msgstr "Zbiór danych"
+
+#. The column of the day a session started
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "Date"
+msgstr "Data"
 
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "Decline"
@@ -625,6 +655,10 @@ msgstr "Nie udało się utworzyć tagu dokumentów"
 msgid "Document Tags"
 msgstr "Tagi dokumentów"
 
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Document: {title}"
+msgstr "Dokument: {title}"
+
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "Documents"
 msgstr "Dokumenty"
@@ -673,6 +707,10 @@ msgstr "Zduplikuj"
 msgid "Duplicate Agent"
 msgstr "Zduplikuj agenta"
 
+#: src/features/safety-review/components/SessionLookupForm.tsx
+msgid "e.g. 3f2b8c1e-…"
+msgstr "np. 3f2b8c1e-…"
+
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "e.g. country"
 msgstr "np. kraj"
@@ -689,8 +727,10 @@ msgstr "Każde nowe logowanie od razu się kończyło, więc aplikacja przestał
 msgid "Email address missing"
 msgstr "Brak adresu e-mail"
 
+#. A session held in the widget embedded on a website
 #. The tab of how an agent is embedded outside the platform
 #: src/features/agent-settings/components/AgentSettingsForm.tsx
+#: src/features/safety-review/session-labels.ts
 msgid "Embed"
 msgstr "Osadzanie"
 
@@ -740,6 +780,10 @@ msgstr "Włączony"
 msgid "Enabling a model embeds every document of the project with it. Once done, agents can retrieve with it. New agents use the default model."
 msgstr "Włączenie modelu przetwarza nim wszystkie dokumenty projektu. Po zakończeniu agenci mogą z niego korzystać przy wyszukiwaniu. Nowi agenci używają modelu domyślnego."
 
+#: src/features/safety-review/components/SessionLookupForm.tsx
+msgid "Enter a valid session id."
+msgstr "Wpisz prawidłowe ID sesji."
+
 #: src/features/agent-settings/components/PromptVariableDefaults.tsx
 msgid "Enter a value"
 msgstr "Wpisz wartość"
@@ -762,6 +806,10 @@ msgstr "Wpisz instrukcje, którymi agent ma się kierować, odpowiadając użytk
 msgid "Enter temperature 0.0 - 2.0"
 msgstr "Wpisz temperaturę 0.0–2.0"
 
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Error code: {code}"
+msgstr "Kod błędu: {code}"
+
 #. The Escape key of a keyboard
 #: src/features/agents/components/AgentCommandCenter.tsx
 msgid "Esc"
@@ -776,6 +824,10 @@ msgstr "Ewaluacja"
 msgid "Every route of the API starts with this URL. It contains the embed token of this agent."
 msgstr "Każda ścieżka API zaczyna się od tego adresu URL. Zawiera token osadzania tego agenta."
 
+#: src/features/safety-review/components/SafetyReviewPage.tsx
+msgid "Every session you open here is recorded in the activity log."
+msgstr "Każda otwarta tutaj sesja jest rejestrowana w dzienniku aktywności."
+
 #: src/features/test-cases/components/TestCaseReviewStep.tsx
 msgid "Exact last message"
 msgstr "Dokładna ostatnia wiadomość"
@@ -784,10 +836,12 @@ msgstr "Dokładna ostatnia wiadomość"
 msgid "Expected answer"
 msgstr "Oczekiwana odpowiedź"
 
+#. A session that extracted data from a document
 #. A type of agent to create
 #. The type of an agent that extracts data from documents
 #: src/components/shared/AgentPageHeader.tsx
 #: src/features/agents/components/CreateAgentDialog.tsx
+#: src/features/safety-review/components/ReviewedSession.tsx
 msgid "Extraction"
 msgstr "Ekstrakcja"
 
@@ -795,10 +849,13 @@ msgstr "Ekstrakcja"
 msgid "Extraction agents"
 msgstr "Agenci ekstrakcji"
 
+#. A reply that stopped on an error
 #. A run that ended with an error
 #. An embedding model whose embedding stopped on an error
+#. An extraction that stopped on an error
 #: src/features/agent-settings/components/EmbeddingModelRow.tsx
 #: src/features/history/components/HistoryEntryLink.tsx
+#: src/features/safety-review/components/ReviewedSession.tsx
 msgid "Failed"
 msgstr "Niepowodzenie"
 
@@ -809,6 +866,10 @@ msgstr "Nie udało się wyłączyć serwera MCP"
 #: src/features/agent-settings/components/McpServersSettings.tsx
 msgid "Failed to enable MCP server"
 msgstr "Nie udało się włączyć serwera MCP"
+
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "Failed to load the session list."
+msgstr "Nie udało się wczytać listy sesji."
 
 #: src/features/agent-versions/components/VersionHistoryBrowser.tsx
 msgid "Failed to load version history"
@@ -949,6 +1010,11 @@ msgstr "Instrukcje"
 msgid "Instructions are required"
 msgstr "Instrukcje są wymagane"
 
+#. A reply that was stopped before its end
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Interrupted"
+msgstr "Przerwana"
+
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "Invitations"
 msgstr "Zaproszenia"
@@ -985,6 +1051,11 @@ msgstr "Tylko litery, cyfry, myślniki i podkreślenia, maksymalnie 64."
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "List"
 msgstr "Lista"
+
+#. A conversation held in the app its users see
+#: src/features/safety-review/session-labels.ts
+msgid "Live"
+msgstr "Produkcyjna"
 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Logo URL"
@@ -1155,7 +1226,9 @@ msgstr "Nowy zbiór danych"
 msgid "New dataset name"
 msgstr "Nazwa nowego zbioru danych"
 
+#. Goes to the next page of a list
 #. Goes to the next step of a dialog
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
 #: src/features/test-cases/components/TestCaseJudgeStep.tsx
 msgid "Next"
 msgstr "Dalej"
@@ -1163,6 +1236,10 @@ msgstr "Dalej"
 #: src/features/agents/components/AgentCommandCenter.tsx
 msgid "No agent matches this search."
 msgstr "Żaden agent nie pasuje do tego wyszukiwania."
+
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "No category"
+msgstr "Bez kategorii"
 
 #: src/features/agent-versions/components/VersionChanges.tsx
 msgid "No differences"
@@ -1207,6 +1284,18 @@ msgstr "Brak rozmów w playgroundzie"
 #: src/features/history/components/AgentHistory.tsx
 msgid "No playground extractions yet"
 msgstr "Brak ekstrakcji w playgroundzie"
+
+#: src/features/safety-review/components/ReviewPanel.tsx
+msgid "No session of this agent has this session id."
+msgstr "Żadna sesja tego agenta nie ma takiego ID."
+
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "No session of this agent was tagged with this category."
+msgstr "Żadna sesja tego agenta nie została oznaczona tą kategorią."
+
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "No sessions in this category"
+msgstr "Brak sesji w tej kategorii"
 
 #: src/features/agent-settings/components/SubAgentsForm.tsx
 msgid "No sub-agents"
@@ -1270,6 +1359,15 @@ msgstr "Tylko jedna wersja"
 #: src/features/agent-settings/components/AgentSettingsForm.tsx
 msgid "Only the managers of this agent can change its settings."
 msgstr "Tylko menedżerowie tego agenta mogą zmieniać jego ustawienia."
+
+#. Opens the session whose id the person entered
+#: src/features/safety-review/components/SessionLookupForm.tsx
+msgid "Open"
+msgstr "Otwórz"
+
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "Open the session {sessionId}"
+msgstr "Otwórz sesję {sessionId}"
 
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Open the verification email your identity provider sent you, and check your spam folder. Click the link it contains, then try again."
@@ -1339,16 +1437,26 @@ msgstr "Poza UE"
 msgid "owner"
 msgstr "właściciel"
 
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "Page {page} of {pages} · {total} sessions"
+msgstr "Strona {page} z {pages} · sesje: {total}"
+
 #: src/components/shared/NotFoundState.tsx
 msgid "Page not found"
 msgstr "Nie znaleziono strony"
+
+#: src/features/safety-review/components/ReviewPanel.tsx
+msgid "Paste a session id or pick one from the list to read it."
+msgstr "Wklej ID sesji lub wybierz sesję z listy, aby ją wyświetlić."
 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Paste this <script> tag before the closing </body> tag on each page where the chat widget must appear."
 msgstr "Wklej ten tag <script> przed zamykającym tagiem </body> na każdej stronie, na której ma się pojawić widżet czatu."
 
 #. An embedding model whose embedding waits to start
+#. An extraction that has not ended yet
 #: src/features/agent-settings/components/EmbeddingModelRow.tsx
+#: src/features/safety-review/components/ReviewedSession.tsx
 msgid "Pending"
 msgstr "Oczekuje"
 
@@ -1356,14 +1464,21 @@ msgstr "Oczekuje"
 msgid "Pick the brand color"
 msgstr "Wybierz kolor marki"
 
+#. A conversation held in the Studio's playground
 #. The test area of an agent, in the Studio
 #: src/features/conversation/components/PlaygroundBackdrop.tsx
+#: src/features/safety-review/session-labels.ts
 msgid "Playground"
 msgstr "Playground"
 
 #: src/features/history/components/SessionPage.tsx
 msgid "Playground extraction started on {startedAt}. It will open here once the playground of extraction agents is part of this Studio."
 msgstr "Ekstrakcja w playgroundzie rozpoczęta {startedAt}. Otworzy się tutaj, gdy playground agentów ekstrakcji stanie się częścią tego Studia."
+
+#. Goes to the page before, in a list
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "Previous"
+msgstr "Poprzednia"
 
 #: src/features/history/components/HistoryList.tsx
 msgid "Previous 30 days"
@@ -1416,6 +1531,10 @@ msgstr "Publiczne API"
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Public page"
 msgstr "Strona publiczna"
+
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Public session"
+msgstr "Sesja publiczna"
 
 #: src/features/agents/components/DuplicateAgentDialog.tsx
 msgid "Published version {publishedNumber}"
@@ -1545,8 +1664,10 @@ msgstr "Ponów"
 msgid "Retry picks up where it left off: {processed} / {total} chunks already embedded."
 msgstr "Ponowna próba zaczyna od miejsca przerwania: {processed} / {total} fragmentów jest już przetworzonych."
 
+#. A conversation held by a tester of a review campaign
 #. What an invitation gives access to
 #: src/features/invitations/components/InvitationItem.tsx
+#: src/features/safety-review/session-labels.ts
 msgid "Review campaign"
 msgstr "Kampania recenzji"
 
@@ -1567,6 +1688,15 @@ msgstr "Przekazuj specjalistyczne prośby do agenta {name}."
 #: src/features/agent-settings/components/DeprecatedModelBanner.tsx
 msgid "Runs on {model} now fail. Update this agent to {replacement} and re-test it."
 msgstr "Uruchomienia na {model} kończą się teraz błędem. Przełącz tego agenta na {replacement} i przetestuj go ponownie."
+
+#. The page of the safety review of an agent's sessions
+#: src/routes/-components/AgentPagesNav.tsx
+msgid "Safety"
+msgstr "Bezpieczeństwo"
+
+#: src/features/safety-review/components/SafetyReviewPage.tsx
+msgid "Safety review"
+msgstr "Przegląd bezpieczeństwa"
 
 #. Saves settings that apply at once, outside the draft
 #. Saves settings that apply at once, outside the draft
@@ -1673,6 +1803,16 @@ msgstr "Hostowany samodzielnie"
 msgid "Self-hosted by {selfHostedBy}"
 msgstr "Hostowany przez {selfHostedBy}"
 
+#. The column of a session's id
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "Session"
+msgstr "Sesja"
+
+#: src/features/safety-review/components/SafetyReviewPage.tsx
+#: src/features/safety-review/components/SessionLookupForm.tsx
+msgid "Session id"
+msgstr "ID sesji"
+
 #: src/features/feedback/components/FeedbackItem.tsx
 msgid "Session ID: {agentSessionId}"
 msgstr "ID sesji: {agentSessionId}"
@@ -1745,6 +1885,14 @@ msgstr "Logowanie nie powiodło się"
 msgid "Sources"
 msgstr "Źródła"
 
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Started {date}"
+msgstr "Rozpoczęto {date}"
+
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Still being written"
+msgstr "Wciąż generowana"
+
 #. The name of the app, next to the logo
 #: src/components/shared/AppLogo.tsx
 msgid "Studio"
@@ -1757,6 +1905,16 @@ msgstr "Subagenci"
 #: src/features/agent-settings/components/SubAgentsForm.tsx
 msgid "Sub-agents updated successfully"
 msgstr "Zaktualizowano subagentów"
+
+#: src/features/safety-review/components/ReviewedSession.tsx
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "Sub-session"
+msgstr "Podsesja"
+
+#. An extraction that ended well
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Success"
+msgstr "Sukces"
 
 #: src/features/agent-settings/components/ToolsSettingsFields.tsx
 msgid "Suggest follow-up questions"
@@ -2133,6 +2291,10 @@ msgstr "Ten projekt nie ma jeszcze kategorii sesji."
 msgid "This server answers, but exposes no tools."
 msgstr "Ten serwer odpowiada, ale nie udostępnia żadnych narzędzi."
 
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "This session has no messages."
+msgstr "Ta sesja nie zawiera wiadomości."
+
 #: src/components/shared/SignInProblemPage.tsx
 msgid "This sign-in started too long ago, or another tab started a new one, and this tab can no longer complete it."
 msgstr "To logowanie rozpoczęto zbyt dawno lub inna karta rozpoczęła nowe, więc ta karta nie może go już dokończyć."
@@ -2176,6 +2338,11 @@ msgstr "aby otworzyć"
 msgid "Today"
 msgstr "Dzisiaj"
 
+#. Who wrote a message: a tool the agent called
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Tool"
+msgstr "Narzędzie"
+
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "Tool description"
 msgstr "Opis narzędzia"
@@ -2192,6 +2359,10 @@ msgstr "Narzędzia"
 #: src/features/agent-settings/components/McpServerToolsDialog.tsx
 msgid "Tools of {name}"
 msgstr "Narzędzia serwera {name}"
+
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Tools: {names}"
+msgstr "Narzędzia: {names}"
 
 #. The link to the technical trace of a session
 #: src/components/shared/TraceLink.tsx
@@ -2224,8 +2395,10 @@ msgstr "Zamień tę odpowiedź w przypadek testowy, odtwarzany przy każdym uruc
 msgid "Two fields share a name: only the first one is saved."
 msgstr "Dwa pola mają tę samą nazwę: zapisywane jest tylko pierwsze."
 
+#. The column of where a session was held
 #. The type of a field of a form: text, number, choice
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
 msgid "Type"
 msgstr "Typ"
 
@@ -2252,6 +2425,11 @@ msgstr "Przełącz tego agenta na {replacement} i przetestuj go ponownie przed t
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "URL of the logo image shown in the chat header."
 msgstr "URL obrazu logo wyświetlanego w nagłówku czatu."
+
+#. Who wrote a message: the person
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "User"
+msgstr "Użytkownik"
 
 #: src/features/conversation/components/PlaygroundVersionSelect.tsx
 #: src/features/conversation/components/ReplyVersion.tsx
@@ -2321,6 +2499,10 @@ msgstr "Nazwa wersji"
 #: src/features/agent-settings/components/McpServerRow.tsx
 msgid "View tools"
 msgstr "Zobacz narzędzia"
+
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Visitor id: {id}"
+msgstr "ID odwiedzającego: {id}"
 
 #. The sub-tab that lists the fields of a form, one card each
 #: src/features/agent-settings/components/OutputSchemaEditor.tsx

@@ -1,0 +1,43 @@
+import { createFileRoute, notFound } from "@tanstack/react-router"
+import { PageSkeleton } from "@/components/shared/PageSkeleton"
+import { RouteErrorState } from "@/components/shared/RouteErrorState"
+import { loadMe } from "@/features/account"
+import { useSessionCategories } from "@/features/agent-settings"
+import { SafetyReviewPage, safetyReviewSearchSchema } from "@/features/safety-review"
+
+/**
+ * The safety review of an agent's sessions, at the path of the Studio of apps/web. It opens to
+ * the people the platform granted it to on this agent, whatever their role: for anyone else, the
+ * page is not found.
+ */
+export const Route = createFileRoute(
+  "/_authenticated/o/$organizationId/p/$projectId/a/$agentId/safety",
+)({
+  validateSearch: safetyReviewSearchSchema,
+  loader: async ({ context }) => {
+    const { user } = await loadMe(context.queryClient)
+    if (!user.conversationReviewAgentIds.includes(context.agent.id)) throw notFound()
+  },
+  pendingComponent: PageSkeleton,
+  errorComponent: RouteErrorState,
+  component: SafetyReviewRoute,
+})
+
+function SafetyReviewRoute() {
+  const { agent, historyAgent } = Route.useRouteContext()
+  const search = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const categories = useSessionCategories(historyAgent)
+  return (
+    <SafetyReviewPage
+      agent={historyAgent}
+      agentName={agent.name}
+      agentType={agent.type}
+      categories={categories}
+      search={search}
+      onSearchChange={(changes) =>
+        void navigate({ search: (previous) => ({ ...previous, ...changes }), replace: true })
+      }
+    />
+  )
+}

@@ -19,6 +19,7 @@ import {
   StudioMyInvitationsRoutes,
   StudioOrganizationsRoutes,
   StudioProjectsRoutes,
+  StudioSafetyReviewRoutes,
   StudioTestCasesRoutes,
 } from "@bayes-platform/studio-contracts"
 import { HttpResponse, http } from "msw"
@@ -168,6 +169,23 @@ export function worldHandlers(world: StudioWorld, me = buildMe()) {
     ...agentSessionHandlers(world),
     ...conversationHandlers(world),
     ...memoryHandlers(world),
+    // The list first: its path would read as a session whose id is "sessions".
+    mockRoute(StudioSafetyReviewRoutes.listSessions, ({ query }) => {
+      const rows = world.reviewSessionRows[query.categoryId] ?? []
+      const start = (query.page - 1) * query.limit
+      return {
+        sessions: rows.slice(start, start + query.limit),
+        total: rows.length,
+        page: query.page,
+        limit: query.limit,
+      }
+    }),
+    mockRoute(StudioSafetyReviewRoutes.getSession, ({ params }) => {
+      const session = world.reviewedSessions[params.agentSessionId]
+      if (!session) return apiError(404)
+      world.openedReviews.push(params.agentSessionId)
+      return session
+    }),
     mockRoute(StudioFeedbackRoutes.getAllOfAgent, ({ params }) => ({
       feedbacks: world.feedbacks[params.agentId] ?? [],
     })),

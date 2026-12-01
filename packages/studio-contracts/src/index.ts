@@ -36,6 +36,9 @@ export { StudioOrganizationsRoutes } from "./organizations/organizations.routes"
 // Projects
 export * from "./projects/projects.dto"
 export { StudioProjectsRoutes } from "./projects/projects.routes"
+// Safety review
+export * from "./safety-review/safety-review.dto"
+export { StudioSafetyReviewRoutes } from "./safety-review/safety-review.routes"
 // Test cases
 export * from "./test-cases/test-cases.dto"
 export { StudioTestCasesRoutes } from "./test-cases/test-cases.routes"

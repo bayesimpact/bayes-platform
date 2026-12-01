@@ -17,6 +17,8 @@ import type {
   ProjectAgentOutputDto,
   ProjectEmbeddingModelOutputDto,
   ResourceLibraryOutputDto,
+  ReviewedSessionOutputDto,
+  ReviewSessionRowOutputDto,
   SubAgentInputDto,
   TestCaseDatasetOutputDto,
   UpdateAgentSettingsInputDto,
@@ -65,6 +67,12 @@ export type StudioWorld = {
   startedConversations: CreateConversationInputDto[]
   /** The settings revision each reply asked here was sent with, oldest first. */
   replyRevisions: (number | undefined)[]
+  /** The sessions a safety reviewer can open, by session id, whoever had them. */
+  reviewedSessions: Record<string, ReviewedSessionOutputDto>
+  /** The rows of the safety review list, by category id (`uncategorized` for none). */
+  reviewSessionRows: Record<string, ReviewSessionRowOutputDto[]>
+  /** The sessions opened for a safety review here, oldest first: each is recorded. */
+  openedReviews: string[]
   /** The feedback people left on each agent's replies, by agent id. */
   feedbacks: Record<string, MessageFeedbackOutputDto[]>
   /** The conversation datasets of every project, which a reply saved as a test case joins. */
@@ -115,6 +123,9 @@ const noSession = () =>
     memories: {},
     testCaseDatasets: [],
     feedbacks: {},
+    reviewedSessions: {},
+    reviewSessionRows: {},
+    openedReviews: [],
     savedTestCases: [],
     settingsUpdates: [],
     agentModels: buildAgentModels(),
