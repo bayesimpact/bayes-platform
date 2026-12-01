@@ -1,4 +1,3 @@
-import { Badge } from "@bayes-platform/app-ui/components/badge"
 import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   Empty,
@@ -9,17 +8,7 @@ import {
 } from "@bayes-platform/app-ui/components/empty"
 import { Skeleton } from "@bayes-platform/app-ui/components/skeleton"
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@bayes-platform/app-ui/components/table"
-import { fullDateTimeOf } from "@bayes-platform/frontend-lib"
-import {
   type AgentParamsDto,
-  type ReviewSessionRowOutputDto,
   UNCATEGORIZED_REVIEW_CATEGORY,
 } from "@bayes-platform/studio-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
@@ -27,7 +16,7 @@ import { useQuery } from "@tanstack/react-query"
 import { ChevronLeftIcon, ChevronRightIcon, InboxIcon } from "lucide-react"
 import { ChoiceMenu } from "@/components/shared/ChoiceMenu"
 import { reviewSessionsQueryOptions } from "../api/queries"
-import { CHANNEL_LABELS, SESSION_TYPE_LABELS, shortIdOf } from "../session-labels"
+import { ReviewSessionsTable } from "./ReviewSessionsTable"
 
 export type ReviewSessionsByCategoryProps = {
   agent: AgentParamsDto
@@ -58,18 +47,13 @@ export function ReviewSessionsByCategory({
   onPageChange,
   onSelectSession,
 }: ReviewSessionsByCategoryProps) {
-  const { t, i18n } = useLingui()
+  const { t } = useLingui()
   // useQuery: a conditional query, sent once a category is picked, with its own loading and
   // failure in the tab.
   const sessions = useQuery({
     ...reviewSessionsQueryOptions(agent, categoryId ?? "", page),
     enabled: categoryId !== undefined,
   })
-  const typeOf = (row: ReviewSessionRowOutputDto) => {
-    if (row.kind === "public") return i18n._(CHANNEL_LABELS[row.channel ?? "embed"])
-    const type = i18n._(SESSION_TYPE_LABELS[row.conversationType ?? "live"])
-    return row.isSubSession ? `${type} · ${t`Sub-session`}` : type
-  }
   const select = (
     <ChoiceMenu
       label={t({ message: "Category", comment: "The category whose sessions the review lists" })}
@@ -136,49 +120,11 @@ export function ReviewSessionsByCategory({
   return (
     <div className="flex flex-col gap-4">
       {select}
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>
-              <Trans comment="The column of the day a session started">Date</Trans>
-            </TableHead>
-            <TableHead>
-              <Trans comment="The column of where a session was held">Type</Trans>
-            </TableHead>
-            <TableHead>
-              <Trans comment="The column of a session's id">Session</Trans>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {sessions.data.sessions.map((row) => {
-            const sessionId = row.sessionId
-            return (
-              <TableRow
-                key={row.sessionId}
-                data-state={selectedSessionId === row.sessionId ? "selected" : undefined}
-              >
-                <TableCell>{fullDateTimeOf(row.createdAt, i18n.locale)}</TableCell>
-                <TableCell>
-                  <Badge variant="outline">{typeOf(row)}</Badge>
-                </TableCell>
-                <TableCell>
-                  {/* The id opens the session: a button, which the keyboard reaches. */}
-                  <button
-                    type="button"
-                    aria-label={t`Open the session ${sessionId}`}
-                    aria-pressed={selectedSessionId === row.sessionId}
-                    className="rounded-sm font-mono text-xs underline-offset-4 hover:underline"
-                    onClick={() => onSelectSession(row.sessionId)}
-                  >
-                    {shortIdOf(row.sessionId)}
-                  </button>
-                </TableCell>
-              </TableRow>
-            )
-          })}
-        </TableBody>
-      </Table>
+      <ReviewSessionsTable
+        sessions={sessions.data.sessions}
+        selectedSessionId={selectedSessionId}
+        onSelectSession={onSelectSession}
+      />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm text-muted-foreground">
           <Trans>

@@ -3,7 +3,9 @@
 The Studio: where the owners and admins of a project set up its agents. This app is its rebuild
 on the stack of [ADR 0031](../../docs/adr/0031-frontend-stack-for-agent-built-apps.md), after the
 Desk and Evaluation. It holds the frame, the sign-in, the access, the history of an agent's
-playground sessions and the playground of a conversation agent for now. The Studio people use is still the one of `apps/web` (`apps/web/src/studio`), which
+playground sessions, the playground of a conversation agent, the agent's settings and versions,
+and the pages about an agent (analytics, feedback, members, safety review) for now. The Studio
+people use is still the one of `apps/web` (`apps/web/src/studio`), which
 this app replaces feature by feature. It follows the shared rules of
 [docs/frontend/conventions.md](../../docs/frontend/conventions.md), and
 [docs/frontend/shared-packages.md](../../docs/frontend/shared-packages.md) lists the packages it
@@ -79,12 +81,17 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
 - The playground of an extraction agent: its first page is a greeting (`AgentHomePage`), and a
   playground extraction opens on a page that only names it (`SessionPage` of
   `features/history`).
-- What else apps/web's playground adds to a conversation: the trace of a reply, "Save as test
-  case", the revision each reply ran with and the sub-sessions of a sub-agent. They go in the
-  slots of `ConversationView`, as the Desk's memory does.
-- Tables, forms and side panels: Evaluation has the compositions (`DataTable`, `SplitPage`,
-  `ConfirmDialog`...) in its `components/shared/`. A feature that needs one here writes it in
-  this app's `components/shared/`, starting from the reference Evaluation gives.
+- What apps/web's playground still adds to a conversation: the forms of a relay sub-agent's
+  sub-sessions and the navigator that jumps to a message. They go in the slots of
+  `ConversationView`, as the memory does.
+- The pages of a project (analytics, sources, MCP servers, connected apps, members, admin): they
+  stay in the Studio of apps/web. A link to one of them is left out here: the libraries and the
+  MCP servers of the settings, the page of a member.
+- A chart library and a calendar: the stack holds neither. The analytics draw their charts in
+  SVG (`DailyBarChart`) and pick a custom period in the browser's date fields. The fields of a
+  form move with buttons, where apps/web drags them.
+- The shadcn switch: `Switch` (`components/shared/`) is written by hand on Base UI's, until the
+  generated one is in `packages/app-ui`.
 
 ## Where things are
 
@@ -229,7 +236,7 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
     its field (`AgentNameField`, `PATCH` on the agent). An MCP server is turned on or off by its
     tick (`McpServersSettings`). The sub-agents (`SubAgentsForm`, `PUT .../sub-agents`) and the
     embedding (`EmbedForm`, `PATCH .../embed-config`) are saved by their own button
-    (`LiveSaveBar`), never by the autosave. The Embed tab builds its snippet, its public page
+    (`LiveSettingsSection`, after a confirmation), never by the autosave. The Embed tab builds its snippet, its public page
     and the API's base URL on `agentEmbedUrl` of the configuration (`VITE_AGENT_EMBED_URL`,
     the page's origin when unset).
   Still to come from apps/web's editor: the document tags' tree, and the custom headers and
@@ -250,6 +257,38 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   the actions, as in the Studio of apps/web: the API lists no finer permission on an agent,
   and checks each action's own. Anyone else reads the history. A draft that is restored or discarded closes the settings panel,
   whose form edits the draft from what it opened with.
+- The actions on an agent (`features/agents`): `AgentMoreActions`, the « ⋯ » menu of the top
+  bar, links to the app on the version in production and to Evaluation, and creates, duplicates
+  or deletes an agent, each in its dialog (`CreateAgentDialog`, `DuplicateAgentDialog`), for a
+  person who may. A new agent, or a copy, opens with its settings (`settings` in the URL).
+- What a playground conversation adds to the chat (`ConversationPage`, in the slots of
+  `ConversationView`): the version each reply ran with (`ReplyVersion`), the sub-agent that
+  wrote it (`SubAgentReply`), the reply saved as a test case of Evaluation
+  (`features/test-cases`, in three steps), what the agent remembers and proposes to remember
+  (`features/memory`, as in the Desk, on the `playground` routes), and, in the top bar, the
+  agent that answers, the link to the trace and the deletion (`SessionHeaderActions`).
+- The pages about an agent, beside its playground: `AgentPagesNav`
+  (`routes/-components/`) lists in the sidebar the ones the person may open, and
+  `AgentPageHeader` (`components/shared/`) heads each with the way back to the agent. Only the
+  playground wears its line (`PLAYGROUND_ROUTE_IDS` in the agent's `route.tsx`: a new playground
+  route joins that list). Each page is not found for a person who may not open it.
+  - `a/$agentId/analytics` (`features/analytics`): the conversations and the average number of
+    questions by day, the sessions left out for having no question, and the ranking of the
+    categories, for a conversation agent of a project with the `project-analytics` feature and a
+    person with `agent.analytics.read`. The period is in the URL, and the loader reads it from
+    today once (`periodOf`). `layoutChart` (`chart-layout.ts`) places every mark of a chart in
+    pixels, on the width `useElementWidth` measures.
+  - `a/$agentId/f` (`features/feedback`): the feedback on the replies of a conversation agent,
+    for its managers.
+  - `a/$agentId/members` (`features/agent-members`): the members and their roles, the roles
+    added and the members removed in bulk, the invitations by email and the pending ones, each
+    behind its own `agent.member.*` permission (`agentMemberAccessOf`). The search, the roles
+    kept and the page are in the URL.
+  - `a/$agentId/safety` (`features/safety-review`): a session opened by its id or among those
+    a category tagged, for the people granted the review of that agent (`GET me`).
+- Tables: `DataTable` and `TablePagination` (`components/shared/`), started from Evaluation's,
+  on TanStack Table. A column that sorts texts names its `sortingFn`: with under ten rows, the
+  table guesses one that puts every capital first.
 - The command center that switches agent (`AgentCommandCenterProvider` in `features/agents`,
   around every signed-in page): ⌘K, or Ctrl+K outside Apple systems, the button at the top of an
   agent's sidebar and the app's home open it. It lists every agent by project, with a search on
@@ -290,5 +329,6 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   `src/test/studio-urls.ts`.
 - The stories, in the `Studio/General` folder of Storybook (`src/stories/Studio.stories.tsx`),
   with the meta of `src/stories/studio-meta.tsx`. `src/stories/Studio.stories.spec.tsx` renders
-  every story in the tests. A feature adds its folder and its stories file beside them, as
+  every story in the tests. `Studio/Agent pages` (`AgentPages.stories.tsx`) opens each page
+  about an agent on `buildAgentPagesWorld`. A feature adds its folder and its stories file beside them, as
   `Studio/Agent settings` does (`src/stories/AgentSettings.stories.tsx`, one story per tab).

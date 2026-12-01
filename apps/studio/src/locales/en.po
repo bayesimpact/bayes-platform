@@ -701,7 +701,7 @@ msgid "Dataset"
 msgstr "Dataset"
 
 #. The column of the day a session started
-#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+#: src/features/safety-review/components/review-session-columns.tsx
 msgid "Date"
 msgstr "Date"
 
@@ -1648,7 +1648,7 @@ msgstr "Only the managers of this agent can change its settings."
 msgid "Open"
 msgstr "Open"
 
-#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+#: src/features/safety-review/components/ReviewSessionsTable.tsx
 msgid "Open the session {sessionId}"
 msgstr "Open the session {sessionId}"
 
@@ -2176,7 +2176,7 @@ msgid "Send each person their invitation link. They must sign in, or sign up, wi
 msgstr "Send each person their invitation link. They must sign in, or sign up, with the exact email address shown on their invitation, otherwise they will not see it."
 
 #. The column of a session's id
-#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+#: src/features/safety-review/components/review-session-columns.tsx
 msgid "Session"
 msgstr "Session"
 
@@ -2284,7 +2284,7 @@ msgid "Sub-agents updated successfully"
 msgstr "Sub-agents updated successfully"
 
 #: src/features/safety-review/components/ReviewedSession.tsx
-#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+#: src/features/safety-review/components/ReviewSessionsTable.tsx
 msgid "Sub-session"
 msgstr "Sub-session"
 
@@ -2815,7 +2815,7 @@ msgstr "Two fields share a name: only the first one is saved."
 #. The column of where a session was held
 #. The type of a field of a form: text, number, choice
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
-#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+#: src/features/safety-review/components/review-session-columns.tsx
 msgid "Type"
 msgstr "Type"
 
