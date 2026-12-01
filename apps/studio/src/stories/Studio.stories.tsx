@@ -5,6 +5,7 @@ import { userEvent, within } from "storybook/test"
 import { appUpdate } from "@/lib/app-update"
 import {
   buildExtractionSessionsWorld,
+  buildLongConversationWorld,
   buildManyAgentsWorld,
   buildNoAgentWorld,
   buildNoSessionWorld,
@@ -12,6 +13,7 @@ import {
   buildPendingInvitationsWorld,
   buildPromptVariablesWorld,
   buildSeveralProjectsWorld,
+  LONG_CONVERSATION_TITLE,
 } from "@/test/factories/studio-world.factory"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { studio } from "@/test/msw/story-api"
@@ -83,6 +85,21 @@ export const AgentAmongSeveral: Story = {
 /** A playground conversation, which the sidebar's history opens: its name and its date for now. */
 export const Session: Story = {
   parameters: studio({ url: (world) => sessionUrlOf(world, "Refund after a downgrade") }),
+}
+
+/**
+ * A conversation of several questions: the bar of its message box gets the navigator, which
+ * lists the person's messages, with a search, and scrolls to the one they pick.
+ */
+export const LongConversation: Story = {
+  parameters: studio({
+    world: buildLongConversationWorld,
+    url: (world) => sessionUrlOf(world, LONG_CONVERSATION_TITLE),
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "Jump to a message" }))
+  },
 }
 
 /**

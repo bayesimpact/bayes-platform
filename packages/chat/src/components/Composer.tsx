@@ -32,6 +32,11 @@ export type ComposerProps = {
   /** How many tasks of the replies the person ticked or unticked, which can leave alone too. */
   taskCount?: number
   /**
+   * What the conversation adds to the bar under the text, after the paperclip: a way around
+   * its messages, such as the navigator that jumps to one.
+   */
+  navigation?: ReactNode
+  /**
    * What the owner adds to the bar under the text, at its end, joined to the button that sends:
    * a setting of the next message, such as the version of the agent a playground runs. It is
    * one button, or nothing, so the two make one control.
@@ -62,6 +67,7 @@ export function Composer({
   isBusy,
   annotationCount = 0,
   taskCount = 0,
+  navigation,
   toolbar,
   decoration,
   onSend,
@@ -181,6 +187,7 @@ export function Composer({
           >
             <PaperclipIcon aria-hidden />
           </InputGroupButton>
+          {navigation}
           <span className="mr-auto text-xs font-normal text-muted-foreground">
             {isBusy ? <Trans>The agent is answering…</Trans> : null}
           </span>

@@ -1,5 +1,5 @@
 import { StudioConversationsRoutes } from "@bayes-platform/studio-contracts"
-import { screen, waitFor } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import {
@@ -88,6 +88,24 @@ describe("the playground of a conversation agent", () => {
     })
 
     expect(await screen.findByText(/Here is what I found about "And yearly\?"/)).toBeInTheDocument()
+  })
+
+  it("offers to jump to a message once the person sent two", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(sessionUrlOf(world, "Refund after a downgrade"))
+
+    await screen.findByText(/It depends on your plan/)
+    expect(screen.queryByRole("button", { name: "Jump to a message" })).not.toBeInTheDocument()
+    await writeMessage(screen.getByRole("textbox", { name: /^Message to/ }), "And yearly?", {
+      send: true,
+    })
+    await screen.findByText(/Here is what I found about "And yearly\?"/)
+
+    await userEvent.click(await screen.findByRole("button", { name: "Jump to a message" }))
+    const list = await screen.findByRole("listbox")
+    expect(within(list).getAllByRole("option")).toHaveLength(2)
+    expect(within(list).getByRole("option", { name: "And yearly?" })).toBeInTheDocument()
   })
 
   it("goes back to a new conversation from the sidebar", async () => {

@@ -151,6 +151,11 @@ msgstr "Image"
 msgid "Interactive card"
 msgstr "Carte interactive"
 
+#: ../../packages/chat/src/components/MessageNavigator.tsx
+#: ../../packages/chat/src/components/MessageNavigatorList.tsx
+msgid "Jump to a message"
+msgstr "Aller à un message"
+
 #: ../../packages/chat/src/components/McpAppPlaceholder.tsx
 msgid "Loading the interactive card…"
 msgstr "Chargement de la carte interactive…"
@@ -163,6 +168,10 @@ msgstr "Message à {agentName}"
 #: ../../packages/chat/src/field-text.ts
 msgid "No"
 msgstr "Non"
+
+#: ../../packages/chat/src/components/MessageNavigatorList.tsx
+msgid "No matching question"
+msgstr "Aucune question correspondante"
 
 #: ../../packages/chat/src/components/SourceItem.tsx
 msgid "No passage to show."
@@ -219,6 +228,10 @@ msgstr "Réessayer"
 #: ../../packages/chat/src/components/ConversationView.tsx
 msgid "Scroll to the latest message"
 msgstr "Aller au dernier message"
+
+#: ../../packages/chat/src/components/MessageNavigatorList.tsx
+msgid "Search questions…"
+msgstr "Rechercher une question…"
 
 #: ../../packages/chat/src/components/ToolSteps.tsx
 msgid "Searching the knowledge base"

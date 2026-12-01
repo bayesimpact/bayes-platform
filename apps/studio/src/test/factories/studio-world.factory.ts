@@ -294,6 +294,43 @@ export function buildStudioWorld(): StudioWorld {
   }
 }
 
+/** The questions of a long conversation, each with the reply it got. */
+const LONG_CONVERSATION_TURNS = [
+  ["What does the Pro plan cover?", "The **Pro** plan covers several teams and priority support."],
+  ["How much is it for ten people?", "Ten seats cost the price of one seat, ten times."],
+  ["Is there a discount for a yearly plan?", "Yes: a yearly plan takes two months off."],
+  ["Can we change plan during the year?", "You can, at any time. The change applies at once."],
+  ["How do I reach support?", "Write to the support team from the help menu."],
+] as const
+
+/** The title of the conversation `buildLongConversationWorld` adds. */
+export const LONG_CONVERSATION_TITLE = "Tour of the plans"
+
+/**
+ * The main case with one more conversation, of five questions and their replies: long enough for
+ * the navigator that jumps to a message.
+ */
+export function buildLongConversationWorld(): StudioWorld {
+  const world = buildStudioWorld()
+  const [agent] = world.agents
+  if (!agent) throw new Error("The main world has an agent")
+  const session = buildConversationSession({
+    title: LONG_CONVERSATION_TITLE,
+    createdAt: daysAgo(0) - 2000,
+  })
+  const messages = LONG_CONVERSATION_TURNS.flatMap(([question, reply], turn) => [
+    buildConversationMessage({
+      role: "user",
+      content: question,
+      createdAt: session.createdAt + turn * 2000,
+    }),
+    buildConversationMessage({ content: reply, createdAt: session.createdAt + turn * 2000 + 1000 }),
+  ])
+  world.conversationSessions[agent.id] = [session, ...(world.conversationSessions[agent.id] ?? [])]
+  world.messages[session.id] = messages
+  return world
+}
+
 /**
  * The owner of a project whose playground asks the variables of an agent: the draft of its one
  * agent declares two, one of them with a default, and its saved version declares none.

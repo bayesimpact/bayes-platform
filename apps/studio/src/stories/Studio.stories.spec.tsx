@@ -53,6 +53,10 @@ const PAGES = {
     Story: pageStories.Session,
     loaded: () => screen.findByText(/It depends on your plan/),
   },
+  LongConversation: {
+    Story: pageStories.LongConversation,
+    loaded: () => screen.findByText(/takes two months off/),
+  },
   VersionHistory: {
     Story: pageStories.VersionHistory,
     loaded: () => screen.findByText(/It depends on your plan/),

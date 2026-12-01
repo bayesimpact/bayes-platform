@@ -34,6 +34,7 @@ import { CitedPassageBadges } from "./CitedPassageBadges"
 import { Composer } from "./Composer"
 import { FormsButton } from "./FormsButton"
 import { FormsPanel } from "./FormsPanel"
+import { MessageNavigator } from "./MessageNavigator"
 import { QuoteReplyPopover } from "./QuoteReplyPopover"
 import { ResourcePanel } from "./ResourcePanel"
 
@@ -235,6 +236,7 @@ export function ConversationView({
               isBusy={isBusy}
               annotationCount={sending.annotations.length}
               taskCount={sending.taskChecks.pending.length}
+              navigation={<MessageNavigator messages={messages} />}
               toolbar={composerToolbar}
               decoration={composerDecoration}
               onSend={sending.send}

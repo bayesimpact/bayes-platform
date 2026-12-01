@@ -81,9 +81,9 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
 - CI: no job runs `npm run check -w @bayes-platform/studio`.
 - In the playground of an extraction agent: the trace of a row of a CSV run, which the API
   sends and no page shows yet.
-- What apps/web's playground still adds to a conversation: the navigator that jumps to a
-  message, the launcher of the help agent, and the preview of the reply in the dialog that
-  reports a problem. The first and the last belong to the shared chat (`packages/chat`).
+- What apps/web's playground still adds to a conversation: the launcher of the help agent, and
+  the preview of the reply in the dialog that reports a problem, which belongs to the shared
+  chat (`packages/chat`).
 - The pages of a project (analytics, sources, MCP servers, connected apps, members, admin): they
   stay in the Studio of apps/web. A link to one of them is left out here: the libraries and the
   MCP servers of the settings, the page of a member.
