@@ -4,8 +4,8 @@ import { hasOwnKey } from "@bayes-platform/frontend-lib"
 import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useId } from "react"
+import { ChoiceMenu } from "@/components/shared/ChoiceMenu"
 import { type ModelOptionFields, readModelOption, writeModelOption } from "@/lib/model-options"
-import { ChoiceMenu } from "./ChoiceMenu"
 
 export type ModelOptionsFieldsProps = {
   fields: ModelOptionFields

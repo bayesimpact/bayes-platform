@@ -3,6 +3,7 @@ import type { ConversationParamsDto } from "@bayes-platform/studio-contracts"
 import { useQuery } from "@tanstack/react-query"
 import { type ReactNode, useState } from "react"
 import { MemoryButton, MemoryPanel, MemoryProposals, savedMemoryIdsOf } from "@/features/memory"
+import { SaveAsTestCase } from "@/features/test-cases"
 import { versionStatusOf } from "@/lib/version-status"
 import { messageRevisionsQueryOptions } from "../api/queries"
 import { useConversationForms } from "../hooks/use-conversation-forms"
@@ -19,6 +20,8 @@ export type ConversationPageProps = {
   hasSourcesTool: boolean
   /** Shows the history of the agent's versions, on a revision when one is given. */
   onShowVersion?: (revision?: number) => void
+  /** What the person may do on the agent's project: it opens what a reply can be saved as. */
+  projectPermissions?: string[]
   /** The name of an agent of the project, by its id, for the replies a sub-agent wrote itself. */
   agentNameOf?: (agentId: string) => string | undefined
   /** What the page's owner shows at the end of the bar above the conversation. */
@@ -40,6 +43,7 @@ export function ConversationPage({
   agentName,
   hasSourcesTool,
   onShowVersion,
+  projectPermissions = [],
   agentNameOf,
   headerEnd,
   sidePanel,
@@ -101,19 +105,29 @@ export function ConversationPage({
             {memoryIds.length > 0 ? (
               <MemoryProposals agent={conversation} memoryIds={memoryIds} />
             ) : null}
-            {written === undefined ? null : written.agentId !== undefined &&
-              written.agentId !== conversation.agentId ? (
-              // A sub-agent that holds the conversation writes its replies itself: its name says
-              // so, since its revision is none of this agent's versions.
-              <SubAgentReply agentName={agentNameOf?.(written.agentId) ?? null} />
-            ) : (
-              <ReplyVersion
-                revision={written.revision}
-                status={versionStatusOf(version)}
-                version={version}
-                onShow={version && onShowVersion ? () => onShowVersion(written.revision) : null}
-              />
-            )}
+            <div className="flex items-center gap-2 empty:hidden">
+              {written === undefined ? null : written.agentId !== undefined &&
+                written.agentId !== conversation.agentId ? (
+                // A sub-agent that holds the conversation writes its replies itself: its name says
+                // so, since its revision is none of this agent's versions.
+                <SubAgentReply agentName={agentNameOf?.(written.agentId) ?? null} />
+              ) : (
+                <ReplyVersion
+                  revision={written.revision}
+                  status={versionStatusOf(version)}
+                  version={version}
+                  onShow={version && onShowVersion ? () => onShowVersion(written.revision) : null}
+                />
+              )}
+              {/* A reply that ended as it should can become a test case of the project. */}
+              {message.status === "completed" && message.failure === null ? (
+                <SaveAsTestCase
+                  project={conversation}
+                  projectPermissions={projectPermissions}
+                  source={{ agentMessageId: message.id, answer: message.content, feedback: null }}
+                />
+              ) : null}
+            </div>
           </>
         )
       }}

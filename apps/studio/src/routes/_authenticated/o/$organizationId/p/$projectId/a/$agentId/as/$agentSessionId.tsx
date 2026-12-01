@@ -62,6 +62,7 @@ function SessionRoute() {
       hasSourcesTool={hasSourcesTool(agent)}
       onShowVersion={versionHistory.show}
       agentNameOf={agentNameOf}
+      projectPermissions={agent.project.permissions}
       headerEnd={
         <>
           <SessionHeaderActions

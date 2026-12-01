@@ -33,3 +33,6 @@ export { StudioOrganizationsRoutes } from "./organizations/organizations.routes"
 // Projects
 export * from "./projects/projects.dto"
 export { StudioProjectsRoutes } from "./projects/projects.routes"
+// Test cases
+export * from "./test-cases/test-cases.dto"
+export { StudioTestCasesRoutes } from "./test-cases/test-cases.routes"

@@ -4,6 +4,7 @@ import type {
   ConversationMessageOutputDto,
   ConversationSessionOutputDto,
   CreateConversationInputDto,
+  CreateTestCaseInputDto,
   DocumentTagOutputDto,
   EmbedConfigOutputDto,
   ExtractionRunOutputDto,
@@ -16,6 +17,7 @@ import type {
   ProjectEmbeddingModelOutputDto,
   ResourceLibraryOutputDto,
   SubAgentInputDto,
+  TestCaseDatasetOutputDto,
   UpdateAgentSettingsInputDto,
 } from "@bayes-platform/studio-contracts"
 import {
@@ -62,6 +64,10 @@ export type StudioWorld = {
   startedConversations: CreateConversationInputDto[]
   /** The settings revision each reply asked here was sent with, oldest first. */
   replyRevisions: (number | undefined)[]
+  /** The conversation datasets of every project, which a reply saved as a test case joins. */
+  testCaseDatasets: TestCaseDatasetOutputDto[]
+  /** The test cases saved here, as the app sent them, oldest first. */
+  savedTestCases: CreateTestCaseInputDto[]
   /** What each agent remembers about the person in its playground, saved and proposed. */
   memories: Record<string, MemoryOutputDto[]>
   /** The agent that wrote a message, by message id, where a sub-agent wrote it itself. */
@@ -104,6 +110,8 @@ const noSession = () =>
     replyRevisions: [],
     messageAgents: {},
     memories: {},
+    testCaseDatasets: [],
+    savedTestCases: [],
     settingsUpdates: [],
     agentModels: buildAgentModels(),
     agentRenames: [],

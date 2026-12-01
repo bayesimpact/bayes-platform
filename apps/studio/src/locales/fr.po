@@ -11,6 +11,11 @@ msgstr ""
 msgid "\"{title}\" and its messages will be deleted. This cannot be undone."
 msgstr "« {title} » et ses messages seront supprimés. Cette action est définitive."
 
+#. placeholder {0}: judgement.target.name
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "{0} (new)"
+msgstr "{0} (nouveau)"
+
 #: src/features/agent-settings/components/InstructionsField.tsx
 msgid "{count, plural, one {# character} other {# characters}}"
 msgstr "{count, plural, one {# caractère} other {# caractères}}"
@@ -18,6 +23,10 @@ msgstr "{count, plural, one {# caractère} other {# caractères}}"
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
 msgstr "{count, plural, one {# invitation en attente} other {# invitations en attente}}"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "{count, plural, one {# record} other {# records}}"
+msgstr "{count, plural, one {# enregistrement} other {# enregistrements}}"
 
 #: src/features/agent-settings/components/McpServerToolsDialog.tsx
 msgid "{count, plural, one {# tool} other {# tools}}"
@@ -31,6 +40,14 @@ msgstr "{count} dimensions"
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "{current} / {max} characters"
 msgstr "{current} / {max} caractères"
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "{earlierTurnCount, plural, one {The user's last message as sent. A run does not replay the earlier turn.} other {The user's last message as sent. A run does not replay the # earlier turns.}}"
+msgstr "{earlierTurnCount, plural, one {Le dernier message de l'utilisateur, tel qu'envoyé. Une exécution ne rejoue pas l'échange précédent.} other {Le dernier message de l'utilisateur, tel qu'envoyé. Une exécution ne rejoue pas les # échanges précédents.}}"
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "{earlierTurnCount, plural, one {Written by an LLM from the earlier turn, so the question stands on its own when a run replays it.} other {Written by an LLM from the # earlier turns, so the question stands on its own when a run replays it.}}"
+msgstr "{earlierTurnCount, plural, one {Rédigée par un LLM à partir de l'échange précédent, pour que la question se suffise à elle-même quand une exécution la rejoue.} other {Rédigée par un LLM à partir des # échanges précédents, pour que la question se suffise à elle-même quand une exécution la rejoue.}}"
 
 #: src/features/agents/components/DuplicateAgentDialog.tsx
 msgid "{name} (copy)"
@@ -58,6 +75,10 @@ msgstr "<0>{place}</0> · {typeName}"
 #: src/features/agent-settings/components/LiveSettingNotice.tsx
 msgid "A change here applies at once <0>in production</0>."
 msgstr "Un changement ici s'applique immédiatement <0>en production</0>."
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "A dataset name needs at least {minLength} characters."
+msgstr "Le nom d'un dataset doit faire au moins {minLength} caractères."
 
 #: src/features/agent-settings/components/SchemaFieldsEditor.tsx
 msgid "A field with no name is not saved: give every field a name."
@@ -243,9 +264,21 @@ msgstr "Un compte attend votre adresse email, mais votre fournisseur d’identit
 msgid "An agent can perform specific tasks based on its type and configuration."
 msgstr "Un agent peut effectuer des tâches spécifiques en fonction de son type et de sa configuration."
 
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "An LLM turns it into the answer the agent should have given. Kept with the test case."
+msgstr "Un LLM en tire la réponse que l'agent aurait dû donner. Conservé avec le cas de test."
+
 #: src/features/agent-settings/components/SchemaJsonEditor.tsx
 msgid "An object with its properties: each one has a type, and may have a description, the values it accepts (enum), a range, or the type of its elements (items)."
 msgstr "Un objet avec ses propriétés : chacune a un type, et peut avoir une description, les valeurs acceptées (enum), une plage, ou le type de ses éléments (items)."
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Anonymize"
+msgstr "Anonymiser"
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Anonymized"
+msgstr "Anonymisée"
 
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "Answer from model knowledge only"
@@ -307,6 +340,13 @@ msgstr "Autorisation requise"
 msgid "Available conversation agents"
 msgstr "Agents conversationnels disponibles"
 
+#. Goes back to the step before, in a dialog
+#. Goes back to the step before, in a dialog
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Back"
+msgstr "Retour"
+
 #. Opens the platform's home, which lists the person's apps
 #: src/components/shared/AppLogo.tsx
 #: src/features/agents/components/NoStudioAccessPage.tsx
@@ -316,6 +356,11 @@ msgstr "Retour à l'accueil"
 #: src/components/shared/NotFoundState.tsx
 msgid "Back to the app"
 msgstr "Retour à l'accueil"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Bad answer"
+msgstr "Mauvaise réponse"
 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Banner text"
@@ -347,6 +392,7 @@ msgstr "Intégré"
 #: src/features/history/components/DeleteEntryDialog.tsx
 #: src/features/memory/components/MemoryPanel.tsx
 #: src/features/memory/components/MemoryRewordForm.tsx
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -365,6 +411,10 @@ msgstr "Les changements ici s'appliquent à l'agent en production dès l'enregis
 #: src/features/agent-versions/components/VersionCompare.tsx
 msgid "Changes in this version"
 msgstr "Changements de cette version"
+
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "Check what the dataset will hold. A run sends the input to the agent and grades its answer against the expected one."
+msgstr "Vérifiez ce que le dataset va contenir. Une exécution envoie l'entrée à l'agent et note sa réponse par rapport à la réponse attendue."
 
 #: src/components/shared/RouteErrorState.tsx
 msgid "Check your connection, then try again."
@@ -435,6 +485,10 @@ msgstr "Agents de conversation"
 msgid "Conversation categories"
 msgstr "Catégories de conversation"
 
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Conversation context"
+msgstr "Contexte de la conversation"
+
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Copy the base URL of the public API"
 msgstr "Copier l'URL de base de l'API publique"
@@ -479,6 +533,12 @@ msgstr "Ctrl"
 #: src/features/agents/components/AgentCommandCenter.tsx
 msgid "Current"
 msgstr "Actuel"
+
+#. The dataset a test case is saved to
+#. The dataset a test case is saved to
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Dataset"
+msgstr "Dataset"
 
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "Decline"
@@ -588,6 +648,18 @@ msgstr "Brouillon abandonné"
 msgid "Draft saved"
 msgstr "Brouillon enregistré"
 
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Drafted by an LLM from what you said is wrong. Each run is graded against it."
+msgstr "Rédigée par un LLM à partir de ce qui ne va pas. Chaque exécution est notée par rapport à elle."
+
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "Drafting the test case and the answer to aim for…"
+msgstr "Rédaction du cas de test et de la réponse à viser…"
+
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "Drafting the test case…"
+msgstr "Rédaction du cas de test…"
+
 #: src/features/agents/components/AgentMoreActions.tsx
 #: src/features/agents/components/DuplicateAgentDialog.tsx
 msgid "Duplicate"
@@ -674,6 +746,10 @@ msgstr "Saisir une valeur"
 msgid "Enter agent name"
 msgstr "Entrez le nom de l'agent"
 
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Enter dataset name"
+msgstr "Entrez le nom du dataset"
+
 #: src/features/agent-settings/components/InstructionsField.tsx
 msgid "Enter instructions for the agent to follow when responding to user input"
 msgstr "Entrez les instructions que l'agent doit suivre pour répondre aux entrées de l'utilisateur"
@@ -695,6 +771,14 @@ msgstr "Évaluation"
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Every route of the API starts with this URL. It contains the embed token of this agent."
 msgstr "Toutes les routes de l'API commencent par cette URL. Elle contient le token d'intégration de cet agent."
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Exact last message"
+msgstr "Dernier message exact"
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Expected answer"
+msgstr "Réponse attendue"
 
 #. A type of agent to create
 #: src/features/agents/components/CreateAgentDialog.tsx
@@ -782,6 +866,11 @@ msgstr "Général"
 msgid "Give a value to each variable that has no default."
 msgstr "Donnez une valeur à chaque variable sans valeur par défaut."
 
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Good answer"
+msgstr "Bonne réponse"
+
 #. The first message of an agent in a conversation
 #: src/features/agent-settings/components/GeneralSettingsFields.tsx
 #: src/features/agent-versions/version-diff.ts
@@ -810,6 +899,10 @@ msgstr "Élevé"
 msgid "Home"
 msgstr "Accueil"
 
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "How the input is built"
+msgstr "Comment l'entrée est construite"
+
 #: src/components/shared/SignInProblemPage.tsx
 msgid "If it keeps happening, contact your administrator with the message below."
 msgstr "Si cela se reproduit, contactez votre administrateur avec le message ci-dessous."
@@ -823,6 +916,11 @@ msgstr "En production"
 #: src/features/history/components/HistoryEntryLink.tsx
 msgid "In progress"
 msgstr "En cours"
+
+#. What a run of a dataset sends to the agent
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Input"
+msgstr "Entrée"
 
 #. The instructions of an agent
 #: src/features/agent-settings/components/AgentInstructionsSheet.tsx
@@ -839,6 +937,10 @@ msgstr "Les instructions sont requises"
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "Invitations"
 msgstr "Invitations"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Is this the answer the agent should give?"
+msgstr "Est-ce la réponse que l'agent devrait donner ?"
 
 #: src/features/agent-settings/components/SchemaJsonEditor.tsx
 msgid "JSON Schema"
@@ -1026,6 +1128,19 @@ msgstr "Nouvelle conversation"
 msgid "New conversation with {agentName}"
 msgstr "Nouvelle conversation avec {agentName}"
 
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "New dataset"
+msgstr "Nouveau dataset"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "New dataset name"
+msgstr "Nom du nouveau dataset"
+
+#. Goes to the next step of a dialog
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Next"
+msgstr "Suivant"
+
 #: src/features/agents/components/AgentCommandCenter.tsx
 msgid "No agent matches this search."
 msgstr "Aucun agent ne correspond à cette recherche."
@@ -1154,6 +1269,10 @@ msgstr "Message d'accueil facultatif envoyé par l'agent au début d'une nouvell
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Optional notice pinned above the conversation, on the public page and in the widget. Use it to state the context, such as a test version or the intended audience."
 msgstr "Message optionnel affiché en permanence au-dessus de la conversation, sur la page publique et dans le widget. Utilisez-le pour préciser le contexte, par exemple une version de test ou le public visé."
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Optional. Kept with the test case, so whoever reads the dataset knows why this answer is the reference."
+msgstr "Facultatif. Conservé avec le cas de test, pour que les lecteurs du dataset sachent pourquoi cette réponse sert de référence."
 
 #: src/features/agent-settings/components/SchemaRangeEditor.tsx
 msgid "Optional. Leave a bound empty to keep that side unbounded."
@@ -1387,6 +1506,7 @@ msgstr "Retiré le {date}"
 
 #: src/features/agent-settings/components/EmbeddingModelRow.tsx
 #: src/features/agent-settings/components/SaveStatus.tsx
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
 msgid "Retry"
 msgstr "Réessayer"
 
@@ -1427,9 +1547,18 @@ msgstr "Enregistrer"
 msgid "Save a version to make this agent available in the app, the embed and the public API."
 msgstr "Enregistrez une version pour rendre cet agent disponible dans l'application, l'embed et l'API publique."
 
+#: src/features/test-cases/components/SaveAsTestCase.tsx
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "Save as test case"
+msgstr "Enregistrer comme cas de test"
+
 #: src/features/agent-settings/components/ToolsSettingsFields.tsx
 msgid "Save automatically"
 msgstr "Enregistrer automatiquement"
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Save test case"
+msgstr "Enregistrer le cas de test"
 
 #: src/features/agent-versions/components/SaveVersionButton.tsx
 #: src/features/agent-versions/components/SaveVersionForm.tsx
@@ -1443,6 +1572,14 @@ msgstr "Enregistrer la version {revision} ?"
 #: src/features/agent-settings/components/SaveStatus.tsx
 msgid "Saving…"
 msgstr "Enregistrement…"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Say what is wrong with this answer."
+msgstr "Dites ce qui ne va pas dans cette réponse."
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Say what is wrong, and an LLM drafts the answer to aim for."
+msgstr "Dites ce qui ne va pas, et un LLM rédige la réponse à viser."
 
 #: src/features/agent-settings/components/ModelPicker.tsx
 msgid "Search a model"
@@ -1598,6 +1735,10 @@ msgstr "Changer d'agent"
 msgid "Switch agent, current agent: {agentName}"
 msgstr "Changer d'agent, agent actuel : {agentName}"
 
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Taken from the user's report. Edit it if it misses the point."
+msgstr "Repris du signalement de l'utilisateur. Modifiez-le s'il passe à côté."
+
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "Takes over"
 msgstr "Prend la main"
@@ -1613,6 +1754,10 @@ msgstr "Température"
 #: src/features/agent-settings/components/ModelSettingsFields.tsx
 msgid "Temperature must be between 0.0 and 2.0"
 msgstr "La température doit être comprise entre 0,0 et 2,0"
+
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "Test case saved to {name}"
+msgstr "Cas de test enregistré dans {name}"
 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Test version, for the pilot team only"
@@ -1668,6 +1813,14 @@ msgstr "L'agent oubliera tout ce qu'il a retenu à votre sujet."
 msgid "The agent will remember it."
 msgstr "L’agent s’en souviendra."
 
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "The agent's answer, kept as the reference each run is graded against."
+msgstr "La réponse de l'agent, conservée comme référence pour noter chaque exécution."
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "The answer becomes the reference the agent is graded against."
+msgstr "La réponse devient la référence à laquelle l'agent est comparé."
+
 #: src/components/shared/SignInProblemPage.tsx
 msgid "The app needs it to find your invitations. Contact your administrator."
 msgstr "L'application en a besoin pour trouver vos invitations. Contactez votre administrateur."
@@ -1720,6 +1873,10 @@ msgstr "Le brouillon n'a pas pu être abandonné. Réessayez."
 msgid "The embed settings of this agent could not load."
 msgstr "Les réglages d'intégration de cet agent n'ont pas pu être chargés."
 
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "The expected answer cannot be empty."
+msgstr "La réponse attendue ne peut pas être vide."
+
 #: src/features/history/components/DeleteEntryDialog.tsx
 msgid "The extraction could not be deleted. Try again."
 msgstr "L’extraction n’a pas pu être supprimée. Réessayez."
@@ -1752,6 +1909,14 @@ msgstr "Le message d'accueil contient {max} caractères au plus."
 msgid "The history could not load."
 msgstr "L'historique n'a pas pu se charger."
 
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "The input cannot be empty."
+msgstr "L'entrée ne peut pas être vide."
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "The input could not be anonymized. Try again."
+msgstr "L'entrée n'a pas pu être anonymisée. Réessayez."
+
 #: src/features/conversation/components/PromptVariablesFields.tsx
 msgid "The instructions of this version use variables. A field left blank takes its default."
 msgstr "Les instructions de cette version utilisent des variables. Un champ laissé vide prend sa valeur par défaut."
@@ -1759,6 +1924,10 @@ msgstr "Les instructions de cette version utilisent des variables. Un champ lais
 #: src/features/invitations/api/mutations.ts
 msgid "The invitation could not be answered. Try again."
 msgstr "L’invitation n’a pas pu recevoir de réponse. Réessayez."
+
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "The LLM did not answer. Try again, or go back and change your choices."
+msgstr "Le LLM n'a pas répondu. Réessayez, ou revenez en arrière pour modifier vos choix."
 
 #: src/features/memory/components/MemoryPanel.tsx
 msgid "The memory could not be cleared. Try again."
@@ -1787,6 +1956,10 @@ msgstr "La page ne fonctionne que lorsque l'intégration est activée. Ajoutez &
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "The project's documents the agent searches to answer."
 msgstr "Les documents du projet dans lesquels l'agent cherche pour répondre."
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "The question could not be drafted. Try again, or write it yourself."
+msgstr "La question n'a pas pu être rédigée. Réessayez, ou écrivez-la vous-même."
 
 #: src/features/agent-settings/components/McpServerToolsDialog.tsx
 msgid "The server answered with an error ({status})."
@@ -1837,6 +2010,14 @@ msgstr "Le Studio s'ouvre aux propriétaires et aux administrateurs d'un projet.
 msgid "The sub-agents of this agent could not load."
 msgstr "Les sous-agents de cet agent n'ont pas pu être chargés."
 
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "The test case could not be drafted"
+msgstr "Le cas de test n'a pas pu être rédigé"
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "The test case could not be saved. Try again."
+msgstr "Le cas de test n'a pas pu être enregistré. Réessayez."
+
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "The tool name and its description will be lost."
 msgstr "Le nom de l'outil et sa description seront perdus."
@@ -1876,6 +2057,10 @@ msgstr "Cet agent n'a qu'une seule version de paramètres, il n'y a donc rien à
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "This agent talks to the user directly until its part is done, then hands the conversation back."
 msgstr "Cet agent parle directement à l'usager jusqu'à la fin de sa partie, puis rend la conversation."
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "This answer replies to the first message, so that message holds the whole conversation."
+msgstr "Cette réponse répond au premier message, qui contient donc toute la conversation."
 
 #: src/features/agent-settings/components/AgentSettingsForm.tsx
 msgid "This change could not be saved"
@@ -1932,6 +2117,11 @@ msgstr "Cette variable n'a pas de valeur par défaut : donnez-lui une valeur."
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Title shown in the chat header. Defaults to {agentName} when left empty."
 msgstr "Titre affiché dans l'en-tête du chat. Correspond au nom {agentName} si laissé vide."
+
+#. Between the verdict on an answer and the dataset its test case goes to
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "to"
+msgstr "dans"
 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "To build your own chat interface, call the API directly instead of using the widget."
@@ -1990,6 +2180,10 @@ msgstr "Réessayez dans un instant. Si cette page revient, déconnectez-vous, pu
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Try again to sign in. If this page comes back, close the other tabs of the app."
 msgstr "Réessayez de vous connecter. Si cette page revient, fermez les autres onglets de l'application."
+
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "Turn this answer into a test case, replayed every time the dataset runs."
+msgstr "Transformez cette réponse en cas de test, rejoué à chaque exécution du dataset."
 
 #: src/features/agent-settings/components/SchemaFieldsEditor.tsx
 msgid "Two fields share a name: only the first one is saved."
@@ -2101,6 +2295,22 @@ msgstr "Éditeur visuel"
 #: src/features/memory/components/MemoryPanel.tsx
 msgid "Waiting for your answer"
 msgstr "En attente de votre réponse"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "What is good about this answer?"
+msgstr "Qu'est-ce qui est bien dans cette réponse ?"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "What is wrong with this answer?"
+msgstr "Qu'est-ce qui ne va pas dans cette réponse ?"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "What the agent got right and must keep doing"
+msgstr "Ce que l'agent a bien fait et doit continuer à faire"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "What the agent got wrong, left out, or should not have said"
+msgstr "Ce que l'agent a mal dit, a oublié ou n'aurait pas dû dire"
 
 #: src/features/memory/components/MemoryPanel.tsx
 msgid "What the agent remembers"

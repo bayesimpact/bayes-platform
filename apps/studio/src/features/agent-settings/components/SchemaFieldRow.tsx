@@ -7,6 +7,7 @@ import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { ArrowDownIcon, ArrowUpIcon, Trash2Icon } from "lucide-react"
 import { useId } from "react"
+import { ChoiceMenu } from "@/components/shared/ChoiceMenu"
 import { Switch } from "@/components/shared/Switch"
 import {
   fieldTypeOf,
@@ -16,7 +17,6 @@ import {
   withBound,
   withType,
 } from "../output-schema"
-import { ChoiceMenu } from "./ChoiceMenu"
 import { SchemaChoicesEditor } from "./SchemaChoicesEditor"
 import { SchemaRangeEditor } from "./SchemaRangeEditor"
 

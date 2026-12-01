@@ -14,11 +14,11 @@ import { Trans, useLingui } from "@lingui/react/macro"
 import { Trash2Icon } from "lucide-react"
 import { useId, useState } from "react"
 import { AgentTypeIcon } from "@/components/shared/AgentTypeIcon"
+import { ChoiceMenu } from "@/components/shared/ChoiceMenu"
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 import { Switch } from "@/components/shared/Switch"
 import { VERSION_BADGE_CLASSES } from "@/lib/version-status"
 import type { SubAgentCandidate } from "../sub-agents"
-import { ChoiceMenu } from "./ChoiceMenu"
 
 export type SubAgentCardProps = {
   subAgent: SubAgentInputDto

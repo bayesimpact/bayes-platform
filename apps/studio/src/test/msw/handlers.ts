@@ -18,6 +18,7 @@ import {
   StudioMyInvitationsRoutes,
   StudioOrganizationsRoutes,
   StudioProjectsRoutes,
+  StudioTestCasesRoutes,
 } from "@bayes-platform/studio-contracts"
 import { HttpResponse, http } from "msw"
 import { z } from "zod"
@@ -166,6 +167,7 @@ export function worldHandlers(world: StudioWorld, me = buildMe()) {
     ...agentSessionHandlers(world),
     ...conversationHandlers(world),
     ...memoryHandlers(world),
+    ...testCaseHandlers(world),
   ]
 }
 
@@ -334,6 +336,44 @@ function agentVersionHandlers(world: StudioWorld) {
       if (!archived || archived.isProduction) return apiError(404)
       world.agentVersions[params.agentId] = versions.filter((version) => version !== archived)
       return { success: true }
+    }),
+  ]
+}
+
+/** A reply saved as a test case: the project's datasets, the drafts of an LLM, the save. */
+function testCaseHandlers(world: StudioWorld) {
+  return [
+    mockRoute(StudioTestCasesRoutes.getDatasets, () => world.testCaseDatasets),
+    mockRoute(StudioTestCasesRoutes.draftInput, ({ payload }) => {
+      const inputMode = payload.inputMode ?? "conversation"
+      return {
+        inputMode,
+        input:
+          inputMode === "conversation"
+            ? "How is a refund counted after a downgrade to a smaller plan?"
+            : "And after a downgrade?",
+        lastUserMessage: "And after a downgrade?",
+        earlierTurnCount: 2,
+      }
+    }),
+    mockRoute(StudioTestCasesRoutes.draftExpectedOutput, ({ payload }) => ({
+      expectedOutput: `The refund is counted by day. (${payload.comment})`,
+    })),
+    mockRoute(StudioTestCasesRoutes.anonymize, ({ payload }) => ({
+      text: payload.text.replace("a smaller plan", "[plan]"),
+    })),
+    mockRoute(StudioTestCasesRoutes.createOne, ({ payload }) => {
+      world.savedTestCases.push(payload)
+      // A record of a new dataset creates the dataset with it.
+      const created = payload.newDatasetName
+        ? { id: crypto.randomUUID(), name: payload.newDatasetName, recordCount: 0 }
+        : null
+      if (created) world.testCaseDatasets.push(created)
+      const dataset =
+        created ?? world.testCaseDatasets.find((candidate) => candidate.id === payload.datasetId)
+      if (!dataset) return apiError(404)
+      dataset.recordCount += 1
+      return { datasetId: dataset.id, recordId: crypto.randomUUID() }
     }),
   ]
 }
