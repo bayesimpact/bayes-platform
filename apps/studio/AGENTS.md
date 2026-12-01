@@ -100,7 +100,8 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
 
 - The frame: the Desk's, without the sessions. `AppShell` (`components/shared/`) holds the
   sidebar: the current agent at the top, which opens the command center (`AgentSidebarHeader` in
-  `features/agents`), the person's menu at the bottom (`CurrentUserMenu` in `features/account`),
+  `features/agents`) and names the agent's project once the person has several, one with no
+  agent included, the person's menu at the bottom (`CurrentUserMenu` in `features/account`),
   with the envelope of their pending invitations beside it (`InvitationsButton` in
   `features/invitations`, on `GET me/invitations` every minute). An accepted invitation loads the
   workspace again. Once hidden, the sidebar peeks over the page, below the bar, while the pointer
@@ -314,9 +315,10 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   before the copy button (`renderReplyActions` of `ConversationView`), so out of the way as
   the chat's own actions are until the pointer is over the reply, what the agent remembers and proposes to remember
   (`features/memory`, as in the Desk, on the `playground` routes), and, in the top bar, the
-  agent that answers, the link to the trace and the deletion (`SessionHeaderActions`). While
-  the sidebar is closed and the bar names the agent, the deletion sits just after that name
-  (`HeaderTitleEnd` in `components/shared/`, a slot of `AppShell`). The
+  agent that answers, the link to the trace and the deletion (`SessionHeaderActions`). The
+  deletion shows only while the sidebar is closed, just after the agent's name the bar then
+  shows (`HeaderTitleEnd` in `components/shared/`, a slot of `AppShell`): the open sidebar
+  deletes a conversation from its entry of the history. The
   forms of the conversation hold those its relay sub-agents fill in, each in a sub-session
   (`useConversationForms`, `withSubSessionForms`, on `POST .../sub-sessions`), and the agent's
   own form first, from the first message: empty until the agent fills it, on the schema of

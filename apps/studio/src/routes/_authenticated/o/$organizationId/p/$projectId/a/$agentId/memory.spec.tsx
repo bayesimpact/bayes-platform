@@ -113,7 +113,7 @@ describe("the memory of an agent, in its playground", () => {
     server.use(...worldHandlers(world))
     renderApp(sessionUrlOf(world, CONVERSATION))
 
-    await screen.findByRole("button", { name: "Delete this conversation" })
+    await screen.findByRole("button", { name: /Settings/ })
     expect(screen.queryByRole("button", { name: /^Memory/ })).not.toBeInTheDocument()
   })
 })

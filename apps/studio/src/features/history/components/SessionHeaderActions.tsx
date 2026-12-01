@@ -24,9 +24,9 @@ export type SessionHeaderActionsProps = {
 /**
  * What the bar above an open playground conversation says and does about the conversation
  * itself, as the Studio of apps/web does: the sub-agent the person talks to while one holds the
- * conversation, the link to its trace for who may read traces, and its deletion. While the
- * sidebar is closed, the bar names the agent: the deletion then sits beside that name, at the
- * start of the bar, apart from the actions on the agent at its end.
+ * conversation, the link to its trace for who may read traces, and its deletion. The deletion
+ * shows while the sidebar is closed, beside the agent's name the bar then shows, at its start:
+ * the open sidebar deletes the conversation from its entry of the history.
  */
 export function SessionHeaderActions({
   agent,
@@ -43,17 +43,6 @@ export function SessionHeaderActions({
     : null
   const title = session?.title ?? t`New conversation`
   const isSidebarOpen = useIsSidebarOpen()
-  const deleteButton = (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon-sm"
-      aria-label={t`Delete this conversation`}
-      onClick={() => setIsConfirmingDelete(true)}
-    >
-      <Trash2Icon aria-hidden />
-    </Button>
-  )
 
   return (
     <>
@@ -64,7 +53,20 @@ export function SessionHeaderActions({
         </Badge>
       ) : null}
       <TraceLink traceUrl={canViewTraces ? session?.traceUrl : undefined} />
-      {isSidebarOpen ? deleteButton : <HeaderTitleEnd>{deleteButton}</HeaderTitleEnd>}
+      {/* The open sidebar deletes the conversation from its entry of the history. */}
+      {isSidebarOpen ? null : (
+        <HeaderTitleEnd>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t`Delete this conversation`}
+            onClick={() => setIsConfirmingDelete(true)}
+          >
+            <Trash2Icon aria-hidden />
+          </Button>
+        </HeaderTitleEnd>
+      )}
       <DeleteEntryDialog
         agent={agent}
         entry={{ kind: "conversation", id: agentSessionId }}

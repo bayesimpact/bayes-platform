@@ -10,16 +10,17 @@ export type AgentSidebarHeaderProps = {
 
 /**
  * The top of the sidebar: the current agent. With several agents, it opens the command center
- * that switches agent; with one, it simply shows.
+ * that switches agent; with one, it simply shows. With several projects, it names the agent's.
  */
 export function AgentSidebarHeader({ currentAgent }: AgentSidebarHeaderProps) {
-  const { groups } = useStudioWorkspace()
+  const { projects } = useStudioWorkspace()
   const openCommandCenter = useOpenAgentCommandCenter()
   if (openCommandCenter) {
     return (
       <AgentSwitcher
         currentAgent={currentAgent}
-        showProject={groups.length > 1}
+        // A project with no agent counts: the person has another place an agent could be in.
+        showProject={projects.length > 1}
         onOpen={openCommandCenter}
       />
     )

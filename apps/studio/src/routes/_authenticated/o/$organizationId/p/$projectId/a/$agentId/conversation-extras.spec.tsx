@@ -34,6 +34,8 @@ describe("the bar above an open playground conversation", () => {
     server.use(...worldHandlers(world))
     const { router } = renderApp(sessionUrlOf(world, CONVERSATION))
 
+    // The bar deletes the conversation once the sidebar, which also does, is hidden.
+    await userEvent.click(await screen.findByRole("button", { name: "Hide the sidebar" }))
     await userEvent.click(await screen.findByRole("button", { name: "Delete this conversation" }))
     const confirmation = await screen.findByRole("alertdialog", {
       name: "Delete this conversation?",
@@ -50,7 +52,7 @@ describe("the bar above an open playground conversation", () => {
     ).toBe(false)
   })
 
-  it("puts the deletion beside the agent's name once the sidebar is hidden and the bar names it", async () => {
+  it("shows the deletion beside the agent's name, and only once the sidebar is hidden", async () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
     renderApp(sessionUrlOf(world, CONVERSATION))
@@ -60,12 +62,15 @@ describe("the bar above an open playground conversation", () => {
         .getByRole("button", { name: "Delete this conversation" })
         .closest('[data-slot="header-title-end"]') !== null
 
-    // The open sidebar names the agent: the deletion is with the other actions, at the bar's end.
-    await screen.findByRole("button", { name: "Delete this conversation" })
-    expect(isBesideTheName()).toBe(false)
+    // The open sidebar deletes the conversation from its history: the bar does not.
+    await screen.findByRole("button", { name: /Settings/ })
+    expect(
+      screen.queryByRole("button", { name: "Delete this conversation" }),
+    ).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Hide the sidebar" }))
 
-    await waitFor(() => expect(isBesideTheName()).toBe(true))
+    await screen.findByRole("button", { name: "Delete this conversation" })
+    expect(isBesideTheName()).toBe(true)
     const bar = required(
       screen.getByRole("button", { name: "Delete this conversation" }).closest("header"),
       "the top bar",
@@ -83,7 +88,7 @@ describe("the bar above an open playground conversation", () => {
     sessionOf(world, CONVERSATION).traceUrl = "https://traces.example.org/sessions/1"
     server.use(...worldHandlers(world, buildMe({ globalPermissions: [TRACE_READ_PERMISSION] })))
     renderApp(sessionUrlOf(world, CONVERSATION))
-    await screen.findByRole("button", { name: "Delete this conversation" })
+    await screen.findByRole("button", { name: /Settings/ })
     await waitFor(() => expect(sessionOf(world, CONVERSATION).traceUrl).toBeDefined())
 
     expect(screen.queryByRole("link", { name: /^Trace/ })).not.toBeInTheDocument()

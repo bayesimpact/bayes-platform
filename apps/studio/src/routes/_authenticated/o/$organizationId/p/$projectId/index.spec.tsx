@@ -7,6 +7,7 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { buildMyProject } from "@/test/factories/projects.factory"
 import {
+  buildAgentSettingsWorld,
   buildEmptyProjectWorld,
   buildNoAgentWorld,
   buildSeveralProjectsWorld,
@@ -79,12 +80,13 @@ describe("the page of a project with no agent", () => {
     server.use(...worldHandlers(world))
     const { router } = renderApp(agentUrlOf(world))
 
-    // One agent and one project with no agent are two places to go: the switcher shows.
-    await userEvent.click(
-      await screen.findByRole("button", {
-        name: "Switch agent, current agent: Helpful Assistant",
-      }),
-    )
+    // One agent and one project with no agent are two places to go: the switcher shows, and
+    // names the project of the agent, since the person has another.
+    const switcher = await screen.findByRole("button", {
+      name: "Switch agent, current agent: Helpful Assistant",
+    })
+    expect(within(switcher).getByText("Pricing")).toBeInTheDocument()
+    await userEvent.click(switcher)
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
     expect(sectionsOf(dialog)).toEqual(["Pricing · Conversation agents", "Projects with no agent"])
     await userEvent.click(within(dialog).getByRole("option", { name: /Onboarding/ }))
@@ -94,6 +96,18 @@ describe("the page of a project with no agent", () => {
     )
     expect(await screen.findByText("Onboarding has no agent yet")).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+  })
+
+  it("leaves the project unnamed in the switcher of a person with a single project", async () => {
+    const world = buildAgentSettingsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    const switcher = await screen.findByRole("button", { name: /^Switch agent, current agent:/ })
+    expect(world.projects).toHaveLength(1)
+    expect(
+      within(switcher).queryByText(required(world.projects[0], "the project").name),
+    ).not.toBeInTheDocument()
   })
 
   it("leads back to an agent through the command center, where a search finds the project", async () => {
