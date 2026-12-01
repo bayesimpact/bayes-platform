@@ -16,6 +16,7 @@ import { Route as AuthenticatedOOrganizationIdIndexRouteImport } from './routes/
 import { Route as AuthenticatedOOrganizationIdPProjectIdIndexRouteImport } from './routes/_authenticated/o/$organizationId/p/$projectId/index'
 import { Route as AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRouteImport } from './routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/route'
 import { Route as AuthenticatedOOrganizationIdPProjectIdAAgentIdIndexRouteImport } from './routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/index'
+import { Route as AuthenticatedOOrganizationIdPProjectIdAAgentIdFRouteImport } from './routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/f'
 import { Route as AuthenticatedOOrganizationIdPProjectIdAAgentIdAsAgentSessionIdRouteImport } from './routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
@@ -57,6 +58,13 @@ const AuthenticatedOOrganizationIdPProjectIdAAgentIdIndexRoute =
     getParentRoute: () =>
       AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRoute,
   } as any)
+const AuthenticatedOOrganizationIdPProjectIdAAgentIdFRoute =
+  AuthenticatedOOrganizationIdPProjectIdAAgentIdFRouteImport.update({
+    id: '/f',
+    path: '/f',
+    getParentRoute: () =>
+      AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRoute,
+  } as any)
 const AuthenticatedOOrganizationIdPProjectIdAAgentIdAsAgentSessionIdRoute =
   AuthenticatedOOrganizationIdPProjectIdAAgentIdAsAgentSessionIdRouteImport.update(
     {
@@ -73,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/o/$organizationId/': typeof AuthenticatedOOrganizationIdIndexRoute
   '/o/$organizationId/p/$projectId/': typeof AuthenticatedOOrganizationIdPProjectIdIndexRoute
   '/o/$organizationId/p/$projectId/a/$agentId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRouteWithChildren
+  '/o/$organizationId/p/$projectId/a/$agentId/f': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdFRoute
   '/o/$organizationId/p/$projectId/a/$agentId/': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdIndexRoute
   '/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdAsAgentSessionIdRoute
 }
@@ -81,6 +90,7 @@ export interface FileRoutesByTo {
   '/': typeof AuthenticatedIndexRoute
   '/o/$organizationId': typeof AuthenticatedOOrganizationIdIndexRoute
   '/o/$organizationId/p/$projectId': typeof AuthenticatedOOrganizationIdPProjectIdIndexRoute
+  '/o/$organizationId/p/$projectId/a/$agentId/f': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdFRoute
   '/o/$organizationId/p/$projectId/a/$agentId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdIndexRoute
   '/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdAsAgentSessionIdRoute
 }
@@ -92,6 +102,7 @@ export interface FileRoutesById {
   '/_authenticated/o/$organizationId/': typeof AuthenticatedOOrganizationIdIndexRoute
   '/_authenticated/o/$organizationId/p/$projectId/': typeof AuthenticatedOOrganizationIdPProjectIdIndexRoute
   '/_authenticated/o/$organizationId/p/$projectId/a/$agentId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRouteWithChildren
+  '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/f': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdFRoute
   '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdIndexRoute
   '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdAsAgentSessionIdRoute
 }
@@ -103,6 +114,7 @@ export interface FileRouteTypes {
     | '/o/$organizationId/'
     | '/o/$organizationId/p/$projectId/'
     | '/o/$organizationId/p/$projectId/a/$agentId'
+    | '/o/$organizationId/p/$projectId/a/$agentId/f'
     | '/o/$organizationId/p/$projectId/a/$agentId/'
     | '/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId'
   fileRoutesByTo: FileRoutesByTo
@@ -111,6 +123,7 @@ export interface FileRouteTypes {
     | '/'
     | '/o/$organizationId'
     | '/o/$organizationId/p/$projectId'
+    | '/o/$organizationId/p/$projectId/a/$agentId/f'
     | '/o/$organizationId/p/$projectId/a/$agentId'
     | '/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId'
   id:
@@ -121,6 +134,7 @@ export interface FileRouteTypes {
     | '/_authenticated/o/$organizationId/'
     | '/_authenticated/o/$organizationId/p/$projectId/'
     | '/_authenticated/o/$organizationId/p/$projectId/a/$agentId'
+    | '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/f'
     | '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/'
     | '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId'
   fileRoutesById: FileRoutesById
@@ -181,6 +195,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdIndexRouteImport
       parentRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRoute
     }
+    '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/f': {
+      id: '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/f'
+      path: '/f'
+      fullPath: '/o/$organizationId/p/$projectId/a/$agentId/f'
+      preLoaderRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdFRouteImport
+      parentRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRoute
+    }
     '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId': {
       id: '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId'
       path: '/as/$agentSessionId'
@@ -192,12 +213,15 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRouteChildren {
+  AuthenticatedOOrganizationIdPProjectIdAAgentIdFRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdFRoute
   AuthenticatedOOrganizationIdPProjectIdAAgentIdIndexRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdIndexRoute
   AuthenticatedOOrganizationIdPProjectIdAAgentIdAsAgentSessionIdRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdAsAgentSessionIdRoute
 }
 
 const AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRouteChildren: AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRouteChildren =
   {
+    AuthenticatedOOrganizationIdPProjectIdAAgentIdFRoute:
+      AuthenticatedOOrganizationIdPProjectIdAAgentIdFRoute,
     AuthenticatedOOrganizationIdPProjectIdAAgentIdIndexRoute:
       AuthenticatedOOrganizationIdPProjectIdAAgentIdIndexRoute,
     AuthenticatedOOrganizationIdPProjectIdAAgentIdAsAgentSessionIdRoute:

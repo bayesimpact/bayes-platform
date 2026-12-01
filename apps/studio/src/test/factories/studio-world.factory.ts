@@ -11,6 +11,7 @@ import type {
   InvitationOutputDto,
   McpServerOutputDto,
   MemoryOutputDto,
+  MessageFeedbackOutputDto,
   MyOrganizationOutputDto,
   MyProjectOutputDto,
   ProjectAgentOutputDto,
@@ -64,6 +65,8 @@ export type StudioWorld = {
   startedConversations: CreateConversationInputDto[]
   /** The settings revision each reply asked here was sent with, oldest first. */
   replyRevisions: (number | undefined)[]
+  /** The feedback people left on each agent's replies, by agent id. */
+  feedbacks: Record<string, MessageFeedbackOutputDto[]>
   /** The conversation datasets of every project, which a reply saved as a test case joins. */
   testCaseDatasets: TestCaseDatasetOutputDto[]
   /** The test cases saved here, as the app sent them, oldest first. */
@@ -111,6 +114,7 @@ const noSession = () =>
     messageAgents: {},
     memories: {},
     testCaseDatasets: [],
+    feedbacks: {},
     savedTestCases: [],
     settingsUpdates: [],
     agentModels: buildAgentModels(),

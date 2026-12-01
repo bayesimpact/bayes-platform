@@ -1,4 +1,4 @@
-import { createFileRoute, notFound, Outlet } from "@tanstack/react-router"
+import { createFileRoute, notFound, Outlet, useMatches } from "@tanstack/react-router"
 import { AgentName } from "@/components/shared/AgentName"
 import { AppShell } from "@/components/shared/AppShell"
 import { AppShellSkeleton } from "@/components/shared/AppShellSkeleton"
@@ -18,6 +18,7 @@ import {
 import { PlaygroundBackdrop } from "@/features/conversation"
 import { AgentHistorySection, NewSessionLink, prefetchAgentHistory } from "@/features/history"
 import { uuidParams } from "@/lib/not-found"
+import { AgentPagesNav } from "@/routes/-components/AgentPagesNav"
 import { AppSidebarFooter } from "@/routes/-components/AppSidebarFooter"
 
 /**
@@ -44,15 +45,26 @@ export const Route = createFileRoute("/_authenticated/o/$organizationId/p/$proje
   component: AgentLayout,
 })
 
+/** The routes of an agent that are its playground, which the page frames as such. */
+const PLAYGROUND_ROUTE_IDS: readonly string[] = [
+  "/_authenticated/o/$organizationId/p/$projectId/a/$agentId/",
+  "/_authenticated/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId",
+]
+
 function AgentLayout() {
   const { agent, historyAgent } = Route.useRouteContext()
   const { settings: isSettingsAsked } = Route.useSearch()
+  // The agent's first page and its sessions are its playground.
+  const isPlayground = useMatches({
+    select: (matches) => matches.some((match) => PLAYGROUND_ROUTE_IDS.includes(match.routeId)),
+  })
   return (
     <AppShell
       header={<AgentSidebarHeader currentAgent={agent} />}
       sidebar={
         <>
           <NewSessionLink agent={historyAgent} />
+          <AgentPagesNav agent={agent} />
           <AgentHistorySection agent={historyAgent} />
         </>
       }
@@ -72,13 +84,23 @@ function AgentLayout() {
           agentName={agent.name}
           canManage={canUpdateAgent(agent)}
         >
-          <PlaygroundBackdrop agent={historyAgent}>
-            {/* Above every page of the agent, under the playground's tag: it cannot be dismissed. */}
-            <div className="px-6 pt-10 empty:hidden">
-              <DeprecatedModelBanner agent={historyAgent} />
+          {/* The playground wears its frame; a page about the agent, such as its feedback, does not. */}
+          {isPlayground ? (
+            <PlaygroundBackdrop agent={historyAgent}>
+              {/* Above the playground, under its tag: it cannot be dismissed. */}
+              <div className="px-6 pt-10 empty:hidden">
+                <DeprecatedModelBanner agent={historyAgent} />
+              </div>
+              <Outlet />
+            </PlaygroundBackdrop>
+          ) : (
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+              <div className="px-4 pt-4 empty:hidden md:px-8">
+                <DeprecatedModelBanner agent={historyAgent} />
+              </div>
+              <Outlet />
             </div>
-            <Outlet />
-          </PlaygroundBackdrop>
+          )}
         </VersionHistoryProvider>
       </AgentSettingsPanelProvider>
     </AppShell>

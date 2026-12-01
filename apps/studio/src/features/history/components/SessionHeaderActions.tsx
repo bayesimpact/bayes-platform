@@ -1,10 +1,10 @@
 import { Badge } from "@bayes-platform/app-ui/components/badge"
 import { Button } from "@bayes-platform/app-ui/components/button"
-import { ExternalLink } from "@bayes-platform/app-ui/compositions/ExternalLink"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useNavigate } from "@tanstack/react-router"
 import { BotIcon, Trash2Icon } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useState } from "react"
+import { TraceLink } from "@/components/shared/TraceLink"
 import { agentParamsOf } from "@/lib/agent-params"
 import type { HistoryAgent } from "../history-entries"
 import { useConversationSession } from "../hooks/use-conversation-session"
@@ -34,21 +34,6 @@ export function SessionHeaderActions({
   const navigate = useNavigate()
   const session = useConversationSession(agent, agentSessionId)
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
-  const [isTraceShown, setIsTraceShown] = useState(false)
-  const traceUrl = canViewTraces ? session?.traceUrl : undefined
-  const hasTrace = traceUrl !== undefined
-
-  // The Control key shows and hides the link to the trace: a key of the window, which an effect
-  // subscribes to.
-  useEffect(() => {
-    if (!hasTrace) return
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Control") setIsTraceShown((wasShown) => !wasShown)
-    }
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [hasTrace])
-
   const activeAgentName = session?.activeAgentId
     ? (agentNameOf(session.activeAgentId) ?? t`Missing agent`)
     : null
@@ -62,11 +47,7 @@ export function SessionHeaderActions({
           <Trans>Talking to {activeAgentName}</Trans>
         </Badge>
       ) : null}
-      {traceUrl && isTraceShown ? (
-        <ExternalLink href={traceUrl} className="inline-flex items-center gap-1 text-sm">
-          <Trans comment="The link to the technical trace of a session">Trace</Trans>
-        </ExternalLink>
-      ) : null}
+      <TraceLink traceUrl={canViewTraces ? session?.traceUrl : undefined} />
       <Button
         type="button"
         variant="ghost"

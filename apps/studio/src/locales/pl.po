@@ -186,8 +186,10 @@ msgstr "Tryb zaawansowany"
 msgid "After an answer, the agent can suggest short questions that the user can click to continue the conversation."
 msgstr "Po odpowiedzi agent może zaproponować krótkie pytania, które użytkownik może kliknąć, aby kontynuować rozmowę."
 
+#. The group of links to the pages about an agent, in the sidebar
 #. What an invitation gives access to
 #: src/features/invitations/components/InvitationItem.tsx
+#: src/routes/-components/AgentPagesNav.tsx
 msgid "Agent"
 msgstr "Agent"
 
@@ -472,6 +474,8 @@ msgid "Contact your administrator."
 msgstr "Skontaktuj się z administratorem."
 
 #. A type of agent to create
+#. The type of an agent that holds conversations
+#: src/components/shared/AgentPageHeader.tsx
 #: src/features/agents/components/CreateAgentDialog.tsx
 msgid "Conversation"
 msgstr "Rozmowa"
@@ -781,6 +785,8 @@ msgid "Expected answer"
 msgstr "Oczekiwana odpowiedź"
 
 #. A type of agent to create
+#. The type of an agent that extracts data from documents
+#: src/components/shared/AgentPageHeader.tsx
 #: src/features/agents/components/CreateAgentDialog.tsx
 msgid "Extraction"
 msgstr "Ekstrakcja"
@@ -815,6 +821,13 @@ msgstr "Nie udało się zaktualizować konfiguracji osadzania"
 #: src/features/agent-settings/components/SubAgentsForm.tsx
 msgid "Failed to update sub-agents"
 msgstr "Nie udało się zaktualizować subagentów"
+
+#. The page of the feedback on an agent's replies
+#. The page of the feedback on an agent's replies
+#: src/features/feedback/components/FeedbackPage.tsx
+#: src/routes/-components/AgentPagesNav.tsx
+msgid "Feedback"
+msgstr "Opinie"
 
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Field name"
@@ -866,6 +879,8 @@ msgstr "Ogólne"
 msgid "Give a value to each variable that has no default."
 msgstr "Podaj wartość każdej zmiennej bez wartości domyślnej."
 
+#. A feedback that says a reply was good
+#: src/features/feedback/components/FeedbackItem.tsx
 #: src/features/test-cases/components/TestCaseJudgeStep.tsx
 #: src/features/test-cases/components/TestCaseReviewStep.tsx
 msgid "Good answer"
@@ -1046,6 +1061,10 @@ msgstr "Pamięć"
 msgid "Memory ({count})"
 msgstr "Pamięć ({count})"
 
+#: src/features/feedback/components/FeedbackItem.tsx
+msgid "Message ID: {agentMessageId}"
+msgstr "ID wiadomości: {agentMessageId}"
+
 #. A thinking level of a model
 #: src/features/agent-settings/components/ModelOptionsFields.tsx
 msgid "Minimal"
@@ -1148,6 +1167,14 @@ msgstr "Żaden agent nie pasuje do tego wyszukiwania."
 #: src/features/agent-versions/components/VersionChanges.tsx
 msgid "No differences"
 msgstr "Brak różnic"
+
+#: src/features/feedback/components/FeedbackPage.tsx
+msgid "No feedback on the agent's messages."
+msgstr "Brak opinii o wiadomościach agenta."
+
+#: src/features/feedback/components/FeedbackPage.tsx
+msgid "No feedback yet"
+msgstr "Brak opinii"
 
 #: src/features/agent-settings/components/SchemaFieldsEditor.tsx
 msgid "No fields yet. Add a field to get started."
@@ -1476,6 +1503,10 @@ msgstr "Usuń opcję {value}"
 msgid "Remove field"
 msgstr "Usuń pole"
 
+#: src/features/feedback/components/FeedbackItem.tsx
+msgid "Reported problem"
+msgstr "Zgłoszony problem"
+
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Required"
 msgstr "Wymagane"
@@ -1641,6 +1672,10 @@ msgstr "Hostowany samodzielnie"
 #: src/features/agent-settings/components/ModelTagBadge.tsx
 msgid "Self-hosted by {selfHostedBy}"
 msgstr "Hostowany przez {selfHostedBy}"
+
+#: src/features/feedback/components/FeedbackItem.tsx
+msgid "Session ID: {agentSessionId}"
+msgstr "ID sesji: {agentSessionId}"
 
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Set field name"
@@ -2159,7 +2194,7 @@ msgid "Tools of {name}"
 msgstr "Narzędzia serwera {name}"
 
 #. The link to the technical trace of a session
-#: src/features/history/components/SessionHeaderActions.tsx
+#: src/components/shared/TraceLink.tsx
 msgid "Trace"
 msgstr "Ślad"
 

@@ -14,6 +14,7 @@ import {
   StudioAgentsRoutes,
   StudioConversationsRoutes,
   StudioDocumentsRoutes,
+  StudioFeedbackRoutes,
   StudioMemoriesRoutes,
   StudioMyInvitationsRoutes,
   StudioOrganizationsRoutes,
@@ -167,6 +168,9 @@ export function worldHandlers(world: StudioWorld, me = buildMe()) {
     ...agentSessionHandlers(world),
     ...conversationHandlers(world),
     ...memoryHandlers(world),
+    mockRoute(StudioFeedbackRoutes.getAllOfAgent, ({ params }) => ({
+      feedbacks: world.feedbacks[params.agentId] ?? [],
+    })),
     ...testCaseHandlers(world),
   ]
 }
