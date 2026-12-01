@@ -1436,7 +1436,7 @@ msgstr "Si sigue ocurriendo, póngase en contacto con su administrador e indíqu
 msgid "Image"
 msgstr "Imagen"
 
-#: src/components/shared/ProductionBand.tsx
+#: src/components/shared/ProductionStatus.tsx
 #: src/features/agent-settings/components/ProductionVersionButton.tsx
 #: src/features/agent-versions/components/VersionStatusBadge.tsx
 msgid "In production"
@@ -1902,7 +1902,7 @@ msgstr "No activado"
 msgid "Not found"
 msgstr "No encontrado"
 
-#: src/components/shared/ProductionBand.tsx
+#: src/components/shared/ProductionStatus.tsx
 #: src/features/agent-settings/components/ProductionVersionButton.tsx
 msgid "Not in production"
 msgstr "Sin producción"
@@ -1967,7 +1967,7 @@ msgstr "Abrir la sesión {sessionId}"
 msgid "Open the verification email your identity provider sent you, and check your spam folder. Click the link it contains, then try again."
 msgstr "Abra el correo de verificación que le envió su proveedor de identidad y revise también la carpeta de spam. Haga clic en el enlace que contiene y luego inténtelo de nuevo."
 
-#: src/components/shared/ProductionBand.tsx
+#: src/components/shared/ProductionStatus.tsx
 #: src/features/agent-settings/components/ProductionVersionButton.tsx
 msgid "Open the version history to change the version in production"
 msgstr "Abrir el historial de versiones para cambiar la versión en producción"
@@ -2448,7 +2448,7 @@ msgstr "Revisión de seguridad"
 msgid "Save"
 msgstr "Guardar"
 
-#: src/components/shared/ProductionBand.tsx
+#: src/components/shared/ProductionStatus.tsx
 #: src/features/agent-settings/components/ProductionVersionButton.tsx
 msgid "Save a version to make this agent available in the app, the embed and the public API."
 msgstr "Guarde una versión para que este agente esté disponible en la aplicación, la integración y la API pública."
@@ -2906,7 +2906,7 @@ msgstr "La respuesta pasa a ser la referencia con la que se califica al agente."
 msgid "The app needs it to find your invitations. Contact your administrator."
 msgstr "La aplicación la necesita para encontrar sus invitaciones. Póngase en contacto con su administrador."
 
-#: src/components/shared/ProductionBand.tsx
+#: src/components/shared/ProductionStatus.tsx
 msgid "The app, the embed and the public API start new conversations with this version."
 msgstr "La aplicación, la integración y la API pública inician las nuevas conversaciones con esta versión."
 

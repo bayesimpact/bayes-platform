@@ -10,11 +10,12 @@ import {
 import { HeaderActionsContext } from "@bayes-platform/app-ui/compositions/header-actions-context"
 import { ResizeHandle } from "@bayes-platform/app-ui/compositions/ResizeHandle"
 import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
-import { useMediaQuery, useResizableWidth } from "@bayes-platform/frontend-lib"
+import { useResizableWidth } from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { useRouter } from "@tanstack/react-router"
 import { cn } from "cn"
 import { type ReactNode, useEffect, useState } from "react"
+import { useIsPhone } from "@/hooks/use-is-phone"
 import { useSidebarPeek } from "@/hooks/use-sidebar-peek"
 import { HeaderActionsMenu } from "./HeaderActionsMenu"
 import { HeaderBackContext } from "./header-back-context"
@@ -43,8 +44,8 @@ export function AppShell({ header, sidebar, footer, title, children }: AppShellP
   // The slots of the page's back link and actions, known once the bar is mounted.
   const [backSlot, setBackSlot] = useState<HTMLElement | null>(null)
   const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null)
-  // Tailwind's `sm`: below it, the bar has no room for the page's actions, which go in a menu.
-  const isPhone = useMediaQuery("(max-width: 39.99rem)")
+  // Below Tailwind's `sm`, the bar has no room for the page's actions, which go in a menu.
+  const isPhone = useIsPhone()
   const sidebarPeek = useSidebarPeek()
   const sidebarWidth = useResizableWidth({
     storageKey: "studio.sidebarWidth",

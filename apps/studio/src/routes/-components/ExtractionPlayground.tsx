@@ -1,10 +1,10 @@
 import { HeaderActions } from "@bayes-platform/app-ui/compositions/HeaderActions"
 import type { AgentParamsDto } from "@bayes-platform/studio-contracts"
 import type { ReactNode } from "react"
-import { AgentSettingsButton } from "@/features/agent-settings"
 import { useVersionHistory } from "@/features/agent-versions"
-import { AgentMoreActions, type StudioAgent } from "@/features/agents"
+import type { StudioAgent } from "@/features/agents"
 import { PlaygroundVersionSelect } from "@/features/conversation"
+import { AgentHeaderActions } from "@/routes/-components/AgentHeaderActions"
 import { AgentSettings } from "@/routes/-components/AgentSettings"
 
 export type ExtractionPlaygroundProps = {
@@ -42,8 +42,7 @@ export function ExtractionPlayground({
               onShowHistory={() => versionHistory.show()}
             />
           ) : null}
-          <AgentSettingsButton />
-          <AgentMoreActions agent={agent} />
+          <AgentHeaderActions agent={agent} />
         </HeaderActions>
         {children}
       </div>

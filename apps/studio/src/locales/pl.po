@@ -1436,7 +1436,7 @@ msgstr "Jeśli problem się powtarza, skontaktuj się z administratorem i przeka
 msgid "Image"
 msgstr "Obraz"
 
-#: src/components/shared/ProductionBand.tsx
+#: src/components/shared/ProductionStatus.tsx
 #: src/features/agent-settings/components/ProductionVersionButton.tsx
 #: src/features/agent-versions/components/VersionStatusBadge.tsx
 msgid "In production"
@@ -1902,7 +1902,7 @@ msgstr "Niewłączony"
 msgid "Not found"
 msgstr "Nie znaleziono"
 
-#: src/components/shared/ProductionBand.tsx
+#: src/components/shared/ProductionStatus.tsx
 #: src/features/agent-settings/components/ProductionVersionButton.tsx
 msgid "Not in production"
 msgstr "Brak wersji produkcyjnej"
@@ -1967,7 +1967,7 @@ msgstr "Otwórz sesję {sessionId}"
 msgid "Open the verification email your identity provider sent you, and check your spam folder. Click the link it contains, then try again."
 msgstr "Otwórz wiadomość weryfikacyjną od dostawcy tożsamości i sprawdź folder spam. Kliknij zawarty w niej link, a następnie spróbuj ponownie."
 
-#: src/components/shared/ProductionBand.tsx
+#: src/components/shared/ProductionStatus.tsx
 #: src/features/agent-settings/components/ProductionVersionButton.tsx
 msgid "Open the version history to change the version in production"
 msgstr "Otwórz historię wersji, aby zmienić wersję produkcyjną"
@@ -2448,7 +2448,7 @@ msgstr "Przegląd bezpieczeństwa"
 msgid "Save"
 msgstr "Zapisz"
 
-#: src/components/shared/ProductionBand.tsx
+#: src/components/shared/ProductionStatus.tsx
 #: src/features/agent-settings/components/ProductionVersionButton.tsx
 msgid "Save a version to make this agent available in the app, the embed and the public API."
 msgstr "Zapisz wersję, aby udostępnić tego agenta w aplikacji, osadzeniu i publicznym API."
@@ -2906,7 +2906,7 @@ msgstr "Odpowiedź staje się wzorcem, względem którego oceniany jest agent."
 msgid "The app needs it to find your invitations. Contact your administrator."
 msgstr "Aplikacja potrzebuje go, aby znaleźć Twoje zaproszenia. Skontaktuj się z administratorem."
 
-#: src/components/shared/ProductionBand.tsx
+#: src/components/shared/ProductionStatus.tsx
 msgid "The app, the embed and the public API start new conversations with this version."
 msgstr "Aplikacja, osadzenie i publiczne API rozpoczynają nowe rozmowy z tą wersją."
 

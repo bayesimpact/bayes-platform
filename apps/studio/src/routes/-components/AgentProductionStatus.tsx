@@ -1,21 +1,21 @@
-import { ProductionBand } from "@/components/shared/ProductionBand"
+import { ProductionStatus } from "@/components/shared/ProductionStatus"
 import { useVersionHistory } from "@/features/agent-versions"
 import { canUpdateAgent, type StudioAgent } from "@/features/agents"
 
-export type PlaygroundProductionBandProps = {
+export type AgentProductionStatusProps = {
   agent: StudioAgent
 }
 
 /**
- * The band about the version in production, above every page of an agent's playground, as the
- * Studio of apps/web shows it on an agent's page. It reads the version from the agent itself,
- * so everyone sees it at once. For the agent's managers, it opens the history of the versions,
- * which the agent's frame holds.
+ * The version in production of an agent, in the sidebar of its pages, as the Studio of apps/web
+ * shows it on an agent's page. It reads the version from the agent itself, so everyone sees it
+ * at once. For the agent's managers, it opens the history of the versions, which the agent's
+ * frame holds.
  */
-export function PlaygroundProductionBand({ agent }: PlaygroundProductionBandProps) {
+export function AgentProductionStatus({ agent }: AgentProductionStatusProps) {
   const versionHistory = useVersionHistory()
   return (
-    <ProductionBand
+    <ProductionStatus
       production={
         agent.productionRevision === null
           ? null

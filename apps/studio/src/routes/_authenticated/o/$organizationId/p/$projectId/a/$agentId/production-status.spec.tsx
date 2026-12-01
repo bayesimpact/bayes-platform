@@ -18,7 +18,7 @@ const IN_PRODUCTION =
 const NOT_IN_PRODUCTION =
   "Save a version to make this agent available in the app, the embed and the public API."
 
-describe("the band about the version in production", () => {
+describe("the version in production, in the sidebar of an agent", () => {
   it("names the version on a new conversation, and opens the history on it", async () => {
     const world = buildStudioWorld()
     const agent = required(world.agents[0], "the agent")
@@ -30,10 +30,11 @@ describe("the band about the version in production", () => {
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 
-    const mark = await screen.findByRole("button", {
-      name: "In production v2 Spring release Shorter answers about the plans",
-    })
+    const mark = await screen.findByRole("button", { name: "In production v2 Spring release" })
     expect(screen.getByText(IN_PRODUCTION)).toBeInTheDocument()
+    // The sidebar has no room for the description: the mark's tooltip holds it.
+    await userEvent.hover(mark)
+    expect(await screen.findByText("Shorter answers about the plans")).toBeInTheDocument()
 
     await userEvent.click(mark)
 
@@ -88,13 +89,26 @@ describe("the band about the version in production", () => {
     expect(screen.queryByRole("button", { name: /^In production/ })).not.toBeInTheDocument()
   })
 
-  it("stays out of the pages about the agent", async () => {
+  it("sits above the links to the pages about the agent, and stays on those pages", async () => {
     const world = buildAgentPagesWorld()
     server.use(...worldHandlers(world))
     renderApp(`${agentUrlOf(world)}/f`)
 
     expect(await screen.findByRole("heading", { name: "Feedback" })).toBeInTheDocument()
-    expect(screen.queryByText(IN_PRODUCTION)).not.toBeInTheDocument()
-    expect(screen.queryByText(NOT_IN_PRODUCTION)).not.toBeInTheDocument()
+    const mark = screen.getByRole("button", { name: /^(In|Not in) production/ })
+    const feedback = screen.getByRole("link", { name: "Feedback" })
+    expect(mark.compareDocumentPosition(feedback)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it("shows to a person who may open none of the pages about the agent", async () => {
+    const world = buildStudioWorld()
+    const agent = required(world.agents[0], "the agent")
+    agent.permissions = []
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    expect(await screen.findByText(IN_PRODUCTION)).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Feedback" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Members" })).not.toBeInTheDocument()
   })
 })

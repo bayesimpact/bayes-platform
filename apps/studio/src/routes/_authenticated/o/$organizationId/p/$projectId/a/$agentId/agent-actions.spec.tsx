@@ -19,6 +19,19 @@ async function openMoreAction(world: StudioWorld, action: string) {
 }
 
 describe("the actions on an agent, in its More menu", () => {
+  it("joins the More menu and the settings button in one group of the top bar", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    const more = await screen.findByRole("button", { name: "More" })
+    const group = required(more.closest('[role="group"]'), "the group of the agent's actions")
+    // A group is a plain element of the page.
+    expect(within(group as HTMLElement).getByRole("button", { name: /Settings/ })).toBe(
+      screen.getByRole("button", { name: /Settings/ }),
+    )
+  })
+
   it("creates an agent of a type, and opens its page with its settings", async () => {
     const world = buildStudioWorld()
     const { router } = await openMoreAction(world, "New Agent")

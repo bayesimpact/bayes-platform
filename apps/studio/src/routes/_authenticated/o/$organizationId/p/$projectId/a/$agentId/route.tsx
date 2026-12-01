@@ -21,7 +21,6 @@ import { AgentHistorySection, NewSessionLink, prefetchAgentHistory } from "@/fea
 import { uuidParams } from "@/lib/not-found"
 import { AgentPagesNav } from "@/routes/-components/AgentPagesNav"
 import { AppSidebarFooter } from "@/routes/-components/AppSidebarFooter"
-import { PlaygroundProductionBand } from "@/routes/-components/PlaygroundProductionBand"
 
 /**
  * The frame of every page of an agent: the sidebar with the agent switcher, the person's
@@ -67,41 +66,38 @@ function AgentLayout() {
     select: (matches) => matches.some((match) => PLAYGROUND_ROUTE_IDS.includes(match.routeId)),
   })
   return (
-    <AppShell
-      header={<AgentSidebarHeader currentAgent={agent} />}
-      sidebar={
-        <>
-          <NewSessionLink agent={historyAgent} />
-          <AgentPagesNav agent={agent} />
-          <AgentHistorySection agent={historyAgent} />
-        </>
-      }
-      footer={<AppSidebarFooter />}
-      // The sidebar names the agent; the bar above the page takes over while it is closed.
-      title={
-        <SidebarClosedOnly>
-          <AgentName name={agent.name} type={agent.type} />
-        </SidebarClosedOnly>
-      }
-    >
-      {/* The settings panel stays as the person left it from one page of the agent to the next. */}
-      <AgentSettingsPanelProvider key={agent.id} isInitiallyOpen={isSettingsAsked === true}>
-        {/* The history of the versions opens over any page of the agent. */}
-        <VersionHistoryProvider
-          agent={historyAgent}
-          agentName={agent.name}
-          canManage={canUpdateAgent(agent)}
+    // Around the shell, so its sidebar opens the history of the versions too. The settings
+    // panel stays as the person left it from one page of the agent to the next.
+    <AgentSettingsPanelProvider key={agent.id} isInitiallyOpen={isSettingsAsked === true}>
+      {/* The history of the versions opens over any page of the agent. */}
+      <VersionHistoryProvider
+        agent={historyAgent}
+        agentName={agent.name}
+        canManage={canUpdateAgent(agent)}
+      >
+        <AppShell
+          header={<AgentSidebarHeader currentAgent={agent} />}
+          sidebar={
+            <>
+              <NewSessionLink agent={historyAgent} />
+              <AgentPagesNav agent={agent} />
+              <AgentHistorySection agent={historyAgent} />
+            </>
+          }
+          footer={<AppSidebarFooter />}
+          // The sidebar names the agent; the bar above the page takes over while it is closed.
+          title={
+            <SidebarClosedOnly>
+              <AgentName name={agent.name} type={agent.type} />
+            </SidebarClosedOnly>
+          }
         >
           {/* The playground wears its frame; a page about the agent, such as its feedback, does not. */}
           {isPlayground ? (
             <PlaygroundBackdrop agent={historyAgent}>
-              {/*
-                Above the playground, under its tag: the warning, which cannot be dismissed, then
-                the band about the version in production, on one line.
-              */}
-              <div className="flex flex-col gap-2 px-6 pt-10">
+              {/* Above the playground, under its tag: it cannot be dismissed. */}
+              <div className="px-6 pt-10 empty:hidden">
                 <DeprecatedModelBanner agent={historyAgent} />
-                <PlaygroundProductionBand agent={agent} />
               </div>
               <Outlet />
             </PlaygroundBackdrop>
@@ -113,8 +109,8 @@ function AgentLayout() {
               <Outlet />
             </div>
           )}
-        </VersionHistoryProvider>
-      </AgentSettingsPanelProvider>
-    </AppShell>
+        </AppShell>
+      </VersionHistoryProvider>
+    </AgentSettingsPanelProvider>
   )
 }

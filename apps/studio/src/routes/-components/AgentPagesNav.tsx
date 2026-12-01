@@ -16,15 +16,16 @@ import {
   hasAgentAnalytics,
   type StudioAgent,
 } from "@/features/agents"
+import { AgentProductionStatus } from "@/routes/-components/AgentProductionStatus"
 
 export type AgentPagesNavProps = {
   agent: StudioAgent
 }
 
 /**
- * The links of the sidebar to the pages about an agent, beside its playground: what the Studio
- * of apps/web reaches by the cards of the agent's page. Each shows to who may open its page, and
- * the group shows only when one does.
+ * The group of the sidebar about an agent, beside its playground: the version in production,
+ * which everyone sees, then the links to the pages about the agent, what the Studio of apps/web
+ * reaches by the cards of the agent's page. Each link shows to who may open its page.
  */
 export function AgentPagesNav({ agent }: AgentPagesNavProps) {
   const params = agentPathParams(agent)
@@ -34,7 +35,6 @@ export function AgentPagesNav({ agent }: AgentPagesNavProps) {
   const hasSafetyReview = useMe().user.conversationReviewAgentIds.includes(agent.id)
   const hasMembers = agentMemberAccessOf(agent).canRead
   const hasAnalytics = hasAgentAnalytics(agent)
-  if (!hasAnalytics && !hasFeedback && !hasMembers && !hasSafetyReview) return null
   return (
     <SidebarGroup>
       <SidebarGroupLabel>
@@ -42,6 +42,9 @@ export function AgentPagesNav({ agent }: AgentPagesNavProps) {
           Agent
         </Trans>
       </SidebarGroupLabel>
+      <div className="px-2 pt-1 pb-2">
+        <AgentProductionStatus agent={agent} />
+      </div>
       <SidebarMenu>
         {hasAnalytics ? (
           <SidebarMenuItem>

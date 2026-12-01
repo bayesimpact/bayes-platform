@@ -112,12 +112,7 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   runs, amber on the draft and green on production, with a tag that names the playground and
   that version. The tag drops in with `motion` (motion.dev, which entered the app for it
   with a human's go; the tests skip its animations in `src/test/setup.ts`). The sidebar
-  carries no mark of its own. Under the tag, one line names the version in production, with
-  its name and what it serves, or says that none is (`ProductionBand` in `components/shared/`,
-  with the texts of apps/web's bar). For a person who may change the agent it is a button
-  that opens the history of the versions (`PlaygroundProductionBand` in `routes/-components/`,
-  in the agent's `route.tsx`). It reads the `currentRevision` of `agents-with-drafts`.
-- The effect on the message box of the playground (`ComposerGlow` in
+  carries no mark of its own.- The effect on the message box of the playground (`ComposerGlow` in
   `features/conversation`): a light that runs along its border while the agent answers
   (`ShineBorder` in `components/shared/`), in Magic UI's own colours (`magic-colours.ts`).
   It is adapted by hand from Magic UI's Shine Border (magicui.design): it draws on the
@@ -302,6 +297,9 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   bar, links to the app on the version in production and to Evaluation, and creates, duplicates
   or deletes an agent, each in its dialog (`CreateAgentDialog`, `DuplicateAgentDialog`), for a
   person who may. A new agent, or a copy, opens with its settings (`settings` in the URL).
+  In the top bar of the playground pages the menu is joined to the Settings button in one
+  group (`AgentHeaderActions` in `routes/-components/`); at phone width, where the shell
+  lists the page's actions in a menu (`useIsPhone` in `hooks/`), they are two lines of it.
 - What a playground conversation adds to the chat (`ConversationPage`, in the slots of
   `ConversationView`): the version each reply ran with (`ReplyVersion`), the sub-agent that
   wrote it (`SubAgentReply`), the reply saved as a test case of Evaluation
@@ -313,6 +311,14 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   own form first, from the first message: empty until the agent fills it, on the schema of
   the version the playground runs when its fillForm tool is on (`ownFormSchemaOf`,
   `withOwnForm` in `conversation-forms.ts`), as in apps/web.
+- The version in production, at the top of the sidebar's group about the agent, on every page
+  of the agent: a mark names it, or says that none is, above what being in production means
+  (`ProductionStatus` in `components/shared/`, with the texts of apps/web's bar). For a person
+  who may change the agent the mark is a button that opens the history of the versions, and
+  its tooltip holds the version's description (`AgentProductionStatus` in
+  `routes/-components/`). It reads the `currentRevision` of `agents-with-drafts`. The agent's
+  frame puts the providers of the settings panel and of the history around the shell, so the
+  sidebar reaches them.
 - The pages about an agent, beside its playground: `AgentPagesNav`
   (`routes/-components/`) lists in the sidebar the ones the person may open, and
   `AgentPageHeader` (`components/shared/`) heads each with the way back to the agent. Only the

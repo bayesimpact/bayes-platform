@@ -1436,7 +1436,7 @@ msgstr "If it keeps happening, contact your administrator with the message below
 msgid "Image"
 msgstr "Image"
 
-#: src/components/shared/ProductionBand.tsx
+#: src/components/shared/ProductionStatus.tsx
 #: src/features/agent-settings/components/ProductionVersionButton.tsx
 #: src/features/agent-versions/components/VersionStatusBadge.tsx
 msgid "In production"
@@ -1902,7 +1902,7 @@ msgstr "Not enabled"
 msgid "Not found"
 msgstr "Not found"
 
-#: src/components/shared/ProductionBand.tsx
+#: src/components/shared/ProductionStatus.tsx
 #: src/features/agent-settings/components/ProductionVersionButton.tsx
 msgid "Not in production"
 msgstr "Not in production"
@@ -1967,7 +1967,7 @@ msgstr "Open the session {sessionId}"
 msgid "Open the verification email your identity provider sent you, and check your spam folder. Click the link it contains, then try again."
 msgstr "Open the verification email your identity provider sent you, and check your spam folder. Click the link it contains, then try again."
 
-#: src/components/shared/ProductionBand.tsx
+#: src/components/shared/ProductionStatus.tsx
 #: src/features/agent-settings/components/ProductionVersionButton.tsx
 msgid "Open the version history to change the version in production"
 msgstr "Open the version history to change the version in production"
@@ -2448,7 +2448,7 @@ msgstr "Safety review"
 msgid "Save"
 msgstr "Save"
 
-#: src/components/shared/ProductionBand.tsx
+#: src/components/shared/ProductionStatus.tsx
 #: src/features/agent-settings/components/ProductionVersionButton.tsx
 msgid "Save a version to make this agent available in the app, the embed and the public API."
 msgstr "Save a version to make this agent available in the app, the embed and the public API."
@@ -2906,7 +2906,7 @@ msgstr "The answer becomes the reference the agent is graded against."
 msgid "The app needs it to find your invitations. Contact your administrator."
 msgstr "The app needs it to find your invitations. Contact your administrator."
 
-#: src/components/shared/ProductionBand.tsx
+#: src/components/shared/ProductionStatus.tsx
 msgid "The app, the embed and the public API start new conversations with this version."
 msgstr "The app, the embed and the public API start new conversations with this version."
 

@@ -3,10 +3,9 @@ import { TRACE_READ_PERMISSION } from "@bayes-platform/studio-contracts"
 import { createFileRoute } from "@tanstack/react-router"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { useMe } from "@/features/account"
-import { AgentSettingsButton, useAgentSettingsPanel } from "@/features/agent-settings"
+import { useAgentSettingsPanel } from "@/features/agent-settings"
 import { useVersionHistory } from "@/features/agent-versions"
 import {
-  AgentMoreActions,
   flattenStudioAgents,
   hasSourcesTool,
   requireAgentType,
@@ -15,6 +14,7 @@ import {
 import { ConversationPage, chat, loadConversation } from "@/features/conversation"
 import { SessionHeaderActions } from "@/features/history"
 import { uuidParams } from "@/lib/not-found"
+import { AgentHeaderActions } from "@/routes/-components/AgentHeaderActions"
 import { AgentSettings } from "@/routes/-components/AgentSettings"
 
 /**
@@ -63,8 +63,7 @@ function SessionRoute() {
             canViewTraces={me.user.globalPermissions.includes(TRACE_READ_PERMISSION)}
             agentNameOf={agentNameOf}
           />
-          <AgentSettingsButton />
-          <AgentMoreActions agent={agent} />
+          <AgentHeaderActions agent={agent} />
         </>
       }
       // One panel shows beside a conversation at a time: the chat's own closes the settings.
