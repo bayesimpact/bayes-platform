@@ -14,9 +14,12 @@ export type ProductionStatusProps = {
   onShowVersions?: (revision?: number) => void
 }
 
-/** The shape the mark shares, whether it is a button or not: one line of the sidebar. */
+/**
+ * The shape the mark shares, whether it is a button or not: the width of the sidebar, a line for
+ * what it says, then one for the version's name and one for its description.
+ */
 const MARK_CLASSES =
-  "flex h-7 w-full min-w-0 items-center gap-1.5 rounded-md border px-2 text-left font-medium"
+  "flex w-full min-w-0 flex-col items-start gap-0.5 rounded-md border px-2 py-1.5 text-left font-medium"
 
 /** The mark of an agent with no version in production: dashed, in the draft's amber. */
 const NOT_IN_PRODUCTION_CLASSES =
@@ -27,8 +30,9 @@ const NOT_IN_PRODUCTION_CLASSES =
  * Studio of apps/web says it under the header of an agent's page: its number and its name, then
  * what being in production means. An agent never saved says that it is not in production, and
  * how to get there. For a person who may change the agent, the mark opens the history of the
- * versions, where the version in production is changed, and its tooltip holds the name in full
- * and the description, which the sidebar has no room for.
+ * versions, where the version in production is changed. The name and the description each take
+ * a line of their own under the mark's first line; a long description stops after three lines,
+ * and the history holds it in full.
  */
 export function ProductionStatus({ production, onShowVersions }: ProductionStatusProps) {
   if (!production) {
@@ -63,12 +67,20 @@ export function ProductionStatus({ production, onShowVersions }: ProductionStatu
   const { revision, name, description } = production
   const mark = (
     <>
-      <VersionStatusMark status="production" />
-      <span className="shrink-0">
+      <span className="flex min-w-0 items-center gap-1.5">
+        <VersionStatusMark status="production" />
         <Trans>In production</Trans>
+        <span className="font-bold">v{revision}</span>
       </span>
-      <span className="shrink-0 font-bold">v{revision}</span>
-      {name ? <span className="min-w-0 truncate font-normal">{name}</span> : null}
+      {name ? <span className="max-w-full break-words">{name}</span> : null}
+      {description ? (
+        <span
+          className="line-clamp-3 max-w-full font-normal break-words opacity-80"
+          title={description}
+        >
+          {description}
+        </span>
+      ) : null}
     </>
   )
   return (
@@ -91,21 +103,12 @@ export function ProductionStatus({ production, onShowVersions }: ProductionStatu
           >
             {mark}
           </TooltipTrigger>
-          <TooltipContent side="right" className="max-w-xs flex-col items-start gap-1 text-balance">
-            {name ? <span className="font-medium">{name}</span> : null}
-            {description ? <span>{description}</span> : null}
-            <span className={name || description ? "opacity-80" : undefined}>
-              <Trans>Open the version history to change the version in production</Trans>
-            </span>
+          <TooltipContent side="right" className="max-w-xs text-balance">
+            <Trans>Open the version history to change the version in production</Trans>
           </TooltipContent>
         </Tooltip>
       ) : (
-        <span
-          className={cn(MARK_CLASSES, VERSION_BADGE_CLASSES.production)}
-          title={description ?? undefined}
-        >
-          {mark}
-        </span>
+        <span className={cn(MARK_CLASSES, VERSION_BADGE_CLASSES.production)}>{mark}</span>
       )}
       <p className="px-0.5 text-muted-foreground">
         <Trans>

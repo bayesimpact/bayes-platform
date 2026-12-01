@@ -30,11 +30,11 @@ describe("the version in production, in the sidebar of an agent", () => {
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 
-    const mark = await screen.findByRole("button", { name: "In production v2 Spring release" })
+    // The mark says it on its first line, then the version's name and its description.
+    const mark = await screen.findByRole("button", {
+      name: "In production v2 Spring release Shorter answers about the plans",
+    })
     expect(screen.getByText(IN_PRODUCTION)).toBeInTheDocument()
-    // The sidebar has no room for the description: the mark's tooltip holds it.
-    await userEvent.hover(mark)
-    expect(await screen.findByText("Shorter answers about the plans")).toBeInTheDocument()
 
     await userEvent.click(mark)
 

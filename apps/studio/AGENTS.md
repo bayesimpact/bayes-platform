@@ -315,10 +315,10 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   the history scrolls above it (`AgentPagesNav`, in the `footer` of the agent's frame). It
   opens with the agent's name and the icon of its type on one line, the word Agent under it,
   then the version in production, on every page of the agent: a mark names it, or says that none is, above what being in production means
-  (`ProductionStatus` in `components/shared/`, with the texts of apps/web's bar). For a person
-  who may change the agent the mark is a button that opens the history of the versions, and
-  its tooltip holds the version's description (`AgentProductionStatus` in
-  `routes/-components/`). It reads the `currentRevision` of `agents-with-drafts`. The agent's
+  (`ProductionStatus` in `components/shared/`, with the texts of apps/web's bar). The mark
+  gives a line to the version's name and one to its description, which stops after three
+  lines. For a person who may change the agent the mark is a button that opens the history
+  of the versions (`AgentProductionStatus` in `routes/-components/`). It reads the `currentRevision` of `agents-with-drafts`. The agent's
   frame puts the providers of the settings panel and of the history around the shell, so the
   sidebar reaches them.
 - The pages about an agent, beside its playground: `AgentPagesNav`
