@@ -16,7 +16,7 @@ chown "$WT_UID:$WT_GID" /npm-cache /go-cache \
   apps/studio/node_modules \
   apps/help/node_modules \
   apps/web/node_modules \
-  apps/web-embed/node_modules \
+  apps/agent-widget/node_modules \
   packages/api-contracts/node_modules \
   packages/ui/node_modules
 
@@ -34,5 +34,5 @@ exec setpriv --reuid="$WT_UID" --regid="$WT_GID" --clear-groups -- sh -eu -c '
   npm run build -w packages/api-contracts
   npm run build -w packages/desk-contracts
   npm run build -w packages/eval-contracts
-  npm run build:launcher -w apps/web-embed
+  npm run build:launcher -w apps/agent-widget
 '

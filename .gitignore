@@ -95,7 +95,7 @@ __pycache__/
 storybook-static
 
 # Build
-apps/web-embed/dist-launcher/
+apps/agent-widget/dist-launcher/
 
 # TanStack Router plugin's temporary files
 apps/desk/.tanstack/

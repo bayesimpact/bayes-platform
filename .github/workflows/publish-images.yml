@@ -160,7 +160,7 @@ jobs:
             cache_from: |
               type=registry,ref=ghcr.io/bayesimpact/bayes-platform/cache:pdf-converter
           - image: web-embed
-            dockerfile: apps/web-embed/Dockerfile
+            dockerfile: apps/agent-widget/Dockerfile
             target: ""
             runner: ubuntu-latest
             cache_from: |

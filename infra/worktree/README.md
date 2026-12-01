@@ -1,12 +1,12 @@
 # Worktree environments
 
 Each git worktree can run its own dev environment, side by side with the others: the web app, the
-Desk, the API, the workers, web-embed, the help site, the pdf-converter, the four Storybooks, Grafana, Bull
+Desk, the API, the workers, the agent widget, the help site, the pdf-converter, the four Storybooks, Grafana, Bull
 Board, a sign-in page (oidc-picker), a Phoenix project for its traces, and its own databases copied
 from your local one, on URLs such as `http://fix-sidebar.connect.localhost:8800`.
 
 Only its core runs by default: the API, the web app, the sign-in, Redis and the contracts' watcher.
-The workers, the pdf-converter, the Desk, web-embed, the help site, the Storybooks, Grafana and
+The workers, the pdf-converter, the Desk, the agent widget, the help site, the Storybooks, Grafana and
 Bull Board each have a compose profile of their name, which the team's tooling turns on per
 environment.
 

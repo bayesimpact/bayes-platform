@@ -211,23 +211,27 @@ docker-smoke-down:
 	$(smokeEnv) docker compose -f ${smokeComposeFile} down -v
 
 # ==============================================================================
-# Web-embed deployment
+# Agent widget deployment
 # ==============================================================================
 
-WEB_EMBED_BUCKET ?= eu-connect-agent-embed
+# WEB_EMBED_BUCKET is the former name of this variable, still read.
+AGENT_WIDGET_BUCKET ?= $(or $(WEB_EMBED_BUCKET),eu-connect-agent-embed)
 
-deploy-web-embed:
-	@echo "→ Building web-embed SPA..."
-	cd apps/web-embed && npm run build
+# The former name of the target.
+deploy-web-embed: deploy-agent-widget
+
+deploy-agent-widget:
+	@echo "→ Building the agent widget..."
+	cd apps/agent-widget && npm run build
 	@echo "→ Building launcher..."
-	cd apps/web-embed && npm run build:launcher
+	cd apps/agent-widget && npm run build:launcher
 	@echo "→ Uploading hashed assets (1 year cache)..."
-	gsutil -m -h "Cache-Control:public, max-age=31536000" cp -r apps/web-embed/dist/assets/* gs://$(WEB_EMBED_BUCKET)/assets/
+	gsutil -m -h "Cache-Control:public, max-age=31536000" cp -r apps/agent-widget/dist/assets/* gs://$(AGENT_WIDGET_BUCKET)/assets/
 	@echo "→ Uploading launcher.js (5 min cache)..."
-	gsutil -h "Cache-Control:public, max-age=300" cp apps/web-embed/dist-launcher/launcher.iife.js gs://$(WEB_EMBED_BUCKET)/launcher.js
+	gsutil -h "Cache-Control:public, max-age=300" cp apps/agent-widget/dist-launcher/launcher.iife.js gs://$(AGENT_WIDGET_BUCKET)/launcher.js
 	@echo "→ Uploading index.html (no cache)..."
-	gsutil -h "Cache-Control:no-cache" cp apps/web-embed/dist/index.html gs://$(WEB_EMBED_BUCKET)/index.html
-	@echo "✓ web-embed deployed to https://storage.googleapis.com/$(WEB_EMBED_BUCKET)/"
+	gsutil -h "Cache-Control:no-cache" cp apps/agent-widget/dist/index.html gs://$(AGENT_WIDGET_BUCKET)/index.html
+	@echo "✓ agent widget deployed to https://storage.googleapis.com/$(AGENT_WIDGET_BUCKET)/"
 
 npm-ci:
 	@if [ -f node_modules/.package-lock-hash ] && [ "$$(cat node_modules/.package-lock-hash)" = "$$(sha256sum package-lock.json | cut -d' ' -f1)" ]; then \

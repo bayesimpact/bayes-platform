@@ -42,9 +42,25 @@ Both carry ingress.apiAnnotations (uploads, long answers).
   {{- $rules = append $rules (dict "name" (printf "%s-mcp-app-sandbox" $apiService) "component" "api" "host" $sandboxHost "paths" (list "/mcp-app-sandbox.html") "pathType" "Exact" "tlsSecret" $root.Values.ingress.mcpAppSandboxTlsSecret "service" $apiService "port" $root.Values.api.port "annotations" $root.Values.ingress.mcpAppSandboxAnnotations) }}
   {{- end }}
 {{- end }}
-{{- if .Values.webEmbed.enabled }}
-  {{- $s := include "bayes-platform.componentName" (dict "root" $root "component" "web-embed") }}
-  {{- $rules = append $rules (dict "name" $s "component" "web-embed" "host" (include "bayes-platform.host" .Values.urls.webEmbed) "paths" (list "/") "service" $s "port" 80 "annotations" dict) }}
+{{- /*
+The chat widget (urls.webEmbed): a host of its own, apart from the web front's, that reaches
+the API. On that host the API serves the launcher, the widget page and their assets, and never
+the web front. The widget page is served per embed token, with the sites allowed to frame it.
+No Ingress when agentWidget.enabled is false: the widget is then served elsewhere, and
+urls.webEmbed may name a host this cluster does not own.
+*/}}
+{{- $embedHost := include "bayes-platform.host" .Values.urls.webEmbed }}
+{{- if and .Values.api.enabled (include "bayes-platform.agentWidgetEnabled" .) .Values.urls.webEmbed (ne $embedHost $webHost) (ne $embedHost $apiHost) }}
+  {{- $rules = append $rules (dict "name" (printf "%s-agent-widget" $apiService) "component" "api" "host" $embedHost "paths" (list "/") "service" $apiService "port" .Values.api.port "annotations" dict) }}
+  {{- /* The widget's other addresses (agentWidget.extraUrls): one Ingress each, to the API too. */}}
+  {{- $widgetHosts := list $embedHost }}
+  {{- range $index, $extraUrl := .Values.agentWidget.extraUrls }}
+    {{- $extraHost := include "bayes-platform.host" $extraUrl }}
+    {{- if and (ne $extraHost $webHost) (ne $extraHost $apiHost) (not (has $extraHost $widgetHosts)) }}
+      {{- $widgetHosts = append $widgetHosts $extraHost }}
+      {{- $rules = append $rules (dict "name" (printf "%s-agent-widget-%d" $apiService (add1 $index)) "component" "api" "host" $extraHost "paths" (list "/") "service" $apiService "port" $root.Values.api.port "annotations" dict) }}
+    {{- end }}
+  {{- end }}
 {{- end }}
 {{- if .Values.help.enabled }}
   {{- $s := include "bayes-platform.componentName" (dict "root" $root "component" "help") }}

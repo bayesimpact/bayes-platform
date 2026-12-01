@@ -11,7 +11,7 @@ Storybook renders every route and component of `apps/web` with seeded state and 
 
 ## Steps
 
-Run every command from the repository root. Pick a port and use it everywhere below as `PORT`: in the main checkout `6006` for `apps/web`, `6007` for `apps/web-embed`, `6008` for `packages/ui`, `6009` for `apps/desk`; in a worktree another one (for example `6016`), since those may belong to another checkout's Storybook. In a fresh worktree, run `npm ci` first.
+Run every command from the repository root. Pick a port and use it everywhere below as `PORT`: in the main checkout `6006` for `apps/web`, `6007` for `apps/agent-widget`, `6008` for `packages/ui`, `6009` for `apps/desk`; in a worktree another one (for example `6016`), since those may belong to another checkout's Storybook. In a fresh worktree, run `npm ci` first.
 
 **In a worktree with an environment** (`infra/worktree/.env` exists), never start a Storybook on the host: the environment serves them. Skip steps 1 and 6, start the one you need with `bayes wt up --with storybook-web` (or `storybook-ui`, `storybook-embed`, `storybook-desk`), and pass its URL, which `bayes wt up` prints, as `--base-url` instead of `--port`: `https://<name>-storybook.<domain>` for `apps/web`, `https://<name>-desk-storybook.<domain>` for the Desk. Use the same URL in place of `http://localhost:PORT` in step 2.
 
@@ -21,7 +21,7 @@ Run every command from the repository root. Pick a port and use it everywhere be
    npm --prefix apps/web run storybook -- -p PORT --ci --no-open
    ```
 
-   For shared components, use `--prefix packages/ui`; for the embed widget, `--prefix apps/web-embed`; for the Desk, `--prefix apps/desk`.
+   For shared components, use `--prefix packages/ui`; for the embed widget, `--prefix apps/agent-widget`; for the Desk, `--prefix apps/desk`.
 
 2. **Wait until it serves stories**, as a background command (a foreground `sleep` may be blocked), then **find the story id** with a word of the screen you want:
 

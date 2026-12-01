@@ -150,13 +150,49 @@ describe("PublicChat - contract v1", () => {
       const { organization, project, agent } = await createOrganizationWithAgent(repositories)
       const restrictedConfig = agentEmbedConfigFactory
         .transient({ organization, project, agent })
-        .build({ isEnabled: true, allowedOrigins: ["https://allowed.example"] })
+        .build({
+          isEnabled: true,
+          integrationMode: "api",
+          allowedOrigins: ["https://allowed.example"],
+        })
       await repositories.agentEmbedConfigRepository.save(restrictedConfig)
       const response = await request(app.getHttpServer())
         .get(PublicChatRoutes.getConfig.getPath({ embedToken: restrictedConfig.embedToken }))
         .set("Connection", "close")
         .set("Origin", hostOrigin)
       expectError(response, 403, "Origin not allowed", "Forbidden")
+    })
+
+    it("403 Origin not allowed, in widget mode, for any page but the platform's widget", async () => {
+      const previous = process.env.WEB_AGENT_EMBED_URL
+      process.env.WEB_AGENT_EMBED_URL = "https://widget.platform.example"
+      try {
+        const { organization, project, agent } = await createOrganizationWithAgent(repositories)
+        const widgetConfig = agentEmbedConfigFactory
+          .transient({ organization, project, agent })
+          .build({
+            isEnabled: true,
+            integrationMode: "widget",
+            allowedOrigins: ["https://allowed.example"],
+          })
+        await repositories.agentEmbedConfigRepository.save(widgetConfig)
+        const getConfig = (origin: string) =>
+          request(app.getHttpServer())
+            .get(PublicChatRoutes.getConfig.getPath({ embedToken: widgetConfig.embedToken }))
+            .set("Connection", "close")
+            .set("Origin", origin)
+
+        // The allowed site frames the widget: its own pages do not call the API.
+        expectError(
+          await getConfig("https://allowed.example"),
+          403,
+          "Origin not allowed",
+          "Forbidden",
+        )
+        expect((await getConfig("https://widget.platform.example")).status).toBe(200)
+      } finally {
+        process.env.WEB_AGENT_EMBED_URL = previous
+      }
     })
 
     it("401 Missing session token", async () => {

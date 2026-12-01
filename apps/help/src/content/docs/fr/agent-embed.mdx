@@ -4,7 +4,7 @@ highlight: Intégration
 description: Rendez un agent conversationnel accessible hors de la plateforme — comme widget de chat sur votre site ou comme page publique autonome partagée par lien ou QR code — avec votre marque et un bandeau optionnel.
 category: guides-agents
 order: 6
-updated: 2026-11-16
+updated: 2026-11-30
 ---
 
 import EmbedWalkthrough from "@/components/EmbedWalkthrough.astro"
@@ -125,23 +125,35 @@ L'indication liste des **attributs optionnels** à ajouter à la balise :
 - **`data-hint`** : une infobulle affichée au chargement et au survol (par ex.
   `Besoin d'aide ?`).
 
-En dessous, **Origines autorisées** indique *Laissez vide pour l'instant.* Le widget
-appelle la plateforme depuis l'adresse de la plateforme, pas depuis votre site : une
-liste sans cette adresse bloque le widget. La vérification du site qui affiche le
-widget n'est pas encore disponible. **Lire le guide du widget** ouvre cette page.
+**Lire le guide du widget** ouvre cette page.
+
+Au-dessus de la balise, **Mode d'intégration** propose deux choix. **Widget** est le chat de
+la plateforme, affiché dans un cadre sur votre site ou sur la page publique : ce guide le
+suit. **API** sert à une interface de chat que vous construisez vous-même, voir l'étape 8.
+
+En dessous, renseignez **Sites autorisés** avec les adresses des sites qui peuvent afficher
+le widget, une par ligne, par exemple `https://www.exemple.org`, sans chemin. Le navigateur
+du visiteur refuse alors d'afficher le widget ailleurs. Une liste vide laisse tout site
+l'afficher.
 
 ### 7. Partager la page publique
 
-Sous **Page publique**, copiez le lien avec le bouton **copier**. Partagez-le comme lien
-ou QR code quand vous n'avez pas de site pour héberger le widget. La page ne fonctionne
-que lorsque l'intégration est activée. Ajoutez `&locale=fr` pour forcer la langue de la
-page.
+La **Page publique** est éteinte par défaut. Allumez-la seulement si un lien doit
+circuler : le lien vaut accès, toute personne qui le reçoit peut parler à l'agent, et aucune
+liste de sites ne le filtre. Une fois allumée, copiez le lien avec le bouton **copier** et
+partagez-le comme lien ou QR code quand vous n'avez pas de site pour héberger le widget.
+Ajoutez `&locale=fr` pour forcer la langue de la page. Tant qu'elle est éteinte, le lien
+affiche que le chat n'est pas disponible.
 
 ### 8. Utiliser l'API publique
 
-Sous **API publique**, copiez l'**URL de base** : toutes les routes de l'API commencent
+Pour construire votre propre interface de chat, passez le **Mode d'intégration** sur
+**API**. L'onglet affiche alors l'**URL de base** : toutes les routes de l'API commencent
 par elle, et elle contient le token d'intégration de cet agent. **Lire la référence de
-l'API** ouvre la référence de l'[API de chat publique](/fr/public-chat-api).
+l'API** ouvre la référence de l'[API de chat publique](/fr/public-chat-api). Dans ce mode,
+le widget et la page publique ne sont pas servis, et **Sites autorisés** liste les sites
+dont les pages peuvent appeler l'API depuis un navigateur. Ce filtre est un premier niveau
+de sécurité : un script ou un serveur peut le contourner.
 
 ### 9. Enregistrer
 
@@ -156,16 +168,16 @@ enregistrées**, qui vous demande s'il faut les **Abandonner**.
 La boîte de dialogue **Appliquer ces réglages maintenant ?** indique *Ces réglages ne
 passent pas par le brouillon : ils s'appliquent à l'agent **en production** dès
 l'enregistrement.* Cliquez sur **Enregistrer** pour les appliquer, ou sur **Annuler**
-pour revenir à la page. Vos modifications (activation, origines autorisées, titre,
-logo, couleur et bandeau) s'appliquent alors au widget, à la page publique et à l'API
+pour revenir à la page. Vos modifications (activation, mode d'intégration, sites
+autorisés, page publique, titre, logo, couleur et bandeau) s'appliquent alors au widget, à la page publique et à l'API
 publique.
 
 ## Conseils
 
 - Laissez **Activer l'intégration** désactivé jusqu'à ce que l'apparence et le
   bandeau soient réglés, pour que le widget ne soit publié qu'une fois prêt.
-- Laissez les **Origines autorisées** vides pour l'instant : une liste sans l'adresse
-  de la plateforme bloque le widget.
+- Renseignez **Sites autorisés** dès que vous savez quels sites affichent le widget, et
+  n'allumez la **Page publique** que si un lien doit circuler.
 - Utilisez `data-display-mode="drawer"` pour un panneau latéral plutôt qu'une bulle
   flottante, et `data-locale` pour forcer la langue du widget.
 - Le **Titre du widget** reprend le nom de l'agent : définissez-le explicitement si
@@ -185,14 +197,16 @@ publique.
   l'intégration est activée pour l'espace de travail, et seulement si vous pouvez gérer
   l'agent. Les agents d'extraction ne l'affichent jamais.
 - **Le widget n'apparaît pas sur mon site** : vérifiez qu'**Activer l'intégration** est
-  activé et enregistré, que la balise est collée avant `</body>`, et que les **Origines
-  autorisées** sont vides.
+  activé et enregistré, que la balise est collée avant `</body>`, que le mode
+  d'intégration est **Widget**, et que l'adresse de votre site figure dans **Sites
+  autorisés** quand la liste n'est pas vide.
 - **L'en-tête affiche le nom de l'agent, pas mon titre** : le **Titre du widget** est
   vide, il reprend donc le nom de l'agent ; saisissez un titre, puis **Enregistrez** et
   confirmez.
 - **La page publique affiche « non disponible »** : **Activer l'intégration** est
-  désactivé, ou les **Origines autorisées** ne sont pas vides. Activez l'intégration,
-  videz la liste des origines, puis **Enregistrez** et confirmez.
+  désactivé, la **Page publique** est éteinte, ou le mode d'intégration est **API**.
+  Activez l'intégration et la page publique en mode **Widget**, puis **Enregistrez** et
+  confirmez.
 - **Le bandeau ne s'affiche pas** : le **Texte du bandeau** est vide, ou vous n'avez
   pas enregistré et confirmé. Le bandeau n'apparaît que si le texte est renseigné.
 - **Les visiteurs ne voient pas mes dernières modifications de l'agent** : le widget

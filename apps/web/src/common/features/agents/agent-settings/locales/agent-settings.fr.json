@@ -248,15 +248,15 @@
       "loadError": "Impossible de charger la configuration d'intégration.",
       "enabledLabel": "Activer l'intégration",
       "enabledDescription": "Rend {{name}} disponible hors de la plateforme : widget, page publique et API publique. Désactivée, les trois cessent de fonctionner.",
-      "snippetLabel": "Widget sur un site",
+      "snippetLabel": "Balise de script",
       "snippetDescription": "Collez cette balise <script> avant la balise </body> fermante sur chaque page où le widget de chat doit apparaître.",
       "snippetHint": "Attributs optionnels : data-color=\"#2563eb\" (couleur du bouton), data-locale=\"fr\" (langue du widget), data-display-mode=\"drawer\" (panneau latéral au lieu d'une bulle), data-hint=\"Besoin d'aide ?\" (infobulle affichée au chargement et au survol).",
       "publicPageLabel": "Page publique",
-      "publicPageDescription": "Partagez ce lien, ou un QR code de ce lien, pour rendre {{name}} accessible sans site hôte.",
-      "publicPageHint": "La page ne fonctionne que lorsque l'intégration est activée. Ajoutez &locale=fr pour forcer la langue.",
-      "allowedOriginsLabel": "Origines autorisées",
-      "allowedOriginsDescription": "Laissez vide pour l'instant. Le widget appelle la plateforme depuis {{embedOrigin}}, pas depuis votre site : une liste sans cette adresse bloque le widget. La vérification du site qui affiche le widget n'est pas encore disponible.",
-      "allowedOriginsPlaceholder": "https://app.example.com, https://staging.example.com",
+      "publicPageDescription": "Ouvre le chat avec {{name}} en pleine page, par un lien ou un QR code, sans site hôte.",
+      "publicPageHint": "Ajoutez &locale=fr pour forcer la langue.",
+      "allowedOriginsLabel": "Sites autorisés",
+      "allowedOriginsDescription": "Une adresse par ligne, par exemple https://www.exemple.org, sans chemin.",
+      "allowedOriginsPlaceholder": "https://www.exemple.org\nhttps://app.exemple.org",
       "titleLabel": "Titre du widget",
       "titleDescription": "Titre affiché dans l'en-tête du chat. Correspond au nom {{name}} si laissé vide.",
       "logoUrlLabel": "URL du logo",
@@ -271,14 +271,35 @@
         "title": "Apparence",
         "description": "Affichée dans l'en-tête du widget et de la page publique."
       },
-      "apiSection": {
-        "title": "API publique",
-        "description": "Pour construire votre propre interface de chat, appelez directement l'API à la place du widget."
-      },
       "apiBaseUrlLabel": "URL de base",
       "apiBaseUrlDescription": "Toutes les routes de l'API commencent par cette URL. Elle contient le token d'intégration de cet agent.",
       "apiReferenceLink": "Lire la référence de l'API",
-      "widgetGuideLink": "Lire le guide du widget"
+      "widgetGuideLink": "Lire le guide du widget",
+      "mode": {
+        "title": "Mode d'intégration",
+        "description": "Comment {{name}} rejoint ses utilisateurs. Le mode dit aussi qui vérifie les sites autorisés.",
+        "widget": {
+          "label": "Widget",
+          "description": "Notre chat, dans un cadre sur votre site ou sur une page publique. Sans développement."
+        },
+        "api": {
+          "label": "API",
+          "description": "Votre propre interface de chat, qui appelle l'API publique."
+        }
+      },
+      "allowedOriginsSection": {
+        "widget": "Les sites qui peuvent afficher le widget. Le navigateur du visiteur refuse de l'afficher ailleurs.",
+        "api": "Les sites dont les pages peuvent appeler l'API depuis un navigateur."
+      },
+      "allowedOriginsInvalid": "Ce n'est pas une adresse de site : {{entries}}. Écrivez chacune sous la forme https://www.exemple.org, sans chemin.",
+      "allowedOriginsEffect": {
+        "widgetEmpty": "Liste vide : tout site peut afficher le widget.",
+        "widgetFilled": "Seuls ces sites peuvent afficher le widget.",
+        "apiEmpty": "Liste vide : toute page peut appeler l'API.",
+        "apiFilled": "Seules les pages de ces sites peuvent appeler l'API. Pour une application mobile ou un serveur, laissez la liste vide : leurs appels ne portent pas d'adresse de site."
+      },
+      "publicPageWarning": "Le lien vaut accès : toute personne qui le reçoit peut parler à {{name}}, et aucune liste de sites ne le filtre. N'allumez la page que si un lien doit circuler.",
+      "allowedOriginsApiWarning": "Ce filtre est un premier niveau de sécurité. Il n'est pas infaillible : un script ou un serveur peut le contourner."
     },
     "promptVariables": {
       "title": "Variables de prompt",

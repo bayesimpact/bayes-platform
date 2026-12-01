@@ -4,12 +4,12 @@ highlight: Journal
 description: Chaque version de l'API de chat publique, avec la date, les changements et les étapes de migration quand un changement est cassant.
 category: developers
 order: 3
-updated: 2026-11-17
-apiVersion: "1.6"
+updated: 2026-11-30
+apiVersion: "1.7"
 ---
 
 Cette page liste chaque version de l'API de chat publique. La version courante est la
-**1.6**. Les versions mineures ajoutent des éléments et gardent les clients existants
+**1.7**. Les versions mineures ajoutent des éléments et gardent les clients existants
 fonctionnels. Les versions majeures peuvent casser des clients et viennent avec une période
 de dépréciation. Voir la
 [politique de versions et de dépréciation](/fr/public-chat-api-versioning).
@@ -34,6 +34,28 @@ de dépréciation. Voir la
   ### Migration
   - ... (obligatoire pour une version majeure)
 */}
+
+## 1.7 (2026-11-30)
+
+### Modifié
+
+- L'onglet Embed d'un agent reçoit un **mode d'intégration**, **Widget** ou **API**, et sa
+  liste **Allowed origins** devient **Sites autorisés**. Le mode dit ce que l'API compare à
+  la liste. Voir [CORS](/fr/public-chat-api#cors).
+- En mode **Widget** avec des sites autorisés, l'API répond `403 Origin not allowed` à
+  toute page autre que le widget de la plateforme, y compris les sites de la liste : ils
+  affichent le widget dans un cadre. Avant, une liste renseignée acceptait les sites de la
+  liste et refusait le widget.
+- En mode **API**, rien ne change : l'API compare l'en-tête `Origin` du navigateur à la
+  liste. Une liste vide ne vérifie rien, dans les deux modes.
+
+### Migration
+
+- Rien à faire pour une intégration existante. Celle dont la liste était renseignée est
+  maintenant en mode **API** et garde son comportement. Celle dont la liste était vide est en
+  mode **Widget**, où une liste vide ne vérifie rien.
+- Pour une nouvelle intégration qui appelle l'API depuis vos propres pages : choisissez le
+  mode **API** avant de renseigner la liste.
 
 ## 1.6 (2026-11-17)
 

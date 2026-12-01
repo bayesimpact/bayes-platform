@@ -5,6 +5,7 @@ import type {
 } from "@bayes-platform/api-contracts"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { I18nextProvider, useTranslation } from "react-i18next"
+import { isChatAllowedHere } from "./api/api-base"
 import { getEmbedConfig } from "./api/public-chat-api"
 import { shortConversation } from "./chat/chat.factory"
 import type { EmbedChatTheme } from "./chat/EmbedChat"
@@ -72,7 +73,14 @@ export function App() {
   return (
     <I18nextProvider i18n={i18n}>
       <div className="h-screen w-full">
-        {embedToken ? (
+        {embedToken && !isChatAllowedHere() ? (
+          // Opened as a page of its own while the public page is off.
+          <ChatErrorShell
+            errorKey="status.errorAccessDisabled"
+            theme={{}}
+            hideHeader={hideHeader}
+          />
+        ) : embedToken ? (
           <LiveChat
             embedToken={embedToken}
             locale={locale}

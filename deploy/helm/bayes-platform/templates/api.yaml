@@ -56,8 +56,20 @@ spec:
             - name: OTEL_SERVICE_NAME
               value: api
             # Web front served at /: its browser configuration.
+            # Chat widget served on its own host (urls.webEmbed), and the API it calls.
             - name: WEB_AGENT_EMBED_URL
               value: {{ .Values.urls.webEmbed | quote }}
+            {{- with .Values.agentWidget.extraUrls }}
+            - name: WEB_AGENT_EMBED_EXTRA_URLS
+              value: {{ join "," . | quote }}
+            {{- end }}
+            - name: AGENT_WIDGET_API_URL
+              value: {{ .Values.urls.api | quote }}
+            {{- if not (include "bayes-platform.agentWidgetEnabled" .) }}
+            # The widget is served elsewhere: the API leaves the build of its image aside.
+            - name: AGENT_WIDGET_APP_DIST_DIR
+              value: ""
+            {{- end }}
             - name: WEB_HELP_CENTER_URL
               value: {{ .Values.urls.help | quote }}
             {{- with .Values.urls.mcpAppSandbox }}

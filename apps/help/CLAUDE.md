@@ -5,7 +5,7 @@
 **Rule**: All work on the help center MUST stay inside `apps/help/`. You MUST NOT
 create, edit, delete, move, or rename any file outside `apps/help/` — this
 includes root config (`biome.json`, `turbo.json`, root `package.json`,
-`tsconfig` bases), other apps (`apps/api`, `apps/web`, `apps/web-embed`), and
+`tsconfig` bases), other apps (`apps/api`, `apps/web`, `apps/agent-widget`), and
 shared packages (`packages/**`).
 
 - If a task appears to require a change outside `apps/help/` (e.g. a root config

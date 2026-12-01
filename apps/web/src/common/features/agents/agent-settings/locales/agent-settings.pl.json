@@ -252,15 +252,15 @@
       "loadError": "Nie udało się wczytać konfiguracji osadzania.",
       "enabledLabel": "Włącz osadzanie",
       "enabledDescription": "Udostępnia agenta {{name}} poza platformą: widżet, stronę publiczną i publiczne API. Po wyłączeniu wszystkie trzy przestają działać.",
-      "snippetLabel": "Widżet na stronie internetowej",
+      "snippetLabel": "Znacznik skryptu",
       "snippetDescription": "Wklej ten tag <script> przed zamykającym tagiem </body> na każdej stronie, na której ma się pojawić widżet czatu.",
       "snippetHint": "Opcjonalne atrybuty: data-color=\"#2563eb\" (kolor przycisku), data-locale=\"fr\" (język widżetu), data-display-mode=\"drawer\" (panel boczny zamiast dymka), data-hint=\"Potrzebujesz pomocy?\" (podpowiedź wyświetlana po wczytaniu i najechaniu).",
       "publicPageLabel": "Strona publiczna",
-      "publicPageDescription": "Udostępnij ten link lub jego kod QR, aby agent {{name}} był dostępny bez strony hosta.",
-      "publicPageHint": "Strona działa tylko przy włączonym osadzaniu. Dodaj &locale=fr, aby wymusić język.",
-      "allowedOriginsLabel": "Dozwolone źródła",
-      "allowedOriginsDescription": "Na razie pozostaw puste. Widżet łączy się z platformą z adresu {{embedOrigin}}, a nie z Twojej strony: lista bez tego adresu blokuje widżet. Sprawdzanie strony, na której wyświetla się widżet, nie jest jeszcze dostępne.",
-      "allowedOriginsPlaceholder": "https://app.example.com, https://staging.example.com",
+      "publicPageDescription": "Otwiera czat z {{name}} jako osobną stronę, z linku lub kodu QR, bez witryny hosta.",
+      "publicPageHint": "Dodaj &locale=fr, aby wymusić język.",
+      "allowedOriginsLabel": "Dozwolone witryny",
+      "allowedOriginsDescription": "Jeden adres w wierszu, na przykład https://www.example.org, bez ścieżki.",
+      "allowedOriginsPlaceholder": "https://www.example.org\nhttps://app.example.org",
       "titleLabel": "Tytuł widżetu",
       "titleDescription": "Tytuł wyświetlany w nagłówku czatu. Domyślnie {{name}}, jeśli pole jest puste.",
       "logoUrlLabel": "URL logo",
@@ -275,14 +275,35 @@
         "title": "Wygląd",
         "description": "Wyświetlany w nagłówku widżetu i strony publicznej."
       },
-      "apiSection": {
-        "title": "Publiczne API",
-        "description": "Aby zbudować własny interfejs czatu, wywołuj API bezpośrednio zamiast korzystać z widżetu."
-      },
       "apiBaseUrlLabel": "Bazowy URL",
       "apiBaseUrlDescription": "Każda ścieżka API zaczyna się od tego adresu URL. Zawiera token osadzania tego agenta.",
       "apiReferenceLink": "Przeczytaj dokumentację API",
-      "widgetGuideLink": "Przeczytaj przewodnik po widżecie"
+      "widgetGuideLink": "Przeczytaj przewodnik po widżecie",
+      "mode": {
+        "title": "Tryb integracji",
+        "description": "Jak {{name}} dociera do użytkowników. Tryb określa też, kto sprawdza dozwolone witryny.",
+        "widget": {
+          "label": "Widżet",
+          "description": "Nasz czat, w ramce na Twojej witrynie lub na stronie publicznej. Bez programowania."
+        },
+        "api": {
+          "label": "API",
+          "description": "Twój własny interfejs czatu, który wywołuje publiczne API."
+        }
+      },
+      "allowedOriginsSection": {
+        "widget": "Witryny, które mogą wyświetlać widżet. Przeglądarka odwiedzającego nie wyświetli go nigdzie indziej.",
+        "api": "Witryny, których strony mogą wywoływać API z przeglądarki."
+      },
+      "allowedOriginsInvalid": "To nie jest adres witryny: {{entries}}. Zapisz każdy w postaci https://www.example.org, bez ścieżki.",
+      "allowedOriginsEffect": {
+        "widgetEmpty": "Pusta lista: każda witryna może wyświetlać widżet.",
+        "widgetFilled": "Tylko te witryny mogą wyświetlać widżet.",
+        "apiEmpty": "Pusta lista: każda strona może wywoływać API.",
+        "apiFilled": "Tylko strony tych witryn mogą wywoływać API. Dla aplikacji mobilnej lub serwera zostaw listę pustą: ich wywołania nie zawierają adresu witryny."
+      },
+      "publicPageWarning": "Link daje dostęp: każdy, kto go otrzyma, może rozmawiać z {{name}}, i żadna lista witryn go nie filtruje. Włącz stronę tylko wtedy, gdy link ma krążyć.",
+      "allowedOriginsApiWarning": "Ten filtr to pierwszy poziom zabezpieczeń. Nie jest niezawodny: skrypt lub serwer może go obejść."
     },
     "promptVariables": {
       "title": "Zmienne promptu",
