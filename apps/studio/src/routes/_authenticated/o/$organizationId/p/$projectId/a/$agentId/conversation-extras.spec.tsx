@@ -50,6 +50,34 @@ describe("the bar above an open playground conversation", () => {
     ).toBe(false)
   })
 
+  it("puts the deletion beside the agent's name once the sidebar is hidden and the bar names it", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(sessionUrlOf(world, CONVERSATION))
+    /** Whether the deletion sits just after the name of the bar, at its start. */
+    const isBesideTheName = () =>
+      screen
+        .getByRole("button", { name: "Delete this conversation" })
+        .closest('[data-slot="header-title-end"]') !== null
+
+    // The open sidebar names the agent: the deletion is with the other actions, at the bar's end.
+    await screen.findByRole("button", { name: "Delete this conversation" })
+    expect(isBesideTheName()).toBe(false)
+    await userEvent.click(screen.getByRole("button", { name: "Hide the sidebar" }))
+
+    await waitFor(() => expect(isBesideTheName()).toBe(true))
+    const bar = required(
+      screen.getByRole("button", { name: "Delete this conversation" }).closest("header"),
+      "the top bar",
+    )
+    expect(within(bar).getByText("Helpful Assistant")).toBeInTheDocument()
+    // It still deletes from there.
+    await userEvent.click(screen.getByRole("button", { name: "Delete this conversation" }))
+    expect(
+      await screen.findByRole("alertdialog", { name: "Delete this conversation?" }),
+    ).toBeInTheDocument()
+  })
+
   it("shows the link to the trace when the Control key asks, to a person who may read traces", async () => {
     const world = buildStudioWorld()
     sessionOf(world, CONVERSATION).traceUrl = "https://traces.example.org/sessions/1"

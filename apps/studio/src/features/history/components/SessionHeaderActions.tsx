@@ -4,7 +4,9 @@ import { Trans, useLingui } from "@lingui/react/macro"
 import { useNavigate } from "@tanstack/react-router"
 import { BotIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"
+import { HeaderTitleEnd } from "@/components/shared/HeaderTitleEnd"
 import { TraceLink } from "@/components/shared/TraceLink"
+import { useIsSidebarOpen } from "@/hooks/use-is-sidebar-open"
 import { agentParamsOf } from "@/lib/agent-params"
 import type { HistoryAgent } from "../history-entries"
 import { useConversationSession } from "../hooks/use-conversation-session"
@@ -22,7 +24,9 @@ export type SessionHeaderActionsProps = {
 /**
  * What the bar above an open playground conversation says and does about the conversation
  * itself, as the Studio of apps/web does: the sub-agent the person talks to while one holds the
- * conversation, the link to its trace for who may read traces, and its deletion.
+ * conversation, the link to its trace for who may read traces, and its deletion. While the
+ * sidebar is closed, the bar names the agent: the deletion then sits beside that name, at the
+ * start of the bar, apart from the actions on the agent at its end.
  */
 export function SessionHeaderActions({
   agent,
@@ -38,6 +42,18 @@ export function SessionHeaderActions({
     ? (agentNameOf(session.activeAgentId) ?? t`Missing agent`)
     : null
   const title = session?.title ?? t`New conversation`
+  const isSidebarOpen = useIsSidebarOpen()
+  const deleteButton = (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      aria-label={t`Delete this conversation`}
+      onClick={() => setIsConfirmingDelete(true)}
+    >
+      <Trash2Icon aria-hidden />
+    </Button>
+  )
 
   return (
     <>
@@ -48,15 +64,7 @@ export function SessionHeaderActions({
         </Badge>
       ) : null}
       <TraceLink traceUrl={canViewTraces ? session?.traceUrl : undefined} />
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        aria-label={t`Delete this conversation`}
-        onClick={() => setIsConfirmingDelete(true)}
-      >
-        <Trash2Icon aria-hidden />
-      </Button>
+      {isSidebarOpen ? deleteButton : <HeaderTitleEnd>{deleteButton}</HeaderTitleEnd>}
       <DeleteEntryDialog
         agent={agent}
         entry={{ kind: "conversation", id: agentSessionId }}

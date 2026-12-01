@@ -312,7 +312,9 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   wrote it (`SubAgentReply`), the reply saved as a test case of Evaluation
   (`features/test-cases`, in three steps), what the agent remembers and proposes to remember
   (`features/memory`, as in the Desk, on the `playground` routes), and, in the top bar, the
-  agent that answers, the link to the trace and the deletion (`SessionHeaderActions`). The
+  agent that answers, the link to the trace and the deletion (`SessionHeaderActions`). While
+  the sidebar is closed and the bar names the agent, the deletion sits just after that name
+  (`HeaderTitleEnd` in `components/shared/`, a slot of `AppShell`). The
   forms of the conversation hold those its relay sub-agents fill in, each in a sub-session
   (`useConversationForms`, `withSubSessionForms`, on `POST .../sub-sessions`), and the agent's
   own form first, from the first message: empty until the agent fills it, on the schema of

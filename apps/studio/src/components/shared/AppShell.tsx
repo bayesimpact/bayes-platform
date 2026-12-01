@@ -19,6 +19,7 @@ import { useIsPhone } from "@/hooks/use-is-phone"
 import { useSidebarPeek } from "@/hooks/use-sidebar-peek"
 import { HeaderActionsMenu } from "./HeaderActionsMenu"
 import { HeaderBackContext } from "./header-back-context"
+import { HeaderTitleEndContext } from "./header-title-end-context"
 import { NewReleaseBanner } from "./NewReleaseBanner"
 import { SidebarToggle } from "./SidebarToggle"
 
@@ -44,6 +45,7 @@ export function AppShell({ header, sidebar, footer, title, children }: AppShellP
   // The slots of the page's back link and actions, known once the bar is mounted.
   const [backSlot, setBackSlot] = useState<HTMLElement | null>(null)
   const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null)
+  const [titleEndSlot, setTitleEndSlot] = useState<HTMLElement | null>(null)
   // Below Tailwind's `sm`, the bar has no room for the page's actions, which go in a menu.
   const isPhone = useIsPhone()
   const sidebarPeek = useSidebarPeek()
@@ -94,6 +96,12 @@ export function AppShell({ header, sidebar, footer, title, children }: AppShellP
             <div className="min-w-0 shrink truncate text-sm font-medium empty:hidden max-sm:group-has-[[data-slot=header-back]:not(:empty)]/bar:hidden">
               {title}
             </div>
+            {/* What acts on what the title names, such as the deletion of a conversation. */}
+            <div
+              ref={setTitleEndSlot}
+              data-slot="header-title-end"
+              className="flex shrink-0 items-center empty:hidden"
+            />
             <div
               ref={setBackSlot}
               data-slot="header-back"
@@ -109,9 +117,11 @@ export function AppShell({ header, sidebar, footer, title, children }: AppShellP
           <NewReleaseBanner />
           {/* The page scrolls inside this frame, so a conversation can keep its message box in view. */}
           <HeaderBackContext value={backSlot}>
-            <HeaderActionsContext value={actionsSlot}>
-              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
-            </HeaderActionsContext>
+            <HeaderTitleEndContext value={titleEndSlot}>
+              <HeaderActionsContext value={actionsSlot}>
+                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+              </HeaderActionsContext>
+            </HeaderTitleEndContext>
           </HeaderBackContext>
         </SidebarInset>
       </SidebarProvider>
