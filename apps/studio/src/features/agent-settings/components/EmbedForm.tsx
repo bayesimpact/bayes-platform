@@ -5,6 +5,7 @@ import {
   FieldLabel,
 } from "@bayes-platform/app-ui/components/field"
 import { Input } from "@bayes-platform/app-ui/components/input"
+import { Switch } from "@bayes-platform/app-ui/components/switch"
 import { Textarea } from "@bayes-platform/app-ui/components/textarea"
 import { ExternalLink } from "@bayes-platform/app-ui/compositions/ExternalLink"
 import {
@@ -16,7 +17,6 @@ import { Trans, useLingui } from "@lingui/react/macro"
 import { useId, useState } from "react"
 import { toast } from "sonner"
 import { appConfig } from "@/app/config"
-import { Switch } from "@/components/shared/Switch"
 import { useUpdateEmbedConfig } from "../api/mutations"
 import { embedConfigOf, embedFormValuesOf, embedLinksOf, helpPageUrlOf } from "../embed-form"
 import { EmbedCopyField } from "./EmbedCopyField"

@@ -1,6 +1,7 @@
 import { Button } from "@bayes-platform/app-ui/components/button"
 import { Field, FieldLabel } from "@bayes-platform/app-ui/components/field"
 import { Input } from "@bayes-platform/app-ui/components/input"
+import { Switch } from "@bayes-platform/app-ui/components/switch"
 import { Textarea } from "@bayes-platform/app-ui/components/textarea"
 import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
@@ -8,7 +9,6 @@ import { Trans, useLingui } from "@lingui/react/macro"
 import { ArrowDownIcon, ArrowUpIcon, Trash2Icon } from "lucide-react"
 import { useId } from "react"
 import { ChoiceMenu } from "@/components/shared/ChoiceMenu"
-import { Switch } from "@/components/shared/Switch"
 import {
   fieldTypeOf,
   SCHEMA_FIELD_TYPES,

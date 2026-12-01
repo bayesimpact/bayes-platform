@@ -1,11 +1,11 @@
 import { Field, FieldError, FieldLabel } from "@bayes-platform/app-ui/components/field"
+import { Switch } from "@bayes-platform/app-ui/components/switch"
 import { Textarea } from "@bayes-platform/app-ui/components/textarea"
 import type { AgentVersionOutputDto } from "@bayes-platform/studio-contracts"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
 import { useId, useState } from "react"
 import { type Control, Controller } from "react-hook-form"
 import { EditableTextDiff } from "@/components/shared/EditableTextDiff"
-import { Switch } from "@/components/shared/Switch"
 import { TextDiff } from "@/components/shared/TextDiff"
 import type { AgentSettingsFormValues } from "../schemas"
 

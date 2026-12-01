@@ -1,7 +1,7 @@
 import { FieldDescription, FieldLabel } from "@bayes-platform/app-ui/components/field"
+import { Switch } from "@bayes-platform/app-ui/components/switch"
 import { cn } from "cn"
 import { type ReactNode, useId } from "react"
-import { Switch } from "@/components/shared/Switch"
 
 export type SwitchSettingProps = {
   title: ReactNode

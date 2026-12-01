@@ -90,8 +90,6 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
 - A chart library and a calendar: the stack holds neither. The analytics draw their charts in
   SVG (`DailyBarChart`) and pick a custom period in the browser's date fields. The fields of a
   form move with buttons, where apps/web drags them.
-- The shadcn switch: `Switch` (`components/shared/`) is written by hand on Base UI's, until the
-  generated one is in `packages/app-ui`.
 
 ## Where things are
 
