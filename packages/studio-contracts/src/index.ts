@@ -24,6 +24,9 @@ export { StudioDocumentsRoutes } from "./documents/documents.routes"
 // Invitations
 export * from "./invitations/invitations.dto"
 export { StudioMyInvitationsRoutes } from "./invitations/invitations.routes"
+// Memories
+export * from "./memories/memories.dto"
+export { StudioMemoriesRoutes } from "./memories/memories.routes"
 // Organizations
 export * from "./organizations/organizations.dto"
 export { StudioOrganizationsRoutes } from "./organizations/organizations.routes"

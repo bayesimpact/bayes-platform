@@ -5,8 +5,12 @@ import {
   conversationSessionOutputSchema,
   type ExtractionRunOutputDto,
   extractionRunOutputSchema,
+  toolCallOutputSchema,
 } from "@bayes-platform/studio-contracts"
+import type { z } from "zod"
 import { daysAgo } from "./invitations.factory"
+
+type ToolCallOutputDto = z.output<typeof toolCallOutputSchema>
 
 /** A playground conversation of the person, checked against the contract. */
 export function buildConversationSession(
@@ -44,6 +48,16 @@ export function buildExtractionRun(
     documentFileName: "invoice.pdf",
     status: "success",
     createdAt: daysAgo(0),
+    ...overrides,
+  })
+}
+
+/** A tool an agent called while it answered, checked against the contract. */
+export function buildToolCall(overrides: Partial<ToolCallOutputDto> = {}): ToolCallOutputDto {
+  return toolCallOutputSchema.parse({
+    id: crypto.randomUUID(),
+    name: "lookup_knowledge_base",
+    arguments: {},
     ...overrides,
   })
 }

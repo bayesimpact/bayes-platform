@@ -9,6 +9,7 @@ import type {
   ExtractionRunOutputDto,
   InvitationOutputDto,
   McpServerOutputDto,
+  MemoryOutputDto,
   MyOrganizationOutputDto,
   MyProjectOutputDto,
   ProjectAgentOutputDto,
@@ -61,6 +62,8 @@ export type StudioWorld = {
   startedConversations: CreateConversationInputDto[]
   /** The settings revision each reply asked here was sent with, oldest first. */
   replyRevisions: (number | undefined)[]
+  /** What each agent remembers about the person in its playground, saved and proposed. */
+  memories: Record<string, MemoryOutputDto[]>
   /** The agent that wrote a message, by message id, where a sub-agent wrote it itself. */
   messageAgents: Record<string, string>
   /** The changes sent here to the draft of an agent's settings, oldest first. */
@@ -100,6 +103,7 @@ const noSession = () =>
     startedConversations: [],
     replyRevisions: [],
     messageAgents: {},
+    memories: {},
     settingsUpdates: [],
     agentModels: buildAgentModels(),
     agentRenames: [],

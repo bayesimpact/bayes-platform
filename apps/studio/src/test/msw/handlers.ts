@@ -1,4 +1,8 @@
-import type { AgentVersionOutputDto, ProjectAgentOutputDto } from "@bayes-platform/studio-contracts"
+import type {
+  AgentVersionOutputDto,
+  MemoryOutputDto,
+  ProjectAgentOutputDto,
+} from "@bayes-platform/studio-contracts"
 import {
   AGENT_PATH,
   conversationMessageOutputSchema,
@@ -10,6 +14,7 @@ import {
   StudioAgentsRoutes,
   StudioConversationsRoutes,
   StudioDocumentsRoutes,
+  StudioMemoriesRoutes,
   StudioMyInvitationsRoutes,
   StudioOrganizationsRoutes,
   StudioProjectsRoutes,
@@ -160,6 +165,7 @@ export function worldHandlers(world: StudioWorld, me = buildMe()) {
     ...invitationHandlers(world),
     ...agentSessionHandlers(world),
     ...conversationHandlers(world),
+    ...memoryHandlers(world),
   ]
 }
 
@@ -328,6 +334,35 @@ function agentVersionHandlers(world: StudioWorld) {
       if (!archived || archived.isProduction) return apiError(404)
       world.agentVersions[params.agentId] = versions.filter((version) => version !== archived)
       return { success: true }
+    }),
+  ]
+}
+
+/** What an agent remembers about the person in its playground: read, forget, answer proposals. */
+function memoryHandlers(world: StudioWorld) {
+  return [
+    mockRoute(StudioMemoriesRoutes.getAll, ({ params }) => world.memories[params.agentId] ?? []),
+    mockRoute(StudioMemoriesRoutes.deleteOne, ({ params }) => {
+      world.memories[params.agentId] = (world.memories[params.agentId] ?? []).filter(
+        (memory) => memory.id !== params.memoryId,
+      )
+      return { success: true }
+    }),
+    mockRoute(StudioMemoriesRoutes.deleteAll, ({ params }) => {
+      world.memories[params.agentId] = []
+      return { success: true }
+    }),
+    mockRoute(StudioMemoriesRoutes.resolveProposals, ({ params, payload }) => {
+      for (const decision of payload.decisions) {
+        world.memories[params.agentId] = (world.memories[params.agentId] ?? []).flatMap(
+          (memory): MemoryOutputDto[] => {
+            if (memory.id !== decision.memoryId) return [memory]
+            if (decision.decision === "reject") return []
+            return [{ ...memory, status: "saved", content: decision.content ?? memory.content }]
+          },
+        )
+      }
+      return world.memories[params.agentId] ?? []
     }),
   ]
 }

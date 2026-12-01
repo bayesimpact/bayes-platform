@@ -345,6 +345,8 @@ msgstr "Wbudowany"
 #: src/components/shared/ConfirmDialog.tsx
 #: src/features/agent-settings/components/LiveSettingsSection.tsx
 #: src/features/history/components/DeleteEntryDialog.tsx
+#: src/features/memory/components/MemoryPanel.tsx
+#: src/features/memory/components/MemoryRewordForm.tsx
 msgid "Cancel"
 msgstr "Anuluj"
 
@@ -563,6 +565,10 @@ msgstr "Tagi dokumentów"
 msgid "Documents"
 msgstr "Dokumenty"
 
+#: src/features/memory/components/MemoryProposals.tsx
+msgid "Don't remember"
+msgstr "Nie zapamiętuj"
+
 #. A settings version not saved yet
 #: src/features/agent-settings/components/SubAgentCard.tsx
 #: src/features/agent-settings/components/SubAgentsForm.tsx
@@ -744,6 +750,18 @@ msgstr "Pytania uzupełniające"
 msgid "For example: only when the answer contains a difficult term."
 msgstr "Na przykład: tylko gdy odpowiedź zawiera trudne pojęcie."
 
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "Forget \"{content}\""
+msgstr "Zapomnij „{content}”"
+
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "Forget everything"
+msgstr "Zapomnij o wszystkim"
+
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "Forget everything?"
+msgstr "Zapomnieć o wszystkim?"
+
 #. A type of agent to create
 #: src/features/agents/components/CreateAgentDialog.tsx
 msgid "Form"
@@ -920,6 +938,11 @@ msgstr "członek"
 #: src/features/agent-settings/components/ToolsSettingsFields.tsx
 msgid "Memory"
 msgstr "Pamięć"
+
+#. The button that opens what the agent remembers, with the number of facts
+#: src/features/memory/components/MemoryButton.tsx
+msgid "Memory ({count})"
+msgstr "Pamięć ({count})"
 
 #. A thinking level of a model
 #: src/features/agent-settings/components/ModelOptionsFields.tsx
@@ -1304,6 +1327,13 @@ msgstr "Odśwież stronę, aby kontynuować."
 msgid "Reloading the page clears what you have not sent or saved."
 msgstr "Odświeżenie strony usuwa to, czego jeszcze nie wysłano ani nie zapisano."
 
+#. Saves the fact the agent proposed in its memory
+#. Saves the reworded fact in the agent's memory
+#: src/features/memory/components/MemoryProposals.tsx
+#: src/features/memory/components/MemoryRewordForm.tsx
+msgid "Remember"
+msgstr "Zapamiętaj"
+
 #. Takes an agent out of the sub-agents
 #. Takes an agent out of the sub-agents
 #: src/features/agent-settings/components/SubAgentCard.tsx
@@ -1373,6 +1403,11 @@ msgstr "Kampania recenzji"
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "reviewer"
 msgstr "recenzent"
+
+#. Opens a field to rewrite the fact before the agent remembers it
+#: src/features/memory/components/MemoryProposals.tsx
+msgid "Reword"
+msgstr "Przeformułuj"
 
 #: src/features/agent-settings/components/SubAgentsForm.tsx
 msgid "Route specialized requests to {name}."
@@ -1495,6 +1530,10 @@ msgstr "Wersja ustawień dla nowych wiadomości: {current}"
 msgid "Share this link, or a QR code of it, to make {agentName} available without a host website."
 msgstr "Udostępnij ten link lub jego kod QR, aby agent {agentName} był dostępny bez strony hosta."
 
+#: src/features/memory/components/MemoryProposals.tsx
+msgid "Should the agent remember this?"
+msgstr "Czy agent ma to zapamiętać?"
+
 #: src/features/agent-settings/components/McpServerToolItem.tsx
 msgid "Show less"
 msgstr "Pokaż mniej"
@@ -1597,13 +1636,37 @@ msgstr "Agent tak, jak widzą go użytkownicy, w opublikowanej wersji."
 msgid "The agent could not be renamed. Try again."
 msgstr "Nie udało się zmienić nazwy agenta. Spróbuj ponownie."
 
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "The agent forgot everything about you."
+msgstr "Agent zapomniał wszystko, co o Tobie pamiętał."
+
 #: src/features/agent-settings/components/AgentNameField.tsx
 msgid "The agent has its new name."
 msgstr "Agent ma nową nazwę."
 
+#: src/features/memory/components/MemoryProposals.tsx
+msgid "The agent remembers"
+msgstr "Agent pamięta"
+
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "The agent remembers nothing about you."
+msgstr "Agent nie pamięta niczego o Tobie."
+
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 msgid "The agent runs with this version. Put another version in production first."
 msgstr "Agent działa na tej wersji. Najpierw wdróż na produkcję inną wersję."
+
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "The agent uses these facts in your next conversations. Only you see them."
+msgstr "Agent korzysta z tych faktów w Twoich kolejnych rozmowach. Widzisz je tylko Ty."
+
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "The agent will forget every fact it remembers about you."
+msgstr "Agent zapomni wszystkie fakty, które o Tobie pamięta."
+
+#: src/features/memory/components/MemoryProposals.tsx
+msgid "The agent will remember it."
+msgstr "Agent to zapamięta."
 
 #: src/components/shared/SignInProblemPage.tsx
 msgid "The app needs it to find your invitations. Contact your administrator."
@@ -1665,6 +1728,14 @@ msgstr "Nie udało się usunąć ekstrakcji. Spróbuj ponownie."
 msgid "The extraction of \"{title}\" and its results will be deleted. This cannot be undone."
 msgstr "Ekstrakcja „{title}” i jej wyniki zostaną usunięte. Tej operacji nie można cofnąć."
 
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "The fact could not be forgotten. Try again."
+msgstr "Nie udało się zapomnieć tego faktu. Spróbuj ponownie."
+
+#: src/features/memory/components/MemoryRewordForm.tsx
+msgid "The fact to remember"
+msgstr "Fakt do zapamiętania"
+
 #: src/features/agent-settings/components/OutputSchemaEditor.tsx
 msgid "The fields of this schema cannot show as cards. Edit it in the JSON tab."
 msgstr "Pól tego schematu nie można pokazać jako kart. Edytuj go na karcie JSON."
@@ -1688,6 +1759,10 @@ msgstr "Instrukcje tej wersji używają zmiennych. Puste pole przyjmuje wartoś�
 #: src/features/invitations/api/mutations.ts
 msgid "The invitation could not be answered. Try again."
 msgstr "Nie udało się odpowiedzieć na zaproszenie. Spróbuj ponownie."
+
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "The memory could not be cleared. Try again."
+msgstr "Nie udało się wyczyścić pamięci. Spróbuj ponownie."
 
 #: src/features/agent-settings/components/EmbeddingModelField.tsx
 msgid "The model that finds the passages of the project's documents that match each question."
@@ -2023,6 +2098,14 @@ msgstr "Zobacz narzędzia"
 msgid "Visual editor"
 msgstr "Edytor wizualny"
 
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "Waiting for your answer"
+msgstr "Czeka na Twoją odpowiedź"
+
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "What the agent remembers"
+msgstr "Co pamięta agent"
+
 #: src/features/agents/components/DuplicateAgentDialog.tsx
 msgid "What the editor shows, not published yet."
 msgstr "Stan widoczny w edytorze, jeszcze nieopublikowany."
@@ -2055,6 +2138,14 @@ msgstr "Widżet na stronie internetowej"
 msgid "Widget title"
 msgstr "Tytuł widżetu"
 
+#: src/features/memory/components/MemoryRewordForm.tsx
+msgid "Write the fact in {maxLength} characters at most."
+msgstr "Zapisz fakt w maksymalnie {maxLength} znakach."
+
+#: src/features/memory/components/MemoryRewordForm.tsx
+msgid "Write the fact to remember."
+msgstr "Wpisz fakt do zapamiętania."
+
 #. The type of a field of a form
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Yes / No"
@@ -2079,6 +2170,10 @@ msgstr "Nie masz jeszcze dostępu do Studia"
 #: src/features/invitations/api/mutations.ts
 msgid "You joined {targetName}."
 msgstr "Dołączono do: {targetName}."
+
+#: src/features/memory/components/MemoryProposals.tsx
+msgid "Your answer could not be saved. Try again."
+msgstr "Nie udało się zapisać Twojej odpowiedzi. Spróbuj ponownie."
 
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Your identity provider did not share your email address with the app."

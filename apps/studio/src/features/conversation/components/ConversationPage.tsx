@@ -1,7 +1,8 @@
 import { ConversationView } from "@bayes-platform/chat"
 import type { ConversationParamsDto } from "@bayes-platform/studio-contracts"
 import { useQuery } from "@tanstack/react-query"
-import type { ReactNode } from "react"
+import { type ReactNode, useState } from "react"
+import { MemoryButton, MemoryPanel, MemoryProposals, savedMemoryIdsOf } from "@/features/memory"
 import { versionStatusOf } from "@/lib/version-status"
 import { messageRevisionsQueryOptions } from "../api/queries"
 import { useConversationForms } from "../hooks/use-conversation-forms"
@@ -45,6 +46,10 @@ export function ConversationPage({
   onSidePanelDismiss,
 }: ConversationPageProps) {
   const forms = useConversationForms(conversation)
+  const [isMemoryOpen, setIsMemoryOpen] = useState(false)
+  // One panel shows beside a conversation at a time: the owner's, such as the settings, takes
+  // the place of the memory, which then stays closed.
+  if (sidePanel && isMemoryOpen) setIsMemoryOpen(false)
   const { versions } = usePlaygroundVersion(conversation)
   // useQuery: optional data, shown under each reply once known, which must not hold the
   // conversation back.
@@ -54,9 +59,29 @@ export function ConversationPage({
       conversation={conversation}
       agentName={agentName}
       forms={forms}
+      headerStart={
+        <MemoryButton
+          agent={conversation}
+          isOpen={isMemoryOpen}
+          onToggle={() => {
+            // The memory takes the place of the owner's panel.
+            if (!isMemoryOpen) onSidePanelDismiss?.()
+            setIsMemoryOpen(!isMemoryOpen)
+          }}
+        />
+      }
       headerEnd={headerEnd}
-      sidePanel={sidePanel}
-      onSidePanelDismiss={onSidePanelDismiss}
+      sidePanel={
+        isMemoryOpen ? (
+          <MemoryPanel agent={conversation} onClose={() => setIsMemoryOpen(false)} />
+        ) : (
+          sidePanel
+        )
+      }
+      onSidePanelDismiss={() => {
+        setIsMemoryOpen(false)
+        onSidePanelDismiss?.()
+      }}
       composerToolbar={
         <PlaygroundVersionSelect
           agent={conversation}
@@ -65,22 +90,31 @@ export function ConversationPage({
       }
       composerDecoration={({ isBusy }) => <ComposerGlow isBusy={isBusy} />}
       renderReplyExtras={(message) => {
+        const memoryIds = savedMemoryIdsOf(message.toolResults)
         const written = revisions?.get(message.id)
-        if (written === undefined) return null
-        // A sub-agent that holds the conversation writes its replies itself: its name says so,
-        // since its revision is none of this agent's versions.
-        if (written.agentId !== undefined && written.agentId !== conversation.agentId) {
-          return <SubAgentReply agentName={agentNameOf?.(written.agentId) ?? null} />
-        }
-        const revision = written.revision
-        const version = versions.find((candidate) => candidate.revision === revision)
+        const version = versions.find((candidate) => candidate.revision === written?.revision)
+        // The same two places whatever is known: the memory keeps its state when the version
+        // of the reply arrives after it.
         return (
-          <ReplyVersion
-            revision={revision}
-            status={versionStatusOf(version)}
-            version={version}
-            onShow={version && onShowVersion ? () => onShowVersion(revision) : null}
-          />
+          <>
+            {/* The facts the reply saved or proposes to remember, which the person answers here. */}
+            {memoryIds.length > 0 ? (
+              <MemoryProposals agent={conversation} memoryIds={memoryIds} />
+            ) : null}
+            {written === undefined ? null : written.agentId !== undefined &&
+              written.agentId !== conversation.agentId ? (
+              // A sub-agent that holds the conversation writes its replies itself: its name says
+              // so, since its revision is none of this agent's versions.
+              <SubAgentReply agentName={agentNameOf?.(written.agentId) ?? null} />
+            ) : (
+              <ReplyVersion
+                revision={written.revision}
+                status={versionStatusOf(version)}
+                version={version}
+                onShow={version && onShowVersion ? () => onShowVersion(written.revision) : null}
+              />
+            )}
+          </>
         )
       }}
       hasSourcesTool={hasSourcesTool}
