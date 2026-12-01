@@ -38,6 +38,10 @@ uses the same library versions as the Desk and Evaluation.
   `studio.oidc.`.
 - The layout of every signed-in page (`src/routes/_authenticated.tsx`) waits for `GET me`
   (`features/account`), so a sign-in the API refuses shows before any page.
+- Terms: `TermsGate` (`features/account`), around every signed-in page and outside the access
+  gate, shows the terms until the person accepts them, as the Desk's does (`termsAccepted` and
+  `currentTerms` of `GET me`, `POST me/terms-acceptances`). It is the Desk's gate, written here
+  again since no app imports another's code: a change to one is made in the other by hand.
 - Access: the app opens to a person who holds `studio.ui.read` on at least one project, which
   its owners and admins do (`StudioAccessGate` in `features/agents`, `NoStudioAccessPage` for
   anyone else). It checks the permission, never a role's name (ADR 0019). The API checks every
@@ -80,7 +84,8 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   worktree environment that runs the `studio` profile.
 - CI: no job runs `npm run check -w @bayes-platform/studio`.
 - In the playground of an extraction agent: the trace of a row of a CSV run, which the API
-  sends and no page shows yet.
+  sends and no page shows yet; and filters on the columns of a run's rows, which wait for the
+  API: its route reads none, so the ones apps/web shows filter nothing.
 - What apps/web's playground still adds to a conversation: the launcher of the help agent, and
   the preview of the reply in the dialog that reports a problem, which belongs to the shared
   chat (`packages/chat`).
@@ -107,7 +112,11 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   runs, amber on the draft and green on production, with a tag that names the playground and
   that version. The tag drops in with `motion` (motion.dev, which entered the app for it
   with a human's go; the tests skip its animations in `src/test/setup.ts`). The sidebar
-  carries no mark of its own.
+  carries no mark of its own. Under the tag, one line names the version in production, with
+  its name and what it serves, or says that none is (`ProductionBand` in `components/shared/`,
+  with the texts of apps/web's bar). For a person who may change the agent it is a button
+  that opens the history of the versions (`PlaygroundProductionBand` in `routes/-components/`,
+  in the agent's `route.tsx`). It reads the `currentRevision` of `agents-with-drafts`.
 - The effect on the message box of the playground (`ComposerGlow` in
   `features/conversation`): a light that runs along its border while the agent answers
   (`ShineBorder` in `components/shared/`), in Magic UI's own colours (`magic-colours.ts`).
@@ -201,6 +210,23 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   agent's versions again, so a draft just created joins the playground's menu and the new
   conversation shows the greeting just written. A person without `agent.update` on the agent
   (`canUpdateAgent` in `features/agents`) reads the settings, every field off.
+- What the panel holds unsaved is never lost in silence, as in apps/web's editor.
+  `AgentSettingsPanelProvider` is the one place asked before it could be: it holds a handle to
+  the autosaved form (`autosaveRef`: `isSaved`, `flush`, `discard`) and the unsaved changes of
+  the tabs saved by their own button (`liveDrafts`, read through `useLiveDraft`). Before the
+  panel closes or the page changes, what waits for its pause is saved at once, and the move
+  waits for the answer. A change that cannot be saved (a value the rules refuse, a save the
+  API refused) asks whether to discard it. The Sub-agents and Embed tabs keep their changes
+  from tab to tab and from one page of the agent to the next, and ask when the panel closes or
+  the person leaves the agent (the router's blocker). The browser asks before a reload on any
+  of these. Whoever would replace the draft under the panel asks `settle` first, as the
+  history of the versions does.
+- The tab of the settings is in the URL (`tab` of `agentSearchSchema`, a plain text the panel
+  checks against the agent's tabs with `shownTabOf`: a name it does not have shows the first
+  tab). `keepSettingsTab`, a search middleware of the agent's route, keeps it from one page of
+  the agent to the next; closing the panel removes it. The URL of apps/web's editor,
+  `a/$agentId/edit`, redirects to the agent's page with the settings open on the tab its
+  `?tab=` asked for (`tabOfOldEditorLink` maps the two names that changed).
 - The sections of the settings never wrap and never hide (`SettingsTabsNav`): one line of
   tabs, each with its picture. In a narrow panel the tab on screen alone shows its name; in
   a wide one (64rem, where eight names fit in every language) every tab does, and a name
@@ -234,7 +260,9 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
     its field (`AgentNameField`, `PATCH` on the agent). An MCP server is turned on or off by its
     tick (`McpServersSettings`). The sub-agents (`SubAgentsForm`, `PUT .../sub-agents`) and the
     embedding (`EmbedForm`, `PATCH .../embed-config`) are saved by their own button
-    (`LiveSettingsSection`, after a confirmation), never by the autosave. The Embed tab builds its snippet, its public page
+    (`LiveSettingsSection`, after a confirmation), never by the autosave. A sub-agent just
+    added takes the tool name apps/web gives it (`defaultToolNameOf`: `ask_`, then the agent's
+    name), cut to the 64 characters the API takes. The Embed tab builds its snippet, its public page
     and the API's base URL on `agentEmbedUrl` of the configuration (`VITE_AGENT_EMBED_URL`,
     the page's origin when unset).
   Still to come from apps/web's editor: the document tags' tree, and the custom headers and
@@ -242,7 +270,9 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
 - The history of the agent's versions (`features/agent-versions`), in a sheet over the page:
   the mark of the version under a reply opens it on that version, and the menu of the versions
   on the newest one (`useVersionHistory().show`, from `VersionHistoryProvider` in the agent's
-  frame, which holds the sheet). It starts from Evaluation's sheet of versions
+  frame, which holds the sheet). `show` opens it once the draft holds what the settings panel
+  shows: a save that waits is sent first, and a change the panel cannot save keeps the sheet
+  closed, with a toast. It starts from Evaluation's sheet of versions
   (`TextDiff` on `@pierre/diffs`, the diff of the same thirteen fields in `version-diff.ts`) and
   adds what the Studio of apps/web has: the draft in the list, a third comparison, with the
   draft, beside the version before and the one in production (`compareVersions` in
@@ -279,7 +309,10 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   (`features/memory`, as in the Desk, on the `playground` routes), and, in the top bar, the
   agent that answers, the link to the trace and the deletion (`SessionHeaderActions`). The
   forms of the conversation hold those its relay sub-agents fill in, each in a sub-session
-  (`useConversationForms`, `withSubSessionForms`, on `POST .../sub-sessions`).
+  (`useConversationForms`, `withSubSessionForms`, on `POST .../sub-sessions`), and the agent's
+  own form first, from the first message: empty until the agent fills it, on the schema of
+  the version the playground runs when its fillForm tool is on (`ownFormSchemaOf`,
+  `withOwnForm` in `conversation-forms.ts`), as in apps/web.
 - The pages about an agent, beside its playground: `AgentPagesNav`
   (`routes/-components/`) lists in the sidebar the ones the person may open, and
   `AgentPageHeader` (`components/shared/`) heads each with the way back to the agent. Only the
@@ -296,21 +329,34 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   - `a/$agentId/members` (`features/agent-members`): the members and their roles, the roles
     added and the members removed in bulk, the invitations by email and the pending ones, each
     behind its own `agent.member.*` permission (`agentMemberAccessOf`). The search, the roles
-    kept and the page are in the URL.
+    kept and the page are in the URL. One role of a member is removed from its mark in the
+    table, after a confirmation (`RemoveRoleDialog`, `DELETE .../users/:userId/roles/:roleKey`):
+    never the owner role, and never a role of the person themself, as on apps/web's page of a
+    member.
   - `a/$agentId/safety` (`features/safety-review`): a session opened by its id or among those
-    a category tagged, for the people granted the review of that agent (`GET me`).
+    a category tagged, for the people granted the review of that agent (`GET me`). The API
+    writes each read of a session to the activity log, so the opened session is in no URL and
+    no query cache: it is a state of the page, read by a mutation (`useReviewedSession`), once
+    per opening, and a reload shows the page with no session open.
 - Tables: `DataTable` and `TablePagination` (`components/shared/`), started from Evaluation's,
   on TanStack Table. A column that sorts texts names its `sortingFn`: with under ten rows, the
   table guesses one that puts every capital first.
 - The command center that switches agent (`AgentCommandCenterProvider` in `features/agents`,
   around every signed-in page): ⌘K, or Ctrl+K outside Apple systems, the button at the top of an
   agent's sidebar and the app's home open it. It lists every agent by project, with a search on
-  the names of the agents, projects and organizations. A person with a single agent gets none.
+  the names of the agents, projects and organizations. Its last section lists the projects with
+  no agent (`listEmptyStudioProjects`). A person with a single place to go, agents and such
+  projects counted together, gets none.
 - The home: `src/routes/_authenticated/index.tsx`, with no page of its own while the person has
   an agent. It opens the agent used last, else the first one, and with several adds `switchAgent`
   to the URL (`agentSearchSchema` in `features/agents`), which opens the command center over the
   agent. A project's URL does the same with the project's default agent. With no agent, it says
-  so.
+  so; with no agent and several projects, it opens the page of one of them
+  (`chooseProjectToStartIn`).
+- A project with no agent has a page (`o/$organizationId/p/$projectId`): `NoAgentState` names
+  the project and offers to create its first agent to a person with `agent.create` on it
+  (`canCreateAgent`), and to switch agent when the command center exists. A project the person
+  may not open stays not found.
 - An agent's pages: `src/routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/`, whose
   `route.tsx` is the frame and `index.tsx` the first page: a new conversation, or, for an
   extraction agent, a redirect to its new extraction. A feature of the Studio is a folder of routes there, a feature in
@@ -336,8 +382,11 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
 - The mocked API: `src/test/msw/handlers.ts`, written with `mockRoute` and `mockStreamRoute`
   (`src/test/msw/mock-route.ts`) and fed by the factories of `src/test/factories/`, whose
   `studio-world.factory.ts` builds the worlds: the owner of a project with one agent (the main
-  one), an owner of several projects, of many agents, of a project with no agent, a person with
-  pending invitations, a person no project opens its Studio to, and the owner of a project
+  one), an owner of several projects, of many agents, of a project with no agent, of an empty
+  project beside one with an agent (`buildEmptyProjectWorld`), a person with
+  pending invitations, a person with terms to accept (`buildTermsToAcceptWorld`), a person no
+  project opens its Studio to, the owner of an agent never saved (`buildNeverSavedAgentWorld`),
+  of an agent that fills a form (`buildFormAgentWorld`), and the owner of a project
   with every feature the settings follow (`buildAgentSettingsWorld`). Its URLs come from
   `src/test/studio-urls.ts`.
 - The stories, in the `Studio/General` folder of Storybook (`src/stories/Studio.stories.tsx`),
