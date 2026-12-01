@@ -10,6 +10,7 @@ import {
   type ProjectAgentOutputDto,
   SOURCES_TOOL_FEATURE_FLAG,
 } from "@bayes-platform/studio-contracts"
+import { notFound } from "@tanstack/react-router"
 import type { StudioProject } from "./studio-projects"
 
 /** An agent whose Studio the person can open, with its project and organization. */
@@ -28,6 +29,11 @@ export type StudioAgent = Pick<ProjectAgentOutputDto, "id" | "name" | "type"> & 
   isPublished: boolean
   /** The permission keys the person holds on the agent. */
   permissions: string[]
+}
+
+/** A page made for another type of agent is not found: its URL may name any agent. */
+export function requireAgentType(agent: StudioAgent, type: StudioAgent["type"]): void {
+  if (agent.type !== type) throw notFound()
 }
 
 /** Whether the person may change the agent's settings: its managers do. */

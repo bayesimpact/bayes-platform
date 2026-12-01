@@ -21,6 +21,10 @@ import { Route as AuthenticatedOOrganizationIdPProjectIdAAgentIdFRouteImport } f
 import { Route as AuthenticatedOOrganizationIdPProjectIdAAgentIdMembersRouteImport } from './routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/members'
 import { Route as AuthenticatedOOrganizationIdPProjectIdAAgentIdSafetyRouteImport } from './routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/safety'
 import { Route as AuthenticatedOOrganizationIdPProjectIdAAgentIdAsAgentSessionIdRouteImport } from './routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId'
+import { Route as AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionIndexRouteImport } from './routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/index'
+import { Route as AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvRunsCsvRunIdRouteImport } from './routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/csv-runs/$csvRunId'
+import { Route as AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvDocumentIdRouteImport } from './routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/csv/$documentId'
+import { Route as AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionRunsExtractionRunIdRouteImport } from './routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/runs/$extractionRunId'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
@@ -98,6 +102,42 @@ const AuthenticatedOOrganizationIdPProjectIdAAgentIdAsAgentSessionIdRoute =
         AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRoute,
     } as any,
   )
+const AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionIndexRoute =
+  AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionIndexRouteImport.update(
+    {
+      id: '/extraction/',
+      path: '/extraction/',
+      getParentRoute: () =>
+        AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRoute,
+    } as any,
+  )
+const AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvRunsCsvRunIdRoute =
+  AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvRunsCsvRunIdRouteImport.update(
+    {
+      id: '/extraction/csv-runs/$csvRunId',
+      path: '/extraction/csv-runs/$csvRunId',
+      getParentRoute: () =>
+        AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRoute,
+    } as any,
+  )
+const AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvDocumentIdRoute =
+  AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvDocumentIdRouteImport.update(
+    {
+      id: '/extraction/csv/$documentId',
+      path: '/extraction/csv/$documentId',
+      getParentRoute: () =>
+        AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRoute,
+    } as any,
+  )
+const AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionRunsExtractionRunIdRoute =
+  AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionRunsExtractionRunIdRouteImport.update(
+    {
+      id: '/extraction/runs/$extractionRunId',
+      path: '/extraction/runs/$extractionRunId',
+      getParentRoute: () =>
+        AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRoute,
+    } as any,
+  )
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -111,6 +151,10 @@ export interface FileRoutesByFullPath {
   '/o/$organizationId/p/$projectId/a/$agentId/safety': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdSafetyRoute
   '/o/$organizationId/p/$projectId/a/$agentId/': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdIndexRoute
   '/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdAsAgentSessionIdRoute
+  '/o/$organizationId/p/$projectId/a/$agentId/extraction/': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionIndexRoute
+  '/o/$organizationId/p/$projectId/a/$agentId/extraction/csv-runs/$csvRunId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvRunsCsvRunIdRoute
+  '/o/$organizationId/p/$projectId/a/$agentId/extraction/csv/$documentId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvDocumentIdRoute
+  '/o/$organizationId/p/$projectId/a/$agentId/extraction/runs/$extractionRunId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionRunsExtractionRunIdRoute
 }
 export interface FileRoutesByTo {
   '/auth/callback': typeof AuthCallbackRoute
@@ -123,6 +167,10 @@ export interface FileRoutesByTo {
   '/o/$organizationId/p/$projectId/a/$agentId/safety': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdSafetyRoute
   '/o/$organizationId/p/$projectId/a/$agentId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdIndexRoute
   '/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdAsAgentSessionIdRoute
+  '/o/$organizationId/p/$projectId/a/$agentId/extraction': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionIndexRoute
+  '/o/$organizationId/p/$projectId/a/$agentId/extraction/csv-runs/$csvRunId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvRunsCsvRunIdRoute
+  '/o/$organizationId/p/$projectId/a/$agentId/extraction/csv/$documentId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvDocumentIdRoute
+  '/o/$organizationId/p/$projectId/a/$agentId/extraction/runs/$extractionRunId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionRunsExtractionRunIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -138,6 +186,10 @@ export interface FileRoutesById {
   '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/safety': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdSafetyRoute
   '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdIndexRoute
   '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdAsAgentSessionIdRoute
+  '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionIndexRoute
+  '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/csv-runs/$csvRunId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvRunsCsvRunIdRoute
+  '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/csv/$documentId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvDocumentIdRoute
+  '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/runs/$extractionRunId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionRunsExtractionRunIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -153,6 +205,10 @@ export interface FileRouteTypes {
     | '/o/$organizationId/p/$projectId/a/$agentId/safety'
     | '/o/$organizationId/p/$projectId/a/$agentId/'
     | '/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId'
+    | '/o/$organizationId/p/$projectId/a/$agentId/extraction/'
+    | '/o/$organizationId/p/$projectId/a/$agentId/extraction/csv-runs/$csvRunId'
+    | '/o/$organizationId/p/$projectId/a/$agentId/extraction/csv/$documentId'
+    | '/o/$organizationId/p/$projectId/a/$agentId/extraction/runs/$extractionRunId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth/callback'
@@ -165,6 +221,10 @@ export interface FileRouteTypes {
     | '/o/$organizationId/p/$projectId/a/$agentId/safety'
     | '/o/$organizationId/p/$projectId/a/$agentId'
     | '/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId'
+    | '/o/$organizationId/p/$projectId/a/$agentId/extraction'
+    | '/o/$organizationId/p/$projectId/a/$agentId/extraction/csv-runs/$csvRunId'
+    | '/o/$organizationId/p/$projectId/a/$agentId/extraction/csv/$documentId'
+    | '/o/$organizationId/p/$projectId/a/$agentId/extraction/runs/$extractionRunId'
   id:
     | '__root__'
     | '/_authenticated'
@@ -179,6 +239,10 @@ export interface FileRouteTypes {
     | '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/safety'
     | '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/'
     | '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId'
+    | '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/'
+    | '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/csv-runs/$csvRunId'
+    | '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/csv/$documentId'
+    | '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/runs/$extractionRunId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -272,6 +336,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdAsAgentSessionIdRouteImport
       parentRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRoute
     }
+    '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/': {
+      id: '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/'
+      path: '/extraction'
+      fullPath: '/o/$organizationId/p/$projectId/a/$agentId/extraction/'
+      preLoaderRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionIndexRouteImport
+      parentRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRoute
+    }
+    '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/csv-runs/$csvRunId': {
+      id: '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/csv-runs/$csvRunId'
+      path: '/extraction/csv-runs/$csvRunId'
+      fullPath: '/o/$organizationId/p/$projectId/a/$agentId/extraction/csv-runs/$csvRunId'
+      preLoaderRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvRunsCsvRunIdRouteImport
+      parentRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRoute
+    }
+    '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/csv/$documentId': {
+      id: '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/csv/$documentId'
+      path: '/extraction/csv/$documentId'
+      fullPath: '/o/$organizationId/p/$projectId/a/$agentId/extraction/csv/$documentId'
+      preLoaderRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvDocumentIdRouteImport
+      parentRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRoute
+    }
+    '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/runs/$extractionRunId': {
+      id: '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/runs/$extractionRunId'
+      path: '/extraction/runs/$extractionRunId'
+      fullPath: '/o/$organizationId/p/$projectId/a/$agentId/extraction/runs/$extractionRunId'
+      preLoaderRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionRunsExtractionRunIdRouteImport
+      parentRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRoute
+    }
   }
 }
 
@@ -282,6 +374,10 @@ interface AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRouteChildren {
   AuthenticatedOOrganizationIdPProjectIdAAgentIdSafetyRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdSafetyRoute
   AuthenticatedOOrganizationIdPProjectIdAAgentIdIndexRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdIndexRoute
   AuthenticatedOOrganizationIdPProjectIdAAgentIdAsAgentSessionIdRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdAsAgentSessionIdRoute
+  AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionIndexRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionIndexRoute
+  AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvRunsCsvRunIdRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvRunsCsvRunIdRoute
+  AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvDocumentIdRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvDocumentIdRoute
+  AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionRunsExtractionRunIdRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionRunsExtractionRunIdRoute
 }
 
 const AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRouteChildren: AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRouteChildren =
@@ -298,6 +394,14 @@ const AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRouteChildren: Authenti
       AuthenticatedOOrganizationIdPProjectIdAAgentIdIndexRoute,
     AuthenticatedOOrganizationIdPProjectIdAAgentIdAsAgentSessionIdRoute:
       AuthenticatedOOrganizationIdPProjectIdAAgentIdAsAgentSessionIdRoute,
+    AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionIndexRoute:
+      AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionIndexRoute,
+    AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvRunsCsvRunIdRoute:
+      AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvRunsCsvRunIdRoute,
+    AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvDocumentIdRoute:
+      AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionCsvDocumentIdRoute,
+    AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionRunsExtractionRunIdRoute:
+      AuthenticatedOOrganizationIdPProjectIdAAgentIdExtractionRunsExtractionRunIdRoute,
   }
 
 const AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRouteWithChildren =

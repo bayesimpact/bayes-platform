@@ -23,6 +23,8 @@ export type PlaygroundVersionSelectProps = {
   agent: AgentParamsDto
   /** Shows the history of the agent's versions; without it, the menu has no such entry. */
   onShowHistory?: () => void
+  /** In the playground of an extraction agent, where the version runs extractions. */
+  isForExtractions?: boolean
 }
 
 /**
@@ -35,7 +37,11 @@ export type PlaygroundVersionSelectProps = {
  * in few words, and its menu adds the name each version was saved with. An agent with a single
  * version has no choice to make, and shows none.
  */
-export function PlaygroundVersionSelect({ agent, onShowHistory }: PlaygroundVersionSelectProps) {
+export function PlaygroundVersionSelect({
+  agent,
+  onShowHistory,
+  isForExtractions = false,
+}: PlaygroundVersionSelectProps) {
   const { t } = useLingui()
   const { versions, version } = usePlaygroundVersion(agent)
   if (versions.length < 2 || !version) return null
@@ -67,7 +73,11 @@ export function PlaygroundVersionSelect({ agent, onShowHistory }: PlaygroundVers
               VERSION_BADGE_CLASSES[status],
               VERSION_HOVER_CLASSES[status],
             )}
-            aria-label={t`Settings version new messages run with: ${current}`}
+            aria-label={
+              isForExtractions
+                ? t`Settings version new extractions run with: ${current}`
+                : t`Settings version new messages run with: ${current}`
+            }
           />
         }
       >
@@ -79,7 +89,11 @@ export function PlaygroundVersionSelect({ agent, onShowHistory }: PlaygroundVers
       <DropdownMenuContent align="end" side="top" className="w-72">
         <DropdownMenuGroup>
           <DropdownMenuLabel>
-            <Trans>Settings version new messages run with</Trans>
+            {isForExtractions ? (
+              <Trans>Settings version new extractions run with</Trans>
+            ) : (
+              <Trans>Settings version new messages run with</Trans>
+            )}
           </DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={String(version.revision)}

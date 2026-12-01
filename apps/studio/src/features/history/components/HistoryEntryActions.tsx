@@ -25,9 +25,11 @@ export function HistoryEntryActions({ agent, entry, title }: HistoryEntryActions
   const { t } = useLingui()
   const [isConfirming, setIsConfirming] = useState(false)
   const navigate = useNavigate()
-  const { agentSessionId: openId } = useParams({ strict: false })
+  const currentParams = useParams({ strict: false })
+  const openId =
+    currentParams.agentSessionId ?? currentParams.extractionRunId ?? currentParams.csvRunId
 
-  // Deleting the open entry leaves it for the agent's first page.
+  // Deleting the open entry leaves it for a new session.
   const handleDeleted = () => {
     if (openId !== entry.id) return
     void navigate({

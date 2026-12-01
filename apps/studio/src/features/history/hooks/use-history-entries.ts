@@ -1,5 +1,10 @@
-import { useSuspenseQuery } from "@tanstack/react-query"
-import { conversationsQueryOptions, extractionRunsQueryOptions } from "../api/queries"
+import { useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query"
+import {
+  conversationsQueryOptions,
+  csvExtractionRunsQueryOptions,
+  extractionDocumentsQueryOptions,
+  extractionRunsQueryOptions,
+} from "../api/queries"
 import {
   conversationEntries,
   extractionEntries,
@@ -13,8 +18,15 @@ export function useConversationEntries(agent: HistoryAgent): HistoryEntry[] {
   return conversationEntries(data)
 }
 
-/** An extraction agent's history, from the query the agent's route prefetched. */
+/** An extraction agent's history, documents and CSV files mixed, from the prefetched queries. */
 export function useExtractionEntries(agent: HistoryAgent): HistoryEntry[] {
-  const { data } = useSuspenseQuery(extractionRunsQueryOptions(agent))
-  return extractionEntries(data)
+  return useSuspenseQueries({
+    queries: [
+      extractionRunsQueryOptions(agent),
+      csvExtractionRunsQueryOptions(agent),
+      extractionDocumentsQueryOptions(agent),
+    ],
+    combine: ([extractionRuns, csvExtractionRuns, documents]) =>
+      extractionEntries(extractionRuns.data, csvExtractionRuns.data, documents.data),
+  })
 }

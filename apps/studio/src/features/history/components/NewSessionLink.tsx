@@ -14,26 +14,38 @@ export type NewSessionLinkProps = {
 }
 
 /**
- * Opens a new playground conversation with the current agent, on the agent's first page. An
- * extraction agent has no such link yet: its playground is not built in this app.
+ * Opens a new playground session with the current agent: a new conversation on the agent's
+ * first page, or a new extraction.
  */
 export function NewSessionLink({ agent }: NewSessionLinkProps) {
-  if (agent.type !== "conversation") return null
+  const params = agentParamsOf(agent)
   return (
     <div className="p-2">
       <SidebarMenu>
         <SidebarMenuItem>
           <SidebarMenuButton
             render={
-              <Link
-                to="/o/$organizationId/p/$projectId/a/$agentId"
-                params={agentParamsOf(agent)}
-                activeOptions={{ exact: true }}
-              />
+              agent.type === "conversation" ? (
+                <Link
+                  to="/o/$organizationId/p/$projectId/a/$agentId"
+                  params={params}
+                  activeOptions={{ exact: true }}
+                />
+              ) : (
+                <Link
+                  to="/o/$organizationId/p/$projectId/a/$agentId/extraction"
+                  params={params}
+                  activeOptions={{ exact: true }}
+                />
+              )
             }
           >
             <SquarePenIcon aria-hidden />
-            <Trans>New conversation</Trans>
+            {agent.type === "conversation" ? (
+              <Trans>New conversation</Trans>
+            ) : (
+              <Trans>New extraction</Trans>
+            )}
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>

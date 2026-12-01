@@ -117,8 +117,9 @@ describe("the app's home", () => {
     await userEvent.click(within(dialog).getByRole("option", { name: /Document Reader/ }))
 
     await waitFor(() =>
+      // An extraction agent opens on a new extraction.
       expect(router.state.location.pathname).toBe(
-        routerPathOf(agentUrlOf(world, "Document Reader")),
+        `${routerPathOf(agentUrlOf(world, "Document Reader"))}/extraction`,
       ),
     )
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())

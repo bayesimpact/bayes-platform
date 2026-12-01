@@ -34,9 +34,11 @@ export type ConversationSessionOutputDto = z.output<typeof conversationSessionOu
  */
 export const extractionRunOutputSchema = z.object({
   id: z.uuid(),
+  documentId: z.uuid(),
   documentFileName: z.string().nullable(),
   status: z.enum(["pending", "success", "failed"]),
   createdAt: z.number(),
+  updatedAt: z.number(),
 })
 
 export type ExtractionRunOutputDto = z.output<typeof extractionRunOutputSchema>

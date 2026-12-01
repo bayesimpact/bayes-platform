@@ -27,6 +27,12 @@ export * from "./conversations/conversations.dto"
 export { StudioConversationsRoutes } from "./conversations/conversations.routes"
 // Documents
 export { StudioDocumentsRoutes } from "./documents/documents.routes"
+// Extractions
+export * from "./extractions/extractions.dto"
+export {
+  StudioCsvExtractionsRoutes,
+  StudioExtractionsRoutes,
+} from "./extractions/extractions.routes"
 // Feedback
 export * from "./feedback/feedback.dto"
 export { StudioFeedbackRoutes } from "./feedback/feedback.routes"

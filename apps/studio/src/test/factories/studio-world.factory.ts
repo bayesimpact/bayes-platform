@@ -8,8 +8,13 @@ import type {
   ConversationSessionOutputDto,
   CreateConversationInputDto,
   CreateTestCaseInputDto,
+  CsvExtractionRecordOutputDto,
+  CsvExtractionRunDetailOutputDto,
+  CsvFileColumnOutputDto,
   DocumentTagOutputDto,
   EmbedConfigOutputDto,
+  ExtractionDocumentOutputDto,
+  ExtractionRunDetailOutputDto,
   ExtractionRunOutputDto,
   InvitationOutputDto,
   InviteAgentMembersInputDto,
@@ -48,9 +53,18 @@ import { AGENT_ROLES, buildAgentInvitation, buildAgentMember } from "./agent-mem
 import {
   buildConversationMessage,
   buildConversationSession,
+  buildCsvExtractionRun,
   buildExtractionRun,
 } from "./agent-sessions.factory"
 import { buildAgentModels, buildAgentVersion, buildProjectAgent } from "./agents.factory"
+import {
+  buildCsvFileColumns,
+  buildCsvRecord,
+  buildCsvRecords,
+  buildExtractionDocument,
+  buildExtractionRunDetail,
+  columnSchemaOf,
+} from "./extractions.factory"
 import { buildMessageFeedback } from "./feedback.factory"
 import { buildInvitation, daysAgo } from "./invitations.factory"
 import { buildMyOrganization, buildMyProject } from "./projects.factory"
@@ -84,6 +98,18 @@ export type StudioWorld = {
   messageRevisions: Record<string, number>
   /** The person's playground extractions, by agent id: none for an agent with no entry. */
   extractionRuns: Record<string, ExtractionRunOutputDto[]>
+  /** The person's playground extractions of a CSV file, by agent id. */
+  csvExtractionRuns: Record<string, CsvExtractionRunDetailOutputDto[]>
+  /** The documents the person uploaded for each extraction agent. */
+  extractionDocuments: Record<string, ExtractionDocumentOutputDto[]>
+  /** The detail of each extraction of a document, by its id. */
+  extractionRunDetails: Record<string, ExtractionRunDetailOutputDto>
+  /** The columns of each uploaded CSV file, by document id. */
+  csvColumns: Record<string, CsvFileColumnOutputDto[]>
+  /** The rows of each extraction of a CSV file, by run id. */
+  csvRecords: Record<string, CsvExtractionRecordOutputDto[]>
+  /** The revision each extraction started here asked for, oldest first. */
+  extractionRevisions: (number | undefined)[]
   /** The versions of each agent's settings, by agent id: none for an agent with no entry. */
   agentVersions: Record<string, AgentVersionOutputDto[]>
   /** What each playground conversation started here was created with, oldest first. */
@@ -157,6 +183,12 @@ const noSession = () =>
     messages: {},
     messageRevisions: {},
     extractionRuns: {},
+    csvExtractionRuns: {},
+    extractionDocuments: {},
+    extractionRunDetails: {},
+    csvColumns: {},
+    csvRecords: {},
+    extractionRevisions: [],
     agentVersions: {},
     startedConversations: [],
     replyRevisions: [],
@@ -455,24 +487,27 @@ export function buildExtractionSessionsWorld(): StudioWorld {
   const organization = buildMyOrganization()
   const project = buildMyProject(organization)
   const agent = buildProjectAgent(project, { name: "Document Reader", type: "extraction" })
+  const runs = [
+    buildExtractionRun({ documentFileName: "contract.pdf", status: "pending" }),
+    buildExtractionRun({
+      documentFileName: "scan.pdf",
+      status: "failed",
+      createdAt: daysAgo(0) - 1000,
+    }),
+    buildExtractionRun({ documentFileName: "invoice.pdf", createdAt: daysAgo(1) }),
+    buildExtractionRun({ documentFileName: null, createdAt: daysAgo(12) }),
+  ]
   return {
     organizations: [organization],
     projects: [project],
     agents: [agent],
     myInvitations: [],
     ...noSession(),
-    extractionRuns: {
-      [agent.id]: [
-        buildExtractionRun({ documentFileName: "contract.pdf", status: "pending" }),
-        buildExtractionRun({
-          documentFileName: "scan.pdf",
-          status: "failed",
-          createdAt: daysAgo(0) - 1000,
-        }),
-        buildExtractionRun({ documentFileName: "invoice.pdf", createdAt: daysAgo(1) }),
-        buildExtractionRun({ documentFileName: null, createdAt: daysAgo(12) }),
-      ],
-    },
+    extractionRuns: { [agent.id]: runs },
+    // Each run opens on its page, with what the agent read.
+    extractionRunDetails: Object.fromEntries(
+      runs.map((run) => [run.id, buildExtractionRunDetail(run)]),
+    ),
   }
 }
 
@@ -727,4 +762,146 @@ export function buildAgentPagesWorld(): StudioWorld {
       ],
     },
   }
+}
+
+/**
+ * An extraction history mixing documents and CSV files: a report read, notes being read, a scan
+ * that failed, and a CSV file of articles run row by row. A contract waits for its first run.
+ */
+function addExtractionHistory(world: StudioWorld, agent: ProjectAgentOutputDto): void {
+  const report = buildExtractionDocument({ createdAt: daysAgo(0) })
+  const notes = buildExtractionDocument({
+    fileName: "meeting-notes.md",
+    mimeType: "text/markdown",
+    size: 18_000,
+    language: "fr",
+    content: "# Réunion d'équipe\n\n- Lancer la recherche plus rapide\n- Revoir les exports",
+    createdAt: daysAgo(0),
+  })
+  const scan = buildExtractionDocument({
+    fileName: "scanned-manual.pdf",
+    size: 24_500_000,
+    content: null,
+    createdAt: daysAgo(2),
+  })
+  const articles = buildExtractionDocument({
+    fileName: "articles.csv",
+    mimeType: "text/csv",
+    size: 64_000,
+    content: null,
+    createdAt: daysAgo(1),
+  })
+  const contract = buildExtractionDocument({
+    fileName: "contract.pdf",
+    content: null,
+    createdAt: daysAgo(6),
+    updatedAt: daysAgo(6),
+  })
+  world.extractionDocuments[agent.id] = [report, notes, articles, scan, contract]
+
+  const runOf = (document: ExtractionDocumentOutputDto, status: "success" | "pending" | "failed") =>
+    buildExtractionRun({
+      documentId: document.id,
+      documentFileName: document.fileName ?? null,
+      status,
+      createdAt: document.createdAt,
+    })
+  const runs = [runOf(report, "success"), runOf(notes, "pending"), runOf(scan, "failed")]
+  world.extractionRuns[agent.id] = runs
+  for (const run of runs) world.extractionRunDetails[run.id] = buildExtractionRunDetail(run)
+
+  const columns = buildCsvFileColumns()
+  world.csvColumns[articles.id] = columns
+  // The sixth row failed.
+  const records = buildCsvRecords(columns, 24, "success").map((record) =>
+    record.rowIndex === 5
+      ? buildCsvRecord({
+          ...record,
+          status: "error",
+          agentRawOutput: null,
+          errorDetails: "The model did not answer in time.",
+        })
+      : record,
+  )
+  const csvRun = buildCsvExtractionRun({
+    csvDocumentId: articles.id,
+    columnSchema: columnSchemaOf(columns),
+    status: "completed",
+    summary: { total: 24, processed: 24, errors: 1, running: 0 },
+    csvExportDocumentId: crypto.randomUUID(),
+    createdAt: articles.createdAt,
+    updatedAt: articles.createdAt + 95_000,
+  })
+  world.csvExtractionRuns[agent.id] = [csvRun]
+  world.csvRecords[csvRun.id] = records
+}
+
+/** A single extraction agent. */
+export function buildExtractionAgentWorld(): StudioWorld {
+  const world: StudioWorld = {
+    organizations: [],
+    projects: [],
+    agents: [],
+    myInvitations: [],
+    ...noSession(),
+  }
+  const product = buildMyOrganization({ name: "Product" })
+  const support = buildMyProject(product, { name: "Support" })
+  const reader = buildProjectAgent(support, { name: "Document Reader", type: "extraction" })
+  world.organizations = [product]
+  world.projects = [support]
+  world.agents = [reader]
+  addExtractionHistory(world, reader)
+  return world
+}
+
+/** The rows a CSV run did before the page of `buildCsvRunInProgressWorld` opens. */
+const ROWS_DONE_IN_PROGRESS = 9
+
+/** A single extraction agent whose run of `articles.csv` still goes on: nine rows of 24 are done. */
+export function buildCsvRunInProgressWorld(): StudioWorld {
+  const world = buildExtractionAgentWorld()
+  for (const run of Object.values(world.csvExtractionRuns).flat()) {
+    const records = world.csvRecords[run.id] ?? []
+    for (const record of records) {
+      if (record.rowIndex < ROWS_DONE_IN_PROGRESS) continue
+      record.status = "running"
+      record.agentRawOutput = null
+    }
+    const errors = records.filter((record) => record.status === "error").length
+    run.status = "running"
+    run.csvExportDocumentId = null
+    run.summary = {
+      total: records.length,
+      processed: ROWS_DONE_IN_PROGRESS,
+      errors,
+      running: records.length - ROWS_DONE_IN_PROGRESS,
+    }
+  }
+  return world
+}
+
+/**
+ * A single extraction agent, with two more CSV files that hold no data row: `header-only.csv` has
+ * its header line, and `empty.csv` has no header, so no column.
+ */
+export function buildCsvFilesWithoutRowsWorld(): StudioWorld {
+  const world = buildExtractionAgentWorld()
+  const [reader] = world.agents
+  if (!reader) return world
+  const csvFile = (fileName: string, size: number) =>
+    buildExtractionDocument({ fileName, mimeType: "text/csv", size, content: null })
+  const headerOnly = csvFile("header-only.csv", 28)
+  const empty = csvFile("empty.csv", 2)
+  world.extractionDocuments[reader.id] = [
+    headerOnly,
+    empty,
+    ...(world.extractionDocuments[reader.id] ?? []),
+  ]
+  world.csvColumns[headerOnly.id] = buildCsvFileColumns().map((column) => ({
+    ...column,
+    values: [],
+  }))
+  world.csvColumns[empty.id] = []
+  return world
 }

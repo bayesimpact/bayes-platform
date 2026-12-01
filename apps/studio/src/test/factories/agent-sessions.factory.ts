@@ -1,8 +1,10 @@
 import {
   type ConversationMessageOutputDto,
   type ConversationSessionOutputDto,
+  type CsvExtractionRunDetailOutputDto,
   conversationMessageOutputSchema,
   conversationSessionOutputSchema,
+  csvExtractionRunDetailOutputSchema,
   type ExtractionRunOutputDto,
   extractionRunOutputSchema,
   toolCallOutputSchema,
@@ -45,9 +47,11 @@ export function buildExtractionRun(
 ): ExtractionRunOutputDto {
   return extractionRunOutputSchema.parse({
     id: crypto.randomUUID(),
+    documentId: crypto.randomUUID(),
     documentFileName: "invoice.pdf",
     status: "success",
     createdAt: daysAgo(0),
+    updatedAt: overrides.createdAt ?? daysAgo(0),
     ...overrides,
   })
 }
@@ -58,6 +62,25 @@ export function buildToolCall(overrides: Partial<ToolCallOutputDto> = {}): ToolC
     id: crypto.randomUUID(),
     name: "lookup_knowledge_base",
     arguments: {},
+    ...overrides,
+  })
+}
+
+/** A playground extraction of a CSV file, checked against the contract. */
+export function buildCsvExtractionRun(
+  overrides: Partial<CsvExtractionRunDetailOutputDto> = {},
+): CsvExtractionRunDetailOutputDto {
+  const createdAt = overrides.createdAt ?? Date.now()
+  return csvExtractionRunDetailOutputSchema.parse({
+    id: crypto.randomUUID(),
+    csvDocumentId: crypto.randomUUID(),
+    columnSchema: {},
+    status: "completed",
+    summary: null,
+    csvExportDocumentId: null,
+    agentRevision: 1,
+    createdAt,
+    updatedAt: createdAt,
     ...overrides,
   })
 }

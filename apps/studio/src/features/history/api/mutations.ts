@@ -1,5 +1,8 @@
 import type { AgentParamsDto } from "@bayes-platform/studio-contracts"
-import { StudioAgentSessionsRoutes } from "@bayes-platform/studio-contracts"
+import {
+  StudioAgentSessionsRoutes,
+  StudioCsvExtractionsRoutes,
+} from "@bayes-platform/studio-contracts"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
 import type { HistoryEntry } from "../history-entries"
@@ -19,6 +22,10 @@ export function useDeleteHistoryEntry(agent: AgentParamsDto) {
           return apiRequest(StudioAgentSessionsRoutes.deleteConversation, { params })
         case "extraction":
           return apiRequest(StudioAgentSessionsRoutes.deleteExtractionRun, { params })
+        case "csv":
+          return apiRequest(StudioCsvExtractionsRoutes.deleteOne, {
+            params: { ...agent, agentCsvExtractionRunId: entry.id },
+          })
         default:
           return entry.kind satisfies never
       }

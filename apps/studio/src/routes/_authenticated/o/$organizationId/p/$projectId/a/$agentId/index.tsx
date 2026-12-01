@@ -1,18 +1,28 @@
 import { HeaderActions } from "@bayes-platform/app-ui/compositions/HeaderActions"
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 import { AgentSettingsButton } from "@/features/agent-settings"
 import { useVersionHistory } from "@/features/agent-versions"
 import { AgentMoreActions, hasPromptVariables } from "@/features/agents"
 import { forgetChosenRevision, NewConversation } from "@/features/conversation"
-import { AgentHomePage } from "@/routes/-components/AgentHomePage"
 import { AgentSettings } from "@/routes/-components/AgentSettings"
 
 /**
- * The first page of an agent, with the agent's settings in a panel beside it. A conversation
- * agent opens on its playground: a new conversation, which its first message starts. An
- * extraction agent, whose playground is not built here yet, opens on a greeting.
+ * The first page of an agent, with the agent's settings in a panel beside it: the playground of
+ * a conversation agent, a new conversation which its first message starts. An extraction agent
+ * opens a new extraction.
  */
 export const Route = createFileRoute("/_authenticated/o/$organizationId/p/$projectId/a/$agentId/")({
+  beforeLoad: ({ context, params, search }) => {
+    if (context.agent.type === "extraction") {
+      throw redirect({
+        to: "/o/$organizationId/p/$projectId/a/$agentId/extraction",
+        params,
+        // What the URL asked of the agent's page goes with it, such as its settings open.
+        search,
+        replace: true,
+      })
+    }
+  },
   // A new conversation starts on the agent's latest version, the draft when there is one: the
   // version chosen in the conversation the person comes from does not follow them here.
   onEnter: ({ params }) => forgetChosenRevision(params.agentId),
@@ -30,17 +40,13 @@ function AgentRoute() {
           <AgentSettingsButton />
           <AgentMoreActions agent={agent} />
         </HeaderActions>
-        {agent.type === "conversation" ? (
-          <NewConversation
-            agent={historyAgent}
-            agentName={agent.name}
-            greetingMessage={agent.greetingMessage}
-            hasPromptVariables={hasPromptVariables(agent)}
-            onShowVersions={() => versionHistory.show()}
-          />
-        ) : (
-          <AgentHomePage agent={agent} />
-        )}
+        <NewConversation
+          agent={historyAgent}
+          agentName={agent.name}
+          greetingMessage={agent.greetingMessage}
+          hasPromptVariables={hasPromptVariables(agent)}
+          onShowVersions={() => versionHistory.show()}
+        />
       </div>
       <AgentSettings agent={agent} agentParams={historyAgent} />
     </div>

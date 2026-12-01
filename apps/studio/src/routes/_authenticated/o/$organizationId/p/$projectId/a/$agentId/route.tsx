@@ -49,6 +49,10 @@ export const Route = createFileRoute("/_authenticated/o/$organizationId/p/$proje
 const PLAYGROUND_ROUTE_IDS: readonly string[] = [
   "/_authenticated/o/$organizationId/p/$projectId/a/$agentId/",
   "/_authenticated/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId",
+  "/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/",
+  "/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/runs/$extractionRunId",
+  "/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/csv/$documentId",
+  "/_authenticated/o/$organizationId/p/$projectId/a/$agentId/extraction/csv-runs/$csvRunId",
 ]
 
 function AgentLayout() {

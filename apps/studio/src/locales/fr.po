@@ -7,6 +7,10 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: fr\n"
 
+#: src/features/extraction/components/DeleteDocumentDialog.tsx
+msgid "\"{name}\" will no longer be offered for an extraction. Its past extractions stay in the history."
+msgstr "« {name} » ne sera plus proposé pour une extraction. Ses extractions passées restent dans l’historique."
+
 #: src/features/history/components/DeleteEntryDialog.tsx
 msgid "\"{title}\" and its messages will be deleted. This cannot be undone."
 msgstr "« {title} » et ses messages seront supprimés. Cette action est définitive."
@@ -77,6 +81,14 @@ msgstr "{emptyCount} sessions sur {sessionCount} ({share}) ont été ouvertes sa
 msgid "{emptySessionTotal, plural, one {{emptyCount} session opened without a question is not counted ({share} of {sessionCount} sessions).} other {{emptyCount} sessions opened without a question are not counted ({share} of {sessionCount} sessions).}}"
 msgstr "{emptySessionTotal, plural, one {{emptyCount} session ouverte sans question n’est pas comptée ({share} des {sessionCount} sessions).} other {{emptyCount} sessions ouvertes sans question ne sont pas comptées ({share} des {sessionCount} sessions).}}"
 
+#: src/features/extraction/components/CsvRunProgress.tsx
+msgid "{errors, plural, one {# failed} other {# failed}}"
+msgstr "{errors, plural, one {# en échec} other {# en échec}}"
+
+#: src/features/extraction/components/RecentDocuments.tsx
+msgid "{hiddenCount, plural, one {Show # more document} other {Show # more documents}}"
+msgstr "{hiddenCount, plural, one {Afficher # autre document} other {Afficher # autres documents}}"
+
 #: src/features/agent-members/components/AddRolesDialog.tsx
 msgid "{memberCount, plural, one {Add roles to # member} other {Add roles to # members}}"
 msgstr "{memberCount, plural, one {Ajouter des rôles à # membre} other {Ajouter des rôles à # membres}}"
@@ -89,6 +101,30 @@ msgstr "{memberCount, plural, one {Rôles ajoutés à # membre} other {Rôles aj
 msgid "{name} (copy)"
 msgstr "{name} (copie)"
 
+#: src/features/extraction/components/NewExtraction.tsx
+msgid "{name} cannot be read. Give a PDF, a PNG or JPEG image, a text or a CSV file."
+msgstr "{name} ne peut pas être lu. Donnez un PDF, une image PNG ou JPEG, un texte ou un fichier CSV."
+
+#: src/features/extraction/components/NewExtraction.tsx
+msgid "{name} could not be uploaded. Try again."
+msgstr "{name} n’a pas pu être envoyé. Réessayez."
+
+#: src/features/extraction/components/NewExtraction.tsx
+msgid "{name} is empty."
+msgstr "{name} est vide."
+
+#: src/features/history/hooks/use-finished-run-toasts.ts
+msgid "{name} is extracted."
+msgstr "{name} est extrait."
+
+#: src/features/extraction/components/NewExtraction.tsx
+msgid "{name} is larger than {maxSize}."
+msgstr "{name} dépasse {maxSize}."
+
+#: src/features/extraction/components/DeleteDocumentDialog.tsx
+msgid "{name} was deleted."
+msgstr "{name} a été supprimé."
+
 #. The button of the person's menu, which shows their name
 #: src/features/account/components/UserMenu.tsx
 msgid "{name}, menu of {email}"
@@ -98,10 +134,22 @@ msgstr "{name}, menu de {email}"
 msgid "{processed} / {total} chunks"
 msgstr "{processed} / {total} extraits"
 
+#: src/features/extraction/components/CsvRunProgress.tsx
+msgid "{processed} of {total, plural, one {# row} other {# rows}}"
+msgstr "{processed} sur {total, plural, one {# ligne} other {# lignes}}"
+
 #. A project and its organization, above its agents in the list that switches agent
 #: src/features/agents/components/AgentCommandCenter.tsx
 msgid "{projectName} · {organizationName}"
 msgstr "{projectName} · {organizationName}"
+
+#: src/features/extraction/components/CsvSetup.tsx
+msgid "{rowCount, plural, one {Extract the first row} other {Extract the first # rows}}"
+msgstr "{rowCount, plural, one {Extraire la première ligne} other {Extraire les # premières lignes}}"
+
+#: src/features/extraction/components/CsvRunProgress.tsx
+msgid "{running, plural, one {# running} other {# running}}"
+msgstr "{running, plural, one {# en cours} other {# en cours}}"
 
 #: src/features/agent-members/components/MembersBulkBar.tsx
 msgid "{selectedCount, plural, one {# member selected} other {# members selected}}"
@@ -112,9 +160,17 @@ msgstr "{selectedCount, plural, one {# membre sélectionné} other {# membres s�
 msgid "<0>{place}</0> · {typeName}"
 msgstr "<0>{place}</0> · {typeName}"
 
+#: src/features/extraction/components/CsvSetup.tsx
+msgid "<0>Read</0>: the agent reads it. <1>Keep</1>: shown beside the results. <2>Skip</2>: left out."
+msgstr "<0>Lire</0> : l’agent la lit. <1>Garder</1> : affichée à côté des résultats. <2>Ignorer</2> : laissée de côté."
+
 #: src/features/agent-settings/components/LiveSettingNotice.tsx
 msgid "A change here applies at once <0>in production</0>."
 msgstr "Un changement ici s'applique immédiatement <0>en production</0>."
+
+#: src/features/extraction/components/CsvFileWithoutColumns.tsx
+msgid "A CSV file needs a first line that names its columns. Add one, then upload the file again."
+msgstr "Un fichier CSV a besoin d’une première ligne qui nomme ses colonnes. Ajoutez cette ligne, puis déposez le fichier de nouveau."
 
 #: src/features/test-cases/components/TestCaseJudgeStep.tsx
 msgid "A dataset name needs at least {minLength} characters."
@@ -214,6 +270,10 @@ msgstr "Ajouter des rôles"
 msgid "Add tag"
 msgstr "Ajouter une étiquette"
 
+#: src/features/extraction/components/DocumentPanel.tsx
+msgid "Added"
+msgstr "Ajouté le"
+
 #: src/features/agent-settings/components/ModelTagBadge.tsx
 msgid "Adjustable reasoning"
 msgstr "Raisonnement réglable"
@@ -308,6 +368,11 @@ msgstr "Version de l'agent restaurée avec succès"
 #: src/features/agent-versions/components/SaveVersionForm.tsx
 msgid "Agent version saved"
 msgstr "Version de l'agent enregistrée"
+
+#: src/features/extraction/components/csv-record-columns.tsx
+#: src/features/extraction/components/CsvRecordPanel.tsx
+msgid "Agent's answers"
+msgstr "Réponses de l’agent"
 
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 msgid "All changes made since the last saved version are lost. The editor goes back to the last saved version. The version in production does not change."
@@ -482,6 +547,9 @@ msgstr "Par catégorie"
 #: src/components/shared/ConfirmDialog.tsx
 #: src/features/agent-members/components/AddRolesDialog.tsx
 #: src/features/agent-settings/components/LiveSettingsSection.tsx
+#: src/features/extraction/components/CsvSetup.tsx
+#: src/features/extraction/components/DeleteDocumentDialog.tsx
+#: src/features/extraction/components/StopCsvRunButton.tsx
 #: src/features/history/components/DeleteEntryDialog.tsx
 #: src/features/memory/components/MemoryPanel.tsx
 #: src/features/memory/components/MemoryRewordForm.tsx
@@ -541,6 +609,18 @@ msgstr "Choisir une catégorie"
 msgid "Choose a category to list its sessions."
 msgstr "Choisissez une catégorie pour lister ses sessions."
 
+#: src/features/extraction/components/FileDropZone.tsx
+msgid "Choose a file"
+msgstr "Choisir un fichier"
+
+#: src/features/extraction/components/CsvFileUnusable.tsx
+msgid "Choose another file"
+msgstr "Choisir un autre fichier"
+
+#: src/features/extraction/components/CsvSetup.tsx
+msgid "Choose at least one column for the agent to read."
+msgstr "Choisissez au moins une colonne que l’agent lira."
+
 #: src/features/agent-settings/components/EmbeddingModelField.tsx
 msgid "Choose the documents searched"
 msgstr "Choisir les documents consultés"
@@ -557,6 +637,10 @@ msgstr "Effacer {name}"
 #: src/features/agent-members/components/MembersToolbar.tsx
 msgid "Clear filters"
 msgstr "Effacer les filtres"
+
+#: src/features/extraction/components/CsvSetup.tsx
+msgid "Columns"
+msgstr "Colonnes"
 
 #. The label of the choice of what a version is compared with
 #: src/features/agent-versions/components/VersionCompare.tsx
@@ -639,6 +723,10 @@ msgstr "Conversations par jour"
 msgid "Conversations per day: {name}"
 msgstr "Conversations par jour : {name}"
 
+#: src/features/extraction/components/ResultFields.tsx
+msgid "Copy {label}"
+msgstr "Copier {label}"
+
 #: src/features/agent-members/components/PendingInvitationCard.tsx
 msgid "Copy invitation link"
 msgstr "Copier le lien d'invitation"
@@ -646,6 +734,10 @@ msgstr "Copier le lien d'invitation"
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Copy the base URL of the public API"
 msgstr "Copier l'URL de base de l'API publique"
+
+#: src/features/extraction/components/ResultFileActions.tsx
+msgid "Copy the JSON"
+msgstr "Copier le JSON"
 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Copy the link of the public page"
@@ -675,6 +767,21 @@ msgstr "Créer"
 #: src/features/agents/components/NoAgentState.tsx
 msgid "Create Agent"
 msgstr "Créer un agent"
+
+#. The kind of a document the person uploaded
+#: src/features/extraction/file-kind-labels.ts
+msgid "CSV"
+msgstr "CSV"
+
+#. An extraction of every row of a spreadsheet
+#: src/features/history/history-entries.ts
+msgid "CSV extraction"
+msgstr "Extraction CSV"
+
+#: src/features/extraction/components/CsvRunView.tsx
+#: src/features/extraction/components/CsvSetup.tsx
+msgid "CSV file"
+msgstr "Fichier CSV"
 
 #. The Control key of a keyboard
 #. The Control key of a keyboard
@@ -737,10 +844,17 @@ msgstr "Définissez les champs du formulaire que l'agent doit remplir. L'ordre d
 
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 #: src/features/agents/components/AgentMoreActions.tsx
+#: src/features/extraction/components/CsvRunActions.tsx
+#: src/features/extraction/components/DeleteDocumentDialog.tsx
+#: src/features/extraction/components/ExtractionRunActions.tsx
 #: src/features/history/components/DeleteEntryDialog.tsx
 #: src/features/history/components/HistoryEntryActions.tsx
 msgid "Delete"
 msgstr "Supprimer"
+
+#: src/features/extraction/components/DocumentRow.tsx
+msgid "Delete {name}"
+msgstr "Supprimer {name}"
 
 #: src/features/agents/components/AgentMoreActions.tsx
 msgid "Delete Agent"
@@ -762,6 +876,10 @@ msgstr "Supprimer cette conversation"
 msgid "Delete this conversation?"
 msgstr "Supprimer cette conversation ?"
 
+#: src/features/extraction/components/DeleteDocumentDialog.tsx
+msgid "Delete this document?"
+msgstr "Supprimer ce document ?"
+
 #: src/features/history/components/DeleteEntryDialog.tsx
 msgid "Delete this extraction?"
 msgstr "Supprimer cette extraction ?"
@@ -778,6 +896,15 @@ msgstr "Description"
 #: src/features/agent-members/components/MembersBulkBar.tsx
 msgid "Deselect"
 msgstr "Désélectionner"
+
+#. Shows the API's own words on why the extraction failed
+#: src/features/extraction/components/ExtractionFailure.tsx
+msgid "Details"
+msgstr "Détails"
+
+#: src/features/extraction/components/DocumentRow.tsx
+msgid "Details of {name}"
+msgstr "Détails de {name}"
 
 #. A sub-agent the agent may not call for now
 #: src/features/agent-settings/components/SubAgentCard.tsx
@@ -820,6 +947,19 @@ msgstr "Documents"
 msgid "Don't remember"
 msgstr "Ne pas retenir"
 
+#. A run that ended well
+#: src/lib/run-state.ts
+msgid "Done"
+msgstr "Terminée"
+
+#: src/features/extraction/components/ResultFileActions.tsx
+msgid "Download {fileName}"
+msgstr "Télécharger {fileName}"
+
+#: src/features/extraction/components/CsvRunActions.tsx
+msgid "Download the results"
+msgstr "Télécharger les résultats"
+
 #. A settings version not saved yet
 #: src/features/agent-settings/components/SubAgentCard.tsx
 #: src/features/agent-settings/components/SubAgentsForm.tsx
@@ -850,6 +990,14 @@ msgstr "Rédaction du cas de test et de la réponse à viser…"
 #: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
 msgid "Drafting the test case…"
 msgstr "Rédaction du cas de test…"
+
+#: src/features/extraction/components/FileDropZone.tsx
+msgid "Drop a file here, or <0>browse</0>"
+msgstr "Déposez un fichier ici, ou <0>parcourez</0>"
+
+#: src/features/extraction/components/FileDropZone.tsx
+msgid "Drop the file to extract it"
+msgstr "Déposez le fichier pour l’extraire"
 
 #: src/features/agents/components/AgentMoreActions.tsx
 #: src/features/agents/components/DuplicateAgentDialog.tsx
@@ -1002,6 +1150,10 @@ msgstr "Tous les agents"
 msgid "Every route of the API starts with this URL. It contains the embed token of this agent."
 msgstr "Toutes les routes de l'API commencent par cette URL. Elle contient le token d'intégration de cet agent."
 
+#: src/features/extraction/components/CsvRowScope.tsx
+msgid "Every row of the file"
+msgstr "Toutes les lignes du fichier"
+
 #: src/features/safety-review/components/SafetyReviewPage.tsx
 msgid "Every session you open here is recorded in the activity log."
 msgstr "Chaque session ouverte ici est enregistrée dans le journal d'activité."
@@ -1017,6 +1169,25 @@ msgstr "Dernier message exact"
 #: src/features/test-cases/components/TestCaseReviewStep.tsx
 msgid "Expected answer"
 msgstr "Réponse attendue"
+
+#. Starts the extraction of a document
+#. Starts the extraction of a document
+#: src/features/extraction/components/DocumentPanel.tsx
+#: src/features/extraction/components/DocumentRow.tsx
+msgid "Extract"
+msgstr "Extraire"
+
+#: src/features/extraction/components/DocumentRow.tsx
+msgid "Extract {name}"
+msgstr "Extraire {name}"
+
+#: src/features/extraction/components/ExtractionRunActions.tsx
+msgid "Extract again"
+msgstr "Extraire à nouveau"
+
+#: src/features/extraction/components/CsvSetup.tsx
+msgid "Extract every row"
+msgstr "Extraire toutes les lignes"
 
 #. A session that extracted data from a document
 #. A type of agent to create
@@ -1036,8 +1207,8 @@ msgstr "Agents d'extraction"
 #. An embedding model whose embedding stopped on an error
 #. An extraction that stopped on an error
 #: src/features/agent-settings/components/EmbeddingModelRow.tsx
-#: src/features/history/components/HistoryEntryLink.tsx
 #: src/features/safety-review/components/ReviewedSession.tsx
+#: src/lib/run-state.ts
 msgid "Failed"
 msgstr "Échec"
 
@@ -1079,6 +1250,24 @@ msgstr "Retours utilisateurs"
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Field name"
 msgstr "Nom du champ"
+
+#. The view of a result as named values
+#: src/features/extraction/components/ExtractionResult.tsx
+msgid "Fields"
+msgstr "Champs"
+
+#. The kind of a document the person uploaded
+#: src/features/extraction/file-kind-labels.ts
+msgid "File"
+msgstr "Fichier"
+
+#: src/features/extraction/components/DocumentPanel.tsx
+msgid "File name"
+msgstr "Nom du fichier"
+
+#: src/features/extraction/components/FileDropZone.tsx
+msgid "File to extract"
+msgstr "Fichier à extraire"
 
 #: src/features/agent-members/components/MembersToolbar.tsx
 msgid "Filter by role"
@@ -1126,6 +1315,11 @@ msgstr "Remplissage de formulaire"
 msgid "From"
 msgstr "Du"
 
+#: src/features/extraction/components/csv-record-columns.tsx
+#: src/features/extraction/components/CsvRecordPanel.tsx
+msgid "From the file"
+msgstr "Du fichier"
+
 #. The tab of an agent's name, instructions and greeting
 #: src/features/agent-settings/components/AgentSettingsForm.tsx
 msgid "General"
@@ -1134,6 +1328,10 @@ msgstr "Général"
 #: src/features/conversation/components/NewConversation.tsx
 msgid "Give a value to each variable that has no default."
 msgstr "Donnez une valeur à chaque variable sans valeur par défaut."
+
+#: src/features/extraction/components/NewExtraction.tsx
+msgid "Give the agent one file at a time."
+msgstr "Donnez un seul fichier à la fois à l’agent."
 
 #. A feedback that says a reply was good
 #: src/features/feedback/components/FeedbackItem.tsx
@@ -1147,10 +1345,6 @@ msgstr "Bonne réponse"
 #: src/features/agent-versions/version-diff.ts
 msgid "Greeting"
 msgstr "Message d'accueil"
-
-#: src/routes/-components/AgentHomePage.tsx
-msgid "Hello {personName}. This is the Studio of {projectName}, where its agents are set up."
-msgstr "Bonjour {personName}. Voici le Studio de {projectName}, où ses agents sont configurés."
 
 #: src/features/account/components/UserMenu.tsx
 msgid "Help center"
@@ -1178,13 +1372,18 @@ msgstr "Comment l'entrée est construite"
 msgid "If it keeps happening, contact your administrator with the message below."
 msgstr "Si cela se reproduit, contactez votre administrateur avec le message ci-dessous."
 
+#. The kind of a document the person uploaded
+#: src/features/extraction/file-kind-labels.ts
+msgid "Image"
+msgstr "Image"
+
 #: src/features/agent-settings/components/ProductionVersionButton.tsx
 #: src/features/agent-versions/components/VersionStatusBadge.tsx
 msgid "In production"
 msgstr "En production"
 
 #. A run going on
-#: src/features/history/components/HistoryEntryLink.tsx
+#: src/lib/run-state.ts
 msgid "In progress"
 msgstr "En cours"
 
@@ -1255,7 +1454,13 @@ msgstr "JSON Schema"
 msgid "just now"
 msgstr "à l'instant"
 
+#. The column shows beside the results, unread
+#: src/features/extraction/components/ColumnRoleRow.tsx
+msgid "Keep"
+msgstr "Garder"
+
 #: src/features/account/components/UserMenu.tsx
+#: src/features/extraction/components/DocumentPanel.tsx
 msgid "Language"
 msgstr "Langue"
 
@@ -1266,6 +1471,10 @@ msgstr "30 derniers jours"
 #: src/features/analytics/components/DateRangeFilter.tsx
 msgid "Last 7 days"
 msgstr "7 derniers jours"
+
+#: src/features/extraction/components/DocumentPanel.tsx
+msgid "Last updated"
+msgstr "Modifié le"
 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Leave empty for now. The widget calls the platform from {embedOrigin}, not from your website: a list without this address blocks the widget. The check of the website that shows the widget is not available yet."
@@ -1433,6 +1642,11 @@ msgstr "Modèles de ce workspace"
 msgid "More"
 msgstr "Plus"
 
+#: src/features/extraction/components/CsvRunActions.tsx
+#: src/features/extraction/components/ExtractionRunActions.tsx
+msgid "More actions"
+msgstr "Plus d’actions"
+
 #. How many follow-up questions an agent suggests at most
 #: src/features/agent-versions/version-diff.ts
 msgid "Most follow-up questions"
@@ -1489,6 +1703,10 @@ msgstr "Nouveau dataset"
 msgid "New dataset name"
 msgstr "Nom du nouveau dataset"
 
+#: src/features/history/components/NewSessionLink.tsx
+msgid "New extraction"
+msgstr "Nouvelle extraction"
+
 #. Goes to the next page of a list
 #. Goes to the next step of a dialog
 #: src/features/safety-review/components/ReviewSessionsByCategory.tsx
@@ -1497,8 +1715,13 @@ msgid "Next"
 msgstr "Suivant"
 
 #: src/components/shared/TablePagination.tsx
+#: src/features/extraction/components/CsvRecordsTable.tsx
 msgid "Next page"
 msgstr "Page suivante"
+
+#: src/features/extraction/components/FieldValue.tsx
+msgid "No"
+msgstr "Non"
 
 #: src/features/agents/components/AgentCommandCenter.tsx
 msgid "No agent matches this search."
@@ -1568,6 +1791,10 @@ msgstr "Pas encore d'extraction dans le playground"
 msgid "No role"
 msgstr "Aucun rôle"
 
+#: src/features/extraction/components/CsvRecordsTable.tsx
+msgid "No rows"
+msgstr "Aucune ligne"
+
 #: src/features/safety-review/components/ReviewPanel.tsx
 msgid "No session of this agent has this session id."
 msgstr "Aucune session de cet agent n'a cet identifiant."
@@ -1588,6 +1815,10 @@ msgstr "Aucun sous-agent"
 msgid "No tags found"
 msgstr "Aucune étiquette trouvée"
 
+#: src/features/extraction/components/ColumnRoleRow.tsx
+msgid "No values in the first rows"
+msgstr "Aucune valeur dans les premières lignes"
+
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 msgid "No version was saved yet, so the draft is this agent's only settings."
 msgstr "Aucune version n'est encore enregistrée : le brouillon est les seuls paramètres de cet agent."
@@ -1606,6 +1837,11 @@ msgstr "Non vérifié"
 msgid "Not enabled"
 msgstr "Non activé"
 
+#. A field of the document the agent found no value for
+#: src/features/extraction/components/FieldValue.tsx
+msgid "Not found"
+msgstr "Non trouvé"
+
 #: src/features/agent-settings/components/ProductionVersionButton.tsx
 msgid "Not in production"
 msgstr "Pas en production"
@@ -1618,6 +1854,10 @@ msgstr "Proposé à l'orchestrateur une fois publié."
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Number"
 msgstr "Nombre"
+
+#: src/features/extraction/components/CsvRowScope.tsx
+msgid "Number of rows to try"
+msgstr "Nombre de lignes à essayer"
 
 #. The type of a field of a form
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
@@ -1643,10 +1883,20 @@ msgstr "Une seule version"
 msgid "Only the managers of this agent can change its settings."
 msgstr "Seuls les responsables de cet agent peuvent changer ses réglages."
 
+#. Opens the extraction a toast says ended
 #. Opens the session whose id the person entered
+#: src/features/history/hooks/use-finished-run-toasts.ts
 #: src/features/safety-review/components/SessionLookupForm.tsx
 msgid "Open"
 msgstr "Ouvrir"
+
+#: src/features/extraction/components/CsvRecordsTable.tsx
+msgid "Open row {rowNumber}"
+msgstr "Ouvrir la ligne {rowNumber}"
+
+#: src/features/extraction/components/ExtractionRunActions.tsx
+msgid "Open the document"
+msgstr "Ouvrir le document"
 
 #: src/features/safety-review/components/ReviewSessionsTable.tsx
 msgid "Open the session {sessionId}"
@@ -1734,6 +1984,10 @@ msgstr "Page {page} sur {pages} · {total} sessions"
 msgid "Page not found"
 msgstr "Page introuvable"
 
+#: src/features/extraction/components/CsvRecordsTable.tsx
+msgid "Pages of the results"
+msgstr "Pages des résultats"
+
 #: src/components/shared/TablePagination.tsx
 msgid "Pages of the table"
 msgstr "Pages du tableau"
@@ -1745,6 +1999,15 @@ msgstr "Collez un identifiant de session ou choisissez-en un dans la liste pour 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Paste this <script> tag before the closing </body> tag on each page where the chat widget must appear."
 msgstr "Collez cette balise <script> avant la balise </body> fermante sur chaque page où le widget de chat doit apparaître."
+
+#. The kind of a document the person uploaded
+#: src/features/extraction/file-kind-labels.ts
+msgid "PDF"
+msgstr "PDF"
+
+#: src/features/extraction/components/FileDropZone.tsx
+msgid "PDF, image, text or CSV file, up to {maxSize}. A CSV file runs row by row."
+msgstr "PDF, image, texte ou fichier CSV, jusqu’à {maxSize}. Un fichier CSV est traité ligne par ligne."
 
 #. An embedding model whose embedding waits to start
 #. An extraction that has not ended yet
@@ -1789,10 +2052,6 @@ msgstr "Choisir la couleur de la marque"
 msgid "Playground"
 msgstr "Playground"
 
-#: src/features/history/components/SessionPage.tsx
-msgid "Playground extraction started on {startedAt}. It will open here once the playground of extraction agents is part of this Studio."
-msgstr "Extraction du playground commencée le {startedAt}. Elle s'ouvrira ici quand le playground des agents d'extraction fera partie de ce Studio."
-
 #. Goes to the page before, in a list
 #: src/features/safety-review/components/ReviewSessionsByCategory.tsx
 msgid "Previous"
@@ -1807,6 +2066,7 @@ msgid "Previous 7 days"
 msgstr "7 derniers jours"
 
 #: src/components/shared/TablePagination.tsx
+#: src/features/extraction/components/CsvRecordsTable.tsx
 msgid "Previous page"
 msgstr "Page précédente"
 
@@ -1877,6 +2137,16 @@ msgstr "Mettre la version {revision} en production ?"
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Question or hint the assistant uses to fill this field"
 msgstr "Question ou indice que l'assistant utilise pour remplir ce champ"
+
+#. The agent reads this column
+#: src/features/extraction/components/ColumnRoleRow.tsx
+msgid "Read"
+msgstr "Lire"
+
+#. The agent reads every column of the file
+#: src/features/extraction/components/CsvSetup.tsx
+msgid "Read all"
+msgstr "Tout lire"
 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Read the API reference"
@@ -1985,6 +2255,10 @@ msgstr "Restaurer cette version"
 msgid "Restore version {revision}?"
 msgstr "Restaurer la version {revision} ?"
 
+#: src/features/extraction/components/CsvRecordsTable.tsx
+msgid "Results"
+msgstr "Résultats"
+
 #: src/features/agent-settings/components/ModelLine.tsx
 msgid "Retired on {date}"
 msgstr "Retiré depuis le {date}"
@@ -2035,10 +2309,32 @@ msgstr "Rôles"
 msgid "Route specialized requests to {name}."
 msgstr "Transmettre les demandes spécialisées à {name}."
 
+#. The number of a row of a CSV file
+#: src/features/extraction/components/csv-record-columns.tsx
+msgid "Row"
+msgstr "Ligne"
+
+#: src/features/extraction/components/CsvRecordPanel.tsx
+msgid "Row {rowNumber}"
+msgstr "Ligne {rowNumber}"
+
+#. Heading: which rows of a CSV file the agent reads
+#: src/features/extraction/components/CsvRowScope.tsx
+msgid "Rows"
+msgstr "Lignes"
+
 #. Which rows of a table show, such as: Rows 11–20 of 42
 #: src/components/shared/TablePagination.tsx
 msgid "Rows {first}–{last} of {count}"
 msgstr "Lignes {first}–{last} sur {count}"
+
+#: src/features/extraction/components/CsvRecordsTable.tsx
+msgid "Rows {first}–{last} of {total}"
+msgstr "Lignes {first} à {last} sur {total}"
+
+#: src/features/extraction/components/CsvRunProgress.tsx
+msgid "Rows done"
+msgstr "Lignes traitées"
 
 #: src/features/agent-settings/components/DeprecatedModelBanner.tsx
 msgid "Runs on {model} now fail. Update this agent to {replacement} and re-test it."
@@ -2193,6 +2489,20 @@ msgstr "ID de session : {agentSessionId}"
 msgid "Set field name"
 msgstr "Définir le nom du champ"
 
+#. Opens the setup of a CSV file's extraction
+#: src/features/extraction/components/DocumentRow.tsx
+msgid "Set up"
+msgstr "Configurer"
+
+#. Opens the setup of a CSV file's extraction
+#: src/features/extraction/components/DocumentPanel.tsx
+msgid "Set up the extraction"
+msgstr "Configurer l'extraction"
+
+#: src/features/extraction/components/DocumentRow.tsx
+msgid "Set up the extraction of {name}"
+msgstr "Configurer l’extraction de {name}"
+
 #. The button that opens the settings of the agent beside the playground
 #: src/features/agent-settings/components/AgentSettingsButton.tsx
 msgid "Settings"
@@ -2203,12 +2513,24 @@ msgid "Settings to copy"
 msgstr "Réglages à copier"
 
 #: src/features/conversation/components/PlaygroundVersionSelect.tsx
+msgid "Settings version new extractions run with"
+msgstr "Version des paramètres utilisée par les nouvelles extractions"
+
+#: src/features/conversation/components/PlaygroundVersionSelect.tsx
+msgid "Settings version new extractions run with: {current}"
+msgstr "Version des paramètres utilisée par les nouvelles extractions : {current}"
+
+#: src/features/conversation/components/PlaygroundVersionSelect.tsx
 msgid "Settings version new messages run with"
 msgstr "Version des paramètres utilisée par les nouveaux messages"
 
 #: src/features/conversation/components/PlaygroundVersionSelect.tsx
 msgid "Settings version new messages run with: {current}"
 msgstr "Version des paramètres utilisée par les nouveaux messages : {current}"
+
+#: src/features/extraction/components/RunHeader.tsx
+msgid "Settings version the extraction ran with"
+msgstr "Version des paramètres utilisée par l'extraction"
 
 #. The part of the conversations a category tagged
 #: src/features/analytics/components/CategoryRankingCard.tsx
@@ -2257,6 +2579,24 @@ msgstr "Connexion expirée"
 msgid "Sign-in failed"
 msgstr "Connexion impossible"
 
+#: src/features/extraction/components/DocumentPanel.tsx
+msgid "Size"
+msgstr "Taille"
+
+#. The column is left out
+#: src/features/extraction/components/ColumnRoleRow.tsx
+msgid "Skip"
+msgstr "Ignorer"
+
+#. Every column of the file is left out
+#: src/features/extraction/components/CsvSetup.tsx
+msgid "Skip all"
+msgstr "Tout ignorer"
+
+#: src/features/extraction/components/ExtractionFailure.tsx
+msgid "Something went wrong while it read it. Try again."
+msgstr "Un problème est survenu pendant la lecture. Réessayez."
+
 #. The tab of the documents and libraries an agent answers from
 #: src/features/agent-settings/components/AgentSettingsForm.tsx
 msgid "Sources"
@@ -2266,9 +2606,37 @@ msgstr "Sources"
 msgid "Started {date}"
 msgstr "Commencée le {date}"
 
+#. A run waiting for its turn
+#: src/lib/run-state.ts
+msgid "Starting"
+msgstr "Démarrage"
+
+#: src/features/extraction/components/FileDropZone.tsx
+msgid "Starting the extraction…"
+msgstr "Démarrage de l’extraction…"
+
+#. Where a row of a CSV run stands
+#: src/features/extraction/components/csv-record-columns.tsx
+msgid "Status"
+msgstr "Statut"
+
 #: src/features/safety-review/components/ReviewedSession.tsx
 msgid "Still being written"
 msgstr "En cours d'écriture"
+
+#. Stops a run in progress
+#: src/features/extraction/components/StopCsvRunButton.tsx
+msgid "Stop"
+msgstr "Arrêter"
+
+#: src/features/extraction/components/StopCsvRunButton.tsx
+msgid "Stop this extraction?"
+msgstr "Arrêter cette extraction ?"
+
+#. A run the person stopped
+#: src/lib/run-state.ts
+msgid "Stopped"
+msgstr "Arrêtée"
 
 #. The name of the app, next to the logo
 #: src/components/shared/AppLogo.tsx
@@ -2338,26 +2706,57 @@ msgstr "Version de test, réservée à l'équipe pilote"
 msgid "tester"
 msgstr "testeur"
 
+#. The kind of a document the person uploaded
 #. The type of a field of a form
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
+#: src/features/extraction/file-kind-labels.ts
 msgid "Text"
 msgstr "Texte"
+
+#: src/features/extraction/components/DocumentPanel.tsx
+msgid "Text read in the document"
+msgstr "Texte lu dans le document"
 
 #: src/features/agents/components/AgentMoreActions.tsx
 msgid "The agent as its users see it, in its published version."
 msgstr "L'agent tel que ses utilisateurs le voient, dans sa version publiée."
 
+#: src/features/extraction/components/csv-record-columns.tsx
+#: src/features/extraction/components/CsvRecordPanel.tsx
+msgid "The agent could not answer for this row."
+msgstr "L’agent n’a pas pu répondre pour cette ligne."
+
 #: src/features/agent-settings/components/AgentNameField.tsx
 msgid "The agent could not be renamed. Try again."
 msgstr "L'agent n'a pas pu être renommé. Réessayez."
+
+#: src/features/extraction/components/ExtractionFailure.tsx
+msgid "The agent could not read the document"
+msgstr "L’agent n’a pas pu lire le document"
 
 #: src/features/memory/components/MemoryPanel.tsx
 msgid "The agent forgot everything about you."
 msgstr "L'agent a tout oublié à votre sujet."
 
+#: src/features/extraction/components/ExtractionResult.tsx
+msgid "The agent found nothing to fill in in this document."
+msgstr "L’agent n’a rien trouvé à remplir dans ce document."
+
 #: src/features/agent-settings/components/AgentNameField.tsx
 msgid "The agent has its new name."
 msgstr "L'agent a son nouveau nom."
+
+#: src/features/extraction/components/ExtractionPending.tsx
+msgid "The agent is reading the document"
+msgstr "L’agent lit le document"
+
+#: src/features/extraction/components/ExtractionPending.tsx
+msgid "The agent is reading the document…"
+msgstr "L’agent lit le document…"
+
+#: src/features/extraction/components/DocumentPanel.tsx
+msgid "The agent reads the document's text in its first extraction."
+msgstr "L'agent lit le texte du document lors de sa première extraction."
 
 #: src/features/memory/components/MemoryProposals.tsx
 msgid "The agent remembers"
@@ -2366,6 +2765,14 @@ msgstr "L'agent retient"
 #: src/features/memory/components/MemoryPanel.tsx
 msgid "The agent remembers nothing about you."
 msgstr "L'agent ne retient rien à votre sujet."
+
+#: src/features/extraction/components/CsvFileWithoutRows.tsx
+msgid "The agent runs once per row, and this file only has its header line. Add rows, then upload the file again."
+msgstr "L’agent passe sur chaque ligne, et ce fichier ne contient que sa ligne d’en-tête. Ajoutez des lignes, puis déposez le fichier de nouveau."
+
+#: src/features/extraction/components/CsvSetup.tsx
+msgid "The agent runs once per row. Choose what it reads in each one."
+msgstr "L’agent passe sur chaque ligne. Choisissez ce qu’il y lit."
 
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 msgid "The agent runs with this version. Put another version in production first."
@@ -2382,6 +2789,10 @@ msgstr "L'agent oubliera tout ce qu'il a retenu à votre sujet."
 #: src/features/memory/components/MemoryProposals.tsx
 msgid "The agent will remember it."
 msgstr "L’agent s’en souviendra."
+
+#: src/features/extraction/components/ExtractionFailure.tsx
+msgid "The agent's answer did not fit the fields it fills in. Extracting again often works."
+msgstr "La réponse de l’agent ne correspondait pas aux champs à remplir. Une nouvelle extraction suffit souvent."
 
 #: src/features/test-cases/components/TestCaseReviewStep.tsx
 msgid "The agent's answer, kept as the reference each run is graded against."
@@ -2435,6 +2846,18 @@ msgstr "La conversation n'a pas pu démarrer. Réessayez."
 msgid "The copy gets the settings, tools, sub-agents and sources of \"{name}\". It starts as a draft: publish it from its editor when it is ready. Conversations, analytics and embed settings are not copied."
 msgstr "La copie reprend les réglages, les outils, les sous-agents et les sources de \"{name}\". Elle démarre en brouillon : publiez-la depuis son éditeur quand elle est prête. Les conversations, l'analytique et les réglages d'intégration ne sont pas copiés."
 
+#: src/features/extraction/components/DeleteDocumentDialog.tsx
+msgid "The document could not be deleted. Try again."
+msgstr "Le document n’a pas pu être supprimé. Réessayez."
+
+#: src/features/extraction/components/ExtractionRunActions.tsx
+msgid "The document could not be opened."
+msgstr "Le document n’a pas pu être ouvert."
+
+#: src/features/extraction/components/ExtractionFailure.tsx
+msgid "The document has more pages than the agent can read at once. Split it, then extract each part."
+msgstr "Le document a plus de pages que l’agent ne peut en lire d’un coup. Découpez-le, puis extrayez chaque partie."
+
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 msgid "The draft could not be discarded. Try again."
 msgstr "Le brouillon n'a pas pu être abandonné. Réessayez."
@@ -2451,9 +2874,19 @@ msgstr "La réponse attendue ne peut pas être vide."
 msgid "The extraction could not be deleted. Try again."
 msgstr "L’extraction n’a pas pu être supprimée. Réessayez."
 
+#: src/features/extraction/components/CsvSetup.tsx
+#: src/features/extraction/components/ExtractionRunView.tsx
+#: src/features/extraction/components/NewExtraction.tsx
+msgid "The extraction could not start. Try again."
+msgstr "L’extraction n’a pas pu démarrer. Réessayez."
+
 #: src/features/history/components/DeleteEntryDialog.tsx
 msgid "The extraction of \"{title}\" and its results will be deleted. This cannot be undone."
 msgstr "L'extraction de « {title} » et ses résultats seront supprimés. Cette action est définitive."
+
+#: src/features/history/hooks/use-finished-run-toasts.ts
+msgid "The extraction of {name} failed."
+msgstr "L’extraction de {name} a échoué."
 
 #: src/features/memory/components/MemoryPanel.tsx
 msgid "The fact could not be forgotten. Try again."
@@ -2470,6 +2903,14 @@ msgstr "Les champs de ce schéma ne peuvent pas s'afficher en cartes. Modifiez-l
 #: src/features/agent-settings/components/OutputSettingsFields.tsx
 msgid "The fields the agent extracts from each document."
 msgstr "Les champs que l'agent extrait de chaque document."
+
+#: src/features/extraction/components/CsvRecordsTable.tsx
+msgid "The first rows come in a moment…"
+msgstr "Les premières lignes arrivent dans un instant…"
+
+#: src/features/extraction/components/CsvRowScope.tsx
+msgid "The first rows only, to try the setup"
+msgstr "Les premières lignes seulement, pour essayer la configuration"
 
 #: src/features/agent-settings/components/GeneralSettingsFields.tsx
 msgid "The greeting holds {max} characters at most."
@@ -2515,6 +2956,10 @@ msgstr "La mémoire n'a pas pu être effacée. Réessayez."
 msgid "The model that finds the passages of the project's documents that match each question."
 msgstr "Le modèle qui trouve, dans les documents du projet, les passages liés à chaque question."
 
+#: src/features/extraction/components/ExtractionFailure.tsx
+msgid "The model that reads the document did not answer. Try again in a moment."
+msgstr "Le modèle qui lit le document n’a pas répondu. Réessayez dans un instant."
+
 #: src/features/agent-settings/components/ModelSettingsFields.tsx
 msgid "The model that writes the agent's answers."
 msgstr "Le modèle qui rédige les réponses de l'agent."
@@ -2539,6 +2984,10 @@ msgstr "Les documents du projet dans lesquels l'agent cherche pour répondre."
 msgid "The question could not be drafted. Try again, or write it yourself."
 msgstr "La question n'a pas pu être rédigée. Réessayez, ou écrivez-la vous-même."
 
+#: src/features/extraction/components/CsvRunActions.tsx
+msgid "The results file could not be opened."
+msgstr "Le fichier des résultats n’a pas pu être ouvert."
+
 #: src/features/agent-members/components/AddRolesDialog.tsx
 msgid "The roles add to the ones they already hold. Their permissions on this agent change right away."
 msgstr "Ces rôles s'ajoutent à ceux qu'ils ont déjà. Leurs permissions sur cet agent changent tout de suite."
@@ -2546,6 +2995,34 @@ msgstr "Ces rôles s'ajoutent à ceux qu'ils ont déjà. Leurs permissions sur c
 #: src/features/agent-members/components/AddRolesDialog.tsx
 msgid "The roles could not be added. Try again."
 msgstr "Les rôles n'ont pas pu être ajoutés. Réessayez."
+
+#: src/features/extraction/components/StopCsvRunButton.tsx
+msgid "The rows already done stay in the results file. The other rows will not be extracted."
+msgstr "Les lignes déjà traitées restent dans le fichier des résultats. Les autres lignes ne seront pas traitées."
+
+#: src/features/extraction/components/CsvRecordsError.tsx
+msgid "The rows could not load. Check your connection, then try again."
+msgstr "Les lignes n’ont pas pu se charger. Vérifiez votre connexion, puis réessayez."
+
+#: src/features/extraction/components/StopCsvRunButton.tsx
+msgid "The run could not be stopped. Try again."
+msgstr "L’extraction n’a pas pu être arrêtée. Réessayez."
+
+#: src/features/extraction/components/CsvRunActions.tsx
+msgid "The run could not start again. Try again."
+msgstr "L’extraction n’a pas pu redémarrer. Réessayez."
+
+#: src/features/extraction/components/CsvRunProgress.tsx
+msgid "The run is about to start…"
+msgstr "L’extraction va démarrer…"
+
+#: src/features/extraction/components/CsvRunActions.tsx
+msgid "The run started again."
+msgstr "L’extraction a redémarré."
+
+#: src/features/extraction/components/CsvRunActions.tsx
+msgid "The run stopped. The rows done stay."
+msgstr "L’extraction est arrêtée. Les lignes déjà traitées restent."
 
 #: src/features/agent-settings/components/McpServerToolsDialog.tsx
 msgid "The server answered with an error ({status})."
@@ -2656,6 +3133,14 @@ msgstr "Cette réponse répond au premier message, qui contient donc toute la co
 msgid "This change could not be saved"
 msgstr "Cette modification n'a pas pu être enregistrée"
 
+#: src/features/extraction/components/CsvFileWithoutColumns.tsx
+msgid "This file has no columns"
+msgstr "Ce fichier n’a aucune colonne"
+
+#: src/features/extraction/components/CsvFileWithoutRows.tsx
+msgid "This file has no rows"
+msgstr "Ce fichier n’a aucune ligne"
+
 #: src/features/agent-versions/components/SaveVersionForm.tsx
 msgid "This is the first saved version of the agent, so it goes in production."
 msgstr "C'est la première version enregistrée de l'agent : elle passe en production."
@@ -2740,6 +3225,11 @@ msgstr "pour ouvrir"
 msgid "Today"
 msgstr "Aujourd'hui"
 
+#: src/features/extraction/components/CsvRunView.tsx
+#: src/features/extraction/components/ExtractionRunView.tsx
+msgid "Took {tookTime}"
+msgstr "Durée : {tookTime}"
+
 #. Who wrote a message: a tool the agent called
 #: src/features/safety-review/components/ReviewedSession.tsx
 msgid "Tool"
@@ -2788,6 +3278,9 @@ msgstr "Essayez {agentName} dans le playground"
 
 #: src/components/shared/RouteErrorState.tsx
 #: src/components/shared/SignInProblemPage.tsx
+#: src/features/extraction/components/CsvRecordsError.tsx
+#: src/features/extraction/components/CsvRunActions.tsx
+#: src/features/extraction/components/ExtractionFailure.tsx
 #: src/features/history/components/AgentHistorySection.tsx
 msgid "Try again"
 msgstr "Réessayer"
@@ -2815,6 +3308,7 @@ msgstr "Deux champs ont le même nom : seul le premier est enregistré."
 #. The column of where a session was held
 #. The type of a field of a form: text, number, choice
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
+#: src/features/extraction/components/DocumentPanel.tsx
 #: src/features/safety-review/components/review-session-columns.tsx
 msgid "Type"
 msgstr "Type"
@@ -2835,6 +3329,10 @@ msgstr "Tag inconnu"
 msgid "Unsaved changes"
 msgstr "Modifications non enregistrées"
 
+#: src/features/extraction/components/DeleteDocumentDialog.tsx
+#: src/features/extraction/components/DocumentPanel.tsx
+#: src/features/extraction/components/DocumentRow.tsx
+#: src/features/extraction/components/ExtractionRunView.tsx
 #: src/features/history/history-entries.ts
 msgid "Untitled document"
 msgstr "Document sans titre"
@@ -2842,6 +3340,10 @@ msgstr "Document sans titre"
 #: src/features/agent-settings/components/DeprecatedModelBanner.tsx
 msgid "Update this agent to {replacement} and re-test it before that date. After it, runs on {model} will start failing."
 msgstr "Mettez cet agent à jour vers {replacement} et testez-le avant cette date. Passé ce délai, les exécutions sur {model} échoueront."
+
+#: src/features/extraction/components/FileDropZone.tsx
+msgid "Uploading…"
+msgstr "Envoi en cours…"
 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "URL of the logo image shown in the chat header."
@@ -2855,6 +3357,7 @@ msgstr "Utilisateur"
 #: src/features/conversation/components/PlaygroundVersionSelect.tsx
 #: src/features/conversation/components/ReplyVersion.tsx
 #: src/features/conversation/hooks/use-playground-version-label.ts
+#: src/features/extraction/components/RunHeader.tsx
 msgid "v{revision}"
 msgstr "v{revision}"
 
@@ -2942,6 +3445,14 @@ msgstr "Qu'est-ce qui est bien dans cette réponse ?"
 msgid "What is wrong with this answer?"
 msgstr "Qu'est-ce qui ne va pas dans cette réponse ?"
 
+#: src/features/extraction/components/NewExtraction.tsx
+msgid "What should {agentName} read?"
+msgstr "Que doit lire {agentName} ?"
+
+#: src/features/extraction/components/ColumnRoleRow.tsx
+msgid "What the agent does with {name}"
+msgstr "Ce que l’agent fait de {name}"
+
 #: src/features/test-cases/components/TestCaseJudgeStep.tsx
 msgid "What the agent got right and must keep doing"
 msgstr "Ce que l'agent a bien fait et doit continuer à faire"
@@ -2998,6 +3509,10 @@ msgstr "Écrivez l'information en {maxLength} caractères au plus."
 msgid "Write the fact to remember."
 msgstr "Écrivez l'information à retenir."
 
+#: src/features/extraction/components/FieldValue.tsx
+msgid "Yes"
+msgstr "Oui"
+
 #. The type of a field of a form
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Yes / No"
@@ -3015,6 +3530,10 @@ msgstr "Vous"
 #: src/features/agent-members/components/InviteMembersDialog.tsx
 msgid "You can invite {maximum} people at most in one go."
 msgstr "Vous pouvez inviter {maximum} personnes au plus en une fois."
+
+#: src/features/extraction/components/ExtractionPending.tsx
+msgid "You can leave this page: the extraction goes on, and its mark in the sidebar turns once it ends."
+msgstr "Vous pouvez quitter cette page : l’extraction continue, et sa marque dans la barre latérale change une fois terminée."
 
 #: src/features/agent-settings/components/InstructionsField.tsx
 msgid "You compare the draft with v{revision}, the last saved version. Your changes go to the draft."
@@ -3035,6 +3554,10 @@ msgstr "Vous avez rejoint {targetName}."
 #: src/features/memory/components/MemoryProposals.tsx
 msgid "Your answer could not be saved. Try again."
 msgstr "Votre réponse n'a pas pu être enregistrée. Réessayez."
+
+#: src/features/extraction/components/RecentDocuments.tsx
+msgid "Your documents"
+msgstr "Vos documents"
 
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Your identity provider did not share your email address with the app."

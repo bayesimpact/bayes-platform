@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { buildExtractionRun } from "@/test/factories/agent-sessions.factory"
+import { buildCsvExtractionRun, buildExtractionRun } from "@/test/factories/agent-sessions.factory"
 import { extractionEntries, groupByPeriod, type HistoryEntry } from "./history-entries"
 
 const now = new Date(2026, 9, 21, 15, 0).getTime()
@@ -35,19 +35,33 @@ describe("groupByPeriod", () => {
 })
 
 describe("extractionEntries", () => {
-  it("reads the state of each extraction from its status", () => {
-    const entries = extractionEntries([
-      buildExtractionRun({ documentFileName: "invoice.pdf", status: "success" }),
-      buildExtractionRun({ documentFileName: "contract.pdf", status: "pending" }),
-      buildExtractionRun({ documentFileName: null, status: "failed" }),
-    ])
+  it("mixes documents and CSV files newest first, and reads their state", () => {
+    const csvDocumentId = crypto.randomUUID()
+    const entries = extractionEntries(
+      [
+        buildExtractionRun({ documentFileName: "summary.pdf", status: "success", createdAt: 3 }),
+        buildExtractionRun({ documentFileName: null, status: "failed", createdAt: 1 }),
+      ],
+      [
+        buildCsvExtractionRun({ csvDocumentId, status: "running", createdAt: 2 }),
+        buildCsvExtractionRun({ status: "cancelled", createdAt: 0 }),
+      ],
+      [{ id: csvDocumentId, fileName: "articles.csv" }],
+    )
 
     expect(
-      entries.map((entry) => (entry.kind === "extraction" ? [entry.fileName, entry.state] : null)),
+      entries.map((entry) => [entry.kind, entry.kind === "conversation" ? null : entry.state]),
     ).toEqual([
-      ["invoice.pdf", "done"],
-      ["contract.pdf", "pending"],
-      [null, "failed"],
+      ["extraction", "done"],
+      ["csv", "pending"],
+      ["extraction", "failed"],
+      ["csv", "done"],
+    ])
+    expect(entries.map((entry) => (entry.kind === "csv" ? entry.fileName : undefined))).toEqual([
+      undefined,
+      "articles.csv",
+      undefined,
+      null,
     ])
   })
 })

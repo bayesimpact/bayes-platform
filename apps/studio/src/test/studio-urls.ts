@@ -29,3 +29,55 @@ export function sessionUrlOf(world: StudioWorld, title: string): string {
 export function routerPathOf(url: string): string {
   return url.replace(/^\/studio/, "")
 }
+
+/** The pages of the world's extraction agent: a new extraction, and its runs by file name. */
+export function extractionUrlsOf(world: StudioWorld) {
+  const reader = required(
+    world.agents.find((agent) => agent.type === "extraction"),
+    "an extraction agent in the world",
+  )
+  const agentUrl = agentUrlOf(world, reader.name)
+  const documentOf = (fileName: string) =>
+    required(
+      (world.extractionDocuments[reader.id] ?? []).find(
+        (document) => document.fileName === fileName,
+      ),
+      `the document "${fileName}"`,
+    )
+  return {
+    newExtractionUrl: `${agentUrl}/extraction`,
+    /** The extraction of the document of that name. */
+    runUrl: (fileName: string) => {
+      const run = required(
+        (world.extractionRuns[reader.id] ?? []).find(
+          (candidate) => candidate.documentFileName === fileName,
+        ),
+        `the extraction of "${fileName}"`,
+      )
+      return `${agentUrl}/extraction/runs/${run.id}`
+    },
+    /** The setup of the CSV file of that name, before it runs. */
+    csvSetupUrl: (fileName: string) => `${agentUrl}/extraction/csv/${documentOf(fileName).id}`,
+    /** The run of the CSV file of that name. */
+    csvRunUrl: (fileName: string) => {
+      const { id: csvDocumentId } = documentOf(fileName)
+      const run = required(
+        (world.csvExtractionRuns[reader.id] ?? []).find(
+          (candidate) => candidate.csvDocumentId === csvDocumentId,
+        ),
+        `the CSV run of "${fileName}"`,
+      )
+      return `${agentUrl}/extraction/csv-runs/${run.id}`
+    },
+  }
+}
+
+/** The agent of that name, or the world's first agent. */
+export function agentOf(world: StudioWorld, agentName?: string) {
+  return agentName === undefined
+    ? required(world.agents[0], "an agent in the world")
+    : required(
+        world.agents.find((agent) => agent.name === agentName),
+        `the agent "${agentName}"`,
+      )
+}

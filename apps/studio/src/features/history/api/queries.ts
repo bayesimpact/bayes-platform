@@ -1,9 +1,12 @@
 import { pollWhile, startQuery } from "@bayes-platform/frontend-lib"
 import type { AgentParamsDto } from "@bayes-platform/studio-contracts"
-import { StudioAgentSessionsRoutes } from "@bayes-platform/studio-contracts"
+import {
+  StudioAgentSessionsRoutes,
+  StudioExtractionsRoutes,
+} from "@bayes-platform/studio-contracts"
 import { type QueryClient, queryOptions } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
-import { type HistoryAgent, hasPendingExtractionRun } from "../history-entries"
+import { type HistoryAgent, hasPendingCsvRun, hasPendingExtractionRun } from "../history-entries"
 import { historyKeys } from "./keys"
 
 /** While an extraction of the history goes on, its list asks how it goes this often. */
@@ -39,13 +42,45 @@ export const extractionRunsQueryOptions = (agent: AgentParamsDto) =>
     refetchInterval: pollWhile(hasPendingExtractionRun, PENDING_INTERVAL_IN_MILLISECONDS),
   })
 
+/** The person's own playground extractions of a CSV file, polled as the above. */
+export const csvExtractionRunsQueryOptions = (agent: AgentParamsDto) =>
+  queryOptions({
+    queryKey: historyKeys.csvExtractionRuns(agent.agentId),
+    queryFn: ({ signal }) =>
+      apiRequest(StudioAgentSessionsRoutes.getCsvExtractionRuns, { params: agent, signal }),
+    refetchInterval: pollWhile(hasPendingCsvRun, PENDING_INTERVAL_IN_MILLISECONDS),
+  })
+
 /**
- * Starts, unawaited, the query of an agent's history, so the sidebar's history loads without
- * blocking the page.
+ * The documents the person uploaded for an extraction agent's playground, newest first: the
+ * history names a CSV run by its file, and a new extraction offers them again. It lives here
+ * rather than in `features/extraction`, which imports this feature: the history needs it, and
+ * the other way round would make the two features import each other.
+ */
+export const extractionDocumentsQueryOptions = (agent: AgentParamsDto) =>
+  queryOptions({
+    queryKey: historyKeys.extractionDocuments(agent.agentId),
+    queryFn: async ({ signal }) => {
+      const documents = await apiRequest(StudioExtractionsRoutes.getMyDocuments, {
+        params: agent,
+        signal,
+      })
+      return [...documents].sort((first, second) => second.createdAt - first.createdAt)
+    },
+  })
+
+/**
+ * Starts, unawaited, the queries of an agent's history, so the sidebar's history loads without
+ * blocking the page: one for a conversation agent, three for an extraction agent.
  */
 export function prefetchAgentHistory(queryClient: QueryClient, agent: HistoryAgent): void {
-  if (agent.type === "conversation") startQuery(queryClient, conversationsQueryOptions(agent))
-  else startQuery(queryClient, extractionRunsQueryOptions(agent))
+  if (agent.type === "conversation") {
+    startQuery(queryClient, conversationsQueryOptions(agent))
+    return
+  }
+  startQuery(queryClient, extractionRunsQueryOptions(agent))
+  startQuery(queryClient, csvExtractionRunsQueryOptions(agent))
+  startQuery(queryClient, extractionDocumentsQueryOptions(agent))
 }
 
 /**

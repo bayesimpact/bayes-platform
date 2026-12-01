@@ -9,30 +9,24 @@ import {
   AgentMoreActions,
   flattenStudioAgents,
   hasSourcesTool,
+  requireAgentType,
   useStudioWorkspace,
 } from "@/features/agents"
 import { ConversationPage, chat, loadConversation } from "@/features/conversation"
-import { loadExtractionEntry, SessionHeaderActions, SessionPage } from "@/features/history"
+import { SessionHeaderActions } from "@/features/history"
 import { uuidParams } from "@/lib/not-found"
 import { AgentSettings } from "@/routes/-components/AgentSettings"
 
 /**
- * A playground session of the person with the agent, which the sidebar's history opens: the
- * conversation with a conversation agent, and for now the name of an extraction.
+ * A playground conversation of the person with a conversation agent, which the sidebar's
+ * history opens. An extraction has its own pages: for an extraction agent, this one is not found.
  */
 export const Route = createFileRoute(
   "/_authenticated/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId",
 )({
   params: { parse: uuidParams("agentSessionId") },
-  loader: async ({ context, params }) => {
-    if (context.agent.type === "conversation") {
-      await loadConversation(context.queryClient, params)
-      return { extraction: null }
-    }
-    return {
-      extraction: await loadExtractionEntry(context.queryClient, params, params.agentSessionId),
-    }
-  },
+  beforeLoad: ({ context }) => requireAgentType(context.agent, "conversation"),
+  loader: ({ context, params }) => loadConversation(context.queryClient, params),
   // Leaving the conversation stops reading its reply; the server finishes writing it.
   onLeave: ({ params }) => chat.stopReplyStream(params.agentSessionId),
   pendingComponent: ConversationSkeleton,
@@ -43,7 +37,6 @@ export const Route = createFileRoute(
 function SessionRoute() {
   const { agent, historyAgent } = Route.useRouteContext()
   const params = Route.useParams()
-  const { extraction } = Route.useLoaderData()
   const settingsPanel = useAgentSettingsPanel()
   const versionHistory = useVersionHistory()
   const me = useMe()
@@ -53,7 +46,6 @@ function SessionRoute() {
     flattenStudioAgents(groups).find(
       (candidate) => candidate.id === agentId && candidate.project.id === agent.project.id,
     )?.name
-  if (extraction) return <SessionPage entry={extraction} />
   return (
     <ConversationPage
       key={params.agentSessionId}

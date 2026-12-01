@@ -108,13 +108,18 @@ describe("the playground of a conversation agent", () => {
 })
 
 describe("the first page of an extraction agent", () => {
-  it("greets the person, with no link to a new session yet", async () => {
+  it("opens on a new extraction, which the sidebar links to", async () => {
     const world = buildExtractionSessionsWorld()
     server.use(...worldHandlers(world))
-    renderApp(agentUrlOf(world))
+    const { router } = renderApp(agentUrlOf(world))
 
-    expect(await screen.findByRole("heading", { name: "Document Reader" })).toBeInTheDocument()
-    expect(screen.getByText(/^Hello Alex Example\./)).toBeInTheDocument()
+    expect(
+      await screen.findByRole("heading", { name: "What should Document Reader read?" }),
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(`${routerPathOf(agentUrlOf(world))}/extraction`)
+    expect(screen.getByRole("link", { name: "New extraction" })).toBeInTheDocument()
     expect(screen.queryByRole("link", { name: "New conversation" })).not.toBeInTheDocument()
+    // The agent's settings open beside its playground, as a conversation agent's do.
+    expect(screen.getByRole("button", { name: /Settings/ })).toBeInTheDocument()
   })
 })

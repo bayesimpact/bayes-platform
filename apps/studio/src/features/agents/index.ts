@@ -16,5 +16,6 @@ export {
   hasAgentAnalytics,
   hasPromptVariables,
   hasSourcesTool,
+  requireAgentType,
   type StudioAgent,
 } from "./studio-agents"

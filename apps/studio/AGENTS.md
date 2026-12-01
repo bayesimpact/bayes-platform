@@ -3,7 +3,8 @@
 The Studio: where the owners and admins of a project set up its agents. This app is its rebuild
 on the stack of [ADR 0031](../../docs/adr/0031-frontend-stack-for-agent-built-apps.md), after the
 Desk and Evaluation. It holds the frame, the sign-in, the access, the history of an agent's
-playground sessions, the playground of a conversation agent, the agent's settings and versions,
+playground sessions, the playground of a conversation agent and of an extraction agent, the
+agent's settings and versions,
 and the pages about an agent (analytics, feedback, members, safety review) for now. The Studio
 people use is still the one of `apps/web` (`apps/web/src/studio`), which
 this app replaces feature by feature. It follows the shared rules of
@@ -78,9 +79,8 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   with its identity provider. `/studio` stays the Studio of apps/web everywhere but in a
   worktree environment that runs the `studio` profile.
 - CI: no job runs `npm run check -w @bayes-platform/studio`.
-- The playground of an extraction agent: its first page is a greeting (`AgentHomePage`), and a
-  playground extraction opens on a page that only names it (`SessionPage` of
-  `features/history`).
+- In the playground of an extraction agent: the trace of a row of a CSV run, which the API
+  sends and no page shows yet.
 - What apps/web's playground still adds to a conversation: the forms of a relay sub-agent's
   sub-sessions and the navigator that jumps to a message. They go in the slots of
   `ConversationView`, as the memory does.
@@ -125,13 +125,13 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   read again every 5 s, and on one that failed (`StudioAgentSessionsRoutes`). The agent's route
   starts its query unawaited (`prefetchAgentHistory`), and `AgentHistorySection` waits for it
   with its own skeleton and keeps a failure in the sidebar, with a retry. An entry's « ⋯ » menu
-  deletes it after a confirmation (`DeleteEntryDialog`). An entry opens
-  `a/$agentId/as/$agentSessionId`, the Desk's path for a session: the conversation, or for an
-  extraction `SessionPage`, which names it and its date for now. The route finds an extraction
-  in the person's history (`loadExtractionEntry`), and a conversation by its messages: any other id
-  is not found. `NewSessionLink`, above the history, opens a new conversation, on the agent's
-  first page. Unlike the Desk's, the history has no link to a new extraction and no CSV runs
-  yet: both come with the playground of extraction agents.
+  deletes it after a confirmation (`DeleteEntryDialog`). A conversation opens
+  `a/$agentId/as/$agentSessionId`, the Desk's path for a session, and an extraction the page of
+  its run (`entryLinkOptions`). An extraction agent's history mixes its extractions of a
+  document and of a CSV file (`GET .../csv-extraction-runs/playground`), which takes its name
+  from the person's documents, and says so in a toast when one ends on another page
+  (`useFinishedRunToasts`). `NewSessionLink`, above the history, opens a new conversation or a
+  new extraction.
 - The workspace: `features/agents` reads `GET projects/mine` and `GET organizations/mine`, keeps
   the projects that grant `studio.ui.read`, then reads each one's `GET .../agents-with-drafts`,
   the agents never saved included, since the Studio is where a draft is written, under one query
@@ -257,6 +257,19 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   the actions, as in the Studio of apps/web: the API lists no finer permission on an agent,
   and checks each action's own. Anyone else reads the history. A draft that is restored or discarded closes the settings panel,
   whose form edits the draft from what it opened with.
+- The playground of an extraction agent (`features/extraction`, under `a/$agentId/extraction/`):
+  the Desk's extraction, copied here on the `playground` routes of the API
+  (`StudioExtractionsRoutes`, `StudioCsvExtractionsRoutes`), since no app imports another's
+  code. A new extraction takes a file or a document uploaded before (`NewExtraction`); a run
+  shows the agent reading, then the fields it filled in (`runs/$extractionRunId`); a CSV file
+  is set up (`csv/$documentId`), then runs row by row (`csv-runs/$csvRunId`, its rows a page at
+  a time in the URL). What the Studio adds: `ExtractionPlayground` (`routes/-components/`)
+  frames each page with the agent's settings and menu; a page that starts runs offers the
+  version of the settings they run with (`PlaygroundVersionSelect`, the same choice as a
+  conversation's); each run is started with that choice (`agentSettingsRevision`, none while
+  the person picked none, so the API runs the draft first); and the header of a run names the
+  version it ran with, and links to its trace (`RunHeader`). A change to the Desk's extraction
+  is made here too, by hand.
 - The actions on an agent (`features/agents`): `AgentMoreActions`, the « ⋯ » menu of the top
   bar, links to the app on the version in production and to Evaluation, and creates, duplicates
   or deletes an agent, each in its dialog (`CreateAgentDialog`, `DuplicateAgentDialog`), for a
@@ -299,8 +312,8 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   agent. A project's URL does the same with the project's default agent. With no agent, it says
   so.
 - An agent's pages: `src/routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/`, whose
-  `route.tsx` is the frame and `index.tsx` the first page, a greeting for now (`AgentHomePage` in
-  `src/routes/-components/`). A feature of the Studio is a folder of routes there, a feature in
+  `route.tsx` is the frame and `index.tsx` the first page: a new conversation, or, for an
+  extraction agent, a redirect to its new extraction. A feature of the Studio is a folder of routes there, a feature in
   `src/features/`, and its links in the sidebar. The URLs of apps/web's Studio
   (`apps/web/src/studio/routes/helpers.ts`) are the reference for the paths to keep or to
   redirect.
@@ -330,5 +343,6 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
 - The stories, in the `Studio/General` folder of Storybook (`src/stories/Studio.stories.tsx`),
   with the meta of `src/stories/studio-meta.tsx`. `src/stories/Studio.stories.spec.tsx` renders
   every story in the tests. `Studio/Agent pages` (`AgentPages.stories.tsx`) opens each page
-  about an agent on `buildAgentPagesWorld`. A feature adds its folder and its stories file beside them, as
+  about an agent on `buildAgentPagesWorld`, and `Studio/Extraction playground`
+  (`Extraction.stories.tsx`) the pages of an extraction agent. A feature adds its folder and its stories file beside them, as
   `Studio/Agent settings` does (`src/stories/AgentSettings.stories.tsx`, one story per tab).

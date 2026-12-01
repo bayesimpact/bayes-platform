@@ -44,6 +44,7 @@ import {
   buildStudioWorld,
   type StudioWorld,
 } from "../factories/studio-world.factory"
+import { extractionHandlers } from "./extraction-handlers"
 import { apiError, type MockStreamFrame, mockRoute, mockStreamRoute } from "./mock-route"
 
 /**
@@ -201,6 +202,7 @@ export function worldHandlers(world: StudioWorld, me = world.me ?? buildMe()) {
     ...testCaseHandlers(world),
     ...agentMembersHandlers(world, me),
     ...analyticsHandlers(world),
+    ...extractionHandlers(world),
   ]
 }
 
@@ -669,16 +671,6 @@ function agentSessionHandlers(world: StudioWorld) {
       )
       // As the API does, a deleted conversation's messages are gone with it.
       delete world.messages[params.agentSessionId]
-      return { success: true }
-    }),
-    mockRoute(
-      StudioAgentSessionsRoutes.getExtractionRuns,
-      ({ params }) => world.extractionRuns[params.agentId] ?? [],
-    ),
-    mockRoute(StudioAgentSessionsRoutes.deleteExtractionRun, ({ params }) => {
-      const runs = world.extractionRuns[params.agentId] ?? []
-      if (!runs.some((run) => run.id === params.agentSessionId)) return apiError(404)
-      world.extractionRuns[params.agentId] = runs.filter((run) => run.id !== params.agentSessionId)
       return { success: true }
     }),
   ]

@@ -13,7 +13,7 @@ import { type DeletedEntry, useDeleteHistoryEntry } from "../api/mutations"
 import type { HistoryAgent } from "../history-entries"
 
 export type DeleteEntryDialogProps = {
-  agent: HistoryAgent
+  agent: Omit<HistoryAgent, "type">
   entry: DeletedEntry
   /** The entry's name, as the history shows it. */
   title: string

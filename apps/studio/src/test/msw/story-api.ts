@@ -12,7 +12,7 @@ export type StudioStoryParameters = {
   /** The world the mocked API answers from: the main case by default. */
   world?: () => StudioWorld
   /** Handlers that win over the world's, built on each load so the story starts afresh. */
-  handlers?: () => RequestHandler[]
+  handlers?: (world: StudioWorld) => RequestHandler[]
   /** The page the story opens: the home by default. */
   url?: (world: StudioWorld) => string
 }
@@ -57,6 +57,6 @@ export function serveStoryWorld(parameters: StudioStoryParameters = {}): string 
   forgetChosenRevisions()
   installStableIds()
   const world = (parameters.world ?? buildStudioWorld)()
-  storyHandlers = [...(parameters.handlers?.() ?? []), ...studioHandlers(world)]
+  storyHandlers = [...(parameters.handlers?.(world) ?? []), ...studioHandlers(world)]
   return parameters.url?.(world) ?? appBasePath
 }

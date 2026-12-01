@@ -114,15 +114,15 @@ describe("the history of an agent", () => {
     expect(screen.getByText("Hello! Ask me anything about our plans.")).toBeInTheDocument()
   })
 
-  it("opens an extraction on a page that names it, until its playground is here", async () => {
+  it("opens an extraction on the page of its run", async () => {
     const world = buildExtractionSessionsWorld()
     server.use(...worldHandlers(world))
-    renderApp(agentUrlOf(world))
+    const { router } = renderApp(agentUrlOf(world))
 
     await userEvent.click(await screen.findByRole("link", { name: "invoice.pdf" }))
 
     expect(await screen.findByRole("heading", { name: "invoice.pdf" })).toBeInTheDocument()
-    expect(screen.getByText(/^Playground extraction started on/)).toBeInTheDocument()
+    expect(router.state.location.pathname).toMatch(/\/extraction\/runs\//)
   })
 
   it("finds no session that is not in the person's history", async () => {
