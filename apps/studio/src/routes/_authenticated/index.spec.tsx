@@ -29,7 +29,8 @@ describe("the app's home", () => {
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(routerPathOf(agentUrlOf(world)))
     expect(screen.queryByRole("button", { name: /Switch agent/ })).not.toBeInTheDocument()
-    expect(screen.getAllByText("Helpful Assistant")).toHaveLength(1)
+    // At its top, and above the group about the agent at its foot.
+    expect(screen.getAllByText("Helpful Assistant")).toHaveLength(2)
     expect(
       await screen.findByRole("button", { name: "Alex Example, menu of alex@example.org" }),
     ).toBeInTheDocument()
@@ -37,7 +38,7 @@ describe("the app's home", () => {
     // Once the sidebar is hidden, the bar names the agent.
     await userEvent.click(screen.getByRole("button", { name: "Hide the sidebar" }))
     expect(await screen.findByRole("button", { name: "Show the sidebar" })).toBeInTheDocument()
-    expect(screen.getAllByText("Helpful Assistant")).toHaveLength(2)
+    expect(screen.getAllByText("Helpful Assistant")).toHaveLength(3)
   })
 
   it("opens the agent used last for a person with several, with the command center over it", async () => {

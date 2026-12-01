@@ -325,7 +325,7 @@ msgstr "Mode avancé"
 msgid "After an answer, the agent can suggest short questions that the user can click to continue the conversation."
 msgstr "Après une réponse, l'agent peut suggérer des questions courtes. L'utilisateur clique sur une question pour continuer la conversation."
 
-#. The group of links to the pages about an agent, in the sidebar
+#. Under the name of an agent, at the top of the group of the sidebar about it
 #. What an invitation gives access to
 #. Who wrote a message: the agent
 #: src/features/invitations/components/InvitationItem.tsx
