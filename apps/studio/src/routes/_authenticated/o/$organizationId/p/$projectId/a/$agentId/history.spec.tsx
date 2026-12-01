@@ -47,15 +47,15 @@ describe("the history of an agent", () => {
         screen.queryByText(period),
       ),
     ).toEqual(["Today", "Yesterday", "Previous 7 days", "Older"])
-    // The link to a new conversation first, then the pages about the agent, then the history: a
-    // conversation without a title yet reads as a new one too.
+    // The link to a new conversation first, then the history, then the pages about the agent, at
+    // the foot of the sidebar: a conversation without a title yet reads as a new one too.
     expect(historyGroups()).toEqual([
       ["New conversation"],
-      ["Feedback", "Members"],
       ["Pricing of the yearly plan", "New conversation"],
       ["Refund after a downgrade"],
       ["Discount for a large team"],
       ["First test of the greeting"],
+      ["Feedback", "Members"],
     ])
   })
 

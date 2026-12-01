@@ -23,7 +23,8 @@ export type AgentPagesNavProps = {
 }
 
 /**
- * The group of the sidebar about an agent, beside its playground: the version in production,
+ * The group about an agent at the bottom of the sidebar, above the person's menu, where it
+ * stays while the history scrolls: the version in production,
  * which everyone sees, then the links to the pages about the agent, what the Studio of apps/web
  * reaches by the cards of the agent's page. Each link shows to who may open its page.
  */
@@ -36,7 +37,8 @@ export function AgentPagesNav({ agent }: AgentPagesNavProps) {
   const hasMembers = agentMemberAccessOf(agent).canRead
   const hasAnalytics = hasAgentAnalytics(agent)
   return (
-    <SidebarGroup>
+    // The foot of the sidebar has the padding a group brings in its body.
+    <SidebarGroup className="p-0">
       <SidebarGroupLabel>
         <Trans comment="The group of links to the pages about an agent, in the sidebar">
           Agent

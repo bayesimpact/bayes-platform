@@ -89,7 +89,7 @@ describe("the version in production, in the sidebar of an agent", () => {
     expect(screen.queryByRole("button", { name: /^In production/ })).not.toBeInTheDocument()
   })
 
-  it("sits above the links to the pages about the agent, and stays on those pages", async () => {
+  it("sits at the bottom of the sidebar, above the links to the pages about the agent", async () => {
     const world = buildAgentPagesWorld()
     server.use(...worldHandlers(world))
     renderApp(`${agentUrlOf(world)}/f`)
@@ -98,6 +98,11 @@ describe("the version in production, in the sidebar of an agent", () => {
     const mark = screen.getByRole("button", { name: /^(In|Not in) production/ })
     const feedback = screen.getByRole("link", { name: "Feedback" })
     expect(mark.compareDocumentPosition(feedback)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    // The history comes first: the group about the agent is the foot of the sidebar.
+    const history = await screen.findByText("No playground conversations yet")
+    expect(history.compareDocumentPosition(mark)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    const personMenu = screen.getByRole("button", { name: /Alex Example/ })
+    expect(feedback.compareDocumentPosition(personMenu)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
   it("shows to a person who may open none of the pages about the agent", async () => {

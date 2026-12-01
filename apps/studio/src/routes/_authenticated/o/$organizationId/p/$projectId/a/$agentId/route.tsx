@@ -80,11 +80,17 @@ function AgentLayout() {
           sidebar={
             <>
               <NewSessionLink agent={historyAgent} />
-              <AgentPagesNav agent={agent} />
               <AgentHistorySection agent={historyAgent} />
             </>
           }
-          footer={<AppSidebarFooter />}
+          // The group about the agent stays at the bottom of the sidebar, above the person's
+          // menu, while the history scrolls above it.
+          footer={
+            <>
+              <AgentPagesNav agent={agent} />
+              <AppSidebarFooter />
+            </>
+          }
           // The sidebar names the agent; the bar above the page takes over while it is closed.
           title={
             <SidebarClosedOnly>
