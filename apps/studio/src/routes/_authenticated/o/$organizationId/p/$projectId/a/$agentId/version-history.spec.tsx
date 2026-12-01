@@ -227,11 +227,12 @@ describe("the history of the versions, while the settings hold changes", () => {
       await within(panel).findByRole("textbox", { name: "Instructions" }),
       " Be brief.",
     )
-    await userEvent.click(within(panel).getByRole("button", { name: "Manage versions" }))
+    await userEvent.click(within(panel).getByRole("button", { name: /^In production/ }))
 
     const sheet = await screen.findByRole("dialog", { name: "Version history" })
     expect(world.settingsUpdates).toHaveLength(1)
-    // The draft the history shows holds the change.
+    // The mark opens the history on the version in production: the draft it lists holds the change.
+    await showVersion(sheet, /^Version 3/)
     expect(await within(sheet).findByRole("heading", { name: /^Version 3/ })).toBeInTheDocument()
     expect(within(sheet).getByRole("link", { name: "Instructions" })).toBeInTheDocument()
   })
@@ -243,7 +244,7 @@ describe("the history of the versions, while the settings hold changes", () => {
     const panel = await openSettings()
     await typeRefusedTemperature(panel)
 
-    await userEvent.click(within(panel).getByRole("button", { name: "Manage versions" }))
+    await userEvent.click(within(panel).getByRole("button", { name: /^In production/ }))
 
     expect(
       await screen.findByText("Fix the unsaved changes before you manage versions"),
@@ -282,7 +283,7 @@ describe("the history of the versions, while the settings hold changes", () => {
       await within(panel).findByRole("textbox", { name: "Instructions" }),
       " Be brief.",
     )
-    await userEvent.click(within(panel).getByRole("button", { name: "Manage versions" }))
+    await userEvent.click(within(panel).getByRole("button", { name: /^In production/ }))
 
     expect(
       await screen.findByText("Fix the unsaved changes before you manage versions"),

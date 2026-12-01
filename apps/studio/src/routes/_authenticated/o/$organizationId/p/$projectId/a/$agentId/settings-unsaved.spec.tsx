@@ -139,7 +139,7 @@ describe("the changes of a tab saved by its own button", () => {
     const panel = await openSettingsTab("Orchestration")
     await addSubAgent(panel)
 
-    await userEvent.click(within(panel).getByRole("button", { name: "Manage versions" }))
+    await userEvent.click(within(panel).getByRole("button", { name: /^In production/ }))
 
     expect(
       await screen.findByText("Fix the unsaved changes before you manage versions"),

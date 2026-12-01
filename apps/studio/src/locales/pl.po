@@ -1608,10 +1608,6 @@ msgstr "Udostępnia agenta {agentName} poza platformą: widżet, stronę publicz
 msgid "Manage models"
 msgstr "Zarządzaj modelami"
 
-#: src/features/agent-settings/components/SettingsPanelFooter.tsx
-msgid "Manage versions"
-msgstr "Zarządzaj wersjami"
-
 #. The highest value a number field takes
 #: src/features/agent-settings/components/SchemaRangeEditor.tsx
 msgid "Maximum"

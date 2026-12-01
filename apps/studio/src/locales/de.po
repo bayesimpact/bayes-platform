@@ -1608,10 +1608,6 @@ msgstr "Macht {agentName} außerhalb der Plattform verfügbar: Widget, öffentli
 msgid "Manage models"
 msgstr "Modelle verwalten"
 
-#: src/features/agent-settings/components/SettingsPanelFooter.tsx
-msgid "Manage versions"
-msgstr "Versionen verwalten"
-
 #. The highest value a number field takes
 #: src/features/agent-settings/components/SchemaRangeEditor.tsx
 msgid "Maximum"

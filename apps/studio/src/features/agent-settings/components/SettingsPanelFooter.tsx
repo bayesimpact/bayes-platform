@@ -1,7 +1,4 @@
-import { Button } from "@bayes-platform/app-ui/components/button"
 import type { AgentVersionOutputDto } from "@bayes-platform/studio-contracts"
-import { Trans } from "@lingui/react/macro"
-import { HistoryIcon } from "lucide-react"
 import type { SaveState } from "../hooks/use-autosaved-settings"
 import { ProductionVersionButton } from "./ProductionVersionButton"
 import { SaveStatus } from "./SaveStatus"
@@ -19,7 +16,7 @@ export type SettingsPanelFooterProps = {
 
 /**
  * The foot of the settings panel, which holds what concerns the whole agent, not one tab: where
- * its changes stand, the version in production, and the way to the history of its versions.
+ * its changes stand and the version in production. Both open the history of its versions.
  */
 export function SettingsPanelFooter({
   state,
@@ -40,13 +37,7 @@ export function SettingsPanelFooter({
       ) : (
         <span />
       )}
-      <div className="flex flex-wrap items-center gap-2">
-        <ProductionVersionButton production={production} onShowVersions={onShowVersions} />
-        <Button type="button" variant="outline" size="sm" onClick={() => onShowVersions()}>
-          <HistoryIcon aria-hidden />
-          <Trans>Manage versions</Trans>
-        </Button>
-      </div>
+      <ProductionVersionButton production={production} onShowVersions={onShowVersions} />
     </div>
   )
 }
