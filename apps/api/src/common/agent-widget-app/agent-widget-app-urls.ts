@@ -7,7 +7,7 @@
  * to a new one. Without WEB_AGENT_EMBED_URL there is no widget, and the extra addresses are
  * left out.
  */
-export function getEmbedAppUrls(env: NodeJS.ProcessEnv = process.env): URL[] {
+export function getAgentWidgetAppUrls(env: NodeJS.ProcessEnv = process.env): URL[] {
   const mainUrl = toUrl(env.WEB_AGENT_EMBED_URL)
   if (!mainUrl) return []
   const extraUrls = (env.WEB_AGENT_EMBED_EXTRA_URLS ?? "")

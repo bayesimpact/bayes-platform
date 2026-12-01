@@ -335,7 +335,7 @@ ENV EVAL_APP_DIST_DIR=/app/apps/eval/dist
 # launcher partner pages load as /launcher.js.
 COPY --from=embed-build /app/apps/web-embed/dist /app/apps/web-embed/dist
 COPY --from=embed-build /app/apps/web-embed/dist-launcher/launcher.iife.js /app/apps/web-embed/dist/launcher.js
-ENV EMBED_APP_DIST_DIR=/app/apps/web-embed/dist
+ENV AGENT_WIDGET_APP_DIST_DIR=/app/apps/web-embed/dist
 
 #
 # 🚀 CPU Workers Runtime (no Docling)

@@ -6,15 +6,15 @@ import { Controller, Get } from "@nestjs/common"
 import type { NestExpressApplication } from "@nestjs/platform-express"
 import { Test } from "@nestjs/testing"
 import request from "supertest"
+import { registerWebApp } from "@/common/web-app/web-app.middleware"
+import { getWebAppSettings } from "@/common/web-app/web-app-config"
 import { configureGlobalPrefix } from "@/config/api-prefix"
 import {
   decideEmbedPage,
   type EmbedPageConfig,
-  getEmbedAppSettings,
-  registerEmbedApp,
-} from "./embed-app.middleware"
-import { registerWebApp } from "./web-app.middleware"
-import { getWebAppSettings } from "./web-app-config"
+  getAgentWidgetAppSettings,
+  registerAgentWidgetApp,
+} from "./agent-widget-app.middleware"
 
 @Controller("public/ping")
 class PublicPingController {
@@ -29,7 +29,7 @@ const FORMER_EMBED_HOST = "former-embed.platform.test"
 const STUDIO_HOST = "platform.test"
 
 function buildEmbedDist(): string {
-  const distDir = mkdtempSync(join(tmpdir(), "embed-app-dist-"))
+  const distDir = mkdtempSync(join(tmpdir(), "agent-widget-app-dist-"))
   mkdirSync(join(distDir, "assets"))
   writeFileSync(
     join(distDir, "index.html"),
@@ -57,16 +57,16 @@ const widgetConfig = (overrides: Partial<EmbedPageConfig> = {}): EmbedPageConfig
   ...overrides,
 })
 
-describe("getEmbedAppSettings", () => {
+describe("getAgentWidgetAppSettings", () => {
   const distDir = buildEmbedDist()
   const env = {
-    EMBED_APP_DIST_DIR: distDir,
+    AGENT_WIDGET_APP_DIST_DIR: distDir,
     WEB_AGENT_EMBED_URL: `https://${EMBED_HOST}`,
     FRONTEND_URL: `https://${STUDIO_HOST}`,
   }
 
   it("reads the host of the widget and its browser configuration", () => {
-    const settings = getEmbedAppSettings({
+    const settings = getAgentWidgetAppSettings({
       ...env,
       WEB_EMBED_API_URL: "https://api.platform.test/",
       WEB_MCP_APP_SANDBOX_ORIGIN: "https://{label}.usercontent.test",
@@ -79,23 +79,30 @@ describe("getEmbedAppSettings", () => {
   })
 
   it("falls back to API_PUBLIC_URL for the API the widget calls", () => {
-    const settings = getEmbedAppSettings({ ...env, API_PUBLIC_URL: "https://api.platform.test" })
+    const settings = getAgentWidgetAppSettings({
+      ...env,
+      API_PUBLIC_URL: "https://api.platform.test",
+    })
     expect(settings?.runtimeConfig).toEqual({ apiUrl: "https://api.platform.test" })
   })
 
   it("serves nothing without a build, without a launcher or without a host", () => {
-    expect(getEmbedAppSettings({ ...env, EMBED_APP_DIST_DIR: undefined })).toBeNull()
-    expect(getEmbedAppSettings({ ...env, EMBED_APP_DIST_DIR: buildStudioDist() })).toBeNull()
-    expect(getEmbedAppSettings({ ...env, WEB_AGENT_EMBED_URL: undefined })).toBeNull()
+    expect(getAgentWidgetAppSettings({ ...env, AGENT_WIDGET_APP_DIST_DIR: undefined })).toBeNull()
+    expect(
+      getAgentWidgetAppSettings({ ...env, AGENT_WIDGET_APP_DIST_DIR: buildStudioDist() }),
+    ).toBeNull()
+    expect(getAgentWidgetAppSettings({ ...env, WEB_AGENT_EMBED_URL: undefined })).toBeNull()
   })
 
   it("serves nothing when the widget would share a host with the Studio", () => {
-    expect(getEmbedAppSettings({ ...env, FRONTEND_URL: `https://${EMBED_HOST}` })).toBeNull()
-    expect(getEmbedAppSettings({ ...env, APP_PUBLIC_URL: `https://${EMBED_HOST}` })).toBeNull()
+    expect(getAgentWidgetAppSettings({ ...env, FRONTEND_URL: `https://${EMBED_HOST}` })).toBeNull()
+    expect(
+      getAgentWidgetAppSettings({ ...env, APP_PUBLIC_URL: `https://${EMBED_HOST}` }),
+    ).toBeNull()
   })
 
   it("serves the widget when its origin is only allowed to call the private API", () => {
-    const settings = getEmbedAppSettings({
+    const settings = getAgentWidgetAppSettings({
       ...env,
       FRONTEND_URL: `https://${STUDIO_HOST}, https://${EMBED_HOST}`,
     })
@@ -103,15 +110,15 @@ describe("getEmbedAppSettings", () => {
   })
 })
 
-describe("getEmbedAppSettings with extra addresses", () => {
+describe("getAgentWidgetAppSettings with extra addresses", () => {
   const env = {
-    EMBED_APP_DIST_DIR: buildEmbedDist(),
+    AGENT_WIDGET_APP_DIST_DIR: buildEmbedDist(),
     WEB_AGENT_EMBED_URL: `https://${EMBED_HOST}`,
     FRONTEND_URL: `https://${STUDIO_HOST}`,
   }
 
   it("serves the widget on its host first, then on each extra host, once", () => {
-    const settings = getEmbedAppSettings({
+    const settings = getAgentWidgetAppSettings({
       ...env,
       WEB_AGENT_EMBED_EXTRA_URLS: ` https://${FORMER_EMBED_HOST}/ , ${EMBED_HOST}, not a url, `,
     })
@@ -119,7 +126,7 @@ describe("getEmbedAppSettings with extra addresses", () => {
   })
 
   it("never serves the widget on the Studio's host, and keeps the other hosts", () => {
-    const settings = getEmbedAppSettings({
+    const settings = getAgentWidgetAppSettings({
       ...env,
       WEB_AGENT_EMBED_EXTRA_URLS: `https://${STUDIO_HOST},https://${FORMER_EMBED_HOST}`,
     })
@@ -128,7 +135,7 @@ describe("getEmbedAppSettings with extra addresses", () => {
 
   it("serves nothing on the extra hosts without the widget's own address", () => {
     expect(
-      getEmbedAppSettings({
+      getAgentWidgetAppSettings({
         ...env,
         WEB_AGENT_EMBED_URL: undefined,
         WEB_AGENT_EMBED_EXTRA_URLS: `https://${FORMER_EMBED_HOST}`,
@@ -193,7 +200,7 @@ describe("decideEmbedPage", () => {
   })
 })
 
-describe("registerEmbedApp", () => {
+describe("registerAgentWidgetApp", () => {
   let app: NestExpressApplication
   const configs = new Map<string, EmbedPageConfig>()
   const openToken = randomUUID()
@@ -215,10 +222,10 @@ describe("registerEmbedApp", () => {
     }).compile()
     app = module.createNestApplication<NestExpressApplication>()
     configureGlobalPrefix(app)
-    registerEmbedApp(
+    registerAgentWidgetApp(
       app,
-      getEmbedAppSettings({
-        EMBED_APP_DIST_DIR: buildEmbedDist(),
+      getAgentWidgetAppSettings({
+        AGENT_WIDGET_APP_DIST_DIR: buildEmbedDist(),
         WEB_AGENT_EMBED_URL: `https://${EMBED_HOST}`,
         WEB_AGENT_EMBED_EXTRA_URLS: `https://${FORMER_EMBED_HOST}`,
         WEB_EMBED_API_URL: "https://api.platform.test",

@@ -4,25 +4,25 @@ import type { EmbedIntegrationMode } from "@bayes-platform/api-contracts"
 import { Logger } from "@nestjs/common"
 import type { NestExpressApplication } from "@nestjs/platform-express"
 import type { NextFunction, Request, Response } from "express"
+import { serializeForInlineScript } from "@/common/web-app/web-app-html"
 import { isReservedPath } from "@/config/api-prefix"
 import { parseAllowedOrigins } from "@/domains/public-chat/agent-embed-configs/allowed-origins"
-import { getEmbedAppUrls } from "./embed-app-urls"
-import { serializeForInlineScript } from "./web-app-html"
+import { getAgentWidgetAppUrls } from "./agent-widget-app-urls"
 
-const logger = new Logger("EmbedApp")
+const logger = new Logger("AgentWidgetApp")
 
 /**
  * The chat widget (apps/web-embed) served by the API on a host of its own, from the
  * `app-runtime` image: the launcher script partner pages load, the page the launcher puts in a
  * frame (also the public page, opened as a tab), and their assets.
  *
- * Enabled when EMBED_APP_DIST_DIR points to a built `apps/web-embed/dist` folder that also holds
+ * Enabled when AGENT_WIDGET_APP_DIST_DIR points to a built `apps/web-embed/dist` folder that also holds
  * `launcher.js`, and WEB_AGENT_EMBED_URL names the widget's host. That host must not be the
  * Studio's (APP_PUBLIC_URL, or the first entry of FRONTEND_URL): a browser then keeps the two
  * apart, so a flaw in the widget cannot reach a Studio session. The hosts of
  * WEB_AGENT_EMBED_EXTRA_URLS get the same widget, under the same rule.
  */
-export type EmbedAppSettings = {
+export type AgentWidgetAppSettings = {
   distDir: string
   indexHtmlPath: string
   /**
@@ -34,14 +34,18 @@ export type EmbedAppSettings = {
   runtimeConfig: Record<string, string>
 }
 
-export function getEmbedAppSettings(env: NodeJS.ProcessEnv = process.env): EmbedAppSettings | null {
-  const distDir = env.EMBED_APP_DIST_DIR?.trim()
+export function getAgentWidgetAppSettings(
+  env: NodeJS.ProcessEnv = process.env,
+): AgentWidgetAppSettings | null {
+  const distDir = env.AGENT_WIDGET_APP_DIST_DIR?.trim()
   if (!distDir) return null
   const indexHtmlPath = join(distDir, "index.html")
   if (!existsSync(indexHtmlPath) || !existsSync(join(distDir, LAUNCHER_FILE))) return null
-  const [hostname, ...extraHostnames] = getEmbedAppUrls(env).map((url) => url.hostname)
+  const [hostname, ...extraHostnames] = getAgentWidgetAppUrls(env).map((url) => url.hostname)
   if (!hostname) {
-    logger.warn("EMBED_APP_DIST_DIR is set without WEB_AGENT_EMBED_URL: the widget is not served")
+    logger.warn(
+      "AGENT_WIDGET_APP_DIST_DIR is set without WEB_AGENT_EMBED_URL: the widget is not served",
+    )
     return null
   }
   // The Studio's own URL, as the links of emails take it. The other entries of FRONTEND_URL are
@@ -154,9 +158,9 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
  * - the API's own paths (`/api`, `/public`) pass through, and everything else is a 404: the
  *   Studio never answers on this host.
  */
-export function registerEmbedApp(
+export function registerAgentWidgetApp(
   app: NestExpressApplication,
-  settings: EmbedAppSettings | null,
+  settings: AgentWidgetAppSettings | null,
   findConfig: FindEmbedPageConfig,
 ): void {
   if (!settings) return
@@ -207,7 +211,7 @@ async function serveWidgetPage({
 }: {
   request: Request
   response: Response
-  settings: EmbedAppSettings
+  settings: AgentWidgetAppSettings
   template: string
   findConfig: FindEmbedPageConfig
 }): Promise<void> {

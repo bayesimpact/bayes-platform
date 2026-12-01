@@ -7,7 +7,7 @@ import {
 } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import type { Repository } from "typeorm"
-import { getEmbedAppUrls } from "@/common/web-app/embed-app-urls"
+import { getAgentWidgetAppUrls } from "@/common/agent-widget-app/agent-widget-app-urls"
 import { AgentEmbedConfig } from "../agent-embed-configs/agent-embed-config.entity"
 import type { PublicChatRequest } from "../public-chat.request"
 
@@ -70,6 +70,6 @@ export function allowedCallerOrigins(
 ): string[] | null {
   if (embedConfig.allowedOrigins.length === 0) return null
   if (embedConfig.integrationMode === "api") return embedConfig.allowedOrigins
-  const widgetOrigins = getEmbedAppUrls(env).map((url) => url.origin)
+  const widgetOrigins = getAgentWidgetAppUrls(env).map((url) => url.origin)
   return widgetOrigins.length > 0 ? widgetOrigins : null
 }

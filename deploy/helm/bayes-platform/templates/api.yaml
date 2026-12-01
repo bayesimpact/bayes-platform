@@ -67,7 +67,7 @@ spec:
               value: {{ .Values.urls.api | quote }}
             {{- if not (include "bayes-platform.agentWidgetEnabled" .) }}
             # The widget is served elsewhere: the API leaves the build of its image aside.
-            - name: EMBED_APP_DIST_DIR
+            - name: AGENT_WIDGET_APP_DIST_DIR
               value: ""
             {{- end }}
             - name: WEB_HELP_CENTER_URL

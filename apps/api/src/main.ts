@@ -6,11 +6,14 @@ import { NestFactory } from "@nestjs/core"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS
 import { NestExpressApplication } from "@nestjs/platform-express"
 import { AppModule } from "./app.module"
+import {
+  getAgentWidgetAppSettings,
+  registerAgentWidgetApp,
+} from "./common/agent-widget-app/agent-widget-app.middleware"
 import { StackTraceLoggingExceptionFilter } from "./common/filters/stack-trace-logging-exception.filter"
 import { registerGracefulShutdown } from "./common/lifecycle/graceful-shutdown"
 import { getLogLevels, StructuredLogger } from "./common/logger/structured-logger"
 import { enableDbListeners } from "./common/sse/postgres-status-stream.service"
-import { getEmbedAppSettings, registerEmbedApp } from "./common/web-app/embed-app.middleware"
 import { registerWebApp } from "./common/web-app/web-app.middleware"
 import { configureGlobalPrefix } from "./config/api-prefix"
 import { buildCorsOptionsDelegate, parseFrontendUrls } from "./config/cors"
@@ -40,7 +43,7 @@ async function bootstrap() {
   configureGlobalPrefix(app)
   // Chat widget served on its own host from this process in the app-runtime image (no-op
   // otherwise). Ahead of the web front, which would answer the widget's page with the Studio.
-  registerEmbedApp(app, getEmbedAppSettings(), (embedToken) =>
+  registerAgentWidgetApp(app, getAgentWidgetAppSettings(), (embedToken) =>
     app.get(AgentEmbedConfigsService, { strict: false }).findByEmbedToken(embedToken),
   )
   // Web front served at / from this process in the app-runtime image (no-op otherwise).
