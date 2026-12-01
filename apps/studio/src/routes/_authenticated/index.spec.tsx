@@ -213,6 +213,40 @@ describe("the app's home", () => {
     )
   })
 
+  it("changes tab with Tab, Shift+Tab and the digits, which a search takes back", async () => {
+    const world = buildSeveralProjectsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world, "Writing Helper"))
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Switch agent, current agent: Writing Helper" }),
+    )
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    const shown = () => within(dialog).getByRole("tab", { selected: true }).textContent
+    const search = within(dialog).getByRole("combobox", { name: "Search an agent" })
+    expect(shown()).toBe("Onboarding · Operations1")
+
+    // To the right, and around the end; to the left, and around the start.
+    await userEvent.keyboard("{Tab}")
+    expect(shown()).toBe("Pricing · Product2")
+    await userEvent.keyboard("{Tab}")
+    expect(shown()).toBe("Onboarding · Operations1")
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
+    expect(shown()).toBe("Pricing · Product2")
+    // The search keeps the keys, so the arrows still move in the list.
+    expect(search).toHaveFocus()
+
+    await userEvent.keyboard("1")
+    expect(shown()).toBe("Onboarding · Operations1")
+    expect(search).toHaveValue("")
+    // Past the last tab, a digit is a letter like another: it starts a search, and digits
+    // are letters from then on.
+    await userEvent.keyboard("9")
+    expect(search).toHaveValue("9")
+    await userEvent.keyboard("2")
+    expect(search).toHaveValue("92")
+  })
+
   it("shows no tab of recent agents while only the agent on screen was opened", async () => {
     const world = buildSeveralProjectsWorld()
     server.use(...worldHandlers(world))

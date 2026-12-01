@@ -10,7 +10,7 @@ import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { FolderIcon } from "lucide-react"
-import { useRef, useState } from "react"
+import { type KeyboardEvent, useRef, useState } from "react"
 import { AgentTypeIcon } from "@/components/shared/AgentTypeIcon"
 import { CommandSearchInput } from "@/components/shared/CommandSearchInput"
 import {
@@ -20,12 +20,15 @@ import {
   openedProjectIdOf,
   recentAgentsOf,
   sectionsFromProject,
+  tabBeside,
+  tabOfDigit,
 } from "../command-center"
 import { RECENT_AGENTS_MAX, readRecentAgentIds } from "../recent-agents"
 import { flattenStudioAgents, type StudioAgent, type StudioProjectAgents } from "../studio-agents"
 import { canCreateAgent, type StudioProject } from "../studio-projects"
 import { CommandCenterEmptyWorkspace } from "./CommandCenterEmptyWorkspace"
 import { CommandCenterItem } from "./CommandCenterItem"
+import { CommandCenterKeys } from "./CommandCenterKeys"
 import { CommandCenterProjectTabs } from "./CommandCenterProjectTabs"
 
 /** One section per type of agent, each named once rather than on every line. */
@@ -55,8 +58,10 @@ export type AgentCommandSearchProps = {
  * The search and the list of the command center. With several projects, tabs sit under the
  * search: first the agents the person opened last on this device, the one on screen first, which
  * the list opens on, then a tab per project, whose agents the list holds by type, conversation
- * agents first. A search looks in every project, the shown one first, on the names of the
- * agents, projects and organizations. A person with one project gets no tab: the agents opened
+ * agents first. Tab goes one tab to the right and Shift+Tab to the left, and a digit opens the
+ * tab of its rank while the search is empty. A search looks in every project, the shown one
+ * first, on the names of the agents, projects and organizations. A person with one project
+ * gets no tab: the agents opened
  * last head the list, once there are more agents than these few. The tab of a project with no
  * agent offers to create its first one; a search lists such a project, which opens its page.
  */
@@ -124,10 +129,55 @@ export function AgentCommandSearch({
       recentAgents.length > 1 &&
       agents.length > RECENT_AGENTS_MAX)
 
+  const tabs = hasSeveralProjects
+    ? [
+        ...(hasRecentTab
+          ? [
+              {
+                id: RECENT_TAB,
+                name: t({ message: "Recent", comment: "The agents the person opened last" }),
+              },
+            ]
+          : []),
+        ...projects.map((project) => ({
+          id: project.id,
+          name: placeOf(project),
+          agentCount: agents.filter((agent) => agent.project.id === project.id).length,
+        })),
+      ]
+    : []
+  const showTab = (tab: string) => {
+    setPickedTab(tab)
+    // Back to the search, where the arrows move in the list and a word searches: the person
+    // picked a tab to choose in it.
+    searchRef.current?.focus()
+    // A tab shows what it holds: a search, which looks everywhere, gives way to it.
+    setSearch("")
+  }
+  /**
+   * The keys that change tab from anywhere in the dialog: Tab to the right and Shift+Tab to the
+   * left, in place of the move of the focus, which has nowhere else to go here; a digit for the
+   * tab of its rank, while the search is empty, since a digit is also a letter of a search.
+   */
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (tabs.length === 0 || event.altKey || event.ctrlKey || event.metaKey) return
+    const tabIds = tabs.map((tab) => tab.id)
+    const tab =
+      event.key === "Tab"
+        ? tabBeside(tabIds, shownTab, event.shiftKey ? -1 : 1)
+        : search === ""
+          ? tabOfDigit(tabIds, event.key)
+          : undefined
+    if (tab === undefined) return
+    event.preventDefault()
+    showTab(tab)
+  }
+
   return (
     <Command
       label={t`Search an agent`}
       className="rounded-none! p-0"
+      onKeyDown={handleKeyDown}
       // A line's value is an id, which a search must not match: only its names do.
       filter={(_value, typed, names = []) => matchesEveryWord(names, typed)}
     >
@@ -142,32 +192,11 @@ export function AgentCommandSearch({
           </Kbd>
         }
       />
-      {hasSeveralProjects ? (
+      {tabs.length > 0 ? (
         <CommandCenterProjectTabs
-          tabs={[
-            ...(hasRecentTab
-              ? [
-                  {
-                    id: RECENT_TAB,
-                    name: t({ message: "Recent", comment: "The agents the person opened last" }),
-                  },
-                ]
-              : []),
-            ...projects.map((project) => ({
-              id: project.id,
-              name: placeOf(project),
-              agentCount: agents.filter((agent) => agent.project.id === project.id).length,
-            })),
-          ]}
+          tabs={tabs}
           shownTab={isSearching ? undefined : shownTab}
-          onShow={(tab) => {
-            setPickedTab(tab)
-            // Back to the search, where the arrows move in the list and a word searches:
-            // the person picked a tab to choose in it.
-            searchRef.current?.focus()
-            // A tab shows what it holds: a search, which looks everywhere, gives way to it.
-            setSearch("")
-          }}
+          onShow={showTab}
         />
       ) : null}
       <CommandList className="max-h-96 p-2">
@@ -255,18 +284,7 @@ export function AgentCommandSearch({
           </CommandGroup>
         ) : null}
       </CommandList>
-      {/* The keys of the list, for who has a keyboard: a phone shows none. */}
-      <div className="hidden flex-wrap items-center gap-x-5 gap-y-1 border-t bg-muted/50 px-4 py-2.5 text-xs text-muted-foreground sm:flex">
-        <span className="flex items-center gap-1.5">
-          <Kbd>↑</Kbd>
-          <Kbd>↓</Kbd>
-          <Trans comment="What the arrow keys do in the list that switches agent">to move</Trans>
-        </span>
-        <span className="flex items-center gap-1.5">
-          <Kbd>↵</Kbd>
-          <Trans comment="What the Enter key does in the list that switches agent">to open</Trans>
-        </span>
-      </div>
+      <CommandCenterKeys hasTabs={tabs.length > 0} />
     </Command>
   )
 }

@@ -64,6 +64,25 @@ export function recentAgentsOf(
 }
 
 /**
+ * The tab one step to the right or to the left of the shown one, around the ends: the first
+ * one going right from none, the last one going left.
+ */
+export function tabBeside(
+  tabIds: string[],
+  shownTab: string | undefined,
+  step: 1 | -1,
+): string | undefined {
+  const index = shownTab === undefined ? -1 : tabIds.indexOf(shownTab)
+  if (index === -1) return step === 1 ? tabIds[0] : tabIds.at(-1)
+  return tabIds[(index + step + tabIds.length) % tabIds.length]
+}
+
+/** The tab a digit names, the first one for 1: none for another key, or past the last tab. */
+export function tabOfDigit(tabIds: string[], key: string): string | undefined {
+  return /^[1-9]$/.test(key) ? tabIds[Number(key) - 1] : undefined
+}
+
+/**
  * The project the command center opens on: the one of the agent on screen, else the project
  * whose page shows, else the first one.
  */

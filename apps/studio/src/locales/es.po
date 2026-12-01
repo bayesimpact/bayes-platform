@@ -2832,6 +2832,11 @@ msgstr "Cambiar de agente"
 msgid "Switch agent, current agent: {agentName}"
 msgstr "Cambiar de agente, agente actual: {agentName}"
 
+#. The Tab key of a keyboard
+#: src/features/agents/components/CommandCenterKeys.tsx
+msgid "Tab"
+msgstr "Tab"
+
 #: src/features/test-cases/components/TestCaseJudgeStep.tsx
 msgid "Taken from the user's report. Edit it if it misses the point."
 msgstr "Tomado del problema que notificó el usuario. Edítelo si no refleja lo esencial."
@@ -3398,13 +3403,18 @@ msgstr "en"
 msgid "To"
 msgstr "Hasta"
 
+#. What the Tab key and the digits do in the list that switches agent
+#: src/features/agents/components/CommandCenterKeys.tsx
+msgid "to change tab"
+msgstr "para cambiar de pestaña"
+
 #. What the arrow keys do in the list that switches agent
-#: src/features/agents/components/AgentCommandSearch.tsx
+#: src/features/agents/components/CommandCenterKeys.tsx
 msgid "to move"
 msgstr "para moverse"
 
 #. What the Enter key does in the list that switches agent
-#: src/features/agents/components/AgentCommandSearch.tsx
+#: src/features/agents/components/CommandCenterKeys.tsx
 msgid "to open"
 msgstr "para abrir"
 

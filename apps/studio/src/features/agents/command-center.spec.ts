@@ -5,6 +5,8 @@ import {
   openedProjectIdOf,
   recentAgentsOf,
   sectionsFromProject,
+  tabBeside,
+  tabOfDigit,
 } from "./command-center"
 import { flattenStudioAgents, groupStudioAgents } from "./studio-agents"
 import type { StudioProject } from "./studio-projects"
@@ -78,6 +80,27 @@ describe("recentAgentsOf", () => {
       "Writing Helper",
       "Document Reader",
     ])
+  })
+})
+
+describe("the keys of the tabs", () => {
+  const tabs = ["recent", "first", "second"]
+
+  it("go one tab to the right or to the left, around the ends", () => {
+    expect(tabBeside(tabs, "recent", 1)).toBe("first")
+    expect(tabBeside(tabs, "second", 1)).toBe("recent")
+    expect(tabBeside(tabs, "recent", -1)).toBe("second")
+    expect(tabBeside(tabs, undefined, 1)).toBe("recent")
+    expect(tabBeside(tabs, undefined, -1)).toBe("second")
+    expect(tabBeside([], undefined, 1)).toBeUndefined()
+  })
+
+  it("open the tab a digit names, and none past the last one", () => {
+    expect(tabOfDigit(tabs, "1")).toBe("recent")
+    expect(tabOfDigit(tabs, "3")).toBe("second")
+    expect(tabOfDigit(tabs, "4")).toBeUndefined()
+    expect(tabOfDigit(tabs, "0")).toBeUndefined()
+    expect(tabOfDigit(tabs, "a")).toBeUndefined()
   })
 })
 
