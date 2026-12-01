@@ -3,7 +3,7 @@
 URLs
   web        {{ .Values.urls.web }}
   api        {{ .Values.urls.api }}
-  embed      {{ .Values.urls.webEmbed }}
+  widget     {{ include "bayes-platform.widgetUrl" . }}
   help       {{ .Values.urls.help }}
 
 Database   {{ if .Values.postgresql.enabled }}bundled Postgres (pgvector){{ else }}external, {{ .Values.externalDatabase.host }}{{ end }}

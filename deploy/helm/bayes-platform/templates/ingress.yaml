@@ -43,31 +43,42 @@ Both carry ingress.apiAnnotations (uploads, long answers).
   {{- end }}
 {{- end }}
 {{- /*
-The chat widget (urls.webEmbed): a host of its own, apart from the web front's, that reaches
+The chat widget (urls.agentWidget): a host of its own, apart from the web front's, that reaches
 the API. On that host the API serves the launcher, the widget page and their assets, and never
 the web front. The widget page is served per embed token, with the sites allowed to frame it.
-No Ingress when agentWidget.enabled is false: the widget is then served elsewhere, and
-urls.webEmbed may name a host this cluster does not own.
+No Ingress when the API does not serve the widget (urls.agentWidget empty, or
+agentWidget.enabled false).
 */}}
-{{- $embedHost := include "bayes-platform.host" .Values.urls.webEmbed }}
-{{- if and .Values.api.enabled (include "bayes-platform.agentWidgetEnabled" .) .Values.urls.webEmbed (ne $embedHost $webHost) (ne $embedHost $apiHost) }}
-  {{- /*
-  This Ingress keeps the name it had when a web-embed Deployment served the widget
-  (<fullname>-web-embed). An upgrade then changes it in place. Under a new name, Helm would
-  create it while the former one still holds the host, and ingress-nginx refuses two Ingresses
-  with the same host and path: the upgrade would fail.
-  */}}
-  {{- $widgetIngress := include "bayes-platform.componentName" (dict "root" $root "component" "web-embed") }}
-  {{- $rules = append $rules (dict "name" $widgetIngress "component" "api" "host" $embedHost "paths" (list "/") "service" $apiService "port" .Values.api.port "annotations" dict) }}
+{{- $legacyHost := "" }}
+{{- if include "bayes-platform.webEmbedEnabled" . }}
+  {{- $legacyHost = include "bayes-platform.host" .Values.urls.webEmbed }}
+{{- end }}
+{{- if and .Values.api.enabled (include "bayes-platform.agentWidgetEnabled" .) }}
+  {{- $widgetHost := include "bayes-platform.host" .Values.urls.agentWidget }}
+  {{- if or (eq $widgetHost $webHost) (eq $widgetHost $apiHost) }}
+    {{- fail "urls.agentWidget must name a host of its own, apart from the hosts of urls.web and urls.api" }}
+  {{- end }}
+  {{- if eq $widgetHost $legacyHost }}
+    {{- fail "urls.agentWidget and urls.webEmbed name the same host: give the widget of the API a host of its own, or set webEmbed.enabled to false" }}
+  {{- end }}
+  {{- $rules = append $rules (dict "name" (printf "%s-agent-widget" $apiService) "component" "api" "host" $widgetHost "paths" (list "/") "service" $apiService "port" .Values.api.port "annotations" dict) }}
   {{- /* The widget's other addresses (agentWidget.extraUrls): one Ingress each, to the API too. */}}
-  {{- $widgetHosts := list $embedHost }}
+  {{- $widgetHosts := list $widgetHost }}
   {{- range $index, $extraUrl := .Values.agentWidget.extraUrls }}
     {{- $extraHost := include "bayes-platform.host" $extraUrl }}
-    {{- if and (ne $extraHost $webHost) (ne $extraHost $apiHost) (not (has $extraHost $widgetHosts)) }}
+    {{- if and (ne $extraHost $webHost) (ne $extraHost $apiHost) (ne $extraHost $legacyHost) (not (has $extraHost $widgetHosts)) }}
       {{- $widgetHosts = append $widgetHosts $extraHost }}
       {{- $rules = append $rules (dict "name" (printf "%s-agent-widget-%d" $apiService (add1 $index)) "component" "api" "host" $extraHost "paths" (list "/") "service" $apiService "port" $root.Values.api.port "annotations" dict) }}
     {{- end }}
   {{- end }}
+{{- end }}
+{{- /*
+Deprecated: the web-embed Deployment on the host of urls.webEmbed (webEmbed.enabled). Its
+Ingress keeps its name, so an upgrade leaves it in place.
+*/}}
+{{- if include "bayes-platform.webEmbedEnabled" . }}
+  {{- $s := include "bayes-platform.componentName" (dict "root" $root "component" "web-embed") }}
+  {{- $rules = append $rules (dict "name" $s "component" "web-embed" "host" $legacyHost "paths" (list "/") "service" $s "port" 80 "annotations" dict) }}
 {{- end }}
 {{- if .Values.help.enabled }}
   {{- $s := include "bayes-platform.componentName" (dict "root" $root "component" "help") }}
