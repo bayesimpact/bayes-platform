@@ -3,8 +3,8 @@ import { embedDevServer } from "./devServer"
 
 /**
  * These stories render the chat inside a real <iframe> that loads the Vite
- * dev server: in a worktree environment, the embed app of that worktree
- * (`<name>-embed-storybook.<domain>` loads `<name>-embed.<domain>`);
+ * dev server: in a worktree environment, the widget app of that worktree
+ * (`<name>-agent-widget-storybook.<domain>` loads `<name>-agent-widget.<domain>`);
  * otherwise http://localhost:5175.
  *
  * ⚠️  Outside a worktree environment, the Vite dev server must be running:
