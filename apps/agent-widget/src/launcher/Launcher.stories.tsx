@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { embedDevServer } from "./devServer"
+import { widgetDevServer } from "./devServer"
 
 /**
  * The real launcher (src/launcher/index.ts), as a client site shows it: the button, the toast (the
  * agent's greeting, or the hint when the agent has no greeting) and the chat window. Each story
- * loads launcher-demo.html from the embed dev server in an iframe; that page mounts the launcher on
- * the simulated chat of the embed app.
+ * loads launcher-demo.html from the widget dev server in an iframe; that page mounts the launcher on
+ * the simulated chat of the widget app.
  *
- * Outside a worktree environment, start the embed dev server first (`npm run dev` in
+ * Outside a worktree environment, start the widget dev server first (`npm run dev` in
  * apps/agent-widget). The toast shows once per browser tab: open the story in a new tab to see it
  * again.
  */
@@ -30,7 +30,7 @@ function LauncherDemo({ greeting = true, ...props }: LauncherStoryProps) {
   return (
     <iframe
       key={params.toString()}
-      src={`${embedDevServer()}/launcher-demo.html?${params}`}
+      src={`${widgetDevServer()}/launcher-demo.html?${params}`}
       title="Launcher on a host page"
       style={{ width: "100%", height: "100vh", border: "none", display: "block" }}
     />

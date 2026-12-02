@@ -20,7 +20,7 @@ import {
 import { EmbedChat } from "./EmbedChat"
 
 const meta = {
-  title: "Embed/EmbedChat",
+  title: "Agent widget/Chat",
   component: EmbedChat,
   parameters: {
     layout: "centered",

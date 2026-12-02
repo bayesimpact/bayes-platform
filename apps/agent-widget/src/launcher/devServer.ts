@@ -5,7 +5,7 @@
  * in an environment that keeps the former names); otherwise http://localhost:5175, which
  * `npm run dev` in apps/agent-widget starts.
  */
-export function embedDevServer(): string {
+export function widgetDevServer(): string {
   const { protocol, hostname, port } = window.location
   const worktreeHost = hostname.replace(/-(agent-widget|embed)-storybook\./, "-$1.")
   if (worktreeHost === hostname) return "http://localhost:5175"

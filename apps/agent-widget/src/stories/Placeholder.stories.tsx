@@ -9,7 +9,7 @@ function Placeholder() {
 }
 
 const meta = {
-  title: "Embed/Placeholder",
+  title: "Agent widget/Placeholder",
   component: Placeholder,
 } satisfies Meta<typeof Placeholder>
 

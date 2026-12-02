@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { embedDevServer } from "./devServer"
+import { widgetDevServer } from "./devServer"
 
 /**
  * These stories render the chat inside a real <iframe> that loads the Vite
@@ -19,7 +19,7 @@ import { embedDevServer } from "./devServer"
  *   logoUrl       — URL of a logo image
  */
 
-const DEV_SERVER = embedDevServer()
+const DEV_SERVER = widgetDevServer()
 
 function buildSrc(params: Record<string, string | undefined>) {
   const qs = new URLSearchParams(
