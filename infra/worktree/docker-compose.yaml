@@ -90,7 +90,7 @@ x-node-env: &node-env
   # A new package-lock.json recreates the services once the init has installed it.
   WT_LOCK_HASH: ${WT_LOCK_HASH}
   STORYBOOK_DISABLE_TELEMETRY: "1"
-  # Vite (web, embed, help, Storybooks) answers *.localhost by itself: this allows WT_DOMAIN too.
+  # Vite (web, agent widget, help, Storybooks) answers *.localhost by itself: this allows WT_DOMAIN too.
   __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: .${WT_DOMAIN:?set by the worktree tooling in infra/worktree/.env}
   ASTRO_TELEMETRY_DISABLED: "1"
 
@@ -125,7 +125,7 @@ x-backend-env: &backend-env
   PDF_CONVERTER_URL: http://pdf-converter:3002
   GOOGLE_APPLICATION_CREDENTIALS: ${WT_GCP_CREDENTIALS_IN_CONTAINER}
   DOCUMENT_EXTRACTOR_DOCLING_ENABLED: "false"
-  FRONTEND_URL: ${WT_ORIGIN},${WT_EMBED_ORIGIN},${WT_LEGACY_ORIGIN},${WT_LEGACY_EMBED_ORIGIN}
+  FRONTEND_URL: ${WT_ORIGIN},${WT_AGENT_WIDGET_ORIGIN},${WT_LEGACY_ORIGIN},${WT_LEGACY_AGENT_WIDGET_ORIGIN}
   APP_PUBLIC_URL: ${WT_ORIGIN}
   # The origin the API announces in its OAuth and MCP documents: the environment's own, in https
   # when it has it, rather than the http that Traefik forwards to it.
@@ -378,7 +378,7 @@ services:
       FRONT_PORT: "5173"
       # Same origin as the API: Traefik routes /api, /public and the OAuth metadata of this host to it.
       VITE_API_URL: /api
-      VITE_AGENT_EMBED_URL: ${WT_EMBED_ORIGIN}
+      VITE_AGENT_EMBED_URL: ${WT_AGENT_WIDGET_ORIGIN}
       # The sandbox of MCP App cards answers on a domain of its own, one label per MCP server,
       # as on the hosted platform: https://{label}.local.bayes-usercontent.org. The web service
       # serves it, for the sandbox page alone (its sandbox routers below). Empty when the
@@ -410,7 +410,7 @@ services:
       # Storybooks), so a branch that changes the sandbox page gets its own. The second takes a
       # request that names no page, and any environment may answer it: the page is the same
       # in every branch that did not change it. Without a sandbox domain, neither matches.
-      - traefik.http.routers.wt-${WT_SLUG}-sandbox.rule=HostRegexp(`^[a-z0-9]+\.${WT_SANDBOX_DOMAIN:-sandbox.invalid}$$`) && Path(`/mcp-app-sandbox.html`) && HeaderRegexp(`Referer`, `^https?://${WT_SLUG}(-embed|-storybook|-embed-storybook|-desk-storybook)?\.`)
+      - traefik.http.routers.wt-${WT_SLUG}-sandbox.rule=HostRegexp(`^[a-z0-9]+\.${WT_SANDBOX_DOMAIN:-sandbox.invalid}$$`) && Path(`/mcp-app-sandbox.html`) && HeaderRegexp(`Referer`, `^https?://${WT_SLUG}(-agent-widget|-storybook|-agent-widget-storybook|-desk-storybook)?\.`)
       - traefik.http.routers.wt-${WT_SLUG}-sandbox.priority=200
       - traefik.http.routers.wt-${WT_SLUG}-sandbox.service=wt-${WT_SLUG}-web
       - traefik.http.routers.wt-${WT_SLUG}-sandbox-any.rule=HostRegexp(`^[a-z0-9]+\.${WT_SANDBOX_DOMAIN:-sandbox.invalid}$$`) && Path(`/mcp-app-sandbox.html`)
@@ -485,9 +485,9 @@ services:
       - traefik.http.middlewares.wt-${WT_SLUG}-eval-slash.redirectregex.replacement=$${1}/eval/
       - traefik.http.services.wt-${WT_SLUG}-eval.loadbalancer.server.port=5179
 
-  embed:
+  agent-widget:
     <<: *node
-    profiles: [embed]
+    profiles: [agent-widget]
     working_dir: ${WT_PATH}/apps/agent-widget
     networks: [default, shared]
     environment:
@@ -503,12 +503,12 @@ services:
       - dev.worktree.slug=${WT_SLUG}
       - dev.worktree.path=${WT_PATH}
       - dev.worktree.repo=${WT_REPO}
-      - dev.worktree.service=embed
-      - dev.worktree.link.embed=${WT_EMBED_ORIGIN}
+      - dev.worktree.service=agent-widget
+      - dev.worktree.link.agent-widget=${WT_AGENT_WIDGET_ORIGIN}
       - traefik.enable=true
-      - traefik.http.routers.wt-${WT_SLUG}-embed.rule=Host(`${WT_SLUG}-embed.${WT_DOMAIN}`) || Host(`${WT_SLUG}-embed.connect.localhost`)
-      - traefik.http.routers.wt-${WT_SLUG}-embed.middlewares=dev-starting@docker
-      - traefik.http.services.wt-${WT_SLUG}-embed.loadbalancer.server.port=5175
+      - traefik.http.routers.wt-${WT_SLUG}-agent-widget.rule=Host(`${WT_SLUG}-agent-widget.${WT_DOMAIN}`) || Host(`${WT_SLUG}-agent-widget.connect.localhost`)
+      - traefik.http.routers.wt-${WT_SLUG}-agent-widget.middlewares=dev-starting@docker
+      - traefik.http.services.wt-${WT_SLUG}-agent-widget.loadbalancer.server.port=5175
 
   help:
     <<: *node
@@ -589,9 +589,9 @@ services:
       - traefik.http.routers.wt-${WT_SLUG}-storybook-ui.middlewares=dev-starting@docker
       - traefik.http.services.wt-${WT_SLUG}-storybook-ui.loadbalancer.server.port=${WT_PUBLIC_PORT}
 
-  storybook-embed:
+  storybook-agent-widget:
     <<: *node
-    profiles: [storybook-embed]
+    profiles: [storybook-agent-widget]
     working_dir: ${WT_PATH}/apps/agent-widget
     networks: [default, shared]
     environment: *tools-env
@@ -606,12 +606,12 @@ services:
       - dev.worktree.slug=${WT_SLUG}
       - dev.worktree.path=${WT_PATH}
       - dev.worktree.repo=${WT_REPO}
-      - dev.worktree.service=storybook-embed
-      - dev.worktree.link.embed-storybook=${WT_SCHEME}://${WT_SLUG}-embed-storybook.${WT_TOOLS_DOMAIN:-${WT_DOMAIN}}${WT_PORT_SUFFIX}
+      - dev.worktree.service=storybook-agent-widget
+      - dev.worktree.link.agent-widget-storybook=${WT_SCHEME}://${WT_SLUG}-agent-widget-storybook.${WT_TOOLS_DOMAIN:-${WT_DOMAIN}}${WT_PORT_SUFFIX}
       - traefik.enable=true
-      - traefik.http.routers.wt-${WT_SLUG}-storybook-embed.rule=Host(`${WT_SLUG}-embed-storybook.${WT_TOOLS_DOMAIN:-${WT_DOMAIN}}`) || Host(`${WT_SLUG}-embed-storybook.connect.localhost`)
-      - traefik.http.routers.wt-${WT_SLUG}-storybook-embed.middlewares=dev-starting@docker
-      - traefik.http.services.wt-${WT_SLUG}-storybook-embed.loadbalancer.server.port=${WT_PUBLIC_PORT}
+      - traefik.http.routers.wt-${WT_SLUG}-storybook-agent-widget.rule=Host(`${WT_SLUG}-agent-widget-storybook.${WT_TOOLS_DOMAIN:-${WT_DOMAIN}}`) || Host(`${WT_SLUG}-agent-widget-storybook.connect.localhost`)
+      - traefik.http.routers.wt-${WT_SLUG}-storybook-agent-widget.middlewares=dev-starting@docker
+      - traefik.http.services.wt-${WT_SLUG}-storybook-agent-widget.loadbalancer.server.port=${WT_PUBLIC_PORT}
 
   storybook-desk:
     <<: *node
