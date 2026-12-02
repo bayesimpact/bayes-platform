@@ -17,7 +17,7 @@ export type InvitationItemProps = {
 export function InvitationItem({ invitation, now, isAnswering, onAnswer }: InvitationItemProps) {
   const { t } = useLingui()
   const targetLabels = {
-    project: t({ message: "Project", comment: "What an invitation gives access to" }),
+    project: t({ message: "Workspace", comment: "What an invitation gives access to" }),
     agent: t({ message: "Agent", comment: "What an invitation gives access to" }),
     review_campaign: t({
       message: "Review campaign",

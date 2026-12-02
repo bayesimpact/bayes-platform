@@ -54,7 +54,7 @@ export function EditNameDialog({ name, isOpen, onOpenChange }: EditNameDialogPro
               <Trans>Edit your name</Trans>
             </DialogTitle>
             <DialogDescription>
-              <Trans>The people of your projects see you by this name.</Trans>
+              <Trans>The people of your workspaces see you by this name.</Trans>
             </DialogDescription>
           </DialogHeader>
           <Controller

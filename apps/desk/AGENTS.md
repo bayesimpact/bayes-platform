@@ -137,9 +137,8 @@ the conventions as they stand. When a rule changes, its reference file changes i
   tab of its rank while the search is empty. A tab or an organization just picked gives the
   focus back to the search and the keys to the first line of the list. The foot names these
   keys (`CommandCenterKeys`). A person with one project gets no tab: the recent agents head
-  the list once there are more than five agents. In the command center the interface says
-  workspace where the code says project. A person with a single agent gets no command
-  center. It is the Studio's command center, written here again since no app imports
+  the list once there are more than five agents. A person with a single agent gets no
+  command center. It is the Studio's command center, written here again since no app imports
   another's code: a change to one is made in the other by hand. The Studio alone creates a
   workspace from it.
 - The layout of every signed-in page, with the session check and the terms to accept:
@@ -169,6 +168,9 @@ the conventions as they stand. When a rule changes, its reference file changes i
 - `HeaderActions` for the actions of the bar above the page comes from `@bayes-platform/app-ui`
   (`compositions/HeaderActions`): `DeskShell` gives it the element of the bar through
   `HeaderActionsContext`.
+- The interface says workspace where the code says project: no text, label, placeholder or
+  `aria-label` shows the word project to a person, in any language. Identifiers, comments and
+  these docs keep project, as the API and the contracts do.
 - Shared compositions, in `src/components/shared/`: `DataTable` for every table,
   `ChoiceMenu` for one choice among a few, as a button and a menu,
   `RunStateIcon` for where a run stands, `NewReleaseBanner` for a new release. Code and JSON show

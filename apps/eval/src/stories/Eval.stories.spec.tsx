@@ -107,7 +107,7 @@ const PAGES = {
     Story: pageStories.RunEvaluationWithNoJudge,
     // The form says why it cannot start a run.
     loaded: async () => {
-      await screen.findByText(/No model of this project can judge an evaluation/)
+      await screen.findByText(/No model of this workspace can judge an evaluation/)
       return screen.findByRole("button", { name: "Run" })
     },
   },
@@ -163,7 +163,7 @@ const PAGES = {
   },
   NoAgent: {
     Story: pageStories.NoAgent,
-    loaded: () => screen.findByText("Your projects have no agent yet"),
+    loaded: () => screen.findByText("Your workspaces have no agent yet"),
   },
   NoEvaluationAccess: {
     Story: pageStories.NoEvaluationAccess,

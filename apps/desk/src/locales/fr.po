@@ -599,11 +599,6 @@ msgstr "Page précédente"
 msgid "privacy policy"
 msgstr "politique de confidentialité"
 
-#. What an invitation gives access to
-#: src/features/invitations/components/InvitationItem.tsx
-msgid "Project"
-msgstr "Projet"
-
 #. The agent reads this column
 #: src/features/extraction/components/ColumnRoleRow.tsx
 msgid "Read"
@@ -968,8 +963,8 @@ msgid "The model that reads the document did not answer. Try again in a moment."
 msgstr "Le modèle qui lit le document n’a pas répondu. Réessayez dans un instant."
 
 #: src/features/account/components/EditNameDialog.tsx
-msgid "The people of your projects see you by this name."
-msgstr "Les membres de vos projets vous voient sous ce nom."
+msgid "The people of your workspaces see you by this name."
+msgstr "Les membres de vos espaces de travail vous voient sous ce nom."
 
 #: src/features/extraction/components/CsvRunActions.tsx
 msgid "The results file could not be opened."
@@ -1112,6 +1107,11 @@ msgstr "Ce que l'agent retient"
 #: src/features/agents/components/NoAgentState.tsx
 msgid "When someone gives you access to an agent, it appears here."
 msgstr "Quand quelqu'un vous donne accès à un agent, il apparaît ici."
+
+#. What an invitation gives access to
+#: src/features/invitations/components/InvitationItem.tsx
+msgid "Workspace"
+msgstr "Espace de travail"
 
 #: src/features/agents/components/CommandCenterProjectTabs.tsx
 msgid "Workspaces"

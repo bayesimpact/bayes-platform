@@ -145,6 +145,9 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   it used, a campaign's setup with the preview of its forms (the `preview` search param), a
   session with the reviewer's review, and a tester's conversation with the feedback that ends it
   (`ConversationView`'s `sidePanel`). The blocks of a panel are `PanelSection`s.
+- The interface says workspace where the code says project: no text, label, placeholder or
+  `aria-label` shows the word project to a person, in any language. Identifiers, comments and
+  these docs keep project, as the API and the contracts do.
 - The command center that switches agent (`AgentCommandCenterProvider` in `features/agents`,
   around every signed-in page): ⌘K, or Ctrl+K outside Apple systems, the button at the top of an
   agent's sidebar and the app's home open it. With two tabs or more to show, tabs sit under
@@ -167,9 +170,8 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   under `eval.lastAgentId` before): with tabs, Recent is the first tab once two were
   opened, and the list opens on it, the agent on screen first; with no tab, they head the
   list once the person has more than five agents. An agent reached through a campaign alone
-  is never a recent one, and the list opens on Your campaigns while it is on screen. In the
-  command center the interface says workspace where the code says project. A person with a
-  single agent gets none. It is the Studio's command center, written here again since no
+  is never a recent one, and the list opens on Your campaigns while it is on screen. A person
+  with a single agent gets none. It is the Studio's command center, written here again since no
   app imports another's code: a change to one is made in the other by hand. The Studio
   alone creates a workspace from it. It is shadcn's `Command` (`command.tsx` of `packages/app-ui`, the shadcn
   components the app shares with the Desk) on `cmdk`, a library a

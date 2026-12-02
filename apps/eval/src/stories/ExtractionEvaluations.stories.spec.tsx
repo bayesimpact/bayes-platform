@@ -221,7 +221,7 @@ describe("the stories of the extraction evaluations", () => {
     await userEvent.click(screen.getByRole("button", { name: "Delete" }))
     const dialog = await screen.findByRole("alertdialog", { name: "Delete 3 files?" })
     await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }))
-    expect(await screen.findByText(/The project has no CSV file yet/)).toBeInTheDocument()
+    expect(await screen.findByText(/The workspace has no CSV file yet/)).toBeInTheDocument()
   })
 
   it("Dataset opens the form that starts a run beside its records, and closes it", async () => {

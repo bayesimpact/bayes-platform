@@ -1017,8 +1017,8 @@ msgid "Evaluation may not use your microphone. Allow it in your browser, then tr
 msgstr "Valutazione non può usare il tuo microfono. Autorizzalo nel browser, poi riprova."
 
 #: src/features/agents/components/NoEvaluationAccessPage.tsx
-msgid "Evaluation opens to the evaluators and the admins of a project, and to the testers and reviewers of a review campaign. Ask a project admin to give you access."
-msgstr "Valutazione è aperta ai valutatori e agli amministratori di un progetto, e ai tester e ai revisori di una campagna di revisione. Chiedi l'accesso a un amministratore del progetto."
+msgid "Evaluation opens to the evaluators and the admins of a workspace, and to the testers and reviewers of a review campaign. Ask a workspace admin to give you access."
+msgstr "Valutazione è aperta ai valutatori e agli amministratori di uno spazio di lavoro, e ai tester e ai revisori di una campagna di revisione. Chiedi l'accesso a un amministratore dello spazio di lavoro."
 
 #: src/components/shared/DatasetPageFrame.tsx
 #: src/components/shared/DatasetsListPage.tsx
@@ -1674,8 +1674,8 @@ msgid "No fields filled"
 msgstr "Nessun campo compilato"
 
 #: src/features/conversation-runs/components/RunEvaluationPanel.tsx
-msgid "No model of this project can judge an evaluation. Ask an admin of the project to make one available."
-msgstr "Nessun modello di questo progetto può fare da giudice per una valutazione. Chiedi a un amministratore del progetto di renderne disponibile uno."
+msgid "No model of this workspace can judge an evaluation. Ask an admin of the workspace to make one available."
+msgstr "Nessun modello di questo spazio di lavoro può fare da giudice per una valutazione. Chiedi a un amministratore dello spazio di lavoro di renderne disponibile uno."
 
 #: src/features/campaigns/components/ParticipantsTable.tsx
 msgid "No participant yet."
@@ -1946,11 +1946,6 @@ msgstr "Pagina precedente"
 msgid "Priority calls"
 msgstr "Chiamate prioritarie"
 
-#. What an invitation gives access to
-#: src/features/invitations/components/InvitationItem.tsx
-msgid "Project"
-msgstr "Progetto"
-
 #. The default values of the variables of an agent's instructions
 #: src/lib/agent-version-diff.ts
 msgid "Prompt variables"
@@ -2123,8 +2118,8 @@ msgid "Review campaign"
 msgstr "Campagna di revisione"
 
 #: src/routes/-components/AgentHubPage.tsx
-msgid "Review campaigns run on conversation agents. To evaluate this agent, ask an owner of its project for the evaluator role."
-msgstr "Le campagne di revisione riguardano gli agenti conversazionali. Per valutare questo agente, chiedi il ruolo di valutatore a un proprietario del suo progetto."
+msgid "Review campaigns run on conversation agents. To evaluate this agent, ask an owner of its workspace for the evaluator role."
+msgstr "Le campagne di revisione riguardano gli agenti conversazionali. Per valutare questo agente, chiedi il ruolo di valutatore a un proprietario del suo spazio di lavoro."
 
 #: src/features/campaign-review/components/ReviewerSessionsTable.tsx
 msgid "Review session {id}"
@@ -2741,10 +2736,6 @@ msgstr "Impossibile invitare le persone. Riprova."
 msgid "The people were invited. Send them their invitation link."
 msgstr "Le persone sono state invitate. Invia a ciascuna il suo link di invito."
 
-#: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
-msgid "The project has no CSV file yet. Upload one, or drop it here, to start."
-msgstr "Il progetto non ha ancora file CSV. Caricane uno, o trascinalo qui, per iniziare."
-
 #: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
 msgid "The record could not be added. Try again."
 msgstr "Impossibile aggiungere il record. Riprova."
@@ -2786,8 +2777,8 @@ msgid "The records not asked yet stay without an answer. The answers already gra
 msgstr "I record non ancora sottoposti restano senza risposta. Le risposte già valutate vengono conservate."
 
 #: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
-msgid "The records of the dataset come from the rows of a CSV file, whose first row names the columns. Choose a file of the project, or upload one, of {maxSize} at most."
-msgstr "I record del dataset provengono dalle righe di un file CSV, la cui prima riga contiene i nomi delle colonne. Scegli un file del progetto, oppure caricane uno, di {maxSize} al massimo."
+msgid "The records of the dataset come from the rows of a CSV file, whose first row names the columns. Choose a file of the workspace, or upload one, of {maxSize} at most."
+msgstr "I record del dataset provengono dalle righe di un file CSV, la cui prima riga contiene i nomi delle colonne. Scegli un file dello spazio di lavoro, oppure caricane uno, di {maxSize} al massimo."
 
 #: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
 msgid "The records were added."
@@ -2884,6 +2875,10 @@ msgstr "I tester che hanno compilato il questionario finale."
 #: src/features/extraction-datasets/components/ExtractionDatasetRecordSheet.tsx
 msgid "The value of each column of the dataset, for this row of its file."
 msgstr "Il valore di ogni colonna del dataset, per questa riga del suo file."
+
+#: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
+msgid "The workspace has no CSV file yet. Upload one, or drop it here, to start."
+msgstr "Lo spazio di lavoro non ha ancora file CSV. Caricane uno, o trascinalo qui, per iniziare."
 
 #: src/features/campaigns/components/InviteParticipantsForm.tsx
 msgid "These people already have access or an invitation."
@@ -3239,8 +3234,8 @@ msgid "What you can do with this agent."
 msgstr "Ciò che puoi fare con questo agente."
 
 #: src/features/agents/components/NoAgentState.tsx
-msgid "When an agent is created in one of your projects, it appears here."
-msgstr "Quando un agente viene creato in uno dei tuoi progetti, compare qui."
+msgid "When an agent is created in one of your workspaces, it appears here."
+msgstr "Quando un agente viene creato in uno dei tuoi spazi di lavoro, compare qui."
 
 #: src/features/campaign-test/components/SurveyCard.tsx
 msgid "When you are done testing, share an overall rating of the agent. It is optional: your feedback on each session already counts. You can still start sessions afterwards."
@@ -3249,6 +3244,11 @@ msgstr "Quando hai finito di provare l'agente, dagli un voto complessivo. È fac
 #: src/features/extraction-runs/components/ExtractionComparisonRecords.tsx
 msgid "Where each record stands in each run, with how many of its compared fields match."
 msgstr "Lo stato di ogni record in ogni esecuzione, con il numero dei suoi campi confrontati che corrispondono."
+
+#. What an invitation gives access to
+#: src/features/invitations/components/InvitationItem.tsx
+msgid "Workspace"
+msgstr "Spazio di lavoro"
 
 #: src/features/agents/components/CommandCenterProjectTabs.tsx
 msgid "Workspaces"
@@ -3333,10 +3333,6 @@ msgstr "Il tuo provider di identità non ha condiviso il tuo indirizzo email con
 msgid "Your identity provider refused the sign-in."
 msgstr "Il tuo provider di identità ha rifiutato l'accesso."
 
-#: src/features/agents/components/NoAgentState.tsx
-msgid "Your projects have no agent yet"
-msgstr "I tuoi progetti non hanno ancora agenti"
-
 #: src/features/campaign-review/components/ReviewPanel.tsx
 #: src/features/campaigns/components/CampaignSetupView.tsx
 #: src/features/campaigns/components/FeedbackPreview.tsx
@@ -3371,3 +3367,7 @@ msgstr "Impossibile salvare il tuo questionario. Riprova."
 #: src/features/campaign-test/components/TesterSurveyPage.tsx
 msgid "Your survey was saved."
 msgstr "Il tuo questionario è stato salvato."
+
+#: src/features/agents/components/NoAgentState.tsx
+msgid "Your workspaces have no agent yet"
+msgstr "I tuoi spazi di lavoro non hanno ancora agenti"

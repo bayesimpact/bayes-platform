@@ -553,7 +553,7 @@ describe("the app's home", () => {
     server.use(...worldHandlers(buildNoAgentWorld()))
     renderApp("/eval/")
 
-    expect(await screen.findByText("Your projects have no agent yet")).toBeInTheDocument()
+    expect(await screen.findByText("Your workspaces have no agent yet")).toBeInTheDocument()
     // The logo leads back to the platform's home, outside this app.
     expect(screen.getByRole("link", { name: "Back to home" })).toHaveAttribute(
       "href",
@@ -564,11 +564,11 @@ describe("the app's home", () => {
 
 describe("the app's languages", () => {
   it.each([
-    ["fr", "Vos projets n'ont pas encore d'agent"],
-    ["de", "Ihre Projekte haben noch keinen Agenten"],
-    ["it", "I tuoi progetti non hanno ancora agenti"],
-    ["es", "Sus proyectos aún no tienen ningún agente"],
-    ["pl", "Twoje projekty nie mają jeszcze agentów"],
+    ["fr", "Vos espaces de travail n'ont pas encore d'agent"],
+    ["de", "Ihre Arbeitsbereiche haben noch keinen Agenten"],
+    ["it", "I tuoi spazi di lavoro non hanno ancora agenti"],
+    ["es", "Sus espacios de trabajo aún no tienen ningún agente"],
+    ["pl", "Twoje przestrzenie robocze nie mają jeszcze agentów"],
   ] as const)("shows in its other languages (%s)", async (locale, message) => {
     await activateLocale(locale)
     server.use(...worldHandlers(buildNoAgentWorld()))
@@ -617,7 +617,9 @@ describe("the app's languages", () => {
     )
     await userEvent.click(await screen.findByRole("menuitemradio", { name: "Polski" }))
 
-    expect(await screen.findByText("Twoje projekty nie mają jeszcze agentów")).toBeInTheDocument()
+    expect(
+      await screen.findByText("Twoje przestrzenie robocze nie mają jeszcze agentów"),
+    ).toBeInTheDocument()
     expect(detectLocale()).toBe("pl")
   })
 
@@ -828,7 +830,7 @@ describe("the invitations", () => {
     await userEvent.click(await screen.findByRole("button", { name: "2 pending invitations" }))
     const dialog = await screen.findByRole("dialog")
     expect(within(dialog).getByText(/Review campaign · Pricing · Product/)).toBeInTheDocument()
-    expect(within(dialog).getByText(/Project · Onboarding · Operations/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/Workspace · Onboarding · Operations/)).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Tester" })).not.toBeInTheDocument()
 
     await userEvent.click(
