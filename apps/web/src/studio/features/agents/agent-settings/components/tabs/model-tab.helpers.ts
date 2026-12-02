@@ -1,5 +1,10 @@
 import type { UpdateAgentSettingsModelDto } from "@bayes-platform/api-contracts"
-import { findAgentModelEntry } from "@/common/features/agents/agent-model.helpers"
+import {
+  describeModelOptionFields,
+  findAgentModelEntry,
+  readThinkingLevel,
+  writeModelOption,
+} from "@/common/features/agents/agent-model.helpers"
 import type { AgentSettings } from "@/common/features/agents/agent-settings/agent-settings.models"
 import type { AgentModelsCatalog } from "@/common/features/agents/agents.models"
 
@@ -13,20 +18,28 @@ export function defaultModelOptions(
 
 /**
  * The options the form takes when a model is picked: the agent's own when it goes back to the
- * agent's model, the model's defaults otherwise (the options of another model may not fit).
+ * agent's model, the model's defaults otherwise (the options of another model may not fit). The
+ * thinking level the form holds stays when the picked model accepts it.
  */
 export function modelOptionsForPickedModel({
   catalog,
   agentSettings,
   model,
+  currentOptions,
 }: {
   catalog: AgentModelsCatalog
   agentSettings: Pick<AgentSettings, "model" | "providerOptions">
   model: string
+  /** The options the form holds for the model the user leaves. */
+  currentOptions: Record<string, unknown> | null
 }): Record<string, unknown> {
-  return model === agentSettings.model
-    ? agentSettings.providerOptions
-    : defaultModelOptions(catalog, model)
+  if (model === agentSettings.model) return agentSettings.providerOptions
+  const defaults = defaultModelOptions(catalog, model)
+  const thinkingLevel = describeModelOptionFields(findAgentModelEntry(catalog, model)).thinkingLevel
+  const currentLevel = readThinkingLevel(currentOptions)
+  return thinkingLevel && currentLevel && thinkingLevel.levels.includes(currentLevel)
+    ? writeModelOption(defaults, thinkingLevel.path, currentLevel)
+    : defaults
 }
 
 /** The model tab starts from the agent's current model settings. */

@@ -15,6 +15,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Changed
 
+- Agent model: a change of model keeps the thinking level when the new model accepts it.
 - Helm chart: the API serves the chat widget on the host of the new `urls.agentWidget`. `agentWidget.extraUrls` lists other addresses that show the same widget.
 - (beta) Public chat API 1.7: in widget mode with allowed sites, the API accepts calls from the platform's widget only.
 
