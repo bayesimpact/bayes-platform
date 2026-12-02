@@ -60,7 +60,11 @@ export function ModelOptionsFields({
           </Label>
           <Select
             value={typeof thinkingLevel === "string" ? thinkingLevel : undefined}
+            // Radix reports an empty value when the model changes and the new level was not in
+            // the previous list (its hidden native select has no such option yet). Ignore it:
+            // the form already holds the level of the new model.
             onValueChange={(level) =>
+              level &&
               fields.thinkingLevel &&
               onChange(writeModelOption(value, fields.thinkingLevel.path, level))
             }

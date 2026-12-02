@@ -24,6 +24,8 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Fixed
 
+- Agent model: a change to a model with other thinking levels no longer fails to save.
+
 ### Security
 
 ## [26.11.5] - 2026-11-30
