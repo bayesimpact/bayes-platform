@@ -166,6 +166,7 @@ export function ModelTab({
                               catalog,
                               agentSettings,
                               model: choice.model,
+                              currentOptions: form.getValues("providerOptions"),
                             }),
                             { shouldDirty: true },
                           )
