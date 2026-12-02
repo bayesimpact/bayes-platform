@@ -3,7 +3,7 @@ import { widgetDevServer } from "./devServer"
 
 /**
  * These stories render the chat inside a real <iframe> that loads the Vite
- * dev server: in a worktree environment, the widget app of that worktree
+ * dev server of the agent widget: in a worktree environment, the widget app of that worktree
  * (`<name>-agent-widget-storybook.<domain>` loads `<name>-agent-widget.<domain>`);
  * otherwise http://localhost:5175.
  *

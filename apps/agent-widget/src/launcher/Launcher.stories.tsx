@@ -4,8 +4,8 @@ import { widgetDevServer } from "./devServer"
 /**
  * The real launcher (src/launcher/index.ts), as a client site shows it: the button, the toast (the
  * agent's greeting, or the hint when the agent has no greeting) and the chat window. Each story
- * loads launcher-demo.html from the widget dev server in an iframe; that page mounts the launcher on
- * the simulated chat of the widget app.
+ * loads launcher-demo.html from the dev server of the agent widget in an iframe; that page mounts
+ * the launcher on the simulated chat of the widget app.
  *
  * Outside a worktree environment, start the widget dev server first (`npm run dev` in
  * apps/agent-widget). The toast shows once per browser tab: open the story in a new tab to see it
