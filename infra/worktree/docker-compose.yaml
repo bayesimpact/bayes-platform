@@ -125,7 +125,7 @@ x-backend-env: &backend-env
   PDF_CONVERTER_URL: http://pdf-converter:3002
   GOOGLE_APPLICATION_CREDENTIALS: ${WT_GCP_CREDENTIALS_IN_CONTAINER}
   DOCUMENT_EXTRACTOR_DOCLING_ENABLED: "false"
-  FRONTEND_URL: ${WT_ORIGIN},${WT_AGENT_WIDGET_ORIGIN},${WT_LEGACY_ORIGIN},${WT_LEGACY_AGENT_WIDGET_ORIGIN}
+  FRONTEND_URL: ${WT_ORIGIN},${WT_AGENT_WIDGET_ORIGIN},${WT_LEGACY_ORIGIN}
   APP_PUBLIC_URL: ${WT_ORIGIN}
   # The origin the API announces in its OAuth and MCP documents: the environment's own, in https
   # when it has it, rather than the http that Traefik forwards to it.
