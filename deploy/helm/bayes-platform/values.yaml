@@ -29,9 +29,6 @@ urls:
   # The chat widget, served by the API on a host of its own: https://widget.platform.example.org.
   # Empty: the API does not serve the widget.
   agentWidget: ""
-  # Deprecated. The former address of the chat widget, served from static storage outside the
-  # chart. The API accepts the calls of the widget from it.
-  webEmbed: https://embed.platform.example.org
   help: https://help.platform.example.org
   # The origin of the sandbox that runs MCP App cards, on a domain apart from the platform's,
   # with {label} where each MCP server gets a label of its own:
@@ -423,10 +420,10 @@ web:
     favicon: ""
 
 # The chat widget: the API serves it on the host of urls.agentWidget, which gets an Ingress to
-# the API. That host must differ from the hosts of urls.web, urls.api and urls.webEmbed. The web
-# front then writes that address in the embed snippets. The allowed sites of an agent's embed
-# settings are checked by the browser only on that host. With urls.agentWidget empty or enabled
-# set to false, the API does not serve the widget and the snippets keep urls.webEmbed.
+# the API. That host must differ from the hosts of urls.web and urls.api. The web front then
+# writes that address in the embed snippets. The allowed sites of an agent's embed settings are
+# checked by the browser on that host. With urls.agentWidget empty or enabled set to false, there
+# is no widget.
 agentWidget:
   enabled: true
   # Other addresses that show the same widget, each with its own Ingress to the API. The

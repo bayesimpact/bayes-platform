@@ -57,8 +57,10 @@ spec:
               value: api
             # Web front served at /: its browser configuration.
             # Chat widget served on its own host (urls.agentWidget), and the API it calls.
+            {{- with include "bayes-platform.widgetUrl" . }}
             - name: WEB_AGENT_EMBED_URL
-              value: {{ include "bayes-platform.widgetUrl" . | quote }}
+              value: {{ . | quote }}
+            {{- end }}
             {{- with include "bayes-platform.widgetExtraUrls" . }}
             - name: WEB_AGENT_EMBED_EXTRA_URLS
               value: {{ . | quote }}
@@ -66,7 +68,7 @@ spec:
             - name: AGENT_WIDGET_API_URL
               value: {{ .Values.urls.api | quote }}
             {{- if not (include "bayes-platform.agentWidgetEnabled" .) }}
-            # The widget is served elsewhere: the API leaves the build of its image aside.
+            # No widget: the API leaves the build of its image aside.
             - name: AGENT_WIDGET_APP_DIST_DIR
               value: ""
             {{- end }}
