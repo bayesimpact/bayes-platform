@@ -6,8 +6,17 @@ import * as settingsStories from "./AgentSettings.stories"
 
 setProjectAnnotations(previewAnnotations)
 
-const { UnsavedChanges, PanelLoading, PanelFailure, TabFailure, ...stories } =
-  composeStories(settingsStories)
+const {
+  UnsavedChanges,
+  PanelLoading,
+  PanelFailure,
+  TabFailure,
+  EmbedFailure,
+  Embed,
+  EmbedApiMode,
+  OldEditorLink,
+  ...stories
+} = composeStories(settingsStories)
 
 /** Each story, the tab it opens and something that tab shows: every story is listed. */
 const TABS = {
@@ -24,15 +33,9 @@ const TABS = {
     tab: "Conversation categories",
     shows: () => screen.findByRole("checkbox", { name: "Support" }),
   },
-  Embed: { tab: "Embed", shows: () => screen.findByRole("textbox", { name: "Script tag" }) },
-  EmbedApiMode: { tab: "Embed", shows: () => screen.findByRole("textbox", { name: "Base URL" }) },
   ExtractionOutput: {
     tab: "Output",
     shows: () => screen.findByText("The fields the agent extracts from each document."),
-  },
-  OldEditorLink: {
-    tab: "Embed",
-    shows: () => screen.findByRole("switch", { name: "Enable embed" }),
   },
 } satisfies Record<keyof typeof stories, unknown>
 
@@ -96,8 +99,35 @@ describe("the stories of an agent's settings", () => {
     await act(() => TabFailure.play?.({ canvasElement: container }))
 
     expect(
-      await screen.findByText("The embed settings of this agent could not load."),
+      await screen.findByText("The sub-agents of this agent could not load."),
     ).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument()
+  })
+
+  it("EmbedFailure says the embedding could not load, with a retry", async () => {
+    await EmbedFailure.load()
+    const { container } = render(<EmbedFailure />)
+    await act(() => EmbedFailure.play?.({ canvasElement: container }))
+
+    const sheet = await screen.findByRole("dialog", { name: "Embed" })
+    expect(
+      await within(sheet).findByText("The embed settings of this agent could not load."),
+    ).toBeInTheDocument()
+    expect(within(sheet).getByRole("button", { name: "Try again" })).toBeInTheDocument()
+  })
+
+  it.each([
+    ["Embed", Embed, () => screen.findByRole("textbox", { name: "Script tag" })],
+    ["EmbedApiMode", EmbedApiMode, () => screen.findByRole("textbox", { name: "Base URL" })],
+    ["OldEditorLink", OldEditorLink, () => screen.findByRole("switch", { name: "Enable embed" })],
+  ])("%s opens the Embed sheet", async (_name, Story, shows) => {
+    await Story.load()
+    const { container } = render(<Story />)
+    // A sheet the URL opens hides the page behind it from the start.
+    await screen.findByRole("button", { name: "Settings", hidden: true })
+    await act(() => Story.play?.({ canvasElement: container }))
+
+    expect(await screen.findByRole("dialog", { name: "Embed" })).toBeInTheDocument()
+    expect(await shows()).toBeInTheDocument()
   })
 })

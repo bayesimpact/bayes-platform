@@ -1,6 +1,5 @@
 import { hasOwnKey } from "@bayes-platform/frontend-lib"
 import {
-  AGENT_EMBED_FEATURE_FLAG,
   AGENT_MCP_FEATURE_FLAG,
   AGENT_ORCHESTRATION_FEATURE_FLAG,
   type AgentTypeDto,
@@ -16,7 +15,6 @@ export type SettingsTab =
   | "mcp"
   | "subAgents"
   | "categories"
-  | "embed"
 
 /** What the agent's project holds, which opens some tabs. */
 export type SettingsTabsProject = {
@@ -43,8 +41,9 @@ export function mcpServersFor<TServer extends { isBuiltIn: boolean }>(
  * The tabs an agent's settings show, in their order, as the editor of apps/web chooses them:
  * those saved to the draft first, then those that apply at once. A conversation agent has its
  * sources, its tools, and its categories in a project that has some; an extraction agent has its
- * output. MCP servers show for both once the project has one the agent may use. Sub-agents and
- * the embedding follow the project's features, for a conversation agent.
+ * output. MCP servers show for both once the project has one the agent may use. Sub-agents
+ * follow the project's feature, for a conversation agent. How the agent is embedded has a
+ * sheet of its own, opened from the sidebar.
  */
 export function settingsTabsOf(
   agentType: AgentTypeDto,
@@ -59,7 +58,6 @@ export function settingsTabsOf(
     ...(isConversation && project.hasCategories ? (["categories"] as const) : []),
     ...(has(AGENT_MCP_FEATURE_FLAG) && project.hasMcpServers ? (["mcp"] as const) : []),
     ...(isConversation && has(AGENT_ORCHESTRATION_FEATURE_FLAG) ? (["subAgents"] as const) : []),
-    ...(isConversation && has(AGENT_EMBED_FEATURE_FLAG) ? (["embed"] as const) : []),
   ]
 }
 

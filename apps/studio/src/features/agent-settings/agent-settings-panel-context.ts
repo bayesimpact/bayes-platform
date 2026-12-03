@@ -1,6 +1,5 @@
 import type { SubAgentInputDto } from "@bayes-platform/studio-contracts"
 import { createContext, type RefObject, useContext } from "react"
-import type { EmbedFormValues } from "./embed-form"
 import type { SettingsTab } from "./settings-tabs"
 
 /**
@@ -9,7 +8,6 @@ import type { SettingsTab } from "./settings-tabs"
  */
 export type LiveSettingsDrafts = {
   subAgents?: SubAgentInputDto[]
-  embed?: EmbedFormValues
 }
 
 /** What the form of the draft's settings lets the panel ask of its autosave. */

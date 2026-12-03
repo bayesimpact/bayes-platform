@@ -1,5 +1,6 @@
 import {
   AGENT_ANALYTICS_READ_PERMISSION,
+  AGENT_EMBED_FEATURE_FLAG,
   AGENT_MEMBER_DELETE_PERMISSION,
   AGENT_MEMBER_INVITE_PERMISSION,
   AGENT_MEMBER_READ_PERMISSION,
@@ -63,6 +64,13 @@ export const hasAgentAnalytics = (agent: StudioAgent): boolean =>
   agent.type === "conversation" &&
   agent.project.featureFlags.includes(PROJECT_ANALYTICS_FEATURE_FLAG) &&
   agent.permissions.includes(AGENT_ANALYTICS_READ_PERMISSION)
+
+/**
+ * Whether the agent is embedded outside the platform from the Studio, as the editor of
+ * apps/web decides: a conversation agent of a project with the `agent-embed` feature.
+ */
+export const hasAgentEmbed = (agent: StudioAgent): boolean =>
+  agent.type === "conversation" && agent.project.featureFlags.includes(AGENT_EMBED_FEATURE_FLAG)
 
 /** Whether the agent's project shows the sources a reply relied on (its `sources-tool` feature). */
 export const hasSourcesTool = (agent: StudioAgent): boolean =>

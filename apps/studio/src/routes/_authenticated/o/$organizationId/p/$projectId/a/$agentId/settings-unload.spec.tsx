@@ -48,16 +48,28 @@ async function openSettingsTab(tabName: string) {
 describe("the browser, before it reloads or closes the page of an agent", () => {
   it("asks while a tab saved by its own button holds changes, and not once they are dropped", async () => {
     renderInBrowserHistory()
-    const panel = await openSettingsTab("Embed")
+    const panel = await openSettingsTab("Orchestration")
+    const addAgent = await within(panel).findByRole("button", { name: "Add Plan Advisor" })
     expect(asksBeforeUnload()).toBe(false)
 
-    await userEvent.type(
-      await within(panel).findByRole("textbox", { name: "Widget title" }),
-      "Ask us",
-    )
+    await userEvent.click(addAgent)
     expect(asksBeforeUnload()).toBe(true)
 
     await userEvent.click(within(panel).getByRole("button", { name: "Cancel" }))
+    await waitFor(() => expect(asksBeforeUnload()).toBe(false))
+  })
+
+  it("asks while the Embed sheet holds changes, and not once they are dropped", async () => {
+    renderInBrowserHistory()
+    await userEvent.click(await screen.findByRole("button", { name: "Embed" }))
+    const sheet = await screen.findByRole("dialog", { name: "Embed" })
+    const title = await within(sheet).findByRole("textbox", { name: "Widget title" })
+    expect(asksBeforeUnload()).toBe(false)
+
+    await userEvent.type(title, "Ask us")
+    expect(asksBeforeUnload()).toBe(true)
+
+    await userEvent.click(within(sheet).getByRole("button", { name: "Cancel" }))
     await waitFor(() => expect(asksBeforeUnload()).toBe(false))
   })
 

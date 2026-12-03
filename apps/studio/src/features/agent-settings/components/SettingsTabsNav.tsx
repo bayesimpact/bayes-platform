@@ -2,7 +2,6 @@ import { TabsList, TabsTrigger } from "@bayes-platform/app-ui/components/tabs"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
 import {
   BracesIcon,
-  CodeXmlIcon,
   CpuIcon,
   LibraryIcon,
   type LucideIcon,
@@ -24,7 +23,6 @@ const TAB_ICONS = {
   mcp: PlugIcon,
   subAgents: WorkflowIcon,
   categories: TagsIcon,
-  embed: CodeXmlIcon,
 } satisfies Record<SettingsTab, LucideIcon>
 
 export type SettingsTabsNavProps = {

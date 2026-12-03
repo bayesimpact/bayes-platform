@@ -4,7 +4,11 @@ import { AppShell } from "@/components/shared/AppShell"
 import { AppShellSkeleton } from "@/components/shared/AppShellSkeleton"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { SidebarClosedOnly } from "@/components/shared/SidebarClosedOnly"
-import { AgentSettingsPanelProvider, DeprecatedModelBanner } from "@/features/agent-settings"
+import {
+  AgentSettingsPanelProvider,
+  DeprecatedModelBanner,
+  EmbedSheet,
+} from "@/features/agent-settings"
 import { VersionHistoryProvider } from "@/features/agent-versions"
 import {
   AgentSidebarHeader,
@@ -12,6 +16,7 @@ import {
   agentSearchSchema,
   canUpdateAgent,
   findAgent,
+  hasAgentEmbed,
   keepSettingsTab,
   loadStudioWorkspace,
   rememberLastAgent,
@@ -118,6 +123,14 @@ function AgentLayout() {
             </div>
           )}
         </AppShell>
+        {/* How the agent is embedded opens over any page of the agent, from the sidebar. */}
+        {hasAgentEmbed(agent) ? (
+          <EmbedSheet
+            agent={agentPathParams(agent)}
+            agentName={agent.name}
+            isDisabled={!canUpdateAgent(agent)}
+          />
+        ) : null}
       </VersionHistoryProvider>
     </AgentSettingsPanelProvider>
   )

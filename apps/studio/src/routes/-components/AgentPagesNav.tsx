@@ -5,8 +5,14 @@ import {
   SidebarMenuItem,
 } from "@bayes-platform/app-ui/components/sidebar"
 import { Trans } from "@lingui/react/macro"
-import { Link } from "@tanstack/react-router"
-import { ChartColumnIcon, MessageSquareWarningIcon, ShieldCheckIcon, UsersIcon } from "lucide-react"
+import { Link, useNavigate, useSearch } from "@tanstack/react-router"
+import {
+  ChartColumnIcon,
+  CodeXmlIcon,
+  MessageSquareWarningIcon,
+  ShieldCheckIcon,
+  UsersIcon,
+} from "lucide-react"
 import { AgentName } from "@/components/shared/AgentName"
 import { useMe } from "@/features/account"
 import {
@@ -14,6 +20,7 @@ import {
   agentPathParams,
   canUpdateAgent,
   hasAgentAnalytics,
+  hasAgentEmbed,
   type StudioAgent,
 } from "@/features/agents"
 import { AgentProductionStatus } from "@/routes/-components/AgentProductionStatus"
@@ -26,7 +33,8 @@ export type AgentPagesNavProps = {
  * The group about an agent at the bottom of the sidebar, above the person's menu, where it
  * stays while the history scrolls: the agent's name, the version in production,
  * which everyone sees, then the links to the pages about the agent, what the Studio of apps/web
- * reaches by the cards of the agent's page. Each link shows to who may open its page.
+ * reaches by the cards of the agent's page. Each link shows to who may open its page. Embed
+ * opens a sheet over the page rather than a page.
  */
 export function AgentPagesNav({ agent }: AgentPagesNavProps) {
   const params = agentPathParams(agent)
@@ -36,6 +44,9 @@ export function AgentPagesNav({ agent }: AgentPagesNavProps) {
   const hasSafetyReview = useMe().user.conversationReviewAgentIds.includes(agent.id)
   const hasMembers = agentMemberAccessOf(agent).canRead
   const hasAnalytics = hasAgentAnalytics(agent)
+  const hasEmbed = hasAgentEmbed(agent)
+  const navigate = useNavigate()
+  const isEmbedOpen = useSearch({ strict: false, select: (search) => search.embed === true })
   return (
     // The foot of the sidebar has the padding a group brings in its body.
     <SidebarGroup className="p-0">
@@ -64,6 +75,21 @@ export function AgentPagesNav({ agent }: AgentPagesNavProps) {
               <ChartColumnIcon aria-hidden />
               <Trans comment="The page of the analytics of an agent's conversations">
                 Analytics
+              </Trans>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        ) : null}
+        {hasEmbed ? (
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              isActive={isEmbedOpen}
+              onClick={() =>
+                void navigate({ to: ".", search: (previous) => ({ ...previous, embed: true }) })
+              }
+            >
+              <CodeXmlIcon aria-hidden />
+              <Trans comment="Opens the sheet of how an agent is embedded outside the platform">
+                Embed
               </Trans>
             </SidebarMenuButton>
           </SidebarMenuItem>

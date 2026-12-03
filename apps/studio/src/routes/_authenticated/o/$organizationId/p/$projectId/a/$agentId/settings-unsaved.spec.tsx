@@ -43,19 +43,11 @@ describe("the changes of a tab saved by its own button", () => {
     const panel = await openSettingsTab("Orchestration")
     await addSubAgent(panel)
 
-    await userEvent.click(within(panel).getByRole("tab", { name: "Embed" }))
-    await userEvent.type(
-      await within(panel).findByRole("textbox", { name: "Widget title" }),
-      "Ask us",
-    )
+    await userEvent.click(within(panel).getByRole("tab", { name: "General" }))
     await userEvent.click(within(panel).getByRole("tab", { name: "Orchestration" }))
 
     expect(await within(panel).findAllByRole("textbox", { name: "Tool name" })).toHaveLength(2)
     expect(within(panel).getByRole("button", { name: "Save" })).toBeEnabled()
-    await userEvent.click(within(panel).getByRole("tab", { name: "Embed" }))
-    expect(await within(panel).findByRole("textbox", { name: "Widget title" })).toHaveValue(
-      "Ask us",
-    )
   })
 
   it("ask before the panel closes, and stay when the person does", async () => {
@@ -77,18 +69,15 @@ describe("the changes of a tab saved by its own button", () => {
 
   it("are dropped when the person says so, and the panel opens again on what was saved", async () => {
     renderSettingsWorld()
-    const panel = await openSettingsTab("Embed")
-    await userEvent.type(
-      await within(panel).findByRole("textbox", { name: "Widget title" }),
-      "Ask us",
-    )
+    const panel = await openSettingsTab("Orchestration")
+    await addSubAgent(panel)
 
     await userEvent.keyboard("{Meta>}{Control>}j{/Control}{/Meta}")
     await userEvent.click(within(await findQuestion()).getByRole("button", { name: "Discard" }))
     await expectSettingsClosed()
 
-    const reopened = await openSettingsTab("Embed")
-    expect(await within(reopened).findByRole("textbox", { name: "Widget title" })).toHaveValue("")
+    const reopened = await openSettingsTab("Orchestration")
+    expect(await within(reopened).findAllByRole("textbox", { name: "Tool name" })).toHaveLength(1)
   })
 
   it("follow the person from one page of the agent to the next, with no question", async () => {

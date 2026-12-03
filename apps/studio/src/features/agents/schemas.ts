@@ -12,6 +12,8 @@ export const agentSearchSchema = z.object({
   switchAgent: z.boolean().optional().catch(undefined),
   settings: z.boolean().optional().catch(undefined),
   tab: z.string().optional().catch(undefined),
+  /** Whether the sheet of how the agent is embedded shows over the page. */
+  embed: z.boolean().optional().catch(undefined),
 })
 
 type AgentSearch = z.output<typeof agentSearchSchema>

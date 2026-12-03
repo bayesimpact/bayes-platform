@@ -5,7 +5,8 @@ on the stack of [ADR 0031](../../docs/adr/0031-frontend-stack-for-agent-built-ap
 Desk and Evaluation. It holds the frame, the sign-in, the access, the history of an agent's
 playground sessions, the playground of a conversation agent and of an extraction agent, the
 agent's settings and versions,
-and the pages about an agent (analytics, feedback, members, safety review) for now. The Studio
+the sheet of how an agent is embedded, and the pages about an agent (analytics, feedback,
+members, safety review) for now. The Studio
 people use is still the one of `apps/web` (`apps/web/src/studio`), which
 this app replaces feature by feature. It follows the shared rules of
 [docs/frontend/conventions.md](../../docs/frontend/conventions.md), and
@@ -219,8 +220,8 @@ where the `studio` profile is off.
   the tabs saved by their own button (`liveDrafts`, read through `useLiveDraft`). Before the
   panel closes or the page changes, what waits for its pause is saved at once, and the move
   waits for the answer. A change that cannot be saved (a value the rules refuse, a save the
-  API refused) asks whether to discard it. The Sub-agents and Embed tabs keep their changes
-  from tab to tab and from one page of the agent to the next, and ask when the panel closes or
+  API refused) asks whether to discard it. The Sub-agents tab keeps its changes
+  from tab to tab and from one page of the agent to the next, and asks when the panel closes or
   the person leaves the agent (the router's blocker). The browser asks before a reload on any
   of these. Whoever would replace the draft under the panel asks `settle` first, as the
   history of the versions does.
@@ -247,7 +248,8 @@ where the `studio` profile is off.
 - The tabs of the settings (`settingsTabsOf` in `settings-tabs.ts`, as apps/web's editor
   chooses them): General and Model for every agent; Sources, Tools and Categories for a
   conversation agent; Output for an extraction agent; MCP servers with the `agent-mcp` feature;
-  Sub-agents with `agent-orchestration` and Embed with `agent-embed`, for a conversation agent.
+  Sub-agents with `agent-orchestration`, for a conversation agent. How the agent is embedded
+  (`agent-embed`) is no tab: it has a sheet of its own (see below).
   `routes/-components/AgentSettings.tsx` gives the panel what the project holds: the feature
   flags and the other agents of the project. The settings are of two kinds:
   - Those a version holds are fields of the one form, saved to the draft: instructions,
@@ -264,22 +266,29 @@ where the `studio` profile is off.
   - Those the API keeps on the agent itself apply at once, in production too, and no version
     holds them. Each says so (`LiveSettingNotice`). The name is saved when the person leaves
     its field (`AgentNameField`, `PATCH` on the agent). An MCP server is turned on or off by its
-    tick (`McpServersSettings`). The sub-agents (`SubAgentsForm`, `PUT .../sub-agents`) and the
-    embedding (`EmbedForm`, `PATCH .../embed-config`) are saved by their own button
-    (`LiveSettingsSection`, after a confirmation), never by the autosave. A sub-agent just
+    tick (`McpServersSettings`). The sub-agents (`SubAgentsForm`, `PUT .../sub-agents`) are
+    saved by their own button (`LiveSettingsSection`, after a confirmation), never by the
+    autosave. A sub-agent just
     added takes the tool name apps/web gives it (`defaultToolNameOf`: `ask_`, then the agent's
-    name), cut to the 64 characters the API takes. The Embed tab builds its snippet, its public page
-    and the API's base URL on `agentWidgetUrl` of the configuration (`VITE_AGENT_WIDGET_URL`,
-    the page's origin when unset). Its sections are those of apps/web's tab, one component
-    each: the integration mode, the platform's widget or a chat built on the public API
-    (`EmbedModeSection`), the sites allowed to use the agent, one per line
-    (`EmbedSitesSection`), then, for the widget alone, the public page
-    (`EmbedPublicPageSection`) and the looks (`EmbedAppearanceSection`). Off, the tab hides
-    them and a save only turns the integration off. `parseAllowedSites` (`embed-form.ts`)
-    reads the sites as the API does: an entry that is no site address keeps the save from
-    being sent, and the tab names it.
+    name), cut to the 64 characters the API takes.
   Still to come from apps/web's editor: the document tags' tree, and the custom headers and
   OAuth of an MCP server, which stay in the project's settings.
+- How the agent is embedded outside the platform (`EmbedSheet` in `features/agent-settings`),
+  in a sheet over the page, for a conversation agent of a project with `agent-embed`
+  (`hasAgentEmbed`): the Embed button of the sidebar, above Feedback, opens it (`embed` in the
+  URL), and so does a link to the Embed tab of apps/web's editor (`/edit?tab=embed`). It holds
+  `EmbedForm` (`PATCH .../embed-config`), saved by its own button (`LiveSettingsSection`,
+  after a confirmation), which applies at once, in production too. The sheet keeps what the
+  person changed and did not save, and asks before it closes with it, as the browser does
+  before a reload. A person who may not change the agent reads it, every field off. It builds
+  its snippet, its public page and the API's base URL on `agentWidgetUrl` of the configuration
+  (`VITE_AGENT_WIDGET_URL`, the page's origin when unset). Its sections are those of apps/web's
+  tab, one component each: the integration mode, the platform's widget or a chat built on the
+  public API (`EmbedModeSection`), the sites allowed to use the agent, one per line
+  (`EmbedSitesSection`), then, for the widget alone, the public page (`EmbedPublicPageSection`)
+  and the looks (`EmbedAppearanceSection`). Off, the sheet hides them and a save only turns the
+  integration off. `parseAllowedSites` (`embed-form.ts`) reads the sites as the API does: an
+  entry that is no site address keeps the save from being sent, and the sheet names it.
 - The history of the agent's versions (`features/agent-versions`), in a sheet over the page:
   the mark of the version under a reply opens it on that version, and the menu of the versions
   on the newest one (`useVersionHistory().show`, from `VersionHistoryProvider` in the agent's

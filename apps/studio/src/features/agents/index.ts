@@ -15,6 +15,7 @@ export {
   chooseDefaultAgent,
   flattenStudioAgents,
   hasAgentAnalytics,
+  hasAgentEmbed,
   hasPromptVariables,
   hasSourcesTool,
   requireAgentType,

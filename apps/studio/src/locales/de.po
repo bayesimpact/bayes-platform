@@ -991,7 +991,9 @@ msgid "Disabled"
 msgstr "Deaktiviert"
 
 #. Drops the changes of a form that are not saved
+#. Drops the changes of a form that are not saved
 #: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
+#: src/features/agent-settings/components/EmbedSheet.tsx
 msgid "Discard"
 msgstr "Verwerfen"
 
@@ -1121,9 +1123,11 @@ msgid "Email already added"
 msgstr "E-Mail-Adresse bereits hinzugefügt"
 
 #. A session held in the widget embedded on a website
-#. The tab of how an agent is embedded outside the platform
-#: src/features/agent-settings/components/AgentSettingsForm.tsx
+#. Opens the sheet of how an agent is embedded outside the platform
+#. The title of the sheet of how an agent is embedded outside the platform
+#: src/features/agent-settings/components/EmbedSheet.tsx
 #: src/features/safety-review/session-labels.ts
+#: src/routes/-components/AgentPagesNav.tsx
 msgid "Embed"
 msgstr "Einbettung"
 
@@ -1484,6 +1488,10 @@ msgstr "Hoch"
 #: src/features/account/components/UserMenu.tsx
 msgid "Home"
 msgstr "Startseite"
+
+#: src/features/agent-settings/components/EmbedSheet.tsx
+msgid "How {agentName} is used outside the platform."
+msgstr "Wie {agentName} außerhalb der Plattform genutzt wird."
 
 #: src/features/agent-settings/components/EmbedModeSection.tsx
 msgid "How {agentName} reaches its users. The mode also says who checks the allowed sites."
@@ -3583,6 +3591,7 @@ msgid "Unknown Tag"
 msgstr "Unbekanntes Tag"
 
 #: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
+#: src/features/agent-settings/components/EmbedSheet.tsx
 #: src/features/agent-settings/components/SaveStatus.tsx
 msgid "Unsaved changes"
 msgstr "Nicht gespeicherte Änderungen"
@@ -3838,6 +3847,7 @@ msgid "You have no access to the Studio yet"
 msgstr "Sie haben noch keinen Zugriff auf das Studio"
 
 #: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
+#: src/features/agent-settings/components/EmbedSheet.tsx
 msgid "You have unsaved changes that will be lost. Do you want to discard them?"
 msgstr "Sie haben nicht gespeicherte Änderungen, die verloren gehen. Möchten Sie sie verwerfen?"
 

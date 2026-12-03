@@ -37,7 +37,7 @@ export type AgentSettingsPanelProviderProps = {
  * - the form of the draft saves by itself: before the panel closes, a page changes or the
  *   history of the versions opens, what waits for its pause is saved at once (`settle`);
  * - a change that cannot be saved (a value the rules refuse, a save the API refused) and a tab
- *   that waits for its Save button (the sub-agents, the embedding) ask whether to discard them.
+ *   that waits for its Save button (the sub-agents) ask whether to discard them.
  *   What such a tab holds lives here, so it follows the person from tab to tab and from one
  *   page of the agent to the next: it asks when the panel closes, or when they leave the agent;
  * - the browser asks before it reloads or closes the page on any of these.

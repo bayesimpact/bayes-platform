@@ -24,7 +24,6 @@ import { mcpServersFor, type SettingsTab, settingsTabsOf, shownTabOf } from "../
 import type { SubAgentCandidate } from "../sub-agents"
 import { AgentNameField } from "./AgentNameField"
 import { CategoriesSettingsFields } from "./CategoriesSettingsFields"
-import { EmbedSettings } from "./EmbedSettings"
 import { GeneralSettingsFields } from "./GeneralSettingsFields"
 import { McpServersSettings } from "./McpServersSettings"
 import { ModelSettingsFields } from "./ModelSettingsFields"
@@ -75,16 +74,12 @@ const TAB_LABELS = {
     message: "Conversation categories",
     comment: "The tab of the categories an agent sorts its conversations in",
   }),
-  embed: msg({
-    message: "Embed",
-    comment: "The tab of how an agent is embedded outside the platform",
-  }),
 } satisfies Record<SettingsTab, MessageDescriptor>
 
 /**
  * The agent's settings in the side panel, in tabs. Those a version holds are one form, saved to
- * the draft as the person edits. The others (the name, the MCP servers, the sub-agents, the
- * embedding) belong to the agent itself: each says that it applies at once. A person who may not
+ * the draft as the person edits. The others (the name, the MCP servers, the sub-agents)
+ * belong to the agent itself: each says that it applies at once. A person who may not
  * change the agent reads them all, with every field off.
  */
 export function AgentSettingsForm({
@@ -199,7 +194,6 @@ export function AgentSettingsForm({
         isDisabled={isDisabled}
       />
     ),
-    embed: () => <EmbedSettings agent={agent} agentName={agentName} isDisabled={isDisabled} />,
   } satisfies Record<SettingsTab, () => React.ReactNode>
   return (
     <SidePanel

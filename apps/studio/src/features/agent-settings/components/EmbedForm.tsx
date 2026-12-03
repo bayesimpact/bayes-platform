@@ -5,8 +5,13 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { appConfig } from "@/app/config"
 import { useUpdateEmbedConfig } from "../api/mutations"
-import { embedFormValuesOf, embedLinksOf, embedSaveOf, helpPageUrlOf } from "../embed-form"
-import { useLiveDraft } from "../hooks/use-live-draft"
+import {
+  type EmbedFormValues,
+  embedFormValuesOf,
+  embedLinksOf,
+  embedSaveOf,
+  helpPageUrlOf,
+} from "../embed-form"
 import { EmbedAppearanceSection } from "./EmbedAppearanceSection"
 import { EmbedModeSection } from "./EmbedModeSection"
 import { EmbedPublicPageSection } from "./EmbedPublicPageSection"
@@ -18,6 +23,10 @@ export type EmbedFormProps = {
   agent: AgentParamsDto
   agentName: string
   config: EmbedConfigOutputDto
+  /** What the person changed and did not save yet: `undefined` while nothing differs. */
+  draft: EmbedFormValues | undefined
+  /** Keeps a change, or forgets it with `undefined` once the form is back on what was saved. */
+  onDraftChange: (draft: EmbedFormValues | undefined) => void
   isDisabled: boolean
 }
 
@@ -27,16 +36,24 @@ export type EmbedFormProps = {
  * allowed to use it, then, for the widget, its public page and how it looks. Off, the tab
  * shows none of its settings: they are kept, and come back when it is turned on again. It is
  * not part of the draft: nothing is saved until the person saves, and a save applies at once.
- * The panel keeps what is not saved yet (`useLiveDraft`), so it outlives the tab.
+ * Its sheet keeps what is not saved yet (`draft`), and asks before it is lost.
  */
-export function EmbedForm({ agent, agentName, config, isDisabled }: EmbedFormProps) {
+export function EmbedForm({
+  agent,
+  agentName,
+  config,
+  draft,
+  onDraftChange,
+  isDisabled,
+}: EmbedFormProps) {
   const { t, i18n } = useLingui()
-  const {
-    value: values,
-    hasChanges,
-    setValue: setValues,
-    reset,
-  } = useLiveDraft("embed", embedFormValuesOf(config))
+  const saved = embedFormValuesOf(config)
+  const savedText = JSON.stringify(saved)
+  const values = draft ?? saved
+  const hasChanges = draft !== undefined && JSON.stringify(draft) !== savedText
+  const setValues = (next: EmbedFormValues) =>
+    onDraftChange(JSON.stringify(next) === savedText ? undefined : next)
+  const reset = () => onDraftChange(undefined)
   const update = useUpdateEmbedConfig(agent, reset)
   // The entries the last save was refused for, until the person edits the list.
   const [refusedSites, setRefusedSites] = useState<string[]>([])

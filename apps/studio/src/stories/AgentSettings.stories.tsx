@@ -10,7 +10,8 @@ import { studioMeta } from "./studio-meta"
 
 /**
  * The settings of an agent, in the panel beside its playground, in a project with every feature
- * the settings follow: each story opens one tab.
+ * the settings follow: each story opens one tab. How the agent is embedded opens in a sheet of
+ * its own, from the sidebar.
  */
 const meta = {
   title: "Studio/Agent settings",
@@ -32,6 +33,12 @@ const tab = (tabName: string): Story["play"] =>
     await userEvent.click(await canvas.findByRole("button", { name: "Settings" }))
     await userEvent.click(await canvas.findByRole("tab", { name: tabName }))
   }
+
+/** A story that opens the Embed sheet from the sidebar. The sheet shows over the page, out of
+ * the story's root. */
+const openEmbed: Story["play"] = async function openEmbed({ canvasElement }) {
+  await userEvent.click(await within(canvasElement).findByRole("button", { name: "Embed" }))
+}
 
 /** The agent's name, which applies at once, its instructions and its greeting. */
 export const General: Story = { play: tab("General") }
@@ -55,14 +62,14 @@ export const SubAgents: Story = { play: tab("Orchestration") }
 export const Categories: Story = { play: tab("Conversation categories") }
 
 /** How the agent is embedded outside the platform, with the widget, and what to copy to embed it. */
-export const Embed: Story = { play: tab("Embed") }
+export const Embed: Story = { play: openEmbed }
 
 /** The agent on its public API: the base URL to call, and the sites whose pages may call it. */
 export const EmbedApiMode: Story = {
   play: async function pickApiMode(context) {
-    const canvas = within(context.canvasElement)
-    await tab("Embed")?.(context)
-    await userEvent.click(await canvas.findByRole("radio", { name: /^API/ }))
+    await openEmbed?.(context)
+    const page = within(context.canvasElement.ownerDocument.body)
+    await userEvent.click(await page.findByRole("radio", { name: /^API/ }))
   },
 }
 
@@ -90,7 +97,7 @@ export const UnsavedChanges: Story = {
 
 /**
  * A link to the agent's editor in the Studio of apps/web, on its Embed section: the agent's
- * page opens with the settings on that tab.
+ * page opens with the Embed sheet over it.
  */
 export const OldEditorLink: Story = {
   parameters: studio({
@@ -129,12 +136,22 @@ export const PanelFailure: Story = {
   play: openPanel,
 }
 
-/** A tab whose own data could not load, the embedding of the agent: it says so, with a retry. */
+/** A tab whose own data could not load, the sub-agents of the agent: it says so, with a retry. */
 export const TabFailure: Story = {
+  parameters: studio({
+    world: buildAgentSettingsWorld,
+    url: (world) => agentUrlOf(world, "Helpful Assistant"),
+    handlers: () => [mockRoute(StudioAgentSettingsRoutes.getSubAgents, () => apiError(503))],
+  }),
+  play: tab("Orchestration"),
+}
+
+/** The Embed sheet when the agent's embedding could not load: it says so, with a retry. */
+export const EmbedFailure: Story = {
   parameters: studio({
     world: buildAgentSettingsWorld,
     url: (world) => agentUrlOf(world, "Helpful Assistant"),
     handlers: () => [mockRoute(StudioAgentSettingsRoutes.getEmbedConfig, () => apiError(503))],
   }),
-  play: tab("Embed"),
+  play: openEmbed,
 }
