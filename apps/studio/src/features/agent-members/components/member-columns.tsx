@@ -44,7 +44,7 @@ export function memberColumnsOf({
   translate: (descriptor: MessageDescriptor) => string
 }): ColumnDef<AgentMemberOutputDto, unknown>[] {
   // Safe: each helper call types its own value, and the list holds them as columns of any value.
-  const columns = [
+  const columns: ColumnDef<AgentMemberOutputDto, unknown>[] = [
     columnHelper.accessor(memberNameOf, {
       id: "member",
       header: translate(memberColumnLabels.member),
@@ -81,7 +81,7 @@ export function memberColumnsOf({
       header: translate(memberColumnLabels.joined),
       cell: (context) => <RelativeTime moment={context.getValue()} now={now} className="text-sm" />,
     }),
-  ] as ColumnDef<AgentMemberOutputDto, unknown>[]
+  ]
   if (!canSelect) return columns
   return [
     columnHelper.display({

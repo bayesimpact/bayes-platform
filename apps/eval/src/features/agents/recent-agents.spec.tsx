@@ -8,11 +8,30 @@ import {
   withRecentAgent,
 } from "./recent-agents"
 
+const firstAgentId = crypto.randomUUID()
+const secondAgentId = crypto.randomUUID()
+const thirdAgentId = crypto.randomUUID()
+const fourthAgentId = crypto.randomUUID()
+const fifthAgentId = crypto.randomUUID()
+const sixthAgentId = crypto.randomUUID()
+/** The one agent the app remembered before it remembered several. */
+const formerAgentId = crypto.randomUUID()
+const newerAgentId = crypto.randomUUID()
+
 describe("withRecentAgent", () => {
   it("puts the agent first, once, and keeps the five newest", () => {
-    expect(withRecentAgent(["a", "b", "c"], "b")).toEqual(["b", "a", "c"])
-    expect(withRecentAgent(["a", "b", "c", "d", "e"], "f")).toEqual(["f", "a", "b", "c", "d"])
-    expect(withRecentAgent([], "a")).toHaveLength(1)
+    expect(withRecentAgent([firstAgentId, secondAgentId, thirdAgentId], secondAgentId)).toEqual([
+      secondAgentId,
+      firstAgentId,
+      thirdAgentId,
+    ])
+    expect(
+      withRecentAgent(
+        [firstAgentId, secondAgentId, thirdAgentId, fourthAgentId, fifthAgentId],
+        sixthAgentId,
+      ),
+    ).toEqual([sixthAgentId, firstAgentId, secondAgentId, thirdAgentId, fourthAgentId])
+    expect(withRecentAgent([], firstAgentId)).toHaveLength(1)
     expect(RECENT_AGENTS_MAX).toBe(5)
   })
 })
@@ -22,17 +41,17 @@ describe("the agents remembered on the device", () => {
     forgetRecentAgents()
     expect(readLastAgentId()).toBeNull()
 
-    rememberLastAgent("first")
-    rememberLastAgent("second")
-    rememberLastAgent("first")
+    rememberLastAgent(firstAgentId)
+    rememberLastAgent(secondAgentId)
+    rememberLastAgent(firstAgentId)
 
-    expect(readRecentAgentIds()).toEqual(["first", "second"])
-    expect(readLastAgentId()).toBe("first")
+    expect(readRecentAgentIds()).toEqual([firstAgentId, secondAgentId])
+    expect(readLastAgentId()).toBe(firstAgentId)
   })
 
   it("are forgotten together", () => {
-    rememberLastAgent("first")
-    rememberLastAgent("second")
+    rememberLastAgent(firstAgentId)
+    rememberLastAgent(secondAgentId)
 
     forgetRecentAgents()
 
@@ -46,16 +65,16 @@ describe("the agents remembered on the device", () => {
     window.localStorage.setItem("eval.recentAgentIds", "not json")
     expect(readRecentAgentIds()).toEqual([])
 
-    window.localStorage.setItem("eval.recentAgentIds", '["kept", 3, null]')
-    expect(readRecentAgentIds()).toEqual(["kept"])
+    window.localStorage.setItem("eval.recentAgentIds", JSON.stringify([firstAgentId, 3, null]))
+    expect(readRecentAgentIds()).toEqual([firstAgentId])
   })
 
   it("start from the one agent the app remembered before it remembered several", () => {
-    window.localStorage.setItem("eval.lastAgentId", "former")
-    expect(readLastAgentId()).toBe("former")
+    window.localStorage.setItem("eval.lastAgentId", formerAgentId)
+    expect(readLastAgentId()).toBe(formerAgentId)
 
-    rememberLastAgent("newer")
-    expect(readRecentAgentIds()).toEqual(["newer", "former"])
+    rememberLastAgent(newerAgentId)
+    expect(readRecentAgentIds()).toEqual([newerAgentId, formerAgentId])
 
     forgetRecentAgents()
     expect(readRecentAgentIds()).toEqual([])

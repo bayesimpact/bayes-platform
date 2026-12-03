@@ -1,4 +1,4 @@
-import { StudioAgentSettingsRoutes } from "@bayes-platform/studio-contracts"
+import { StudioAgentSettingsRoutes, StudioAgentsRoutes } from "@bayes-platform/studio-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
@@ -13,6 +13,7 @@ import { worldHandlers } from "@/test/msw/handlers"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
+import { required } from "@/test/required"
 import { agentUrlOf, sessionUrlOf } from "@/test/studio-urls"
 
 /** Opens the settings panel from the button of the page, and returns it. */
@@ -133,6 +134,33 @@ describe("the settings of an agent, beside its playground", () => {
     ).toBeInTheDocument()
   })
 
+  it("start a draft the agent then holds, which its copy may start from", async () => {
+    const world = buildStudioWorld()
+    const agent = required(world.agents[0], "the agent")
+    agent.draftRevision = undefined
+    world.agentVersions[agent.id] = (world.agentVersions[agent.id] ?? []).filter(
+      (version) => !version.isDraft,
+    )
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+    const panel = await openSettings()
+
+    await userEvent.type(
+      await within(panel).findByRole("textbox", { name: "Instructions" }),
+      " Be brief.",
+    )
+    await waitFor(
+      () => expect(within(panel).getByRole("status")).toHaveTextContent("Draft saved"),
+      AFTER_AUTOSAVE,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "More" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Duplicate" }))
+
+    // The person's agents, read again, hold the draft just created.
+    const dialog = await screen.findByRole("dialog", { name: "Duplicate Agent" })
+    expect(within(dialog).getByRole("radio", { name: /^Draft \(version 3\)/ })).toBeChecked()
+  })
+
   it("edit the tools of a conversation agent in a tab of their own", async () => {
     const world = buildAgentSettingsWorld()
     server.use(...worldHandlers(world))
@@ -178,7 +206,7 @@ describe("the settings of an agent, beside its playground", () => {
     expect(within(panel).queryByRole("button", { name: "Retry" })).not.toBeInTheDocument()
   })
 
-  it("say why the API refuses a change, and try again on a new change", async () => {
+  it("say that the API refused a change, and try again on a new change", async () => {
     const world = buildStudioWorld()
     server.use(
       mockRoute(StudioAgentSettingsRoutes.updateDraft, () => apiError(500), { once: true }),
@@ -193,8 +221,11 @@ describe("the settings of an agent, beside its playground", () => {
       () => expect(within(panel).getByRole("status")).toHaveTextContent("Unsaved changes"),
       AFTER_AUTOSAVE,
     )
-    // Why the save failed, as the API says it, above the fields.
-    expect(within(panel).getByRole("alert")).toHaveTextContent("This change could not be saved")
+    // A toast says so, with no word of the API's own: the foot keeps the changes unsaved.
+    expect(
+      await screen.findByText("These changes could not be saved. Try again."),
+    ).toBeInTheDocument()
+    expect(within(panel).queryByRole("alert")).not.toBeInTheDocument()
     await userEvent.type(instructions, " Two.")
 
     await waitFor(
@@ -306,7 +337,7 @@ describe("the settings of an agent, beside its playground", () => {
     expect(within(panel).queryByRole("status")).not.toBeInTheDocument()
   })
 
-  it("say so when the settings cannot load", async () => {
+  it("say so when the agent has no settings yet", async () => {
     const world = buildSeveralProjectsWorld()
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world, "Writing Helper"))
@@ -314,9 +345,29 @@ describe("the settings of an agent, beside its playground", () => {
     const panel = await openSettings()
 
     // The world holds no version of this agent's settings.
+    expect(await within(panel).findByText("This agent has no settings yet.")).toBeInTheDocument()
+  })
+
+  it("say so when the settings cannot load, and load them again on a retry", async () => {
+    const world = buildStudioWorld()
+    let isApiDown = true
+    server.use(
+      mockRoute(StudioAgentsRoutes.getVersions, ({ params }) =>
+        isApiDown ? apiError(500) : (world.agentVersions[params.agentId] ?? []),
+      ),
+      ...worldHandlers(world),
+    )
+    renderApp(agentUrlOf(world))
+
+    const panel = await openSettings()
+
     expect(
       await within(panel).findByText("The settings of this agent could not load."),
     ).toBeInTheDocument()
+    isApiDown = false
+    await userEvent.click(within(panel).getByRole("button", { name: "Try again" }))
+    // The settings take the place of the failure, in a panel drawn again.
+    expect(await screen.findByRole("textbox", { name: "Instructions" })).toBeInTheDocument()
   })
 })
 

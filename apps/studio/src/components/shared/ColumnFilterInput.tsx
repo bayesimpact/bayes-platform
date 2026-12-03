@@ -15,13 +15,24 @@ export type ColumnFilterInputProps<TData> = {
 
 /**
  * The field under a column's header that keeps the rows whose value holds its text. The table
- * filters once the person pauses, so a page is not read again at every letter.
+ * filters once the person pauses, so a page is not read again at every letter. The text follows
+ * the filter the table holds when it changes from elsewhere, such as a step back in the browser,
+ * unless the person is typing.
  */
 export function ColumnFilterInput<TData>({ column, label }: ColumnFilterInputProps<TData>) {
   const { t } = useLingui()
   const filterValue = column.getFilterValue()
-  const [text, setText] = useState(typeof filterValue === "string" ? filterValue : "")
+  const filterText = typeof filterValue === "string" ? filterValue : ""
+  const [text, setText] = useState(filterText)
+  // The filter last seen, to tell a change of it from a render, and whether a pause runs.
+  const [seenFilterText, setSeenFilterText] = useState(filterText)
+  const [isWaiting, setIsWaiting] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  if (filterText !== seenFilterText) {
+    setSeenFilterText(filterText)
+    // The filter the person's own pause set differs from their text by its spaces alone.
+    if (!isWaiting && filterText !== text.trim()) setText(filterText)
+  }
 
   // The pause is a timer, which stops with the field.
   useEffect(
@@ -46,11 +57,12 @@ export function ColumnFilterInput<TData>({ column, label }: ColumnFilterInputPro
         onChange={(event) => {
           const next = event.target.value
           setText(next)
+          setIsWaiting(true)
           if (timer.current) clearTimeout(timer.current)
-          timer.current = setTimeout(
-            () => column.setFilterValue(next.trim() === "" ? undefined : next.trim()),
-            FILTER_DELAY_IN_MILLISECONDS,
-          )
+          timer.current = setTimeout(() => {
+            setIsWaiting(false)
+            column.setFilterValue(next.trim() === "" ? undefined : next.trim())
+          }, FILTER_DELAY_IN_MILLISECONDS)
         }}
       />
     </div>

@@ -65,7 +65,7 @@ export const anonymizedTestCaseTextOutputSchema = z.object({ text: z.string() })
 
 /** A test case to save: a record of an existing dataset, or of a new one created with it. */
 export const createTestCaseInputSchema = z.strictObject({
-  datasetId: z.string().nullable(),
+  datasetId: z.uuid().nullable(),
   newDatasetName: z.string().nullable(),
   input: z.string(),
   expectedOutput: z.string(),
@@ -77,6 +77,6 @@ export type CreateTestCaseInputDto = z.input<typeof createTestCaseInputSchema>
 
 /** Where a saved test case landed. */
 export const createdTestCaseOutputSchema = z.object({
-  datasetId: z.string(),
-  recordId: z.string(),
+  datasetId: z.uuid(),
+  recordId: z.uuid(),
 })

@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { act, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
+import { shownTextOf } from "@/test/shown-text"
 import previewAnnotations from "../../.storybook/preview"
 import * as conversationStories from "./Conversation.stories"
 import * as generalStories from "./Desk.stories"
@@ -28,6 +29,7 @@ const {
   NewReleaseOut,
   PageFailsAfterNewRelease,
   RecentAgents,
+  RecentAgentsInOneProject,
   SidebarClosed,
   TenProjects,
   ...generalPages
@@ -216,7 +218,9 @@ describe("the stories of the Desk", () => {
     // The projects of the organization of the agent on screen, which the row names first.
     expect(within(dialog).getByRole("button", { name: "Organization: Product" })).toBeVisible()
     expect(within(dialog).getAllByRole("tab")).toHaveLength(2)
-    expect(within(dialog).getByRole("tab", { name: "Support 2", selected: true })).toBeVisible()
+    expect(
+      within(dialog).getByRole("tab", { name: "Support 2 agents", selected: true }),
+    ).toBeVisible()
     expect(within(dialog).getByText("Current")).toBeInTheDocument()
   })
 
@@ -239,17 +243,29 @@ describe("the stories of the Desk", () => {
     ])
   })
 
+  it("RecentAgentsInOneProject heads the list with the agents opened last, with no tab", async () => {
+    await RecentAgentsInOneProject.load()
+    const { container } = render(<RecentAgentsInOneProject />)
+    await RecentAgentsInOneProject.play?.({ canvasElement: container })
+
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    expect(within(dialog).queryAllByRole("tab")).toEqual([])
+    const recent = within(dialog).getByRole("group", { name: "Recent" })
+    expect(recent).toBeVisible()
+    expect(
+      within(recent)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Helpful AssistantCurrent", "Writing Helper", "Welcome Assistant"])
+  })
+
   it("TenProjects opens the command center with a tab per project, and its number of agents", async () => {
     await TenProjects.load()
     const { container } = render(<TenProjects />)
     await TenProjects.play?.({ canvasElement: container })
 
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
-    expect(
-      within(dialog)
-        .getAllByRole("tab")
-        .map((tab) => tab.textContent),
-    ).toEqual([
+    expect(within(dialog).getAllByRole("tab").map(shownTextOf)).toEqual([
       "Billing2",
       "Events1",
       "Feedback2",

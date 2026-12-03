@@ -705,6 +705,32 @@ export function buildManyAgentsWorld(): StudioWorld {
 }
 
 /**
+ * The owner of one project with more agents than the device remembers: the command center has
+ * no tab, and heads its list with the agents opened last.
+ */
+export function buildOneProjectManyAgentsWorld(): StudioWorld {
+  const organization = buildMyOrganization({ name: "Product" })
+  return buildProjectsWorld(
+    [organization],
+    [
+      [
+        organization,
+        "Pricing",
+        [
+          "Helpful Assistant",
+          "Plan Advisor",
+          "Quote Reader",
+          "Feature Guide",
+          "Release Notes Writer",
+          "Invoice Reader",
+          "Billing Assistant",
+        ],
+      ],
+    ],
+  )
+}
+
+/**
  * The owner of ten projects of one organization, one of them with no agent yet: the case the
  * tabs of the command center must hold, one tab per project.
  */

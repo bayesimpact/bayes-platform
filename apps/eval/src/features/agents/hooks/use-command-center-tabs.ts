@@ -43,8 +43,8 @@ export function useCommandCenterTabs({
   const [pickedOrganizationId, setPickedOrganizationId] = useState<string | undefined>(undefined)
   const [highlighted, setHighlighted] = useState("")
   const organizations = organizationsOf(groups.map((group) => group.project))
-  const shownOrganizationId =
-    pickedOrganizationId ?? openedProjectOf(groups, currentAgentId)?.organization.id
+  const openedProject = openedProjectOf(groups, currentAgentId)
+  const shownOrganizationId = pickedOrganizationId ?? openedProject?.organization.id
   const organizationGroups =
     organizations.length > 1
       ? groups.filter((group) => group.project.organization.id === shownOrganizationId)
@@ -75,6 +75,11 @@ export function useCommandCenterTabs({
     tabs,
     shownTab:
       pickedTab ?? openedTabOf(groups, campaignAgents, { agentId: currentAgentId, hasRecentTab }),
+    /**
+     * The project the command center opened on, the one of the agent on screen else the first:
+     * what a search lists first from a tab that is no project.
+     */
+    openedProjectId: openedProject?.id,
     showTab: (tab: string) => {
       setPickedTab(tab)
       // No line: the list takes the first of the lines the tab brings.

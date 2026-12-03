@@ -1,5 +1,9 @@
 import { z } from "zod"
-import { agentMemoryModeSchema, documentsRagModeSchema } from "../agent-settings/agent-settings.dto"
+import {
+  agentMemoryModeSchema,
+  agentNameSchema,
+  documentsRagModeSchema,
+} from "../agent-settings/agent-settings.dto"
 
 /** The permission, held on an agent, that lets its managers change it and its settings. */
 export { AGENT_CREATE_PERMISSION, AGENT_UPDATE_PERMISSION } from "@bayes-platform/permissions"
@@ -43,9 +47,6 @@ export const projectAgentOutputSchema = z.object({
 })
 
 export type ProjectAgentOutputDto = z.output<typeof projectAgentOutputSchema>
-
-/** The shortest name an agent can have. */
-const agentNameSchema = z.string().trim().min(3)
 
 /**
  * What a new agent starts as. "form" is not a type of agent: it is a conversation agent with its
@@ -108,16 +109,16 @@ export const agentVersionOutputSchema = z.object({
   priorityCallsEnabled: z.boolean(),
   embeddingModel: z.string(),
   documentsRagMode: documentsRagModeSchema,
-  documentTagIds: z.array(z.string()),
-  resourceLibraryIds: z.array(z.string()),
+  documentTagIds: z.array(z.uuid()),
+  resourceLibraryIds: z.array(z.uuid()),
   fillFormEnabled: z.boolean(),
   /** The form of the fillForm tool, or an extraction agent's output: read as it is stored. */
   outputJsonSchema: z.record(z.string(), z.unknown()).optional(),
-  projectAgentSessionCategoryIds: z.array(z.string()),
+  projectAgentSessionCategoryIds: z.array(z.uuid()),
   /** The categories a conversation of the agent already holds: they cannot be taken away. */
-  usedProjectAgentSessionCategoryIds: z.array(z.string()),
+  usedProjectAgentSessionCategoryIds: z.array(z.uuid()),
   /** The MCP servers of the project, each on or off for the agent. */
-  mcpServers: z.array(z.object({ id: z.string(), name: z.string(), enabled: z.boolean() })),
+  mcpServers: z.array(z.object({ id: z.uuid(), name: z.string(), enabled: z.boolean() })),
   followUpSuggestionsEnabled: z.boolean(),
   followUpSuggestionsInstructions: z.string().nullable(),
   followUpSuggestionsMax: z.number(),

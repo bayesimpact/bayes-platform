@@ -1,6 +1,7 @@
 import { getResponse, type RequestHandler } from "msw"
 import { forgetRecentAgents, rememberLastAgent } from "@/features/agents"
 import { appUpdate } from "@/lib/app-update"
+import { agentOf } from "../desk-urls"
 import { buildDeskWorld, type DeskWorld } from "../factories/desk-world.factory"
 import { installStableIds } from "../stable-ids"
 import { deskHandlers } from "./handlers"
@@ -61,10 +62,8 @@ export function serveStoryWorld(parameters: DeskStoryParameters = {}): string {
   appUpdate.reset()
   installStableIds()
   const world = (parameters.world ?? buildDeskWorld)()
-  for (const name of parameters.recentAgents ?? []) {
-    const agent = world.agents.find((candidate) => candidate.name === name)
-    if (agent) rememberLastAgent(agent.id)
-  }
+  // A name the world does not hold throws: the story would show fewer agents than it says.
+  for (const name of parameters.recentAgents ?? []) rememberLastAgent(agentOf(world, name).id)
   storyHandlers = [...(parameters.handlers?.(world) ?? []), ...deskHandlers(world)]
   return parameters.url?.(world) ?? "/app/"
 }

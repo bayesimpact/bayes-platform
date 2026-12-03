@@ -23,6 +23,7 @@ const {
   SidebarPeek,
   NewReleaseOut,
   PageFailsAfterNewRelease,
+  VersionHistoryFailure,
   ...pageStories
 } = composeStories(generalStories)
 
@@ -53,11 +54,21 @@ const PAGES = {
       return within(dialog).findByRole("option", { name: /Writing Helper.*Current/ })
     },
   },
+  RecentAgentsOfOneWorkspace: {
+    Story: pageStories.RecentAgentsOfOneWorkspace,
+    loaded: async () => {
+      const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+      // No tab: the agents opened last head the list, under their heading.
+      const recent = await within(dialog).findByRole("group", { name: "Recent" })
+      expect(within(dialog).queryByRole("tab")).toBeNull()
+      return within(recent).findByRole("option", { name: /Helpful Assistant.*Current/ })
+    },
+  },
   TenProjects: {
     Story: pageStories.TenProjects,
     loaded: async () =>
       within(await screen.findByRole("dialog", { name: "Switch agent" })).findByRole("tab", {
-        name: "Research 0",
+        name: "Research 0 agents",
       }),
   },
   AgentAmongSeveral: {
@@ -178,6 +189,16 @@ describe("the stories of the app", () => {
 
     expect(screen.getByRole("button", { name: "Reload" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument()
+  })
+
+  it("VersionHistoryFailure says the history could not load, with a retry", async () => {
+    await VersionHistoryFailure.load()
+    const { container } = render(<VersionHistoryFailure />)
+    await screen.findByRole("heading", { name: "New conversation with Helpful Assistant" })
+    await act(() => VersionHistoryFailure.play?.({ canvasElement: container }))
+
+    expect(await screen.findByText("Failed to load version history")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument()
   })
 
   it("SidebarPeek shows the hidden sidebar while the pointer rests on its button", async () => {

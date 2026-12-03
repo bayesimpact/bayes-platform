@@ -87,6 +87,25 @@ describe("an extraction of a CSV file", () => {
     expect(await screen.findByText("Rows 1–6 of 6")).toBeInTheDocument()
   })
 
+  it("shows the filter of the URL in its field, after a step back in the browser too", async () => {
+    const world = serveExtractionWorld()
+    const { router } = renderApp(`${extractionUrlsOf(world).csvRunUrl("articles.csv")}?page=1`)
+    expect(await screen.findByText("Rows 21–24 of 24")).toBeInTheDocument()
+    const titleFilter = screen.getByRole("searchbox", { name: "Filter title" })
+
+    await userEvent.type(titleFilter, "DARK")
+    expect(await screen.findByText("Rows 1–6 of 6")).toBeInTheDocument()
+
+    // Back to the page with no filter: the field empties with it.
+    act(() => router.history.back())
+    expect(await screen.findByText("Rows 21–24 of 24")).toBeInTheDocument()
+    expect(screen.getByRole("searchbox", { name: "Filter title" })).toHaveValue("")
+    // And forward again, to the filter.
+    act(() => router.history.forward())
+    expect(await screen.findByText("Rows 1–6 of 6")).toBeInTheDocument()
+    expect(screen.getByRole("searchbox", { name: "Filter title" })).toHaveValue("DARK")
+  })
+
   it("opens its first page when the page in the URL is not one", async () => {
     const world = serveExtractionWorld()
     const { router } = renderApp(`${extractionUrlsOf(world).csvRunUrl("articles.csv")}?page=-2`)

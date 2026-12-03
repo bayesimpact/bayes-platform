@@ -9,6 +9,7 @@ import {
   buildReadOnlyAgentWorld,
   buildSeveralAgentsWorld,
   buildSeveralProjectsWorld,
+  buildSixAgentsWorld,
   buildTenProjectsWorld,
 } from "@/test/factories/desk-world.factory"
 import { termsHandlers } from "@/test/msw/handlers"
@@ -85,6 +86,24 @@ export const RecentAgents: Story = {
     world: buildSeveralProjectsWorld,
     url: (world) => agentUrlOf(world, "Helpful Assistant"),
     recentAgents: ["Help Center Guide", "Document Reader", "Pricing Assistant"],
+  }),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      await within(canvasElement).findByRole("button", { name: /Switch agent/ }),
+    )
+  },
+}
+
+/**
+ * A person with one project and more agents than the device remembers, who opened several: the
+ * command center shows no tab, and its list starts with the agents opened last, under the heading
+ * Recent, then every agent by type.
+ */
+export const RecentAgentsInOneProject: Story = {
+  parameters: desk({
+    world: buildSixAgentsWorld,
+    url: (world) => agentUrlOf(world, "Helpful Assistant"),
+    recentAgents: ["Welcome Assistant", "Writing Helper"],
   }),
   play: async ({ canvasElement }) => {
     await userEvent.click(

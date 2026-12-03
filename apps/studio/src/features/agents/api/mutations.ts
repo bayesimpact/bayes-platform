@@ -54,3 +54,14 @@ export function useDeleteAgent(agent: AgentParamsDto) {
     onSettled: () => refreshStudioWorkspace(queryClient),
   })
 }
+
+/**
+ * Removes the queries of a deleted agent, or a step back in the browser would show it again: its
+ * id, a UUID, is in each of their keys, whichever feature owns them. Call it once its pages are
+ * left, since a page still open would read them again.
+ */
+export function useForgetAgentQueries(agent: AgentParamsDto) {
+  const queryClient = useQueryClient()
+  return () =>
+    queryClient.removeQueries({ predicate: (query) => query.queryKey.includes(agent.agentId) })
+}

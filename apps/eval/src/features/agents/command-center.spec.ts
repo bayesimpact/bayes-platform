@@ -4,7 +4,7 @@ import {
   CAMPAIGNS_TAB,
   commandSectionsOf,
   hasCommandTabs,
-  matchesEveryWord,
+  matchScoreOf,
   openedProjectOf,
   openedTabOf,
   organizationsOf,
@@ -62,10 +62,10 @@ const campaignAgent: CampaignAgent = {
   },
 }
 
-describe("matchesEveryWord", () => {
-  it("finds the names that hold every word of the search, in any order", () => {
-    expect(matchesEveryWord(["Invoice Reader", "Billing"], "billing reader")).toBe(1)
-    expect(matchesEveryWord(["Invoice Reader", "Billing"], "billing writer")).toBe(0)
+describe("matchScoreOf", () => {
+  it("scores 1 the names that hold every word of the search, in any order, and 0 the others", () => {
+    expect(matchScoreOf(["Invoice Reader", "Billing"], "billing reader")).toBe(1)
+    expect(matchScoreOf(["Invoice Reader", "Billing"], "billing writer")).toBe(0)
   })
 })
 

@@ -1,5 +1,5 @@
 import { Tabs, TabsList, TabsTrigger } from "@bayes-platform/app-ui/components/tabs"
-import { useLingui } from "@lingui/react/macro"
+import { Plural, useLingui } from "@lingui/react/macro"
 import type { ReactNode } from "react"
 import { ROW_END, ROW_START } from "../command-center"
 import type { CommandCenterTab } from "../hooks/use-command-center-tabs"
@@ -47,7 +47,8 @@ export function CommandCenterProjectTabs({
   start,
   end,
 }: CommandCenterProjectTabsProps) {
-  const { t } = useLingui()
+  const { t, i18n } = useLingui()
+  const numberFormat = new Intl.NumberFormat(i18n.locale)
   return (
     <div className="flex shrink-0 items-start gap-2 border-b px-3 py-1">
       {start ? (
@@ -66,24 +67,40 @@ export function CommandCenterProjectTabs({
           <TabsList
             variant="line"
             className="justify-start gap-x-1 gap-y-2 group-data-horizontal/tabs:h-auto sm:w-full sm:flex-wrap"
-            aria-label={t`Workspaces`}
+            aria-label={t({
+              message: "Workspaces",
+              comment: "The tabs of the list that switches agent, one per workspace",
+            })}
             // The list around the tabs would take Enter for its own line, and open an agent.
             // Escape still closes the dialog.
             onKeyDown={(event) => {
               if (KEYS_OF_A_TAB.includes(event.key)) event.stopPropagation()
             }}
           >
-            {tabs.map((tab) => (
-              // A height of its own: the tab's own follows its list, which holds several lines here.
-              <TabsTrigger key={tab.id} value={tab.id} className="h-7 flex-none gap-1.5 px-2">
-                {tab.name}
-                {tab.agentCount === undefined ? null : (
-                  <span className="text-xs text-muted-foreground tabular-nums">
-                    {tab.agentCount}
-                  </span>
-                )}
-              </TabsTrigger>
-            ))}
+            {tabs.map((tab) => {
+              const agentCount = tab.agentCount
+              return (
+                // A height of its own: the tab's own follows its list, which holds several lines here.
+                <TabsTrigger key={tab.id} value={tab.id} className="h-7 flex-none gap-1.5 px-2">
+                  {tab.name}
+                  {agentCount === undefined ? null : (
+                    <>
+                      <span aria-hidden className="text-xs text-muted-foreground tabular-nums">
+                        {numberFormat.format(agentCount)}
+                      </span>
+                      <span className="sr-only">
+                        <Plural
+                          value={agentCount}
+                          one="# agent"
+                          other="# agents"
+                          comment="How many agents a workspace holds, on its tab in the list that switches agent"
+                        />
+                      </span>
+                    </>
+                  )}
+                </TabsTrigger>
+              )
+            })}
           </TabsList>
         )}
       </Tabs>

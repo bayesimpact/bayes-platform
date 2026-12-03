@@ -61,6 +61,15 @@ export function SaveAsTestCaseDialog({
     judged.target.kind === "new"
       ? judged.target.name
       : existingDatasetNameOf(judged.target.datasetId, datasets)
+  /** The dataset as the review names it: one the save creates says so. */
+  const reviewedDatasetNameOf = (judged: TestCaseJudgement) => {
+    if (judged.target.kind !== "new") return datasetNameOf(judged)
+    const datasetName = judged.target.name
+    return t({
+      message: `${datasetName} (new)`,
+      comment: "A dataset that saving the test case creates, named before it exists",
+    })
+  }
   const isReviewing = !isJudging && judgement !== null && draft.data !== undefined
 
   return (
@@ -115,11 +124,7 @@ export function SaveAsTestCaseDialog({
               project={project}
               agentMessageId={source.agentMessageId}
               judgement={judgement}
-              datasetName={
-                judgement.target.kind === "new"
-                  ? t`${judgement.target.name} (new)`
-                  : datasetNameOf(judgement)
-              }
+              datasetName={reviewedDatasetNameOf(judgement)}
               inputDraft={draft.data.inputDraft}
               expectedOutput={draft.data.expectedOutput}
               isSaving={save.isPending}

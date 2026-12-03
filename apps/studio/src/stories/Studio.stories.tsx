@@ -1,4 +1,8 @@
-import { StudioAgentSessionsRoutes, StudioProjectsRoutes } from "@bayes-platform/studio-contracts"
+import {
+  StudioAgentSessionsRoutes,
+  StudioAgentsRoutes,
+  StudioProjectsRoutes,
+} from "@bayes-platform/studio-contracts"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { delay } from "msw"
 import { userEvent, within } from "storybook/test"
@@ -13,6 +17,7 @@ import {
   buildNoAgentWorld,
   buildNoSessionWorld,
   buildNoStudioAccessWorld,
+  buildOneProjectManyAgentsWorld,
   buildPendingInvitationsWorld,
   buildPromptVariablesWorld,
   buildSeveralProjectsWorld,
@@ -99,6 +104,18 @@ export const RecentAgents: Story = {
 }
 
 /**
+ * The owner of one project with more agents than the device remembers, who opened several
+ * before: the command center has no tab, and heads its list with them, under Recent.
+ */
+export const RecentAgentsOfOneWorkspace: Story = {
+  parameters: studio({
+    world: buildOneProjectManyAgentsWorld,
+    url: (world) => `${agentUrlOf(world, "Helpful Assistant")}?switchAgent=true`,
+    recentAgents: ["Invoice Reader", "Plan Advisor", "Helpful Assistant"],
+  }),
+}
+
+/**
  * One agent of the owner of several projects: the button at the top of the sidebar opens the
  * command center.
  */
@@ -157,6 +174,20 @@ export const VersionHistory: Story = {
       name: "Answered with version 2",
     })
     if (mark) await userEvent.click(mark)
+  },
+}
+
+/**
+ * The history of the versions when they could not load, opened from the version in production
+ * in the sidebar: it says so, with a retry.
+ */
+export const VersionHistoryFailure: Story = {
+  parameters: studio({
+    handlers: () => [mockRoute(StudioAgentsRoutes.getVersions, () => apiError(503))],
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: /^In production/ }))
   },
 }
 

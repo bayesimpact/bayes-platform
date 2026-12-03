@@ -7,8 +7,8 @@ import { z } from "zod"
 export const messageFeedbackOutputSchema = z.object({
   id: z.uuid(),
   /** Who left the feedback. */
-  userId: z.string(),
-  agentSessionId: z.string(),
+  userId: z.uuid(),
+  agentSessionId: z.uuid(),
   agentMessageId: z.uuid(),
   /** The reply the feedback is about. */
   agentMessageContent: z.string(),

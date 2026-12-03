@@ -1,6 +1,6 @@
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
-import { requireAgentType } from "@/features/agents"
+import { requireAgentType, useCurrentAgent } from "@/features/agents"
 import {
   CsvRunSkeleton,
   CsvRunView,
@@ -27,7 +27,8 @@ export const Route = createFileRoute(
 })
 
 function CsvRunRoute() {
-  const { agent: studioAgent, historyAgent } = Route.useRouteContext()
+  const { agent: foundAgent, historyAgent } = Route.useRouteContext()
+  const studioAgent = useCurrentAgent(foundAgent)
   const { csvRunId, ...agent } = Route.useParams()
   const search = Route.useSearch()
   const navigate = Route.useNavigate()

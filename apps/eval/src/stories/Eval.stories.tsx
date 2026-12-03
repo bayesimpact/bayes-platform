@@ -10,6 +10,7 @@ import {
   buildManyAgentsWorld,
   buildNoAgentWorld,
   buildNoEvaluationAccessWorld,
+  buildOneProjectManyAgentsWorld,
   buildPendingInvitationsWorld,
   buildSeveralProjectsWorld,
   buildTenProjectsWorld,
@@ -101,6 +102,18 @@ export const RecentAgents: Story = {
     world: buildManyAgentsWorld,
     url: (world) => `${agentUrlOf(world, "Writing Helper")}?switchAgent=true`,
     recentAgents: ["Quote Reader", "Support Assistant", "Billing Assistant", "Helpful Assistant"],
+  }),
+}
+
+/**
+ * An evaluator of one project with six agents, who opened several before: the command center has
+ * no tab, and Recent heads its list, the agent on screen first, above the agents of the project.
+ */
+export const RecentAgentsOfOneProject: Story = {
+  parameters: evaluation({
+    world: buildOneProjectManyAgentsWorld,
+    url: (world) => `${agentUrlOf(world, "Helpful Assistant")}?switchAgent=true`,
+    recentAgents: ["Feature Guide", "Plan Advisor"],
   }),
 }
 

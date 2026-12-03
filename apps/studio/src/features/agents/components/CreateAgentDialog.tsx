@@ -9,6 +9,7 @@ import {
 import { Field, FieldError, FieldLabel } from "@bayes-platform/app-ui/components/field"
 import { Input } from "@bayes-platform/app-ui/components/input"
 import {
+  AGENT_NAME_MIN_LENGTH,
   type AgentCreationTypeDto,
   agentCreationTypeSchema,
   createAgentInputSchema,
@@ -39,6 +40,9 @@ const TYPE_LABELS = {
   form: msg({ message: "Form", comment: "A type of agent to create" }),
 } satisfies Record<AgentCreationTypeDto, MessageDescriptor>
 
+/** The type the dialog opens on. */
+const DEFAULT_AGENT_TYPE: AgentCreationTypeDto = "conversation"
+
 /**
  * Creates an agent in a project, as the Studio of apps/web does: what it starts as, then its
  * name. The API sets everything else from the type, and the agent's settings start as a draft:
@@ -46,13 +50,14 @@ const TYPE_LABELS = {
  */
 export function CreateAgentDialog({ project, isOpen, onOpenChange }: CreateAgentDialogProps) {
   const { t, i18n } = useLingui()
+  const minLength = new Intl.NumberFormat(i18n.locale).format(AGENT_NAME_MIN_LENGTH)
   const id = useId()
   const navigate = useNavigate()
   const projectParams = { organizationId: project.organization.id, projectId: project.id }
   const create = useCreateAgent(projectParams)
   const form = useForm({
     resolver: zodResolver(createAgentInputSchema),
-    defaultValues: { name: "", type: "conversation" as AgentCreationTypeDto },
+    defaultValues: { name: "", type: DEFAULT_AGENT_TYPE },
   })
 
   const handleOpenChange = (isNowOpen: boolean) => {
@@ -134,7 +139,7 @@ export function CreateAgentDialog({ project, isOpen, onOpenChange }: CreateAgent
                 />
                 {fieldState.invalid ? (
                   <FieldError>
-                    <Trans>Name must be at least 3 characters</Trans>
+                    <Trans>Name must be at least {minLength} characters</Trans>
                   </FieldError>
                 ) : null}
               </Field>

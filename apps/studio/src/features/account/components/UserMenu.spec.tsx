@@ -49,7 +49,7 @@ describe("UserMenu", () => {
     // The languages are in a sub-menu of the person's menu.
     await userEvent.click(
       await screen.findByRole("menuitem", {
-        name: /^(Language|Langue|Sprache|Lingua|Idioma|Język)/,
+        name: /^Language/,
       }),
     )
     await userEvent.click(await screen.findByRole("menuitemradio", { name: "Français" }))

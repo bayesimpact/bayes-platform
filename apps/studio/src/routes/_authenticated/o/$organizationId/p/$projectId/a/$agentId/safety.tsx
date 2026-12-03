@@ -2,7 +2,8 @@ import { createFileRoute, notFound } from "@tanstack/react-router"
 import { PageSkeleton } from "@/components/shared/PageSkeleton"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { loadMe } from "@/features/account"
-import { useSessionCategories } from "@/features/agent-settings"
+import { loadSessionCategories, useSessionCategories } from "@/features/agent-settings"
+import { useCurrentAgent } from "@/features/agents"
 import { SafetyReviewPage, safetyReviewSearchSchema } from "@/features/safety-review"
 
 /**
@@ -15,7 +16,11 @@ export const Route = createFileRoute(
 )({
   validateSearch: safetyReviewSearchSchema,
   loader: async ({ context }) => {
-    const { user } = await loadMe(context.queryClient)
+    const [{ user }] = await Promise.all([
+      loadMe(context.queryClient),
+      // The categories a session is looked for among: their failure is the page's, with a retry.
+      loadSessionCategories(context.queryClient, context.historyAgent),
+    ])
     if (!user.conversationReviewAgentIds.includes(context.agent.id)) throw notFound()
   },
   pendingComponent: PageSkeleton,
@@ -24,7 +29,8 @@ export const Route = createFileRoute(
 })
 
 function SafetyReviewRoute() {
-  const { agent, historyAgent } = Route.useRouteContext()
+  const { agent: foundAgent, historyAgent } = Route.useRouteContext()
+  const agent = useCurrentAgent(foundAgent)
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
   const categories = useSessionCategories(historyAgent)

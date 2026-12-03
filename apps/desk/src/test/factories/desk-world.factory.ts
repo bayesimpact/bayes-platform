@@ -367,6 +367,22 @@ export function buildSeveralAgentsWorld(): DeskWorld {
 }
 
 /**
+ * The several agents of one project, and three more conversation agents: more agents than the
+ * device remembers, so the command center heads its list with the ones opened last.
+ */
+export function buildSixAgentsWorld(): DeskWorld {
+  const world = buildSeveralAgentsWorld()
+  const [project] = world.projects
+  if (!project) throw new Error("The world has no project")
+  world.agents.push(
+    ...["Plan Advisor", "Feature Guide", "Welcome Assistant"].map((name) =>
+      buildProjectAgent(project, { name }),
+    ),
+  )
+  return world
+}
+
+/**
  * The several agents of one project, where the person may only read "Writing Helper", as a project
  * evaluator with no role on it does: the API lists it, with no key to open a session.
  */

@@ -9,6 +9,7 @@ import {
 import { Skeleton } from "@bayes-platform/app-ui/components/skeleton"
 import {
   type AgentParamsDto,
+  type SessionCategoryOutputDto,
   UNCATEGORIZED_REVIEW_CATEGORY,
 } from "@bayes-platform/studio-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
@@ -21,7 +22,7 @@ import { ReviewSessionsTable } from "./ReviewSessionsTable"
 export type ReviewSessionsByCategoryProps = {
   agent: AgentParamsDto
   /** The categories of the agent's project. */
-  categories: { id: string; name: string }[]
+  categories: SessionCategoryOutputDto[]
   /** The category whose sessions are listed, or `undefined` before a choice. */
   categoryId: string | undefined
   /** The page of its sessions, from 1. */

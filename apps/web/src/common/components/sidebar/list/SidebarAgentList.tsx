@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next"
 import { useParams } from "react-router-dom"
 import type { BaseAgentSessionCreatorProps } from "@/common/features/agents/agent-sessions/shared/base-agent-session/components/BaseAgentSessionCreator"
 import type { Agent } from "@/common/features/agents/agents.models"
-import { selectAgentsData } from "@/common/features/agents/agents.selectors"
+import { selectAgentsData, selectCurrentAgentId } from "@/common/features/agents/agents.selectors"
 import { getAgentIcon } from "@/common/features/agents/components/AgentIcon"
 import type { Project } from "@/common/features/projects/projects.models"
 import { useRoutesBuilder } from "@/common/routes/build-routes/context"
@@ -74,6 +74,7 @@ function WithData({
 }) {
   const { t } = useTranslation()
   const { agentId: urlagentId } = useParams()
+  const currentAgentId = useAppSelector(selectCurrentAgentId)
 
   const { build } = useRoutesBuilder()
   return (
@@ -99,7 +100,7 @@ function WithData({
             >
               {agent.type === "extraction" ? (
                 // An extraction agent lists no session here: its link alone, when it is open.
-                urlagentId === agent.id &&
+                currentAgentId === agent.id &&
                 AgentLink && (
                   <SidebarMenuSub>
                     <AgentLink

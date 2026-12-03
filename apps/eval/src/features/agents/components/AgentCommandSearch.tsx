@@ -9,28 +9,13 @@ import type { AgentTypeDto } from "@bayes-platform/eval-contracts"
 import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
-import { type KeyboardEvent, useRef, useState } from "react"
+import { useRef } from "react"
 import { AgentTypeIcon } from "@/components/shared/AgentTypeIcon"
 import { CommandSearchInput } from "@/components/shared/CommandSearchInput"
 import type { CampaignAgent } from "../campaign-agents"
-import {
-  CAMPAIGNS_TAB,
-  COMMAND_GROUP_CLASSES,
-  commandSectionsOf,
-  matchesEveryWord,
-  RECENT_TAB,
-  recentAgentsOf,
-  sectionsFromProject,
-} from "../command-center"
-import { focusRowEnd, isRowEnd, keyStopOf } from "../command-center-row"
-import {
-  type EvaluationAgent,
-  type EvaluationProjectAgents,
-  flattenEvaluationAgents,
-} from "../evaluation-agents"
-import type { EvaluationProject } from "../evaluation-projects"
-import { useCommandCenterTabs } from "../hooks/use-command-center-tabs"
-import { RECENT_AGENTS_MAX, readRecentAgentIds } from "../recent-agents"
+import { COMMAND_GROUP_CLASSES, keywordsOf, matchScoreOf } from "../command-center"
+import type { EvaluationAgent, EvaluationProjectAgents } from "../evaluation-agents"
+import { useCommandCenterList } from "../hooks/use-command-center-list"
 import { CommandCenterItem } from "./CommandCenterItem"
 import { CommandCenterKeys } from "./CommandCenterKeys"
 import { CommandCenterOrganizationMenu } from "./CommandCenterOrganizationMenu"
@@ -63,7 +48,7 @@ export type AgentCommandSearchProps = {
  * the row of the tabs starts with the choice of the one whose projects they are, while a search,
  * the recent agents and the campaigns span them all. A person with one project and no such
  * campaign gets no tab: the agents opened last head the list, once there are more agents than
- * these few.
+ * these few. `useCommandCenterList` decides what the list holds.
  */
 export function AgentCommandSearch({
   groups,
@@ -73,53 +58,12 @@ export function AgentCommandSearch({
   onSelectCampaignAgent,
 }: AgentCommandSearchProps) {
   const { t, i18n } = useLingui()
-  const [search, setSearch] = useState("")
   const searchRef = useRef<HTMLInputElement>(null)
-  // Read once as the dialog opens: the agent it opens next joins them for the next time.
-  const [recentAgentIds] = useState(readRecentAgentIds)
-  const agents = flattenEvaluationAgents(groups)
-  const recentAgents = recentAgentsOf(recentAgentIds, agents, currentAgentId)
-  const { tabs, shownTab, organizations, shownOrganizationId, ...pick } = useCommandCenterTabs({
-    groups,
-    campaignAgents,
-    recentAgents,
-    currentAgentId,
-  })
-  const hasTabs = tabs.length > 0
-  const hasSeveralOrganizations = organizations.length > 1
-  const isSearching = search.trim() !== ""
-  const isByTab = hasTabs && !isSearching
-  const isShowingRecent = isByTab && shownTab === RECENT_TAB
-  /** A project as the list names it: with its organization when the person has several. */
-  const placeOf = (project: EvaluationProject) => {
-    const projectName = project.name
-    const organizationName = project.organization.name
-    return hasSeveralOrganizations
-      ? t({
-          message: `${projectName} · ${organizationName}`,
-          comment:
-            "A project and its organization, above its agents in the list that switches agent",
-        })
-      : projectName
-  }
-  const sections = commandSectionsOf(groups)
-  const shownSections = isByTab
-    ? sections.filter((section) => section.project.id === shownTab)
-    : sectionsFromProject(sections, shownTab)
-  // With no tab, the agents opened last head the list: with a handful of agents, they would
-  // only repeat it.
-  const hasRecentGroup =
-    isShowingRecent ||
-    (!hasTabs && !isSearching && recentAgents.length > 1 && agents.length > RECENT_AGENTS_MAX)
-  // The agents of the campaigns have their tab; a search and a list with no tab hold them too.
+  const list = useCommandCenterList({ groups, campaignAgents, currentAgentId, searchRef })
   const campaignGroup =
-    campaignAgents.length > 0 && (!isByTab || shownTab === CAMPAIGNS_TAB) ? (
-      <CommandGroup
-        // Its tab names it; a search and a list with no tab have its heading.
-        heading={isByTab ? undefined : pick.campaignsName}
-        className={COMMAND_GROUP_CLASSES}
-      >
-        {campaignAgents.map((agent) => (
+    list.campaignAgents.length > 0 ? (
+      <CommandGroup heading={list.campaignsHeading} className={COMMAND_GROUP_CLASSES}>
+        {list.campaignAgents.map((agent) => (
           <CommandCenterItem
             key={agent.id}
             value={agent.id}
@@ -132,49 +76,21 @@ export function AgentCommandSearch({
         ))}
       </CommandGroup>
     ) : null
-  // A search lists what the shown tab holds first: the campaigns lead it from their own tab.
-  const isCampaignsFirst = shownTab === CAMPAIGNS_TAB
-
-  const showTab = (tab: string) => {
-    pick.showTab(tab)
-    // Back to the search, where the arrows move in the list and a word searches: the person
-    // picked a tab to choose in it.
-    searchRef.current?.focus()
-    // A tab shows what it holds: a search, which looks everywhere, gives way to it.
-    setSearch("")
-  }
-  /**
-   * The keys of the row of the tabs, from anywhere in the dialog (`keyStopOf`): Tab and Shift+Tab
-   * go along the tabs and the control before them, in place of the move of the focus, and a
-   * digit opens the tab of its rank.
-   */
-  const handleKeyDown = (event: KeyboardEvent) => {
-    const stop = keyStopOf(event, {
-      tabIds: tabs.map((tab) => tab.id),
-      shownTab,
-      hasStart: hasSeveralOrganizations,
-      isSearchEmpty: search === "",
-    })
-    if (stop === undefined) return
-    event.preventDefault()
-    if (isRowEnd(stop)) focusRowEnd(event.currentTarget, stop)
-    else showTab(stop)
-  }
 
   return (
     <Command
       label={t`Search an agent`}
       className="rounded-none! p-0"
-      value={pick.highlighted}
-      onValueChange={pick.setHighlighted}
-      onKeyDown={handleKeyDown}
+      value={list.highlighted}
+      onValueChange={list.setHighlighted}
+      onKeyDown={list.handleKeyDown}
       // A line's value is an id, which a search must not match: only its names do.
-      filter={(_value, typed, names = []) => matchesEveryWord(names, typed)}
+      filter={(_value, typed, names = []) => matchScoreOf(names, typed)}
     >
       <CommandSearchInput
         ref={searchRef}
-        value={search}
-        onValueChange={setSearch}
+        value={list.search}
+        onValueChange={list.setSearch}
         placeholder={t`Search an agent or a workspace…`}
         end={
           <Kbd className="hidden sm:inline-flex">
@@ -182,21 +98,18 @@ export function AgentCommandSearch({
           </Kbd>
         }
       />
-      {hasTabs ? (
+      {list.hasTabs ? (
         <CommandCenterProjectTabs
-          tabs={tabs}
-          shownTab={isSearching ? undefined : shownTab}
-          onShow={showTab}
+          tabs={list.tabs}
+          shownTab={list.shownTab}
+          onShow={list.showTab}
           start={
-            hasSeveralOrganizations ? (
+            list.hasSeveralOrganizations ? (
               <CommandCenterOrganizationMenu
-                organizations={organizations}
-                shownOrganizationId={shownOrganizationId}
+                organizations={list.organizations}
+                shownOrganizationId={list.shownOrganizationId}
                 focusAfter={searchRef}
-                onShow={(organizationId) => {
-                  pick.showOrganization(organizationId)
-                  setSearch("")
-                }}
+                onShow={list.showOrganization}
               />
             ) : null
           }
@@ -206,37 +119,33 @@ export function AgentCommandSearch({
         <CommandEmpty>
           <Trans>No agent matches this search.</Trans>
         </CommandEmpty>
-        {isCampaignsFirst ? campaignGroup : null}
-        {hasRecentGroup ? (
-          <CommandGroup
-            // Its tab names it; with no tab, its heading does.
-            heading={isShowingRecent ? undefined : pick.recentName}
-            className={COMMAND_GROUP_CLASSES}
-          >
-            {recentAgents.map((agent) => (
+        {list.isCampaignsFirst ? campaignGroup : null}
+        {list.recentAgents.length > 0 ? (
+          <CommandGroup heading={list.recentHeading} className={COMMAND_GROUP_CLASSES}>
+            {list.recentAgents.map((agent) => (
               <CommandCenterItem
                 key={agent.id}
                 // An agent is also a line of its project: the two lines differ by their value.
                 value={`recent-${agent.id}`}
                 icon={<AgentTypeIcon type={agent.type} />}
                 name={agent.name}
-                detail={hasTabs ? placeOf(agent.project) : undefined}
-                keywords={[agent.name, agent.project.name, agent.project.organization.name]}
+                detail={list.hasTabs ? list.placeOf(agent.project) : undefined}
+                keywords={keywordsOf(agent)}
                 isCurrent={agent.id === currentAgentId}
                 onSelect={() => onSelect(agent)}
               />
             ))}
           </CommandGroup>
         ) : null}
-        {(isShowingRecent ? [] : shownSections).map((section) => {
-          const place = placeOf(section.project)
+        {list.shownSections.map((section) => {
+          const place = list.placeOf(section.project)
           const typeName = i18n._(AGENT_TYPE_SECTIONS[section.type])
           return (
             <CommandGroup
               key={section.key}
               heading={
                 // The tab names the project; a search, which mixes them, names it on each section.
-                hasTabs && isSearching ? (
+                list.hasTabs && list.isSearching ? (
                   <Trans comment="A section of the list that switches agent: where its agents are, then their type">
                     <span className="text-foreground">{place}</span> · {typeName}
                   </Trans>
@@ -252,7 +161,7 @@ export function AgentCommandSearch({
                   value={agent.id}
                   icon={<AgentTypeIcon type={agent.type} />}
                   name={agent.name}
-                  keywords={[agent.name, agent.project.name, agent.project.organization.name]}
+                  keywords={keywordsOf(agent)}
                   isCurrent={agent.id === currentAgentId}
                   onSelect={() => onSelect(agent)}
                 />
@@ -260,9 +169,9 @@ export function AgentCommandSearch({
             </CommandGroup>
           )
         })}
-        {isCampaignsFirst ? null : campaignGroup}
+        {list.isCampaignsFirst ? null : campaignGroup}
       </CommandList>
-      <CommandCenterKeys hasTabs={hasTabs} hasDigits={search === ""} />
+      <CommandCenterKeys tabCount={list.tabs.length} hasDigits={list.search === ""} />
     </Command>
   )
 }

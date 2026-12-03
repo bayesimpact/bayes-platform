@@ -1,6 +1,9 @@
+import { StudioAgentSettingsRoutes, StudioAgentsRoutes } from "@bayes-platform/studio-contracts"
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { delay } from "msw"
 import { userEvent, within } from "storybook/test"
 import { buildAgentSettingsWorld } from "@/test/factories/studio-world.factory"
+import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { studio } from "@/test/msw/story-api"
 import { agentUrlOf } from "@/test/studio-urls"
 import { studioMeta } from "./studio-meta"
@@ -94,4 +97,44 @@ export const OldEditorLink: Story = {
     world: buildAgentSettingsWorld,
     url: (world) => `${agentUrlOf(world, "Helpful Assistant")}/edit?tab=embed`,
   }),
+}
+
+/** A story that opens the panel, on its first tab. */
+const openPanel: Story["play"] = async function openPanel({ canvasElement }) {
+  await userEvent.click(await within(canvasElement).findByRole("button", { name: "Settings" }))
+}
+
+/** The panel while the agent's versions are on their way: its skeleton, beside the playground. */
+export const PanelLoading: Story = {
+  parameters: studio({
+    world: buildAgentSettingsWorld,
+    url: (world) => agentUrlOf(world, "Helpful Assistant"),
+    handlers: () => [
+      mockRoute(StudioAgentsRoutes.getVersions, async () => {
+        await delay("infinite")
+        return []
+      }),
+    ],
+  }),
+  play: openPanel,
+}
+
+/** The panel when the agent's versions could not load: it says so, with a retry. */
+export const PanelFailure: Story = {
+  parameters: studio({
+    world: buildAgentSettingsWorld,
+    url: (world) => agentUrlOf(world, "Helpful Assistant"),
+    handlers: () => [mockRoute(StudioAgentsRoutes.getVersions, () => apiError(503))],
+  }),
+  play: openPanel,
+}
+
+/** A tab whose own data could not load, the embedding of the agent: it says so, with a retry. */
+export const TabFailure: Story = {
+  parameters: studio({
+    world: buildAgentSettingsWorld,
+    url: (world) => agentUrlOf(world, "Helpful Assistant"),
+    handlers: () => [mockRoute(StudioAgentSettingsRoutes.getEmbedConfig, () => apiError(503))],
+  }),
+  play: tab("Embed"),
 }

@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, notFound } from "@tanstack/react-router"
 import { PageSkeleton } from "@/components/shared/PageSkeleton"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
-import { hasAgentAnalytics } from "@/features/agents"
+import { hasAgentAnalytics, useCurrentAgent } from "@/features/agents"
 import {
   AnalyticsPage,
   analyticsSearchSchema,
@@ -44,7 +44,8 @@ export const Route = createFileRoute(
 })
 
 function AnalyticsRoute() {
-  const { agent, historyAgent } = Route.useRouteContext()
+  const { agent: foundAgent, historyAgent } = Route.useRouteContext()
+  const agent = useCurrentAgent(foundAgent)
   const period = Route.useLoaderData()
   const navigate = Route.useNavigate()
   const { data: versions } = useSuspenseQuery(agentVersionsQueryOptions(historyAgent))

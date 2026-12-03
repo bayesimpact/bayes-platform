@@ -25,6 +25,10 @@ msgstr "(facoltativo)"
 msgid "(required)"
 msgstr "(obbligatorio)"
 
+#: src/features/agents/components/CommandCenterProjectTabs.tsx
+msgid "{agentCount, plural, one {# agent} other {# agents}}"
+msgstr "{agentCount, plural, one {# agente} other {# agenti}}"
+
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
 msgstr "{count, plural, one {# invito in attesa} other {# inviti in attesa}}"
@@ -76,7 +80,7 @@ msgid "{processed} of {total, plural, one {# row} other {# rows}}"
 msgstr "{processed} su {total, plural, one {# riga} other {# righe}}"
 
 #. A project and its organization, above its agents in the list that switches agent
-#: src/features/agents/components/AgentCommandSearch.tsx
+#: src/features/agents/hooks/use-command-center-list.ts
 msgid "{projectName} · {organizationName}"
 msgstr "{projectName} · {organizationName}"
 
@@ -562,6 +566,7 @@ msgstr "Apri il documento"
 msgid "Open the verification email your identity provider sent you, and check your spam folder. Click the link it contains, then try again."
 msgstr "Apri l'email di verifica inviata dal tuo provider di identità e controlla anche la cartella spam. Fai clic sul link che contiene, poi riprova."
 
+#. The menu that chooses the organization whose workspaces the tabs of the list that switches agent show
 #: src/features/agents/components/CommandCenterOrganizationMenu.tsx
 msgid "Organization"
 msgstr "Organizzazione"
@@ -624,8 +629,6 @@ msgid "Read it<0>: the {documentName}</0>"
 msgstr "Leggi<0>: {documentName}</0>"
 
 #. The agents the person opened last
-#. The agents the person opened last
-#: src/features/agents/components/AgentCommandSearch.tsx
 #: src/features/agents/hooks/use-command-center-tabs.ts
 msgid "Recent"
 msgstr "Recenti"
@@ -1118,6 +1121,7 @@ msgstr "Quando qualcuno ti dà accesso a un agente, compare qui."
 msgid "Workspace"
 msgstr "Spazio di lavoro"
 
+#. The tabs of the person's workspaces, under the search that switches agent
 #: src/features/agents/components/CommandCenterProjectTabs.tsx
 msgid "Workspaces"
 msgstr "Spazi di lavoro"

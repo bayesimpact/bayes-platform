@@ -1,14 +1,17 @@
 import type { AgentParamsDto } from "@bayes-platform/studio-contracts"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useLingui } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
+import { toast } from "sonner"
 import { useUpdateDraftSettings } from "../api/mutations"
 import { agentModelsQueryOptions } from "../api/queries"
 import {
   type AgentSettingsFormValues,
   agentSettingsFormSchemaFor,
   draftChangesOf,
+  isSame,
 } from "../schemas"
 
 /** How long the person must pause before a change is saved. */
@@ -22,9 +25,6 @@ export type SaveState = "saved" | "saving" | "unsaved"
 
 /** Who waits to hear whether the draft holds the form. */
 type SaveWaiter = (isSaved: boolean) => void
-
-const isSame = (first: unknown, second: unknown): boolean =>
-  JSON.stringify(first) === JSON.stringify(second)
 
 /**
  * The form of the agent's settings, which saves itself to the draft as the person edits: after a
@@ -48,15 +48,15 @@ export function useAutosavedSettings(
   // What the draft holds: the form is compared with it, never with its own dirty state, which a
   // save does not reset.
   const [saved, setSaved] = useState(initialValues)
-  // The values a save just failed on, with why when the failure says: they wait for a change,
-  // or for the person to try again.
-  const [failure, setFailure] = useState<{ values: string; reason?: string } | null>(null)
+  const { t } = useLingui()
+  // The values a save just failed on: they wait for a change, or for the person to try again.
+  const [failedValues, setFailedValues] = useState<string | null>(null)
   // Who asked for a save at once, and waits for its answer. Read and written when a save is
   // asked for or ends, never while rendering.
   const waiters = useRef<SaveWaiter[]>([])
   const current = JSON.stringify(useWatch({ control: form.control }))
   const isChanged = current !== JSON.stringify(saved)
-  const hasFailed = current === failure?.values
+  const hasFailed = current === failedValues
   // The values a save waits for, or `null` while none does: each new change starts the pause again.
   const waitingValues = canEdit && isChanged && !hasFailed && !update.isPending ? current : null
 
@@ -74,17 +74,16 @@ export function useAutosavedSettings(
           // The person changed more while the save ran: who waits hears once the rest is saved,
           // which the pause below sends at once, or now when the rest is what a save failed on.
           if (isSame(typed, values)) answerWaiters(true)
-          else if (JSON.stringify(typed) === failure?.values) answerWaiters(false)
+          else if (JSON.stringify(typed) === failedValues) answerWaiters(false)
         }
         const changes = draftChangesOf(values, saved)
         if (Object.keys(changes).length === 0) return keep()
         update.mutate(changes, {
           onSuccess: keep,
-          onError: (error) => {
-            setFailure({
-              values: JSON.stringify(values),
-              reason: error instanceof Error && error.message.trim() ? error.message : undefined,
-            })
+          onError: () => {
+            // The foot of the panel keeps the changes unsaved, with its retry.
+            toast.error(t`These changes could not be saved. Try again.`)
+            setFailedValues(JSON.stringify(values))
             answerWaiters(false)
           },
         })
@@ -116,10 +115,8 @@ export function useAutosavedSettings(
   return {
     form,
     state,
-    /** Why the API refused the last save, when it said: shown above the fields it concerns. */
-    refusal: hasFailed ? failure?.reason : undefined,
     /** Tries the failed save again, after the usual pause: `undefined` when no save failed. */
-    retry: hasFailed ? () => setFailure(null) : undefined,
+    retry: hasFailed ? () => setFailedValues(null) : undefined,
     /**
      * Saves at once what waits for its pause, then answers whether the draft holds the form. A
      * save on its way answers when it ends; values a save failed on are not sent again.
@@ -133,7 +130,7 @@ export function useAutosavedSettings(
     /** Puts the form back on what the draft holds. */
     discard: () => {
       form.reset(saved)
-      setFailure(null)
+      setFailedValues(null)
     },
   }
 }

@@ -15,7 +15,6 @@ import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
-import { TriangleAlertIcon } from "lucide-react"
 import { useImperativeHandle, useState } from "react"
 import { useAgentSettingsPanel } from "../agent-settings-panel-context"
 import { mcpServersQueryOptions, sessionCategoriesQueryOptions } from "../api/queries"
@@ -106,11 +105,7 @@ export function AgentSettingsForm({
   const panel = useAgentSettingsPanel()
   // What the panel opened with: the form starts from it, and it never follows a later read.
   const [openedWith] = useState(() => formValuesOf(version))
-  const { form, state, refusal, retry, flush, discard } = useAutosavedSettings(
-    agent,
-    openedWith,
-    canEdit,
-  )
+  const { form, state, retry, flush, discard } = useAutosavedSettings(agent, openedWith, canEdit)
   // The panel asks the form where its autosave stands before the form could go away: when it
   // closes, when the page changes, when the history of the versions opens.
   useImperativeHandle(panel.autosaveRef, () => ({
@@ -237,23 +232,6 @@ export function AgentSettingsForm({
         <SettingsTabsNav
           tabs={tabs.map((tab) => ({ value: tab, label: i18n._(TAB_LABELS[tab]) }))}
         />
-        <div className="flex flex-col gap-3 pt-4 empty:hidden">
-          {/* Why the API refused the save, right above the fields it concerns. */}
-          {state === "unsaved" && refusal ? (
-            <div
-              role="alert"
-              className="flex items-start gap-3 rounded-lg border border-destructive/30 px-4 py-3 text-sm text-destructive"
-            >
-              <TriangleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-              <div className="flex flex-col gap-1">
-                <p className="font-medium">
-                  <Trans>This change could not be saved</Trans>
-                </p>
-                <p className="break-words">{refusal}</p>
-              </div>
-            </div>
-          ) : null}
-        </div>
         {tabs.map((tab) => (
           <TabsContent key={tab} value={tab} className="pt-4">
             {contents[tab]()}

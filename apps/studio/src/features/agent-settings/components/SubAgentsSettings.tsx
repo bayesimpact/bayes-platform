@@ -19,8 +19,9 @@ export function SubAgentsSettings({ agent, candidates, isDisabled }: SubAgentsSe
   if (!subAgents.data) {
     return (
       <TabLoadState
-        isPending={subAgents.isPending}
+        isPending={subAgents.isPending || subAgents.isFetching}
         failure={<Trans>The sub-agents of this agent could not load.</Trans>}
+        onRetry={() => void subAgents.refetch()}
       />
     )
   }

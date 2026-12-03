@@ -15,6 +15,7 @@ import {
   keepSettingsTab,
   loadStudioWorkspace,
   rememberLastAgent,
+  useCurrentAgent,
 } from "@/features/agents"
 import { PlaygroundBackdrop } from "@/features/conversation"
 import { AgentHistorySection, NewSessionLink, prefetchAgentHistory } from "@/features/history"
@@ -59,7 +60,8 @@ const PLAYGROUND_ROUTE_IDS: readonly string[] = [
 ]
 
 function AgentLayout() {
-  const { agent, historyAgent } = Route.useRouteContext()
+  const { agent: foundAgent, historyAgent } = Route.useRouteContext()
+  const agent = useCurrentAgent(foundAgent)
   const { settings: isSettingsAsked } = Route.useSearch()
   // The agent's first page and its sessions are its playground.
   const isPlayground = useMatches({

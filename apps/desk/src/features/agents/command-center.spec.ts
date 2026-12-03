@@ -6,7 +6,8 @@ import {
 import { describe, expect, it } from "vitest"
 import {
   commandSectionsOf,
-  matchesEveryWord,
+  keywordsOf,
+  matchScoreOf,
   openedProjectIdOf,
   organizationsOf,
   recentAgentsOf,
@@ -50,10 +51,22 @@ const groups = groupDeskAgents(
 )
 const agents = flattenDeskAgents(groups)
 
-describe("matchesEveryWord", () => {
+describe("matchScoreOf", () => {
   it("finds the names that hold every word of the search, in any order", () => {
-    expect(matchesEveryWord(["Invoice Reader", "Billing"], "billing reader")).toBe(1)
-    expect(matchesEveryWord(["Invoice Reader", "Billing"], "billing writer")).toBe(0)
+    expect(matchScoreOf(["Invoice Reader", "Billing"], "billing reader")).toBe(1)
+    expect(matchScoreOf(["Invoice Reader", "Billing"], "billing writer")).toBe(0)
+  })
+})
+
+describe("keywordsOf", () => {
+  it("names an agent, its project and its organization", () => {
+    const [writingHelper] = agents
+
+    expect(writingHelper && keywordsOf(writingHelper)).toEqual([
+      "Writing Helper",
+      "Onboarding",
+      "Product",
+    ])
   })
 })
 

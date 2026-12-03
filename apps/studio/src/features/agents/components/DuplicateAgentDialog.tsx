@@ -11,6 +11,7 @@ import { Field, FieldError, FieldLabel } from "@bayes-platform/app-ui/components
 import { Input } from "@bayes-platform/app-ui/components/input"
 import { RadioGroup, RadioGroupItem } from "@bayes-platform/app-ui/components/radio-group"
 import {
+  AGENT_NAME_MIN_LENGTH,
   agentDuplicationSourceSchema,
   duplicateAgentInputSchema,
 } from "@bayes-platform/studio-contracts"
@@ -37,7 +38,8 @@ export type DuplicateAgentDialogProps = {
  * starts as a draft, and its page opens with its settings.
  */
 export function DuplicateAgentDialog({ agent, isOpen, onClose }: DuplicateAgentDialogProps) {
-  const { t } = useLingui()
+  const { t, i18n } = useLingui()
+  const minLength = new Intl.NumberFormat(i18n.locale).format(AGENT_NAME_MIN_LENGTH)
   const id = useId()
   const navigate = useNavigate()
   const duplicate = useDuplicateAgent(agentPathParams(agent))
@@ -109,7 +111,7 @@ export function DuplicateAgentDialog({ agent, isOpen, onClose }: DuplicateAgentD
                   />
                   {fieldState.invalid ? (
                     <FieldError>
-                      <Trans>Name must be at least 3 characters</Trans>
+                      <Trans>Name must be at least {minLength} characters</Trans>
                     </FieldError>
                   ) : null}
                 </Field>

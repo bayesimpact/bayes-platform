@@ -1,20 +1,24 @@
+import type { AgentLinkProps } from "@/common/components/sidebar/list/SidebarAgentSessionList"
+import { defineRoute } from "@/common/routes/helpers"
 import { runtimeConfig } from "@/config/runtime-config"
 
-export type PlaygroundAgentIds = {
-  organizationId: string
-  projectId: string
-  agentId: string
-}
+/** The page of an agent in the playground, which keeps the Studio's paths under its own base. */
+const playgroundAgentPath = defineRoute("/o/:organizationId/p/:projectId/a/:agentId")
 
 /**
- * The page of an agent in the playground (`apps/studio`), which keeps the Studio's paths under its
- * own base. Undefined when the install sets no `playgroundUrl`: it does not serve the playground.
+ * The page of an agent in the playground (`apps/studio`). Undefined when the install sets no
+ * `playgroundUrl`: it does not serve the playground.
  */
 export function playgroundAgentUrl(
-  { organizationId, projectId, agentId }: PlaygroundAgentIds,
+  ids: AgentLinkProps,
   playgroundUrl: string | undefined = runtimeConfig.playgroundUrl,
 ): string | undefined {
   const base = playgroundUrl?.trim().replace(/\/+$/, "")
   if (!base) return undefined
-  return `${base}/o/${organizationId}/p/${projectId}/a/${agentId}`
+  return `${base}${playgroundAgentPath.build(ids)}`
+}
+
+/** Whether the install serves the playground, so the Studio links to it. */
+export function hasPlayground(playgroundUrl: string | undefined = runtimeConfig.playgroundUrl) {
+  return Boolean(playgroundUrl?.trim())
 }

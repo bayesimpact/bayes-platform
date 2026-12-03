@@ -25,6 +25,10 @@ msgstr "(opcional)"
 msgid "(required)"
 msgstr "(obligatorio)"
 
+#: src/features/agents/components/CommandCenterProjectTabs.tsx
+msgid "{agentCount, plural, one {# agent} other {# agents}}"
+msgstr "{agentCount, plural, one {# agente} other {# agentes}}"
+
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
 msgstr "{count, plural, one {# invitación pendiente} other {# invitaciones pendientes}}"
@@ -76,7 +80,7 @@ msgid "{processed} of {total, plural, one {# row} other {# rows}}"
 msgstr "{processed} de {total, plural, one {# fila} other {# filas}}"
 
 #. A project and its organization, above its agents in the list that switches agent
-#: src/features/agents/components/AgentCommandSearch.tsx
+#: src/features/agents/hooks/use-command-center-list.ts
 msgid "{projectName} · {organizationName}"
 msgstr "{projectName} · {organizationName}"
 
@@ -562,6 +566,7 @@ msgstr "Abrir el documento"
 msgid "Open the verification email your identity provider sent you, and check your spam folder. Click the link it contains, then try again."
 msgstr "Abra el correo de verificación que le envió su proveedor de identidad y revise también la carpeta de spam. Haga clic en el enlace que contiene y luego inténtelo de nuevo."
 
+#. The menu that chooses the organization whose workspaces the tabs of the list that switches agent show
 #: src/features/agents/components/CommandCenterOrganizationMenu.tsx
 msgid "Organization"
 msgstr "Organización"
@@ -624,8 +629,6 @@ msgid "Read it<0>: the {documentName}</0>"
 msgstr "Leer<0>: {documentName}</0>"
 
 #. The agents the person opened last
-#. The agents the person opened last
-#: src/features/agents/components/AgentCommandSearch.tsx
 #: src/features/agents/hooks/use-command-center-tabs.ts
 msgid "Recent"
 msgstr "Recientes"
@@ -1118,6 +1121,7 @@ msgstr "Cuando alguien le dé acceso a un agente, aparecerá aquí."
 msgid "Workspace"
 msgstr "Espacio de trabajo"
 
+#. The tabs of the person's workspaces, under the search that switches agent
 #: src/features/agents/components/CommandCenterProjectTabs.tsx
 msgid "Workspaces"
 msgstr "Espacios de trabajo"

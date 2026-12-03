@@ -4,7 +4,6 @@ import {
   FieldError,
   FieldLabel,
 } from "@bayes-platform/app-ui/components/field"
-import { Skeleton } from "@bayes-platform/app-ui/components/skeleton"
 import type { ProjectParamsDto } from "@bayes-platform/studio-contracts"
 import { Trans } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
@@ -26,6 +25,7 @@ import { ModelOptionsFields } from "./ModelOptionsFields"
 import { ModelPicker } from "./ModelPicker"
 import { SettingsSection } from "./SettingsSection"
 import { SwitchSetting } from "./SwitchSetting"
+import { TabLoadState } from "./TabLoadState"
 
 export type ModelSettingsFieldsProps = {
   form: UseFormReturn<AgentSettingsFormValues>
@@ -65,19 +65,13 @@ export function ModelSettingsFields({
   const model = useWatch({ control: form.control, name: "model" })
   const customModelId = useWatch({ control: form.control, name: "customModelId" })
   const isPriorityOn = useWatch({ control: form.control, name: "priorityCallsEnabled" })
-  if (catalog.isPending) {
-    return (
-      <div aria-busy="true" className="flex flex-col gap-3">
-        <Skeleton className="h-9 w-full" />
-        <Skeleton className="h-9 w-40" />
-      </div>
-    )
-  }
   if (!catalog.data) {
     return (
-      <p role="alert" className="text-sm text-muted-foreground">
-        <Trans>The models of this workspace could not load.</Trans>
-      </p>
+      <TabLoadState
+        isPending={catalog.isPending || catalog.isFetching}
+        failure={<Trans>The models of this workspace could not load.</Trans>}
+        onRetry={() => void catalog.refetch()}
+      />
     )
   }
   const models = catalog.data

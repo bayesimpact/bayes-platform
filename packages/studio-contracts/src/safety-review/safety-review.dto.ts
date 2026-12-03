@@ -13,7 +13,7 @@ const publicChannelSchema = z.enum(["embed", "app"])
 
 /** A message of a session read for a safety review. */
 export const reviewedMessageOutputSchema = z.object({
-  id: z.string(),
+  id: z.uuid(),
   role: z.enum(["user", "assistant", "tool"]),
   content: z.string(),
   /** Left out on the messages written before statuses existed, which are complete. */
@@ -28,7 +28,7 @@ export const reviewedMessageOutputSchema = z.object({
  * the app, of the playground or of a campaign, a public session, or an extraction.
  */
 export const reviewedSessionOutputSchema = z.object({
-  sessionId: z.string(),
+  sessionId: z.uuid(),
   kind: z.enum(["conversation", "public", "extraction"]),
   /** Conversations and extractions only: a public session has no type. */
   type: conversationSessionTypeSchema.optional(),
@@ -65,14 +65,14 @@ export const REVIEW_SESSIONS_PAGE_SIZE = 20
 /** A page of the sessions a category tagged. Pages count from 1. */
 export const reviewSessionsQuerySchema = z.strictObject({
   /** A category of the project, or `uncategorized`. */
-  categoryId: z.string(),
+  categoryId: z.union([z.literal(UNCATEGORIZED_REVIEW_CATEGORY), z.uuid()]),
   page: queryNumberSchema(z.number().int().min(1)),
   limit: queryNumberSchema(z.number().int().min(1).max(100)),
 })
 
 /** A row of the review list: a session to open, with no content of its own. */
 export const reviewSessionRowOutputSchema = z.object({
-  sessionId: z.string(),
+  sessionId: z.uuid(),
   kind: z.enum(["conversation", "public"]),
   /** Conversations only. */
   conversationType: conversationSessionTypeSchema.optional(),

@@ -42,6 +42,29 @@ describe("the version in production, in the sidebar of an agent", () => {
     expect(await within(sheet).findByRole("heading", { name: /^Version 2/ })).toBeInTheDocument()
   })
 
+  it("names the version just put in production, from the history it opens", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "In production v2 Spring release" }),
+    )
+    const sheet = await screen.findByRole("dialog", { name: "Version history" })
+    await userEvent.click(within(sheet).getByRole("button", { name: /^Version 1/ }))
+    await userEvent.click(within(sheet).getByRole("button", { name: "Put in production" }))
+    const confirmation = await screen.findByRole("alertdialog", {
+      name: "Put version 1 in production?",
+    })
+    await userEvent.click(within(confirmation).getByRole("button", { name: "Put in production" }))
+
+    // The sheet closes, and the sidebar names the new version.
+    expect(await screen.findByRole("button", { name: /^In production v1/ })).toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: "In production v2 Spring release" }),
+    ).not.toBeInTheDocument()
+  })
+
   it("shows on an open conversation", async () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))

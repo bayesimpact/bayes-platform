@@ -6,7 +6,8 @@ import * as settingsStories from "./AgentSettings.stories"
 
 setProjectAnnotations(previewAnnotations)
 
-const { UnsavedChanges, ...stories } = composeStories(settingsStories)
+const { UnsavedChanges, PanelLoading, PanelFailure, TabFailure, ...stories } =
+  composeStories(settingsStories)
 
 /** Each story, the tab it opens and something that tab shows: every story is listed. */
 const TABS = {
@@ -63,5 +64,40 @@ describe("the stories of an agent's settings", () => {
 
     const question = await screen.findByRole("alertdialog", { name: "Unsaved changes" })
     expect(within(question).getByRole("button", { name: "Discard" })).toBeInTheDocument()
+  })
+
+  it("PanelLoading shows the panel's skeleton", async () => {
+    await PanelLoading.load()
+    const { container } = render(<PanelLoading />)
+    await screen.findByRole("button", { name: "Settings" })
+    await act(() => PanelLoading.play?.({ canvasElement: container }))
+
+    const panel = await screen.findByRole("complementary", { name: "Agent Settings" })
+    expect(panel.querySelector('[aria-busy="true"]')).toBeInTheDocument()
+  })
+
+  it("PanelFailure says the settings could not load, with a retry", async () => {
+    await PanelFailure.load()
+    const { container } = render(<PanelFailure />)
+    await screen.findByRole("button", { name: "Settings" })
+    await act(() => PanelFailure.play?.({ canvasElement: container }))
+
+    const panel = await screen.findByRole("complementary", { name: "Agent Settings" })
+    expect(
+      await within(panel).findByText("The settings of this agent could not load."),
+    ).toBeInTheDocument()
+    expect(within(panel).getByRole("button", { name: "Try again" })).toBeInTheDocument()
+  })
+
+  it("TabFailure says the tab's list could not load, with a retry", async () => {
+    await TabFailure.load()
+    const { container } = render(<TabFailure />)
+    await screen.findByRole("button", { name: "Settings" })
+    await act(() => TabFailure.play?.({ canvasElement: container }))
+
+    expect(
+      await screen.findByText("The embed settings of this agent could not load."),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument()
   })
 })

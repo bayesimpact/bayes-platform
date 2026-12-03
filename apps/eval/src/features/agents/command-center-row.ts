@@ -1,14 +1,8 @@
+import type { KeyboardEvent } from "react"
 import { ROW_START, tabBeside, tabOfDigit } from "./command-center"
 
 /** What a key press holds that the row of the tabs reads. */
-type RowKey = {
-  key: string
-  shiftKey: boolean
-  altKey: boolean
-  ctrlKey: boolean
-  metaKey: boolean
-  target: EventTarget
-}
+type RowKey = Pick<KeyboardEvent, "key" | "shiftKey" | "altKey" | "ctrlKey" | "metaKey" | "target">
 
 /** The row of the tabs as its keys see it. */
 type RowOfTabs = {
@@ -20,7 +14,7 @@ type RowOfTabs = {
 }
 
 /** Whether a stop of the row is its start, which holds a control and no tab. */
-export const isRowEnd = (stop: string): boolean => stop === ROW_START
+export const isRowStart = (stop: string): boolean => stop === ROW_START
 
 /** The end of the row that holds an element, such as the one a key was pressed on. */
 function rowEndOf(target: EventTarget): string | undefined {

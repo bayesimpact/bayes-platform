@@ -29,7 +29,7 @@ export const analyticsDailyPointsOutputSchema = z.array(analyticsDailyPointOutpu
 export const analyticsCategoryDailyPointOutputSchema = z.object({
   date: z.string(),
   /** Absent for the conversations no category tagged, and for a category since deleted. */
-  categoryId: z.string().optional(),
+  categoryId: z.uuid().optional(),
   categoryName: z.string(),
   value: z.number(),
   isUncategorized: z.boolean(),

@@ -2,7 +2,7 @@ import { TRACE_READ_PERMISSION } from "@bayes-platform/studio-contracts"
 import { createFileRoute } from "@tanstack/react-router"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { useMe } from "@/features/account"
-import { requireAgentType } from "@/features/agents"
+import { requireAgentType, useCurrentAgent } from "@/features/agents"
 import { ExtractionRunView, ExtractionSkeleton, loadExtractionRun } from "@/features/extraction"
 import { uuidParams } from "@/lib/not-found"
 import { ExtractionPlayground } from "@/routes/-components/ExtractionPlayground"
@@ -20,7 +20,8 @@ export const Route = createFileRoute(
 })
 
 function ExtractionRunRoute() {
-  const { agent: studioAgent, historyAgent } = Route.useRouteContext()
+  const { agent: foundAgent, historyAgent } = Route.useRouteContext()
+  const studioAgent = useCurrentAgent(foundAgent)
   const { extractionRunId, ...agent } = Route.useParams()
   const { user } = useMe()
   return (

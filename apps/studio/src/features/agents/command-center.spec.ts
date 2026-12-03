@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   commandSectionsOf,
-  matchesEveryWord,
+  matchScoreOf,
   openedProjectIdOf,
   organizationsOf,
   recentAgentsOf,
@@ -39,10 +39,10 @@ const groups = groupStudioAgents(projects, [
 ])
 const agents = flattenStudioAgents(groups)
 
-describe("matchesEveryWord", () => {
+describe("matchScoreOf", () => {
   it("finds the names that hold every word of the search, in any order", () => {
-    expect(matchesEveryWord(["Invoice Reader", "Billing"], "billing reader")).toBe(1)
-    expect(matchesEveryWord(["Invoice Reader", "Billing"], "billing writer")).toBe(0)
+    expect(matchScoreOf(["Invoice Reader", "Billing"], "billing reader")).toBe(1)
+    expect(matchScoreOf(["Invoice Reader", "Billing"], "billing writer")).toBe(0)
   })
 })
 

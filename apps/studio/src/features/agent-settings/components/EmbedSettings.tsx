@@ -18,8 +18,9 @@ export function EmbedSettings({ agent, agentName, isDisabled }: EmbedSettingsPro
   if (!config.data) {
     return (
       <TabLoadState
-        isPending={config.isPending}
+        isPending={config.isPending || config.isFetching}
         failure={<Trans>The embed settings of this agent could not load.</Trans>}
+        onRetry={() => void config.refetch()}
       />
     )
   }

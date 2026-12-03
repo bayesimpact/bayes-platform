@@ -1,3 +1,4 @@
+import { msg } from "@lingui/core/macro"
 import { useLingui } from "@lingui/react/macro"
 import { useState } from "react"
 import { openedProjectIdOf, organizationsOf } from "../command-center"
@@ -5,6 +6,9 @@ import type { DeskAgent, DeskProjectAgents } from "../desk-agents"
 
 /** The tab of the agents opened last, beside the tabs of the projects, which take their ids. */
 export const RECENT_TAB = "recent"
+
+/** The name of the agents opened last: their tab's, or the heading of their group without tabs. */
+export const RECENT_NAME = msg({ message: "Recent", comment: "The agents the person opened last" })
 
 /** A tab of the command center: a project, with how many agents it holds, or the recent agents. */
 export type CommandCenterTab = { id: string; name: string; agentCount?: number }
@@ -26,7 +30,7 @@ export function useCommandCenterTabs({
   recentAgents: DeskAgent[]
   currentAgentId: string
 }) {
-  const { t } = useLingui()
+  const { i18n } = useLingui()
   const [pickedTab, setPickedTab] = useState<string | undefined>(undefined)
   const [pickedOrganizationId, setPickedOrganizationId] = useState<string | undefined>(undefined)
   const [highlighted, setHighlighted] = useState("")
@@ -44,14 +48,7 @@ export function useCommandCenterTabs({
   const hasRecentTab = hasTabs && recentAgents.length > 1
   const tabs: CommandCenterTab[] = hasTabs
     ? [
-        ...(hasRecentTab
-          ? [
-              {
-                id: RECENT_TAB,
-                name: t({ message: "Recent", comment: "The agents the person opened last" }),
-              },
-            ]
-          : []),
+        ...(hasRecentTab ? [{ id: RECENT_TAB, name: i18n._(RECENT_NAME) }] : []),
         ...organizationGroups.map((group) => ({
           id: group.project.id,
           name: group.project.name,
@@ -62,6 +59,8 @@ export function useCommandCenterTabs({
   return {
     tabs,
     shownTab: pickedTab ?? (hasRecentTab ? RECENT_TAB : openedProjectId),
+    /** The project the command center opened on: the one of the agent on screen. */
+    openedProjectId,
     showTab: (tab: string) => {
       setPickedTab(tab)
       // No line: the list takes the first of the lines the tab brings.

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
-import { requireAgentType } from "@/features/agents"
+import { requireAgentType, useCurrentAgent } from "@/features/agents"
 import { CsvSetup, ExtractionSkeleton, loadCsvSetup } from "@/features/extraction"
 import { uuidParams } from "@/lib/not-found"
 import { ExtractionPlayground } from "@/routes/-components/ExtractionPlayground"
@@ -18,7 +18,8 @@ export const Route = createFileRoute(
 })
 
 function CsvSetupRoute() {
-  const { agent: studioAgent, historyAgent } = Route.useRouteContext()
+  const { agent: foundAgent, historyAgent } = Route.useRouteContext()
+  const studioAgent = useCurrentAgent(foundAgent)
   const { documentId, ...agent } = Route.useParams()
   return (
     <ExtractionPlayground agent={studioAgent} agentParams={historyAgent} isStartingRuns>

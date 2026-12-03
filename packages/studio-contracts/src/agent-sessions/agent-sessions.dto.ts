@@ -27,7 +27,7 @@ export const conversationSessionOutputSchema = z.object({
    * The sub-agent the person talks to right now, while it holds the conversation. Left out
    * while the session's own agent answers.
    */
-  activeAgentId: z.string().optional(),
+  activeAgentId: z.uuid().optional(),
 })
 
 export type ConversationSessionOutputDto = z.output<typeof conversationSessionOutputSchema>

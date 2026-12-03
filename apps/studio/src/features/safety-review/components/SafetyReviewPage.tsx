@@ -1,5 +1,9 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@bayes-platform/app-ui/components/tabs"
-import type { AgentParamsDto, AgentTypeDto } from "@bayes-platform/studio-contracts"
+import type {
+  AgentParamsDto,
+  AgentTypeDto,
+  SessionCategoryOutputDto,
+} from "@bayes-platform/studio-contracts"
 import { Trans } from "@lingui/react/macro"
 import { ShieldAlertIcon } from "lucide-react"
 import { AgentPageHeader } from "@/components/shared/AgentPageHeader"
@@ -15,7 +19,7 @@ export type SafetyReviewPageProps = {
   agentName: string
   agentType: AgentTypeDto
   /** The categories of the agent's project. */
-  categories: { id: string; name: string }[]
+  categories: SessionCategoryOutputDto[]
   /** What the page shows, as its URL keeps it. */
   search: SafetyReviewSearch
   /** Changes what the page shows, in its URL. */

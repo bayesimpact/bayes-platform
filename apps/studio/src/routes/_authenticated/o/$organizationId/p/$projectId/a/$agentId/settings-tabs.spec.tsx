@@ -99,6 +99,19 @@ describe("the General tab", () => {
 
     await waitFor(() => expect(world.agentRenames).toEqual(["Pricing Guide"]))
     expect(world.settingsUpdates).toEqual([])
+    // The sidebar names it at once, at its top and in the group about the agent at its foot.
+    expect(
+      await screen.findByRole("button", { name: "Switch agent, current agent: Pricing Guide" }),
+    ).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText("Helpful Assistant")).not.toBeInTheDocument())
+    expect(screen.getAllByText("Pricing Guide").length).toBeGreaterThan(0)
+
+    // Back to the old name, which the field compares with the new one: it renames again.
+    await userEvent.clear(name)
+    await userEvent.type(name, "Helpful Assistant")
+    await userEvent.tab()
+
+    await waitFor(() => expect(world.agentRenames).toEqual(["Pricing Guide", "Helpful Assistant"]))
   })
 
   it("refuses a name too short, and renames nothing", async () => {

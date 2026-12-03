@@ -25,6 +25,10 @@ msgstr "(optional)"
 msgid "(required)"
 msgstr "(required)"
 
+#: src/features/agents/components/CommandCenterProjectTabs.tsx
+msgid "{agentCount, plural, one {# agent} other {# agents}}"
+msgstr "{agentCount, plural, one {# agent} other {# agents}}"
+
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
 msgstr "{count, plural, one {# pending invitation} other {# pending invitations}}"
@@ -76,7 +80,7 @@ msgid "{processed} of {total, plural, one {# row} other {# rows}}"
 msgstr "{processed} of {total, plural, one {# row} other {# rows}}"
 
 #. A project and its organization, above its agents in the list that switches agent
-#: src/features/agents/components/AgentCommandSearch.tsx
+#: src/features/agents/hooks/use-command-center-list.ts
 msgid "{projectName} · {organizationName}"
 msgstr "{projectName} · {organizationName}"
 
@@ -562,6 +566,7 @@ msgstr "Open the document"
 msgid "Open the verification email your identity provider sent you, and check your spam folder. Click the link it contains, then try again."
 msgstr "Open the verification email your identity provider sent you, and check your spam folder. Click the link it contains, then try again."
 
+#. The menu that chooses the organization whose workspaces the tabs of the list that switches agent show
 #: src/features/agents/components/CommandCenterOrganizationMenu.tsx
 msgid "Organization"
 msgstr "Organization"
@@ -624,8 +629,6 @@ msgid "Read it<0>: the {documentName}</0>"
 msgstr "Read it<0>: the {documentName}</0>"
 
 #. The agents the person opened last
-#. The agents the person opened last
-#: src/features/agents/components/AgentCommandSearch.tsx
 #: src/features/agents/hooks/use-command-center-tabs.ts
 msgid "Recent"
 msgstr "Recent"
@@ -1118,6 +1121,7 @@ msgstr "When someone gives you access to an agent, it appears here."
 msgid "Workspace"
 msgstr "Workspace"
 
+#. The tabs of the person's workspaces, under the search that switches agent
 #: src/features/agents/components/CommandCenterProjectTabs.tsx
 msgid "Workspaces"
 msgstr "Workspaces"

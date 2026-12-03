@@ -19,8 +19,9 @@ import {
 } from "./queries"
 
 /**
- * Writes a change to the draft of an agent's settings, then reads its versions again: the draft
- * the API may have just created joins them, and the playground runs it.
+ * Writes a change to the draft of an agent's settings, then reads its versions and the person's
+ * agents again: the draft the API may have just created joins the versions, the playground runs
+ * it, and the agent holds it with its greeting.
  */
 export function useUpdateDraftSettings(agent: AgentParamsDto) {
   const queryClient = useQueryClient()
@@ -28,7 +29,10 @@ export function useUpdateDraftSettings(agent: AgentParamsDto) {
     mutationFn: (changes: UpdateAgentSettingsInputDto) =>
       apiRequest(StudioAgentSettingsRoutes.updateDraft, { params: agent, body: changes }),
     onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: agentVersionsQueryOptions(agent).queryKey }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: agentVersionsQueryOptions(agent).queryKey }),
+        refreshStudioWorkspace(queryClient),
+      ]),
   })
 }
 

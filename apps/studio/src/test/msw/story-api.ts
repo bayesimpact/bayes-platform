@@ -4,6 +4,7 @@ import { forgetRecentAgents, rememberLastAgent } from "@/features/agents"
 import { forgetChosenRevisions } from "@/features/conversation/playground-version"
 import { appUpdate } from "@/lib/app-update"
 import { buildStudioWorld, type StudioWorld } from "../factories/studio-world.factory"
+import { required } from "../required"
 import { installStableIds } from "../stable-ids"
 import { studioHandlers } from "./handlers"
 
@@ -63,8 +64,12 @@ export function serveStoryWorld(parameters: StudioStoryParameters = {}): string 
   installStableIds()
   const world = (parameters.world ?? buildStudioWorld)()
   for (const name of parameters.recentAgents ?? []) {
-    const agent = world.agents.find((candidate) => candidate.name === name)
-    if (agent) rememberLastAgent(agent.id)
+    // A name the world does not hold is a mistake of the story: it fails rather than skip it.
+    const agent = required(
+      world.agents.find((candidate) => candidate.name === name),
+      `the agent ${name} of the story's world`,
+    )
+    rememberLastAgent(agent.id)
   }
   storyHandlers = [...(parameters.handlers?.(world) ?? []), ...studioHandlers(world)]
   return parameters.url?.(world) ?? appBasePath

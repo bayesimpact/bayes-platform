@@ -108,7 +108,8 @@ describe("the actions on an agent, in its More menu", () => {
 
   it("deletes an agent after a confirmation, and leaves its pages", async () => {
     const world = buildStudioWorld()
-    const { router } = await openMoreAction(world, "Delete")
+    const agentId = required(world.agents[0], "the agent").id
+    const { router, queryClient } = await openMoreAction(world, "Delete")
     const confirmation = await screen.findByRole("alertdialog", { name: "Delete Agent" })
     expect(confirmation).toHaveTextContent(
       'Are you sure you want to delete "Helpful Assistant"? This action is irreversible.',
@@ -121,6 +122,14 @@ describe("the actions on an agent, in its More menu", () => {
     expect(await screen.findByText("Your workspaces have no agent yet")).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(routerPathOf("/"))
     expect(screen.getByRole("button", { name: "Create Agent" })).toBeInTheDocument()
+    // Its queries went with it: a step back in the browser does not show it again.
+    expect(
+      queryClient
+        .getQueryCache()
+        .getAll()
+        .filter((query) => query.queryKey.includes(agentId))
+        .map((query) => query.queryKey),
+    ).toEqual([])
   })
 
   it("leaves the creation of an agent to the command center", async () => {

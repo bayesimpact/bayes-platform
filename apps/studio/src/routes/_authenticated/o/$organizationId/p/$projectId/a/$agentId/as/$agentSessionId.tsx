@@ -9,6 +9,7 @@ import {
   flattenStudioAgents,
   hasSourcesTool,
   requireAgentType,
+  useCurrentAgent,
   useStudioWorkspace,
 } from "@/features/agents"
 import { ConversationPage, chat, loadConversation } from "@/features/conversation"
@@ -35,7 +36,8 @@ export const Route = createFileRoute(
 })
 
 function SessionRoute() {
-  const { agent, historyAgent } = Route.useRouteContext()
+  const { agent: foundAgent, historyAgent } = Route.useRouteContext()
+  const agent = useCurrentAgent(foundAgent)
   const params = Route.useParams()
   const settingsPanel = useAgentSettingsPanel()
   const versionHistory = useVersionHistory()

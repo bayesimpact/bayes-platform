@@ -9,11 +9,27 @@ import {
   withRecentAgent,
 } from "./recent-agents"
 
+const firstAgentId = crypto.randomUUID()
+const secondAgentId = crypto.randomUUID()
+const thirdAgentId = crypto.randomUUID()
+const fourthAgentId = crypto.randomUUID()
+const fifthAgentId = crypto.randomUUID()
+const sixthAgentId = crypto.randomUUID()
+
 describe("withRecentAgent", () => {
   it("puts the agent first, once, and keeps the five newest", () => {
-    expect(withRecentAgent(["a", "b", "c"], "b")).toEqual(["b", "a", "c"])
-    expect(withRecentAgent(["a", "b", "c", "d", "e"], "f")).toEqual(["f", "a", "b", "c", "d"])
-    expect(withRecentAgent([], "a")).toHaveLength(1)
+    expect(withRecentAgent([firstAgentId, secondAgentId, thirdAgentId], secondAgentId)).toEqual([
+      secondAgentId,
+      firstAgentId,
+      thirdAgentId,
+    ])
+    expect(
+      withRecentAgent(
+        [firstAgentId, secondAgentId, thirdAgentId, fourthAgentId, fifthAgentId],
+        sixthAgentId,
+      ),
+    ).toEqual([sixthAgentId, firstAgentId, secondAgentId, thirdAgentId, fourthAgentId])
+    expect(withRecentAgent([], firstAgentId)).toHaveLength(1)
     expect(RECENT_AGENTS_MAX).toBe(5)
   })
 })
@@ -23,22 +39,22 @@ describe("the agents remembered on the device", () => {
     forgetRecentAgents()
     expect(readLastAgentId()).toBeNull()
 
-    rememberLastAgent("first")
-    rememberLastAgent("second")
-    rememberLastAgent("first")
+    rememberLastAgent(firstAgentId)
+    rememberLastAgent(secondAgentId)
+    rememberLastAgent(firstAgentId)
 
-    expect(readRecentAgentIds()).toEqual(["first", "second"])
-    expect(readLastAgentId()).toBe("first")
+    expect(readRecentAgentIds()).toEqual([firstAgentId, secondAgentId])
+    expect(readLastAgentId()).toBe(firstAgentId)
   })
 
   it("forget an agent, such as one just deleted, and keep the others", () => {
     forgetRecentAgents()
-    rememberLastAgent("first")
-    rememberLastAgent("second")
+    rememberLastAgent(firstAgentId)
+    rememberLastAgent(secondAgentId)
 
-    forgetAgent("second")
+    forgetAgent(secondAgentId)
 
-    expect(readRecentAgentIds()).toEqual(["first"])
+    expect(readRecentAgentIds()).toEqual([firstAgentId])
   })
 
   it("are none when the storage holds something else than a list of ids", () => {
@@ -48,7 +64,7 @@ describe("the agents remembered on the device", () => {
     window.localStorage.setItem("studio.recentAgentIds", "not json")
     expect(readRecentAgentIds()).toEqual([])
 
-    window.localStorage.setItem("studio.recentAgentIds", '["kept", 3, null]')
-    expect(readRecentAgentIds()).toEqual(["kept"])
+    window.localStorage.setItem("studio.recentAgentIds", JSON.stringify([firstAgentId, 3, null]))
+    expect(readRecentAgentIds()).toEqual([firstAgentId])
   })
 })

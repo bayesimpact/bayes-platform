@@ -102,7 +102,8 @@ function declaredDefaultsOf(values: AgentSettingsFormValues): Record<string, str
   return entries.length > 0 ? Object.fromEntries(entries) : null
 }
 
-const isSame = (first: unknown, second: unknown): boolean =>
+/** Whether two values of the form hold the same, as their JSON says. */
+export const isSame = (first: unknown, second: unknown): boolean =>
   JSON.stringify(first) === JSON.stringify(second)
 
 /**

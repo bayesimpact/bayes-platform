@@ -8,30 +8,17 @@ import {
   FieldLabel,
 } from "@bayes-platform/app-ui/components/field"
 import { Textarea } from "@bayes-platform/app-ui/components/textarea"
-import { ToggleGroup, ToggleGroupItem } from "@bayes-platform/app-ui/components/toggle-group"
-import {
-  type ProjectParamsDto,
-  type TestCaseInputDraftOutputDto,
-  testCaseInputModeSchema,
+import type {
+  ProjectParamsDto,
+  TestCaseInputDraftOutputDto,
 } from "@bayes-platform/studio-contracts"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { Plural, Trans, useLingui } from "@lingui/react/macro"
-import { LoaderCircleIcon, ThumbsDownIcon, ThumbsUpIcon, VenetianMaskIcon } from "lucide-react"
+import { Trans } from "@lingui/react/macro"
+import { LoaderCircleIcon, ThumbsDownIcon, ThumbsUpIcon } from "lucide-react"
 import { useId } from "react"
-import { Controller, useForm, useWatch } from "react-hook-form"
-import { z } from "zod"
-import { useAnonymizeTestCaseText, useDraftTestCaseInput } from "../api/mutations"
+import { Controller } from "react-hook-form"
+import { type ReviewedTestCase, useTestCaseReview } from "../hooks/use-test-case-review"
 import type { TestCaseJudgement } from "../test-cases"
-
-/** The input and the expected answer of the record, as the person reviews them. */
-const reviewFormSchema = z.object({
-  inputMode: testCaseInputModeSchema,
-  input: z.string().trim().min(1),
-  expectedOutput: z.string().trim().min(1),
-  isAnonymized: z.boolean(),
-})
-
-export type ReviewedTestCase = z.output<typeof reviewFormSchema>
+import { TestCaseInputField } from "./TestCaseInputField"
 
 export type TestCaseReviewStepProps = {
   project: ProjectParamsDto
@@ -66,42 +53,16 @@ export function TestCaseReviewStep({
   onBack,
   onSave,
 }: TestCaseReviewStepProps) {
-  const { t } = useLingui()
   const id = useId()
-  const redraft = useDraftTestCaseInput(project, agentMessageId)
-  const anonymize = useAnonymizeTestCaseText(project, agentMessageId)
-  const form = useForm({
-    resolver: zodResolver(reviewFormSchema),
-    defaultValues: {
-      inputMode: inputDraft.inputMode,
-      input: inputDraft.input,
-      expectedOutput,
-      isAnonymized: false,
-    },
+  const review = useTestCaseReview({
+    project,
+    agentMessageId,
+    inputDraft,
+    expectedOutput,
+    isSaving,
   })
-  const inputMode = useWatch({ control: form.control, name: "inputMode" })
-  const isAnonymized = useWatch({ control: form.control, name: "isAnonymized" })
-  // The input is locked while an LLM writes it.
-  const isWriting = redraft.isPending || anonymize.isPending
-  const isBusy = isWriting || isSaving
-  const { lastUserMessage, earlierTurnCount } = inputDraft
+  const { form, isBusy } = review
   const isGood = judgement.verdict === "good"
-
-  const replaceInput = (input: string, isNowAnonymized: boolean) => {
-    form.setValue("input", input, { shouldDirty: true, shouldValidate: true })
-    form.setValue("isAnonymized", isNowAnonymized)
-  }
-
-  const handleInputMode = (nextMode: ReviewedTestCase["inputMode"]) => {
-    form.setValue("inputMode", nextMode)
-    anonymize.reset()
-    if (nextMode === "lastMessage") {
-      redraft.reset()
-      replaceInput(lastUserMessage, false)
-      return
-    }
-    redraft.mutate(nextMode, { onSuccess: (drafted) => replaceInput(drafted.input, false) })
-  }
 
   return (
     <form className="flex flex-col gap-5" onSubmit={form.handleSubmit(onSave)}>
@@ -120,114 +81,7 @@ export function TestCaseReviewStep({
           <p className="text-muted-foreground italic">{judgement.comment}</p>
         ) : null}
       </div>
-      <Controller
-        control={form.control}
-        name="input"
-        render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <FieldLabel htmlFor={`${id}-input`}>
-                  <Trans comment="What a run of a dataset sends to the agent">Input</Trans>
-                </FieldLabel>
-                {isAnonymized ? (
-                  <Badge variant="secondary">
-                    <Trans>Anonymized</Trans>
-                  </Badge>
-                ) : null}
-              </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={isBusy}
-                onClick={() =>
-                  anonymize.mutate(form.getValues("input"), {
-                    onSuccess: (text) => replaceInput(text, true),
-                  })
-                }
-              >
-                {anonymize.isPending ? (
-                  <LoaderCircleIcon
-                    aria-hidden
-                    className="animate-spin motion-reduce:animate-none"
-                  />
-                ) : (
-                  <VenetianMaskIcon aria-hidden />
-                )}
-                <Trans>Anonymize</Trans>
-              </Button>
-            </div>
-            <ToggleGroup
-              aria-label={t`How the input is built`}
-              variant="outline"
-              size="sm"
-              spacing={0}
-              value={[inputMode]}
-              disabled={isBusy}
-              // A toggle group lets every item go: the mode stays when the person clicks it again.
-              onValueChange={(values) => {
-                const nextMode = testCaseInputModeSchema.safeParse(values[0])
-                if (nextMode.success && nextMode.data !== inputMode) handleInputMode(nextMode.data)
-              }}
-            >
-              {/* A first message has no turn before it to draw a context from. */}
-              <ToggleGroupItem value="conversation" disabled={earlierTurnCount === 0}>
-                {redraft.isPending ? (
-                  <LoaderCircleIcon
-                    aria-hidden
-                    className="animate-spin motion-reduce:animate-none"
-                  />
-                ) : null}
-                <Trans>Conversation context</Trans>
-              </ToggleGroupItem>
-              <ToggleGroupItem value="lastMessage">
-                <Trans>Exact last message</Trans>
-              </ToggleGroupItem>
-            </ToggleGroup>
-            <Textarea
-              {...field}
-              id={`${id}-input`}
-              rows={4}
-              disabled={isWriting}
-              aria-invalid={fieldState.invalid}
-            />
-            <FieldDescription>
-              {earlierTurnCount === 0 ? (
-                <Trans>
-                  This answer replies to the first message, so that message holds the whole
-                  conversation.
-                </Trans>
-              ) : inputMode === "conversation" ? (
-                <Plural
-                  value={earlierTurnCount}
-                  one="Written by an LLM from the earlier turn, so the question stands on its own when a run replays it."
-                  other="Written by an LLM from the # earlier turns, so the question stands on its own when a run replays it."
-                />
-              ) : (
-                <Plural
-                  value={earlierTurnCount}
-                  one="The user's last message as sent. A run does not replay the earlier turn."
-                  other="The user's last message as sent. A run does not replay the # earlier turns."
-                />
-              )}
-            </FieldDescription>
-            {redraft.isError ? (
-              <FieldError>
-                <Trans>The question could not be drafted. Try again, or write it yourself.</Trans>
-              </FieldError>
-            ) : anonymize.isError ? (
-              <FieldError>
-                <Trans>The input could not be anonymized. Try again.</Trans>
-              </FieldError>
-            ) : fieldState.invalid ? (
-              <FieldError>
-                <Trans>The input cannot be empty.</Trans>
-              </FieldError>
-            ) : null}
-          </Field>
-        )}
-      />
+      <TestCaseInputField review={review} earlierTurnCount={inputDraft.earlierTurnCount} />
       <Controller
         control={form.control}
         name="expectedOutput"

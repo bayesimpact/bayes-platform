@@ -5,7 +5,11 @@ import {
   FieldLabel,
 } from "@bayes-platform/app-ui/components/field"
 import { Input } from "@bayes-platform/app-ui/components/input"
-import { type AgentParamsDto, renameAgentInputSchema } from "@bayes-platform/studio-contracts"
+import {
+  AGENT_NAME_MIN_LENGTH,
+  type AgentParamsDto,
+  renameAgentInputSchema,
+} from "@bayes-platform/studio-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useId, useState } from "react"
 import { toast } from "sonner"
@@ -22,7 +26,8 @@ export type AgentNameFieldProps = {
  * name applies at once. It is saved when the person leaves the field or presses Enter.
  */
 export function AgentNameField({ agent, agentName, isDisabled }: AgentNameFieldProps) {
-  const { t } = useLingui()
+  const { t, i18n } = useLingui()
+  const minLength = new Intl.NumberFormat(i18n.locale).format(AGENT_NAME_MIN_LENGTH)
   const id = useId()
   const rename = useRenameAgent(agent)
   const [name, setName] = useState(agentName)
@@ -65,7 +70,7 @@ export function AgentNameField({ agent, agentName, isDisabled }: AgentNameFieldP
         </FieldDescription>
       ) : (
         <FieldError>
-          <Trans>Name must be at least 3 characters</Trans>
+          <Trans>Name must be at least {minLength} characters</Trans>
         </FieldError>
       )}
     </Field>

@@ -36,19 +36,19 @@ const MIN_WIDTH_IN_PIXELS = 320
 const MAX_WIDTH_IN_PIXELS = 1280
 
 /**
- * A width the person picks in the panel's menu: a third or half of the window, beside the
- * page, or the whole window, over the page.
+ * The widths the person picks in the panel's menu, narrowest first, as the menu lists them: a
+ * third or half of the window, beside the page, or the whole window, over the page.
  */
-type WidthPreset = "third" | "half" | "full"
+const WIDTH_PRESETS = ["third", "half", "full"] as const
 
-/** The presets, narrowest first, as the menu lists them. */
-const WIDTH_PRESETS = ["third", "half", "full"] as const satisfies readonly WidthPreset[]
+type WidthPreset = (typeof WIDTH_PRESETS)[number]
 
 /** The share of the window each preset takes, which the menu names it by: 33%, 50%, 100%. */
 const WINDOW_SHARES = { third: 1 / 3, half: 0.5, full: 1 } satisfies Record<WidthPreset, number>
 
-const isWidthPreset = (value: unknown): value is WidthPreset =>
-  value === "third" || value === "half" || value === "full"
+/** The preset a value of the menu names, if it names one. */
+const widthPresetOf = (value: unknown): WidthPreset | undefined =>
+  WIDTH_PRESETS.find((preset) => preset === value)
 
 type SidePanelWidthMenuProps = {
   /** The preset the panel is on; `null` once the person dragged its edge. */
@@ -65,20 +65,18 @@ type SidePanelWidthMenuProps = {
 const CUSTOM_WIDTH = "custom"
 
 type WidthChoicesProps = Pick<SidePanelWidthMenuProps, "value" | "onChange"> & {
-  /** The width the panel showed when the menu opened. */
-  width: number
+  /** The share of the window the panel took when the menu opened. */
+  share: number
   percent: Intl.NumberFormat
 }
 
 /**
  * The widths the menu offers, with the panel's own ticked. A width the person gave by the
  * panel's edge is named by its share of the window; when that share reads as one of the presets,
- * 33% or 50%, the preset is ticked and no other line says the same. It measures the window when
- * the menu opens, which is when it renders. The whole window is the full screen alone: a panel
- * beside the page never reads as 100%.
+ * 33% or 50%, the preset is ticked and no other line says the same. The whole window is the full
+ * screen alone: a panel beside the page never reads as 100%.
  */
-function WidthChoices({ value, width, percent, onChange }: WidthChoicesProps) {
-  const share = Math.min(1, width / window.innerWidth)
+function WidthChoices({ value, share, percent, onChange }: WidthChoicesProps) {
   const shareLabel = percent.format(share)
   // The preset the panel's width reads as, though the person did not pick it.
   const sameAsPreset = WIDTH_PRESETS.find(
@@ -89,7 +87,8 @@ function WidthChoices({ value, width, percent, onChange }: WidthChoicesProps) {
     <DropdownMenuRadioGroup
       value={chosen}
       onValueChange={(next) => {
-        if (isWidthPreset(next)) onChange(next)
+        const preset = widthPresetOf(next)
+        if (preset) onChange(preset)
       }}
     >
       {chosen === CUSTOM_WIDTH ? (
@@ -119,14 +118,14 @@ function WidthChoices({ value, width, percent, onChange }: WidthChoicesProps) {
  */
 function SidePanelWidthMenu({ value, measureWidth, onChange }: SidePanelWidthMenuProps) {
   const { t, i18n } = useLingui()
-  // Measured when the menu opens: the width it names is the one on screen then.
-  const [width, setWidth] = useState(0)
+  // Measured when the menu opens, with the window: the share it names is the one on screen then.
+  const [share, setShare] = useState(0)
   // A share of the window reads the same in every language, with the language's own spacing.
   const percent = new Intl.NumberFormat(i18n.locale, { style: "percent" })
   return (
     <DropdownMenu
       onOpenChange={(isOpen) => {
-        if (isOpen) setWidth(measureWidth())
+        if (isOpen) setShare(Math.min(1, measureWidth() / window.innerWidth))
       }}
     >
       <DropdownMenuTrigger
@@ -139,7 +138,7 @@ function SidePanelWidthMenu({ value, measureWidth, onChange }: SidePanelWidthMen
           <DropdownMenuLabel>
             <Trans>Panel width</Trans>
           </DropdownMenuLabel>
-          <WidthChoices value={value} width={width} percent={percent} onChange={onChange} />
+          <WidthChoices value={value} share={share} percent={percent} onChange={onChange} />
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>

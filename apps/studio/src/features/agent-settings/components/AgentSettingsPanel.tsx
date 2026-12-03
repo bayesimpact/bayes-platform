@@ -1,3 +1,4 @@
+import { Button } from "@bayes-platform/app-ui/components/button"
 import { Skeleton } from "@bayes-platform/app-ui/components/skeleton"
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import type { AgentParamsDto, AgentTypeDto } from "@bayes-platform/studio-contracts"
@@ -43,21 +44,41 @@ export function AgentSettingsPanel({
   // its own failure.
   const versions = useQuery({ ...agentVersionsQueryOptions(agent), enabled: panel.isOpen })
   if (!panel.isOpen) return null
-  const [edited] = versions.data ?? []
-  if (!edited) {
+  if (!versions.data) {
     return (
       <SidePanel title={<Trans>Agent Settings</Trans>} onClose={panel.close}>
-        {versions.isPending ? (
+        {versions.isPending || versions.isFetching ? (
           <div aria-busy="true" className="flex flex-col gap-3">
             <Skeleton className="h-8 w-40" />
             <Skeleton className="h-48 w-full" />
             <Skeleton className="h-20 w-full" />
           </div>
         ) : (
-          <p role="alert" className="text-sm text-muted-foreground">
-            <Trans>The settings of this agent could not load.</Trans>
-          </p>
+          <div role="alert" className="flex flex-col items-start gap-2 text-sm">
+            <p className="text-muted-foreground">
+              <Trans>The settings of this agent could not load.</Trans>
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void versions.refetch()}
+            >
+              <Trans>Try again</Trans>
+            </Button>
+          </div>
         )}
+      </SidePanel>
+    )
+  }
+  const [edited] = versions.data
+  if (!edited) {
+    // An agent without a version has nothing to edit yet, which is no failure.
+    return (
+      <SidePanel title={<Trans>Agent Settings</Trans>} onClose={panel.close}>
+        <p className="text-sm text-muted-foreground">
+          <Trans>This agent has no settings yet.</Trans>
+        </p>
       </SidePanel>
     )
   }
@@ -70,8 +91,8 @@ export function AgentSettingsPanel({
       agentName={agentName}
       version={edited}
       // The versions come draft first, then the saved ones, newest first.
-      savedVersion={versions.data?.find((version) => !version.isDraft)}
-      productionVersion={versions.data?.find((version) => version.isProduction)}
+      savedVersion={versions.data.find((version) => !version.isDraft)}
+      productionVersion={versions.data.find((version) => version.isProduction)}
       onShowVersions={onShowVersions}
       canEdit={canEdit}
       featureFlags={featureFlags}

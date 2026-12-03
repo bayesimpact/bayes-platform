@@ -21,7 +21,7 @@ import { worldHandlers } from "@/test/msw/handlers"
 import { mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
-import { agentUrlOf, projectUrlOf, routerPathOf } from "@/test/studio-urls"
+import { agentOf, agentUrlOf, projectUrlOf, routerPathOf } from "@/test/studio-urls"
 
 /** ⌘K on an Apple system, Ctrl+K elsewhere: the keys of both, whichever system runs the tests. */
 const COMMAND_CENTER_SHORTCUT = "{Meta>}{Control>}k{/Control}{/Meta}"
@@ -36,6 +36,17 @@ function withoutAgentCreation<TWorld extends { projects: { permissions: string[]
     )
   }
   return world
+}
+
+/**
+ * What a tab of the command center shows on screen: its name and its number of agents, without
+ * the words only a screen reader reads.
+ */
+function shownTextOf(tab: HTMLElement): string {
+  const shown = tab.cloneNode(true)
+  if (!(shown instanceof HTMLElement)) return ""
+  for (const readerOnly of shown.querySelectorAll(".sr-only")) readerOnly.remove()
+  return shown.textContent
 }
 
 /** Shows the workspaces of another organization in the command center, from its menu. */
@@ -93,13 +104,13 @@ describe("the app's home", () => {
       within(dialog)
         .getAllByRole("option")
         .map((option) => option.textContent)
-    const tabs = () =>
-      within(dialog)
-        .getAllByRole("tab")
-        .map((tab) => tab.textContent)
+    const tabs = () => within(dialog).getAllByRole("tab").map(shownTextOf)
     // A tab per project of the organization of the agent on screen, each with its number of
-    // agents.
+    // agents, which a screen reader reads in words.
     expect(tabs()).toEqual(["Pricing2"])
+    expect(within(dialog).getByRole("tab", { name: /^Pricing\s*2 agents$/ })).toBeInTheDocument()
+    // With one tab, the foot names its one digit.
+    expect(within(dialog).getByText("1", { selector: "kbd" })).toBeInTheDocument()
     // The list opens on the project of the agent on screen, by type.
     expect(within(dialog).getByRole("tab", { name: /^Pricing/ })).toHaveAttribute(
       "aria-selected",
@@ -199,11 +210,7 @@ describe("the app's home", () => {
         .getAllByRole("option")
         .map((option) => option.textContent)
     // The first tab, before the projects, and the one the list opens on.
-    expect(
-      within(dialog)
-        .getAllByRole("tab")
-        .map((tab) => tab.textContent),
-    ).toEqual(["Recent", "Pricing2"])
+    expect(within(dialog).getAllByRole("tab").map(shownTextOf)).toEqual(["Recent", "Pricing2"])
     expect(within(dialog).getByRole("tab", { name: "Recent" })).toHaveAttribute(
       "aria-selected",
       "true",
@@ -234,6 +241,43 @@ describe("the app's home", () => {
         routerPathOf(agentUrlOf(world, "Writing Helper")),
       ),
     )
+  })
+
+  it("lists the workspace of the agent on screen first in a search typed on the Recent tab", async () => {
+    const world = buildManyAgentsWorld()
+    server.use(...worldHandlers(world))
+    rememberLastAgent(agentOf(world, "Quote Reader").id)
+    rememberLastAgent(agentOf(world, "Support Assistant").id)
+    renderApp(agentUrlOf(world, "Writing Helper"))
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Switch agent, current agent: Writing Helper" }),
+    )
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    expect(within(dialog).getByRole("tab", { name: "Recent" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+    await userEvent.type(
+      within(dialog).getByRole("combobox", { name: "Search an agent" }),
+      "assistant",
+    )
+
+    // Onboarding, the workspace of Writing Helper, first, then the others in their order, which
+    // starts with Billing.
+    expect(
+      within(within(dialog).getByRole("listbox"))
+        .getAllByRole("group")
+        .map((group) => {
+          const id = group.getAttribute("aria-labelledby")
+          return id ? document.getElementById(id)?.textContent : undefined
+        }),
+    ).toEqual([
+      "Onboarding · Operations · Conversation agents",
+      "Billing · Operations · Conversation agents",
+      "Pricing · Product · Conversation agents",
+      "Help center · Support · Conversation agents",
+    ])
   })
 
   it("keeps the arrows on the list after a click on a tab", async () => {
@@ -273,10 +317,7 @@ describe("the app's home", () => {
       await screen.findByRole("button", { name: "Switch agent, current agent: Writing Helper" }),
     )
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
-    const tabs = () =>
-      within(dialog)
-        .getAllByRole("tab")
-        .map((tab) => tab.textContent)
+    const tabs = () => within(dialog).getAllByRole("tab").map(shownTextOf)
     const search = within(dialog).getByRole("combobox", { name: "Search an agent" })
     // The organization of the agent on screen first, with its workspaces alone.
     expect(tabs()).toEqual(["Billing2", "Onboarding4"])
@@ -320,6 +361,8 @@ describe("the app's home", () => {
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
     expect(within(dialog).getAllByRole("tab")).toHaveLength(10)
     expect(within(dialog).queryByRole("button", { name: /^Organization/ })).toBeNull()
+    // The digits stop at 9, past which the keyboard has none.
+    expect(within(dialog).getByText("1–9")).toBeInTheDocument()
   })
 
   it("changes tab with Tab, Shift+Tab and the digits, which a search takes back", async () => {
@@ -331,7 +374,7 @@ describe("the app's home", () => {
       await screen.findByRole("button", { name: "Switch agent, current agent: Writing Helper" }),
     )
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
-    const shown = () => within(dialog).getByRole("tab", { selected: true }).textContent
+    const shown = () => shownTextOf(within(dialog).getByRole("tab", { selected: true }))
     const search = within(dialog).getByRole("combobox", { name: "Search an agent" })
     expect(shown()).toBe("Onboarding4")
 
@@ -360,7 +403,7 @@ describe("the app's home", () => {
     expect(shown()).toBe("Billing2")
     expect(search).toHaveFocus()
     // The foot names the digits while they open a tab.
-    expect(within(dialog).getByText("1–9")).toBeInTheDocument()
+    expect(within(dialog).getByText("1–2")).toBeInTheDocument()
 
     await userEvent.keyboard("2")
     expect(shown()).toBe("Onboarding4")
@@ -371,7 +414,7 @@ describe("the app's home", () => {
     expect(search).toHaveValue("9")
     await userEvent.keyboard("2")
     expect(search).toHaveValue("92")
-    expect(within(dialog).queryByText("1–9")).toBeNull()
+    expect(within(dialog).queryByText("1–2")).toBeNull()
   })
 
   it("reaches the button that creates a workspace with Tab, and opens its dialog with Enter", async () => {
@@ -385,7 +428,7 @@ describe("the app's home", () => {
       }),
     )
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
-    const shown = () => within(dialog).getByRole("tab", { selected: true }).textContent
+    const shown = () => shownTextOf(within(dialog).getByRole("tab", { selected: true }))
     // Pricing is the eighth of ten tabs: to the left from the first one, the row ends with
     // the button.
     expect(shown()).toBe("Pricing3")
@@ -700,7 +743,7 @@ describe("the app's languages", () => {
     // The languages are in a sub-menu of the person's menu.
     await userEvent.click(
       await screen.findByRole("menuitem", {
-        name: /^(Language|Langue|Sprache|Lingua|Idioma|Język)/,
+        name: /^Language/,
       }),
     )
     const languages = await screen.findAllByRole("menuitemradio")
@@ -724,7 +767,7 @@ describe("the app's languages", () => {
     // The languages are in a sub-menu of the person's menu.
     await userEvent.click(
       await screen.findByRole("menuitem", {
-        name: /^(Language|Langue|Sprache|Lingua|Idioma|Język)/,
+        name: /^Language/,
       }),
     )
     await userEvent.click(await screen.findByRole("menuitemradio", { name: "Polski" }))

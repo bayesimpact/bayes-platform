@@ -41,6 +41,7 @@ import { AgentActions } from "./AgentActions"
 import { AgentEvaluationCard, AgentProductionAppCard } from "./AgentExternalAppCard"
 import { AgentMembersCard } from "./AgentMembersCard"
 import { AgentSessionListHeader } from "./AgentSessionListHeader"
+import { OpenPlaygroundBar } from "./OpenPlaygroundBar"
 
 /** Agent view for a conversation agent. A nested route replaces this list entirely. */
 export function ConversationAgentSessionList() {
@@ -109,6 +110,12 @@ export function ExtractionAgentSessionList() {
         title={t("extractionAgentSession:playground.title")}
         description={t("extractionAgentSession:playground.description")}
         action={<AgentActions agent={agent} organizationId={organizationId} />}
+      />
+
+      <OpenPlaygroundBar
+        organizationId={organizationId}
+        projectId={agent.projectId}
+        agentId={agent.id}
       />
 
       <AgentProductionBar agent={agent} />

@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
+import { useCurrentAgent } from "@/features/agents"
 import { loadNewExtraction, NewExtraction, NewExtractionSkeleton } from "@/features/extraction"
 import { ExtractionPlayground } from "@/routes/-components/ExtractionPlayground"
 
@@ -19,7 +20,8 @@ export const Route = createFileRoute(
 })
 
 function NewExtractionRoute() {
-  const { agent, historyAgent } = Route.useRouteContext()
+  const { agent: foundAgent, historyAgent } = Route.useRouteContext()
+  const agent = useCurrentAgent(foundAgent)
   const params = Route.useParams()
   return (
     <ExtractionPlayground agent={agent} agentParams={historyAgent} isStartingRuns>

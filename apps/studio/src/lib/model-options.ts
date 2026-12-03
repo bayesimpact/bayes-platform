@@ -1,7 +1,4 @@
-/** A plain object, as the options of a model and their JSON Schema are. */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-}
+import { isRecord } from "./is-record"
 
 /**
  * The names a provider gives its thinking level: `thinkingLevel` (Gemini), `reasoningEffort`

@@ -1,7 +1,7 @@
 import { HeaderActions } from "@bayes-platform/app-ui/compositions/HeaderActions"
 import { createFileRoute, redirect } from "@tanstack/react-router"
 import { useVersionHistory } from "@/features/agent-versions"
-import { hasPromptVariables } from "@/features/agents"
+import { hasPromptVariables, useCurrentAgent } from "@/features/agents"
 import { forgetChosenRevision, NewConversation } from "@/features/conversation"
 import { AgentHeaderActions } from "@/routes/-components/AgentHeaderActions"
 import { AgentSettings } from "@/routes/-components/AgentSettings"
@@ -30,7 +30,8 @@ export const Route = createFileRoute("/_authenticated/o/$organizationId/p/$proje
 })
 
 function AgentRoute() {
-  const { agent, historyAgent } = Route.useRouteContext()
+  const { agent: foundAgent, historyAgent } = Route.useRouteContext()
+  const agent = useCurrentAgent(foundAgent)
   const versionHistory = useVersionHistory()
   return (
     <div className="flex min-h-0 flex-1">

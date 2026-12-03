@@ -3,7 +3,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router"
 import { PageSkeleton } from "@/components/shared/PageSkeleton"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { useMe } from "@/features/account"
-import { canUpdateAgent } from "@/features/agents"
+import { canUpdateAgent, useCurrentAgent } from "@/features/agents"
 import { FeedbackPage, feedbackSearchSchema, loadAgentFeedback } from "@/features/feedback"
 
 /**
@@ -25,7 +25,8 @@ export const Route = createFileRoute("/_authenticated/o/$organizationId/p/$proje
 )
 
 function FeedbackRoute() {
-  const { agent, historyAgent } = Route.useRouteContext()
+  const { agent: foundAgent, historyAgent } = Route.useRouteContext()
+  const agent = useCurrentAgent(foundAgent)
   const { rating } = Route.useSearch()
   const navigate = Route.useNavigate()
   const { user } = useMe()

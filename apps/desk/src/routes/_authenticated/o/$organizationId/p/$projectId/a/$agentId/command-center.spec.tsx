@@ -3,15 +3,16 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { rememberLastAgent } from "@/features/agents"
 import { agentOf, agentUrlOf, routerPathOf } from "@/test/desk-urls"
-import { buildProjectAgent } from "@/test/factories/agents.factory"
 import {
   buildSeveralAgentsWorld,
   buildSeveralProjectsWorld,
+  buildSixAgentsWorld,
   buildTenProjectsWorld,
 } from "@/test/factories/desk-world.factory"
 import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
+import { shownTextOf } from "@/test/shown-text"
 
 /** Opens the command center from the button at the top of the sidebar. */
 async function openCommandCenter(): Promise<HTMLElement> {
@@ -26,15 +27,12 @@ async function showOrganization(dialog: HTMLElement, from: string, to: string) {
   await within(dialog).findByRole("button", { name: `Organization: ${to}` })
 }
 
-/** The texts of the tabs, in order: a project's ends with its number of agents. */
-const tabsOf = (dialog: HTMLElement) =>
-  within(dialog)
-    .queryAllByRole("tab")
-    .map((tab) => tab.textContent)
+/** The texts the tabs show, in order: a project's ends with its number of agents. */
+const tabsOf = (dialog: HTMLElement) => within(dialog).queryAllByRole("tab").map(shownTextOf)
 
-/** The text of the tab whose agents the list holds. */
+/** The text the tab whose agents the list holds shows. */
 const shownTabOf = (dialog: HTMLElement) =>
-  within(dialog).getByRole("tab", { selected: true }).textContent
+  shownTextOf(within(dialog).getByRole("tab", { selected: true }))
 
 /** The texts of the lines of the list, in order. */
 const optionsOf = (dialog: HTMLElement) =>
@@ -87,6 +85,39 @@ describe("the tabs of the command center", () => {
       await screen.findByRole("button", { name: "Switch agent, current agent: Help Center Guide" }),
     ).toBeInTheDocument()
     expect(screen.queryByRole("dialog", { name: "Switch agent" })).not.toBeInTheDocument()
+  })
+
+  it("give a screen reader the number of agents of a project in words", async () => {
+    const world = buildSeveralProjectsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world, "Helpful Assistant"))
+
+    const dialog = await openCommandCenter()
+
+    expect(within(dialog).getByRole("tab", { name: "Pricing 1 agent" })).toBeInTheDocument()
+    const supportTab = within(dialog).getByRole("tab", { name: "Support 2 agents" })
+    // The bare number shows, and a screen reader reads the words instead.
+    expect(within(supportTab).getByText("2")).toHaveAttribute("aria-hidden", "true")
+  })
+
+  it("let a search list the project of the agent on screen first while the recent agents show", async () => {
+    const world = buildSeveralProjectsWorld()
+    server.use(...worldHandlers(world))
+    rememberLastAgent(agentOf(world, "Help Center Guide").id)
+    rememberLastAgent(agentOf(world, "Pricing Assistant").id)
+    renderApp(agentUrlOf(world, "Helpful Assistant"))
+    const dialog = await openCommandCenter()
+    expect(shownTabOf(dialog)).toBe("Recent")
+
+    // "product" is the organization of two projects: the one of the agent on screen comes
+    // first, as when its tab shows, before the project opened just before it.
+    await userEvent.type(searchOf(dialog), "product")
+
+    expect(sectionsOf(dialog)).toEqual([
+      "Support · Product · Conversation agents",
+      "Support · Product · Extraction agents",
+      "Pricing · Product · Conversation agents",
+    ])
   })
 
   it("show no tab of recent agents while only the agent on screen was opened", async () => {
@@ -182,7 +213,7 @@ describe("the tabs of the command center", () => {
     await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
     expect(shownTabOf(dialog)).toBe("Pricing1")
     // The foot names the digits while they open a tab.
-    expect(within(dialog).getByText("1–9")).toBeInTheDocument()
+    expect(within(dialog).getByText("1–2")).toBeInTheDocument()
     // The search keeps the keys, so the arrows still move in the list, from its first line.
     expect(search).toHaveFocus()
     await waitFor(() =>
@@ -200,7 +231,7 @@ describe("the tabs of the command center", () => {
     expect(search).toHaveValue("9")
     await userEvent.keyboard("2")
     expect(search).toHaveValue("92")
-    expect(within(dialog).queryByText("1–9")).toBeNull()
+    expect(within(dialog).queryByText("1–2")).toBeNull()
   })
 
   it("keep Enter for the tab that has the focus, and let Escape close the dialog", async () => {
@@ -296,8 +327,25 @@ describe("the foot of the command center", () => {
 
     expect(within(dialog).getByText("to move")).toBeInTheDocument()
     expect(within(dialog).getByText("to open")).toBeInTheDocument()
+    // The digits go up to the one of the last tab.
     const tabKeys = within(dialog).getByText("to change tab").parentElement
-    expect(tabKeys).toHaveTextContent("Tab1–9to change tab")
+    expect(tabKeys).toHaveTextContent("Tab1–2to change tab")
+
+    // One tab has one digit.
+    await showOrganization(dialog, "Product", "Operations")
+    expect(tabKeys).toHaveTextContent("Tab1to change tab")
+  })
+
+  it("names the digits up to 9, past which no digit opens a tab", async () => {
+    const world = buildTenProjectsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world, "Helpful Assistant"))
+
+    const dialog = await openCommandCenter()
+
+    expect(within(dialog).getByText("to change tab").parentElement).toHaveTextContent(
+      "Tab1–9to change tab",
+    )
   })
 
   it("names the keys of the list alone for a person with one project", async () => {
@@ -314,19 +362,6 @@ describe("the foot of the command center", () => {
 })
 
 describe("the command center of a person with one project", () => {
-  /** The three agents of one project, and three more: more than the device remembers. */
-  function buildSixAgentsWorld() {
-    const world = buildSeveralAgentsWorld()
-    const [project] = world.projects
-    if (!project) throw new Error("The world has no project")
-    world.agents.push(
-      ...["Plan Advisor", "Feature Guide", "Welcome Assistant"].map((name) =>
-        buildProjectAgent(project, { name }),
-      ),
-    )
-    return world
-  }
-
   it("heads the list with the agents opened last, with no tab, once it has more than five agents", async () => {
     const world = buildSixAgentsWorld()
     server.use(...worldHandlers(world))

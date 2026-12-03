@@ -22,6 +22,7 @@ import {
   buildSeveralCampaignAgentsWorld,
   buildSeveralProjectsWorld,
   buildTenProjectsWorld,
+  type EvalWorld,
   withNewsletterPilot,
 } from "@/test/factories/eval-world.factory"
 import { worldHandlers } from "@/test/msw/handlers"
@@ -33,11 +34,23 @@ import { sidebarMenuEntries, sidebarMenuLink } from "@/test/sidebar-menus"
 /** ⌘K on an Apple system, Ctrl+K elsewhere: the keys of both, whichever system runs the tests. */
 const COMMAND_CENTER_SHORTCUT = "{Meta>}{Control>}k{/Control}{/Meta}"
 
+/** A tab as a screen reader says it: its name, then how many agents it holds, in words. */
+function spokenTextOf(tab: HTMLElement): string {
+  const spoken = tab.cloneNode(true)
+  if (!(spoken instanceof HTMLElement)) return ""
+  for (const hidden of spoken.querySelectorAll("[aria-hidden='true']")) hidden.remove()
+  return spoken.textContent
+}
+
+/** The id of an agent of the world, by its name. */
+const agentIdOf = (world: EvalWorld, name: string) =>
+  required(
+    world.agents.find((agent) => agent.name === name),
+    `the agent ${name}`,
+  ).id
+
 /** The tabs of the command center, in order, each with its number of agents. */
-const tabsOf = (dialog: HTMLElement) =>
-  within(dialog)
-    .queryAllByRole("tab")
-    .map((tab) => tab.textContent)
+const tabsOf = (dialog: HTMLElement) => within(dialog).queryAllByRole("tab").map(spokenTextOf)
 
 /** The headings of the sections of the command center's list, in order: `null` for one with none. */
 const sectionsOf = (dialog: HTMLElement) =>
@@ -104,8 +117,7 @@ describe("the app's home", () => {
   it("opens the agent used last for a person with several, with the command center over it", async () => {
     const world = buildSeveralProjectsWorld()
     server.use(...worldHandlers(world))
-    const helpfulAssistant = world.agents.find((agent) => agent.name === "Helpful Assistant")
-    rememberLastAgent(helpfulAssistant?.id ?? "")
+    rememberLastAgent(agentIdOf(world, "Helpful Assistant"))
     const { router } = renderApp("/eval/")
 
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
@@ -114,7 +126,9 @@ describe("the app's home", () => {
     )
     // A tab per project of the organization of the agent on screen, each with its number of
     // agents.
-    expect(tabsOf(dialog)).toEqual(["Pricing2"])
+    expect(tabsOf(dialog)).toEqual(["Pricing 2 agents"])
+    // One tab: the foot names its one digit.
+    expect(within(dialog).getByText("1")).toBeInTheDocument()
     // The list opens on the project of the agent on screen, by type.
     expect(within(dialog).getByRole("tab", { name: /^Pricing/ })).toHaveAttribute(
       "aria-selected",
@@ -126,7 +140,7 @@ describe("the app's home", () => {
     // the Desk only.
     await showOrganization(dialog, "Product", "Operations")
 
-    expect(tabsOf(dialog)).toEqual(["Onboarding1"])
+    expect(tabsOf(dialog)).toEqual(["Onboarding 1 agent"])
     expect(sectionsOf(dialog)).toEqual(["Conversation agents"])
     expect(optionsOf(dialog)).toEqual(["Writing Helper"])
     expect(within(dialog).queryByText("Support Assistant")).not.toBeInTheDocument()
@@ -188,14 +202,13 @@ describe("the app's home", () => {
   it("opens on the tab of the agents opened last, the one on screen first, with several projects", async () => {
     const world = buildSeveralProjectsWorld()
     server.use(...worldHandlers(world))
-    const idOf = (name: string) => world.agents.find((agent) => agent.name === name)?.id ?? ""
-    rememberLastAgent(idOf("Document Reader"))
-    rememberLastAgent(idOf("Writing Helper"))
+    rememberLastAgent(agentIdOf(world, "Document Reader"))
+    rememberLastAgent(agentIdOf(world, "Writing Helper"))
     const { router } = renderApp(agentUrlOf(world, "Helpful Assistant"))
 
     const dialog = await openCommandCenter("Helpful Assistant")
     // The first tab, before the projects, and the one the list opens on.
-    expect(tabsOf(dialog)).toEqual(["Recent", "Pricing2"])
+    expect(tabsOf(dialog)).toEqual(["Recent", "Pricing 2 agents"])
     expect(within(dialog).getByRole("tab", { name: "Recent" })).toHaveAttribute(
       "aria-selected",
       "true",
@@ -222,6 +235,34 @@ describe("the app's home", () => {
         routerPathOf(evaluationsUrlOf(world, "Writing Helper")),
       ),
     )
+  })
+
+  it("searches from the tab of the agents opened last, the project of the agent on screen first", async () => {
+    const world = buildSeveralProjectsWorld()
+    server.use(...worldHandlers(world))
+    rememberLastAgent(agentIdOf(world, "Document Reader"))
+    rememberLastAgent(agentIdOf(world, "Helpful Assistant"))
+    renderApp(agentUrlOf(world, "Writing Helper"))
+
+    const dialog = await openCommandCenter("Writing Helper")
+    expect(within(dialog).getByRole("tab", { name: "Recent" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+    // Every agent holds this letter, in its name or its project's.
+    await userEvent.type(within(dialog).getByRole("combobox", { name: "Search an agent" }), "i")
+
+    // Recent is no project: the project the command center opened on comes first.
+    expect(sectionsOf(dialog)).toEqual([
+      "Onboarding · Operations · Conversation agents",
+      "Pricing · Product · Conversation agents",
+      "Pricing · Product · Extraction agents",
+    ])
+    expect(optionsOf(dialog)).toEqual([
+      "Writing HelperCurrent",
+      "Helpful Assistant",
+      "Document Reader",
+    ])
   })
 
   it("shows no tab of recent agents while only the agent on screen was opened", async () => {
@@ -319,12 +360,12 @@ describe("the app's home", () => {
     const dialog = await openCommandCenter("Writing Helper")
     const search = within(dialog).getByRole("combobox", { name: "Search an agent" })
     // The organization of the agent on screen first, with its workspaces alone.
-    expect(tabsOf(dialog)).toEqual(["Billing2", "Onboarding4"])
+    expect(tabsOf(dialog)).toEqual(["Billing 2 agents", "Onboarding 4 agents"])
 
     await showOrganization(dialog, "Operations", "Support")
 
     // Its workspaces, the first one shown, and the search takes the keys again.
-    expect(tabsOf(dialog)).toEqual(["Feedback2", "Help center3"])
+    expect(tabsOf(dialog)).toEqual(["Feedback 2 agents", "Help center 3 agents"])
     expect(within(dialog).getByRole("tab", { selected: true })).toHaveTextContent("Feedback")
     await waitFor(() => expect(search).toHaveFocus())
     // A search still looks in every organization, and names where each agent is.
@@ -344,15 +385,15 @@ describe("the app's home", () => {
   it("keeps the recent agents first and the campaigns last, whatever the organization shown", async () => {
     const world = withNewsletterPilot(buildSeveralProjectsWorld())
     server.use(...worldHandlers(world))
-    rememberLastAgent(world.agents.find((agent) => agent.name === "Writing Helper")?.id ?? "")
+    rememberLastAgent(agentIdOf(world, "Writing Helper"))
     renderApp(agentUrlOf(world, "Helpful Assistant"))
 
     const dialog = await openCommandCenter("Helpful Assistant")
-    expect(tabsOf(dialog)).toEqual(["Recent", "Pricing2", "Your campaigns1"])
+    expect(tabsOf(dialog)).toEqual(["Recent", "Pricing 2 agents", "Your campaigns 1 agent"])
 
     await showOrganization(dialog, "Product", "Operations")
 
-    expect(tabsOf(dialog)).toEqual(["Recent", "Onboarding1", "Your campaigns1"])
+    expect(tabsOf(dialog)).toEqual(["Recent", "Onboarding 1 agent", "Your campaigns 1 agent"])
     expect(within(dialog).getByRole("tab", { selected: true })).toHaveTextContent("Onboarding")
   })
 
@@ -365,6 +406,8 @@ describe("the app's home", () => {
     // The ten projects, then the campaigns.
     expect(tabsOf(dialog)).toHaveLength(11)
     expect(within(dialog).queryByRole("button", { name: /^Organization/ })).toBeNull()
+    // The digits stop at 9: the tabs past the ninth have none.
+    expect(within(dialog).getByText("1–9")).toBeInTheDocument()
   })
 
   it("changes tab with Tab, Shift+Tab and the digits, which a search takes back", async () => {
@@ -373,9 +416,9 @@ describe("the app's home", () => {
     renderApp(agentUrlOf(world, "Writing Helper"))
 
     const dialog = await openCommandCenter("Writing Helper")
-    const shown = () => within(dialog).getByRole("tab", { selected: true }).textContent
+    const shown = () => spokenTextOf(within(dialog).getByRole("tab", { selected: true }))
     const search = within(dialog).getByRole("combobox", { name: "Search an agent" })
-    expect(shown()).toBe("Onboarding4")
+    expect(shown()).toBe("Onboarding 4 agents")
     // The foot names the keys of the tabs.
     expect(within(dialog).getByText("to change tab")).toBeInTheDocument()
 
@@ -386,27 +429,27 @@ describe("the app's home", () => {
     // the keyboard reaches this way, then come the tabs.
     await userEvent.keyboard("{Tab}")
     expect(organizationMenu).toHaveFocus()
-    expect(shown()).toBe("Onboarding4")
+    expect(shown()).toBe("Onboarding 4 agents")
     await userEvent.keyboard("{Tab}")
-    expect(shown()).toBe("Billing2")
+    expect(shown()).toBe("Billing 2 agents")
     // The keys are on the first line of what the tab brings.
     await waitFor(() => expect(highlightedOf(dialog)).toBe("Billing Assistant"))
     await userEvent.keyboard("{Tab}")
-    expect(shown()).toBe("Onboarding4")
+    expect(shown()).toBe("Onboarding 4 agents")
     // To the left, and around the start.
     await userEvent.keyboard("{Shift>}{Tab}{/Shift}{Shift>}{Tab}{/Shift}")
     expect(organizationMenu).toHaveFocus()
     await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
-    expect(shown()).toBe("Onboarding4")
+    expect(shown()).toBe("Onboarding 4 agents")
     await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
-    expect(shown()).toBe("Billing2")
+    expect(shown()).toBe("Billing 2 agents")
     // The search keeps the keys, so the arrows still move in the list.
     expect(search).toHaveFocus()
-    // The foot names the digits while they open a tab.
-    expect(within(dialog).getByText("1–9")).toBeInTheDocument()
+    // The foot names the digits of the tabs while they open one.
+    expect(within(dialog).getByText("1–2")).toBeInTheDocument()
 
     await userEvent.keyboard("2")
-    expect(shown()).toBe("Onboarding4")
+    expect(shown()).toBe("Onboarding 4 agents")
     expect(search).toHaveValue("")
     // Past the last tab, a digit is a letter like another: it starts a search, and digits
     // are letters from then on.
@@ -414,7 +457,7 @@ describe("the app's home", () => {
     expect(search).toHaveValue("9")
     await userEvent.keyboard("2")
     expect(search).toHaveValue("92")
-    expect(within(dialog).queryByText("1–9")).toBeNull()
+    expect(within(dialog).queryByText("1–2")).toBeNull()
   })
 
   it("heads the list with the agents opened last for a person with one project and more than five agents", async () => {
@@ -426,7 +469,7 @@ describe("the app's home", () => {
       "Billing Assistant",
     ])
     server.use(...worldHandlers(world))
-    rememberLastAgent(world.agents.find((agent) => agent.name === "Feature Guide")?.id ?? "")
+    rememberLastAgent(agentIdOf(world, "Feature Guide"))
     renderApp(agentUrlOf(world))
 
     const dialog = await openCommandCenter("Helpful Assistant")
@@ -449,7 +492,7 @@ describe("the app's home", () => {
   it("lists the agents alone for a person with one project and a handful of agents", async () => {
     const world = buildOneProjectWorld(["Plan Advisor", "Feature Guide"])
     server.use(...worldHandlers(world))
-    rememberLastAgent(world.agents.find((agent) => agent.name === "Feature Guide")?.id ?? "")
+    rememberLastAgent(agentIdOf(world, "Feature Guide"))
     renderApp(agentUrlOf(world))
 
     // The agents opened last would only repeat a list this short.
@@ -484,7 +527,7 @@ describe("the app's home", () => {
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
     expect(router.state.location.pathname).toBe(routerPathOf(agentUrlOf(world)))
     // One project and the agents of the campaigns: a tab each, the campaigns' last.
-    expect(tabsOf(dialog)).toEqual(["Pricing1", "Your campaigns1"])
+    expect(tabsOf(dialog)).toEqual(["Pricing 1 agent", "Your campaigns 1 agent"])
     expect(optionsOf(dialog)).toEqual(["Helpful AssistantCurrent"])
   })
 
@@ -599,11 +642,7 @@ describe("the app's languages", () => {
     )
 
     // The languages are in a sub-menu of the person's menu.
-    await userEvent.click(
-      await screen.findByRole("menuitem", {
-        name: /^(Language|Langue|Sprache|Lingua|Idioma|Język)/,
-      }),
-    )
+    await userEvent.click(await screen.findByRole("menuitem", { name: /^Language/ }))
     const languages = await screen.findAllByRole("menuitemradio")
     expect(languages.map((language) => language.textContent)).toEqual([
       "English",
@@ -623,11 +662,7 @@ describe("the app's languages", () => {
       await screen.findByRole("button", { name: "Alex Example, menu of alex@example.org" }),
     )
     // The languages are in a sub-menu of the person's menu.
-    await userEvent.click(
-      await screen.findByRole("menuitem", {
-        name: /^(Language|Langue|Sprache|Lingua|Idioma|Język)/,
-      }),
-    )
+    await userEvent.click(await screen.findByRole("menuitem", { name: /^Language/ }))
     await userEvent.click(await screen.findByRole("menuitemradio", { name: "Polski" }))
 
     expect(

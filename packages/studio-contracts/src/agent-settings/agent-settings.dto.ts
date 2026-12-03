@@ -90,7 +90,7 @@ export const agentSettingsFieldsSchema = z.strictObject({
   embeddingModel: z.string(),
   documentsRagMode: documentsRagModeSchema,
   /** The tags whose documents the agent searches, in the `tags` mode. */
-  documentTagIds: z.array(z.string()),
+  documentTagIds: z.array(z.uuid()),
   /** The resource libraries the agent can point to. */
   resourceLibraryIds: z.array(z.uuid()),
   /** Whether a conversation agent fills a form during the conversation. */
@@ -171,15 +171,18 @@ export const AGENT_EMBED_FEATURE_FLAG = "agent-embed" as const
 /** The longest notice pinned above an embedded conversation. */
 export const EMBED_BANNER_TEXT_MAX_LENGTH = 300
 
-/** The name of an agent, with the rule the API checks it with. */
-export const renameAgentInputSchema = z.strictObject({ name: z.string().trim().min(3) })
-
 /** The shortest name an agent can have. */
 export const AGENT_NAME_MIN_LENGTH = 3
 
+/** The name of an agent, with the rule the API checks it with, on a new agent, a copy or a rename. */
+export const agentNameSchema = z.string().trim().min(AGENT_NAME_MIN_LENGTH)
+
+/** The name of an agent, with the rule the API checks it with. */
+export const renameAgentInputSchema = z.strictObject({ name: agentNameSchema })
+
 /** A tag of a project's documents. */
 export const documentTagOutputSchema = z.object({
-  id: z.string(),
+  id: z.uuid(),
   name: z.string(),
   description: z.string().optional(),
 })
@@ -240,10 +243,15 @@ export const projectEmbeddingModelParamsSchema = z.strictObject({
   projectEmbeddingModelId: z.uuid(),
 })
 
+/** A category a project's agents sort their conversations in. */
+export const sessionCategoryOutputSchema = z.object({ id: z.uuid(), name: z.string() })
+
+export type SessionCategoryOutputDto = z.output<typeof sessionCategoryOutputSchema>
+
 /** A project of an organization, with the categories its agents' conversations are sorted in. */
 export const projectCategoriesOutputSchema = z.object({
   id: z.uuid(),
-  agentSessionCategories: z.array(z.object({ id: z.uuid(), name: z.string() })),
+  agentSessionCategories: z.array(sessionCategoryOutputSchema),
 })
 
 /** An MCP server of a project, or one the platform provides to every project. */

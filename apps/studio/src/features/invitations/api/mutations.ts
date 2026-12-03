@@ -13,9 +13,9 @@ export type InvitationAnswer = "accept" | "decline"
 type Answer = { invitationId: string; targetName: string; answer: InvitationAnswer }
 
 /**
- * Accepts or declines an invitation, and says so. An accepted one gives access to a project, an
- * agent or a review campaign: the app loads what the person holds again, and the page reloads its
- * data, so the home of a person without an agent opens the campaign they just joined.
+ * Accepts or declines an invitation, and says so. An accepted one gives access to a project or an
+ * agent: the app loads the person's workspaces and agents again, and the page reloads its data,
+ * so the home of a person without an agent opens one of those they just joined.
  */
 export function useAnswerInvitation() {
   const { t } = useLingui()

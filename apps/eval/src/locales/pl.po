@@ -11,6 +11,11 @@ msgstr ""
 msgid "“{removedPrompt}” leaves this list, with its settings."
 msgstr "Pytanie „{removedPrompt}” zniknie z tej listy wraz ze swoimi ustawieniami."
 
+#. How many agents a workspace holds, read after its name on its tab
+#: src/features/agents/components/CommandCenterProjectTabs.tsx
+msgid "{agentCount, plural, one {# agent} other {# agents}}"
+msgstr "{agentCount, plural, one {# agent} few {# agenty} many {# agentów} other {# agenta}}"
+
 #: src/features/conversation-runs/components/RunEvaluationPanel.tsx
 msgid "{agentName} answers the records of {datasetName}, and a judge model grades each answer against the expected output."
 msgstr "Agent {agentName} odpowiada na rekordy zbioru danych {datasetName}, a model oceniający ocenia każdą odpowiedź względem oczekiwanej odpowiedzi."
@@ -153,7 +158,7 @@ msgid "{processed} of {total} records processed. This may take a few minutes."
 msgstr "Przetworzono {processed} z {total} rekordów. Może to potrwać kilka minut."
 
 #. A project and its organization, above its agents in the list that switches agent
-#: src/features/agents/components/AgentCommandSearch.tsx
+#: src/features/agents/hooks/use-command-center-list.ts
 msgid "{projectName} · {organizationName}"
 msgstr "{projectName} · {organizationName}"
 
@@ -1872,6 +1877,7 @@ msgstr "Otwórz wiadomość weryfikacyjną od dostawcy tożsamości i sprawdź f
 msgid "Options, separated by commas"
 msgstr "Opcje oddzielone przecinkami"
 
+#. The menu that chooses the organization whose workspaces the list that switches agent shows
 #: src/features/agents/components/CommandCenterOrganizationMenu.tsx
 msgid "Organization"
 msgstr "Organizacja"
@@ -3255,6 +3261,7 @@ msgstr "Stan każdego rekordu w każdym uruchomieniu wraz z liczbą zgodnych pó
 msgid "Workspace"
 msgstr "Przestrzeń robocza"
 
+#. The tabs of the list that switches agent, one per workspace
 #: src/features/agents/components/CommandCenterProjectTabs.tsx
 msgid "Workspaces"
 msgstr "Przestrzenie robocze"

@@ -93,7 +93,7 @@ describe("the page of a project with no agent", () => {
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
     // The project with no agent has its tab, which offers to create its first agent there.
     expect(sectionsOf(dialog)).toEqual(["Conversation agents"])
-    await userEvent.click(within(dialog).getByRole("tab", { name: "Onboarding 0" }))
+    await userEvent.click(within(dialog).getByRole("tab", { name: "Onboarding 0 agents" }))
     expect(sectionsOf(dialog)).toEqual(["Onboarding has no agent yet"])
     await userEvent.click(
       within(dialog).getByRole("option", { name: "Create an agent in this workspace" }),

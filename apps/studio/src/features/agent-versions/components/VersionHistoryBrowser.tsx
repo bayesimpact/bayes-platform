@@ -1,3 +1,4 @@
+import { Button } from "@bayes-platform/app-ui/components/button"
 import { Skeleton } from "@bayes-platform/app-ui/components/skeleton"
 import type { AgentParamsDto } from "@bayes-platform/studio-contracts"
 import { Trans } from "@lingui/react/macro"
@@ -34,15 +35,28 @@ export function VersionHistoryBrowser({
   const [shownRevision, setShownRevision] = useState(initialRevision)
   const [mode, setMode] = useState<CompareMode>("production")
   const comparison = compareVersions(versions.data ?? [], shownRevision, mode)
-  if (!versions.data || !comparison) {
-    return versions.isPending ? (
+  if (!versions.data) {
+    return versions.isPending || versions.isFetching ? (
       <div aria-busy="true" className="flex flex-col gap-3 p-6">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-40 w-full" />
       </div>
     ) : (
-      <p role="alert" className="p-6 text-sm text-muted-foreground">
-        <Trans>Failed to load version history</Trans>
+      <div role="alert" className="flex flex-col items-start gap-2 p-6 text-sm">
+        <p className="text-muted-foreground">
+          <Trans>Failed to load version history</Trans>
+        </p>
+        <Button type="button" variant="outline" size="sm" onClick={() => void versions.refetch()}>
+          <Trans>Try again</Trans>
+        </Button>
+      </div>
+    )
+  }
+  // No version is no failure: the agent has nothing to compare yet.
+  if (!comparison) {
+    return (
+      <p className="p-6 text-sm text-muted-foreground">
+        <Trans>This agent has no version yet.</Trans>
       </p>
     )
   }

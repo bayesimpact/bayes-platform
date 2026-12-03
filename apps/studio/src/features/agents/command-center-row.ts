@@ -1,14 +1,8 @@
+import type { KeyboardEvent } from "react"
 import { ROW_END, ROW_START, tabBeside, tabOfDigit } from "./command-center"
 
 /** What a key press holds that the row of the tabs reads. */
-type RowKey = {
-  key: string
-  shiftKey: boolean
-  altKey: boolean
-  ctrlKey: boolean
-  metaKey: boolean
-  target: EventTarget
-}
+type RowKey = Pick<KeyboardEvent, "key" | "shiftKey" | "altKey" | "ctrlKey" | "metaKey" | "target">
 
 /** The row of the tabs as its keys see it. */
 type RowOfTabs = {

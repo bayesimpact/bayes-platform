@@ -19,6 +19,7 @@ import { termsHandlers, worldHandlers } from "@/test/msw/handlers"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
+import { shownTextOf } from "@/test/shown-text"
 
 /**
  * Checks the groups of the command center's list, each named by its project, its organization and
@@ -144,7 +145,7 @@ describe("the Desk's home", () => {
     expect(
       within(within(dialog).getByRole("tablist", { name: "Workspaces" }))
         .getAllByRole("tab")
-        .map((tab) => tab.textContent),
+        .map(shownTextOf),
     ).toEqual(["Pricing1", "Support2"])
     // The list opens on the project of the agent on screen.
     expect(within(dialog).getByRole("tab", { name: /^Pricing/ })).toHaveAttribute(
@@ -250,11 +251,7 @@ describe("the Desk's home", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: /menu of alex@example\.org$/ }))
     // The languages are in a sub-menu of the person's menu.
-    await userEvent.click(
-      await screen.findByRole("menuitem", {
-        name: /^(Language|Langue|Sprache|Lingua|Idioma|Język)/,
-      }),
-    )
+    await userEvent.click(await screen.findByRole("menuitem", { name: /^Language/ }))
     await userEvent.click(await screen.findByRole("menuitemradio", { name: "Français" }))
 
     expect(
@@ -269,11 +266,7 @@ describe("the Desk's home", () => {
     await userEvent.click(await screen.findByRole("button", { name: /menu of alex@example\.org$/ }))
 
     // The languages are in a sub-menu of the person's menu.
-    await userEvent.click(
-      await screen.findByRole("menuitem", {
-        name: /^(Language|Langue|Sprache|Lingua|Idioma|Język)/,
-      }),
-    )
+    await userEvent.click(await screen.findByRole("menuitem", { name: /^Language/ }))
     const languages = await screen.findAllByRole("menuitemradio")
     expect(languages.map((language) => language.textContent)).toEqual([
       "English",

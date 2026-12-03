@@ -30,8 +30,9 @@ export function CategoriesSettingsFields({
   if (!categories.data) {
     return (
       <TabLoadState
-        isPending={categories.isPending}
+        isPending={categories.isPending || categories.isFetching}
         failure={<Trans>The categories of this workspace could not load.</Trans>}
+        onRetry={() => void categories.refetch()}
       />
     )
   }

@@ -152,6 +152,16 @@ const PAGES = {
       return within(dialog).findByRole("option", { name: /Writing Helper.*Current/ })
     },
   },
+  RecentAgentsOfOneProject: {
+    Story: pageStories.RecentAgentsOfOneProject,
+    // No tab: Recent heads the list, the agent on screen first.
+    loaded: async () => {
+      const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+      expect(within(dialog).queryAllByRole("tab")).toEqual([])
+      const recent = await within(dialog).findByRole("group", { name: "Recent" })
+      return within(recent).findByRole("option", { name: /Helpful Assistant.*Current/ })
+    },
+  },
   TenProjects: {
     Story: pageStories.TenProjects,
     // Ten tabs of projects, then the tab of the campaigns' agents.

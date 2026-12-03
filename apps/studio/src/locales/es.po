@@ -25,10 +25,10 @@ msgstr "(opcional)"
 msgid "(required)"
 msgstr "(obligatorio)"
 
-#. placeholder {0}: judgement.target.name
-#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
-msgid "{0} (new)"
-msgstr "{0} (nuevo)"
+#. How many agents a workspace holds, on its tab in the list that switches agent
+#: src/features/agents/components/CommandCenterProjectTabs.tsx
+msgid "{agentCount, plural, one {# agent} other {# agents}}"
+msgstr "{agentCount, plural, one {# agente} other {# agentes}}"
 
 #: src/features/agent-settings/components/InstructionsField.tsx
 msgid "{count, plural, one {# character} other {# characters}}"
@@ -67,11 +67,16 @@ msgstr "{count} dimensiones"
 msgid "{current} / {max} characters"
 msgstr "{current} / {max} caracteres"
 
-#: src/features/test-cases/components/TestCaseReviewStep.tsx
+#. A dataset that saving the test case creates, named before it exists
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "{datasetName} (new)"
+msgstr "{datasetName} (nuevo)"
+
+#: src/features/test-cases/components/TestCaseInputField.tsx
 msgid "{earlierTurnCount, plural, one {The user's last message as sent. A run does not replay the earlier turn.} other {The user's last message as sent. A run does not replay the # earlier turns.}}"
 msgstr "{earlierTurnCount, plural, one {El último mensaje del usuario tal como se envió. Una ejecución no reproduce el turno anterior.} many {El último mensaje del usuario tal como se envió. Una ejecución no reproduce los # turnos anteriores.} other {El último mensaje del usuario tal como se envió. Una ejecución no reproduce los # turnos anteriores.}}"
 
-#: src/features/test-cases/components/TestCaseReviewStep.tsx
+#: src/features/test-cases/components/TestCaseInputField.tsx
 msgid "{earlierTurnCount, plural, one {Written by an LLM from the earlier turn, so the question stands on its own when a run replays it.} other {Written by an LLM from the # earlier turns, so the question stands on its own when a run replays it.}}"
 msgstr "{earlierTurnCount, plural, one {Redactada por un LLM a partir del turno anterior, para que la pregunta se entienda por sí sola cuando una ejecución la reproduzca.} many {Redactada por un LLM a partir de los # turnos anteriores, para que la pregunta se entienda por sí sola cuando una ejecución la reproduzca.} other {Redactada por un LLM a partir de los # turnos anteriores, para que la pregunta se entienda por sí sola cuando una ejecución la reproduzca.}}"
 
@@ -154,7 +159,7 @@ msgid "{processed} of {total, plural, one {# row} other {# rows}}"
 msgstr "{processed} de {total, plural, one {# fila} other {# filas}}"
 
 #. A project and its organization, above its agents in the list that switches agent
-#: src/features/agents/components/AgentCommandSearch.tsx
+#: src/features/agents/hooks/use-command-center-list.ts
 msgid "{projectName} · {organizationName}"
 msgstr "{projectName} · {organizationName}"
 
@@ -465,11 +470,11 @@ msgstr "Un objeto con sus propiedades: cada una tiene un tipo y puede tener una 
 msgid "Analytics"
 msgstr "Analítica"
 
-#: src/features/test-cases/components/TestCaseReviewStep.tsx
+#: src/features/test-cases/components/TestCaseInputField.tsx
 msgid "Anonymize"
 msgstr "Anonimizar"
 
-#: src/features/test-cases/components/TestCaseReviewStep.tsx
+#: src/features/test-cases/components/TestCaseInputField.tsx
 msgid "Anonymized"
 msgstr "Anonimizada"
 
@@ -755,7 +760,7 @@ msgstr "Agentes conversacionales"
 msgid "Conversation categories"
 msgstr "Categorías de conversación"
 
-#: src/features/test-cases/components/TestCaseReviewStep.tsx
+#: src/features/test-cases/components/TestCaseInputField.tsx
 msgid "Conversation context"
 msgstr "Contexto de la conversación"
 
@@ -1253,7 +1258,7 @@ msgstr "Cada sesión que abra aquí queda registrada en el registro de actividad
 msgid "Everyone who can use this agent, and the roles they hold on it."
 msgstr "Todas las personas que pueden usar este agente y los roles que tienen en él."
 
-#: src/features/test-cases/components/TestCaseReviewStep.tsx
+#: src/features/test-cases/components/TestCaseInputField.tsx
 msgid "Exact last message"
 msgstr "Último mensaje exacto"
 
@@ -1484,7 +1489,7 @@ msgstr "Inicio"
 msgid "How {agentName} reaches its users. The mode also says who checks the allowed sites."
 msgstr "Cómo llega {agentName} a sus usuarios. El modo también indica quién comprueba los sitios autorizados."
 
-#: src/features/test-cases/components/TestCaseReviewStep.tsx
+#: src/features/test-cases/components/TestCaseInputField.tsx
 msgid "How the input is built"
 msgstr "Cómo se construye la entrada"
 
@@ -1521,7 +1526,7 @@ msgid "In progress"
 msgstr "En curso"
 
 #. What a run of a dataset sends to the agent
-#: src/features/test-cases/components/TestCaseReviewStep.tsx
+#: src/features/test-cases/components/TestCaseInputField.tsx
 msgid "Input"
 msgstr "Entrada"
 
@@ -1803,8 +1808,8 @@ msgstr "Nombre"
 #: src/features/agent-settings/components/AgentNameField.tsx
 #: src/features/agents/components/CreateAgentDialog.tsx
 #: src/features/agents/components/DuplicateAgentDialog.tsx
-msgid "Name must be at least 3 characters"
-msgstr "El nombre debe tener al menos 3 caracteres"
+msgid "Name must be at least {minLength} characters"
+msgstr "El nombre debe tener al menos {minLength} caracteres"
 
 #: src/features/agent-members/components/MemberNameCell.tsx
 msgid "Never signed in"
@@ -2104,6 +2109,7 @@ msgstr "Opcional. Indique al agente cuándo y cómo escribir las preguntas."
 msgid "Orchestration"
 msgstr "Orquestación"
 
+#. The menu that chooses the organization whose workspaces the list that switches agent shows
 #: src/features/agents/components/CommandCenterOrganizationMenu.tsx
 msgid "Organization"
 msgstr "Organización"
@@ -2333,8 +2339,6 @@ msgid "Ready"
 msgstr "Listo"
 
 #. The agents the person opened last
-#. The agents the person opened last
-#: src/features/agents/components/AgentCommandSearch.tsx
 #: src/features/agents/hooks/use-command-center-tabs.ts
 msgid "Recent"
 msgstr "Recientes"
@@ -3140,11 +3144,11 @@ msgstr "El mensaje de bienvenida tiene {max} caracteres como máximo."
 msgid "The history could not load."
 msgstr "No se pudo cargar el historial."
 
-#: src/features/test-cases/components/TestCaseReviewStep.tsx
+#: src/features/test-cases/components/TestCaseInputField.tsx
 msgid "The input cannot be empty."
 msgstr "La entrada no puede estar vacía."
 
-#: src/features/test-cases/components/TestCaseReviewStep.tsx
+#: src/features/test-cases/components/TestCaseInputField.tsx
 msgid "The input could not be anonymized. Try again."
 msgstr "No se pudo anonimizar la entrada. Inténtelo de nuevo."
 
@@ -3200,7 +3204,7 @@ msgstr "El orquestador consulta a este agente durante un intercambio y responde 
 msgid "The owner role is set when the workspace or the agent is created, and is not changed here."
 msgstr "El rol de propietario se asigna al crear el espacio de trabajo o el agente, y no se cambia aquí."
 
-#: src/features/test-cases/components/TestCaseReviewStep.tsx
+#: src/features/test-cases/components/TestCaseInputField.tsx
 msgid "The question could not be drafted. Try again, or write it yourself."
 msgstr "No se pudo redactar la pregunta. Inténtelo de nuevo o escríbala usted mismo."
 
@@ -3334,6 +3338,7 @@ msgid "These changes apply to the agent <0>in production</0> as soon as you save
 msgstr "Estos cambios se aplican al agente <0>en producción</0> en cuanto guarde."
 
 #: src/features/agent-settings/components/LiveSettingsSection.tsx
+#: src/features/agent-settings/hooks/use-autosaved-settings.ts
 msgid "These changes could not be saved. Try again."
 msgstr "No se pudieron guardar estos cambios. Inténtelo de nuevo."
 
@@ -3361,17 +3366,21 @@ msgstr "Este agente responde directamente sin delegar en otro agente."
 msgid "This agent has a single settings version, so there is nothing to compare yet."
 msgstr "Este agente tiene una sola versión de configuración, así que aún no hay nada que comparar."
 
+#: src/features/agent-settings/components/AgentSettingsPanel.tsx
+msgid "This agent has no settings yet."
+msgstr "Este agente aÃºn no tiene ajustes."
+
+#: src/features/agent-versions/components/VersionHistoryBrowser.tsx
+msgid "This agent has no version yet."
+msgstr "Este agente aÃºn no tiene versiones."
+
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "This agent talks to the user directly until its part is done, then hands the conversation back."
 msgstr "Este agente habla directamente con el usuario hasta terminar su parte y luego devuelve la conversación."
 
-#: src/features/test-cases/components/TestCaseReviewStep.tsx
+#: src/features/test-cases/components/TestCaseInputField.tsx
 msgid "This answer replies to the first message, so that message holds the whole conversation."
 msgstr "Esta respuesta contesta al primer mensaje, así que ese mensaje contiene toda la conversación."
-
-#: src/features/agent-settings/components/AgentSettingsForm.tsx
-msgid "This change could not be saved"
-msgstr "No se pudo guardar este cambio"
 
 #: src/features/extraction/components/CsvFileWithoutColumns.tsx
 msgid "This file has no columns"
@@ -3523,6 +3532,9 @@ msgstr "Pruebe {agentName} en el playground"
 
 #: src/components/shared/RouteErrorState.tsx
 #: src/components/shared/SignInProblemPage.tsx
+#: src/features/agent-settings/components/AgentSettingsPanel.tsx
+#: src/features/agent-settings/components/TabLoadState.tsx
+#: src/features/agent-versions/components/VersionHistoryBrowser.tsx
 #: src/features/extraction/components/CsvRecordsError.tsx
 #: src/features/extraction/components/CsvRunActions.tsx
 #: src/features/extraction/components/ExtractionFailure.tsx
@@ -3770,6 +3782,7 @@ msgstr "El nombre del espacio de trabajo es obligatorio"
 msgid "Workspace role"
 msgstr "Rol en el espacio de trabajo"
 
+#. The tabs of the list that switches agent, one per workspace
 #: src/features/agents/components/CommandCenterProjectTabs.tsx
 msgid "Workspaces"
 msgstr "Espacios de trabajo"

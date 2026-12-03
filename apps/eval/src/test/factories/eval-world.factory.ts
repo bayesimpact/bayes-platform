@@ -463,6 +463,31 @@ export function buildManyAgentsWorld(): EvalWorld {
 }
 
 /**
+ * The evaluator of one project with more than five agents: the command center has no tab, and
+ * the agents opened last head its list.
+ */
+export function buildOneProjectManyAgentsWorld(): EvalWorld {
+  const product = buildMyOrganization({ name: "Product" })
+  return buildProjectsWorld(
+    [product],
+    [
+      [
+        product,
+        "Pricing",
+        [
+          "Helpful Assistant",
+          "Plan Advisor",
+          "Feature Guide",
+          "Welcome Assistant",
+          "Checklist Guide",
+          "Billing Assistant",
+        ],
+      ],
+    ],
+  )
+}
+
+/**
  * The evaluator of projects that manage no campaign, each with its agents by their names: a
  * Reader is an extraction agent, any other a conversation agent.
  */

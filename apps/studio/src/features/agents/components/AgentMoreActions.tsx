@@ -23,7 +23,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 import { VERSION_BADGE_CLASSES } from "@/lib/version-status"
-import { useDeleteAgent } from "../api/mutations"
+import { useDeleteAgent, useForgetAgentQueries } from "../api/mutations"
 import { agentPathParams } from "../find-agent"
 import { forgetAgent } from "../recent-agents"
 import { canUpdateAgent, type StudioAgent } from "../studio-agents"
@@ -45,6 +45,7 @@ export function AgentMoreActions({ agent }: AgentMoreActionsProps) {
   const { t } = useLingui()
   const navigate = useNavigate()
   const remove = useDeleteAgent(agentPathParams(agent))
+  const forgetAgentQueries = useForgetAgentQueries(agentPathParams(agent))
   const [openDialog, setOpenDialog] = useState<"duplicate" | "delete" | null>(null)
   const closeDialog = () => setOpenDialog(null)
   const canCreate = canCreateAgent(agent.project)
@@ -62,7 +63,7 @@ export function AgentMoreActions({ agent }: AgentMoreActionsProps) {
         closeDialog()
         forgetAgent(agent.id)
         // The home opens another agent of the person, or says that none is left.
-        void navigate({ to: "/", replace: true })
+        void navigate({ to: "/", replace: true }).then(forgetAgentQueries)
       },
       onError: () => toast.error(t`Agent deletion failed`),
     })

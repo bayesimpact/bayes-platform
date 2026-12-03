@@ -3,6 +3,7 @@ import { appBasePath } from "@/app/config"
 import { forgetRecentAgents, rememberLastAgent } from "@/features/agents"
 import { appUpdate } from "@/lib/app-update"
 import { buildEvalWorld, type EvalWorld } from "../factories/eval-world.factory"
+import { required } from "../required"
 import { installStableIds } from "../stable-ids"
 import { evalHandlers } from "./handlers"
 
@@ -60,8 +61,12 @@ export function serveStoryWorld(parameters: EvalStoryParameters = {}): string {
   installStableIds()
   const world = (parameters.world ?? buildEvalWorld)()
   for (const name of parameters.recentAgents ?? []) {
-    const agent = world.agents.find((candidate) => candidate.name === name)
-    if (agent) rememberLastAgent(agent.id)
+    // A name the world does not hold is a mistake of the story: it fails, rather than show less.
+    const agent = required(
+      world.agents.find((candidate) => candidate.name === name),
+      `the agent ${name} of the story's world`,
+    )
+    rememberLastAgent(agent.id)
   }
   storyHandlers = [...(parameters.handlers?.() ?? []), ...evalHandlers(world)]
   return parameters.url?.(world) ?? appBasePath

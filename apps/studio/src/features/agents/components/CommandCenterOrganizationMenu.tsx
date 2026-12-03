@@ -27,8 +27,8 @@ export function CommandCenterOrganizationMenu({
     // The keys of the menu are its own: the list around it would move with its arrows, and open
     // an agent on Enter. Tab on its button goes on to the command center, which moves along the
     // row; the open menu, drawn outside this element, keeps it.
-    <fieldset
-      aria-label={t`Organization`}
+    // biome-ignore lint/a11y/noStaticElementInteractions: it only keeps the keys of the menu's button from the list around it, and takes no focus of its own
+    <div
       className="min-w-0 shrink-0"
       onKeyDown={(event) => {
         const isOnButton =
@@ -37,7 +37,11 @@ export function CommandCenterOrganizationMenu({
       }}
     >
       <ChoiceMenu
-        label={t`Organization`}
+        label={t({
+          message: "Organization",
+          comment:
+            "The menu that chooses the organization whose workspaces the list that switches agent shows",
+        })}
         value={shownOrganizationId ?? ""}
         options={organizations.map((organization) => ({
           value: organization.id,
@@ -47,6 +51,6 @@ export function CommandCenterOrganizationMenu({
         finalFocus={focusAfter}
         onChange={onShow}
       />
-    </fieldset>
+    </div>
   )
 }
