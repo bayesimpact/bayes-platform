@@ -6,6 +6,7 @@ import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { SidebarClosedOnly } from "@/components/shared/SidebarClosedOnly"
 import {
   AgentSettingsPanelProvider,
+  CategoriesSheet,
   DeprecatedModelBanner,
   EmbedSheet,
 } from "@/features/agent-settings"
@@ -126,6 +127,14 @@ function AgentLayout() {
         {/* How the agent is embedded opens over any page of the agent, from the sidebar. */}
         {hasAgentEmbed(agent) ? (
           <EmbedSheet
+            agent={agentPathParams(agent)}
+            agentName={agent.name}
+            isDisabled={!canUpdateAgent(agent)}
+          />
+        ) : null}
+        {/* So do the categories a conversation agent sorts its conversations in. */}
+        {agent.type === "conversation" ? (
+          <CategoriesSheet
             agent={agentPathParams(agent)}
             agentName={agent.name}
             isDisabled={!canUpdateAgent(agent)}

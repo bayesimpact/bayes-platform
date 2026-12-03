@@ -6,21 +6,11 @@ import {
 } from "@bayes-platform/studio-contracts"
 
 /** A tab of the settings panel. */
-export type SettingsTab =
-  | "general"
-  | "model"
-  | "sources"
-  | "tools"
-  | "output"
-  | "mcp"
-  | "subAgents"
-  | "categories"
+export type SettingsTab = "general" | "model" | "sources" | "tools" | "output" | "mcp" | "subAgents"
 
 /** What the agent's project holds, which opens some tabs. */
 export type SettingsTabsProject = {
   featureFlags: string[]
-  /** Whether the project sorts its conversations in categories. */
-  hasCategories: boolean
   /** Whether the project has an MCP server this agent may turn on. */
   hasMcpServers: boolean
 }
@@ -40,10 +30,10 @@ export function mcpServersFor<TServer extends { isBuiltIn: boolean }>(
 /**
  * The tabs an agent's settings show, in their order, as the editor of apps/web chooses them:
  * those saved to the draft first, then those that apply at once. A conversation agent has its
- * sources, its tools, and its categories in a project that has some; an extraction agent has its
- * output. MCP servers show for both once the project has one the agent may use. Sub-agents
- * follow the project's feature, for a conversation agent. How the agent is embedded has a
- * sheet of its own, opened from the sidebar.
+ * sources and its tools; an extraction agent has its output. MCP servers show for both once
+ * the project has one the agent may use. Sub-agents follow the project's feature, for a
+ * conversation agent. How the agent is embedded and the categories it sorts its conversations
+ * in each have a sheet of their own, opened from the sidebar.
  */
 export function settingsTabsOf(
   agentType: AgentTypeDto,
@@ -55,7 +45,6 @@ export function settingsTabsOf(
     "general",
     "model",
     ...(isConversation ? (["sources", "tools"] as const) : (["output"] as const)),
-    ...(isConversation && project.hasCategories ? (["categories"] as const) : []),
     ...(has(AGENT_MCP_FEATURE_FLAG) && project.hasMcpServers ? (["mcp"] as const) : []),
     ...(isConversation && has(AGENT_ORCHESTRATION_FEATURE_FLAG) ? (["subAgents"] as const) : []),
   ]
@@ -63,7 +52,7 @@ export function settingsTabsOf(
 
 /**
  * The tab the panel shows: the one the URL names when the agent has it, else the first one. A
- * tab that waits for its list (the categories, the MCP servers) shows once the list opens it.
+ * tab that waits for its list (the MCP servers) shows once the list opens it.
  */
 export function shownTabOf(tabs: SettingsTab[], asked: string | undefined): SettingsTab {
   return tabs.find((tab) => tab === asked) ?? "general"

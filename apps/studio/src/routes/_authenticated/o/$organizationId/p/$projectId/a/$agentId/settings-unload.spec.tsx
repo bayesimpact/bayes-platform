@@ -73,6 +73,21 @@ describe("the browser, before it reloads or closes the page of an agent", () => 
     await waitFor(() => expect(asksBeforeUnload()).toBe(false))
   })
 
+  it("asks while the categories sheet holds changes, and not once they are dropped", async () => {
+    renderInBrowserHistory()
+    const categories = { name: "Conversation categories" }
+    await userEvent.click(await screen.findByRole("button", categories))
+    const sheet = await screen.findByRole("dialog", categories)
+    const product = await within(sheet).findByRole("checkbox", { name: "Product" })
+    expect(asksBeforeUnload()).toBe(false)
+
+    await userEvent.click(product)
+    expect(asksBeforeUnload()).toBe(true)
+
+    await userEvent.click(within(sheet).getByRole("button", { name: "Cancel" }))
+    await waitFor(() => expect(asksBeforeUnload()).toBe(false))
+  })
+
   it("asks while the draft does not hold what the form shows", async () => {
     renderInBrowserHistory()
     const panel = await openSettingsTab("Model")

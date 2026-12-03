@@ -17,13 +17,12 @@ import { Trans, useLingui } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
 import { useImperativeHandle, useState } from "react"
 import { useAgentSettingsPanel } from "../agent-settings-panel-context"
-import { mcpServersQueryOptions, sessionCategoriesQueryOptions } from "../api/queries"
+import { mcpServersQueryOptions } from "../api/queries"
 import { useAutosavedSettings } from "../hooks/use-autosaved-settings"
 import { formValuesOf } from "../schemas"
 import { mcpServersFor, type SettingsTab, settingsTabsOf, shownTabOf } from "../settings-tabs"
 import type { SubAgentCandidate } from "../sub-agents"
 import { AgentNameField } from "./AgentNameField"
-import { CategoriesSettingsFields } from "./CategoriesSettingsFields"
 import { GeneralSettingsFields } from "./GeneralSettingsFields"
 import { McpServersSettings } from "./McpServersSettings"
 import { ModelSettingsFields } from "./ModelSettingsFields"
@@ -70,10 +69,6 @@ const TAB_LABELS = {
   output: msg({ message: "Output", comment: "The tab of what an extraction agent returns" }),
   mcp: msg({ message: "MCP Servers", comment: "The tab of the MCP servers an agent can use" }),
   subAgents: msg({ message: "Orchestration", comment: "The tab of the agents an agent can call" }),
-  categories: msg({
-    message: "Conversation categories",
-    comment: "The tab of the categories an agent sorts its conversations in",
-  }),
 } satisfies Record<SettingsTab, MessageDescriptor>
 
 /**
@@ -109,12 +104,8 @@ export function AgentSettingsForm({
     discard,
   }))
   const has = (flag: string) => featureFlags.includes(flag)
-  // useQuery: optional lists that open a tab once they hold something, beside a panel that
-  // does not wait for them.
-  const { data: categories = [] } = useQuery({
-    ...sessionCategoriesQueryOptions(agent),
-    enabled: agentType === "conversation",
-  })
+  // useQuery: an optional list that opens a tab once it holds something, beside a panel that
+  // does not wait for it.
   const { data: projectMcpServers = [] } = useQuery({
     ...mcpServersQueryOptions(agent),
     enabled: has(AGENT_MCP_FEATURE_FLAG),
@@ -122,7 +113,6 @@ export function AgentSettingsForm({
   const mcpServers = mcpServersFor(agentType, projectMcpServers)
   const tabs = settingsTabsOf(agentType, {
     featureFlags,
-    hasCategories: categories.length > 0,
     hasMcpServers: mcpServers.length > 0,
   })
   // The tab is in the URL, so a link opens the settings on it and it follows the person from
@@ -185,14 +175,6 @@ export function AgentSettingsForm({
     ),
     subAgents: () => (
       <SubAgentsSettings agent={agent} candidates={otherAgents} isDisabled={isDisabled} />
-    ),
-    categories: () => (
-      <CategoriesSettingsFields
-        control={form.control}
-        project={agent}
-        usedCategoryIds={version.usedProjectAgentSessionCategoryIds}
-        isDisabled={isDisabled}
-      />
     ),
   } satisfies Record<SettingsTab, () => React.ReactNode>
   return (

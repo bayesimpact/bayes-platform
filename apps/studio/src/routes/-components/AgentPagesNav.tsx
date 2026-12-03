@@ -11,10 +11,12 @@ import {
   CodeXmlIcon,
   MessageSquareWarningIcon,
   ShieldCheckIcon,
+  TagsIcon,
   UsersIcon,
 } from "lucide-react"
 import { AgentName } from "@/components/shared/AgentName"
 import { useMe } from "@/features/account"
+import { useHasSessionCategories } from "@/features/agent-settings"
 import {
   agentMemberAccessOf,
   agentPathParams,
@@ -34,7 +36,7 @@ export type AgentPagesNavProps = {
  * stays while the history scrolls: the agent's name, the version in production,
  * which everyone sees, then the links to the pages about the agent, what the Studio of apps/web
  * reaches by the cards of the agent's page. Each link shows to who may open its page. Embed
- * opens a sheet over the page rather than a page.
+ * and the categories open a sheet over the page rather than a page.
  */
 export function AgentPagesNav({ agent }: AgentPagesNavProps) {
   const params = agentPathParams(agent)
@@ -45,8 +47,13 @@ export function AgentPagesNav({ agent }: AgentPagesNavProps) {
   const hasMembers = agentMemberAccessOf(agent).canRead
   const hasAnalytics = hasAgentAnalytics(agent)
   const hasEmbed = hasAgentEmbed(agent)
+  const hasCategories = useHasSessionCategories(params, agent.type)
   const navigate = useNavigate()
   const isEmbedOpen = useSearch({ strict: false, select: (search) => search.embed === true })
+  const isCategoriesOpen = useSearch({
+    strict: false,
+    select: (search) => search.categories === true,
+  })
   return (
     // The foot of the sidebar has the padding a group brings in its body.
     <SidebarGroup className="p-0">
@@ -90,6 +97,24 @@ export function AgentPagesNav({ agent }: AgentPagesNavProps) {
               <CodeXmlIcon aria-hidden />
               <Trans comment="Opens the sheet of how an agent is embedded outside the platform">
                 Embed
+              </Trans>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        ) : null}
+        {hasCategories ? (
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              isActive={isCategoriesOpen}
+              onClick={() =>
+                void navigate({
+                  to: ".",
+                  search: (previous) => ({ ...previous, categories: true }),
+                })
+              }
+            >
+              <TagsIcon aria-hidden />
+              <Trans comment="Opens the sheet of the categories an agent sorts its conversations in">
+                Conversation categories
               </Trans>
             </SidebarMenuButton>
           </SidebarMenuItem>

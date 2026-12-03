@@ -58,8 +58,17 @@ export const McpServers: Story = { play: tab("MCP Servers") }
 /** The agents of the project this one calls, saved when the person saves. */
 export const SubAgents: Story = { play: tab("Orchestration") }
 
-/** The categories the agent sorts its conversations in: one in use cannot be taken away. */
-export const Categories: Story = { play: tab("Conversation categories") }
+/**
+ * The categories the agent sorts its conversations in, in their sheet opened from the sidebar:
+ * one in use cannot be taken away.
+ */
+export const Categories: Story = {
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      await within(canvasElement).findByRole("button", { name: "Conversation categories" }),
+    )
+  },
+}
 
 /** How the agent is embedded outside the platform, with the widget, and what to copy to embed it. */
 export const Embed: Story = { play: openEmbed }

@@ -35,7 +35,6 @@ const agentSettingsFormSchema = z
     resourceLibraryIds: z.array(z.string()),
     fillFormEnabled: fields.fillFormEnabled,
     outputJsonSchema: z.record(z.string(), z.unknown()).optional(),
-    projectAgentSessionCategoryIds: z.array(z.string()),
     followUpSuggestionsEnabled: fields.followUpSuggestionsEnabled,
     followUpSuggestionsInstructions: z.string().max(FOLLOW_UP_SUGGESTIONS_INSTRUCTIONS_MAX_LENGTH),
     followUpSuggestionsMax: fields.followUpSuggestionsMax,
@@ -85,7 +84,6 @@ export function formValuesOf(version: AgentVersionOutputDto): AgentSettingsFormV
     resourceLibraryIds: version.resourceLibraryIds,
     fillFormEnabled: version.fillFormEnabled,
     outputJsonSchema: version.outputJsonSchema,
-    projectAgentSessionCategoryIds: version.projectAgentSessionCategoryIds,
     followUpSuggestionsEnabled: version.followUpSuggestionsEnabled,
     followUpSuggestionsInstructions: version.followUpSuggestionsInstructions ?? "",
     followUpSuggestionsMax: version.followUpSuggestionsMax,
@@ -156,9 +154,6 @@ export function draftChangesOf(
   }
   if (outputSchema && (hasNewSchema || changes.fillFormEnabled === true)) {
     changes.outputJsonSchema = outputSchema
-  }
-  if (!isSame(values.projectAgentSessionCategoryIds, saved.projectAgentSessionCategoryIds)) {
-    changes.projectAgentSessionCategoryIds = values.projectAgentSessionCategoryIds
   }
   if (values.followUpSuggestionsEnabled !== saved.followUpSuggestionsEnabled) {
     changes.followUpSuggestionsEnabled = values.followUpSuggestionsEnabled

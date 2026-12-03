@@ -45,7 +45,6 @@ describe("the tabs of an agent's settings", () => {
       "Model",
       "Sources",
       "Tools",
-      "Conversation categories",
       "MCP Servers",
       "Orchestration",
     ])
@@ -442,28 +441,6 @@ describe("the Output tab of an extraction agent", () => {
             required: ["title"],
           },
         }),
-      AFTER_AUTOSAVE,
-    )
-  })
-})
-
-describe("the Categories tab", () => {
-  it("saves the categories ticked, and keeps a category in use ticked", async () => {
-    const world = renderSettingsWorld()
-    const panel = await openSettingsTab("Conversation categories")
-    const [pricing, product] = world.sessionCategories
-
-    expect(await within(panel).findByRole("checkbox", { name: "Pricing" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    )
-    await userEvent.click(within(panel).getByRole("checkbox", { name: "Product" }))
-
-    await waitFor(
-      () =>
-        expect(world.settingsUpdates).toEqual([
-          { projectAgentSessionCategoryIds: [pricing?.id, product?.id] },
-        ]),
       AFTER_AUTOSAVE,
     )
   })

@@ -15,6 +15,7 @@ const {
   Embed,
   EmbedApiMode,
   OldEditorLink,
+  Categories,
   ...stories
 } = composeStories(settingsStories)
 
@@ -29,10 +30,6 @@ const TABS = {
   Tools: { tab: "Tools", shows: () => screen.findByRole("tab", { name: "Advanced mode" }) },
   McpServers: { tab: "MCP Servers", shows: () => screen.findByText("Ticket tracker") },
   SubAgents: { tab: "Orchestration", shows: () => screen.findByRole("button", { name: "Save" }) },
-  Categories: {
-    tab: "Conversation categories",
-    shows: () => screen.findByRole("checkbox", { name: "Support" }),
-  },
   ExtractionOutput: {
     tab: "Output",
     shows: () => screen.findByText("The fields the agent extracts from each document."),
@@ -129,5 +126,15 @@ describe("the stories of an agent's settings", () => {
 
     expect(await screen.findByRole("dialog", { name: "Embed" })).toBeInTheDocument()
     expect(await shows()).toBeInTheDocument()
+  })
+
+  it("Categories opens the sheet of the agent's categories", async () => {
+    await Categories.load()
+    const { container } = render(<Categories />)
+    await screen.findByRole("button", { name: "Settings" })
+    await act(() => Categories.play?.({ canvasElement: container }))
+
+    const sheet = await screen.findByRole("dialog", { name: "Conversation categories" })
+    expect(await within(sheet).findByRole("checkbox", { name: "Support" })).toBeInTheDocument()
   })
 })

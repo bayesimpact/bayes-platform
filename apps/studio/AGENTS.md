@@ -5,7 +5,8 @@ on the stack of [ADR 0031](../../docs/adr/0031-frontend-stack-for-agent-built-ap
 Desk and Evaluation. It holds the frame, the sign-in, the access, the history of an agent's
 playground sessions, the playground of a conversation agent and of an extraction agent, the
 agent's settings and versions,
-the sheet of how an agent is embedded, and the pages about an agent (analytics, feedback,
+the sheets of how an agent is embedded and of its categories, and the pages about an agent
+(analytics, feedback,
 members, safety review) for now. The Studio
 people use is still the one of `apps/web` (`apps/web/src/studio`), which
 this app replaces feature by feature. It follows the shared rules of
@@ -246,10 +247,11 @@ where the `studio` profile is off.
   The foot of the panel (`SaveStatus`) names the version while nothing differs from it
   (`v3 · in production`, `v3 · saved`), and says `Draft saved` once the draft exists.
 - The tabs of the settings (`settingsTabsOf` in `settings-tabs.ts`, as apps/web's editor
-  chooses them): General and Model for every agent; Sources, Tools and Categories for a
-  conversation agent; Output for an extraction agent; MCP servers with the `agent-mcp` feature;
-  Sub-agents with `agent-orchestration`, for a conversation agent. How the agent is embedded
-  (`agent-embed`) is no tab: it has a sheet of its own (see below).
+  chooses them): General and Model for every agent; Sources and Tools for a conversation
+  agent; Output for an extraction agent; MCP servers with the `agent-mcp` feature; Sub-agents
+  with `agent-orchestration`, for a conversation agent. How the agent is embedded
+  (`agent-embed`) and the categories it sorts its conversations in are no tab: each has a
+  sheet of its own (see below).
   `routes/-components/AgentSettings.tsx` gives the panel what the project holds: the feature
   flags and the other agents of the project. The settings are of two kinds:
   - Those a version holds are fields of the one form, saved to the draft: instructions,
@@ -257,9 +259,8 @@ where the `studio` profile is off.
     (`ModelSettingsFields`), the embedding model (`embedding-models` feature, among the models
     the project finished embedding with), the documents searched and their tags (sent with
     `tagsToAdd` and `tagsToRemove`, and not saved in the `tags` mode until a tag is ticked), the
-    resource libraries, the fillForm tool and its form, an extraction's output, the session
-    categories (one in use is locked), follow-up questions and the memory (`agent-memory`
-    feature). The form of the fillForm tool and the output share `OutputSchemaEditor`, in two
+    resource libraries, the fillForm tool and its form, an extraction's output, follow-up
+    questions and the memory (`agent-memory` feature). The form of the fillForm tool and the output share `OutputSchemaEditor`, in two
     sub-tabs: Fields (`SchemaFieldsEditor`, one card per field, on the pure operations of
     `output-schema.ts`) and JSON (`SchemaJsonEditor`, for what the cards do not show). A list of
     fields or a text that makes no schema is not saved, and says so.
@@ -289,6 +290,17 @@ where the `studio` profile is off.
   and the looks (`EmbedAppearanceSection`). Off, the sheet hides them and a save only turns the
   integration off. `parseAllowedSites` (`embed-form.ts`) reads the sites as the API does: an
   entry that is no site address keeps the save from being sent, and the sheet names it.
+- The categories a conversation agent sorts its conversations in (`CategoriesSheet` in
+  `features/agent-settings`), in a sheet over the page, built as the Embed sheet is: the
+  Conversation categories button of the sidebar, above Feedback, opens it (`categories` in the
+  URL) once the workspace has categories (`useHasSessionCategories`), and so does a link to
+  the categories tab of apps/web's editor (`/edit?tab=categories`). The API keeps them on the
+  agent itself, so `CategoriesForm` saves them by its own button (`LiveSettingsSection`, after
+  a confirmation), through `PATCH .../update-settings` with `projectAgentSessionCategoryIds`
+  alone: the panel's form does not hold them, so its autosave never sends them back. It ticks
+  them as the agent's newest version reads them, and a category already used in a
+  conversation cannot be unticked. The sheet keeps what is not saved and asks before it
+  closes with it.
 - The history of the agent's versions (`features/agent-versions`), in a sheet over the page:
   the mark of the version under a reply opens it on that version, and the menu of the versions
   on the newest one (`useVersionHistory().show`, from `VersionHistoryProvider` in the agent's

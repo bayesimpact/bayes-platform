@@ -7,7 +7,6 @@ import {
   type LucideIcon,
   PlugIcon,
   Settings2Icon,
-  TagsIcon,
   WorkflowIcon,
   WrenchIcon,
 } from "lucide-react"
@@ -22,7 +21,6 @@ const TAB_ICONS = {
   output: BracesIcon,
   mcp: PlugIcon,
   subAgents: WorkflowIcon,
-  categories: TagsIcon,
 } satisfies Record<SettingsTab, LucideIcon>
 
 export type SettingsTabsNavProps = {

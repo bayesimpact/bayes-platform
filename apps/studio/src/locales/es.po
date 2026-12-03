@@ -621,13 +621,17 @@ msgstr "Por categoría"
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/features/agent-settings/components/CategoriesSettingsFields.tsx
+#: src/features/agent-settings/components/CategoriesForm.tsx
 msgid "Categories already used in this agent's conversations cannot be unchecked."
 msgstr "Las categorías ya usadas en las conversaciones de este agente no se pueden desmarcar."
 
 #: src/features/analytics/components/CategoryRankingCard.tsx
 msgid "Categories ranked by conversation volume over the period for this agent. Click a row to see its daily volume."
 msgstr "Categorías ordenadas por volumen de conversaciones en el periodo para este agente. Haga clic en una fila para ver su volumen diario."
+
+#: src/features/agent-settings/components/CategoriesForm.tsx
+msgid "Categories updated successfully"
+msgstr "Categorías actualizadas correctamente"
 
 #. The category whose sessions the review lists
 #. The header of the column of the categories, in their ranking
@@ -755,8 +759,10 @@ msgstr "Conversación"
 msgid "Conversation agents"
 msgstr "Agentes conversacionales"
 
-#. The tab of the categories an agent sorts its conversations in
-#: src/features/agent-settings/components/AgentSettingsForm.tsx
+#. Opens the sheet of the categories an agent sorts its conversations in
+#. The title of the sheet of the categories an agent sorts its conversations in
+#: src/features/agent-settings/components/CategoriesSheet.tsx
+#: src/routes/-components/AgentPagesNav.tsx
 msgid "Conversation categories"
 msgstr "Categorías de conversación"
 
@@ -992,7 +998,9 @@ msgstr "Desactivado"
 
 #. Drops the changes of a form that are not saved
 #. Drops the changes of a form that are not saved
+#. Drops the changes of a form that are not saved
 #: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
+#: src/features/agent-settings/components/CategoriesSheet.tsx
 #: src/features/agent-settings/components/EmbedSheet.tsx
 msgid "Discard"
 msgstr "Descartar"
@@ -1331,6 +1339,10 @@ msgstr "No se pudo cargar la lista de sesiones."
 #: src/features/agent-versions/components/VersionHistoryBrowser.tsx
 msgid "Failed to load version history"
 msgstr "No se pudo cargar el historial de versiones"
+
+#: src/features/agent-settings/components/CategoriesForm.tsx
+msgid "Failed to update categories"
+msgstr "No se pudieron actualizar las categorías"
 
 #: src/features/agent-settings/components/EmbedForm.tsx
 msgid "Failed to update embed config"
@@ -2651,7 +2663,7 @@ msgid "Select {name}"
 msgstr "Seleccionar a {name}"
 
 #: src/features/agent-members/components/SelectAllMembersCheckbox.tsx
-#: src/features/agent-settings/components/CategoriesSettingsFields.tsx
+#: src/features/agent-settings/components/CategoriesForm.tsx
 msgid "Select all"
 msgstr "Seleccionar todo"
 
@@ -3058,7 +3070,11 @@ msgstr "El asistente puede mostrar recursos de las bibliotecas seleccionadas cua
 msgid "The assistant may only pick one of these values."
 msgstr "El asistente solo puede elegir uno de estos valores."
 
-#: src/features/agent-settings/components/CategoriesSettingsFields.tsx
+#: src/features/agent-settings/components/CategoriesSheet.tsx
+msgid "The categories {agentName} sorts its conversations in."
+msgstr "Las categorías en las que {agentName} clasifica sus conversaciones."
+
+#: src/features/agent-settings/components/CategoriesSettings.tsx
 msgid "The categories of this workspace could not load."
 msgstr "No se pudieron cargar las categorías de este espacio de trabajo."
 
@@ -3375,6 +3391,7 @@ msgid "This agent has a single settings version, so there is nothing to compare 
 msgstr "Este agente tiene una sola versión de configuración, así que aún no hay nada que comparar."
 
 #: src/features/agent-settings/components/AgentSettingsPanel.tsx
+#: src/features/agent-settings/components/CategoriesSettings.tsx
 msgid "This agent has no settings yet."
 msgstr "Este agente aÃºn no tiene ajustes."
 
@@ -3450,7 +3467,7 @@ msgstr "Esta URL no está permitida. Usa una dirección https pública."
 msgid "This variable has no default: give it a value."
 msgstr "Esta variable no tiene valor predeterminado: dele un valor."
 
-#: src/features/agent-settings/components/CategoriesSettingsFields.tsx
+#: src/features/agent-settings/components/CategoriesSettings.tsx
 msgid "This workspace has no session category yet."
 msgstr "Este espacio de trabajo aún no tiene categorías de sesión."
 
@@ -3591,6 +3608,7 @@ msgid "Unknown Tag"
 msgstr "Etiqueta desconocida"
 
 #: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
+#: src/features/agent-settings/components/CategoriesSheet.tsx
 #: src/features/agent-settings/components/EmbedSheet.tsx
 #: src/features/agent-settings/components/SaveStatus.tsx
 msgid "Unsaved changes"
@@ -3847,6 +3865,7 @@ msgid "You have no access to the Studio yet"
 msgstr "Aún no tiene acceso al Studio"
 
 #: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
+#: src/features/agent-settings/components/CategoriesSheet.tsx
 #: src/features/agent-settings/components/EmbedSheet.tsx
 msgid "You have unsaved changes that will be lost. Do you want to discard them?"
 msgstr "Tiene cambios sin guardar que se perderán. ¿Desea descartarlos?"
