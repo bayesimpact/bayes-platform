@@ -381,6 +381,8 @@ services:
       # Same origin as the API: Traefik routes /api, /public and the OAuth metadata of this host to it.
       VITE_API_URL: /api
       VITE_AGENT_EMBED_URL: ${WT_AGENT_WIDGET_ORIGIN}
+      # The playground (apps/studio, profile studio), which the Studio links to from each agent.
+      VITE_PLAYGROUND_URL: /playground
       # The sandbox of MCP App cards answers on a domain of its own, one label per MCP server,
       # as on the hosted platform: https://{label}.local.bayes-usercontent.org. The web service
       # serves it, for the sandbox page alone (its sandbox routers below). Empty when the
@@ -487,9 +489,9 @@ services:
       - traefik.http.middlewares.wt-${WT_SLUG}-eval-slash.redirectregex.replacement=$${1}/eval/
       - traefik.http.services.wt-${WT_SLUG}-eval.loadbalancer.server.port=5179
 
-  # The new Studio (apps/studio) on the environment's host, under /studio, as the Desk is under
-  # /app: its router wins over the web app's, so an environment that runs this profile shows the
-  # new app in place of the web app's Studio. /studio redirects to /studio/, the Vite base.
+  # The new Studio (apps/studio), called the playground, on the environment's host under
+  # /playground, as the Desk is under /app, beside the web app's Studio at /studio. /playground
+  # redirects to /playground/, the Vite base.
   studio:
     <<: *node
     profiles: [studio]
@@ -506,19 +508,19 @@ services:
     command: ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--strictPort"]
     healthcheck:
       <<: *health
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5181/studio/').then((reply) => process.exit(reply.ok ? 0 : 1), () => process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5181/playground/').then((reply) => process.exit(reply.ok ? 0 : 1), () => process.exit(1))"]
     labels:
       - dev.worktree.slug=${WT_SLUG}
       - dev.worktree.path=${WT_PATH}
       - dev.worktree.repo=${WT_REPO}
       - dev.worktree.service=studio
-      - dev.worktree.link.studio=${WT_ORIGIN}/studio/
+      - dev.worktree.link.playground=${WT_ORIGIN}/playground/
       - traefik.enable=true
-      - traefik.http.routers.wt-${WT_SLUG}-studio.rule=(Host(`${WT_SLUG}.${WT_DOMAIN}`) || Host(`${WT_SLUG}.connect.localhost`)) && PathRegexp(`^/studio(/|$$)`)
+      - traefik.http.routers.wt-${WT_SLUG}-studio.rule=(Host(`${WT_SLUG}.${WT_DOMAIN}`) || Host(`${WT_SLUG}.connect.localhost`)) && PathRegexp(`^/playground(/|$$)`)
       - traefik.http.routers.wt-${WT_SLUG}-studio.priority=50
       - traefik.http.routers.wt-${WT_SLUG}-studio.middlewares=wt-${WT_SLUG}-studio-slash,dev-starting@docker
-      - traefik.http.middlewares.wt-${WT_SLUG}-studio-slash.redirectregex.regex=^(https?://[^/]+)/studio$$
-      - traefik.http.middlewares.wt-${WT_SLUG}-studio-slash.redirectregex.replacement=$${1}/studio/
+      - traefik.http.middlewares.wt-${WT_SLUG}-studio-slash.redirectregex.regex=^(https?://[^/]+)/playground$$
+      - traefik.http.middlewares.wt-${WT_SLUG}-studio-slash.redirectregex.replacement=$${1}/playground/
       - traefik.http.services.wt-${WT_SLUG}-studio.loadbalancer.server.port=5181
 
   agent-widget:

@@ -3,7 +3,7 @@ import { HttpResponse, http } from "msw"
 import { setupServer } from "msw/node"
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
-vi.mock("@/app/config", () => ({ appBasePath: "/studio/", appConfig: { buildId: "build-1" } }))
+vi.mock("@/app/config", () => ({ appBasePath: "/playground/", appConfig: { buildId: "build-1" } }))
 const appUpdate = vi.hoisted(() => ({ reportPublishedBuild: vi.fn() }))
 vi.mock("@/lib/app-update", () => ({ appUpdate }))
 
@@ -31,7 +31,7 @@ describe("publishedBuildQueryOptions", () => {
   it("reads the build in the app's version.json, past the browser's cache, and reports it", async () => {
     let cacheControl: string | null = null
     server.use(
-      http.get("http://studio.test/studio/version.json", ({ request }) => {
+      http.get("http://studio.test/playground/version.json", ({ request }) => {
         cacheControl = request.headers.get("Cache-Control")
         return HttpResponse.json({ buildId: "build-2" })
       }),
@@ -45,13 +45,15 @@ describe("publishedBuildQueryOptions", () => {
   it("reports nothing when the file is missing or says no build", async () => {
     server.use(
       http.get(
-        "http://studio.test/studio/version.json",
+        "http://studio.test/playground/version.json",
         () => new HttpResponse(null, { status: 404 }),
         {
           once: true,
         },
       ),
-      http.get("http://studio.test/studio/version.json", () => HttpResponse.json({ buildId: "" })),
+      http.get("http://studio.test/playground/version.json", () =>
+        HttpResponse.json({ buildId: "" }),
+      ),
     )
 
     await expect(fetchPublishedBuild()).rejects.toThrow("version.json answered 404")

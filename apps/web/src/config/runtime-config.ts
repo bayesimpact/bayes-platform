@@ -22,6 +22,11 @@ export type RuntimeConfig = {
   /** Base URL of the agent embed bundle (`launcher.js`, `index.html`). */
   agentEmbedUrl?: string
   helpCenterUrl?: string
+  /**
+   * Where the playground (`apps/studio`) answers, such as `/playground`. Unset, the Studio shows
+   * no link to it: an install that does not serve it has none.
+   */
+  playgroundUrl?: string
   helpAgentEmbedToken?: string
   helpAgentEmbedColor?: string
   helpAgentEmbedHint?: string
@@ -66,6 +71,7 @@ function readBuildTimeConfig(): RuntimeConfig {
     appTitle: env.VITE_APP_TITLE,
     agentEmbedUrl: env.VITE_AGENT_EMBED_URL,
     helpCenterUrl: env.VITE_HELP_CENTER_URL,
+    playgroundUrl: env.VITE_PLAYGROUND_URL,
     helpAgentEmbedToken: env.VITE_HELP_AGENT_EMBED_TOKEN,
     helpAgentEmbedColor: env.VITE_HELP_AGENT_EMBED_COLOR,
     helpAgentEmbedHint: env.VITE_HELP_AGENT_EMBED_HINT,

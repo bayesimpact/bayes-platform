@@ -94,6 +94,7 @@
       }
     },
     "playground": "Playground",
+    "openPlayground": "Open the playground",
     "notifications": {
       "updateError": "Agent update failed",
       "deleted": "Agent deleted successfully",

@@ -10,7 +10,7 @@ const config: StorybookConfig = {
   framework: "@storybook/react-vite",
   features: { componentsManifest: true },
   // The default theme, where the app reads it: under its base.
-  staticDirs: [{ from: "../public", to: "/studio" }],
+  staticDirs: [{ from: "../public", to: "/playground" }],
   core: {
     disableTelemetry: true,
     allowedHosts: [".connect.localhost", ...(environmentDomain ? [environmentDomain] : [])],

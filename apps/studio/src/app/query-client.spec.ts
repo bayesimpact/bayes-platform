@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 
 // The configuration needs a browser to load: a stand-in lets the app's session load in node.
 vi.mock("@/app/config", () => ({
-  appBasePath: "/studio/",
+  appBasePath: "/playground/",
   appConfig: { mode: "mock" },
   isMockMode: true,
 }))

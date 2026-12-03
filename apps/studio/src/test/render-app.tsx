@@ -10,7 +10,7 @@ import { onSessionEnded } from "@/lib/auth/session"
  * Renders the whole app at a URL, on the mocked API, as `main.tsx` starts it. Queries do not
  * retry, so errors show at once.
  */
-export function renderApp(url = "/studio/") {
+export function renderApp(url = "/playground/") {
   const queryClient = createQueryClient({ isRetrying: false })
   const router = createAppRouter(queryClient, {
     history: createMemoryHistory({ initialEntries: [url] }),

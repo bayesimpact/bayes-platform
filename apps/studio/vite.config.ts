@@ -36,8 +36,9 @@ export default defineConfig(({ command, mode }) => {
   const buildId = command === "build" && mode !== "mock" ? randomUUID() : undefined
 
   return {
-    // Served by the API under /studio: appBasePath in src/app/config.ts is the same.
-    base: "/studio/",
+    // Served under /playground, beside the Studio of apps/web at /studio: appBasePath in
+    // src/app/config.ts is the same.
+    base: "/playground/",
     plugins: [
       // Before the React plugin, as TanStack Router requires.
       tanstackRouter({

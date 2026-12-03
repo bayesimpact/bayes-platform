@@ -15,8 +15,12 @@ uses the same library versions as the Desk and Evaluation.
 
 ## The Studio at a glance
 
-- Served under `/studio/` (Vite's `base`, `appBasePath` in `src/app/config.ts`, the router's
-  `basepath`), the path of the Studio of apps/web, which this app replaces.
+- Called the playground, and served under `/playground/` (Vite's `base`, `appBasePath` in
+  `src/app/config.ts`, the router's `basepath`), beside the Studio of apps/web at `/studio/`. It
+  keeps that Studio's paths under its own base (`/playground/o/:organizationId/p/:projectId/a/:agentId`),
+  and the Studio of apps/web links each agent to its page here when the install sets
+  `playgroundUrl` (`VITE_PLAYGROUND_URL`, `WEB_PLAYGROUND_URL` for the API that serves it): a
+  link in the sidebar under the open agent, and a band under the name of the agent's page.
 - Contracts: `@bayes-platform/studio-contracts` (`packages/studio-contracts`), one folder per
   area, with a `Studio{Area}Routes` object per area. It describes the API routes the app calls
   and the fields it reads.
@@ -30,8 +34,8 @@ uses the same library versions as the Desk and Evaluation.
   with a slash, which the chat's routes ask of a project path with no prefix. The API does not require the package's build. A `studio/`
   module in `apps/api`, as the Desk and Evaluation have, comes once the screens are right.
 - Sign-in: `@bayes-platform/sign-in` (`packages/sign-in`), wrapped by `src/lib/auth/session.ts`,
-  the only file that imports it. The sign-in comes back to `<origin>/studio/auth/callback`
-  (`<origin>/studio/` after sign-out). It shares one session with every app of the origin
+  the only file that imports it. The sign-in comes back to `<origin>/playground/auth/callback`
+  (`<origin>/playground/` after sign-out). It shares one session with every app of the origin
   (apps/web, the Desk, Evaluation): the user under `oidc.user:<authority>:<client>`, refreshed
   under the Web Lock `oidc-token-refresh`, and a sign-out or an account switch in another app
   ends this app's session too. Only the state of a sign-in it started stays its own, under
@@ -63,25 +67,27 @@ Run them from the repository root.
 
 | Command | What it does |
 |---|---|
-| `npm run dev -w @bayes-platform/studio` | Dev server on port 5181 at `/studio/`, forwarding `/api` to the local API |
+| `npm run dev -w @bayes-platform/studio` | Dev server on port 5181 at `/playground/`, forwarding `/api` to the local API |
 | `npm run storybook -w @bayes-platform/studio` | Storybook on port 6011: the whole app on the MSW handlers, with no API and no sign-in |
 | `npm run check -w @bayes-platform/studio` | Typecheck, Biome, the component files check, dependency-cruiser, knip, translation checks and Vitest |
 | `npm run test -w @bayes-platform/studio` | Vitest alone |
 | `npm run i18n:extract -w @bayes-platform/studio` | Writes every message to `src/locales/en.po` and to the catalog of each other language of `lingui.config.ts`, and the texts of the shared packages to their own catalogs (`packages/app-ui/src/locales/` and `packages/chat/src/locales/`), without line numbers, to translate in the same change |
 | `npm run build -w @bayes-platform/studio` | The production build, in `apps/studio/dist` |
-| `npm run preview -w @bayes-platform/studio` | Serves that build on port 5182 at `/studio/` |
+| `npm run preview -w @bayes-platform/studio` | Serves that build on port 5182 at `/playground/` |
 
 In a worktree with an environment, never start `dev` or Storybook on the host: the `studio` and
 `storybook-studio` services of `infra/worktree/docker-compose.yaml` run them, at
-`<WT_ORIGIN>/studio/` and `http://<name>-studio-storybook.connect.localhost:8800`. While the
-`studio` profile runs, the Studio of apps/web is out of reach in that environment.
+`<WT_ORIGIN>/playground/` and `http://<name>-studio-storybook.connect.localhost:8800`. The
+Studio of apps/web stays at `<WT_ORIGIN>/studio/`, and its links to the playground lead nowhere
+where the `studio` profile is off.
 
 ## Not there yet
 
 - Production: the API does not serve the app (no `studio-build` stage in `apps/api/Dockerfile`,
-  no `registerWebApp`, no Helm value), and no install registers `<origin>/studio/auth/callback`
-  with its identity provider. `/studio` stays the Studio of apps/web everywhere but in a
-  worktree environment that runs the `studio` profile.
+  no `registerWebApp`, no Helm value), and no install registers
+  `<origin>/playground/auth/callback` with its identity provider. No install sets
+  `WEB_PLAYGROUND_URL` either, so the Studio of apps/web shows its links to the playground in a
+  worktree environment only.
 - CI: no job runs `npm run check -w @bayes-platform/studio`.
 - In the playground of an extraction agent: the trace of a row of a CSV run, which the API
   sends and no page shows yet.

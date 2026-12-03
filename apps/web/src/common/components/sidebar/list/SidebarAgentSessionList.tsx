@@ -33,6 +33,12 @@ import { useAppDispatch, useAppSelector } from "@/common/store/hooks"
 import { buildSince } from "@/common/utils/build-date"
 import type { MenuItem } from "../types"
 
+export type AgentLinkProps = {
+  organizationId: string
+  projectId: string
+  agentId: string
+}
+
 type AgentSessionProps = {
   organizationId: string
   projectId: string
@@ -43,6 +49,8 @@ type AgentSessionProps = {
    * Studio passes the playground one, which asks for the prompt variables first.
    */
   sessionCreator?: React.ComponentType<BaseAgentSessionCreatorProps>
+  /** A link shown first under the open agent, above the session creator. */
+  agentLink?: React.ComponentType<AgentLinkProps>
 }
 export function SidebarAgentSessionList(props: AgentSessionProps) {
   switch (props.agentType) {
@@ -62,8 +70,15 @@ function ConversationAgentSessionList(props: AgentSessionProps) {
 
   const isActive = currentAgentId === props.agentId
   const SessionCreator = props.sessionCreator ?? BaseAgentSessionCreator
+  const AgentLink = props.agentLink
+  const ids = {
+    organizationId: props.organizationId,
+    projectId: props.projectId,
+    agentId: props.agentId,
+  }
   return (
     <SessionList sessions={sessionsData.value} isActive={isActive} agentSessionProps={props}>
+      {isActive && AgentLink && <AgentLink {...ids} />}
       {isActive && <SessionCreator agentType="conversation" ids={props} type="menu" />}
     </SessionList>
   )

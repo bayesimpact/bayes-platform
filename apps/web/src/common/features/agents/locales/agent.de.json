@@ -94,6 +94,7 @@
       }
     },
     "playground": "Playground",
+    "openPlayground": "Playground öffnen",
     "notifications": {
       "updateError": "Agent konnte nicht aktualisiert werden",
       "deleted": "Agent erfolgreich gelöscht",

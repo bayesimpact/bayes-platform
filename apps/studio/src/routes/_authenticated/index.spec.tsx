@@ -50,7 +50,7 @@ describe("the app's home", () => {
     // A person who may create no agent: with one, the command center has nothing to offer.
     const world = withoutAgentCreation(buildStudioWorld())
     server.use(...worldHandlers(world))
-    const { router } = renderApp("/studio/")
+    const { router } = renderApp("/playground/")
 
     // The sidebar names the agent, whose first page is a new playground conversation.
     expect(
@@ -75,7 +75,7 @@ describe("the app's home", () => {
     server.use(...worldHandlers(world))
     const helpfulAssistant = world.agents.find((agent) => agent.name === "Helpful Assistant")
     rememberLastAgent(helpfulAssistant?.id ?? "")
-    const { router } = renderApp("/studio/")
+    const { router } = renderApp("/playground/")
 
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
     expect(router.state.location.pathname).toBe(
@@ -133,7 +133,7 @@ describe("the app's home", () => {
   it("searches a project in the command center the home opens, and opens an agent with Enter", async () => {
     const world = buildSeveralProjectsWorld()
     server.use(...worldHandlers(world))
-    const { router } = renderApp("/studio/")
+    const { router } = renderApp("/playground/")
 
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
     await userEvent.type(
@@ -623,7 +623,7 @@ describe("the app's home", () => {
 
   it("gives the command center to a person with a single agent who may create another", async () => {
     server.use(...worldHandlers(buildStudioWorld()))
-    renderApp("/studio/")
+    renderApp("/playground/")
 
     await userEvent.click(
       await screen.findByRole("button", {
@@ -650,7 +650,7 @@ describe("the app's home", () => {
 
   it("gives no command center to a person with a single agent who may create none", async () => {
     server.use(...worldHandlers(withoutAgentCreation(buildStudioWorld())))
-    renderApp("/studio/")
+    renderApp("/playground/")
     expect(
       await screen.findByRole("heading", { name: "New conversation with Helpful Assistant" }),
     ).toBeInTheDocument()
@@ -663,7 +663,7 @@ describe("the app's home", () => {
 
   it("says so when the person's projects have no agent", async () => {
     server.use(...worldHandlers(buildNoAgentWorld()))
-    renderApp("/studio/")
+    renderApp("/playground/")
 
     expect(await screen.findByText("Your workspaces have no agent yet")).toBeInTheDocument()
     // The logo leads back to the platform's home, outside this app.
@@ -684,14 +684,14 @@ describe("the app's languages", () => {
   ] as const)("shows in its other languages (%s)", async (locale, message) => {
     await activateLocale(locale)
     server.use(...worldHandlers(buildNoAgentWorld()))
-    renderApp("/studio/")
+    renderApp("/playground/")
 
     expect(await screen.findByText(message)).toBeInTheDocument()
   })
 
   it("offers its languages in the user menu, each in its own name", async () => {
     server.use(...worldHandlers(buildStudioWorld()))
-    renderApp("/studio/")
+    renderApp("/playground/")
 
     await userEvent.click(
       await screen.findByRole("button", { name: "Alex Example, menu of alex@example.org" }),
@@ -716,7 +716,7 @@ describe("the app's languages", () => {
 
   it("switches to the language the person chooses, and keeps it for the next visit", async () => {
     server.use(...worldHandlers(buildNoAgentWorld()))
-    renderApp("/studio/")
+    renderApp("/playground/")
 
     await userEvent.click(
       await screen.findByRole("button", { name: "Alex Example, menu of alex@example.org" }),
@@ -752,7 +752,7 @@ describe("the URLs of a project and an agent", () => {
     const world = buildSeveralProjectsWorld()
     server.use(...worldHandlers(world))
     const onboarding = world.projects.find((project) => project.name === "Onboarding")
-    const { router } = renderApp(`/studio/o/${onboarding?.organizationId}/p/${onboarding?.id}`)
+    const { router } = renderApp(`/playground/o/${onboarding?.organizationId}/p/${onboarding?.id}`)
 
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(
@@ -765,7 +765,7 @@ describe("the URLs of a project and an agent", () => {
     const world = buildSeveralProjectsWorld()
     server.use(...worldHandlers(world))
     const pricing = world.projects.find((project) => project.name === "Pricing")
-    const { router } = renderApp(`/studio/o/${pricing?.organizationId}/p/${pricing?.id}`)
+    const { router } = renderApp(`/playground/o/${pricing?.organizationId}/p/${pricing?.id}`)
 
     expect(await screen.findByRole("dialog", { name: "Switch agent" })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(
@@ -777,7 +777,7 @@ describe("the URLs of a project and an agent", () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
     const [project] = world.projects
-    renderApp(`/studio/o/${project?.organizationId}/p/${project?.id}`)
+    renderApp(`/playground/o/${project?.organizationId}/p/${project?.id}`)
 
     expect(
       await screen.findByRole("heading", { name: "New conversation with Helpful Assistant" }),

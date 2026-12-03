@@ -11,7 +11,7 @@ export function agentUrlOf(world: StudioWorld, agentName?: string): string {
     world.projects.find((candidate) => candidate.id === agent.projectId),
     `the project of ${agent.name}`,
   )
-  return `/studio/o/${project.organizationId}/p/${project.id}/a/${agent.id}`
+  return `/playground/o/${project.organizationId}/p/${project.id}/a/${agent.id}`
 }
 
 /** The URL of a project of the world, by its name: where its default agent or its empty state shows. */
@@ -20,7 +20,7 @@ export function projectUrlOf(world: StudioWorld, projectName: string): string {
     world.projects.find((candidate) => candidate.name === projectName),
     `the project ${projectName}`,
   )
-  return `/studio/o/${project.organizationId}/p/${project.id}`
+  return `/playground/o/${project.organizationId}/p/${project.id}`
 }
 
 /** The URL of a playground conversation of the world's first agent, by its title. */
@@ -36,7 +36,7 @@ export function sessionUrlOf(world: StudioWorld, title: string): string {
 
 /** The router's path of a URL of the app: the URL without the base path. */
 export function routerPathOf(url: string): string {
-  return url.replace(/^\/studio/, "")
+  return url.replace(/^\/playground/, "")
 }
 
 /** The pages of the world's extraction agent: a new extraction, and its runs by file name. */

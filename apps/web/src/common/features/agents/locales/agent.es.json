@@ -94,6 +94,7 @@
       }
     },
     "playground": "Entorno de pruebas",
+    "openPlayground": "Abrir el entorno de pruebas",
     "notifications": {
       "updateError": "No se pudo actualizar el agente",
       "deleted": "Agente eliminado correctamente",

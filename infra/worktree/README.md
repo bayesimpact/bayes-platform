@@ -14,10 +14,10 @@ The Desk (`apps/desk`, profile `desk`) answers on the environment's own host und
 the API under `/api`: its Traefik router sits between theirs, so the three share one origin as in
 production. While it runs, the `/app` pages of the web app are out of reach in that environment.
 
-The new Studio (`apps/studio`, profile `studio`) answers the same way under `/studio/`, the path
-of the web app's Studio. While it runs, the web app's Studio is out of reach in that environment:
-turn the profile on only where you work on the new app. Its Storybook has the profile
-`storybook-studio`.
+The new Studio (`apps/studio`, profile `studio`), called the playground, answers the same way
+under `/playground/`, beside the web app's Studio at `/studio/`. The web app's Studio links each
+agent to it (`VITE_PLAYGROUND_URL`), a link that leads nowhere where the profile is off. Its
+Storybook has the profile `storybook-studio`.
 
 The sandbox of MCP App cards answers on a domain of its own, as on the hosted platform:
 `<label>.local.bayes-usercontent.org`, one label per MCP server, where staging has

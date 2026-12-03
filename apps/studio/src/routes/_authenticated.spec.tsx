@@ -36,7 +36,7 @@ const refuseMe = (message: string) =>
 describe("a sign-in the API refuses", () => {
   it("is explained, and sends the person nowhere on its own", async () => {
     server.use(refuseMe("The identity provider does not report the email of this user as verified"))
-    renderApp("/studio/")
+    renderApp("/playground/")
 
     expect(await screen.findByText("Verify your email")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument()
@@ -50,7 +50,7 @@ describe("a session that ends again right after a new sign-in", () => {
     // A new sign-in started a moment ago, and the API still refuses the token it brought.
     expect(claimAutomaticSignIn()).toBe(true)
     server.use(refuseMe("Unauthorized"))
-    renderApp("/studio/")
+    renderApp("/playground/")
 
     expect(await screen.findByText("The sign-in keeps failing")).toBeInTheDocument()
     expect(signIn).not.toHaveBeenCalled()
@@ -58,7 +58,7 @@ describe("a session that ends again right after a new sign-in", () => {
 
   it("starts a new sign-in once, when none started lately", async () => {
     server.use(refuseMe("Unauthorized"))
-    renderApp("/studio/")
+    renderApp("/playground/")
 
     await vi.waitFor(() => expect(signIn).toHaveBeenCalledTimes(1))
   })
@@ -67,7 +67,7 @@ describe("a session that ends again right after a new sign-in", () => {
 describe("a session the browser does not keep", () => {
   it("starts a sign-in when none started lately", async () => {
     hasSession.mockResolvedValue(false)
-    renderApp("/studio/")
+    renderApp("/playground/")
 
     await vi.waitFor(() => expect(signIn).toHaveBeenCalledTimes(1))
   })
@@ -76,7 +76,7 @@ describe("a session the browser does not keep", () => {
     // A sign-in completed a moment ago, but the browser kept no session from it.
     expect(claimAutomaticSignIn()).toBe(true)
     hasSession.mockResolvedValue(false)
-    renderApp("/studio/")
+    renderApp("/playground/")
 
     expect(await screen.findByText("The sign-in keeps failing")).toBeInTheDocument()
     expect(signIn).not.toHaveBeenCalled()
@@ -85,7 +85,7 @@ describe("a session the browser does not keep", () => {
 
 describe("the access to the app", () => {
   it("opens to the owner of a project", async () => {
-    renderApp("/studio/")
+    renderApp("/playground/")
 
     expect(
       await screen.findByRole("heading", { name: "New conversation with Helpful Assistant" }),
@@ -95,7 +95,7 @@ describe("the access to the app", () => {
 
   it("stays closed to a person no project opens its Studio to, and says why", async () => {
     server.use(...worldHandlers(buildNoStudioAccessWorld()))
-    renderApp("/studio/")
+    renderApp("/playground/")
 
     expect(await screen.findByText("You have no access to the Studio yet")).toBeInTheDocument()
     expect(screen.queryByRole("main")).not.toBeInTheDocument()
@@ -110,7 +110,7 @@ describe("the terms", () => {
   it("come before the Studio, which opens once the required ones are accepted", async () => {
     const world = buildTermsToAcceptWorld()
     server.use(...worldHandlers(world))
-    renderApp("/studio/")
+    renderApp("/playground/")
 
     expect(await screen.findByRole("heading", { name: "Before you start" })).toBeInTheDocument()
     expect(
@@ -144,7 +144,7 @@ describe("the terms", () => {
   it("send the AI usage policy as accepted when the person ticks it", async () => {
     const world = buildTermsToAcceptWorld()
     server.use(...worldHandlers(world))
-    renderApp("/studio/")
+    renderApp("/playground/")
 
     for (const name of [
       "I accept the general conditions of service (required)",
@@ -163,7 +163,7 @@ describe("the terms", () => {
   it("say which ones are required when the person sends the form with them unchecked", async () => {
     const world = buildTermsToAcceptWorld()
     server.use(...worldHandlers(world))
-    renderApp("/studio/")
+    renderApp("/playground/")
 
     await userEvent.click(await screen.findByRole("button", { name: "Accept and continue" }))
 
@@ -182,7 +182,7 @@ describe("the terms", () => {
       mockRoute(StudioAccountRoutes.acceptTerms, () => apiError(500)),
       ...worldHandlers(buildTermsToAcceptWorld()),
     )
-    renderApp("/studio/")
+    renderApp("/playground/")
 
     await userEvent.click(
       await screen.findByRole("checkbox", {
@@ -202,7 +202,7 @@ describe("the terms", () => {
 
   it("come before the page that says a person has no access to the Studio", async () => {
     server.use(...worldHandlers(buildNoStudioAccessWorld(), buildMe({ termsAccepted: false })))
-    renderApp("/studio/")
+    renderApp("/playground/")
 
     expect(await screen.findByRole("heading", { name: "Before you start" })).toBeInTheDocument()
     expect(screen.queryByText("You have no access to the Studio yet")).not.toBeInTheDocument()

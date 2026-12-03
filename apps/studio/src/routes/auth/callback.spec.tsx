@@ -18,7 +18,9 @@ beforeEach(() => {
 describe("the sign-in callback", () => {
   it("explains a refusal of the provider in its own words, from the URL's query", async () => {
     session.completeSignIn.mockRejectedValue(new Error("access_denied"))
-    renderApp("/studio/auth/callback?error=access_denied&error_description=The%20user%20cancelled")
+    renderApp(
+      "/playground/auth/callback?error=access_denied&error_description=The%20user%20cancelled",
+    )
 
     expect(await screen.findByText("Sign-in failed")).toBeInTheDocument()
     expect(screen.getByText("The user cancelled")).toBeInTheDocument()
@@ -27,7 +29,7 @@ describe("the sign-in callback", () => {
 
   it("starts a new sign-in on its own when this tab lost its state", async () => {
     session.completeSignIn.mockRejectedValue(new Error("No matching state found in storage"))
-    renderApp("/studio/auth/callback?code=abc&state=lost")
+    renderApp("/playground/auth/callback?code=abc&state=lost")
 
     expect(await screen.findByText("Sign-in expired")).toBeInTheDocument()
     expect(session.signIn).toHaveBeenCalledTimes(1)

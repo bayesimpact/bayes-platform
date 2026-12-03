@@ -226,7 +226,7 @@ export const NoStudioAccess: Story = {
 export const PageNotFound: Story = {
   parameters: studio({
     url: (world) =>
-      `/studio/o/${world.organizations[0]?.id}/p/${world.projects[0]?.id}/a/${crypto.randomUUID()}`,
+      `/playground/o/${world.organizations[0]?.id}/p/${world.projects[0]?.id}/a/${crypto.randomUUID()}`,
   }),
 }
 

@@ -139,7 +139,7 @@ export function displayedVersion({
  * vite.config.ts is the same. A constant rather than `import.meta.env.BASE_URL`, which Vitest sets
  * to `/`, so the tests run the app under its real path.
  */
-export const appBasePath = "/studio/"
+export const appBasePath = "/playground/"
 
 /**
  * The platform's home, on the app's origin: the page of apps/web that lists the person's apps,

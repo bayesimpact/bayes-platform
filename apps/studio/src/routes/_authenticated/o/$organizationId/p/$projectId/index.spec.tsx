@@ -191,7 +191,7 @@ describe("the home of a person whose projects have no agent", () => {
       buildMyProject(required(organization, "the organization"), { name: "Onboarding" }),
     )
     server.use(...worldHandlers(world))
-    const { router } = renderApp("/studio/")
+    const { router } = renderApp("/playground/")
 
     // The first project by name, which names where the first agent goes.
     expect(await screen.findByText("Onboarding has no agent yet")).toBeInTheDocument()
@@ -215,7 +215,7 @@ describe("the home of a person whose projects have no agent", () => {
   it("stays on the home with a single project, with no command center", async () => {
     const world = buildNoAgentWorld()
     server.use(...worldHandlers(world))
-    const { router } = renderApp("/studio/")
+    const { router } = renderApp("/playground/")
 
     expect(await screen.findByText("Your workspaces have no agent yet")).toBeInTheDocument()
     expect(router.state.location.pathname).toBe("/")

@@ -64,6 +64,7 @@ const ENV_TO_CONFIG_KEY: Record<string, string> = {
   WEB_APP_TITLE: "appTitle",
   WEB_AGENT_EMBED_URL: "agentEmbedUrl",
   WEB_HELP_CENTER_URL: "helpCenterUrl",
+  WEB_PLAYGROUND_URL: "playgroundUrl",
   WEB_HELP_AGENT_EMBED_TOKEN: "helpAgentEmbedToken",
   WEB_HELP_AGENT_EMBED_COLOR: "helpAgentEmbedColor",
   WEB_HELP_AGENT_EMBED_HINT: "helpAgentEmbedHint",
