@@ -1,4 +1,5 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
+import { ExternalLink } from "@bayes-platform/app-ui/compositions/ExternalLink"
 import { Trans } from "@lingui/react/macro"
 import { cn } from "cn"
 import { VERSION_BADGE_CLASSES, VERSION_HOVER_CLASSES } from "@/lib/version-status"
@@ -7,6 +8,8 @@ import { VersionStatusMark } from "./VersionStatusMark"
 export type ProductionStatusProps = {
   /** The version every live channel runs, or `null` for an agent never saved. */
   production: { revision: number; name: string | null; description: string | null } | null
+  /** The agent in the app its users talk to it in, which runs the version in production. */
+  appUrl: string
   /**
    * Opens the history of the versions, on the one in production when there is one. None for a
    * person who may not change the agent: the mark then only says which version it is.
@@ -32,9 +35,10 @@ const NOT_IN_PRODUCTION_CLASSES =
  * how to get there. For a person who may change the agent, the mark opens the history of the
  * versions, where the version in production is changed. The name and the description each take
  * a line of their own under the mark's first line; a long description stops after three lines,
- * and the history holds it in full.
+ * and the history holds it in full. The app the line under the mark names opens the agent there,
+ * in a new tab: it is an app of its own.
  */
-export function ProductionStatus({ production, onShowVersions }: ProductionStatusProps) {
+export function ProductionStatus({ production, appUrl, onShowVersions }: ProductionStatusProps) {
   if (!production) {
     return (
       <div className="flex min-w-0 flex-col gap-1.5 text-xs">
@@ -112,7 +116,14 @@ export function ProductionStatus({ production, onShowVersions }: ProductionStatu
       )}
       <p className="px-0.5 text-muted-foreground">
         <Trans>
-          The app, the embed and the public API start new conversations with this version.
+          The{" "}
+          <ExternalLink
+            href={appUrl}
+            className="inline-flex items-center gap-0.5 underline underline-offset-2 hover:text-foreground"
+          >
+            app
+          </ExternalLink>
+          , the embed and the public API start new conversations with this version.
         </Trans>
       </p>
     </div>

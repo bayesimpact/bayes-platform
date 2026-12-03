@@ -2953,6 +2953,10 @@ msgstr "Text"
 msgid "Text read in the document"
 msgstr "Im Dokument gelesener Text"
 
+#: src/components/shared/ProductionStatus.tsx
+msgid "The <0>app</0>, the embed and the public API start new conversations with this version."
+msgstr "Die <0>App</0>, die Einbettung und die öffentliche API starten neue Unterhaltungen mit dieser Version."
+
 #: src/features/agents/components/AgentMoreActions.tsx
 msgid "The agent as its users see it, in its version in production."
 msgstr "Der Agent, wie seine Benutzer ihn sehen, in seiner Version in Produktion."
@@ -3045,10 +3049,6 @@ msgstr "Die Antwort wird zur Referenz, an der der Agent gemessen wird."
 #: src/components/shared/SignInProblemPage.tsx
 msgid "The app needs it to find your invitations. Contact your administrator."
 msgstr "Die App benötigt sie, um Ihre Einladungen zu finden. Wenden Sie sich an Ihren Administrator."
-
-#: src/components/shared/ProductionStatus.tsx
-msgid "The app, the embed and the public API start new conversations with this version."
-msgstr "Die App, die Einbettung und die öffentliche API starten neue Unterhaltungen mit dieser Version."
 
 #: src/features/agent-versions/components/SaveVersionForm.tsx
 msgid "The app, the embed and the public API will start new conversations with it. Otherwise version {productionRevision} stays in production."

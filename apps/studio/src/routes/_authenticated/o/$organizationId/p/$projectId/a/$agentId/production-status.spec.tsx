@@ -13,8 +13,16 @@ import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
 import { agentUrlOf, extractionUrlsOf, sessionUrlOf } from "@/test/studio-urls"
 
-const IN_PRODUCTION =
-  "The app, the embed and the public API start new conversations with this version."
+/**
+ * Finds the paragraph that holds a text, its links included: a link says to screen readers that
+ * it opens a new tab, which the text leaves out.
+ */
+const withText = (text: string) => (_content: string, element: Element | null) =>
+  element?.tagName === "P" && element.textContent?.replace("(opens in a new tab)", "") === text
+
+const IN_PRODUCTION = withText(
+  "The app, the embed and the public API start new conversations with this version.",
+)
 const NOT_IN_PRODUCTION =
   "Save a version to make this agent available in the app, the embed and the public API."
 
@@ -35,6 +43,10 @@ describe("the version in production, in the sidebar of an agent", () => {
       name: "In production v2 Spring release Shorter answers about the plans",
     })
     expect(screen.getByText(IN_PRODUCTION)).toBeInTheDocument()
+    // The app the line names opens the agent there, in a new tab.
+    const app = screen.getByRole("link", { name: /^app/ })
+    expect(app.getAttribute("href")).toMatch(new RegExp(`^/app/o/.+/p/.+/a/${agent.id}$`))
+    expect(app).toHaveAttribute("target", "_blank")
 
     await userEvent.click(mark)
 

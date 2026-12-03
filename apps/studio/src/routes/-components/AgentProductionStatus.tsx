@@ -1,6 +1,6 @@
 import { ProductionStatus } from "@/components/shared/ProductionStatus"
 import { useVersionHistory } from "@/features/agent-versions"
-import { canUpdateAgent, type StudioAgent } from "@/features/agents"
+import { agentPathParams, canUpdateAgent, type StudioAgent } from "@/features/agents"
 
 export type AgentProductionStatusProps = {
   agent: StudioAgent
@@ -14,6 +14,7 @@ export type AgentProductionStatusProps = {
  */
 export function AgentProductionStatus({ agent }: AgentProductionStatusProps) {
   const versionHistory = useVersionHistory()
+  const { organizationId, projectId, agentId } = agentPathParams(agent)
   return (
     <ProductionStatus
       production={
@@ -25,6 +26,7 @@ export function AgentProductionStatus({ agent }: AgentProductionStatusProps) {
               description: agent.productionDescription,
             }
       }
+      appUrl={`/app/o/${organizationId}/p/${projectId}/a/${agentId}`}
       onShowVersions={canUpdateAgent(agent) ? versionHistory.show : undefined}
     />
   )
