@@ -242,9 +242,6 @@ VITE_API_URL ?= https://api.platform.bayes.org
 # bucket: for another platform, set both. Empty, a card runs in a frame the widget writes itself.
 VITE_MCP_APP_SANDBOX_ORIGIN ?= https://{label}.platform.bayes-usercontent.org
 
-# The former name of the target.
-deploy-web-embed: deploy-agent-widget
-
 deploy-agent-widget:
 	@case "$(VITE_API_URL)" in https://*) ;; *) echo "✗ VITE_API_URL must be the production API (https://api.platform.bayes.org): the build bakes it in, and without it the widget calls localhost" >&2; exit 1 ;; esac
 	@case "$(VITE_MCP_APP_SANDBOX_ORIGIN)" in https://*) ;; *) echo "✗ VITE_MCP_APP_SANDBOX_ORIGIN must be the sandbox origin of the platform (https://{label}.platform.bayes-usercontent.org): without it the widget runs MCP App cards in a frame it writes itself, not on an origin of their own" >&2; exit 1 ;; esac
