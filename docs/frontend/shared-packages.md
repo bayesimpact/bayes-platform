@@ -31,9 +31,11 @@ chat object in `features/conversation/chat.ts`, which gives where the API is (it
 API client's functions), the app's settings, the texts that name the app (as messages of the
 app's own catalog) and what the app does when a tool runs and when a reply ends. It writes the
 component that owns a conversation (`ConversationPage` in the Desk, `TesterSessionPage` in
-Evaluation), which gives `ConversationView` its slots: the forms, the header, a side panel, the
-bar of the message box and the extras of a reply. It keeps what only that app shows (the Desk's memory, Evaluation's
-feedback panel). It loads the catalog of the package.
+Evaluation), which gives `ConversationView` its slots: the forms (`forms`), the header
+(`headerStart`, `headerEnd`), a side panel (`sidePanel`, `onSidePanelDismiss`), the bar of the
+message box (`composerToolbar`), what is drawn over it (`composerDecoration`), and the extras and
+the actions of a reply (`renderReplyExtras`, `renderReplyActions`). It keeps what only that app
+shows (the Desk's memory, Evaluation's feedback panel). It loads the catalog of the package.
 
 `packages/desk-contracts` and `packages/eval-contracts` are not shared: each belongs to its app.
 `packages/studio-contracts` belongs to the new Studio (`apps/studio`) the same way.
