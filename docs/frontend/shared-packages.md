@@ -139,8 +139,8 @@ Then, in one change:
    allowlist. A shared package that depends on it: its `package.json`.
 5. `apps/api/Dockerfile`: the `desk-build` and `eval-build` stages and their comments, with every
    workspace package the new one depends on; every stage of the API when the API requires the
-   package's build; the `web-build` stage and `apps/agent-widget/Dockerfile` when `apps/web` or the
-   embed imports it.
+   package's build; the `web-build` stage when `apps/web` imports it, the `agent-widget-build` stage when the
+   widget does.
 6. `.github/workflows/ci.yml`: the path filter of the Desk's and of Evaluation's job, with its
    comment and its skip message, for the package and every workspace package it depends on, and a
    step that runs the package's specs.

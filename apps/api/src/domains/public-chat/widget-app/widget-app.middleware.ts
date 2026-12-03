@@ -17,17 +17,17 @@ const logger = new Logger("AgentWidgetApp")
  * frame (also the public page, opened as a tab), and their assets.
  *
  * Enabled when AGENT_WIDGET_APP_DIST_DIR points to a built `apps/agent-widget/dist` folder that also holds
- * `launcher.js`, and WEB_AGENT_EMBED_URL names the widget's host. That host must not be the
+ * `launcher.js`, and WEB_AGENT_WIDGET_URL names the widget's host. That host must not be the
  * Studio's (APP_PUBLIC_URL, or the first entry of FRONTEND_URL): a browser then keeps the two
  * apart, so a flaw in the widget cannot reach a Studio session. The hosts of
- * WEB_AGENT_EMBED_EXTRA_URLS get the same widget, under the same rule.
+ * WEB_AGENT_WIDGET_EXTRA_URLS get the same widget, under the same rule.
  */
 export type AgentWidgetAppSettings = {
   distDir: string
   indexHtmlPath: string
   /**
    * Host names of the widget, lowercase: only requests to them get the widget. The first is the
-   * host of WEB_AGENT_EMBED_URL, the others those of WEB_AGENT_EMBED_EXTRA_URLS.
+   * host of WEB_AGENT_WIDGET_URL, the others those of WEB_AGENT_WIDGET_EXTRA_URLS.
    */
   hostnames: string[]
   /** What the widget page reads as `window.__CONFIG__` (apps/agent-widget/src/api/api-base.ts). */
@@ -44,7 +44,7 @@ export function getAgentWidgetAppSettings(
   const [hostname, ...extraHostnames] = getAgentWidgetAppUrls(env).map((url) => url.hostname)
   if (!hostname) {
     logger.warn(
-      "AGENT_WIDGET_APP_DIST_DIR is set without WEB_AGENT_EMBED_URL: the widget is not served",
+      "AGENT_WIDGET_APP_DIST_DIR is set without WEB_AGENT_WIDGET_URL: the widget is not served",
     )
     return null
   }
@@ -53,13 +53,13 @@ export function getAgentWidgetAppSettings(
   const studioHostname = toHostname(env.APP_PUBLIC_URL ?? env.FRONTEND_URL?.split(",")[0])
   if (studioHostname === hostname) {
     logger.error(
-      `WEB_AGENT_EMBED_URL is on a host of the Studio (${hostname}): the widget needs a host of its own and is not served`,
+      `WEB_AGENT_WIDGET_URL is on a host of the Studio (${hostname}): the widget needs a host of its own and is not served`,
     )
     return null
   }
   if (studioHostname && extraHostnames.includes(studioHostname)) {
     logger.error(
-      `WEB_AGENT_EMBED_EXTRA_URLS names a host of the Studio (${studioHostname}): the widget is not served on it`,
+      `WEB_AGENT_WIDGET_EXTRA_URLS names a host of the Studio (${studioHostname}): the widget is not served on it`,
     )
   }
   const hostnames = [

@@ -29,9 +29,6 @@ urls:
   # The chat widget, served by the API on a host of its own: https://widget.platform.example.org.
   # Empty: the API does not serve the widget.
   agentWidget: ""
-  # Deprecated. The former address of the chat widget, served by the web-embed Deployment
-  # (webEmbed.enabled) or from static storage. It goes away with that Deployment.
-  webEmbed: https://embed.platform.example.org
   help: https://help.platform.example.org
   # The origin of the sandbox that runs MCP App cards, on a domain apart from the platform's,
   # with {label} where each MCP server gets a label of its own:
@@ -391,7 +388,7 @@ phoenix:
 # signs in with the same client: register <origin>/app/auth/callback (sign-in)
 # and <origin>/app/ (sign-out) with the identity provider. So does the
 # Evaluation app, served at /eval: register <origin>/eval/auth/callback
-# (sign-in) and <origin>/eval/ (sign-out). WEB_AGENT_EMBED_URL and
+# (sign-in) and <origin>/eval/ (sign-out). WEB_AGENT_WIDGET_URL and
 # WEB_HELP_CENTER_URL come from `urls`. WEB_OIDC_CLIENT_ID is the SPA public
 # client: always required.
 web:
@@ -423,31 +420,16 @@ web:
     favicon: ""
 
 # The chat widget: the API serves it on the host of urls.agentWidget, which gets an Ingress to
-# the API. That host must differ from the hosts of urls.web, urls.api and urls.webEmbed. The web
-# front then writes that address in the embed snippets. The allowed sites of an agent's embed
-# settings are checked by the browser only on that host. With urls.agentWidget empty or enabled
-# set to false, the API does not serve the widget and the snippets keep urls.webEmbed.
+# the API. That host must differ from the hosts of urls.web and urls.api. The web front then
+# writes that address in the embed snippets. The allowed sites of an agent's embed settings are
+# checked by the browser on that host. With urls.agentWidget empty or enabled set to false, there
+# is no widget.
 agentWidget:
   enabled: true
   # Other addresses that show the same widget, each with its own Ingress to the API. The
   # snippets of the web front keep the address of urls.agentWidget.
   extraUrls: []
   # - https://other-widget.platform.example.org
-
-# Deprecated: the widget as a static front end of its own, on the host of urls.webEmbed. It
-# stays for the pages that still load the widget from that address, while they move to
-# urls.agentWidget, and goes away in a later release. It does not check the allowed sites of an
-# agent. Set enabled to false once no page loads it, or when urls.webEmbed names static storage.
-webEmbed:
-  enabled: true
-  image: web-embed
-  replicas: 1
-  resources:
-    requests:
-      cpu: 50m
-      memory: 64Mi
-    limits:
-      memory: 128Mi
 
 help:
   enabled: true

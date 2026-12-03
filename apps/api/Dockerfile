@@ -331,7 +331,7 @@ COPY --from=desk-build /app/apps/desk/dist /app/apps/desk/dist
 ENV DESK_APP_DIST_DIR=/app/apps/desk/dist
 COPY --from=eval-build /app/apps/eval/dist /app/apps/eval/dist
 ENV EVAL_APP_DIST_DIR=/app/apps/eval/dist
-# The chat widget, served on its own host (WEB_AGENT_EMBED_URL): its page and assets, and the
+# The chat widget, served on its own host (WEB_AGENT_WIDGET_URL): its page and assets, and the
 # launcher partner pages load as /launcher.js.
 COPY --from=agent-widget-build /app/apps/agent-widget/dist /app/apps/agent-widget/dist
 COPY --from=agent-widget-build /app/apps/agent-widget/dist-launcher/launcher.iife.js /app/apps/agent-widget/dist/launcher.js
