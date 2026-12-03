@@ -361,8 +361,7 @@ where the `studio` profile is off.
   `withOwnForm` in `conversation-forms.ts`), as in apps/web.
 - The group about the agent stays at the foot of the sidebar, above the person's menu, while
   the history scrolls above it (`AgentPagesNav`, in the `footer` of the agent's frame). It
-  opens with the agent's name and the icon of its type on one line, the word Agent under it,
-  then the version in production, on every page of the agent: a mark names it, or says that none is, above what being in production means
+  opens with the version in production, on every page of the agent: a mark names it, or says that none is, above what being in production means
   (`ProductionStatus` in `components/shared/`, with the texts of apps/web's bar). The mark
   gives a line to the version's name and one to its description, which stops after three
   lines. For a person who may change the agent the mark is a button that opens the history

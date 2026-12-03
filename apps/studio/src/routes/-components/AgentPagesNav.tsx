@@ -14,7 +14,6 @@ import {
   TagsIcon,
   UsersIcon,
 } from "lucide-react"
-import { AgentName } from "@/components/shared/AgentName"
 import { useMe } from "@/features/account"
 import { useHasSessionCategories } from "@/features/agent-settings"
 import {
@@ -33,8 +32,7 @@ export type AgentPagesNavProps = {
 
 /**
  * The group about an agent at the bottom of the sidebar, above the person's menu, where it
- * stays while the history scrolls: the agent's name, the version in production,
- * which everyone sees, then the links to the pages about the agent, what the Studio of apps/web
+ * stays while the history scrolls: the version in production, which everyone sees, then the links to the pages about the agent, what the Studio of apps/web
  * reaches by the cards of the agent's page. Each link shows to who may open its page. Embed
  * and the categories open a sheet over the page rather than a page.
  */
@@ -57,18 +55,7 @@ export function AgentPagesNav({ agent }: AgentPagesNavProps) {
   return (
     // The foot of the sidebar has the padding a group brings in its body.
     <SidebarGroup className="p-0">
-      {/* The group opens on the agent it is about: its name on one line, then what it is. */}
-      <div className="flex min-w-0 flex-col gap-0.5 px-2 pt-2 pb-1">
-        <span className="text-sm font-medium">
-          <AgentName name={agent.name} type={agent.type} />
-        </span>
-        <span className="text-xs font-medium text-sidebar-foreground/70">
-          <Trans comment="Under the name of an agent, at the top of the group of the sidebar about it">
-            Agent
-          </Trans>
-        </span>
-      </div>
-      <div className="px-2 pt-1 pb-2">
+      <div className="px-2 pt-2 pb-2">
         <AgentProductionStatus agent={agent} />
       </div>
       <SidebarMenu>

@@ -340,12 +340,10 @@ msgstr "Erweiterter Modus"
 msgid "After an answer, the agent can suggest short questions that the user can click to continue the conversation."
 msgstr "Nach einer Antwort kann der Agent kurze Fragen vorschlagen, die der Benutzer anklicken kann, um die Unterhaltung fortzusetzen."
 
-#. Under the name of an agent, at the top of the group of the sidebar about it
 #. What an invitation gives access to
 #. Who wrote a message: the agent
 #: src/features/invitations/components/InvitationItem.tsx
 #: src/features/safety-review/components/ReviewedSession.tsx
-#: src/routes/-components/AgentPagesNav.tsx
 msgid "Agent"
 msgstr "Agent"
 
