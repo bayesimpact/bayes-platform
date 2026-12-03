@@ -153,7 +153,8 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
  * untouched. On each of the widget's hosts:
  * - `/launcher.js` is the script of partner pages: a short cache, so a release reaches them
  *   within minutes, and readable from any origin;
- * - `/` and `/index.html` are the widget page, served per embed token (`decideEmbedPage`);
+ * - `/` and `/index.html` are the widget page, served per embed token (`decideEmbedPage`), and
+ *   a 404 without one;
  * - any other file of the build is served as it is, hashed assets for a year;
  * - the API's own paths (`/api`, `/public`) pass through, and everything else is a 404: the
  *   Studio never answers on this host.
@@ -215,13 +216,6 @@ async function serveWidgetPage({
   template: string
   findConfig: FindEmbedPageConfig
 }): Promise<void> {
-  const embedToken = request.query.embedToken
-  const config =
-    typeof embedToken === "string" && UUID_PATTERN.test(embedToken)
-      ? await findConfig(embedToken)
-      : null
-  const decision = decideEmbedPage(config, request.get("sec-fetch-dest") === "document")
-
   // Never cached: the page depends on the token's configuration, which an admin changes live.
   response.set({
     "Content-Type": "text/html; charset=utf-8",
@@ -229,11 +223,17 @@ async function serveWidgetPage({
     "X-Content-Type-Options": "nosniff",
     Vary: "Sec-Fetch-Dest",
   })
+  const embedToken = request.query.embedToken
+  // Without a token the page would show its simulated chat, which is for the widget's dev server
+  // and its stories: a visitor would take it for a real agent.
+  if (typeof embedToken !== "string" || embedToken === "") {
+    sendNotAvailable(response)
+    return
+  }
+  const config = UUID_PATTERN.test(embedToken) ? await findConfig(embedToken) : null
+  const decision = decideEmbedPage(config, request.get("sec-fetch-dest") === "document")
   if (!decision.serve) {
-    response
-      .status(404)
-      .set("Content-Security-Policy", "frame-ancestors 'none'")
-      .send(NOT_AVAILABLE_PAGE)
+    sendNotAvailable(response)
     return
   }
   if (decision.frameAncestors) {
@@ -247,6 +247,13 @@ async function serveWidgetPage({
   }
   const script = `<script>window.__CONFIG__=${serializeForInlineScript(pageConfig)}</script>`
   response.status(200).send(template.replace("</head>", `${script}\n  </head>`))
+}
+
+function sendNotAvailable(response: Response): void {
+  response
+    .status(404)
+    .set("Content-Security-Policy", "frame-ancestors 'none'")
+    .send(NOT_AVAILABLE_PAGE)
 }
 
 const NOT_AVAILABLE_PAGE =

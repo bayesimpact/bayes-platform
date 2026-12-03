@@ -301,16 +301,33 @@ describe("registerAgentWidgetApp", () => {
     expect((await framed(apiToken)).status).toBe(404)
   })
 
-  it("serves the page as it is for an unknown token, a malformed one or none", async () => {
+  it("serves the page as it is for an unknown token or a malformed one", async () => {
     for (const path of [
       `/index.html?embedToken=${randomUUID()}`,
       "/index.html?embedToken=not-a-uuid",
-      "/",
     ]) {
       const response = await onEmbedHost(path).set("Sec-Fetch-Dest", "document")
       expect(response.status).toBe(200)
       expect(response.text).toContain("widget page")
       expect(response.headers["content-security-policy"]).toBeUndefined()
+    }
+  })
+
+  it("does not serve the page without an embed token, framed or as a tab", async () => {
+    for (const path of [
+      "/",
+      "/index.html",
+      "/index.html?displayMode=drawer",
+      "/?embedToken=",
+      `/?embedToken[]=${openToken}`,
+    ]) {
+      for (const fetchDest of ["document", "iframe"]) {
+        const response = await onEmbedHost(path).set("Sec-Fetch-Dest", fetchDest)
+        expect(response.status).toBe(404)
+        expect(response.text).not.toContain("widget page")
+        expect(response.headers["cache-control"]).toBe("no-store")
+        expect(response.headers["content-security-policy"]).toBe("frame-ancestors 'none'")
+      }
     }
   })
 
