@@ -7,7 +7,7 @@ import { organizationsOf } from "../command-center"
 import { agentPathParams } from "../find-agent"
 import { useStudioWorkspace } from "../hooks/use-studio-workspace"
 import { flattenStudioAgents, listEmptyStudioProjects, type StudioAgent } from "../studio-agents"
-import { canCreateProject, type StudioProject } from "../studio-projects"
+import { canCreateAgent, canCreateProject, type StudioProject } from "../studio-projects"
 import { AgentCommandCenter } from "./AgentCommandCenter"
 import { CreateAgentDialog } from "./CreateAgentDialog"
 import { CreateWorkspaceDialog } from "./CreateWorkspaceDialog"
@@ -22,8 +22,8 @@ export type AgentCommandCenterProviderProps = {
  * agent's URL with `switchAgent`, where the app's home sends a person with several agents. It
  * lists the agents, then the projects with no agent yet, whose page creates their first one,
  * and creates a project for a person who may. A
- * person with a single place to go, one agent or one such project, and no project to create,
- * gets none: no dialog, and the shortcut stays the browser's.
+ * person with a single place to go, one agent or one such project, and no agent or project to
+ * create, gets none: no dialog, and the shortcut stays the browser's.
  */
 export function AgentCommandCenterProvider({ children }: AgentCommandCenterProviderProps) {
   const workspace = useStudioWorkspace()
@@ -38,9 +38,12 @@ export function AgentCommandCenterProvider({ children }: AgentCommandCenterProvi
   // The organization the person creates a project in from the command center.
   const [organizationToCreateIn, setOrganizationToCreateIn] =
     useState<MyOrganizationOutputDto | null>(null)
-  // With several places to go, or a project to create: the command center is where both are.
+  // With several places to go, or an agent or a project to create: the command center is
+  // where they all are.
   const hasSeveralPlaces =
     flattenStudioAgents(groups).length + emptyProjects.length > 1 ||
+    // With no agent at all, the page the home opens offers the first one.
+    (groups.length > 0 && workspace.projects.some(canCreateAgent)) ||
     organizationsOf(workspace.projects).some(canCreateProject)
   // The page of a project shows while the URL names it and no agent.
   const currentProjectId = agentId === undefined ? projectId : undefined

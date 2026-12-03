@@ -16,7 +16,6 @@ import {
   CopyIcon,
   EllipsisIcon,
   MessageSquareIcon,
-  PlusIcon,
   Trash2Icon,
 } from "lucide-react"
 import { useState } from "react"
@@ -28,7 +27,6 @@ import { agentPathParams } from "../find-agent"
 import { forgetAgent } from "../recent-agents"
 import { canUpdateAgent, type StudioAgent } from "../studio-agents"
 import { canCreateAgent } from "../studio-projects"
-import { CreateAgentDialog } from "./CreateAgentDialog"
 import { DuplicateAgentDialog } from "./DuplicateAgentDialog"
 
 export type AgentMoreActionsProps = {
@@ -37,15 +35,16 @@ export type AgentMoreActionsProps = {
 
 /**
  * The "More" menu of an agent's pages: the actions used less often, as the Studio of apps/web
- * keeps them out of the page's first row. A person who may create agents in the project adds
- * one; the agent's managers duplicate it, when they may also create agents, and delete it. A
- * person with none of these gets no menu.
+ * keeps them out of the page's first row: the links to the app and to Evaluation; the agent's
+ * managers duplicate it, when they may also create agents, and delete it. A new agent starts
+ * from the command center, at the end of its workspace's agents. A person with none of these
+ * gets no menu.
  */
 export function AgentMoreActions({ agent }: AgentMoreActionsProps) {
   const { t } = useLingui()
   const navigate = useNavigate()
   const remove = useDeleteAgent(agentPathParams(agent))
-  const [openDialog, setOpenDialog] = useState<"create" | "duplicate" | "delete" | null>(null)
+  const [openDialog, setOpenDialog] = useState<"duplicate" | "delete" | null>(null)
   const closeDialog = () => setOpenDialog(null)
   const canCreate = canCreateAgent(agent.project)
   const canManage = canUpdateAgent(agent)
@@ -54,7 +53,7 @@ export function AgentMoreActions({ agent }: AgentMoreActionsProps) {
   // The app lists no agent that only has a draft: its link shows once a version is in production.
   const productionRevision = agent.productionRevision
   const canOpenEvaluation = agent.project.permissions.includes(EVALUATION_UI_READ_PERMISSION)
-  if (!canCreate && !canManage && productionRevision === null && !canOpenEvaluation) return null
+  if (!canManage && productionRevision === null && !canOpenEvaluation) return null
 
   const handleDelete = () =>
     remove.mutate(undefined, {
@@ -108,14 +107,8 @@ export function AgentMoreActions({ agent }: AgentMoreActionsProps) {
               <Trans comment="The link to the app that evaluates an agent">Evaluation</Trans>
             </DropdownMenuItem>
           ) : null}
-          {(productionRevision !== null || canOpenEvaluation) && (canCreate || canManage) ? (
+          {(productionRevision !== null || canOpenEvaluation) && canManage ? (
             <DropdownMenuSeparator />
-          ) : null}
-          {canCreate ? (
-            <DropdownMenuItem onClick={() => setOpenDialog("create")}>
-              <PlusIcon aria-hidden />
-              <Trans>New Agent</Trans>
-            </DropdownMenuItem>
           ) : null}
           {canCreate && canManage ? (
             <DropdownMenuItem onClick={() => setOpenDialog("duplicate")}>
@@ -134,13 +127,6 @@ export function AgentMoreActions({ agent }: AgentMoreActionsProps) {
           ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
-      <CreateAgentDialog
-        project={agent.project}
-        isOpen={openDialog === "create"}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) closeDialog()
-        }}
-      />
       {/* Mounted while it shows: it starts each time from the agent's name of the moment. */}
       {openDialog === "duplicate" ? (
         <DuplicateAgentDialog agent={agent} isOpen onClose={closeDialog} />

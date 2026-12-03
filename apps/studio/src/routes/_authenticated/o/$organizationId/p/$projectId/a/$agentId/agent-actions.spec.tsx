@@ -9,6 +9,22 @@ import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
 import { agentUrlOf, routerPathOf } from "@/test/studio-urls"
 
+/**
+ * Renders the first page of the world's agent, and opens the dialog that creates an agent from
+ * the command center, at the end of the agents of its workspace.
+ */
+async function openAgentCreation(world: StudioWorld) {
+  server.use(...worldHandlers(world))
+  const app = renderApp(agentUrlOf(world))
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Switch agent, current agent: Helpful Assistant" }),
+  )
+  await userEvent.click(
+    await screen.findByRole("option", { name: "Create an agent in this workspace" }),
+  )
+  return app
+}
+
 /** Renders the first page of the world's agent, and opens its "More" menu on one of its actions. */
 async function openMoreAction(world: StudioWorld, action: string) {
   server.use(...worldHandlers(world))
@@ -34,7 +50,7 @@ describe("the actions on an agent, in its More menu", () => {
 
   it("creates an agent of a type, and opens its page with its settings", async () => {
     const world = buildStudioWorld()
-    const { router } = await openMoreAction(world, "New Agent")
+    const { router } = await openAgentCreation(world)
     const dialog = await screen.findByRole("dialog", { name: "New Agent" })
 
     await userEvent.click(within(dialog).getByRole("button", { name: "Extraction" }))
@@ -56,7 +72,7 @@ describe("the actions on an agent, in its More menu", () => {
 
   it("refuses a name that is too short", async () => {
     const world = buildStudioWorld()
-    await openMoreAction(world, "New Agent")
+    await openAgentCreation(world)
     const dialog = await screen.findByRole("dialog", { name: "New Agent" })
 
     await userEvent.type(within(dialog).getByRole("textbox", { name: "Name" }), "Ab")
@@ -105,6 +121,17 @@ describe("the actions on an agent, in its More menu", () => {
     expect(await screen.findByText("Your workspaces have no agent yet")).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(routerPathOf("/"))
     expect(screen.getByRole("button", { name: "Create Agent" })).toBeInTheDocument()
+  })
+
+  it("leaves the creation of an agent to the command center", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await userEvent.click(await screen.findByRole("button", { name: "More" }))
+
+    expect(await screen.findByRole("menuitem", { name: "Duplicate" })).toBeInTheDocument()
+    expect(screen.queryByRole("menuitem", { name: "New Agent" })).not.toBeInTheDocument()
   })
 
   it("keeps to what the person may do: no copy without the right to create agents", async () => {

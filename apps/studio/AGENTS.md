@@ -307,9 +307,10 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   version it ran with, and links to its trace (`RunHeader`). A change to the Desk's extraction
   is made here too, by hand.
 - The actions on an agent (`features/agents`): `AgentMoreActions`, the « ⋯ » menu of the top
-  bar, links to the app on the version in production and to Evaluation, and creates, duplicates
-  or deletes an agent, each in its dialog (`CreateAgentDialog`, `DuplicateAgentDialog`), for a
-  person who may. A new agent, or a copy, opens with its settings (`settings` in the URL).
+  bar, links to the app on the version in production and to Evaluation, and duplicates or
+  deletes the agent, each in its dialog (`DuplicateAgentDialog`), for a person who may. A new
+  agent starts from the command center (`CreateAgentDialog`, see below), or from the page of a
+  workspace with none. A new agent, or a copy, opens with its settings (`settings` in the URL).
   In the top bar of the playground pages the menu is joined to the Settings button in one
   group (`AgentHeaderActions` in `routes/-components/`); at phone width, where the shell
   lists the page's actions in a menu (`useIsPhone` in `hooks/`), they are two lines of it.
@@ -407,8 +408,9 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   creates an agent does: its answer says what happened. With one project, the row holds that button alone, with no tab. The two ends
   of the row stand on the line of the first tabs. An organization where the person has no
   project the Studio opens is not listed yet, so no project is created there from here. A
-  person with a single place to go, agents and such projects counted together, and no
-  organization to create a project in, gets no command center. The Desk and Evaluation have their own copy of this command center, without
+  person with a single place to go, agents and such projects counted together, gets the
+  command center only when they may create an agent beside their agents, or a project: it is
+  where both start. With no agent at all, the page the home opens offers the first one. The Desk and Evaluation have their own copy of this command center, without
   the creation of a project and the projects with no agent: a change to it is made in theirs
   by hand.
 - The home: `src/routes/_authenticated/index.tsx`, with no page of its own while the person has

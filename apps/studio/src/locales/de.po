@@ -1801,7 +1801,6 @@ msgstr "Der Name muss mindestens 3 Zeichen lang sein"
 msgid "Never signed in"
 msgstr "Nie angemeldet"
 
-#: src/features/agents/components/AgentMoreActions.tsx
 #: src/features/agents/components/CreateAgentDialog.tsx
 msgid "New Agent"
 msgstr "Neuer Agent"

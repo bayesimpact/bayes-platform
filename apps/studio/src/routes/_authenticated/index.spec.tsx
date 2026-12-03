@@ -26,6 +26,18 @@ import { agentUrlOf, projectUrlOf, routerPathOf } from "@/test/studio-urls"
 /** ⌘K on an Apple system, Ctrl+K elsewhere: the keys of both, whichever system runs the tests. */
 const COMMAND_CENTER_SHORTCUT = "{Meta>}{Control>}k{/Control}{/Meta}"
 
+/** The world, where the person may create agents in no project. */
+function withoutAgentCreation<TWorld extends { projects: { permissions: string[] }[] }>(
+  world: TWorld,
+): TWorld {
+  for (const project of world.projects) {
+    project.permissions = project.permissions.filter(
+      (permission) => permission !== AGENT_CREATE_PERMISSION,
+    )
+  }
+  return world
+}
+
 /** Shows the workspaces of another organization in the command center, from its menu. */
 async function showOrganization(dialog: HTMLElement, from: string, to: string) {
   await userEvent.click(within(dialog).getByRole("button", { name: `Organization: ${from}` }))
@@ -35,7 +47,8 @@ async function showOrganization(dialog: HTMLElement, from: string, to: string) {
 
 describe("the app's home", () => {
   it("opens the only agent, named in the sidebar, with no switcher and the person's menu", async () => {
-    const world = buildStudioWorld()
+    // A person who may create no agent: with one, the command center has nothing to offer.
+    const world = withoutAgentCreation(buildStudioWorld())
     server.use(...worldHandlers(world))
     const { router } = renderApp("/studio/")
 
@@ -608,8 +621,27 @@ describe("the app's home", () => {
     expect(within(dialog).queryByRole("option")).not.toBeInTheDocument()
   })
 
-  it("gives no command center to a person with a single agent", async () => {
+  it("gives the command center to a person with a single agent who may create another", async () => {
     server.use(...worldHandlers(buildStudioWorld()))
+    renderApp("/studio/")
+
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Switch agent, current agent: Helpful Assistant",
+      }),
+    )
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+
+    // The agent, then the way to a second one: the agent's menu no longer has it.
+    expect(
+      within(dialog)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Helpful AssistantCurrent", "Create an agent in this workspace"])
+  })
+
+  it("gives no command center to a person with a single agent who may create none", async () => {
+    server.use(...worldHandlers(withoutAgentCreation(buildStudioWorld())))
     renderApp("/studio/")
     expect(
       await screen.findByRole("heading", { name: "New conversation with Helpful Assistant" }),
