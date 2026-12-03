@@ -93,8 +93,12 @@ export function ProjectModelsTable({
     [canUpdate, onToggle, onReset],
   )
 
+  // A new array on each render makes TanStack Table reset its state, which renders again: a loop
+  // that freezes the page.
+  const sortedModels = useMemo(() => sortByVendor(models), [models])
+
   const table = useReactTable({
-    data: sortByVendor(models),
+    data: sortedModels,
     columns,
     getCoreRowModel: getCoreRowModel(),
   })
