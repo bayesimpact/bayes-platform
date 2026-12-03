@@ -88,7 +88,7 @@ export function SubAgentCard({
             ) : null}
             {agent.isPublished ? null : (
               <span className="block">
-                <Trans>Not offered to the orchestrator until it is published.</Trans>
+                <Trans>Not offered to the orchestrator until a version is in production.</Trans>
               </span>
             )}
           </p>

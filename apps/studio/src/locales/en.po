@@ -1976,8 +1976,8 @@ msgid "Not in production"
 msgstr "Not in production"
 
 #: src/features/agent-settings/components/SubAgentCard.tsx
-msgid "Not offered to the orchestrator until it is published."
-msgstr "Not offered to the orchestrator until it is published."
+msgid "Not offered to the orchestrator until a version is in production."
+msgstr "Not offered to the orchestrator until a version is in production."
 
 #. The type of a field of a form
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
@@ -2253,6 +2253,10 @@ msgstr "Processing"
 msgid "Production"
 msgstr "Production"
 
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "Production (version {publishedNumber})"
+msgstr "Production (version {publishedNumber})"
+
 #. The default values of the variables of an agent's instructions
 #: src/features/agent-settings/components/PromptVariableDefaults.tsx
 #: src/features/agent-versions/version-diff.ts
@@ -2266,10 +2270,6 @@ msgstr "Public page"
 #: src/features/safety-review/components/ReviewedSession.tsx
 msgid "Public session"
 msgstr "Public session"
-
-#: src/features/agents/components/DuplicateAgentDialog.tsx
-msgid "Published version {publishedNumber}"
-msgstr "Published version {publishedNumber}"
 
 #: src/features/agent-versions/components/SetProductionButton.tsx
 msgid "Put in production"
@@ -2915,8 +2915,8 @@ msgid "Text read in the document"
 msgstr "Text read in the document"
 
 #: src/features/agents/components/AgentMoreActions.tsx
-msgid "The agent as its users see it, in its published version."
-msgstr "The agent as its users see it, in its published version."
+msgid "The agent as its users see it, in its version in production."
+msgstr "The agent as its users see it, in its version in production."
 
 #: src/features/extraction/components/csv-record-columns.tsx
 #: src/features/extraction/components/CsvRecordPanel.tsx
@@ -3044,8 +3044,8 @@ msgid "The conversation could not start. Try again."
 msgstr "The conversation could not start. Try again."
 
 #: src/features/agents/components/DuplicateAgentDialog.tsx
-msgid "The copy gets the settings, tools, sub-agents and sources of \"{name}\". It starts as a draft: publish it from its editor when it is ready. Conversations, analytics and embed settings are not copied."
-msgstr "The copy gets the settings, tools, sub-agents and sources of \"{name}\". It starts as a draft: publish it from its editor when it is ready. Conversations, analytics and embed settings are not copied."
+msgid "The copy gets the settings, tools, sub-agents and sources of \"{name}\". It starts as a draft: put a version in production from its history when it is ready. Conversations, analytics and embed settings are not copied."
+msgstr "The copy gets the settings, tools, sub-agents and sources of \"{name}\". It starts as a draft: put a version in production from its history when it is ready. Conversations, analytics and embed settings are not copied."
 
 #: src/features/extraction/components/DeleteDocumentDialog.tsx
 msgid "The document could not be deleted. Try again."
@@ -3693,8 +3693,8 @@ msgid "What the agent remembers"
 msgstr "What the agent remembers"
 
 #: src/features/agents/components/DuplicateAgentDialog.tsx
-msgid "What the editor shows, not published yet."
-msgstr "What the editor shows, not published yet."
+msgid "What the editor shows, not in production yet."
+msgstr "What the editor shows, not in production yet."
 
 #: src/features/agent-settings/components/McpServerToolsDialog.tsx
 msgid "What this server provides to the agents it is enabled on."

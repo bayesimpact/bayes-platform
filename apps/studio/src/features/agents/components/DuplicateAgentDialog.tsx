@@ -86,8 +86,8 @@ export function DuplicateAgentDialog({ agent, isOpen, onClose }: DuplicateAgentD
             <DialogDescription>
               <Trans>
                 The copy gets the settings, tools, sub-agents and sources of "{name}". It starts as
-                a draft: publish it from its editor when it is ready. Conversations, analytics and
-                embed settings are not copied.
+                a draft: put a version in production from its history when it is ready.
+                Conversations, analytics and embed settings are not copied.
               </Trans>
             </DialogDescription>
           </DialogHeader>
@@ -141,7 +141,7 @@ export function DuplicateAgentDialog({ agent, isOpen, onClose }: DuplicateAgentD
                             <Trans>Draft (version {draftNumber})</Trans>
                           </span>
                           <span className="text-xs text-muted-foreground">
-                            <Trans>What the editor shows, not published yet.</Trans>
+                            <Trans>What the editor shows, not in production yet.</Trans>
                           </span>
                         </FieldLabel>
                       </div>
@@ -156,7 +156,7 @@ export function DuplicateAgentDialog({ agent, isOpen, onClose }: DuplicateAgentD
                           className="flex flex-col items-start gap-1 font-normal"
                         >
                           <span>
-                            <Trans>Published version {publishedNumber}</Trans>
+                            <Trans>Production (version {publishedNumber})</Trans>
                           </span>
                           <span className="text-xs text-muted-foreground">
                             <Trans>What users talk to today.</Trans>

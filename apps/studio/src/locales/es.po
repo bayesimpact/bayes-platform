@@ -1976,8 +1976,8 @@ msgid "Not in production"
 msgstr "Sin producción"
 
 #: src/features/agent-settings/components/SubAgentCard.tsx
-msgid "Not offered to the orchestrator until it is published."
-msgstr "No se ofrece al orquestador hasta que se publique."
+msgid "Not offered to the orchestrator until a version is in production."
+msgstr "No se ofrece al orquestador hasta que una versión esté en producción."
 
 #. The type of a field of a form
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
@@ -2253,6 +2253,10 @@ msgstr "Procesando"
 msgid "Production"
 msgstr "Producción"
 
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "Production (version {publishedNumber})"
+msgstr "Producción (versión {publishedNumber})"
+
 #. The default values of the variables of an agent's instructions
 #: src/features/agent-settings/components/PromptVariableDefaults.tsx
 #: src/features/agent-versions/version-diff.ts
@@ -2266,10 +2270,6 @@ msgstr "Página pública"
 #: src/features/safety-review/components/ReviewedSession.tsx
 msgid "Public session"
 msgstr "Sesión pública"
-
-#: src/features/agents/components/DuplicateAgentDialog.tsx
-msgid "Published version {publishedNumber}"
-msgstr "Versión publicada {publishedNumber}"
 
 #: src/features/agent-versions/components/SetProductionButton.tsx
 msgid "Put in production"
@@ -2915,8 +2915,8 @@ msgid "Text read in the document"
 msgstr "Texto leído en el documento"
 
 #: src/features/agents/components/AgentMoreActions.tsx
-msgid "The agent as its users see it, in its published version."
-msgstr "El agente tal como lo ven sus usuarios, en su versión publicada."
+msgid "The agent as its users see it, in its version in production."
+msgstr "El agente tal como lo ven sus usuarios, en su versión en producción."
 
 #: src/features/extraction/components/csv-record-columns.tsx
 #: src/features/extraction/components/CsvRecordPanel.tsx
@@ -3044,8 +3044,8 @@ msgid "The conversation could not start. Try again."
 msgstr "No se pudo iniciar la conversación. Inténtelo de nuevo."
 
 #: src/features/agents/components/DuplicateAgentDialog.tsx
-msgid "The copy gets the settings, tools, sub-agents and sources of \"{name}\". It starts as a draft: publish it from its editor when it is ready. Conversations, analytics and embed settings are not copied."
-msgstr "La copia recibe la configuración, las herramientas, los subagentes y las fuentes de \"{name}\". Empieza como borrador: publíquela desde su editor cuando esté lista. Las conversaciones, la analítica y la configuración de integración no se copian."
+msgid "The copy gets the settings, tools, sub-agents and sources of \"{name}\". It starts as a draft: put a version in production from its history when it is ready. Conversations, analytics and embed settings are not copied."
+msgstr "La copia recibe la configuración, las herramientas, los subagentes y las fuentes de \"{name}\". Empieza como borrador: ponga una versión en producción desde su historial cuando esté lista. Las conversaciones, la analítica y la configuración de integración no se copian."
 
 #: src/features/extraction/components/DeleteDocumentDialog.tsx
 msgid "The document could not be deleted. Try again."
@@ -3693,8 +3693,8 @@ msgid "What the agent remembers"
 msgstr "Lo que recuerda el agente"
 
 #: src/features/agents/components/DuplicateAgentDialog.tsx
-msgid "What the editor shows, not published yet."
-msgstr "Lo que muestra el editor, aún sin publicar."
+msgid "What the editor shows, not in production yet."
+msgstr "Lo que muestra el editor, aún no en producción."
 
 #: src/features/agent-settings/components/McpServerToolsDialog.tsx
 msgid "What this server provides to the agents it is enabled on."

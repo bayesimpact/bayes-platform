@@ -82,7 +82,7 @@ export function AgentMoreActions({ agent }: AgentMoreActionsProps) {
               render={
                 <ExternalLink
                   href={`/app/o/${organizationId}/p/${projectId}/a/${agentId}`}
-                  title={t`The agent as its users see it, in its published version.`}
+                  title={t`The agent as its users see it, in its version in production.`}
                 />
               }
             >

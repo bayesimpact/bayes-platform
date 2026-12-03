@@ -95,7 +95,7 @@ describe("the actions on an agent, in its More menu", () => {
     )
     // The draft comes first: it is what the settings show.
     expect(within(dialog).getByRole("radio", { name: /^Draft \(version 3\)/ })).toBeChecked()
-    await userEvent.click(within(dialog).getByRole("radio", { name: /^Published version 2/ }))
+    await userEvent.click(within(dialog).getByRole("radio", { name: /^Production \(version 2\)/ }))
     await userEvent.click(within(dialog).getByRole("button", { name: "Duplicate" }))
 
     await waitFor(() =>
