@@ -69,6 +69,32 @@ export function readModelOption(options: Record<string, unknown>, path: string[]
   return value
 }
 
+/** The thinking level of options, under the name their provider gives it, wherever it is nested. */
+function findThinkingLevelValue(options: Record<string, unknown>): string | undefined {
+  for (const [key, value] of Object.entries(options)) {
+    if (THINKING_LEVEL_KEYS.includes(key) && typeof value === "string") return value
+    const nested = isRecord(value) ? findThinkingLevelValue(value) : undefined
+    if (nested !== undefined) return nested
+  }
+  return undefined
+}
+
+/**
+ * The options a model starts on when the person picks it in place of another: its defaults,
+ * since the options of another model may not fit, with the thinking level the form holds when
+ * the picked model accepts it, as apps/web's model tab does.
+ */
+export function optionsForPickedModel(
+  model: { defaultOptions: Record<string, unknown>; optionsSchema: Record<string, unknown> },
+  currentOptions: Record<string, unknown>,
+): Record<string, unknown> {
+  const thinkingLevel = describeModelOptionFields(model.optionsSchema).thinkingLevel
+  const currentLevel = findThinkingLevelValue(currentOptions)
+  return thinkingLevel && currentLevel && thinkingLevel.levels.includes(currentLevel)
+    ? writeModelOption(model.defaultOptions, thinkingLevel.path, currentLevel)
+    : model.defaultOptions
+}
+
 /** A copy of the options of a model with `value` at `path`. */
 export function writeModelOption(
   options: Record<string, unknown>,

@@ -64,24 +64,26 @@ describe("the model of an agent, in its settings", () => {
     expect(screen.getByText("Models of this workspace")).toBeInTheDocument()
   })
 
-  it("saves a picked model with its own default options", async () => {
+  it("saves a picked model with its own default options, and the thinking level it accepts", async () => {
     const world = buildStudioWorld()
     const panel = await openModelTab(world)
+    await userEvent.click(await within(panel).findByRole("button", { name: /^Thinking level/ }))
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "High" }))
 
     await pickModel(panel, "model-large")
 
+    // The level the form held stays, since the picked model has it too: its other options
+    // are its own defaults.
     await waitFor(
       () =>
         expect(world.settingsUpdates).toEqual([
-          { model: "model-large", customModelId: null, providerOptions: { effort: "medium" } },
+          { model: "model-large", customModelId: null, providerOptions: { effort: "high" } },
         ]),
       AFTER_AUTOSAVE,
     )
     // The other model has a thinking level of three, and no temperature.
     expect(within(panel).queryByRole("spinbutton", { name: "Temperature" })).not.toBeInTheDocument()
-    expect(
-      within(panel).getByRole("button", { name: "Thinking level: Medium" }),
-    ).toBeInTheDocument()
+    expect(within(panel).getByRole("button", { name: "Thinking level: High" })).toBeInTheDocument()
   })
 
   it("saves a model the workspace added, with the model it runs on", async () => {

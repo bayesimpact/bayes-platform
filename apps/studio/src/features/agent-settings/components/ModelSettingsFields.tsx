@@ -10,7 +10,7 @@ import { Trans } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
 import { useId } from "react"
 import { Controller, type UseFormReturn, useWatch } from "react-hook-form"
-import { describeModelOptionFields } from "@/lib/model-options"
+import { describeModelOptionFields, optionsForPickedModel } from "@/lib/model-options"
 import { agentModelsQueryOptions } from "../api/queries"
 import {
   hasPriorityTier,
@@ -92,13 +92,20 @@ export function ModelSettingsFields({
       picked.model === openedWith.model && picked.customModelId === openedWith.customModelId
     form.setValue("model", picked.model, { shouldValidate: true })
     form.setValue("customModelId", picked.customModelId)
-    // The options of another model may not fit: a model starts on its own defaults.
+    // The options of another model may not fit: a model starts on its own defaults, with the
+    // thinking level the form holds when it accepts it.
     if (picked.model !== model) {
       form.setValue(
         "providerOptions",
         isOpenedModel
           ? openedWith.providerOptions
-          : (modelEntryOf(models, picked.model)?.defaultOptions ?? {}),
+          : optionsForPickedModel(
+              {
+                defaultOptions: modelEntryOf(models, picked.model)?.defaultOptions ?? {},
+                optionsSchema: modelEntryOf(models, picked.model)?.optionsSchema ?? {},
+              },
+              form.getValues("providerOptions"),
+            ),
         { shouldValidate: true },
       )
     }
