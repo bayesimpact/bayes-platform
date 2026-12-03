@@ -7,6 +7,8 @@ export const conversationSessionOutputSchema = z.object({
   /** The API leaves the field out until the conversation gets a title. */
   title: z.string().optional(),
   createdAt: z.number(),
+  /** When the conversation last changed: its last message, or a new title. */
+  updatedAt: z.number(),
   /** The forms the agents filled in during the conversation. */
   forms: z.array(conversationFormOutputSchema),
 })

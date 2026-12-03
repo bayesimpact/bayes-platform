@@ -73,6 +73,26 @@ describe("the Desk's home", () => {
     expect(screen.getByText("Yesterday")).toBeInTheDocument()
   })
 
+  it("puts a conversation picked up again at the top of the history", async () => {
+    const world = buildDeskWorld()
+    const pickedUp = Object.values(world.conversations)
+      .flat()
+      .find((conversation) => conversation.title === "Rewrite the welcome email")
+    if (!pickedUp) throw new Error("The world has the oldest conversation")
+    // A second after the newest conversation, which the world dates at its own build.
+    pickedUp.updatedAt = Date.now() + 1000
+    server.use(...worldHandlers(world))
+    renderApp("/app/")
+
+    // It left the older ones for today, before the conversations started today.
+    const link = await screen.findByRole("link", { name: "Rewrite the welcome email" })
+    const sessionLinks = screen
+      .getAllByRole("link")
+      .filter((candidate) => candidate.getAttribute("href")?.includes("/as/"))
+    expect(sessionLinks[0]).toBe(link)
+    expect(screen.queryByText("Older")).not.toBeInTheDocument()
+  })
+
   it("lets a person with several agents switch agent in the command center", async () => {
     server.use(...worldHandlers(buildSeveralAgentsWorld()))
     renderApp("/app/")

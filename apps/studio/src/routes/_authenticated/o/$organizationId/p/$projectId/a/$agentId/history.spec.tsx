@@ -68,7 +68,8 @@ describe("the history of an agent", () => {
         .find((session) => session.title === "First test of the greeting"),
       "the oldest conversation",
     )
-    pickedUp.updatedAt = Date.now()
+    // A second after the newest conversation, which the world dates at its own build.
+    pickedUp.updatedAt = Date.now() + 1000
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 
