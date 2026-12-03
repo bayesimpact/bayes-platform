@@ -29,8 +29,8 @@ urls:
   # The chat widget, served by the API on a host of its own: https://widget.platform.example.org.
   # Empty: the API does not serve the widget.
   agentWidget: ""
-  # Deprecated. The former address of the chat widget, served by the web-embed Deployment
-  # (webEmbed.enabled) or from static storage. It goes away with that Deployment.
+  # Deprecated. The former address of the chat widget, served from static storage outside the
+  # chart. The API accepts the calls of the widget from it.
   webEmbed: https://embed.platform.example.org
   help: https://help.platform.example.org
   # The origin of the sandbox that runs MCP App cards, on a domain apart from the platform's,
@@ -433,21 +433,6 @@ agentWidget:
   # snippets of the web front keep the address of urls.agentWidget.
   extraUrls: []
   # - https://other-widget.platform.example.org
-
-# Deprecated: the widget as a static front end of its own, on the host of urls.webEmbed. It
-# stays for the pages that still load the widget from that address, while they move to
-# urls.agentWidget, and goes away in a later release. It does not check the allowed sites of an
-# agent. Set enabled to false once no page loads it, or when urls.webEmbed names static storage.
-webEmbed:
-  enabled: true
-  image: web-embed
-  replicas: 1
-  resources:
-    requests:
-      cpu: 50m
-      memory: 64Mi
-    limits:
-      memory: 128Mi
 
 help:
   enabled: true

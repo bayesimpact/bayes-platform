@@ -321,14 +321,6 @@ urls.agentWidget, unless agentWidget.enabled is false.
 {{- end }}
 
 {{/*
-Whether the deprecated web-embed Deployment runs: "true" or empty.
-*/}}
-{{- define "bayes-platform.webEmbedEnabled" -}}
-{{- $legacy := .Values.webEmbed | default dict -}}
-{{- if and $legacy.enabled .Values.urls.webEmbed -}}true{{- end -}}
-{{- end }}
-
-{{/*
 The address of the chat widget that the web front writes in the embed snippets:
 urls.agentWidget where the API serves the widget, urls.webEmbed otherwise.
 */}}

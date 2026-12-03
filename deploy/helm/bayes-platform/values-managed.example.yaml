@@ -16,10 +16,6 @@ urls:
   agentWidget: https://widget.staging.example.org
   help: https://help.staging.example.org
 
-# A new install has no page on the former address of the widget.
-webEmbed:
-  enabled: false
-
 serviceAccount:
   annotations:
     iam.gke.io/gcp-service-account: platform-api@my-project.iam.gserviceaccount.com
