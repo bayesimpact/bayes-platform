@@ -834,6 +834,7 @@ msgid "Create Agent"
 msgstr "Créer un agent"
 
 #: src/features/agents/components/CommandCenterEmptyWorkspace.tsx
+#: src/features/agents/components/CommandCenterNewAgent.tsx
 msgid "Create an agent in this workspace"
 msgstr "Créer un agent dans cet espace de travail"
 

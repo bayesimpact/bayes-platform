@@ -19,11 +19,14 @@ import { required } from "@/test/required"
 import { agentUrlOf, projectUrlOf, routerPathOf } from "@/test/studio-urls"
 
 /** The headings of the sections of the command center, in order. */
+/** The headings of the sections of the command center: the line that creates an agent has none. */
 const sectionsOf = (dialog: HTMLElement) =>
   within(dialog)
     .getAllByRole("group")
-    .map((group) => group.getAttribute("aria-labelledby"))
-    .map((id) => (id ? document.getElementById(id)?.textContent : null))
+    .flatMap((group) => {
+      const id = group.getAttribute("aria-labelledby")
+      return id ? [document.getElementById(id)?.textContent] : []
+    })
 
 describe("the page of a project with no agent", () => {
   it("names the project, and creates its first agent there", async () => {

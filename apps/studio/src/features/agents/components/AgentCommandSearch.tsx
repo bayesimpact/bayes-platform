@@ -28,6 +28,7 @@ import { canCreateAgent, canCreateProject, type StudioProject } from "../studio-
 import { CommandCenterEmptyWorkspace } from "./CommandCenterEmptyWorkspace"
 import { CommandCenterItem } from "./CommandCenterItem"
 import { CommandCenterKeys } from "./CommandCenterKeys"
+import { CommandCenterNewAgent } from "./CommandCenterNewAgent"
 import { CommandCenterOrganizationMenu } from "./CommandCenterOrganizationMenu"
 import { CommandCenterProjectTabs } from "./CommandCenterProjectTabs"
 import { CreateWorkspaceButton } from "./CreateWorkspaceButton"
@@ -48,7 +49,7 @@ export type AgentCommandSearchProps = {
   currentProjectId: string | undefined
   onSelect: (agent: StudioAgent) => void
   onSelectProject: (project: StudioProject) => void
-  /** Starts the creation of the first agent of a project with none. */
+  /** Starts the creation of an agent in a project. */
   onCreateAgent: (project: StudioProject) => void
   /** Starts the creation of a project in an organization. */
   onCreateProject: (organization: MyOrganizationOutputDto) => void
@@ -64,8 +65,8 @@ export type AgentCommandSearchProps = {
  * the row of the tabs starts with the choice of the one whose projects they are, while a search
  * and the recent agents span them all. A person with one project gets no tab: the agents
  * opened last head the list, once there are more agents than these few. The tab of a project
- * with no agent offers to create its first one; a search lists such a project, which opens its
- * page. The row of the tabs ends with the button that creates a project, for a person who may
+ * with no agent offers to create its first one, and the tab of another one ends with a line
+ * that creates one more; a search lists a project with no agent, which opens its page. The row of the tabs ends with the button that creates a project, for a person who may
  * in the organization the tabs are of: with one project, the row holds that button alone.
  */
 export function AgentCommandSearch({
@@ -123,6 +124,12 @@ export function AgentCommandSearch({
     ? emptyProjects.find((project) => project.id === shownTab)
     : undefined
   const listedEmptyProjects = isByTab ? [] : emptyProjects
+  // The project whose agents the list shows, by its tab or as the only one: its last line
+  // creates one more agent there, for a person who may. A search mixes the projects.
+  const listedProject = isSearching
+    ? undefined
+    : groups.find((group) => group.project.id === (isByTab ? shownTab : groups[0]?.project.id))
+        ?.project
   // With one project, the agents opened last head the list: with a handful of agents, they
   // would only repeat it.
   const hasRecentGroup =
@@ -266,6 +273,9 @@ export function AgentCommandSearch({
             </CommandGroup>
           )
         })}
+        {listedProject && !isShowingRecent && canCreateAgent(listedProject) ? (
+          <CommandCenterNewAgent onCreate={() => onCreateAgent(listedProject)} />
+        ) : null}
         {shownEmptyProject ? (
           <CommandCenterEmptyWorkspace
             projectName={placeOf(shownEmptyProject)}

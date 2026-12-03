@@ -23,7 +23,7 @@ export type AgentCommandCenterProps = {
   onOpenChange: (isOpen: boolean) => void
   onSelect: (agent: StudioAgent) => void
   onSelectProject: (project: StudioProject) => void
-  /** Starts the creation of the first agent of a project with none. */
+  /** Starts the creation of an agent in a project. */
   onCreateAgent: (project: StudioProject) => void
   /** Starts the creation of a project in an organization. */
   onCreateProject: (organization: MyOrganizationOutputDto) => void

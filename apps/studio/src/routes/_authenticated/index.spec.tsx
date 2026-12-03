@@ -1,4 +1,8 @@
-import { PROJECT_CREATE_PERMISSION, StudioProjectsRoutes } from "@bayes-platform/studio-contracts"
+import {
+  AGENT_CREATE_PERMISSION,
+  PROJECT_CREATE_PERMISSION,
+  StudioProjectsRoutes,
+} from "@bayes-platform/studio-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
@@ -64,12 +68,14 @@ describe("the app's home", () => {
     expect(router.state.location.pathname).toBe(
       routerPathOf(agentUrlOf(world, "Helpful Assistant")),
     )
-    /** The headings of the sections of the list, in order. */
+    /** The headings of the sections of the list, in order: the line that creates an agent has none. */
     const sections = () =>
       within(within(dialog).getByRole("listbox"))
         .getAllByRole("group")
-        .map((group) => group.getAttribute("aria-labelledby"))
-        .map((id) => (id ? document.getElementById(id)?.textContent : null))
+        .flatMap((group) => {
+          const id = group.getAttribute("aria-labelledby")
+          return id ? [document.getElementById(id)?.textContent] : []
+        })
     const options = () =>
       within(dialog)
         .getAllByRole("option")
@@ -87,14 +93,19 @@ describe("the app's home", () => {
       "true",
     )
     expect(sections()).toEqual(["Conversation agents", "Extraction agents"])
-    expect(options()).toEqual(["Helpful AssistantCurrent", "Document Reader"])
+    // The last line creates one more agent in the workspace, for a person who may.
+    expect(options()).toEqual([
+      "Helpful AssistantCurrent",
+      "Document Reader",
+      "Create an agent in this workspace",
+    ])
     // The other organization is a choice away, with its projects, without the one the person
     // only reads.
     await showOrganization(dialog, "Product", "Operations")
 
     expect(tabs()).toEqual(["Onboarding1"])
     expect(sections()).toEqual(["Conversation agents"])
-    expect(options()).toEqual(["Writing Helper"])
+    expect(options()).toEqual(["Writing Helper", "Create an agent in this workspace"])
     expect(within(dialog).queryByText("Support Assistant")).not.toBeInTheDocument()
 
     // Closing it keeps the agent, and a reload does not bring the dialog back.
@@ -193,7 +204,11 @@ describe("the app's home", () => {
     ])
     // A project's tab holds its agents alone, and a search looks in every project.
     await userEvent.click(within(dialog).getByRole("tab", { name: /^Pricing/ }))
-    expect(options()).toEqual(["Helpful AssistantCurrent", "Document Reader"])
+    expect(options()).toEqual([
+      "Helpful AssistantCurrent",
+      "Document Reader",
+      "Create an agent in this workspace",
+    ])
     const search = within(dialog).getByRole("combobox", { name: "Search an agent" })
     await userEvent.type(search, "writing")
     expect(options()).toEqual(["Writing Helper"])
@@ -497,6 +512,66 @@ describe("the app's home", () => {
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
     expect(within(dialog).queryByRole("tab")).toBeNull()
     expect(within(dialog).getByRole("button", { name: "New workspace" })).toBeInTheDocument()
+  })
+
+  it("creates an agent in the workspace its tab shows, from the last line of the tab", async () => {
+    const world = buildManyAgentsWorld()
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(agentUrlOf(world, "Writing Helper"))
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Switch agent, current agent: Writing Helper" }),
+    )
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    await userEvent.click(within(dialog).getByRole("tab", { name: /^Billing/ }))
+    await userEvent.click(
+      within(dialog).getByRole("option", { name: "Create an agent in this workspace" }),
+    )
+
+    // The dialog that creates an agent takes the place of the command center.
+    const creation = await screen.findByRole("dialog", { name: "New Agent" })
+    expect(screen.queryByRole("dialog", { name: "Switch agent" })).toBeNull()
+    await userEvent.type(within(creation).getByRole("textbox", { name: "Name" }), "Refund Helper")
+    await userEvent.click(within(creation).getByRole("button", { name: "Create" }))
+
+    const billing = world.projects.find((project) => project.name === "Billing")
+    await waitFor(() =>
+      expect(world.agents.find((agent) => agent.name === "Refund Helper")?.projectId).toBe(
+        billing?.id,
+      ),
+    )
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(routerPathOf(agentUrlOf(world, "Refund Helper"))),
+    )
+  })
+
+  it("offers no new agent in a search, nor in a workspace where the person may create none", async () => {
+    const world = buildManyAgentsWorld()
+    const onboarding = world.projects.find((project) => project.name === "Onboarding")
+    if (!onboarding) throw new Error("The world has an Onboarding workspace")
+    onboarding.permissions = onboarding.permissions.filter(
+      (permission) => permission !== AGENT_CREATE_PERMISSION,
+    )
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world, "Writing Helper"))
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Switch agent, current agent: Writing Helper" }),
+    )
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    const newAgent = () =>
+      within(dialog).queryByRole("option", { name: "Create an agent in this workspace" })
+    // Onboarding, the tab of the agent on screen, gives the person no right to create one.
+    expect(within(dialog).getByRole("tab", { selected: true })).toHaveTextContent("Onboarding")
+    expect(newAgent()).toBeNull()
+    await userEvent.click(within(dialog).getByRole("tab", { name: /^Billing/ }))
+    expect(newAgent()).not.toBeNull()
+    // A search mixes the workspaces: the line would not say which one.
+    await userEvent.type(
+      within(dialog).getByRole("combobox", { name: "Search an agent" }),
+      "assistant",
+    )
+    expect(newAgent()).toBeNull()
   })
 
   it("shows no tab of recent agents while only the agent on screen was opened", async () => {

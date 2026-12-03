@@ -34,8 +34,10 @@ describe("the bar above an open playground conversation", () => {
     server.use(...worldHandlers(world))
     const { router } = renderApp(sessionUrlOf(world, CONVERSATION))
 
-    // The bar deletes the conversation once the sidebar, which also does, is hidden.
-    await userEvent.click(await screen.findByRole("button", { name: "Hide the sidebar" }))
+    // The bar deletes the conversation once the sidebar, which also does, is hidden. The page
+    // first: the skeleton shown while it loads has a sidebar of its own, which a click would hide.
+    await screen.findByRole("button", { name: /Settings/ }, { timeout: 3000 })
+    await userEvent.click(screen.getByRole("button", { name: "Hide the sidebar" }))
     await userEvent.click(await screen.findByRole("button", { name: "Delete this conversation" }))
     const confirmation = await screen.findByRole("alertdialog", {
       name: "Delete this conversation?",
