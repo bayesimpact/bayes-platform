@@ -6,6 +6,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@bayes-platform/app-ui/components/dropdown-menu"
+import { useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
 import { ChevronDownIcon } from "lucide-react"
 import type { RefObject } from "react"
@@ -36,7 +37,9 @@ export function ChoiceMenu<TValue extends string>({
   finalFocus,
   onChange,
 }: ChoiceMenuProps<TValue>) {
-  const current = options.find((option) => option.value === value)?.label ?? placeholder ?? value
+  const { t } = useLingui()
+  const current: string =
+    options.find((option) => option.value === value)?.label ?? placeholder ?? value
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -46,7 +49,10 @@ export function ChoiceMenu<TValue extends string>({
             variant="outline"
             size="sm"
             className={cn("justify-between font-normal", className)}
-            aria-label={`${label}: ${current}`}
+            aria-label={t({
+              message: `${label}: ${current}`,
+              comment: "The name of a menu button for screen readers: what it sets, then its value",
+            })}
             disabled={isDisabled}
           />
         }

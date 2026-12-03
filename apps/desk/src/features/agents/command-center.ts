@@ -76,6 +76,9 @@ export function organizationsOf(projects: DeskProject[]): MyOrganizationOutputDt
   return [...organizations.values()]
 }
 
+/** The start of the row of the tabs, where the choice of the organization stands. */
+export const ROW_START = "row-start"
+
 /**
  * The tab one step to the right or to the left of the shown one, around the ends: the first
  * one going right from none, the last one going left.

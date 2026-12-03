@@ -2,17 +2,23 @@ import type { AgentParamsDto, ConversationParamsDto } from "@bayes-platform/stud
 import { StudioAgentsRoutes, StudioConversationsRoutes } from "@bayes-platform/studio-contracts"
 import { queryOptions } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
+import { keepChosenRevisionAmong } from "../playground-version"
 import { playgroundKeys } from "./keys"
 
 /**
  * The versions of an agent's settings the playground can run: the draft first, when there is
- * one, then the saved versions, newest first.
+ * one, then the saved versions, newest first. Each read drops the choice of a version the
+ * agent no longer has.
  */
 export const agentVersionsQueryOptions = (agent: AgentParamsDto) =>
   queryOptions({
     queryKey: playgroundKeys.versions(agent.agentId),
     queryFn: async ({ signal }) => {
       const versions = await apiRequest(StudioAgentsRoutes.getVersions, { params: agent, signal })
+      keepChosenRevisionAmong(
+        agent.agentId,
+        versions.map((version) => version.revision),
+      )
       return [...versions].sort(
         (first, second) =>
           Number(second.isDraft) - Number(first.isDraft) || second.revision - first.revision,

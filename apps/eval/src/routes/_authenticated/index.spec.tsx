@@ -379,19 +379,31 @@ describe("the app's home", () => {
     // The foot names the keys of the tabs.
     expect(within(dialog).getByText("to change tab")).toBeInTheDocument()
 
-    // To the right, around the end, then on; to the left, around the start.
+    const organizationMenu = within(dialog).getByRole("button", {
+      name: "Organization: Operations",
+    })
+    // To the right, around the end: the row starts with the choice of the organization, which
+    // the keyboard reaches this way, then come the tabs.
+    await userEvent.keyboard("{Tab}")
+    expect(organizationMenu).toHaveFocus()
+    expect(shown()).toBe("Onboarding4")
     await userEvent.keyboard("{Tab}")
     expect(shown()).toBe("Billing2")
     // The keys are on the first line of what the tab brings.
     await waitFor(() => expect(highlightedOf(dialog)).toBe("Billing Assistant"))
     await userEvent.keyboard("{Tab}")
     expect(shown()).toBe("Onboarding4")
-    await userEvent.keyboard("{Tab}{Shift>}{Tab}{/Shift}")
+    // To the left, and around the start.
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}{Shift>}{Tab}{/Shift}")
+    expect(organizationMenu).toHaveFocus()
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
     expect(shown()).toBe("Onboarding4")
     await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
     expect(shown()).toBe("Billing2")
     // The search keeps the keys, so the arrows still move in the list.
     expect(search).toHaveFocus()
+    // The foot names the digits while they open a tab.
+    expect(within(dialog).getByText("1–9")).toBeInTheDocument()
 
     await userEvent.keyboard("2")
     expect(shown()).toBe("Onboarding4")
@@ -402,6 +414,7 @@ describe("the app's home", () => {
     expect(search).toHaveValue("9")
     await userEvent.keyboard("2")
     expect(search).toHaveValue("92")
+    expect(within(dialog).queryByText("1–9")).toBeNull()
   })
 
   it("heads the list with the agents opened last for a person with one project and more than five agents", async () => {

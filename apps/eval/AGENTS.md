@@ -160,10 +160,12 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   choice of the organization whose projects they are (`CommandCenterOrganizationMenu`, on
   the `ChoiceMenu` of `components/shared/`), the one of the agent on screen first; the
   recent agents, the campaigns and a search span them all. The keys stay in the search: the
-  arrows move in the list, Tab and Shift+Tab go to the next and the previous tab, and a
-  digit opens the tab of its rank while the search is empty. A tab or an organization just
+  arrows move in the list, and a digit opens the tab of its rank while the search is empty.
+  Tab and Shift+Tab go to the next and the previous stop of the row, around the ends: the
+  menu of the organization, then the tabs, so the keyboard reaches the menu (`keyStopOf` in
+  `command-center-row.ts`). A tab or an organization just
   picked gives the focus back to the search and the keys to the first line of the list. The
-  foot names these keys (`CommandCenterKeys`). A search looks in every project and in the
+  foot names these keys (`CommandCenterKeys`), the digits only while the search is empty. A search looks in every project and in the
   campaigns, the shown tab first, on the names of the agents, projects, organizations and
   campaigns. The device remembers the five agents opened last (`recent-agents.ts`, in
   `localStorage`, which also gives the agent the home opens, and reads the one agent kept

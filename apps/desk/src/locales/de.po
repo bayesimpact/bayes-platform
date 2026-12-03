@@ -37,6 +37,11 @@ msgstr "{errors, plural, one {# fehlgeschlagen} other {# fehlgeschlagen}}"
 msgid "{hiddenCount, plural, one {Show # more document} other {Show # more documents}}"
 msgstr "{hiddenCount, plural, one {# weiteres Dokument anzeigen} other {# weitere Dokumente anzeigen}}"
 
+#. The name of a menu button for screen readers: what it sets, then its value
+#: src/components/shared/ChoiceMenu.tsx
+msgid "{label}: {current}"
+msgstr "{label}: {current}"
+
 #: src/features/extraction/components/NewExtraction.tsx
 msgid "{name} cannot be read. Give a PDF, a PNG or JPEG image, a text or a CSV file."
 msgstr "{name} kann nicht gelesen werden. Verwenden Sie ein PDF, ein PNG- oder JPEG-Bild, eine Text- oder eine CSV-Datei."

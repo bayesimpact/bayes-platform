@@ -173,7 +173,9 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   the API client the app gives its chat (`streamAtChosenRevision` in `chat.ts`) sends the
   playground's own stream route in place of the chat's (`streamReplyAtRevision`, at the same
   path, whose body adds `agentSettingsRevision`) with the choice read from that store. With no
-  choice, a reply asks no revision and the API runs the draft first. A new conversation is
+  choice, a reply asks no revision and the API runs the draft first. Each read of the
+  versions drops the choice of a version the agent no longer has (`keepChosenRevisionAmong`),
+  so a reply never asks the API for a deleted version while the select shows another. A new conversation is
   created on the revision the select shows, and its page forgets the choice as it opens (`onEnter`
   of the agent's first page), so it starts on the latest version, the draft when there is one. A version takes the colours of apps/web's Studio
   wherever it is named (`lib/version-status.ts`, `VersionStatusMark` in `components/shared/`):
@@ -379,11 +381,15 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   tabs starts with the choice of the organization whose projects they are
   (`CommandCenterOrganizationMenu`, `useCommandCenterTabs`), the one of the agent on screen
   first; the recent agents and a search span them all. The keys stay in the search: the
-  arrows move in the list, Tab and Shift+Tab go to the next and the previous tab, and a digit
-  opens the tab of its rank while the search is empty. A tab or an organization just picked
+  arrows move in the list, and a digit opens the tab of its rank while the search is empty.
+  Tab and Shift+Tab go to the next and the previous stop of the row, around the ends: the
+  menu of the organization, the tabs, then the button that creates a project, so the
+  keyboard reaches these two controls (`keyStopOf` in `command-center-row.ts`, on the
+  `data-row-end` marks of `CommandCenterProjectTabs`). A tab or an organization just picked
   gives the focus back to the search and the keys to the first line of the list. The foot
   names these keys (`CommandCenterKeys`), each on the background of the page, since the grey
-  of a key does not show on the grey of the foot. A search looks in every project, the shown one
+  of a key does not show on the grey of the foot, and the digits only while the search is
+  empty. A search looks in every project, the shown one
   first, on the names of the agents, projects and organizations. Before any search, the list
   opens on the agents the person opened last, the one on screen first: the device remembers
   five (`recent-agents.ts`, in `localStorage`, which also gives the agent the home opens). A
@@ -394,11 +400,12 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   the tabs are of (`canCreateProject`, on the `permissions` of `GET organizations/mine`):
   its dialog (`CreateWorkspaceDialog`, `POST organizations/:organizationId/projects`) takes
   the place of the command center, and the page of the new project opens, which offers its
-  first agent. With one project, the row holds that button alone, with no tab. The two ends
+  first agent. While the creation is on its way, the dialog stays open, as the one that
+  creates an agent does: its answer says what happened. With one project, the row holds that button alone, with no tab. The two ends
   of the row stand on the line of the first tabs. An organization where the person has no
   project the Studio opens is not listed yet, so no project is created there from here. A
-  person with a single place to go, agents and such projects counted together, gets no
-  command center. The Desk and Evaluation have their own copy of this command center, without
+  person with a single place to go, agents and such projects counted together, and no
+  organization to create a project in, gets no command center. The Desk and Evaluation have their own copy of this command center, without
   the creation of a project and the projects with no agent: a change to it is made in theirs
   by hand.
 - The home: `src/routes/_authenticated/index.tsx`, with no page of its own while the person has

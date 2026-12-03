@@ -19,9 +19,8 @@ import {
   matchesEveryWord,
   recentAgentsOf,
   sectionsFromProject,
-  tabBeside,
-  tabOfDigit,
 } from "../command-center"
+import { focusRowEnd, isRowEnd, keyStopOf } from "../command-center-row"
 import { RECENT_TAB, useCommandCenterTabs } from "../hooks/use-command-center-tabs"
 import { RECENT_AGENTS_MAX, readRecentAgentIds } from "../recent-agents"
 import { flattenStudioAgents, type StudioAgent, type StudioProjectAgents } from "../studio-agents"
@@ -142,22 +141,22 @@ export function AgentCommandSearch({
     setSearch("")
   }
   /**
-   * The keys that change tab from anywhere in the dialog: Tab to the right and Shift+Tab to the
-   * left, in place of the move of the focus, which has nowhere else to go here; a digit for the
-   * tab of its rank, while the search is empty, since a digit is also a letter of a search.
+   * The keys of the row of the tabs, from anywhere in the dialog (`keyStopOf`): Tab and Shift+Tab
+   * go along the tabs and the controls beside them, in place of the move of the focus, and a
+   * digit opens the tab of its rank.
    */
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (tabs.length === 0 || event.altKey || event.ctrlKey || event.metaKey) return
-    const tabIds = tabs.map((tab) => tab.id)
-    const tab =
-      event.key === "Tab"
-        ? tabBeside(tabIds, shownTab, event.shiftKey ? -1 : 1)
-        : search === ""
-          ? tabOfDigit(tabIds, event.key)
-          : undefined
-    if (tab === undefined) return
+    const stop = keyStopOf(event, {
+      tabIds: tabs.map((tab) => tab.id),
+      shownTab,
+      hasStart: hasSeveralOrganizations,
+      hasEnd: organizationToCreateIn !== undefined,
+      isSearchEmpty: search === "",
+    })
+    if (stop === undefined) return
     event.preventDefault()
-    showTab(tab)
+    if (isRowEnd(stop)) focusRowEnd(event.currentTarget, stop)
+    else showTab(stop)
   }
 
   return (
@@ -291,7 +290,7 @@ export function AgentCommandSearch({
           </CommandGroup>
         ) : null}
       </CommandList>
-      <CommandCenterKeys hasTabs={tabs.length > 0} />
+      <CommandCenterKeys hasTabs={tabs.length > 0} hasDigits={search === ""} />
     </Command>
   )
 }

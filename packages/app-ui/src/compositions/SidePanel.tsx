@@ -30,6 +30,11 @@ import {
 /** Under this width, the page beside a panel is too narrow to read: the sidebar gives way. */
 const MIN_PAGE_WIDTH_IN_PIXELS = 480
 
+/** The narrowest and the widest the panel gets beside the page, by its edge or by a preset. */
+const MIN_WIDTH_IN_PIXELS = 320
+// Half of a wide window: the layout keeps the panel under two thirds of its row.
+const MAX_WIDTH_IN_PIXELS = 1280
+
 /**
  * A width the person picks in the panel's menu: a third or half of the window, beside the
  * page, or the whole window, over the page.
@@ -209,9 +214,8 @@ export function SidePanel({
   const panelWidth = useResizableWidth({
     storageKey,
     defaultWidth: 384,
-    minWidth: 320,
-    // Half of a wide window: the layout keeps the panel under two thirds of its row.
-    maxWidth: 1280,
+    minWidth: MIN_WIDTH_IN_PIXELS,
+    maxWidth: MAX_WIDTH_IN_PIXELS,
     edge: "left",
     onResize: (nextWidth) => {
       // A width the person gave by the edge is no preset.
@@ -221,10 +225,23 @@ export function SidePanel({
     },
   })
   const handlePreset = (next: WidthPreset) => {
-    if (next !== "full") panelWidth.resizeTo(Math.round(window.innerWidth * WINDOW_SHARES[next]))
-    // After the resize, which forgets the preset the panel was on.
-    setPreset(next)
+    if (next === "full") {
+      setPreset(next)
+      return
+    }
+    const asked = Math.round(window.innerWidth * WINDOW_SHARES[next])
+    panelWidth.resizeTo(asked)
+    // After the resize, which forgets the preset the panel was on. A share the panel's limits
+    // cut short is no preset: the menu then names the width the panel got.
+    setPreset(asked >= MIN_WIDTH_IN_PIXELS && asked <= MAX_WIDTH_IN_PIXELS ? next : null)
   }
+  // The window is outside React: an effect subscribes to its resize, after which a share of
+  // its former width is no longer the panel's. The full screen follows the window.
+  useEffect(() => {
+    const forgetShare = () => setPreset((current) => (current === "full" ? current : null))
+    window.addEventListener("resize", forgetShare)
+    return () => window.removeEventListener("resize", forgetShare)
+  }, [])
   // What had the focus before the panel opened, kept across a re-run of the effect.
   const openerRef = useRef<Element | null>(null)
   // The focus is outside React, which an effect moves when the panel opens and closes.

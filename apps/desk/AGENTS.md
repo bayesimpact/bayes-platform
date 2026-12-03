@@ -133,10 +133,12 @@ the conventions as they stand. When a rule changes, its reference file changes i
   the agent on screen first. Once the person opened two agents, a first tab, Recent, lists
   the agents opened last, the one on screen first, and the list opens on it. A search and
   the recent agents span every organization. The keys stay in the search: the arrows move
-  in the list, Tab and Shift+Tab go to the next and the previous tab, and a digit opens the
-  tab of its rank while the search is empty. A tab or an organization just picked gives the
+  in the list, and a digit opens the tab of its rank while the search is empty. Tab and
+  Shift+Tab go to the next and the previous stop of the row, around the ends: the menu of
+  the organization, then the tabs, so the keyboard reaches the menu (`keyStopOf` in
+  `command-center-row.ts`). A tab or an organization just picked gives the
   focus back to the search and the keys to the first line of the list. The foot names these
-  keys (`CommandCenterKeys`). A person with one project gets no tab: the recent agents head
+  keys (`CommandCenterKeys`), the digits only while the search is empty. A person with one project gets no tab: the recent agents head
   the list once there are more than five agents. A person with a single agent gets no
   command center. It is the Studio's command center, written here again since no app imports
   another's code: a change to one is made in the other by hand. The Studio alone creates a

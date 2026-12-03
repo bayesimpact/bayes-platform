@@ -25,11 +25,16 @@ export function CommandCenterOrganizationMenu({
   const { t } = useLingui()
   return (
     // The keys of the menu are its own: the list around it would move with its arrows, and open
-    // an agent on Enter.
+    // an agent on Enter. Tab on its button goes on to the command center, which moves along the
+    // row; the open menu, drawn outside this element, keeps it.
     <fieldset
       aria-label={t`Organization`}
       className="min-w-0 shrink-0"
-      onKeyDown={(event) => event.stopPropagation()}
+      onKeyDown={(event) => {
+        const isOnButton =
+          event.target instanceof Node && event.currentTarget.contains(event.target)
+        if (event.key !== "Tab" || !isOnButton) event.stopPropagation()
+      }}
     >
       <ChoiceMenu
         label={t`Organization`}

@@ -1,6 +1,7 @@
 import { Tabs, TabsList, TabsTrigger } from "@bayes-platform/app-ui/components/tabs"
 import { useLingui } from "@lingui/react/macro"
 import type { ReactNode } from "react"
+import { ROW_END, ROW_START } from "../command-center"
 import type { CommandCenterTab } from "../hooks/use-command-center-tabs"
 
 /**
@@ -12,7 +13,8 @@ const KEYS_OF_A_TAB = ["Enter", "Home", "End"]
 
 /**
  * An end of the row: as far from the top as a tab, which sits inside the padding of its list, so
- * the two ends stand on the line of the first tabs.
+ * the two ends stand on the line of the first tabs. Each is marked, so the Tab key finds the
+ * control it holds (`command-center-row.ts`).
  */
 const END_CLASSES = "mt-0.75 min-w-0 shrink-0"
 
@@ -48,7 +50,11 @@ export function CommandCenterProjectTabs({
   const { t } = useLingui()
   return (
     <div className="flex shrink-0 items-start gap-2 border-b px-3 py-1">
-      {start ? <div className={END_CLASSES}>{start}</div> : null}
+      {start ? (
+        <div className={END_CLASSES} data-row-end={ROW_START}>
+          {start}
+        </div>
+      ) : null}
       <Tabs
         value={shownTab ?? null}
         onValueChange={(tab) => {
@@ -81,7 +87,11 @@ export function CommandCenterProjectTabs({
           </TabsList>
         )}
       </Tabs>
-      {end ? <div className={END_CLASSES}>{end}</div> : null}
+      {end ? (
+        <div className={END_CLASSES} data-row-end={ROW_END}>
+          {end}
+        </div>
+      ) : null}
     </div>
   )
 }

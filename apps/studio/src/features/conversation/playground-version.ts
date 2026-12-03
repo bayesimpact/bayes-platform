@@ -29,6 +29,16 @@ export function forgetChosenRevision(agentId: string): void {
   for (const listener of listeners) listener()
 }
 
+/**
+ * Forgets the choice made for an agent once its versions no longer hold it, such as a version
+ * deleted since: what the app sends stays the version its select shows, and the API never
+ * hears of a revision that is gone.
+ */
+export function keepChosenRevisionAmong(agentId: string, revisions: number[]): void {
+  const chosen = chosenRevisions.get(agentId)
+  if (chosen !== undefined && !revisions.includes(chosen)) forgetChosenRevision(agentId)
+}
+
 /** Forgets every choice, as a new tab does: the tests and the stories start from none. */
 export function forgetChosenRevisions(): void {
   chosenRevisions.clear()

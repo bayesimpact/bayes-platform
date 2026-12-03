@@ -48,6 +48,8 @@ export function CreateWorkspaceDialog({
   const organizationName = organization.name
 
   const handleOpenChange = (isNowOpen: boolean) => {
+    // A creation on its way keeps the dialog: its answer says what happened, and opens the page.
+    if (!isNowOpen && create.isPending) return
     if (!isNowOpen) form.reset()
     onOpenChange(isNowOpen)
   }
@@ -56,7 +58,8 @@ export function CreateWorkspaceDialog({
     create.mutate(values, {
       onSuccess: (project) => {
         toast.success(t`Workspace created`)
-        handleOpenChange(false)
+        form.reset()
+        onOpenChange(false)
         void navigate({
           to: "/o/$organizationId/p/$projectId",
           params: { organizationId: organization.id, projectId: project.id },
@@ -68,7 +71,7 @@ export function CreateWorkspaceDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" showCloseButton={!create.isPending}>
         <DialogHeader>
           <DialogTitle>
             <Trans>Create workspace</Trans>

@@ -99,6 +99,11 @@ msgstr "{errors, plural, one {# en échec} other {# en échec}}"
 msgid "{hiddenCount, plural, one {Show # more document} other {Show # more documents}}"
 msgstr "{hiddenCount, plural, one {Afficher # autre document} other {Afficher # autres documents}}"
 
+#. The name of a menu button for screen readers: what it sets, then its value
+#: src/components/shared/ChoiceMenu.tsx
+msgid "{label}: {current}"
+msgstr "{label} : {current}"
+
 #: src/features/agent-members/components/AddRolesDialog.tsx
 msgid "{memberCount, plural, one {Add roles to # member} other {Add roles to # members}}"
 msgstr "{memberCount, plural, one {Ajouter des rôles à # membre} other {Ajouter des rôles à # membres}}"

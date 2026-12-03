@@ -1,7 +1,7 @@
 import { SidebarProvider, useSidebar } from "@bayes-platform/app-ui/components/sidebar"
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
-import { screen } from "@testing-library/react"
+import { fireEvent, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { type ReactNode, StrictMode, useState } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -232,6 +232,48 @@ describe("SidePanel's width menu", () => {
       "true",
     )
     expect(screen.queryByRole("menuitemradio", { name: /Custom/ })).not.toBeInTheDocument()
+  })
+
+  it("names the width the panel got when its limits cut a preset short", async () => {
+    mockMatchMedia(true)
+    // Half of this window is 1500 px, beyond the 1280 px the panel takes.
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(3000)
+    renderWithI18n(<PanelOpener />)
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+
+    await pickWidth("50%")
+
+    expect(screen.getByRole("separator", { name: "Resize the panel" })).toHaveAttribute(
+      "aria-valuenow",
+      "1280",
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Panel width" }))
+    expect(await screen.findByRole("menuitemradio", { name: "43% Custom" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    )
+    expect(screen.getByRole("menuitemradio", { name: "50%" })).toHaveAttribute(
+      "aria-checked",
+      "false",
+    )
+  })
+
+  it("forgets a preset once the window changes size, and names the panel's new share", async () => {
+    mockMatchMedia(true)
+    const innerWidth = vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)
+    renderWithI18n(<PanelOpener />)
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+    await pickWidth("50%")
+
+    // The panel keeps its 800 px, which are 40% of the wider window.
+    innerWidth.mockReturnValue(2000)
+    fireEvent(window, new Event("resize"))
+    await userEvent.click(screen.getByRole("button", { name: "Panel width" }))
+
+    expect(await screen.findByRole("menuitemradio", { name: "40% Custom" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    )
   })
 
   it("ticks a preset a width given by the edge reads as, with no line of its own", async () => {

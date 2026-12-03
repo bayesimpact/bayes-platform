@@ -110,6 +110,31 @@ describe("the version the playground runs", () => {
     expect(world.replyRevisions).toEqual([1])
   })
 
+  it("drops the choice of a version the agent no longer has, so a reply asks no revision", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    const { queryClient } = renderApp(sessionUrlOf(world, "Refund after a downgrade"))
+    await chooseVersion(/^v1/)
+
+    // Someone deleted the version since: the app reads the agent's versions again.
+    for (const agentId of Object.keys(world.agentVersions)) {
+      world.agentVersions[agentId] = (world.agentVersions[agentId] ?? []).filter(
+        (version) => version.revision !== 1,
+      )
+    }
+    await queryClient.invalidateQueries()
+    await waitFor(async () =>
+      expect(await versionButton()).toHaveAccessibleName(
+        "Settings version new messages run with: v3 · Draft",
+      ),
+    )
+    await writeMessage(await messageBox(), "And yearly?", { send: true })
+
+    expect(await screen.findByText(/Here is what I found about "And yearly\?"/)).toBeInTheDocument()
+    // The select shows the draft, and the reply asks no revision: the API runs the draft.
+    expect(world.replyRevisions).toEqual([undefined])
+  })
+
   it("is not asked of an agent with a single version, or none the person can read", async () => {
     const world = buildSeveralProjectsWorld()
     server.use(...worldHandlers(world))

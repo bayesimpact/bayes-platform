@@ -1,4 +1,4 @@
-import { PROJECT_CREATE_PERMISSION } from "@bayes-platform/studio-contracts"
+import { PROJECT_CREATE_PERMISSION, StudioProjectsRoutes } from "@bayes-platform/studio-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
@@ -14,6 +14,7 @@ import {
   buildTenProjectsWorld,
 } from "@/test/factories/studio-world.factory"
 import { worldHandlers } from "@/test/msw/handlers"
+import { mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { agentUrlOf, projectUrlOf, routerPathOf } from "@/test/studio-urls"
@@ -306,17 +307,32 @@ describe("the app's home", () => {
     const search = within(dialog).getByRole("combobox", { name: "Search an agent" })
     expect(shown()).toBe("Onboarding4")
 
-    // To the right, around the end, then on; to the left, around the start.
+    const organizationMenu = within(dialog).getByRole("button", {
+      name: "Organization: Operations",
+    })
+    // To the right, around the end: the row starts with the choice of the organization, which
+    // the keyboard reaches this way, then come the tabs.
+    await userEvent.keyboard("{Tab}")
+    expect(organizationMenu).toHaveFocus()
+    expect(shown()).toBe("Onboarding4")
     await userEvent.keyboard("{Tab}")
     expect(shown()).toBe("Billing2")
+    // A tab gives the keys back to the search, so the arrows still move in the list.
+    expect(search).toHaveFocus()
     await userEvent.keyboard("{Tab}")
     expect(shown()).toBe("Onboarding4")
-    await userEvent.keyboard("{Tab}{Shift>}{Tab}{/Shift}")
+    // To the left, and around the start.
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
+    expect(shown()).toBe("Billing2")
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
+    expect(organizationMenu).toHaveFocus()
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
     expect(shown()).toBe("Onboarding4")
     await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
     expect(shown()).toBe("Billing2")
-    // The search keeps the keys, so the arrows still move in the list.
     expect(search).toHaveFocus()
+    // The foot names the digits while they open a tab.
+    expect(within(dialog).getByText("1–9")).toBeInTheDocument()
 
     await userEvent.keyboard("2")
     expect(shown()).toBe("Onboarding4")
@@ -327,6 +343,48 @@ describe("the app's home", () => {
     expect(search).toHaveValue("9")
     await userEvent.keyboard("2")
     expect(search).toHaveValue("92")
+    expect(within(dialog).queryByText("1–9")).toBeNull()
+  })
+
+  it("reaches the button that creates a workspace with Tab, and opens its dialog with Enter", async () => {
+    const world = buildTenProjectsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world, "Helpful Assistant"))
+
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Switch agent, current agent: Helpful Assistant",
+      }),
+    )
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    const shown = () => within(dialog).getByRole("tab", { selected: true }).textContent
+    // Pricing is the eighth of ten tabs: to the left from the first one, the row ends with
+    // the button.
+    expect(shown()).toBe("Pricing3")
+    await userEvent.keyboard("1{Shift>}{Tab}{/Shift}")
+    expect(within(dialog).getByRole("button", { name: "New workspace" })).toHaveFocus()
+    expect(shown()).toBe("Billing2")
+
+    await userEvent.keyboard("{Enter}")
+
+    expect(await screen.findByRole("dialog", { name: "Create workspace" })).toBeInTheDocument()
+  })
+
+  it("gives the command center to a person with a single agent who may create a workspace", async () => {
+    const world = buildStudioWorld()
+    const [organization] = world.organizations
+    if (!organization) throw new Error("The main world has an organization")
+    organization.permissions = [PROJECT_CREATE_PERMISSION]
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Switch agent, current agent: Helpful Assistant",
+      }),
+    )
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    expect(within(dialog).getByRole("button", { name: "New workspace" })).toBeInTheDocument()
   })
 
   it("creates a workspace from the end of the tabs, in the organization they are of", async () => {
@@ -380,6 +438,45 @@ describe("the app's home", () => {
 
     expect(await screen.findByText("Workspace creation failed")).toBeInTheDocument()
     expect(screen.getByRole("dialog", { name: "Create workspace" })).toBeInTheDocument()
+  })
+
+  it("keeps the dialog of a workspace open while its creation is on its way", async () => {
+    const world = buildSeveralProjectsWorld()
+    // An answer that waits, so the dialog is seen while the creation runs.
+    let answer = () => {}
+    const waiting = new Promise<void>((resolve) => {
+      answer = resolve
+    })
+    server.use(
+      mockRoute(StudioProjectsRoutes.createOne, async () => {
+        await waiting
+        return { id: crypto.randomUUID() }
+      }),
+      ...worldHandlers(world),
+    )
+    renderApp(agentUrlOf(world, "Helpful Assistant"))
+
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Switch agent, current agent: Helpful Assistant",
+      }),
+    )
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    await userEvent.click(within(dialog).getByRole("button", { name: "New workspace" }))
+    const creation = await screen.findByRole("dialog", { name: "Create workspace" })
+    await userEvent.type(within(creation).getByRole("textbox", { name: "Name" }), "Partner portal")
+    await userEvent.click(within(creation).getByRole("button", { name: "Create" }))
+
+    // Escape would leave the person without the answer: the dialog stays, with no way to close it.
+    await waitFor(() =>
+      expect(within(creation).getByRole("button", { name: "Create" })).toBeDisabled(),
+    )
+    await userEvent.keyboard("{Escape}")
+    expect(screen.getByRole("dialog", { name: "Create workspace" })).toBeInTheDocument()
+    expect(within(creation).queryByRole("button", { name: "Close" })).toBeNull()
+
+    answer()
+    expect(await screen.findByText("Workspace created")).toBeInTheDocument()
   })
 
   it("offers to create a workspace with no tab to a person with one workspace", async () => {

@@ -4,6 +4,8 @@ import { Trans, useLingui } from "@lingui/react/macro"
 export type CommandCenterKeysProps = {
   /** Whether the command center shows tabs, which have keys of their own. */
   hasTabs: boolean
+  /** Whether a digit opens a tab now: once the person types a search, a digit is a letter. */
+  hasDigits: boolean
 }
 
 /**
@@ -12,8 +14,11 @@ export type CommandCenterKeysProps = {
  */
 const KEY_CLASSES = "border bg-background text-foreground/80 shadow-xs"
 
-/** The keys of the command center, at its foot, for who has a keyboard: a phone shows none. */
-export function CommandCenterKeys({ hasTabs }: CommandCenterKeysProps) {
+/**
+ * The keys of the command center, at its foot, for who has a keyboard: a phone shows none. It
+ * names a key only while the key does what it says: the digits leave once a search starts.
+ */
+export function CommandCenterKeys({ hasTabs, hasDigits }: CommandCenterKeysProps) {
   const { t } = useLingui()
   return (
     <div className="hidden flex-wrap items-center gap-x-5 gap-y-1 border-t bg-muted/50 px-4 py-2.5 text-xs text-muted-foreground sm:flex">
@@ -31,7 +36,7 @@ export function CommandCenterKeys({ hasTabs }: CommandCenterKeysProps) {
           <Kbd className={KEY_CLASSES}>
             {t({ message: "Tab", comment: "The Tab key of a keyboard" })}
           </Kbd>
-          <Kbd className={KEY_CLASSES}>1–9</Kbd>
+          {hasDigits ? <Kbd className={KEY_CLASSES}>1–9</Kbd> : null}
           <Trans comment="What the Tab key and the digits do in the list that switches agent">
             to change tab
           </Trans>

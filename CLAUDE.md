@@ -10,7 +10,7 @@ This is a Turborepo monorepo with the following structure:
 - `apps/pdf-converter` - Go service rendering PDFs to PNG page images in the platform bucket (S3-compatible) for image-only LLMs (Gemma, MedGemma), runs on port 3002 and serves the PDF export MCP endpoint at `/mcp`; `npm run dev` starts it when Go is installed and `apps/pdf-converter/.env` exists
 - `apps/desk` - The Desk, rebuilt on the frontend stack of ADR 0031 (Vite, TanStack Router and Query, shadcn on Base UI, Lingui), runs on port 5177 at `/app/`; see `apps/desk/AGENTS.md`
 - `apps/eval` - Evaluation, rebuilt on the same frontend stack of ADR 0031, runs on port 5179 at `/eval/`; see `apps/eval/AGENTS.md`
-- `apps/studio` - The Studio, being rebuilt on the same frontend stack of ADR 0031, runs on port 5181 at `/studio/`: its setup only for now, while `apps/web` still holds the Studio people use; see `apps/studio/AGENTS.md`
+- `apps/studio` - The Studio, being rebuilt on the same frontend stack of ADR 0031, runs on port 5181 at `/studio/`: the frame, the command center, an agent's playground, settings and versions, and the pages about an agent, while `apps/web` still holds the Studio people use and the pages of a project; see `apps/studio/AGENTS.md`
 - `apps/web` - Vite + React frontend application (runs on port 5173)
 - `apps/agent-widget` - The chat widget partners embed: its page, and the launcher script their pages load. `apps/web-embed`, its former path, is a symbolic link to it, left out of the npm workspaces: deploy tooling outside this repository still builds from that path. Edit `apps/agent-widget` only
 - `packages/@bayes-platform/api-contracts` - Shared API contracts and DTOs
@@ -164,7 +164,8 @@ Before marking any work as completed, run and verify:
 3. `npm run test` — all tests must pass (API work)
 4. `npm run check -w @bayes-platform/desk` — when the Desk, its contracts or a shared package changed
 5. `npm run check -w @bayes-platform/eval`: when Evaluation, its contracts or a shared package changed
-6. What `docs/frontend/shared-packages.md` (Build and checks) asks for a shared package, when one changed
+6. `npm run check -w @bayes-platform/studio`: when the Studio, its contracts or a shared package changed (no CI job runs it yet)
+7. What `docs/frontend/shared-packages.md` (Build and checks) asks for a shared package, when one changed
 
 Work is NOT complete until all applicable commands pass with exit code 0.
 

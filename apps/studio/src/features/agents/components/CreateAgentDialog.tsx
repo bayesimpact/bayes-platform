@@ -56,6 +56,8 @@ export function CreateAgentDialog({ project, isOpen, onOpenChange }: CreateAgent
   })
 
   const handleOpenChange = (isNowOpen: boolean) => {
+    // A creation on its way keeps the dialog: its answer says what happened, and opens the page.
+    if (!isNowOpen && create.isPending) return
     if (!isNowOpen) form.reset()
     onOpenChange(isNowOpen)
   }
@@ -64,7 +66,8 @@ export function CreateAgentDialog({ project, isOpen, onOpenChange }: CreateAgent
     create.mutate(values, {
       onSuccess: (agent) => {
         toast.success(t`Agent created as a draft`)
-        handleOpenChange(false)
+        form.reset()
+        onOpenChange(false)
         void navigate({
           to: "/o/$organizationId/p/$projectId/a/$agentId",
           params: { ...projectParams, agentId: agent.id },
@@ -77,7 +80,7 @@ export function CreateAgentDialog({ project, isOpen, onOpenChange }: CreateAgent
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" showCloseButton={!create.isPending}>
         <DialogHeader>
           <DialogTitle>
             <Trans>New Agent</Trans>
