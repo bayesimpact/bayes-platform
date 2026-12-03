@@ -269,7 +269,7 @@ where the `studio` profile is off.
     (`LiveSettingsSection`, after a confirmation), never by the autosave. A sub-agent just
     added takes the tool name apps/web gives it (`defaultToolNameOf`: `ask_`, then the agent's
     name), cut to the 64 characters the API takes. The Embed tab builds its snippet, its public page
-    and the API's base URL on `agentEmbedUrl` of the configuration (`VITE_AGENT_EMBED_URL`,
+    and the API's base URL on `agentWidgetUrl` of the configuration (`VITE_AGENT_WIDGET_URL`,
     the page's origin when unset). Its sections are those of apps/web's tab, one component
     each: the integration mode, the platform's widget or a chat built on the public API
     (`EmbedModeSection`), the sites allowed to use the agent, one per line

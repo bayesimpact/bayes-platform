@@ -499,7 +499,7 @@ services:
     networks: [default, shared]
     environment:
       <<: *node-env
-      VITE_AGENT_EMBED_URL: ${WT_AGENT_WIDGET_ORIGIN}
+      VITE_AGENT_WIDGET_URL: ${WT_AGENT_WIDGET_ORIGIN}
       VITE_OIDC_AUTHORITY: ${WT_AUTH_ISSUER}
       VITE_OIDC_CLIENT_ID: platform-web
       VITE_OIDC_AUDIENCE: ""

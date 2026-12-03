@@ -31,7 +31,7 @@ describe("the app's configuration", () => {
       helpCenterUrl: undefined,
       appVersion: undefined,
       gitSha: undefined,
-      agentEmbedUrl: "https://embed.example.org",
+      agentWidgetUrl: "https://embed.example.org",
       oidcAuthority: "https://idp.example.org",
       oidcClientId: "studio-tests",
       oidcAudience: undefined,

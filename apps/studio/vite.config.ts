@@ -92,7 +92,7 @@ export default defineConfig(({ command, mode }) => {
       env: {
         VITE_OIDC_AUTHORITY: "https://idp.example.org",
         VITE_OIDC_CLIENT_ID: "studio-tests",
-        VITE_AGENT_EMBED_URL: "https://embed.example.org",
+        VITE_AGENT_WIDGET_URL: "https://embed.example.org",
       },
       projects: [
         {

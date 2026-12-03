@@ -48,7 +48,7 @@ const sharedConfigSchema = z.object({
    */
   mcpAppSandboxOrigin: optionalSandboxOrigin,
   /** The base URL of the agent embed bundle (`launcher.js`, `index.html`); this origin when unset. */
-  agentEmbedUrl: optionalUrl,
+  agentWidgetUrl: optionalUrl,
   /**
    * The id of this production build, which its `version.json` publishes too: an open tab learns
    * from that file that another build replaced its own. Undefined in dev, the tests and Storybook.
@@ -93,7 +93,7 @@ function readConfig(): AppConfig {
       appVersion: "26.10.7",
       gitSha: undefined,
       mcpAppSandboxOrigin: undefined,
-      agentEmbedUrl: "https://embed.example.org",
+      agentWidgetUrl: "https://embed.example.org",
       buildId: undefined,
     }
   }
@@ -103,7 +103,7 @@ function readConfig(): AppConfig {
     appVersion: env.VITE_APP_VERSION,
     gitSha: env.VITE_GIT_SHA,
     mcpAppSandboxOrigin: env.VITE_MCP_APP_SANDBOX_ORIGIN,
-    agentEmbedUrl: env.VITE_AGENT_EMBED_URL,
+    agentWidgetUrl: env.VITE_AGENT_WIDGET_URL,
     buildId: env.VITE_BUILD_ID,
     oidcAuthority: env.VITE_OIDC_AUTHORITY,
     oidcClientId: env.VITE_OIDC_CLIENT_ID,

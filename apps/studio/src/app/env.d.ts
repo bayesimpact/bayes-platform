@@ -14,7 +14,7 @@ declare global {
     readonly VITE_APP_VERSION?: string
     readonly VITE_GIT_SHA?: string
     readonly VITE_MCP_APP_SANDBOX_ORIGIN?: string
-    readonly VITE_AGENT_EMBED_URL?: string
+    readonly VITE_AGENT_WIDGET_URL?: string
     /** The id of a production build, which `version.json` publishes too (vite.config.ts). */
     readonly VITE_BUILD_ID?: string
   }

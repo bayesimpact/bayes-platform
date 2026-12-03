@@ -41,7 +41,7 @@ export function EmbedForm({ agent, agentName, config, isDisabled }: EmbedFormPro
   // The entries the last save was refused for, until the person edits the list.
   const [refusedSites, setRefusedSites] = useState<string[]>([])
   // Where the widget is served from: the origin of the embed bundle.
-  const embedOrigin = appConfig.agentEmbedUrl ?? window.location.origin
+  const embedOrigin = appConfig.agentWidgetUrl ?? window.location.origin
   const links = embedLinksOf(config.embedToken, embedOrigin, window.location.origin)
   const isWidget = values.integrationMode === "widget"
   const set = (changes: Partial<typeof values>) => setValues({ ...values, ...changes })
