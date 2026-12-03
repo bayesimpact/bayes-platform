@@ -207,8 +207,24 @@ export function extractionHandlers(world: StudioWorld) {
     mockRoute(StudioCsvExtractionsRoutes.getRecords, ({ params, query }) => {
       const run = findCsvRun(params.agentId, params.agentCsvExtractionRunId)
       if (!run) return apiError(404)
-      const { page, limit, sortBy, sortOrder } = query
-      const records = [...(world.csvRecords[run.id] ?? [])]
+      const { page, limit, sortBy, sortOrder, columnFilters = {} } = query
+      // As the API does: each filter keeps the rows whose column holds its text, whatever its case.
+      const records = (world.csvRecords[run.id] ?? []).filter((record) =>
+        Object.entries(columnFilters).every(([key, text]) => {
+          const value = key.startsWith("input_")
+            ? record.inputData?.[key.slice(6)]
+            : key.startsWith("agent_")
+              ? record.agentRawOutput?.[key.slice(6)]
+              : key === "status"
+                ? record.status
+                : key === "errorDetails"
+                  ? record.errorDetails
+                  : ""
+          return String(value ?? "")
+            .toLowerCase()
+            .includes(text.toLowerCase())
+        }),
+      )
       if (sortBy === "status") {
         records.sort((first, second) => first.status.localeCompare(second.status))
       }

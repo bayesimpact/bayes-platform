@@ -64,6 +64,29 @@ describe("an extraction of a CSV file", () => {
     expect(router.state.location.search).toEqual({ page: 1 })
   })
 
+  it("keeps the rows whose column holds a text, from the field under its header", async () => {
+    const world = serveExtractionWorld()
+    const { router } = renderApp(`${extractionUrlsOf(world).csvRunUrl("articles.csv")}?page=1`)
+    expect(await screen.findByText("Rows 21–24 of 24")).toBeInTheDocument()
+    const titleId = required(
+      Object.values(world.csvColumns)
+        .flat()
+        .find((column) => column.name === "title"),
+      "the title column",
+    ).id
+
+    // Whatever its case; the first page of what it keeps, and the URL keeps the filter.
+    await userEvent.type(screen.getByRole("searchbox", { name: "Filter title" }), "DARK")
+
+    expect(await screen.findByText("Rows 1–6 of 6")).toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ filters: { [`input_${titleId}`]: "DARK" } })
+    // The filters add up, and say so when they keep no row.
+    await userEvent.type(screen.getByRole("searchbox", { name: "Filter author" }), "nobody")
+    expect(await screen.findByText("No row holds these texts.")).toBeInTheDocument()
+    await userEvent.clear(screen.getByRole("searchbox", { name: "Filter author" }))
+    expect(await screen.findByText("Rows 1–6 of 6")).toBeInTheDocument()
+  })
+
   it("opens its first page when the page in the URL is not one", async () => {
     const world = serveExtractionWorld()
     const { router } = renderApp(`${extractionUrlsOf(world).csvRunUrl("articles.csv")}?page=-2`)

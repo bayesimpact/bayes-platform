@@ -7,5 +7,7 @@ declare module "@tanstack/react-table" {
   interface ColumnMeta<TData extends RowData, TValue> {
     headerClassName?: string
     cellClassName?: string
+    /** The column as a filter names it: a column with one gets a field under its header. */
+    filterLabel?: string
   }
 }

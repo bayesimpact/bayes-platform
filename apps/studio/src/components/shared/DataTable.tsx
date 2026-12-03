@@ -18,6 +18,7 @@ import {
 import { cn } from "cn"
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, MoveHorizontalIcon } from "lucide-react"
 import type { ReactNode } from "react"
+import { ColumnFilterInput } from "./ColumnFilterInput"
 
 export type DataTableProps<TData> = {
   table: TanStackTable<TData>
@@ -37,7 +38,8 @@ export type DataTableProps<TData> = {
 /**
  * Every data table of the app: TanStack Table's model rendered with the shadcn Table. A table
  * wider than its page scrolls sideways, with a bar that shows and a line that says so. A sortable
- * column's header is a button that cycles its order, and `aria-sort` tells it.
+ * column's header is a button that cycles its order, and `aria-sort` tells it. A column with a
+ * `filterLabel` gets a field under its header, which sets its filter.
  */
 export function DataTable<TData>({
   table,
@@ -75,6 +77,14 @@ export function DataTable<TData>({
                     className={cn("h-9 text-xs", header.column.columnDef.meta?.headerClassName)}
                   >
                     {header.isPlaceholder ? null : <HeaderContent header={header} />}
+                    {!header.isPlaceholder && header.column.columnDef.meta?.filterLabel ? (
+                      <div className="pt-1 pb-1.5">
+                        <ColumnFilterInput
+                          column={header.column}
+                          label={header.column.columnDef.meta.filterLabel}
+                        />
+                      </div>
+                    ) : null}
                   </TableHead>
                 ))}
               </TableRow>

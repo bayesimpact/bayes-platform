@@ -109,7 +109,14 @@ export const csvRecordsQueryOptions = (
     queryFn: ({ signal }) =>
       apiRequest(StudioCsvExtractionsRoutes.getRecords, {
         params: { ...agent, agentCsvExtractionRunId: csvRunId },
-        query: { ...page, limit: CSV_RECORDS_PAGE_SIZE },
+        query: {
+          page: page.page,
+          limit: CSV_RECORDS_PAGE_SIZE,
+          sortBy: page.sortBy,
+          sortOrder: page.sortOrder,
+          columnFilters:
+            page.filters && Object.keys(page.filters).length > 0 ? page.filters : undefined,
+        },
         signal,
       }),
     placeholderData: keepPreviousData,

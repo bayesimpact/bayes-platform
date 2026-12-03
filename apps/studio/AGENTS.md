@@ -84,8 +84,7 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   worktree environment that runs the `studio` profile.
 - CI: no job runs `npm run check -w @bayes-platform/studio`.
 - In the playground of an extraction agent: the trace of a row of a CSV run, which the API
-  sends and no page shows yet; and filters on the columns of a run's rows, which wait for the
-  API: its route reads none, so the ones apps/web shows filter nothing.
+  sends and no page shows yet.
 - What apps/web's playground still adds to a conversation: the launcher of the help agent, and
   the preview of the reply in the dialog that reports a problem, which belongs to the shared
   chat (`packages/chat`).
@@ -299,7 +298,10 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   code. A new extraction takes a file or a document uploaded before (`NewExtraction`); a run
   shows the agent reading, then the fields it filled in (`runs/$extractionRunId`); a CSV file
   is set up (`csv/$documentId`), then runs row by row (`csv-runs/$csvRunId`, its rows a page at
-  a time in the URL). What the Studio adds: `ExtractionPlayground` (`routes/-components/`)
+  a time in the URL). What the Studio adds: a field under the header of each answer and each
+  column of the file keeps the rows whose value holds its text, whatever its case
+  (`ColumnFilterInput` of the shared `DataTable`, on a column's `filterLabel`); the API filters,
+  on `columnFilters` of the records route, and the URL keeps them (`filters`). Then: `ExtractionPlayground` (`routes/-components/`)
   frames each page with the agent's settings and menu; a page that starts runs offers the
   version of the settings they run with (`PlaygroundVersionSelect`, the same choice as a
   conversation's); each run is started with that choice (`agentSettingsRevision`, none while

@@ -5,7 +5,12 @@ import type {
   CsvExtractionRecordsOutputDto,
 } from "@bayes-platform/studio-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
-import { getCoreRowModel, type SortingState, useReactTable } from "@tanstack/react-table"
+import {
+  type ColumnFiltersState,
+  getCoreRowModel,
+  type SortingState,
+  useReactTable,
+} from "@tanstack/react-table"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { useId } from "react"
 import { DataTable } from "@/components/shared/DataTable"
@@ -26,8 +31,9 @@ export type CsvRecordsTableProps = {
 }
 
 /**
- * The rows of a CSV run, a page at a time, sorted by the API: a click on a header sorts by it,
- * a click on a row opens it in full.
+ * The rows of a CSV run, a page at a time, sorted and filtered by the API: a click on a header
+ * sorts by it, the field under it keeps the rows that hold its text, and a click on a row opens
+ * it in full. The order and the filters are in the URL.
  */
 export function CsvRecordsTable({
   records,
@@ -53,19 +59,41 @@ export function CsvRecordsTable({
   const sorting: SortingState = page.sortBy
     ? [{ id: page.sortBy, desc: page.sortOrder === "desc" }]
     : []
+  const columnFilters: ColumnFiltersState = Object.entries(page.filters ?? {}).map(
+    ([id, value]) => ({ id, value }),
+  )
+  const hasFilters = columnFilters.length > 0
   const table = useReactTable({
     data: records.records,
     columns,
     getRowId: (record) => record.id,
     getCoreRowModel: getCoreRowModel(),
     manualSorting: true,
+    manualFiltering: true,
     manualPagination: true,
-    state: { sorting },
+    state: { sorting, columnFilters },
     onSortingChange: (updater) => {
       const [next] = typeof updater === "function" ? updater(sorting) : updater
+      const filters = page.filters
       onPageChange(
-        next ? { page: 0, sortBy: next.id, sortOrder: next.desc ? "desc" : "asc" } : { page: 0 },
+        next
+          ? { page: 0, filters, sortBy: next.id, sortOrder: next.desc ? "desc" : "asc" }
+          : { page: 0, filters },
       )
+    },
+    // A filter changes the rows: the first page of what it keeps.
+    onColumnFiltersChange: (updater) => {
+      const next = typeof updater === "function" ? updater(columnFilters) : updater
+      const filters = Object.fromEntries(
+        next.flatMap(({ id, value }) =>
+          typeof value === "string" && value !== "" ? [[id, value]] : [],
+        ),
+      )
+      onPageChange({
+        ...page,
+        page: 0,
+        filters: Object.keys(filters).length > 0 ? filters : undefined,
+      })
     },
   })
 
@@ -86,7 +114,15 @@ export function CsvRecordsTable({
         isRefreshing={isRefreshing}
         openRowId={openRecordId}
         onRowOpen={(row) => onOpenRecord(row.original)}
-        empty={isLive ? <Trans>The first rows come in a moment…</Trans> : <Trans>No rows</Trans>}
+        empty={
+          hasFilters ? (
+            <Trans>No row holds these texts.</Trans>
+          ) : isLive ? (
+            <Trans>The first rows come in a moment…</Trans>
+          ) : (
+            <Trans>No rows</Trans>
+          )
+        }
       />
       {records.total > 0 ? (
         <nav

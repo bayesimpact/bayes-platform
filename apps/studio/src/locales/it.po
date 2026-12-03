@@ -1364,6 +1364,15 @@ msgstr "Nome file"
 msgid "File to extract"
 msgstr "File da estrarre"
 
+#. The field under a column's header
+#: src/components/shared/ColumnFilterInput.tsx
+msgid "Filter"
+msgstr "Filtra"
+
+#: src/components/shared/ColumnFilterInput.tsx
+msgid "Filter {label}"
+msgstr "Filtra {label}"
+
 #: src/features/agent-members/components/MembersToolbar.tsx
 msgid "Filter by role"
 msgstr "Filtra per ruolo"
@@ -1914,6 +1923,10 @@ msgstr "Ancora nessuna estrazione nel playground"
 #: src/features/agent-members/components/MemberRolesCell.tsx
 msgid "No role"
 msgstr "Nessun ruolo"
+
+#: src/features/extraction/components/CsvRecordsTable.tsx
+msgid "No row holds these texts."
+msgstr "Nessuna riga contiene questi testi."
 
 #: src/features/extraction/components/CsvRecordsTable.tsx
 msgid "No rows"

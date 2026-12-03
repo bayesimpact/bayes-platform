@@ -21,7 +21,8 @@ const recordColumnLabels = {
 
 /**
  * The columns of a CSV run's results: the row's number and status, the fields the agent filled
- * in, then the file's columns it read or kept. Each sorts on the API.
+ * in, then the file's columns it read or kept. Each sorts on the API, and the answers and the
+ * file's columns filter there too, on the text they hold.
  */
 export function recordColumnsOf({
   answerFields,
@@ -83,7 +84,10 @@ export function recordColumnsOf({
                   </span>
                 ) : null
               },
-              meta: { cellClassName: "min-w-48 max-w-80 whitespace-normal" },
+              meta: {
+                cellClassName: "min-w-48 max-w-80 whitespace-normal",
+                filterLabel: fieldLabelOf(field),
+              },
             },
           ),
         ),
@@ -108,6 +112,7 @@ export function recordColumnsOf({
             meta: {
               headerClassName: "text-muted-foreground",
               cellClassName: "min-w-32 max-w-64 whitespace-normal",
+              filterLabel: column.finalName,
             },
           }),
         ),

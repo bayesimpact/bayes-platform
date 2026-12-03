@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { columnFiltersSchema } from "../common/column-filters"
 import { agentParamsSchema } from "../common/params.dto"
 import { queryNumberSchema } from "../common/query-number"
 
@@ -220,6 +221,11 @@ const CSV_EXTRACTION_RECORDS_MAX_LIMIT = 100
 export const csvExtractionRecordsQuerySchema = z.strictObject({
   page: queryNumberSchema(z.number().int().min(0)),
   limit: queryNumberSchema(z.number().int().min(1).max(CSV_EXTRACTION_RECORDS_MAX_LIMIT)),
+  /**
+   * The text a column of the rows must hold, whatever its case, by the key it sorts by:
+   * `input_<column>` or `agent_<field>`, `status` or `errorDetails`.
+   */
+  columnFilters: columnFiltersSchema.optional(),
   sortBy: z.string().optional(),
   sortOrder: z.enum(["asc", "desc"]).optional(),
 })
