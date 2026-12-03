@@ -91,10 +91,7 @@ export const DatasetRuns: Story = {
   }),
 }
 
-/**
- * The side panel of a dataset's page that starts an evaluation: the agent's version, the judge,
- * its default prompt read-only, its instructions and how many records.
- */
+/** The side panel of a dataset's page that starts an evaluation: the agent's version, the judge, its instructions and how many records. */
 export const RunEvaluation: Story = {
   parameters: evaluation({
     url: (world) => `${conversationDatasetUrlOf(world, "Pricing questions")}?run=true`,

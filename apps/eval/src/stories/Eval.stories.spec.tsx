@@ -517,18 +517,6 @@ describe("the stories of the app", () => {
     expect(within(sheet).getByRole("heading", { name: "Agent's answer" })).toBeInTheDocument()
   })
 
-  it("RunEvaluation shows the judge's default prompt, read-only, above its instructions", async () => {
-    await RunEvaluation.load()
-    render(<RunEvaluation />)
-
-    const prompt = await screen.findByRole("textbox", { name: "Default prompt of the judge" })
-    expect(prompt).toHaveAttribute("readonly")
-    expect(prompt).toHaveDisplayValue(/^You are a rating agent\./)
-    expect(
-      screen.getByRole("button", { name: "Instructions for the judge (optional)" }),
-    ).toHaveTextContent("New instructions")
-  })
-
   it("PickJudgeInstructions lists the saved instructions, newest first, with who saved them", async () => {
     await PickJudgeInstructions.load()
     const { container } = render(<PickJudgeInstructions />)

@@ -10,29 +10,6 @@ export type JudgeInstructionRecord = {
   instruction: JudgeInstructionOutputDto
 }
 
-/** The prompt the judge always gets, as the API words it. */
-export const JUDGE_DEFAULT_PROMPT = `You are a rating agent. Your job is to evaluate a string value and return a score from 0 to 5.
-The string value is '%value'.
-The instructions to do the rating are '%ratingInstructions'.
-You have to consider the '%ratingInstructions' and only them to evaluate the '%value'.
-Your rating rules are the following:
-   - return a value between 0 and 5, step 1
-   - 5 is the maximum and signify that the '%value' completely satisfies the '%ratingInstructions'.
-   - 0 signifies that the '%value' is fully far away the '%ratingInstructions'.
-Additional judge instructions may be provided in '%judgeInstructions'; apply them on top of the '%ratingInstructions' when rating.
-
-<%ratingInstructions>
-{expected output of the record}
-</%ratingInstructions>
-<%judgeInstructions>
-{instructions for the judge}
-</%judgeInstructions>
-<%value>
-{answer of the agent}
-</%value>
-
-return only the rating value (0 to 5), no sentence`
-
 /** Saved instructions, checked against the contract. */
 export function buildJudgeInstruction(
   projectId: string,

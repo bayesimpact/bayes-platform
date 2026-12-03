@@ -23,7 +23,6 @@ import { agentVersionsQueryOptions } from "@/features/agents"
 import { useStartConversationRun } from "../api/mutations"
 import { judgeInstructionsQueryOptions, judgeModelsQueryOptions } from "../api/queries"
 import { conversationRunFormSchema } from "../schemas"
-import { JudgeDefaultPrompt } from "./JudgeDefaultPrompt"
 import { JudgeInstructionsField } from "./JudgeInstructionsField"
 
 export type RunEvaluationPanelProps = {
@@ -185,7 +184,6 @@ export function RunEvaluationPanel({
             </Field>
           )}
         />
-        <JudgeDefaultPrompt prompt={judgeInstructions.defaultPrompt} />
         <Controller
           control={form.control}
           name="judgeInstructionId"
@@ -195,7 +193,7 @@ export function RunEvaluationPanel({
               name="judgeInstructions"
               render={({ field: textField, fieldState }) => (
                 <JudgeInstructionsField
-                  instructions={judgeInstructions.instructions}
+                  instructions={judgeInstructions}
                   selectedId={pickedField.value}
                   onSelect={(instruction) => {
                     pickedField.onChange(instruction?.id ?? null)

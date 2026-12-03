@@ -11,16 +11,6 @@ export const judgeInstructionOutputSchema = z.object({
 
 export type JudgeInstructionOutputDto = z.output<typeof judgeInstructionOutputSchema>
 
-/** What the judge of a run is told: its prompt, the same for every run, and the saved instructions. */
-export const judgeInstructionsOutputSchema = z.object({
-  /** The prompt the judge always gets, which the instructions of a run add to. */
-  defaultPrompt: z.string(),
-  /** The instructions the project's evaluators saved, newest first. */
-  instructions: z.array(judgeInstructionOutputSchema),
-})
-
-export type JudgeInstructionsOutputDto = z.output<typeof judgeInstructionsOutputSchema>
-
 /** Saves the instructions a run gave its judge, so that another run can take them. */
 export const judgeInstructionInputSchema = z.strictObject({
   evaluationConversationRunId: z.uuid(),

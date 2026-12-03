@@ -10,10 +10,7 @@ import {
   buildConversationRunRecord,
 } from "../factories/conversation-runs.factory"
 import type { EvalWorld } from "../factories/eval-world.factory"
-import {
-  buildJudgeInstruction,
-  JUDGE_DEFAULT_PROMPT,
-} from "../factories/judge-instructions.factory"
+import { buildJudgeInstruction } from "../factories/judge-instructions.factory"
 import { apiError, mockRoute } from "./mock-route"
 
 /**
@@ -52,13 +49,12 @@ export function conversationRunHandlers(world: EvalWorld, me: MeOutputDto) {
   }
   return [
     mockRoute(EvalAgentsRoutes.getModels, () => buildAgentModels()),
-    mockRoute(EvalJudgeInstructionsRoutes.getAll, ({ params }) => ({
-      defaultPrompt: JUDGE_DEFAULT_PROMPT,
-      instructions: world.judgeInstructions
+    mockRoute(EvalJudgeInstructionsRoutes.getAll, ({ params }) =>
+      world.judgeInstructions
         .filter((entry) => entry.projectId === params.projectId)
         .map((entry) => entry.instruction)
         .sort((first, second) => second.createdAt - first.createdAt),
-    })),
+    ),
     mockRoute(EvalJudgeInstructionsRoutes.createOne, ({ params, payload }) => {
       const entry = find(payload.evaluationConversationRunId)
       if (!entry || entry.projectId !== params.projectId) return apiError(404)

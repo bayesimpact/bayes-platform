@@ -19,7 +19,7 @@ export type RunJudgeInstructionsProps = {
  */
 export function RunJudgeInstructions({ run, agentParams }: RunJudgeInstructionsProps) {
   const { t } = useLingui()
-  const { data: judge } = useSuspenseQuery(judgeInstructionsQueryOptions(agentParams))
+  const { data: savedInstructions } = useSuspenseQuery(judgeInstructionsQueryOptions(agentParams))
   const saveInstruction = useSaveJudgeInstruction(agentParams)
   const content = run.judgeInstructions
   if (content === null) {
@@ -29,7 +29,7 @@ export function RunJudgeInstructions({ run, agentParams }: RunJudgeInstructionsP
       </p>
     )
   }
-  const saved = judge.instructions.find((instruction) => instruction.id === run.judgeInstructionId)
+  const saved = savedInstructions.find((instruction) => instruction.id === run.judgeInstructionId)
   const handleSave = () =>
     saveInstruction.mutate(run.id, {
       onSuccess: () => toast.success(t`The instructions are saved for the next runs.`),

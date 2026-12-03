@@ -33,7 +33,7 @@ export async function loadConversationRuns(queryClient: QueryClient, agent: Agen
 
 /**
  * Loads what the form of a new run picks its judge from: the project's models that can judge a
- * run, the judge's prompt and the instructions saved for it.
+ * run, and the instructions saved for it.
  */
 export async function loadJudgeModels(queryClient: QueryClient, project: ProjectParamsDto) {
   await orNotFound(() =>

@@ -161,20 +161,15 @@ export const judgeModelsQueryOptions = (project: ProjectParamsDto) =>
     },
   })
 
-/** The prompt the judge always gets, and the instructions the project's evaluators saved, newest first. */
+/** The instructions for the judge that the project's evaluators saved, newest first. */
 export const judgeInstructionsQueryOptions = (project: ProjectParamsDto) =>
   queryOptions({
     queryKey: conversationRunKeys.judgeInstructions(project),
     queryFn: async ({ signal }) => {
-      const judge = await apiRequest(EvalJudgeInstructionsRoutes.getAll, {
+      const instructions = await apiRequest(EvalJudgeInstructionsRoutes.getAll, {
         params: project,
         signal,
       })
-      return {
-        defaultPrompt: judge.defaultPrompt,
-        instructions: judge.instructions.sort(
-          (first, second) => second.createdAt - first.createdAt,
-        ),
-      }
+      return instructions.sort((first, second) => second.createdAt - first.createdAt)
     },
   })
