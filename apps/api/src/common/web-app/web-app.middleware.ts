@@ -8,6 +8,7 @@ import {
   buildWebAppRuntimeConfig,
   getDeskAppSettings,
   getEvalAppSettings,
+  getStudioAppSettings,
   getWebAppSettings,
   type WebAppSettings,
 } from "./web-app-config"
@@ -17,10 +18,10 @@ const logger = new Logger("WebApp")
 
 /**
  * Serves the built web front at `/` from the API process when WEB_APP_DIST_DIR
- * is set, the Desk at `/app` when DESK_APP_DIST_DIR is and the Evaluation app
- * at `/eval` when EVAL_APP_DIST_DIR is (the `app-runtime` image). Registers
- * nothing otherwise, so the `api-runtime` image and local development are
- * unchanged.
+ * is set, the Desk at `/app` when DESK_APP_DIST_DIR is, the Evaluation app
+ * at `/eval` when EVAL_APP_DIST_DIR is and the Studio at `/playground` when
+ * STUDIO_APP_DIST_DIR is (the `app-runtime` image). Registers nothing
+ * otherwise, so the `api-runtime` image and local development are unchanged.
  *
  * For each app, two Express middlewares, mounted before the Nest router:
  * - the static files of the build: hashed assets are immutable, the rest
@@ -36,11 +37,13 @@ export function registerWebApp(
   settings: WebAppSettings | null = getWebAppSettings(),
   deskSettings: WebAppSettings | null = getDeskAppSettings(),
   evalSettings: WebAppSettings | null = getEvalAppSettings(),
+  studioSettings: WebAppSettings | null = getStudioAppSettings(),
 ): void {
-  // The Desk and the Evaluation app first: their paths under /app and /eval would otherwise
-  // reach the web front's fallback.
+  // The Desk, the Evaluation app and the Studio first: their paths under /app, /eval and
+  // /playground would otherwise reach the web front's fallback.
   if (deskSettings) registerAppAtPath(app, deskSettings, DESK_APP)
   if (evalSettings) registerAppAtPath(app, evalSettings, EVAL_APP)
+  if (studioSettings) registerAppAtPath(app, studioSettings, STUDIO_APP)
   if (!settings) return
   logger.log(`Serving the web front from ${settings.distDir} at /`)
   app.useStaticAssets(settings.distDir, staticOptions(settings))
@@ -57,11 +60,12 @@ type AppAtPath = {
 
 const DESK_APP: AppAtPath = { name: "the Desk", path: "/app" }
 const EVAL_APP: AppAtPath = { name: "the Evaluation app", path: "/eval" }
+const STUDIO_APP: AppAtPath = { name: "the Studio", path: "/playground" }
 
 /**
- * Serves an app at its path, the Desk at `/app` or the Evaluation app at `/eval`:
- * its static files, then its entry page with the runtime configuration for every
- * navigation under that path. `/app` redirects to `/app/`, the app's base. A file
+ * Serves an app at its path, the Desk at `/app`, the Evaluation app at `/eval` or
+ * the Studio at `/playground`: its static files, then its entry page with the
+ * runtime configuration for every navigation under that path. `/app` redirects to `/app/`, the app's base. A file
  * missing under `/app/assets/`, such as a chunk of a previous release, is a 404:
  * the app then offers to reload, where the entry page would break the import
  * with HTML.
@@ -116,11 +120,11 @@ const ENTRY_PAGE_HEADERS = {
 /**
  * The static files of a build: hashed assets are immutable, the rest (theme
  * files, manifest) is short-lived so a tenant can swap them. `version.json`,
- * the build an open Desk or Evaluation app polls to learn of a new release, is
- * never kept by a cache on the way: each read revalidates it, with its ETag. The
- * entry page is never served from here (`index: false`).
+ * the build an open Desk, Evaluation app or Studio polls to learn of a new
+ * release, is never kept by a cache on the way: each read revalidates it, with
+ * its ETag. The entry page is never served from here (`index: false`).
  */
-/** The file in which a build of the Desk or of the Evaluation app publishes its id (their vite.config.ts). */
+/** The file in which a build of the Desk, the Evaluation app or the Studio publishes its id (their vite.config.ts). */
 const BUILD_MANIFEST_PATH = "version.json"
 
 function staticOptions(settings: WebAppSettings) {

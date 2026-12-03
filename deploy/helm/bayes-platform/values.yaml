@@ -388,7 +388,9 @@ phoenix:
 # signs in with the same client: register <origin>/app/auth/callback (sign-in)
 # and <origin>/app/ (sign-out) with the identity provider. So does the
 # Evaluation app, served at /eval: register <origin>/eval/auth/callback
-# (sign-in) and <origin>/eval/ (sign-out). WEB_AGENT_WIDGET_URL and
+# (sign-in) and <origin>/eval/ (sign-out). So does the Studio, the playground,
+# served at /playground: register <origin>/playground/auth/callback (sign-in)
+# and <origin>/playground/ (sign-out). WEB_AGENT_WIDGET_URL and
 # WEB_HELP_CENTER_URL come from `urls`. WEB_OIDC_CLIENT_ID is the SPA public
 # client: always required.
 web:
@@ -399,14 +401,20 @@ web:
     WEB_HELP_AGENT_EMBED_TOKEN: ""
     WEB_HELP_AGENT_EMBED_COLOR: ""
     WEB_HELP_AGENT_EMBED_HINT: ""
+    # The playground's base, which the web front's agent pages link to. Set it
+    # once the identity provider knows the Studio's two URLs above; unset, the
+    # web front shows no link to the playground.
+    # WEB_PLAYGROUND_URL: /playground
   # Where the image keeps the built front (WEB_APP_DIST_DIR of the app image).
   distDir: /app/apps/web/dist
   # Where it keeps the built Desk, served at /app (DESK_APP_DIST_DIR).
   deskDistDir: /app/apps/desk/dist
   # Where it keeps the built Evaluation app, served at /eval (EVAL_APP_DIST_DIR).
   evalDistDir: /app/apps/eval/dist
+  # Where it keeps the built Studio, served at /playground (STUDIO_APP_DIST_DIR).
+  studioDistDir: /app/apps/studio/dist
   # Tenant theme, mounted over dist/theme of the image, the web front's, the
-  # Desk's and the Evaluation app's: the accent color
+  # Desk's, the Evaluation app's and the Studio's: the accent color
   # (theme.css, `--primary`), the logo of the sidebar and onboarding, the
   # favicon. Disabled, the image's files apply (a dev default color, a
   # placeholder logo). Enabled, give all three.
