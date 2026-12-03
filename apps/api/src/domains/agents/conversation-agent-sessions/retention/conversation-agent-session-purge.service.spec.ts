@@ -1,10 +1,10 @@
-import { ConfigService } from "@nestjs/config"
 import {
   type AllRepositories,
   clearTestDatabase,
   setupE2eTestDatabase,
   teardownE2eTestDatabase,
 } from "@/common/test/test-database"
+import { AppConfig } from "@/config/app-config"
 import { agentFactory } from "@/domains/agents/agent.factory"
 import type { ConversationAgentSession } from "@/domains/agents/conversation-agent-sessions/conversation-agent-session.entity"
 import { agentSettingsFactory } from "@/domains/agents/settings/agent.settings.factory"
@@ -42,7 +42,7 @@ describe("ConversationAgentSessionPurgeService", () => {
     service = new ConversationAgentSessionPurgeService(
       setup.dataSource,
       fileStorageFake,
-      new PdfPagesService(new PdfConverterClient(new ConfigService())),
+      new PdfPagesService(new PdfConverterClient(AppConfig.fromEnvironment())),
       new ConversationFormsService(repositories.conversationFormRepository),
     )
   })

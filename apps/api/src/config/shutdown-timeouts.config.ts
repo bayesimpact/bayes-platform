@@ -1,5 +1,4 @@
-import type { ConfigService } from "@nestjs/config"
-import { readPositiveIntEnv } from "./positive-int-env"
+import type { AppConfig } from "@/config/app-config"
 
 // Below the termination grace of the Helm chart (30 s). Cloud Run gives 10 s:
 // set API_SHUTDOWN_TIMEOUT_MS lower there.
@@ -9,17 +8,11 @@ const DEFAULT_API_SHUTDOWN_TIMEOUT_MS = 25_000
 const DEFAULT_WORKER_SHUTDOWN_TIMEOUT_MS = 100_000
 
 /** How long the API waits for the requests in flight before it exits. */
-export function getApiShutdownTimeoutMs(configService: ConfigService): number {
-  return readPositiveIntEnv(configService, "API_SHUTDOWN_TIMEOUT_MS", {
-    defaultValue: DEFAULT_API_SHUTDOWN_TIMEOUT_MS,
-    unitWord: "milliseconds",
-  })
+export function getApiShutdownTimeoutMs(appConfig: AppConfig): number {
+  return appConfig.getPositiveInt("API_SHUTDOWN_TIMEOUT_MS", DEFAULT_API_SHUTDOWN_TIMEOUT_MS)
 }
 
 /** How long a workers process waits for the jobs in progress before it exits. */
-export function getWorkerShutdownTimeoutMs(configService: ConfigService): number {
-  return readPositiveIntEnv(configService, "WORKER_SHUTDOWN_TIMEOUT_MS", {
-    defaultValue: DEFAULT_WORKER_SHUTDOWN_TIMEOUT_MS,
-    unitWord: "milliseconds",
-  })
+export function getWorkerShutdownTimeoutMs(appConfig: AppConfig): number {
+  return appConfig.getPositiveInt("WORKER_SHUTDOWN_TIMEOUT_MS", DEFAULT_WORKER_SHUTDOWN_TIMEOUT_MS)
 }

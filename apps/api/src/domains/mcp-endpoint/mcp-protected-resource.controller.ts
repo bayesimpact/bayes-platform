@@ -1,10 +1,10 @@
 import { OAUTH_GRANTABLE_PERMISSIONS } from "@bayes-platform/api-contracts"
 import type { OAuthProtectedResourceMetadata } from "@modelcontextprotocol/server"
 import { Controller, Get, Header, Req } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import type { Request } from "express"
 import { PRIVATE_API_PATH } from "@/config/api-prefix"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { getMcpServerTitle } from "@/config/mcp-server-title"
 import { getMcpResourceUrl, getOAuthIssuer } from "@/config/public-urls"
 import { MCP_ENDPOINT_PATH, PROTECTED_RESOURCE_METADATA_PATH } from "./mcp-endpoint.urls"
@@ -16,17 +16,17 @@ import { MCP_ENDPOINT_PATH, PROTECTED_RESOURCE_METADATA_PATH } from "./mcp-endpo
  */
 @Controller()
 export class McpProtectedResourceController {
-  constructor(private readonly configService: ConfigService) {}
+  constructor(private readonly appConfig: AppConfig) {}
 
   @Get(`${PROTECTED_RESOURCE_METADATA_PATH}${PRIVATE_API_PATH}/${MCP_ENDPOINT_PATH}`)
   @Header("Access-Control-Allow-Origin", "*")
   getMetadata(@Req() request: Request): OAuthProtectedResourceMetadata {
     return {
-      resource: getMcpResourceUrl(this.configService, request),
-      authorization_servers: [getOAuthIssuer(this.configService, request)],
+      resource: getMcpResourceUrl(this.appConfig, request),
+      authorization_servers: [getOAuthIssuer(this.appConfig, request)],
       scopes_supported: [...OAUTH_GRANTABLE_PERMISSIONS],
       bearer_methods_supported: ["header"],
-      resource_name: getMcpServerTitle(this.configService),
+      resource_name: getMcpServerTitle(this.appConfig),
     }
   }
 }

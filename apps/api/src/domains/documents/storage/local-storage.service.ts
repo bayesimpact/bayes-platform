@@ -4,11 +4,11 @@ import * as path from "node:path"
 import type { Readable } from "node:stream"
 import { DOCUMENT_UPLOAD_MAX_BYTES } from "@bayes-platform/api-contracts"
 import { Injectable, Logger } from "@nestjs/common"
-import type { ConfigService } from "@nestjs/config"
 import { v4 as uuidv4 } from "uuid"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type { MulterFile } from "@/common/types"
 import { PRIVATE_API_PATH } from "@/config/api-prefix"
+import type { AppConfig } from "@/config/app-config"
 import type { IFileStorage } from "./file-storage.interface"
 
 /**
@@ -27,10 +27,10 @@ export class LocalStorageService implements IFileStorage {
     { storagePath: string; expiresAt: number; contentLength: number }
   >()
 
-  constructor(private readonly configService: ConfigService) {
-    const envBaseUrl =
-      this.configService.get<string>("LOCAL_STORAGE_SERVER_BASE_URL") || "http://localhost:3000"
-    this.baseUrl = this.configService.get<string>("SERVER_BASE_URL", envBaseUrl)
+  constructor(private readonly appConfig: AppConfig) {
+    this.baseUrl =
+      this.appConfig.getRawString("SERVER_BASE_URL") ??
+      this.appConfig.getString("LOCAL_STORAGE_SERVER_BASE_URL", "http://localhost:3000")
   }
 
   async generateSignedUploadUrl({

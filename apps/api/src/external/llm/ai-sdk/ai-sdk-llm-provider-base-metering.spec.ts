@@ -12,6 +12,7 @@ import type {
   LLMChatMessage,
   LLMConfig,
 } from "@/common/interfaces/llm-provider.interface"
+import { AppConfig } from "@/config/app-config"
 import {
   defineModelOptions,
   type ModelInfos,
@@ -35,7 +36,7 @@ class MeteringTestProvider extends AISDKLLMProviderBase<AgentProvider._Mock> {
   } as Record<AgentModelOf<AgentProvider._Mock>, ModelInfos>
 
   constructor(private readonly model: LanguageModelV3) {
-    super(meterAsLlmUsageMeter)
+    super(AppConfig.fromEnvironment(), meterAsLlmUsageMeter)
   }
 
   getAgentProvider(): AgentProvider._Mock {
@@ -372,7 +373,7 @@ describe("AISDKLLMProviderBase metering", () => {
         return generateModel()
       }
     }
-    const provider = new BareProvider()
+    const provider = new BareProvider(AppConfig.fromEnvironment())
     await provider.generateText({
       prompt: "Hi",
       config,

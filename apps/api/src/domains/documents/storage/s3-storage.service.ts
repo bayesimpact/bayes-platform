@@ -9,10 +9,10 @@ import {
 } from "@aws-sdk/client-s3"
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner"
 import { Injectable, InternalServerErrorException, Logger } from "@nestjs/common"
-import type { ConfigService } from "@nestjs/config"
 import { v4 as uuidv4 } from "uuid"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type { MulterFile } from "@/common/types"
+import type { AppConfig } from "@/config/app-config"
 import type { IFileStorage } from "./file-storage.interface"
 
 const SIGNED_READ_URL_LIFETIME_SECONDS = 15 * 60
@@ -24,15 +24,15 @@ export function isS3NotFound(error: unknown): boolean {
 
 /** Client settings from the S3_* variables, for `endpoint` (the default AWS endpoint when unset). */
 export function s3ClientConfig(
-  configService: ConfigService,
-  endpoint = configService.get<string>("S3_ENDPOINT") || undefined,
+  appConfig: AppConfig,
+  endpoint = appConfig.getString("S3_ENDPOINT"),
 ): S3ClientConfig {
-  const accessKeyId = configService.get<string>("S3_ACCESS_KEY_ID")
-  const secretAccessKey = configService.get<string>("S3_SECRET_ACCESS_KEY")
+  const accessKeyId = appConfig.getRawString("S3_ACCESS_KEY_ID")
+  const secretAccessKey = appConfig.getRawString("S3_SECRET_ACCESS_KEY")
   return {
     endpoint,
-    region: configService.get<string>("S3_REGION") || "us-east-1",
-    forcePathStyle: configService.get<string>("S3_FORCE_PATH_STYLE") === "true",
+    region: appConfig.getString("S3_REGION", "us-east-1"),
+    forcePathStyle: appConfig.getBoolean("S3_FORCE_PATH_STYLE", false),
     // Without credentials the SDK uses its default chain (environment, IAM role).
     ...(accessKeyId && secretAccessKey ? { credentials: { accessKeyId, secretAccessKey } } : {}),
     // The SDK adds CRC checksums by default. Several S3-compatible stores reject them,
@@ -55,15 +55,15 @@ export class S3StorageService implements IFileStorage {
   private readonly signingClient: S3Client
   private readonly bucketName: string
 
-  constructor(private readonly configService: ConfigService) {
-    this.bucketName = this.configService.get<string>("S3_BUCKET") as string
-    const endpoint = this.configService.get<string>("S3_ENDPOINT") || undefined
-    const publicEndpoint = this.configService.get<string>("S3_PUBLIC_ENDPOINT") || endpoint
-    this.client = new S3Client(s3ClientConfig(configService, endpoint))
+  constructor(private readonly appConfig: AppConfig) {
+    this.bucketName = this.appConfig.getRawString("S3_BUCKET") as string
+    const endpoint = this.appConfig.getString("S3_ENDPOINT")
+    const publicEndpoint = this.appConfig.getString("S3_PUBLIC_ENDPOINT") ?? endpoint
+    this.client = new S3Client(s3ClientConfig(appConfig, endpoint))
     this.signingClient =
       publicEndpoint === endpoint
         ? this.client
-        : new S3Client(s3ClientConfig(configService, publicEndpoint))
+        : new S3Client(s3ClientConfig(appConfig, publicEndpoint))
   }
 
   buildStorageRelativePath({

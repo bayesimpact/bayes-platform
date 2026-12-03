@@ -1,5 +1,5 @@
 import { lookup } from "node:dns/promises"
-import { ConfigService } from "@nestjs/config"
+import { AppConfig } from "@/config/app-config"
 import {
   assertAllowedOutboundUrl,
   DisallowedOutboundUrlError,
@@ -28,7 +28,7 @@ describe("assertAllowedOutboundUrl", () => {
 
   it("accepts an https URL whose host resolves to public addresses", async () => {
     await expect(
-      assertAllowedOutboundUrl(new ConfigService(), "https://mcp.example.com/mcp"),
+      assertAllowedOutboundUrl(AppConfig.fromEnvironment(), "https://mcp.example.com/mcp"),
     ).resolves.toBeUndefined()
     expect(lookupMock).toHaveBeenCalledWith("mcp.example.com", { all: true })
   })
@@ -40,9 +40,9 @@ describe("assertAllowedOutboundUrl", () => {
     "http://mcp.example.com/mcp",
     "not a url",
   ])("rejects %s by scheme without resolving DNS", async (candidate) => {
-    await expect(assertAllowedOutboundUrl(new ConfigService(), candidate)).rejects.toBeInstanceOf(
-      DisallowedOutboundUrlError,
-    )
+    await expect(
+      assertAllowedOutboundUrl(AppConfig.fromEnvironment(), candidate),
+    ).rejects.toBeInstanceOf(DisallowedOutboundUrlError)
     expect(lookupMock).not.toHaveBeenCalled()
   })
 
@@ -58,15 +58,15 @@ describe("assertAllowedOutboundUrl", () => {
     "https://[fd00::1]/",
     "https://[::ffff:127.0.0.1]/",
   ])("rejects the literal private host in %s without resolving DNS", async (candidate) => {
-    await expect(assertAllowedOutboundUrl(new ConfigService(), candidate)).rejects.toBeInstanceOf(
-      DisallowedOutboundUrlError,
-    )
+    await expect(
+      assertAllowedOutboundUrl(AppConfig.fromEnvironment(), candidate),
+    ).rejects.toBeInstanceOf(DisallowedOutboundUrlError)
     expect(lookupMock).not.toHaveBeenCalled()
   })
 
   it("accepts a literal public IP host", async () => {
     await expect(
-      assertAllowedOutboundUrl(new ConfigService(), "https://93.184.216.34/"),
+      assertAllowedOutboundUrl(AppConfig.fromEnvironment(), "https://93.184.216.34/"),
     ).resolves.toBeUndefined()
     expect(lookupMock).not.toHaveBeenCalled()
   })
@@ -74,28 +74,28 @@ describe("assertAllowedOutboundUrl", () => {
   it("rejects a hostname that resolves to a private address", async () => {
     lookupMock.mockResolvedValue([{ address: "10.0.0.5", family: 4 }])
     await expect(
-      assertAllowedOutboundUrl(new ConfigService(), "https://internal.example.com/"),
+      assertAllowedOutboundUrl(AppConfig.fromEnvironment(), "https://internal.example.com/"),
     ).rejects.toThrow(/private or local/)
   })
 
   it("rejects a hostname when any one of its addresses is private", async () => {
     lookupMock.mockResolvedValue([PUBLIC_V4, { address: "::ffff:169.254.169.254", family: 6 }])
     await expect(
-      assertAllowedOutboundUrl(new ConfigService(), "https://mixed.example.com/"),
+      assertAllowedOutboundUrl(AppConfig.fromEnvironment(), "https://mixed.example.com/"),
     ).rejects.toThrow(/private or local/)
   })
 
   it("rejects a hostname that does not resolve", async () => {
     lookupMock.mockRejectedValue(Object.assign(new Error("ENOTFOUND"), { code: "ENOTFOUND" }))
     await expect(
-      assertAllowedOutboundUrl(new ConfigService(), "https://missing.example.com/"),
+      assertAllowedOutboundUrl(AppConfig.fromEnvironment(), "https://missing.example.com/"),
     ).rejects.toThrow(/could not be resolved/)
   })
 
   it("rejects https://localhost without the insecure-local flag", async () => {
     lookupMock.mockResolvedValue([{ address: "127.0.0.1", family: 4 }])
     await expect(
-      assertAllowedOutboundUrl(new ConfigService(), "https://localhost:4000/"),
+      assertAllowedOutboundUrl(AppConfig.fromEnvironment(), "https://localhost:4000/"),
     ).rejects.toBeInstanceOf(DisallowedOutboundUrlError)
   })
 
@@ -110,29 +110,29 @@ describe("assertAllowedOutboundUrl", () => {
       "http://[::1]:4000/",
     ])("accepts %s", async (candidate) => {
       await expect(
-        assertAllowedOutboundUrl(new ConfigService(), candidate),
+        assertAllowedOutboundUrl(AppConfig.fromEnvironment(), candidate),
       ).resolves.toBeUndefined()
       expect(lookupMock).not.toHaveBeenCalled()
     })
 
     it("still rejects http for any other host", async () => {
       await expect(
-        assertAllowedOutboundUrl(new ConfigService(), "http://mcp.example.com/"),
+        assertAllowedOutboundUrl(AppConfig.fromEnvironment(), "http://mcp.example.com/"),
       ).rejects.toBeInstanceOf(DisallowedOutboundUrlError)
     })
 
     it("still rejects private addresses other than loopback", async () => {
       await expect(
-        assertAllowedOutboundUrl(new ConfigService(), "https://10.0.0.5/"),
+        assertAllowedOutboundUrl(AppConfig.fromEnvironment(), "https://10.0.0.5/"),
       ).rejects.toBeInstanceOf(DisallowedOutboundUrlError)
       await expect(
-        assertAllowedOutboundUrl(new ConfigService(), "http://169.254.169.254/"),
+        assertAllowedOutboundUrl(AppConfig.fromEnvironment(), "http://169.254.169.254/"),
       ).rejects.toBeInstanceOf(DisallowedOutboundUrlError)
     })
 
     it("still rejects non-http schemes on localhost", async () => {
       await expect(
-        assertAllowedOutboundUrl(new ConfigService(), "javascript://localhost/"),
+        assertAllowedOutboundUrl(AppConfig.fromEnvironment(), "javascript://localhost/"),
       ).rejects.toBeInstanceOf(DisallowedOutboundUrlError)
     })
   })
@@ -146,11 +146,13 @@ describe("isAllowedOutboundUrl", () => {
 
   it("returns true for an allowed URL and false for a disallowed one", async () => {
     expect(
-      await isAllowedOutboundUrl(new ConfigService(), "https://auth.example.com/authorize"),
+      await isAllowedOutboundUrl(AppConfig.fromEnvironment(), "https://auth.example.com/authorize"),
     ).toBe(true)
-    expect(await isAllowedOutboundUrl(new ConfigService(), "https://192.168.0.1/authorize")).toBe(
+    expect(
+      await isAllowedOutboundUrl(AppConfig.fromEnvironment(), "https://192.168.0.1/authorize"),
+    ).toBe(false)
+    expect(await isAllowedOutboundUrl(AppConfig.fromEnvironment(), "javascript:alert(1)//")).toBe(
       false,
     )
-    expect(await isAllowedOutboundUrl(new ConfigService(), "javascript:alert(1)//")).toBe(false)
   })
 })

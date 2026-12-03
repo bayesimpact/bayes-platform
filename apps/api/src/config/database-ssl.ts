@@ -1,4 +1,4 @@
-import type { ConfigService } from "@nestjs/config"
+import type { AppConfig } from "@/config/app-config"
 /**
  * TLS towards the database, for every Postgres client of the API: the TypeORM
  * data source and the raw `pg` clients (LISTEN/NOTIFY listeners). Managed
@@ -14,11 +14,11 @@ import type { ConfigService } from "@nestjs/config"
  */
 export type DatabaseSslOptions = { ssl?: { rejectUnauthorized: boolean; ca?: string } }
 
-export function databaseSslOptions(configService: ConfigService): DatabaseSslOptions {
-  const mode = configService.get<string>("DATABASE_SSL")?.trim().toLowerCase()
+export function databaseSslOptions(appConfig: AppConfig): DatabaseSslOptions {
+  const mode = appConfig.getString("DATABASE_SSL")?.toLowerCase()
   if (!mode || mode === "false" || mode === "disable") return {}
   if (mode === "verify-full") {
-    const ca = configService.get<string>("DATABASE_SSL_CA")
+    const ca = appConfig.getRawString("DATABASE_SSL_CA")
     if (!ca) throw new Error("DATABASE_SSL=verify-full requires DATABASE_SSL_CA (PEM certificate)")
     return { ssl: { rejectUnauthorized: true, ca } }
   }

@@ -1,12 +1,12 @@
 import type { EmbeddingModel } from "@bayes-platform/api-contracts"
 import { Injectable, Logger } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import { InjectDataSource } from "@nestjs/typeorm"
 import { trace } from "@opentelemetry/api"
 import { toSql } from "pgvector"
 import type { DataSource, SelectQueryBuilder } from "typeorm"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { DEFAULT_TOP_K } from "@/domains/agents/shared/agent-session-messages/streaming/tools/lookup-knowledge-base.tool"
 import type { RetrievedDocumentChunk } from "./document-chunk.types"
 import { type RetrievedChunkRow, toRetrievedChunks } from "./document-chunk-retrieval.content"
@@ -21,7 +21,7 @@ export class DocumentChunkRetrievalService {
   private readonly logger = new Logger(DocumentChunkRetrievalService.name)
 
   constructor(
-    private readonly configService: ConfigService,
+    private readonly appConfig: AppConfig,
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly projectEmbeddingModelsService: ProjectEmbeddingModelsService,
     private readonly embedderService: EmbedderService,
@@ -178,7 +178,7 @@ export class DocumentChunkRetrievalService {
     topK: number
     documentTagIds: string[]
   }): Promise<RetrievedDocumentChunk[]> {
-    const maxChunkCharacters = resolveMaxRetrievedChunkCharacters(this.configService)
+    const maxChunkCharacters = resolveMaxRetrievedChunkCharacters(this.appConfig)
     const dedupedChunks = this.buildDedupedChunksQuery({
       connectScope,
       modelName,

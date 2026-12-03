@@ -5,6 +5,7 @@ import {
   setupTransactionalTestDatabase,
   teardownTestDatabase,
 } from "@/common/test/test-transaction-manager"
+import { AppConfig } from "@/config/app-config"
 import type { Document } from "@/domains/documents/document.entity"
 import { createOrganizationWithDocument } from "@/domains/organizations/organization.factory"
 import { DocumentChunkRetrievalService } from "./document-chunk-retrieval.service"
@@ -81,6 +82,7 @@ describe("DocumentChunkRetrievalService query", () => {
   beforeAll(async () => {
     setup = await setupTransactionalTestDatabase()
     service = new DocumentChunkRetrievalService(
+      AppConfig.fromEnvironment(),
       setup.dataSource,
       { listCompletedModelNames: jest.fn().mockResolvedValue([MODEL_NAME]) } as never,
       { embedQuery: jest.fn().mockResolvedValue([1, 0]) } as never,

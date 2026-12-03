@@ -4,12 +4,12 @@ import {
   Injectable,
   UnauthorizedException,
 } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import type { Request } from "express"
 import type { EndpointRequest } from "@/common/context/request.interface"
 import { AUTH_ERRORS } from "@/common/errors/auth-errors"
 import { getAccessToken } from "@/common/utils/get-access-token"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { getAppsResourceUrl, getOAuthIssuer } from "@/config/public-urls"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AppsService } from "./apps.service"
@@ -17,7 +17,7 @@ import { AppsService } from "./apps.service"
 @Injectable()
 export class AppGuard implements CanActivate {
   constructor(
-    private readonly configService: ConfigService,
+    private readonly appConfig: AppConfig,
     private readonly appsService: AppsService,
   ) {}
 
@@ -31,8 +31,8 @@ export class AppGuard implements CanActivate {
 
     try {
       const principal = await this.appsService.resolveAppPrincipal(accessToken, {
-        issuer: getOAuthIssuer(this.configService, request),
-        appsResource: getAppsResourceUrl(this.configService, request),
+        issuer: getOAuthIssuer(this.appConfig, request),
+        appsResource: getAppsResourceUrl(this.appConfig, request),
       })
       request.user = principal.user
       request.appInstallationId = principal.installationId

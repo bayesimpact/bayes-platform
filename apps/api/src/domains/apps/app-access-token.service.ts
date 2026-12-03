@@ -1,7 +1,7 @@
 import { Injectable, UnauthorizedException } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import { AUTH_ERRORS } from "@/common/errors/auth-errors"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import {
   InvalidOAuthAccessTokenError,
   normalizePem,
@@ -16,8 +16,8 @@ import {
 export class AppAccessTokenService {
   private readonly publicKey: string
 
-  constructor(configService: ConfigService) {
-    this.publicKey = normalizePem(configService.getOrThrow<string>("OAUTH_SIGNING_PUBLIC_KEY"))
+  constructor(appConfig: AppConfig) {
+    this.publicKey = normalizePem(appConfig.getRequiredString("OAUTH_SIGNING_PUBLIC_KEY"))
   }
 
   verify(

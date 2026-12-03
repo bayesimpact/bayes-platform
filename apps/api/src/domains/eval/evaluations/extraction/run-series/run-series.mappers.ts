@@ -5,6 +5,7 @@ import type {
 } from "@bayes-platform/eval-contracts"
 import { InternalServerErrorException } from "@nestjs/common"
 import type { EndpointRequestWithEvaluationExtractionRunSeries } from "@/common/context/request.interface"
+import type { AppConfig } from "@/config/app-config"
 import type { EvaluationExtractionRunSeriesService } from "@/domains/evaluations/extraction/run-series/evaluation-extraction-run-series.service"
 import { runSeriesStatusOf } from "@/domains/evaluations/run-series/run-series-stability"
 import { toExtractionRunRecordDto } from "../runs/run.mappers"
@@ -84,6 +85,7 @@ export function toExtractionRunSeriesStabilityDto(
 
 /** What each run of a series gave for one row of its stability. */
 export function toExtractionRunSeriesRecordDto(
+  appConfig: AppConfig,
   key: string,
   recordAcrossRuns: ExtractionRecordAcrossRuns,
 ): ExtractionRunSeriesRecordOutputDto {
@@ -93,7 +95,7 @@ export function toExtractionRunSeriesRecordDto(
       runId: entry.runId,
       position: entry.position,
       status: entry.status,
-      record: entry.record ? toExtractionRunRecordDto(entry.record) : null,
+      record: entry.record ? toExtractionRunRecordDto(appConfig, entry.record) : null,
     })),
   }
 }

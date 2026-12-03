@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
 import { Readable } from "node:stream"
-import { ConfigService } from "@nestjs/config"
+import { AppConfig } from "@/config/app-config"
 import {
   LOCAL_UPLOAD_MAX_BYTES,
   LocalStorageService,
@@ -9,7 +9,7 @@ import {
 } from "./local-storage.service"
 
 describe("LocalStorageService signed upload size", () => {
-  const service = new LocalStorageService(new ConfigService())
+  const service = new LocalStorageService(AppConfig.fromEnvironment())
 
   it("rejects a body of another size and still accepts a retry with the signed size", async () => {
     const storagePath = `upload-cap/${randomUUID()}.pdf`
@@ -38,7 +38,7 @@ describe("LocalStorageService signed upload size", () => {
 })
 
 describe("LocalStorageService.readUploadBody", () => {
-  const service = new LocalStorageService(new ConfigService())
+  const service = new LocalStorageService(AppConfig.fromEnvironment())
   const megabyte = Buffer.alloc(1024 * 1024)
 
   const signUpload = async (contentLength: number) => {

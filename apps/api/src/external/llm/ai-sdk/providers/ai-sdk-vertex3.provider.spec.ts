@@ -5,10 +5,10 @@ import {
   type VertexLocation,
 } from "@bayes-platform/api-contracts"
 import { afterAll, beforeAll } from "@jest/globals"
-import { ConfigService } from "@nestjs/config"
 import { BatchSpanProcessor, ConsoleSpanExporter } from "@opentelemetry/sdk-trace-base"
 import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node"
 import type { LLMConfig, LLMServiceTier } from "@/common/interfaces/llm-provider.interface"
+import { AppConfig } from "@/config/app-config"
 import { getAgentModelKey } from "@/external/llm/agent-provider"
 import type { ModelInfos } from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
 import { VertexLocationNotAllowedError } from "@/external/llm/ai-sdk/providers/ai-sdk-gemini-provider-base"
@@ -33,7 +33,7 @@ const testModels = Object.values(AgentModel)
 // runs everywhere — unlike the live generation specs below, which need credentials.
 describe("AISDKVertex3Provider location routing", () => {
   const locationOf = (model: AgentModel) =>
-    new AISDKVertex3Provider(new ConfigService()).getModelMetadata({
+    new AISDKVertex3Provider(AppConfig.fromEnvironment()).getModelMetadata({
       model,
       modelOptions: { temperature: 0 },
       serviceTier: undefined,
@@ -69,7 +69,7 @@ describe("AISDKVertex3Provider location routing", () => {
         [AgentModel.Gemini38Flash]: {},
       }
     }
-    const provider = new ProviderServingOutsideEu(new ConfigService())
+    const provider = new ProviderServingOutsideEu(AppConfig.fromEnvironment())
     const config: LLMConfig = { model: AgentModel.Gemini36Flash, serviceTier: undefined }
 
     expect(provider.getModelMetadata(config).location).toBe("global")
@@ -119,7 +119,7 @@ describe("AISDKVertex3Provider zone of the workspace", () => {
   }
 
   const providerAllowing = (locations: VertexLocation[] | null) =>
-    new TestableProvider({ getVertexLocations: async () => locations })
+    new TestableProvider(AppConfig.fromEnvironment(), { getVertexLocations: async () => locations })
 
   const configPicking = (location?: VertexLocation): LLMConfig => ({
     model: AgentModel.Gemini38Flash,
@@ -186,7 +186,9 @@ describe("AISDKVertex3Provider temperature", () => {
     AgentModel.Gemini38Flash,
   ])("sends no temperature to %s, which Google deprecated it for", (model) => {
     expect(
-      new TestableProvider(new ConfigService()).specificProviderOptionsFor(buildConfig(model)),
+      new TestableProvider(AppConfig.fromEnvironment()).specificProviderOptionsFor(
+        buildConfig(model),
+      ),
     ).not.toHaveProperty("temperature")
   })
 
@@ -195,7 +197,9 @@ describe("AISDKVertex3Provider temperature", () => {
     AgentModel.Gemini35Flash,
   ])("sends the configured temperature to %s", (model) => {
     expect(
-      new TestableProvider(new ConfigService()).specificProviderOptionsFor(buildConfig(model)),
+      new TestableProvider(AppConfig.fromEnvironment()).specificProviderOptionsFor(
+        buildConfig(model),
+      ),
     ).toMatchObject({
       temperature: 0.4,
     })
@@ -228,7 +232,7 @@ describe("AISDKVertex3Provider stored model options", () => {
 
   it("sends the stored temperature and thinking level", () => {
     expect(
-      new TestableProvider(new ConfigService()).specificProviderOptionsFor(
+      new TestableProvider(AppConfig.fromEnvironment()).specificProviderOptionsFor(
         buildConfig({
           model: AgentModel.Gemini35Flash,
           modelOptions: { temperature: 0.3, ...storedThinkingLevel("low") },
@@ -244,7 +248,7 @@ describe("AISDKVertex3Provider stored model options", () => {
 
   it("drops a stored temperature the model no longer takes, and keeps the thinking level", () => {
     expect(
-      new TestableProvider(new ConfigService()).specificProviderOptionsFor(
+      new TestableProvider(AppConfig.fromEnvironment()).specificProviderOptionsFor(
         buildConfig({
           model: AgentModel.Gemini36Flash,
           modelOptions: { temperature: 0.3, ...storedThinkingLevel("high") },
@@ -259,7 +263,7 @@ describe("AISDKVertex3Provider stored model options", () => {
 
   it("falls back to the model's defaults when the stored thinking level is not one it accepts", () => {
     expect(
-      new TestableProvider(new ConfigService()).specificProviderOptionsFor(
+      new TestableProvider(AppConfig.fromEnvironment()).specificProviderOptionsFor(
         buildConfig({
           model: AgentModel.Gemini37Flash,
           modelOptions: storedThinkingLevel("minimal"),
@@ -274,7 +278,7 @@ describe("AISDKVertex3Provider stored model options", () => {
 
   it("applies the service tier over the stored options", () => {
     expect(
-      new TestableProvider(new ConfigService()).specificProviderOptionsFor(
+      new TestableProvider(AppConfig.fromEnvironment()).specificProviderOptionsFor(
         buildConfig({
           model: AgentModel.Gemini35FlashLite,
           modelOptions: storedThinkingLevel("low"),
@@ -302,7 +306,7 @@ describe("AISDKVertex3Provider stored model options", () => {
 
   it("ignores a service tier left in the stored options when the call has none", () => {
     expect(
-      new TestableProvider(new ConfigService()).specificProviderOptionsFor(
+      new TestableProvider(AppConfig.fromEnvironment()).specificProviderOptionsFor(
         buildConfig({ model: AgentModel.Gemini35FlashLite, modelOptions: storedPriorityTier }),
       ),
     ).toEqual({
@@ -314,7 +318,7 @@ describe("AISDKVertex3Provider stored model options", () => {
 
   it("sends the call's service tier over a different one left in the stored options", () => {
     expect(
-      new TestableProvider(new ConfigService()).specificProviderOptionsFor(
+      new TestableProvider(AppConfig.fromEnvironment()).specificProviderOptionsFor(
         buildConfig({
           model: AgentModel.Gemini35FlashLite,
           modelOptions: storedPriorityTier,
@@ -343,7 +347,7 @@ describe("AISDKVertex3Provider service tier", () => {
 
   it("serviceTier : priority - should set vertex.sharedRequestType = priority", () => {
     expect(
-      new TestableProvider(new ConfigService()).providerOptionsFor(buildConfig("priority")),
+      new TestableProvider(AppConfig.fromEnvironment()).providerOptionsFor(buildConfig("priority")),
     ).toEqual({
       vertex: {
         sharedRequestType: "priority",
@@ -354,7 +358,7 @@ describe("AISDKVertex3Provider service tier", () => {
 
   it("serviceTier : flex - should set vertex.sharedRequestType = flex", () => {
     expect(
-      new TestableProvider(new ConfigService()).providerOptionsFor(buildConfig("flex")),
+      new TestableProvider(AppConfig.fromEnvironment()).providerOptionsFor(buildConfig("flex")),
     ).toEqual({
       vertex: {
         sharedRequestType: "flex",
@@ -365,7 +369,7 @@ describe("AISDKVertex3Provider service tier", () => {
 
   it("serviceTier : undefined - should NOT set vertex.sharedRequestType", () => {
     expect(
-      new TestableProvider(new ConfigService()).providerOptionsFor(buildConfig(undefined)),
+      new TestableProvider(AppConfig.fromEnvironment()).providerOptionsFor(buildConfig(undefined)),
     ).toEqual({
       vertex: {
         thinkingConfig: {
@@ -407,9 +411,9 @@ describe("AISDKVertex3Provider thinking level", () => {
     [AgentModel.Gemini37Flash, "medium"],
     [AgentModel.Gemini38Flash, "medium"],
   ])("runs %s on its official default level when the agent stores none", (model, level) => {
-    expect(new TestableProvider(new ConfigService()).thinkingLevelFor(buildConfig(model))).toBe(
-      level,
-    )
+    expect(
+      new TestableProvider(AppConfig.fromEnvironment()).thinkingLevelFor(buildConfig(model)),
+    ).toBe(level)
   })
 
   it.each([
@@ -419,7 +423,7 @@ describe("AISDKVertex3Provider thinking level", () => {
     "high",
   ])("runs the stored %s level on a model that accepts it", (level) => {
     expect(
-      new TestableProvider(new ConfigService()).thinkingLevelFor(
+      new TestableProvider(AppConfig.fromEnvironment()).thinkingLevelFor(
         buildConfig(AgentModel.Gemini35Flash, level),
       ),
     ).toBe(level)
@@ -427,14 +431,14 @@ describe("AISDKVertex3Provider thinking level", () => {
 
   it("runs the model's default level when the stored one is not accepted (minimal, 3.7 and up)", () => {
     expect(
-      new TestableProvider(new ConfigService()).thinkingLevelFor(
+      new TestableProvider(AppConfig.fromEnvironment()).thinkingLevelFor(
         buildConfig(AgentModel.Gemini37Flash, "minimal"),
       ),
     ).toBe("medium")
   })
 
   it("tags the call with the level it runs on", () => {
-    const modelMetadata = new AISDKVertex3Provider(new ConfigService()).getModelMetadata(
+    const modelMetadata = new AISDKVertex3Provider(AppConfig.fromEnvironment()).getModelMetadata(
       buildConfig(AgentModel.Gemini35Flash, "low"),
     )
     expect(modelMetadata.thinkingLevel).toBe("LOW")
@@ -442,7 +446,7 @@ describe("AISDKVertex3Provider thinking level", () => {
 
   it("throws on a model the provider does not serve", () => {
     expect(() =>
-      new TestableProvider(new ConfigService()).thinkingLevelFor(
+      new TestableProvider(AppConfig.fromEnvironment()).thinkingLevelFor(
         buildConfig(AgentModel._Mock, "minimal"),
       ),
     ).toThrow()
@@ -459,7 +463,7 @@ if (process.env.IS_TEST === "true" && process.env.VERTEX3_TEST === "true") {
     beforeAll(async () => {
       const conf = process.env.GOOGLE_APPLICATION_CREDENTIALS
       if (!conf) return
-      provider = new AISDKVertex3Provider(new ConfigService())
+      provider = new AISDKVertex3Provider(AppConfig.fromEnvironment())
       traceProvider.register()
     })
     afterAll(async () => {
@@ -545,12 +549,14 @@ describe("AISDKVertex3Provider internal calls", () => {
 
   it("runs an internal call on the model's default temperature, not on 0", () => {
     expect(
-      new TestableProvider(new ConfigService()).getInternalCallModelOptions(
+      new TestableProvider(AppConfig.fromEnvironment()).getInternalCallModelOptions(
         AgentModel.Gemini35Flash,
       ),
     ).toEqual({})
     expect(
-      new TestableProvider(new ConfigService()).internalCallOptionsFor(AgentModel.Gemini35Flash),
+      new TestableProvider(AppConfig.fromEnvironment()).internalCallOptionsFor(
+        AgentModel.Gemini35Flash,
+      ),
     ).toEqual({
       temperature: 1,
       providerOptions: {

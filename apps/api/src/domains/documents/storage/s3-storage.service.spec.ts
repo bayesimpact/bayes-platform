@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto"
 import { CreateBucketCommand, S3Client } from "@aws-sdk/client-s3"
-import type { ConfigService } from "@nestjs/config"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type { MulterFile } from "@/common/types"
+import { AppConfig } from "@/config/app-config"
 import { S3StorageService } from "./s3-storage.service"
 
 // Runs against a real S3-compatible store: SeaweedFS from infra/database (profile `storage`)
@@ -22,7 +22,7 @@ describeWithS3("S3StorageService (integration)", () => {
     S3_SECRET_ACCESS_KEY: secretAccessKey,
     S3_FORCE_PATH_STYLE: "true",
   }
-  const configService = { get: (key: string) => settings[key] } as unknown as ConfigService
+  const appConfig = AppConfig.fromValues(settings)
   const connectScope = { organizationId: "org1", projectId: "proj1" } as RequiredConnectScope
   let service: S3StorageService
 
@@ -34,7 +34,7 @@ describeWithS3("S3StorageService (integration)", () => {
       credentials: { accessKeyId, secretAccessKey },
     })
     await admin.send(new CreateBucketCommand({ Bucket: bucket }))
-    service = new S3StorageService(configService)
+    service = new S3StorageService(appConfig)
   })
 
   it("saves, reads, streams and deletes a file", async () => {
@@ -101,11 +101,9 @@ describe("S3StorageService on a store that answers 404 to a delete of a missing 
     name: "NoSuchKey",
     $metadata: { httpStatusCode: 404 },
   })
-  const configService = {
-    get: (key: string) => (key === "S3_BUCKET" ? "documents" : undefined),
-  } as unknown as ConfigService
+  const appConfig = AppConfig.fromValues({ S3_BUCKET: "documents" })
   const serviceWithSend = (send: jest.Mock) => {
-    const service = new S3StorageService(configService)
+    const service = new S3StorageService(appConfig)
     ;(service as unknown as { client: { send: jest.Mock } }).client.send = send
     return service
   }

@@ -1,7 +1,7 @@
 import { AgentProvider } from "@bayes-platform/api-contracts"
 import { Module, type Type } from "@nestjs/common"
-import { ConfigModule } from "@nestjs/config"
 import type { LLMProvider } from "@/common/interfaces/llm-provider.interface"
+import { AppConfigModule } from "@/config/app-config.module"
 import { AISDKAnthropicProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-anthropic.provider"
 import { AISDKGemmaProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-gemma.provider"
 import { AISDKMedGemmaProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-med-gemma.provider"
@@ -39,7 +39,7 @@ const providerClasses = agentProviders.map(
   // Provides the token meter so each provider can inject it (optional at
   // injection: a provider built without a module, e.g. the test providers,
   // simply does not meter).
-  imports: [ConfigModule, LlmUsageMeteringModule],
+  imports: [AppConfigModule, LlmUsageMeteringModule],
   providers: [
     ...providerClasses,
     {

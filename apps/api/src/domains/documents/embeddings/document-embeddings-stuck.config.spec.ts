@@ -1,4 +1,4 @@
-import { ConfigService } from "@nestjs/config"
+import { AppConfig } from "@/config/app-config"
 import {
   getDocumentEmbeddingStuckSweepIntervalSeconds,
   getDocumentEmbeddingStuckThresholdSeconds,
@@ -30,39 +30,39 @@ describe("document-embeddings-stuck.config", () => {
 
   it("returns threshold seconds when set", () => {
     process.env[thresholdKey] = "86400"
-    expect(getDocumentEmbeddingStuckThresholdSeconds(new ConfigService())).toBe(86400)
+    expect(getDocumentEmbeddingStuckThresholdSeconds(AppConfig.fromEnvironment())).toBe(86400)
   })
 
   it("throws when threshold env is missing", () => {
     delete process.env[thresholdKey]
-    expect(() => getDocumentEmbeddingStuckThresholdSeconds(new ConfigService())).toThrow(
+    expect(() => getDocumentEmbeddingStuckThresholdSeconds(AppConfig.fromEnvironment())).toThrow(
       /DOCUMENT_EMBEDDING_STUCK_THRESHOLD_SECONDS must be set/,
     )
   })
 
   it("throws when threshold env is not a positive integer", () => {
     process.env[thresholdKey] = "0"
-    expect(() => getDocumentEmbeddingStuckThresholdSeconds(new ConfigService())).toThrow(
+    expect(() => getDocumentEmbeddingStuckThresholdSeconds(AppConfig.fromEnvironment())).toThrow(
       /DOCUMENT_EMBEDDING_STUCK_THRESHOLD_SECONDS must be a positive integer/,
     )
   })
 
   it("throws when threshold env has a trailing unit", () => {
     process.env[thresholdKey] = "3600s"
-    expect(() => getDocumentEmbeddingStuckThresholdSeconds(new ConfigService())).toThrow(
-      /DOCUMENT_EMBEDDING_STUCK_THRESHOLD_SECONDS must be a positive integer \(seconds\)/,
+    expect(() => getDocumentEmbeddingStuckThresholdSeconds(AppConfig.fromEnvironment())).toThrow(
+      /DOCUMENT_EMBEDDING_STUCK_THRESHOLD_SECONDS must be a positive integer\./,
     )
   })
 
   it("returns sweep interval seconds when set", () => {
     process.env[intervalKey] = "900"
-    expect(getDocumentEmbeddingStuckSweepIntervalSeconds(new ConfigService())).toBe(900)
+    expect(getDocumentEmbeddingStuckSweepIntervalSeconds(AppConfig.fromEnvironment())).toBe(900)
   })
 
   it("throws when sweep interval env is missing", () => {
     delete process.env[intervalKey]
-    expect(() => getDocumentEmbeddingStuckSweepIntervalSeconds(new ConfigService())).toThrow(
-      /DOCUMENT_EMBEDDING_STUCK_SWEEP_INTERVAL_SECONDS must be set/,
-    )
+    expect(() =>
+      getDocumentEmbeddingStuckSweepIntervalSeconds(AppConfig.fromEnvironment()),
+    ).toThrow(/DOCUMENT_EMBEDDING_STUCK_SWEEP_INTERVAL_SECONDS must be set/)
   })
 })

@@ -1,5 +1,5 @@
 import { AgentModel, AgentModelToAgentProvider, AgentProvider } from "@bayes-platform/api-contracts"
-import { ConfigService } from "@nestjs/config"
+import { AppConfig } from "@/config/app-config"
 import { AGENT_DEFAULT_MODELS } from "@/domains/agents/settings/agent-models.service"
 import type { AISDKLLMProviderBase } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
 import { AISDKAnthropicProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-anthropic.provider"
@@ -14,16 +14,16 @@ import { AISDKVertex3Provider } from "@/external/llm/ai-sdk/providers/ai-sdk-ver
 import { AISDKVertex4Provider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex4.provider"
 
 const providers: { [Provider in AgentProvider]: AISDKLLMProviderBase<Provider> } = {
-  [AgentProvider.Gemma]: new AISDKGemmaProvider(new ConfigService()),
-  [AgentProvider.MedGemma]: new AISDKMedGemmaProvider(new ConfigService()),
-  [AgentProvider.Mistral]: new AISDKMistralProvider(new ConfigService()),
-  [AgentProvider.Qwen]: new AISDKQwenProvider(new ConfigService()),
-  [AgentProvider.Anthropic]: new AISDKAnthropicProvider(new ConfigService()),
-  [AgentProvider.OpenAI]: new AISDKOpenAIProvider(new ConfigService()),
-  [AgentProvider.Vertex]: new AISDKVertexProvider(new ConfigService()),
-  [AgentProvider.Vertex3]: new AISDKVertex3Provider(new ConfigService()),
-  [AgentProvider.Vertex4]: new AISDKVertex4Provider(new ConfigService()),
-  [AgentProvider._Mock]: new AISDKMockProvider(new ConfigService()),
+  [AgentProvider.Gemma]: new AISDKGemmaProvider(AppConfig.fromEnvironment()),
+  [AgentProvider.MedGemma]: new AISDKMedGemmaProvider(AppConfig.fromEnvironment()),
+  [AgentProvider.Mistral]: new AISDKMistralProvider(AppConfig.fromEnvironment()),
+  [AgentProvider.Qwen]: new AISDKQwenProvider(AppConfig.fromEnvironment()),
+  [AgentProvider.Anthropic]: new AISDKAnthropicProvider(AppConfig.fromEnvironment()),
+  [AgentProvider.OpenAI]: new AISDKOpenAIProvider(AppConfig.fromEnvironment()),
+  [AgentProvider.Vertex]: new AISDKVertexProvider(AppConfig.fromEnvironment()),
+  [AgentProvider.Vertex3]: new AISDKVertex3Provider(AppConfig.fromEnvironment()),
+  [AgentProvider.Vertex4]: new AISDKVertex4Provider(AppConfig.fromEnvironment()),
+  [AgentProvider._Mock]: new AISDKMockProvider(AppConfig.fromEnvironment()),
 }
 
 const ALL_THINKING_LEVELS = ["minimal", "low", "medium", "high"]

@@ -1,5 +1,5 @@
 // Set before the module graph loads: initiateOauth reads it through
-// ConfigService.getOrThrow before any provider request.
+// AppConfig.getOrThrow before any provider request.
 process.env.MCP_OAUTH_REDIRECT_URL = "https://app.test/oauth/mcp/callback"
 
 import { randomUUID } from "node:crypto"

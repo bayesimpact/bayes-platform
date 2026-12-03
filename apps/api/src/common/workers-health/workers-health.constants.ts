@@ -1,9 +1,10 @@
+import { AppConfig } from "@/config/app-config"
 import { KNOWN_WORKER_QUEUE_NAMES } from "@/worker-pools"
 
 const WORKERS_HEALTH_QUEUE_NAME_ENV = "WORKERS_HEALTH_QUEUE_NAME"
 
 function resolveWorkersHealthQueueName(): string {
-  const queueName = process.env[WORKERS_HEALTH_QUEUE_NAME_ENV]
+  const queueName = AppConfig.fromEnvironment().getString(WORKERS_HEALTH_QUEUE_NAME_ENV)
   if (!queueName) {
     throw new Error(
       `${WORKERS_HEALTH_QUEUE_NAME_ENV} must be set to one of the queues this instance consumes. ` +

@@ -60,7 +60,25 @@
   "overrides": [
     {
       "includes": ["apps/api/src/**"],
-      "linter": { "rules": { "style": { "noProcessEnv": "error" } } }
+      "linter": {
+        "rules": {
+          "style": {
+            "noProcessEnv": "error",
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@nestjs/config": "Read the configuration through AppConfig (src/config/app-config.ts)."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/api/src/config/app-config.ts", "apps/api/src/config/app-config.module.ts"],
+      "linter": { "rules": { "style": { "noRestrictedImports": "off" } } }
     },
     {
       "includes": [
@@ -71,24 +89,10 @@
         "apps/api/src/migrations/**",
         "apps/api/src/scripts/**",
         "apps/api/src/config/typeorm.test.ts",
-        "apps/api/src/main.ts",
-        "apps/api/src/workers-main.ts",
-        "apps/api/src/worker-pools.ts",
         "apps/api/src/external/llm/open-telemetry-init.ts",
-        "apps/api/src/common/logger/structured-logger.ts",
-        "apps/api/src/domains/documents/documents.module.ts",
-        "apps/api/src/domains/agents/session-categories/agent-default-session-category-names.ts",
-        "apps/api/src/common/workers-health/workers-health.constants.ts",
-        "apps/api/src/domains/agents/conversation-agent-sessions/retention/conversation-retention.constants.ts",
-        "apps/api/src/domains/agents/csv-extraction-runs/agent-csv-extraction-run.constants.ts",
-        "apps/api/src/domains/agents/extraction-agent-sessions/extraction-agent-session.constants.ts",
-        "apps/api/src/domains/documents/embeddings/document-embeddings-stuck.constants.ts",
-        "apps/api/src/domains/documents/embeddings/document-embeddings.constants.ts",
-        "apps/api/src/domains/documents/embeddings/project-embedding-models/project-embedding-reembed.constants.ts",
-        "apps/api/src/domains/documents/pdf-exports/pdf-exports.constants.ts",
-        "apps/api/src/domains/evaluations/conversation/runs/evaluation-conversation-run.constants.ts",
-        "apps/api/src/domains/evaluations/extraction/runs/evaluation-extraction-run.constants.ts",
-        "apps/api/src/domains/maintenance-jobs/maintenance-jobs.constants.ts"
+        "apps/api/src/domains/public-chat/guards/embed-token.guard.ts",
+        "apps/api/src/domains/public-chat/widget-app/widget-app-urls.ts",
+        "apps/api/src/domains/public-chat/widget-app/widget-app.middleware.ts"
       ],
       "linter": { "rules": { "style": { "noProcessEnv": "off" } } }
     }

@@ -1,5 +1,5 @@
-import type { ConfigService } from "@nestjs/config"
 import type { ConnectionOptions } from "bullmq"
+import type { AppConfig } from "@/config/app-config"
 
 /**
  * Redis connection of the BullMQ queues, from BULLMQ_REDIS_URL.
@@ -11,10 +11,10 @@ import type { ConnectionOptions } from "bullmq"
  *   Managed instances (Memorystore with in-transit encryption) sign with a
  *   per-instance CA, which needs the latter. Without TLS the CA is ignored.
  */
-export function getBullMqConnection(configService: ConfigService): ConnectionOptions {
-  const redisUrl = configService.get<string>("BULLMQ_REDIS_URL") ?? "redis://localhost:6379"
+export function getBullMqConnection(appConfig: AppConfig): ConnectionOptions {
+  const redisUrl = appConfig.getString("BULLMQ_REDIS_URL", "redis://localhost:6379")
   const parsedRedisUrl = new URL(redisUrl)
-  const ca = configService.get<string>("BULLMQ_REDIS_TLS_CA")?.trim()
+  const ca = appConfig.getString("BULLMQ_REDIS_TLS_CA")
 
   return {
     host: parsedRedisUrl.hostname,

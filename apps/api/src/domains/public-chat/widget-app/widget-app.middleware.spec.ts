@@ -9,6 +9,7 @@ import request from "supertest"
 import { registerWebApp } from "@/common/web-app/web-app.middleware"
 import { getWebAppSettings } from "@/common/web-app/web-app-config"
 import { configureGlobalPrefix } from "@/config/api-prefix"
+import { AppConfig } from "@/config/app-config"
 import {
   decideEmbedPage,
   type EmbedPageConfig,
@@ -242,7 +243,13 @@ describe("registerAgentWidgetApp", () => {
       }),
       async (embedToken) => configs.get(embedToken) ?? null,
     )
-    registerWebApp(app, getWebAppSettings({ WEB_APP_DIST_DIR: buildStudioDist() }), null, null)
+    registerWebApp(
+      app,
+      AppConfig.fromEnvironment(),
+      getWebAppSettings(AppConfig.fromValues({ WEB_APP_DIST_DIR: buildStudioDist() })),
+      null,
+      null,
+    )
     await app.init()
   })
 

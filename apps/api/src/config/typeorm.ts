@@ -1,15 +1,15 @@
-import { ConfigService, registerAs } from "@nestjs/config"
 import type { TypeOrmModuleOptions } from "@nestjs/typeorm"
 import { config as dotenvConfig } from "dotenv"
 import { DataSource, type DataSourceOptions } from "typeorm"
+import { AppConfig } from "./app-config"
 import { databaseSslOptions } from "./database-ssl"
 
 dotenvConfig({ path: ".env" })
 
-// The TypeORM CLI loads this file outside Nest: this ConfigService reads the environment.
-const configService = new ConfigService()
-const databaseHost = configService.get<string>("DATABASE_HOST")
-const databasePort = configService.get<string>("DATABASE_PORT")
+// The TypeORM CLI loads this file outside Nest: this AppConfig reads the environment.
+const appConfig = AppConfig.fromEnvironment()
+const databaseHost = appConfig.getRawString("DATABASE_HOST")
+const databasePort = appConfig.getRawString("DATABASE_PORT")
 
 let extra = {}
 if (databaseHost?.startsWith("/cloudsql")) {
@@ -18,7 +18,7 @@ if (databaseHost?.startsWith("/cloudsql")) {
   }
 }
 
-const databaseUrl = configService.get<string>("DATABASE_URL")
+const databaseUrl = appConfig.getRawString("DATABASE_URL")
 
 export const config: () => TypeOrmModuleOptions = () => ({
   type: "postgres",
@@ -27,16 +27,16 @@ export const config: () => TypeOrmModuleOptions = () => ({
     : {
         host: databaseHost,
         port: databasePort ? Number(databasePort) : undefined,
-        username: configService.get<string>("DATABASE_USERNAME"),
-        password: configService.get<string>("DATABASE_PASSWORD"),
-        database: configService.get<string>("DATABASE_NAME"),
+        username: appConfig.getRawString("DATABASE_USERNAME"),
+        password: appConfig.getRawString("DATABASE_PASSWORD"),
+        database: appConfig.getRawString("DATABASE_NAME"),
       }),
-  ...databaseSslOptions(configService),
+  ...databaseSslOptions(appConfig),
   entities: [`${__dirname}/../**/*.entity.{js,ts}`],
   migrations: [`${__dirname}/../**/migrations/*.{js,ts}`],
   autoLoadEntities: true,
   synchronize: false,
-  logging: configService.get<string>("DATABASE_LOGGING") === "true",
+  logging: appConfig.getBoolean("DATABASE_LOGGING", false),
   extra,
 })
 
@@ -53,5 +53,3 @@ export const connectionSource = new DataSource({
   entities: [`${__dirname}/../**/*.entity.{js,ts}`],
   migrations: [`${__dirname}/../**/migrations/*.{js,ts}`],
 } as DataSourceOptions)
-
-export default registerAs("typeorm", () => config)

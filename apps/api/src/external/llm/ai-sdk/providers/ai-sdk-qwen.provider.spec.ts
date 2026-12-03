@@ -1,8 +1,8 @@
 import { AgentModel, AgentModelToAgentProvider, AgentProvider } from "@bayes-platform/api-contracts"
 import { afterAll, beforeAll } from "@jest/globals"
-import { ConfigService } from "@nestjs/config"
 import { BatchSpanProcessor, ConsoleSpanExporter } from "@opentelemetry/sdk-trace-base"
 import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node"
+import { AppConfig } from "@/config/app-config"
 import { getAgentModelKey } from "@/external/llm/agent-provider"
 import { AISDKQwenProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-qwen.provider"
 import { ProviderSpecs } from "@/external/llm/ai-sdk/providers/provider-specs"
@@ -26,7 +26,7 @@ if (process.env.IS_TEST === "true" && process.env.QWEN_TEST === "true") {
     beforeAll(async () => {
       const conf = process.env.GOOGLE_APPLICATION_CREDENTIALS
       if (!conf) return
-      provider = new AISDKQwenProvider(new ConfigService())
+      provider = new AISDKQwenProvider(AppConfig.fromEnvironment())
       traceProvider.register()
     })
     afterAll(async () => {

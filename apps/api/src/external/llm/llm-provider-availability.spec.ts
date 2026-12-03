@@ -4,6 +4,7 @@ import { v4 } from "uuid"
 import type { LLMCallContext } from "@/common/interfaces/llm-provider.interface"
 import { LLM_PROVIDERS, LlmModule, type LlmProviders } from "@/external/llm/llm.module"
 import { telemetryAdditionalMetadata } from "@/external/llm/telemetry/telemetry-additional-metadata"
+import { LlmUsageRepository } from "@/external/llm/usage/llm-usage.repository"
 
 /**
  * LOCAL ONLY: checks that every model of every provider answers with the
@@ -84,7 +85,11 @@ describeAvailability("LLM provider availability (LOCAL)", () => {
   const results: AvailabilityResult[] = []
 
   beforeAll(async () => {
-    const module = await Test.createTestingModule({ imports: [LlmModule] }).compile()
+    // No database here: the usage ledger is replaced, so the test calls are not metered.
+    const module = await Test.createTestingModule({ imports: [LlmModule] })
+      .overrideProvider(LlmUsageRepository)
+      .useValue({ insert: jest.fn().mockResolvedValue(undefined) })
+      .compile()
     providers = module.get<LlmProviders>(LLM_PROVIDERS)
   })
 

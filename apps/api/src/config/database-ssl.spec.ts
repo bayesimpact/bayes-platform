@@ -1,8 +1,8 @@
-import { configServiceWith } from "@/common/test/config-service-with"
+import { AppConfig } from "@/config/app-config"
 import { databaseSslOptions as databaseSslOptionsFrom } from "./database-ssl"
 
 const databaseSslOptions = (env: Record<string, string | undefined>) =>
-  databaseSslOptionsFrom(configServiceWith(env))
+  databaseSslOptionsFrom(AppConfig.fromValues(env))
 
 describe("databaseSslOptions", () => {
   it("returns no ssl option when DATABASE_SSL is unset or disabled", () => {

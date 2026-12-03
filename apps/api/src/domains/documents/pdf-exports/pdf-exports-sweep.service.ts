@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from "@nestjs/common"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
+import { AppConfig } from "@/config/app-config"
 import { getPdfExportTmpPrefix, getPdfExportTtlMinutes } from "./pdf-exports.config"
 import {
   PDF_EXPORTS_BUCKET,
@@ -34,7 +34,7 @@ export class PdfExportsSweepService {
   private readonly logger = new Logger(PdfExportsSweepService.name)
 
   constructor(
-    private readonly configService: ConfigService,
+    private readonly appConfig: AppConfig,
     @Inject(PDF_EXPORTS_BUCKET) private readonly bucket: PdfExportsBucket | null,
   ) {}
 
@@ -44,11 +44,11 @@ export class PdfExportsSweepService {
       return { scanned: 0, deleted: 0, failed: 0, skipped: true }
     }
 
-    const prefix = getPdfExportTmpPrefix(this.configService)
+    const prefix = getPdfExportTmpPrefix(this.appConfig)
     const graceMilliseconds = PDF_EXPORTS_DELETE_GRACE_SECONDS * 1000
     // Delete once the expiry plus the grace period is in the past.
     const expiryCutoff = new Date(now.getTime() - graceMilliseconds)
-    const legacyTtlMilliseconds = getPdfExportTtlMinutes(this.configService) * 60 * 1000
+    const legacyTtlMilliseconds = getPdfExportTtlMinutes(this.appConfig) * 60 * 1000
     const legacyCreationCutoff = new Date(expiryCutoff.getTime() - legacyTtlMilliseconds)
 
     let scanned = 0

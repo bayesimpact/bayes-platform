@@ -1,7 +1,5 @@
 import type { AgentProvider } from "@bayes-platform/api-contracts"
 import { Inject, Logger, Optional } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import { trace } from "@opentelemetry/api"
 import { generateText, jsonSchema, type LanguageModelUsage, Output, ToolLoopAgent } from "ai"
 import type {
@@ -14,6 +12,8 @@ import type {
   TelemetryMetadata,
 } from "@/common/interfaces/llm-provider.interface"
 import { removeNullish } from "@/common/utils/remove-nullish"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { CallOrigin } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
 import { AISDKLLMErrorsMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-errors-mgmt"
 import type { AISDKLLMFetchMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-fetch-mgmt"
@@ -51,10 +51,10 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
   private readonly llmUsageMeter?: LlmUsageMeter
 
   constructor(
-    configService: ConfigService,
+    appConfig: AppConfig,
     @Optional() @Inject(LlmUsageMeter) llmUsageMeter?: LlmUsageMeter,
   ) {
-    super(configService)
+    super(appConfig)
     this.llmUsageMeter = llmUsageMeter
   }
 

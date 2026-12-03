@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto"
 import type { DynamicModule, Provider, Type } from "@nestjs/common"
-import { ConfigModule } from "@nestjs/config"
 import { Test, type TestingModule, type TestingModuleBuilder } from "@nestjs/testing"
 import { getDataSourceToken, getRepositoryToken, TypeOrmModule } from "@nestjs/typeorm"
 import type { DataSource, EntityManager, ObjectLiteral, QueryRunner, Repository } from "typeorm"
+import { AppConfigModule } from "@/config/app-config.module"
 import { ALL_ENTITIES } from "../all-entities"
 import { TransactionModule } from "../transaction/transaction.module"
 import { type AllRepositories, buildAllRepositories } from "./test-all-repositories"
@@ -67,9 +67,7 @@ export async function setupE2eTestDatabase(
 
   let moduleBuilder = Test.createTestingModule({
     imports: [
-      ConfigModule.forRoot({
-        isGlobal: true,
-      }),
+      AppConfigModule.forRoot(),
       TypeOrmModule.forRoot({
         type: "postgres",
         url: testDatabaseUrl,

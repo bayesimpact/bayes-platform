@@ -1,3 +1,5 @@
+import { AppConfig } from "@/config/app-config"
+
 const PDF_EXPORTS_SWEEP_QUEUE_NAME_ENV = "PDF_EXPORTS_SWEEP_QUEUE_NAME"
 
 /**
@@ -6,7 +8,7 @@ const PDF_EXPORTS_SWEEP_QUEUE_NAME_ENV = "PDF_EXPORTS_SWEEP_QUEUE_NAME"
  * registers can never drift apart silently.
  */
 export function resolvePdfExportsSweepQueueName(): string {
-  const queueName = process.env[PDF_EXPORTS_SWEEP_QUEUE_NAME_ENV]
+  const queueName = AppConfig.fromEnvironment().getString(PDF_EXPORTS_SWEEP_QUEUE_NAME_ENV)
   if (!queueName) {
     throw new Error(
       `${PDF_EXPORTS_SWEEP_QUEUE_NAME_ENV} must be set (for example "pdf-exports-sweep") on every worker process.`,

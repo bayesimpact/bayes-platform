@@ -1,7 +1,7 @@
 import { AgentModel, AgentProvider } from "@bayes-platform/api-contracts"
-import { ConfigService } from "@nestjs/config"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type { LLMProvider } from "@/common/interfaces/llm-provider.interface"
+import { AppConfig } from "@/config/app-config"
 import { EvaluationConversationRunGraderLlmService } from "./evaluation-conversation-run-grader-llm.service"
 
 const connectScope: RequiredConnectScope = {
@@ -26,7 +26,7 @@ describe("EvaluationConversationRunGraderLLMService", () => {
     mockProvider = fakeProvider({ temperature: 0 })
     vertexProvider = fakeProvider({ temperature: 0 })
     vertex3Provider = fakeProvider({})
-    grader = new EvaluationConversationRunGraderLlmService(new ConfigService(), {
+    grader = new EvaluationConversationRunGraderLlmService(AppConfig.fromEnvironment(), {
       [AgentProvider._Mock]: mockProvider as unknown as LLMProvider,
       [AgentProvider.Vertex]: vertexProvider as unknown as LLMProvider,
       [AgentProvider.Vertex3]: vertex3Provider as unknown as LLMProvider,

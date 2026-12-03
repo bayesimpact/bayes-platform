@@ -1,7 +1,5 @@
 import { URL } from "node:url"
 import { Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import { InjectRepository } from "@nestjs/typeorm"
 import type { FilePart, ImagePart, TextPart } from "ai"
 import { JSONParseError, TypeValidationError } from "ai"
@@ -10,6 +8,8 @@ import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type { LLMCallContext, LLMChatMessage } from "@/common/interfaces/llm-provider.interface"
 import { todaysDatePromptLine } from "@/common/utils/todays-date-prompt-line"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import type { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
 import type { Document } from "@/domains/documents/document.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -52,11 +52,11 @@ export class ExtractionAgentSessionRunLlmService extends LlmServiceBase {
     private readonly projectRepository: ProjectRepository,
     private readonly pdfPagesService: PdfPagesService,
     private readonly documentsService: DocumentsService,
-    configService: ConfigService,
+    appConfig: AppConfig,
     @Inject(LLM_PROVIDERS)
     llmProviders: LlmProviders,
   ) {
-    super(configService, llmProviders)
+    super(appConfig, llmProviders)
     this.sessionConnectRepository = new ConnectRepository(
       extractionAgentSessionRepository,
       "extractionAgentSession",

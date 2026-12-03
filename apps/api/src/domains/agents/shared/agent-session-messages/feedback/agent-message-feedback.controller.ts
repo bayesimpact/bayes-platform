@@ -5,8 +5,6 @@ import {
   type RequestPayload,
 } from "@bayes-platform/api-contracts"
 import { Body, Controller, Get, Param, Post, Req, UseGuards } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import type { z } from "zod"
 import type {
   EndpointRequestWithAgent,
@@ -16,6 +14,8 @@ import { getRequiredConnectScope } from "@/common/context/request-context.helper
 import { AddContext, RequireContext } from "@/common/context/require-context.decorator"
 import { ResourceContextGuard } from "@/common/context/resource-context.guard"
 import { ZodValidationPipe } from "@/common/zod-validation-pipe"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import type { Agent } from "@/domains/agents/agent.entity"
 import { JwtAuthGuard } from "@/domains/auth/jwt-auth.guard"
 import { CheckPermission } from "@/domains/rbac/check-permission.decorator"
@@ -36,7 +36,7 @@ import { AgentMessageFeedbackService } from "./agent-message-feedback.service"
 @Controller()
 export class AgentMessageFeedbackController {
   constructor(
-    private readonly configService: ConfigService,
+    private readonly appConfig: AppConfig,
     private readonly feedbackService: AgentMessageFeedbackService,
   ) {}
 
@@ -77,7 +77,7 @@ export class AgentMessageFeedbackController {
 
     return {
       data: {
-        feedbacks: toDto(this.configService, {
+        feedbacks: toDto(this.appConfig, {
           agentMessageEntities: data.agentMessages,
           agentMessageFeedbackEntities: data.agentMessageFeedbacks,
           agentId: request.agent.id,
@@ -89,7 +89,7 @@ export class AgentMessageFeedbackController {
 }
 
 function toDto(
-  configService: ConfigService,
+  appConfig: AppConfig,
   {
     agentMessageEntities,
     agentMessageFeedbackEntities,
@@ -106,7 +106,7 @@ function toDto(
     .map((f) => {
       const agentMessage = agentMessageEntities.find((m) => m.id === f.agentMessageId)
       const traceUrl = agentMessage?.session(agentType)?.traceId
-        ? telemetryTraceUrl(configService, agentMessage.session(agentType)!.traceId)
+        ? telemetryTraceUrl(appConfig, agentMessage.session(agentType)!.traceId)
         : undefined
       if (!agentMessage) return null
       return {

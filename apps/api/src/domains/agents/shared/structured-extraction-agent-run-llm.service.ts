@@ -1,10 +1,10 @@
 import { Inject, Injectable, UnprocessableEntityException } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import { v4 } from "uuid"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type { LLMCallContext, LLMChatMessage } from "@/common/interfaces/llm-provider.interface"
 import { todaysDatePromptLine } from "@/common/utils/todays-date-prompt-line"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { LlmServiceBase } from "@/external/llm"
 import { LLM_PROVIDERS, type LlmProviders } from "@/external/llm/llm.module"
 import { telemetryAdditionalMetadata } from "@/external/llm/telemetry"
@@ -32,11 +32,11 @@ export type StructuredExtractionInputColumn = {
 @Injectable()
 export class StructuredExtractionAgentRunLlmService extends LlmServiceBase {
   constructor(
-    configService: ConfigService,
+    appConfig: AppConfig,
     @Inject(LLM_PROVIDERS)
     llmProviders: LlmProviders,
   ) {
-    super(configService, llmProviders)
+    super(appConfig, llmProviders)
   }
 
   /**

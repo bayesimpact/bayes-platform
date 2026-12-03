@@ -1,7 +1,7 @@
 import { createVertex } from "@ai-sdk/google-vertex"
 import { EmbeddingModel } from "@bayes-platform/api-contracts"
-import { ConfigService } from "@nestjs/config"
 import { embed, embedMany } from "ai"
+import { AppConfig } from "@/config/app-config"
 import { EmbedderService } from "./embedder.service"
 
 jest.mock("@ai-sdk/google-vertex", () => ({
@@ -25,7 +25,7 @@ function respondWith(body: unknown, status = 200) {
 }
 
 describe("EmbedderService", () => {
-  const service = new EmbedderService(new ConfigService())
+  const service = new EmbedderService(AppConfig.fromEnvironment())
 
   beforeEach(() => {
     jest.clearAllMocks()

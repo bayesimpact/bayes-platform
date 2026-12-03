@@ -1,7 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import { createTransport, type Transporter } from "nodemailer"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { getSmtpConfig, type SmtpConfig } from "./smtp-config"
 
 export type MailMessage = {
@@ -18,8 +18,8 @@ export class MailerService {
   private readonly config: SmtpConfig | null
   private transporter: Transporter | null = null
 
-  constructor(configService: ConfigService) {
-    this.config = getSmtpConfig(configService)
+  constructor(appConfig: AppConfig) {
+    this.config = getSmtpConfig(appConfig)
   }
 
   isEnabled(): boolean {

@@ -21,9 +21,9 @@ import {
   NotFoundException,
 } from "@nestjs/common"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { TransactionService } from "@/common/transaction/transaction.service"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import type { AppManifestRecord } from "@/domains/apps/app-manifest.repository"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AppsService } from "@/domains/apps/apps.service"
@@ -88,7 +88,7 @@ export class OAuthAuthorizationService {
   private readonly publicKey: string
 
   constructor(
-    configService: ConfigService,
+    appConfig: AppConfig,
     private readonly oauthClientsService: OAuthClientsService,
     private readonly oauthGrantRepository: OAuthGrantRepository,
     private readonly oauthAuthorizationCodeRepository: OAuthAuthorizationCodeRepository,
@@ -99,8 +99,8 @@ export class OAuthAuthorizationService {
     private readonly transactionService: TransactionService,
   ) {
     // One key pair signs every token of the authorization server, MCP and apps alike.
-    this.privateKey = normalizePem(configService.getOrThrow<string>("OAUTH_SIGNING_PRIVATE_KEY"))
-    this.publicKey = normalizePem(configService.getOrThrow<string>("OAUTH_SIGNING_PUBLIC_KEY"))
+    this.privateKey = normalizePem(appConfig.getRequiredString("OAUTH_SIGNING_PRIVATE_KEY"))
+    this.publicKey = normalizePem(appConfig.getRequiredString("OAUTH_SIGNING_PUBLIC_KEY"))
     // Said at startup rather than at the first token request: the rest of the
     // API keeps working, but no OAuth client can sign in until it is fixed.
     try {

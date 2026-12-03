@@ -1,12 +1,13 @@
 import { BullModule } from "@nestjs/bullmq"
 import { Module, type Type } from "@nestjs/common"
-import { ConfigModule, ConfigService } from "@nestjs/config"
 import { TypeOrmModule } from "@nestjs/typeorm"
+import { AppConfig } from "@/config/app-config"
+import { AppConfigModule } from "@/config/app-config.module"
 import { WorkspaceModelsModule } from "@/external/llm/workspace-models/workspace-models.module"
 import { getBullMqConnection } from "./bullmq.config"
 import { TransactionModule } from "./common/transaction/transaction.module"
 import { WorkersHealthModule } from "./common/workers-health/workers-health.module"
-import typeorm from "./config/typeorm"
+import { config as typeormConfig } from "./config/typeorm"
 import { CONVERSATION_RETENTION_SWEEP_QUEUE_NAME } from "./domains/agents/conversation-agent-sessions/retention/conversation-retention.constants"
 import { ConversationRetentionSweepWorkersModule } from "./domains/agents/conversation-agent-sessions/retention/conversation-retention-sweep-workers.module"
 import {
@@ -98,20 +99,13 @@ const enabledWorkerModules = WORKER_MODULE_REGISTRY.filter((entry) =>
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      load: [typeorm],
-    }),
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: async (configService: ConfigService) => configService.get("typeorm")(),
-    }),
+    AppConfigModule.forRoot(),
+    TypeOrmModule.forRootAsync({ useFactory: typeormConfig }),
     BullModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        connection: getBullMqConnection(configService),
+      imports: [AppConfigModule],
+      inject: [AppConfig],
+      useFactory: (appConfig: AppConfig) => ({
+        connection: getBullMqConnection(appConfig),
       }),
     }),
     TransactionModule,

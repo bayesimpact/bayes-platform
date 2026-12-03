@@ -7,7 +7,7 @@ import {
 } from "@bayes-platform/api-contracts"
 import { Injectable } from "@nestjs/common"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
+import { AppConfig } from "@/config/app-config"
 import { getAppPublicUrl } from "@/config/app-public-url"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { ActivitiesService } from "@/domains/activities/activities.service"
@@ -169,7 +169,7 @@ export const PROJECT_NOT_FOUND_ERROR =
 @Injectable()
 export class McpAgentToolsService {
   constructor(
-    private readonly configService: ConfigService,
+    private readonly appConfig: AppConfig,
     private readonly permissionService: PermissionService,
     private readonly projectRepository: ProjectRepository,
     private readonly agentsService: AgentsService,
@@ -233,7 +233,7 @@ export class McpAgentToolsService {
           projectId,
           organizationId: connectScope.organizationId,
           published: false,
-          studioUrl: buildStudioAgentUrl(this.configService, {
+          studioUrl: buildStudioAgentUrl(this.appConfig, {
             ...connectScope,
             agentId: agent.id,
           }),
@@ -296,7 +296,7 @@ export class McpAgentToolsService {
             canUpdate: await this.canUpdateAgent(caller, target),
             canDuplicate:
               canCreateAgents && (await this.holdsDuplicatePermission(caller, agent.id)),
-            studioUrl: buildStudioAgentUrl(this.configService, target),
+            studioUrl: buildStudioAgentUrl(this.appConfig, target),
           },
         ]
       }),
@@ -344,7 +344,7 @@ export class McpAgentToolsService {
         published: published !== undefined,
         canUpdate: await this.canUpdateAgent(caller, target),
         canDuplicate: await this.canDuplicateAgent(caller, target),
-        studioUrl: buildStudioAgentUrl(this.configService, target),
+        studioUrl: buildStudioAgentUrl(this.appConfig, target),
         publishedVersion: published ? toAgentVersion(published) : null,
         draft: draft ? toAgentVersion(draft) : null,
         revisions: revisions.map((settings) => ({
@@ -423,7 +423,7 @@ export class McpAgentToolsService {
           draftRevision: agentSettings.revision,
           canUpdate: true,
           canDuplicate: await this.canDuplicateAgent(caller, target),
-          studioUrl: buildStudioAgentUrl(this.configService, target),
+          studioUrl: buildStudioAgentUrl(this.appConfig, target),
         },
       }
     } catch (error) {
@@ -482,7 +482,7 @@ export class McpAgentToolsService {
         savedRevisionIsProduction: false,
         canUpdate: true,
         canDuplicate: await this.canDuplicateAgent(caller, target),
-        studioUrl: buildStudioAgentUrl(target),
+        studioUrl: buildStudioAgentUrl(this.appConfig, target),
       },
     }
   }
@@ -530,7 +530,7 @@ export class McpAgentToolsService {
           draftRevision: agentSettings.revision,
           canUpdate: await this.canUpdateAgent(caller, target),
           canDuplicate: await this.canDuplicateAgent(caller, target),
-          studioUrl: buildStudioAgentUrl(this.configService, target),
+          studioUrl: buildStudioAgentUrl(this.appConfig, target),
         },
       }
     } catch (error) {
@@ -609,7 +609,7 @@ function toAgentVersion(settings: AgentSettingsRecord): McpAgentVersion {
 }
 
 function buildStudioAgentUrl(
-  configService: ConfigService,
+  appConfig: AppConfig,
   {
     organizationId,
     projectId,
@@ -620,7 +620,7 @@ function buildStudioAgentUrl(
     agentId: string
   },
 ): string | null {
-  const appPublicUrl = getAppPublicUrl(configService)
+  const appPublicUrl = getAppPublicUrl(appConfig)
   if (!appPublicUrl) return null
   return `${appPublicUrl}/studio/o/${organizationId}/p/${projectId}/a/${agentId}`
 }

@@ -1,11 +1,11 @@
 import { AgentModel, AgentModelToAgentProvider, AgentProvider } from "@bayes-platform/api-contracts"
 import { afterAll, beforeAll } from "@jest/globals"
-import { ConfigService } from "@nestjs/config"
 import { BatchSpanProcessor, ConsoleSpanExporter } from "@opentelemetry/sdk-trace-base"
 import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node"
 import { jsonSchema, tool } from "ai"
 import { z } from "zod"
 import type { LLMCallContext, LLMConfig } from "@/common/interfaces/llm-provider.interface"
+import { AppConfig } from "@/config/app-config"
 import { getAgentModelKey } from "@/external/llm/agent-provider"
 import { CallOrigin } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
 import { AISDKMedGemmaProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-med-gemma.provider"
@@ -32,7 +32,7 @@ if (process.env.IS_TEST === "true" && process.env.MEDGEMMA_TEST === "true") {
     beforeAll(async () => {
       const conf = process.env.GOOGLE_APPLICATION_CREDENTIALS
       if (!conf) return
-      provider = new AISDKMedGemmaProvider(new ConfigService())
+      provider = new AISDKMedGemmaProvider(AppConfig.fromEnvironment())
       traceProvider.register()
     })
     afterAll(async () => {
@@ -121,7 +121,7 @@ class TestAISDKMedGemmaProvider extends AISDKMedGemmaProvider {
 
 describe("AISDKMedGemmaProvider.readStructuredOutput", () => {
   it("reads the object from the text, ignoring the output the AI SDK parsed", () => {
-    const provider = new TestAISDKMedGemmaProvider(new ConfigService())
+    const provider = new TestAISDKMedGemmaProvider(AppConfig.fromEnvironment())
 
     expect(provider.readStructuredOutputFor('```json\n{"title":"Pricing"}\n```')).toEqual({
       title: "Pricing",
@@ -208,7 +208,7 @@ describe("AISDKMedGemmaProvider through the AI SDK (vLLM simulated)", () => {
       )
       .mockResolvedValueOnce(sseTurn({ type: "answer", content: "Plans start at 10 euros." }))
 
-    const text = await collect(new AISDKMedGemmaProvider(new ConfigService()))
+    const text = await collect(new AISDKMedGemmaProvider(AppConfig.fromEnvironment()))
 
     expect(text).toBe("Plans start at 10 euros.")
     // The second call carries the tool call and its result back to the model.
@@ -240,7 +240,9 @@ describe("AISDKMedGemmaProvider through the AI SDK (vLLM simulated)", () => {
       .mockResolvedValueOnce(sseTurn({ type: "answer", content: "Plans start at 10 euros." }))
 
     let text = ""
-    for await (const chunk of new AISDKMedGemmaProvider(new ConfigService()).streamChatResponse({
+    for await (const chunk of new AISDKMedGemmaProvider(
+      AppConfig.fromEnvironment(),
+    ).streamChatResponse({
       additionalMetadata: {},
       messages: [{ role: "user", content: "What does it cost?" }],
       config: {
@@ -273,7 +275,7 @@ describe("AISDKMedGemmaProvider through the AI SDK (vLLM simulated)", () => {
         ]),
       )
 
-    await expect(collect(new AISDKMedGemmaProvider(new ConfigService()))).rejects.toThrow(
+    await expect(collect(new AISDKMedGemmaProvider(AppConfig.fromEnvironment()))).rejects.toThrow(
       "context too long",
     )
   })
@@ -283,7 +285,7 @@ describe("AISDKMedGemmaProvider through the AI SDK (vLLM simulated)", () => {
       .spyOn(globalThis, "fetch")
       .mockResolvedValue(new Response('{"error":{"message":"bad request"}}', { status: 400 }))
 
-    await expect(collect(new AISDKMedGemmaProvider(new ConfigService()))).rejects.toThrow(
+    await expect(collect(new AISDKMedGemmaProvider(AppConfig.fromEnvironment()))).rejects.toThrow(
       "status 400",
     )
   })
@@ -301,7 +303,9 @@ describe("AISDKMedGemmaProvider through the AI SDK (vLLM simulated)", () => {
       ),
     )
 
-    const output = await new AISDKMedGemmaProvider(new ConfigService()).generateStructuredOutput({
+    const output = await new AISDKMedGemmaProvider(
+      AppConfig.fromEnvironment(),
+    ).generateStructuredOutput({
       additionalMetadata: {},
       message: { role: "user", content: "Give it a title." },
       schema: { type: "object", properties: { title: { type: "string" } } },
@@ -315,7 +319,7 @@ describe("AISDKMedGemmaProvider through the AI SDK (vLLM simulated)", () => {
 
 describe("AISDKMedGemmaProvider.applySpecificToSystemPrompt", () => {
   it("lists the tools and their parameters, including an MCP tool, in a turn with tools", () => {
-    const prompt = new TestAISDKMedGemmaProvider(new ConfigService()).systemPromptFor({
+    const prompt = new TestAISDKMedGemmaProvider(AppConfig.fromEnvironment()).systemPromptFor({
       config: {
         model: AgentModel.MedGemma10_27B,
         tools: {

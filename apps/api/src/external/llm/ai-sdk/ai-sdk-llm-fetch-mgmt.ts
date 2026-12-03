@@ -1,9 +1,9 @@
 import type { AgentProvider } from "@bayes-platform/api-contracts"
 import { Injectable } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import { Agent, fetch as undiciFetch } from "undici"
 import type { LLMConfig } from "@/common/interfaces/llm-provider.interface"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { AISDKLLMModelMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
 
 /**
@@ -14,7 +14,7 @@ import { AISDKLLMModelMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
  * builds, so none of them keeps the default timeouts on a long call.
  *
  * `@Injectable()` emits the constructor metadata that the providers without a
- * constructor of their own inherit, so Nest injects their ConfigService.
+ * constructor of their own inherit, so Nest injects their AppConfig.
  */
 @Injectable()
 export abstract class AISDKLLMFetchMgmt<
@@ -29,7 +29,7 @@ export abstract class AISDKLLMFetchMgmt<
 
   private extendedTimeoutsDispatcher?: Agent
 
-  constructor(protected readonly configService: ConfigService) {
+  constructor(protected readonly appConfig: AppConfig) {
     super()
   }
 
@@ -65,24 +65,15 @@ export abstract class AISDKLLMFetchMgmt<
     connectTimeout: number
   } {
     return {
-      headersTimeout: this.readTimeoutMs(
-        this.configService.get<string>("LLM_FETCH_HEADERS_TIMEOUT_MS"),
+      headersTimeout: this.appConfig.getInt(
+        "LLM_FETCH_HEADERS_TIMEOUT_MS",
         this.defaultHeadersTimeoutMs,
       ),
-      bodyTimeout: this.readTimeoutMs(
-        this.configService.get<string>("LLM_FETCH_BODY_TIMEOUT_MS"),
-        this.defaultBodyTimeoutMs,
-      ),
-      connectTimeout: this.readTimeoutMs(
-        this.configService.get<string>("LLM_FETCH_CONNECT_TIMEOUT_MS"),
+      bodyTimeout: this.appConfig.getInt("LLM_FETCH_BODY_TIMEOUT_MS", this.defaultBodyTimeoutMs),
+      connectTimeout: this.appConfig.getInt(
+        "LLM_FETCH_CONNECT_TIMEOUT_MS",
         this.defaultConnectTimeoutMs,
       ),
     }
-  }
-
-  private readTimeoutMs(value: string | undefined, defaultMs: number): number {
-    if (!value) return defaultMs
-    const parsed = Number.parseInt(value, 10)
-    return Number.isNaN(parsed) ? defaultMs : parsed
   }
 }

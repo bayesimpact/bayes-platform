@@ -8,6 +8,8 @@ import {
 import { Injectable } from "@nestjs/common"
 import type { z } from "zod"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { getAppPublicUrl } from "@/config/app-public-url"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { ActivitiesService } from "@/domains/activities/activities.service"
@@ -104,6 +106,7 @@ type ResourceLibraryPermission =
 @Injectable()
 export class McpResourceLibraryToolsService {
   constructor(
+    private readonly appConfig: AppConfig,
     private readonly permissionService: PermissionService,
     private readonly projectRepository: ProjectRepository,
     private readonly resourceLibrariesService: ResourceLibrariesService,
@@ -131,7 +134,7 @@ export class McpResourceLibraryToolsService {
       ok: true,
       value: {
         resourceLibraries: libraries.map((library) =>
-          toMcpResourceLibrary(library, { canUpdate, canDelete }),
+          toMcpResourceLibrary(this.appConfig, library, { canUpdate, canDelete }),
         ),
         canCreate,
       },
@@ -365,7 +368,7 @@ export class McpResourceLibraryToolsService {
       this.canUse(caller, library.projectId, RESOURCE_LIBRARY_UPDATE_PERMISSION),
       this.canUse(caller, library.projectId, RESOURCE_LIBRARY_DELETE_PERMISSION),
     ])
-    return toMcpResourceLibrary(library, { canUpdate, canDelete })
+    return toMcpResourceLibrary(this.appConfig, library, { canUpdate, canDelete })
   }
 
   private async trackActivity(
@@ -386,6 +389,7 @@ export class McpResourceLibraryToolsService {
 }
 
 function toMcpResourceLibrary(
+  appConfig: AppConfig,
   library: ResourceLibrary,
   rights: { canUpdate: boolean; canDelete: boolean },
 ): McpResourceLibrary {
@@ -394,7 +398,7 @@ function toMcpResourceLibrary(
     title: library.title,
     resources: (library.resources ?? []).map((resource) => toMcpResource(toResourceDto(resource))),
     ...rights,
-    studioUrl: buildStudioResourceLibraryUrl(library),
+    studioUrl: buildStudioResourceLibraryUrl(appConfig, library),
   }
 }
 
@@ -422,12 +426,11 @@ function formatIssues(error: z.ZodError): string {
     .join("\n")
 }
 
-function buildStudioResourceLibraryUrl({
-  organizationId,
-  projectId,
-  id,
-}: Pick<ResourceLibrary, "organizationId" | "projectId" | "id">): string | null {
-  const appPublicUrl = getAppPublicUrl()
+function buildStudioResourceLibraryUrl(
+  appConfig: AppConfig,
+  { organizationId, projectId, id }: Pick<ResourceLibrary, "organizationId" | "projectId" | "id">,
+): string | null {
+  const appPublicUrl = getAppPublicUrl(appConfig)
   if (!appPublicUrl) return null
   return `${appPublicUrl}/studio/o/${organizationId}/p/${projectId}/resource-libraries/${id}`
 }

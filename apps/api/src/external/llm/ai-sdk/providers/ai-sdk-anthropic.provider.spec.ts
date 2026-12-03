@@ -1,6 +1,6 @@
 import { AgentModel, AgentProvider } from "@bayes-platform/api-contracts"
-import { ConfigService } from "@nestjs/config"
 import type { LLMConfig, SpecificProviderOptions } from "@/common/interfaces/llm-provider.interface"
+import { AppConfig } from "@/config/app-config"
 import { configFor, modelsOf } from "@/external/llm/ai-sdk/non-regression/non-regression.harness"
 import { AISDKAnthropicProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-anthropic.provider"
 
@@ -17,7 +17,7 @@ const EFFORTS = ["low", "medium", "high"] as const
 const storedEffort = (effort: unknown) => ({ providerOptions: { anthropic: { effort } } })
 
 describe("AISDKAnthropicProvider model metadata", () => {
-  const provider = new TestAISDKAnthropicProvider(new ConfigService())
+  const provider = new TestAISDKAnthropicProvider(AppConfig.fromEnvironment())
 
   it("serves Claude Sonnet 5.5, Haiku 5.5 and Opus 5", () => {
     expect(CLAUDE_MODELS.sort()).toEqual(

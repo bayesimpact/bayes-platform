@@ -1,5 +1,4 @@
 import { AgentModel } from "@bayes-platform/api-contracts"
-import { ConfigService } from "@nestjs/config"
 import { EncryptionService } from "@/common/encryption/encryption.service"
 import type { LLMCallContext } from "@/common/interfaces/llm-provider.interface"
 import {
@@ -8,6 +7,7 @@ import {
   setupE2eTestDatabase,
   teardownE2eTestDatabase,
 } from "@/common/test/test-database"
+import { AppConfig } from "@/config/app-config"
 import { createOrganizationWithAgent } from "@/domains/organizations/organization.factory"
 import { customModelFactory } from "./custom-model.factory"
 import { projectModelFactory } from "./project-model.factory"
@@ -27,7 +27,7 @@ describe("WorkspaceModelsService", () => {
     })
     repositories = setup.getAllRepositories()
     service = setup.module.get(WorkspaceModelsService)
-    encryption = new EncryptionService(setup.module.get(ConfigService))
+    encryption = new EncryptionService(setup.module.get(AppConfig))
   })
 
   afterAll(async () => {

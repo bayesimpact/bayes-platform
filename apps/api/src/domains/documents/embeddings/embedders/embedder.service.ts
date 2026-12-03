@@ -1,8 +1,8 @@
 import { createVertex } from "@ai-sdk/google-vertex"
 import { Injectable, Logger } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import { embed, embedMany } from "ai"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import {
   resolveMaxVertexEmbeddingBatchSize,
   resolveVertexConfig,
@@ -28,13 +28,13 @@ import type { OpenAiEmbeddingsRequest, OpenAiEmbeddingsResponse } from "./embedd
 export class EmbedderService {
   private readonly logger = new Logger(EmbedderService.name)
 
-  constructor(private readonly configService: ConfigService) {}
+  constructor(private readonly appConfig: AppConfig) {}
 
   /** Vertex models are always there; an OpenAI-compatible model needs its URL in the environment. */
   isAvailable(modelName: string): boolean {
     return (
       !isOpenAiCompatibleModel(modelName) ||
-      resolveHttpEmbedderConfig(this.configService, modelName) !== undefined
+      resolveHttpEmbedderConfig(this.appConfig, modelName) !== undefined
     )
   }
 
@@ -64,7 +64,7 @@ export class EmbedderService {
   async embedQuery({ modelName, text }: { modelName: string; text: string }): Promise<number[]> {
     const httpConfig = this.resolveHttpConfigOrThrow(modelName)
     if (!httpConfig) {
-      const { project, location } = resolveVertexConfig(this.configService)
+      const { project, location } = resolveVertexConfig(this.appConfig)
       const { embedding } = await embed({
         model: createVertex({ project, location }).textEmbeddingModel(modelName),
         value: text,
@@ -76,7 +76,7 @@ export class EmbedderService {
       modelName,
       config: httpConfig,
       texts: [text],
-      timeoutMs: getEmbedderQueryTimeoutMs(this.configService),
+      timeoutMs: getEmbedderQueryTimeoutMs(this.appConfig),
     })
     if (!embedding) {
       throw new Error(`Embedder ${modelName} returned no vector for the query`)
@@ -87,7 +87,7 @@ export class EmbedderService {
   private resolveHttpConfigOrThrow(modelName: string): HttpEmbedderConfig | undefined {
     if (!isOpenAiCompatibleModel(modelName)) return undefined
     this.assertAvailable(modelName)
-    return resolveHttpEmbedderConfig(this.configService, modelName)
+    return resolveHttpEmbedderConfig(this.appConfig, modelName)
   }
 
   private async embedDocumentsWithVertex({
@@ -97,8 +97,8 @@ export class EmbedderService {
     modelName: string
     texts: string[]
   }): Promise<number[][]> {
-    const { project, location } = resolveVertexConfig(this.configService)
-    const batchSize = resolveMaxVertexEmbeddingBatchSize(this.configService)
+    const { project, location } = resolveVertexConfig(this.appConfig)
+    const batchSize = resolveMaxVertexEmbeddingBatchSize(this.appConfig)
     this.logger.log(
       `Creating embeddings with Vertex model ${modelName} in project ${project}, location ${location}`,
     )
@@ -124,8 +124,8 @@ export class EmbedderService {
     config: HttpEmbedderConfig
   }): Promise<number[][]> {
     this.logger.log(`Creating embeddings with embedder ${modelName}`)
-    const batchSize = getEmbedderBatchSize(this.configService)
-    const timeoutMs = getEmbedderRequestTimeoutMs(this.configService)
+    const batchSize = getEmbedderBatchSize(this.appConfig)
+    const timeoutMs = getEmbedderRequestTimeoutMs(this.appConfig)
     const vectors: number[][] = []
     for (let batchStartIndex = 0; batchStartIndex < texts.length; batchStartIndex += batchSize) {
       vectors.push(

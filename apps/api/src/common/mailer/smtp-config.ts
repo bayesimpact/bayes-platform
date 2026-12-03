@@ -1,4 +1,4 @@
-import type { ConfigService } from "@nestjs/config"
+import type { AppConfig } from "@/config/app-config"
 /** SMTP settings of the optional email delivery. Any standard SMTP server works. */
 export type SmtpConfig = {
   host: string
@@ -21,27 +21,27 @@ export type SmtpConfig = {
  * platform then sends no email. Throws on a half-done configuration so a typo
  * stops the API at start instead of silently dropping emails.
  */
-export function getSmtpConfig(configService: ConfigService): SmtpConfig | null {
-  const host = configService.get<string>("SMTP_HOST")?.trim()
+export function getSmtpConfig(appConfig: AppConfig): SmtpConfig | null {
+  const host = appConfig.getString("SMTP_HOST")
   if (!host) return null
 
-  const from = configService.get<string>("SMTP_FROM")?.trim()
+  const from = appConfig.getString("SMTP_FROM")
   if (!from) throw new Error("SMTP_FROM is required when SMTP_HOST is set")
 
-  const rawPort = configService.get<string>("SMTP_PORT")?.trim() || "587"
+  const rawPort = appConfig.getString("SMTP_PORT", "587")
   const port = Number(rawPort)
   if (!Number.isInteger(port) || port <= 0) {
     throw new Error(`SMTP_PORT must be a port number, got "${rawPort}"`)
   }
 
-  const user = configService.get<string>("SMTP_USER")?.trim()
-  const pass = configService.get<string>("SMTP_PASSWORD") ?? ""
+  const user = appConfig.getString("SMTP_USER")
+  const pass = appConfig.getRawString("SMTP_PASSWORD") ?? ""
   if (!user && pass) throw new Error("SMTP_USER is required when SMTP_PASSWORD is set")
 
-  const rawSecure = configService.get<string>("SMTP_SECURE")?.trim().toLowerCase()
+  const rawSecure = appConfig.getString("SMTP_SECURE")?.toLowerCase()
   const secure = rawSecure ? rawSecure === "true" : port === 465
 
-  const heloName = configService.get<string>("SMTP_HELO_NAME")?.trim()
+  const heloName = appConfig.getString("SMTP_HELO_NAME")
 
   return {
     host,

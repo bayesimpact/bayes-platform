@@ -3,6 +3,7 @@ import type {
   ExtractionRunRecordOutputDto,
 } from "@bayes-platform/eval-contracts"
 import type { EndpointRequestWithEvaluationExtractionRun } from "@/common/context/request.interface"
+import type { AppConfig } from "@/config/app-config"
 import type { EvaluationExtractionRunsService } from "@/domains/evaluations/extraction/runs/evaluation-extraction-runs.service"
 import { telemetryTraceUrl } from "@/external/llm/telemetry"
 
@@ -35,6 +36,7 @@ export function toExtractionRunDto(run: ExtractionRun): ExtractionRunOutputDto {
 
 /** A record of a run, with the fields Evaluation reads. */
 export function toExtractionRunRecordDto(
+  appConfig: AppConfig,
   record: ExtractionRunRecord,
 ): ExtractionRunRecordOutputDto {
   return {
@@ -44,6 +46,6 @@ export function toExtractionRunRecordDto(
     comparison: record.comparison,
     errorDetails: record.errorDetails,
     datasetRecordData: record.evaluationExtractionDatasetRecord?.data ?? null,
-    traceUrl: record.traceId ? (telemetryTraceUrl(record.traceId) ?? null) : null,
+    traceUrl: record.traceId ? (telemetryTraceUrl(appConfig, record.traceId) ?? null) : null,
   }
 }

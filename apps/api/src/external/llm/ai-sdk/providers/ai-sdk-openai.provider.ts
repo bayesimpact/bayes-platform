@@ -61,10 +61,10 @@ export class AISDKOpenAIProvider extends AISDKLLMProviderBase<AgentProvider.Open
 
   // Without a key the AI SDK reads OPENAI_API_KEY on each call, so the API starts without one.
   private readonly openAIProvider = createOpenAI({
-    apiKey: this.configService.get<string>("OPENAI_API_KEY"),
+    apiKey: this.appConfig.getRawString("OPENAI_API_KEY"),
   })
   private readonly openAIProviderWithExtendedTimeouts = createOpenAI({
-    apiKey: this.configService.get<string>("OPENAI_API_KEY"),
+    apiKey: this.appConfig.getRawString("OPENAI_API_KEY"),
     fetch: this.extendedTimeoutsFetch,
   })
 

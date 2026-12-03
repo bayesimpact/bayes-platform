@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
+import { AppConfig } from "@/config/app-config"
 import { PdfHasNoPagesError } from "./pdf-has-no-pages.error"
 import { PdfPageLimitExceededError } from "./pdf-page-limit-exceeded.error"
 
@@ -31,9 +31,7 @@ const timeoutError = (path: string): Error =>
 
 @Injectable()
 export class PdfConverterClient {
-  constructor(
-    private readonly configService: ConfigService,
-  ) {}
+  constructor(private readonly appConfig: AppConfig) {}
 
   // Renders a PDF document into individual page images.
   // Returns the number of pages rendered. Throws PdfPageLimitExceededError
@@ -103,7 +101,7 @@ export class PdfConverterClient {
   }
 
   private resolveConverterUrl(): string {
-    const url = this.configService.get<string>("PDF_CONVERTER_URL")
+    const url = this.appConfig.getRawString("PDF_CONVERTER_URL")
     if (!url) {
       throw new Error(
         "PDF_CONVERTER_URL is not set: converting pdfs to images for Gemma and MedGemma requires the pdf-converter service (apps/pdf-converter)",

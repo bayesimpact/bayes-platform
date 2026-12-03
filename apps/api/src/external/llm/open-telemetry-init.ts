@@ -7,6 +7,7 @@ import { PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics"
 import { NodeSDK } from "@opentelemetry/sdk-node"
 import { BatchSpanProcessor, ConsoleSpanExporter } from "@opentelemetry/sdk-trace-base"
 
+// Not AppConfig: it imports @nestjs/*, which must load after the instrumentation below.
 const isTest = process.env.NODE_ENV === "test"
 // The exporters read the endpoint (the OpenTelemetry gateway of the cluster)
 // from OTEL_EXPORTER_OTLP_ENDPOINT; without it, nothing is exported.

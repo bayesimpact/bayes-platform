@@ -9,11 +9,11 @@
  *   for isolation when anything might use the pool or raw SQL directly.
  */
 
-import { ConfigModule } from "@nestjs/config"
 import { Test, type TestingModule } from "@nestjs/testing"
 import { getDataSourceToken, getRepositoryToken, TypeOrmModule } from "@nestjs/typeorm"
 import type { ObjectLiteral, QueryRunner, Repository } from "typeorm"
 import { type DataSource, EntityManager } from "typeorm"
+import { AppConfigModule } from "@/config/app-config.module"
 import { ALL_ENTITIES } from "../all-entities"
 import { TransactionModule } from "../transaction/transaction.module"
 import type { AllRepositories } from "./test-all-repositories"
@@ -105,9 +105,7 @@ export async function setupTransactionalTestDatabase(
     // This is the "other method" - recreate module with transactional providers
     const moduleBuilder = Test.createTestingModule({
       imports: [
-        ConfigModule.forRoot({
-          isGlobal: true,
-        }),
+        AppConfigModule.forRoot(),
         TypeOrmModule.forRoot({
           type: "postgres",
           url: testDatabaseUrl,
@@ -224,9 +222,7 @@ export function createBaseTestingModule({
   // Create base module without transaction
   const baseModule = Test.createTestingModule({
     imports: [
-      ConfigModule.forRoot({
-        isGlobal: true,
-      }),
+      AppConfigModule.forRoot(),
       TypeOrmModule.forRoot({
         type: "postgres",
         url: testDatabaseUrl,

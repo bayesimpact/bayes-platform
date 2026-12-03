@@ -1,9 +1,9 @@
 import { Logger, Module } from "@nestjs/common"
-import { ConfigModule, ConfigService } from "@nestjs/config"
 import { NestFactory } from "@nestjs/core"
 import { getRepositoryToken, TypeOrmModule } from "@nestjs/typeorm"
 import type { Repository } from "typeorm"
-import typeorm from "@/config/typeorm"
+import { AppConfigModule } from "@/config/app-config.module"
+import { config as typeormConfig } from "@/config/typeorm"
 import {
   AGENT_DEFAULT_CATEGORIES_ENV,
   parseUniqueCommaSeparatedCategoryNames,
@@ -28,15 +28,8 @@ type ReplaceProjectCategoriesResult = {
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      load: [typeorm],
-    }),
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: async (configService: ConfigService) => configService.get("typeorm")(),
-    }),
+    AppConfigModule.forRoot(),
+    TypeOrmModule.forRootAsync({ useFactory: typeormConfig }),
     TypeOrmModule.forFeature([Organization, Project, ProjectAgentSessionCategory]),
   ],
 })

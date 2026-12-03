@@ -1,5 +1,5 @@
-import { ConfigService } from "@nestjs/config"
 import type { Repository } from "typeorm"
+import { AppConfig } from "@/config/app-config"
 import type { Document } from "../document.entity"
 import type { DocumentsService } from "../documents.service"
 import type { DocumentEmbeddingStatusNotifierService } from "./document-embedding-status-notifier.service"
@@ -69,7 +69,7 @@ describe("DocumentEmbeddingsStuckSweepService", () => {
     } as unknown as DocumentEmbeddingStatusNotifierService
 
     const service = new DocumentEmbeddingsStuckSweepService(
-      new ConfigService(),
+      AppConfig.fromEnvironment(),
       documentRepository,
       documentsService,
       embeddingStatusNotifierService,
@@ -110,7 +110,7 @@ describe("DocumentEmbeddingsStuckSweepService", () => {
     } as unknown as DocumentEmbeddingStatusNotifierService
 
     const service = new DocumentEmbeddingsStuckSweepService(
-      new ConfigService(),
+      AppConfig.fromEnvironment(),
       documentRepository,
       documentsService,
       embeddingStatusNotifierService,
@@ -149,7 +149,7 @@ describe("DocumentEmbeddingsStuckSweepService", () => {
     const notifyEmbeddingStatusChanged = jest.fn().mockResolvedValue(undefined)
 
     const service = new DocumentEmbeddingsStuckSweepService(
-      new ConfigService(),
+      AppConfig.fromEnvironment(),
       documentRepository,
       { saveOne } as unknown as DocumentsService,
       { notifyEmbeddingStatusChanged } as unknown as DocumentEmbeddingStatusNotifierService,

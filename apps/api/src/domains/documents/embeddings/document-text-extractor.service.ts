@@ -4,9 +4,9 @@ import {
   InternalServerErrorException,
   UnsupportedMediaTypeException,
 } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import mammoth from "mammoth"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import {
   extractTextWithDocling,
   getDoclingVersion,
@@ -31,12 +31,12 @@ export type DocumentTextExtractionResult = {
 
 @Injectable()
 export class DocumentTextExtractorService {
-  constructor(private readonly configService: ConfigService) {}
+  constructor(private readonly appConfig: AppConfig) {}
 
   async extract(buffer: Buffer, mimeType: string): Promise<DocumentTextExtractionResult> {
-    if (isDoclingEnabled(this.configService) && DOCLING_SUPPORTED_MIME_TYPES.has(mimeType)) {
-      const doclingVersion = await getDoclingVersion(this.configService)
-      const { child_chunks, parent_chunks } = await extractTextWithDocling(this.configService, {
+    if (isDoclingEnabled(this.appConfig) && DOCLING_SUPPORTED_MIME_TYPES.has(mimeType)) {
+      const doclingVersion = await getDoclingVersion(this.appConfig)
+      const { child_chunks, parent_chunks } = await extractTextWithDocling(this.appConfig, {
         buffer,
         mimeType,
         maxBuffer: DOCUMENT_CHUNKER_MAX_BUFFER,

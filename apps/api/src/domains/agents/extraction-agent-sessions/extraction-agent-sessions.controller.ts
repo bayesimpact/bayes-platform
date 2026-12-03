@@ -10,8 +10,6 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import { filter, map, type Observable } from "rxjs"
 import type {
   EndpointRequestWithAgent,
@@ -20,6 +18,8 @@ import type {
 } from "@/common/context/request.interface"
 import { getRequiredConnectScope } from "@/common/context/request-context.helpers"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import type { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentSettingsService } from "@/domains/agents/settings/agent-settings.service"
@@ -53,7 +53,7 @@ export abstract class ExtractionAgentSessionsController {
   protected abstract readonly type: BaseAgentSessionType
 
   constructor(
-    private readonly configService: ConfigService,
+    private readonly appConfig: AppConfig,
     private readonly extractionAgentSessionsService: ExtractionAgentSessionsService,
     private readonly baseAgentSessionsService: BaseAgentSessionsService,
     private readonly sessionStatusStreamService: ExtractionAgentSessionStatusStreamService,
@@ -183,7 +183,7 @@ export abstract class ExtractionAgentSessionsController {
       agentId: request.agent.id,
       type: this.type,
     })
-    return { data: agentSessions.map(toSummaryDto(this.configService, this.type)) }
+    return { data: agentSessions.map(toSummaryDto(this.appConfig, this.type)) }
   }
 
   protected async handleGetOne(
@@ -191,7 +191,7 @@ export abstract class ExtractionAgentSessionsController {
   ): Promise<Routes["getOne"]["response"]> {
     if (request.agentSession.type !== this.type) throw new NotFoundException()
 
-    return { data: toDto(this.configService, this.type)(request.agentSession) }
+    return { data: toDto(this.appConfig, this.type)(request.agentSession) }
   }
 
   protected async handleDeleteOne(
@@ -272,12 +272,10 @@ export abstract class ExtractionAgentSessionsController {
   }
 }
 
-function toSummaryDto(configService: ConfigService, agentSessionType: BaseAgentSessionType) {
+function toSummaryDto(appConfig: AppConfig, agentSessionType: BaseAgentSessionType) {
   return (entity: ExtractionAgentSession): ExtractionAgentSessionSummaryDto => {
     const traceUrl =
-      agentSessionType === "playground"
-        ? telemetryTraceUrl(configService, entity.traceId)
-        : undefined
+      agentSessionType === "playground" ? telemetryTraceUrl(appConfig, entity.traceId) : undefined
     return {
       id: entity.id,
       agentId: entity.agentId,
@@ -293,10 +291,10 @@ function toSummaryDto(configService: ConfigService, agentSessionType: BaseAgentS
   }
 }
 
-function toDto(configService: ConfigService, agentSessionType: BaseAgentSessionType) {
+function toDto(appConfig: AppConfig, agentSessionType: BaseAgentSessionType) {
   return (entity: ExtractionAgentSession): ExtractionAgentSessionDto => {
     return {
-      ...toSummaryDto(configService, agentSessionType)(entity),
+      ...toSummaryDto(appConfig, agentSessionType)(entity),
       result: entity.result,
       errorCode: entity.errorCode,
       errorDetails: entity.errorDetails,

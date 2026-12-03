@@ -1,6 +1,5 @@
 import { AgentModel } from "@bayes-platform/api-contracts"
 import { beforeAll, beforeEach } from "@jest/globals"
-import { ConfigService } from "@nestjs/config"
 import { tool } from "ai"
 import { v4 } from "uuid"
 import { z } from "zod"
@@ -11,6 +10,7 @@ import type {
   LLMConfig,
   LLMFile,
 } from "@/common/interfaces/llm-provider.interface"
+import { AppConfig } from "@/config/app-config"
 import { MAX_STREAM_OUTPUT_TOKENS } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
 import { AISDKMockProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-mock.provider"
 
@@ -22,7 +22,7 @@ describe("AISDKMockProvider", () => {
   let config: LLMConfig
   let callContext: LLMCallContext
   beforeAll(async () => {
-    provider = new AISDKMockProvider(new ConfigService())
+    provider = new AISDKMockProvider(AppConfig.fromEnvironment())
     messages = [{ role: "user", content: "for test purpose" }]
     config = {
       model: AgentModel._Mock,
@@ -245,7 +245,7 @@ class TestAISDKMockProvider extends AISDKMockProvider {
 }
 
 describe("AISDKMockProvider.applySpecificToStructuredOutputMessage", () => {
-  const provider = new TestAISDKMockProvider(new ConfigService())
+  const provider = new TestAISDKMockProvider(AppConfig.fromEnvironment())
 
   it("swaps a message carrying a file for an inline fake PDF", () => {
     const swapped = provider.structuredOutputMessageFor({

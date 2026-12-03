@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import { PassportStrategy } from "@nestjs/passport"
 import { passportJwtSecret } from "jwks-rsa"
 import { ExtractJwt, type SecretOrKeyProvider, Strategy } from "passport-jwt"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { getOidcAudience, getOidcIssuerUrl } from "./oidc-config"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { OidcDiscoveryService } from "./oidc-discovery.service"
@@ -14,12 +14,12 @@ import { OidcDiscoveryService } from "./oidc-discovery.service"
  */
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(configService: ConfigService, oidcDiscoveryService: OidcDiscoveryService) {
+  constructor(appConfig: AppConfig, oidcDiscoveryService: OidcDiscoveryService) {
     super({
-      secretOrKeyProvider: buildJwksKeyProvider(configService, oidcDiscoveryService),
+      secretOrKeyProvider: buildJwksKeyProvider(appConfig, oidcDiscoveryService),
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-      audience: getOidcAudience(configService),
-      issuer: configService.get<string>("OIDC_ISSUER_URL")?.trim() || undefined,
+      audience: getOidcAudience(appConfig),
+      issuer: appConfig.getString("OIDC_ISSUER_URL"),
       algorithms: ["RS256"],
     })
   }
@@ -35,7 +35,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
  * provider is briefly unreachable.
  */
 function buildJwksKeyProvider(
-  configService: ConfigService,
+  appConfig: AppConfig,
   oidcDiscoveryService: OidcDiscoveryService,
 ): SecretOrKeyProvider {
   let keyProvider: SecretOrKeyProvider | null = null
@@ -45,7 +45,7 @@ function buildJwksKeyProvider(
       return
     }
     try {
-      getOidcIssuerUrl(configService)
+      getOidcIssuerUrl(appConfig)
     } catch (error) {
       done(error as Error)
       return

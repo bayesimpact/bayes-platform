@@ -1,3 +1,4 @@
+import { AppConfig } from "./config/app-config"
 import { CONVERSATION_RETENTION_SWEEP_QUEUE_NAME } from "./domains/agents/conversation-agent-sessions/retention/conversation-retention.constants"
 import {
   AGENT_CSV_EXTRACTION_RUN_EXECUTE_QUEUE_NAME,
@@ -59,8 +60,8 @@ export const ALL_WORKER_QUEUES_SENTINEL = "all"
  * so a misconfigured instance never silently consumes the wrong queues.
  */
 export function parseEnabledWorkerQueueNames(): string[] {
-  const rawValue = process.env[WORKER_QUEUE_NAMES_ENV]
-  if (rawValue?.trim() === ALL_WORKER_QUEUES_SENTINEL) {
+  const rawValue = AppConfig.fromEnvironment().getString(WORKER_QUEUE_NAMES_ENV)
+  if (rawValue === ALL_WORKER_QUEUES_SENTINEL) {
     return [...KNOWN_WORKER_QUEUE_NAMES]
   }
   const queueNames = (rawValue ?? "")

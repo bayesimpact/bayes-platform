@@ -4,14 +4,14 @@ import {
   type TimeType,
 } from "@bayes-platform/api-contracts"
 import { Controller, Get, Req, UseGuards } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import { InjectRepository } from "@nestjs/typeorm"
 import { parseExpression } from "cron-parser"
 import type { Repository } from "typeorm"
 import type { EndpointRequestWithProject } from "@/common/context/request.interface"
 import { AddContext, RequireContext } from "@/common/context/require-context.decorator"
 import { ResourceContextGuard } from "@/common/context/resource-context.guard"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { JwtAuthGuard } from "@/domains/auth/jwt-auth.guard"
 import { CheckPermission } from "@/domains/rbac/check-permission.decorator"
 import { CheckPermissionGuard } from "@/domains/rbac/check-permission.guard"
@@ -25,7 +25,7 @@ const SWEEP_RUNS_PAGE_SIZE = 30
 @Controller()
 export class ConversationRetentionSweepRunsController {
   constructor(
-    private readonly configService: ConfigService,
+    private readonly appConfig: AppConfig,
     @InjectRepository(ConversationRetentionSweepRun)
     private readonly sweepRunRepository: Repository<ConversationRetentionSweepRun>,
   ) {}
@@ -44,7 +44,7 @@ export class ConversationRetentionSweepRunsController {
       take: SWEEP_RUNS_PAGE_SIZE,
     })
 
-    const nextRunAt = parseExpression(getConversationRetentionSweepCronPattern(this.configService))
+    const nextRunAt = parseExpression(getConversationRetentionSweepCronPattern(this.appConfig))
       .next()
       .getTime() as TimeType
 

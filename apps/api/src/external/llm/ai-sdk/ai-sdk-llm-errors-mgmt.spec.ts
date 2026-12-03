@@ -1,5 +1,4 @@
 import { AgentModel } from "@bayes-platform/api-contracts"
-import { ConfigService } from "@nestjs/config"
 import { trace } from "@opentelemetry/api"
 import {
   InMemorySpanExporter,
@@ -13,6 +12,7 @@ import type {
   LLMServiceTier,
 } from "@/common/interfaces/llm-provider.interface"
 import { randomSleep, sleep } from "@/common/utils/sleep"
+import { AppConfig } from "@/config/app-config"
 import {
   bareBodyTimeoutError,
   connectTimeoutError,
@@ -63,7 +63,7 @@ const buildConfig = ({
   }) as LLMConfig
 
 describe("AISDKLLMErrorsMgmt - retries on specific errors", () => {
-  const provider = new AISDKMockProvider(new ConfigService())
+  const provider = new AISDKMockProvider(AppConfig.fromEnvironment())
   const exporter = new InMemorySpanExporter()
   const tracerProvider = new NodeTracerProvider({
     spanProcessors: [new SimpleSpanProcessor(exporter)],

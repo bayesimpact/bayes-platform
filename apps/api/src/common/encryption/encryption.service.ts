@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto"
 import { Injectable } from "@nestjs/common"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
+import { AppConfig } from "@/config/app-config"
 
 const ALGORITHM = "aes-256-gcm"
 const IV_LENGTH = 16
@@ -11,8 +11,8 @@ const AUTH_TAG_LENGTH = 16
 export class EncryptionService {
   private readonly key: Buffer
 
-  constructor(configService: ConfigService) {
-    const hex = configService.get<string>("MCP_ENCRYPTION_KEY")
+  constructor(appConfig: AppConfig) {
+    const hex = appConfig.getRawString("MCP_ENCRYPTION_KEY")
     if (!hex) {
       throw new Error("MCP_ENCRYPTION_KEY env var is required")
     }

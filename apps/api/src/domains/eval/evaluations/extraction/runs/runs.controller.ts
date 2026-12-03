@@ -12,6 +12,8 @@ import type {
   SchemaRouteResponse,
 } from "@/common/schema-route/schema-route.types"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentSettingsService } from "@/domains/agents/settings/agent-settings.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationExtractionRunCsvExportService } from "@/domains/evaluations/extraction/runs/evaluation-extraction-run-csv-export.service"
@@ -37,6 +39,7 @@ export class EvalExtractionRunsController {
   private readonly logger = new Logger(EvalExtractionRunsController.name)
 
   constructor(
+    private readonly appConfig: AppConfig,
     private readonly runsService: EvaluationExtractionRunsService,
     private readonly csvExportService: EvaluationExtractionRunCsvExportService,
     private readonly statusNotifierService: EvaluationExtractionRunStatusNotifierService,
@@ -89,7 +92,7 @@ export class EvalExtractionRunsController {
     })
     return {
       data: {
-        records: records.map(toExtractionRunRecordDto),
+        records: records.map((record) => toExtractionRunRecordDto(this.appConfig, record)),
         total,
         page: query.page,
         limit: query.limit,

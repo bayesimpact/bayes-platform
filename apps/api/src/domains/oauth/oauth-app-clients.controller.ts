@@ -1,8 +1,8 @@
 import { AppsRoutes } from "@bayes-platform/api-contracts"
 import { Controller, Get, Param, Post, Req, UseGuards } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import type { Request } from "express"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { getOAuthAuthorizationEndpoint, getOAuthServerUrls } from "@/config/public-urls"
 import { TrackActivity } from "@/domains/activities/track-activity.decorator"
 import { JwtAuthGuard } from "@/domains/auth/jwt-auth.guard"
@@ -18,7 +18,7 @@ import { OAuthClientsService } from "./oauth-clients.service"
 @Controller()
 export class OAuthAppClientsController {
   constructor(
-    private readonly configService: ConfigService,
+    private readonly appConfig: AppConfig,
     private readonly oauthClientsService: OAuthClientsService,
   ) {}
 
@@ -28,12 +28,12 @@ export class OAuthAppClientsController {
     @Req() request: Request,
     @Param("appManifestId") appManifestId: string,
   ): Promise<typeof AppsRoutes.getOAuthClient.response> {
-    const { issuer, appsResource } = getOAuthServerUrls(this.configService, request)
+    const { issuer, appsResource } = getOAuthServerUrls(this.appConfig, request)
     return {
       data: {
         clientId: await this.oauthClientsService.getAppClientId(appManifestId),
         issuer,
-        authorizationEndpoint: getOAuthAuthorizationEndpoint(this.configService, request),
+        authorizationEndpoint: getOAuthAuthorizationEndpoint(this.appConfig, request),
         resource: appsResource,
       },
     }

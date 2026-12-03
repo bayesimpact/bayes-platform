@@ -1,5 +1,5 @@
-import { ConfigService } from "@nestjs/config"
 import type { Queue } from "bullmq"
+import { AppConfig } from "@/config/app-config"
 import {
   DOCUMENT_EMBEDDINGS_STUCK_SWEEP_JOB_NAME,
   DOCUMENT_EMBEDDINGS_STUCK_SWEEP_SCHEDULER_ID,
@@ -36,7 +36,7 @@ describe("DocumentEmbeddingsStuckSweepSchedulerService", () => {
     const stuckSweepQueue = { upsertJobScheduler } as unknown as Queue
 
     const scheduler = new DocumentEmbeddingsStuckSweepSchedulerService(
-      new ConfigService(),
+      AppConfig.fromEnvironment(),
       stuckSweepQueue,
     )
     await scheduler.onModuleInit()

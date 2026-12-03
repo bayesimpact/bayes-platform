@@ -5,7 +5,6 @@ import type {
 } from "@ai-sdk/provider"
 import { AgentModel } from "@bayes-platform/api-contracts"
 import type { Logger } from "@nestjs/common"
-import { ConfigModule } from "@nestjs/config"
 import { Test } from "@nestjs/testing"
 import {
   InvalidToolInputError,
@@ -23,6 +22,7 @@ import type {
   LLMConfig,
   TelemetryMetadata,
 } from "@/common/interfaces/llm-provider.interface"
+import { AppConfigModule } from "@/config/app-config.module"
 import type { SpecificProviderOptions } from "@/external/llm/ai-sdk/ai-sdk-llm-builders"
 import {
   AISDKLLMToolsMgmt,
@@ -313,7 +313,7 @@ describe("AISDKLLMToolsMgmt", () => {
 
       beforeEach(async () => {
         const moduleRef = await Test.createTestingModule({
-          imports: [ConfigModule],
+          imports: [AppConfigModule],
           providers: [AISDKMockProvider],
         }).compile()
         provider = moduleRef.get(AISDKMockProvider)
@@ -612,7 +612,7 @@ describe("AISDKLLMToolsMgmt", () => {
 
       beforeEach(async () => {
         const moduleRef = await Test.createTestingModule({
-          imports: [ConfigModule],
+          imports: [AppConfigModule],
           providers: [AISDKMockProvider],
         }).compile()
         provider = moduleRef.get(AISDKMockProvider)

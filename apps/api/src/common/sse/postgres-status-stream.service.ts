@@ -1,7 +1,7 @@
 import { Logger, type OnModuleDestroy, type OnModuleInit } from "@nestjs/common"
-import type { ConfigService } from "@nestjs/config"
 import { Client } from "pg"
 import { type Observable, Subject } from "rxjs"
+import type { AppConfig } from "@/config/app-config"
 import { databaseSslOptions } from "@/config/database-ssl"
 
 let dbListenersEnabled = false
@@ -30,7 +30,7 @@ export abstract class PostgresStatusStreamService<TEventDto>
   private isShuttingDown = false
 
   constructor(
-    private readonly configService: ConfigService,
+    private readonly appConfig: AppConfig,
     config: PostgresStatusStreamConfig<TEventDto>,
   ) {
     this.logger = new Logger(config.serviceName)
@@ -45,7 +45,7 @@ export abstract class PostgresStatusStreamService<TEventDto>
   }
 
   async onModuleInit(): Promise<void> {
-    if (this.configService.get<string>("NODE_ENV") === "test") return
+    if (this.appConfig.getRawString("NODE_ENV") === "test") return
     if (!dbListenersEnabled) return
     await this.connectAndListen()
   }
@@ -64,16 +64,16 @@ export abstract class PostgresStatusStreamService<TEventDto>
   }
 
   private async connectAndListen(): Promise<void> {
-    const rawDatabasePort = this.configService.get<string>("DATABASE_PORT")
+    const rawDatabasePort = this.appConfig.getRawString("DATABASE_PORT")
     const databasePort = rawDatabasePort ? Number(rawDatabasePort) : undefined
     const listenerClient = new Client({
-      host: this.configService.get<string>("DATABASE_HOST"),
+      host: this.appConfig.getRawString("DATABASE_HOST"),
       port: databasePort,
-      user: this.configService.get<string>("DATABASE_USERNAME"),
-      password: this.configService.get<string>("DATABASE_PASSWORD"),
-      database: this.configService.get<string>("DATABASE_NAME"),
+      user: this.appConfig.getRawString("DATABASE_USERNAME"),
+      password: this.appConfig.getRawString("DATABASE_PASSWORD"),
+      database: this.appConfig.getRawString("DATABASE_NAME"),
       // Same TLS setting as the TypeORM data source (DATABASE_SSL).
-      ...databaseSslOptions(this.configService),
+      ...databaseSslOptions(this.appConfig),
     })
 
     listenerClient.on("notification", (notification) => {

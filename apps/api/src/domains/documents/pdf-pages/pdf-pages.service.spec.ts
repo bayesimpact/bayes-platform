@@ -1,4 +1,4 @@
-import { ConfigService } from "@nestjs/config"
+import { AppConfig } from "@/config/app-config"
 import type { IFileStorage } from "../storage/file-storage.interface"
 import { PdfConverterClient } from "./pdf-converter.client"
 import { PdfHasNoPagesError } from "./pdf-has-no-pages.error"
@@ -7,7 +7,7 @@ import { PdfPagesService } from "./pdf-pages.service"
 
 describe("PdfPagesService", () => {
   const buildService = () =>
-    new PdfPagesService(new PdfConverterClient(new ConfigService()))
+    new PdfPagesService(new PdfConverterClient(AppConfig.fromEnvironment()))
 
   const buildFileStorageService = () =>
     ({

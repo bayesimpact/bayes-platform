@@ -11,8 +11,8 @@
 
 import { lookup } from "node:dns/promises"
 import { isIP } from "node:net"
-import type { ConfigService } from "@nestjs/config"
 import { isPrivateAddress } from "@/common/network/public-address"
+import type { AppConfig } from "@/config/app-config"
 
 export class DisallowedOutboundUrlError extends Error {
   constructor(message: string) {
@@ -23,8 +23,8 @@ export class DisallowedOutboundUrlError extends Error {
 
 const LOCALHOST_NAMES = new Set(["localhost", "127.0.0.1", "::1", "[::1]"])
 
-function isInsecureLocalAllowed(configService: ConfigService): boolean {
-  return configService.get<string>("MCP_OAUTH_ALLOW_INSECURE_LOCAL") === "true"
+function isInsecureLocalAllowed(appConfig: AppConfig): boolean {
+  return appConfig.getBoolean("MCP_OAUTH_ALLOW_INSECURE_LOCAL", false)
 }
 
 function isLocalhostName(hostname: string): boolean {
@@ -36,8 +36,8 @@ function isLocalhostName(hostname: string): boolean {
  * MCP_OAUTH_ALLOW_INSECURE_LOCAL=true: the one case where a server may sit on
  * a private address.
  */
-export function isInsecureLocalUrl(configService: ConfigService, candidate: string): boolean {
-  if (!isInsecureLocalAllowed(configService)) return false
+export function isInsecureLocalUrl(appConfig: AppConfig, candidate: string): boolean {
+  if (!isInsecureLocalAllowed(appConfig)) return false
   try {
     const url = new URL(candidate)
     return (url.protocol === "http:" || url.protocol === "https:") && isLocalhostName(url.hostname)
@@ -53,7 +53,7 @@ export function isInsecureLocalUrl(configService: ConfigService, candidate: stri
  * for localhost, 127.0.0.1 and ::1 only.
  */
 export async function assertAllowedOutboundUrl(
-  configService: ConfigService,
+  appConfig: AppConfig,
   candidate: string,
 ): Promise<void> {
   let url: URL
@@ -63,7 +63,7 @@ export async function assertAllowedOutboundUrl(
     throw new DisallowedOutboundUrlError("URL is not parseable")
   }
   const hostname = url.hostname
-  if (isInsecureLocalAllowed(configService) && isLocalhostName(hostname)) {
+  if (isInsecureLocalAllowed(appConfig) && isLocalhostName(hostname)) {
     if (url.protocol === "https:" || url.protocol === "http:") return
     throw new DisallowedOutboundUrlError(`URL scheme ${url.protocol} is not allowed`)
   }
@@ -95,11 +95,11 @@ export async function assertAllowedOutboundUrl(
 
 /** Boolean form of assertAllowedOutboundUrl for callers that skip rather than fail. */
 export async function isAllowedOutboundUrl(
-  configService: ConfigService,
+  appConfig: AppConfig,
   candidate: string,
 ): Promise<boolean> {
   try {
-    await assertAllowedOutboundUrl(configService, candidate)
+    await assertAllowedOutboundUrl(appConfig, candidate)
     return true
   } catch (error) {
     if (error instanceof DisallowedOutboundUrlError) return false

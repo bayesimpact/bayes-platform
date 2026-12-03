@@ -15,6 +15,8 @@ import type {
   SchemaRouteResponse,
 } from "@/common/schema-route/schema-route.types"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentSettingsService } from "@/domains/agents/settings/agent-settings.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationJudgeInstructionsService } from "@/domains/evaluations/conversation/judge-instructions/evaluation-judge-instructions.service"
@@ -43,6 +45,7 @@ import {
 @Controller()
 export class EvalConversationRunSeriesController {
   constructor(
+    private readonly appConfig: AppConfig,
     private readonly seriesService: EvaluationConversationRunSeriesService,
     private readonly agentSettingsService: AgentSettingsService,
     private readonly judgeInstructionsService: EvaluationJudgeInstructionsService,
@@ -145,7 +148,7 @@ export class EvalConversationRunSeriesController {
       series: request.evaluationConversationRunSeries,
       key: query.key,
     })
-    return { data: toConversationRunSeriesRecordDto(query.key, recordAcrossRuns) }
+    return { data: toConversationRunSeriesRecordDto(this.appConfig, query.key, recordAcrossRuns) }
   }
 
   @SchemaRoute(EvalConversationRunSeriesRoutes.cancelOne, {

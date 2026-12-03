@@ -1,5 +1,5 @@
 import { Logger } from "@nestjs/common"
-import { ConfigService } from "@nestjs/config"
+import { AppConfig } from "@/config/app-config"
 import { PDF_EXPORTS_SWEEP_MAX_PAGES_PER_RUN } from "./pdf-exports.constants"
 import type { PdfExportsBucket, PdfExportsObject } from "./pdf-exports-bucket"
 import { PdfExportsSweepService, parseExpiryFromName } from "./pdf-exports-sweep.service"
@@ -81,7 +81,7 @@ describe("PdfExportsSweepService", () => {
     ])
 
     const result = await new PdfExportsSweepService(
-      new ConfigService(),
+      AppConfig.fromEnvironment(),
       bucket,
     ).sweepExpiredExports(now)
 
@@ -114,7 +114,7 @@ describe("PdfExportsSweepService", () => {
     const { bucket, deleteObject } = buildBucket([[stillDownloadable, alreadyExpired]])
 
     const result = await new PdfExportsSweepService(
-      new ConfigService(),
+      AppConfig.fromEnvironment(),
       bucket,
     ).sweepExpiredExports(now)
 
@@ -129,7 +129,7 @@ describe("PdfExportsSweepService", () => {
     const { bucket, deleteObject } = buildBucket([[expiredLegacy, freshLegacy]])
 
     const result = await new PdfExportsSweepService(
-      new ConfigService(),
+      AppConfig.fromEnvironment(),
       bucket,
     ).sweepExpiredExports(now)
 
@@ -142,7 +142,7 @@ describe("PdfExportsSweepService", () => {
     const { bucket, deleteObject } = buildBucket([[withoutDate]])
 
     const result = await new PdfExportsSweepService(
-      new ConfigService(),
+      AppConfig.fromEnvironment(),
       bucket,
     ).sweepExpiredExports(now)
 
@@ -159,7 +159,7 @@ describe("PdfExportsSweepService", () => {
     })
 
     const result = await new PdfExportsSweepService(
-      new ConfigService(),
+      AppConfig.fromEnvironment(),
       bucket,
     ).sweepExpiredExports(now)
 
@@ -174,7 +174,7 @@ describe("PdfExportsSweepService", () => {
     const { bucket, listPage } = buildBucket([[withinLongerTtl]])
 
     const result = await new PdfExportsSweepService(
-      new ConfigService(),
+      AppConfig.fromEnvironment(),
       bucket,
     ).sweepExpiredExports(now)
 
@@ -183,9 +183,10 @@ describe("PdfExportsSweepService", () => {
   })
 
   it("skips the sweep when no bucket is configured", async () => {
-    const result = await new PdfExportsSweepService(new ConfigService(), null).sweepExpiredExports(
-      now,
-    )
+    const result = await new PdfExportsSweepService(
+      AppConfig.fromEnvironment(),
+      null,
+    ).sweepExpiredExports(now)
 
     expect(result).toEqual({ scanned: 0, deleted: 0, failed: 0, skipped: true })
   })
@@ -198,7 +199,7 @@ describe("PdfExportsSweepService", () => {
     const { bucket, listPage } = buildBucket(pages)
 
     const result = await new PdfExportsSweepService(
-      new ConfigService(),
+      AppConfig.fromEnvironment(),
       bucket,
     ).sweepExpiredExports(now)
 

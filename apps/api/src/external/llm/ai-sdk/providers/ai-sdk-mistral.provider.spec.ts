@@ -1,10 +1,10 @@
 import { AgentModel, AgentModelToAgentProvider, AgentProvider } from "@bayes-platform/api-contracts"
 import { afterAll, beforeAll } from "@jest/globals"
-import { ConfigService } from "@nestjs/config"
 import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node"
 import { jsonSchema, tool } from "ai"
 import { z } from "zod"
 import type { LLMChatMessage, LLMConfig } from "@/common/interfaces/llm-provider.interface"
+import { AppConfig } from "@/config/app-config"
 import { getAgentModelKey } from "@/external/llm/agent-provider"
 import { CallOrigin } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
 import {
@@ -42,7 +42,7 @@ if (process.env.IS_TEST === "true" && process.env.MISTRAL_TEST === "true") {
     beforeAll(async () => {
       const conf = process.env.GOOGLE_APPLICATION_CREDENTIALS
       if (!conf) return
-      provider = new AISDKMistralProvider(new ConfigService())
+      provider = new AISDKMistralProvider(AppConfig.fromEnvironment())
       traceProvider.register()
     })
     afterAll(async () => {
@@ -129,7 +129,7 @@ class TestAISDKMistralProvider extends AISDKMistralProvider {
 }
 
 describe("AISDKMistralProvider.applySpecificToStructuredOutputMessage", () => {
-  const provider = new TestAISDKMistralProvider(new ConfigService())
+  const provider = new TestAISDKMistralProvider(AppConfig.fromEnvironment())
 
   it("refuses a PDF file", () => {
     expect(() =>
@@ -156,7 +156,7 @@ describe("AISDKMistralProvider.applySpecificToStructuredOutputMessage", () => {
 })
 
 describe("AISDKMistralProvider.applySpecificToSystemPrompt", () => {
-  const provider = new TestAISDKMistralProvider(new ConfigService())
+  const provider = new TestAISDKMistralProvider(AppConfig.fromEnvironment())
   const config = {
     model: AgentModel.MistralSmall32_24B,
     tools: {
@@ -216,7 +216,7 @@ if (process.env.IS_TEST === "true" && advancedTest) {
     const SYSTEM_PROMPT = "You are a helpful assistant."
     const MISTRAL_URL = "https://mistral.vllm.test/v1"
     const envKeys = ["VLLM_MISTRALSMALL32_24B_URL", "VLLM_MISTRALSMALL32_24B_APIKEY"] as const
-    const provider = new AISDKMistralProvider(new ConfigService())
+    const provider = new AISDKMistralProvider(AppConfig.fromEnvironment())
     const model = AgentModel.MistralSmall32_24B
     let savedEnv: Record<string, string | undefined> = {}
     let fakeFetch: ReturnType<typeof installFakeFetch>
@@ -347,7 +347,7 @@ if (process.env.IS_TEST === "true" && advancedTest) {
 if (process.env.IS_TEST === "true" && process.env.MISTRAL_TEST === "true" && liveToolCallsTest) {
   describe("AISDKMistralProvider - live tool calls", () => {
     const LIVE_TIMEOUT_MS = 120_000
-    const provider = new AISDKMistralProvider(new ConfigService())
+    const provider = new AISDKMistralProvider(AppConfig.fromEnvironment())
     const SYSTEM_PROMPT =
       "You are a helpful assistant. Use a tool only when it is needed to answer. Answer in one or two short sentences."
     const model = AgentModel.MistralSmall32_24B

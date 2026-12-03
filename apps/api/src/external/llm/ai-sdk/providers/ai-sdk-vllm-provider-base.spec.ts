@@ -2,11 +2,11 @@ import { createServer, type Server, type ServerResponse } from "node:http"
 import type { AddressInfo } from "node:net"
 import type { JSONSchema7Definition, LanguageModelV3CallOptions } from "@ai-sdk/provider"
 import { AgentModel, type AgentModelOf, AgentProvider } from "@bayes-platform/api-contracts"
-import { ConfigService } from "@nestjs/config"
 import { jsonSchema, type ToolSet, tool } from "ai"
 import { z } from "zod"
 import type { LLMCallContext, LLMConfig } from "@/common/interfaces/llm-provider.interface"
 import { zNullableType } from "@/common/zod-helper"
+import { AppConfig } from "@/config/app-config"
 import { CallOrigin } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
 import type { ModelInfos, ModelOptions } from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
 import { AISDKVllmProviderBase } from "@/external/llm/ai-sdk/providers/ai-sdk-vllm-provider-base"
@@ -101,7 +101,7 @@ describe("AISDKVllmProviderBase", () => {
   beforeEach(() => {
     process.env[URL_ENV] = "https://gemma.example.com/v1"
     process.env[API_KEY_ENV] = "vllm-api-key"
-    provider = new TestVllmProvider(new ConfigService())
+    provider = new TestVllmProvider(AppConfig.fromEnvironment())
   })
 
   afterEach(() => {
@@ -127,14 +127,16 @@ describe("AISDKVllmProviderBase", () => {
         servedModelName: null,
       }
       const resolveEndpoint = jest.fn().mockResolvedValue(endpoint)
-      const providerWithResolver = new TestVllmProvider({ resolveEndpoint })
+      const providerWithResolver = new TestVllmProvider(AppConfig.fromEnvironment(), {
+        resolveEndpoint,
+      })
 
       expect(await providerWithResolver.endpointFor(callContext)).toEqual(endpoint)
       expect(resolveEndpoint).toHaveBeenCalledWith({ callContext, model: AgentModel.Gemma4_26B })
     })
 
     it("keeps the environment variables when the resolver has nothing", async () => {
-      const providerWithResolver = new TestVllmProvider({
+      const providerWithResolver = new TestVllmProvider(AppConfig.fromEnvironment(), {
         resolveEndpoint: jest.fn().mockResolvedValue(null),
       })
 

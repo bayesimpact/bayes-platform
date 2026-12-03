@@ -1,13 +1,13 @@
 import type { FeatureFlagKey } from "@bayes-platform/api-contracts"
 import { Injectable } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import { In, type Repository } from "typeorm"
 import { ALL_ENTITIES } from "@/common/all-entities"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type { LLMFeatures } from "@/common/interfaces/llm-provider.interface"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { TransactionService } from "@/common/transaction/transaction.service"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { findProjectAgentSessionCategoryIdsInUse } from "@/domains/agents/session-categories/project-agent-session-category-usage"
 import { Project } from "./project.entity"
 import { ProjectModel } from "./project.model"
@@ -25,7 +25,7 @@ export type ProjectRecord = {
 @Injectable()
 export class ProjectRepository {
   constructor(
-    private readonly configService: ConfigService,
+    private readonly appConfig: AppConfig,
     private readonly transactionService: TransactionService,
   ) {}
 
@@ -119,8 +119,7 @@ export class ProjectRepository {
     return {
       priorityCalls,
       flexWorkers:
-        flexWorkers &&
-        this.configService.get<string>("LLM_WORKERS_ENABLE_LOW_PRIORITY_MODE") === "true",
+        flexWorkers && this.appConfig.getBoolean("LLM_WORKERS_ENABLE_LOW_PRIORITY_MODE", false),
     }
   }
   /** Queried through the featureFlags relation to keep this repository on the Project entity only. */

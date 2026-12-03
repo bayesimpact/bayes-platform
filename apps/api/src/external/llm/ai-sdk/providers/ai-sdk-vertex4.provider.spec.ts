@@ -1,6 +1,6 @@
 import { AgentModel, AgentModelToAgentProvider, AgentProvider } from "@bayes-platform/api-contracts"
-import { ConfigService } from "@nestjs/config"
 import type { LLMConfig } from "@/common/interfaces/llm-provider.interface"
+import { AppConfig } from "@/config/app-config"
 import { getAgentModelKey } from "@/external/llm/agent-provider"
 import { AISDKVertex4Provider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex4.provider"
 import { ProviderSpecs } from "@/external/llm/ai-sdk/providers/provider-specs"
@@ -17,7 +17,7 @@ const configFor = (model: AgentModel, modelOptions?: LLMConfig["modelOptions"]):
 })
 
 describe("AISDKVertex4Provider location routing", () => {
-  const provider = new AISDKVertex4Provider(new ConfigService())
+  const provider = new AISDKVertex4Provider(AppConfig.fromEnvironment())
 
   it("serves the Gemini 4 models", () => {
     expect(vertex4Models).toEqual([
@@ -47,7 +47,7 @@ describe("AISDKVertex4Provider options", () => {
       return this.buildSpecificProviderOptions({ config })
     }
   }
-  const provider = new TestableProvider(new ConfigService())
+  const provider = new TestableProvider(AppConfig.fromEnvironment())
 
   // Google refuses flex for the Gemini 4 models: the LLM service never asks for it.
   it.each(
@@ -96,7 +96,7 @@ describe("AISDKVertex4Provider stored model options", () => {
       return this.buildSpecificProviderOptions({ config })
     }
   }
-  const provider = new TestableProvider(new ConfigService())
+  const provider = new TestableProvider(AppConfig.fromEnvironment())
   const storedLevel = (thinkingLevel: string, sharedRequestType?: string) => ({
     providerOptions: {
       vertex: {
@@ -152,7 +152,7 @@ describe("AISDKVertex4Provider telemetry and internal calls", () => {
       })
     }
   }
-  const provider = new TestableProvider(new ConfigService())
+  const provider = new TestableProvider(AppConfig.fromEnvironment())
 
   it.each([
     [AgentModel.Gemini4Argon, "MEDIUM"],
@@ -190,7 +190,7 @@ if (process.env.IS_TEST === "true" && process.env.VERTEX4_TEST === "true") {
   describe("AISDKVertex4Provider (live)", () => {
     // Carbon took up to 106 s on a one-word prompt (probe of 2026-11-19).
     jest.setTimeout(180_000)
-    const provider = new AISDKVertex4Provider(new ConfigService())
+    const provider = new AISDKVertex4Provider(AppConfig.fromEnvironment())
     const testModels = vertex4Models.map((model) => ({ name: getAgentModelKey(model), model }))
 
     it("gcpCredentialsCheck", async () => {

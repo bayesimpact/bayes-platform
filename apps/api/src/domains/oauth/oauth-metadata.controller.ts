@@ -1,9 +1,9 @@
 import type { AuthorizationServerMetadata } from "@modelcontextprotocol/server"
 import { Controller, Get, Header, Req } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import type { Request } from "express"
 import { PRIVATE_API_PATH } from "@/config/api-prefix"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { getOAuthAuthorizationEndpoint, getOAuthIssuer } from "@/config/public-urls"
 
 /**
@@ -12,15 +12,15 @@ import { getOAuthAuthorizationEndpoint, getOAuthIssuer } from "@/config/public-u
  */
 @Controller()
 export class OAuthMetadataController {
-  constructor(private readonly configService: ConfigService) {}
+  constructor(private readonly appConfig: AppConfig) {}
 
   @Get(`.well-known/oauth-authorization-server${PRIVATE_API_PATH}/oauth`)
   @Header("Cache-Control", "public, max-age=3600")
   getMetadata(@Req() request: Request): AuthorizationServerMetadata {
-    const issuer = getOAuthIssuer(this.configService, request)
+    const issuer = getOAuthIssuer(this.appConfig, request)
     return {
       issuer,
-      authorization_endpoint: getOAuthAuthorizationEndpoint(this.configService, request),
+      authorization_endpoint: getOAuthAuthorizationEndpoint(this.appConfig, request),
       token_endpoint: `${issuer}/token`,
       registration_endpoint: `${issuer}/register`,
       revocation_endpoint: `${issuer}/revoke`,

@@ -1,8 +1,8 @@
 import { InjectQueue } from "@nestjs/bullmq"
 import { Injectable, Logger, type OnModuleInit } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import type { Queue } from "bullmq"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { getConversationRetentionSweepCronPattern } from "./conversation-retention.config"
 import {
   CONVERSATION_RETENTION_SWEEP_JOB_NAME,
@@ -15,13 +15,13 @@ export class ConversationRetentionSweepSchedulerService implements OnModuleInit 
   private readonly logger = new Logger(ConversationRetentionSweepSchedulerService.name)
 
   constructor(
-    private readonly configService: ConfigService,
+    private readonly appConfig: AppConfig,
     @InjectQueue(CONVERSATION_RETENTION_SWEEP_QUEUE_NAME)
     private readonly retentionSweepQueue: Queue,
   ) {}
 
   async onModuleInit(): Promise<void> {
-    const cronPattern = getConversationRetentionSweepCronPattern(this.configService)
+    const cronPattern = getConversationRetentionSweepCronPattern(this.appConfig)
 
     await this.retentionSweepQueue.upsertJobScheduler(
       CONVERSATION_RETENTION_SWEEP_SCHEDULER_ID,

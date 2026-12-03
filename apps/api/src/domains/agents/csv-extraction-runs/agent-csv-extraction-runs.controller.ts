@@ -13,8 +13,6 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import type { Observable } from "rxjs"
 import { filter, map } from "rxjs/operators"
 import type {
@@ -24,6 +22,8 @@ import type {
 import { getRequiredConnectScope } from "@/common/context/request-context.helpers"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { readCsvColumns } from "@/common/utils/csv-columns"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import type { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentSettingsService } from "@/domains/agents/settings/agent-settings.service"
@@ -89,7 +89,7 @@ export abstract class AgentCsvExtractionRunsController {
   private readonly logger = new Logger(AgentCsvExtractionRunsController.name)
 
   constructor(
-    private readonly configService: ConfigService,
+    private readonly appConfig: AppConfig,
     private readonly agentCsvExtractionRunsService: AgentCsvExtractionRunsService,
     private readonly csvExportService: AgentCsvExtractionRunCsvExportService,
     private readonly runStatusStreamService: AgentCsvExtractionRunStatusStreamService,
@@ -303,9 +303,7 @@ export abstract class AgentCsvExtractionRunsController {
 
     return {
       data: {
-        records: records.map((record) =>
-          toAgentCsvExtractionRunRecordDto(this.configService, record),
-        ),
+        records: records.map((record) => toAgentCsvExtractionRunRecordDto(this.appConfig, record)),
         total,
         page,
         limit,
@@ -441,7 +439,7 @@ function toAgentCsvExtractionRunDto(run: AgentCsvExtractionRun): AgentCsvExtract
 }
 
 function toAgentCsvExtractionRunRecordDto(
-  configService: ConfigService,
+  appConfig: AppConfig,
   record: AgentCsvExtractionRunRecord,
 ): AgentCsvExtractionRunRecordDto {
   return {
@@ -452,7 +450,7 @@ function toAgentCsvExtractionRunRecordDto(
     inputData: record.inputData,
     agentRawOutput: record.agentRawOutput,
     errorDetails: record.errorDetails,
-    traceUrl: record.traceId ? (telemetryTraceUrl(configService, record.traceId) ?? null) : null,
+    traceUrl: record.traceId ? (telemetryTraceUrl(appConfig, record.traceId) ?? null) : null,
     createdAt: record.createdAt.getTime(),
     updatedAt: record.updatedAt.getTime(),
   }

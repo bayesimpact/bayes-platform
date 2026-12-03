@@ -1,11 +1,11 @@
 import { createVertex } from "@ai-sdk/google-vertex"
 import { AgentModel, type AgentModelOf, AgentProvider } from "@bayes-platform/api-contracts"
 import { Inject, Injectable, Optional } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import type { LanguageModel } from "ai"
 import { z } from "zod"
 import type { LLMConfig, ProviderMetadata } from "@/common/interfaces/llm-provider.interface"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import type { CallOrigin } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
 import {
   defineModelOptions,
@@ -57,12 +57,12 @@ export class AISDKVertexProvider extends AISDKLLMProviderBase<AgentProvider.Vert
   private readonly vertexLocation: string
 
   constructor(
-    configService: ConfigService,
+    appConfig: AppConfig,
     @Optional() @Inject(LlmUsageMeter) llmUsageMeter?: LlmUsageMeter,
   ) {
-    super(configService, llmUsageMeter)
-    this.vertexProject = configService.get<string>("GOOGLE_VERTEX_PROJECT") || "caseai-connect"
-    this.vertexLocation = configService.get<string>("GOOGLE_VERTEX_LOCATION") || "europe-west1"
+    super(appConfig, llmUsageMeter)
+    this.vertexProject = appConfig.getString("GOOGLE_VERTEX_PROJECT", "caseai-connect")
+    this.vertexLocation = appConfig.getString("GOOGLE_VERTEX_LOCATION", "europe-west1")
 
     // Default provider: relies on the AI SDK / undici default fetch timeouts.
     this.vertexProvider = createVertex({

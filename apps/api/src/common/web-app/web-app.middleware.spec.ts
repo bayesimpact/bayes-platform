@@ -2,12 +2,11 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Controller, Get } from "@nestjs/common"
-import { ConfigService } from "@nestjs/config"
 import type { NestExpressApplication } from "@nestjs/platform-express"
 import { Test } from "@nestjs/testing"
 import request from "supertest"
-import { configServiceWith } from "@/common/test/config-service-with"
 import { configureGlobalPrefix } from "@/config/api-prefix"
+import { AppConfig } from "@/config/app-config"
 import { registerWebApp } from "./web-app.middleware"
 import {
   getDeskAppSettings,
@@ -94,24 +93,31 @@ async function createApp(
   studioDistDir: string | null = null,
 ): Promise<NestExpressApplication> {
   const settings = distDir
-    ? getWebAppSettings(configServiceWith({ WEB_APP_DIST_DIR: distDir }))
+    ? getWebAppSettings(AppConfig.fromValues({ WEB_APP_DIST_DIR: distDir }))
     : null
   const deskSettings = deskDistDir
-    ? getDeskAppSettings(configServiceWith({ DESK_APP_DIST_DIR: deskDistDir }))
+    ? getDeskAppSettings(AppConfig.fromValues({ DESK_APP_DIST_DIR: deskDistDir }))
     : null
   const evalSettings = evalDistDir
-    ? getEvalAppSettings(configServiceWith({ EVAL_APP_DIST_DIR: evalDistDir }))
+    ? getEvalAppSettings(AppConfig.fromValues({ EVAL_APP_DIST_DIR: evalDistDir }))
     : null
   const studioSettings = studioDistDir
-    ? getStudioAppSettings(configServiceWith({ STUDIO_APP_DIST_DIR: studioDistDir }))
+    ? getStudioAppSettings(AppConfig.fromValues({ STUDIO_APP_DIST_DIR: studioDistDir }))
     : null
   const module = await Test.createTestingModule({
     controllers: [PrivatePingController, PublicPingController],
   }).compile()
   const app = module.createNestApplication<NestExpressApplication>()
   configureGlobalPrefix(app)
-  // A real ConfigService: the runtime configuration reads the process.env these tests set.
-  registerWebApp(app, new ConfigService(), settings, deskSettings, evalSettings, studioSettings)
+  // A real AppConfig: the runtime configuration reads the process.env these tests set.
+  registerWebApp(
+    app,
+    AppConfig.fromEnvironment(),
+    settings,
+    deskSettings,
+    evalSettings,
+    studioSettings,
+  )
   await app.init()
   return app
 }

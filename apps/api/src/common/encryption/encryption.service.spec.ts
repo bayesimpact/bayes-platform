@@ -1,14 +1,14 @@
 import { randomBytes } from "node:crypto"
-import type { ConfigService } from "@nestjs/config"
+import { AppConfig } from "@/config/app-config"
 import { EncryptionService } from "./encryption.service"
 
 const VALID_KEY_HEX = randomBytes(32).toString("hex")
 
-const buildConfigService = (key: string | undefined) =>
-  ({ get: () => key }) as unknown as ConfigService
+const buildAppConfig = (key: string | undefined) =>
+  AppConfig.fromValues({ MCP_ENCRYPTION_KEY: key })
 
 const buildService = (key: string | undefined = VALID_KEY_HEX) =>
-  new EncryptionService(buildConfigService(key))
+  new EncryptionService(buildAppConfig(key))
 
 const splitEncrypted = (encrypted: string) => {
   const [iv, authTag, ciphertext] = encrypted.split(":")
@@ -25,7 +25,7 @@ const flipFirstByte = (base64: string) => {
 describe("EncryptionService", () => {
   describe("constructor", () => {
     it("should throw when MCP_ENCRYPTION_KEY is missing", () => {
-      expect(() => new EncryptionService(buildConfigService(undefined))).toThrow(
+      expect(() => new EncryptionService(buildAppConfig(undefined))).toThrow(
         "MCP_ENCRYPTION_KEY env var is required",
       )
     })

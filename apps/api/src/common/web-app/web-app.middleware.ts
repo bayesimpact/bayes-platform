@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs"
 import { relative } from "node:path"
 import { Logger } from "@nestjs/common"
-import type { ConfigService } from "@nestjs/config"
 import type { NestExpressApplication } from "@nestjs/platform-express"
 import type { NextFunction, Request, Response } from "express"
 import { isReservedPath } from "@/config/api-prefix"
+import type { AppConfig } from "@/config/app-config"
 import {
   buildWebAppRuntimeConfig,
   getDeskAppSettings,
@@ -35,21 +35,21 @@ const logger = new Logger("WebApp")
  */
 export function registerWebApp(
   app: NestExpressApplication,
-  configService: ConfigService,
-  settings: WebAppSettings | null = getWebAppSettings(configService),
-  deskSettings: WebAppSettings | null = getDeskAppSettings(configService),
-  evalSettings: WebAppSettings | null = getEvalAppSettings(configService),
-  studioSettings: WebAppSettings | null = getStudioAppSettings(configService),
+  appConfig: AppConfig,
+  settings: WebAppSettings | null = getWebAppSettings(appConfig),
+  deskSettings: WebAppSettings | null = getDeskAppSettings(appConfig),
+  evalSettings: WebAppSettings | null = getEvalAppSettings(appConfig),
+  studioSettings: WebAppSettings | null = getStudioAppSettings(appConfig),
 ): void {
   // The Desk, the Evaluation app and the Studio first: their paths under /app, /eval and
   // /playground would otherwise reach the web front's fallback.
-  if (deskSettings) registerAppAtPath(app, configService, deskSettings, DESK_APP)
-  if (evalSettings) registerAppAtPath(app, configService, evalSettings, EVAL_APP)
-  if (studioSettings) registerAppAtPath(app, configService, studioSettings, STUDIO_APP)
+  if (deskSettings) registerAppAtPath(app, appConfig, deskSettings, DESK_APP)
+  if (evalSettings) registerAppAtPath(app, appConfig, evalSettings, EVAL_APP)
+  if (studioSettings) registerAppAtPath(app, appConfig, studioSettings, STUDIO_APP)
   if (!settings) return
   logger.log(`Serving the web front from ${settings.distDir} at /`)
-  app.useStaticAssets(settings.distDir, staticOptions(configService, settings))
-  app.use(buildSpaFallback(configService, settings))
+  app.useStaticAssets(settings.distDir, staticOptions(appConfig, settings))
+  app.use(buildSpaFallback(appConfig, settings))
 }
 
 /** An app served under a path of its own, ahead of the web front. */
@@ -74,18 +74,18 @@ const STUDIO_APP: AppAtPath = { name: "the Studio", path: "/playground" }
  */
 function registerAppAtPath(
   app: NestExpressApplication,
-  configService: ConfigService,
+  appConfig: AppConfig,
   settings: WebAppSettings,
   { name, path: appPath }: AppAtPath,
 ): void {
   logger.log(`Serving ${name} from ${settings.distDir} at ${appPath}/`)
   app.useStaticAssets(settings.distDir, {
-    ...staticOptions(configService, settings),
+    ...staticOptions(appConfig, settings),
     prefix: appPath,
   })
   const html = renderIndexHtml(
     readFileSync(settings.indexHtmlPath, "utf8"),
-    buildWebAppRuntimeConfig(configService),
+    buildWebAppRuntimeConfig(appConfig),
   )
 
   app.use((request: Request, response: Response, next: NextFunction): void => {
@@ -133,9 +133,9 @@ const ENTRY_PAGE_HEADERS = {
 /** The file in which a build of the Desk, the Evaluation app or the Studio publishes its id (their vite.config.ts). */
 const BUILD_MANIFEST_PATH = "version.json"
 
-function staticOptions(configService: ConfigService, settings: WebAppSettings) {
+function staticOptions(appConfig: AppConfig, settings: WebAppSettings) {
   // `path.relative` uses the platform separator: set HASHED_ASSETS_PREFIX to `assets\` on Windows.
-  const hashedAssetsPrefix = configService.get<string>("HASHED_ASSETS_PREFIX") ?? "assets/"
+  const hashedAssetsPrefix = appConfig.getString("HASHED_ASSETS_PREFIX", "assets/")
   return {
     index: false,
     redirect: false,
@@ -151,9 +151,9 @@ function staticOptions(configService: ConfigService, settings: WebAppSettings) {
   } as const
 }
 
-function buildSpaFallback(configService: ConfigService, settings: WebAppSettings) {
+function buildSpaFallback(appConfig: AppConfig, settings: WebAppSettings) {
   const template = readFileSync(settings.indexHtmlPath, "utf8")
-  const html = renderIndexHtml(template, buildWebAppRuntimeConfig(configService))
+  const html = renderIndexHtml(template, buildWebAppRuntimeConfig(appConfig))
 
   return (request: Request, response: Response, next: NextFunction): void => {
     const isNavigation = request.method === "GET" || request.method === "HEAD"

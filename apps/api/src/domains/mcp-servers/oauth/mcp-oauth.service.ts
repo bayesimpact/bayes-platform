@@ -1,12 +1,12 @@
 import { BadRequestException, Injectable, Logger } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import { InjectDataSource, InjectRepository } from "@nestjs/typeorm"
 import type { EntityManager, Repository } from "typeorm"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { DataSource } from "typeorm"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EncryptionService } from "@/common/encryption/encryption.service"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { McpServer } from "../mcp-server.entity"
 import type { McpServerConfig, McpServerOauthState } from "../mcp-server-config.types"
 import { discoverOauthConfiguration, registerOauthClient } from "./mcp-oauth-discovery"
@@ -53,7 +53,7 @@ export class McpOauthService {
     @InjectRepository(McpServer)
     private readonly mcpServerRepository: Repository<McpServer>,
     private readonly encryptionService: EncryptionService,
-    private readonly configService: ConfigService,
+    private readonly appConfig: AppConfig,
     @InjectDataSource()
     private readonly dataSource: DataSource,
   ) {}
@@ -69,9 +69,9 @@ export class McpOauthService {
         "This MCP server authenticates with an API key. OAuth cannot be started on it.",
       )
     }
-    const redirectUri = this.configService.getOrThrow<string>("MCP_OAUTH_REDIRECT_URL")
+    const redirectUri = this.appConfig.getRequiredString("MCP_OAUTH_REDIRECT_URL")
 
-    const discovery = await discoverOauthConfiguration(this.configService, config.url).catch(
+    const discovery = await discoverOauthConfiguration(this.appConfig, config.url).catch(
       (error: unknown) => {
         if (error instanceof DisallowedOutboundUrlError) {
           throw new BadRequestException(

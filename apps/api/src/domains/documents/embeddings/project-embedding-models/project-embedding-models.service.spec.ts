@@ -1,7 +1,7 @@
 import { EmbeddingModel } from "@bayes-platform/api-contracts"
 import { ConflictException, NotFoundException, UnprocessableEntityException } from "@nestjs/common"
-import { ConfigService } from "@nestjs/config"
 import type { TransactionService } from "@/common/transaction/transaction.service"
+import { AppConfig } from "@/config/app-config"
 import type { EmbedderService } from "../embedders/embedder.service"
 import type { ProjectEmbeddingModel } from "./project-embedding-model.entity"
 import type { ProjectEmbeddingModelRepository } from "./project-embedding-model.repository"
@@ -50,7 +50,7 @@ function buildService() {
   }
   const embedderService = { isAvailable: jest.fn().mockReturnValue(true) }
   const service = new ProjectEmbeddingModelsService(
-    new ConfigService(),
+    AppConfig.fromEnvironment(),
     repository as unknown as ProjectEmbeddingModelRepository,
     batchService as unknown as ProjectEmbeddingReembedBatchService,
     embedderService as unknown as EmbedderService,

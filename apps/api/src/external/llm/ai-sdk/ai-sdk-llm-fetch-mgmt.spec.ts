@@ -1,9 +1,9 @@
 import type { LanguageModelV3 } from "@ai-sdk/provider"
 import { AgentModel, AgentProvider } from "@bayes-platform/api-contracts"
-import { ConfigService } from "@nestjs/config"
 import { Agent, fetch as undiciFetch } from "undici"
 import { z } from "zod"
 import type { LLMConfig } from "@/common/interfaces/llm-provider.interface"
+import { AppConfig } from "@/config/app-config"
 import { AISDKLLMFetchMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-fetch-mgmt"
 import {
   defineModelOptions,
@@ -71,9 +71,12 @@ describe("AISDKLLMFetchMgmt", () => {
   it("goes through the global fetch when the call does not opt in", async () => {
     const fetchSpy = jest.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}"))
 
-    await new TestFetchMgmt(new ConfigService()).fetchForConfig(config)("https://model.test", {
-      method: "POST",
-    })
+    await new TestFetchMgmt(AppConfig.fromEnvironment()).fetchForConfig(config)(
+      "https://model.test",
+      {
+        method: "POST",
+      },
+    )
 
     expect(fetchSpy).toHaveBeenCalledWith("https://model.test", { method: "POST" })
     expect(undiciFetch).not.toHaveBeenCalled()
@@ -83,7 +86,7 @@ describe("AISDKLLMFetchMgmt", () => {
   it("goes through the extended-timeout dispatcher when the call opts in", async () => {
     const fetchSpy = jest.spyOn(globalThis, "fetch")
 
-    await new TestFetchMgmt(new ConfigService()).fetchForConfig(extendedConfig)(
+    await new TestFetchMgmt(AppConfig.fromEnvironment()).fetchForConfig(extendedConfig)(
       "https://model.test",
       {
         method: "POST",
@@ -102,7 +105,7 @@ describe("AISDKLLMFetchMgmt", () => {
     process.env.LLM_FETCH_HEADERS_TIMEOUT_MS = "60000"
     process.env.LLM_FETCH_CONNECT_TIMEOUT_MS = "not-a-number"
 
-    await new TestFetchMgmt(new ConfigService()).fetchForConfig(extendedConfig)(
+    await new TestFetchMgmt(AppConfig.fromEnvironment()).fetchForConfig(extendedConfig)(
       "https://model.test",
     )
 
@@ -114,7 +117,7 @@ describe("AISDKLLMFetchMgmt", () => {
   })
 
   it("creates one dispatcher for the provider's lifetime", async () => {
-    const fetchMgmt = new TestFetchMgmt(new ConfigService())
+    const fetchMgmt = new TestFetchMgmt(AppConfig.fromEnvironment())
 
     await fetchMgmt.fetchForConfig(extendedConfig)("https://model.test")
     await fetchMgmt.fetchForConfig(extendedConfig)("https://model.test")

@@ -4,7 +4,6 @@ import type {
   LanguageModelV3StreamPart,
 } from "@ai-sdk/provider"
 import { AgentModel, type AgentModelOf, AgentProvider } from "@bayes-platform/api-contracts"
-import { ConfigService } from "@nestjs/config"
 import { simulateReadableStream, tool } from "ai"
 import { MockLanguageModelV3 } from "ai/test"
 import { z } from "zod"
@@ -14,6 +13,7 @@ import type {
   LLMConfig,
   LLMProvider,
 } from "@/common/interfaces/llm-provider.interface"
+import { AppConfig } from "@/config/app-config"
 import { CallOrigin } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
 import {
   defineModelOptions,
@@ -38,7 +38,7 @@ class TestProvider<
     private readonly agentProvider: Provider,
     private readonly model: LanguageModelV3,
   ) {
-    super(new ConfigService())
+    super(AppConfig.fromEnvironment())
   }
 
   getAgentProvider(): Provider {
