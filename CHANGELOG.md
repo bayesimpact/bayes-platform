@@ -31,6 +31,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 - Agent model: a change to a model with other thinking levels no longer fails to save.
 - Backoffice: the feature flags of a project open from its page without freezing the browser.
+- Log out: users stay signed out and are no longer signed back in at once.
 
 ### Security
 
