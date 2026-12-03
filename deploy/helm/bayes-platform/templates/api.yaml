@@ -58,11 +58,11 @@ spec:
             # Web front served at /: its browser configuration.
             # Chat widget served on its own host (urls.agentWidget), and the API it calls.
             {{- with include "bayes-platform.widgetUrl" . }}
-            - name: WEB_AGENT_EMBED_URL
+            - name: WEB_AGENT_WIDGET_URL
               value: {{ . | quote }}
             {{- end }}
             {{- with include "bayes-platform.widgetExtraUrls" . }}
-            - name: WEB_AGENT_EMBED_EXTRA_URLS
+            - name: WEB_AGENT_WIDGET_EXTRA_URLS
               value: {{ . | quote }}
             {{- end }}
             - name: AGENT_WIDGET_API_URL

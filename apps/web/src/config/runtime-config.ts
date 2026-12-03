@@ -20,7 +20,7 @@ export type RuntimeConfig = {
   apiTimeoutMs?: string
   appTitle?: string
   /** Base URL of the agent embed bundle (`launcher.js`, `index.html`). */
-  agentEmbedUrl?: string
+  agentWidgetUrl?: string
   helpCenterUrl?: string
   helpAgentEmbedToken?: string
   helpAgentEmbedColor?: string
@@ -64,7 +64,8 @@ function readBuildTimeConfig(): RuntimeConfig {
     apiUrl: env.VITE_API_URL ?? DEFAULT_API_URL,
     apiTimeoutMs: env.VITE_API_TIMEOUT_MS,
     appTitle: env.VITE_APP_TITLE,
-    agentEmbedUrl: env.VITE_AGENT_EMBED_URL,
+    // VITE_AGENT_EMBED_URL is the former name, still read.
+    agentWidgetUrl: env.VITE_AGENT_WIDGET_URL ?? env.VITE_AGENT_EMBED_URL,
     helpCenterUrl: env.VITE_HELP_CENTER_URL,
     helpAgentEmbedToken: env.VITE_HELP_AGENT_EMBED_TOKEN,
     helpAgentEmbedColor: env.VITE_HELP_AGENT_EMBED_COLOR,

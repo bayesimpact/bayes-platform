@@ -62,7 +62,9 @@ const ENV_TO_CONFIG_KEY: Record<string, string> = {
   WEB_API_URL: "apiUrl",
   WEB_API_TIMEOUT_MS: "apiTimeoutMs",
   WEB_APP_TITLE: "appTitle",
-  WEB_AGENT_EMBED_URL: "agentEmbedUrl",
+  // The former name of WEB_AGENT_WIDGET_URL, still read. The entry after it wins when both are set.
+  WEB_AGENT_EMBED_URL: "agentWidgetUrl",
+  WEB_AGENT_WIDGET_URL: "agentWidgetUrl",
   WEB_HELP_CENTER_URL: "helpCenterUrl",
   WEB_HELP_AGENT_EMBED_TOKEN: "helpAgentEmbedToken",
   WEB_HELP_AGENT_EMBED_COLOR: "helpAgentEmbedColor",

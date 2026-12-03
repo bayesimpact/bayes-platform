@@ -388,7 +388,7 @@ phoenix:
 # signs in with the same client: register <origin>/app/auth/callback (sign-in)
 # and <origin>/app/ (sign-out) with the identity provider. So does the
 # Evaluation app, served at /eval: register <origin>/eval/auth/callback
-# (sign-in) and <origin>/eval/ (sign-out). WEB_AGENT_EMBED_URL and
+# (sign-in) and <origin>/eval/ (sign-out). WEB_AGENT_WIDGET_URL and
 # WEB_HELP_CENTER_URL come from `urls`. WEB_OIDC_CLIENT_ID is the SPA public
 # client: always required.
 web:

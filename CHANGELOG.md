@@ -19,6 +19,10 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - Helm chart: the API serves the chat widget on the host of the new `urls.agentWidget`. `agentWidget.extraUrls` lists other addresses that show the same widget.
 - (beta) Public chat API 1.7: in widget mode with allowed sites, the API accepts calls from the platform's widget only.
 
+### Deprecated
+
+- API configuration: `WEB_AGENT_EMBED_URL` and `WEB_AGENT_EMBED_EXTRA_URLS`. Use `WEB_AGENT_WIDGET_URL` and `WEB_AGENT_WIDGET_EXTRA_URLS`.
+
 ### Removed
 
 - Helm chart: the `web-embed` deployment, its image and `urls.webEmbed`. Set `urls.agentWidget` and move the pages that load the widget.

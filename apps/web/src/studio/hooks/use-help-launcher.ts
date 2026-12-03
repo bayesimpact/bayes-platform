@@ -43,7 +43,7 @@ export function useHelpLauncher() {
     const token = runtimeConfig.helpAgentEmbedToken
     if (!token || document.getElementById(HELP_SCRIPT_ID)) return
 
-    const embedBaseUrl = runtimeConfig.agentEmbedUrl ?? window.location.origin
+    const embedBaseUrl = runtimeConfig.agentWidgetUrl ?? window.location.origin
     const script = document.createElement("script")
     script.id = HELP_SCRIPT_ID
     script.src = `${embedBaseUrl}/launcher.js`
