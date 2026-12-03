@@ -119,6 +119,9 @@ function renewBeforeExpiry(): void {
   })
 }
 
+/** Until the page leaves: a sign-in started now would cancel the sign-out redirect. */
+let isSigningOut = false
+
 /**
  * `loginHint` pre-fills the email on the provider's screens (OIDC `login_hint`).
  * The provider always comes back to the app root: the current page travels in
@@ -193,9 +196,6 @@ export function takeSigninReturnTo(): string | null {
   signinReturnTo = null
   return returnTo
 }
-
-/** Until the page leaves: a sign-in started now would cancel the sign-out redirect. */
-let isSigningOut = false
 
 /**
  * Ends the session at the provider when it supports RP-initiated logout
