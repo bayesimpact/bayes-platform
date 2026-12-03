@@ -54,6 +54,11 @@ const PAGES = {
     Story: pageStories.Conversation,
     loaded: () => screen.findByText(/Here is a short comparison/),
   },
+  // The play widens the panel, which the tests do not run: the page shows the form's button.
+  FormPanelInFullWindow: {
+    Story: pageStories.FormPanelInFullWindow,
+    loaded: () => screen.findByRole("button", { name: "Form in progress" }),
+  },
   QuotedMessage: {
     Story: pageStories.QuotedMessage,
     loaded: () => screen.findByText("two plans", { selector: "code" }),

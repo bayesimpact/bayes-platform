@@ -49,9 +49,12 @@ export function useResizableWidth({
   edge,
   onResize,
 }: UseResizableWidthOptions) {
-  const [width, setWidth] = useState(() =>
+  const [keptWidth, setWidth] = useState(() =>
     clamp(readStoredWidth(storageKey) ?? defaultWidth, minWidth, maxWidth),
   )
+  // The limits may narrow after the width was kept, as the room a layout gives does: the element
+  // shows, and a drag or a key starts, within the limits it has now.
+  const width = clamp(keptWidth, minWidth, maxWidth)
   const [isResizing, setIsResizing] = useState(false)
   const outwards = edge === "right" ? 1 : -1
 

@@ -107,6 +107,39 @@ export function Composer({
   }
 
   const fileName = attachment.file?.name ?? ""
+  const sendButton = (
+    <InputGroupButton
+      type="submit"
+      size="icon-sm"
+      variant="default"
+      // Its colour fills its border too: joined to the owner's button, whose border
+      // shows, it would otherwise look a pixel smaller on every side.
+      className="relative size-8 rounded-full bg-clip-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+      disabled={!canSend}
+      aria-label={sendLabel}
+    >
+      <ArrowUpIcon aria-hidden />
+      {/*
+            What leaves with the message, side by side: the tasks ticked or unticked in the
+            theme's color, and the annotations in their yellow.
+          */}
+      {taskCount > 0 || annotationCount > 0 ? (
+        <span aria-hidden className="absolute -top-1 -right-1 flex gap-0.5">
+          {taskCount > 0 ? (
+            <span className={cn(SEND_BUBBLE_CLASS, "bg-primary text-primary-foreground")}>
+              {taskCount}
+            </span>
+          ) : null}
+          {annotationCount > 0 ? (
+            <span className={cn(SEND_BUBBLE_CLASS, "bg-annotation text-annotation-foreground")}>
+              {annotationCount}
+            </span>
+          ) : null}
+        </span>
+      ) : null}
+    </InputGroupButton>
+  )
+
   return (
     <form className="w-full" onSubmit={handleSubmit}>
       {/*
@@ -196,43 +229,16 @@ export function Composer({
           ) : null}
           {/*
             The owner's setting of the next message and the button that sends it, as one
-            control: a pill whose two halves touch. With no setting, the button is round.
+            control: a pill whose two halves touch. With no setting, the button stands alone.
           */}
-          <ButtonGroup className="[&>[data-slot]:first-child]:rounded-l-full! [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-full!">
-            {toolbar}
-            <InputGroupButton
-              type="submit"
-              size="icon-sm"
-              variant="default"
-              // Its colour fills its border too: joined to the owner's button, whose border
-              // shows, it would otherwise look a pixel smaller on every side.
-              className="relative size-8 rounded-full bg-clip-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
-              disabled={!canSend}
-              aria-label={sendLabel}
-            >
-              <ArrowUpIcon aria-hidden />
-              {/*
-                What leaves with the message, side by side: the tasks ticked or unticked in the
-                theme's color, and the annotations in their yellow.
-              */}
-              {taskCount > 0 || annotationCount > 0 ? (
-                <span aria-hidden className="absolute -top-1 -right-1 flex gap-0.5">
-                  {taskCount > 0 ? (
-                    <span className={cn(SEND_BUBBLE_CLASS, "bg-primary text-primary-foreground")}>
-                      {taskCount}
-                    </span>
-                  ) : null}
-                  {annotationCount > 0 ? (
-                    <span
-                      className={cn(SEND_BUBBLE_CLASS, "bg-annotation text-annotation-foreground")}
-                    >
-                      {annotationCount}
-                    </span>
-                  ) : null}
-                </span>
-              ) : null}
-            </InputGroupButton>
-          </ButtonGroup>
+          {toolbar ? (
+            <ButtonGroup className="[&>[data-slot]:first-child]:rounded-l-full! [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-full!">
+              {toolbar}
+              {sendButton}
+            </ButtonGroup>
+          ) : (
+            sendButton
+          )}
         </InputGroupAddon>
       </InputGroup>
     </form>

@@ -671,6 +671,11 @@ export function buildParticipantWorld(): EvalWorld {
             }),
           ],
         }),
+        // A second question, so the conversation offers its navigator, as from the second one on.
+        buildConversationMessage({ role: "user", content: "Can we add seats later?" }),
+        buildConversationMessage({
+          content: "Yes. Each seat added later is billed from the day it is added.",
+        }),
       ],
       [ratedSession.id]: [
         buildConversationMessage(),

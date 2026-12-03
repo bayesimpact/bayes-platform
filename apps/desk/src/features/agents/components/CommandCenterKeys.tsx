@@ -1,13 +1,6 @@
 import { Kbd } from "@bayes-platform/app-ui/components/kbd"
 import { Trans, useLingui } from "@lingui/react/macro"
 
-export type CommandCenterKeysProps = {
-  /** How many tabs the command center shows, which have keys of their own: none without tabs. */
-  tabCount: number
-  /** Whether a digit opens a tab now: once the person types a search, a digit is a letter. */
-  hasDigits: boolean
-}
-
 /**
  * A key of the foot: on the foot's own grey, the grey of a key would not show, so it takes the
  * background of the page and a border.
@@ -16,6 +9,13 @@ const KEY_CLASSES = "border bg-background text-foreground/80 shadow-xs"
 
 /** The highest digit that opens a tab: the one of the last tab, 9 at most. */
 const LAST_DIGIT = 9
+
+export type CommandCenterKeysProps = {
+  /** How many tabs the command center shows, which have keys of their own: none without tabs. */
+  tabCount: number
+  /** Whether a digit opens a tab now: once the person types a search, a digit is a letter. */
+  hasDigits: boolean
+}
 
 /**
  * The keys of the command center, at its foot, for who has a keyboard: a phone shows none. The

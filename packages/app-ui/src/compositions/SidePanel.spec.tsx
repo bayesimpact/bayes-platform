@@ -73,6 +73,7 @@ const sidebarState = () => screen.getByRole("status", { name: "Sidebar" })
 // A failed assertion must not leave the next test on a mocked breakpoint.
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 describe("SidePanel", () => {
@@ -232,6 +233,43 @@ describe("SidePanel's width menu", () => {
       "true",
     )
     expect(screen.queryByRole("menuitemradio", { name: /Custom/ })).not.toBeInTheDocument()
+  })
+
+  it("stays within two thirds of its row, as the layout shows it, by a preset or by a key", async () => {
+    // The row the panel docks in measures 900 px: the layout shows the panel 600 px wide at most.
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        readonly onResize: ResizeObserverCallback
+        constructor(onResize: ResizeObserverCallback) {
+          this.onResize = onResize
+        }
+        observe(target: Element) {
+          // Safe: the panel reads the width of the entry's box alone.
+          this.onResize(
+            [{ target, contentRect: { width: 900 } } as unknown as ResizeObserverEntry],
+            this as unknown as ResizeObserver,
+          )
+        }
+        // The menu's positioning observes boxes too, and lets them go.
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    mockMatchMedia(true)
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)
+    renderWithI18n(<PanelOpener />)
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+    const edge = screen.getByRole("separator", { name: "Resize the panel" })
+    expect(edge).toHaveAttribute("aria-valuemax", "600")
+
+    // Half of the window, 800 px, is more than the row gives.
+    await pickWidth("50%")
+    expect(edge).toHaveAttribute("aria-valuenow", "600")
+    // A step narrower moves the width on screen at once.
+    edge.focus()
+    await userEvent.keyboard("{ArrowRight}")
+    expect(edge).toHaveAttribute("aria-valuenow", "584")
   })
 
   it("names the width the panel got when its limits cut a preset short", async () => {
