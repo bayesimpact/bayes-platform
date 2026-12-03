@@ -2838,8 +2838,10 @@ msgstr "Zatrzymać tę ekstrakcję?"
 msgid "Stopped"
 msgstr "Zatrzymano"
 
+#. The link to the Studio of the platform, where the playground comes from
 #. The name of the app, next to the logo
 #: src/components/shared/AppLogo.tsx
+#: src/features/agents/components/AgentMoreActions.tsx
 msgid "Studio"
 msgstr "Studio"
 
@@ -3007,6 +3009,10 @@ msgstr "Odpowiedź agenta nie pasowała do pól, które wypełnia. Ponowna ekstr
 #: src/features/test-cases/components/TestCaseReviewStep.tsx
 msgid "The agent's answer, kept as the reference each run is graded against."
 msgstr "Odpowiedź agenta, zachowana jako wzorzec, względem którego oceniane jest każde uruchomienie."
+
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "The agent's workspace in the Studio."
+msgstr "Przestrzeń robocza agenta w Studio."
 
 #: src/features/test-cases/components/TestCaseJudgeStep.tsx
 msgid "The answer becomes the reference the agent is graded against."

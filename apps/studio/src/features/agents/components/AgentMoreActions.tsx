@@ -15,6 +15,7 @@ import {
   CircleCheckIcon,
   CopyIcon,
   EllipsisIcon,
+  LayoutGridIcon,
   MessageSquareIcon,
   Trash2Icon,
 } from "lucide-react"
@@ -35,10 +36,10 @@ export type AgentMoreActionsProps = {
 
 /**
  * The "More" menu of an agent's pages: the actions used less often, as the Studio of apps/web
- * keeps them out of the page's first row: the links to the app and to Evaluation; the agent's
- * managers duplicate it, when they may also create agents, and delete it. A new agent starts
- * from the command center, at the end of its workspace's agents. A person with none of these
- * gets no menu.
+ * keeps them out of the page's first row: the links to the agent's workspace in the Studio of
+ * apps/web, which everyone here may open, to the app and to Evaluation; the agent's managers
+ * duplicate it, when they may also create agents, and delete it. A new agent starts from the
+ * command center, at the end of its workspace's agents.
  */
 export function AgentMoreActions({ agent }: AgentMoreActionsProps) {
   const { t } = useLingui()
@@ -53,7 +54,6 @@ export function AgentMoreActions({ agent }: AgentMoreActionsProps) {
   // The app lists no agent that only has a draft: its link shows once a version is in production.
   const productionRevision = agent.productionRevision
   const canOpenEvaluation = agent.project.permissions.includes(EVALUATION_UI_READ_PERMISSION)
-  if (!canManage && productionRevision === null && !canOpenEvaluation) return null
 
   const handleDelete = () =>
     remove.mutate(undefined, {
@@ -77,6 +77,19 @@ export function AgentMoreActions({ agent }: AgentMoreActionsProps) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-56">
           {/* The other apps open in a new tab, with a full page load: they are apps of their own. */}
+          <DropdownMenuItem
+            render={
+              <ExternalLink
+                href={`/studio/o/${organizationId}/p/${projectId}`}
+                title={t`The agent's workspace in the Studio.`}
+              />
+            }
+          >
+            <LayoutGridIcon aria-hidden />
+            <Trans comment="The link to the Studio of the platform, where the playground comes from">
+              Studio
+            </Trans>
+          </DropdownMenuItem>
           {productionRevision === null ? null : (
             <DropdownMenuItem
               render={
@@ -107,9 +120,7 @@ export function AgentMoreActions({ agent }: AgentMoreActionsProps) {
               <Trans comment="The link to the app that evaluates an agent">Evaluation</Trans>
             </DropdownMenuItem>
           ) : null}
-          {(productionRevision !== null || canOpenEvaluation) && canManage ? (
-            <DropdownMenuSeparator />
-          ) : null}
+          {canManage ? <DropdownMenuSeparator /> : null}
           {canCreate && canManage ? (
             <DropdownMenuItem onClick={() => setOpenDialog("duplicate")}>
               <CopyIcon aria-hidden />

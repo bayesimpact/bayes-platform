@@ -151,7 +151,24 @@ describe("the actions on an agent, in its More menu", () => {
     expect(screen.queryByRole("menuitem", { name: "New Agent" })).not.toBeInTheDocument()
   })
 
-  it("shows no menu to a person with nothing to do there: no agent to create, change or open", async () => {
+  it("leads to the agent's workspace in the Studio, in a new tab", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await userEvent.click(await screen.findByRole("button", { name: "More" }))
+
+    const studio = await screen.findByRole("menuitem", { name: /^Studio/ })
+    const agent = required(world.agents[0], "the world's agent")
+    const project = required(
+      world.projects.find((candidate) => candidate.id === agent.projectId),
+      "the agent's workspace",
+    )
+    expect(studio).toHaveAttribute("href", `/studio/o/${project.organizationId}/p/${project.id}`)
+    expect(studio).toHaveAttribute("target", "_blank")
+  })
+
+  it("keeps the link to the Studio for a person with nothing else to do there", async () => {
     const world = buildStudioWorld()
     for (const project of world.projects) {
       project.permissions = project.permissions.filter(
@@ -166,7 +183,9 @@ describe("the actions on an agent, in its More menu", () => {
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 
-    await screen.findByRole("button", { name: "Settings" })
-    expect(screen.queryByRole("button", { name: "More" })).not.toBeInTheDocument()
+    await userEvent.click(await screen.findByRole("button", { name: "More" }))
+
+    expect(await screen.findAllByRole("menuitem")).toHaveLength(1)
+    expect(screen.getByRole("menuitem", { name: /^Studio/ })).toBeInTheDocument()
   })
 })
