@@ -6,6 +6,7 @@ import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { resolveSessionStartPromptVariables } from "@/common/utils/prompt-variables"
 import { AgentSessionCategory } from "@/domains/agents/session-categories/agent-session-category.entity"
+import { findCurrentCategoryRevisionIds } from "@/domains/agents/session-categories/current-category-revisions"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentSettingsService } from "@/domains/agents/settings/agent-settings.service"
 import { AgentMessage } from "@/domains/agents/shared/agent-session-messages/agent-message.entity"
@@ -76,11 +77,16 @@ export class PublicAgentSessionsService {
 
     await this.publicAgentSessionCategoryRepository.delete({ publicAgentSessionId: session.id })
     if (selectedCategories.length > 0) {
+      const revisionIdByCategoryId = await findCurrentCategoryRevisionIds(
+        this.publicAgentSessionCategoryRepository.manager,
+        selectedCategories.map((category) => category.id),
+      )
       await this.publicAgentSessionCategoryRepository.save(
         selectedCategories.map((category) =>
           this.publicAgentSessionCategoryRepository.create({
             publicAgentSessionId: session.id,
             agentSessionCategoryId: category.id,
+            projectAgentSessionCategoryRevisionId: revisionIdByCategoryId.get(category.id) ?? null,
           }),
         ),
       )

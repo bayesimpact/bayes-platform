@@ -6,6 +6,7 @@ import type { RequiredConnectScope } from "@/common/entities/connect-required-fi
 import type { LLMFeatures } from "@/common/interfaces/llm-provider.interface"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { TransactionService } from "@/common/transaction/transaction.service"
+import { findProjectAgentSessionCategoryIdsInUse } from "@/domains/agents/session-categories/project-agent-session-category-usage"
 import { Project } from "./project.entity"
 import { ProjectModel } from "./project.model"
 
@@ -36,9 +37,7 @@ export class ProjectRepository {
       order: { createdAt: "DESC" },
     })
 
-    return projects.map((project) =>
-      ProjectModel.fromEntity(project, permissionsByProjectId.get(project.id) ?? []),
-    )
+    return this.toModels(projects, permissionsByProjectId)
   }
 
   /** Same as findAllByIds, restricted to the projects of one organization. */
@@ -57,8 +56,26 @@ export class ProjectRepository {
       order: { createdAt: "DESC" },
     })
 
+    return this.toModels(projects, permissionsByProjectId)
+  }
+
+  private async toModels(
+    projects: Project[],
+    permissionsByProjectId: Map<string, string[]>,
+  ): Promise<ProjectModel[]> {
+    const categoryIds = projects.flatMap((project) =>
+      (project.projectAgentSessionCategories ?? []).map((category) => category.id),
+    )
+    const categoryIdsInUse = await findProjectAgentSessionCategoryIdsInUse(
+      this.transactionService.getManager(),
+      categoryIds,
+    )
     return projects.map((project) =>
-      ProjectModel.fromEntity(project, permissionsByProjectId.get(project.id) ?? []),
+      ProjectModel.fromEntity(
+        project,
+        permissionsByProjectId.get(project.id) ?? [],
+        categoryIdsInUse,
+      ),
     )
   }
 

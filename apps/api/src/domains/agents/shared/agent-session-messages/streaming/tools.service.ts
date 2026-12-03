@@ -19,6 +19,8 @@ import { ConversationAgentSessionsService } from "@/domains/agents/conversation-
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentMemoriesService } from "@/domains/agents/memories/agent-memories.service"
 import type { AgentMemoryOwner } from "@/domains/agents/memories/agent-memory.repository"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AgentSessionCategoryRepository } from "@/domains/agents/session-categories/agent-session-category.repository"
 import type { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
 import { AgentSettingsService } from "@/domains/agents/settings/agent-settings.service"
 import { AgentMessage } from "@/domains/agents/shared/agent-session-messages/agent-message.entity"
@@ -128,6 +130,7 @@ export class ToolsService {
     @InjectRepository(AgentMessage)
     private readonly agentMessageRepository: Repository<AgentMessage>,
     private readonly agentMemoriesService: AgentMemoriesService,
+    private readonly agentSessionCategoryRepository: AgentSessionCategoryRepository,
   ) {}
 
   buildTools: (params: BuildToolsParams) => Promise<BuiltTools> = async (params) => {
@@ -593,6 +596,19 @@ export class ToolsService {
     const hasFollowUpQuestions = agentSettings.followUpSuggestionsEnabled && includeSubAgentTools
     const followUpTurnState = { suggestedByTool: false }
 
+    const availableCategoryNames = includeSessionMetadataTools
+      ? (agent.sessionCategories ?? [])
+          .map((agentSessionCategory) => agentSessionCategory.name)
+          .sort((leftCategoryName, rightCategoryName) =>
+            leftCategoryName.localeCompare(rightCategoryName),
+          )
+      : []
+    // Read here and not from the loaded agent: its categories come without their project category.
+    const categoryDescriptions =
+      availableCategoryNames.length > 0
+        ? await this.agentSessionCategoryRepository.findDescriptionsByName(agent.id)
+        : {}
+
     const turnClassification: TurnClassificationContext | undefined =
       hasSourcesReporting ||
       includeSessionMetadataTools ||
@@ -605,11 +621,8 @@ export class ToolsService {
               ? {
                   connectScope,
                   sessionId: session.id,
-                  availableCategoryNames: (agent.sessionCategories ?? [])
-                    .map((agentSessionCategory) => agentSessionCategory.name)
-                    .sort((leftCategoryName, rightCategoryName) =>
-                      leftCategoryName.localeCompare(rightCategoryName),
-                    ),
+                  availableCategoryNames,
+                  categoryDescriptions,
                   metadataRecalculator:
                     sessionState?.metadataRecalculator ?? this.conversationAgentSessionsService,
                 }

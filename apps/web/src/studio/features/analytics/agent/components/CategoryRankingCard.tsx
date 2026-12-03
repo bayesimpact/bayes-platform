@@ -9,22 +9,105 @@ import { cn } from "@bayes-platform/ui/utils"
 import { ChevronDownIcon } from "lucide-react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import { Link } from "react-router-dom"
 import {
   Area,
   AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts"
-import type { AnalyticsCategoryDailyPoint } from "../../project/analytics.models"
-import { buildCategoryRanking, type CategoryRankingRow } from "../category-ranking"
+import type {
+  AnalyticsCategoryChange,
+  AnalyticsCategoryDailyPoint,
+} from "../../project/analytics.models"
+import {
+  buildCategoryRanking,
+  type CategoryRankingChange,
+  type CategoryRankingRow,
+  getRevisionByDate,
+} from "../category-ranking"
 
 const CATEGORY_COLOR = "var(--color-chart-primary)"
 const UNCATEGORIZED_COLOR = "var(--muted-foreground)"
+/** The colour of everything that tells of a change of a category: never a colour of the data. */
+const CHANGE_COLOR = "var(--chart-2)"
+const CHANGE_LABEL_HEIGHT = 14
+const CHANGE_DOT_RADIUS = 4
+/** Above this number of days the bars are too thin for the number of a version: a dot marks it. */
+const MAX_DAYS_WITH_CHANGE_LABELS = 31
+
+type MarkerViewBox = { x?: number; y?: number }
+
+/**
+ * The mark above the plot, at the top of the line of a change: the number of the new version, or
+ * a dot when no text is given.
+ */
+function ChangeMark({ viewBox, text }: { viewBox?: MarkerViewBox; text: string | null }) {
+  const centerX = viewBox?.x ?? 0
+  const plotTop = viewBox?.y ?? 0
+  if (text === null) {
+    return (
+      <circle
+        cx={centerX}
+        cy={plotTop - CHANGE_DOT_RADIUS - 1}
+        r={CHANGE_DOT_RADIUS}
+        fill={CHANGE_COLOR}
+      />
+    )
+  }
+  const top = plotTop - CHANGE_LABEL_HEIGHT - 1
+  const width = text.length * 6 + 8
+  return (
+    <g>
+      <rect
+        x={centerX - width / 2}
+        y={top}
+        width={width}
+        height={CHANGE_LABEL_HEIGHT}
+        rx={CHANGE_LABEL_HEIGHT / 2}
+        fill={CHANGE_COLOR}
+      />
+      <text
+        x={centerX}
+        y={top + CHANGE_LABEL_HEIGHT / 2}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize={10}
+        fontWeight={600}
+        fill="var(--background)"
+      >
+        {text}
+      </text>
+    </g>
+  )
+}
+
+/** The dot that says, next to a text, that a category changed. */
+function ChangeDot({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("inline-block size-2 shrink-0 rounded-full", className)}
+      style={{ backgroundColor: CHANGE_COLOR }}
+    />
+  )
+}
+
+/** The translation key that says what a change touched. */
+function getChangeKindKey(change: CategoryRankingChange) {
+  if (change.nameChanged && change.descriptionChanged) {
+    return "categoriesChart.changes.kind.both" as const
+  }
+  return change.nameChanged
+    ? ("categoriesChart.changes.kind.name" as const)
+    : ("categoriesChart.changes.kind.description" as const)
+}
 
 function getRowColor(row: CategoryRankingRow): string {
   return row.isUncategorized ? UNCATEGORIZED_COLOR : CATEGORY_COLOR
@@ -56,20 +139,18 @@ function formatShare(share: number): string {
 export function CategoryRankingCard({
   points,
   allDates,
+  categoryChanges,
+  versionsHref,
   conversationTotal,
-  title,
-  description,
-  noDataState,
-  uncategorizedLabel,
 }: {
   points: AnalyticsCategoryDailyPoint[]
   allDates: string[]
+  /** The changes of name or description of the categories during the period. */
+  categoryChanges?: AnalyticsCategoryChange[]
+  /** Where the versions of the categories are, for a reader allowed to see them. */
+  versionsHref?: string
   /** Conversations of the period, the base of the share column. */
   conversationTotal?: number
-  title: string
-  description: string
-  noDataState: string
-  uncategorizedLabel: string
 }) {
   const { t } = useTranslation("agentAnalytics")
   const [expandedKey, setExpandedKey] = useState<string | null>(null)
@@ -78,7 +159,8 @@ export function CategoryRankingCard({
     points,
     allDates,
     conversationTotal,
-    uncategorizedLabel,
+    uncategorizedLabel: t("categoriesChart.uncategorizedLabel"),
+    categoryChanges,
   })
   const maxShare = Math.max(
     ...ranking.categories.map((row) => row.share),
@@ -101,12 +183,27 @@ export function CategoryRankingCard({
   return (
     <Card className="gap-0 py-0">
       <CardHeader className="border-b px-6 py-4">
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
+        <CardTitle>{t("categoriesChart.title")}</CardTitle>
+        <CardDescription>{t("categoriesChart.description")}</CardDescription>
+        {ranking.changedCategoryCount > 0 && (
+          <p className="flex items-start gap-2 pt-1 text-sm text-muted-foreground">
+            <ChangeDot className="mt-1.5" />
+            <span>
+              {t("categoriesChart.changes.summary", { count: ranking.changedCategoryCount })}{" "}
+              {versionsHref && (
+                <Link to={versionsHref} className="text-foreground underline underline-offset-2">
+                  {t("categoriesChart.changes.versionsLink")}
+                </Link>
+              )}
+            </span>
+          </p>
+        )}
       </CardHeader>
       <CardContent className="px-2 py-2 sm:px-4">
         {ranking.categories.length === 0 && !ranking.uncategorized ? (
-          <div className="px-4 py-6 text-sm text-muted-foreground">{noDataState}</div>
+          <div className="px-4 py-6 text-sm text-muted-foreground">
+            {t("categoriesChart.noDataState")}
+          </div>
         ) : (
           <div className="flex flex-col">
             <div
@@ -146,8 +243,15 @@ function CategoryRow({
   isExpanded: boolean
   onToggle: () => void
 }) {
+  const { t } = useTranslation("agentAnalytics")
   const color = getRowColor(row)
   const barWidth = maxShare === 0 ? 0 : (row.share / maxShare) * 100
+  const changeHint =
+    row.changes.length > 0
+      ? t("categoriesChart.changes.rowHint", {
+          dates: row.changes.map((change) => formatDateTick(change.date)).join(", "),
+        })
+      : null
 
   return (
     <div className="border-b border-border/50 last:border-0">
@@ -162,11 +266,19 @@ function CategoryRow({
         )}
       >
         <span className="flex min-w-0 flex-col gap-1.5">
-          <span
-            className={cn("truncate", row.isUncategorized && "text-muted-foreground")}
-            title={row.label}
-          >
-            {row.label}
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span
+              className={cn("truncate", row.isUncategorized && "text-muted-foreground")}
+              title={row.label}
+            >
+              {row.label}
+            </span>
+            {changeHint && (
+              <span className="shrink-0 text-muted-foreground" title={changeHint}>
+                <ChangeDot />
+                <span className="sr-only">{changeHint}</span>
+              </span>
+            )}
           </span>
           <span className="h-1 w-full rounded-full bg-muted">
             <span
@@ -206,6 +318,7 @@ function Sparkline({ row, color }: { row: CategoryRankingRow; color: string }) {
             <stop offset="100%" stopColor={color} stopOpacity={0} />
           </linearGradient>
         </defs>
+        <XAxis dataKey="date" hide />
         <YAxis hide domain={[0, "dataMax"]} />
         <Area
           type="linear"
@@ -215,6 +328,14 @@ function Sparkline({ row, color }: { row: CategoryRankingRow; color: string }) {
           fill={`url(#${gradientId})`}
           isAnimationActive={false}
         />
+        {row.changes.map((change) => (
+          <ReferenceLine
+            key={change.date}
+            x={change.date}
+            stroke={CHANGE_COLOR}
+            strokeWidth={1.5}
+          />
+        ))}
       </AreaChart>
     </ResponsiveContainer>
   )
@@ -222,40 +343,94 @@ function Sparkline({ row, color }: { row: CategoryRankingRow; color: string }) {
 
 function CategoryDailyChart({ row, color }: { row: CategoryRankingRow; color: string }) {
   const { t } = useTranslation("agentAnalytics")
+  const showsChangeLabels = row.dailySeries.length <= MAX_DAYS_WITH_CHANGE_LABELS
+  const changesByDate = new Map(row.changes.map((change) => [change.date, change]))
+  const revisionByDate = getRevisionByDate(row)
+  const formatTooltipLabel = (labelValue: React.ReactNode) => {
+    const change = changesByDate.get(String(labelValue))
+    const revision = revisionByDate.get(String(labelValue))
+    return (
+      <>
+        {formatTooltipDate(labelValue)}
+        {revision !== undefined && (
+          <span className="block text-xs text-muted-foreground">
+            {t("categoriesChart.changes.version", { revision })}
+            {change && ` · ${t(getChangeKindKey(change))}`}
+          </span>
+        )}
+      </>
+    )
+  }
   return (
-    <div className="h-44 px-1 pt-2 pb-3">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={row.dailySeries} margin={{ left: 4, right: 8, top: 8 }}>
-          <CartesianGrid vertical={false} />
-          <XAxis
-            dataKey="date"
-            tickLine={false}
-            axisLine={false}
-            tickMargin={8}
-            minTickGap={24}
-            tickFormatter={formatDateTick}
-            tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
-          />
-          <YAxis
-            tickLine={false}
-            axisLine={false}
-            tickMargin={8}
-            width={40}
-            allowDecimals={false}
-            domain={[0, "auto"]}
-            tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
-          />
-          <Tooltip
-            cursor={{ fill: "var(--muted)", opacity: 0.5 }}
-            formatter={(value) => [
-              Number(value).toLocaleString(),
-              t("categoriesChart.columns.conversations"),
-            ]}
-            labelFormatter={formatTooltipDate}
-          />
-          <Bar dataKey="value" fill={color} radius={[4, 4, 0, 0]} maxBarSize={40} />
-        </BarChart>
-      </ResponsiveContainer>
+    <div className="px-1 pt-2 pb-3">
+      {/* The marker of a change is not a control: it takes no click and no focus ring. */}
+      <div className="h-44 [&_.recharts-reference-line]:pointer-events-none [&_.recharts-reference-line_*]:outline-none">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={row.dailySeries} margin={{ left: 4, right: 8, top: 20 }}>
+            <CartesianGrid vertical={false} />
+            <XAxis
+              dataKey="date"
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
+              minTickGap={24}
+              tickFormatter={formatDateTick}
+              tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+            />
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
+              width={40}
+              allowDecimals={false}
+              domain={[0, "auto"]}
+              tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+            />
+            <Tooltip
+              cursor={{ fill: "var(--muted)", opacity: 0.5 }}
+              formatter={(value) => [
+                Number(value).toLocaleString(),
+                t("categoriesChart.columns.conversations"),
+              ]}
+              labelFormatter={formatTooltipLabel}
+            />
+            <Bar dataKey="value" fill={color} radius={[4, 4, 0, 0]} maxBarSize={40} />
+            {row.changes.map((change) => (
+              <ReferenceLine
+                key={change.date}
+                x={change.date}
+                stroke={CHANGE_COLOR}
+                strokeWidth={1}
+                label={
+                  <ChangeMark
+                    text={
+                      showsChangeLabels
+                        ? t("categoriesChart.changes.versionShort", { revision: change.revision })
+                        : null
+                    }
+                  />
+                }
+              />
+            ))}
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      {row.changes.length > 0 && (
+        <p className="flex items-center gap-2 px-3 pt-2 text-xs text-muted-foreground">
+          {showsChangeLabels ? (
+            <span
+              aria-hidden
+              className="rounded-full px-1.5 text-[10px] leading-[14px] font-semibold text-background"
+              style={{ backgroundColor: CHANGE_COLOR }}
+            >
+              {t("categoriesChart.changes.versionShort", { revision: "…" })}
+            </span>
+          ) : (
+            <ChangeDot />
+          )}
+          {t("categoriesChart.changes.legend")}
+        </p>
+      )}
     </div>
   )
 }

@@ -15,7 +15,7 @@
     },
     "agentSessionCategories": {
       "title": "Categorías de conversación",
-      "description": "Gestione las categorías que se usan para clasificar automáticamente las conversaciones de este espacio de trabajo.",
+      "description": "Gestione las categorías utilizadas para clasificar automáticamente las conversaciones de este espacio de trabajo. Una descripción indica a la clasificación qué cubre una categoría. Un cambio de nombre o de descripción crea una nueva versión de la categoría.",
       "addCategory": "Añadir categoría",
       "addDialogTitle": "Añadir categoría de conversación",
       "categoryNamePlaceholder": "Nombre de la categoría",
@@ -23,7 +23,31 @@
       "removeCategory": "Quitar {{name}}",
       "assignToAllConversationalAgents": "Activar también para todos los agentes conversacionales existentes",
       "removeDialogTitle": "¿Quitar la categoría de conversación?",
-      "removeDialogDescription": "Se quitará \"{{name}}\" de la lista de categorías del espacio de trabajo."
+      "removeDialogDescription": "Se quitará \"{{name}}\" de la lista de categorías del espacio de trabajo.",
+      "nameLabel": "Nombre",
+      "descriptionLabel": "Descripción",
+      "descriptionPlaceholder": "Qué cubre esta categoría y qué no cubre",
+      "descriptionHelp": "Opcional. La clasificación automática la lee para elegir entre categorías con nombres parecidos.",
+      "charactersUsed": "{{count}}/{{max}} caracteres",
+      "noDescription": "Sin descripción",
+      "editCategory": "Editar {{name}}",
+      "editDialogTitle": "Editar «{{name}}»",
+      "nameRequired": "Introduzca un nombre.",
+      "nameTaken": "Otra categoría tiene este nombre, o lo tenía antes de eliminarse.",
+      "changeAppliesToNext": "Hay conversaciones que ya tienen esta categoría. La conservan. El cambio se aplica a los próximos mensajes, como una nueva versión de la categoría.",
+      "revisionBadge": "v{{revision}}",
+      "renameHelp": "Al cambiar el nombre, las conversaciones ya clasificadas siguen en esta categoría. Para un tema nuevo, cree una categoría nueva.",
+      "showHistory": "Versiones de {{name}}",
+      "history": {
+        "title": "Versiones de «{{name}}»",
+        "description": "Cada cambio del nombre o de la descripción creó una versión. Seleccione una para ver qué cambió.",
+        "revisionLabel": "Versión {{revision}}",
+        "current": "Actual",
+        "byline": "{{since}}, por {{name}}",
+        "comparing": "Cambios de la versión {{before}} a la versión {{after}}.",
+        "firstRevision": "La primera versión de la categoría.",
+        "loadError": "No se pudieron cargar las versiones de la categoría"
+      }
     },
     "retention": {
       "title": "Política de conservación",

@@ -29,7 +29,10 @@ type BuildToolsAccessor = {
     tools: Record<string, unknown> | undefined
     turnClassification?: {
       retrievedChunksRegistry?: unknown
-      sessionMetadata?: { availableCategoryNames: string[] }
+      sessionMetadata?: {
+        availableCategoryNames: string[]
+        categoryDescriptions?: Record<string, string>
+      }
     }
   }>
 }
@@ -118,6 +121,7 @@ describe("buildTools", () => {
       testUser,
       agentSessionCategoryRepository,
       agentRepository,
+      repositories,
     } = getTestContext()
     const connectScope: RequiredConnectScope = {
       organizationId: testOrganization.id,
@@ -128,6 +132,19 @@ describe("buildTools", () => {
       agentSessionCategoryRepository.create({
         agentId: testAgent.id,
         name: "billing",
+      }),
+    )
+    // A category linked to a project category takes its description.
+    const projectCategory = await repositories.projectAgentSessionCategoryRepository.save({
+      projectId: testProject.id,
+      name: "support",
+      description: "The user asks for help with the product.",
+    })
+    await agentSessionCategoryRepository.save(
+      agentSessionCategoryRepository.create({
+        agentId: testAgent.id,
+        projectAgentSessionCategoryId: projectCategory.id,
+        name: "support",
       }),
     )
 
@@ -159,7 +176,13 @@ describe("buildTools", () => {
 
     // The legacy tool name only survives in execution logs.
     expect(tools?.[ToolName.RecalculateConversationSessionMetadata]).toBeUndefined()
-    expect(turnClassification?.sessionMetadata?.availableCategoryNames).toEqual(["billing"])
+    expect(turnClassification?.sessionMetadata?.availableCategoryNames).toEqual([
+      "billing",
+      "support",
+    ])
+    expect(turnClassification?.sessionMetadata?.categoryDescriptions).toEqual({
+      support: "The user asks for help with the product.",
+    })
   })
 
   it("should omit configured sub-agent tools when orchestration feature is disabled", async () => {

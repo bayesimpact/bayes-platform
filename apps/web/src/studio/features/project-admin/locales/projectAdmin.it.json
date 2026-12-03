@@ -15,7 +15,7 @@
     },
     "agentSessionCategories": {
       "title": "Categorie di conversazione",
-      "description": "Gestisci le categorie usate per classificare automaticamente le conversazioni di questo spazio di lavoro.",
+      "description": "Gestisci le categorie usate per classificare automaticamente le conversazioni di questo spazio di lavoro. Una descrizione indica alla classificazione che cosa copre una categoria. Una modifica del nome o della descrizione crea una nuova versione della categoria.",
       "addCategory": "Aggiungi categoria",
       "addDialogTitle": "Aggiungi categoria di conversazione",
       "categoryNamePlaceholder": "Nome della categoria",
@@ -23,7 +23,31 @@
       "removeCategory": "Rimuovi {{name}}",
       "assignToAllConversationalAgents": "Attiva anche per tutti gli agenti conversazionali esistenti",
       "removeDialogTitle": "Rimuovere la categoria di conversazione?",
-      "removeDialogDescription": "\"{{name}}\" verrà rimossa dall'elenco delle categorie dello spazio di lavoro."
+      "removeDialogDescription": "\"{{name}}\" verrà rimossa dall'elenco delle categorie dello spazio di lavoro.",
+      "nameLabel": "Nome",
+      "descriptionLabel": "Descrizione",
+      "descriptionPlaceholder": "Che cosa copre questa categoria e che cosa non copre",
+      "descriptionHelp": "Facoltativo. La classificazione automatica la legge per scegliere tra categorie con nomi simili.",
+      "charactersUsed": "{{count}}/{{max}} caratteri",
+      "noDescription": "Nessuna descrizione",
+      "editCategory": "Modifica {{name}}",
+      "editDialogTitle": "Modifica «{{name}}»",
+      "nameRequired": "Inserisci un nome.",
+      "nameTaken": "Un'altra categoria ha questo nome, o lo aveva prima di essere rimossa.",
+      "changeAppliesToNext": "Alcune conversazioni hanno già questa categoria. La mantengono. La modifica si applica ai prossimi messaggi, come nuova versione della categoria.",
+      "revisionBadge": "v{{revision}}",
+      "renameHelp": "Rinominando, le conversazioni già classificate restano in questa categoria. Per un nuovo argomento, crea una nuova categoria.",
+      "showHistory": "Versioni di {{name}}",
+      "history": {
+        "title": "Versioni di «{{name}}»",
+        "description": "Ogni modifica del nome o della descrizione ha creato una versione. Selezionane una per vedere cosa ha cambiato.",
+        "revisionLabel": "Versione {{revision}}",
+        "current": "Attuale",
+        "byline": "{{since}}, di {{name}}",
+        "comparing": "Modifiche dalla versione {{before}} alla versione {{after}}.",
+        "firstRevision": "La prima versione della categoria.",
+        "loadError": "Impossibile caricare le versioni della categoria"
+      }
     },
     "retention": {
       "title": "Conservazione dei dati",

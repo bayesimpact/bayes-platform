@@ -37,10 +37,16 @@ export function toMyProjectDto(project: ProjectModel): MyProjectDto {
 function toProjectAgentSessionCategoryDto(projectAgentSessionCategory: {
   id: string
   name: string
+  description: string | null
+  revision: number
+  isUsedInConversation: boolean
 }): ProjectAgentSessionCategoryDto {
   return {
     id: projectAgentSessionCategory.id,
     name: projectAgentSessionCategory.name,
+    description: projectAgentSessionCategory.description,
+    revision: projectAgentSessionCategory.revision,
+    isUsedInConversation: projectAgentSessionCategory.isUsedInConversation,
   }
 }
 

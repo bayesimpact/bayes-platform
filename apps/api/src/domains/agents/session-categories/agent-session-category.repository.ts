@@ -65,6 +65,23 @@ export class AgentSessionCategoryRepository {
     return categories.length
   }
 
+  /**
+   * The description of each active category of the agent that has one, by category name. An agent
+   * category takes the description of its project category.
+   */
+  async findDescriptionsByName(agentId: string): Promise<Record<string, string>> {
+    const categories = await this.repo().find({
+      where: { agentId },
+      relations: { projectAgentSessionCategory: true },
+    })
+    const descriptionsByName: Record<string, string> = {}
+    for (const category of categories) {
+      const description = category.projectAgentSessionCategory?.description?.trim()
+      if (description) descriptionsByName[category.name] = description
+    }
+    return descriptionsByName
+  }
+
   private repo(): Repository<AgentSessionCategory> {
     return this.transactionService.getManager().getRepository(AgentSessionCategory)
   }

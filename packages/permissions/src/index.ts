@@ -390,8 +390,15 @@ export const AGENT_EXTRACTION_SESSION_PLAYGROUND_DELETE_PERMISSION =
 export const PROJECT_AGENT_SESSION_CATEGORY_CREATE_PERMISSION =
   "project.agent_session_category.create" as const
 
+export const PROJECT_AGENT_SESSION_CATEGORY_UPDATE_PERMISSION =
+  "project.agent_session_category.update" as const
+
 export const PROJECT_AGENT_SESSION_CATEGORY_DELETE_PERMISSION =
   "project.agent_session_category.delete" as const
+
+/** Read the past names and descriptions of a category, with who changed them. */
+export const PROJECT_AGENT_SESSION_CATEGORY_REVISION_READ_PERMISSION =
+  "project.agent_session_category.revision.read" as const
 
 /**
  * Feedback left on an agent's messages. Every project role can leave feedback from a
@@ -559,6 +566,8 @@ export const PROJECT_SCOPED_PERMISSIONS = [
   PROJECT_APP_INSTALLATION_READ_PERMISSION,
   PROJECT_APP_INSTALLATION_REVOKE_PERMISSION,
   PROJECT_APP_INSTALLATION_CREATE_PERMISSION,
+  // The studio shows the history of a conversation category to who can read it.
+  PROJECT_AGENT_SESSION_CATEGORY_REVISION_READ_PERMISSION,
   AGENT_CREATE_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_CREATE_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION,

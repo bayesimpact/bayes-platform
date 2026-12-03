@@ -2,10 +2,10 @@ import { Injectable, NotFoundException } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import { IsNull, type Repository } from "typeorm"
 import { v4 } from "uuid"
-
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { resolveSessionStartPromptVariables } from "@/common/utils/prompt-variables"
+import { findCurrentCategoryRevisionIds } from "@/domains/agents/session-categories/current-category-revisions"
 import { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
 import type {
   BaseAgentSessionType,
@@ -432,11 +432,19 @@ export class ConversationAgentSessionsService {
     })
 
     if (selectedCategories.length > 0) {
+      // The revision read now is the one the classification just used, short of a change made
+      // during the turn.
+      const revisionIdByCategoryId = await findCurrentCategoryRevisionIds(
+        this.conversationAgentSessionCategoryRepository.manager,
+        selectedCategories.map((selectedCategory) => selectedCategory.id),
+      )
       await this.conversationAgentSessionCategoryRepository.save(
         selectedCategories.map((selectedCategory) =>
           this.conversationAgentSessionCategoryRepository.create({
             conversationAgentSessionId: sessionId,
             agentSessionCategoryId: selectedCategory.id,
+            projectAgentSessionCategoryRevisionId:
+              revisionIdByCategoryId.get(selectedCategory.id) ?? null,
           }),
         ),
       )

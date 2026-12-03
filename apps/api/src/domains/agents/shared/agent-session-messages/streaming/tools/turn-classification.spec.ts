@@ -119,6 +119,33 @@ describe("buildTurnClassificationSchema", () => {
 })
 
 describe("buildTurnClassificationPrompt", () => {
+  const promptWithCategories = (categoryDescriptions?: Record<string, string>) =>
+    buildTurnClassificationPrompt({
+      earlierMessages: [],
+      userMessage: "Where is my invoice?",
+      answerText: "Here it is.",
+      availableCategoryNames: ["Billing question", "Invoice lookup"],
+      categoryDescriptions,
+      passages: [],
+    }).userContent
+
+  it("lists the category names on one line when none has a description", () => {
+    expect(promptWithCategories()).toContain(
+      "Available categories: Billing question, Invoice lookup.",
+    )
+    expect(promptWithCategories({})).toBe(promptWithCategories())
+  })
+
+  it("gives each category its description when one has a description", () => {
+    const userContent = promptWithCategories({
+      "Invoice lookup": "The user asks for a copy\n of an invoice.",
+    })
+
+    expect(userContent).toContain("- Billing question\n")
+    expect(userContent).toContain("- Invoice lookup: The user asks for a copy of an invoice.")
+    expect(userContent).not.toContain("Available categories: Billing question")
+  })
+
   it("shows the exchange, the recent context, the categories and the passages", () => {
     const { systemPrompt, userContent } = buildTurnClassificationPrompt({
       earlierMessages: [

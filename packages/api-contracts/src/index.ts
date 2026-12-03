@@ -133,7 +133,7 @@ export { OAuthRoutes } from "./oauth/oauth.routes"
 export * from "./organizations/organizations.dto"
 export { OrganizationsRoutes } from "./organizations/organizations.routes"
 // Project Session Categories
-export type * from "./project-agent-session-categories/project-agent-session-categories.dto"
+export * from "./project-agent-session-categories/project-agent-session-categories.dto"
 export { ProjectAgentSessionCategoriesRoutes } from "./project-agent-session-categories/project-agent-session-categories.routes"
 // Project Embedding Models
 export * from "./project-embedding-models/project-embedding-models.dto"

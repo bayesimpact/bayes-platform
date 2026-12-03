@@ -49,6 +49,8 @@ const MAX_CONTEXT_MESSAGES = 6
 const MAX_CONTEXT_MESSAGE_LENGTH = 600
 const MAX_TITLE_LENGTH = 120
 const MAX_CATEGORIES = 5
+/** Same cap as the contract (AGENT_SESSION_CATEGORY_DESCRIPTION_MAX_LENGTH), for rows written before it. */
+const MAX_CATEGORY_DESCRIPTION_LENGTH = 500
 
 const logger = new Logger("TurnClassification")
 
@@ -71,6 +73,8 @@ export type SessionMetadataConfig = {
   connectScope: RequiredConnectScope
   sessionId: string
   availableCategoryNames: string[]
+  /** What each category covers, by category name. A category without a description is absent. */
+  categoryDescriptions?: Record<string, string>
   metadataRecalculator: SessionMetadataRecalculator
 }
 
@@ -340,11 +344,34 @@ export function llmMessageText(message: LLMChatMessage): string {
     .join("\n")
 }
 
+/**
+ * The category list of the prompt. Names alone go on one line, as before descriptions existed.
+ * As soon as one category has a description, each category gets its own line, so the model
+ * reads what tells two close names apart.
+ */
+function describeAvailableCategories(
+  availableCategoryNames: string[],
+  categoryDescriptions: Record<string, string>,
+): string {
+  const hasDescriptions = availableCategoryNames.some(
+    (categoryName) => categoryDescriptions[categoryName],
+  )
+  if (!hasDescriptions) return `Available categories: ${availableCategoryNames.join(", ")}.`
+  const categoryLines = availableCategoryNames.map((categoryName) => {
+    const description = categoryDescriptions[categoryName]
+    return description
+      ? `- ${categoryName}: ${truncate(description.replace(/\s+/g, " "), MAX_CATEGORY_DESCRIPTION_LENGTH)}`
+      : `- ${categoryName}`
+  })
+  return `Available categories, with what each one covers when its author said so:\n${categoryLines.join("\n")}\nReturn the category names exactly as written before the colon.`
+}
+
 export function buildTurnClassificationPrompt({
   earlierMessages,
   userMessage,
   answerText,
   availableCategoryNames,
+  categoryDescriptions = {},
   passages,
   handoff,
   announcedHandoff,
@@ -355,6 +382,8 @@ export function buildTurnClassificationPrompt({
   userMessage: string
   answerText: string
   availableCategoryNames: string[]
+  /** What each category covers, by category name. */
+  categoryDescriptions?: Record<string, string>
   passages: Array<{ alias: string; documentTitle: string; content: string }>
   handoff?: Pick<HandoffClassificationConfig, "childAgentName" | "parentAgentName">
   announcedHandoff?: Pick<AnnouncedHandoffClassificationConfig, "candidates">
@@ -383,7 +412,7 @@ export function buildTurnClassificationPrompt({
   )
   if (availableCategoryNames.length > 0) {
     sections.push(
-      `## Categories\nAvailable categories: ${availableCategoryNames.join(", ")}.\nReturn the complete set of categories that apply to the conversation as a whole (earlier turns included), at most ${MAX_CATEGORIES}. Return an empty array when none applies.`,
+      `## Categories\n${describeAvailableCategories(availableCategoryNames, categoryDescriptions)}\nReturn the complete set of categories that apply to the conversation as a whole (earlier turns included), at most ${MAX_CATEGORIES}. Return an empty array when none applies.`,
     )
   }
   if (passages.length > 0) {
@@ -493,6 +522,7 @@ export async function runTurnClassification({
       userMessage,
       answerText,
       availableCategoryNames,
+      categoryDescriptions: sessionMetadata?.categoryDescriptions,
       passages,
       handoff,
       announcedHandoff,

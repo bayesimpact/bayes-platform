@@ -10,6 +10,7 @@ import { ExtractionAgentSession } from "@/domains/agents/extraction-agent-sessio
 import { AgentMemory } from "@/domains/agents/memories/agent-memory.entity"
 import { AgentSessionCategory } from "@/domains/agents/session-categories/agent-session-category.entity"
 import { ProjectAgentSessionCategory } from "@/domains/agents/session-categories/project-agent-session-category.entity"
+import { ProjectAgentSessionCategoryRevision } from "@/domains/agents/session-categories/project-agent-session-category-revision.entity"
 import { AgentMessage } from "@/domains/agents/shared/agent-session-messages/agent-message.entity"
 import { AgentMessageAttachmentDocument } from "@/domains/agents/shared/agent-session-messages/agent-message-attachment-document.entity"
 import { AgentMessageFeedback } from "@/domains/agents/shared/agent-session-messages/feedback/agent-message-feedback.entity"
@@ -96,6 +97,7 @@ export type AllRepositories = {
   projectModelRepository: Repository<ProjectModel>
   organizationRepository: Repository<Organization>
   projectAgentSessionCategoryRepository: Repository<ProjectAgentSessionCategory>
+  projectAgentSessionCategoryRevisionRepository: Repository<ProjectAgentSessionCategoryRevision>
   projectRepository: Repository<Project>
   roleRepository: Repository<Role>
   publicAgentSessionRepository: Repository<PublicAgentSession>
@@ -160,6 +162,9 @@ export function buildAllRepositories(
     projectModelRepository: getRepository(ProjectModel),
     organizationRepository: getRepository(Organization),
     projectAgentSessionCategoryRepository: getRepository(ProjectAgentSessionCategory),
+    projectAgentSessionCategoryRevisionRepository: getRepository(
+      ProjectAgentSessionCategoryRevision,
+    ),
     projectRepository: getRepository(Project),
     roleRepository: getRepository(Role),
     publicAgentSessionRepository: getRepository(PublicAgentSession),

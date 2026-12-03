@@ -1,10 +1,12 @@
 import {
   AgentAnalyticsRoutes,
+  type AnalyticsCategoryChangeDto,
   type AnalyticsCategoryDailyPointDto,
   type AnalyticsDailyPointDto,
 } from "@bayes-platform/api-contracts"
 import { getAxiosInstance } from "@/external/axios"
 import type {
+  AnalyticsCategoryChange,
   AnalyticsCategoryDailyPoint,
   AnalyticsDailyPoint,
 } from "../../project/analytics.models"
@@ -63,6 +65,14 @@ export default {
     )
     return toAnalyticsCategoryDailyPoints(response.data.data)
   },
+  getCategoryChanges: async ({ organizationId, projectId, agentId, startAt, endAt }) => {
+    const axios = getAxiosInstance()
+    const response = await axios.get<typeof AgentAnalyticsRoutes.getCategoryChanges.response>(
+      AgentAnalyticsRoutes.getCategoryChanges.getPath({ organizationId, projectId, agentId }),
+      dateRangeQueryParams(startAt, endAt),
+    )
+    return toAnalyticsCategoryChanges(response.data.data)
+  },
   getEmptySessionsPerDay: async ({ organizationId, projectId, agentId, startAt, endAt }) => {
     const axios = getAxiosInstance()
     const response = await axios.get<typeof AgentAnalyticsRoutes.getEmptySessionsPerDay.response>(
@@ -99,5 +109,16 @@ function toAnalyticsCategoryDailyPoints(
     categoryName: dto.categoryName,
     value: dto.value,
     isUncategorized: dto.isUncategorized,
+  }))
+}
+
+function toAnalyticsCategoryChanges(dtos: AnalyticsCategoryChangeDto[]): AnalyticsCategoryChange[] {
+  return dtos.map((dto) => ({
+    categoryId: dto.categoryId,
+    date: dto.date,
+    changedAt: dto.changedAt,
+    revision: dto.revision,
+    nameChanged: dto.nameChanged,
+    descriptionChanged: dto.descriptionChanged,
   }))
 }

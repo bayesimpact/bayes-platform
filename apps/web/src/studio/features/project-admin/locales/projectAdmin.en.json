@@ -15,7 +15,7 @@
     },
     "agentSessionCategories": {
       "title": "Conversation categories",
-      "description": "Manage the categories used to automatically classify this workspace's conversations.",
+      "description": "Manage the categories used to classify the conversations of this workspace automatically. A description tells the classification what a category covers. A change of name or description makes a new version of the category.",
       "addCategory": "Add category",
       "addDialogTitle": "Add conversation category",
       "categoryNamePlaceholder": "Category name",
@@ -23,7 +23,31 @@
       "removeCategory": "Remove {{name}}",
       "assignToAllConversationalAgents": "Also enable for all existing conversation agents",
       "removeDialogTitle": "Remove conversation category?",
-      "removeDialogDescription": "This will remove \"{{name}}\" from the workspace category list."
+      "removeDialogDescription": "This will remove \"{{name}}\" from the workspace category list.",
+      "nameLabel": "Name",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "What this category covers, and what it does not",
+      "descriptionHelp": "Optional. The automatic classification reads it to choose between categories with close names.",
+      "charactersUsed": "{{count}}/{{max}} characters",
+      "noDescription": "No description",
+      "editCategory": "Edit {{name}}",
+      "editDialogTitle": "Edit “{{name}}”",
+      "nameRequired": "Enter a name.",
+      "nameTaken": "Another category has this name, or had it before it was removed.",
+      "changeAppliesToNext": "Conversations already have this category. They keep it. The change applies to the next messages, as a new version of the category.",
+      "revisionBadge": "v{{revision}}",
+      "renameHelp": "Renaming keeps the conversations already classified in this category. For a new topic, create a new category.",
+      "showHistory": "Versions of {{name}}",
+      "history": {
+        "title": "Versions of “{{name}}”",
+        "description": "Each change of the name or of the description made a version. Select one to see what it changed.",
+        "revisionLabel": "Version {{revision}}",
+        "current": "Current",
+        "byline": "{{since}}, by {{name}}",
+        "comparing": "Changes from version {{before}} to version {{after}}.",
+        "firstRevision": "The first version of the category.",
+        "loadError": "Failed to load the versions of the category"
+      }
     },
     "retention": {
       "title": "Retention policy",

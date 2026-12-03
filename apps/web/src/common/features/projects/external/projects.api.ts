@@ -66,6 +66,29 @@ export default {
     } satisfies typeof ProjectAgentSessionCategoriesRoutes.createOne.request)
     return toProjectAgentSessionCategory(response.data.data)
   },
+  updateProjectAgentSessionCategory: async (params, payload) => {
+    const axios = getAxiosInstance()
+    const response = await axios.patch<
+      typeof ProjectAgentSessionCategoriesRoutes.updateOne.response
+    >(ProjectAgentSessionCategoriesRoutes.updateOne.getPath(params), {
+      payload,
+    } satisfies typeof ProjectAgentSessionCategoriesRoutes.updateOne.request)
+    return toProjectAgentSessionCategory(response.data.data)
+  },
+  getProjectAgentSessionCategoryRevisions: async (params) => {
+    const axios = getAxiosInstance()
+    const response = await axios.get<
+      typeof ProjectAgentSessionCategoriesRoutes.getRevisions.response
+    >(ProjectAgentSessionCategoriesRoutes.getRevisions.getPath(params))
+    return response.data.data.map((dto) => ({
+      id: dto.id,
+      revision: dto.revision,
+      name: dto.name,
+      description: dto.description,
+      createdAt: dto.createdAt,
+      createdByName: dto.createdByName,
+    }))
+  },
   deleteProjectAgentSessionCategory: async (params) => {
     const axios = getAxiosInstance()
     await axios.delete(ProjectAgentSessionCategoriesRoutes.deleteOne.getPath(params))
@@ -77,6 +100,9 @@ export const toProjectAgentSessionCategory = (
 ): ProjectAgentSessionCategory => ({
   id: dto.id,
   name: dto.name,
+  description: dto.description,
+  revision: dto.revision,
+  isUsedInConversation: dto.isUsedInConversation,
 })
 
 export const toMyProject = (dto: MyProjectDto): MyProject => ({
@@ -94,7 +120,7 @@ export const toProject = (dto: ProjectDto): Project => ({
   createdAt: dto.createdAt,
   updatedAt: dto.updatedAt,
   featureFlags: dto.featureFlags,
-  agentSessionCategories: dto.agentSessionCategories,
+  agentSessionCategories: dto.agentSessionCategories.map(toProjectAgentSessionCategory),
   conversationRetentionDays: dto.conversationRetentionDays,
   permissions: dto.permissions,
 })

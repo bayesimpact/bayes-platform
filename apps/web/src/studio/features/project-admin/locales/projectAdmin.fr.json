@@ -15,7 +15,7 @@
     },
     "agentSessionCategories": {
       "title": "Catégories de conversation",
-      "description": "Gérez les catégories utilisées pour classer automatiquement les conversations de cet espace de travail.",
+      "description": "Gérez les catégories utilisées pour classer automatiquement les conversations de cet espace de travail. Une description indique au classement ce que couvre une catégorie. Un changement de nom ou de description crée une nouvelle version de la catégorie.",
       "addCategory": "Ajouter une catégorie",
       "addDialogTitle": "Ajouter une catégorie de conversation",
       "categoryNamePlaceholder": "Nom de la catégorie",
@@ -23,7 +23,31 @@
       "removeCategory": "Supprimer {{name}}",
       "assignToAllConversationalAgents": "Activer également pour tous les agents conversationnels existants",
       "removeDialogTitle": "Supprimer la catégorie de conversation ?",
-      "removeDialogDescription": "Cela supprimera \"{{name}}\" de la liste des catégories de l'espace de travail."
+      "removeDialogDescription": "Cela supprimera \"{{name}}\" de la liste des catégories de l'espace de travail.",
+      "nameLabel": "Nom",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Ce que couvre cette catégorie, et ce qu'elle ne couvre pas",
+      "descriptionHelp": "Facultatif. Le classement automatique la lit pour choisir entre des catégories aux noms proches.",
+      "charactersUsed": "{{count}}/{{max}} caractères",
+      "noDescription": "Aucune description",
+      "editCategory": "Modifier {{name}}",
+      "editDialogTitle": "Modifier « {{name}} »",
+      "nameRequired": "Saisissez un nom.",
+      "nameTaken": "Une autre catégorie porte ce nom, ou le portait avant sa suppression.",
+      "changeAppliesToNext": "Des conversations ont déjà cette catégorie. Elles la gardent. Le changement s'applique aux prochains messages, comme une nouvelle version de la catégorie.",
+      "revisionBadge": "v{{revision}}",
+      "renameHelp": "Renommer garde les conversations déjà classées dans cette catégorie. Pour un nouveau sujet, créez une nouvelle catégorie.",
+      "showHistory": "Versions de {{name}}",
+      "history": {
+        "title": "Versions de « {{name}} »",
+        "description": "Chaque changement du nom ou de la description a créé une version. Sélectionnez-en une pour voir ce qu'elle a changé.",
+        "revisionLabel": "Version {{revision}}",
+        "current": "Actuelle",
+        "byline": "{{since}}, par {{name}}",
+        "comparing": "Changements de la version {{before}} à la version {{after}}.",
+        "firstRevision": "La première version de la catégorie.",
+        "loadError": "Échec du chargement des versions de la catégorie"
+      }
     },
     "retention": {
       "title": "Politique de conservation",

@@ -15,6 +15,7 @@ import { Project } from "@/domains/projects/project.entity"
 import { PublicAgentSession } from "@/domains/public-chat/public-agent-sessions/public-agent-session.entity"
 import { RbacModule } from "@/domains/rbac/rbac.module"
 import { UsersModule } from "@/domains/users/users.module"
+import { AgentCategoryChangeRepository } from "./agent-category-change.repository"
 import { AgentsAnalyticsController } from "./agents-analytics.controller"
 import { AgentsAnalyticsService } from "./agents-analytics.service"
 
@@ -35,6 +36,7 @@ import { AgentsAnalyticsService } from "./agents-analytics.service"
   ],
   providers: [
     AgentsAnalyticsService,
+    AgentCategoryChangeRepository,
     ProjectMembershipRepository,
     ResourceContextGuard,
     OrganizationContextResolver,

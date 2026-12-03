@@ -1,3 +1,4 @@
+import { PROJECT_AGENT_SESSION_CATEGORY_REVISION_READ_PERMISSION } from "@bayes-platform/api-contracts"
 import { FieldGroup, FieldSet } from "@bayes-platform/ui/shad/field"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@bayes-platform/ui/shad/tabs"
 import { useTranslation } from "react-i18next"
@@ -57,7 +58,12 @@ export function ProjectAdminPage() {
                 </TabsContent>
 
                 <TabsContent value="categories" forceMount className="data-[state=inactive]:hidden">
-                  <ProjectAgentSessionCategoriesForm categories={project.agentSessionCategories} />
+                  <ProjectAgentSessionCategoriesForm
+                    categories={project.agentSessionCategories}
+                    canReadRevisions={project.permissions.includes(
+                      PROJECT_AGENT_SESSION_CATEGORY_REVISION_READ_PERMISSION,
+                    )}
+                  />
                 </TabsContent>
               </div>
             </Tabs>
