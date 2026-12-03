@@ -395,8 +395,8 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
   five (`recent-agents.ts`, in `localStorage`, which also gives the agent the home opens). A
   project with no agent has its tab too (`listEmptyStudioProjects`), which offers to create
   its first agent to a person who may (`CommandCenterEmptyWorkspace`); a search lists it, and
-  its line opens its page. The tab of a project with agents, or the list of the only one, ends
-  with a line that creates one more agent there, for a person with `agent.create` on it
+  its line opens its page. The tab of a project with agents, or the list of the only one, ends,
+  below a separator, with a line that creates one more agent there, for a person with `agent.create` on it
   (`CommandCenterNewAgent`), in the same dialog (`CreateAgentDialog`). A search and the Recent
   tab mix the projects, and have no such line. The row of the tabs ends with the button that creates a project
   (`CreateWorkspaceButton`), for a person who holds `project.create` on the organization
