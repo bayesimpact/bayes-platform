@@ -26,6 +26,8 @@ export * from "./evaluations/extraction-datasets.dto"
 export { EvalExtractionDatasetsRoutes } from "./evaluations/extraction-datasets.routes"
 export * from "./evaluations/extraction-runs.dto"
 export { EvalExtractionRunsRoutes } from "./evaluations/extraction-runs.routes"
+export * from "./evaluations/judge-instructions.dto"
+export { EvalJudgeInstructionsRoutes } from "./evaluations/judge-instructions.routes"
 // Invitations
 export * from "./invitations/invitations.dto"
 export { EvalMyInvitationsRoutes } from "./invitations/invitations.routes"

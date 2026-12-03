@@ -1,6 +1,7 @@
 import {
   type ConversationRunInputDto,
   EvalConversationRunsRoutes,
+  EvalJudgeInstructionsRoutes,
   type ProjectParamsDto,
 } from "@bayes-platform/eval-contracts"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -38,8 +39,32 @@ export function useStartConversationRun(project: ProjectParamsDto) {
         conversationRunQueryOptions({ ...project, evaluationConversationRunId: run.id }).queryKey,
         run,
       ),
+    // Changed saved instructions are saved as new ones when the run is created.
     onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: conversationRunKeys.ofProject(project) }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: conversationRunKeys.ofProject(project) }),
+        queryClient.invalidateQueries({ queryKey: conversationRunKeys.judgeInstructions(project) }),
+      ]),
+  })
+}
+
+/** Saves the instructions a run gave its judge: the run then points at them. */
+export function useSaveJudgeInstruction(project: ProjectParamsDto) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (evaluationConversationRunId: string) =>
+      apiRequest(EvalJudgeInstructionsRoutes.createOne, {
+        params: project,
+        body: { evaluationConversationRunId },
+      }),
+    onSettled: (_instruction, _error, evaluationConversationRunId) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: conversationRunKeys.judgeInstructions(project) }),
+        queryClient.invalidateQueries({
+          queryKey: conversationRunKeys.detail({ ...project, evaluationConversationRunId }),
+        }),
+        queryClient.invalidateQueries({ queryKey: conversationRunKeys.ofProject(project) }),
+      ]),
   })
 }
 

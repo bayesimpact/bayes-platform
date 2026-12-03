@@ -1,14 +1,26 @@
-import { EvalAgentsRoutes, EvalConversationRunsRoutes } from "@bayes-platform/eval-contracts"
+import {
+  EvalAgentsRoutes,
+  EvalConversationRunsRoutes,
+  EvalJudgeInstructionsRoutes,
+  type MeOutputDto,
+} from "@bayes-platform/eval-contracts"
 import {
   buildAgentModels,
   buildConversationRun,
   buildConversationRunRecord,
 } from "../factories/conversation-runs.factory"
 import type { EvalWorld } from "../factories/eval-world.factory"
+import {
+  buildJudgeInstruction,
+  JUDGE_DEFAULT_PROMPT,
+} from "../factories/judge-instructions.factory"
 import { apiError, mockRoute } from "./mock-route"
 
-/** The conversation runs of a project and what a new one picks from: versions and models. */
-export function conversationRunHandlers(world: EvalWorld) {
+/**
+ * The conversation runs of a project and what a new one picks from: versions, models and the
+ * saved instructions for the judge.
+ */
+export function conversationRunHandlers(world: EvalWorld, me: MeOutputDto) {
   const find = (runId: string) => world.conversationRuns.find((entry) => entry.run.id === runId)
   const setStatus = (runId: string, status: "running" | "cancelled") => {
     const entry = find(runId)
@@ -17,8 +29,44 @@ export function conversationRunHandlers(world: EvalWorld) {
     entry.run.updatedAt = Date.now()
     return entry.run
   }
+  /** Saves instructions for the judge, by the signed-in person, as the newest of the project. */
+  const saveInstruction = (projectId: string, content: string) => {
+    const saved = buildJudgeInstruction(projectId, {
+      content,
+      createdBy: { id: me.user.id, name: me.user.name },
+      createdAt: Date.now(),
+    })
+    world.judgeInstructions.unshift(saved)
+    return saved.instruction
+  }
+  /** The saved instructions a new run points at: those picked, or new ones when the text changed. */
+  const instructionIdOf = (
+    projectId: string,
+    pickedId: string | null,
+    content: string | null,
+  ): string | null => {
+    if (pickedId === null || content === null) return null
+    const picked = world.judgeInstructions.find((entry) => entry.instruction.id === pickedId)
+    if (picked?.instruction.content === content) return pickedId
+    return saveInstruction(projectId, content).id
+  }
   return [
     mockRoute(EvalAgentsRoutes.getModels, () => buildAgentModels()),
+    mockRoute(EvalJudgeInstructionsRoutes.getAll, ({ params }) => ({
+      defaultPrompt: JUDGE_DEFAULT_PROMPT,
+      instructions: world.judgeInstructions
+        .filter((entry) => entry.projectId === params.projectId)
+        .map((entry) => entry.instruction)
+        .sort((first, second) => second.createdAt - first.createdAt),
+    })),
+    mockRoute(EvalJudgeInstructionsRoutes.createOne, ({ params, payload }) => {
+      const entry = find(payload.evaluationConversationRunId)
+      if (!entry || entry.projectId !== params.projectId) return apiError(404)
+      if (!entry.run.judgeInstructions || entry.run.judgeInstructionId) return apiError(422)
+      const saved = saveInstruction(params.projectId, entry.run.judgeInstructions)
+      entry.run.judgeInstructionId = saved.id
+      return saved
+    }),
     mockRoute(EvalConversationRunsRoutes.getAll, ({ params }) =>
       world.conversationRuns
         .filter((entry) => entry.projectId === params.projectId)
@@ -52,6 +100,11 @@ export function conversationRunHandlers(world: EvalWorld) {
           status: "pending",
           judgeModel: payload.judgeModel,
           judgeInstructions: payload.judgeInstructions,
+          judgeInstructionId: instructionIdOf(
+            params.projectId,
+            payload.judgeInstructionId,
+            payload.judgeInstructions,
+          ),
           summary: null,
           createdAt: Date.now(),
           updatedAt: Date.now(),

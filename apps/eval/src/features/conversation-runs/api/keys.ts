@@ -13,4 +13,7 @@ export const conversationRunKeys = {
     [...conversationRunKeys.ofRun(run), "records"] as const,
   projectModels: (project: ProjectParamsDto) =>
     [...conversationRunKeys.all, "models", project.projectId] as const,
+  /** The judge's prompt and the project's saved instructions for it. */
+  judgeInstructions: (project: ProjectParamsDto) =>
+    [...conversationRunKeys.all, "judge-instructions", project.projectId] as const,
 }

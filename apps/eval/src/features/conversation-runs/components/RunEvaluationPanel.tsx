@@ -6,13 +6,8 @@ import {
   FieldLabel,
 } from "@bayes-platform/app-ui/components/field"
 import { NativeSelect, NativeSelectOption } from "@bayes-platform/app-ui/components/native-select"
-import { Textarea } from "@bayes-platform/app-ui/components/textarea"
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
-import {
-  type AgentParamsDto,
-  CONVERSATION_RUN_JUDGE_INSTRUCTIONS_MAX_LENGTH,
-  type ConversationDatasetOutputDto,
-} from "@bayes-platform/eval-contracts"
+import type { AgentParamsDto, ConversationDatasetOutputDto } from "@bayes-platform/eval-contracts"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
@@ -26,8 +21,10 @@ import { RunScopeField } from "@/components/shared/RunScopeField"
 import type { EvaluationAgent } from "@/features/agents"
 import { agentVersionsQueryOptions } from "@/features/agents"
 import { useStartConversationRun } from "../api/mutations"
-import { judgeModelsQueryOptions } from "../api/queries"
+import { judgeInstructionsQueryOptions, judgeModelsQueryOptions } from "../api/queries"
 import { conversationRunFormSchema } from "../schemas"
+import { JudgeDefaultPrompt } from "./JudgeDefaultPrompt"
+import { JudgeInstructionsField } from "./JudgeInstructionsField"
 
 export type RunEvaluationPanelProps = {
   agent: EvaluationAgent
@@ -51,9 +48,9 @@ export function RunEvaluationPanel({
   const navigate = useNavigate()
   const formId = useId()
   const judgeModelId = useId()
-  const judgeInstructionsId = useId()
   const { data: versions } = useSuspenseQuery(agentVersionsQueryOptions(agentParams))
   const { data: judge } = useSuspenseQuery(judgeModelsQueryOptions(agentParams))
+  const { data: judgeInstructions } = useSuspenseQuery(judgeInstructionsQueryOptions(agentParams))
   const startRun = useStartConversationRun(agentParams)
   // The version in production first: it is the one the agent's users talk to.
   const defaultVersion = versions.find((version) => version.isProduction) ?? versions[0]
@@ -65,6 +62,7 @@ export function RunEvaluationPanel({
         ? judge.defaultModel
         : (judge.models[0]?.model ?? ""),
       judgeInstructions: "",
+      judgeInstructionId: null,
       scope: "all" as const,
       limitedCount: 1,
     },
@@ -83,6 +81,7 @@ export function RunEvaluationPanel({
         datasetId: dataset.id,
         judgeModel: values.judgeModel,
         judgeInstructions: values.judgeInstructions.trim() || null,
+        judgeInstructionId: values.judgeInstructionId,
         recordLimit: values.scope === "limited" ? values.limitedCount : null,
       },
       {
@@ -186,25 +185,29 @@ export function RunEvaluationPanel({
             </Field>
           )}
         />
+        <JudgeDefaultPrompt prompt={judgeInstructions.defaultPrompt} />
         <Controller
           control={form.control}
-          name="judgeInstructions"
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={judgeInstructionsId}>
-                <Trans>Instructions for the judge (optional)</Trans>
-              </FieldLabel>
-              <Textarea
-                {...field}
-                id={judgeInstructionsId}
-                maxLength={CONVERSATION_RUN_JUDGE_INSTRUCTIONS_MAX_LENGTH}
-                placeholder={t`e.g. Penalize answers that are not in the expected language`}
-                aria-invalid={fieldState.invalid}
-              />
-              <FieldDescription>
-                <Trans>What the judge is told, on top of the expected output.</Trans>
-              </FieldDescription>
-            </Field>
+          name="judgeInstructionId"
+          render={({ field: pickedField }) => (
+            <Controller
+              control={form.control}
+              name="judgeInstructions"
+              render={({ field: textField, fieldState }) => (
+                <JudgeInstructionsField
+                  instructions={judgeInstructions.instructions}
+                  selectedId={pickedField.value}
+                  onSelect={(instruction) => {
+                    pickedField.onChange(instruction?.id ?? null)
+                    textField.onChange(instruction?.content ?? "")
+                  }}
+                  value={textField.value}
+                  onChange={textField.onChange}
+                  onBlur={textField.onBlur}
+                  isInvalid={fieldState.invalid}
+                />
+              )}
+            />
           )}
         />
         <Controller

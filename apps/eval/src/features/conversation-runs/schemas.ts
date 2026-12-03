@@ -12,6 +12,8 @@ export const conversationRunFormSchema = z
     judgeModel: conversationRunInputSchema.shape.judgeModel,
     // The form holds a text, which the page sends as `null` when it is blank.
     judgeInstructions: conversationRunInputSchema.shape.judgeInstructions.unwrap(),
+    // The saved instructions the person started from, none for new ones.
+    judgeInstructionId: conversationRunInputSchema.shape.judgeInstructionId,
     ...runScopeShape,
   })
   .refine(isRunScopeValid, { path: ["limitedCount"] })

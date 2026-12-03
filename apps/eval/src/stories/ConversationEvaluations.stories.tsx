@@ -9,6 +9,7 @@ import {
 } from "@/test/eval-urls"
 import {
   buildCancelledRunWorld,
+  buildSavedJudgeInstructionWorld,
   buildSeveralProjectsWorld,
 } from "@/test/factories/eval-world.factory"
 import { mockRoute } from "@/test/msw/mock-route"
@@ -90,16 +91,81 @@ export const DatasetRuns: Story = {
   }),
 }
 
-/** The side panel of a dataset's page that starts an evaluation: the agent's version, the judge and how many records. */
+/**
+ * The side panel of a dataset's page that starts an evaluation: the agent's version, the judge,
+ * its default prompt read-only, its instructions and how many records.
+ */
 export const RunEvaluation: Story = {
   parameters: evaluation({
     url: (world) => `${conversationDatasetUrlOf(world, "Pricing questions")}?run=true`,
   }),
 }
 
+/** Opens the instructions the project's evaluators saved for the judge, newest first. */
+async function openSavedInstructions(canvasElement: HTMLElement) {
+  const body = within(canvasElement.ownerDocument.body)
+  await userEvent.click(
+    await body.findByRole("button", { name: "Instructions for the judge (optional)" }),
+  )
+  return body
+}
+
+/** The saved instructions of the judge, to pick from, or new ones. */
+export const PickJudgeInstructions: Story = {
+  parameters: RunEvaluation.parameters,
+  play: async ({ canvasElement }) => {
+    await openSavedInstructions(canvasElement)
+  },
+}
+
+/** Saved instructions picked: they fill the field, under who saved them and when. */
+export const SavedJudgeInstructions: Story = {
+  parameters: RunEvaluation.parameters,
+  play: async ({ canvasElement }) => {
+    const body = await openSavedInstructions(canvasElement)
+    await userEvent.click(await body.findByRole("option", { name: /^Only grade the facts/ }))
+  },
+}
+
+/** Saved instructions changed: the run saves them as new instructions, which can be undone. */
+export const ChangedJudgeInstructions: Story = {
+  parameters: RunEvaluation.parameters,
+  play: async ({ canvasElement }) => {
+    const body = await openSavedInstructions(canvasElement)
+    await userEvent.click(await body.findByRole("option", { name: /^Only grade the facts/ }))
+    await userEvent.type(
+      body.getByRole("textbox", { name: "Text of the instructions for the judge" }),
+      " Accept a rounded price.",
+    )
+  },
+}
+
 /** A run that is over: its figures, then each record with the agent's answer and its score. */
 export const CompletedRun: Story = {
   parameters: evaluation({ url: (world) => conversationRunUrlOf(world, "completed") }),
+}
+
+/** Opens the Judge tab of a run's side panel, which a narrow window starts closed. */
+async function openJudgeTab(canvasElement: HTMLElement) {
+  const body = within(canvasElement.ownerDocument.body)
+  const toggle = await body.findByRole("button", { name: "Agent and judge" })
+  if (toggle.getAttribute("aria-pressed") !== "true") await userEvent.click(toggle)
+  await userEvent.click(await body.findByRole("tab", { name: "Judge" }))
+}
+
+/** The judge of a run that is over, whose instructions nobody saved yet: a button saves them. */
+export const RunJudgeInstructionsToSave: Story = {
+  parameters: CompletedRun.parameters,
+  play: async ({ canvasElement }) => openJudgeTab(canvasElement),
+}
+
+/** The judge of a run whose instructions are saved: who saved them, and when. */
+export const RunJudgeInstructionsSaved: Story = {
+  parameters: evaluation({
+    world: buildSavedJudgeInstructionWorld,
+    url: (world) => conversationRunUrlOf(world, "completed"),
+  }),
+  play: async ({ canvasElement }) => openJudgeTab(canvasElement),
 }
 
 /** A run under way, which a person can cancel: some records wait for their answer. */

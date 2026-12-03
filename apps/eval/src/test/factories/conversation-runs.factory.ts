@@ -86,6 +86,7 @@ export function buildConversationRun(
     status: "completed",
     judgeModel: "model-large",
     judgeInstructions: null,
+    judgeInstructionId: null,
     summary: summaryOf(records),
     createdAt: daysAgo(1),
     // A run takes a little time: two minutes and five seconds here.

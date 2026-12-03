@@ -64,6 +64,8 @@ export const conversationRunOutputSchema = z.object({
   status: conversationRunStatusSchema,
   judgeModel: z.string(),
   judgeInstructions: z.string().nullable(),
+  /** The saved instructions the run gave its judge: none when they were never saved. */
+  judgeInstructionId: z.uuid().nullable(),
   /** None until the run started. */
   summary: conversationRunSummarySchema.nullable(),
   createdAt: z.number(),
@@ -124,6 +126,11 @@ export const conversationRunInputSchema = z.strictObject({
     .trim()
     .max(CONVERSATION_RUN_JUDGE_INSTRUCTIONS_MAX_LENGTH)
     .nullable(),
+  /**
+   * The saved instructions the person started from. When `judgeInstructions` differs from them,
+   * the API saves the new text as other instructions, which the run then points at.
+   */
+  judgeInstructionId: z.uuid().nullable(),
 })
 
 export type ConversationRunInputDto = z.input<typeof conversationRunInputSchema>

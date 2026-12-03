@@ -5,6 +5,7 @@ import {
   type ConversationRunRecordOutputDto,
   EvalAgentsRoutes,
   EvalConversationRunsRoutes,
+  EvalJudgeInstructionsRoutes,
   type ProjectParamsDto,
 } from "@bayes-platform/eval-contracts"
 import { pollWhile } from "@bayes-platform/frontend-lib"
@@ -156,6 +157,24 @@ export const judgeModelsQueryOptions = (project: ProjectParamsDto) =>
         // What the project can use, with what a person should know before they pick one.
         models: models.filter((model) => model.isAvailable),
         defaultModel: defaults.judge,
+      }
+    },
+  })
+
+/** The prompt the judge always gets, and the instructions the project's evaluators saved, newest first. */
+export const judgeInstructionsQueryOptions = (project: ProjectParamsDto) =>
+  queryOptions({
+    queryKey: conversationRunKeys.judgeInstructions(project),
+    queryFn: async ({ signal }) => {
+      const judge = await apiRequest(EvalJudgeInstructionsRoutes.getAll, {
+        params: project,
+        signal,
+      })
+      return {
+        defaultPrompt: judge.defaultPrompt,
+        instructions: judge.instructions.sort(
+          (first, second) => second.createdAt - first.createdAt,
+        ),
       }
     },
   })

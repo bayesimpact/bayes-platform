@@ -55,6 +55,11 @@ import {
 } from "./extraction-datasets.factory"
 import { buildLargeRun, buildSupportRuns, type ExtractionRunEntry } from "./extraction-runs.factory"
 import { buildInvitation } from "./invitations.factory"
+import {
+  buildJudgeInstruction,
+  buildPricingJudgeInstructions,
+  type JudgeInstructionRecord,
+} from "./judge-instructions.factory"
 import { buildMyOrganization, buildMyProject } from "./projects.factory"
 import {
   buildCampaignInvitation,
@@ -112,6 +117,8 @@ export type EvalWorld = {
   conversationDatasets: ConversationDatasetRecord[]
   /** The conversation runs of the projects, each with its records, newest first. */
   conversationRuns: ConversationRunRecord[]
+  /** The instructions for the judge that the evaluators of the projects saved, newest first. */
+  judgeInstructions: JudgeInstructionRecord[]
   /** The CSV files of the projects, which extraction datasets are built from. */
   extractionFiles: ExtractionFileEntry[]
   /** The extraction datasets of the projects, each with its records. */
@@ -147,6 +154,7 @@ const emptyCampaignData = {
   campaigns: [],
   conversationDatasets: [],
   conversationRuns: [],
+  judgeInstructions: [],
   extractionFiles: [],
   extractionDatasets: [],
   extractionRuns: [],
@@ -216,6 +224,7 @@ export function buildEvalWorld(): EvalWorld {
     // Last, so the ids of what comes before stay the ones the stories and the tests know.
     conversationDatasets,
     conversationRuns: pricingDataset ? buildPricingRuns(project.id, agent.id, pricingDataset) : [],
+    judgeInstructions: buildPricingJudgeInstructions(project.id),
   }
 }
 
@@ -298,6 +307,25 @@ export function buildCancelledRunWorld(): EvalWorld {
       if (record.status === "running") record.status = "cancelled"
     }
   }
+  return world
+}
+
+/**
+ * The main case, whose run that is over gave its judge instructions an evaluator saved since: its
+ * panel names who saved them, and offers to save them no more.
+ */
+export function buildSavedJudgeInstructionWorld(): EvalWorld {
+  const world = buildEvalWorld()
+  const [project] = world.projects
+  const completed = world.conversationRuns.find((entry) => entry.run.status === "completed")
+  if (!project || !completed) throw new Error("The main world has no project or no run over")
+  const saved = buildJudgeInstruction(project.id, {
+    content: completed.run.judgeInstructions ?? "",
+    createdBy: { id: crypto.randomUUID(), name: "Sam Rivera" },
+    createdAt: daysAgo(1),
+  })
+  completed.run.judgeInstructionId = saved.instruction.id
+  world.judgeInstructions = [saved, ...world.judgeInstructions]
   return world
 }
 

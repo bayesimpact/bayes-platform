@@ -12,6 +12,7 @@ import { RunFact } from "@/components/shared/RunFact"
 import { agentVersionsQueryOptions } from "@/features/agents"
 import { DOCUMENT_SEARCH_LABELS } from "@/lib/document-search-labels"
 import { temperatureOf, thinkingLevelLabelOf, thinkingLevelOf } from "../thinking-level"
+import { RunJudgeInstructions } from "./RunJudgeInstructions"
 
 export type RunSettingsPanelProps = {
   run: ConversationRunOutputDto
@@ -27,7 +28,8 @@ export type RunSettingsPanelProps = {
 /**
  * The side panel of a run's page: what the run used, in two tabs. Agent: the agent, its type, the
  * version the run asked, which opens the history of its versions to compare it, its model, its
- * thinking level and its instructions. Judge: the model that graded, and what it was told.
+ * thinking level and its instructions. Judge: the model that graded, and what it was told, which
+ * a person saves for the next runs.
  */
 export function RunSettingsPanel({
   run,
@@ -115,11 +117,7 @@ export function RunSettingsPanel({
             <RunFact
               label={<Trans comment="The instructions of the judge of a run">Instructions</Trans>}
             >
-              <p className="whitespace-pre-wrap wrap-anywhere text-muted-foreground">
-                {run.judgeInstructions ?? (
-                  <Trans comment="A run whose judge got no instructions">None</Trans>
-                )}
-              </p>
+              <RunJudgeInstructions run={run} agentParams={agentParams} />
             </RunFact>
           </dl>
         </TabsContent>

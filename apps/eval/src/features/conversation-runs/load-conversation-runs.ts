@@ -10,6 +10,7 @@ import { orNotFound } from "@/lib/not-found"
 import {
   conversationRunQueryOptions,
   conversationRunRecordsQueryOptions,
+  judgeInstructionsQueryOptions,
   judgeModelsQueryOptions,
   projectConversationRunsQueryOptions,
 } from "./api/queries"
@@ -30,15 +31,22 @@ export async function loadConversationRuns(queryClient: QueryClient, agent: Agen
   )
 }
 
-/** Loads the project's models that can judge a run, which the form of a new run picks from. */
+/**
+ * Loads what the form of a new run picks its judge from: the project's models that can judge a
+ * run, the judge's prompt and the instructions saved for it.
+ */
 export async function loadJudgeModels(queryClient: QueryClient, project: ProjectParamsDto) {
   await orNotFound(() =>
-    queryClient.query({ ...judgeModelsQueryOptions(project), staleTime: loaderStaleTime }),
+    Promise.all([
+      queryClient.query({ ...judgeModelsQueryOptions(project), staleTime: loaderStaleTime }),
+      queryClient.query({ ...judgeInstructionsQueryOptions(project), staleTime: loaderStaleTime }),
+    ]),
   )
 }
 
 /**
- * Loads a run's page: the run, and all its records. A run of another dataset, or of another
+ * Loads a run's page: the run, all its records, and the saved instructions for the judge, which
+ * its panel names. A run of another dataset, or of another
  * agent, is not found: the page shows one agent's runs.
  */
 export async function loadConversationRun(
@@ -53,6 +61,7 @@ export async function loadConversationRun(
         ...conversationRunRecordsQueryOptions(run),
         staleTime: loaderStaleTime,
       }),
+      queryClient.query({ ...judgeInstructionsQueryOptions(run), staleTime: loaderStaleTime }),
     ]),
   )
   return loaded.evaluationConversationDatasetId === datasetId && loaded.agentId === agentId
