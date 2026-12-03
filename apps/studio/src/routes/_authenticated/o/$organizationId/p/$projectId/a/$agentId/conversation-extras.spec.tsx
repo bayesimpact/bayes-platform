@@ -34,11 +34,9 @@ describe("the bar above an open playground conversation", () => {
     server.use(...worldHandlers(world))
     const { router } = renderApp(sessionUrlOf(world, CONVERSATION))
 
-    // The bar deletes the conversation once the sidebar, which also does, is hidden. The page
-    // first: the skeleton shown while it loads has a sidebar of its own, which a click would hide.
-    await screen.findByRole("button", { name: /Settings/ }, { timeout: 3000 })
-    await userEvent.click(screen.getByRole("button", { name: "Hide the sidebar" }))
-    await userEvent.click(await screen.findByRole("button", { name: "Conversation actions" }))
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Conversation actions" }, { timeout: 3000 }),
+    )
     await userEvent.click(await screen.findByRole("menuitem", { name: "Delete this conversation" }))
     const confirmation = await screen.findByRole("alertdialog", {
       name: "Delete this conversation?",
@@ -55,7 +53,7 @@ describe("the bar above an open playground conversation", () => {
     ).toBe(false)
   })
 
-  it("gives the date while the sidebar is open, and the name and a menu once it is hidden", async () => {
+  it("gives the date and the deletion in one menu, and the name too once the sidebar is hidden", async () => {
     const world = buildStudioWorld()
     const session = sessionOf(world, CONVERSATION)
     session.createdAt = Date.UTC(2026, 11, 1, 20, 0)
@@ -67,28 +65,26 @@ describe("the bar above an open playground conversation", () => {
       timeStyle: "short",
     }).format(session.updatedAt)
 
-    // The open sidebar names the conversation and deletes it from its history: the bar says when
-    // it last changed, at its start.
-    const date = await screen.findByText(lastUpdate)
-    expect(date).toHaveAttribute("datetime", "2026-12-01T20:30:00.000Z")
-    expect(date.closest('[data-slot="header-title-end"]')).not.toBeNull()
-    expect(screen.queryByRole("button", { name: "Conversation actions" })).not.toBeInTheDocument()
-
-    await userEvent.click(screen.getByRole("button", { name: "Hide the sidebar" }))
-
-    // The bar names the conversation, not the agent, with a menu just after its name.
+    // The open sidebar names the conversation: the bar holds the menu alone, at its start.
     const menu = await screen.findByRole("button", { name: "Conversation actions" })
     expect(menu.closest('[data-slot="header-title-end"]')).not.toBeNull()
     const bar = required(menu.closest("header"), "the top bar")
-    expect(within(bar).getByText(CONVERSATION)).toBeInTheDocument()
-    expect(within(bar).queryByText("Helpful Assistant")).not.toBeInTheDocument()
+    expect(within(bar).queryByText(CONVERSATION)).not.toBeInTheDocument()
     expect(within(bar).queryByText(lastUpdate)).not.toBeInTheDocument()
     await userEvent.click(menu)
     const items = await screen.findByRole("menu")
-    expect(within(items).getByText(lastUpdate)).toBeInTheDocument()
+    const date = within(items).getByText(lastUpdate)
+    expect(date).toHaveAttribute("datetime", "2026-12-01T20:30:00.000Z")
     expect(
       within(items).getByRole("menuitem", { name: "Delete this conversation" }),
     ).toBeInTheDocument()
+    await userEvent.keyboard("{Escape}")
+
+    // Once the sidebar is hidden, the bar names the conversation, not the agent, before the menu.
+    await userEvent.click(screen.getByRole("button", { name: "Hide the sidebar" }))
+    expect(await within(bar).findByText(CONVERSATION)).toBeInTheDocument()
+    expect(within(bar).queryByText("Helpful Assistant")).not.toBeInTheDocument()
+    expect(within(bar).getByRole("button", { name: "Conversation actions" })).toBeInTheDocument()
   })
 
   it("shows the link to the trace when the Control key asks, to a person who may read traces", async () => {

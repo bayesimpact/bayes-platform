@@ -16,7 +16,6 @@ import { BotIcon, EllipsisIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"
 import { HeaderTitleEnd } from "@/components/shared/HeaderTitleEnd"
 import { TraceLink } from "@/components/shared/TraceLink"
-import { useIsSidebarOpen } from "@/hooks/use-is-sidebar-open"
 import { agentParamsOf } from "@/lib/agent-params"
 import type { HistoryAgent } from "../history-entries"
 import { useConversationSession } from "../hooks/use-conversation-session"
@@ -35,9 +34,9 @@ export type SessionHeaderActionsProps = {
  * What the bar above an open playground conversation says and does about the conversation
  * itself, as the Studio of apps/web does: when it last changed, the sub-agent the person talks to
  * while one holds the conversation, the link to its trace for who may read traces, and its
- * deletion. While the sidebar is open, the bar gives the date at its start, and the history
- * deletes the conversation from its entry. Once it is hidden, the bar names the conversation
- * (`SessionTitle`), and a menu just after its name gives the date and the deletion.
+ * deletion. The date and the deletion are in a menu at the start of the bar, the same whether
+ * the sidebar is open or hidden: once it is hidden, the bar names the conversation
+ * (`SessionTitle`) just before the menu.
  */
 export function SessionHeaderActions({
   agent,
@@ -53,7 +52,6 @@ export function SessionHeaderActions({
     ? (agentNameOf(session.activeAgentId) ?? t`Missing agent`)
     : null
   const title = session?.title ?? t`New conversation`
-  const isSidebarOpen = useIsSidebarOpen()
   // When the conversation last changed, as the history knows it.
   const lastUpdate = session ? (
     <time
@@ -74,38 +72,34 @@ export function SessionHeaderActions({
       ) : null}
       <TraceLink traceUrl={canViewTraces ? session?.traceUrl : undefined} />
       <HeaderTitleEnd>
-        {isSidebarOpen ? (
-          lastUpdate
-        ) : (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t`Conversation actions`}
-                />
-              }
-            >
-              <EllipsisIcon aria-hidden />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="min-w-56">
-              {lastUpdate ? (
-                <>
-                  <DropdownMenuGroup>
-                    <DropdownMenuLabel>{lastUpdate}</DropdownMenuLabel>
-                  </DropdownMenuGroup>
-                  <DropdownMenuSeparator />
-                </>
-              ) : null}
-              <DropdownMenuItem variant="destructive" onClick={() => setIsConfirmingDelete(true)}>
-                <Trash2Icon aria-hidden />
-                <Trans>Delete this conversation</Trans>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t`Conversation actions`}
+              />
+            }
+          >
+            <EllipsisIcon aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="min-w-56">
+            {lastUpdate ? (
+              <>
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>{lastUpdate}</DropdownMenuLabel>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+              </>
+            ) : null}
+            <DropdownMenuItem variant="destructive" onClick={() => setIsConfirmingDelete(true)}>
+              <Trash2Icon aria-hidden />
+              <Trans>Delete this conversation</Trans>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </HeaderTitleEnd>
       <DeleteEntryDialog
         agent={agent}
