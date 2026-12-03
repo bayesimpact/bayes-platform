@@ -123,6 +123,10 @@ spec:
             - name: web-theme
               mountPath: {{ .Values.web.evalDistDir }}/theme
               readOnly: true
+            # And the Studio, served at /playground.
+            - name: web-theme
+              mountPath: {{ .Values.web.studioDistDir }}/theme
+              readOnly: true
             {{- end }}
           securityContext:
             allowPrivilegeEscalation: false

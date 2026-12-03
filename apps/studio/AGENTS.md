@@ -83,14 +83,19 @@ In a worktree with an environment, never start `dev` or Storybook on the host: t
 Studio of apps/web stays at `<WT_ORIGIN>/studio/`, and its links to the playground lead nowhere
 where the `studio` profile is off.
 
+## In production
+
+The `app-runtime` image builds the app (the `studio-build` stage of `apps/api/Dockerfile`) and the
+API serves it at `/playground`, ahead of `apps/web` (`STUDIO_APP_DIST_DIR`, `registerWebApp` in
+`apps/api/src/common/web-app`), with the same injected configuration as `apps/web` and the
+install's theme mounted over `dist/theme` (`web.studioDistDir` in the Helm chart). CI runs its
+checks in the `studio-tests` job.
+
 ## Not there yet
 
-- Production: the API does not serve the app (no `studio-build` stage in `apps/api/Dockerfile`,
-  no `registerWebApp`, no Helm value), and no install registers
-  `<origin>/playground/auth/callback` with its identity provider. No install sets
-  `WEB_PLAYGROUND_URL` either, so the Studio of apps/web shows its links to the playground in a
-  worktree environment only.
-- CI: no job runs `npm run check -w @bayes-platform/studio`.
+- An install's identity provider: each install registers `<origin>/playground/auth/callback` and
+  `<origin>/playground/` with it, then sets `WEB_PLAYGROUND_URL: /playground` in `web.env`. Until
+  then, the Studio of apps/web shows its links to the playground in a worktree environment only.
 - In the playground of an extraction agent: the trace of a row of a CSV run, which the API
   sends and no page shows yet.
 - What apps/web's playground still adds to a conversation: the launcher of the help agent, and

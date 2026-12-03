@@ -14,6 +14,7 @@ jobs:
       web-tests: ${{ steps.filter.outputs.web-tests }}
       desk-tests: ${{ steps.filter.outputs.desk-tests }}
       eval-tests: ${{ steps.filter.outputs.eval-tests }}
+      studio-tests: ${{ steps.filter.outputs.studio-tests }}
       pdf-converter-tests: ${{ steps.filter.outputs.pdf-converter-tests }}
     steps:
       - name: Checkout code
@@ -65,6 +66,14 @@ jobs:
             echo "eval-tests=true" >> "$GITHUB_OUTPUT"
           else
             echo "eval-tests=false" >> "$GITHUB_OUTPUT"
+          fi
+          # The Studio's checks run when the Studio, its contracts, the chat's contracts and code, the
+          # MCP App host, the permissions, the schema routes, the sign-in, the API client, the frontend
+          # config, the frontend lib or the shadcn components it shares or the dependencies changed.
+          if echo "$CHANGED" | grep -qE '^(apps/studio/|packages/studio-contracts/|packages/permissions/|packages/schema-route/|packages/chat-contracts/|packages/chat/|packages/mcp-app-host/|packages/sign-in/|packages/api-client/|packages/frontend-config/|packages/frontend-lib/|packages/app-ui/|package\.json$|package-lock\.json$)'; then
+            echo "studio-tests=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "studio-tests=false" >> "$GITHUB_OUTPUT"
           fi
           # The PDF converter tests (Go, with SeaweedFS for the S3 store) run
           # when the service, the SeaweedFS keys or this workflow changed.
@@ -306,6 +315,49 @@ jobs:
       - name: Build Evaluation
         if: needs.changes.outputs.eval-tests == 'true'
         run: npm run build --workspace=@bayes-platform/eval
+
+  studio-tests:
+    needs: changes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Skip, nothing the Studio's checks exercise changed
+        if: needs.changes.outputs.studio-tests == 'false'
+        run: echo "Skipping the Studio's checks, no change under apps/studio, packages/studio-contracts, packages/permissions, packages/schema-route, packages/chat-contracts, packages/chat, packages/mcp-app-host, packages/sign-in, packages/api-client, packages/frontend-config, packages/frontend-lib, packages/app-ui, package.json or package-lock.json"
+
+      - name: Checkout code
+        if: needs.changes.outputs.studio-tests == 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      # After the checkout: the npm cache key is read from package-lock.json.
+      - name: Use Node.js
+        if: needs.changes.outputs.studio-tests == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+          cache: npm
+
+      - name: Install dependencies
+        if: needs.changes.outputs.studio-tests == 'true'
+        run: npm ci
+
+      # The typecheck, Biome and check:boundaries run in ci-checks, through turbo.
+      - name: Check the component files
+        if: needs.changes.outputs.studio-tests == 'true'
+        run: npm run check:components --workspace=@bayes-platform/studio
+
+      - name: Check the translation catalogs
+        if: needs.changes.outputs.studio-tests == 'true'
+        run: npm run i18n:check --workspace=@bayes-platform/studio
+
+      - name: Run Studio tests
+        if: needs.changes.outputs.studio-tests == 'true'
+        run: npm run test --workspace=@bayes-platform/studio
+
+      - name: Build the Studio
+        if: needs.changes.outputs.studio-tests == 'true'
+        run: npm run build --workspace=@bayes-platform/studio
 
   pdf-converter-tests:
     needs: changes
