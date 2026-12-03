@@ -33,7 +33,7 @@ export type SessionHeaderActionsProps = {
 
 /**
  * What the bar above an open playground conversation says and does about the conversation
- * itself, as the Studio of apps/web does: when it started, the sub-agent the person talks to
+ * itself, as the Studio of apps/web does: when it last changed, the sub-agent the person talks to
  * while one holds the conversation, the link to its trace for who may read traces, and its
  * deletion. While the sidebar is open, the bar gives the date at its start, and the history
  * deletes the conversation from its entry. Once it is hidden, the bar names the conversation
@@ -54,12 +54,13 @@ export function SessionHeaderActions({
     : null
   const title = session?.title ?? t`New conversation`
   const isSidebarOpen = useIsSidebarOpen()
-  const startedAt = session ? (
+  // When the conversation last changed, as the history knows it.
+  const lastUpdate = session ? (
     <time
-      dateTime={new Date(session.createdAt).toISOString()}
+      dateTime={new Date(session.updatedAt).toISOString()}
       className="px-1 text-sm whitespace-nowrap text-muted-foreground"
     >
-      {fullDateTimeOf(session.createdAt, i18n.locale)}
+      {fullDateTimeOf(session.updatedAt, i18n.locale)}
     </time>
   ) : null
 
@@ -74,8 +75,7 @@ export function SessionHeaderActions({
       <TraceLink traceUrl={canViewTraces ? session?.traceUrl : undefined} />
       <HeaderTitleEnd>
         {isSidebarOpen ? (
-          // When the conversation started, once the history lists it.
-          startedAt
+          lastUpdate
         ) : (
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -91,10 +91,10 @@ export function SessionHeaderActions({
               <EllipsisIcon aria-hidden />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="min-w-56">
-              {startedAt ? (
+              {lastUpdate ? (
                 <>
                   <DropdownMenuGroup>
-                    <DropdownMenuLabel>{startedAt}</DropdownMenuLabel>
+                    <DropdownMenuLabel>{lastUpdate}</DropdownMenuLabel>
                   </DropdownMenuGroup>
                   <DropdownMenuSeparator />
                 </>

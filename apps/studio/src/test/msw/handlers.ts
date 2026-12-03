@@ -615,7 +615,11 @@ function conversationHandlers(world: StudioWorld) {
   return [
     mockRoute(StudioConversationsRoutes.createOne, ({ params, payload }) => {
       world.startedConversations.push(payload)
-      const conversation = buildConversationSession({ title: undefined, createdAt: Date.now() })
+      const conversation = buildConversationSession({
+        title: undefined,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      })
       world.conversationSessions[params.agentId] = [
         conversation,
         ...(world.conversationSessions[params.agentId] ?? []),

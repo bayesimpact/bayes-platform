@@ -22,6 +22,7 @@ export function buildConversationSession(
     id: crypto.randomUUID(),
     title: "Pricing of the yearly plan",
     createdAt: daysAgo(0),
+    updatedAt: overrides.createdAt ?? daysAgo(0),
     forms: [],
     ...overrides,
   })
