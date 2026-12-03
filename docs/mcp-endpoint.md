@@ -1,6 +1,6 @@
 # MCP endpoint
 
-The platform serves an MCP server at `/api/mcp`, for MCP clients (Claude, IDEs, agent frameworks) that create, change and evaluate agents. Decisions: [ADR 0027](adr/0027-platform-mcp-endpoint.md) for the endpoint, [ADR 0028](adr/0028-oauth-authorization-server.md) for its authorization server.
+The platform serves an MCP server at `/api/mcp`, for MCP clients (Claude, IDEs, agent frameworks) that create, change and evaluate agents, and manage resource libraries. Decisions: [ADR 0027](adr/0027-platform-mcp-endpoint.md) for the endpoint, [ADR 0028](adr/0028-oauth-authorization-server.md) for its authorization server.
 
 ## Connect a client
 
@@ -33,8 +33,17 @@ Access tokens last 15 minutes, refresh tokens 7 days. The person sees and revoke
 | `list_evaluation_runs` | `evaluation.conversation.run.create` granted on the project, and `evaluation.conversation.run.read` held | Lists the runs of the project, or of one agent, newest first, page by page. |
 | `get_evaluation_run` | `evaluation.conversation.run.create` granted on the project, and `evaluation.conversation.run.read` held | Returns a run with its status, the agent version it evaluated and its summary (graded records, errors, average score). |
 | `list_evaluation_run_records` | `evaluation.conversation.run.create` granted on the project, and `evaluation.conversation.run.read` held | Lists each record of a run with the agent's answer, its score from 1 to 5, or its error. |
+| `list_resource_libraries` | `resource_library.read` granted on the project, and held by the person | Lists the project's resource libraries with their resources, and whether the other library tools can change or delete them. A file resource gives its file name, not where it is stored. |
+| `create_resource_library` | `resource_library.create` granted and held | Creates an empty library. The person links it to agents in the studio. |
+| `update_resource_library` | `resource_library.update` granted and held | Renames a library. |
+| `delete_resource_library` | `resource_library.delete` granted and held | Deletes a library and its resources, and unlinks it from its agents. |
+| `add_resource` | `resource_library.update` granted and held | Adds a link (url) to a library. Files are uploaded in the studio only. |
+| `update_resource` | `resource_library.update` granted and held | Changes the given fields of a resource (title, description, matching hints, url). A url turns a file resource into a link. |
+| `delete_resource` | `resource_library.update` granted and held | Removes a resource from a library. |
 
 A right needs both: the person holds it on the project now, and granted it to the client.
+
+Library changes apply at once to the agents that use the library: unlike agent settings, there is no draft to publish. A client connected before 1.5.0 has no `resource_library.*` permission in its grant: the person connects it again to grant them.
 
 Tool results can gain fields from one release to the next. Their output schemas accept properties they do not list, so a client keeps working with the tool list it read at connection. A client connected before 1.1.0, whose schemas did not allow that yet, has to reconnect once.
 
