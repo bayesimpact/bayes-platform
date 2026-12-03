@@ -15,22 +15,26 @@ export type HistoryAgent = AgentParamsDto & { type: AgentTypeDto }
 /** How an entry's run went, when it can still be pending or has failed. */
 export type HistoryEntryState = "done" | "pending" | "failed"
 
-/** One line of the history: a conversation, or the extraction of a document or a CSV file. */
+/**
+ * One line of the history: a conversation, or the extraction of a document or a CSV file.
+ * `datedAt` is the moment the history sorts and groups it by: when a conversation last changed
+ * (its last message), when an extraction started.
+ */
 export type HistoryEntry =
-  | { kind: "conversation"; id: string; title: string | null; createdAt: number }
+  | { kind: "conversation"; id: string; title: string | null; datedAt: number }
   | {
       kind: "extraction"
       id: string
       fileName: string | null
       state: HistoryEntryState
-      createdAt: number
+      datedAt: number
     }
   | {
       kind: "csv"
       id: string
       fileName: string | null
       state: HistoryEntryState
-      createdAt: number
+      datedAt: number
     }
 
 /** What an entry is named when it has no name of its own, for each kind. */
@@ -51,7 +55,7 @@ export function conversationEntries(conversations: ConversationSessionOutputDto[
     kind: "conversation",
     id: conversation.id,
     title: conversation.title ?? null,
-    createdAt: conversation.createdAt,
+    datedAt: conversation.updatedAt,
   }))
 }
 
@@ -70,16 +74,16 @@ export function extractionEntries(
     id: run.id,
     fileName: run.documentFileName,
     state: run.status === "success" ? "done" : run.status,
-    createdAt: run.createdAt,
+    datedAt: run.createdAt,
   }))
   const csvFiles: HistoryEntry[] = csvExtractionRuns.map((run) => ({
     kind: "csv",
     id: run.id,
     fileName: fileNames.get(run.csvDocumentId) ?? null,
     state: csvRunState(run.status),
-    createdAt: run.createdAt,
+    datedAt: run.createdAt,
   }))
-  return [...runs, ...csvFiles].sort((first, second) => second.createdAt - first.createdAt)
+  return [...runs, ...csvFiles].sort((first, second) => second.datedAt - first.datedAt)
 }
 
 /** How an extraction of a CSV file shows in the history, for each status the API sends. */
@@ -111,8 +115,8 @@ function calendarDaysBetween(earlier: number, later: number): number {
   return Math.round((startOfDay(later) - startOfDay(earlier)) / (24 * 60 * 60 * 1000))
 }
 
-function periodOf(createdAt: number, now: number): HistoryPeriod {
-  const days = calendarDaysBetween(createdAt, now)
+function periodOf(datedAt: number, now: number): HistoryPeriod {
+  const days = calendarDaysBetween(datedAt, now)
   if (days <= 0) return "today"
   if (days === 1) return "yesterday"
   if (days <= 7) return "previous7Days"
@@ -123,7 +127,7 @@ function periodOf(createdAt: number, now: number): HistoryPeriod {
 /** The entries grouped by period, keeping their order, without the empty periods. */
 export function groupByPeriod(entries: HistoryEntry[], now: number): HistoryGroup[] {
   return PERIODS.flatMap((period) => {
-    const periodEntries = entries.filter((entry) => periodOf(entry.createdAt, now) === period)
+    const periodEntries = entries.filter((entry) => periodOf(entry.datedAt, now) === period)
     return periodEntries.length > 0 ? [{ period, entries: periodEntries }] : []
   })
 }

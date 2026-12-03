@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest"
-import { buildCsvExtractionRun, buildExtractionRun } from "@/test/factories/agent-sessions.factory"
-import { extractionEntries, groupByPeriod, type HistoryEntry } from "./history-entries"
+import {
+  buildConversationSession,
+  buildCsvExtractionRun,
+  buildExtractionRun,
+} from "@/test/factories/agent-sessions.factory"
+import {
+  conversationEntries,
+  extractionEntries,
+  groupByPeriod,
+  type HistoryEntry,
+} from "./history-entries"
 
 const now = new Date(2026, 9, 21, 15, 0).getTime()
 
@@ -8,7 +17,7 @@ const conversationAt = (title: string, date: Date): HistoryEntry => ({
   kind: "conversation",
   id: crypto.randomUUID(),
   title,
-  createdAt: date.getTime(),
+  datedAt: date.getTime(),
 })
 
 describe("groupByPeriod", () => {
@@ -30,6 +39,19 @@ describe("groupByPeriod", () => {
       ["yesterday", ["Last night"]],
       ["previous7Days", ["Last week"]],
       ["older", ["Last year"]],
+    ])
+  })
+})
+
+describe("conversationEntries", () => {
+  it("dates a conversation by its last change, not by its start", () => {
+    const pickedUpToday = buildConversationSession({
+      createdAt: new Date(2025, 9, 21, 12, 0).getTime(),
+      updatedAt: new Date(2026, 9, 21, 9, 0).getTime(),
+    })
+
+    expect(conversationEntries([pickedUpToday])).toEqual([
+      expect.objectContaining({ id: pickedUpToday.id, datedAt: pickedUpToday.updatedAt }),
     ])
   })
 })

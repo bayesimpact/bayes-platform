@@ -130,7 +130,9 @@ where the `studio` profile is off.
 - The history (`features/history`), as in the Desk: the person's own playground sessions with
   the agent, newest first, grouped by period (Today, Yesterday, Previous 7 days, Previous 30
   days, Older). A conversation agent lists its playground conversations
-  (`POST .../conversation-agent-sessions/playground`), an extraction agent its playground
+  (`POST .../conversation-agent-sessions/playground`), dated by their last change
+  (`updatedAt`, their last message), so one picked up again comes back to the top; an
+  extraction agent its playground
   extractions (`POST .../extraction-agent-sessions/playground`), with a mark on one under way,
   read again every 5 s, and on one that failed (`StudioAgentSessionsRoutes`). The agent's route
   starts its query unawaited (`prefetchAgentHistory`), and `AgentHistorySection` waits for it

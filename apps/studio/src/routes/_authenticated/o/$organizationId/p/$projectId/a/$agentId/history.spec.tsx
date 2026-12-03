@@ -11,6 +11,7 @@ import { worldHandlers } from "@/test/msw/handlers"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
+import { required } from "@/test/required"
 import { agentUrlOf, routerPathOf, sessionUrlOf } from "@/test/studio-urls"
 
 /** The names of the sidebar's groups, each with the names of its links. */
@@ -55,6 +56,29 @@ describe("the history of an agent", () => {
       ["Refund after a downgrade"],
       ["Discount for a large team"],
       ["First test of the greeting"],
+      ["Feedback", "Members"],
+    ])
+  })
+
+  it("puts a conversation picked up again at the top, under the day of its last message", async () => {
+    const world = buildStudioWorld()
+    const pickedUp = required(
+      Object.values(world.conversationSessions)
+        .flat()
+        .find((session) => session.title === "First test of the greeting"),
+      "the oldest conversation",
+    )
+    pickedUp.updatedAt = Date.now()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    expect(await screen.findByText("Today")).toBeInTheDocument()
+    expect(screen.queryByText("Older")).not.toBeInTheDocument()
+    expect(historyGroups()).toEqual([
+      ["New conversation"],
+      ["First test of the greeting", "Pricing of the yearly plan", "New conversation"],
+      ["Refund after a downgrade"],
+      ["Discount for a large team"],
       ["Feedback", "Members"],
     ])
   })
