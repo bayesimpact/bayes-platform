@@ -10,7 +10,7 @@ import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { FolderIcon } from "lucide-react"
-import { type KeyboardEvent, useRef, useState } from "react"
+import { type KeyboardEvent, type RefObject, useRef, useState } from "react"
 import { AgentTypeIcon } from "@/components/shared/AgentTypeIcon"
 import { CommandSearchInput } from "@/components/shared/CommandSearchInput"
 import {
@@ -53,6 +53,8 @@ export type AgentCommandSearchProps = {
   onCreateAgent: (project: StudioProject) => void
   /** Starts the creation of a project in an organization. */
   onCreateProject: (organization: MyOrganizationOutputDto) => void
+  /** The element of the list, which takes the keys when there is no search to type in. */
+  listRef?: RefObject<HTMLDivElement | null>
 }
 
 /**
@@ -66,7 +68,9 @@ export type AgentCommandSearchProps = {
  * and the recent agents span them all. A person with one project gets no tab: the agents
  * opened last head the list, once there are more agents than these few. The tab of a project
  * with no agent offers to create its first one, and the tab of another one ends with a line
- * that creates one more; a search lists a project with no agent, which opens its page. The row of the tabs ends with the button that creates a project, for a person who may
+ * that creates one more; a search lists a project with no agent, which opens its page. A person
+ * with a single agent and nowhere else to go has nothing to search: the list shows with no
+ * search above it. The row of the tabs ends with the button that creates a project, for a person who may
  * in the organization the tabs are of: with one project, the row holds that button alone.
  */
 export function AgentCommandSearch({
@@ -78,6 +82,7 @@ export function AgentCommandSearch({
   onSelectProject,
   onCreateAgent,
   onCreateProject,
+  listRef,
 }: AgentCommandSearchProps) {
   const { t, i18n } = useLingui()
   const [search, setSearch] = useState("")
@@ -87,6 +92,8 @@ export function AgentCommandSearch({
   const agents = flattenStudioAgents(groups)
   const projects = [...groups.map((group) => group.project), ...emptyProjects]
   const hasSeveralProjects = projects.length > 1
+  // A single agent and nowhere else to go: nothing to search for.
+  const hasSearch = agents.length + emptyProjects.length > 1
   const isSearching = search.trim() !== ""
   const isByTab = hasSeveralProjects && !isSearching
   const recentAgents = recentAgentsOf(recentAgentIds, agents, currentAgentId)
@@ -168,25 +175,30 @@ export function AgentCommandSearch({
 
   return (
     <Command
+      // With no search to type in, the list itself takes the keys: the dialog focuses it.
+      ref={hasSearch ? undefined : listRef}
+      tabIndex={hasSearch ? undefined : -1}
       label={t`Search an agent`}
-      className="rounded-none! p-0"
+      className="rounded-none! p-0 outline-none"
       value={pick.highlighted}
       onValueChange={pick.setHighlighted}
       onKeyDown={handleKeyDown}
       // A line's value is an id, which a search must not match: only its names do.
       filter={(_value, typed, names = []) => matchesEveryWord(names, typed)}
     >
-      <CommandSearchInput
-        ref={searchRef}
-        value={search}
-        onValueChange={setSearch}
-        placeholder={t`Search an agent or a workspace…`}
-        end={
-          <Kbd className="hidden sm:inline-flex">
-            {t({ message: "Esc", comment: "The Escape key of a keyboard" })}
-          </Kbd>
-        }
-      />
+      {hasSearch ? (
+        <CommandSearchInput
+          ref={searchRef}
+          value={search}
+          onValueChange={setSearch}
+          placeholder={t`Search an agent or a workspace…`}
+          end={
+            <Kbd className="hidden sm:inline-flex">
+              {t({ message: "Esc", comment: "The Escape key of a keyboard" })}
+            </Kbd>
+          }
+        />
+      ) : null}
       {tabs.length > 0 || organizationToCreateIn ? (
         <CommandCenterProjectTabs
           tabs={tabs}

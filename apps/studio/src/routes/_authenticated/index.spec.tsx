@@ -638,6 +638,14 @@ describe("the app's home", () => {
         .getAllByRole("option")
         .map((option) => option.textContent),
     ).toEqual(["Helpful AssistantCurrent", "Create an agent in this workspace"])
+    // One agent has nothing to search: the list shows alone, and takes the keys.
+    expect(within(dialog).queryByRole("combobox", { name: "Search an agent" })).toBeNull()
+    await waitFor(() =>
+      expect(within(dialog).getByRole("listbox").closest("[cmdk-root]")).toHaveFocus(),
+    )
+    await userEvent.keyboard("{ArrowDown}{Enter}")
+
+    expect(await screen.findByRole("dialog", { name: "New Agent" })).toBeInTheDocument()
   })
 
   it("gives no command center to a person with a single agent who may create none", async () => {

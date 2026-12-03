@@ -7,6 +7,7 @@ import {
 } from "@bayes-platform/app-ui/components/dialog"
 import type { MyOrganizationOutputDto } from "@bayes-platform/studio-contracts"
 import { Trans } from "@lingui/react/macro"
+import { useRef } from "react"
 import type { StudioAgent, StudioProjectAgents } from "../studio-agents"
 import type { StudioProject } from "../studio-projects"
 import { AgentCommandSearch } from "./AgentCommandSearch"
@@ -33,15 +34,18 @@ export type AgentCommandCenterProps = {
  * The command center that switches agent, in a wide dialog near the top of the window: the
  * agents of the person by project, with a search (`AgentCommandSearch`). The arrows move in the
  * list and Enter opens the agent. What it holds starts again each time it opens: its search,
- * and the project it shows.
+ * and the project it shows. With no search, as for a single agent, the list takes the focus.
  */
 export function AgentCommandCenter({ isOpen, onOpenChange, ...search }: AgentCommandCenterProps) {
+  const listRef = useRef<HTMLDivElement>(null)
   return (
     // The dialog of shadcn's `CommandDialog`, with its title inside: the generated one keeps its
     // hidden title in the page while it is closed, a heading no page should carry.
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
+        // The search when there is one, its first focusable element; else the list.
+        initialFocus={() => listRef.current ?? true}
         className="top-16 translate-y-0 gap-0 overflow-hidden rounded-xl! p-0 sm:top-24 sm:max-w-3xl"
       >
         <DialogHeader className="sr-only">
@@ -52,7 +56,7 @@ export function AgentCommandCenter({ isOpen, onOpenChange, ...search }: AgentCom
             <Trans>Search an agent by its name, its workspace or its organization.</Trans>
           </DialogDescription>
         </DialogHeader>
-        <AgentCommandSearch {...search} />
+        <AgentCommandSearch {...search} listRef={listRef} />
       </DialogContent>
     </Dialog>
   )
