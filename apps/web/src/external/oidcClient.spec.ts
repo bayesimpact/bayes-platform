@@ -5,6 +5,7 @@ const userManagerMock = vi.hoisted(() => ({
   getUser: vi.fn(),
   signinSilent: vi.fn(),
   signinRedirect: vi.fn(),
+  signoutRedirect: vi.fn(),
   settings: {
     accessTokenExpiringNotificationTimeInSeconds: 60,
     authority: "https://idp.example.org",
@@ -284,17 +285,13 @@ describe("sign-out", () => {
   })
 
   it("starts no sign-in while the sign-out redirect leaves the page", async () => {
-    const signoutRedirect = vi.fn(async () => {
-      // Like oidc-client-ts: the stored user goes first, and the auth state
-      // makes the app ask for a sign-in before the redirect leaves the page
-      await freshClient.login()
-    })
-    Object.assign(userManagerMock, { signoutRedirect })
     const freshClient = await import("./oidcClient")
+    // The app asks for a sign-in once the stored user is gone, before the page leaves
+    userManagerMock.signoutRedirect.mockReset().mockImplementation(() => freshClient.login())
 
     await freshClient.logout()
 
-    expect(signoutRedirect).toHaveBeenCalledWith({ id_token_hint: "id-token" })
+    expect(userManagerMock.signoutRedirect).toHaveBeenCalledWith({ id_token_hint: "id-token" })
     expect(userManagerMock.signinRedirect).not.toHaveBeenCalled()
   })
 })

@@ -125,7 +125,6 @@ function renewBeforeExpiry(): void {
  * the OIDC `state` so the home route can return to it.
  */
 export async function login({ loginHint }: { loginHint?: string } = {}): Promise<void> {
-  // The sign-out redirect leaves the page: a sign-in now would cancel it (see logout)
   if (isSigningOut) return
   const returnTo = getCurrentAppPath()
   keepTabReturnTo(returnTo)
@@ -195,13 +194,7 @@ export function takeSigninReturnTo(): string | null {
   return returnTo
 }
 
-/**
- * True from the start of a sign-out until the page leaves. `signoutRedirect`
- * removes the stored user before it redirects: the auth state then says signed
- * out, and ProtectedRoute or an API call would start a sign-in whose redirect
- * cancels the sign-out one. The provider, its session still alive, would then
- * sign the user straight back in.
- */
+/** Until the page leaves: a sign-in started now would cancel the sign-out redirect. */
 let isSigningOut = false
 
 /**
