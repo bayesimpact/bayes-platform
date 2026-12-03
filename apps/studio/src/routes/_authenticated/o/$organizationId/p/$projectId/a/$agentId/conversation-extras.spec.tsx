@@ -85,6 +85,25 @@ describe("the bar above an open playground conversation", () => {
     ).toBeInTheDocument()
   })
 
+  it("says when the conversation started, with the sidebar open or hidden", async () => {
+    const world = buildStudioWorld()
+    const session = sessionOf(world, CONVERSATION)
+    session.createdAt = Date.UTC(2026, 11, 1, 20, 30)
+    server.use(...worldHandlers(world))
+    renderApp(sessionUrlOf(world, CONVERSATION))
+
+    const date = await screen.findByText(
+      new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(
+        session.createdAt,
+      ),
+    )
+    expect(date).toHaveAttribute("datetime", "2026-12-01T20:30:00.000Z")
+
+    await userEvent.click(screen.getByRole("button", { name: "Hide the sidebar" }))
+    expect(await screen.findByRole("button", { name: "Show the sidebar" })).toBeInTheDocument()
+    expect(date).toBeInTheDocument()
+  })
+
   it("shows the link to the trace when the Control key asks, to a person who may read traces", async () => {
     const world = buildStudioWorld()
     sessionOf(world, CONVERSATION).traceUrl = "https://traces.example.org/sessions/1"

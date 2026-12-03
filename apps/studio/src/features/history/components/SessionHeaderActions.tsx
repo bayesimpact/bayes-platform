@@ -1,5 +1,6 @@
 import { Badge } from "@bayes-platform/app-ui/components/badge"
 import { Button } from "@bayes-platform/app-ui/components/button"
+import { fullDateTimeOf } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useNavigate } from "@tanstack/react-router"
 import { BotIcon, Trash2Icon } from "lucide-react"
@@ -23,10 +24,11 @@ export type SessionHeaderActionsProps = {
 
 /**
  * What the bar above an open playground conversation says and does about the conversation
- * itself, as the Studio of apps/web does: the sub-agent the person talks to while one holds the
- * conversation, the link to its trace for who may read traces, and its deletion. The deletion
- * shows while the sidebar is closed, beside the agent's name the bar then shows, at its start:
- * the open sidebar deletes the conversation from its entry of the history.
+ * itself, as the Studio of apps/web does: when it started, at the bar's start, the sub-agent the
+ * person talks to while one holds the conversation, the link to its trace for who may read
+ * traces, and its deletion. The deletion shows while the sidebar is closed, beside the agent's
+ * name the bar then shows, at its start: the open sidebar deletes the conversation from its
+ * entry of the history.
  */
 export function SessionHeaderActions({
   agent,
@@ -34,7 +36,7 @@ export function SessionHeaderActions({
   canViewTraces,
   agentNameOf,
 }: SessionHeaderActionsProps) {
-  const { t } = useLingui()
+  const { t, i18n } = useLingui()
   const navigate = useNavigate()
   const session = useConversationSession(agent, agentSessionId)
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
@@ -53,9 +55,18 @@ export function SessionHeaderActions({
         </Badge>
       ) : null}
       <TraceLink traceUrl={canViewTraces ? session?.traceUrl : undefined} />
-      {/* The open sidebar deletes the conversation from its entry of the history. */}
-      {isSidebarOpen ? null : (
-        <HeaderTitleEnd>
+      <HeaderTitleEnd>
+        {/* When the conversation started, once the history lists it. */}
+        {session ? (
+          <time
+            dateTime={new Date(session.createdAt).toISOString()}
+            className="px-1 text-sm whitespace-nowrap text-muted-foreground"
+          >
+            {fullDateTimeOf(session.createdAt, i18n.locale)}
+          </time>
+        ) : null}
+        {/* The open sidebar deletes the conversation from its entry of the history. */}
+        {isSidebarOpen ? null : (
           <Button
             type="button"
             variant="ghost"
@@ -65,8 +76,8 @@ export function SessionHeaderActions({
           >
             <Trash2Icon aria-hidden />
           </Button>
-        </HeaderTitleEnd>
-      )}
+        )}
+      </HeaderTitleEnd>
       <DeleteEntryDialog
         agent={agent}
         entry={{ kind: "conversation", id: agentSessionId }}
