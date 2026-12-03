@@ -36,14 +36,15 @@ export function CreateAgentSessionCategoryDialog({ onClose }: { onClose: () => v
   const handleCreate = async (values: CreateProjectAgentSessionCategoryDto) => {
     const { name, description, assignToAllConversationalAgents } =
       createProjectAgentSessionCategorySchema.parse(values)
-    await dispatch(
+    const result = await dispatch(
       addProjectAgentSessionCategory({
         name,
         description: description ?? null,
         assignToAllConversationalAgents,
       }),
     )
-    onClose()
+    // A failure shows a notification and keeps the dialog, with what the person typed.
+    if (addProjectAgentSessionCategory.fulfilled.match(result)) onClose()
   }
 
   return (

@@ -32,6 +32,7 @@ export function AgentSessionCategoryDescriptionField({ autoFocus }: { autoFocus?
               value={field.value ?? ""}
               rows={3}
               autoFocus={autoFocus}
+              maxLength={AGENT_SESSION_CATEGORY_DESCRIPTION_MAX_LENGTH}
               placeholder={t("projectAdmin:agentSessionCategories.descriptionPlaceholder")}
             />
           </FormControl>

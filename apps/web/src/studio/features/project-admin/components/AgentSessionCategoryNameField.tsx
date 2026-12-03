@@ -1,3 +1,4 @@
+import { AGENT_SESSION_CATEGORY_NAME_MAX_LENGTH } from "@bayes-platform/api-contracts"
 import {
   FormControl,
   FormDescription,
@@ -37,6 +38,7 @@ export function AgentSessionCategoryNameField({
             <Input
               {...field}
               autoFocus={autoFocus}
+              maxLength={AGENT_SESSION_CATEGORY_NAME_MAX_LENGTH}
               placeholder={t("projectAdmin:agentSessionCategories.categoryNamePlaceholder")}
             />
           </FormControl>

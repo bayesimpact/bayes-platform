@@ -1,4 +1,6 @@
 import type {
+  MyProject,
+  Project,
   ProjectAgentSessionCategoryRevision,
   RetentionSweepRuns,
 } from "@/common/features/projects/projects.models"
@@ -7,6 +9,8 @@ import type { IProjectsSpi } from "@/common/features/projects/projects.spi"
 /** A projects service that returns what the story seeded, and changes nothing. */
 export function buildMockProjectsService(
   overrides: {
+    projects?: Project[]
+    myProjects?: MyProject[]
     retentionSweepRuns?: RetentionSweepRuns
     categoryRevisions?: ProjectAgentSessionCategoryRevision[]
   } = {},
@@ -17,10 +21,10 @@ export function buildMockProjectsService(
   return {
     createOne: notInThisStory,
     async getAll() {
-      return []
+      return overrides.projects ?? []
     },
     async getAllMine() {
-      return []
+      return overrides.myProjects ?? []
     },
     updateOne: notInThisStory,
     deleteOne: notInThisStory,

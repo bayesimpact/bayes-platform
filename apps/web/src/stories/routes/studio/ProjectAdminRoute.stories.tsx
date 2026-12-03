@@ -172,6 +172,7 @@ const projectAdminDecorator = buildDecorator<StoryArgs>(
       ),
       services: {
         projects: buildMockProjectsService({
+          projects: [seededProject],
           retentionSweepRuns: retentionLog,
           categoryRevisions: BILLING_QUESTION_REVISIONS,
         }),
