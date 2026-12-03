@@ -30,7 +30,7 @@ Minimum cluster size for the self-contained install without GPU: 4 vCPU and 8 Gi
 
 ## Images
 
-Every release publishes the six images, public, on GitHub Container Registry: `ghcr.io/bayesimpact/bayes-platform/<component>:<version>` (for example `.../app:26.09.1`). Every push to `main` also publishes `main`, `latest` and `main-<run>-<short sha>` once the tests pass (every build also pushes `sha-<short sha>`, tests or not). No credentials are needed to pull them.
+Every release publishes the five images, public, on GitHub Container Registry: `ghcr.io/bayesimpact/bayes-platform/<component>:<version>` (for example `.../app:26.09.1`). Every push to `main` also publishes `main`, `latest` and `main-<run>-<short sha>` once the tests pass (every build also pushes `sha-<short sha>`, tests or not). No credentials are needed to pull them.
 
 The chart is published as an OCI artifact under the release version without the leading zero of the month (release `26.09.1`, chart `26.9.1`: CalVer allows the zero, semver does not, and OCI chart tags are semver):
 
@@ -61,9 +61,9 @@ The GPU workers image is close to 10 GB (Torch with CUDA, Docling). Build it onl
 
 The web front is inside the `app` image: the API serves it at `/` (its own routes live under `/api` and `/public`) and hands the browser its configuration (`window.__CONFIG__`) from the `WEB_*` environment variables, so the same image works for every install. `help` is a static site served by nginx, configured the same way when its container starts.
 
-The chat widget is inside the `app` image too. The API serves it on the host of `urls.agentWidget`, and only there: its launcher (`/launcher.js`), the page the launcher frames on a partner's site (also the public page) and their assets. That host must differ from the hosts of `urls.web`, `urls.api` and `urls.webEmbed`, so that a browser keeps the widget apart from the web front. The API builds the widget page for each embed token: it tells the browser which sites may frame it (the allowed sites of the agent's embed settings, as `frame-ancestors`) and refuses the page opened as a tab unless the agent's public page is on. With `urls.agentWidget` empty, or `agentWidget.enabled` set to `false`, the API does not serve the widget and the chart gives it no Ingress.
+The chat widget is inside the `app` image too. The API serves it on the host of `urls.agentWidget`, and only there: its launcher (`/launcher.js`), the page the launcher frames on a partner's site (also the public page) and their assets. That host must differ from the hosts of `urls.web` and `urls.api`, so that a browser keeps the widget apart from the web front. The API builds the widget page for each embed token: it tells the browser which sites may frame it (the allowed sites of the agent's embed settings, as `frame-ancestors`) and refuses the page opened as a tab unless the agent's public page is on. With `urls.agentWidget` empty, or `agentWidget.enabled` set to `false`, the API does not serve the widget and the chart gives it no Ingress.
 
-The `web-embed` Deployment is the former way to serve the widget, as a static front end on the host of `urls.webEmbed`. It is deprecated and goes away in a later release. It stays on by default so that an upgrade changes nothing for the pages that load the widget from that address: move them to `urls.agentWidget`, then set `webEmbed.enabled` to `false`. A new install sets it to `false` from the start. The web front writes the address of `urls.agentWidget` in the embed snippets, and that of `urls.webEmbed` where the API does not serve the widget. On the former address no site is refused by the browser.
+The chart no longer runs the `web-embed` Deployment, the former way to serve the widget as a static front end, and no longer reads `urls.webEmbed`, the former address of the widget. The web front writes the address of `urls.agentWidget` in the embed snippets, and the API accepts the calls of the widget from that address and from those of `agentWidget.extraUrls` only. Before the upgrade, set `urls.agentWidget` and move the pages that load the widget from the former address.
 
 ## Secrets
 
@@ -103,9 +103,6 @@ urls:
   api: https://api.platform.example.org    # the API for everything else (/api, /public, MCP OAuth metadata); may equal web
   agentWidget: https://widget.platform.example.org   # the chat widget, on a host of its own
   help: https://help.platform.example.org
-
-webEmbed:
-  enabled: false   # deprecated copy of the widget: off on a new install
 
 config:
   OIDC_ISSUER_URL: https://idp.example.org/realms/platform   # must equal the `iss` claim
@@ -251,8 +248,7 @@ See `values.yaml`. Every key is documented in place. The main sections:
 | `storage` | `local` volume or `s3` bucket |
 | `api`, `cpuWorkers`, `gpuWorkers`, `pdfConverter`, `help` | one block per component: replicas, resources, placement |
 | `agentWidget.enabled` | whether the API serves the chat widget on the host of `urls.agentWidget`. An empty `urls.agentWidget` keeps the widget off too |
-| `agentWidget.extraUrls` | other addresses that show the same widget, each with an Ingress to the API. Their hosts must differ from those of `urls.web`, `urls.api` and `urls.webEmbed` |
-| `webEmbed.enabled` | deprecated: the `web-embed` Deployment, the former copy of the widget on the host of `urls.webEmbed` |
+| `agentWidget.extraUrls` | other addresses that show the same widget, each with an Ingress to the API. Their hosts must differ from those of `urls.web` and `urls.api` |
 | `otelCollector`, `phoenix` | optional collector and Phoenix for the LLM traces (see "LLM traces") |
 | `migrations` | the migration Job |
 | `ingress` | class, annotations, cert-manager issuer, TLS |

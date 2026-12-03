@@ -61,7 +61,7 @@ describe("getAgentWidgetAppSettings", () => {
   const distDir = buildEmbedDist()
   const env = {
     AGENT_WIDGET_APP_DIST_DIR: distDir,
-    WEB_AGENT_EMBED_URL: `https://${EMBED_HOST}`,
+    WEB_AGENT_WIDGET_URL: `https://${EMBED_HOST}`,
     FRONTEND_URL: `https://${STUDIO_HOST}`,
   }
 
@@ -91,7 +91,17 @@ describe("getAgentWidgetAppSettings", () => {
     expect(
       getAgentWidgetAppSettings({ ...env, AGENT_WIDGET_APP_DIST_DIR: buildStudioDist() }),
     ).toBeNull()
-    expect(getAgentWidgetAppSettings({ ...env, WEB_AGENT_EMBED_URL: undefined })).toBeNull()
+    expect(getAgentWidgetAppSettings({ ...env, WEB_AGENT_WIDGET_URL: undefined })).toBeNull()
+  })
+
+  it("still reads the former names of the address variables", () => {
+    const settings = getAgentWidgetAppSettings({
+      ...env,
+      WEB_AGENT_WIDGET_URL: undefined,
+      WEB_AGENT_EMBED_URL: `https://${EMBED_HOST}`,
+      WEB_AGENT_EMBED_EXTRA_URLS: `https://${FORMER_EMBED_HOST}`,
+    })
+    expect(settings?.hostnames).toEqual([EMBED_HOST, FORMER_EMBED_HOST])
   })
 
   it("serves nothing when the widget would share a host with the Studio", () => {
@@ -113,14 +123,14 @@ describe("getAgentWidgetAppSettings", () => {
 describe("getAgentWidgetAppSettings with extra addresses", () => {
   const env = {
     AGENT_WIDGET_APP_DIST_DIR: buildEmbedDist(),
-    WEB_AGENT_EMBED_URL: `https://${EMBED_HOST}`,
+    WEB_AGENT_WIDGET_URL: `https://${EMBED_HOST}`,
     FRONTEND_URL: `https://${STUDIO_HOST}`,
   }
 
   it("serves the widget on its host first, then on each extra host, once", () => {
     const settings = getAgentWidgetAppSettings({
       ...env,
-      WEB_AGENT_EMBED_EXTRA_URLS: ` https://${FORMER_EMBED_HOST}/ , ${EMBED_HOST}, not a url, `,
+      WEB_AGENT_WIDGET_EXTRA_URLS: ` https://${FORMER_EMBED_HOST}/ , ${EMBED_HOST}, not a url, `,
     })
     expect(settings?.hostnames).toEqual([EMBED_HOST, FORMER_EMBED_HOST])
   })
@@ -128,7 +138,7 @@ describe("getAgentWidgetAppSettings with extra addresses", () => {
   it("never serves the widget on the Studio's host, and keeps the other hosts", () => {
     const settings = getAgentWidgetAppSettings({
       ...env,
-      WEB_AGENT_EMBED_EXTRA_URLS: `https://${STUDIO_HOST},https://${FORMER_EMBED_HOST}`,
+      WEB_AGENT_WIDGET_EXTRA_URLS: `https://${STUDIO_HOST},https://${FORMER_EMBED_HOST}`,
     })
     expect(settings?.hostnames).toEqual([EMBED_HOST, FORMER_EMBED_HOST])
   })
@@ -137,8 +147,8 @@ describe("getAgentWidgetAppSettings with extra addresses", () => {
     expect(
       getAgentWidgetAppSettings({
         ...env,
-        WEB_AGENT_EMBED_URL: undefined,
-        WEB_AGENT_EMBED_EXTRA_URLS: `https://${FORMER_EMBED_HOST}`,
+        WEB_AGENT_WIDGET_URL: undefined,
+        WEB_AGENT_WIDGET_EXTRA_URLS: `https://${FORMER_EMBED_HOST}`,
       }),
     ).toBeNull()
   })
@@ -226,8 +236,8 @@ describe("registerAgentWidgetApp", () => {
       app,
       getAgentWidgetAppSettings({
         AGENT_WIDGET_APP_DIST_DIR: buildEmbedDist(),
-        WEB_AGENT_EMBED_URL: `https://${EMBED_HOST}`,
-        WEB_AGENT_EMBED_EXTRA_URLS: `https://${FORMER_EMBED_HOST}`,
+        WEB_AGENT_WIDGET_URL: `https://${EMBED_HOST}`,
+        WEB_AGENT_WIDGET_EXTRA_URLS: `https://${FORMER_EMBED_HOST}`,
         AGENT_WIDGET_API_URL: "https://api.platform.test",
       }),
       async (embedToken) => configs.get(embedToken) ?? null,
