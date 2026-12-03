@@ -55,6 +55,26 @@ function registerListeners() {
       }
     },
   })
+  // One success notification per change of a category.
+  const categorySuccessNotifications = [
+    [addProjectAgentSessionCategory.fulfilled, "project:notifications.conversationCategoryAdded"],
+    [
+      updateProjectAgentSessionCategory.fulfilled,
+      "project:notifications.conversationCategoryUpdated",
+    ],
+    [
+      deleteProjectAgentSessionCategory.fulfilled,
+      "project:notifications.conversationCategoryRemoved",
+    ],
+  ] as const
+  for (const [actionCreator, titleKey] of categorySuccessNotifications) {
+    listenerMiddleware.startListening({
+      actionCreator,
+      effect: async (_, listenerApi) => {
+        listenerApi.dispatch(notificationsActions.show({ titleKey, type: "success" }))
+      },
+    })
+  }
   listenerMiddleware.startListening({
     matcher: isAnyOf(
       addProjectAgentSessionCategory.rejected,

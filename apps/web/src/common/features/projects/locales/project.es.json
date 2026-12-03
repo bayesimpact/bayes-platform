@@ -41,7 +41,10 @@
       "updateError": "No se pudo actualizar el espacio de trabajo",
       "deleted": "Espacio de trabajo eliminado correctamente",
       "deleteError": "No se pudo eliminar el espacio de trabajo",
-      "conversationCategoriesUpdateError": "No se pudieron actualizar las categorías de conversación"
+      "conversationCategoriesUpdateError": "No se pudieron actualizar las categorías de conversación",
+      "conversationCategoryAdded": "Categoría de conversación añadida",
+      "conversationCategoryUpdated": "Categoría de conversación actualizada",
+      "conversationCategoryRemoved": "Categoría de conversación eliminada"
     }
   }
 }

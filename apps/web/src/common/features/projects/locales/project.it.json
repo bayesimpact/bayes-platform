@@ -41,7 +41,10 @@
       "updateError": "Aggiornamento del progetto non riuscito",
       "deleted": "Progetto eliminato",
       "deleteError": "Eliminazione del progetto non riuscita",
-      "conversationCategoriesUpdateError": "Impossibile aggiornare le categorie di conversazione"
+      "conversationCategoriesUpdateError": "Impossibile aggiornare le categorie di conversazione",
+      "conversationCategoryAdded": "Categoria di conversazione aggiunta",
+      "conversationCategoryUpdated": "Categoria di conversazione aggiornata",
+      "conversationCategoryRemoved": "Categoria di conversazione rimossa"
     }
   }
 }

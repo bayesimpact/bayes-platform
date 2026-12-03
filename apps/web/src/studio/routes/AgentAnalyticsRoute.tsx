@@ -126,7 +126,7 @@ function WithData({
   const versionsHref = project.permissions.includes(
     PROJECT_AGENT_SESSION_CATEGORY_REVISION_READ_PERMISSION,
   )
-    ? StudioRoutes.projectAdmin.build({ organizationId, projectId })
+    ? `${StudioRoutes.projectAdmin.build({ organizationId, projectId })}?tab=categories`
     : undefined
 
   return (
