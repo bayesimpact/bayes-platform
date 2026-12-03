@@ -36,8 +36,18 @@ const {
   ChooseFirstVersionInProduction,
   ...campaignPages
 } = composeStories(campaignStories)
-const { NewDataset, AddRecord, AddSeveralRecords, RunEvaluation, ...conversationEvaluationPages } =
-  composeStories(conversationEvaluationStories)
+const {
+  NewDataset,
+  AddRecord,
+  AddSeveralRecords,
+  RunEvaluation,
+  PickJudgeInstructions,
+  SavedJudgeInstructions,
+  ChangedJudgeInstructions,
+  RunJudgeInstructionsToSave,
+  RunJudgeInstructionsSaved,
+  ...conversationEvaluationPages
+} = composeStories(conversationEvaluationStories)
 // The reviewer and the tester both have a story named after their campaign.
 const { ClosedCampaign: ReviewerClosedCampaign, ...reviewerPages } = composeStories(reviewerStories)
 const { Campaign: TesterCampaign, ...testerPages } = composeStories(testerStories)
@@ -505,6 +515,88 @@ describe("the stories of the app", () => {
     expect(within(sheet).getByText("Do you offer a discount for a yearly payment?")).toBeVisible()
     expect(within(sheet).getByText("3 / 5")).toBeInTheDocument()
     expect(within(sheet).getByRole("heading", { name: "Agent's answer" })).toBeInTheDocument()
+  })
+
+  it("RunEvaluation shows the judge's default prompt, read-only, above its instructions", async () => {
+    await RunEvaluation.load()
+    render(<RunEvaluation />)
+
+    const prompt = await screen.findByRole("textbox", { name: "Default prompt of the judge" })
+    expect(prompt).toHaveAttribute("readonly")
+    expect(prompt).toHaveDisplayValue(/^You are a rating agent\./)
+    expect(
+      screen.getByRole("button", { name: "Instructions for the judge (optional)" }),
+    ).toHaveTextContent("New instructions")
+  })
+
+  it("PickJudgeInstructions lists the saved instructions, newest first, with who saved them", async () => {
+    await PickJudgeInstructions.load()
+    const { container } = render(<PickJudgeInstructions />)
+    await act(() => PickJudgeInstructions.play?.({ canvasElement: container }))
+
+    const options = within(await screen.findByRole("listbox")).getAllByRole("option")
+    expect(options.map((option) => option.textContent)).toEqual([
+      "New instructions",
+      expect.stringMatching(/^Penalize an answer.*Saved by Sam Rivera, 2 days ago$/s),
+      expect.stringMatching(/^Only grade the facts.*Saved by Alex Example, 5 days ago$/s),
+      expect.stringMatching(/^An answer that sends.*Saved 1 month ago$/s),
+    ])
+  })
+
+  it("SavedJudgeInstructions fills the field with the saved text, under who saved it", async () => {
+    await SavedJudgeInstructions.load()
+    const { container } = render(<SavedJudgeInstructions />)
+    await act(() => SavedJudgeInstructions.play?.({ canvasElement: container }))
+
+    expect(
+      await screen.findByRole("textbox", { name: "Text of the instructions for the judge" }),
+    ).toHaveValue(
+      "Only grade the facts: ignore the tone, the length and the formatting of the answer.",
+    )
+    expect(screen.getByRole("complementary", { name: "Run an evaluation" })).toHaveTextContent(
+      "Saved by Alex Example, 5 days ago",
+    )
+  })
+
+  it("ChangedJudgeInstructions says the run saves new instructions, and undoes the changes", async () => {
+    await ChangedJudgeInstructions.load()
+    const { container } = render(<ChangedJudgeInstructions />)
+    await act(() => ChangedJudgeInstructions.play?.({ canvasElement: container }))
+
+    expect(
+      await screen.findByText(
+        "You changed saved instructions: the run saves them as new instructions.",
+      ),
+    ).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Undo the changes" }))
+    expect(
+      screen.getByRole("textbox", { name: "Text of the instructions for the judge" }),
+    ).toHaveValue(
+      "Only grade the facts: ignore the tone, the length and the formatting of the answer.",
+    )
+  })
+
+  it("RunJudgeInstructionsToSave saves the run's instructions, then names who saved them", async () => {
+    await RunJudgeInstructionsToSave.load()
+    const { container } = render(<RunJudgeInstructionsToSave />)
+    await act(() => RunJudgeInstructionsToSave.play?.({ canvasElement: container }))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Save these instructions" }))
+    const judge = screen.getByRole("tabpanel", { name: "Judge" })
+    await waitFor(() => expect(judge).toHaveTextContent(/Saved by Alex Example, /))
+    expect(
+      screen.queryByRole("button", { name: "Save these instructions" }),
+    ).not.toBeInTheDocument()
+  })
+
+  it("RunJudgeInstructionsSaved names who saved the run's instructions", async () => {
+    await RunJudgeInstructionsSaved.load()
+    const { container } = render(<RunJudgeInstructionsSaved />)
+    await act(() => RunJudgeInstructionsSaved.play?.({ canvasElement: container }))
+
+    expect(await screen.findByRole("tabpanel", { name: "Judge" })).toHaveTextContent(
+      "Saved by Sam Rivera, 1 day ago",
+    )
   })
 
   it("AddRecord asks a record's input and expected output", async () => {

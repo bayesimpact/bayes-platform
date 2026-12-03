@@ -133,9 +133,15 @@ export const ChangedJudgeInstructions: Story = {
   play: async ({ canvasElement }) => {
     const body = await openSavedInstructions(canvasElement)
     await userEvent.click(await body.findByRole("option", { name: /^Only grade the facts/ }))
-    await userEvent.type(
+    // Written at once, as a paste: one change of the field.
+    fireEvent.change(
       body.getByRole("textbox", { name: "Text of the instructions for the judge" }),
-      " Accept a rounded price.",
+      {
+        target: {
+          value:
+            "Only grade the facts: ignore the tone, the length and the formatting of the answer. Accept a rounded price.",
+        },
+      },
     )
   },
 }
