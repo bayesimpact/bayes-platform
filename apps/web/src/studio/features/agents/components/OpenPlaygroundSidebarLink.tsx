@@ -5,7 +5,7 @@ import { type PlaygroundAgentIds, playgroundAgentUrl } from "../playground-url"
 
 /**
  * The first line under an agent of the sidebar: it opens the agent in the playground, another
- * app, so a plain link loads it. Nothing when the install does not serve the playground.
+ * app, in a new tab. Nothing when the install does not serve the playground.
  */
 export function OpenPlaygroundSidebarLink(props: PlaygroundAgentIds) {
   const { t } = useTranslation()
@@ -14,7 +14,7 @@ export function OpenPlaygroundSidebarLink(props: PlaygroundAgentIds) {
   return (
     <SidebarMenuSubItem>
       <SidebarMenuSubButton asChild>
-        <a href={url}>
+        <a href={url} target="_blank" rel="noopener noreferrer">
           <FlaskConicalIcon />
           <span>{t("agent:openPlayground")}</span>
         </a>
