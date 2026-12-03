@@ -20,9 +20,9 @@ uses the same library versions as the Desk and Evaluation.
 - Called the playground, and served under `/playground/` (Vite's `base`, `appBasePath` in
   `src/app/config.ts`, the router's `basepath`), beside the Studio of apps/web at `/studio/`. It
   keeps that Studio's paths under its own base (`/playground/o/:organizationId/p/:projectId/a/:agentId`),
-  and the Studio of apps/web links each agent to its page here when the install sets
-  `playgroundUrl` (`VITE_PLAYGROUND_URL`, `WEB_PLAYGROUND_URL` for the API that serves it): a
-  link in the sidebar under the open agent, and a band under the name of the agent's page.
+  and the Studio of apps/web links each agent to its page here, as it links to the Desk
+  (`PlaygroundRoutes` in `apps/web/src/common/routes/playground-routes.ts`): a link in the
+  sidebar under the open agent, and a band under the name of the agent's page.
 - Contracts: `@bayes-platform/studio-contracts` (`packages/studio-contracts`), one folder per
   area, with a `Studio{Area}Routes` object per area. It describes the API routes the app calls
   and the fields it reads.
@@ -94,8 +94,8 @@ checks in the `studio-tests` job.
 ## Not there yet
 
 - An install's identity provider: each install registers `<origin>/playground/auth/callback` and
-  `<origin>/playground/` with it, then sets `WEB_PLAYGROUND_URL: /playground` in `web.env`. Until
-  then, the Studio of apps/web shows its links to the playground in a worktree environment only.
+  `<origin>/playground/` with it, before the upgrade that brings the playground, since the
+  Studio of apps/web links to it from every agent.
 - In the playground of an extraction agent: the trace of a row of a CSV run, which the API
   sends and no page shows yet.
 - What apps/web's playground still adds to a conversation: the launcher of the help agent, and

@@ -401,10 +401,6 @@ web:
     WEB_HELP_AGENT_EMBED_TOKEN: ""
     WEB_HELP_AGENT_EMBED_COLOR: ""
     WEB_HELP_AGENT_EMBED_HINT: ""
-    # The playground's base, which the web front's agent pages link to. Set it
-    # once the identity provider knows the Studio's two URLs above; unset, the
-    # web front shows no link to the playground.
-    # WEB_PLAYGROUND_URL: /playground
   # Where the image keeps the built front (WEB_APP_DIST_DIR of the app image).
   distDir: /app/apps/web/dist
   # Where it keeps the built Desk, served at /app (DESK_APP_DIST_DIR).

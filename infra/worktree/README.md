@@ -16,7 +16,7 @@ production. While it runs, the `/app` pages of the web app are out of reach in t
 
 The new Studio (`apps/studio`, profile `studio`), called the playground, answers the same way
 under `/playground/`, beside the web app's Studio at `/studio/`. The web app's Studio links each
-agent to it (`VITE_PLAYGROUND_URL`), a link that leads nowhere where the profile is off. Its
+agent to it, a link that leads nowhere where the profile is off. Its
 Storybook has the profile `storybook-studio`.
 
 The sandbox of MCP App cards answers on a domain of its own, as on the hosted platform:

@@ -381,8 +381,6 @@ services:
       # Same origin as the API: Traefik routes /api, /public and the OAuth metadata of this host to it.
       VITE_API_URL: /api
       VITE_AGENT_WIDGET_URL: ${WT_AGENT_WIDGET_ORIGIN}
-      # The playground (apps/studio, profile studio), which the Studio links to from each agent.
-      VITE_PLAYGROUND_URL: /playground
       # The sandbox of MCP App cards answers on a domain of its own, one label per MCP server,
       # as on the hosted platform: https://{label}.local.bayes-usercontent.org. The web service
       # serves it, for the sandbox page alone (its sandbox routers below). Empty when the
