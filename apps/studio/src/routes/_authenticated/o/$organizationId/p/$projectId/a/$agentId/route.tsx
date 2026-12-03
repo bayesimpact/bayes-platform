@@ -1,4 +1,4 @@
-import { createFileRoute, notFound, Outlet, useMatches } from "@tanstack/react-router"
+import { createFileRoute, notFound, Outlet, useMatches, useParams } from "@tanstack/react-router"
 import { AgentName } from "@/components/shared/AgentName"
 import { AppShell } from "@/components/shared/AppShell"
 import { AppShellSkeleton } from "@/components/shared/AppShellSkeleton"
@@ -24,7 +24,12 @@ import {
   useCurrentAgent,
 } from "@/features/agents"
 import { PlaygroundBackdrop } from "@/features/conversation"
-import { AgentHistorySection, NewSessionLink, prefetchAgentHistory } from "@/features/history"
+import {
+  AgentHistorySection,
+  NewSessionLink,
+  prefetchAgentHistory,
+  SessionTitle,
+} from "@/features/history"
 import { uuidParams } from "@/lib/not-found"
 import { AgentPagesNav } from "@/routes/-components/AgentPagesNav"
 import { AppSidebarFooter } from "@/routes/-components/AppSidebarFooter"
@@ -70,6 +75,8 @@ function AgentLayout() {
   const agent = useCurrentAgent(foundAgent)
   const { settings: isSettingsAsked } = Route.useSearch()
   // The agent's first page and its sessions are its playground.
+  // The open conversation, whose name the bar shows in place of the agent's.
+  const agentSessionId = useParams({ strict: false, select: (params) => params.agentSessionId })
   const isPlayground = useMatches({
     select: (matches) => matches.some((match) => PLAYGROUND_ROUTE_IDS.includes(match.routeId)),
   })
@@ -99,10 +106,15 @@ function AgentLayout() {
               <AppSidebarFooter />
             </>
           }
-          // The sidebar names the agent; the bar above the page takes over while it is closed.
+          // The sidebar names the agent and its conversations; the bar above the page takes over
+          // while it is closed: the conversation open, else the agent.
           title={
             <SidebarClosedOnly>
-              <AgentName name={agent.name} type={agent.type} />
+              {agentSessionId ? (
+                <SessionTitle agent={historyAgent} agentSessionId={agentSessionId} />
+              ) : (
+                <AgentName name={agent.name} type={agent.type} />
+              )}
             </SidebarClosedOnly>
           }
         >

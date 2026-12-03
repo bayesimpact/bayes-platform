@@ -753,6 +753,10 @@ msgstr "Inhalt durch die Aufbewahrungsrichtlinie gelöscht"
 msgid "Conversation"
 msgstr "Konversation"
 
+#: src/features/history/components/SessionHeaderActions.tsx
+msgid "Conversation actions"
+msgstr "Aktionen der Unterhaltung"
+
 #: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Conversation agents"
 msgstr "Konversationsagenten"
@@ -1839,6 +1843,7 @@ msgstr "Neuer Agent"
 
 #: src/features/history/components/NewSessionLink.tsx
 #: src/features/history/components/SessionHeaderActions.tsx
+#: src/features/history/components/SessionTitle.tsx
 #: src/features/history/history-entries.ts
 msgid "New conversation"
 msgstr "Neue Unterhaltung"

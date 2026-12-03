@@ -753,6 +753,10 @@ msgstr "Content deleted by the retention policy"
 msgid "Conversation"
 msgstr "Conversation"
 
+#: src/features/history/components/SessionHeaderActions.tsx
+msgid "Conversation actions"
+msgstr "Conversation actions"
+
 #: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Conversation agents"
 msgstr "Conversation agents"
@@ -1839,6 +1843,7 @@ msgstr "New Agent"
 
 #: src/features/history/components/NewSessionLink.tsx
 #: src/features/history/components/SessionHeaderActions.tsx
+#: src/features/history/components/SessionTitle.tsx
 #: src/features/history/history-entries.ts
 msgid "New conversation"
 msgstr "New conversation"

@@ -753,6 +753,10 @@ msgstr "Contenuto eliminato dalla politica di conservazione"
 msgid "Conversation"
 msgstr "Conversazione"
 
+#: src/features/history/components/SessionHeaderActions.tsx
+msgid "Conversation actions"
+msgstr "Azioni della conversazione"
+
 #: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Conversation agents"
 msgstr "Agenti conversazionali"
@@ -1839,6 +1843,7 @@ msgstr "Nuovo agente"
 
 #: src/features/history/components/NewSessionLink.tsx
 #: src/features/history/components/SessionHeaderActions.tsx
+#: src/features/history/components/SessionTitle.tsx
 #: src/features/history/history-entries.ts
 msgid "New conversation"
 msgstr "Nuova conversazione"

@@ -1,9 +1,18 @@
 import { Badge } from "@bayes-platform/app-ui/components/badge"
 import { Button } from "@bayes-platform/app-ui/components/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@bayes-platform/app-ui/components/dropdown-menu"
 import { fullDateTimeOf } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useNavigate } from "@tanstack/react-router"
-import { BotIcon, Trash2Icon } from "lucide-react"
+import { BotIcon, EllipsisIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"
 import { HeaderTitleEnd } from "@/components/shared/HeaderTitleEnd"
 import { TraceLink } from "@/components/shared/TraceLink"
@@ -24,11 +33,11 @@ export type SessionHeaderActionsProps = {
 
 /**
  * What the bar above an open playground conversation says and does about the conversation
- * itself, as the Studio of apps/web does: when it started, at the bar's start, the sub-agent the
- * person talks to while one holds the conversation, the link to its trace for who may read
- * traces, and its deletion. The deletion shows while the sidebar is closed, beside the agent's
- * name the bar then shows, at its start: the open sidebar deletes the conversation from its
- * entry of the history.
+ * itself, as the Studio of apps/web does: when it started, the sub-agent the person talks to
+ * while one holds the conversation, the link to its trace for who may read traces, and its
+ * deletion. While the sidebar is open, the bar gives the date at its start, and the history
+ * deletes the conversation from its entry. Once it is hidden, the bar names the conversation
+ * (`SessionTitle`), and a menu just after its name gives the date and the deletion.
  */
 export function SessionHeaderActions({
   agent,
@@ -45,6 +54,14 @@ export function SessionHeaderActions({
     : null
   const title = session?.title ?? t`New conversation`
   const isSidebarOpen = useIsSidebarOpen()
+  const startedAt = session ? (
+    <time
+      dateTime={new Date(session.createdAt).toISOString()}
+      className="px-1 text-sm whitespace-nowrap text-muted-foreground"
+    >
+      {fullDateTimeOf(session.createdAt, i18n.locale)}
+    </time>
+  ) : null
 
   return (
     <>
@@ -56,26 +73,38 @@ export function SessionHeaderActions({
       ) : null}
       <TraceLink traceUrl={canViewTraces ? session?.traceUrl : undefined} />
       <HeaderTitleEnd>
-        {/* When the conversation started, once the history lists it. */}
-        {session ? (
-          <time
-            dateTime={new Date(session.createdAt).toISOString()}
-            className="px-1 text-sm whitespace-nowrap text-muted-foreground"
-          >
-            {fullDateTimeOf(session.createdAt, i18n.locale)}
-          </time>
-        ) : null}
-        {/* The open sidebar deletes the conversation from its entry of the history. */}
-        {isSidebarOpen ? null : (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t`Delete this conversation`}
-            onClick={() => setIsConfirmingDelete(true)}
-          >
-            <Trash2Icon aria-hidden />
-          </Button>
+        {isSidebarOpen ? (
+          // When the conversation started, once the history lists it.
+          startedAt
+        ) : (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t`Conversation actions`}
+                />
+              }
+            >
+              <EllipsisIcon aria-hidden />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="min-w-56">
+              {startedAt ? (
+                <>
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel>{startedAt}</DropdownMenuLabel>
+                  </DropdownMenuGroup>
+                  <DropdownMenuSeparator />
+                </>
+              ) : null}
+              <DropdownMenuItem variant="destructive" onClick={() => setIsConfirmingDelete(true)}>
+                <Trash2Icon aria-hidden />
+                <Trans>Delete this conversation</Trans>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </HeaderTitleEnd>
       <DeleteEntryDialog

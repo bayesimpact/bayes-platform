@@ -350,10 +350,12 @@ where the `studio` profile is off.
   before the copy button (`renderReplyActions` of `ConversationView`), so out of the way as
   the chat's own actions are until the pointer is over the reply, what the agent remembers and proposes to remember
   (`features/memory`, as in the Desk, on the `playground` routes), and, in the top bar, the
-  agent that answers, the link to the trace and the deletion (`SessionHeaderActions`). The
-  deletion shows only while the sidebar is closed, just after the agent's name the bar then
-  shows (`HeaderTitleEnd` in `components/shared/`, a slot of `AppShell`): the open sidebar
-  deletes a conversation from its entry of the history. The
+  agent that answers, the link to the trace, when the conversation started and its deletion
+  (`SessionHeaderActions`). While the sidebar is open, the bar gives the date at its start
+  (`HeaderTitleEnd` in `components/shared/`, a slot of `AppShell`), and the sidebar deletes a
+  conversation from its entry of the history. Once it is closed, the bar names the conversation
+  (`SessionTitle`) in place of the agent, and a menu just after its name gives the date and the
+  deletion. The
   forms of the conversation hold those its relay sub-agents fill in, each in a sub-session
   (`useConversationForms`, `withSubSessionForms`, on `POST .../sub-sessions`), and the agent's
   own form first, from the first message: empty until the agent fills it, on the schema of
