@@ -268,3 +268,33 @@ describe("the session shared with the other apps of the origin", () => {
     expect(reload).not.toHaveBeenCalled()
   })
 })
+
+describe("sign-out", () => {
+  beforeEach(() => {
+    vi.resetModules()
+    userManagerMock.getUser.mockReset().mockResolvedValue({ id_token: "id-token" })
+    userManagerMock.signinRedirect.mockReset()
+    vi.stubGlobal("window", {
+      location: { origin: "https://app.test", pathname: "/onboarding", search: "", hash: "" },
+    })
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it("starts no sign-in while the sign-out redirect leaves the page", async () => {
+    const signoutRedirect = vi.fn(async () => {
+      // Like oidc-client-ts: the stored user goes first, and the auth state
+      // makes the app ask for a sign-in before the redirect leaves the page
+      await freshClient.login()
+    })
+    Object.assign(userManagerMock, { signoutRedirect })
+    const freshClient = await import("./oidcClient")
+
+    await freshClient.logout()
+
+    expect(signoutRedirect).toHaveBeenCalledWith({ id_token_hint: "id-token" })
+    expect(userManagerMock.signinRedirect).not.toHaveBeenCalled()
+  })
+})
