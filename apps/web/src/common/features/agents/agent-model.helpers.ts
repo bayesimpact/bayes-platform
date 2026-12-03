@@ -153,6 +153,15 @@ function isThinkingLevelKey(key: string): boolean {
   return (THINKING_LEVEL_KEYS as readonly string[]).includes(key)
 }
 
+/** The thinking level in model options, under the name its provider gives it, if any. */
+export function readThinkingLevel(options: Record<string, unknown> | null): string | undefined {
+  for (const key of THINKING_LEVEL_KEYS) {
+    const level = findModelOptionValue(options, key)
+    if (typeof level === "string") return level
+  }
+  return undefined
+}
+
 /** The value at `path` in model options, if any. */
 export function readModelOption(options: Record<string, unknown> | null, path: string[]): unknown {
   let value: unknown = options
