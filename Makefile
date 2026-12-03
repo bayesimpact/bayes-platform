@@ -234,16 +234,12 @@ docker-smoke-down:
 # Agent widget deployment
 # ==============================================================================
 
-# WEB_EMBED_BUCKET is the former name of this variable, still read.
-AGENT_WIDGET_BUCKET ?= $(or $(WEB_EMBED_BUCKET),eu-connect-agent-embed)
+AGENT_WIDGET_BUCKET ?= eu-connect-agent-embed
 # The API the hosted widget calls, baked into the build. Unset, the SPA falls back to localhost.
 VITE_API_URL ?= https://api.platform.bayes.org
 # The origin that serves the sandbox of MCP App cards, baked into the build too. It goes with the
 # bucket: for another platform, set both. Empty, a card runs in a frame the widget writes itself.
 VITE_MCP_APP_SANDBOX_ORIGIN ?= https://{label}.platform.bayes-usercontent.org
-
-# The former name of the target.
-deploy-web-embed: deploy-agent-widget
 
 deploy-agent-widget:
 	@case "$(VITE_API_URL)" in https://*) ;; *) echo "✗ VITE_API_URL must be the production API (https://api.platform.bayes.org): the build bakes it in, and without it the widget calls localhost" >&2; exit 1 ;; esac

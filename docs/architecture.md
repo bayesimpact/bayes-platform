@@ -14,7 +14,7 @@ graph TB
 
     subgraph "GitHub"
         GH["GitHub Actions CI/CD<br/>ci.yml / publish-images.yml"]
-        GHCR["GitHub Container Registry<br/>six public images, Helm chart"]
+        GHCR["GitHub Container Registry<br/>five public images, Helm chart"]
     end
 
     subgraph "Operator"
@@ -152,7 +152,7 @@ sequenceDiagram
 flowchart LR
     PUSH["Push to main<br/>or release tag"] --> CHECKS["Checks"]
     PUSH --> TEST["Tests"]
-    PUSH --> BUILD["Build the six images<br/>pushed as sha-&lt;sha&gt;"]
+    PUSH --> BUILD["Build the five images<br/>pushed as sha-&lt;sha&gt;"]
     CHECKS --> PUBLISH
     TEST --> PUBLISH
     BUILD --> PUBLISH["Add the deployment tags<br/>main, latest, main-&lt;run&gt;-&lt;sha&gt;<br/>or the release version"]
@@ -179,5 +179,5 @@ After the publish, the workflow sends a `repository_dispatch` event `platform-im
 
 1. Check that the `[Unreleased]` part of `CHANGELOG.md` lists the changes (the release fails on an empty one).
 2. Tag a commit of `main` whose images are published, with the CalVer version: `git tag v26.10.2 && git push origin v26.10.2`.
-3. `release.yml` promotes the changelog (pull request, auto-merged) and creates the GitHub release. `publish-images.yml` publishes the six images and the chart under that version.
+3. `release.yml` promotes the changelog (pull request, auto-merged) and creates the GitHub release. `publish-images.yml` publishes the five images and the chart under that version.
 4. Upgrade your installs to the new version (`helm upgrade ... --version 26.10.2`, see the chart README).

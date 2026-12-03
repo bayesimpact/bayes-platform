@@ -380,7 +380,7 @@ services:
       FRONT_PORT: "5173"
       # Same origin as the API: Traefik routes /api, /public and the OAuth metadata of this host to it.
       VITE_API_URL: /api
-      VITE_AGENT_EMBED_URL: ${WT_AGENT_WIDGET_ORIGIN}
+      VITE_AGENT_WIDGET_URL: ${WT_AGENT_WIDGET_ORIGIN}
       # The playground (apps/studio, profile studio), which the Studio links to from each agent.
       VITE_PLAYGROUND_URL: /playground
       # The sandbox of MCP App cards answers on a domain of its own, one label per MCP server,

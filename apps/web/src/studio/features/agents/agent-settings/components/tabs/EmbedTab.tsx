@@ -126,7 +126,7 @@ function WithData({ onDirtyChange }: EmbedTabProps) {
   const isWidget = form.integrationMode === "widget"
   const hasAllowedOrigins = form.allowedOriginsText.trim().length > 0
 
-  const embedBaseUrl = runtimeConfig.agentEmbedUrl ?? window.location.origin
+  const embedBaseUrl = runtimeConfig.agentWidgetUrl ?? window.location.origin
   const embedSnippet = config
     ? `<script src="${embedBaseUrl}/launcher.js" data-token="${config.embedToken}"></script>`
     : ""

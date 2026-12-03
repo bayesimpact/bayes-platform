@@ -235,7 +235,7 @@ VITE_OIDC_CLIENT_ID=platform-web
 
 **Optional — in-platform help chat:**
 
-Set these two variables to embed a floating help chat bubble inside the Studio. The bubble uses the Bayes platform embed widget, so the target agent must have its embed config enabled and `VITE_AGENT_EMBED_URL`'s origin listed in `allowedOrigins`.
+Set these two variables to embed a floating help chat bubble inside the Studio. The bubble uses the Bayes platform embed widget, so the target agent must have its embed config enabled and `VITE_AGENT_WIDGET_URL`'s origin listed in `allowedOrigins`.
 
 | Variable | Description |
 |---|---|

@@ -214,11 +214,7 @@ docker-smoke-down:
 # Agent widget deployment
 # ==============================================================================
 
-# WEB_EMBED_BUCKET is the former name of this variable, still read.
-AGENT_WIDGET_BUCKET ?= $(or $(WEB_EMBED_BUCKET),eu-connect-agent-embed)
-
-# The former name of the target.
-deploy-web-embed: deploy-agent-widget
+AGENT_WIDGET_BUCKET ?= eu-connect-agent-embed
 
 deploy-agent-widget:
 	@echo "→ Building the agent widget..."

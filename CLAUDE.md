@@ -12,7 +12,7 @@ This is a Turborepo monorepo with the following structure:
 - `apps/eval` - Evaluation, rebuilt on the same frontend stack of ADR 0031, runs on port 5179 at `/eval/`; see `apps/eval/AGENTS.md`
 - `apps/studio` - The Studio, being rebuilt on the same frontend stack of ADR 0031 and called the playground, runs on port 5181 at `/playground/`, beside the Studio of `apps/web` at `/studio/`, which links each agent to it: the frame, the command center, an agent's playground, settings and versions, and the pages about an agent, while `apps/web` still holds the Studio people use and the pages of a project; see `apps/studio/AGENTS.md`
 - `apps/web` - Vite + React frontend application (runs on port 5173)
-- `apps/agent-widget` - The chat widget partners embed: its page, and the launcher script their pages load. `apps/web-embed`, its former path, is a symbolic link to it, left out of the npm workspaces: deploy tooling outside this repository still builds from that path. Edit `apps/agent-widget` only
+- `apps/agent-widget` - The chat widget partners embed: its page, and the launcher script their pages load
 - `packages/@bayes-platform/api-contracts` - Shared API contracts and DTOs
 - `packages/@bayes-platform/desk-contracts` - The Desk's contracts: its `desk/` routes and their Zod schemas. `apps/desk` reads its source and checks each response; `apps/api` requires its CommonJS build and checks each request and each JSON response with the same schemas
 - `packages/@bayes-platform/eval-contracts` - Evaluation's contracts: its `eval/` routes and their Zod schemas. `apps/eval` reads its source and checks each response; `apps/api` requires its CommonJS build and checks each request and each JSON response with the same schemas

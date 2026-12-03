@@ -21,7 +21,11 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Deprecated
 
-- Helm chart: the `web-embed` deployment and `urls.webEmbed`. They stay while pages move to the address of `urls.agentWidget`.
+- API configuration: `WEB_AGENT_EMBED_URL` and `WEB_AGENT_EMBED_EXTRA_URLS`. Use `WEB_AGENT_WIDGET_URL` and `WEB_AGENT_WIDGET_EXTRA_URLS`.
+
+### Removed
+
+- Helm chart: the `web-embed` deployment, its image and `urls.webEmbed`. Set `urls.agentWidget` and move the pages that load the widget.
 
 ### Fixed
 
