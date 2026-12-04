@@ -25,9 +25,9 @@ describe("a new extraction", () => {
     renderApp(extractionUrlsOf(world).newExtractionUrl)
 
     await screen.findByRole("heading", { name: "What should Document Reader read?" })
-    // In the middle of the top bar, between its name and its actions.
-    const barCenter = screen.getByRole("banner").querySelector("[data-slot=header-center]")
-    expect(barCenter).toHaveTextContent("Playground")
+    // At the start of the top bar, just after the sidebar's button.
+    const barStart = screen.getByRole("banner").querySelector("[data-slot=header-start]")
+    expect(barStart).toHaveTextContent("Playground")
   })
 
   it("uploads a document, then opens its extraction while the agent reads it", async () => {
