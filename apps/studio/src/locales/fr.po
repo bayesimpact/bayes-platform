@@ -2072,6 +2072,11 @@ msgstr "Seuls ces sites peuvent afficher le widget."
 msgid "Open"
 msgstr "Ouvrir"
 
+#. The link to the agent's page in the Studio of the platform, where the playground comes from
+#: src/routes/-components/AgentStudioLink.tsx
+msgid "Open in the Studio"
+msgstr "Ouvrir dans le Studio"
+
 #: src/features/extraction/components/CsvRecordsTable.tsx
 msgid "Open row {rowNumber}"
 msgstr "Ouvrir la ligne {rowNumber}"
@@ -3046,6 +3051,10 @@ msgstr "La réponse de l’agent ne correspondait pas aux champs à remplir. Une
 #: src/features/test-cases/components/TestCaseReviewStep.tsx
 msgid "The agent's answer, kept as the reference each run is graded against."
 msgstr "La réponse de l'agent, conservée comme référence pour noter chaque exécution."
+
+#: src/routes/-components/AgentStudioLink.tsx
+msgid "The agent's page in the Studio."
+msgstr "La page de l'agent dans le Studio."
 
 #: src/features/agents/components/AgentMoreActions.tsx
 msgid "The agent's workspace in the Studio."

@@ -2072,6 +2072,11 @@ msgstr "Only these sites can show the widget."
 msgid "Open"
 msgstr "Open"
 
+#. The link to the agent's page in the Studio of the platform, where the playground comes from
+#: src/routes/-components/AgentStudioLink.tsx
+msgid "Open in the Studio"
+msgstr "Open in the Studio"
+
 #: src/features/extraction/components/CsvRecordsTable.tsx
 msgid "Open row {rowNumber}"
 msgstr "Open row {rowNumber}"
@@ -3046,6 +3051,10 @@ msgstr "The agent's answer did not fit the fields it fills in. Extracting again 
 #: src/features/test-cases/components/TestCaseReviewStep.tsx
 msgid "The agent's answer, kept as the reference each run is graded against."
 msgstr "The agent's answer, kept as the reference each run is graded against."
+
+#: src/routes/-components/AgentStudioLink.tsx
+msgid "The agent's page in the Studio."
+msgstr "The agent's page in the Studio."
 
 #: src/features/agents/components/AgentMoreActions.tsx
 msgid "The agent's workspace in the Studio."
