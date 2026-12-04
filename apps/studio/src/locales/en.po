@@ -464,7 +464,7 @@ msgid "An object with its properties: each one has a type, and may have a descri
 msgstr "An object with its properties: each one has a type, and may have a description, the values it accepts (enum), a range, or the type of its elements (items)."
 
 #. The page of the analytics of an agent's conversations
-#: src/routes/-components/AgentPagesNav.tsx
+#: src/routes/-components/AgentPageLinks.tsx
 msgid "Analytics"
 msgstr "Analytics"
 
@@ -764,7 +764,7 @@ msgstr "Conversation agents"
 #. Opens the sheet of the categories an agent sorts its conversations in
 #. The title of the sheet of the categories an agent sorts its conversations in
 #: src/features/agent-settings/components/CategoriesSheet.tsx
-#: src/routes/-components/AgentPagesNav.tsx
+#: src/routes/-components/AgentPageLinks.tsx
 msgid "Conversation categories"
 msgstr "Conversation categories"
 
@@ -1139,7 +1139,7 @@ msgstr "Email already added"
 #. The title of the sheet of how an agent is embedded outside the platform
 #: src/features/agent-settings/components/EmbedSheet.tsx
 #: src/features/safety-review/session-labels.ts
-#: src/routes/-components/AgentPagesNav.tsx
+#: src/routes/-components/AgentPageLinks.tsx
 msgid "Embed"
 msgstr "Embed"
 
@@ -1359,7 +1359,7 @@ msgstr "Failed to update sub-agents"
 #. The page of the feedback on an agent's replies
 #. The page of the feedback on an agent's replies
 #: src/features/feedback/components/FeedbackPage.tsx
-#: src/routes/-components/AgentPagesNav.tsx
+#: src/routes/-components/AgentPageLinks.tsx
 msgid "Feedback"
 msgstr "Feedback"
 
@@ -1740,7 +1740,7 @@ msgstr "Member"
 #. The page of the people who can use an agent
 #. The page of the people who can use an agent
 #: src/features/agent-members/components/MembersPage.tsx
-#: src/routes/-components/AgentPagesNav.tsx
+#: src/routes/-components/AgentPageLinks.tsx
 msgid "Members"
 msgstr "Members"
 
@@ -2447,7 +2447,7 @@ msgid "Rename {agentName}"
 msgstr "Rename {agentName}"
 
 #. Opens the sheet that renames an agent
-#: src/routes/-components/AgentPagesNav.tsx
+#: src/routes/-components/AgentPageLinks.tsx
 msgid "Rename agent"
 msgstr "Rename agent"
 
@@ -2569,7 +2569,7 @@ msgid "Runs on {model} now fail. Update this agent to {replacement} and re-test 
 msgstr "Runs on {model} now fail. Update this agent to {replacement} and re-test it."
 
 #. The page of the safety review of an agent's sessions
-#: src/routes/-components/AgentPagesNav.tsx
+#: src/routes/-components/AgentPageLinks.tsx
 msgid "Safety"
 msgstr "Safety"
 

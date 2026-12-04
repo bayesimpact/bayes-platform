@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
+import { agentPageLinks } from "@/routes/-components/agent-page-links"
 import {
   buildAgentPagesWorld,
   buildExtractionAgentWorld,
@@ -145,6 +146,21 @@ describe("the version in production, in the sidebar of an agent", () => {
     expect(history.compareDocumentPosition(mark)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     const personMenu = screen.getByRole("button", { name: /Alex Example/ })
     expect(feedback.compareDocumentPosition(personMenu)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it("stands alone while the links to the pages about the agent are hidden", async () => {
+    agentPageLinks.isShown = false
+    const world = buildAgentPagesWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    expect(await screen.findByRole("button", { name: /^(In|Not in) production/ })).toBeVisible()
+    for (const name of ["Rename agent", "Embed", "Conversation categories"]) {
+      expect(screen.queryByRole("button", { name })).not.toBeInTheDocument()
+    }
+    for (const name of ["Analytics", "Feedback", "Members", "Safety"]) {
+      expect(screen.queryByRole("link", { name })).not.toBeInTheDocument()
+    }
   })
 
   it("shows to a person who may open none of the pages about the agent", async () => {

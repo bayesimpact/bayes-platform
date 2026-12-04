@@ -404,9 +404,13 @@ checks in the `studio-tests` job.
   the versions (`AgentProductionStatus` in `routes/-components/`). It reads the `currentRevision` of `agents-with-drafts`. The agent's
   frame puts the providers of the settings panel and of the history around the shell, so the
   sidebar reaches them.
-- The pages about an agent, beside its playground: `AgentPagesNav`
-  (`routes/-components/`) lists in the sidebar the ones the person may open, and
-  `AgentPageHeader` (`components/shared/`) heads each with the way back to the agent. A page
+- The pages about an agent, beside its playground: `AgentPageLinks`
+  (`routes/-components/`) lists in the sidebar the ones the person may open, and the buttons
+  of the sheets (rename, embed, categories). These links are hidden for now:
+  `AgentPagesNav` shows them while `agentPageLinks.isShown` (`agent-page-links.ts`) is true.
+  The pages and the sheets stay, and open from their URL. The specs turn the links on
+  (`src/test/setup.ts`), so they keep working until they come back. `AgentPageHeader`
+  (`components/shared/`) heads each page with the way back to the agent. A page
   about the agent scrolls whole, and the playground inside its own page (`PLAYGROUND_ROUTE_IDS`
   in the agent's `route.tsx`: a new playground route joins that list). Each page is not found
   for a person who may not open it.
