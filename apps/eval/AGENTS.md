@@ -91,7 +91,9 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   (`InvitationsButton` in `features/invitations`, the Desk's, on `GET eval/me/invitations` every
   minute). An accepted invitation loads the workspace again, so a campaign joins the person's.
   Once hidden, the sidebar peeks over the page, below the bar, while the pointer rests on its
-  button or on it (`useSidebarPeek` in `hooks/`), as in Claude Desktop; a click pins it.
+  button or on it (`useSidebarPeek` in `hooks/`), as in Claude Desktop; a click pins it. The
+  device keeps the sidebar open or hidden as the person left it (`eval.sidebarOpen`,
+  `useStoredFlag` of `@bayes-platform/frontend-lib`), and its width (`eval.sidebarWidth`).
 - The workspace: `features/agents` reads `GET eval/projects/mine`, `GET eval/organizations/mine` and
   `GET eval/me/review-campaigns` for both roles, keeps the projects the app opens, then reads each
   one's `GET eval/.../agents`, the agents with a version in production, since an evaluation and a
@@ -141,7 +143,10 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   (`@bayes-platform/app-ui/compositions/SidePanel`, which `AppShell` gives the key of the width it
   saves, `eval.sidePanelWidth`, through `SidePanelStorageKeyContext`) on the right, each scrolling
   alone, with a `SidePanelToggle` in the bar above the page. `useSidePanel` shows the panel from
-  the start where the window has room for it. Four pages use it: a run of an evaluation with what
+  the start where the window has room for it, until the person opens or closes it: the device
+  keeps that choice under the key the page gives it (`eval.runPanelOpen`,
+  `eval.reviewPanelOpen`, `eval.extractionRunPanelOpen`), whatever the window's width. A panel
+  shown from the start or kept open leaves the focus on the page; one the person opens takes it. Four pages use it: a run of an evaluation with what
   it used, a campaign's setup with the preview of its forms (the `preview` search param), a
   session with the reviewer's review, and a tester's conversation with the feedback that ends it
   (`ConversationView`'s `sidePanel`). The blocks of a panel are `PanelSection`s.

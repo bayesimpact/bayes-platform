@@ -117,7 +117,9 @@ checks in the `studio-tests` job.
   with the envelope of their pending invitations beside it (`InvitationsButton` in
   `features/invitations`, on `GET me/invitations` every minute). An accepted invitation loads the
   workspace again. Once hidden, the sidebar peeks over the page, below the bar, while the pointer
-  rests on its button or on it (`useSidebarPeek` in `hooks/`); a click pins it. The sidebar's
+  rests on its button or on it (`useSidebarPeek` in `hooks/`); a click pins it. The device keeps
+  the sidebar open or hidden as the person left it (`studio.sidebarOpen`, `useStoredFlag` of
+  `@bayes-platform/frontend-lib`), and its width (`studio.sidebarWidth`). The sidebar's
   body holds the history of the agent; a feature adds its links beside it through `AppShell`'s
   `sidebar`, in the agent's frame.
 - The mark of the playground (`features/conversation`), since its frame is the Desk's: a small
@@ -215,11 +217,15 @@ checks in the `studio-tests` job.
   Apple systems, `SETTINGS_SHORTCUT_KEY`), which the button shows. A shortcut is a
   letter: a sign such as the period sits behind Shift on an AZERTY keyboard. The agent's frame keeps it open or
   closed across the agent's pages (`AgentSettingsPanelProvider`), and the chat's own panels
-  close it, one panel showing at a time. From a wide window (Tailwind's `xl`, where the playground
-  keeps room beside it), it opens by itself on the agent's pages, unless a link asks
-  `settings=false`: at half the room it shares with the page beside the sidebar (`initialPreset`
-  of `SidePanel`, whose presets are shares of the panel's row), with the focus left on
-  the page (`isOpenedByItself`, `openingOf`), until the person closes or opens it. It edits the draft, or starts one from the newest
+  close it, one panel showing at a time. The device keeps it open or closed as the person left
+  it, for the next agents and visits (`studio.settingsPanelOpen`): it then opens at the width they
+  gave it last, with the focus left on the page. A link that asks `settings=` wins over that
+  choice. While the person never closed or opened it on this device, it opens by itself on the
+  agent's pages from a wide window (Tailwind's `xl`, where the playground keeps room beside it):
+  at half the room it shares with the page beside the sidebar (`initialPreset` of `SidePanel`,
+  whose presets are shares of the panel's row), with the focus left on the page (`opening`,
+  `openingOf`). The memory's panel of a conversation keeps no state on the device: it shares its
+  place with the settings. It edits the draft, or starts one from the newest
   saved version: the form opens on the first of the agent's versions, which come draft first.
   The form is React Hook Form on `agentSettingsFormSchema` (`schemas.ts`, built on the
   contracts' `agentSettingsFieldsSchema`), and saves itself (`useAutosavedSettings`): after a
