@@ -121,11 +121,12 @@ checks in the `studio-tests` job.
   body holds the history of the agent; a feature adds its links beside it through `AppShell`'s
   `sidebar`, in the agent's frame.
 - The marks of the playground (`features/conversation`), since its frame is the Desk's. The
-  page wears a line around it (`PlaygroundBackdrop`, around the agent's pages) in the colour of the version the playground
-  runs, amber on the draft and green on production, with a tag that names the playground and
-  that version. The tag drops in with `motion` (motion.dev, which entered the app for it
-  with a human's go; the tests skip its animations in `src/test/setup.ts`). The sidebar
-  carries no mark of its own.- The effect on the message box of the playground (`ComposerGlow` in
+  page wears a grey line around it (`PlaygroundBackdrop`, around the agent's pages), with a tag
+  that names the playground. Neither takes the colour of the version the playground runs, draft
+  or production: the select of the message box names that version. The tag drops in with
+  `motion` (motion.dev, which entered the app for it with a human's go; the tests skip its
+  animations in `src/test/setup.ts`). The sidebar carries no mark of its own.
+- The effect on the message box of the playground (`ComposerGlow` in
   `features/conversation`): a light that runs along its border while the agent answers
   (`ShineBorder` in `components/shared/`), in Magic UI's own colours (`magic-colours.ts`).
   It is adapted by hand from Magic UI's Shine Border (magicui.design): it draws on the
