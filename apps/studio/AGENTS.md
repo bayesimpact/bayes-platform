@@ -286,8 +286,8 @@ checks in the `studio-tests` job.
     `output-schema.ts`) and JSON (`SchemaJsonEditor`, for what the cards do not show). A list of
     fields or a text that makes no schema is not saved, and says so.
   - Those the API keeps on the agent itself apply at once, in production too, and no version
-    holds them. Each says so (`LiveSettingNotice`). The name is saved when the person leaves
-    its field (`AgentNameField`, `PATCH` on the agent). An MCP server is turned on or off by its
+    holds them. Each says so (`LiveSettingNotice`). The name has a sheet of its own (see
+    below). An MCP server is turned on or off by its
     tick (`McpServersSettings`). The sub-agents (`SubAgentsForm`, `PUT .../sub-agents`) are
     saved by their own button (`LiveSettingsSection`, after a confirmation), never by the
     autosave. A sub-agent just
@@ -295,6 +295,12 @@ checks in the `studio-tests` job.
     name), cut to the 64 characters the API takes.
   Still to come from apps/web's editor: the document tags' tree, and the custom headers and
   OAuth of an MCP server, which stay in the project's settings.
+- The agent's name (`AgentNameSheet` in `features/agent-settings`), in a sheet over the page,
+  for a person who may change the agent: the Rename button of the sidebar, under the version
+  in production, opens it (`rename` in the URL). The API keeps the name on the agent itself, so
+  `AgentNameForm` saves it by its own button or by Enter (`PATCH` on the agent), and it applies
+  at once, in production too. The sheet keeps a name typed and not saved, and asks before it
+  closes with it, as the browser does before a reload.
 - How the agent is embedded outside the platform (`EmbedSheet` in `features/agent-settings`),
   in a sheet over the page, for a conversation agent of a project with `agent-embed`
   (`hasAgentEmbed`): the Embed button of the sidebar, above Feedback, opens it (`embed` in the
