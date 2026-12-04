@@ -25,7 +25,8 @@ export type AutosaveHandle = {
 
 /**
  * How the panel came to show: the page opened it by itself (`byPage`), the person left it open
- * on this device before (`leftOpen`), or the person opened it here (`byPerson`).
+ * on this device before or gave a width to the panel the page opened (`leftOpen`), or the person
+ * opened it here (`byPerson`).
  */
 export type SettingsPanelOpening = "byPage" | "leftOpen" | "byPerson"
 
@@ -49,6 +50,11 @@ export type AgentSettingsPanelState = {
   /** Shows a tab, and names it in the URL. */
   showTab: (tab: SettingsTab) => void
   /**
+   * Keeps the width the person gave the panel the page opened, for the next pages of the agent,
+   * in place of the half it opened at.
+   */
+  keepWidth: () => void
+  /**
    * Saves at once what the autosave waits to save, then answers whether the panel holds no
    * change left unsaved: who would replace the draft under the panel asks first.
    */
@@ -67,13 +73,17 @@ export const AgentSettingsPanelContext = createContext<AgentSettingsPanelState |
 
 /**
  * How the panel's `SidePanel` opens. Opened by the page, at half the room it shares with the
- * page beside the sidebar; found open from before, at the width the person gave it last; both
- * leave the focus on the page. Opened by the person, it takes the focus.
+ * page beside the sidebar, until the person gives it a width; found open from before, at the
+ * width the person gave it last; both leave the focus on the page. Opened by the person, it
+ * takes the focus. Each page of the agent shows its own panel, which opens this way.
  */
-export const openingOf = ({ opening }: Pick<AgentSettingsPanelState, "opening">) => {
+export const openingOf = ({
+  opening,
+  keepWidth,
+}: Pick<AgentSettingsPanelState, "opening" | "keepWidth">) => {
   switch (opening) {
     case "byPage":
-      return { initialPreset: "half", takesFocus: false } as const
+      return { initialPreset: "half", takesFocus: false, onWidthChosen: keepWidth } as const
     case "leftOpen":
       return { takesFocus: false } as const
     case "byPerson":

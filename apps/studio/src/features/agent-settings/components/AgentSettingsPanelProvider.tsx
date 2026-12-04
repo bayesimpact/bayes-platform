@@ -71,6 +71,10 @@ export function AgentSettingsPanelProvider({
 }: AgentSettingsPanelProviderProps) {
   const navigate = useNavigate()
   const tab = useSearch({ strict: false, select: (search) => search.tab })
+  const isSettingsInUrl = useSearch({
+    strict: false,
+    select: (search) => search.settings !== undefined,
+  })
   const [isLeftOpen, storeIsLeftOpen] = useStoredFlag("studio.settingsPanelOpen")
   const [opening, setOpening] = useState(() => initialOpeningOf(isAsked, isLeftOpen, isRoomy))
   const isOpen = opening !== null
@@ -92,8 +96,15 @@ export function AgentSettingsPanelProvider({
     storeIsLeftOpen(false)
     setIsAskingToClose(false)
     setLiveDrafts({})
-    // The URL names the tab of an open panel only: the panel opens again on its first tab.
-    if (tab !== undefined) showTab(undefined)
+    // The URL names the tab of an open panel only: the panel opens again on its first tab. A
+    // link's ask to open it is spent: a reload finds the panel as the person left it.
+    if (tab !== undefined || isSettingsInUrl) {
+      void navigate({
+        to: ".",
+        search: (previous) => ({ ...previous, tab: undefined, settings: undefined }),
+        replace: true,
+      })
+    }
   }
   const close = () => {
     if (!isOpen) return
@@ -144,6 +155,7 @@ export function AgentSettingsPanelProvider({
         close,
         tab,
         showTab,
+        keepWidth: () => setOpening((current) => (current === "byPage" ? "leftOpen" : current)),
         settle: (onSettled) => flushAutosave((isSaved) => onSettled(isSaved && !hasLiveDrafts)),
         liveDrafts,
         setLiveDraft,

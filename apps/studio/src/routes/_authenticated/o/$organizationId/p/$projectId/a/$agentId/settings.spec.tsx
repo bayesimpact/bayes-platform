@@ -14,7 +14,7 @@ import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
-import { agentUrlOf, sessionUrlOf } from "@/test/studio-urls"
+import { agentUrlOf, routerPathOf, sessionUrlOf } from "@/test/studio-urls"
 
 /** Opens the settings panel from the button of the page, and returns it. */
 async function openSettings() {
@@ -402,6 +402,25 @@ describe("the settings of an agent, on a wide window", () => {
       "800",
     )
     expect(panel.contains(document.activeElement)).toBe(false)
+  })
+
+  it("keep the width the person gave them on the next pages of the agent", async () => {
+    setWindowWidth(1600)
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(agentUrlOf(world))
+    const panel = await settingsOpenedByItself()
+    within(panel).getByRole("separator", { name: "Resize the panel" }).focus()
+    await userEvent.keyboard("{ArrowLeft}")
+
+    await router.navigate({ to: routerPathOf(sessionUrlOf(world, "Refund after a downgrade")) })
+    await screen.findByText(/It depends on your plan/)
+
+    const next = await screen.findByRole("complementary", { name: "Agent Settings" })
+    expect(within(next).getByRole("separator", { name: "Resize the panel" })).toHaveAttribute(
+      "aria-valuenow",
+      "816",
+    )
   })
 
   it("open from their button once the person closed them, taking the focus", async () => {

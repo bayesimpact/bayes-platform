@@ -37,6 +37,17 @@ describe("a link to the settings of an agent", () => {
     ).toBeInTheDocument()
   })
 
+  it("is spent once the person closes the panel, so a reload finds it closed", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(`${agentUrlOf(world)}?settings=true&tab=model`)
+    const panel = await findPanelOnTab("Model")
+
+    await userEvent.click(within(panel).getByRole("button", { name: "Close the panel" }))
+
+    await waitFor(() => expect(router.state.location.search).toEqual({}))
+  })
+
   it("opens the panel on its first tab for a tab no agent has", async () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))

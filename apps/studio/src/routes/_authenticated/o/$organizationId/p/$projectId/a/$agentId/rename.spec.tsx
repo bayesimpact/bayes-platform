@@ -6,7 +6,7 @@ import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
-import { agentUrlOf } from "@/test/studio-urls"
+import { agentUrlOf, routerPathOf } from "@/test/studio-urls"
 
 /** Renders the page of the agent of a world with every feature, and returns the world. */
 function renderSettingsWorld() {
@@ -73,6 +73,22 @@ describe("the sheet that renames an agent", () => {
     await userEvent.click(within(confirmation).getByRole("button", { name: "Discard" }))
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    expect(world.agentRenames).toEqual([])
+  })
+
+  it("asks before a link drops a name not saved, then follows it", async () => {
+    const { world, router } = renderSettingsWorld()
+    const { name } = await openRenameSheet()
+    await userEvent.type(name, " v2")
+
+    // A step back in the browser asks the same: the tests' history does not block one.
+    void router.navigate({ to: routerPathOf(agentUrlOf(world)), search: {} })
+    const confirmation = await screen.findByRole("alertdialog", { name: "Unsaved changes" })
+    expect(router.state.location.search).toEqual({ rename: true })
+    await userEvent.click(within(confirmation).getByRole("button", { name: "Discard" }))
+
+    await waitFor(() => expect(router.state.location.search).toEqual({}))
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
     expect(world.agentRenames).toEqual([])
   })
 

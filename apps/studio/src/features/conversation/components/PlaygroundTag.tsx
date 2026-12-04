@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro"
 import { cn } from "cn"
 import { FlaskConicalIcon } from "lucide-react"
-import { motion } from "motion/react"
+import { motion, useReducedMotion } from "motion/react"
 
 export type PlaygroundTagProps = {
   /**
@@ -24,10 +24,12 @@ const PLACEMENT_CLASSES = {
  * `motion`, and stays still for a person who asked for less motion.
  */
 export function PlaygroundTag({ placement }: PlaygroundTagProps) {
+  const isMotionReduced = useReducedMotion()
   return (
     <motion.div
-      // The tag rises in when the page opens, and settles with a spring.
-      initial={{ y: 12, opacity: 0 }}
+      // The tag rises in when the page opens, and settles with a spring; it shows at once for a
+      // person who asked for less motion.
+      initial={isMotionReduced ? false : { y: 12, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ type: "spring", stiffness: 320, damping: 20, delay: 0.15 }}
       className={cn(

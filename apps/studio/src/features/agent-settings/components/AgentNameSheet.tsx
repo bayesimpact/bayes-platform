@@ -20,7 +20,8 @@ export type AgentNameSheetProps = {
  * The agent's name, in a sheet over the page, which the sidebar opens (`rename` in the URL) for
  * a person who may change the agent. A new name applies at once, in production too, so nothing
  * saves by itself: the sheet keeps the name the person typed and did not save, and asks before
- * it closes with it, as the browser does before a reload.
+ * it closes with it, by its button or by a step back in the browser, as the browser does before
+ * a reload.
  */
 export function AgentNameSheet({ agent, agentName }: AgentNameSheetProps) {
   const navigate = useNavigate()
@@ -30,15 +31,22 @@ export function AgentNameSheet({ agent, agentName }: AgentNameSheetProps) {
   const closeNow = () => {
     setDraft(undefined)
     setIsAskingToClose(false)
-    void navigate({ to: ".", search: (previous) => ({ ...previous, rename: undefined }) })
+    // The person chose to drop the name typed, which the blocker below would ask about again.
+    void navigate({
+      to: ".",
+      search: (previous) => ({ ...previous, rename: undefined }),
+      ignoreBlocker: true,
+    })
   }
   const close = () => (draft === undefined ? closeNow() : setIsAskingToClose(true))
-  // The sheet stands over the page, which the person leaves only by closing it: the browser
-  // alone may still drop the name typed, on a reload.
-  useBlocker({
-    shouldBlockFn: () => false,
+  // A step back in the browser, or a link, takes the sheet away with the name typed: it asks
+  // first, as the browser does before a reload.
+  const blocker = useBlocker({
+    shouldBlockFn: ({ next }) =>
+      draft !== undefined && !("rename" in next.search && next.search.rename === true),
     enableBeforeUnload: () => draft !== undefined,
     disabled: !isOpen,
+    withResolver: true,
   })
   return (
     <>
@@ -69,9 +77,11 @@ export function AgentNameSheet({ agent, agentName }: AgentNameSheetProps) {
         </SheetContent>
       </Sheet>
       <ConfirmDialog
-        isOpen={isAskingToClose}
+        isOpen={isAskingToClose || blocker.status === "blocked"}
         onOpenChange={(isNowOpen) => {
-          if (!isNowOpen) setIsAskingToClose(false)
+          if (isNowOpen) return
+          setIsAskingToClose(false)
+          blocker.reset?.()
         }}
         title={<Trans>Unsaved changes</Trans>}
         description={
@@ -82,7 +92,12 @@ export function AgentNameSheet({ agent, agentName }: AgentNameSheetProps) {
         }
         isDestructive
         isPending={false}
-        onConfirm={closeNow}
+        onConfirm={() => {
+          if (blocker.status !== "blocked") return closeNow()
+          // The navigation the person started goes on, without the name they typed.
+          setDraft(undefined)
+          blocker.proceed()
+        }}
       />
     </>
   )

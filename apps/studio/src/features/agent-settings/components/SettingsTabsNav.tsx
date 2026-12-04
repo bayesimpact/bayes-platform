@@ -24,20 +24,6 @@ const TAB_ICONS = {
   subAgents: WorkflowIcon,
 } satisfies Record<SettingsTab, LucideIcon>
 
-/**
- * Where the background of the named tab sits, by the tab's place in the line: each tab is 2rem
- * wide while it shows its picture alone, one step per section of `TAB_ICONS`.
- */
-const BACKGROUND_OFFSETS = [
-  "translate-x-0",
-  "translate-x-8",
-  "translate-x-16",
-  "translate-x-24",
-  "translate-x-32",
-  "translate-x-40",
-  "translate-x-48",
-] as const
-
 export type SettingsTabsNavProps = {
   /** The tabs of the agent, each with its name. */
   tabs: { value: SettingsTab; label: string }[]
@@ -79,10 +65,10 @@ export function SettingsTabsNav({ tabs, shownTab }: SettingsTabsNavProps) {
               tab on screen's own until the panel shows every name. */}
           <span
             aria-hidden
-            className={cn(
-              "absolute top-1/2 left-0.75 h-6.25 w-8 -translate-y-1/2 rounded-md bg-background shadow-sm transition-transform duration-200 ease-out motion-reduce:transition-none dark:border dark:border-input dark:bg-input/30 @5xl:hidden",
-              BACKGROUND_OFFSETS[namedIndex],
-            )}
+            // Each tab is 2rem wide while it shows its picture alone: the background moves a step
+            // per tab before the named one, whatever the number of tabs.
+            style={{ "--named-tab-offset": `${Math.max(0, namedIndex) * 2}rem` }}
+            className="absolute top-1/2 left-0.75 h-6.25 w-8 translate-x-(--named-tab-offset) -translate-y-1/2 rounded-md bg-background shadow-sm transition-transform duration-200 ease-out motion-reduce:transition-none dark:border dark:border-input dark:bg-input/30 @5xl:hidden"
           />
           {tabs.map((tab) => {
             const Icon = TAB_ICONS[tab.value]

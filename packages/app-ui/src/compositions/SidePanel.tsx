@@ -30,6 +30,7 @@ import {
   useEffect,
   useEffectEvent,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react"
@@ -81,6 +82,8 @@ type UseSidePanelWidthOptions = {
    * not keep it: the width the person gave stays theirs for the next panels.
    */
   initialPreset?: WidthPreset
+  /** Called when the person gives the panel a width, by its edge or its menu. */
+  onWidthChosen?: () => void
 }
 
 /**
@@ -94,27 +97,38 @@ function useSidePanelWidth({
   isDocked,
   onResize,
   initialPreset,
+  onWidthChosen,
 }: UseSidePanelWidthOptions) {
   // Whether the person asked for the whole window, which this device keeps for the next panels
   // until they pick another width.
   const [isFullScreenStored, storeFullScreen] = useStoredFlag(`${storageKey}.fullScreen`)
-  // The preset the person picked, until they drag the edge or the window changes; the whole
-  // window lasts.
-  const [preset, setPreset] = useState<WidthPreset | null>(() =>
-    isFullScreenStored ? "full" : null,
-  )
+  // The preset the person picked, until they drag the edge or the row changes; the whole
+  // window lasts. A panel beside the page opens at the preset the page asks, from its first
+  // frame, so it never shows the full screen the person kept for a moment.
+  const [preset, setPreset] = useState<WidthPreset | null>(() => {
+    if (initialPreset && isDocked) return initialPreset
+    return isFullScreenStored ? "full" : null
+  })
   const pickPreset = (next: WidthPreset | null) => {
     setPreset(next)
     storeFullScreen(next === "full")
   }
   const [rowWidth, setRowWidth] = useState(0)
   // The row is outside React: an observer follows its width, which the window and the sidebar
-  // change.
+  // change. A share of the row's former width is no longer the panel's; the full screen follows
+  // the window.
   useEffect(() => {
     const row = panelRef.current?.parentElement
     if (!row) return
+    let lastRowWidth = 0
     const observer = new ResizeObserver(([entry]) => {
-      if (entry) setRowWidth(entry.contentRect.width)
+      if (!entry) return
+      const nextRowWidth = entry.contentRect.width
+      if (lastRowWidth > 0 && nextRowWidth !== lastRowWidth) {
+        setPreset((current) => (current === "full" ? current : null))
+      }
+      lastRowWidth = nextRowWidth
+      setRowWidth(nextRowWidth)
     })
     observer.observe(row)
     return () => observer.disconnect()
@@ -134,11 +148,13 @@ function useSidePanelWidth({
       // A width the person gave by the edge is no preset.
       pickPreset(null)
       onResize(nextWidth)
+      onWidthChosen?.()
     },
   })
   const choosePreset = (next: WidthPreset) => {
     if (next === "full") {
       pickPreset(next)
+      onWidthChosen?.()
       return
     }
     const asked = Math.round(rowWidthOf(panelRef.current) * PRESET_SHARES[next])
@@ -161,8 +177,9 @@ function useSidePanelWidth({
     }
     setPreset(initialPreset)
   })
-  // The layout is outside React: the row's width gives the share the panel opens at, once it shows.
-  useEffect(() => openAtInitialPreset(), [])
+  // The layout is outside React: the row's width gives the share the panel opens at, once it
+  // shows, and before the first paint, so the panel never shows the width it had last.
+  useLayoutEffect(() => openAtInitialPreset(), [])
   // The window is outside React: an effect subscribes to its resize, after which a share of
   // its former width is no longer the panel's. The full screen follows the window.
   useEffect(() => {
@@ -311,6 +328,11 @@ export type SidePanelProps = {
    * the person gave it last, as a panel the page opens by itself may ask.
    */
   initialPreset?: WidthPreset
+  /**
+   * Called when the person gives the panel a width, by its edge or its menu: a page that opens
+   * the panel at a preset may then leave the next pages theirs.
+   */
+  onWidthChosen?: () => void
   children: ReactNode
 }
 
@@ -335,6 +357,7 @@ export function SidePanel({
   footer,
   takesFocus = true,
   initialPreset,
+  onWidthChosen,
   children,
 }: SidePanelProps) {
   const { t } = useLingui()
@@ -374,6 +397,7 @@ export function SidePanel({
     // Stretched, the panel may leave the page too little room too.
     onResize: makeRoomForPage,
     initialPreset,
+    onWidthChosen,
   })
   const { isFullScreen } = panelWidth
   // Below a laptop's width or over the whole window, the panel covers the page.

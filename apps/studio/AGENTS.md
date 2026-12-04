@@ -225,7 +225,9 @@ checks in the `studio-tests` job.
   agent's pages from a wide window (Tailwind's `xl`, where the playground keeps room beside it):
   at half the room it shares with the page beside the sidebar (`initialPreset` of `SidePanel`,
   whose presets are shares of the panel's row), with the focus left on the page (`opening`,
-  `openingOf`). The memory's panel of a conversation keeps no state on the device: it shares its
+  `openingOf`). Once the person gives it a width, the next pages of the agent keep it
+  (`onWidthChosen`, `keepWidth`). Closing the panel drops `settings=` from the URL, so a reload
+  finds it as the person left it. The memory's panel of a conversation keeps no state on the device: it shares its
   place with the settings. It edits the draft, or starts one from the newest
   saved version: the form opens on the first of the agent's versions, which come draft first.
   The form is React Hook Form on `agentSettingsFormSchema` (`schemas.ts`, built on the
@@ -304,7 +306,8 @@ checks in the `studio-tests` job.
   version in production, opens it (`rename` in the URL). The API keeps the name on the agent itself, so
   `AgentNameForm` saves it by its own button or by Enter (`PATCH` on the agent), and it applies
   at once, in production too. The sheet keeps a name typed and not saved, and asks before it
-  closes with it, as the browser does before a reload.
+  closes with it, by its button, a link or a step back in the browser (the router's blocker), as
+  the browser does before a reload.
 - How the agent is embedded outside the platform (`EmbedSheet` in `features/agent-settings`),
   in a sheet over the page, for a conversation agent of a project with `agent-embed`
   (`hasAgentEmbed`): the Embed button of the sidebar, above Feedback, opens it (`embed` in the
