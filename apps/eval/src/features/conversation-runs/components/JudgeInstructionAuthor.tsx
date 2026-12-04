@@ -13,11 +13,17 @@ export function JudgeInstructionAuthor({ instruction, className }: JudgeInstruct
   return (
     <span className={className}>
       {authorName ? (
-        <Trans comment="Who saved instructions for the judge, such as: Saved by Sam, 2 days ago">
+        <Trans
+          context="judge instructions"
+          comment="Who saved instructions for the judge, such as: Saved by Sam, 2 days ago"
+        >
           Saved by {authorName}, <TimeAgo moment={instruction.createdAt} />
         </Trans>
       ) : (
-        <Trans comment="Instructions for the judge saved by someone who left, such as: Saved 2 days ago">
+        <Trans
+          context="judge instructions"
+          comment="Instructions for the judge saved by someone who left, such as: Saved 2 days ago"
+        >
           Saved <TimeAgo moment={instruction.createdAt} />
         </Trans>
       )}
