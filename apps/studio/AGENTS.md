@@ -296,8 +296,8 @@ checks in the `studio-tests` job.
   Still to come from apps/web's editor: the document tags' tree, and the custom headers and
   OAuth of an MCP server, which stay in the project's settings.
 - The agent's name (`AgentNameSheet` in `features/agent-settings`), in a sheet over the page,
-  for a person who may change the agent: the Rename button of the sidebar, under the version
-  in production, opens it (`rename` in the URL). The API keeps the name on the agent itself, so
+  for a person who may change the agent: the Rename agent button of the sidebar, under the
+  version in production, opens it (`rename` in the URL). The API keeps the name on the agent itself, so
   `AgentNameForm` saves it by its own button or by Enter (`PATCH` on the agent), and it applies
   at once, in production too. The sheet keeps a name typed and not saved, and asks before it
   closes with it, as the browser does before a reload.

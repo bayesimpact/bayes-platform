@@ -2441,15 +2441,15 @@ msgstr "Diesen Agenten aus der Einladung entfernen"
 msgid "Remove this agent from the invitation?"
 msgstr "Diesen Agenten aus der Einladung entfernen?"
 
-#. Opens the sheet that renames an agent
-#: src/routes/-components/AgentPagesNav.tsx
-msgid "Rename"
-msgstr "Umbenennen"
-
 #. The title of the sheet that renames an agent
 #: src/features/agent-settings/components/AgentNameSheet.tsx
 msgid "Rename {agentName}"
 msgstr "{agentName} umbenennen"
+
+#. Opens the sheet that renames an agent
+#: src/routes/-components/AgentPagesNav.tsx
+msgid "Rename agent"
+msgstr "Agent umbenennen"
 
 #: src/features/feedback/components/FeedbackRatingBadge.tsx
 msgid "Reported problem"

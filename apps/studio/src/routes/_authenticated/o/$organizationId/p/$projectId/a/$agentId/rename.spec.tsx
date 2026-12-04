@@ -18,7 +18,7 @@ function renderSettingsWorld() {
 
 /** Opens the sheet that renames the agent from the sidebar, and returns its field of the name. */
 async function openRenameSheet() {
-  await userEvent.click(await screen.findByRole("button", { name: "Rename" }))
+  await userEvent.click(await screen.findByRole("button", { name: "Rename agent" }))
   const sheet = await screen.findByRole("dialog", { name: "Rename Helpful Assistant" })
   return { sheet, name: within(sheet).getByRole("textbox", { name: "Name" }) }
 }
@@ -84,6 +84,6 @@ describe("the sheet that renames an agent", () => {
     renderApp(agentUrlOf(world))
 
     await screen.findByRole("button", { name: "Settings" })
-    expect(screen.queryByRole("button", { name: "Rename" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Rename agent" })).not.toBeInTheDocument()
   })
 })

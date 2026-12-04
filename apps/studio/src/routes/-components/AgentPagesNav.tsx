@@ -35,8 +35,8 @@ export type AgentPagesNavProps = {
  * The group about an agent at the bottom of the sidebar, above the person's menu, where it
  * stays while the history scrolls: the version in production, which everyone sees and which
  * opens a dialog about it, then the links to the pages about the agent, what the Studio of apps/web
- * reaches by the cards of the agent's page. Each link shows to who may open its page. Rename,
- * Embed and the categories open a sheet over the page rather than a page.
+ * reaches by the cards of the agent's page. Each link shows to who may open its page. Rename
+ * agent, Embed and the categories open a sheet over the page rather than a page.
  */
 export function AgentPagesNav({ agent }: AgentPagesNavProps) {
   const params = agentPathParams(agent)
@@ -69,7 +69,7 @@ export function AgentPagesNav({ agent }: AgentPagesNavProps) {
               }
             >
               <PencilIcon aria-hidden />
-              <Trans comment="Opens the sheet that renames an agent">Rename</Trans>
+              <Trans comment="Opens the sheet that renames an agent">Rename agent</Trans>
             </SidebarMenuButton>
           </SidebarMenuItem>
         ) : null}

@@ -73,7 +73,9 @@ export const Categories: Story = {
 /** The agent's name, in its sheet opened from the sidebar: a new name applies at once. */
 export const Rename: Story = {
   play: async ({ canvasElement }) => {
-    await userEvent.click(await within(canvasElement).findByRole("button", { name: "Rename" }))
+    await userEvent.click(
+      await within(canvasElement).findByRole("button", { name: "Rename agent" }),
+    )
   },
 }
 
