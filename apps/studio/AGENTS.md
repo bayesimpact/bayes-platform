@@ -120,12 +120,13 @@ checks in the `studio-tests` job.
   rests on its button or on it (`useSidebarPeek` in `hooks/`); a click pins it. The sidebar's
   body holds the history of the agent; a feature adds its links beside it through `AppShell`'s
   `sidebar`, in the agent's frame.
-- The marks of the playground (`features/conversation`), since its frame is the Desk's. The
-  page wears a grey line around it (`PlaygroundBackdrop`, around the agent's pages), with a tag
-  that names the playground. Neither takes the colour of the version the playground runs, draft
-  or production: the select of the message box names that version. The tag drops in with
+- The mark of the playground (`features/conversation`), since its frame is the Desk's: a small
+  tag that names the playground on the top edge of the message box (`PlaygroundTag`, in the
+  box's decoration, beside `ComposerGlow`). It takes no colour of the version the playground
+  runs, draft or production: the select of the box names that version. The tag rises in with
   `motion` (motion.dev, which entered the app for it with a human's go; the tests skip its
-  animations in `src/test/setup.ts`). The sidebar carries no mark of its own.
+  animations in `src/test/setup.ts`). The page has no frame, and the sidebar carries no mark of
+  its own.
 - The effect on the message box of the playground (`ComposerGlow` in
   `features/conversation`): a light that runs along its border while the agent answers
   (`ShineBorder` in `components/shared/`), in Magic UI's own colours (`magic-colours.ts`).
@@ -380,9 +381,10 @@ checks in the `studio-tests` job.
   sidebar reaches them.
 - The pages about an agent, beside its playground: `AgentPagesNav`
   (`routes/-components/`) lists in the sidebar the ones the person may open, and
-  `AgentPageHeader` (`components/shared/`) heads each with the way back to the agent. Only the
-  playground wears its line (`PLAYGROUND_ROUTE_IDS` in the agent's `route.tsx`: a new playground
-  route joins that list). Each page is not found for a person who may not open it.
+  `AgentPageHeader` (`components/shared/`) heads each with the way back to the agent. A page
+  about the agent scrolls whole, and the playground inside its own page (`PLAYGROUND_ROUTE_IDS`
+  in the agent's `route.tsx`: a new playground route joins that list). Each page is not found
+  for a person who may not open it.
   - `a/$agentId/analytics` (`features/analytics`): the conversations and the average number of
     questions by day, the sessions left out for having no question, and the ranking of the
     categories, for a conversation agent of a project with the `project-analytics` feature and a

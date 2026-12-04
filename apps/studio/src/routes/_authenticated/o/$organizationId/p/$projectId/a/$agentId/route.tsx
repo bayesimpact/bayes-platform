@@ -23,7 +23,6 @@ import {
   rememberLastAgent,
   useCurrentAgent,
 } from "@/features/agents"
-import { PlaygroundBackdrop } from "@/features/conversation"
 import {
   AgentHistorySection,
   NewSessionLink,
@@ -60,7 +59,7 @@ export const Route = createFileRoute("/_authenticated/o/$organizationId/p/$proje
   component: AgentLayout,
 })
 
-/** The routes of an agent that are its playground, which the page frames as such. */
+/** The routes of an agent that are its playground, which scroll inside their own page. */
 const PLAYGROUND_ROUTE_IDS: readonly string[] = [
   "/_authenticated/o/$organizationId/p/$projectId/a/$agentId/",
   "/_authenticated/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId",
@@ -118,15 +117,16 @@ function AgentLayout() {
             </SidebarClosedOnly>
           }
         >
-          {/* The playground wears its frame; a page about the agent, such as its feedback, does not. */}
+          {/* The playground scrolls inside its conversation; a page about the agent, such as its
+              feedback, scrolls whole. */}
           {isPlayground ? (
-            <PlaygroundBackdrop>
-              {/* Above the playground, under its tag: it cannot be dismissed. */}
-              <div className="px-6 pt-10 empty:hidden">
+            <div className="flex min-h-0 flex-1 flex-col">
+              {/* Above the playground: it cannot be dismissed. */}
+              <div className="px-6 pt-4 empty:hidden">
                 <DeprecatedModelBanner agent={historyAgent} />
               </div>
               <Outlet />
-            </PlaygroundBackdrop>
+            </div>
           ) : (
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
               <div className="px-4 pt-4 empty:hidden md:px-8">

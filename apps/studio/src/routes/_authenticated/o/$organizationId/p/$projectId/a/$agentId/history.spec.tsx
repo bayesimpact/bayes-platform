@@ -32,8 +32,8 @@ describe("the history of an agent", () => {
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 
-    // The tag at the top of the page's frame names the playground alone: the select of the
-    // message box names the version.
+    // The tag on top of the message box names the playground alone: the select of the box
+    // names the version.
     const name = await screen.findByText("Playground")
     expect(
       await screen.findByRole("button", {

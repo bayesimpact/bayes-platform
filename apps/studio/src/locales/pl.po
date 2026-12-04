@@ -2242,7 +2242,7 @@ msgstr "Wybierz kolor marki"
 
 #. A conversation held in the Studio's playground
 #. The test area of an agent, in the Studio
-#: src/features/conversation/components/PlaygroundBackdrop.tsx
+#: src/features/conversation/components/PlaygroundTag.tsx
 #: src/features/safety-review/session-labels.ts
 msgid "Playground"
 msgstr "Playground"

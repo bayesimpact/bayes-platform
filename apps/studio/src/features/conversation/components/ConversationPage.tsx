@@ -10,6 +10,7 @@ import { ownFormSchemaOf } from "../conversation-forms"
 import { useConversationForms } from "../hooks/use-conversation-forms"
 import { usePlaygroundVersion } from "../hooks/use-playground-version"
 import { ComposerGlow } from "./ComposerGlow"
+import { PlaygroundTag } from "./PlaygroundTag"
 import { PlaygroundVersionSelect } from "./PlaygroundVersionSelect"
 import { ReplyVersion } from "./ReplyVersion"
 import { SubAgentReply } from "./SubAgentReply"
@@ -98,7 +99,12 @@ export function ConversationPage({
           onShowHistory={onShowVersion ? () => onShowVersion() : undefined}
         />
       }
-      composerDecoration={({ isBusy }) => <ComposerGlow isBusy={isBusy} />}
+      composerDecoration={({ isBusy }) => (
+        <>
+          <PlaygroundTag />
+          <ComposerGlow isBusy={isBusy} />
+        </>
+      )}
       // The facts the reply saved or proposes to remember, which the person answers in the reply.
       renderReplyExtras={(message) => {
         const memoryIds = savedMemoryIdsOf(message.toolResults)
