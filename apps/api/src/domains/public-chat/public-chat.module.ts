@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common"
 import { TypeOrmModule } from "@nestjs/typeorm"
 import { Agent } from "@/domains/agents/agent.entity"
+import { AgentsModule } from "@/domains/agents/agents.module"
 import { ConversationAgentSessionsModule } from "@/domains/agents/conversation-agent-sessions/conversation-agent-sessions.module"
 import { AgentSessionCategory } from "@/domains/agents/session-categories/agent-session-category.entity"
 import { AgentSettingsModule } from "@/domains/agents/settings/agent-settings.module"
@@ -28,6 +29,7 @@ import { PublicChatV1Controller } from "./v1/public-chat-v1.controller"
       AgentMessage,
       Agent,
     ]),
+    AgentsModule,
     AgentSettingsModule,
     StreamingModule,
     ConversationAgentSessionsModule,
