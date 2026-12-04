@@ -46,11 +46,3 @@ export const VERSION_HOVER_CLASSES = {
 
 /** A text about the version in production, in its green. */
 export const PRODUCTION_TEXT_CLASSES = "text-green-700 dark:text-green-400"
-
-/** The colour of a line drawn around what a version runs. */
-export const VERSION_LINE_CLASSES = {
-  // Half see-through: the line frames the page without weighing on it.
-  draft: "border-amber-400/50 dark:border-amber-700/50",
-  production: "border-green-400/50 dark:border-green-700/50",
-  saved: "border-border",
-} satisfies Record<VersionStatus, string>

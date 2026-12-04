@@ -3644,21 +3644,17 @@ msgstr "Utente"
 
 #: src/features/conversation/components/PlaygroundVersionSelect.tsx
 #: src/features/conversation/components/ReplyVersion.tsx
-#: src/features/conversation/hooks/use-playground-version-label.ts
 #: src/features/extraction/components/RunHeader.tsx
 msgid "v{revision}"
 msgstr "v{revision}"
 
 #. A settings version not saved yet
-#. A settings version not saved yet
 #: src/features/conversation/components/PlaygroundVersionSelect.tsx
-#: src/features/conversation/hooks/use-playground-version-label.ts
 msgid "v{revision} · Draft"
 msgstr "v{revision} · Bozza"
 
 #: src/features/agent-settings/components/SaveStatus.tsx
 #: src/features/conversation/components/PlaygroundVersionSelect.tsx
-#: src/features/conversation/hooks/use-playground-version-label.ts
 msgid "v{revision} · in production"
 msgstr "v{revision} · in produzione"
 

@@ -120,7 +120,7 @@ function AgentLayout() {
         >
           {/* The playground wears its frame; a page about the agent, such as its feedback, does not. */}
           {isPlayground ? (
-            <PlaygroundBackdrop agent={historyAgent}>
+            <PlaygroundBackdrop>
               {/* Above the playground, under its tag: it cannot be dismissed. */}
               <div className="px-6 pt-10 empty:hidden">
                 <DeprecatedModelBanner agent={historyAgent} />
