@@ -1,0 +1,8 @@
+/* The stylesheets an app of the stack imports around the chat (apps/desk/src/styles/global.css):
+   Tailwind, the design tokens of app-ui, then the chat's own. The chat's stylesheet names the
+   folders of its components; the stories' frames are read here. */
+@import "tailwindcss";
+@import "@bayes-platform/app-ui/globals.css";
+@import "../src/styles/chat.css";
+
+@source "../src/stories";
