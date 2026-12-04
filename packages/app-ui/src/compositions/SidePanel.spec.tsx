@@ -200,6 +200,33 @@ describe("SidePanel's width menu", () => {
     expect(window.localStorage.getItem("app.sidePanelWidth")).toBe("800")
   })
 
+  it("gives the panel half of the room it shares with the page, beside the sidebar", async () => {
+    mockMatchMedia(true)
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)
+    // The panel's row, as happy-dom lays nothing out: the window without a sidebar of 256 pixels.
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return new DOMRect(0, 0, this.querySelector(":scope > aside") ? 1344 : 0, 0)
+    })
+    renderWithI18n(
+      <SidePanelStorageKeyContext value="app.sidePanelWidth">
+        <PanelOpener initialPreset="half" />
+      </SidePanelStorageKeyContext>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+
+    expect(screen.getByRole("separator", { name: "Resize the panel" })).toHaveAttribute(
+      "aria-valuenow",
+      "672",
+    )
+    await pickWidth("33%")
+    expect(screen.getByRole("separator", { name: "Resize the panel" })).toHaveAttribute(
+      "aria-valuenow",
+      "448",
+    )
+  })
+
   it("opens at the preset the page asks, in place of the width the person gave last", async () => {
     mockMatchMedia(true)
     vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)

@@ -31,7 +31,7 @@ export type AgentSettingsPanelState = {
   isOpen: boolean
   /**
    * Whether the panel shows because the page opened it, not the person: it then opens at half
-   * the window and leaves the focus where it is, until the person closes or opens it.
+   * the room it shares with the page beside the sidebar and leaves the focus where it is, until the person closes or opens it.
    */
   isOpenedByItself: boolean
   /** Opens the panel, or closes it as `close` does. */
@@ -63,8 +63,8 @@ export type AgentSettingsPanelState = {
 export const AgentSettingsPanelContext = createContext<AgentSettingsPanelState | null>(null)
 
 /**
- * How the panel's `SidePanel` opens: at half the window and with the focus left on the page when
- * the page opened it by itself, else at the width the person gave it last, taking the focus.
+ * How the panel's `SidePanel` opens: at half the room it shares with the page beside the sidebar,
+ * with the focus left on the page, when the page opened it by itself, else at the width the person gave it last, taking the focus.
  */
 export const openingOf = ({
   isOpenedByItself,

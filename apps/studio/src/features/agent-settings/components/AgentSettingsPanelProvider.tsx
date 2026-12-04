@@ -24,7 +24,7 @@ const agentIdOf = (params: object) => ("agentId" in params ? params.agentId : un
 export type AgentSettingsPanelProviderProps = {
   /**
    * Whether the panel shows when the agent's pages open, by itself: as its URL asks, or from a
-   * wide window, where half of it beside the playground leaves the page room.
+   * wide window, where the playground keeps room beside the panel.
    */
   isInitiallyOpen?: boolean
   children: ReactNode

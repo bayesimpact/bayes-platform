@@ -215,9 +215,10 @@ checks in the `studio-tests` job.
   Apple systems, `SETTINGS_SHORTCUT_KEY`), which the button shows. A shortcut is a
   letter: a sign such as the period sits behind Shift on an AZERTY keyboard. The agent's frame keeps it open or
   closed across the agent's pages (`AgentSettingsPanelProvider`), and the chat's own panels
-  close it, one panel showing at a time. From a wide window (Tailwind's `xl`, where half of it
-  leaves the playground room), it opens by itself on the agent's pages, unless a link asks
-  `settings=false`: at half the window (`initialPreset` of `SidePanel`), with the focus left on
+  close it, one panel showing at a time. From a wide window (Tailwind's `xl`, where the playground
+  keeps room beside it), it opens by itself on the agent's pages, unless a link asks
+  `settings=false`: at half the room it shares with the page beside the sidebar (`initialPreset`
+  of `SidePanel`, whose presets are shares of the panel's row), with the focus left on
   the page (`isOpenedByItself`, `openingOf`), until the person closes or opens it. It edits the draft, or starts one from the newest
   saved version: the form opens on the first of the agent's versions, which come draft first.
   The form is React Hook Form on `agentSettingsFormSchema` (`schemas.ts`, built on the

@@ -74,7 +74,7 @@ function AgentLayout() {
   const { agent: foundAgent, historyAgent } = Route.useRouteContext()
   const agent = useCurrentAgent(foundAgent)
   const { settings: isSettingsAsked } = Route.useSearch()
-  // Tailwind's `xl`, from which half the window beside the playground leaves it room: the
+  // Tailwind's `xl`, from which the playground keeps room beside the settings: the
   // settings open by themselves there, at that width, unless a link asks them closed.
   const isWideEnoughForSettings = useMediaQuery("(min-width: 80rem)")
   // The agent's first page and its sessions are its playground.

@@ -401,7 +401,7 @@ async function settingsOpenedByItself() {
 describe("the settings of an agent, on a wide window", () => {
   afterEach(() => vi.restoreAllMocks())
 
-  it("open by themselves beside the playground, at half the window, leaving the focus", async () => {
+  it("open by themselves beside the playground, at half its room, leaving the focus", async () => {
     setWindowWidth(1600)
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
@@ -429,7 +429,7 @@ describe("the settings of an agent, on a wide window", () => {
     expect(within(opened).getByRole("heading", { name: "Agent Settings" })).toHaveFocus()
   })
 
-  it("stay closed on a narrower window, where half of it would crowd the playground", async () => {
+  it("stay closed on a narrower window, where they would crowd the playground", async () => {
     setWindowWidth(1200)
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
