@@ -1,5 +1,5 @@
 # The dev environment of one git worktree: web app, Desk, Evaluation, API, workers, agent widget, help
-# site, pdf-converter, the five Storybooks, Grafana, a sign-in (oidc-picker), a Redis and two
+# site, pdf-converter, the seven Storybooks, Grafana, a sign-in (oidc-picker), a Redis and two
 # databases on the shared Postgres. The worktree tooling writes infra/worktree/.env
 # (COMPOSE_PROJECT_NAME=wt-<name> and the WT_* values below), then runs `docker compose up -d`
 # with this file.
@@ -55,6 +55,7 @@ x-node-volumes: &node-volumes
   - { type: volume, source: nm-agent-widget, target: "${WT_PATH}/apps/agent-widget/node_modules" }
   - { type: volume, source: nm-api-contracts, target: "${WT_PATH}/packages/api-contracts/node_modules" }
   - { type: volume, source: nm-ui, target: "${WT_PATH}/packages/ui/node_modules" }
+  - { type: volume, source: nm-chat, target: "${WT_PATH}/packages/chat/node_modules" }
 
 # Labels of every service. The services that Traefik routes write theirs as a list
 # (`- key=value`) instead: Compose interpolates label keys in that form only, and their router
@@ -183,6 +184,7 @@ services:
       - { type: volume, source: nm-agent-widget, target: "${WT_PATH}/apps/agent-widget/node_modules" }
       - { type: volume, source: nm-api-contracts, target: "${WT_PATH}/packages/api-contracts/node_modules" }
       - { type: volume, source: nm-ui, target: "${WT_PATH}/packages/ui/node_modules" }
+      - { type: volume, source: nm-chat, target: "${WT_PATH}/packages/chat/node_modules" }
     environment:
       <<: *node-env
       WT_PATH: ${WT_PATH}
@@ -412,7 +414,7 @@ services:
       # Storybooks), so a branch that changes the sandbox page gets its own. The second takes a
       # request that names no page, and any environment may answer it: the page is the same
       # in every branch that did not change it. Without a sandbox domain, neither matches.
-      - traefik.http.routers.wt-${WT_SLUG}-sandbox.rule=HostRegexp(`^[a-z0-9]+\.${WT_SANDBOX_DOMAIN:-sandbox.invalid}$$`) && Path(`/mcp-app-sandbox.html`) && HeaderRegexp(`Referer`, `^https?://${WT_SLUG}(-agent-widget|-storybook|-agent-widget-storybook|-desk-storybook)?\.`)
+      - traefik.http.routers.wt-${WT_SLUG}-sandbox.rule=HostRegexp(`^[a-z0-9]+\.${WT_SANDBOX_DOMAIN:-sandbox.invalid}$$`) && Path(`/mcp-app-sandbox.html`) && HeaderRegexp(`Referer`, `^https?://${WT_SLUG}(-agent-widget|-storybook|-agent-widget-storybook|-desk-storybook|-chat-storybook)?\.`)
       - traefik.http.routers.wt-${WT_SLUG}-sandbox.priority=200
       - traefik.http.routers.wt-${WT_SLUG}-sandbox.service=wt-${WT_SLUG}-web
       - traefik.http.routers.wt-${WT_SLUG}-sandbox-any.rule=HostRegexp(`^[a-z0-9]+\.${WT_SANDBOX_DOMAIN:-sandbox.invalid}$$`) && Path(`/mcp-app-sandbox.html`)
@@ -673,6 +675,31 @@ services:
       - traefik.http.routers.wt-${WT_SLUG}-storybook-desk.middlewares=dev-starting@docker
       - traefik.http.services.wt-${WT_SLUG}-storybook-desk.loadbalancer.server.port=${WT_PUBLIC_PORT}
 
+  # The Storybook of the chat package (packages/chat): its components, with no app around them.
+  storybook-chat:
+    <<: *node
+    profiles: [storybook-chat]
+    working_dir: ${WT_PATH}/packages/chat
+    networks: [default, shared]
+    environment: *tools-env
+    depends_on: *after-init
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 0
+    command: ["npm", "run", "storybook", "--", "-p", "${WT_PUBLIC_PORT}", "--host", "0.0.0.0", "--ci", "--no-open"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:${WT_PUBLIC_PORT}/index.json').then((reply) => process.exit(reply.ok ? 0 : 1), () => process.exit(1))"]
+    labels:
+      - dev.worktree.slug=${WT_SLUG}
+      - dev.worktree.path=${WT_PATH}
+      - dev.worktree.repo=${WT_REPO}
+      - dev.worktree.service=storybook-chat
+      - dev.worktree.link.chat-storybook=${WT_SCHEME}://${WT_SLUG}-chat-storybook.${WT_TOOLS_DOMAIN:-${WT_DOMAIN}}${WT_PORT_SUFFIX}
+      - traefik.enable=true
+      - traefik.http.routers.wt-${WT_SLUG}-storybook-chat.rule=Host(`${WT_SLUG}-chat-storybook.${WT_TOOLS_DOMAIN:-${WT_DOMAIN}}`) || Host(`${WT_SLUG}-chat-storybook.connect.localhost`)
+      - traefik.http.routers.wt-${WT_SLUG}-storybook-chat.middlewares=dev-starting@docker
+      - traefik.http.services.wt-${WT_SLUG}-storybook-chat.loadbalancer.server.port=${WT_PUBLIC_PORT}
+
   storybook-eval:
     <<: *node
     profiles: [storybook-eval]
@@ -848,3 +875,4 @@ volumes:
   nm-agent-widget: {}
   nm-api-contracts: {}
   nm-ui: {}
+  nm-chat: {}
