@@ -20,6 +20,16 @@ function serveExtractionWorld(): StudioWorld {
 }
 
 describe("a new extraction", () => {
+  it("marks the page as the playground, which has no message box to wear the tag", async () => {
+    const world = serveExtractionWorld()
+    renderApp(extractionUrlsOf(world).newExtractionUrl)
+
+    await screen.findByRole("heading", { name: "What should Document Reader read?" })
+    // At the start of the top bar, just after the sidebar's button.
+    const barStart = screen.getByRole("banner").querySelector("[data-slot=header-start]")
+    expect(barStart).toHaveTextContent("Playground")
+  })
+
   it("uploads a document, then opens its extraction while the agent reads it", async () => {
     const world = serveExtractionWorld()
     const { router } = renderApp(extractionUrlsOf(world).newExtractionUrl)

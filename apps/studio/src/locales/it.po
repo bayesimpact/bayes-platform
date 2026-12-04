@@ -1001,6 +1001,8 @@ msgstr "Disattivato"
 #. Drops the changes of a form that are not saved
 #. Drops the changes of a form that are not saved
 #. Drops the changes of a form that are not saved
+#. Drops the changes of a form that are not saved
+#: src/features/agent-settings/components/AgentNameSheet.tsx
 #: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
 #: src/features/agent-settings/components/CategoriesSheet.tsx
 #: src/features/agent-settings/components/EmbedSheet.tsx
@@ -1203,7 +1205,7 @@ msgstr "Inserisci un ID sessione valido."
 msgid "Enter a value"
 msgstr "Inserisci un valore"
 
-#: src/features/agent-settings/components/AgentNameField.tsx
+#: src/features/agent-settings/components/AgentNameForm.tsx
 #: src/features/agents/components/CreateAgentDialog.tsx
 #: src/features/agents/components/DuplicateAgentDialog.tsx
 msgid "Enter agent name"
@@ -1537,7 +1539,6 @@ msgid "Image"
 msgstr "Immagine"
 
 #: src/components/shared/ProductionStatus.tsx
-#: src/features/agent-settings/components/ProductionVersionButton.tsx
 #: src/features/agent-versions/components/VersionStatusBadge.tsx
 msgid "In production"
 msgstr "In produzione"
@@ -1820,14 +1821,14 @@ msgstr "Sposta {name} giù"
 msgid "Move {name} up"
 msgstr "Sposta {name} su"
 
-#: src/features/agent-settings/components/AgentNameField.tsx
+#: src/features/agent-settings/components/AgentNameForm.tsx
 #: src/features/agents/components/CreateAgentDialog.tsx
 #: src/features/agents/components/CreateWorkspaceDialog.tsx
 #: src/features/agents/components/DuplicateAgentDialog.tsx
 msgid "Name"
 msgstr "Nome"
 
-#: src/features/agent-settings/components/AgentNameField.tsx
+#: src/features/agent-settings/components/AgentNameForm.tsx
 #: src/features/agents/components/CreateAgentDialog.tsx
 #: src/features/agents/components/DuplicateAgentDialog.tsx
 msgid "Name must be at least {minLength} characters"
@@ -2012,7 +2013,6 @@ msgid "Not found"
 msgstr "Non trovato"
 
 #: src/components/shared/ProductionStatus.tsx
-#: src/features/agent-settings/components/ProductionVersionButton.tsx
 msgid "Not in production"
 msgstr "Non in produzione"
 
@@ -2087,11 +2087,6 @@ msgstr "Apri la sessione {sessionId}"
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Open the verification email your identity provider sent you, and check your spam folder. Click the link it contains, then try again."
 msgstr "Apri l'email di verifica inviata dal tuo provider di identità e controlla anche la cartella spam. Fai clic sul link che contiene, poi riprova."
-
-#: src/components/shared/ProductionStatus.tsx
-#: src/features/agent-settings/components/ProductionVersionButton.tsx
-msgid "Open the version history to change the version in production"
-msgstr "Apri la cronologia delle versioni per cambiare la versione in produzione"
 
 #: src/features/agent-settings/components/EmbedPublicPageSection.tsx
 msgid "Opens the chat with {agentName} as a page of its own, from a link or a QR code, without a host site."
@@ -2243,7 +2238,7 @@ msgstr "Scegli il colore del marchio"
 
 #. A conversation held in the Studio's playground
 #. The test area of an agent, in the Studio
-#: src/features/conversation/components/PlaygroundBackdrop.tsx
+#: src/features/conversation/components/PlaygroundTag.tsx
 #: src/features/safety-review/session-labels.ts
 msgid "Playground"
 msgstr "Playground"
@@ -2446,6 +2441,16 @@ msgstr "Rimuovi questo agente dall'invito"
 msgid "Remove this agent from the invitation?"
 msgstr "Rimuovere questo agente dall'invito?"
 
+#. The title of the sheet that renames an agent
+#: src/features/agent-settings/components/AgentNameSheet.tsx
+msgid "Rename {agentName}"
+msgstr "Rinomina {agentName}"
+
+#. Opens the sheet that renames an agent
+#: src/routes/-components/AgentPagesNav.tsx
+msgid "Rename agent"
+msgstr "Rinomina l'agente"
+
 #: src/features/feedback/components/FeedbackRatingBadge.tsx
 msgid "Reported problem"
 msgstr "Problema segnalato"
@@ -2574,12 +2579,13 @@ msgstr "Verifica di sicurezza"
 
 #. Saves settings that apply at once, outside the draft
 #. Saves settings that apply at once, outside the draft
+#. Saves settings that apply at once, outside the draft
+#: src/features/agent-settings/components/AgentNameForm.tsx
 #: src/features/agent-settings/components/LiveSettingsSection.tsx
 msgid "Save"
 msgstr "Salva"
 
 #: src/components/shared/ProductionStatus.tsx
-#: src/features/agent-settings/components/ProductionVersionButton.tsx
 msgid "Save a version to make this agent available in the app, the embed and the public API."
 msgstr "Salva una versione per rendere questo agente disponibile nell'app, nell'incorporamento e nell'API pubblica."
 
@@ -2969,7 +2975,7 @@ msgstr "L'agente come lo vedono i suoi utenti, nella versione in produzione."
 msgid "The agent could not answer for this row."
 msgstr "L'agente non è riuscito a rispondere per questa riga."
 
-#: src/features/agent-settings/components/AgentNameField.tsx
+#: src/features/agent-settings/components/AgentNameForm.tsx
 msgid "The agent could not be renamed. Try again."
 msgstr "Impossibile rinominare l'agente. Riprova."
 
@@ -2985,7 +2991,7 @@ msgstr "L'agente ha dimenticato tutto di te."
 msgid "The agent found nothing to fill in in this document."
 msgstr "L'agente non ha trovato nulla da compilare in questo documento."
 
-#: src/features/agent-settings/components/AgentNameField.tsx
+#: src/features/agent-settings/components/AgentNameForm.tsx
 msgid "The agent has its new name."
 msgstr "L'agente ha il suo nuovo nome."
 
@@ -3434,7 +3440,7 @@ msgstr "È la versione più recente: la prossima bozza parte da essa. Salva prim
 msgid "This model is no longer available. Select a new model from the list."
 msgstr "Questo modello non è più disponibile. Seleziona un nuovo modello dall'elenco."
 
-#: src/features/agent-settings/components/AgentNameField.tsx
+#: src/features/agent-settings/components/AgentNameForm.tsx
 msgid "This name identifies the agent in the Studio and in the app. The agent does not know it: when asked for its name, it does not answer with this one. To give it a name, write it in the instructions."
 msgstr "Questo nome identifica l'agente nello Studio e nell'app. L'agente non lo conosce: se gli si chiede come si chiama, non risponde con questo nome. Per dargli un nome, scrivilo nelle istruzioni."
 
@@ -3610,6 +3616,7 @@ msgstr "Libreria sconosciuta"
 msgid "Unknown Tag"
 msgstr "Tag sconosciuto"
 
+#: src/features/agent-settings/components/AgentNameSheet.tsx
 #: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
 #: src/features/agent-settings/components/CategoriesSheet.tsx
 #: src/features/agent-settings/components/EmbedSheet.tsx
@@ -3644,21 +3651,17 @@ msgstr "Utente"
 
 #: src/features/conversation/components/PlaygroundVersionSelect.tsx
 #: src/features/conversation/components/ReplyVersion.tsx
-#: src/features/conversation/hooks/use-playground-version-label.ts
 #: src/features/extraction/components/RunHeader.tsx
 msgid "v{revision}"
 msgstr "v{revision}"
 
 #. A settings version not saved yet
-#. A settings version not saved yet
 #: src/features/conversation/components/PlaygroundVersionSelect.tsx
-#: src/features/conversation/hooks/use-playground-version-label.ts
 msgid "v{revision} · Draft"
 msgstr "v{revision} · Bozza"
 
 #: src/features/agent-settings/components/SaveStatus.tsx
 #: src/features/conversation/components/PlaygroundVersionSelect.tsx
-#: src/features/conversation/hooks/use-playground-version-label.ts
 msgid "v{revision} · in production"
 msgstr "v{revision} · in produzione"
 
@@ -3699,6 +3702,7 @@ msgstr "Versione {version}"
 msgid "Version description"
 msgstr "Descrizione della versione"
 
+#: src/components/shared/ProductionStatus.tsx
 #: src/features/agent-versions/components/VersionHistorySheet.tsx
 #: src/features/conversation/components/PlaygroundVersionSelect.tsx
 msgid "Version history"
@@ -3867,6 +3871,7 @@ msgstr "Hai rifiutato l'invito a {targetName}."
 msgid "You have no access to the Studio yet"
 msgstr "Non hai ancora accesso allo Studio"
 
+#: src/features/agent-settings/components/AgentNameSheet.tsx
 #: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
 #: src/features/agent-settings/components/CategoriesSheet.tsx
 #: src/features/agent-settings/components/EmbedSheet.tsx

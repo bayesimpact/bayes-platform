@@ -57,7 +57,7 @@ export function ExtractionRunPage({
   const { t, i18n } = useLingui()
   const { data: run } = useSuspenseQuery(extractionRunQueryOptions(runParams))
   const isActive = isRunActive(run.status)
-  const panel = useSidePanel()
+  const panel = useSidePanel("eval.extractionRunPanelOpen")
   // The run itself: the loader found it among the agent's.
   useRunEndToasts([{ id: run.id, status: run.status, datasetName: dataset.name }])
   const cancelRun = useCancelExtractionRun(runParams)

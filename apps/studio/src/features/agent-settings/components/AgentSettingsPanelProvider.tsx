@@ -1,4 +1,4 @@
-import { isApplePlatform } from "@bayes-platform/frontend-lib"
+import { isApplePlatform, useStoredFlag } from "@bayes-platform/frontend-lib"
 import { Trans } from "@lingui/react/macro"
 import { useBlocker, useNavigate, useSearch } from "@tanstack/react-router"
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react"
@@ -8,6 +8,7 @@ import {
   type AgentSettingsPanelState,
   type AutosaveHandle,
   type LiveSettingsDrafts,
+  type SettingsPanelOpening,
 } from "../agent-settings-panel-context"
 
 /**
@@ -21,15 +22,36 @@ export const SETTINGS_SHORTCUT_KEY = "J"
 /** The agent a page belongs to, read from the params of its route: none outside an agent's pages. */
 const agentIdOf = (params: object) => ("agentId" in params ? params.agentId : undefined)
 
+/**
+ * How the panel shows as the agent's pages open, if it does: as a link asks, else as the person
+ * left it on this device, else by itself where the window has room for it.
+ */
+const initialOpeningOf = (
+  isAsked: boolean | undefined,
+  isLeftOpen: boolean | null,
+  isRoomy: boolean,
+): SettingsPanelOpening | null => {
+  if (isAsked !== undefined) return isAsked ? "byPage" : null
+  if (isLeftOpen !== null) return isLeftOpen ? "leftOpen" : null
+  return isRoomy ? "byPage" : null
+}
+
 export type AgentSettingsPanelProviderProps = {
-  /** Whether the panel shows when the agent's pages open, as its URL asks. */
-  isInitiallyOpen?: boolean
+  /** Whether a link asks the panel open or closed as the agent's pages open. */
+  isAsked?: boolean
+  /**
+   * Whether the window keeps room for the playground beside the panel, which then opens by
+   * itself while the person never closed or opened it on this device.
+   */
+  isRoomy: boolean
   children: ReactNode
 }
 
 /**
  * Keeps the settings panel open or closed across the pages of an agent: a panel the person
  * opened on a new conversation is still there once their first message opened the conversation.
+ * This device keeps it as the person left it, for the next agents and visits: a link that asks
+ * it open or closed wins, and a person who never chose finds it open on a wide window.
  * Its shortcut opens and closes it from anywhere on these pages, a field included.
  *
  * It also keeps what the panel holds unsaved, and is the one place that is asked before any of
@@ -43,12 +65,19 @@ export type AgentSettingsPanelProviderProps = {
  * - the browser asks before it reloads or closes the page on any of these.
  */
 export function AgentSettingsPanelProvider({
-  isInitiallyOpen = false,
+  isAsked,
+  isRoomy,
   children,
 }: AgentSettingsPanelProviderProps) {
   const navigate = useNavigate()
   const tab = useSearch({ strict: false, select: (search) => search.tab })
-  const [isOpen, setIsOpen] = useState(isInitiallyOpen)
+  const isSettingsInUrl = useSearch({
+    strict: false,
+    select: (search) => search.settings !== undefined,
+  })
+  const [isLeftOpen, storeIsLeftOpen] = useStoredFlag("studio.settingsPanelOpen")
+  const [opening, setOpening] = useState(() => initialOpeningOf(isAsked, isLeftOpen, isRoomy))
+  const isOpen = opening !== null
   const [liveDrafts, setLiveDrafts] = useState<LiveSettingsDrafts>({})
   const [isAskingToClose, setIsAskingToClose] = useState(false)
   const autosaveRef = useRef<AutosaveHandle | null>(null)
@@ -63,17 +92,29 @@ export function AgentSettingsPanelProvider({
   const showTab = (next: string | undefined) =>
     void navigate({ to: ".", search: (previous) => ({ ...previous, tab: next }), replace: true })
   const closeNow = () => {
-    setIsOpen(false)
+    setOpening(null)
+    storeIsLeftOpen(false)
     setIsAskingToClose(false)
     setLiveDrafts({})
-    // The URL names the tab of an open panel only: the panel opens again on its first tab.
-    if (tab !== undefined) showTab(undefined)
+    // The URL names the tab of an open panel only: the panel opens again on its first tab. A
+    // link's ask to open it is spent: a reload finds the panel as the person left it.
+    if (tab !== undefined || isSettingsInUrl) {
+      void navigate({
+        to: ".",
+        search: (previous) => ({ ...previous, tab: undefined, settings: undefined }),
+        replace: true,
+      })
+    }
   }
   const close = () => {
     if (!isOpen) return
     flushAutosave((isSaved) => (isSaved && !hasLiveDrafts ? closeNow() : setIsAskingToClose(true)))
   }
-  const toggle = () => (isOpen ? close() : setIsOpen(true))
+  const open = () => {
+    setOpening("byPerson")
+    storeIsLeftOpen(true)
+  }
+  const toggle = () => (isOpen ? close() : open())
   const setLiveDraft: AgentSettingsPanelState["setLiveDraft"] = (key, draft) =>
     setLiveDrafts((drafts) => ({ ...drafts, [key]: draft }))
 
@@ -109,10 +150,12 @@ export function AgentSettingsPanelProvider({
     <AgentSettingsPanelContext
       value={{
         isOpen,
+        opening,
         toggle,
         close,
         tab,
         showTab,
+        keepWidth: () => setOpening((current) => (current === "byPage" ? "leftOpen" : current)),
         settle: (onSettled) => flushAutosave((isSaved) => onSettled(isSaved && !hasLiveDrafts)),
         liveDrafts,
         setLiveDraft,

@@ -11,7 +11,13 @@ import {
 import { useSidebar } from "@bayes-platform/app-ui/components/sidebar"
 import { ResizeHandle } from "@bayes-platform/app-ui/compositions/ResizeHandle"
 import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
-import { useInertPageBehind, useMediaQuery, useResizableWidth } from "@bayes-platform/frontend-lib"
+import { SidebarFoldContext } from "@bayes-platform/app-ui/compositions/sidebar-fold-context"
+import {
+  useInertPageBehind,
+  useMediaQuery,
+  useResizableWidth,
+  useStoredFlag,
+} from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
 import { PanelRightIcon, XIcon } from "lucide-react"
@@ -24,6 +30,7 @@ import {
   useEffect,
   useEffectEvent,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react"
@@ -41,21 +48,28 @@ const MAX_SHARE_OF_ROW = 2 / 3
 
 /**
  * The widths the person picks in the panel's menu, narrowest first, as the menu lists them: a
- * third or half of the window, beside the page, or the whole window, over the page.
+ * third or half of the panel's row, the room the page and the panel share beside the app's
+ * sidebar, or the whole window, over the page.
  */
 const WIDTH_PRESETS = ["third", "half", "full"] as const
 
 type WidthPreset = (typeof WIDTH_PRESETS)[number]
 
-/** The share of the window each preset takes, which the menu names it by: 33%, 50%, 100%. */
-const WINDOW_SHARES = {
+/**
+ * The share each preset takes, which the menu names it by: 33% and 50% of the panel's row,
+ * 100% of the window.
+ */
+const PRESET_SHARES = {
   third: 1 / 3,
   half: 0.5,
   full: 1,
 } satisfies Record<WidthPreset, number>
 
 type UseSidePanelWidthOptions = {
-  /** Where the width the person gave is kept on this device. */
+  /**
+   * Where this device keeps the width the person gave, and whether they asked for the whole
+   * window.
+   */
   storageKey: string
   /** The panel, whose row the layout caps it in. */
   panelRef: RefObject<HTMLElement | null>
@@ -63,6 +77,13 @@ type UseSidePanelWidthOptions = {
   isDocked: boolean
   /** Called with the width the panel is about to take beside the page. */
   onResize: (nextWidth: number) => void
+  /**
+   * The preset the panel opens at beside the page, whatever width it had last. The device does
+   * not keep it: the width the person gave stays theirs for the next panels.
+   */
+  initialPreset?: WidthPreset
+  /** Called when the person gives the panel a width, by its edge or its menu. */
+  onWidthChosen?: () => void
 }
 
 /**
@@ -70,18 +91,44 @@ type UseSidePanelWidthOptions = {
  * It never goes past two thirds of the panel's row, which the layout shows at most, so the edge,
  * the arrow keys and the separator's value all move the width on screen.
  */
-function useSidePanelWidth({ storageKey, panelRef, isDocked, onResize }: UseSidePanelWidthOptions) {
-  // The preset the person picked, until they drag the edge; full screen lasts while the panel
-  // is open.
-  const [preset, setPreset] = useState<WidthPreset | null>(null)
+function useSidePanelWidth({
+  storageKey,
+  panelRef,
+  isDocked,
+  onResize,
+  initialPreset,
+  onWidthChosen,
+}: UseSidePanelWidthOptions) {
+  // Whether the person asked for the whole window, which this device keeps for the next panels
+  // until they pick another width.
+  const [isFullScreenStored, storeFullScreen] = useStoredFlag(`${storageKey}.fullScreen`)
+  // The preset the person picked, until they drag the edge or the row changes; the whole
+  // window lasts. A panel beside the page opens at the preset the page asks, from its first
+  // frame, so it never shows the full screen the person kept for a moment.
+  const [preset, setPreset] = useState<WidthPreset | null>(() => {
+    if (initialPreset && isDocked) return initialPreset
+    return isFullScreenStored ? "full" : null
+  })
+  const pickPreset = (next: WidthPreset | null) => {
+    setPreset(next)
+    storeFullScreen(next === "full")
+  }
   const [rowWidth, setRowWidth] = useState(0)
   // The row is outside React: an observer follows its width, which the window and the sidebar
-  // change.
+  // change. A share of the row's former width is no longer the panel's; the full screen follows
+  // the window.
   useEffect(() => {
     const row = panelRef.current?.parentElement
     if (!row) return
+    let lastRowWidth = 0
     const observer = new ResizeObserver(([entry]) => {
-      if (entry) setRowWidth(entry.contentRect.width)
+      if (!entry) return
+      const nextRowWidth = entry.contentRect.width
+      if (lastRowWidth > 0 && nextRowWidth !== lastRowWidth) {
+        setPreset((current) => (current === "full" ? current : null))
+      }
+      lastRowWidth = nextRowWidth
+      setRowWidth(nextRowWidth)
     })
     observer.observe(row)
     return () => observer.disconnect()
@@ -99,21 +146,40 @@ function useSidePanelWidth({ storageKey, panelRef, isDocked, onResize }: UseSide
     edge: "left",
     onResize: (nextWidth) => {
       // A width the person gave by the edge is no preset.
-      setPreset(null)
+      pickPreset(null)
       onResize(nextWidth)
+      onWidthChosen?.()
     },
   })
   const choosePreset = (next: WidthPreset) => {
     if (next === "full") {
-      setPreset(next)
+      pickPreset(next)
+      onWidthChosen?.()
       return
     }
-    const asked = Math.round(window.innerWidth * WINDOW_SHARES[next])
+    const asked = Math.round(rowWidthOf(panelRef.current) * PRESET_SHARES[next])
     resizable.resizeTo(asked)
     // After the resize, which forgets the preset the panel was on. A share the panel's limits
     // cut short is no preset: the menu then names the width the panel got.
-    setPreset(asked >= MIN_WIDTH_IN_PIXELS && asked <= maxWidth ? next : null)
+    pickPreset(asked >= MIN_WIDTH_IN_PIXELS && asked <= maxWidth ? next : null)
   }
+  const openAtInitialPreset = useEffectEvent(() => {
+    // Below a laptop's width, the panel covers the page and has one width.
+    if (!initialPreset || !isDocked) return
+    if (initialPreset !== "full") {
+      const asked = Math.round(rowWidthOf(panelRef.current) * PRESET_SHARES[initialPreset])
+      onResize(Math.min(maxWidth, Math.max(MIN_WIDTH_IN_PIXELS, asked)))
+      resizable.showWidth(asked)
+      if (asked < MIN_WIDTH_IN_PIXELS || asked > maxWidth) {
+        setPreset(null)
+        return
+      }
+    }
+    setPreset(initialPreset)
+  })
+  // The layout is outside React: the row's width gives the share the panel opens at, once it
+  // shows, and before the first paint, so the panel never shows the width it had last.
+  useLayoutEffect(() => openAtInitialPreset(), [])
   // The window is outside React: an effect subscribes to its resize, after which a share of
   // its former width is no longer the panel's. The full screen follows the window.
   useEffect(() => {
@@ -130,6 +196,13 @@ function useSidePanelWidth({ storageKey, panelRef, isDocked, onResize }: UseSide
   }
 }
 
+/**
+ * The width of the panel's row, the room the page and the panel share beside the app's sidebar.
+ * A layout that measures nothing, as the tests' does, gives the window's.
+ */
+const rowWidthOf = (panel: HTMLElement | null) =>
+  panel?.parentElement?.getBoundingClientRect().width || window.innerWidth
+
 /** The preset a value of the menu names, if it names one. */
 const widthPresetOf = (value: unknown): WidthPreset | undefined =>
   WIDTH_PRESETS.find((preset) => preset === value)
@@ -141,14 +214,14 @@ type WidthChoicesProps = {
   /** The preset the panel is on; `null` once the person dragged its edge. */
   value: WidthPreset | null
   onChange: (preset: WidthPreset) => void
-  /** The share of the window the panel took when the menu opened. */
+  /** The share of its row the panel took when the menu opened. */
   share: number
   percent: Intl.NumberFormat
 }
 
 /**
  * The widths the menu offers, with the panel's own ticked. A width the person gave by the
- * panel's edge is named by its share of the window; when that share reads as one of the presets,
+ * panel's edge is named by its share of its row; when that share reads as one of the presets,
  * 33% or 50%, the preset is ticked and no other line says the same. The whole window is the full
  * screen alone: a panel beside the page never reads as 100%.
  */
@@ -156,7 +229,7 @@ function WidthChoices({ value, share, percent, onChange }: WidthChoicesProps) {
   const shareLabel = percent.format(share)
   // The preset the panel's width reads as, though the person did not pick it.
   const sameAsPreset = WIDTH_PRESETS.find(
-    (preset) => preset !== "full" && percent.format(WINDOW_SHARES[preset]) === shareLabel,
+    (preset) => preset !== "full" && percent.format(PRESET_SHARES[preset]) === shareLabel,
   )
   const chosen = value ?? sameAsPreset ?? CUSTOM_WIDTH
   return (
@@ -179,7 +252,7 @@ function WidthChoices({ value, share, percent, onChange }: WidthChoicesProps) {
       ) : null}
       {WIDTH_PRESETS.map((preset) => (
         <DropdownMenuRadioItem key={preset} value={preset} closeOnClick>
-          {percent.format(WINDOW_SHARES[preset])}
+          {percent.format(PRESET_SHARES[preset])}
         </DropdownMenuRadioItem>
       ))}
     </DropdownMenuRadioGroup>
@@ -194,25 +267,32 @@ type SidePanelWidthMenuProps = {
    * the layout may show the panel narrower than the width the person asked.
    */
   measureWidth: () => number
+  /** The width of the panel's row, in pixels, which the share is of. */
+  measureRow: () => number
   onChange: (preset: WidthPreset) => void
 }
 
 /**
  * The menu beside the panel's close button, which gives the panel one of its preset widths,
- * each named by its share of the window. The whole window is the full screen. A width the
+ * each named by its share of the panel's row. The whole window is the full screen. A width the
  * person gave by the panel's edge shows first, as its own share, unless it reads as a preset:
  * the menu always says how wide the panel is, once.
  */
-function SidePanelWidthMenu({ value, measureWidth, onChange }: SidePanelWidthMenuProps) {
+function SidePanelWidthMenu({
+  value,
+  measureWidth,
+  measureRow,
+  onChange,
+}: SidePanelWidthMenuProps) {
   const { t, i18n } = useLingui()
-  // Measured when the menu opens, with the window: the share it names is the one on screen then.
+  // Measured when the menu opens, with the row: the share it names is the one on screen then.
   const [share, setShare] = useState(0)
-  // A share of the window reads the same in every language, with the language's own spacing.
+  // A share reads the same in every language, with the language's own spacing.
   const percent = new Intl.NumberFormat(i18n.locale, { style: "percent" })
   return (
     <DropdownMenu
       onOpenChange={(isOpen) => {
-        if (isOpen) setShare(Math.min(1, measureWidth() / window.innerWidth))
+        if (isOpen) setShare(Math.min(1, measureWidth() / measureRow()))
       }}
     >
       <DropdownMenuTrigger
@@ -240,9 +320,19 @@ export type SidePanelProps = {
   footer?: ReactNode
   /**
    * Whether the panel takes the focus when it shows, as one the person just opened does. A panel
-   * the page shows from the start leaves the focus where it is.
+   * the page shows from the start leaves the focus where it is, unless it covers the page.
    */
   takesFocus?: boolean
+  /**
+   * The width the panel opens at beside the page, a preset of its menu, in place of the width
+   * the person gave it last, as a panel the page opens by itself may ask.
+   */
+  initialPreset?: WidthPreset
+  /**
+   * Called when the person gives the panel a width, by its edge or its menu: a page that opens
+   * the panel at a preset may then leave the next pages theirs.
+   */
+  onWidthChosen?: () => void
   children: ReactNode
 }
 
@@ -255,8 +345,10 @@ export type SidePanelProps = {
  * Opening it moves the focus to its title, so the keyboard and screen readers land in it; Escape
  * closes it from anywhere inside, and the focus goes back to what opened it. The person resizes
  * it by its left edge, or picks a width in the menu beside its close button: a third or half
- * of the window, or the whole window, where it covers the page as it does on a phone. Opened or
- * stretched so wide that the page has little room left, it folds the sidebar.
+ * of the room it shares with the page beside the app's sidebar, or the whole window, where it
+ * covers the page as it does on a phone. This device keeps that width for the next panels.
+ * Opened or stretched so wide that the page has little room left, it folds the sidebar, for the
+ * visit alone when the app's shell gives `SidebarFoldContext`.
  */
 export function SidePanel({
   title,
@@ -264,6 +356,8 @@ export function SidePanel({
   onClose,
   footer,
   takesFocus = true,
+  initialPreset,
+  onWidthChosen,
   children,
 }: SidePanelProps) {
   const { t } = useLingui()
@@ -275,6 +369,7 @@ export function SidePanel({
   // Tailwind's `lg`, from which the panel docks beside the page.
   const isDocked = useMediaQuery("(min-width: 64rem)")
   const sidebar = useSidebar()
+  const foldSidebar = useContext(SidebarFoldContext)
   // A panel that leaves the page beside it little room folds the sidebar, which gives the page
   // its width back. The person opens the sidebar again when they want it.
   const makeRoomForPage = (nextPanelWidth?: number) => {
@@ -284,7 +379,10 @@ export function SidePanel({
     // The page loses what the panel is about to gain, before the layout shows it.
     const panelGrowth =
       nextPanelWidth === undefined ? 0 : nextPanelWidth - panel.getBoundingClientRect().width
-    if (page.clientWidth - panelGrowth < MIN_PAGE_WIDTH_IN_PIXELS) sidebar.setOpen(false)
+    if (page.clientWidth - panelGrowth >= MIN_PAGE_WIDTH_IN_PIXELS) return
+    // The app's shell folds it for the visit alone, when it says how.
+    if (foldSidebar) foldSidebar()
+    else sidebar.setOpen(false)
   }
   const makeRoomOnOpen = useEffectEvent(() => makeRoomForPage())
   // The layout is outside React: the page is measured once the panel shows beside it, as a panel
@@ -298,23 +396,28 @@ export function SidePanel({
     isDocked,
     // Stretched, the panel may leave the page too little room too.
     onResize: makeRoomForPage,
+    initialPreset,
+    onWidthChosen,
   })
   const { isFullScreen } = panelWidth
-  useInertPageBehind(panelRef, !isDocked || isFullScreen, '[data-slot="sidebar-wrapper"]')
+  // Below a laptop's width or over the whole window, the panel covers the page.
+  const isCoveringPage = !isDocked || isFullScreen
+  useInertPageBehind(panelRef, isCoveringPage, '[data-slot="sidebar-wrapper"]')
   // What had the focus before the panel opened, kept across a re-run of the effect.
   const openerRef = useRef<Element | null>(null)
   // The focus is outside React, which an effect moves when the panel opens and closes.
   useEffect(() => {
     if (openerRef.current === null) openerRef.current = document.activeElement
     const opener = openerRef.current
-    if (takesFocus) titleRef.current?.focus()
+    // A panel over an inert page takes the focus, or the keyboard is left behind it.
+    if (takesFocus || isCoveringPage) titleRef.current?.focus()
     return () => {
       // A panel closed with the focus in it leaves the focus nowhere: it goes back to the opener.
       const isFocusLost =
         document.activeElement === null || document.activeElement === document.body
       if (isFocusLost && opener instanceof HTMLElement && opener.isConnected) opener.focus()
     }
-  }, [takesFocus])
+  }, [takesFocus, isCoveringPage])
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     // A dialog or menu opened from the panel sits in a portal: its Escape closes it alone.
@@ -364,6 +467,7 @@ export function SidePanel({
               measureWidth={() =>
                 panelRef.current?.getBoundingClientRect().width || panelWidth.width
               }
+              measureRow={() => rowWidthOf(panelRef.current)}
               onChange={panelWidth.choosePreset}
             />
           ) : null}

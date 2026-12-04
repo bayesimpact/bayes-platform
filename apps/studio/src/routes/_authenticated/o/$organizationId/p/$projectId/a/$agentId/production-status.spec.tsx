@@ -27,31 +27,37 @@ const NOT_IN_PRODUCTION =
   "Save a version to make this agent available in the app, the embed and the public API."
 
 describe("the version in production, in the sidebar of an agent", () => {
-  it("names the version on a new conversation, and opens the history on it", async () => {
+  it("names the version on a new conversation, and opens a dialog about it", async () => {
     const world = buildStudioWorld()
     const agent = required(world.agents[0], "the agent")
     const production = required(
       world.agentVersions[agent.id]?.find((version) => version.isProduction),
       "the version in production",
     )
-    production.description = "Shorter answers about the plans"
+    const description = "Shorter answers about the plans. ".repeat(12).trim()
+    production.description = description
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 
-    // The mark says it on its first line, then the version's name and its description.
-    const mark = await screen.findByRole("button", {
-      name: "In production v2 Spring release Shorter answers about the plans",
-    })
-    expect(screen.getByText(IN_PRODUCTION)).toBeInTheDocument()
-    // The app the line names opens the agent there, in a new tab.
-    const app = screen.getByRole("link", { name: /^app/ })
+    // The sidebar gives it one line, with its number only.
+    await userEvent.click(await screen.findByRole("button", { name: "In production v2" }))
+
+    // The dialog says the rest: the version's name, its whole description, then what it means.
+    const dialog = await screen.findByRole("dialog", { name: "In production v2" })
+    expect(within(dialog).getByText("Spring release")).toBeInTheDocument()
+    expect(within(dialog).getByText(description)).toBeInTheDocument()
+    expect(within(dialog).getByText(IN_PRODUCTION)).toBeInTheDocument()
+    // The app the dialog names opens the agent there, in a new tab.
+    const app = within(dialog).getByRole("link", { name: /^app/ })
     expect(app.getAttribute("href")).toMatch(new RegExp(`^/app/o/.+/p/.+/a/${agent.id}$`))
     expect(app).toHaveAttribute("target", "_blank")
 
-    await userEvent.click(mark)
+    // It opens the history on the version in production, and closes.
+    await userEvent.click(within(dialog).getByRole("button", { name: "Version history" }))
 
     const sheet = await screen.findByRole("dialog", { name: "Version history" })
     expect(await within(sheet).findByRole("heading", { name: /^Version 2/ })).toBeInTheDocument()
+    expect(screen.queryByRole("dialog", { name: "In production v2" })).not.toBeInTheDocument()
   })
 
   it("names the version just put in production, from the history it opens", async () => {
@@ -59,9 +65,9 @@ describe("the version in production, in the sidebar of an agent", () => {
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: "In production v2 Spring release" }),
-    )
+    await userEvent.click(await screen.findByRole("button", { name: "In production v2" }))
+    const dialog = await screen.findByRole("dialog", { name: "In production v2" })
+    await userEvent.click(within(dialog).getByRole("button", { name: "Version history" }))
     const sheet = await screen.findByRole("dialog", { name: "Version history" })
     await userEvent.click(within(sheet).getByRole("button", { name: /^Version 1/ }))
     await userEvent.click(within(sheet).getByRole("button", { name: "Put in production" }))
@@ -71,10 +77,8 @@ describe("the version in production, in the sidebar of an agent", () => {
     await userEvent.click(within(confirmation).getByRole("button", { name: "Put in production" }))
 
     // The sheet closes, and the sidebar names the new version.
-    expect(await screen.findByRole("button", { name: /^In production v1/ })).toBeInTheDocument()
-    expect(
-      screen.queryByRole("button", { name: "In production v2 Spring release" }),
-    ).not.toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: "In production v1" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "In production v2" })).not.toBeInTheDocument()
   })
 
   it("shows on an open conversation", async () => {
@@ -82,10 +86,7 @@ describe("the version in production, in the sidebar of an agent", () => {
     server.use(...worldHandlers(world))
     renderApp(sessionUrlOf(world, "Refund after a downgrade"))
 
-    expect(
-      await screen.findByRole("button", { name: "In production v2 Spring release" }),
-    ).toBeInTheDocument()
-    expect(screen.getByText(IN_PRODUCTION)).toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: "In production v2" })).toBeInTheDocument()
   })
 
   it("says that an agent never saved is not in production, and opens the history to save it", async () => {
@@ -93,11 +94,13 @@ describe("the version in production, in the sidebar of an agent", () => {
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 
-    const mark = await screen.findByRole("button", { name: "Not in production" })
-    expect(screen.getByText(NOT_IN_PRODUCTION)).toBeInTheDocument()
-    expect(screen.queryByText(IN_PRODUCTION)).not.toBeInTheDocument()
+    await userEvent.click(await screen.findByRole("button", { name: "Not in production" }))
 
-    await userEvent.click(mark)
+    const dialog = await screen.findByRole("dialog", { name: "Not in production" })
+    expect(within(dialog).getByText(NOT_IN_PRODUCTION)).toBeInTheDocument()
+    expect(within(dialog).queryByText(IN_PRODUCTION)).not.toBeInTheDocument()
+
+    await userEvent.click(within(dialog).getByRole("button", { name: "Version history" }))
 
     const sheet = await screen.findByRole("dialog", { name: "Version history" })
     expect(await within(sheet).findByRole("heading", { name: /^Version 1/ })).toBeInTheDocument()
@@ -109,7 +112,6 @@ describe("the version in production, in the sidebar of an agent", () => {
     renderApp(extractionUrlsOf(world).newExtractionUrl)
 
     expect(await screen.findByRole("button", { name: "Not in production" })).toBeInTheDocument()
-    expect(screen.getByText(NOT_IN_PRODUCTION)).toBeInTheDocument()
   })
 
   it("only says the version to a person who may not change the agent", async () => {
@@ -119,9 +121,14 @@ describe("the version in production, in the sidebar of an agent", () => {
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 
-    expect(await screen.findByText(IN_PRODUCTION)).toBeInTheDocument()
-    expect(screen.getByText("Spring release")).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: /^In production/ })).not.toBeInTheDocument()
+    await userEvent.click(await screen.findByRole("button", { name: "In production v2" }))
+
+    const dialog = await screen.findByRole("dialog", { name: "In production v2" })
+    expect(within(dialog).getByText("Spring release")).toBeInTheDocument()
+    expect(within(dialog).getByText(IN_PRODUCTION)).toBeInTheDocument()
+    expect(
+      within(dialog).queryByRole("button", { name: "Version history" }),
+    ).not.toBeInTheDocument()
   })
 
   it("sits at the bottom of the sidebar, above the links to the pages about the agent", async () => {
@@ -147,7 +154,7 @@ describe("the version in production, in the sidebar of an agent", () => {
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 
-    expect(await screen.findByText(IN_PRODUCTION)).toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: "In production v2" })).toBeInTheDocument()
     expect(screen.queryByRole("link", { name: "Feedback" })).not.toBeInTheDocument()
     expect(screen.queryByRole("link", { name: "Members" })).not.toBeInTheDocument()
   })

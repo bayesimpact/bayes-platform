@@ -23,6 +23,7 @@ const {
   SidebarPeek,
   NewReleaseOut,
   PageFailsAfterNewRelease,
+  ProductionVersion,
   VersionHistoryFailure,
   ...pageStories
 } = composeStories(generalStories)
@@ -189,6 +190,17 @@ describe("the stories of the app", () => {
 
     expect(screen.getByRole("button", { name: "Reload" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument()
+  })
+
+  it("ProductionVersion opens the dialog of the version in production", async () => {
+    await ProductionVersion.load()
+    const { container } = render(<ProductionVersion />)
+    await screen.findByRole("heading", { name: "New conversation with Helpful Assistant" })
+    await act(() => ProductionVersion.play?.({ canvasElement: container }))
+
+    const dialog = await screen.findByRole("dialog", { name: "In production v2" })
+    expect(within(dialog).getByText("Spring release")).toBeInTheDocument()
+    expect(within(dialog).getByText(/^Shorter answers about the plans/)).toBeInTheDocument()
   })
 
   it("VersionHistoryFailure says the history could not load, with a retry", async () => {

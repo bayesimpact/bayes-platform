@@ -117,15 +117,22 @@ checks in the `studio-tests` job.
   with the envelope of their pending invitations beside it (`InvitationsButton` in
   `features/invitations`, on `GET me/invitations` every minute). An accepted invitation loads the
   workspace again. Once hidden, the sidebar peeks over the page, below the bar, while the pointer
-  rests on its button or on it (`useSidebarPeek` in `hooks/`); a click pins it. The sidebar's
+  rests on its button or on it (`useSidebarPeek` in `hooks/`); a click pins it. The device keeps
+  the sidebar open or hidden as the person left it (`studio.sidebarOpen`, `useStoredFlag` of
+  `@bayes-platform/frontend-lib`), and its width (`studio.sidebarWidth`). A side panel that needs the room folds it for the visit alone, through
+  `SidebarFoldContext`, which the device does not keep. The sidebar's
   body holds the history of the agent; a feature adds its links beside it through `AppShell`'s
   `sidebar`, in the agent's frame.
-- The marks of the playground (`features/conversation`), since its frame is the Desk's. The
-  page wears a line around it (`PlaygroundBackdrop`, around the agent's pages) in the colour of the version the playground
-  runs, amber on the draft and green on production, with a tag that names the playground and
-  that version. The tag drops in with `motion` (motion.dev, which entered the app for it
-  with a human's go; the tests skip its animations in `src/test/setup.ts`). The sidebar
-  carries no mark of its own.- The effect on the message box of the playground (`ComposerGlow` in
+- The mark of the playground (`features/conversation`), since its frame is the Desk's: a small
+  tag that names the playground on the top edge of the message box (`PlaygroundTag`, in the
+  box's decoration, beside `ComposerGlow`). An extraction agent's playground, which has no
+  message box, wears it at the start of its top bar, just after the sidebar's button
+  (`ExtractionPlayground`, through `HeaderStart`). It takes no colour of the version the
+  playground runs, draft or production: the select of the version names it. The tag rises in with
+  `motion` (motion.dev, which entered the app for it with a human's go; the tests skip its
+  animations in `src/test/setup.ts`). The page has no frame, and the sidebar carries no mark of
+  its own.
+- The effect on the message box of the playground (`ComposerGlow` in
   `features/conversation`): a light that runs along its border while the agent answers
   (`ShineBorder` in `components/shared/`), in Magic UI's own colours (`magic-colours.ts`).
   It is adapted by hand from Magic UI's Shine Border (magicui.design): it draws on the
@@ -211,7 +218,17 @@ checks in the `studio-tests` job.
   Apple systems, `SETTINGS_SHORTCUT_KEY`), which the button shows. A shortcut is a
   letter: a sign such as the period sits behind Shift on an AZERTY keyboard. The agent's frame keeps it open or
   closed across the agent's pages (`AgentSettingsPanelProvider`), and the chat's own panels
-  close it, one panel showing at a time. It edits the draft, or starts one from the newest
+  close it, one panel showing at a time. The device keeps it open or closed as the person left
+  it, for the next agents and visits (`studio.settingsPanelOpen`): it then opens at the width they
+  gave it last, with the focus left on the page. A link that asks `settings=` wins over that
+  choice. While the person never closed or opened it on this device, it opens by itself on the
+  agent's pages from a wide window (Tailwind's `xl`, where the playground keeps room beside it):
+  at half the room it shares with the page beside the sidebar (`initialPreset` of `SidePanel`,
+  whose presets are shares of the panel's row), with the focus left on the page (`opening`,
+  `openingOf`). Once the person gives it a width, the next pages of the agent keep it
+  (`onWidthChosen`, `keepWidth`). Closing the panel drops `settings=` from the URL, so a reload
+  finds it as the person left it. The memory's panel of a conversation keeps no state on the device: it shares its
+  place with the settings. It edits the draft, or starts one from the newest
   saved version: the form opens on the first of the agent's versions, which come draft first.
   The form is React Hook Form on `agentSettingsFormSchema` (`schemas.ts`, built on the
   contracts' `agentSettingsFieldsSchema`), and saves itself (`useAutosavedSettings`): after a
@@ -240,9 +257,12 @@ checks in the `studio-tests` job.
   `a/$agentId/edit`, redirects to the agent's page with the settings open on the tab its
   `?tab=` asked for (`tabOfOldEditorLink` maps the two names that changed).
 - The sections of the settings never wrap and never hide (`SettingsTabsNav`): one line of
-  tabs, each with its picture. In a narrow panel the tab on screen alone shows its name; in
-  a wide one (64rem, where eight names fit in every language) every tab does, and a name
-  never wraps, by a container query on the panel's width, which the person
+  tabs, each with its picture. In a narrow panel the pictures keep their place, so nothing
+  moves under the pointer: one name shows after them, of the tab the pointer rests on or the
+  keyboard reaches, else of the tab on screen, whose white background slides to that tab and
+  back. In a wide one (64rem, where eight names fit in every language) every tab shows its
+  name beside its picture, and a name never wraps, by a container query on the panel's width,
+  which the person
   sets (the edge, or the width menu of the shared `SidePanel`: 33%, 50% or 100%). A menu of
   one choice closes once the person chose (`ChoiceMenu`, the menu of the versions).
 - The interface says workspace where the code says project: no text, label, placeholder or
@@ -272,8 +292,8 @@ checks in the `studio-tests` job.
     `output-schema.ts`) and JSON (`SchemaJsonEditor`, for what the cards do not show). A list of
     fields or a text that makes no schema is not saved, and says so.
   - Those the API keeps on the agent itself apply at once, in production too, and no version
-    holds them. Each says so (`LiveSettingNotice`). The name is saved when the person leaves
-    its field (`AgentNameField`, `PATCH` on the agent). An MCP server is turned on or off by its
+    holds them. Each says so (`LiveSettingNotice`). The name has a sheet of its own (see
+    below). An MCP server is turned on or off by its
     tick (`McpServersSettings`). The sub-agents (`SubAgentsForm`, `PUT .../sub-agents`) are
     saved by their own button (`LiveSettingsSection`, after a confirmation), never by the
     autosave. A sub-agent just
@@ -281,6 +301,13 @@ checks in the `studio-tests` job.
     name), cut to the 64 characters the API takes.
   Still to come from apps/web's editor: the document tags' tree, and the custom headers and
   OAuth of an MCP server, which stay in the project's settings.
+- The agent's name (`AgentNameSheet` in `features/agent-settings`), in a sheet over the page,
+  for a person who may change the agent: the Rename agent button of the sidebar, under the
+  version in production, opens it (`rename` in the URL). The API keeps the name on the agent itself, so
+  `AgentNameForm` saves it by its own button or by Enter (`PATCH` on the agent), and it applies
+  at once, in production too. The sheet keeps a name typed and not saved, and asks before it
+  closes with it, by its button, a link or a step back in the browser (the router's blocker), as
+  the browser does before a reload.
 - How the agent is embedded outside the platform (`EmbedSheet` in `features/agent-settings`),
   in a sheet over the page, for a conversation agent of a project with `agent-embed`
   (`hasAgentEmbed`): the Embed button of the sidebar, above Feedback, opens it (`embed` in the
@@ -369,18 +396,20 @@ checks in the `studio-tests` job.
   `withOwnForm` in `conversation-forms.ts`), as in apps/web.
 - The group about the agent stays at the foot of the sidebar, above the person's menu, while
   the history scrolls above it (`AgentPagesNav`, in the `footer` of the agent's frame). It
-  opens with the version in production, on every page of the agent: a mark names it, or says that none is, above what being in production means
-  (`ProductionStatus` in `components/shared/`, with the texts of apps/web's bar). The mark
-  gives a line to the version's name and one to its description, which stops after three
-  lines. For a person who may change the agent the mark is a button that opens the history
-  of the versions (`AgentProductionStatus` in `routes/-components/`). It reads the `currentRevision` of `agents-with-drafts`. The agent's
+  opens with the version in production, on every page of the agent: one line among the
+  sidebar's links, with the version's mark and number, or that none is in production
+  (`ProductionStatus` in `components/shared/`, with the texts of apps/web's bar). The line
+  opens a dialog that says what being in production means, with the version's name and its
+  whole description. For a person who may change the agent the dialog opens the history of
+  the versions (`AgentProductionStatus` in `routes/-components/`). It reads the `currentRevision` of `agents-with-drafts`. The agent's
   frame puts the providers of the settings panel and of the history around the shell, so the
   sidebar reaches them.
 - The pages about an agent, beside its playground: `AgentPagesNav`
   (`routes/-components/`) lists in the sidebar the ones the person may open, and
-  `AgentPageHeader` (`components/shared/`) heads each with the way back to the agent. Only the
-  playground wears its line (`PLAYGROUND_ROUTE_IDS` in the agent's `route.tsx`: a new playground
-  route joins that list). Each page is not found for a person who may not open it.
+  `AgentPageHeader` (`components/shared/`) heads each with the way back to the agent. A page
+  about the agent scrolls whole, and the playground inside its own page (`PLAYGROUND_ROUTE_IDS`
+  in the agent's `route.tsx`: a new playground route joins that list). Each page is not found
+  for a person who may not open it.
   - `a/$agentId/analytics` (`features/analytics`): the conversations and the average number of
     questions by day, the sessions left out for having no question, and the ranking of the
     categories, for a conversation agent of a project with the `project-analytics` feature and a

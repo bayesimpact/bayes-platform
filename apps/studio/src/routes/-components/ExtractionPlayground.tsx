@@ -1,9 +1,10 @@
 import { HeaderActions } from "@bayes-platform/app-ui/compositions/HeaderActions"
 import type { AgentParamsDto } from "@bayes-platform/studio-contracts"
 import type { ReactNode } from "react"
+import { HeaderStart } from "@/components/shared/HeaderStart"
 import { useVersionHistory } from "@/features/agent-versions"
 import type { StudioAgent } from "@/features/agents"
-import { PlaygroundVersionSelect } from "@/features/conversation"
+import { PlaygroundTag, PlaygroundVersionSelect } from "@/features/conversation"
 import { AgentHeaderActions } from "@/routes/-components/AgentHeaderActions"
 import { AgentSettings } from "@/routes/-components/AgentSettings"
 
@@ -22,7 +23,7 @@ export type ExtractionPlaygroundProps = {
 /**
  * The frame of every page of an extraction agent's playground, as a conversation agent's has it:
  * the page, the agent's settings in a panel beside it, and their button with the agent's menu
- * at the end of the top bar.
+ * at the end of the top bar. The tag that names the playground opens the bar.
  */
 export function ExtractionPlayground({
   agent,
@@ -34,6 +35,10 @@ export function ExtractionPlayground({
   return (
     <div className="flex min-h-0 flex-1">
       <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+        {/* No message box to wear the playground's tag: the bar does, at its start. */}
+        <HeaderStart>
+          <PlaygroundTag placement="inline" />
+        </HeaderStart>
         <HeaderActions>
           {isStartingRuns ? (
             <PlaygroundVersionSelect

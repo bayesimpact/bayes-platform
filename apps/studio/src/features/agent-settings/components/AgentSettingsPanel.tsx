@@ -5,14 +5,13 @@ import type { AgentParamsDto, AgentTypeDto } from "@bayes-platform/studio-contra
 import { Trans } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
 import { agentVersionsQueryOptions } from "@/features/conversation"
-import { useAgentSettingsPanel } from "../agent-settings-panel-context"
+import { openingOf, useAgentSettingsPanel } from "../agent-settings-panel-context"
 import type { SubAgentCandidate } from "../sub-agents"
 import { AgentSettingsForm } from "./AgentSettingsForm"
 
 export type AgentSettingsPanelProps = {
   agent: AgentParamsDto
   agentType: AgentTypeDto
-  agentName: string
   /** Whether the person may change the agent's settings. */
   canEdit: boolean
   /** The feature flags of the agent's project, which open some tabs and some settings. */
@@ -32,7 +31,6 @@ export type AgentSettingsPanelProps = {
 export function AgentSettingsPanel({
   agent,
   agentType,
-  agentName,
   canEdit,
   featureFlags,
   projectPermissions,
@@ -46,7 +44,7 @@ export function AgentSettingsPanel({
   if (!panel.isOpen) return null
   if (!versions.data) {
     return (
-      <SidePanel title={<Trans>Agent Settings</Trans>} onClose={panel.close}>
+      <SidePanel title={<Trans>Agent Settings</Trans>} onClose={panel.close} {...openingOf(panel)}>
         {versions.isPending || versions.isFetching ? (
           <div aria-busy="true" className="flex flex-col gap-3">
             <Skeleton className="h-8 w-40" />
@@ -75,7 +73,7 @@ export function AgentSettingsPanel({
   if (!edited) {
     // An agent without a version has nothing to edit yet, which is no failure.
     return (
-      <SidePanel title={<Trans>Agent Settings</Trans>} onClose={panel.close}>
+      <SidePanel title={<Trans>Agent Settings</Trans>} onClose={panel.close} {...openingOf(panel)}>
         <p className="text-sm text-muted-foreground">
           <Trans>This agent has no settings yet.</Trans>
         </p>
@@ -88,11 +86,9 @@ export function AgentSettingsPanel({
       key={agent.agentId}
       agent={agent}
       agentType={agentType}
-      agentName={agentName}
       version={edited}
       // The versions come draft first, then the saved ones, newest first.
       savedVersion={versions.data.find((version) => !version.isDraft)}
-      productionVersion={versions.data.find((version) => version.isProduction)}
       onShowVersions={onShowVersions}
       canEdit={canEdit}
       featureFlags={featureFlags}

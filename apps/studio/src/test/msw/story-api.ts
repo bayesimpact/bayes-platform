@@ -49,6 +49,23 @@ function mockFetch(): void {
   Object.defineProperty(window, "fetch", { value: storyFetch, configurable: true, writable: true })
 }
 
+/** What this device keeps of the frame of the Studio, which a previous story may have changed. */
+const FRAME_KEYS = [
+  "studio.sidebarOpen",
+  "studio.sidePanelWidth",
+  "studio.sidePanelWidth.fullScreen",
+  "studio.settingsPanelOpen",
+] as const
+
+/** Forgets the frame a previous story left, as on a device that opens the Studio for the first time. */
+function forgetFrame(): void {
+  try {
+    for (const key of FRAME_KEYS) window.localStorage.removeItem(key)
+  } catch {
+    // Storage can be blocked: there is nothing to forget then.
+  }
+}
+
 /**
  * Serves a story's world from the mocked API, with the same ids on every load and no agent
  * remembered from another story, and returns the page the story opens.
@@ -57,6 +74,8 @@ export function serveStoryWorld(parameters: StudioStoryParameters = {}): string 
   mockFetch()
   // The agent a previous story left open would decide which one this story opens.
   forgetRecentAgents()
+  // A sidebar or a panel a previous story hid, opened or widened would stay so here.
+  forgetFrame()
   // A new release a previous story announced would show its banner here too.
   appUpdate.reset()
   // The version a previous story chose would run here too.

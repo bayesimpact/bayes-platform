@@ -21,6 +21,8 @@ import { memoriesQueryOptions } from "../api/queries"
 
 export type MemoryPanelProps = {
   agent: AgentParamsDto
+  /** Whether the panel takes the focus as it shows: one found open from before does not. */
+  takesFocus: boolean
   onClose: () => void
 }
 
@@ -28,7 +30,7 @@ export type MemoryPanelProps = {
  * What the agent remembers about the person, in the side panel: each fact can be forgotten, or
  * all of them at once, after a confirmation.
  */
-export function MemoryPanel({ agent, onClose }: MemoryPanelProps) {
+export function MemoryPanel({ agent, takesFocus, onClose }: MemoryPanelProps) {
   const { t } = useLingui()
   // useQuery: the panel reads what the button already loaded; a 403 shows an empty panel.
   const { data: memories = [] } = useQuery(memoriesQueryOptions(agent))
@@ -51,6 +53,7 @@ export function MemoryPanel({ agent, onClose }: MemoryPanelProps) {
       description={
         <Trans>The agent uses these facts in your next conversations. Only you see them.</Trans>
       }
+      takesFocus={takesFocus}
       onClose={onClose}
       footer={
         memories.length > 0 ? (

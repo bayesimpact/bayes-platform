@@ -166,7 +166,11 @@ the conventions as they stand. When a rule changes, its reference file changes i
 - `SidePanel` for every panel docked beside a page comes from `@bayes-platform/app-ui`
   (`compositions/SidePanel`): it makes the page behind inert where it covers it, and folds the
   sidebar when it opens or stretches so wide that the page, its previous sibling, keeps less than
-  480 px. `DeskShell` gives it the key of the width it saves, `desk.sidePanelWidth`.
+  480 px. `DeskShell` gives it the key of the width it saves, `desk.sidePanelWidth`, under which
+  the panel also keeps whether the person asked for the whole window. `DeskShell` keeps the
+  sidebar open or hidden as the person left it (`desk.sidebarOpen`, `useStoredFlag` of
+  `@bayes-platform/frontend-lib`), and its width (`desk.sidebarWidth`). A side panel that needs the room folds it for the visit alone, through
+  `SidebarFoldContext`, which the device does not keep.
 - `HeaderActions` for the actions of the bar above the page comes from `@bayes-platform/app-ui`
   (`compositions/HeaderActions`): `DeskShell` gives it the element of the bar through
   `HeaderActionsContext`.
@@ -201,7 +205,10 @@ the conventions as they stand. When a rule changes, its reference file changes i
   (`sidePanel`, closed by `onSidePanelDismiss`) and the memory's proposals under a reply
   (`renderReplyExtras`). One panel shows beside a conversation at a time: when the memory's panel
   opens, the chat's (the forms, or a resource) closes, and when the chat opens one, the memory's
-  closes. `src/routes/_authenticated.tsx` gives the chat object to `<ChatProvider>`, and
+  closes. The device keeps the memory's panel open or closed as the person left it
+  (`useMemoryPanel`, `desk.memoryPanelOpen`): left open, it shows again, without the focus, beside
+  a conversation that opens on an agent that remembers something, decided once: a fact the agent
+  saves later opens nothing (`hooks/use-memory-panel.ts`). `src/routes/_authenticated.tsx` gives the chat object to `<ChatProvider>`, and
   `StoryProviders` does the same in the stories (the route specs render the route): a hook of the
   package throws outside a provider. The Desk loads the package's catalog next to its own
   (`SHARED_CATALOGS` in `src/app/i18n.ts`, and `src/app/i18n.spec.ts` compares every pair of

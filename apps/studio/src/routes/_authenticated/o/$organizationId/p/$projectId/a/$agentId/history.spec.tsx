@@ -27,14 +27,20 @@ const historyGroups = () =>
     .filter((links) => links.length > 0)
 
 describe("the history of an agent", () => {
-  it("marks the page as the playground, with the version it runs", async () => {
+  it("marks the page as the playground, without the version it runs", async () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 
-    // The tag at the top of the page's frame names both.
+    // The tag on top of the message box names the playground alone: the select of the box
+    // names the version.
     const name = await screen.findByText("Playground")
-    await waitFor(() => expect(name.parentElement).toHaveTextContent("v3 · Draft"))
+    expect(
+      await screen.findByRole("button", {
+        name: "Settings version new messages run with: v3 · Draft",
+      }),
+    ).toBeInTheDocument()
+    expect(name.parentElement).toHaveTextContent(/^Playground$/)
   })
 
   it("lists the person's playground conversations by period, newest first", async () => {

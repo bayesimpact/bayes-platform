@@ -16,6 +16,8 @@ export const agentSearchSchema = z.object({
   embed: z.boolean().optional().catch(undefined),
   /** Whether the sheet of the categories the agent sorts its conversations in shows over the page. */
   categories: z.boolean().optional().catch(undefined),
+  /** Whether the sheet that renames the agent shows over the page. */
+  rename: z.boolean().optional().catch(undefined),
 })
 
 type AgentSearch = z.output<typeof agentSearchSchema>

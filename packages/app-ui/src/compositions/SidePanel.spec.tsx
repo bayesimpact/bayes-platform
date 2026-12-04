@@ -1,7 +1,8 @@
 import { SidebarProvider, useSidebar } from "@bayes-platform/app-ui/components/sidebar"
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
-import { fireEvent, screen } from "@testing-library/react"
+import { SidebarFoldContext } from "@bayes-platform/app-ui/compositions/sidebar-fold-context"
+import { act, fireEvent, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { type ReactNode, StrictMode, useState } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -13,7 +14,14 @@ function SidebarState() {
   return <output aria-label="Sidebar">{open ? "open" : "folded"}</output>
 }
 
-function PanelOpener({ children, takesFocus }: { children?: ReactNode; takesFocus?: boolean }) {
+type PanelOpenerProps = {
+  children?: ReactNode
+  takesFocus?: boolean
+  initialPreset?: "third" | "half" | "full"
+  onWidthChosen?: () => void
+}
+
+function PanelOpener({ children, takesFocus, initialPreset, onWidthChosen }: PanelOpenerProps) {
   const [isOpen, setIsOpen] = useState(false)
   return (
     // The panel folds the app's sidebar when it leaves the page no room: it reads its state. The
@@ -31,6 +39,8 @@ function PanelOpener({ children, takesFocus }: { children?: ReactNode; takesFocu
         <SidePanel
           title="What the agent remembers"
           takesFocus={takesFocus}
+          initialPreset={initialPreset}
+          onWidthChosen={onWidthChosen}
           onClose={() => setIsOpen(false)}
         >
           <button type="button">Forget</button>
@@ -96,6 +106,7 @@ describe("SidePanel", () => {
   })
 
   it("leaves the focus where it is when it does not take it", async () => {
+    mockMatchMedia(true)
     renderWithI18n(<PanelOpener takesFocus={false} />)
     const opener = screen.getByRole("button", { name: "Memory" })
 
@@ -121,6 +132,14 @@ describe("SidePanel", () => {
 })
 
 describe("SidePanel below a laptop's width", () => {
+  it("takes the focus over the page it covers, though the page showed it", async () => {
+    mockMatchMedia(false)
+    renderWithI18n(<PanelOpener takesFocus={false} />)
+
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+    expect(screen.getByRole("heading", { name: "What the agent remembers" })).toHaveFocus()
+  })
+
   it("makes the page it covers inert, until it closes", async () => {
     // A phone: the panel's breakpoint does not match.
     mockMatchMedia(false)
@@ -146,6 +165,21 @@ describe("SidePanel below a laptop's width", () => {
 })
 
 describe("SidePanel beside a page with little room", () => {
+  it("folds the sidebar the way its shell gives, which may keep no trace of it", async () => {
+    mockMatchMedia(true)
+    const fold = vi.fn()
+    renderWithI18n(
+      <SidebarFoldContext value={fold}>
+        <PanelOpener />
+      </SidebarFoldContext>,
+    )
+    Object.defineProperty(screen.getByRole("main"), "clientWidth", { value: 300 })
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+
+    expect(fold).toHaveBeenCalled()
+    expect(sidebarState()).toHaveTextContent("open")
+  })
+
   it("folds the sidebar when it opens beside a page with little room", async () => {
     await openBeside(300)
     expect(sidebarState()).toHaveTextContent("folded")
@@ -193,6 +227,120 @@ describe("SidePanel's width menu", () => {
     expect(window.localStorage.getItem("app.sidePanelWidth")).toBe("800")
   })
 
+  it("gives the panel half of the room it shares with the page, beside the sidebar", async () => {
+    mockMatchMedia(true)
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)
+    // The panel's row, as happy-dom lays nothing out: the window without a sidebar of 256 pixels.
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return new DOMRect(0, 0, this.querySelector(":scope > aside") ? 1344 : 0, 0)
+    })
+    renderWithI18n(
+      <SidePanelStorageKeyContext value="app.sidePanelWidth">
+        <PanelOpener initialPreset="half" />
+      </SidePanelStorageKeyContext>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+
+    expect(screen.getByRole("separator", { name: "Resize the panel" })).toHaveAttribute(
+      "aria-valuenow",
+      "672",
+    )
+    await pickWidth("33%")
+    expect(screen.getByRole("separator", { name: "Resize the panel" })).toHaveAttribute(
+      "aria-valuenow",
+      "448",
+    )
+  })
+
+  it("opens at the preset the page asks, in place of the width the person gave last", async () => {
+    mockMatchMedia(true)
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)
+    window.localStorage.setItem("app.sidePanelWidth", "400")
+    renderWithI18n(
+      <SidePanelStorageKeyContext value="app.sidePanelWidth">
+        <PanelOpener initialPreset="half" />
+      </SidePanelStorageKeyContext>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+
+    expect(screen.getByRole("separator", { name: "Resize the panel" })).toHaveAttribute(
+      "aria-valuenow",
+      "800",
+    )
+  })
+
+  it("keeps the width and the full screen the person gave, past the preset the page asks", async () => {
+    mockMatchMedia(true)
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)
+    window.localStorage.setItem("app.sidePanelWidth", "400")
+    window.localStorage.setItem("app.sidePanelWidth.fullScreen", "true")
+    renderWithI18n(
+      <SidePanelStorageKeyContext value="app.sidePanelWidth">
+        <PanelOpener initialPreset="half" />
+      </SidePanelStorageKeyContext>,
+    )
+    const opener = screen.getByRole("button", { name: "Memory" })
+    await userEvent.click(opener)
+    expect(opener.closest("[inert]")).toBeNull()
+
+    expect(window.localStorage.getItem("app.sidePanelWidth")).toBe("400")
+    expect(window.localStorage.getItem("app.sidePanelWidth.fullScreen")).toBe("true")
+    // The width the person gives next is theirs, from the one the page asked.
+    await widenPanel()
+    expect(window.localStorage.getItem("app.sidePanelWidth")).toBe("816")
+  })
+
+  it("opens at the preset the page asks from its first frame, over a full screen kept", async () => {
+    mockMatchMedia(true)
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)
+    window.localStorage.setItem("app.sidePanelWidth.fullScreen", "true")
+    renderWithI18n(
+      <SidePanelStorageKeyContext value="app.sidePanelWidth">
+        <PanelOpener initialPreset="half" takesFocus={false} />
+      </SidePanelStorageKeyContext>,
+    )
+    const opener = screen.getByRole("button", { name: "Memory" })
+    await userEvent.click(opener)
+
+    // A panel that covered the page for a frame would have taken the focus from it.
+    expect(opener).toHaveFocus()
+    expect(screen.getByRole("separator", { name: "Resize the panel" })).toHaveAttribute(
+      "aria-valuenow",
+      "800",
+    )
+  })
+
+  it("says when the person gives a width, by its edge or its menu", async () => {
+    mockMatchMedia(true)
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)
+    const onWidthChosen = vi.fn()
+    renderWithI18n(<PanelOpener initialPreset="half" onWidthChosen={onWidthChosen} />)
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+    // The preset the page asks is no width the person gave.
+    expect(onWidthChosen).not.toHaveBeenCalled()
+
+    await widenPanel()
+    expect(onWidthChosen).toHaveBeenCalledTimes(1)
+    await pickWidth("100%")
+    expect(onWidthChosen).toHaveBeenCalledTimes(2)
+  })
+
+  it("keeps its one width below a laptop's, whatever preset the page asks", async () => {
+    mockMatchMedia(false)
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(800)
+    window.localStorage.setItem("app.sidePanelWidth", "400")
+    renderWithI18n(
+      <SidePanelStorageKeyContext value="app.sidePanelWidth">
+        <PanelOpener initialPreset="half" />
+      </SidePanelStorageKeyContext>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+
+    expect(window.localStorage.getItem("app.sidePanelWidth")).toBe("400")
+  })
+
   it("covers the page in full screen, which turns inert, until another width is picked", async () => {
     mockMatchMedia(true)
     vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)
@@ -210,6 +358,27 @@ describe("SidePanel's width menu", () => {
       "aria-valuenow",
       "533",
     )
+  })
+
+  it("opens the next panel in full screen once the person asked for it, until another width", async () => {
+    mockMatchMedia(true)
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)
+    renderWithI18n(
+      <SidePanelStorageKeyContext value="app.sidePanelWidth">
+        <PanelOpener />
+      </SidePanelStorageKeyContext>,
+    )
+    const opener = screen.getByRole("button", { name: "Memory" })
+    await userEvent.click(opener)
+    await pickWidth("100%")
+    expect(window.localStorage.getItem("app.sidePanelWidth.fullScreen")).toBe("true")
+
+    await userEvent.click(screen.getByRole("button", { name: "Close the panel" }))
+    await userEvent.click(opener)
+    expect(opener.closest("[inert]")).not.toBeNull()
+
+    await pickWidth("50%")
+    expect(window.localStorage.getItem("app.sidePanelWidth.fullScreen")).toBe("false")
   })
 
   it("names a width given by the edge as its share of the window, until a preset is picked", async () => {
@@ -306,6 +475,48 @@ describe("SidePanel's width menu", () => {
     // The panel keeps its 800 px, which are 40% of the wider window.
     innerWidth.mockReturnValue(2000)
     fireEvent(window, new Event("resize"))
+    await userEvent.click(screen.getByRole("button", { name: "Panel width" }))
+
+    expect(await screen.findByRole("menuitemradio", { name: "40% Custom" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    )
+  })
+
+  it("forgets a preset once its row changes width, as when the sidebar folds", async () => {
+    let resizeRow: (width: number) => void = () => {}
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        readonly onResize: ResizeObserverCallback
+        constructor(onResize: ResizeObserverCallback) {
+          this.onResize = onResize
+        }
+        observe(target: Element) {
+          // The menu's positioning observes boxes too: the row is the one that holds the panel.
+          if (!target.querySelector(":scope > aside")) return
+          // Safe: the panel reads the width of the entry's box alone.
+          resizeRow = (width) =>
+            this.onResize(
+              [{ target, contentRect: { width } } as unknown as ResizeObserverEntry],
+              this as unknown as ResizeObserver,
+            )
+        }
+        // The menu's positioning observes boxes too, and lets them go.
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    mockMatchMedia(true)
+    const innerWidth = vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)
+    renderWithI18n(<PanelOpener />)
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+    act(() => resizeRow(1600))
+    await pickWidth("50%")
+
+    // The row takes the sidebar's room: the panel keeps its 800 px, which are 40% of it.
+    innerWidth.mockReturnValue(2000)
+    act(() => resizeRow(2000))
     await userEvent.click(screen.getByRole("button", { name: "Panel width" }))
 
     expect(await screen.findByRole("menuitemradio", { name: "40% Custom" })).toHaveAttribute(

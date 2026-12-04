@@ -1,7 +1,7 @@
 import { StudioAgentSettingsRoutes, StudioAgentsRoutes } from "@bayes-platform/studio-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   buildAgentSettingsWorld,
   buildPromptVariablesWorld,
@@ -14,7 +14,7 @@ import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
-import { agentUrlOf, sessionUrlOf } from "@/test/studio-urls"
+import { agentUrlOf, routerPathOf, sessionUrlOf } from "@/test/studio-urls"
 
 /** Opens the settings panel from the button of the page, and returns it. */
 async function openSettings() {
@@ -259,17 +259,6 @@ describe("the settings of an agent, beside its playground", () => {
     expect(world.settingsUpdates).toHaveLength(1)
   })
 
-  it("name the version in production at the foot, and open the history of the versions", async () => {
-    const world = buildStudioWorld()
-    server.use(...worldHandlers(world))
-    renderApp(agentUrlOf(world))
-    const panel = await openSettings()
-
-    await userEvent.click(await within(panel).findByRole("button", { name: /In production v2/ }))
-
-    expect(await screen.findByRole("dialog", { name: "Version history" })).toBeInTheDocument()
-  })
-
   it("edit the default of each variable the instructions declare", async () => {
     const world = buildPromptVariablesWorld()
     server.use(...worldHandlers(world))
@@ -368,6 +357,138 @@ describe("the settings of an agent, beside its playground", () => {
     await userEvent.click(within(panel).getByRole("button", { name: "Try again" }))
     // The settings take the place of the failure, in a panel drawn again.
     expect(await screen.findByRole("textbox", { name: "Instructions" })).toBeInTheDocument()
+  })
+})
+
+/** A window of that width, which the media queries read too, as happy-dom gives 1024 pixels. */
+function setWindowWidth(width: number) {
+  vi.spyOn(window, "innerWidth", "get").mockReturnValue(width)
+  const matchMedia = window.matchMedia.bind(window)
+  vi.spyOn(window, "matchMedia").mockImplementation((query) => {
+    const minWidth = /^\(min-width: (\d+)rem\)$/.exec(query)?.[1]
+    if (minWidth === undefined) return matchMedia(query)
+    // Safe: the app reads only `matches` and the change listeners of the list.
+    return {
+      matches: width >= Number(minWidth) * 16,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    } as unknown as MediaQueryList
+  })
+}
+
+/**
+ * The settings panel the page opened by itself, once its form shows: the panel of its skeleton
+ * gives way to the form's, and the page and the panel load together, which takes longer than a
+ * query's usual wait.
+ */
+async function settingsOpenedByItself() {
+  await screen.findByRole("textbox", { name: "Instructions" }, { timeout: 3000 })
+  return screen.getByRole("complementary", { name: "Agent Settings" })
+}
+
+describe("the settings of an agent, on a wide window", () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it("open by themselves beside the playground, at half its room, leaving the focus", async () => {
+    setWindowWidth(1600)
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    const panel = await settingsOpenedByItself()
+    expect(within(panel).getByRole("separator", { name: "Resize the panel" })).toHaveAttribute(
+      "aria-valuenow",
+      "800",
+    )
+    expect(panel.contains(document.activeElement)).toBe(false)
+  })
+
+  it("keep the width the person gave them on the next pages of the agent", async () => {
+    setWindowWidth(1600)
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(agentUrlOf(world))
+    const panel = await settingsOpenedByItself()
+    within(panel).getByRole("separator", { name: "Resize the panel" }).focus()
+    await userEvent.keyboard("{ArrowLeft}")
+
+    await router.navigate({ to: routerPathOf(sessionUrlOf(world, "Refund after a downgrade")) })
+    await screen.findByText(/It depends on your plan/)
+
+    const next = await screen.findByRole("complementary", { name: "Agent Settings" })
+    expect(within(next).getByRole("separator", { name: "Resize the panel" })).toHaveAttribute(
+      "aria-valuenow",
+      "816",
+    )
+  })
+
+  it("open from their button once the person closed them, taking the focus", async () => {
+    setWindowWidth(1600)
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+    const panel = await settingsOpenedByItself()
+    await userEvent.click(within(panel).getByRole("button", { name: "Close the panel" }))
+    await expectSettingsClosed()
+
+    const opened = await openSettings()
+
+    expect(within(opened).getByRole("heading", { name: "Agent Settings" })).toHaveFocus()
+  })
+
+  it("stay closed on a narrower window, where they would crowd the playground", async () => {
+    setWindowWidth(1200)
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await screen.findByRole("button", { name: "Settings" })
+    expect(screen.queryByRole("complementary", { name: "Agent Settings" })).not.toBeInTheDocument()
+  })
+
+  it("stay closed once the person closed them on this device", async () => {
+    setWindowWidth(1600)
+    window.localStorage.setItem("studio.settingsPanelOpen", "false")
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await screen.findByRole("button", { name: "Settings" })
+    expect(screen.queryByRole("complementary", { name: "Agent Settings" })).not.toBeInTheDocument()
+  })
+})
+
+describe("the settings of an agent the person left open on this device", () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it("open again at the width the person gave, leaving the focus on the page", async () => {
+    setWindowWidth(1200)
+    window.localStorage.setItem("studio.settingsPanelOpen", "true")
+    window.localStorage.setItem("studio.sidePanelWidth", "500")
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    const panel = await settingsOpenedByItself()
+    expect(within(panel).getByRole("separator", { name: "Resize the panel" })).toHaveAttribute(
+      "aria-valuenow",
+      "500",
+    )
+    expect(panel.contains(document.activeElement)).toBe(false)
+  })
+
+  it("are kept closed for the next visits once the person closes them", async () => {
+    window.localStorage.setItem("studio.settingsPanelOpen", "true")
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+    const panel = await settingsOpenedByItself()
+
+    await userEvent.click(within(panel).getByRole("button", { name: "Close the panel" }))
+
+    await expectSettingsClosed()
+    expect(window.localStorage.getItem("studio.settingsPanelOpen")).toBe("false")
   })
 })
 

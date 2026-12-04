@@ -1,3 +1,4 @@
+import { useMediaQuery } from "@bayes-platform/frontend-lib"
 import { createFileRoute, notFound, Outlet, useMatches, useParams } from "@tanstack/react-router"
 import { AgentName } from "@/components/shared/AgentName"
 import { AppShell } from "@/components/shared/AppShell"
@@ -5,6 +6,7 @@ import { AppShellSkeleton } from "@/components/shared/AppShellSkeleton"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { SidebarClosedOnly } from "@/components/shared/SidebarClosedOnly"
 import {
+  AgentNameSheet,
   AgentSettingsPanelProvider,
   CategoriesSheet,
   DeprecatedModelBanner,
@@ -23,7 +25,6 @@ import {
   rememberLastAgent,
   useCurrentAgent,
 } from "@/features/agents"
-import { PlaygroundBackdrop } from "@/features/conversation"
 import {
   AgentHistorySection,
   NewSessionLink,
@@ -60,7 +61,7 @@ export const Route = createFileRoute("/_authenticated/o/$organizationId/p/$proje
   component: AgentLayout,
 })
 
-/** The routes of an agent that are its playground, which the page frames as such. */
+/** The routes of an agent that are its playground, which scroll inside their own page. */
 const PLAYGROUND_ROUTE_IDS: readonly string[] = [
   "/_authenticated/o/$organizationId/p/$projectId/a/$agentId/",
   "/_authenticated/o/$organizationId/p/$projectId/a/$agentId/as/$agentSessionId",
@@ -74,6 +75,9 @@ function AgentLayout() {
   const { agent: foundAgent, historyAgent } = Route.useRouteContext()
   const agent = useCurrentAgent(foundAgent)
   const { settings: isSettingsAsked } = Route.useSearch()
+  // Tailwind's `xl`, from which the playground keeps room beside the settings: the
+  // settings open by themselves there, until the person closes or opens them.
+  const isWideEnoughForSettings = useMediaQuery("(min-width: 80rem)")
   // The agent's first page and its sessions are its playground.
   // The open conversation, whose name the bar shows in place of the agent's.
   const agentSessionId = useParams({ strict: false, select: (params) => params.agentSessionId })
@@ -82,8 +86,13 @@ function AgentLayout() {
   })
   return (
     // Around the shell, so its sidebar opens the history of the versions too. The settings
-    // panel stays as the person left it from one page of the agent to the next.
-    <AgentSettingsPanelProvider key={agent.id} isInitiallyOpen={isSettingsAsked === true}>
+    // panel stays as the person left it from one page of the agent to the next, and from one
+    // visit to the next.
+    <AgentSettingsPanelProvider
+      key={agent.id}
+      isAsked={isSettingsAsked}
+      isRoomy={isWideEnoughForSettings}
+    >
       {/* The history of the versions opens over any page of the agent. */}
       <VersionHistoryProvider
         agent={historyAgent}
@@ -118,15 +127,16 @@ function AgentLayout() {
             </SidebarClosedOnly>
           }
         >
-          {/* The playground wears its frame; a page about the agent, such as its feedback, does not. */}
+          {/* The playground scrolls inside its conversation; a page about the agent, such as its
+              feedback, scrolls whole. */}
           {isPlayground ? (
-            <PlaygroundBackdrop agent={historyAgent}>
-              {/* Above the playground, under its tag: it cannot be dismissed. */}
-              <div className="px-6 pt-10 empty:hidden">
+            <div className="flex min-h-0 flex-1 flex-col">
+              {/* Above the playground: it cannot be dismissed. */}
+              <div className="px-6 pt-4 empty:hidden">
                 <DeprecatedModelBanner agent={historyAgent} />
               </div>
               <Outlet />
-            </PlaygroundBackdrop>
+            </div>
           ) : (
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
               <div className="px-4 pt-4 empty:hidden md:px-8">
@@ -136,7 +146,11 @@ function AgentLayout() {
             </div>
           )}
         </AppShell>
-        {/* How the agent is embedded opens over any page of the agent, from the sidebar. */}
+        {/* The agent's name opens over any page of the agent, from the sidebar. */}
+        {canUpdateAgent(agent) ? (
+          <AgentNameSheet agent={agentPathParams(agent)} agentName={agent.name} />
+        ) : null}
+        {/* So does how the agent is embedded. */}
         {hasAgentEmbed(agent) ? (
           <EmbedSheet
             agent={agentPathParams(agent)}

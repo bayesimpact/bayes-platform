@@ -8,6 +8,7 @@ import { useStartConversation } from "../api/mutations"
 import { usePlaygroundVersion } from "../hooks/use-playground-version"
 import { usePromptVariables } from "../hooks/use-prompt-variables"
 import { ComposerGlow } from "./ComposerGlow"
+import { PlaygroundTag } from "./PlaygroundTag"
 import { PlaygroundVersionSelect } from "./PlaygroundVersionSelect"
 import { PromptVariablesFields } from "./PromptVariablesFields"
 
@@ -71,7 +72,12 @@ export function NewConversation({
           onContentChange={setDraft}
           isBusy={startConversation.isPending}
           toolbar={<PlaygroundVersionSelect agent={agent} onShowHistory={onShowVersions} />}
-          decoration={({ isBusy }) => <ComposerGlow isBusy={isBusy} />}
+          decoration={({ isBusy }) => (
+            <>
+              <PlaygroundTag placement="box" />
+              <ComposerGlow isBusy={isBusy} />
+            </>
+          )}
           onSend={(outgoing, restore) => {
             // The API refuses a conversation whose variable has neither a value nor a default.
             if (variables.hasMissingValue) {

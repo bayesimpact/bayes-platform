@@ -54,7 +54,7 @@ export function ConversationRunPage({
   const { data: results } = useSuspenseQuery(
     conversationRunRecordsQueryOptions(runParams, { isActive }),
   )
-  const panel = useSidePanel()
+  const panel = useSidePanel("eval.runPanelOpen")
   // The run itself: the loader found it among the agent's.
   useRunEndToasts([{ id: run.id, status: run.status, datasetName: dataset.name }])
   const cancelRun = useCancelConversationRun(runParams)

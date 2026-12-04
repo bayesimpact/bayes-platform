@@ -16,13 +16,12 @@ import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
 import { useImperativeHandle, useState } from "react"
-import { useAgentSettingsPanel } from "../agent-settings-panel-context"
+import { openingOf, useAgentSettingsPanel } from "../agent-settings-panel-context"
 import { mcpServersQueryOptions } from "../api/queries"
 import { useAutosavedSettings } from "../hooks/use-autosaved-settings"
 import { formValuesOf } from "../schemas"
 import { mcpServersFor, type SettingsTab, settingsTabsOf, shownTabOf } from "../settings-tabs"
 import type { SubAgentCandidate } from "../sub-agents"
-import { AgentNameField } from "./AgentNameField"
 import { GeneralSettingsFields } from "./GeneralSettingsFields"
 import { McpServersSettings } from "./McpServersSettings"
 import { ModelSettingsFields } from "./ModelSettingsFields"
@@ -36,13 +35,10 @@ import { ToolsSettingsFields } from "./ToolsSettingsFields"
 export type AgentSettingsFormProps = {
   agent: AgentParamsDto
   agentType: AgentTypeDto
-  agentName: string
   /** The version the panel edits: the draft, else the newest saved one, read again after a save. */
   version: AgentVersionOutputDto
   /** The newest saved version, which the draft started from: `undefined` for an agent never saved. */
   savedVersion: AgentVersionOutputDto | undefined
-  /** The version in production, or `undefined` for an agent never saved. */
-  productionVersion: AgentVersionOutputDto | undefined
   /** Opens the history of the agent's versions, on a revision when one is given. */
   onShowVersions: (revision?: number) => void
   canEdit: boolean
@@ -80,10 +76,8 @@ const TAB_LABELS = {
 export function AgentSettingsForm({
   agent,
   agentType,
-  agentName,
   version,
   savedVersion,
-  productionVersion,
   onShowVersions,
   canEdit,
   featureFlags,
@@ -122,7 +116,6 @@ export function AgentSettingsForm({
   const contents = {
     general: () => (
       <div className="flex flex-col gap-6">
-        <AgentNameField agent={agent} agentName={agentName} isDisabled={isDisabled} />
         <GeneralSettingsFields
           control={form.control}
           isDisabled={isDisabled}
@@ -179,6 +172,7 @@ export function AgentSettingsForm({
   } satisfies Record<SettingsTab, () => React.ReactNode>
   return (
     <SidePanel
+      {...openingOf(panel)}
       title={<Trans>Agent Settings</Trans>}
       description={
         canEdit ? (
@@ -192,7 +186,6 @@ export function AgentSettingsForm({
         <SettingsPanelFooter
           state={canEdit ? state : null}
           version={version}
-          production={productionVersion}
           onRetry={retry}
           onShowVersions={onShowVersions}
         />
@@ -207,6 +200,7 @@ export function AgentSettingsForm({
       >
         <SettingsTabsNav
           tabs={tabs.map((tab) => ({ value: tab, label: i18n._(TAB_LABELS[tab]) }))}
+          shownTab={shownTab}
         />
         {tabs.map((tab) => (
           <TabsContent key={tab} value={tab} className="pt-4">

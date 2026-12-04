@@ -21,6 +21,7 @@ import {
   buildPendingInvitationsWorld,
   buildPromptVariablesWorld,
   buildSeveralProjectsWorld,
+  buildStudioWorld,
   buildTenProjectsWorld,
   buildTermsToAcceptWorld,
   LONG_CONVERSATION_TITLE,
@@ -178,16 +179,44 @@ export const VersionHistory: Story = {
 }
 
 /**
- * The history of the versions when they could not load, opened from the version in production
- * in the sidebar: it says so, with a retry.
+ * The dialog the version in production opens from its line of the sidebar: its number, its name,
+ * its whole description however long, and what being in production means.
+ */
+export const ProductionVersion: Story = {
+  parameters: studio({
+    world: () => {
+      const world = buildStudioWorld()
+      const production = world.agentVersions[world.agents[0]?.id ?? ""]?.find(
+        (version) => version.isProduction,
+      )
+      if (production) production.description = "Shorter answers about the plans. ".repeat(12)
+      return world
+    },
+  }),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      await within(canvasElement).findByRole("button", { name: /^In production/ }),
+    )
+  },
+}
+
+/**
+ * The history of the versions when they could not load, opened from the dialog of the version
+ * in production: it says so, with a retry.
  */
 export const VersionHistoryFailure: Story = {
   parameters: studio({
     handlers: () => [mockRoute(StudioAgentsRoutes.getVersions, () => apiError(503))],
   }),
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement)
-    await userEvent.click(await canvas.findByRole("button", { name: /^In production/ }))
+    await userEvent.click(
+      await within(canvasElement).findByRole("button", { name: /^In production/ }),
+    )
+    // The dialog opens outside the story's canvas, over the page.
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", {
+      name: /^In production/,
+    })
+    await userEvent.click(within(dialog).getByRole("button", { name: "Version history" }))
   },
 }
 
@@ -200,8 +229,8 @@ export const PromptVariables: Story = {
 }
 
 /**
- * An agent never saved: the band above its playground says that it is not in production, and
- * how to get there, where the other stories name the version in production.
+ * An agent never saved: its line in the sidebar says that it is not in production, and its
+ * dialog how to get there, where the other stories name the version in production.
  */
 export const NotInProduction: Story = {
   parameters: studio({ world: buildNeverSavedAgentWorld }),

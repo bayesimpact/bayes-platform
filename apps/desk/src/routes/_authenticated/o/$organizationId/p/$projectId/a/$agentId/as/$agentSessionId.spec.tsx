@@ -629,6 +629,69 @@ describe("a conversation", () => {
     expect(Object.values(world.memories).flat()).toEqual([])
   })
 
+  it("shows the memory again where the person left it open, leaving the focus on the page", async () => {
+    window.localStorage.setItem("desk.memoryPanelOpen", "true")
+    const world = serveDeskWorld()
+    renderApp(conversationUrlOf(world))
+
+    const panel = await screen.findByRole("complementary", { name: "What the agent remembers" })
+    expect(panel.contains(document.activeElement)).toBe(false)
+
+    await userEvent.click(within(panel).getByRole("button", { name: "Close the panel" }))
+    expect(window.localStorage.getItem("desk.memoryPanelOpen")).toBe("false")
+  })
+
+  it("keeps the memory open for the next conversations once the person opens it", async () => {
+    const world = serveDeskWorld()
+    renderApp(conversationUrlOf(world))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Memory (2)" }))
+    await screen.findByRole("complementary", { name: "What the agent remembers" })
+    expect(window.localStorage.getItem("desk.memoryPanelOpen")).toBe("true")
+  })
+
+  it("keeps a memory found open when the agent forgets everything", async () => {
+    window.localStorage.setItem("desk.memoryPanelOpen", "true")
+    const world = serveDeskWorld()
+    renderApp(conversationUrlOf(world))
+    const panel = await screen.findByRole("complementary", { name: "What the agent remembers" })
+
+    await userEvent.click(within(panel).getByRole("button", { name: "Forget everything" }))
+    const confirmation = await screen.findByRole("alertdialog")
+    await userEvent.click(within(confirmation).getByRole("button", { name: "Forget everything" }))
+
+    expect(await within(panel).findByText("The agent remembers nothing about you.")).toBeVisible()
+    expect(window.localStorage.getItem("desk.memoryPanelOpen")).toBe("true")
+  })
+
+  it("leaves a memory left open hidden beside an agent that remembers nothing", async () => {
+    window.localStorage.setItem("desk.memoryPanelOpen", "true")
+    const world = buildDeskWorld()
+    world.memories = {}
+    server.use(...worldHandlers(world))
+    renderApp(conversationUrlOf(world))
+
+    await screen.findByText(/Here is a short comparison/)
+    expect(
+      screen.queryByRole("complementary", { name: "What the agent remembers" }),
+    ).not.toBeInTheDocument()
+    // The forms opening say nothing of a memory the person did not see: it stays left open.
+    await userEvent.click(screen.getByRole("button", { name: "Form in progress" }))
+    expect(await screen.findByRole("complementary", { name: "What the agent noted" })).toBeVisible()
+    expect(window.localStorage.getItem("desk.memoryPanelOpen")).toBe("true")
+  })
+
+  it("closes a memory found open for good when the chat opens its forms", async () => {
+    window.localStorage.setItem("desk.memoryPanelOpen", "true")
+    const world = serveDeskWorld()
+    renderApp(conversationUrlOf(world))
+    await screen.findByRole("complementary", { name: "What the agent remembers" })
+
+    await userEvent.click(screen.getByRole("button", { name: "Form in progress" }))
+    expect(await screen.findByRole("complementary", { name: "What the agent noted" })).toBeVisible()
+    expect(window.localStorage.getItem("desk.memoryPanelOpen")).toBe("false")
+  })
+
   it("shows one panel at a time beside the conversation: the memory, the forms", async () => {
     const world = serveDeskWorld()
     renderApp(conversationUrlOf(world))

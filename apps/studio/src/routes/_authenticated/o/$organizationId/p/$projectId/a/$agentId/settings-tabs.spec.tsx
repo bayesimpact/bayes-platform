@@ -83,46 +83,7 @@ describe("the General tab", () => {
 
     const panel = await openSettingsTab("General")
 
-    expect(within(panel).getByRole("textbox", { name: "Name" })).toHaveValue("Helpful Assistant")
-  })
-
-  it("renames the agent at once, when the person leaves the field", async () => {
-    const world = renderSettingsWorld()
-    const panel = await openSettingsTab("General")
-
-    const name = within(panel).getByRole("textbox", { name: "Name" })
-    await userEvent.clear(name)
-    await userEvent.type(name, "Pricing Guide")
-    await userEvent.tab()
-
-    await waitFor(() => expect(world.agentRenames).toEqual(["Pricing Guide"]))
-    expect(world.settingsUpdates).toEqual([])
-    // The sidebar names it at once, at its top and in the group about the agent at its foot.
-    expect(
-      await screen.findByRole("button", { name: "Switch agent, current agent: Pricing Guide" }),
-    ).toBeInTheDocument()
-    await waitFor(() => expect(screen.queryByText("Helpful Assistant")).not.toBeInTheDocument())
-    expect(screen.getAllByText("Pricing Guide").length).toBeGreaterThan(0)
-
-    // Back to the old name, which the field compares with the new one: it renames again.
-    await userEvent.clear(name)
-    await userEvent.type(name, "Helpful Assistant")
-    await userEvent.tab()
-
-    await waitFor(() => expect(world.agentRenames).toEqual(["Pricing Guide", "Helpful Assistant"]))
-  })
-
-  it("refuses a name too short, and renames nothing", async () => {
-    const world = renderSettingsWorld()
-    const panel = await openSettingsTab("General")
-
-    const name = within(panel).getByRole("textbox", { name: "Name" })
-    await userEvent.clear(name)
-    await userEvent.type(name, "Hi")
-    await userEvent.tab()
-
-    expect(within(panel).getByText("Name must be at least 3 characters")).toBeInTheDocument()
-    expect(world.agentRenames).toEqual([])
+    expect(await within(panel).findByRole("textbox", { name: "Instructions" })).toBeInTheDocument()
   })
 })
 

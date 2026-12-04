@@ -16,12 +16,13 @@ const {
   EmbedApiMode,
   OldEditorLink,
   Categories,
+  Rename,
   ...stories
 } = composeStories(settingsStories)
 
 /** Each story, the tab it opens and something that tab shows: every story is listed. */
 const TABS = {
-  General: { tab: "General", shows: () => screen.findByRole("textbox", { name: "Name" }) },
+  General: { tab: "General", shows: () => screen.findByRole("textbox", { name: "Instructions" }) },
   Model: {
     tab: "Model",
     shows: () => screen.findByRole("button", { name: "Embedding model: embedding-small" }),
@@ -136,5 +137,15 @@ describe("the stories of an agent's settings", () => {
 
     const sheet = await screen.findByRole("dialog", { name: "Conversation categories" })
     expect(await within(sheet).findByRole("checkbox", { name: "Support" })).toBeInTheDocument()
+  })
+
+  it("Rename opens the sheet of the agent's name", async () => {
+    await Rename.load()
+    const { container } = render(<Rename />)
+    await screen.findByRole("button", { name: "Settings" })
+    await act(() => Rename.play?.({ canvasElement: container }))
+
+    const sheet = await screen.findByRole("dialog", { name: /^Rename / })
+    expect(within(sheet).getByRole("textbox", { name: "Name" })).toBeInTheDocument()
   })
 })

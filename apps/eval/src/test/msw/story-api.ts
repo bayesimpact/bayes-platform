@@ -48,6 +48,25 @@ function mockFetch(): void {
   Object.defineProperty(window, "fetch", { value: storyFetch, configurable: true, writable: true })
 }
 
+/** What this device keeps of the frame of Evaluation, which a previous story may have changed. */
+const FRAME_KEYS = [
+  "eval.sidebarOpen",
+  "eval.sidePanelWidth",
+  "eval.sidePanelWidth.fullScreen",
+  "eval.runPanelOpen",
+  "eval.reviewPanelOpen",
+  "eval.extractionRunPanelOpen",
+] as const
+
+/** Forgets the frame a previous story left, as on a device that opens Evaluation for the first time. */
+function forgetFrame(): void {
+  try {
+    for (const key of FRAME_KEYS) window.localStorage.removeItem(key)
+  } catch {
+    // Storage can be blocked: there is nothing to forget then.
+  }
+}
+
 /**
  * Serves a story's world from the mocked API, with the same ids on every load and no agent
  * remembered from another story, and returns the page the story opens.
@@ -56,6 +75,8 @@ export function serveStoryWorld(parameters: EvalStoryParameters = {}): string {
   mockFetch()
   // The agent a previous story left open would decide which one this story opens.
   forgetRecentAgents()
+  // A sidebar or a panel a previous story hid, opened or widened would stay so here.
+  forgetFrame()
   // A new release a previous story announced would show its banner here too.
   appUpdate.reset()
   installStableIds()
