@@ -24,6 +24,20 @@ const TAB_ICONS = {
   subAgents: WorkflowIcon,
 } satisfies Record<SettingsTab, LucideIcon>
 
+/**
+ * Where the background of the named tab sits, by the tab's place in the line: each tab is 2rem
+ * wide while it shows its picture alone, one step per section of `TAB_ICONS`.
+ */
+const BACKGROUND_OFFSETS = [
+  "translate-x-0",
+  "translate-x-8",
+  "translate-x-16",
+  "translate-x-24",
+  "translate-x-32",
+  "translate-x-40",
+  "translate-x-48",
+] as const
+
 export type SettingsTabsNavProps = {
   /** The tabs of the agent, each with its name. */
   tabs: { value: SettingsTab; label: string }[]
@@ -36,10 +50,11 @@ export type SettingsTabsNavProps = {
  * sight at any width the person gives the panel. The rules are strict, so nothing moves under
  * the pointer and the line never breaks:
  * - a tab is its picture, and the pictures keep their place;
- * - one name shows, in its own place after the pictures: the name of the tab the pointer rests
- *   on or the keyboard reaches, else of the tab on screen, which says both where the person is
- *   and where else they can go. A new name slides in, unless the person asks for less motion,
- *   and a name not on screen is dimmed;
+ * - one tab is named, with its background and its name, in its own place after the pictures:
+ *   the tab the pointer rests on or the keyboard reaches, else the tab on screen, which says
+ *   both where the person is and where else they can go. The background slides from tab to tab
+ *   and a new name slides in, unless the person asks for less motion, and the name of a tab not
+ *   on screen is dimmed;
  * - a name never wraps: it shortens, at the panel's narrowest;
  * - every tab shows its name beside its picture only in a panel wide enough for eight names in
  *   every language (64rem), where the line spans the panel and each tab takes the room of its
@@ -51,14 +66,24 @@ export function SettingsTabsNav({ tabs, shownTab }: SettingsTabsNavProps) {
   // The tab the pointer rests on or the keyboard reaches, whose name shows in place of the name
   // of the tab on screen.
   const [pointedTab, setPointedTab] = useState<SettingsTab | null>(null)
-  const namedTab = tabs.find((tab) => tab.value === (pointedTab ?? shownTab))
+  const namedIndex = tabs.findIndex((tab) => tab.value === (pointedTab ?? shownTab))
+  const namedTab = tabs[namedIndex]
   return (
     <div className="@container">
       <div className="flex items-center gap-2">
         <TabsList
-          className="max-w-full flex-none @5xl:w-full @5xl:flex-auto"
+          className="relative max-w-full flex-none @5xl:w-full @5xl:flex-auto"
           onPointerLeave={() => setPointedTab(null)}
         >
+          {/* The background of the named tab, drawn under the tabs, which takes the place of the
+              tab on screen's own until the panel shows every name. */}
+          <span
+            aria-hidden
+            className={cn(
+              "absolute top-1/2 left-0.75 h-6.25 w-8 -translate-y-1/2 rounded-md bg-background shadow-sm transition-transform duration-200 ease-out motion-reduce:transition-none dark:border dark:border-input dark:bg-input/30 @5xl:hidden",
+              BACKGROUND_OFFSETS[namedIndex],
+            )}
+          />
           {tabs.map((tab) => {
             const Icon = TAB_ICONS[tab.value]
             return (
@@ -68,7 +93,7 @@ export function SettingsTabsNav({ tabs, shownTab }: SettingsTabsNavProps) {
                 onPointerEnter={() => setPointedTab(tab.value)}
                 onFocus={() => setPointedTab(tab.value)}
                 onBlur={() => setPointedTab(null)}
-                className="flex-none px-1.5 @5xl:min-w-0 @5xl:flex-auto @5xl:px-2"
+                className="w-8 flex-none px-0 @max-5xl:data-active:bg-transparent @max-5xl:data-active:shadow-none dark:@max-5xl:data-active:border-transparent dark:@max-5xl:data-active:bg-transparent @5xl:w-auto @5xl:min-w-0 @5xl:flex-auto @5xl:px-2"
               >
                 <Icon aria-hidden />
                 <span className="sr-only @5xl:not-sr-only @5xl:truncate">{tab.label}</span>
