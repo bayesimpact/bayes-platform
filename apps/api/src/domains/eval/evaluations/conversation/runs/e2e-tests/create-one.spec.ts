@@ -15,10 +15,12 @@ import {
 } from "@/common/test/test-database"
 import { agentSettingsFactory } from "@/domains/agents/settings/agent.settings.factory"
 import { evaluationConversationDatasetFactory } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-dataset.factory"
+import { evaluationJudgeInstructionFactory } from "@/domains/evaluations/conversation/judge-instructions/evaluation-judge-instruction.factory"
 import {
   createOrganizationWithAgent,
   OWNER_EVALUATOR_PROJECT_MEMBERSHIP,
 } from "@/domains/organizations/organization.factory"
+import { projectFactory } from "@/domains/projects/project.factory"
 import { setupUserGuardForTesting } from "../../../../../../../test/e2e.helpers"
 import { ensureRbacCatalog } from "../../../../../../../test/rbac-test.helpers"
 import { expectResponse } from "../../../../../../../test/request"
@@ -62,7 +64,7 @@ describe("Evaluation conversation runs - createOne", () => {
   })
 
   const createContext = async (agentType: "conversation" | "extraction" = "conversation") => {
-    const { organization, project, agent, agentSettings } = await createOrganizationWithAgent(
+    const { organization, project, agent, agentSettings, user } = await createOrganizationWithAgent(
       repositories,
       {
         user: { authSubject },
@@ -84,8 +86,17 @@ describe("Evaluation conversation runs - createOne", () => {
       judgeInstructions: null,
       judgeInstructionId: null,
     }
-    return { organization, project, agent, agentSettings, dataset, validPayload }
+    return { organization, project, agent, agentSettings, dataset, validPayload, user }
   }
+
+  /** Instructions for the judge that another evaluator of the project saved. */
+  const saveInstruction = async (
+    { organization, project }: Awaited<ReturnType<typeof createContext>>,
+    content = "Only grade the facts.",
+  ) =>
+    repositories.evaluationJudgeInstructionRepository.save(
+      evaluationJudgeInstructionFactory.transient({ organization, project }).build({ content }),
+    )
 
   const subject = (payload: ConversationRunInputDto) =>
     request({
@@ -299,5 +310,102 @@ describe("Evaluation conversation runs - createOne", () => {
 
     expectResponse(response, 400)
     await expectNoRun()
+  })
+
+  describe("its saved judge instructions", () => {
+    it("points the run at the saved instructions it started from, unchanged", async () => {
+      const context = await createContext()
+      const saved = await saveInstruction(context)
+
+      const response = await subject({
+        ...context.validPayload,
+        judgeInstructions: "Only grade the facts.",
+        judgeInstructionId: saved.id,
+      })
+
+      expectSchemaResponse(EvalConversationRunsRoutes.createOne, response, 201)
+      expect(response.body.data.judgeInstructionId).toBe(saved.id)
+      expect(await repositories.evaluationJudgeInstructionRepository.count()).toBe(1)
+      const run = await repositories.evaluationConversationRunRepository.findOneByOrFail({
+        id: response.body.data.id,
+      })
+      expect(run.judgeInstructionId).toBe(saved.id)
+    })
+
+    it("saves changed instructions anew, by the caller, and keeps the ones it started from", async () => {
+      const context = await createContext()
+      const saved = await saveInstruction(context)
+
+      const response = await subject({
+        ...context.validPayload,
+        judgeInstructions: "Only grade the facts. Accept a rounded price.",
+        judgeInstructionId: saved.id,
+      })
+
+      expectSchemaResponse(EvalConversationRunsRoutes.createOne, response, 201)
+      const created = await repositories.evaluationJudgeInstructionRepository.findOneByOrFail({
+        content: "Only grade the facts. Accept a rounded price.",
+      })
+      expect(response.body.data.judgeInstructionId).toBe(created.id)
+      expect(created).toMatchObject({ organizationId, projectId, createdByUserId: context.user.id })
+      expect(
+        await repositories.evaluationJudgeInstructionRepository.findOneByOrFail({ id: saved.id }),
+      ).toMatchObject({ content: "Only grade the facts." })
+    })
+
+    it("points the run at nothing when it gives its judge no instructions", async () => {
+      const context = await createContext()
+      const saved = await saveInstruction(context)
+
+      const response = await subject({
+        ...context.validPayload,
+        judgeInstructions: "   ",
+        judgeInstructionId: saved.id,
+      })
+
+      expectSchemaResponse(EvalConversationRunsRoutes.createOne, response, 201)
+      expect(response.body.data.judgeInstructionId).toBeNull()
+      expect(await repositories.evaluationJudgeInstructionRepository.count()).toBe(1)
+    })
+
+    it("saves nothing for new instructions: they are saved once the run is over", async () => {
+      const { validPayload } = await createContext()
+
+      const response = await subject({ ...validPayload, judgeInstructions: "Be strict." })
+
+      expectSchemaResponse(EvalConversationRunsRoutes.createOne, response, 201)
+      expect(response.body.data.judgeInstructionId).toBeNull()
+      expect(await repositories.evaluationJudgeInstructionRepository.count()).toBe(0)
+    })
+
+    it("answers 404 for saved instructions that do not exist, and creates no run", async () => {
+      const { validPayload } = await createContext()
+
+      const response = await subject({
+        ...validPayload,
+        judgeInstructions: "Be strict.",
+        judgeInstructionId: randomUUID(),
+      })
+
+      expectResponse(response, 404)
+      await expectNoRun()
+    })
+
+    it("answers 404 for saved instructions of another project, and creates no run", async () => {
+      const context = await createContext()
+      const otherProject = await repositories.projectRepository.save(
+        projectFactory.transient({ organization: context.organization }).build(),
+      )
+      const saved = await saveInstruction({ ...context, project: otherProject })
+
+      const response = await subject({
+        ...context.validPayload,
+        judgeInstructions: "Only grade the facts.",
+        judgeInstructionId: saved.id,
+      })
+
+      expectResponse(response, 404)
+      await expectNoRun()
+    })
   })
 })
