@@ -254,9 +254,12 @@ checks in the `studio-tests` job.
   `a/$agentId/edit`, redirects to the agent's page with the settings open on the tab its
   `?tab=` asked for (`tabOfOldEditorLink` maps the two names that changed).
 - The sections of the settings never wrap and never hide (`SettingsTabsNav`): one line of
-  tabs, each with its picture. In a narrow panel the tab on screen alone shows its name; in
-  a wide one (64rem, where eight names fit in every language) every tab does, and a name
-  never wraps, by a container query on the panel's width, which the person
+  tabs, each with its picture. In a narrow panel the pictures keep their place, so nothing
+  moves under the pointer: one name shows after them, of the tab the pointer rests on or the
+  keyboard reaches, else of the tab on screen, whose white background slides to that tab and
+  back. In a wide one (64rem, where eight names fit in every language) every tab shows its
+  name beside its picture, and a name never wraps, by a container query on the panel's width,
+  which the person
   sets (the edge, or the width menu of the shared `SidePanel`: 33%, 50% or 100%). A menu of
   one choice closes once the person chose (`ChoiceMenu`, the menu of the versions).
 - The interface says workspace where the code says project: no text, label, placeholder or
