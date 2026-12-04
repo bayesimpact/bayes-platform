@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react"
 import { composeStories, composeStory, setProjectAnnotations } from "@storybook/react-vite"
 import { useQueryClient } from "@tanstack/react-query"
-import { act, render, screen, waitFor, within } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { userEvent } from "storybook/test"
 import { describe, expect, it } from "vitest"
 import previewAnnotations from "../../.storybook/preview"
@@ -46,11 +46,22 @@ const {
   ChangedJudgeInstructions,
   RunJudgeInstructionsToSave,
   RunJudgeInstructionsSaved,
+  NoSavedJudgeInstructions,
+  SearchJudgeInstructionsNoMatch,
+  RunJudgeNoInstructions,
+  RunJudgeInstructionsSaveFails,
   ...conversationEvaluationPages
 } = composeStories(conversationEvaluationStories)
 // The reviewer and the tester both have a story named after their campaign.
 const { ClosedCampaign: ReviewerClosedCampaign, ...reviewerPages } = composeStories(reviewerStories)
 const { Campaign: TesterCampaign, ...testerPages } = composeStories(testerStories)
+/** Opens the Judge tab of the run page on screen, whose side panel a narrow window starts closed. */
+async function openRunJudgeTab() {
+  const toggle = await screen.findByRole("button", { name: "Agent and judge" })
+  if (toggle.getAttribute("aria-pressed") !== "true") await userEvent.click(toggle)
+  await userEvent.click(await screen.findByRole("tab", { name: "Judge" }))
+  return screen.getByRole("tabpanel", { name: "Judge" })
+}
 /** The stories of a page, from every folder of Storybook. */
 const pageStories = {
   ...generalPages,
@@ -544,6 +555,12 @@ describe("the stories of the app", () => {
     expect(screen.getByRole("complementary", { name: "Run an evaluation" })).toHaveTextContent(
       "Saved by Alex Example, 5 days ago",
     )
+
+    // The run points at the saved instructions: its Judge tab names who saved them.
+    await userEvent.click(screen.getByRole("button", { name: "Run" }))
+    const judge = await openRunJudgeTab()
+    expect(judge).toHaveTextContent("Saved by Alex Example, 5 days ago")
+    expect(within(judge).queryByRole("button", { name: "Save these instructions" })).toBeNull()
   })
 
   it("ChangedJudgeInstructions says the run saves new instructions, and undoes the changes", async () => {
@@ -557,11 +574,57 @@ describe("the stories of the app", () => {
       ),
     ).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Undo the changes" }))
-    expect(
-      screen.getByRole("textbox", { name: "Text of the instructions for the judge" }),
-    ).toHaveValue(
+    const text = screen.getByRole("textbox", { name: "Text of the instructions for the judge" })
+    expect(text).toHaveValue(
       "Only grade the facts: ignore the tone, the length and the formatting of the answer.",
     )
+
+    // An empty text gives the judge nothing, and saves nothing.
+    fireEvent.change(text, { target: { value: " " } })
+    expect(screen.getByText("The run gives the judge no instructions.")).toBeInTheDocument()
+  })
+
+  it("ChangedJudgeInstructions starts a run that saves the new text, by the person", async () => {
+    await ChangedJudgeInstructions.load()
+    const { container } = render(<ChangedJudgeInstructions />)
+    await act(() => ChangedJudgeInstructions.play?.({ canvasElement: container }))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Run" }))
+    const judge = await openRunJudgeTab()
+    expect(judge).toHaveTextContent("Accept a rounded price.")
+    expect(judge).toHaveTextContent(/Saved by Alex Example, /)
+    expect(judge).not.toHaveTextContent("5 days ago")
+  })
+
+  it("NoSavedJudgeInstructions offers new instructions only", async () => {
+    await NoSavedJudgeInstructions.load()
+    const { container } = render(<NoSavedJudgeInstructions />)
+    await act(() => NoSavedJudgeInstructions.play?.({ canvasElement: container }))
+
+    const list = await screen.findByRole("listbox")
+    expect(
+      within(list)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["New instructions"])
+    expect(within(list).queryByText("Saved instructions")).toBeNull()
+  })
+
+  it("SearchJudgeInstructionsNoMatch searches the texts and the authors, never the ids", async () => {
+    await SearchJudgeInstructionsNoMatch.load()
+    const { container } = render(<SearchJudgeInstructionsNoMatch />)
+    await act(() => SearchJudgeInstructionsNoMatch.play?.({ canvasElement: container }))
+
+    expect(await screen.findByText("No saved instructions hold this text.")).toBeInTheDocument()
+    const search = screen.getByPlaceholderText("Search the saved instructions")
+    // Every id holds a digit: a search on the ids would find every saved instruction.
+    fireEvent.change(search, { target: { value: "7" } })
+    expect(await screen.findByText("No saved instructions hold this text.")).toBeInTheDocument()
+    fireEvent.change(search, { target: { value: "sam" } })
+    const options = within(await screen.findByRole("listbox")).getAllByRole("option")
+    expect(options.map((option) => option.textContent)).toEqual([
+      expect.stringMatching(/^Penalize an answer.*Saved by Sam Rivera, 2 days ago$/s),
+    ])
   })
 
   it("RunJudgeInstructionsToSave saves the run's instructions, then names who saved them", async () => {
@@ -575,6 +638,27 @@ describe("the stories of the app", () => {
     expect(
       screen.queryByRole("button", { name: "Save these instructions" }),
     ).not.toBeInTheDocument()
+  })
+
+  it("RunJudgeNoInstructions says the judge got none, with nothing to save", async () => {
+    await RunJudgeNoInstructions.load()
+    const { container } = render(<RunJudgeNoInstructions />)
+    await act(() => RunJudgeNoInstructions.play?.({ canvasElement: container }))
+
+    const judge = await screen.findByRole("tabpanel", { name: "Judge" })
+    expect(judge).toHaveTextContent("None")
+    expect(within(judge).queryByRole("button", { name: "Save these instructions" })).toBeNull()
+  })
+
+  it("RunJudgeInstructionsSaveFails asks to try again, and keeps the button", async () => {
+    await RunJudgeInstructionsSaveFails.load()
+    const { container } = render(<RunJudgeInstructionsSaveFails />)
+    await act(() => RunJudgeInstructionsSaveFails.play?.({ canvasElement: container }))
+
+    expect(
+      await screen.findByText("The instructions could not be saved. Try again."),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Save these instructions" })).toBeEnabled()
   })
 
   it("RunJudgeInstructionsSaved names who saved the run's instructions", async () => {

@@ -319,9 +319,11 @@ export function buildSavedJudgeInstructionWorld(): EvalWorld {
   const [project] = world.projects
   const completed = world.conversationRuns.find((entry) => entry.run.status === "completed")
   if (!project || !completed) throw new Error("The main world has no project or no run over")
+  const content = completed.run.judgeInstructions
+  if (content === null) throw new Error("The run over of the main world gave its judge nothing")
   const saved = buildJudgeInstruction(project.id, {
-    content: completed.run.judgeInstructions ?? "",
-    createdBy: { id: crypto.randomUUID(), name: "Sam Rivera" },
+    content,
+    createdBy: { name: "Sam Rivera" },
     createdAt: daysAgo(1),
   })
   completed.run.judgeInstructionId = saved.instruction.id
@@ -789,4 +791,11 @@ export function buildProjectAndCampaignAgentWorld(): EvalWorld {
     testerSessions: { ...world.testerSessions, [writingPilot.id]: [] },
     testerSurveys: { ...world.testerSurveys, [writingPilot.id]: null },
   }
+}
+
+/** The main world, whose project's evaluators saved no instructions for the judge yet. */
+export function buildNoSavedJudgeInstructionWorld(): EvalWorld {
+  const world = buildEvalWorld()
+  world.judgeInstructions = []
+  return world
 }

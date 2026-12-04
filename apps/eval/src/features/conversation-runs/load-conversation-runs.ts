@@ -35,7 +35,7 @@ export async function loadConversationRuns(queryClient: QueryClient, agent: Agen
  * Loads what the form of a new run picks its judge from: the project's models that can judge a
  * run, and the instructions saved for it.
  */
-export async function loadJudgeModels(queryClient: QueryClient, project: ProjectParamsDto) {
+export async function loadRunJudgeChoices(queryClient: QueryClient, project: ProjectParamsDto) {
   await orNotFound(() =>
     Promise.all([
       queryClient.query({ ...judgeModelsQueryOptions(project), staleTime: loaderStaleTime }),
@@ -46,8 +46,8 @@ export async function loadJudgeModels(queryClient: QueryClient, project: Project
 
 /**
  * Loads a run's page: the run, all its records, and the saved instructions for the judge, which
- * its panel names. A run of another dataset, or of another
- * agent, is not found: the page shows one agent's runs.
+ * its panel names. A run of another dataset, or of another agent, is not found: the page shows
+ * one agent's runs.
  */
 export async function loadConversationRun(
   queryClient: QueryClient,

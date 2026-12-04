@@ -100,7 +100,7 @@ describe("Evaluation judge instructions - createOne", () => {
     expectSchemaResponse(EvalJudgeInstructionsRoutes.createOne, response, 201)
     expect(response.body.data).toMatchObject({
       content: "Only grade the facts.",
-      createdBy: { id: user.id, name: "Alex Example" },
+      createdBy: { name: "Alex Example" },
     })
     const saved = await repositories.evaluationJudgeInstructionRepository.findOneByOrFail({
       id: response.body.data.id,

@@ -39,11 +39,16 @@ export function useStartConversationRun(project: ProjectParamsDto) {
         conversationRunQueryOptions({ ...project, evaluationConversationRunId: run.id }).queryKey,
         run,
       ),
-    // Changed saved instructions are saved as new ones when the run is created.
-    onSettled: () =>
+    // Changed saved instructions are saved as new ones when the run is created: only a run that
+    // started from saved instructions may add some.
+    onSettled: (_run, _error, values) =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: conversationRunKeys.ofProject(project) }),
-        queryClient.invalidateQueries({ queryKey: conversationRunKeys.judgeInstructions(project) }),
+        values.judgeInstructionId === null
+          ? undefined
+          : queryClient.invalidateQueries({
+              queryKey: conversationRunKeys.judgeInstructions(project),
+            }),
       ]),
   })
 }

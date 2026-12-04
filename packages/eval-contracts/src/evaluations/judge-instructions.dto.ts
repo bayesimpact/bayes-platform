@@ -5,7 +5,7 @@ export const judgeInstructionOutputSchema = z.object({
   id: z.uuid(),
   content: z.string(),
   /** Who saved them: none once that person left the platform. */
-  createdBy: z.object({ id: z.uuid(), name: z.string() }).nullable(),
+  createdBy: z.object({ name: z.string() }).nullable(),
   createdAt: z.number(),
 })
 

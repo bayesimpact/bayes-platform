@@ -12,7 +12,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@bayes-platform/app-ui/
 import type { JudgeInstructionOutputDto } from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { ChevronsUpDownIcon, PlusIcon } from "lucide-react"
-import { useState } from "react"
+import { useId, useState } from "react"
+import { matchScoreOf } from "@/lib/command-search"
 import { JudgeInstructionAuthor } from "./JudgeInstructionAuthor"
 
 /** The value of the item that starts new instructions, which no saved id can take. */
@@ -20,6 +21,8 @@ const NEW_INSTRUCTIONS_VALUE = "new"
 
 export type JudgeInstructionPickerProps = {
   id: string
+  /** The id of the field's label, which names the button with the choice it shows. */
+  labelId: string
   /** The saved instructions of the project, newest first. */
   instructions: JudgeInstructionOutputDto[]
   /** The saved instructions picked, none for new ones. */
@@ -33,11 +36,13 @@ export type JudgeInstructionPickerProps = {
  */
 export function JudgeInstructionPicker({
   id,
+  labelId,
   instructions,
   selected,
   onSelect,
 }: JudgeInstructionPickerProps) {
   const { t } = useLingui()
+  const choiceId = useId()
   const [isOpen, setIsOpen] = useState(false)
   const handleSelect = (instruction: JudgeInstructionOutputDto | null) => {
     onSelect(instruction)
@@ -47,16 +52,23 @@ export function JudgeInstructionPicker({
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger
         render={
-          <Button id={id} type="button" variant="outline" className="w-full justify-between" />
+          <Button
+            id={id}
+            type="button"
+            variant="outline"
+            className="w-full justify-between"
+            aria-labelledby={`${labelId} ${choiceId}`}
+          />
         }
       >
-        <span className="min-w-0 truncate">
+        <span id={choiceId} className="min-w-0 truncate">
           {selected ? selected.content : <Trans>New instructions</Trans>}
         </span>
         <ChevronsUpDownIcon data-icon="inline-end" aria-hidden />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-(--anchor-width) min-w-72 p-0">
-        <Command>
+        {/* The search reads the texts and the authors only: the ids would match its letters. */}
+        <Command filter={(_value, search, keywords = []) => matchScoreOf(keywords, search)}>
           <CommandInput placeholder={t`Search the saved instructions`} />
           <CommandList>
             <CommandEmpty>

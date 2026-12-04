@@ -3,7 +3,7 @@ import { EvaluationPageSkeleton } from "@/components/shared/EvaluationPageSkelet
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { requireEvaluationAgent } from "@/features/agents"
 import { ConversationDatasetPage, loadConversationDataset } from "@/features/conversation-datasets"
-import { loadConversationRuns, loadJudgeModels } from "@/features/conversation-runs"
+import { loadConversationRuns, loadRunJudgeChoices } from "@/features/conversation-runs"
 import { ExtractionDatasetPage, loadExtractionDataset } from "@/features/extraction-datasets"
 import { loadExtractionRuns } from "@/features/extraction-runs"
 import { datasetSearchSchema, recordsSearchOfDataset } from "@/lib/dataset-search"
@@ -28,8 +28,9 @@ export const Route = createFileRoute(
       ? Promise.all([
           loadConversationDataset(context.queryClient, params),
           loadConversationRuns(context.queryClient, params),
-          // The form that starts a run picks its judge among the project's models.
-          loadJudgeModels(context.queryClient, params),
+          // The form that starts a run picks its judge among the project's models, and its
+          // instructions among the saved ones.
+          loadRunJudgeChoices(context.queryClient, params),
         ])
       : Promise.all([
           loadExtractionDataset(context.queryClient, params, deps.recordsSearch),

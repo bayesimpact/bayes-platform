@@ -30,7 +30,7 @@ export function conversationRunHandlers(world: EvalWorld, me: MeOutputDto) {
   const saveInstruction = (projectId: string, content: string) => {
     const saved = buildJudgeInstruction(projectId, {
       content,
-      createdBy: { id: me.user.id, name: me.user.name },
+      createdBy: { name: me.user.name },
       createdAt: Date.now(),
     })
     world.judgeInstructions.unshift(saved)
@@ -88,6 +88,12 @@ export function conversationRunHandlers(world: EvalWorld, me: MeOutputDto) {
         (entry) => entry.dataset.id === payload.datasetId,
       )
       if (!dataset) return apiError(404)
+      // As the API: saved instructions of no run of this project are not found, and no run starts.
+      const pickedId = payload.judgeInstructionId
+      const isPickedFound = world.judgeInstructions.some(
+        (entry) => entry.projectId === params.projectId && entry.instruction.id === pickedId,
+      )
+      if (pickedId !== null && !isPickedFound) return apiError(404)
       const created = buildConversationRun(
         params.projectId,
         {

@@ -1,5 +1,4 @@
-import { Button } from "@bayes-platform/app-ui/components/button"
-import { Field, FieldDescription, FieldLabel } from "@bayes-platform/app-ui/components/field"
+import { Field, FieldLabel } from "@bayes-platform/app-ui/components/field"
 import { Textarea } from "@bayes-platform/app-ui/components/textarea"
 import {
   CONVERSATION_RUN_JUDGE_INSTRUCTIONS_MAX_LENGTH,
@@ -7,8 +6,8 @@ import {
 } from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useId } from "react"
-import { JudgeInstructionAuthor } from "./JudgeInstructionAuthor"
 import { JudgeInstructionPicker } from "./JudgeInstructionPicker"
+import { JudgeInstructionsNote } from "./JudgeInstructionsNote"
 
 export type JudgeInstructionsFieldProps = {
   /** The saved instructions of the project, newest first. */
@@ -40,17 +39,19 @@ export function JudgeInstructionsField({
 }: JudgeInstructionsFieldProps) {
   const { t } = useLingui()
   const pickerId = useId()
+  const labelId = useId()
   const textId = useId()
   const selected = instructions.find((instruction) => instruction.id === selectedId) ?? null
-  const isChanged = selected !== null && value.trim() !== selected.content
+  const text = value.trim()
   return (
     <div className="flex flex-col gap-3">
       <Field>
-        <FieldLabel htmlFor={pickerId}>
+        <FieldLabel id={labelId} htmlFor={pickerId}>
           <Trans>Instructions for the judge (optional)</Trans>
         </FieldLabel>
         <JudgeInstructionPicker
           id={pickerId}
+          labelId={labelId}
           instructions={instructions}
           selected={selected}
           onSelect={onSelect}
@@ -69,33 +70,7 @@ export function JudgeInstructionsField({
           placeholder={t`e.g. Penalize answers that are not in the expected language`}
           aria-invalid={isInvalid}
         />
-        {selected === null ? (
-          <FieldDescription>
-            <Trans>
-              What the judge is told, on top of the expected output. Once the run is over, you can
-              save them for the next runs.
-            </Trans>
-          </FieldDescription>
-        ) : isChanged ? (
-          <FieldDescription className="flex flex-wrap items-center gap-x-2">
-            <Trans>You changed saved instructions: the run saves them as new instructions.</Trans>
-            <Button
-              type="button"
-              variant="link"
-              size="sm"
-              className="h-auto p-0"
-              onClick={() => onChange(selected.content)}
-            >
-              <Trans comment="Puts back the text of saved instructions the person changed">
-                Undo the changes
-              </Trans>
-            </Button>
-          </FieldDescription>
-        ) : (
-          <FieldDescription>
-            <JudgeInstructionAuthor instruction={selected} />
-          </FieldDescription>
-        )}
+        <JudgeInstructionsNote selected={selected} text={text} onUndo={onChange} />
       </Field>
     </div>
   )

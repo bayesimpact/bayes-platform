@@ -40,8 +40,12 @@ export function RunJudgeInstructions({ run, agentParams }: RunJudgeInstructionsP
       <p className="self-stretch rounded-md border bg-muted/40 p-2 whitespace-pre-wrap wrap-anywhere">
         {content}
       </p>
-      {saved ? (
-        <JudgeInstructionAuthor instruction={saved} className="text-xs text-muted-foreground" />
+      {run.judgeInstructionId !== null ? (
+        // Saved instructions the list does not hold yet were saved elsewhere meanwhile: the list
+        // shows them, and their author, once it is read again.
+        saved ? (
+          <JudgeInstructionAuthor instruction={saved} className="text-xs text-muted-foreground" />
+        ) : null
       ) : (
         <Button
           type="button"

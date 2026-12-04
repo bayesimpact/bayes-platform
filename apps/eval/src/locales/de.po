@@ -2864,6 +2864,10 @@ msgstr "Der Durchlauf konnte nicht gelöscht werden. Versuchen Sie es erneut."
 msgid "The run could not start again. Try again."
 msgstr "Der Durchlauf konnte nicht neu gestartet werden. Versuchen Sie es erneut."
 
+#: src/features/conversation-runs/components/JudgeInstructionsNote.tsx
+msgid "The run gives the judge no instructions."
+msgstr "Der Durchlauf gibt dem Bewertungsmodell keine Anweisungen."
+
 #: src/components/shared/RunPageHeader.tsx
 msgid "The run started again."
 msgstr "Der Durchlauf wurde neu gestartet."
@@ -3114,7 +3118,7 @@ msgid "Type of question {position}"
 msgstr "Typ der Frage {position}"
 
 #. Puts back the text of saved instructions the person changed
-#: src/features/conversation-runs/components/JudgeInstructionsField.tsx
+#: src/features/conversation-runs/components/JudgeInstructionsNote.tsx
 msgid "Undo the changes"
 msgstr "Änderungen rückgängig machen"
 
@@ -3273,9 +3277,9 @@ msgstr "Was der Agent gelesen hat, und jedes zurückgegebene Feld neben dem erwa
 msgid "What the agent reads"
 msgstr "Was der Agent liest"
 
-#: src/features/conversation-runs/components/JudgeInstructionsField.tsx
-msgid "What the judge is told, on top of the expected output. Once the run is over, you can save them for the next runs."
-msgstr "Was das Bewertungsmodell zusätzlich zur erwarteten Antwort erhält. Nach dem Durchlauf können Sie sie für die nächsten Durchläufe speichern."
+#: src/features/conversation-runs/components/JudgeInstructionsNote.tsx
+msgid "What the judge is told, on top of the expected output. Once the run starts, you can save these instructions for the next runs."
+msgstr "Was das Bewertungsmodell zusätzlich zur erwarteten Antwort erhält. Sobald der Durchlauf gestartet ist, können Sie diese Anweisungen für die nächsten Durchläufe speichern."
 
 #: src/features/campaign-review/components/TesterFeedbackPanel.tsx
 msgid "What the tester reported about what happened in this session."
@@ -3348,7 +3352,7 @@ msgstr "Ja, Nein, Nicht sicher"
 msgid "You are the only reviewer of this session so far."
 msgstr "Sie sind bisher der einzige Reviewer dieser Sitzung."
 
-#: src/features/conversation-runs/components/JudgeInstructionsField.tsx
+#: src/features/conversation-runs/components/JudgeInstructionsNote.tsx
 msgid "You changed saved instructions: the run saves them as new instructions."
 msgstr "Sie haben gespeicherte Anweisungen geändert: Der Durchlauf speichert sie als neue Anweisungen."
 

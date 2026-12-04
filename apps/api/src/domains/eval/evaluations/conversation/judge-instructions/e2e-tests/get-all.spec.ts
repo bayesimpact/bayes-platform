@@ -100,12 +100,12 @@ describe("Evaluation judge instructions - getAll", () => {
       {
         id: newest.id,
         content: "Newest",
-        createdBy: { id: named.id, name: "Sam Rivera" },
+        createdBy: { name: "Sam Rivera" },
         createdAt: newest.createdAt.getTime(),
       },
       expect.objectContaining({
         content: "Middle",
-        createdBy: { id: unnamed.id, name: "lee@example.org" },
+        createdBy: { name: "lee@example.org" },
       }),
       expect.objectContaining({ content: "Oldest, by someone gone", createdBy: null }),
     ])

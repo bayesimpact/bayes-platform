@@ -20,7 +20,7 @@ export function buildJudgeInstruction(
     instruction: judgeInstructionOutputSchema.parse({
       id: crypto.randomUUID(),
       content: "Accept an answer that names the right plan, whatever its wording.",
-      createdBy: { id: crypto.randomUUID(), name: "Alex Example" },
+      createdBy: { name: "Alex Example" },
       createdAt: daysAgo(1),
       ...overrides,
     }),
@@ -33,7 +33,7 @@ export function buildPricingJudgeInstructions(projectId: string): JudgeInstructi
     buildJudgeInstruction(projectId, {
       content:
         "Penalize an answer that is not in the language of the question.\nGive 0 to an answer that invents a price.",
-      createdBy: { id: crypto.randomUUID(), name: "Sam Rivera" },
+      createdBy: { name: "Sam Rivera" },
       createdAt: daysAgo(2),
     }),
     buildJudgeInstruction(projectId, {

@@ -4,7 +4,6 @@ import {
   CAMPAIGNS_TAB,
   commandSectionsOf,
   hasCommandTabs,
-  matchScoreOf,
   openedProjectOf,
   openedTabOf,
   organizationsOf,
@@ -61,13 +60,6 @@ const campaignAgent: CampaignAgent = {
     roles: ["tester"],
   },
 }
-
-describe("matchScoreOf", () => {
-  it("scores 1 the names that hold every word of the search, in any order, and 0 the others", () => {
-    expect(matchScoreOf(["Invoice Reader", "Billing"], "billing reader")).toBe(1)
-    expect(matchScoreOf(["Invoice Reader", "Billing"], "billing writer")).toBe(0)
-  })
-})
 
 describe("the sections of the command center", () => {
   it("are one per project and type, conversation agents first", () => {

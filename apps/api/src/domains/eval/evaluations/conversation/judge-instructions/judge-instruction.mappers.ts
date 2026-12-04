@@ -12,7 +12,7 @@ export function toJudgeInstructionDto(instruction: JudgeInstruction): JudgeInstr
   return {
     id: instruction.id,
     content: instruction.content,
-    createdBy: author ? { id: author.id, name: author.name ?? author.email } : null,
+    createdBy: author ? { name: author.name ?? author.email } : null,
     createdAt: instruction.createdAt.getTime(),
   }
 }

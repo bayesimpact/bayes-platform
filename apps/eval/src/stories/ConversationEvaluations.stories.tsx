@@ -1,4 +1,4 @@
-import { EvalAgentsRoutes } from "@bayes-platform/eval-contracts"
+import { EvalAgentsRoutes, EvalJudgeInstructionsRoutes } from "@bayes-platform/eval-contracts"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { fireEvent, userEvent, within } from "storybook/test"
 import {
@@ -9,10 +9,11 @@ import {
 } from "@/test/eval-urls"
 import {
   buildCancelledRunWorld,
+  buildNoSavedJudgeInstructionWorld,
   buildSavedJudgeInstructionWorld,
   buildSeveralProjectsWorld,
 } from "@/test/factories/eval-world.factory"
-import { mockRoute } from "@/test/msw/mock-route"
+import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { evaluation } from "@/test/msw/story-api"
 import { evalMeta } from "./eval-meta"
 
@@ -102,7 +103,8 @@ export const RunEvaluation: Story = {
 async function openSavedInstructions(canvasElement: HTMLElement) {
   const body = within(canvasElement.ownerDocument.body)
   await userEvent.click(
-    await body.findByRole("button", { name: "Instructions for the judge (optional)" }),
+    // The button reads its label, then the instructions it shows.
+    await body.findByRole("button", { name: /^Instructions for the judge \(optional\)/ }),
   )
   return body
 }
@@ -112,6 +114,28 @@ export const PickJudgeInstructions: Story = {
   parameters: RunEvaluation.parameters,
   play: async ({ canvasElement }) => {
     await openSavedInstructions(canvasElement)
+  },
+}
+
+/** A project whose evaluators saved no instructions yet: only new ones to write. */
+export const NoSavedJudgeInstructions: Story = {
+  parameters: evaluation({
+    world: buildNoSavedJudgeInstructionWorld,
+    url: (world) => `${conversationDatasetUrlOf(world, "Pricing questions")}?run=true`,
+  }),
+  play: async ({ canvasElement }) => {
+    await openSavedInstructions(canvasElement)
+  },
+}
+
+/** A search that no saved instructions hold. */
+export const SearchJudgeInstructionsNoMatch: Story = {
+  parameters: RunEvaluation.parameters,
+  play: async ({ canvasElement }) => {
+    const body = await openSavedInstructions(canvasElement)
+    fireEvent.change(await body.findByPlaceholderText("Search the saved instructions"), {
+      target: { value: "refund" },
+    })
   },
 }
 
@@ -169,6 +193,25 @@ export const RunJudgeInstructionsSaved: Story = {
     url: (world) => conversationRunUrlOf(world, "completed"),
   }),
   play: async ({ canvasElement }) => openJudgeTab(canvasElement),
+}
+
+/** The judge of a run that got no instructions: nothing to save. */
+export const RunJudgeNoInstructions: Story = {
+  parameters: evaluation({ url: (world) => conversationRunUrlOf(world, "failed") }),
+  play: async ({ canvasElement }) => openJudgeTab(canvasElement),
+}
+
+/** The instructions of a run that the API does not save: the person is asked to try again. */
+export const RunJudgeInstructionsSaveFails: Story = {
+  parameters: evaluation({
+    handlers: () => [mockRoute(EvalJudgeInstructionsRoutes.createOne, () => apiError(500))],
+    url: (world) => conversationRunUrlOf(world, "completed"),
+  }),
+  play: async ({ canvasElement }) => {
+    await openJudgeTab(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await body.findByRole("button", { name: "Save these instructions" }))
+  },
 }
 
 /** A run under way, which a person can cancel: some records wait for their answer. */

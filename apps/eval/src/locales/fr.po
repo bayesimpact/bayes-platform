@@ -2864,6 +2864,10 @@ msgstr "L'exécution n'a pas pu être supprimée. Réessayez."
 msgid "The run could not start again. Try again."
 msgstr "L'exécution n'a pas pu être relancée. Réessayez."
 
+#: src/features/conversation-runs/components/JudgeInstructionsNote.tsx
+msgid "The run gives the judge no instructions."
+msgstr "L'exécution ne donne aucune instruction au juge."
+
 #: src/components/shared/RunPageHeader.tsx
 msgid "The run started again."
 msgstr "L'exécution a été relancée."
@@ -3114,7 +3118,7 @@ msgid "Type of question {position}"
 msgstr "Type de la question {position}"
 
 #. Puts back the text of saved instructions the person changed
-#: src/features/conversation-runs/components/JudgeInstructionsField.tsx
+#: src/features/conversation-runs/components/JudgeInstructionsNote.tsx
 msgid "Undo the changes"
 msgstr "Annuler les modifications"
 
@@ -3273,9 +3277,9 @@ msgstr "Ce que l'agent a lu, et chaque champ renvoyé à côté de la valeur att
 msgid "What the agent reads"
 msgstr "Ce que l'agent lit"
 
-#: src/features/conversation-runs/components/JudgeInstructionsField.tsx
-msgid "What the judge is told, on top of the expected output. Once the run is over, you can save them for the next runs."
-msgstr "Ce que le juge reçoit, en plus de la réponse attendue. Une fois l'exécution terminée, vous pouvez les enregistrer pour les prochaines exécutions."
+#: src/features/conversation-runs/components/JudgeInstructionsNote.tsx
+msgid "What the judge is told, on top of the expected output. Once the run starts, you can save these instructions for the next runs."
+msgstr "Ce que le juge reçoit, en plus de la réponse attendue. Une fois l'exécution lancée, vous pouvez enregistrer ces instructions pour les prochaines exécutions."
 
 #: src/features/campaign-review/components/TesterFeedbackPanel.tsx
 msgid "What the tester reported about what happened in this session."
@@ -3348,7 +3352,7 @@ msgstr "Oui, Non, Pas sûr"
 msgid "You are the only reviewer of this session so far."
 msgstr "Vous êtes pour le moment le seul relecteur de cette session."
 
-#: src/features/conversation-runs/components/JudgeInstructionsField.tsx
+#: src/features/conversation-runs/components/JudgeInstructionsNote.tsx
 msgid "You changed saved instructions: the run saves them as new instructions."
 msgstr "Vous avez modifié des instructions enregistrées : l'exécution les enregistre comme de nouvelles instructions."
 
