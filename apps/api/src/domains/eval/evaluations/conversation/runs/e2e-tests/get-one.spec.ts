@@ -112,6 +112,7 @@ describe("Evaluation conversation runs - getOne", () => {
       status: "pending",
       judgeModel: run.judgeModel,
       judgeInstructions: run.judgeInstructions,
+      judgeInstructionId: null,
       summary: null,
       createdAt: run.createdAt.getTime(),
       updatedAt: run.updatedAt.getTime(),
