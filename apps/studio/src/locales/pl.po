@@ -2088,7 +2088,6 @@ msgstr "Otwórz sesję {sessionId}"
 msgid "Open the verification email your identity provider sent you, and check your spam folder. Click the link it contains, then try again."
 msgstr "Otwórz wiadomość weryfikacyjną od dostawcy tożsamości i sprawdź folder spam. Kliknij zawarty w niej link, a następnie spróbuj ponownie."
 
-#: src/components/shared/ProductionStatus.tsx
 #: src/features/agent-settings/components/ProductionVersionButton.tsx
 msgid "Open the version history to change the version in production"
 msgstr "Otwórz historię wersji, aby zmienić wersję produkcyjną"
@@ -3695,6 +3694,7 @@ msgstr "Wersja {version}"
 msgid "Version description"
 msgstr "Opis wersji"
 
+#: src/components/shared/ProductionStatus.tsx
 #: src/features/agent-versions/components/VersionHistorySheet.tsx
 #: src/features/conversation/components/PlaygroundVersionSelect.tsx
 msgid "Version history"

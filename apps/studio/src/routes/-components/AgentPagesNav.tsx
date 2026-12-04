@@ -32,7 +32,8 @@ export type AgentPagesNavProps = {
 
 /**
  * The group about an agent at the bottom of the sidebar, above the person's menu, where it
- * stays while the history scrolls: the version in production, which everyone sees, then the links to the pages about the agent, what the Studio of apps/web
+ * stays while the history scrolls: the version in production, which everyone sees and which
+ * opens a dialog about it, then the links to the pages about the agent, what the Studio of apps/web
  * reaches by the cards of the agent's page. Each link shows to who may open its page. Embed
  * and the categories open a sheet over the page rather than a page.
  */
@@ -55,10 +56,8 @@ export function AgentPagesNav({ agent }: AgentPagesNavProps) {
   return (
     // The foot of the sidebar has the padding a group brings in its body.
     <SidebarGroup className="p-0">
-      <div className="px-2 pt-2 pb-2">
-        <AgentProductionStatus agent={agent} />
-      </div>
       <SidebarMenu>
+        <AgentProductionStatus agent={agent} />
         {hasAnalytics ? (
           <SidebarMenuItem>
             <SidebarMenuButton
