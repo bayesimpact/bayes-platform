@@ -19,6 +19,7 @@ import { useIsPhone } from "@/hooks/use-is-phone"
 import { useSidebarPeek } from "@/hooks/use-sidebar-peek"
 import { HeaderActionsMenu } from "./HeaderActionsMenu"
 import { HeaderBackContext } from "./header-back-context"
+import { HeaderStartContext } from "./header-start-context"
 import { HeaderTitleEndContext } from "./header-title-end-context"
 import { NewReleaseBanner } from "./NewReleaseBanner"
 import { SidebarToggle } from "./SidebarToggle"
@@ -42,7 +43,8 @@ export type AppShellProps = {
  */
 export function AppShell({ header, sidebar, footer, title, children }: AppShellProps) {
   const { t } = useLingui()
-  // The slots of the page's back link and actions, known once the bar is mounted.
+  // The slots of the page's name, back link and actions, known once the bar is mounted.
+  const [startSlot, setStartSlot] = useState<HTMLElement | null>(null)
   const [backSlot, setBackSlot] = useState<HTMLElement | null>(null)
   const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null)
   const [titleEndSlot, setTitleEndSlot] = useState<HTMLElement | null>(null)
@@ -92,6 +94,12 @@ export function AppShell({ header, sidebar, footer, title, children }: AppShellP
               peekHandlers={sidebarPeek.peekHandlers}
               onToggle={sidebarPeek.stopPeeking}
             />
+            {/* What names the page itself, such as the tag of the playground. */}
+            <div
+              ref={setStartSlot}
+              data-slot="header-start"
+              className="flex shrink-0 items-center empty:hidden"
+            />
             {/* At phone width, a page's way back takes the place of the title. */}
             <div className="min-w-0 shrink truncate text-sm font-medium empty:hidden max-sm:group-has-[[data-slot=header-back]:not(:empty)]/bar:hidden">
               {title}
@@ -116,13 +124,15 @@ export function AppShell({ header, sidebar, footer, title, children }: AppShellP
           </header>
           <NewReleaseBanner />
           {/* The page scrolls inside this frame, so a conversation can keep its message box in view. */}
-          <HeaderBackContext value={backSlot}>
-            <HeaderTitleEndContext value={titleEndSlot}>
-              <HeaderActionsContext value={actionsSlot}>
-                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
-              </HeaderActionsContext>
-            </HeaderTitleEndContext>
-          </HeaderBackContext>
+          <HeaderStartContext value={startSlot}>
+            <HeaderBackContext value={backSlot}>
+              <HeaderTitleEndContext value={titleEndSlot}>
+                <HeaderActionsContext value={actionsSlot}>
+                  <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+                </HeaderActionsContext>
+              </HeaderTitleEndContext>
+            </HeaderBackContext>
+          </HeaderStartContext>
         </SidebarInset>
       </SidebarProvider>
     </SidePanelStorageKeyContext>

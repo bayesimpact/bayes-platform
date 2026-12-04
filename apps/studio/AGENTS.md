@@ -123,9 +123,9 @@ checks in the `studio-tests` job.
 - The mark of the playground (`features/conversation`), since its frame is the Desk's: a small
   tag that names the playground on the top edge of the message box (`PlaygroundTag`, in the
   box's decoration, beside `ComposerGlow`). An extraction agent's playground, which has no
-  message box, wears it in its top bar, before the version (`ExtractionPlayground`). It takes no
-  colour of the version the playground runs, draft or production: the select beside it names
-  that version. The tag rises in with
+  message box, wears it at the start of its top bar, just after the sidebar's button
+  (`ExtractionPlayground`, through `HeaderStart`). It takes no colour of the version the
+  playground runs, draft or production: the select of the version names it. The tag rises in with
   `motion` (motion.dev, which entered the app for it with a human's go; the tests skip its
   animations in `src/test/setup.ts`). The page has no frame, and the sidebar carries no mark of
   its own.

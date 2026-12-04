@@ -31,7 +31,8 @@ export function PlaygroundTag({ placement }: PlaygroundTagProps) {
       animate={{ y: 0, opacity: 1 }}
       transition={{ type: "spring", stiffness: 320, damping: 20, delay: 0.15 }}
       className={cn(
-        "flex shrink-0 items-center gap-1.5 border border-border bg-muted px-2.5 py-1 text-foreground/80 text-xs",
+        // In the colours of the text, reversed: black with white text, white in the dark theme.
+        "flex shrink-0 items-center gap-1.5 border border-foreground bg-foreground px-2.5 py-1 text-background text-xs",
         PLACEMENT_CLASSES[placement],
       )}
     >
