@@ -11,6 +11,11 @@ msgstr ""
 msgid "“{removedPrompt}” leaves this list, with its settings."
 msgstr "« {removedPrompt} » quitte cette liste, avec ses réglages."
 
+#. How many agents a workspace holds, read after its name on its tab
+#: src/features/agents/components/CommandCenterProjectTabs.tsx
+msgid "{agentCount, plural, one {# agent} other {# agents}}"
+msgstr "{agentCount, plural, one {# agent} other {# agents}}"
+
 #: src/features/conversation-runs/components/RunEvaluationPanel.tsx
 msgid "{agentName} answers the records of {datasetName}, and a judge model grades each answer against the expected output."
 msgstr "{agentName} répond aux enregistrements de {datasetName}, et un modèle juge note chaque réponse par rapport à la réponse attendue."
@@ -113,6 +118,11 @@ msgstr "{foundCount, plural, =0 {Aucun enregistrement ne passe les filtres} one 
 msgid "{invalidCount, plural, one {Line {invalidList} has no input or no expected output.} other {Lines {invalidList} have no input or no expected output.}}"
 msgstr "{invalidCount, plural, one {La ligne {invalidList} n'a pas d'entrée ou pas de réponse attendue.} other {Les lignes {invalidList} n'ont pas d'entrée ou pas de réponse attendue.}}"
 
+#. The name of a menu button for screen readers: what it sets, then its value
+#: src/components/shared/ChoiceMenu.tsx
+msgid "{label}: {current}"
+msgstr "{label} : {current}"
+
 #. Beside a record in the comparison of runs: its compared fields that match, out of all of them, such as 1 / 2 fields
 #: src/features/extraction-runs/components/ExtractionComparisonRecords.tsx
 msgid "{matched} / {scored} fields"
@@ -148,7 +158,7 @@ msgid "{processed} of {total} records processed. This may take a few minutes."
 msgstr "{processed} enregistrements traités sur {total}. Cela peut prendre quelques minutes."
 
 #. A project and its organization, above its agents in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/hooks/use-command-center-list.ts
 msgid "{projectName} · {organizationName}"
 msgstr "{projectName} · {organizationName}"
 
@@ -245,7 +255,7 @@ msgid "{total, plural, one {# session} other {# sessions}}"
 msgstr "{total, plural, one {# session} other {# sessions}}"
 
 #. A section of the list that switches agent: where its agents are, then their type
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "<0>{place}</0> · {typeName}"
 msgstr "<0>{place}</0> · {typeName}"
 
@@ -706,7 +716,7 @@ msgstr "Terminée"
 msgid "Contact your administrator."
 msgstr "Contactez votre administrateur."
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Conversation agents"
 msgstr "Agents de conversation"
 
@@ -760,7 +770,7 @@ msgid "Ctrl"
 msgstr "Ctrl"
 
 #. Marks the agent whose pages show, in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/CommandCenterItem.tsx
 msgid "Current"
 msgstr "Actuel"
 
@@ -995,7 +1005,7 @@ msgid "Errors"
 msgstr "Erreurs"
 
 #. The Escape key of a keyboard
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Esc"
 msgstr "Échap"
 
@@ -1017,8 +1027,8 @@ msgid "Evaluation may not use your microphone. Allow it in your browser, then tr
 msgstr "L'Évaluation n'a pas le droit d'utiliser votre micro. Autorisez-le dans votre navigateur, puis réessayez."
 
 #: src/features/agents/components/NoEvaluationAccessPage.tsx
-msgid "Evaluation opens to the evaluators and the admins of a project, and to the testers and reviewers of a review campaign. Ask a project admin to give you access."
-msgstr "L'Évaluation est ouverte aux évaluateurs et aux administrateurs d'un projet, ainsi qu'aux testeurs et aux relecteurs d'une campagne d'évaluation. Demandez l'accès à un administrateur du projet."
+msgid "Evaluation opens to the evaluators and the admins of a workspace, and to the testers and reviewers of a review campaign. Ask a workspace admin to give you access."
+msgstr "L'Évaluation est ouverte aux évaluateurs et aux administrateurs d'un espace de travail, ainsi qu'aux testeurs et aux relecteurs d'une campagne d'évaluation. Demandez l'accès à un administrateur de l'espace de travail."
 
 #: src/components/shared/DatasetPageFrame.tsx
 #: src/components/shared/DatasetsListPage.tsx
@@ -1049,7 +1059,7 @@ msgstr "Réponse attendue"
 msgid "Extraction agent"
 msgstr "Agent d'extraction"
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Extraction agents"
 msgstr "Agents d'extraction"
 
@@ -1630,7 +1640,7 @@ msgstr "Page suivante"
 msgid "No"
 msgstr "Non"
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "No agent matches this search."
 msgstr "Aucun agent ne correspond à cette recherche."
 
@@ -1674,8 +1684,8 @@ msgid "No fields filled"
 msgstr "Aucun champ rempli"
 
 #: src/features/conversation-runs/components/RunEvaluationPanel.tsx
-msgid "No model of this project can judge an evaluation. Ask an admin of the project to make one available."
-msgstr "Aucun modèle de ce projet ne peut juger une évaluation. Demandez à un administrateur du projet d'en rendre un disponible."
+msgid "No model of this workspace can judge an evaluation. Ask an admin of the workspace to make one available."
+msgstr "Aucun modèle de cet espace de travail ne peut juger une évaluation. Demandez à un administrateur de l'espace de travail d'en rendre un disponible."
 
 #: src/features/campaigns/components/ParticipantsTable.tsx
 msgid "No participant yet."
@@ -1867,6 +1877,11 @@ msgstr "Ouvrez l’email de vérification envoyé par votre fournisseur d’iden
 msgid "Options, separated by commas"
 msgstr "Options, séparées par des virgules"
 
+#. The menu that chooses the organization whose workspaces the list that switches agent shows
+#: src/features/agents/components/CommandCenterOrganizationMenu.tsx
+msgid "Organization"
+msgstr "Organisation"
+
 #: src/features/campaign-review/components/OtherReviews.tsx
 msgid "Other reviewers"
 msgstr "Autres relecteurs"
@@ -1942,11 +1957,6 @@ msgstr "Page précédente"
 msgid "Priority calls"
 msgstr "Appels prioritaires"
 
-#. What an invitation gives access to
-#: src/features/invitations/components/InvitationItem.tsx
-msgid "Project"
-msgstr "Projet"
-
 #. The default values of the variables of an agent's instructions
 #: src/lib/agent-version-diff.ts
 msgid "Prompt variables"
@@ -1982,6 +1992,11 @@ msgstr "Lecture du fichier…"
 #: src/features/campaigns/components/ActivateStep.tsx
 msgid "Ready to open “{name}”?"
 msgstr "Ouvrir « {name} » ?"
+
+#. The agents the person opened last
+#: src/features/agents/hooks/use-command-center-tabs.ts
+msgid "Recent"
+msgstr "Récents"
 
 #. The header of the column of the records compared
 #. The title of the sheet that shows one record of a dataset
@@ -2114,8 +2129,8 @@ msgid "Review campaign"
 msgstr "Campagne de revue"
 
 #: src/routes/-components/AgentHubPage.tsx
-msgid "Review campaigns run on conversation agents. To evaluate this agent, ask an owner of its project for the evaluator role."
-msgstr "Les campagnes d'évaluation portent sur les agents de conversation. Pour évaluer cet agent, demandez le rôle d'évaluateur à un propriétaire de son projet."
+msgid "Review campaigns run on conversation agents. To evaluate this agent, ask an owner of its workspace for the evaluator role."
+msgstr "Les campagnes d'évaluation portent sur les agents de conversation. Pour évaluer cet agent, demandez le rôle d'évaluateur à un propriétaire de son espace de travail."
 
 #: src/features/campaign-review/components/ReviewerSessionsTable.tsx
 msgid "Review session {id}"
@@ -2277,17 +2292,17 @@ msgstr "Score"
 msgid "Scroll sideways to see every column."
 msgstr "Faites défiler vers la droite pour voir toutes les colonnes."
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Search an agent"
 msgstr "Rechercher un agent"
 
 #: src/features/agents/components/AgentCommandCenter.tsx
-msgid "Search an agent by its name, its project or its organization."
-msgstr "Cherchez un agent par son nom, son projet ou son organisation."
+msgid "Search an agent by its name, its workspace or its organization."
+msgstr "Cherchez un agent par son nom, son espace de travail ou son organisation."
 
-#: src/features/agents/components/AgentCommandCenter.tsx
-msgid "Search an agent or a project…"
-msgstr "Cherchez un agent ou un projet…"
+#: src/features/agents/components/AgentCommandSearch.tsx
+msgid "Search an agent or a workspace…"
+msgstr "Cherchez un agent ou un espace de travail…"
 
 #: src/routes/-components/AgentSectionsNav.tsx
 msgid "Sections of {agentName}"
@@ -2481,6 +2496,11 @@ msgstr "Changer d'agent"
 #: src/features/agents/components/AgentSwitcher.tsx
 msgid "Switch agent, current agent: {agentName}"
 msgstr "Changer d'agent, agent actuel : {agentName}"
+
+#. The Tab key of a keyboard
+#: src/features/agents/components/CommandCenterKeys.tsx
+msgid "Tab"
+msgstr "Tab"
 
 #. The badge of a column that holds the value expected, in lower case
 #: src/features/extraction-runs/components/extraction-run-record-columns.tsx
@@ -2727,10 +2747,6 @@ msgstr "Les personnes n'ont pas pu être invitées. Réessayez."
 msgid "The people were invited. Send them their invitation link."
 msgstr "Les personnes sont invitées. Envoyez-leur leur lien d'invitation."
 
-#: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
-msgid "The project has no CSV file yet. Upload one, or drop it here, to start."
-msgstr "Le projet n'a pas encore de fichier CSV. Envoyez-en un, ou déposez-le ici, pour commencer."
-
 #: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
 msgid "The record could not be added. Try again."
 msgstr "L'enregistrement n'a pas pu être ajouté. Réessayez."
@@ -2772,8 +2788,8 @@ msgid "The records not asked yet stay without an answer. The answers already gra
 msgstr "Les enregistrements pas encore posés restent sans réponse. Les réponses déjà notées sont conservées."
 
 #: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
-msgid "The records of the dataset come from the rows of a CSV file, whose first row names the columns. Choose a file of the project, or upload one, of {maxSize} at most."
-msgstr "Les enregistrements du jeu de données viennent des lignes d'un fichier CSV, dont la première ligne nomme les colonnes. Choisissez un fichier du projet, ou envoyez-en un, de {maxSize} au plus."
+msgid "The records of the dataset come from the rows of a CSV file, whose first row names the columns. Choose a file of the workspace, or upload one, of {maxSize} at most."
+msgstr "Les enregistrements du jeu de données viennent des lignes d'un fichier CSV, dont la première ligne nomme les colonnes. Choisissez un fichier de l'espace de travail, ou envoyez-en un, de {maxSize} au plus."
 
 #: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
 msgid "The records were added."
@@ -2870,6 +2886,10 @@ msgstr "Les testeurs qui ont rempli le questionnaire final."
 #: src/features/extraction-datasets/components/ExtractionDatasetRecordSheet.tsx
 msgid "The value of each column of the dataset, for this row of its file."
 msgstr "La valeur de chaque colonne du jeu de données, pour cette ligne de son fichier."
+
+#: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
+msgid "The workspace has no CSV file yet. Upload one, or drop it here, to start."
+msgstr "L'espace de travail n'a pas encore de fichier CSV. Envoyez-en un, ou déposez-le ici, pour commencer."
 
 #: src/features/campaigns/components/InviteParticipantsForm.tsx
 msgid "These people already have access or an invitation."
@@ -2992,18 +3012,23 @@ msgstr "Cette version ne renvoie aucun champ : elle n'a pas de schéma de sortie
 msgid "This version was archived: its settings no longer show."
 msgstr "Cette version a été archivée : ses réglages ne s'affichent plus."
 
+#. What the Tab key and the digits do in the list that switches agent
+#: src/features/agents/components/CommandCenterKeys.tsx
+msgid "to change tab"
+msgstr "pour changer d'onglet"
+
 #. The reviewer did not review a session yet
 #: src/features/campaign-review/components/reviewer-session-columns.tsx
 msgid "To do"
 msgstr "À faire"
 
 #. What the arrow keys do in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/CommandCenterKeys.tsx
 msgid "to move"
 msgstr "pour se déplacer"
 
 #. What the Enter key does in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/CommandCenterKeys.tsx
 msgid "to open"
 msgstr "pour ouvrir"
 
@@ -3220,8 +3245,8 @@ msgid "What you can do with this agent."
 msgstr "Ce que vous pouvez faire avec cet agent."
 
 #: src/features/agents/components/NoAgentState.tsx
-msgid "When an agent is created in one of your projects, it appears here."
-msgstr "Quand un agent est créé dans l'un de vos projets, il apparaît ici."
+msgid "When an agent is created in one of your workspaces, it appears here."
+msgstr "Quand un agent est créé dans l'un de vos espaces de travail, il apparaît ici."
 
 #: src/features/campaign-test/components/SurveyCard.tsx
 msgid "When you are done testing, share an overall rating of the agent. It is optional: your feedback on each session already counts. You can still start sessions afterwards."
@@ -3230,6 +3255,16 @@ msgstr "Quand vous avez fini de tester, donnez une note d'ensemble à l'agent. C
 #: src/features/extraction-runs/components/ExtractionComparisonRecords.tsx
 msgid "Where each record stands in each run, with how many of its compared fields match."
 msgstr "L'état de chaque enregistrement dans chaque exécution, avec le nombre de ses champs comparés qui sont identiques."
+
+#. What an invitation gives access to
+#: src/features/invitations/components/InvitationItem.tsx
+msgid "Workspace"
+msgstr "Espace de travail"
+
+#. The tabs of the list that switches agent, one per workspace
+#: src/features/agents/components/CommandCenterProjectTabs.tsx
+msgid "Workspaces"
+msgstr "Espaces de travail"
 
 #: src/features/campaigns/components/InviteParticipantsForm.tsx
 msgid "Write 1 to {maxEmails} valid email addresses."
@@ -3285,7 +3320,7 @@ msgid "You joined {targetName}."
 msgstr "Vous avez rejoint {targetName}."
 
 #. The section of the agents the person reaches through the campaigns they test or review
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/hooks/use-command-center-tabs.ts
 msgid "Your campaigns"
 msgstr "Vos campagnes"
 
@@ -3309,10 +3344,6 @@ msgstr "Votre fournisseur d'identité n'a pas transmis votre adresse e-mail à l
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Your identity provider refused the sign-in."
 msgstr "Votre fournisseur d’identité a refusé la connexion."
-
-#: src/features/agents/components/NoAgentState.tsx
-msgid "Your projects have no agent yet"
-msgstr "Vos projets n'ont pas encore d'agent"
 
 #: src/features/campaign-review/components/ReviewPanel.tsx
 #: src/features/campaigns/components/CampaignSetupView.tsx
@@ -3348,3 +3379,7 @@ msgstr "Votre questionnaire n'a pas pu être enregistré. Réessayez."
 #: src/features/campaign-test/components/TesterSurveyPage.tsx
 msgid "Your survey was saved."
 msgstr "Votre questionnaire a été enregistré."
+
+#: src/features/agents/components/NoAgentState.tsx
+msgid "Your workspaces have no agent yet"
+msgstr "Vos espaces de travail n'ont pas encore d'agent"

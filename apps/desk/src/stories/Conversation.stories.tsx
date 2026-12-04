@@ -26,6 +26,22 @@ export const Conversation: Story = {
   parameters: desk({ url: (world) => conversationUrlOf(world) }),
 }
 
+/**
+ * The form the agent fills in, in the side panel the person widened to the whole window from the
+ * menu beside its close button: the panel then covers the page.
+ */
+export const FormPanelInFullWindow: Story = {
+  parameters: desk({ url: (world) => conversationUrlOf(world) }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "Form in progress" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Panel width" }))
+    // The menu opens in a portal, outside the story's frame.
+    const page = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await page.findByRole("menuitemradio", { name: "100%" }))
+  },
+}
+
 /** The person quoted passages of a reply in their message: they show as chips. */
 export const QuotedMessage: Story = {
   parameters: desk({

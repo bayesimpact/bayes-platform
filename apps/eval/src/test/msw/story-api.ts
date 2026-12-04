@@ -1,8 +1,9 @@
 import { getResponse, type RequestHandler } from "msw"
 import { appBasePath } from "@/app/config"
-import { forgetLastAgent } from "@/features/agents"
+import { forgetRecentAgents, rememberLastAgent } from "@/features/agents"
 import { appUpdate } from "@/lib/app-update"
 import { buildEvalWorld, type EvalWorld } from "../factories/eval-world.factory"
+import { required } from "../required"
 import { installStableIds } from "../stable-ids"
 import { evalHandlers } from "./handlers"
 
@@ -14,6 +15,11 @@ export type EvalStoryParameters = {
   handlers?: () => RequestHandler[]
   /** The page the story opens: the home by default. */
   url?: (world: EvalWorld) => string
+  /**
+   * The names of the agents the person opened before, the oldest first: none by default,
+   * as on a device that opens the app for the first time.
+   */
+  recentAgents?: string[]
 }
 
 /** The `parameters` of a story of the whole app, typed. */
@@ -49,11 +55,19 @@ function mockFetch(): void {
 export function serveStoryWorld(parameters: EvalStoryParameters = {}): string {
   mockFetch()
   // The agent a previous story left open would decide which one this story opens.
-  forgetLastAgent()
+  forgetRecentAgents()
   // A new release a previous story announced would show its banner here too.
   appUpdate.reset()
   installStableIds()
   const world = (parameters.world ?? buildEvalWorld)()
+  for (const name of parameters.recentAgents ?? []) {
+    // A name the world does not hold is a mistake of the story: it fails, rather than show less.
+    const agent = required(
+      world.agents.find((candidate) => candidate.name === name),
+      `the agent ${name} of the story's world`,
+    )
+    rememberLastAgent(agent.id)
+  }
   storyHandlers = [...(parameters.handlers?.() ?? []), ...evalHandlers(world)]
   return parameters.url?.(world) ?? appBasePath
 }

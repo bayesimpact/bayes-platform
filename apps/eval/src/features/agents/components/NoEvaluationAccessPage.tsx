@@ -14,8 +14,8 @@ export function NoEvaluationAccessPage() {
       title={<Trans>You have no access to Evaluation yet</Trans>}
       description={
         <Trans>
-          Evaluation opens to the evaluators and the admins of a project, and to the testers and
-          reviewers of a review campaign. Ask a project admin to give you access.
+          Evaluation opens to the evaluators and the admins of a workspace, and to the testers and
+          reviewers of a review campaign. Ask a workspace admin to give you access.
         </Trans>
       }
       action={

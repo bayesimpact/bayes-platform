@@ -265,3 +265,47 @@ describe("the send button", () => {
     expect(send).toBeEnabled()
   })
 })
+
+describe("the bar of the message box", () => {
+  it("shows what its owner adds to it, just before the button that sends", () => {
+    renderWithSpeech(
+      <Composer
+        agentName="Helpful Assistant"
+        content=""
+        onContentChange={() => undefined}
+        isBusy={false}
+        toolbar={<button type="button">Version 3</button>}
+        onSend={() => undefined}
+      />,
+    )
+
+    const form = screen
+      .getByRole("textbox", { name: "Message to Helpful Assistant" })
+      .closest("form")
+    if (!form) throw new Error("The message box is a form")
+    const buttons = within(form)
+      .getAllByRole("button")
+      .map((button) => button.getAttribute("aria-label") ?? button.textContent)
+    expect(buttons.slice(-2)).toEqual(["Version 3", "Send"])
+    expect(buttons[0]).toBe("Attach a file")
+  })
+
+  it("draws the owner's decoration in the box, which knows whether a reply is on its way", () => {
+    renderWithI18n(
+      <Composer
+        agentName="Helpful Assistant"
+        content=""
+        onContentChange={() => undefined}
+        isBusy
+        decoration={({ isBusy }) => <output>{isBusy ? "A reply is on its way" : "Idle"}</output>}
+        onSend={() => undefined}
+      />,
+    )
+
+    const box = screen
+      .getByRole("textbox", { name: "Message to Helpful Assistant" })
+      .closest("form")
+    if (!box) throw new Error("The message box is a form")
+    expect(within(box).getByRole("status")).toHaveTextContent("A reply is on its way")
+  })
+})

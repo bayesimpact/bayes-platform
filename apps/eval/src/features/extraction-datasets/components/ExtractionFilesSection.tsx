@@ -80,7 +80,7 @@ export function ExtractionFilesSection({ project, onChoose }: ExtractionFilesSec
       description={
         <Trans>
           The records of the dataset come from the rows of a CSV file, whose first row names the
-          columns. Choose a file of the project, or upload one, of {maxSize} at most.
+          columns. Choose a file of the workspace, or upload one, of {maxSize} at most.
         </Trans>
       }
       aside={
@@ -136,7 +136,7 @@ export function ExtractionFilesSection({ project, onChoose }: ExtractionFilesSec
       >
         {files.length === 0 ? (
           <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-            <Trans>The project has no CSV file yet. Upload one, or drop it here, to start.</Trans>
+            <Trans>The workspace has no CSV file yet. Upload one, or drop it here, to start.</Trans>
           </p>
         ) : (
           <>

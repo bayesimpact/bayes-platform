@@ -38,7 +38,7 @@ export function AgentHubPage({ agent, agentParams, sections }: AgentHubPageProps
         description={
           <Trans>
             Review campaigns run on conversation agents. To evaluate this agent, ask an owner of its
-            project for the evaluator role.
+            workspace for the evaluator role.
           </Trans>
         }
       />

@@ -12,11 +12,14 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - (beta) Agent embed: managers choose between the platform's widget and their own chat on the public API.
 - (beta) Agent embed: only the allowed sites of a widget can show it.
 - (beta) Agent embed: managers turn the public page on or off, and it stays on for integrations in use.
+- (beta) Playground: a new app to try and set up agents, opened from each agent in the Studio.
 
 ### Changed
 
 - Agent model: a change of model keeps the thinking level when the new model accepts it.
 - Helm chart: the API serves the chat widget on the host of the new `urls.agentWidget`. `agentWidget.extraUrls` lists other addresses that show the same widget.
+- Agent switcher: the Desk and Evaluation group agents by workspace and organization, with keyboard shortcuts.
+- Desk and Evaluation: the interface says workspace instead of project.
 - (beta) Public chat API 1.7: in widget mode with allowed sites, the API accepts calls from the platform's widget only.
 
 ### Deprecated
@@ -31,6 +34,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 - Agent model: a change to a model with other thinking levels no longer fails to save.
 - Backoffice: the feature flags of a project open from its page without freezing the browser.
+- CSV extraction runs: the column filters of a playground run keep only the matching rows.
 
 ### Security
 

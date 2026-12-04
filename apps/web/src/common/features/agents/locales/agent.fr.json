@@ -94,6 +94,7 @@
       }
     },
     "playground": "Playground",
+    "openPlayground": "Ouvrir le playground",
     "notifications": {
       "updateError": "La mise à jour de l'agent a échoué",
       "deleted": "Agent supprimé avec succès",

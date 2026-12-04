@@ -117,9 +117,32 @@ the conventions as they stand. When a rule changes, its reference file changes i
 
 ## Where things are
 
-- The home: `src/routes/_authenticated/index.tsx`, which opens the last agent the person used,
-  through `features/agents`, whose `listDeskProjects` keeps the projects that open the Desk. The
-  user menu reads the `me` query of `features/account`.
+- The home: `src/routes/_authenticated/index.tsx`, which opens the agent the person opened
+  last, through `features/agents` (`recent-agents.ts`: the device remembers five, in
+  `localStorage`, the newest first, and reads the one agent kept under `desk.lastAgentId`
+  before), whose `listDeskProjects` keeps the projects that open the Desk. The user menu
+  reads the `me` query of `features/account`.
+- The command center that switches agent (`AgentCommandCenterProvider` in `features/agents`,
+  around an agent's pages): ⌘K, or Ctrl+K outside Apple systems, and the button at the top of
+  the sidebar open it. With several projects, each has its tab under the search, with its
+  number of agents, and the list holds the agents of one project at a time, by type
+  (`AgentCommandSearch`, `CommandCenterProjectTabs`, on `useCommandCenterTabs` and the pure
+  functions of `command-center.ts`). The tabs go on as many lines as they need, and scroll
+  sideways on a phone. With several organizations, the row of the tabs starts with the menu
+  of the organization whose projects they are (`CommandCenterOrganizationMenu`), the one of
+  the agent on screen first. Once the person opened two agents, a first tab, Recent, lists
+  the agents opened last, the one on screen first, and the list opens on it. A search and
+  the recent agents span every organization. The keys stay in the search: the arrows move
+  in the list, and a digit opens the tab of its rank while the search is empty. Tab and
+  Shift+Tab go to the next and the previous stop of the row, around the ends: the menu of
+  the organization, then the tabs, so the keyboard reaches the menu (`keyStopOf` in
+  `command-center-row.ts`). A tab or an organization just picked gives the
+  focus back to the search and the keys to the first line of the list. The foot names these
+  keys (`CommandCenterKeys`), the digits only while the search is empty. A person with one project gets no tab: the recent agents head
+  the list once there are more than five agents. A person with a single agent gets no
+  command center. It is the Studio's command center, written here again since no app imports
+  another's code: a change to one is made in the other by hand. The Studio alone creates a
+  workspace from it.
 - The layout of every signed-in page, with the session check and the terms to accept:
   `src/routes/_authenticated.tsx`. The sidebar's footer, with the user menu and the invitations:
   `src/routes/-components/DeskSidebarFooter.tsx` (the router ignores `-` folders). The sign-in
@@ -147,7 +170,11 @@ the conventions as they stand. When a rule changes, its reference file changes i
 - `HeaderActions` for the actions of the bar above the page comes from `@bayes-platform/app-ui`
   (`compositions/HeaderActions`): `DeskShell` gives it the element of the bar through
   `HeaderActionsContext`.
+- The interface says workspace where the code says project: no text, label, placeholder or
+  `aria-label` shows the word project to a person, in any language. Identifiers, comments and
+  these docs keep project, as the API and the contracts do.
 - Shared compositions, in `src/components/shared/`: `DataTable` for every table,
+  `ChoiceMenu` for one choice among a few, as a button and a menu,
   `RunStateIcon` for where a run stands, `NewReleaseBanner` for a new release. Code and JSON show
   in the `HighlightedCodeBlock` of `@bayes-platform/chat`. The Markdown, the code block and the
   field texts (`fieldLabelOf`, `fieldTextOf`) that the extraction uses come from that package too.
@@ -195,7 +222,7 @@ the conventions as they stand. When a rule changes, its reference file changes i
   the home, the agents and projects, the terms, the failures around the pages), `Conversation`
   (`Conversation.stories.tsx`) and `Extraction` (`Extraction.stories.tsx`). They share the meta
   of `src/stories/desk-meta.tsx`. Each one sets its `desk` parameter with `desk()` (a world,
-  handlers that win over it, a starting page), which `src/test/msw/story-api.ts` serves with ids
+  handlers that win over it, a starting page, the agents opened before), which `src/test/msw/story-api.ts` serves with ids
   that are the same on every load. A new state of the Desk is a new story in the file of its
   folder; a component's own story gets the i18n and query providers, and the Desk's chat, from
   `src/stories/StoryProviders.tsx`.

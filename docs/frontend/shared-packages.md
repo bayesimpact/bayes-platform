@@ -21,7 +21,7 @@ that imports it at once.
 | `packages/api-client` (`@bayes-platform/api-client`) | `createApiClient` on the app's session, the reading of server-sent events, the retry rule of the queries | The `lib/api-client.ts` of the Desk and of Evaluation, and nothing else of an app; `chat`, for its types only |
 | `packages/frontend-lib` (`@bayes-platform/frontend-lib`) | Hooks and helpers that hold nothing of an app: the loaders' `startQuery` and `loaderStaleTime`, `pollWhile`, `hasOwnKey`, dates and sizes on `Intl`, the safe URLs, the upload to a signed URL, the highlights of quoted passages, `useNow`, `useMediaQuery`, `useResizableWidth`, `useSpeechRecognition` (its `src/index.ts` lists them) | The Desk and Evaluation, directly, from any folder; `chat`; `app-ui` |
 | `packages/chat` (`@bayes-platform/chat`) | The chat's logic and hooks: its messages and the stream of a reply (`toChatMessages`, `applyReplyEvent`), the annotations and quoted passages, the task checks, the MCP Apps and the resources of a reply, the document of the message box, the form that reports a problem with a reply, the texts of a form's fields (`fieldLabelOf`, `fieldTextOf`). Its calls to the API: the chat object (`createChat`, `ChatProvider`, `useChat`), the queries of a conversation's messages, of its MCP Apps and of a document's public state, the mutation hooks (`useSendMessage`, `useSendFeedback`, `useOpenDocument`, `useOpenAttachment`, `useConversationSend`), the stream of a reply and the upload of an attachment. Its components (`src/components/`): the view of a conversation (`ConversationView`), the message box, the view of a reply with its sources, its resources, its MCP App cards and its feedback, the forms and the resource panels. Its Markdown (`Markdown`, `HighlightedCodeBlock`, the highlighter), its catalog of translations (`src/locales/`) and its stylesheet (`src/styles/chat.css`: the chat's tokens and highlights, and the Tailwind sources of Streamdown and of the package's folder) | The Desk and Evaluation, directly, from any folder: the components and hooks through the index, the catalog through `loadMessages` of `@bayes-platform/chat/locales`, and the stylesheet through `@bayes-platform/chat/chat.css`, which each app's `global.css` imports after the stylesheet of `app-ui` |
-| `packages/app-ui` (`@bayes-platform/app-ui`) | The shadcn components on Base UI, the `use-mobile` hook, `shadcn.css` and the stylesheet of the design tokens (`globals.css`); compositions written by hand that know no feature (`src/compositions/`: `SidePanel`, `ResizeHandle`, `HeaderActions`, `CopyButton`, `RelativeTime`, `ExternalLink`) and their catalog of translations (`src/locales/`). Two compositions read a context that each app's shell provides: `SidePanelStorageKeyContext` (the key of the saved panel width) and `HeaderActionsContext` (the element of the page's actions). A `.ts` file of `src/compositions/`, as a context is, needs its own entry in the package's `exports`, since the pattern of the compositions matches `.tsx` files only | The Desk and Evaluation: each component and each composition by its path, the catalog through `loadMessages` of `@bayes-platform/app-ui/locales`, and `globals.css` from the app's `global.css`; `chat`, for its components. `npx shadcn@latest add`, run in an app, writes into `src/components/` |
+| `packages/app-ui` (`@bayes-platform/app-ui`) | The shadcn components on Base UI, the `use-mobile` hook, `shadcn.css` and the stylesheet of the design tokens (`globals.css`); compositions written by hand that know no feature (`src/compositions/`: `SidePanel`, whose menu gives it a third or half of the window or the whole of it, `ResizeHandle`, `HeaderActions`, `CopyButton`, `RelativeTime`, `ExternalLink`) and their catalog of translations (`src/locales/`). Two compositions read a context that each app's shell provides: `SidePanelStorageKeyContext` (the key of the saved panel width) and `HeaderActionsContext` (the element of the page's actions). A `.ts` file of `src/compositions/`, as a context is, needs its own entry in the package's `exports`, since the pattern of the compositions matches `.tsx` files only | The Desk and Evaluation: each component and each composition by its path, the catalog through `loadMessages` of `@bayes-platform/app-ui/locales`, and `globals.css` from the app's `global.css`; `chat`, for its components. `npx shadcn@latest add`, run in an app, writes into `src/components/` |
 | `packages/frontend-config` (`@bayes-platform/frontend-config`) | The Biome rules of the apps (`biome.app.json`), the GritQL plugins and the `check-component-files` check | The `biome.json` of the Desk, of Evaluation, of `frontend-lib`, of `chat` and of `app-ui`, which extend it; the `check:components` script of each app, of `chat` and of `app-ui` |
 | `packages/mcp-app-host` (`@bayes-platform/mcp-app-host`) | The sandbox of MCP Apps: the page of the outer frame, the transport between the frames, the Content Security Policy, the checks on what an app asks for | `chat`, `apps/web` and `apps/agent-widget`; no file of the Desk or of Evaluation imports it |
 
@@ -31,13 +31,23 @@ chat object in `features/conversation/chat.ts`, which gives where the API is (it
 API client's functions), the app's settings, the texts that name the app (as messages of the
 app's own catalog) and what the app does when a tool runs and when a reply ends. It writes the
 component that owns a conversation (`ConversationPage` in the Desk, `TesterSessionPage` in
-Evaluation), which gives `ConversationView` its slots: the forms, the header, a side panel and
-the extras of a reply. It keeps what only that app shows (the Desk's memory, Evaluation's
-feedback panel). It loads the catalog of the package.
+Evaluation), which gives `ConversationView` its slots: the forms (`forms`), the header
+(`headerStart`, `headerEnd`), a side panel (`sidePanel`, `onSidePanelDismiss`), the bar of the
+message box (`composerToolbar`), what is drawn over it (`composerDecoration`), and the extras and
+the actions of a reply (`renderReplyExtras`, `renderReplyActions`). It keeps what only that app
+shows (the Desk's memory, Evaluation's feedback panel). It loads the catalog of the package.
 
 `packages/desk-contracts` and `packages/eval-contracts` are not shared: each belongs to its app.
+`packages/studio-contracts` belongs to the new Studio (`apps/studio`) the same way.
 `packages/ui` and `packages/api-contracts` belong to `apps/web` and the API, and are out of
 bounds for the apps of the stack.
+
+The new Studio is set up on the stack too. It imports `api-client`, `app-ui`, `chat`,
+`frontend-lib`, `sign-in` and `frontend-config` as the Desk and Evaluation do, and its contracts
+import `permissions` and re-export `schema-route` and `chat-contracts`: where this file names
+the Desk and Evaluation as the users of one of these, read the Studio too, and run its `check`
+after a change to one of them. Its chat object is in `features/conversation/chat.ts`, on the
+playground sessions, and `ConversationPage` owns a conversation there.
 
 ## Limits
 

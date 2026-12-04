@@ -107,7 +107,7 @@ const PAGES = {
     Story: pageStories.RunEvaluationWithNoJudge,
     // The form says why it cannot start a run.
     loaded: async () => {
-      await screen.findByText(/No model of this project can judge an evaluation/)
+      await screen.findByText(/No model of this workspace can judge an evaluation/)
       return screen.findByRole("button", { name: "Run" })
     },
   },
@@ -143,9 +143,37 @@ const PAGES = {
     Story: pageStories.ManyAgents,
     loaded: () => screen.findByRole("dialog", { name: "Switch agent" }),
   },
+  RecentAgents: {
+    Story: pageStories.RecentAgents,
+    loaded: async () => {
+      const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+      // The list opens on the agents opened last, the one on screen first.
+      await within(dialog).findByRole("tab", { name: "Recent", selected: true })
+      return within(dialog).findByRole("option", { name: /Writing Helper.*Current/ })
+    },
+  },
+  RecentAgentsOfOneProject: {
+    Story: pageStories.RecentAgentsOfOneProject,
+    // No tab: Recent heads the list, the agent on screen first.
+    loaded: async () => {
+      const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+      expect(within(dialog).queryAllByRole("tab")).toEqual([])
+      const recent = await within(dialog).findByRole("group", { name: "Recent" })
+      return within(recent).findByRole("option", { name: /Helpful Assistant.*Current/ })
+    },
+  },
+  TenProjects: {
+    Story: pageStories.TenProjects,
+    // Ten tabs of projects, then the tab of the campaigns' agents.
+    loaded: async () => {
+      const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+      expect(within(dialog).getAllByRole("tab")).toHaveLength(11)
+      return within(dialog).findByRole("tab", { name: /^Your campaigns/ })
+    },
+  },
   NoAgent: {
     Story: pageStories.NoAgent,
-    loaded: () => screen.findByText("Your projects have no agent yet"),
+    loaded: () => screen.findByText("Your workspaces have no agent yet"),
   },
   NoEvaluationAccess: {
     Story: pageStories.NoEvaluationAccess,

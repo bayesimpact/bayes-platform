@@ -9,12 +9,20 @@ import { historyKeys } from "./keys"
 /** While an extraction of the history goes on, its list asks how it goes this often. */
 const PENDING_INTERVAL_IN_MILLISECONDS = 5000
 
-/** The person's own conversations with a conversation agent, newest first. */
+/**
+ * The person's own conversations with a conversation agent, the one that changed last first: a
+ * conversation picked up again comes back to the top.
+ */
 export const conversationsQueryOptions = (agent: AgentParamsDto) =>
   queryOptions({
     queryKey: historyKeys.conversations(agent.agentId),
-    queryFn: ({ signal }) =>
-      apiRequest(DeskAgentSessionsRoutes.getConversations, { params: agent, signal }),
+    queryFn: async ({ signal }) => {
+      const conversations = await apiRequest(DeskAgentSessionsRoutes.getConversations, {
+        params: agent,
+        signal,
+      })
+      return [...conversations].sort((first, second) => second.updatedAt - first.updatedAt)
+    },
   })
 
 /**

@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { act, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
+import { shownTextOf } from "@/test/shown-text"
 import previewAnnotations from "../../.storybook/preview"
 import * as conversationStories from "./Conversation.stories"
 import * as generalStories from "./Desk.stories"
@@ -27,7 +28,10 @@ const {
   Loading,
   NewReleaseOut,
   PageFailsAfterNewRelease,
+  RecentAgents,
+  RecentAgentsInOneProject,
   SidebarClosed,
+  TenProjects,
   ...generalPages
 } = composeStories(generalStories)
 const { ReplyFails, PassageSelected, ...conversationPages } = composeStories(conversationStories)
@@ -49,6 +53,11 @@ const PAGES = {
   Conversation: {
     Story: pageStories.Conversation,
     loaded: () => screen.findByText(/Here is a short comparison/),
+  },
+  // The play widens the panel, which the tests do not run: the page shows the form's button.
+  FormPanelInFullWindow: {
+    Story: pageStories.FormPanelInFullWindow,
+    loaded: () => screen.findByRole("button", { name: "Form in progress" }),
   },
   QuotedMessage: {
     Story: pageStories.QuotedMessage,
@@ -204,15 +213,81 @@ describe("the stories of the Desk", () => {
     ])
   })
 
-  it("AgentCommandCenterOpen opens the command center on the agents of every project", async () => {
+  it("AgentCommandCenterOpen opens the command center on the project of the agent on screen", async () => {
     await AgentCommandCenterOpen.load()
     const { container } = render(<AgentCommandCenterOpen />)
     await AgentCommandCenterOpen.play?.({ canvasElement: container })
 
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
     expect(within(dialog).getByRole("combobox", { name: "Search an agent" })).toHaveFocus()
-    expect(within(dialog).getAllByRole("group").length).toBeGreaterThan(1)
+    // The projects of the organization of the agent on screen, which the row names first.
+    expect(within(dialog).getByRole("button", { name: "Organization: Product" })).toBeVisible()
+    expect(within(dialog).getAllByRole("tab")).toHaveLength(2)
+    expect(
+      within(dialog).getByRole("tab", { name: "Support 2 agents", selected: true }),
+    ).toBeVisible()
     expect(within(dialog).getByText("Current")).toBeInTheDocument()
+  })
+
+  it("RecentAgents opens the command center on the agents opened last, the one on screen first", async () => {
+    await RecentAgents.load()
+    const { container } = render(<RecentAgents />)
+    await RecentAgents.play?.({ canvasElement: container })
+
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    expect(within(dialog).getByRole("tab", { name: "Recent", selected: true })).toBeVisible()
+    expect(
+      within(dialog)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual([
+      "Helpful AssistantSupport · ProductCurrent",
+      "Pricing AssistantPricing · Product",
+      "Document ReaderSupport · Product",
+      "Help Center GuideHelp center · Operations",
+    ])
+  })
+
+  it("RecentAgentsInOneProject heads the list with the agents opened last, with no tab", async () => {
+    await RecentAgentsInOneProject.load()
+    const { container } = render(<RecentAgentsInOneProject />)
+    await RecentAgentsInOneProject.play?.({ canvasElement: container })
+
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    expect(within(dialog).queryAllByRole("tab")).toEqual([])
+    const recent = within(dialog).getByRole("group", { name: "Recent" })
+    expect(recent).toBeVisible()
+    expect(
+      within(recent)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Helpful AssistantCurrent", "Writing Helper", "Welcome Assistant"])
+  })
+
+  it("TenProjects opens the command center with a tab per project, and its number of agents", async () => {
+    await TenProjects.load()
+    const { container } = render(<TenProjects />)
+    await TenProjects.play?.({ canvasElement: container })
+
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    expect(within(dialog).getAllByRole("tab").map(shownTextOf)).toEqual([
+      "Billing2",
+      "Events1",
+      "Feedback2",
+      "Help center3",
+      "Internal knowledge base2",
+      "Onboarding4",
+      "Partner portal1",
+      "Pricing3",
+      "Product tour2",
+      "Research1",
+    ])
+    // The list holds the agents of the project of the agent on screen, and no other.
+    expect(
+      within(dialog)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Billing Assistant", "Invoice ReaderCurrent"])
   })
 
   it("SidebarClosed peeks at the sidebar while the pointer is on its button, and hides it after", async () => {

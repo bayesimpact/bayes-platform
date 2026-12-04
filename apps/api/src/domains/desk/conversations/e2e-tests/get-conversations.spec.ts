@@ -116,10 +116,15 @@ describe("Desk conversations - getConversations", () => {
     })
     const [oldestSession, newestSession] =
       await repositories.conversationAgentSessionRepository.save([
-        buildSession.live().build({ createdAt: new Date("2024-01-01T10:00:00.000Z") }),
-        buildSession
-          .live()
-          .build({ title: "Pricing", createdAt: new Date("2024-01-01T12:00:00.000Z") }),
+        buildSession.live().build({
+          createdAt: new Date("2024-01-01T10:00:00.000Z"),
+          updatedAt: new Date("2024-01-03T08:00:00.000Z"),
+        }),
+        buildSession.live().build({
+          title: "Pricing",
+          createdAt: new Date("2024-01-01T12:00:00.000Z"),
+          updatedAt: new Date("2024-01-01T12:05:00.000Z"),
+        }),
         buildSession.playground().build(),
         conversationAgentSessionFactory
           .transient({ organization, project, agent, user: anotherUser })
@@ -136,11 +141,13 @@ describe("Desk conversations - getConversations", () => {
         id: newestSession.id,
         title: "Pricing",
         createdAt: new Date("2024-01-01T12:00:00.000Z").getTime(),
+        updatedAt: new Date("2024-01-01T12:05:00.000Z").getTime(),
         forms: [],
       },
       {
         id: oldestSession.id,
         createdAt: new Date("2024-01-01T10:00:00.000Z").getTime(),
+        updatedAt: new Date("2024-01-03T08:00:00.000Z").getTime(),
         forms: [],
       },
     ])

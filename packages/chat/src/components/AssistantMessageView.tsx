@@ -39,6 +39,11 @@ export type AssistantMessageViewProps = {
   onFollowUpQuestion: (question: string) => void
   /** What the app adds to the reply, between its resources and its sources. */
   renderReplyExtras?: (message: ChatMessage) => ReactNode
+  /**
+   * What the app adds at the start of the reply's actions, before the copy button: `null` for a
+   * reply it adds nothing to. A reply with nothing to copy still shows them.
+   */
+  renderReplyActions?: (message: ChatMessage) => ReactNode
   /** Whether the reply is only read, as a reviewer reads a tester's: no feedback, no tick. */
   isReadOnly?: boolean
 }
@@ -60,6 +65,7 @@ export function AssistantMessageView({
   followUpQuestions,
   onFollowUpQuestion,
   renderReplyExtras,
+  renderReplyActions,
   isReadOnly = false,
 }: AssistantMessageViewProps) {
   const { t } = useLingui()
@@ -71,6 +77,8 @@ export function AssistantMessageView({
     message.mcpApps.length > 0 && !isWriting
       ? replyTextWithApps(message, unavailableApps(message.mcpApps, appsHtml, failedAppIds))
       : message.content
+  const hasOwnActions = message.status === "completed" && text !== ""
+  const appActions = renderReplyActions?.(message) ?? null
 
   return (
     <Message>
@@ -124,23 +132,28 @@ export function AssistantMessageView({
             <Trans>This reply was interrupted before it finished.</Trans>
           </p>
         ) : null}
-        {message.status === "completed" && text !== "" ? (
+        {hasOwnActions || appActions !== null ? (
           <MessageActions>
-            <CopyButton text={text} label={t`Copy the reply`} />
-            {/* A local reply gets its id once the persisted messages replace it; a reply only
-                read takes no feedback. */}
-            {isReadOnly || isLocalMessageId(message.id) ? null : (
+            {appActions}
+            {hasOwnActions ? (
               <>
-                <GoodReplyButton conversation={conversation} agentMessageId={message.id} />
-                <FeedbackDialog conversation={conversation} agentMessageId={message.id} />
+                <CopyButton text={text} label={t`Copy the reply`} />
+                {/* A local reply gets its id once the persisted messages replace it; a reply only
+                    read takes no feedback. */}
+                {isReadOnly || isLocalMessageId(message.id) ? null : (
+                  <>
+                    <GoodReplyButton conversation={conversation} agentMessageId={message.id} />
+                    <FeedbackDialog conversation={conversation} agentMessageId={message.id} />
+                  </>
+                )}
+                {message.createdAt !== null ? (
+                  <RelativeTime
+                    moment={message.createdAt}
+                    now={now}
+                    className="px-1 text-xs font-normal"
+                  />
+                ) : null}
               </>
-            )}
-            {message.createdAt !== null ? (
-              <RelativeTime
-                moment={message.createdAt}
-                now={now}
-                className="px-1 text-xs font-normal"
-              />
             ) : null}
           </MessageActions>
         ) : null}

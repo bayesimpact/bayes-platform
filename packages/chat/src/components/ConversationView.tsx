@@ -34,6 +34,7 @@ import { CitedPassageBadges } from "./CitedPassageBadges"
 import { Composer } from "./Composer"
 import { FormsButton } from "./FormsButton"
 import { FormsPanel } from "./FormsPanel"
+import { MessageNavigator } from "./MessageNavigator"
 import { QuoteReplyPopover } from "./QuoteReplyPopover"
 import { ResourcePanel } from "./ResourcePanel"
 
@@ -56,8 +57,17 @@ export type ConversationViewProps = {
   sidePanel?: ReactNode
   /** Called when the chat opens one of its own panels: the owner then closes its own. */
   onSidePanelDismiss?: () => void
+  /** What the owner adds to the bar of the message box, just before the button that sends. */
+  composerToolbar?: ReactNode
+  /** What the owner draws over the message box, such as an effect while a reply is on its way. */
+  composerDecoration?: (state: { isBusy: boolean }) => ReactNode
   /** What the owner adds to a reply, between its resources and its sources. */
   renderReplyExtras?: (message: ChatMessage) => ReactNode
+  /**
+   * What the owner adds at the start of a reply's actions, before the copy button: `null` for
+   * a reply it adds nothing to.
+   */
+  renderReplyActions?: (message: ChatMessage) => ReactNode
   /** Whether the project shows the sources of a reply (its `sources-tool` feature). */
   hasSourcesTool: boolean
 }
@@ -74,7 +84,10 @@ export function ConversationView({
   headerEnd,
   sidePanel = null,
   onSidePanelDismiss,
+  composerToolbar,
+  composerDecoration,
   renderReplyExtras,
+  renderReplyActions,
   hasSourcesTool,
 }: ConversationViewProps) {
   const chat = useChat()
@@ -188,6 +201,7 @@ export function ConversationView({
                                 onSidePanelDismiss?.()
                               }}
                               renderReplyExtras={renderReplyExtras}
+                              renderReplyActions={renderReplyActions}
                               citedPassages={citedPassages}
                               taskChecks={sending.taskChecks}
                               followUpQuestions={position === lastPosition ? followUpQuestions : []}
@@ -229,6 +243,9 @@ export function ConversationView({
               isBusy={isBusy}
               annotationCount={sending.annotations.length}
               taskCount={sending.taskChecks.pending.length}
+              navigation={<MessageNavigator messages={messages} />}
+              toolbar={composerToolbar}
+              decoration={composerDecoration}
               onSend={sending.send}
             />
           </div>

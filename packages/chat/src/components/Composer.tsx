@@ -1,3 +1,4 @@
+import { ButtonGroup } from "@bayes-platform/app-ui/components/button-group"
 import {
   InputGroup,
   InputGroupAddon,
@@ -8,7 +9,7 @@ import { plural } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
 import { ArrowUpIcon, FileIcon, PaperclipIcon, XIcon } from "lucide-react"
-import { type ChangeEvent, type FormEvent, useId, useRef } from "react"
+import { type ChangeEvent, type FormEvent, type ReactNode, useId, useRef } from "react"
 import type { OutgoingMessage } from "../chat-messages"
 import { useAttachment } from "../hooks/use-attachment"
 import { useDictation } from "../hooks/use-dictation"
@@ -31,6 +32,23 @@ export type ComposerProps = {
   /** How many tasks of the replies the person ticked or unticked, which can leave alone too. */
   taskCount?: number
   /**
+   * What the conversation adds to the bar under the text, after the paperclip: a way around
+   * its messages, such as the navigator that jumps to one.
+   */
+  navigation?: ReactNode
+  /**
+   * What the owner adds to the bar under the text, at its end, joined to the button that sends:
+   * a setting of the next message, such as the version of the agent a playground runs. It is
+   * one button, or nothing, so the two make one control.
+   */
+  toolbar?: ReactNode
+  /**
+   * What the owner draws over the box itself, behind nothing and above nothing it must click:
+   * an effect on its border, which may follow whether a reply is on its way. The box is its
+   * positioned parent, and gives it its rounded corners to inherit.
+   */
+  decoration?: (state: { isBusy: boolean }) => ReactNode
+  /**
    * Sends the message, which the box clears at once. `restore` puts its text and file back in the
    * box, for a message that could not leave.
    */
@@ -49,6 +67,9 @@ export function Composer({
   isBusy,
   annotationCount = 0,
   taskCount = 0,
+  navigation,
+  toolbar,
+  decoration,
   onSend,
 }: ComposerProps) {
   const { t } = useLingui()
@@ -86,6 +107,39 @@ export function Composer({
   }
 
   const fileName = attachment.file?.name ?? ""
+  const sendButton = (
+    <InputGroupButton
+      type="submit"
+      size="icon-sm"
+      variant="default"
+      // Its colour fills its border too: joined to the owner's button, whose border
+      // shows, it would otherwise look a pixel smaller on every side.
+      className="relative size-8 rounded-full bg-clip-border disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+      disabled={!canSend}
+      aria-label={sendLabel}
+    >
+      <ArrowUpIcon aria-hidden />
+      {/*
+            What leaves with the message, side by side: the tasks ticked or unticked in the
+            theme's color, and the annotations in their yellow.
+          */}
+      {taskCount > 0 || annotationCount > 0 ? (
+        <span aria-hidden className="absolute -top-1 -right-1 flex gap-0.5">
+          {taskCount > 0 ? (
+            <span className={cn(SEND_BUBBLE_CLASS, "bg-primary text-primary-foreground")}>
+              {taskCount}
+            </span>
+          ) : null}
+          {annotationCount > 0 ? (
+            <span className={cn(SEND_BUBBLE_CLASS, "bg-annotation text-annotation-foreground")}>
+              {annotationCount}
+            </span>
+          ) : null}
+        </span>
+      ) : null}
+    </InputGroupButton>
+  )
+
   return (
     <form className="w-full" onSubmit={handleSubmit}>
       {/*
@@ -93,6 +147,7 @@ export function Composer({
         holds a disabled control, which the send button is while the box is empty: not here.
       */}
       <InputGroup className="rounded-3xl border-border bg-background shadow-sm transition duration-150 hover:shadow-md has-disabled:bg-background has-disabled:opacity-100 has-[[data-slot=input-group-control]:focus-visible]:border-foreground/25 has-[[data-slot=input-group-control]:focus-visible]:shadow-md has-[[data-slot=input-group-control]:focus-visible]:ring-0 dark:bg-card dark:has-disabled:bg-card">
+        {decoration?.({ isBusy })}
         {attachment.file ? (
           <InputGroupAddon align="block-start" className="px-3 pt-3">
             <span className="flex min-w-0 items-center gap-2 rounded-lg border bg-muted px-2 py-1 text-xs text-foreground">
@@ -165,42 +220,25 @@ export function Composer({
           >
             <PaperclipIcon aria-hidden />
           </InputGroupButton>
+          {navigation}
           <span className="mr-auto text-xs font-normal text-muted-foreground">
             {isBusy ? <Trans>The agent is answering…</Trans> : null}
           </span>
           {dictation.isSupported ? (
             <DictationButton isListening={dictation.isListening} onToggle={dictation.toggle} />
           ) : null}
-          <InputGroupButton
-            type="submit"
-            size="icon-sm"
-            variant="default"
-            className="relative size-8 rounded-full disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
-            disabled={!canSend}
-            aria-label={sendLabel}
-          >
-            <ArrowUpIcon aria-hidden />
-            {/*
-              What leaves with the message, side by side: the tasks ticked or unticked in the
-              theme's color, and the annotations in their yellow.
-            */}
-            {taskCount > 0 || annotationCount > 0 ? (
-              <span aria-hidden className="absolute -top-1 -right-1 flex gap-0.5">
-                {taskCount > 0 ? (
-                  <span className={cn(SEND_BUBBLE_CLASS, "bg-primary text-primary-foreground")}>
-                    {taskCount}
-                  </span>
-                ) : null}
-                {annotationCount > 0 ? (
-                  <span
-                    className={cn(SEND_BUBBLE_CLASS, "bg-annotation text-annotation-foreground")}
-                  >
-                    {annotationCount}
-                  </span>
-                ) : null}
-              </span>
-            ) : null}
-          </InputGroupButton>
+          {/*
+            The owner's setting of the next message and the button that sends it, as one
+            control: a pill whose two halves touch. With no setting, the button stands alone.
+          */}
+          {toolbar ? (
+            <ButtonGroup className="[&>[data-slot]:first-child]:rounded-l-full! [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-full!">
+              {toolbar}
+              {sendButton}
+            </ButtonGroup>
+          ) : (
+            sendButton
+          )}
         </InputGroupAddon>
       </InputGroup>
     </form>

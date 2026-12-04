@@ -26,6 +26,7 @@ export function toConversationSessionDto(
     id: session.id,
     ...(session.title ? { title: session.title } : {}),
     createdAt: session.createdAt.getTime(),
+    updatedAt: session.updatedAt.getTime(),
     // Loaded with the session where the list is built.
     forms: (session.forms ?? []).map((form) =>
       toDeskConversationFormDto(toConversationFormDto(form, formSchemas.get(form.agentId))),

@@ -54,9 +54,13 @@ describe("an invitation to a project the person was not in", () => {
     })
     observer.disconnect()
     expect(wasPageHidden).toBe(false)
-    // The agent comes from the new project, not from the invitation's own agent.
+    // The agent comes from the new project, not from the invitation's own agent. With a second
+    // project, each one has its tab in the command center.
     await userEvent.click(switcher)
     const switcherDialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    await userEvent.click(
+      await within(switcherDialog).findByRole("tab", { name: "Research 1 agent" }),
+    )
     expect(
       await within(switcherDialog).findByRole("option", { name: "Research Assistant" }),
     ).toBeInTheDocument()

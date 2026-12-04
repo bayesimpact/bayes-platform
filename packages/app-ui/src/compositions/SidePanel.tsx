@@ -1,23 +1,236 @@
 import { Button } from "@bayes-platform/app-ui/components/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@bayes-platform/app-ui/components/dropdown-menu"
 import { useSidebar } from "@bayes-platform/app-ui/components/sidebar"
 import { ResizeHandle } from "@bayes-platform/app-ui/compositions/ResizeHandle"
 import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
 import { useInertPageBehind, useMediaQuery, useResizableWidth } from "@bayes-platform/frontend-lib"
-import { useLingui } from "@lingui/react/macro"
-import { XIcon } from "lucide-react"
+import { Trans, useLingui } from "@lingui/react/macro"
+import { cn } from "cn"
+import { PanelRightIcon, XIcon } from "lucide-react"
 import {
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
+  type RefObject,
   useContext,
   useEffect,
   useEffectEvent,
   useId,
   useRef,
+  useState,
 } from "react"
 
 /** Under this width, the page beside a panel is too narrow to read: the sidebar gives way. */
 const MIN_PAGE_WIDTH_IN_PIXELS = 480
+
+/** The narrowest and the widest the panel gets beside the page, by its edge or by a preset. */
+const MIN_WIDTH_IN_PIXELS = 320
+// Half of a wide window: the layout keeps the panel under two thirds of its row.
+const MAX_WIDTH_IN_PIXELS = 1280
+
+/** The share of its row the panel takes at most beside the page, as its `lg:max-w-2/3` holds it. */
+const MAX_SHARE_OF_ROW = 2 / 3
+
+/**
+ * The widths the person picks in the panel's menu, narrowest first, as the menu lists them: a
+ * third or half of the window, beside the page, or the whole window, over the page.
+ */
+const WIDTH_PRESETS = ["third", "half", "full"] as const
+
+type WidthPreset = (typeof WIDTH_PRESETS)[number]
+
+/** The share of the window each preset takes, which the menu names it by: 33%, 50%, 100%. */
+const WINDOW_SHARES = {
+  third: 1 / 3,
+  half: 0.5,
+  full: 1,
+} satisfies Record<WidthPreset, number>
+
+type UseSidePanelWidthOptions = {
+  /** Where the width the person gave is kept on this device. */
+  storageKey: string
+  /** The panel, whose row the layout caps it in. */
+  panelRef: RefObject<HTMLElement | null>
+  /** Whether the panel docks beside the page, from a laptop's width. */
+  isDocked: boolean
+  /** Called with the width the panel is about to take beside the page. */
+  onResize: (nextWidth: number) => void
+}
+
+/**
+ * The width of the side panel: the one the person gave by its edge, or a preset of its menu.
+ * It never goes past two thirds of the panel's row, which the layout shows at most, so the edge,
+ * the arrow keys and the separator's value all move the width on screen.
+ */
+function useSidePanelWidth({ storageKey, panelRef, isDocked, onResize }: UseSidePanelWidthOptions) {
+  // The preset the person picked, until they drag the edge; full screen lasts while the panel
+  // is open.
+  const [preset, setPreset] = useState<WidthPreset | null>(null)
+  const [rowWidth, setRowWidth] = useState(0)
+  // The row is outside React: an observer follows its width, which the window and the sidebar
+  // change.
+  useEffect(() => {
+    const row = panelRef.current?.parentElement
+    if (!row) return
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setRowWidth(entry.contentRect.width)
+    })
+    observer.observe(row)
+    return () => observer.disconnect()
+  }, [panelRef])
+  // A row the layout does not measure, as the tests' is not, leaves the widest width.
+  const maxWidth =
+    rowWidth > 0
+      ? Math.max(MIN_WIDTH_IN_PIXELS, Math.min(MAX_WIDTH_IN_PIXELS, rowWidth * MAX_SHARE_OF_ROW))
+      : MAX_WIDTH_IN_PIXELS
+  const resizable = useResizableWidth({
+    storageKey,
+    defaultWidth: 384,
+    minWidth: MIN_WIDTH_IN_PIXELS,
+    maxWidth: Math.floor(maxWidth),
+    edge: "left",
+    onResize: (nextWidth) => {
+      // A width the person gave by the edge is no preset.
+      setPreset(null)
+      onResize(nextWidth)
+    },
+  })
+  const choosePreset = (next: WidthPreset) => {
+    if (next === "full") {
+      setPreset(next)
+      return
+    }
+    const asked = Math.round(window.innerWidth * WINDOW_SHARES[next])
+    resizable.resizeTo(asked)
+    // After the resize, which forgets the preset the panel was on. A share the panel's limits
+    // cut short is no preset: the menu then names the width the panel got.
+    setPreset(asked >= MIN_WIDTH_IN_PIXELS && asked <= maxWidth ? next : null)
+  }
+  // The window is outside React: an effect subscribes to its resize, after which a share of
+  // its former width is no longer the panel's. The full screen follows the window.
+  useEffect(() => {
+    const forgetShare = () => setPreset((current) => (current === "full" ? current : null))
+    window.addEventListener("resize", forgetShare)
+    return () => window.removeEventListener("resize", forgetShare)
+  }, [])
+  return {
+    width: resizable.width,
+    handleProps: resizable.handleProps,
+    preset,
+    isFullScreen: isDocked && preset === "full",
+    choosePreset,
+  }
+}
+
+/** The preset a value of the menu names, if it names one. */
+const widthPresetOf = (value: unknown): WidthPreset | undefined =>
+  WIDTH_PRESETS.find((preset) => preset === value)
+
+/** What the menu's choice holds while the panel has a width the person gave by its edge. */
+const CUSTOM_WIDTH = "custom"
+
+type WidthChoicesProps = {
+  /** The preset the panel is on; `null` once the person dragged its edge. */
+  value: WidthPreset | null
+  onChange: (preset: WidthPreset) => void
+  /** The share of the window the panel took when the menu opened. */
+  share: number
+  percent: Intl.NumberFormat
+}
+
+/**
+ * The widths the menu offers, with the panel's own ticked. A width the person gave by the
+ * panel's edge is named by its share of the window; when that share reads as one of the presets,
+ * 33% or 50%, the preset is ticked and no other line says the same. The whole window is the full
+ * screen alone: a panel beside the page never reads as 100%.
+ */
+function WidthChoices({ value, share, percent, onChange }: WidthChoicesProps) {
+  const shareLabel = percent.format(share)
+  // The preset the panel's width reads as, though the person did not pick it.
+  const sameAsPreset = WIDTH_PRESETS.find(
+    (preset) => preset !== "full" && percent.format(WINDOW_SHARES[preset]) === shareLabel,
+  )
+  const chosen = value ?? sameAsPreset ?? CUSTOM_WIDTH
+  return (
+    <DropdownMenuRadioGroup
+      value={chosen}
+      onValueChange={(next) => {
+        const preset = widthPresetOf(next)
+        if (preset) onChange(preset)
+      }}
+    >
+      {chosen === CUSTOM_WIDTH ? (
+        <DropdownMenuRadioItem value={CUSTOM_WIDTH} closeOnClick>
+          {shareLabel}
+          <span className="text-muted-foreground">
+            <Trans comment="A width of the side panel the person set by hand, beside the preset widths">
+              Custom
+            </Trans>
+          </span>
+        </DropdownMenuRadioItem>
+      ) : null}
+      {WIDTH_PRESETS.map((preset) => (
+        <DropdownMenuRadioItem key={preset} value={preset} closeOnClick>
+          {percent.format(WINDOW_SHARES[preset])}
+        </DropdownMenuRadioItem>
+      ))}
+    </DropdownMenuRadioGroup>
+  )
+}
+
+type SidePanelWidthMenuProps = {
+  /** The preset the panel is on; `null` once the person dragged its edge. */
+  value: WidthPreset | null
+  /**
+   * The width the panel shows, in pixels, which the menu names as a share while it is no preset:
+   * the layout may show the panel narrower than the width the person asked.
+   */
+  measureWidth: () => number
+  onChange: (preset: WidthPreset) => void
+}
+
+/**
+ * The menu beside the panel's close button, which gives the panel one of its preset widths,
+ * each named by its share of the window. The whole window is the full screen. A width the
+ * person gave by the panel's edge shows first, as its own share, unless it reads as a preset:
+ * the menu always says how wide the panel is, once.
+ */
+function SidePanelWidthMenu({ value, measureWidth, onChange }: SidePanelWidthMenuProps) {
+  const { t, i18n } = useLingui()
+  // Measured when the menu opens, with the window: the share it names is the one on screen then.
+  const [share, setShare] = useState(0)
+  // A share of the window reads the same in every language, with the language's own spacing.
+  const percent = new Intl.NumberFormat(i18n.locale, { style: "percent" })
+  return (
+    <DropdownMenu
+      onOpenChange={(isOpen) => {
+        if (isOpen) setShare(Math.min(1, measureWidth() / window.innerWidth))
+      }}
+    >
+      <DropdownMenuTrigger
+        render={<Button variant="ghost" size="icon-sm" aria-label={t`Panel width`} />}
+      >
+        <PanelRightIcon aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>
+            <Trans>Panel width</Trans>
+          </DropdownMenuLabel>
+          <WidthChoices value={value} share={share} percent={percent} onChange={onChange} />
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
 
 export type SidePanelProps = {
   title: ReactNode
@@ -41,8 +254,9 @@ export type SidePanelProps = {
  *
  * Opening it moves the focus to its title, so the keyboard and screen readers land in it; Escape
  * closes it from anywhere inside, and the focus goes back to what opened it. The person resizes
- * it by its left edge. Opened or stretched so wide that the page has little room left, it folds
- * the sidebar.
+ * it by its left edge, or picks a width in the menu beside its close button: a third or half
+ * of the window, or the whole window, where it covers the page as it does on a phone. Opened or
+ * stretched so wide that the page has little room left, it folds the sidebar.
  */
 export function SidePanel({
   title,
@@ -60,7 +274,6 @@ export function SidePanel({
   const panelRef = useRef<HTMLElement>(null)
   // Tailwind's `lg`, from which the panel docks beside the page.
   const isDocked = useMediaQuery("(min-width: 64rem)")
-  useInertPageBehind(panelRef, !isDocked, '[data-slot="sidebar-wrapper"]')
   const sidebar = useSidebar()
   // A panel that leaves the page beside it little room folds the sidebar, which gives the page
   // its width back. The person opens the sidebar again when they want it.
@@ -79,15 +292,15 @@ export function SidePanel({
   useEffect(() => {
     if (isDocked) makeRoomOnOpen()
   }, [isDocked])
-  const panelWidth = useResizableWidth({
+  const panelWidth = useSidePanelWidth({
     storageKey,
-    defaultWidth: 384,
-    minWidth: 320,
-    maxWidth: 720,
-    edge: "left",
+    panelRef,
+    isDocked,
     // Stretched, the panel may leave the page too little room too.
     onResize: makeRoomForPage,
   })
+  const { isFullScreen } = panelWidth
+  useInertPageBehind(panelRef, !isDocked || isFullScreen, '[data-slot="sidebar-wrapper"]')
   // What had the focus before the panel opened, kept across a re-run of the effect.
   const openerRef = useRef<Element | null>(null)
   // The focus is outside React, which an effect moves when the panel opens and closes.
@@ -119,14 +332,22 @@ export function SidePanel({
       // Safe: a custom property, which `CSSProperties` knows only where an app declares it, as the
       // sidebar's own does.
       style={{ "--side-panel-width": `${panelWidth.width}px` } as CSSProperties}
-      className="fixed inset-0 z-30 flex flex-col bg-background duration-200 animate-in fade-in-0 slide-in-from-right-4 lg:relative lg:inset-auto lg:z-20 lg:my-2 lg:mr-2 lg:w-(--side-panel-width) lg:shrink-0 lg:rounded-xl lg:border lg:border-foreground/15 lg:shadow-sm"
+      className={cn(
+        "fixed inset-0 z-30 flex flex-col bg-background duration-200 animate-in fade-in-0 slide-in-from-right-4",
+        // Beside the page from a laptop's width, unless the person asked for the whole window.
+        !isFullScreen &&
+          "lg:relative lg:inset-auto lg:z-20 lg:my-2 lg:mr-2 lg:w-(--side-panel-width) lg:max-w-2/3 lg:shrink-0 lg:rounded-xl lg:border lg:border-foreground/15 lg:shadow-sm",
+      )}
     >
-      <ResizeHandle
-        edge="left"
-        aria-label={t`Resize the panel`}
-        className="hidden lg:flex"
-        {...panelWidth.handleProps}
-      />
+      {/* Over the whole window, the panel has no edge to drag. */}
+      {isFullScreen ? null : (
+        <ResizeHandle
+          edge="left"
+          aria-label={t`Resize the panel`}
+          className="hidden lg:flex"
+          {...panelWidth.handleProps}
+        />
+      )}
       <header className="flex items-start justify-between gap-2 px-4 pt-3 pb-2">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 ref={titleRef} id={titleId} tabIndex={-1} className="font-medium outline-none">
@@ -134,9 +355,22 @@ export function SidePanel({
           </h2>
           {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
         </div>
-        <Button variant="ghost" size="icon-sm" aria-label={t`Close the panel`} onClick={onClose}>
-          <XIcon aria-hidden />
-        </Button>
+        <div className="flex shrink-0 items-center gap-1">
+          {/* Below a laptop's width the panel covers the page already: it has one width. */}
+          {isDocked ? (
+            <SidePanelWidthMenu
+              value={panelWidth.preset}
+              // A layout that measures nothing, as the tests' does, leaves the width asked.
+              measureWidth={() =>
+                panelRef.current?.getBoundingClientRect().width || panelWidth.width
+              }
+              onChange={panelWidth.choosePreset}
+            />
+          ) : null}
+          <Button variant="ghost" size="icon-sm" aria-label={t`Close the panel`} onClick={onClose}>
+            <XIcon aria-hidden />
+          </Button>
+        </div>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 text-sm">{children}</div>
       {footer ? <footer className="border-t px-4 py-3">{footer}</footer> : null}

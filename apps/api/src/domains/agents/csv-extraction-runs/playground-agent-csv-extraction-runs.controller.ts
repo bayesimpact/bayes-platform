@@ -96,10 +96,11 @@ export class PlaygroundAgentCsvExtractionRunsController extends AgentCsvExtracti
     @Req() request: EndpointRequestWithAgentCsvExtractionRun,
     @Query("page") page?: string,
     @Query("limit") limit?: string,
+    @Query("columnFilters") columnFilters?: string,
     @Query("sortBy") sortBy?: string,
     @Query("sortOrder") sortOrder?: string,
   ): Promise<typeof Routes.getRecords.response> {
-    return this.handleGetRecords(request, { page, limit, sortBy, sortOrder })
+    return this.handleGetRecords(request, { page, limit, columnFilters, sortBy, sortOrder })
   }
 
   @Get(Routes.getExportTemporaryUrl.path)

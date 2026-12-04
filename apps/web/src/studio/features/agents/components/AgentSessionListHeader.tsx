@@ -17,6 +17,7 @@ import { AgentAnalyticsCard } from "./AgentAnalyticsCard"
 import { AgentEvaluationCard, AgentProductionAppCard } from "./AgentExternalAppCard"
 import { AgentMembersCard } from "./AgentMembersCard"
 import { FeedbackButton } from "./FeedbackButton"
+import { OpenPlaygroundBar } from "./OpenPlaygroundBar"
 import { PlaygroundAgentSessionCreator } from "./PlaygroundAgentSessionCreator"
 
 export function AgentSessionListHeader({
@@ -84,6 +85,8 @@ export function AgentSessionListHeader({
           showAgentActions ? <AgentActions agent={agent} organizationId={organizationId} /> : null
         }
       />
+
+      <OpenPlaygroundBar organizationId={organizationId} projectId={projectId} agentId={agent.id} />
 
       <AgentProductionBar agent={agent} />
 

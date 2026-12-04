@@ -133,7 +133,11 @@ function memoryHandlers(world: DeskWorld) {
 function conversationHandlers(world: DeskWorld) {
   return [
     mockRoute(DeskConversationsRoutes.createOne, ({ params }) => {
-      const conversation = buildConversationSession({ title: undefined, createdAt: Date.now() })
+      const conversation = buildConversationSession({
+        title: undefined,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      })
       world.conversations[params.agentId] = [
         conversation,
         ...(world.conversations[params.agentId] ?? []),

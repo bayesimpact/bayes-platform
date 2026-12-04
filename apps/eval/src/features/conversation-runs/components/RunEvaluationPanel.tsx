@@ -178,8 +178,8 @@ export function RunEvaluationPanel({
               ) : (
                 <FieldError>
                   <Trans>
-                    No model of this project can judge an evaluation. Ask an admin of the project to
-                    make one available.
+                    No model of this workspace can judge an evaluation. Ask an admin of the
+                    workspace to make one available.
                   </Trans>
                 </FieldError>
               )}

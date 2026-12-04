@@ -403,6 +403,8 @@ describe("a tester's session with the agent", () => {
     ).toBeInTheDocument()
     // The documents the reply relied on show under it, as in the Desk.
     expect(screen.getByText("Used 1 source")).toBeInTheDocument()
+    // With two questions, the message box offers the way to jump to one.
+    expect(screen.getByRole("button", { name: "Jump to a message" })).toBeInTheDocument()
     // The way back leads to the campaign's sessions.
     expect(within(screen.getByRole("main")).getByRole("link", { name: "Back" })).toHaveAttribute(
       "href",

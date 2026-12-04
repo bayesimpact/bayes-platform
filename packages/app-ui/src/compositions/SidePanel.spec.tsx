@@ -1,7 +1,7 @@
 import { SidebarProvider, useSidebar } from "@bayes-platform/app-ui/components/sidebar"
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
-import { screen } from "@testing-library/react"
+import { fireEvent, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { type ReactNode, StrictMode, useState } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -73,6 +73,7 @@ const sidebarState = () => screen.getByRole("status", { name: "Sidebar" })
 // A failed assertion must not leave the next test on a mocked breakpoint.
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 describe("SidePanel", () => {
@@ -163,5 +164,178 @@ describe("SidePanel beside a page with little room", () => {
     await openBeside(900)
     await widenPanel()
     expect(sidebarState()).toHaveTextContent("open")
+  })
+})
+
+describe("SidePanel's width menu", () => {
+  /** Picks a width in the menu beside the close button. */
+  async function pickWidth(name: string) {
+    await userEvent.click(screen.getByRole("button", { name: "Panel width" }))
+    await userEvent.click(await screen.findByRole("menuitemradio", { name }))
+  }
+
+  it("gives the panel half of the window, and remembers that width", async () => {
+    mockMatchMedia(true)
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)
+    renderWithI18n(
+      <SidePanelStorageKeyContext value="app.sidePanelWidth">
+        <PanelOpener />
+      </SidePanelStorageKeyContext>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+
+    await pickWidth("50%")
+
+    expect(screen.getByRole("separator", { name: "Resize the panel" })).toHaveAttribute(
+      "aria-valuenow",
+      "800",
+    )
+    expect(window.localStorage.getItem("app.sidePanelWidth")).toBe("800")
+  })
+
+  it("covers the page in full screen, which turns inert, until another width is picked", async () => {
+    mockMatchMedia(true)
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)
+    renderWithI18n(<PanelOpener />)
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+    const opener = screen.getByRole("button", { name: "Memory" })
+
+    await pickWidth("100%")
+    expect(opener.closest("[inert]")).not.toBeNull()
+    expect(screen.queryByRole("separator", { name: "Resize the panel" })).not.toBeInTheDocument()
+
+    await pickWidth("33%")
+    expect(opener.closest("[inert]")).toBeNull()
+    expect(screen.getByRole("separator", { name: "Resize the panel" })).toHaveAttribute(
+      "aria-valuenow",
+      "533",
+    )
+  })
+
+  it("names a width given by the edge as its share of the window, until a preset is picked", async () => {
+    mockMatchMedia(true)
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)
+    renderWithI18n(<PanelOpener />)
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+
+    // The default width, 384 px, then a step wider: 400 px of a window of 1600.
+    await widenPanel()
+    await userEvent.click(screen.getByRole("button", { name: "Panel width" }))
+    expect(await screen.findByRole("menuitemradio", { name: "25% Custom" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    )
+
+    await userEvent.click(screen.getByRole("menuitemradio", { name: "50%" }))
+    await userEvent.click(screen.getByRole("button", { name: "Panel width" }))
+    expect(await screen.findByRole("menuitemradio", { name: "50%" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    )
+    expect(screen.queryByRole("menuitemradio", { name: /Custom/ })).not.toBeInTheDocument()
+  })
+
+  it("stays within two thirds of its row, as the layout shows it, by a preset or by a key", async () => {
+    // The row the panel docks in measures 900 px: the layout shows the panel 600 px wide at most.
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        readonly onResize: ResizeObserverCallback
+        constructor(onResize: ResizeObserverCallback) {
+          this.onResize = onResize
+        }
+        observe(target: Element) {
+          // Safe: the panel reads the width of the entry's box alone.
+          this.onResize(
+            [{ target, contentRect: { width: 900 } } as unknown as ResizeObserverEntry],
+            this as unknown as ResizeObserver,
+          )
+        }
+        // The menu's positioning observes boxes too, and lets them go.
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    mockMatchMedia(true)
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)
+    renderWithI18n(<PanelOpener />)
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+    const edge = screen.getByRole("separator", { name: "Resize the panel" })
+    expect(edge).toHaveAttribute("aria-valuemax", "600")
+
+    // Half of the window, 800 px, is more than the row gives.
+    await pickWidth("50%")
+    expect(edge).toHaveAttribute("aria-valuenow", "600")
+    // A step narrower moves the width on screen at once.
+    edge.focus()
+    await userEvent.keyboard("{ArrowRight}")
+    expect(edge).toHaveAttribute("aria-valuenow", "584")
+  })
+
+  it("names the width the panel got when its limits cut a preset short", async () => {
+    mockMatchMedia(true)
+    // Half of this window is 1500 px, beyond the 1280 px the panel takes.
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(3000)
+    renderWithI18n(<PanelOpener />)
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+
+    await pickWidth("50%")
+
+    expect(screen.getByRole("separator", { name: "Resize the panel" })).toHaveAttribute(
+      "aria-valuenow",
+      "1280",
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Panel width" }))
+    expect(await screen.findByRole("menuitemradio", { name: "43% Custom" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    )
+    expect(screen.getByRole("menuitemradio", { name: "50%" })).toHaveAttribute(
+      "aria-checked",
+      "false",
+    )
+  })
+
+  it("forgets a preset once the window changes size, and names the panel's new share", async () => {
+    mockMatchMedia(true)
+    const innerWidth = vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)
+    renderWithI18n(<PanelOpener />)
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+    await pickWidth("50%")
+
+    // The panel keeps its 800 px, which are 40% of the wider window.
+    innerWidth.mockReturnValue(2000)
+    fireEvent(window, new Event("resize"))
+    await userEvent.click(screen.getByRole("button", { name: "Panel width" }))
+
+    expect(await screen.findByRole("menuitemradio", { name: "40% Custom" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    )
+  })
+
+  it("ticks a preset a width given by the edge reads as, with no line of its own", async () => {
+    mockMatchMedia(true)
+    // The default width, 384 px, then a step wider: 400 px, half of a window of 800.
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(800)
+    renderWithI18n(<PanelOpener />)
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+
+    await widenPanel()
+    await userEvent.click(screen.getByRole("button", { name: "Panel width" }))
+
+    expect(await screen.findByRole("menuitemradio", { name: "50%" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    )
+    expect(screen.queryByRole("menuitemradio", { name: /Custom/ })).not.toBeInTheDocument()
+  })
+
+  it("is not offered below a laptop's width, where the panel covers the page already", async () => {
+    mockMatchMedia(false)
+    renderWithI18n(<PanelOpener />)
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+
+    expect(screen.queryByRole("button", { name: "Panel width" })).not.toBeInTheDocument()
   })
 })

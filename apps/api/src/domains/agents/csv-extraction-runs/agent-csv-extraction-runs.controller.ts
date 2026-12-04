@@ -5,6 +5,7 @@ import type {
   AgentCsvExtractionRunsRoutes,
 } from "@bayes-platform/api-contracts"
 import {
+  BadRequestException,
   ForbiddenException,
   Inject,
   Injectable,
@@ -47,6 +48,28 @@ import { AgentCsvExtractionRunsService } from "./agent-csv-extraction-runs.servi
 
 /** The route sets the subclasses still serve: the live ones are gone, the Desk serves its own. */
 type Routes = (typeof AgentCsvExtractionRunsRoutes)["playground"]
+
+/**
+ * The texts the records are narrowed with, one per column, which travel as one JSON parameter of
+ * the query: `{ "input_city": "lyon" }`. A text that is no JSON object of texts is refused.
+ */
+function parseColumnFilters(text: string | undefined): Record<string, string> | undefined {
+  if (!text) return undefined
+  let filters: unknown
+  try {
+    filters = JSON.parse(text)
+  } catch {
+    throw new BadRequestException("columnFilters is not JSON")
+  }
+  const isObjectOfTexts =
+    typeof filters === "object" &&
+    filters !== null &&
+    !Array.isArray(filters) &&
+    Object.values(filters).every((value) => typeof value === "string")
+  if (!isObjectOfTexts) throw new BadRequestException("columnFilters maps columns to texts")
+  // Safe: an object whose every value is a text, as checked just above.
+  return filters as Record<string, string>
+}
 
 /**
  * Base of the live and playground CSV extraction run controllers. Each subclass serves one run
@@ -252,7 +275,13 @@ export abstract class AgentCsvExtractionRunsController {
 
   protected async handleGetRecords(
     request: EndpointRequestWithAgentCsvExtractionRun,
-    query: { page?: string; limit?: string; sortBy?: string; sortOrder?: string },
+    query: {
+      page?: string
+      limit?: string
+      columnFilters?: string
+      sortBy?: string
+      sortOrder?: string
+    },
   ): Promise<Routes["getRecords"]["response"]> {
     const page = Math.max(0, Number(query.page) || 0)
     const limit = Math.min(100, Math.max(1, Number(query.limit) || 10))
@@ -264,6 +293,7 @@ export abstract class AgentCsvExtractionRunsController {
       runId: this.getRequestRun(request).id,
       page,
       limit,
+      columnFilters: parseColumnFilters(query.columnFilters),
       sortBy: query.sortBy || undefined,
       sortOrder,
     })

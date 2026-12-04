@@ -13,7 +13,6 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useNavigate, useOutlet } from "react-router-dom"
 import { Grid, GridCard, GridContent, GridHeader } from "@/common/components/grid/Grid"
-import { selectCurrentConversationAgentSessionsData } from "@/common/features/agents/agent-sessions/conversation/conversation-agent-sessions.selectors"
 import type {
   ExtractionAgentSessionSummary,
   ExtractionAgentSessions,
@@ -23,7 +22,6 @@ import {
   selectCurrentAgentData,
   selectCurrentAgentId,
 } from "@/common/features/agents/agents.selectors"
-import { AgentSessionItem } from "@/common/features/agents/components/AgentSessionItem"
 import {
   CsvExtractionSessionItem,
   ExtractionSessionItem,
@@ -41,41 +39,27 @@ import { AgentActions } from "./AgentActions"
 import { AgentEvaluationCard, AgentProductionAppCard } from "./AgentExternalAppCard"
 import { AgentMembersCard } from "./AgentMembersCard"
 import { AgentSessionListHeader } from "./AgentSessionListHeader"
+import { OpenPlaygroundBar } from "./OpenPlaygroundBar"
 
-/** Agent view for a conversation agent. A nested route replaces this list entirely. */
+/**
+ * Agent view for a conversation agent: its cards, without the list of its sessions, which the
+ * sidebar holds. A nested route replaces this view entirely.
+ */
 export function ConversationAgentSessionList() {
   const agent = useValue(selectCurrentAgentData)
-  const agentSessions = useValue(selectCurrentConversationAgentSessionsData)
   const outlet = useOutlet()
   const organizationId = useCurrentId(selectCurrentOrganizationId)
   const projectId = useCurrentId(selectCurrentProjectId)
 
   if (outlet) return outlet
   return (
-    <>
-      <AgentSessionListHeader
-        agent={agent}
-        withBorderBottom={agentSessions.length > 0}
-        backTo={outlet ? "agent" : "project"}
-        organizationId={organizationId}
-        projectId={projectId}
-      />
-
-      <Grid cols={3}>
-        <GridContent>
-          {agentSessions.map((session) => (
-            <AgentSessionItem
-              key={session.id}
-              organizationId={organizationId}
-              projectId={projectId}
-              agentSession={session}
-              agentId={agent.id}
-              agentType={agent.type}
-            />
-          ))}
-        </GridContent>
-      </Grid>
-    </>
+    <AgentSessionListHeader
+      agent={agent}
+      withBorderBottom={false}
+      backTo="project"
+      organizationId={organizationId}
+      projectId={projectId}
+    />
   )
 }
 
@@ -109,6 +93,12 @@ export function ExtractionAgentSessionList() {
         title={t("extractionAgentSession:playground.title")}
         description={t("extractionAgentSession:playground.description")}
         action={<AgentActions agent={agent} organizationId={organizationId} />}
+      />
+
+      <OpenPlaygroundBar
+        organizationId={organizationId}
+        projectId={agent.projectId}
+        agentId={agent.id}
       />
 
       <AgentProductionBar agent={agent} />

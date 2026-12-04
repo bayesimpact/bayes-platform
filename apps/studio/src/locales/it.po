@@ -1,0 +1,3903 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-11-25 16:22+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: it\n"
+
+#: src/features/extraction/components/DeleteDocumentDialog.tsx
+msgid "\"{name}\" will no longer be offered for an extraction. Its past extractions stay in the history."
+msgstr "\"{name}\" non verrà più proposto per un'estrazione. Le sue estrazioni passate restano nella cronologia."
+
+#: src/features/history/components/DeleteEntryDialog.tsx
+msgid "\"{title}\" and its messages will be deleted. This cannot be undone."
+msgstr "\"{title}\" e i suoi messaggi verranno eliminati. Questa azione non può essere annullata."
+
+#. A document the person may accept or not
+#: src/features/account/components/TermsCheckbox.tsx
+msgid "(optional)"
+msgstr "(facoltativo)"
+
+#. A document the person must accept
+#: src/features/account/components/TermsCheckbox.tsx
+msgid "(required)"
+msgstr "(obbligatorio)"
+
+#. How many agents a workspace holds, on its tab in the list that switches agent
+#: src/features/agents/components/CommandCenterProjectTabs.tsx
+msgid "{agentCount, plural, one {# agent} other {# agents}}"
+msgstr "{agentCount, plural, one {# agente} other {# agenti}}"
+
+#: src/features/agent-settings/components/InstructionsField.tsx
+msgid "{count, plural, one {# character} other {# characters}}"
+msgstr "{count, plural, one {# carattere} other {# caratteri}}"
+
+#: src/features/agent-members/components/MembersSelectionActions.tsx
+msgid "{count, plural, one {# member removed} other {# members removed}}"
+msgstr "{count, plural, one {# membro rimosso} many {# membri rimossi} other {# membri rimossi}}"
+
+#: src/features/invitations/components/InvitationsButton.tsx
+msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
+msgstr "{count, plural, one {# invito in attesa} other {# inviti in attesa}}"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "{count, plural, one {# record} other {# records}}"
+msgstr "{count, plural, one {# record} many {# record} other {# record}}"
+
+#: src/features/agent-members/components/MembersToolbar.tsx
+msgid "{count, plural, one {# role} other {# roles}}"
+msgstr "{count, plural, one {# ruolo} other {# ruoli}}"
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "{count, plural, one {# tool} other {# tools}}"
+msgstr "{count, plural, one {# strumento} other {# strumenti}}"
+
+#: src/features/agent-members/components/MembersSelectionActions.tsx
+msgid "{count, plural, one {Remove {name}?} other {Remove # members?}}"
+msgstr "{count, plural, one {Rimuovere {name}?} other {Rimuovere # membri?}}"
+
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "{count} dimensions"
+msgstr "{count} dimensioni"
+
+#: src/features/agent-settings/components/GeneralSettingsFields.tsx
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "{current} / {max} characters"
+msgstr "{current} / {max} caratteri"
+
+#. A dataset that saving the test case creates, named before it exists
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "{datasetName} (new)"
+msgstr "{datasetName} (nuovo)"
+
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "{earlierTurnCount, plural, one {The user's last message as sent. A run does not replay the earlier turn.} other {The user's last message as sent. A run does not replay the # earlier turns.}}"
+msgstr "{earlierTurnCount, plural, one {L'ultimo messaggio dell'utente così come è stato inviato. Un'esecuzione non ripropone il turno precedente.} many {L'ultimo messaggio dell'utente così come è stato inviato. Un'esecuzione non ripropone i # turni precedenti.} other {L'ultimo messaggio dell'utente così come è stato inviato. Un'esecuzione non ripropone i # turni precedenti.}}"
+
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "{earlierTurnCount, plural, one {Written by an LLM from the earlier turn, so the question stands on its own when a run replays it.} other {Written by an LLM from the # earlier turns, so the question stands on its own when a run replays it.}}"
+msgstr "{earlierTurnCount, plural, one {Scritto da un LLM a partire dal turno precedente, così la domanda è autonoma quando un'esecuzione la ripropone.} many {Scritto da un LLM a partire dai # turni precedenti, così la domanda è autonoma quando un'esecuzione la ripropone.} other {Scritto da un LLM a partire dai # turni precedenti, così la domanda è autonoma quando un'esecuzione la ripropone.}}"
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "{email} will no longer be able to accept this invitation."
+msgstr "{email} non potrà più accettare questo invito."
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "{email} will no longer get {agentName}. The rest of the invitation stays."
+msgstr "{email} non avrà più {agentName}. Il resto dell'invito resta invariato."
+
+#: src/features/analytics/components/EmptySessionsNotice.tsx
+msgid "{emptyCount} of {sessionCount} sessions ({share}) were opened without a user message. They are not counted as conversations. This often happens when an integration creates the session when the page loads, not on the first message."
+msgstr "{emptyCount} sessioni su {sessionCount} ({share}) sono state aperte senza un messaggio dell'utente. Non sono conteggiate come conversazioni. Succede spesso quando un'integrazione crea la sessione al caricamento della pagina, invece che al primo messaggio."
+
+#: src/features/analytics/components/EmptySessionsNotice.tsx
+msgid "{emptySessionTotal, plural, one {{emptyCount} session opened without a question is not counted ({share} of {sessionCount} sessions).} other {{emptyCount} sessions opened without a question are not counted ({share} of {sessionCount} sessions).}}"
+msgstr "{emptySessionTotal, plural, one {{emptyCount} sessione aperta senza domande non è conteggiata ({share} di {sessionCount} sessioni).} other {{emptyCount} sessioni aperte senza domande non sono conteggiate ({share} di {sessionCount} sessioni).}}"
+
+#: src/features/extraction/components/CsvRunProgress.tsx
+msgid "{errors, plural, one {# failed} other {# failed}}"
+msgstr "{errors, plural, one {# non riuscita} other {# non riuscite}}"
+
+#: src/features/extraction/components/RecentDocuments.tsx
+msgid "{hiddenCount, plural, one {Show # more document} other {Show # more documents}}"
+msgstr "{hiddenCount, plural, one {Mostra # altro documento} other {Mostra altri # documenti}}"
+
+#. The name of a menu button for screen readers: what it sets, then its value
+#: src/components/shared/ChoiceMenu.tsx
+msgid "{label}: {current}"
+msgstr "{label}: {current}"
+
+#: src/features/agent-members/components/AddRolesDialog.tsx
+msgid "{memberCount, plural, one {Add roles to # member} other {Add roles to # members}}"
+msgstr "{memberCount, plural, one {Aggiungi ruoli a # membro} many {Aggiungi ruoli a # membri} other {Aggiungi ruoli a # membri}}"
+
+#: src/features/agent-members/components/AddRolesDialog.tsx
+msgid "{memberCount, plural, one {Roles added to # member} other {Roles added to # members}}"
+msgstr "{memberCount, plural, one {Ruoli aggiunti a # membro} many {Ruoli aggiunti a # membri} other {Ruoli aggiunti a # membri}}"
+
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "{name} (copy)"
+msgstr "{name} (copia)"
+
+#: src/features/extraction/components/NewExtraction.tsx
+msgid "{name} cannot be read. Give a PDF, a PNG or JPEG image, a text or a CSV file."
+msgstr "Impossibile leggere {name}. Fornisci un PDF, un'immagine PNG o JPEG, un file di testo o un file CSV."
+
+#: src/features/extraction/components/NewExtraction.tsx
+msgid "{name} could not be uploaded. Try again."
+msgstr "Impossibile caricare {name}. Riprova."
+
+#: src/features/extraction/components/NewExtraction.tsx
+msgid "{name} is empty."
+msgstr "{name} è vuoto."
+
+#: src/features/history/hooks/use-finished-run-toasts.ts
+msgid "{name} is extracted."
+msgstr "{name} è stato estratto."
+
+#: src/features/extraction/components/NewExtraction.tsx
+msgid "{name} is larger than {maxSize}."
+msgstr "{name} supera {maxSize}."
+
+#: src/features/extraction/components/DeleteDocumentDialog.tsx
+msgid "{name} was deleted."
+msgstr "{name} è stato eliminato."
+
+#. The button of the person's menu, which shows their name
+#: src/features/account/components/UserMenu.tsx
+msgid "{name}, menu of {email}"
+msgstr "{name}, menu di {email}"
+
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "{processed} / {total} chunks"
+msgstr "{processed} / {total} segmenti"
+
+#: src/features/extraction/components/CsvRunProgress.tsx
+msgid "{processed} of {total, plural, one {# row} other {# rows}}"
+msgstr "{processed} su {total, plural, one {# riga} other {# righe}}"
+
+#. A project and its organization, above its agents in the list that switches agent
+#: src/features/agents/hooks/use-command-center-list.ts
+msgid "{projectName} · {organizationName}"
+msgstr "{projectName} · {organizationName}"
+
+#: src/features/agents/components/CommandCenterEmptyWorkspace.tsx
+#: src/features/agents/components/NoAgentState.tsx
+msgid "{projectName} has no agent yet"
+msgstr "{projectName} non ha ancora agenti"
+
+#: src/features/agent-members/components/MemberRolesCell.tsx
+msgid "{role} cannot be removed"
+msgstr "{role} non può essere rimosso"
+
+#: src/features/extraction/components/CsvSetup.tsx
+msgid "{rowCount, plural, one {Extract the first row} other {Extract the first # rows}}"
+msgstr "{rowCount, plural, one {Estrai la prima riga} other {Estrai le prime # righe}}"
+
+#: src/features/extraction/components/CsvRunProgress.tsx
+msgid "{running, plural, one {# running} other {# running}}"
+msgstr "{running, plural, one {# in corso} other {# in corso}}"
+
+#: src/features/agent-members/components/MembersBulkBar.tsx
+msgid "{selectedCount, plural, one {# member selected} other {# members selected}}"
+msgstr "{selectedCount, plural, one {# membro selezionato} many {# membri selezionati} other {# membri selezionati}}"
+
+#. A section of the list that switches agent: where its agents are, then their type
+#: src/features/agents/components/AgentCommandSearch.tsx
+msgid "<0>{place}</0> · {typeName}"
+msgstr "<0>{place}</0> · {typeName}"
+
+#: src/features/extraction/components/CsvSetup.tsx
+msgid "<0>Read</0>: the agent reads it. <1>Keep</1>: shown beside the results. <2>Skip</2>: left out."
+msgstr "<0>Leggi</0>: l'agente la legge. <1>Mantieni</1>: mostrata accanto ai risultati. <2>Ignora</2>: esclusa."
+
+#: src/features/agent-settings/components/LiveSettingNotice.tsx
+msgid "A change here applies at once <0>in production</0>."
+msgstr "Una modifica qui si applica subito <0>in produzione</0>."
+
+#: src/features/extraction/components/CsvFileWithoutColumns.tsx
+msgid "A CSV file needs a first line that names its columns. Add one, then upload the file again."
+msgstr "Un file CSV deve avere una prima riga con i nomi delle colonne. Aggiungila, poi carica di nuovo il file."
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "A dataset name needs at least {minLength} characters."
+msgstr "Il nome di un dataset deve contenere almeno {minLength} caratteri."
+
+#: src/features/agent-settings/components/SchemaFieldsEditor.tsx
+msgid "A field with no name is not saved: give every field a name."
+msgstr "Un campo senza nome non viene salvato: dai un nome a ogni campo."
+
+#: src/features/agent-settings/components/EmbeddingModelField.tsx
+msgid "A model appears once the workspace finished embedding its documents with it."
+msgstr "Un modello compare quando lo spazio di lavoro ha finito di indicizzare i suoi documenti con esso."
+
+#: src/components/shared/RouteErrorState.tsx
+msgid "A new version of the app is available"
+msgstr "È disponibile una nuova versione dell'app"
+
+#: src/components/shared/NewReleaseBanner.tsx
+msgid "A new version of the Studio is available"
+msgstr "È disponibile una nuova versione dello Studio"
+
+#: src/features/conversation/chat.ts
+msgid "A new version of the Studio is available. Reload the page."
+msgstr "È disponibile una nuova versione dello Studio. Ricarica la pagina."
+
+#: src/features/invitations/components/InvitationItem.tsx
+msgid "Accept"
+msgstr "Accetta"
+
+#: src/features/account/components/TermsPage.tsx
+msgid "Accept and continue"
+msgstr "Accetta e continua"
+
+#: src/features/account/components/TermsPage.tsx
+msgid "Accept the general conditions and the privacy policy to continue."
+msgstr "Per continuare, accetta le condizioni generali e l'informativa sulla privacy."
+
+#: src/features/invitations/components/InvitationItem.tsx
+msgid "Accept the invitation to {name}"
+msgstr "Accetta l'invito a {name}"
+
+#: src/components/shared/SignInProblemPage.tsx
+msgid "Account already exists"
+msgstr "Account già esistente"
+
+#: src/features/agent-settings/components/DeprecatedModelBanner.tsx
+msgid "ACTION REQUIRED: {model} is being retired on {date}"
+msgstr "AZIONE RICHIESTA: {model} verrà ritirato il {date}"
+
+#: src/features/agent-settings/components/DeprecatedModelBanner.tsx
+msgid "ACTION REQUIRED: {model} was retired on {date}"
+msgstr "AZIONE RICHIESTA: {model} è stato ritirato il {date}"
+
+#: src/components/shared/HeaderActionsMenu.tsx
+msgid "Actions of the page"
+msgstr "Azioni della pagina"
+
+#: src/features/history/components/HistoryEntryActions.tsx
+msgid "Actions on {title}"
+msgstr "Azioni su {title}"
+
+#. Adds an agent to the sub-agents another agent can call
+#. Adds the email typed to the list of people to invite
+#. Creates the item the person searched for and adds it
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+#: src/features/agent-settings/components/AddItemPicker.tsx
+#: src/features/agent-settings/components/SubAgentsForm.tsx
+msgid "Add"
+msgstr "Aggiungi"
+
+#: src/features/agent-settings/components/SubAgentsForm.tsx
+msgid "Add {name}"
+msgstr "Aggiungi {name}"
+
+#: src/features/agent-settings/components/EmbedPublicPageSection.tsx
+msgid "Add &locale=fr to force the language."
+msgstr "Aggiungete &locale=fr per forzare la lingua."
+
+#: src/features/agent-settings/components/SchemaChoicesEditor.tsx
+msgid "Add a choice"
+msgstr "Aggiungi un'opzione"
+
+#: src/features/agent-settings/components/SchemaChoicesEditor.tsx
+msgid "Add choice"
+msgstr "Aggiungi opzione"
+
+#: src/features/agent-settings/components/SchemaFieldsEditor.tsx
+msgid "Add field"
+msgstr "Aggiungi campo"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Add library"
+msgstr "Aggiungi libreria"
+
+#: src/features/agent-settings/components/McpServersSettings.tsx
+msgid "Add MCP servers to this workspace to give your agents access to external tools."
+msgstr "Aggiungi server MCP a questo spazio di lavoro per dare ai tuoi agenti accesso a strumenti esterni."
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Add one tag at least, or choose another answer source."
+msgstr "Aggiungi almeno un tag o scegli un'altra fonte di risposta."
+
+#: src/features/agent-members/components/AddRolesDialog.tsx
+#: src/features/agent-members/components/MembersBulkBar.tsx
+msgid "Add roles"
+msgstr "Aggiungi ruoli"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Add tag"
+msgstr "Aggiungi tag"
+
+#: src/features/extraction/components/DocumentPanel.tsx
+msgid "Added"
+msgstr "Aggiunto il"
+
+#: src/features/agent-settings/components/ModelTagBadge.tsx
+msgid "Adjustable reasoning"
+msgstr "Ragionamento regolabile"
+
+#. The role an invitation grants
+#: src/features/invitations/components/InvitationItem.tsx
+msgid "admin"
+msgstr "amministratore"
+
+#. A role: who manages a workspace or an agent
+#. A role: who manages a workspace or an agent
+#: src/features/agent-members/agent-members.ts
+msgid "Admin"
+msgstr "Amministrazione"
+
+#. The sub-tab that shows a form as JSON Schema
+#: src/features/agent-settings/components/InstructionsField.tsx
+#: src/features/agent-settings/components/OutputSchemaEditor.tsx
+msgid "Advanced mode"
+msgstr "Modalità avanzata"
+
+#: src/features/agent-settings/components/ToolsSettingsFields.tsx
+msgid "After an answer, the agent can suggest short questions that the user can click to continue the conversation."
+msgstr "Dopo una risposta, l'agente può suggerire brevi domande su cui l'utente può cliccare per continuare la conversazione."
+
+#. What an invitation gives access to
+#. Who wrote a message: the agent
+#: src/features/invitations/components/InvitationItem.tsx
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Agent"
+msgstr "Agente"
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Agent access"
+msgstr "Accesso agli agenti"
+
+#: src/features/analytics/components/AnalyticsPage.tsx
+msgid "Agent analytics"
+msgstr "Analisi dell'agente"
+
+#: src/features/agents/components/CreateAgentDialog.tsx
+msgid "Agent created as a draft"
+msgstr "Agente creato"
+
+#: src/features/agents/components/CreateAgentDialog.tsx
+msgid "Agent creation failed"
+msgstr "Creazione dell'agente non riuscita"
+
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "Agent deleted successfully"
+msgstr "Agente eliminato"
+
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "Agent deletion failed"
+msgstr "Eliminazione dell'agente non riuscita"
+
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "Agent duplicated as a draft"
+msgstr "Agente duplicato come bozza"
+
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "Agent duplication failed"
+msgstr "Duplicazione dell'agente non riuscita"
+
+#: src/features/agent-settings/components/AgentSettingsForm.tsx
+#: src/features/agent-settings/components/AgentSettingsPanel.tsx
+msgid "Agent Settings"
+msgstr "Impostazioni dell'agente"
+
+#: src/features/agents/components/CreateAgentDialog.tsx
+msgid "Agent type"
+msgstr "Tipo di agente"
+
+#: src/features/agent-versions/components/DeleteVersionButton.tsx
+msgid "Agent version deleted"
+msgstr "Versione dell'agente eliminata"
+
+#: src/features/agent-versions/components/SaveVersionForm.tsx
+msgid "Agent version publication failed"
+msgstr "Pubblicazione della versione dell'agente non riuscita"
+
+#: src/features/agent-versions/components/RestoreVersionButton.tsx
+msgid "Agent version restore failed"
+msgstr "Ripristino della versione dell'agente non riuscito"
+
+#: src/features/agent-versions/components/RestoreVersionButton.tsx
+msgid "Agent version restored successfully"
+msgstr "Versione dell'agente ripristinata"
+
+#: src/features/agent-versions/components/SaveVersionForm.tsx
+msgid "Agent version saved"
+msgstr "Versione dell'agente salvata"
+
+#: src/features/extraction/components/csv-record-columns.tsx
+#: src/features/extraction/components/CsvRecordPanel.tsx
+msgid "Agent's answers"
+msgstr "Risposte dell'agente"
+
+#. Heads the reply of the agent a feedback is about
+#: src/features/feedback/components/FeedbackReplyCard.tsx
+msgid "Agent's reply"
+msgstr "Risposta dell'agente"
+
+#: src/features/account/components/TermsPage.tsx
+msgid "AI systems usage policy"
+msgstr "politica di utilizzo dei sistemi di IA"
+
+#. Lists every feedback, whatever it says
+#: src/features/feedback/components/FeedbackRatingFilter.tsx
+msgid "All"
+msgstr "Tutti"
+
+#: src/features/agent-versions/components/DeleteVersionButton.tsx
+msgid "All changes made since the last saved version are lost. The editor goes back to the last saved version. The version in production does not change."
+msgstr "Tutte le modifiche fatte dall'ultima versione salvata vanno perse. L'editor torna all'ultima versione salvata. La versione in produzione non cambia."
+
+#: src/features/agent-members/components/MembersToolbar.tsx
+msgid "All roles"
+msgstr "Tutti i ruoli"
+
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "Allowed sites"
+msgstr "Siti autorizzati"
+
+#: src/components/shared/SignInProblemPage.tsx
+msgid "An account already exists for your email address, and this platform does not link a new sign-in to an existing account."
+msgstr "Esiste già un account per il tuo indirizzo email e questa piattaforma non collega un nuovo accesso a un account esistente."
+
+#: src/components/shared/SignInProblemPage.tsx
+msgid "An account is waiting for your email address, but your identity provider has not verified it yet."
+msgstr "Un account attende il tuo indirizzo email, ma il tuo provider di identità non lo ha ancora verificato."
+
+#: src/features/agents/components/NoAgentState.tsx
+msgid "An agent can perform specific tasks based on its type and configuration."
+msgstr "Un agente può svolgere attività specifiche in base al suo tipo e alla sua configurazione."
+
+#: src/features/agent-members/components/MembersBulkBar.tsx
+msgid "An agent's owners are not removed here. Unselect them to remove the others."
+msgstr "I proprietari di un agente non si rimuovono da qui. Deselezionali per rimuovere gli altri."
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "An LLM turns it into the answer the agent should have given. Kept with the test case."
+msgstr "Un LLM lo trasforma nella risposta che l'agente avrebbe dovuto dare. Conservato con il caso di test."
+
+#: src/features/agent-settings/components/SchemaJsonEditor.tsx
+msgid "An object with its properties: each one has a type, and may have a description, the values it accepts (enum), a range, or the type of its elements (items)."
+msgstr "Un oggetto con le sue proprietà: ognuna ha un tipo e può avere una descrizione, i valori accettati (enum), un intervallo o il tipo dei suoi elementi (items)."
+
+#. The page of the analytics of an agent's conversations
+#: src/routes/-components/AgentPagesNav.tsx
+msgid "Analytics"
+msgstr "Analisi"
+
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "Anonymize"
+msgstr "Anonimizza"
+
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "Anonymized"
+msgstr "Anonimizzato"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Answer from model knowledge only"
+msgstr "Rispondi solo con le conoscenze del modello"
+
+#: src/features/agent-settings/components/ModelSettingsFields.tsx
+msgid "Answer generation"
+msgstr "Generazione delle risposte"
+
+#. Which documents of its project an agent searches
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+#: src/features/agent-versions/version-diff.ts
+msgid "Answer source"
+msgstr "Fonte delle risposte"
+
+#: src/features/conversation/components/ReplyVersion.tsx
+msgid "Answered with version {revision}"
+msgstr "Risposta data con la versione {revision}"
+
+#. A way to integrate an agent: its public API
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "API"
+msgstr "API"
+
+#. A session held in an app installed in another tool
+#. The link to the app the users of an agent talk to it in
+#: src/features/agents/components/AgentMoreActions.tsx
+#: src/features/safety-review/session-labels.ts
+msgid "App"
+msgstr "App"
+
+#. How an agent's widget and public page look
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
+msgid "Appearance"
+msgstr "Aspetto"
+
+#: src/features/agent-settings/components/LiveSettingsSection.tsx
+msgid "Apply these settings now?"
+msgstr "Applicare subito queste impostazioni?"
+
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "Are you sure you want to delete \"{name}\"? This action is irreversible."
+msgstr "Vuoi davvero eliminare \"{name}\"? Questa azione è irreversibile."
+
+#: src/features/invitations/components/InvitationItem.tsx
+msgid "As {role}"
+msgstr "Come {role}"
+
+#: src/features/agent-settings/components/ToolsSettingsFields.tsx
+msgid "Ask before saving"
+msgstr "Chiedi prima di salvare"
+
+#: src/features/agent-settings/components/SchemaFieldsEditor.tsx
+msgid "Ask questions in this order"
+msgstr "Fai le domande in questo ordine"
+
+#: src/features/agent-settings/components/McpServerConnectionBadge.tsx
+msgid "Authorization expired"
+msgstr "Autorizzazione scaduta"
+
+#: src/features/agent-settings/components/McpServerConnectionBadge.tsx
+msgid "Authorization required"
+msgstr "Autorizzazione richiesta"
+
+#: src/features/agent-settings/components/SubAgentsForm.tsx
+msgid "Available conversation agents"
+msgstr "Agenti conversazionali disponibili"
+
+#: src/features/analytics/components/AnalyticsPage.tsx
+msgid "Average user messages per session per day for this agent"
+msgstr "Media giornaliera dei messaggi utente per sessione per questo agente"
+
+#: src/features/analytics/components/AnalyticsPage.tsx
+msgid "Avg. user questions per session"
+msgstr "Media domande utente per sessione"
+
+#. Goes back to the step before, in a dialog
+#. Goes back to the step before, in a dialog
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Back"
+msgstr "Indietro"
+
+#. Opens the platform's home, which lists the person's apps
+#: src/components/shared/AppLogo.tsx
+#: src/features/agents/components/NoStudioAccessPage.tsx
+msgid "Back to home"
+msgstr "Torna alla home"
+
+#: src/components/shared/NotFoundState.tsx
+msgid "Back to the app"
+msgstr "Torna all'app"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Bad answer"
+msgstr "Risposta errata"
+
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
+msgid "Banner text"
+msgstr "Testo del banner"
+
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "Base URL"
+msgstr "URL di base"
+
+#: src/features/account/components/TermsPage.tsx
+msgid "Before you start"
+msgstr "Prima di iniziare"
+
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
+msgid "Brand color"
+msgstr "Colore del brand"
+
+#: src/features/agent-versions/components/VersionHistorySheet.tsx
+msgid "Browse, compare and restore the versions of {agentName}, and choose the one in production."
+msgstr "Sfoglia, confronta e ripristina le versioni di {agentName}, e scegli quella in produzione."
+
+#: src/features/agent-settings/components/McpServerRow.tsx
+msgid "Built into the platform, no configuration needed."
+msgstr "Integrato nella piattaforma, nessuna configurazione necessaria."
+
+#. An MCP server the platform provides to every project
+#: src/features/agent-settings/components/McpServerRow.tsx
+msgid "Built-in"
+msgstr "Integrato"
+
+#: src/features/safety-review/components/SafetyReviewPage.tsx
+msgid "By category"
+msgstr "Per categoria"
+
+#: src/components/shared/ConfirmDialog.tsx
+#: src/features/agent-members/components/AddRolesDialog.tsx
+#: src/features/agent-settings/components/LiveSettingsSection.tsx
+#: src/features/extraction/components/CsvSetup.tsx
+#: src/features/extraction/components/DeleteDocumentDialog.tsx
+#: src/features/extraction/components/StopCsvRunButton.tsx
+#: src/features/history/components/DeleteEntryDialog.tsx
+#: src/features/memory/components/MemoryPanel.tsx
+#: src/features/memory/components/MemoryRewordForm.tsx
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Cancel"
+msgstr "Annulla"
+
+#: src/features/agent-settings/components/CategoriesForm.tsx
+msgid "Categories already used in this agent's conversations cannot be unchecked."
+msgstr "Le categorie già usate nelle conversazioni di questo agente non possono essere deselezionate."
+
+#: src/features/analytics/components/CategoryRankingCard.tsx
+msgid "Categories ranked by conversation volume over the period for this agent. Click a row to see its daily volume."
+msgstr "Categorie ordinate per volume di conversazioni nel periodo per questo agente. Fai clic su una riga per vederne il volume giornaliero."
+
+#: src/features/agent-settings/components/CategoriesForm.tsx
+msgid "Categories updated successfully"
+msgstr "Categorie aggiornate correttamente"
+
+#. The category whose sessions the review lists
+#. The header of the column of the categories, in their ranking
+#: src/features/analytics/components/CategoryRankingCard.tsx
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "Category"
+msgstr "Categoria"
+
+#: src/features/agent-versions/components/VersionChanges.tsx
+msgid "Changed fields:"
+msgstr "Campi modificati:"
+
+#: src/features/agent-settings/components/LiveSettingsSection.tsx
+msgid "Changes here apply to the agent in production as soon as you save."
+msgstr "Le modifiche qui si applicano all'agente in produzione appena salvi."
+
+#: src/features/agent-versions/components/VersionCompare.tsx
+msgid "Changes in this version"
+msgstr "Modifiche in questa versione"
+
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "Check what the dataset will hold. A run sends the input to the agent and grades its answer against the expected one."
+msgstr "Controlla che cosa conterrà il dataset. Un'esecuzione invia l'input all'agente e valuta la sua risposta rispetto a quella attesa."
+
+#: src/components/shared/RouteErrorState.tsx
+msgid "Check your connection, then try again."
+msgstr "Controlla la connessione, poi riprova."
+
+#: src/features/agent-settings/components/McpServerConnectionBadge.tsx
+msgid "Checking…"
+msgstr "Verifica in corso…"
+
+#. The type of a field of a form
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+msgid "Choice"
+msgstr "Scelta"
+
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "Choose a category"
+msgstr "Scegli una categoria"
+
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "Choose a category to list its sessions."
+msgstr "Scegli una categoria per elencarne le sessioni."
+
+#: src/features/extraction/components/FileDropZone.tsx
+msgid "Choose a file"
+msgstr "Scegli un file"
+
+#: src/features/extraction/components/CsvFileUnusable.tsx
+msgid "Choose another file"
+msgstr "Scegli un altro file"
+
+#: src/features/extraction/components/CsvSetup.tsx
+msgid "Choose at least one column for the agent to read."
+msgstr "Scegli almeno una colonna che l'agente deve leggere."
+
+#: src/features/agent-settings/components/EmbeddingModelField.tsx
+msgid "Choose the documents searched"
+msgstr "Scegli i documenti consultati"
+
+#: src/features/agents/components/CreateAgentDialog.tsx
+msgid "Choose the type before configuring your agent."
+msgstr "Scegli il tipo prima di configurare l'agente."
+
+#: src/features/agent-settings/components/PromptVariableDefaults.tsx
+msgid "Clear {name}"
+msgstr "Cancella {name}"
+
+#: src/features/agent-members/components/MembersTable.tsx
+#: src/features/agent-members/components/MembersToolbar.tsx
+msgid "Clear filters"
+msgstr "Cancella filtri"
+
+#: src/features/extraction/components/CsvSetup.tsx
+msgid "Columns"
+msgstr "Colonne"
+
+#. The label of the choice of what a version is compared with
+#: src/features/agent-versions/components/VersionCompare.tsx
+msgid "Compare with"
+msgstr "Confronta con"
+
+#: src/features/agent-versions/components/VersionCompare.tsx
+msgid "Compare with draft"
+msgstr "Confronta con la bozza"
+
+#: src/features/agent-versions/components/VersionCompare.tsx
+msgid "Compare with production"
+msgstr "Confronta con la produzione"
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Confirm"
+msgstr "Conferma"
+
+#. An MCP server that answers
+#: src/features/agent-settings/components/McpServerConnectionBadge.tsx
+msgid "Connected"
+msgstr "Connesso"
+
+#: src/features/agent-settings/components/McpServerConnectionBadge.tsx
+msgid "Connection failed"
+msgstr "Connessione non riuscita"
+
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "Consulted"
+msgstr "Consultato"
+
+#: src/components/shared/SignInProblemPage.tsx
+msgid "Contact your administrator."
+msgstr "Contatta il tuo amministratore."
+
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Content deleted by the retention policy"
+msgstr "Contenuto eliminato dalla politica di conservazione"
+
+#. A type of agent to create
+#. The type of an agent that holds conversations
+#: src/components/shared/AgentPageHeader.tsx
+#: src/features/agents/components/CreateAgentDialog.tsx
+msgid "Conversation"
+msgstr "Conversazione"
+
+#: src/features/history/components/SessionHeaderActions.tsx
+msgid "Conversation actions"
+msgstr "Azioni della conversazione"
+
+#: src/features/agents/components/AgentCommandSearch.tsx
+msgid "Conversation agents"
+msgstr "Agenti conversazionali"
+
+#. Opens the sheet of the categories an agent sorts its conversations in
+#. The title of the sheet of the categories an agent sorts its conversations in
+#: src/features/agent-settings/components/CategoriesSheet.tsx
+#: src/routes/-components/AgentPagesNav.tsx
+msgid "Conversation categories"
+msgstr "Categorie di conversazione"
+
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "Conversation context"
+msgstr "Contesto della conversazione"
+
+#: src/features/analytics/components/AnalyticsPage.tsx
+msgid "Conversational sessions started each day for this agent"
+msgstr "Sessioni conversazionali avviate ogni giorno per questo agente"
+
+#. The conversations a category tagged, as a column and a chart name them
+#. The conversations a category tagged, as a column and a chart name them
+#: src/features/analytics/components/CategoryRankingCard.tsx
+#: src/features/analytics/components/CategoryRankingRow.tsx
+msgid "Conversations"
+msgstr "Conversazioni"
+
+#: src/features/analytics/components/CategoryRankingCard.tsx
+msgid "Conversations by category"
+msgstr "Conversazioni per categoria"
+
+#: src/features/analytics/components/AnalyticsPage.tsx
+msgid "Conversations per day"
+msgstr "Conversazioni al giorno"
+
+#: src/features/analytics/components/CategoryRankingRow.tsx
+msgid "Conversations per day: {name}"
+msgstr "Conversazioni al giorno: {name}"
+
+#: src/features/extraction/components/ResultFields.tsx
+msgid "Copy {label}"
+msgstr "Copia {label}"
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Copy invitation link"
+msgstr "Copia link di invito"
+
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "Copy the base URL of the public API"
+msgstr "Copia l'URL di base dell'API pubblica"
+
+#: src/features/extraction/components/ResultFileActions.tsx
+msgid "Copy the JSON"
+msgstr "Copia il JSON"
+
+#: src/features/agent-settings/components/EmbedPublicPageSection.tsx
+msgid "Copy the link of the public page"
+msgstr "Copia il link della pagina pubblica"
+
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "Copy the snippet"
+msgstr "Copia il codice"
+
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Could not change the default embedding model"
+msgstr "Impossibile cambiare il modello di embedding predefinito"
+
+#: src/features/agent-versions/components/SetProductionButton.tsx
+msgid "Could not change the version in production"
+msgstr "Impossibile cambiare la versione in produzione"
+
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Could not enable the embedding model"
+msgstr "Impossibile attivare il modello di embedding"
+
+#. Creates the agent the dialog describes
+#. Creates the workspace the dialog describes
+#: src/features/agents/components/CreateAgentDialog.tsx
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+msgid "Create"
+msgstr "Creazione"
+
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+msgid "Create a new workspace for {organizationName}"
+msgstr "Crea un nuovo spazio di lavoro per {organizationName}"
+
+#: src/features/agents/components/NoAgentState.tsx
+msgid "Create Agent"
+msgstr "Crea agente"
+
+#: src/features/agents/components/CommandCenterEmptyWorkspace.tsx
+#: src/features/agents/components/CommandCenterNewAgent.tsx
+msgid "Create an agent in this workspace"
+msgstr "Crea un agente in questo spazio di lavoro"
+
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+msgid "Create workspace"
+msgstr "Crea spazio di lavoro"
+
+#. The kind of a document the person uploaded
+#: src/features/extraction/file-kind-labels.ts
+msgid "CSV"
+msgstr "CSV"
+
+#. An extraction of every row of a spreadsheet
+#: src/features/history/history-entries.ts
+msgid "CSV extraction"
+msgstr "Estrazione CSV"
+
+#: src/features/extraction/components/CsvRunView.tsx
+#: src/features/extraction/components/CsvSetup.tsx
+msgid "CSV file"
+msgstr "File CSV"
+
+#. The Control key of a keyboard
+#. The Control key of a keyboard
+#: src/components/shared/ShortcutHint.tsx
+#: src/components/shared/SidebarToggle.tsx
+msgid "Ctrl"
+msgstr "Ctrl"
+
+#. Marks the agent whose pages show, in the list that switches agent
+#: src/features/agents/components/CommandCenterItem.tsx
+msgid "Current"
+msgstr "Attuale"
+
+#. A period whose two days the person picks
+#: src/features/analytics/components/DateRangeFilter.tsx
+msgctxt "period"
+msgid "Custom"
+msgstr "Personalizzato"
+
+#. The dataset a test case is saved to
+#. The dataset a test case is saved to
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Dataset"
+msgstr "Dataset"
+
+#. The column of the day a session started
+#: src/features/safety-review/components/review-session-columns.tsx
+msgid "Date"
+msgstr "Data"
+
+#: src/features/analytics/components/DateRangeFilter.tsx
+msgid "Date range"
+msgstr "Intervallo di date"
+
+#. The header of the column of the days, in the table of a chart
+#: src/features/analytics/components/DailyBarChart.tsx
+msgid "Day"
+msgstr "Giorno"
+
+#: src/features/invitations/components/InvitationItem.tsx
+msgid "Decline"
+msgstr "Rifiuta"
+
+#: src/features/invitations/components/InvitationItem.tsx
+msgid "Decline the invitation to {name}"
+msgstr "Rifiuta l'invito a {name}"
+
+#. The embedding model new agents of the project search with
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Default"
+msgstr "Predefinito"
+
+#: src/features/agent-settings/components/PromptVariableDefaults.tsx
+msgid "Default values for the variables the agent declares in its instructions. Used when a session starts without a value for one of them."
+msgstr "Valori predefiniti delle variabili che l'agente dichiara nelle sue istruzioni. Usati quando una sessione inizia senza un valore per una di esse."
+
+#: src/features/agent-settings/components/FillFormFields.tsx
+msgid "Define the form fields the agent should fill. The field order is the order in which the agent asks its questions."
+msgstr "Definisci i campi del modulo che l'agente deve compilare. L'ordine dei campi è l'ordine in cui l'agente pone le domande."
+
+#: src/features/agent-versions/components/DeleteVersionButton.tsx
+#: src/features/agents/components/AgentMoreActions.tsx
+#: src/features/extraction/components/CsvRunActions.tsx
+#: src/features/extraction/components/DeleteDocumentDialog.tsx
+#: src/features/extraction/components/ExtractionRunActions.tsx
+#: src/features/history/components/DeleteEntryDialog.tsx
+#: src/features/history/components/HistoryEntryActions.tsx
+msgid "Delete"
+msgstr "Elimina"
+
+#: src/features/extraction/components/DocumentRow.tsx
+msgid "Delete {name}"
+msgstr "Elimina {name}"
+
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "Delete Agent"
+msgstr "Elimina agente"
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Delete invitation"
+msgstr "Elimina invito"
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Delete invitation?"
+msgstr "Eliminare l'invito?"
+
+#: src/features/history/components/SessionHeaderActions.tsx
+msgid "Delete this conversation"
+msgstr "Elimina questa conversazione"
+
+#: src/features/history/components/DeleteEntryDialog.tsx
+msgid "Delete this conversation?"
+msgstr "Eliminare questa conversazione?"
+
+#: src/features/extraction/components/DeleteDocumentDialog.tsx
+msgid "Delete this document?"
+msgstr "Eliminare questo documento?"
+
+#: src/features/history/components/DeleteEntryDialog.tsx
+msgid "Delete this extraction?"
+msgstr "Eliminare questa estrazione?"
+
+#: src/features/agent-versions/components/DeleteVersionButton.tsx
+msgid "Delete version {revision}?"
+msgstr "Eliminare la versione {revision}?"
+
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+msgid "Description"
+msgstr "Descrizione"
+
+#. Lets go of the rows picked in a table
+#: src/features/agent-members/components/MembersBulkBar.tsx
+msgid "Deselect"
+msgstr "Deseleziona"
+
+#. Shows the API's own words on why the extraction failed
+#: src/features/extraction/components/ExtractionFailure.tsx
+msgid "Details"
+msgstr "Dettagli"
+
+#: src/features/extraction/components/DocumentRow.tsx
+msgid "Details of {name}"
+msgstr "Dettagli di {name}"
+
+#. A sub-agent the agent may not call for now
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "Disabled"
+msgstr "Disattivato"
+
+#. Drops the changes of a form that are not saved
+#. Drops the changes of a form that are not saved
+#. Drops the changes of a form that are not saved
+#: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
+#: src/features/agent-settings/components/CategoriesSheet.tsx
+#: src/features/agent-settings/components/EmbedSheet.tsx
+msgid "Discard"
+msgstr "Scarta"
+
+#: src/features/agent-versions/components/DeleteVersionButton.tsx
+msgid "Discard draft"
+msgstr "Scarta la bozza"
+
+#: src/features/agent-versions/components/DeleteVersionButton.tsx
+msgid "Discard the draft?"
+msgstr "Scartare la bozza?"
+
+#: src/features/agent-settings/components/EmbeddingModelField.tsx
+msgid "Document search"
+msgstr "Ricerca nei documenti"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Document tag created successfully"
+msgstr "Tag creato"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Document tag creation failed"
+msgstr "Creazione del tag non riuscita"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Document Tags"
+msgstr "Tag dei documenti"
+
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Document: {title}"
+msgstr "Documento: {title}"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Documents"
+msgstr "Documenti"
+
+#: src/features/memory/components/MemoryProposals.tsx
+msgid "Don't remember"
+msgstr "Non ricordare"
+
+#. A run that ended well
+#: src/lib/run-state.ts
+msgid "Done"
+msgstr "Completata"
+
+#: src/features/extraction/components/ResultFileActions.tsx
+msgid "Download {fileName}"
+msgstr "Scarica {fileName}"
+
+#: src/features/extraction/components/CsvRunActions.tsx
+msgid "Download the results"
+msgstr "Scarica i risultati"
+
+#. A settings version not saved yet
+#: src/features/agent-settings/components/SubAgentCard.tsx
+#: src/features/agent-settings/components/SubAgentsForm.tsx
+#: src/features/agent-versions/components/VersionStatusBadge.tsx
+msgid "Draft"
+msgstr "Bozza"
+
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "Draft (version {draftNumber})"
+msgstr "Bozza (versione {draftNumber})"
+
+#: src/features/agent-versions/components/DeleteVersionButton.tsx
+msgid "Draft discarded"
+msgstr "Bozza scartata"
+
+#: src/features/agent-settings/components/SaveStatus.tsx
+msgid "Draft saved"
+msgstr "Bozza salvata"
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Drafted by an LLM from what you said is wrong. Each run is graded against it."
+msgstr "Redatta da un LLM in base a ciò che hai indicato come errato. Ogni esecuzione viene valutata su di essa."
+
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "Drafting the test case and the answer to aim for…"
+msgstr "Stesura del caso di test e della risposta da ottenere…"
+
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "Drafting the test case…"
+msgstr "Stesura del caso di test…"
+
+#: src/features/extraction/components/FileDropZone.tsx
+msgid "Drop a file here, or <0>browse</0>"
+msgstr "Trascina qui un file oppure <0>sfoglia</0>"
+
+#: src/features/extraction/components/FileDropZone.tsx
+msgid "Drop the file to extract it"
+msgstr "Rilascia il file per estrarlo"
+
+#: src/features/agents/components/AgentMoreActions.tsx
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "Duplicate"
+msgstr "Duplica"
+
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "Duplicate Agent"
+msgstr "Duplica agente"
+
+#: src/features/safety-review/components/SessionLookupForm.tsx
+msgid "e.g. 3f2b8c1e-…"
+msgstr "es. 3f2b8c1e-…"
+
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+msgid "e.g. country"
+msgstr "es. paese"
+
+#: src/features/agent-settings/components/AgentSettingsForm.tsx
+msgid "Each change is saved to the draft, which the playground runs first."
+msgstr "Ogni modifica viene salvata nella bozza, che il playground usa per prima."
+
+#: src/components/shared/SignInProblemPage.tsx
+msgid "Each new sign-in ended at once, so the app stopped starting new ones."
+msgstr "Ogni nuovo accesso è terminato subito, quindi l'app ha smesso di avviarne altri."
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Email address"
+msgstr "Indirizzo email"
+
+#: src/components/shared/SignInProblemPage.tsx
+msgid "Email address missing"
+msgstr "Indirizzo email mancante"
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Email already added"
+msgstr "Email già aggiunta"
+
+#. A session held in the widget embedded on a website
+#. Opens the sheet of how an agent is embedded outside the platform
+#. The title of the sheet of how an agent is embedded outside the platform
+#: src/features/agent-settings/components/EmbedSheet.tsx
+#: src/features/safety-review/session-labels.ts
+#: src/routes/-components/AgentPagesNav.tsx
+msgid "Embed"
+msgstr "Incorporamento"
+
+#: src/features/agent-settings/components/EmbedForm.tsx
+msgid "Embed config updated successfully"
+msgstr "Configurazione di incorporamento aggiornata"
+
+#. The model an agent searches its documents with
+#: src/features/agent-settings/components/EmbeddingModelField.tsx
+#: src/features/agent-versions/version-diff.ts
+msgid "Embedding model"
+msgstr "Modello di embedding"
+
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Embedding model {modelName} enabled, re-embedding documents"
+msgstr "Modello di embedding {modelName} attivato, i documenti vengono reindicizzati"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Embedding model: {model}"
+msgstr "Modello di embedding: {model}"
+
+#: src/features/agent-settings/components/EmbeddingModelManager.tsx
+msgid "Embedding models"
+msgstr "Modelli di embedding"
+
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Embedding of the workspace's documents"
+msgstr "Indicizzazione dei documenti dello spazio di lavoro"
+
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "Empty list: any page can call the API."
+msgstr "Elenco vuoto: qualsiasi pagina può chiamare l'API."
+
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "Empty list: any site can show the widget."
+msgstr "Elenco vuoto: qualsiasi sito può mostrare il widget."
+
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Enable"
+msgstr "Attiva"
+
+#: src/features/agent-settings/components/EmbedForm.tsx
+msgid "Enable embed"
+msgstr "Attiva incorporamento"
+
+#. A setting of an agent that is turned on, in a diff
+#. A sub-agent the agent may call
+#. A sub-agent the agent may call
+#: src/features/agent-settings/components/SubAgentCard.tsx
+#: src/features/agent-versions/version-diff.ts
+msgid "Enabled"
+msgstr "Attivato"
+
+#: src/features/agent-settings/components/EmbeddingModelManager.tsx
+msgid "Enabling a model embeds every document of the workspace with it. Once done, agents can retrieve with it. New agents use the default model."
+msgstr "Attivando un modello, tutti i documenti dello spazio di lavoro vengono indicizzati con esso. Al termine, gli agenti possono usarlo per la ricerca. I nuovi agenti usano il modello predefinito."
+
+#: src/features/safety-review/components/SessionLookupForm.tsx
+msgid "Enter a valid session id."
+msgstr "Inserisci un ID sessione valido."
+
+#: src/features/agent-settings/components/PromptVariableDefaults.tsx
+msgid "Enter a value"
+msgstr "Inserisci un valore"
+
+#: src/features/agent-settings/components/AgentNameField.tsx
+#: src/features/agents/components/CreateAgentDialog.tsx
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "Enter agent name"
+msgstr "Inserisci il nome dell'agente"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Enter dataset name"
+msgstr "Inserisci il nome del dataset"
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Enter email address"
+msgstr "Inserisci l'indirizzo email"
+
+#: src/features/agent-settings/components/InstructionsField.tsx
+msgid "Enter instructions for the agent to follow when responding to user input"
+msgstr "Inserisci le istruzioni che l'agente deve seguire quando risponde all'utente"
+
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "Enter temperature 0.0 - 2.0"
+msgstr "Inserisci la temperatura 0.0 - 2.0"
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Enter the email addresses of the people who should use this agent. They accept the invitation after signing in."
+msgstr "Inserisci gli indirizzi email delle persone che devono usare questo agente. Accetteranno l'invito dopo aver effettuato l'accesso."
+
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+msgid "Enter workspace name"
+msgstr "Inserisci il nome dello spazio di lavoro"
+
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Error code: {code}"
+msgstr "Codice di errore: {code}"
+
+#. The Escape key of a keyboard
+#: src/features/agents/components/AgentCommandSearch.tsx
+msgid "Esc"
+msgstr "Esc"
+
+#. The link to the app that evaluates an agent
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "Evaluation"
+msgstr "Valutazione"
+
+#. A role: who evaluates the agents
+#: src/features/agent-members/agent-members.ts
+msgid "Evaluator"
+msgstr "Valutatore"
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Every agent"
+msgstr "Tutti gli agenti"
+
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "Every route of the API starts with this URL. It contains the embed token of this agent."
+msgstr "Ogni route dell'API inizia con questo URL. Contiene il token di incorporamento di questo agente."
+
+#: src/features/extraction/components/CsvRowScope.tsx
+msgid "Every row of the file"
+msgstr "Tutte le righe del file"
+
+#: src/features/safety-review/components/SafetyReviewPage.tsx
+msgid "Every session you open here is recorded in the activity log."
+msgstr "Ogni sessione aperta qui viene registrata nel registro attività."
+
+#: src/features/agent-members/components/MembersPage.tsx
+msgid "Everyone who can use this agent, and the roles they hold on it."
+msgstr "Tutte le persone che possono usare questo agente e i ruoli che vi ricoprono."
+
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "Exact last message"
+msgstr "Ultimo messaggio esatto"
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Expected answer"
+msgstr "Risposta attesa"
+
+#. Starts the extraction of a document
+#. Starts the extraction of a document
+#: src/features/extraction/components/DocumentPanel.tsx
+#: src/features/extraction/components/DocumentRow.tsx
+msgid "Extract"
+msgstr "Estrai"
+
+#: src/features/extraction/components/DocumentRow.tsx
+msgid "Extract {name}"
+msgstr "Estrai {name}"
+
+#: src/features/extraction/components/ExtractionRunActions.tsx
+msgid "Extract again"
+msgstr "Estrai di nuovo"
+
+#: src/features/extraction/components/CsvSetup.tsx
+msgid "Extract every row"
+msgstr "Estrai tutte le righe"
+
+#. A session that extracted data from a document
+#. A type of agent to create
+#. The type of an agent that extracts data from documents
+#: src/components/shared/AgentPageHeader.tsx
+#: src/features/agents/components/CreateAgentDialog.tsx
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Extraction"
+msgstr "Estrazione"
+
+#: src/features/agents/components/AgentCommandSearch.tsx
+msgid "Extraction agents"
+msgstr "Agenti di estrazione"
+
+#. A reply that stopped on an error
+#. A run that ended with an error
+#. An embedding model whose embedding stopped on an error
+#. An extraction that stopped on an error
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+#: src/features/safety-review/components/ReviewedSession.tsx
+#: src/lib/run-state.ts
+msgid "Failed"
+msgstr "Non riuscita"
+
+#: src/features/agent-settings/components/McpServersSettings.tsx
+msgid "Failed to disable MCP server"
+msgstr "Impossibile disattivare il server MCP"
+
+#: src/features/agent-settings/components/McpServersSettings.tsx
+msgid "Failed to enable MCP server"
+msgstr "Impossibile attivare il server MCP"
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Failed to invite people"
+msgstr "Impossibile invitare le persone"
+
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "Failed to load the session list."
+msgstr "Impossibile caricare l'elenco delle sessioni."
+
+#: src/features/agent-versions/components/VersionHistoryBrowser.tsx
+msgid "Failed to load version history"
+msgstr "Impossibile caricare la cronologia delle versioni"
+
+#: src/features/agent-settings/components/CategoriesForm.tsx
+msgid "Failed to update categories"
+msgstr "Impossibile aggiornare le categorie"
+
+#: src/features/agent-settings/components/EmbedForm.tsx
+msgid "Failed to update embed config"
+msgstr "Impossibile aggiornare la configurazione di incorporamento"
+
+#: src/features/agent-settings/components/SubAgentsForm.tsx
+msgid "Failed to update sub-agents"
+msgstr "Impossibile aggiornare i sotto-agenti"
+
+#. The page of the feedback on an agent's replies
+#. The page of the feedback on an agent's replies
+#: src/features/feedback/components/FeedbackPage.tsx
+#: src/routes/-components/AgentPagesNav.tsx
+msgid "Feedback"
+msgstr "Feedback"
+
+#: src/features/feedback/components/FeedbackRatingFilter.tsx
+msgid "Feedback to list"
+msgstr "Feedback da mostrare"
+
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+msgid "Field name"
+msgstr "Nome del campo"
+
+#. The view of a result as named values
+#: src/features/extraction/components/ExtractionResult.tsx
+msgid "Fields"
+msgstr "Campi"
+
+#. The kind of a document the person uploaded
+#: src/features/extraction/file-kind-labels.ts
+msgid "File"
+msgstr "File"
+
+#: src/features/extraction/components/DocumentPanel.tsx
+msgid "File name"
+msgstr "Nome file"
+
+#: src/features/extraction/components/FileDropZone.tsx
+msgid "File to extract"
+msgstr "File da estrarre"
+
+#. The field under a column's header
+#: src/components/shared/ColumnFilterInput.tsx
+msgid "Filter"
+msgstr "Filtra"
+
+#: src/components/shared/ColumnFilterInput.tsx
+msgid "Filter {label}"
+msgstr "Filtra {label}"
+
+#: src/features/agent-members/components/MembersToolbar.tsx
+msgid "Filter by role"
+msgstr "Filtra per ruolo"
+
+#: src/features/agent-versions/components/VersionHistoryProvider.tsx
+msgid "Fix the unsaved changes before you manage versions"
+msgstr "Correggi le modifiche non salvate prima di gestire le versioni"
+
+#. How an agent writes its follow-up questions
+#: src/features/agent-versions/version-diff.ts
+msgid "Follow-up question instructions"
+msgstr "Istruzioni per le domande di approfondimento"
+
+#. Whether an agent suggests follow-up questions
+#: src/features/agent-versions/version-diff.ts
+msgid "Follow-up questions"
+msgstr "Domande di approfondimento"
+
+#: src/features/agent-settings/components/ToolsSettingsFields.tsx
+msgid "For example: only when the answer contains a difficult term."
+msgstr "Ad esempio: solo quando la risposta contiene un termine difficile."
+
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "Forget \"{content}\""
+msgstr "Dimentica \"{content}\""
+
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "Forget everything"
+msgstr "Dimentica tutto"
+
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "Forget everything?"
+msgstr "Dimenticare tutto?"
+
+#. A type of agent to create
+#: src/features/agents/components/CreateAgentDialog.tsx
+msgid "Form"
+msgstr "Modulo"
+
+#. Whether an agent fills a form during a conversation
+#: src/features/agent-settings/components/FillFormFields.tsx
+#: src/features/agent-versions/version-diff.ts
+msgid "Form filling"
+msgstr "Compilazione moduli"
+
+#. The first day of a period
+#: src/features/analytics/components/DateRangeFilter.tsx
+msgid "From"
+msgstr "Dal"
+
+#: src/features/extraction/components/csv-record-columns.tsx
+#: src/features/extraction/components/CsvRecordPanel.tsx
+msgid "From the file"
+msgstr "Dal file"
+
+#. The tab of an agent's name, instructions and greeting
+#: src/features/agent-settings/components/AgentSettingsForm.tsx
+msgid "General"
+msgstr "Generale"
+
+#: src/features/account/components/TermsPage.tsx
+msgid "general conditions of service"
+msgstr "condizioni generali di servizio"
+
+#: src/features/conversation/components/NewConversation.tsx
+msgid "Give a value to each variable that has no default."
+msgstr "Dai un valore a ogni variabile senza valore predefinito."
+
+#: src/features/extraction/components/NewExtraction.tsx
+msgid "Give the agent one file at a time."
+msgstr "Dai all'agente un solo file alla volta."
+
+#. A feedback that says a reply was good
+#: src/features/feedback/components/FeedbackRatingBadge.tsx
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Good answer"
+msgstr "Buona risposta"
+
+#: src/features/feedback/components/FeedbackRatingFilter.tsx
+msgid "Good answers"
+msgstr "Buone risposte"
+
+#. The first message of an agent in a conversation
+#: src/features/agent-settings/components/GeneralSettingsFields.tsx
+#: src/features/agent-versions/version-diff.ts
+msgid "Greeting"
+msgstr "Messaggio di benvenuto"
+
+#: src/features/account/components/UserMenu.tsx
+msgid "Help center"
+msgstr "Centro assistenza"
+
+#: src/components/shared/SidebarToggle.tsx
+msgid "Hide the sidebar"
+msgstr "Nascondi la barra laterale"
+
+#. A thinking level of a model
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "High"
+msgstr "Alto"
+
+#. Opens the platform's home, which lists the person's apps, outside this app
+#: src/features/account/components/UserMenu.tsx
+msgid "Home"
+msgstr "Home"
+
+#: src/features/agent-settings/components/EmbedSheet.tsx
+msgid "How {agentName} is used outside the platform."
+msgstr "Come {agentName} viene usato al di fuori della piattaforma."
+
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "How {agentName} reaches its users. The mode also says who checks the allowed sites."
+msgstr "Come {agentName} raggiunge i suoi utenti. La modalità indica anche chi verifica i siti autorizzati."
+
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "How the input is built"
+msgstr "Come viene costruito l'input"
+
+#: src/features/account/components/TermsPage.tsx
+msgid "I accept the AI systems usage policy"
+msgstr "Accetto la politica di utilizzo dei sistemi di IA"
+
+#: src/features/account/components/TermsPage.tsx
+msgid "I accept the general conditions of service"
+msgstr "Accetto le condizioni generali di servizio"
+
+#: src/features/account/components/TermsPage.tsx
+msgid "I accept the privacy policy"
+msgstr "Accetto l'informativa sulla privacy"
+
+#: src/components/shared/SignInProblemPage.tsx
+msgid "If it keeps happening, contact your administrator with the message below."
+msgstr "Se il problema persiste, contatta il tuo amministratore riportando il messaggio qui sotto."
+
+#. The kind of a document the person uploaded
+#: src/features/extraction/file-kind-labels.ts
+msgid "Image"
+msgstr "Immagine"
+
+#: src/components/shared/ProductionStatus.tsx
+#: src/features/agent-settings/components/ProductionVersionButton.tsx
+#: src/features/agent-versions/components/VersionStatusBadge.tsx
+msgid "In production"
+msgstr "In produzione"
+
+#. A run going on
+#: src/lib/run-state.ts
+msgid "In progress"
+msgstr "In corso"
+
+#. What a run of a dataset sends to the agent
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "Input"
+msgstr "Input"
+
+#. The instructions of an agent
+#: src/features/agent-settings/components/AgentInstructionsSheet.tsx
+#: src/features/agent-settings/components/InstructionsField.tsx
+#: src/features/agent-settings/components/ToolsSettingsFields.tsx
+#: src/features/agent-versions/version-diff.ts
+msgid "Instructions"
+msgstr "Istruzioni"
+
+#: src/features/agent-settings/components/InstructionsField.tsx
+msgid "Instructions are required"
+msgstr "Le istruzioni sono obbligatorie"
+
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "Integration mode"
+msgstr "Modalità di integrazione"
+
+#. A reply that was stopped before its end
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Interrupted"
+msgstr "Interrotto"
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Invalid email address"
+msgstr "Indirizzo email non valido"
+
+#: src/features/invitations/components/InvitationsButton.tsx
+msgid "Invitations"
+msgstr "Inviti"
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Invitations sent by email"
+msgstr "Inviti inviati per email"
+
+#. Opens the dialog that invites people to an agent
+#. Sends the invitations to the people listed
+#: src/features/agent-members/components/InviteMembersButton.tsx
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Invite"
+msgstr "Invita"
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Invite users"
+msgstr "Invita utenti"
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Invited {invitedAt}"
+msgstr "Invito inviato {invitedAt}"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Is this the answer the agent should give?"
+msgstr "È questa la risposta che l'agente dovrebbe dare?"
+
+#. The header of the column of when a member joined
+#: src/features/agent-members/components/member-columns.tsx
+msgid "Joined"
+msgstr "Aggiunto il"
+
+#: src/features/agent-settings/components/SchemaJsonEditor.tsx
+msgid "JSON Schema"
+msgstr "JSON Schema"
+
+#. Something that happened less than a minute ago
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "just now"
+msgstr "proprio ora"
+
+#. The column shows beside the results, unread
+#: src/features/extraction/components/ColumnRoleRow.tsx
+msgid "Keep"
+msgstr "Mantieni"
+
+#: src/features/account/components/UserMenu.tsx
+#: src/features/extraction/components/DocumentPanel.tsx
+msgid "Language"
+msgstr "Lingua"
+
+#: src/features/analytics/components/DateRangeFilter.tsx
+msgid "Last 30 days"
+msgstr "Ultimi 30 giorni"
+
+#: src/features/analytics/components/DateRangeFilter.tsx
+msgid "Last 7 days"
+msgstr "Ultimi 7 giorni"
+
+#: src/features/extraction/components/DocumentPanel.tsx
+msgid "Last updated"
+msgstr "Aggiornato il"
+
+#: src/features/agent-settings/components/FillFormFields.tsx
+msgid "Let the agent fill a structured form from the user's answers during the conversation."
+msgstr "Consenti all'agente di compilare un modulo strutturato con le risposte dell'utente durante la conversazione."
+
+#: src/features/agent-settings/components/ToolsSettingsFields.tsx
+msgid "Let the agent remember facts about each signed-in user between conversations. Users see and delete what it remembers."
+msgstr "Consenti all'agente di ricordare informazioni su ogni utente che ha effettuato l'accesso tra una conversazione e l'altra. Gli utenti possono vedere ed eliminare ciò che ricorda."
+
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "Letters, digits, dashes and underscores only, 64 at most."
+msgstr "Solo lettere, cifre, trattini e trattini bassi, al massimo 64."
+
+#. The type of a field of a form
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+msgid "List"
+msgstr "Elenco"
+
+#. A conversation held in the app its users see
+#: src/features/safety-review/session-labels.ts
+msgid "Live"
+msgstr "In produzione"
+
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
+msgid "Logo URL"
+msgstr "URL del logo"
+
+#. A thinking level of a model
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "Low"
+msgstr "Basso"
+
+#: src/features/agent-settings/components/ModelSettingsFields.tsx
+msgid "Lower and more stable response time, at a higher cost per call."
+msgstr "Tempi di risposta più brevi e più stabili, a un costo per chiamata più elevato."
+
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Make default"
+msgstr "Imposta come predefinito"
+
+#: src/features/agent-settings/components/EmbedForm.tsx
+msgid "Makes {agentName} available outside the platform: the widget, the public page and the public API. When off, all three stop working."
+msgstr "Rende {agentName} disponibile fuori dalla piattaforma: il widget, la pagina pubblica e l'API pubblica. Se disattivato, tutti e tre smettono di funzionare."
+
+#: src/features/agent-settings/components/EmbeddingModelManager.tsx
+msgid "Manage models"
+msgstr "Gestisci i modelli"
+
+#. The highest value a number field takes
+#: src/features/agent-settings/components/SchemaRangeEditor.tsx
+msgid "Maximum"
+msgstr "Massimo"
+
+#: src/features/agent-settings/components/ToolsSettingsFields.tsx
+msgid "Maximum per answer"
+msgstr "Massimo per risposta"
+
+#: src/features/agent-settings/components/McpServersSettings.tsx
+msgid "MCP server disabled"
+msgstr "Server MCP disattivato"
+
+#: src/features/agent-settings/components/McpServersSettings.tsx
+msgid "MCP server enabled"
+msgstr "Server MCP attivato"
+
+#. The tab of the MCP servers an agent can use
+#: src/features/agent-settings/components/AgentSettingsForm.tsx
+#: src/features/agent-settings/components/McpServersSettings.tsx
+msgid "MCP Servers"
+msgstr "Server MCP"
+
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "Measure the agent's answers on a dataset."
+msgstr "Misura le risposte dell'agente su un dataset."
+
+#. A thinking level of a model
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "Medium"
+msgstr "Medio"
+
+#. The role an invitation grants
+#: src/features/invitations/components/InvitationItem.tsx
+msgid "member"
+msgstr "membro"
+
+#. A role: who uses a workspace or an agent
+#. A role: who uses a workspace or an agent
+#: src/features/agent-members/agent-members.ts
+msgid "Member"
+msgstr "Membro"
+
+#. The header of the column of the members' names, in the list of an agent's members
+#: src/features/agent-members/components/member-columns.tsx
+msgctxt "column"
+msgid "Member"
+msgstr "Membro"
+
+#. The page of the people who can use an agent
+#. The page of the people who can use an agent
+#: src/features/agent-members/components/MembersPage.tsx
+#: src/routes/-components/AgentPagesNav.tsx
+msgid "Members"
+msgstr "Membri"
+
+#: src/features/agent-settings/components/ToolsSettingsFields.tsx
+msgid "Memory"
+msgstr "Memoria"
+
+#. The button that opens what the agent remembers, with the number of facts
+#: src/features/memory/components/MemoryButton.tsx
+msgid "Memory ({count})"
+msgstr "Memoria ({count})"
+
+#: src/features/feedback/components/FeedbackReplyCard.tsx
+msgid "Message ID: <0>{agentMessageId}</0>"
+msgstr "ID messaggio: <0>{agentMessageId}</0>"
+
+#. A thinking level of a model
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "Minimal"
+msgstr "Minimo"
+
+#. The lowest value a number field takes
+#: src/features/agent-settings/components/SchemaRangeEditor.tsx
+msgid "Minimum"
+msgstr "Minimo"
+
+#: src/features/conversation/components/SubAgentReply.tsx
+#: src/features/history/components/SessionHeaderActions.tsx
+msgid "Missing agent"
+msgstr "Agente mancante"
+
+#. How an agent uses a sub-agent
+#. How an agent uses a sub-agent
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "Mode"
+msgstr "Modalità"
+
+#. The language model of an agent
+#. The tab of the model an agent runs
+#: src/features/agent-settings/components/AgentSettingsForm.tsx
+#: src/features/agent-settings/components/ModelSettingsFields.tsx
+#: src/features/agent-versions/version-diff.ts
+msgid "Model"
+msgstr "Modello"
+
+#. The options of an agent's model
+#: src/features/agent-versions/version-diff.ts
+msgid "Model options"
+msgstr "Opzioni del modello"
+
+#: src/features/agent-settings/components/ModelPicker.tsx
+msgid "Models of this workspace"
+msgstr "Modelli di questo workspace"
+
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "More"
+msgstr "Altro"
+
+#: src/features/extraction/components/CsvRunActions.tsx
+#: src/features/extraction/components/ExtractionRunActions.tsx
+msgid "More actions"
+msgstr "Altre azioni"
+
+#. How many follow-up questions an agent suggests at most
+#: src/features/agent-versions/version-diff.ts
+msgid "Most follow-up questions"
+msgstr "Numero massimo di domande di approfondimento"
+
+#: src/features/analytics/components/EmptySessionsNotice.tsx
+msgid "Most sessions have no question"
+msgstr "La maggior parte delle sessioni non contiene domande"
+
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+msgid "Move {name} down"
+msgstr "Sposta {name} giù"
+
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+msgid "Move {name} up"
+msgstr "Sposta {name} su"
+
+#: src/features/agent-settings/components/AgentNameField.tsx
+#: src/features/agents/components/CreateAgentDialog.tsx
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "Name"
+msgstr "Nome"
+
+#: src/features/agent-settings/components/AgentNameField.tsx
+#: src/features/agents/components/CreateAgentDialog.tsx
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "Name must be at least {minLength} characters"
+msgstr "Il nome deve contenere almeno {minLength} caratteri"
+
+#: src/features/agent-members/components/MemberNameCell.tsx
+msgid "Never signed in"
+msgstr "Mai effettuato l'accesso"
+
+#: src/features/agents/components/CreateAgentDialog.tsx
+msgid "New Agent"
+msgstr "Nuovo agente"
+
+#: src/features/history/components/NewSessionLink.tsx
+#: src/features/history/components/SessionHeaderActions.tsx
+#: src/features/history/components/SessionTitle.tsx
+#: src/features/history/history-entries.ts
+msgid "New conversation"
+msgstr "Nuova conversazione"
+
+#: src/features/conversation/components/NewConversation.tsx
+msgid "New conversation with {agentName}"
+msgstr "Nuova conversazione con {agentName}"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "New dataset"
+msgstr "Nuovo dataset"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "New dataset name"
+msgstr "Nome del nuovo dataset"
+
+#: src/features/history/components/NewSessionLink.tsx
+msgid "New extraction"
+msgstr "Nuova estrazione"
+
+#: src/features/agents/components/CreateWorkspaceButton.tsx
+msgid "New workspace"
+msgstr "Nuovo spazio di lavoro"
+
+#. Goes to the next page of a list
+#. Goes to the next step of a dialog
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Next"
+msgstr "Avanti"
+
+#: src/components/shared/TablePagination.tsx
+#: src/features/extraction/components/CsvRecordsTable.tsx
+msgid "Next page"
+msgstr "Pagina successiva"
+
+#: src/features/extraction/components/FieldValue.tsx
+msgid "No"
+msgstr "No"
+
+#: src/features/agents/components/AgentCommandSearch.tsx
+msgid "No agent matches this search."
+msgstr "Nessun agente corrisponde a questa ricerca."
+
+#: src/features/analytics/components/CategoryRankingCard.tsx
+msgid "No categorized sessions found in this date range."
+msgstr "Nessuna sessione classificata in questo intervallo di date."
+
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "No category"
+msgstr "Nessuna categoria"
+
+#: src/features/analytics/components/DailyBarChart.tsx
+msgid "No day"
+msgstr "Nessun giorno"
+
+#: src/features/agent-versions/components/VersionChanges.tsx
+msgid "No differences"
+msgstr "Nessuna differenza"
+
+#: src/features/feedback/components/FeedbackPage.tsx
+msgid "No feedback on the agent's messages."
+msgstr "Nessun feedback sui messaggi dell'agente."
+
+#: src/features/feedback/components/FeedbackPage.tsx
+msgid "No feedback yet"
+msgstr "Ancora nessun feedback"
+
+#: src/features/agent-settings/components/SchemaFieldsEditor.tsx
+msgid "No fields yet. Add a field to get started."
+msgstr "Ancora nessun campo. Aggiungi un campo per iniziare."
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "No libraries found"
+msgstr "Nessuna libreria trovata"
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "No MCP server answers at this URL ({status}). Check the path."
+msgstr "Nessun server MCP risponde a questo URL ({status}). Controlla il percorso."
+
+#: src/features/agent-settings/components/McpServersSettings.tsx
+msgid "No MCP servers"
+msgstr "Nessun server MCP"
+
+#: src/features/agent-members/components/MembersTable.tsx
+msgid "No member matches"
+msgstr "Nessun membro corrispondente"
+
+#: src/features/agent-settings/components/ModelPicker.tsx
+msgid "No model found"
+msgstr "Nessun modello trovato"
+
+#: src/features/agent-settings/components/SubAgentsForm.tsx
+msgid "No other conversation agents are available."
+msgstr "Nessun altro agente conversazionale disponibile."
+
+#: src/features/history/components/AgentHistory.tsx
+msgid "No playground conversations yet"
+msgstr "Ancora nessuna conversazione nel playground"
+
+#: src/features/history/components/AgentHistory.tsx
+msgid "No playground extractions yet"
+msgstr "Ancora nessuna estrazione nel playground"
+
+#: src/features/agent-members/components/MemberRolesCell.tsx
+msgid "No role"
+msgstr "Nessun ruolo"
+
+#: src/features/extraction/components/CsvRecordsTable.tsx
+msgid "No row holds these texts."
+msgstr "Nessuna riga contiene questi testi."
+
+#: src/features/extraction/components/CsvRecordsTable.tsx
+msgid "No rows"
+msgstr "Nessuna riga"
+
+#: src/features/safety-review/components/ReviewPanel.tsx
+msgid "No session of this agent has this session id."
+msgstr "Nessuna sessione di questo agente ha questo ID."
+
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "No session of this agent was tagged with this category."
+msgstr "Nessuna sessione di questo agente è stata classificata in questa categoria."
+
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "No sessions in this category"
+msgstr "Nessuna sessione in questa categoria"
+
+#: src/features/agent-settings/components/SubAgentsForm.tsx
+msgid "No sub-agents"
+msgstr "Nessun sotto-agente"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "No tags found"
+msgstr "Nessun tag trovato"
+
+#: src/features/extraction/components/ColumnRoleRow.tsx
+msgid "No values in the first rows"
+msgstr "Nessun valore nelle prime righe"
+
+#: src/features/agent-versions/components/DeleteVersionButton.tsx
+msgid "No version was saved yet, so the draft is this agent's only settings."
+msgstr "Non è ancora stata salvata nessuna versione, quindi la bozza è l'unica configurazione di questo agente."
+
+#. A thinking level of a model
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "None"
+msgstr "Nessuno"
+
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "Not a site address: {entries}. Write each one as https://www.example.org, with no path."
+msgstr "Non è un indirizzo di sito: {entries}. Scrivete ciascuno nella forma https://www.example.org, senza percorso."
+
+#. An MCP server whose connection could not be checked
+#: src/features/agent-settings/components/McpServerConnectionBadge.tsx
+msgid "Not checked"
+msgstr "Non verificato"
+
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Not enabled"
+msgstr "Non attivato"
+
+#. A field of the document the agent found no value for
+#: src/features/extraction/components/FieldValue.tsx
+msgid "Not found"
+msgstr "Non trovato"
+
+#: src/components/shared/ProductionStatus.tsx
+#: src/features/agent-settings/components/ProductionVersionButton.tsx
+msgid "Not in production"
+msgstr "Non in produzione"
+
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "Not offered to the orchestrator until a version is in production."
+msgstr "Non proposto all'orchestratore finché una versione non è in produzione."
+
+#. The type of a field of a form
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+msgid "Number"
+msgstr "Numero"
+
+#: src/features/extraction/components/CsvRowScope.tsx
+msgid "Number of rows to try"
+msgstr "Numero di righe da provare"
+
+#. The type of a field of a form
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+msgid "Object"
+msgstr "Oggetto"
+
+#. A setting of an agent that is turned off, in a diff
+#: src/features/agent-settings/components/ToolsSettingsFields.tsx
+#: src/features/agent-versions/version-diff.ts
+msgid "Off"
+msgstr "Disattivata"
+
+#. The history's entries of more than 30 days ago
+#: src/features/history/components/HistoryList.tsx
+msgid "Older"
+msgstr "Meno recenti"
+
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "One address per line, such as https://www.example.org, with no path."
+msgstr "Un indirizzo per riga, ad esempio https://www.example.org, senza percorso."
+
+#: src/features/agent-versions/components/VersionChanges.tsx
+msgid "Only one version"
+msgstr "Una sola versione"
+
+#: src/features/agent-settings/components/AgentSettingsForm.tsx
+msgid "Only the managers of this agent can change its settings."
+msgstr "Solo i responsabili di questo agente possono modificarne le impostazioni."
+
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "Only the pages of these sites can call the API. For a mobile app or a server, leave the list empty: their calls carry no site address."
+msgstr "Solo le pagine di questi siti possono chiamare l'API. Per un'app mobile o un server, lasciate l'elenco vuoto: le loro chiamate non portano un indirizzo di sito."
+
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "Only these sites can show the widget."
+msgstr "Solo questi siti possono mostrare il widget."
+
+#. Opens the extraction a toast says ended
+#. Opens the session whose id the person entered
+#: src/features/history/hooks/use-finished-run-toasts.ts
+#: src/features/safety-review/components/SessionLookupForm.tsx
+msgid "Open"
+msgstr "Apri"
+
+#: src/features/extraction/components/CsvRecordsTable.tsx
+msgid "Open row {rowNumber}"
+msgstr "Apri la riga {rowNumber}"
+
+#: src/features/extraction/components/ExtractionRunActions.tsx
+msgid "Open the document"
+msgstr "Apri il documento"
+
+#: src/features/safety-review/components/ReviewSessionsTable.tsx
+msgid "Open the session {sessionId}"
+msgstr "Apri la sessione {sessionId}"
+
+#: src/components/shared/SignInProblemPage.tsx
+msgid "Open the verification email your identity provider sent you, and check your spam folder. Click the link it contains, then try again."
+msgstr "Apri l'email di verifica inviata dal tuo provider di identità e controlla anche la cartella spam. Fai clic sul link che contiene, poi riprova."
+
+#: src/components/shared/ProductionStatus.tsx
+#: src/features/agent-settings/components/ProductionVersionButton.tsx
+msgid "Open the version history to change the version in production"
+msgstr "Apri la cronologia delle versioni per cambiare la versione in produzione"
+
+#: src/features/agent-settings/components/EmbedPublicPageSection.tsx
+msgid "Opens the chat with {agentName} as a page of its own, from a link or a QR code, without a host site."
+msgstr "Apre la chat con {agentName} come pagina a sé, tramite un link o un codice QR, senza sito ospitante."
+
+#. A field the person may leave blank
+#. A field the person may leave blank
+#: src/features/agent-versions/components/SaveVersionForm.tsx
+msgid "Optional"
+msgstr "Facoltativo"
+
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "Optional attributes: data-color=\"#2563eb\" (button color), data-locale=\"fr\" (widget language), data-display-mode=\"drawer\" (side panel instead of bubble), data-hint=\"Need help?\" (tooltip shown on load and hover)."
+msgstr "Attributi facoltativi: data-color=\"#2563eb\" (colore del pulsante), data-locale=\"fr\" (lingua del widget), data-display-mode=\"drawer\" (pannello laterale invece della bolla), data-hint=\"Need help?\" (suggerimento mostrato al caricamento e al passaggio del mouse)."
+
+#: src/features/agent-settings/components/GeneralSettingsFields.tsx
+msgid "Optional greeting the agent sends first when a new conversation starts"
+msgstr "Messaggio di benvenuto facoltativo che l'agente invia per primo all'avvio di una nuova conversazione"
+
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
+msgid "Optional notice pinned above the conversation, on the public page and in the widget. Use it to state the context, such as a test version or the intended audience."
+msgstr "Avviso facoltativo fissato sopra la conversazione, nella pagina pubblica e nel widget. Usalo per indicare il contesto, ad esempio una versione di prova o il pubblico a cui è destinato."
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Optional. Kept with the test case, so whoever reads the dataset knows why this answer is the reference."
+msgstr "Facoltativo. Conservato con il caso di test, così chi legge il dataset sa perché questa risposta è il riferimento."
+
+#: src/features/agent-settings/components/SchemaRangeEditor.tsx
+msgid "Optional. Leave a bound empty to keep that side unbounded."
+msgstr "Facoltativo. Lascia vuoto un limite per non vincolare quel lato."
+
+#: src/features/agent-settings/components/ToolsSettingsFields.tsx
+msgid "Optional. Tell the agent when and how to write the questions."
+msgstr "Facoltativo. Indica all'agente quando e come scrivere le domande."
+
+#. The tab of the agents an agent can call
+#: src/features/agent-settings/components/AgentSettingsForm.tsx
+msgid "Orchestration"
+msgstr "Orchestrazione"
+
+#. The menu that chooses the organization whose workspaces the list that switches agent shows
+#: src/features/agents/components/CommandCenterOrganizationMenu.tsx
+msgid "Organization"
+msgstr "Organizzazione"
+
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "Our chat, in a frame on your site or on a public page. No development."
+msgstr "La nostra chat, in un riquadro sul vostro sito o su una pagina pubblica. Senza sviluppo."
+
+#. The tab of what an extraction agent returns
+#: src/features/agent-settings/components/AgentSettingsForm.tsx
+msgid "Output"
+msgstr "Output"
+
+#. The form an agent fills during a conversation
+#: src/features/agent-versions/version-diff.ts
+msgid "Output JSON Schema"
+msgstr "Schema JSON di output"
+
+#: src/features/agent-settings/components/FillFormFields.tsx
+#: src/features/agent-settings/components/SchemaJsonEditor.tsx
+msgid "Output JSON schema must be a valid JSON object"
+msgstr "Lo schema JSON di output deve essere un oggetto JSON valido"
+
+#. A model served from outside the European Union
+#: src/features/agent-settings/components/ModelTagBadge.tsx
+msgid "Outside the EU"
+msgstr "Fuori dall'UE"
+
+#. The role an invitation grants
+#: src/features/invitations/components/InvitationItem.tsx
+msgid "owner"
+msgstr "proprietario"
+
+#. A role: who owns a workspace or an agent
+#. A role: who owns a workspace or an agent
+#: src/features/agent-members/agent-members.ts
+msgid "Owner"
+msgstr "Proprietario"
+
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "Page {page} of {pages} · {total} sessions"
+msgstr "Pagina {page} di {pages} · {total} sessioni"
+
+#: src/components/shared/NotFoundState.tsx
+msgid "Page not found"
+msgstr "Pagina non trovata"
+
+#: src/features/extraction/components/CsvRecordsTable.tsx
+msgid "Pages of the results"
+msgstr "Pagine dei risultati"
+
+#: src/components/shared/TablePagination.tsx
+msgid "Pages of the table"
+msgstr "Pagine della tabella"
+
+#: src/features/safety-review/components/ReviewPanel.tsx
+msgid "Paste a session id or pick one from the list to read it."
+msgstr "Incolla un ID sessione o scegline una dall'elenco per leggerla."
+
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "Paste this <script> tag before the closing </body> tag on each page where the chat widget must appear."
+msgstr "Incolla questo tag <script> prima del tag di chiusura </body> in ogni pagina in cui deve comparire il widget di chat."
+
+#. The kind of a document the person uploaded
+#: src/features/extraction/file-kind-labels.ts
+msgid "PDF"
+msgstr "PDF"
+
+#: src/features/extraction/components/FileDropZone.tsx
+msgid "PDF, image, text or CSV file, up to {maxSize}. A CSV file runs row by row."
+msgstr "PDF, immagine, testo o file CSV, fino a {maxSize}. Un file CSV viene elaborato riga per riga."
+
+#. An embedding model whose embedding waits to start
+#. An extraction that has not ended yet
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Pending"
+msgstr "In attesa"
+
+#: src/features/agent-members/components/PendingInvitations.tsx
+msgid "Pending invitations"
+msgstr "Inviti in attesa"
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "People invited"
+msgstr "Persone invitate"
+
+#: src/features/agent-members/components/PendingInvitations.tsx
+msgid "People invited to this agent who have not answered yet."
+msgstr "Persone invitate a questo agente che non hanno ancora risposto."
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "People to invite"
+msgstr "Persone da invitare"
+
+#. The headline figure of a chart: the mean of its daily values
+#: src/features/analytics/components/AnalyticsPage.tsx
+msgid "Per day"
+msgstr "Al giorno"
+
+#: src/features/agent-members/components/AddRolesDialog.tsx
+msgid "Pick at least one role."
+msgstr "Scegli almeno un ruolo."
+
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
+msgid "Pick the brand color"
+msgstr "Scegli il colore del marchio"
+
+#. A conversation held in the Studio's playground
+#. The test area of an agent, in the Studio
+#: src/features/conversation/components/PlaygroundBackdrop.tsx
+#: src/features/safety-review/session-labels.ts
+msgid "Playground"
+msgstr "Playground"
+
+#. Goes to the page before, in a list
+#: src/features/safety-review/components/ReviewSessionsByCategory.tsx
+msgid "Previous"
+msgstr "Precedente"
+
+#: src/features/history/components/HistoryList.tsx
+msgid "Previous 30 days"
+msgstr "Ultimi 30 giorni"
+
+#: src/features/history/components/HistoryList.tsx
+msgid "Previous 7 days"
+msgstr "Ultimi 7 giorni"
+
+#: src/components/shared/TablePagination.tsx
+#: src/features/extraction/components/CsvRecordsTable.tsx
+msgid "Previous page"
+msgstr "Pagina precedente"
+
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
+msgid "Primary color used in the chat widget header. Enter a hex value (e.g. #2563eb)."
+msgstr "Colore principale usato nell'intestazione del widget di chat. Inserisci un valore esadecimale (es. #2563eb)."
+
+#. The model the agent calls on its provider's priority tier
+#: src/features/agent-settings/components/ModelTagBadge.tsx
+msgid "Priority"
+msgstr "Prioritario"
+
+#. Whether an agent's calls to its model go first
+#: src/features/agent-settings/components/ModelSettingsFields.tsx
+#: src/features/agent-versions/version-diff.ts
+msgid "Priority calls"
+msgstr "Chiamate prioritarie"
+
+#: src/features/account/components/TermsPage.tsx
+msgid "privacy policy"
+msgstr "informativa sulla privacy"
+
+#. An embedding model that embeds the project's documents now
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Processing"
+msgstr "In elaborazione"
+
+#. The version of an agent its users talk to
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "Production"
+msgstr "Produzione"
+
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "Production (version {publishedNumber})"
+msgstr "Produzione (versione {publishedNumber})"
+
+#. The default values of the variables of an agent's instructions
+#: src/features/agent-settings/components/PromptVariableDefaults.tsx
+#: src/features/agent-versions/version-diff.ts
+msgid "Prompt variables"
+msgstr "Variabili del prompt"
+
+#: src/features/agent-settings/components/EmbedPublicPageSection.tsx
+msgid "Public page"
+msgstr "Pagina pubblica"
+
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Public session"
+msgstr "Sessione pubblica"
+
+#: src/features/agent-versions/components/SetProductionButton.tsx
+msgid "Put in production"
+msgstr "Metti in produzione"
+
+#: src/features/agent-versions/components/SaveVersionForm.tsx
+msgid "Put this version in production"
+msgstr "Metti questa versione in produzione"
+
+#: src/features/agent-versions/components/SetProductionButton.tsx
+msgid "Put version {revision} in production?"
+msgstr "Mettere la versione {revision} in produzione?"
+
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+msgid "Question or hint the assistant uses to fill this field"
+msgstr "Domanda o indicazione che l'assistente usa per compilare questo campo"
+
+#. The agent reads this column
+#: src/features/extraction/components/ColumnRoleRow.tsx
+msgid "Read"
+msgstr "Leggi"
+
+#. The agent reads every column of the file
+#: src/features/extraction/components/CsvSetup.tsx
+msgid "Read all"
+msgstr "Leggi tutte"
+
+#: src/features/account/components/TermsPage.tsx
+msgid "Read and accept the terms of the Studio to continue."
+msgstr "Per continuare, leggi e accetta le condizioni dello Studio."
+
+#. The link to a document of the terms, named after it for screen readers
+#: src/features/account/components/TermsCheckbox.tsx
+msgid "Read it<0>: the {documentName}</0>"
+msgstr "Leggi<0>: {documentName}</0>"
+
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "Read the API reference"
+msgstr "Leggi la documentazione dell'API"
+
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "Read the widget guide"
+msgstr "Leggi la guida del widget"
+
+#. An embedding model the project finished embedding with
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Ready"
+msgstr "Pronto"
+
+#. The agents the person opened last
+#: src/features/agents/hooks/use-command-center-tabs.ts
+msgid "Recent"
+msgstr "Recenti"
+
+#. The model a new agent starts on
+#: src/features/agent-settings/components/ModelTagBadge.tsx
+msgid "Recommended"
+msgstr "Consigliato"
+
+#. Connects to an MCP server again to read its tools
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "Refresh"
+msgstr "Aggiorna"
+
+#: src/components/shared/NewReleaseBanner.tsx
+#: src/components/shared/RouteErrorState.tsx
+msgid "Reload"
+msgstr "Ricarica"
+
+#: src/components/shared/RouteErrorState.tsx
+msgid "Reload the page to keep going."
+msgstr "Ricarica la pagina per continuare."
+
+#: src/components/shared/NewReleaseBanner.tsx
+msgid "Reloading the page clears what you have not sent or saved."
+msgstr "Ricaricare la pagina cancella ciò che non hai inviato o salvato."
+
+#. Saves the fact the agent proposed in its memory
+#. Saves the reworded fact in the agent's memory
+#: src/features/memory/components/MemoryProposals.tsx
+#: src/features/memory/components/MemoryRewordForm.tsx
+msgid "Remember"
+msgstr "Ricorda"
+
+#. Removes the members picked from the agent
+#. Removes the members picked from the agent
+#. Removes the members picked from the agent
+#. Takes a role from a member of the agent
+#. Takes an agent out of the sub-agents
+#. Takes an agent out of the sub-agents
+#: src/features/agent-members/components/MembersBulkBar.tsx
+#: src/features/agent-members/components/MembersSelectionActions.tsx
+#: src/features/agent-members/components/RemoveRoleDialog.tsx
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "Remove"
+msgstr "Rimuovi"
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "Remove {email}"
+msgstr "Rimuovi {email}"
+
+#: src/features/agent-settings/components/RemovableBadge.tsx
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "Remove {name}"
+msgstr "Rimuovi {name}"
+
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "Remove {name} from the sub-agents?"
+msgstr "Rimuovere {name} dai sottoagenti?"
+
+#: src/features/agent-members/components/MemberRolesCell.tsx
+msgid "Remove {role}"
+msgstr "Rimuovi {role}"
+
+#: src/features/agent-members/components/RemoveRoleDialog.tsx
+msgid "Remove {role} on {resource}?"
+msgstr "Rimuovere {role} su {resource}?"
+
+#: src/features/agent-settings/components/SchemaChoicesEditor.tsx
+msgid "Remove choice {value}"
+msgstr "Rimuovi l'opzione {value}"
+
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+msgid "Remove field"
+msgstr "Rimuovi campo"
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Remove this agent from the invitation"
+msgstr "Rimuovi questo agente dall'invito"
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Remove this agent from the invitation?"
+msgstr "Rimuovere questo agente dall'invito?"
+
+#: src/features/feedback/components/FeedbackRatingBadge.tsx
+msgid "Reported problem"
+msgstr "Problema segnalato"
+
+#: src/features/feedback/components/FeedbackRatingFilter.tsx
+msgid "Reported problems"
+msgstr "Problemi segnalati"
+
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+msgid "Required"
+msgstr "Obbligatorio"
+
+#: src/components/shared/AppShell.tsx
+msgid "Resize the sidebar"
+msgstr "Ridimensiona la barra laterale"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Resource libraries"
+msgstr "Librerie di risorse"
+
+#: src/features/agent-versions/components/RestoreVersionButton.tsx
+msgid "Restore this version"
+msgstr "Ripristina questa versione"
+
+#: src/features/agent-versions/components/RestoreVersionButton.tsx
+msgid "Restore version {revision}?"
+msgstr "Ripristinare la versione {revision}?"
+
+#: src/features/extraction/components/CsvRecordsTable.tsx
+msgid "Results"
+msgstr "Risultati"
+
+#: src/features/agent-settings/components/ModelLine.tsx
+msgid "Retired on {date}"
+msgstr "Ritirato il {date}"
+
+#: src/features/agent-settings/components/ModelLine.tsx
+msgid "Retires on {date}"
+msgstr "Ritirato il {date}"
+
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+#: src/features/agent-settings/components/SaveStatus.tsx
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "Retry"
+msgstr "Riprova"
+
+#: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Retry picks up where it left off: {processed} / {total} chunks already embedded."
+msgstr "Riprovando si riparte da dove ci si era fermati: {processed} / {total} segmenti già indicizzati."
+
+#. A conversation held by a tester of a review campaign
+#. What an invitation gives access to
+#: src/features/invitations/components/InvitationItem.tsx
+#: src/features/safety-review/session-labels.ts
+msgid "Review campaign"
+msgstr "Campagna di revisione"
+
+#. The role an invitation grants
+#: src/features/invitations/components/InvitationItem.tsx
+msgid "reviewer"
+msgstr "revisore"
+
+#. Opens a field to rewrite the fact before the agent remembers it
+#: src/features/memory/components/MemoryProposals.tsx
+msgid "Reword"
+msgstr "Riformula"
+
+#. What an invitation gives: the role on the agent
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Role"
+msgstr "Ruolo"
+
+#: src/features/agent-members/components/RemoveRoleDialog.tsx
+msgid "Role removed"
+msgstr "Ruolo rimosso"
+
+#. The header of the column of a member's roles
+#: src/features/agent-members/components/AddRolesDialog.tsx
+#: src/features/agent-members/components/member-columns.tsx
+msgid "Roles"
+msgstr "Ruoli"
+
+#: src/features/agent-settings/components/SubAgentsForm.tsx
+msgid "Route specialized requests to {name}."
+msgstr "Inoltra le richieste specialistiche a {name}."
+
+#. The number of a row of a CSV file
+#: src/features/extraction/components/csv-record-columns.tsx
+msgid "Row"
+msgstr "Riga"
+
+#: src/features/extraction/components/CsvRecordPanel.tsx
+msgid "Row {rowNumber}"
+msgstr "Riga {rowNumber}"
+
+#. Heading: which rows of a CSV file the agent reads
+#: src/features/extraction/components/CsvRowScope.tsx
+msgid "Rows"
+msgstr "Righe"
+
+#. Which rows of a table show, such as: Rows 11–20 of 42
+#: src/components/shared/TablePagination.tsx
+msgid "Rows {first}–{last} of {count}"
+msgstr "Righe {first}–{last} di {count}"
+
+#: src/features/extraction/components/CsvRecordsTable.tsx
+msgid "Rows {first}–{last} of {total}"
+msgstr "Righe {first}–{last} di {total}"
+
+#: src/features/extraction/components/CsvRunProgress.tsx
+msgid "Rows done"
+msgstr "Righe elaborate"
+
+#: src/features/agent-settings/components/DeprecatedModelBanner.tsx
+msgid "Runs on {model} now fail. Update this agent to {replacement} and re-test it."
+msgstr "Le esecuzioni su {model} non funzionano più. Aggiorna questo agente a {replacement} e testalo di nuovo."
+
+#. The page of the safety review of an agent's sessions
+#: src/routes/-components/AgentPagesNav.tsx
+msgid "Safety"
+msgstr "Sicurezza"
+
+#: src/features/safety-review/components/SafetyReviewPage.tsx
+msgid "Safety review"
+msgstr "Verifica di sicurezza"
+
+#. Saves settings that apply at once, outside the draft
+#. Saves settings that apply at once, outside the draft
+#: src/features/agent-settings/components/LiveSettingsSection.tsx
+msgid "Save"
+msgstr "Salva"
+
+#: src/components/shared/ProductionStatus.tsx
+#: src/features/agent-settings/components/ProductionVersionButton.tsx
+msgid "Save a version to make this agent available in the app, the embed and the public API."
+msgstr "Salva una versione per rendere questo agente disponibile nell'app, nell'incorporamento e nell'API pubblica."
+
+#: src/features/test-cases/components/SaveAsTestCase.tsx
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "Save as test case"
+msgstr "Salva come caso di test"
+
+#: src/features/agent-settings/components/ToolsSettingsFields.tsx
+msgid "Save automatically"
+msgstr "Salva automaticamente"
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Save test case"
+msgstr "Salva caso di test"
+
+#: src/features/agent-versions/components/SaveVersionButton.tsx
+#: src/features/agent-versions/components/SaveVersionForm.tsx
+msgid "Save version"
+msgstr "Salva versione"
+
+#: src/features/agent-versions/components/SaveVersionButton.tsx
+msgid "Save version {revision}?"
+msgstr "Salvare la versione {revision}?"
+
+#: src/features/agent-settings/components/SaveStatus.tsx
+msgid "Saving…"
+msgstr "Salvataggio…"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Say what is wrong with this answer."
+msgstr "Indica cosa non va in questa risposta."
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Say what is wrong, and an LLM drafts the answer to aim for."
+msgstr "Indica cosa non va e un LLM redigerà la risposta da ottenere."
+
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "Script tag"
+msgstr "Tag script"
+
+#: src/components/shared/DataTable.tsx
+msgid "Scroll sideways to see every column."
+msgstr "Scorri lateralmente per vedere tutte le colonne."
+
+#: src/features/agent-settings/components/ModelPicker.tsx
+msgid "Search a model"
+msgstr "Cerca un modello"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Search across all documents"
+msgstr "Cerca in tutti i documenti"
+
+#: src/features/agents/components/AgentCommandSearch.tsx
+msgid "Search an agent"
+msgstr "Cerca un agente"
+
+#: src/features/agents/components/AgentCommandCenter.tsx
+msgid "Search an agent by its name, its workspace or its organization."
+msgstr "Cerca un agente per nome, spazio di lavoro o organizzazione."
+
+#: src/features/agents/components/AgentCommandSearch.tsx
+msgid "Search an agent or a workspace…"
+msgstr "Cerca un agente o uno spazio di lavoro…"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Search by document tags"
+msgstr "Cerca per tag dei documenti"
+
+#: src/features/agent-members/components/MembersToolbar.tsx
+msgid "Search by name or email…"
+msgstr "Cerca per nome o email…"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Search libraries..."
+msgstr "Cerca librerie..."
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Search tags..."
+msgstr "Cerca tag..."
+
+#: src/features/agent-members/components/MemberSelectCheckbox.tsx
+msgid "Select {name}"
+msgstr "Seleziona {name}"
+
+#: src/features/agent-members/components/SelectAllMembersCheckbox.tsx
+#: src/features/agent-settings/components/CategoriesForm.tsx
+msgid "Select all"
+msgstr "Seleziona tutto"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Select document usage"
+msgstr "Seleziona l'uso dei documenti"
+
+#: src/features/agent-settings/components/EmbeddingModelField.tsx
+msgid "Select embedding model"
+msgstr "Seleziona il modello di embedding"
+
+#: src/features/agent-settings/components/ModelPicker.tsx
+msgid "Select model"
+msgstr "Seleziona il modello"
+
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "Select thinking level"
+msgstr "Seleziona il livello di ragionamento"
+
+#. A model that runs on a server of the operator
+#: src/features/agent-settings/components/ModelTagBadge.tsx
+msgid "Self-hosted"
+msgstr "Self-hosted"
+
+#: src/features/agent-settings/components/ModelTagBadge.tsx
+msgid "Self-hosted by {selfHostedBy}"
+msgstr "Ospitato da {selfHostedBy}"
+
+#: src/features/agent-members/components/PendingInvitations.tsx
+msgid "Send each person their invitation link. They must sign in, or sign up, with the exact email address shown on their invitation, otherwise they will not see it."
+msgstr "Invia a ogni persona il suo link di invito. Deve accedere o registrarsi con l'indirizzo email esatto indicato nell'invito, altrimenti non lo vedrà."
+
+#. The column of a session's id
+#: src/features/safety-review/components/review-session-columns.tsx
+msgid "Session"
+msgstr "Sessione"
+
+#: src/features/safety-review/components/SafetyReviewPage.tsx
+#: src/features/safety-review/components/SessionLookupForm.tsx
+msgid "Session id"
+msgstr "ID sessione"
+
+#: src/features/feedback/components/FeedbackReplyCard.tsx
+msgid "Session ID: <0>{agentSessionId}</0>"
+msgstr "ID sessione: <0>{agentSessionId}</0>"
+
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+msgid "Set field name"
+msgstr "Imposta il nome del campo"
+
+#. Opens the setup of a CSV file's extraction
+#: src/features/extraction/components/DocumentRow.tsx
+msgid "Set up"
+msgstr "Configura"
+
+#. Opens the setup of a CSV file's extraction
+#: src/features/extraction/components/DocumentPanel.tsx
+msgid "Set up the extraction"
+msgstr "Configura l'estrazione"
+
+#: src/features/extraction/components/DocumentRow.tsx
+msgid "Set up the extraction of {name}"
+msgstr "Configura l'estrazione di {name}"
+
+#. The button that opens the settings of the agent beside the playground
+#: src/features/agent-settings/components/AgentSettingsButton.tsx
+msgid "Settings"
+msgstr "Impostazioni"
+
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "Settings to copy"
+msgstr "Impostazioni da copiare"
+
+#: src/features/conversation/components/PlaygroundVersionSelect.tsx
+msgid "Settings version new extractions run with"
+msgstr "Versione delle impostazioni usata per le nuove estrazioni"
+
+#: src/features/conversation/components/PlaygroundVersionSelect.tsx
+msgid "Settings version new extractions run with: {current}"
+msgstr "Versione delle impostazioni usata per le nuove estrazioni: {current}"
+
+#: src/features/conversation/components/PlaygroundVersionSelect.tsx
+msgid "Settings version new messages run with"
+msgstr "Versione delle impostazioni usata per i nuovi messaggi"
+
+#: src/features/conversation/components/PlaygroundVersionSelect.tsx
+msgid "Settings version new messages run with: {current}"
+msgstr "Versione delle impostazioni usata per i nuovi messaggi: {current}"
+
+#: src/features/extraction/components/RunHeader.tsx
+msgid "Settings version the extraction ran with"
+msgstr "Versione delle impostazioni usata dall'estrazione"
+
+#. The part of the conversations a category tagged
+#: src/features/analytics/components/CategoryRankingCard.tsx
+msgid "Share"
+msgstr "Quota"
+
+#: src/features/memory/components/MemoryProposals.tsx
+msgid "Should the agent remember this?"
+msgstr "L'agente deve ricordarlo?"
+
+#: src/features/agent-settings/components/McpServerToolItem.tsx
+#: src/features/feedback/components/ReplyExcerpt.tsx
+msgid "Show less"
+msgstr "Mostra meno"
+
+#: src/features/agent-settings/components/McpServerToolItem.tsx
+#: src/features/feedback/components/ReplyExcerpt.tsx
+msgid "Show more"
+msgstr "Mostra di più"
+
+#: src/components/shared/SidebarToggle.tsx
+msgid "Show the sidebar"
+msgstr "Mostra la barra laterale"
+
+#: src/features/agent-versions/components/VersionCompare.tsx
+msgid "Showing changes from version {beforeRevision} to version {afterRevision}."
+msgstr "Modifiche dalla versione {beforeRevision} alla versione {afterRevision}."
+
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
+msgid "Shown in the header of the widget and of the public page."
+msgstr "Mostrato nell'intestazione del widget e della pagina pubblica."
+
+#: src/components/shared/SignInProblemPage.tsx
+#: src/features/account/components/TermsPage.tsx
+#: src/features/account/components/UserMenu.tsx
+#: src/features/agents/components/NoStudioAccessPage.tsx
+msgid "Sign out"
+msgstr "Esci"
+
+#: src/components/shared/SignInProblemPage.tsx
+msgid "Sign-in expired"
+msgstr "Accesso scaduto"
+
+#: src/components/shared/SignInProblemPage.tsx
+msgid "Sign-in failed"
+msgstr "Accesso non riuscito"
+
+#: src/features/extraction/components/DocumentPanel.tsx
+msgid "Size"
+msgstr "Dimensione"
+
+#. The column is left out
+#: src/features/extraction/components/ColumnRoleRow.tsx
+msgid "Skip"
+msgstr "Ignora"
+
+#. Every column of the file is left out
+#: src/features/extraction/components/CsvSetup.tsx
+msgid "Skip all"
+msgstr "Ignora tutte"
+
+#: src/features/extraction/components/ExtractionFailure.tsx
+msgid "Something went wrong while it read it. Try again."
+msgstr "Si è verificato un problema durante la lettura. Riprova."
+
+#. The tab of the documents and libraries an agent answers from
+#: src/features/agent-settings/components/AgentSettingsForm.tsx
+msgid "Sources"
+msgstr "Fonti"
+
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Started {date}"
+msgstr "Avviata il {date}"
+
+#. A run waiting for its turn
+#: src/lib/run-state.ts
+msgid "Starting"
+msgstr "In avvio"
+
+#: src/features/extraction/components/FileDropZone.tsx
+msgid "Starting the extraction…"
+msgstr "Avvio dell'estrazione…"
+
+#. Where a row of a CSV run stands
+#: src/features/extraction/components/csv-record-columns.tsx
+msgid "Status"
+msgstr "Stato"
+
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Still being written"
+msgstr "In fase di scrittura"
+
+#. Stops a run in progress
+#: src/features/extraction/components/StopCsvRunButton.tsx
+msgid "Stop"
+msgstr "Interrompi"
+
+#: src/features/extraction/components/StopCsvRunButton.tsx
+msgid "Stop this extraction?"
+msgstr "Interrompere questa estrazione?"
+
+#. A run the person stopped
+#: src/lib/run-state.ts
+msgid "Stopped"
+msgstr "Interrotta"
+
+#. The link to the Studio of the platform, where the playground comes from
+#. The name of the app, next to the logo
+#: src/components/shared/AppLogo.tsx
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "Studio"
+msgstr "Studio"
+
+#: src/features/agent-settings/components/SubAgentsForm.tsx
+msgid "Sub-agents"
+msgstr "Sotto-agenti"
+
+#: src/features/agent-settings/components/SubAgentsForm.tsx
+msgid "Sub-agents updated successfully"
+msgstr "Sotto-agenti aggiornati"
+
+#: src/features/safety-review/components/ReviewedSession.tsx
+#: src/features/safety-review/components/ReviewSessionsTable.tsx
+msgid "Sub-session"
+msgstr "Sotto-sessione"
+
+#. An extraction that ended well
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Success"
+msgstr "Riuscito"
+
+#: src/features/agent-settings/components/ToolsSettingsFields.tsx
+msgid "Suggest follow-up questions"
+msgstr "Suggerisci domande di approfondimento"
+
+#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/NoAgentState.tsx
+msgid "Switch agent"
+msgstr "Cambia agente"
+
+#: src/features/agents/components/AgentSwitcher.tsx
+msgid "Switch agent, current agent: {agentName}"
+msgstr "Cambia agente, agente attuale: {agentName}"
+
+#. The Tab key of a keyboard
+#: src/features/agents/components/CommandCenterKeys.tsx
+msgid "Tab"
+msgstr "Tab"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Taken from the user's report. Edit it if it misses the point."
+msgstr "Ripreso dalla segnalazione dell'utente. Modificalo se non coglie il punto."
+
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "Takes over"
+msgstr "Subentra"
+
+#: src/features/history/components/SessionHeaderActions.tsx
+msgid "Talking to {activeAgentName}"
+msgstr "In conversazione con {activeAgentName}"
+
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "Temperature"
+msgstr "Temperatura"
+
+#: src/features/agent-settings/components/ModelSettingsFields.tsx
+msgid "Temperature must be between 0.0 and 2.0"
+msgstr "La temperatura deve essere compresa tra 0.0 e 2.0"
+
+#: src/features/account/components/TermsPage.tsx
+msgid "Terms"
+msgstr "Condizioni"
+
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "Test case saved to {name}"
+msgstr "Caso di test salvato in {name}"
+
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
+msgid "Test version, for the pilot team only"
+msgstr "Versione di prova, solo per il team pilota"
+
+#. The role an invitation grants
+#: src/features/invitations/components/InvitationItem.tsx
+msgid "tester"
+msgstr "tester"
+
+#. The kind of a document the person uploaded
+#. The type of a field of a form
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+#: src/features/extraction/file-kind-labels.ts
+msgid "Text"
+msgstr "Testo"
+
+#: src/features/extraction/components/DocumentPanel.tsx
+msgid "Text read in the document"
+msgstr "Testo letto nel documento"
+
+#: src/components/shared/ProductionStatus.tsx
+msgid "The <0>app</0>, the embed and the public API start new conversations with this version."
+msgstr "L'<0>app</0>, l'incorporamento e l'API pubblica avviano le nuove conversazioni con questa versione."
+
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "The agent as its users see it, in its version in production."
+msgstr "L'agente come lo vedono i suoi utenti, nella versione in produzione."
+
+#: src/features/extraction/components/csv-record-columns.tsx
+#: src/features/extraction/components/CsvRecordPanel.tsx
+msgid "The agent could not answer for this row."
+msgstr "L'agente non è riuscito a rispondere per questa riga."
+
+#: src/features/agent-settings/components/AgentNameField.tsx
+msgid "The agent could not be renamed. Try again."
+msgstr "Impossibile rinominare l'agente. Riprova."
+
+#: src/features/extraction/components/ExtractionFailure.tsx
+msgid "The agent could not read the document"
+msgstr "L'agente non è riuscito a leggere il documento"
+
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "The agent forgot everything about you."
+msgstr "L'agente ha dimenticato tutto di te."
+
+#: src/features/extraction/components/ExtractionResult.tsx
+msgid "The agent found nothing to fill in in this document."
+msgstr "L'agente non ha trovato nulla da compilare in questo documento."
+
+#: src/features/agent-settings/components/AgentNameField.tsx
+msgid "The agent has its new name."
+msgstr "L'agente ha il suo nuovo nome."
+
+#: src/features/extraction/components/ExtractionPending.tsx
+msgid "The agent is reading the document"
+msgstr "L'agente sta leggendo il documento"
+
+#: src/features/extraction/components/ExtractionPending.tsx
+msgid "The agent is reading the document…"
+msgstr "L'agente sta leggendo il documento…"
+
+#: src/features/extraction/components/DocumentPanel.tsx
+msgid "The agent reads the document's text in its first extraction."
+msgstr "L'agente legge il testo del documento alla sua prima estrazione."
+
+#: src/features/memory/components/MemoryProposals.tsx
+msgid "The agent remembers"
+msgstr "L'agente ricorda"
+
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "The agent remembers nothing about you."
+msgstr "L'agente non ricorda nulla di te."
+
+#: src/features/extraction/components/CsvFileWithoutRows.tsx
+msgid "The agent runs once per row, and this file only has its header line. Add rows, then upload the file again."
+msgstr "L'agente viene eseguito una volta per riga e questo file contiene solo la riga di intestazione. Aggiungi delle righe, poi carica di nuovo il file."
+
+#: src/features/extraction/components/CsvSetup.tsx
+msgid "The agent runs once per row. Choose what it reads in each one."
+msgstr "L'agente viene eseguito una volta per riga. Scegli cosa legge in ciascuna."
+
+#: src/features/agent-versions/components/DeleteVersionButton.tsx
+msgid "The agent runs with this version. Put another version in production first."
+msgstr "L'agente funziona con questa versione. Metti prima un'altra versione in produzione."
+
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "The agent uses these facts in your next conversations. Only you see them."
+msgstr "L'agente usa queste informazioni nelle tue prossime conversazioni. Solo tu puoi vederle."
+
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "The agent will forget every fact it remembers about you."
+msgstr "L'agente dimenticherà tutte le informazioni che ricorda su di te."
+
+#: src/features/memory/components/MemoryProposals.tsx
+msgid "The agent will remember it."
+msgstr "L'agente lo ricorderà."
+
+#: src/features/extraction/components/ExtractionFailure.tsx
+msgid "The agent's answer did not fit the fields it fills in. Extracting again often works."
+msgstr "La risposta dell'agente non corrispondeva ai campi da compilare. Spesso basta estrarre di nuovo."
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "The agent's answer, kept as the reference each run is graded against."
+msgstr "La risposta dell'agente, conservata come riferimento su cui viene valutata ogni esecuzione."
+
+#: src/features/agents/components/AgentMoreActions.tsx
+msgid "The agent's workspace in the Studio."
+msgstr "Lo spazio di lavoro dell'agente nello Studio."
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "The answer becomes the reference the agent is graded against."
+msgstr "La risposta diventa il riferimento su cui viene valutato l'agente."
+
+#: src/components/shared/SignInProblemPage.tsx
+msgid "The app needs it to find your invitations. Contact your administrator."
+msgstr "L'app ne ha bisogno per trovare i tuoi inviti. Contatta il tuo amministratore."
+
+#: src/features/agent-versions/components/SaveVersionForm.tsx
+msgid "The app, the embed and the public API will start new conversations with it. Otherwise version {productionRevision} stays in production."
+msgstr "L'app, l'incorporamento e l'API pubblica avvieranno le nuove conversazioni con questa versione. Altrimenti la versione {productionRevision} resta in produzione."
+
+#: src/features/agent-versions/components/SetProductionButton.tsx
+msgid "The app, the embed, the public API and the agents that call this one will start new conversations with version {revision}. Conversations already started keep their version."
+msgstr "L'app, l'incorporamento, l'API pubblica e gli agenti che chiamano questo avvieranno le nuove conversazioni con la versione {revision}. Le conversazioni già avviate mantengono la loro versione."
+
+#: src/features/agent-versions/components/SetProductionButton.tsx
+msgid "The app, the embed, the public API and the agents that call this one will start new conversations with version {revision}. Conversations already started keep their version. Version {productionRevision} leaves production. It stays in the history, and you can put it back at any time."
+msgstr "L'app, l'incorporamento, l'API pubblica e gli agenti che chiamano questo avvieranno le nuove conversazioni con la versione {revision}. Le conversazioni già avviate mantengono la loro versione. La versione {productionRevision} esce dalla produzione. Resta nella cronologia e puoi rimetterla in qualsiasi momento."
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "The assistant can surface resources from the selected libraries when a user's request matches a resource's title or description."
+msgstr "L'assistente può proporre risorse delle librerie selezionate quando la richiesta di un utente corrisponde al titolo o alla descrizione di una risorsa."
+
+#: src/features/agent-settings/components/SchemaChoicesEditor.tsx
+msgid "The assistant may only pick one of these values."
+msgstr "L'assistente può scegliere solo uno di questi valori."
+
+#: src/features/agent-settings/components/CategoriesSheet.tsx
+msgid "The categories {agentName} sorts its conversations in."
+msgstr "Le categorie in cui {agentName} classifica le sue conversazioni."
+
+#: src/features/agent-settings/components/CategoriesSettings.tsx
+msgid "The categories of this workspace could not load."
+msgstr "Impossibile caricare le categorie di questo spazio di lavoro."
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "The connection failed."
+msgstr "La connessione non è riuscita."
+
+#: src/features/history/components/DeleteEntryDialog.tsx
+msgid "The conversation could not be deleted. Try again."
+msgstr "Impossibile eliminare la conversazione. Riprova."
+
+#: src/features/conversation/components/NewConversation.tsx
+msgid "The conversation could not start. Try again."
+msgstr "Impossibile avviare la conversazione. Riprova."
+
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "The copy gets the settings, tools, sub-agents and sources of \"{name}\". It starts as a draft: put a version in production from its history when it is ready. Conversations, analytics and embed settings are not copied."
+msgstr "La copia riprende impostazioni, strumenti, sotto-agenti e fonti di \"{name}\". Parte come bozza: metti una versione in produzione dalla sua cronologia quando è pronta. Conversazioni, analisi e impostazioni di incorporamento non vengono copiate."
+
+#: src/features/extraction/components/DeleteDocumentDialog.tsx
+msgid "The document could not be deleted. Try again."
+msgstr "Impossibile eliminare il documento. Riprova."
+
+#: src/features/extraction/components/ExtractionRunActions.tsx
+msgid "The document could not be opened."
+msgstr "Impossibile aprire il documento."
+
+#: src/features/extraction/components/ExtractionFailure.tsx
+msgid "The document has more pages than the agent can read at once. Split it, then extract each part."
+msgstr "Il documento ha più pagine di quante l'agente possa leggerne in una volta. Dividilo, poi estrai ogni parte."
+
+#: src/features/agent-versions/components/DeleteVersionButton.tsx
+msgid "The draft could not be discarded. Try again."
+msgstr "Impossibile scartare la bozza. Riprova."
+
+#: src/features/agent-settings/components/EmbedSettings.tsx
+msgid "The embed settings of this agent could not load."
+msgstr "Impossibile caricare le impostazioni di incorporamento di questo agente."
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "The expected answer cannot be empty."
+msgstr "La risposta attesa non può essere vuota."
+
+#: src/features/history/components/DeleteEntryDialog.tsx
+msgid "The extraction could not be deleted. Try again."
+msgstr "Impossibile eliminare l'estrazione. Riprova."
+
+#: src/features/extraction/components/CsvSetup.tsx
+#: src/features/extraction/components/ExtractionRunView.tsx
+#: src/features/extraction/components/NewExtraction.tsx
+msgid "The extraction could not start. Try again."
+msgstr "Impossibile avviare l'estrazione. Riprova."
+
+#: src/features/history/components/DeleteEntryDialog.tsx
+msgid "The extraction of \"{title}\" and its results will be deleted. This cannot be undone."
+msgstr "L'estrazione di «{title}» e i suoi risultati verranno eliminati. L'operazione non può essere annullata."
+
+#: src/features/history/hooks/use-finished-run-toasts.ts
+msgid "The extraction of {name} failed."
+msgstr "L'estrazione di {name} non è riuscita."
+
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "The fact could not be forgotten. Try again."
+msgstr "Impossibile dimenticare questa informazione. Riprova."
+
+#: src/features/memory/components/MemoryRewordForm.tsx
+msgid "The fact to remember"
+msgstr "L'informazione da ricordare"
+
+#: src/features/agent-settings/components/OutputSchemaEditor.tsx
+msgid "The fields of this schema cannot show as cards. Edit it in the JSON tab."
+msgstr "I campi di questo schema non possono essere mostrati come schede. Modificalo nella scheda JSON."
+
+#: src/features/agent-settings/components/OutputSettingsFields.tsx
+msgid "The fields the agent extracts from each document."
+msgstr "I campi che l'agente estrae da ogni documento."
+
+#: src/features/extraction/components/CsvRecordsTable.tsx
+msgid "The first rows come in a moment…"
+msgstr "Le prime righe arrivano tra un istante…"
+
+#: src/features/extraction/components/CsvRowScope.tsx
+msgid "The first rows only, to try the setup"
+msgstr "Solo le prime righe, per provare la configurazione"
+
+#: src/features/agent-settings/components/GeneralSettingsFields.tsx
+msgid "The greeting holds {max} characters at most."
+msgstr "Il messaggio di benvenuto contiene al massimo {max} caratteri."
+
+#: src/features/history/components/AgentHistorySection.tsx
+msgid "The history could not load."
+msgstr "Impossibile caricare la cronologia."
+
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "The input cannot be empty."
+msgstr "L'input non può essere vuoto."
+
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "The input could not be anonymized. Try again."
+msgstr "Impossibile anonimizzare l'input. Riprova."
+
+#: src/features/conversation/components/PromptVariablesFields.tsx
+msgid "The instructions of this version use variables. A field left blank takes its default."
+msgstr "Le istruzioni di questa versione usano variabili. Un campo lasciato vuoto prende il valore predefinito."
+
+#: src/features/invitations/api/mutations.ts
+msgid "The invitation could not be answered. Try again."
+msgstr "Impossibile rispondere all'invito. Riprova."
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "The invitation could not be deleted. Try again."
+msgstr "Impossibile eliminare l'invito. Riprova."
+
+#: src/features/agent-settings/components/EmbedPublicPageSection.tsx
+msgid "The link gives access: anyone who gets it can talk to {agentName}, and no list of sites filters it. Turn the page on only if a link must circulate."
+msgstr "Il link dà accesso: chiunque lo riceva può parlare con {agentName}, e nessun elenco di siti lo filtra. Attivate la pagina solo se un link deve circolare."
+
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "The LLM did not answer. Try again, or go back and change your choices."
+msgstr "L'LLM non ha risposto. Riprova, oppure torna indietro e modifica le tue scelte."
+
+#: src/features/agent-members/components/MembersSelectionActions.tsx
+msgid "The members could not be removed. Try again."
+msgstr "Impossibile rimuovere i membri. Riprova."
+
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "The memory could not be cleared. Try again."
+msgstr "Impossibile cancellare la memoria. Riprova."
+
+#: src/features/agent-settings/components/EmbeddingModelField.tsx
+msgid "The model that finds the passages of the workspace's documents that match each question."
+msgstr "Il modello che trova, nei documenti dello spazio di lavoro, i passaggi pertinenti a ogni domanda."
+
+#: src/features/extraction/components/ExtractionFailure.tsx
+msgid "The model that reads the document did not answer. Try again in a moment."
+msgstr "Il modello che legge il documento non ha risposto. Riprova tra un istante."
+
+#: src/features/agent-settings/components/ModelSettingsFields.tsx
+msgid "The model that writes the agent's answers."
+msgstr "Il modello che scrive le risposte dell'agente."
+
+#: src/features/agent-settings/components/ModelSettingsFields.tsx
+msgid "The models of this workspace could not load."
+msgstr "Impossibile caricare i modelli di questo spazio di lavoro."
+
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "The orchestrator calls this agent for one exchange and answers the user itself."
+msgstr "L'orchestratore chiama questo agente per un solo scambio e risponde lui stesso all'utente."
+
+#: src/features/agent-members/components/MemberRolesCell.tsx
+msgid "The owner role is set when the workspace or the agent is created, and is not changed here."
+msgstr "Il ruolo di proprietario viene assegnato alla creazione dello spazio di lavoro o dell'agente e non si modifica da qui."
+
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "The question could not be drafted. Try again, or write it yourself."
+msgstr "Impossibile redigere la domanda. Riprova, oppure scrivila tu."
+
+#: src/features/extraction/components/CsvRunActions.tsx
+msgid "The results file could not be opened."
+msgstr "Impossibile aprire il file dei risultati."
+
+#: src/features/agent-members/components/RemoveRoleDialog.tsx
+msgid "The role could not be removed. Try again."
+msgstr "Impossibile rimuovere il ruolo. Riprova."
+
+#: src/features/agent-members/components/AddRolesDialog.tsx
+msgid "The roles add to the ones they already hold. Their permissions on this agent change right away."
+msgstr "I ruoli si aggiungono a quelli già assegnati. Le loro autorizzazioni su questo agente cambiano subito."
+
+#: src/features/agent-members/components/AddRolesDialog.tsx
+msgid "The roles could not be added. Try again."
+msgstr "Impossibile aggiungere i ruoli. Riprova."
+
+#: src/features/extraction/components/StopCsvRunButton.tsx
+msgid "The rows already done stay in the results file. The other rows will not be extracted."
+msgstr "Le righe già elaborate restano nel file dei risultati. Le altre righe non verranno estratte."
+
+#: src/features/extraction/components/CsvRecordsError.tsx
+msgid "The rows could not load. Check your connection, then try again."
+msgstr "Impossibile caricare le righe. Controlla la connessione, poi riprova."
+
+#: src/features/extraction/components/StopCsvRunButton.tsx
+msgid "The run could not be stopped. Try again."
+msgstr "Impossibile interrompere l'estrazione. Riprova."
+
+#: src/features/extraction/components/CsvRunActions.tsx
+msgid "The run could not start again. Try again."
+msgstr "Impossibile riavviare l'estrazione. Riprova."
+
+#: src/features/extraction/components/CsvRunProgress.tsx
+msgid "The run is about to start…"
+msgstr "L'estrazione sta per iniziare…"
+
+#: src/features/extraction/components/CsvRunActions.tsx
+msgid "The run started again."
+msgstr "L'estrazione è stata riavviata."
+
+#: src/features/extraction/components/CsvRunActions.tsx
+msgid "The run stopped. The rows done stay."
+msgstr "L'estrazione è stata interrotta. Le righe già elaborate restano."
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "The server answered with an error ({status})."
+msgstr "Il server ha risposto con un errore ({status})."
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "The server cannot be reached. Check the address, and that the server is running."
+msgstr "Il server non è raggiungibile. Controlla l'indirizzo e che il server sia avviato."
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "The server did not answer in time."
+msgstr "Il server non ha risposto in tempo."
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "The server refused access (403). The credentials are valid but may not use this endpoint."
+msgstr "Il server ha negato l'accesso (403). Le credenziali sono valide ma non possono usare questo endpoint."
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "The server refused the credentials (401). Check the API key or the headers."
+msgstr "Il server ha rifiutato le credenziali (401). Controlla la chiave API o le intestazioni."
+
+#: src/features/agent-settings/components/AgentInstructionsSheet.tsx
+#: src/features/agent-settings/components/AgentSettingsPanel.tsx
+msgid "The settings of this agent could not load."
+msgstr "Impossibile caricare le impostazioni di questo agente."
+
+#: src/features/agent-versions/components/RestoreVersionButton.tsx
+msgid "The settings of version {revision} are copied into the draft, so you can edit them and save them as a new version. The version in production does not change."
+msgstr "Le impostazioni della versione {revision} vengono copiate nella bozza, così puoi modificarle e salvarle come nuova versione. La versione in produzione non cambia."
+
+#: src/components/shared/SignInProblemPage.tsx
+msgid "The sign-in keeps failing"
+msgstr "L'accesso continua a fallire"
+
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "The sites that may show the widget. The visitor's browser refuses to show it anywhere else."
+msgstr "I siti che possono mostrare il widget. Il browser del visitatore rifiuta di mostrarlo altrove."
+
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "The sites whose pages may call the API from a browser."
+msgstr "I siti le cui pagine possono chiamare l'API da un browser."
+
+#: src/features/conversation/chat.ts
+msgid "The Studio could not reach the agent. Check your connection."
+msgstr "Lo Studio non è riuscito a raggiungere l'agente. Controlla la connessione."
+
+#: src/features/conversation/chat.ts
+msgid "The Studio may not use your microphone. Allow it in your browser, then try again."
+msgstr "Lo Studio non può usare il microfono. Consentilo nel browser, poi riprova."
+
+#: src/features/agents/components/NoStudioAccessPage.tsx
+msgid "The Studio opens to the owners and the admins of a workspace. Ask a workspace admin to give you access."
+msgstr "Lo Studio è aperto ai proprietari e agli amministratori di uno spazio di lavoro. Chiedi a un amministratore dello spazio di lavoro di darti l'accesso."
+
+#: src/features/agent-settings/components/SubAgentsSettings.tsx
+msgid "The sub-agents of this agent could not load."
+msgstr "Impossibile caricare i sotto-agenti di questo agente."
+
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "The test case could not be drafted"
+msgstr "Impossibile redigere il caso di test"
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "The test case could not be saved. Try again."
+msgstr "Impossibile salvare il caso di test. Riprova."
+
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "The tool name and its description will be lost."
+msgstr "Il nome dello strumento e la sua descrizione andranno persi."
+
+#: src/features/agent-versions/components/DeleteVersionButton.tsx
+msgid "The version could not be deleted. Try again."
+msgstr "Impossibile eliminare la versione. Riprova."
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "The workspace's documents the agent searches to answer."
+msgstr "I documenti dello spazio di lavoro in cui l'agente cerca per rispondere."
+
+#: src/features/agent-members/components/RemoveRoleDialog.tsx
+msgid "Their permissions on this agent change right away."
+msgstr "Le sue autorizzazioni su questo agente cambiano subito."
+
+#: src/features/agent-settings/components/LiveSettingsSection.tsx
+msgid "These changes apply to the agent <0>in production</0> as soon as you save."
+msgstr "Queste modifiche si applicano all'agente <0>in produzione</0> appena salvi."
+
+#: src/features/agent-settings/components/LiveSettingsSection.tsx
+#: src/features/agent-settings/hooks/use-autosaved-settings.ts
+msgid "These changes could not be saved. Try again."
+msgstr "Impossibile salvare queste modifiche. Riprova."
+
+#: src/features/agent-settings/components/ToolsSettingsFields.tsx
+msgid "These instructions are too long."
+msgstr "Queste istruzioni sono troppo lunghe."
+
+#: src/features/agent-versions/components/VersionChanges.tsx
+msgid "These two versions have identical settings."
+msgstr "Queste due versioni hanno impostazioni identiche."
+
+#: src/features/agent-members/components/MembersSelectionActions.tsx
+msgid "They lose their roles on this agent and stay members of the workspace. This cannot be undone."
+msgstr "Perderanno i loro ruoli su questo agente e resteranno membri dello spazio di lavoro. L'operazione non può essere annullata."
+
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "Thinking level"
+msgstr "Livello di ragionamento"
+
+#: src/features/agent-settings/components/SubAgentsForm.tsx
+msgid "This agent answers directly without delegating to another agent."
+msgstr "Questo agente risponde direttamente senza delegare a un altro agente."
+
+#: src/features/agent-versions/components/VersionChanges.tsx
+msgid "This agent has a single settings version, so there is nothing to compare yet."
+msgstr "Questo agente ha una sola versione delle impostazioni, quindi non c'è ancora nulla da confrontare."
+
+#: src/features/agent-settings/components/AgentSettingsPanel.tsx
+#: src/features/agent-settings/components/CategoriesSettings.tsx
+msgid "This agent has no settings yet."
+msgstr "Questo agente non ha ancora impostazioni."
+
+#: src/features/agent-versions/components/VersionHistoryBrowser.tsx
+msgid "This agent has no version yet."
+msgstr "Questo agente non ha ancora una versione."
+
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "This agent talks to the user directly until its part is done, then hands the conversation back."
+msgstr "Questo agente parla direttamente con l'utente finché non ha concluso la sua parte, poi restituisce la conversazione."
+
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "This answer replies to the first message, so that message holds the whole conversation."
+msgstr "Questa risposta segue il primo messaggio, quindi quel messaggio contiene l'intera conversazione."
+
+#: src/features/extraction/components/CsvFileWithoutColumns.tsx
+msgid "This file has no columns"
+msgstr "Questo file non ha colonne"
+
+#: src/features/extraction/components/CsvFileWithoutRows.tsx
+msgid "This file has no rows"
+msgstr "Questo file non ha righe"
+
+#: src/features/agent-settings/components/EmbedSitesSection.tsx
+msgid "This filter is a first level of security. It is not infallible: a script or a server can get around it."
+msgstr "Questo filtro è un primo livello di sicurezza. Non è infallibile: uno script o un server può aggirarlo."
+
+#: src/features/agent-versions/components/SaveVersionForm.tsx
+msgid "This is the first saved version of the agent, so it goes in production."
+msgstr "Questa è la prima versione salvata dell'agente, quindi va in produzione."
+
+#: src/features/agent-versions/components/DeleteVersionButton.tsx
+msgid "This is the newest version: the next draft starts from it. Save a newer version first."
+msgstr "È la versione più recente: la prossima bozza parte da essa. Salva prima una versione più recente."
+
+#: src/features/agent-settings/components/ModelSettingsFields.tsx
+msgid "This model is no longer available. Select a new model from the list."
+msgstr "Questo modello non è più disponibile. Seleziona un nuovo modello dall'elenco."
+
+#: src/features/agent-settings/components/AgentNameField.tsx
+msgid "This name identifies the agent in the Studio and in the app. The agent does not know it: when asked for its name, it does not answer with this one. To give it a name, write it in the instructions."
+msgstr "Questo nome identifica l'agente nello Studio e nell'app. L'agente non lo conosce: se gli si chiede come si chiama, non risponde con questo nome. Per dargli un nome, scrivilo nelle istruzioni."
+
+#: src/components/shared/RouteErrorState.tsx
+msgid "This page could not load"
+msgstr "Impossibile caricare questa pagina"
+
+#: src/components/shared/NotFoundState.tsx
+msgid "This page does not exist, or you cannot open it."
+msgstr "Questa pagina non esiste oppure non puoi aprirla."
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "This server answers, but exposes no tools."
+msgstr "Questo server risponde, ma non espone alcuno strumento."
+
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "This session has no messages."
+msgstr "Questa sessione non contiene messaggi."
+
+#: src/components/shared/SignInProblemPage.tsx
+msgid "This sign-in started too long ago, or another tab started a new one, and this tab can no longer complete it."
+msgstr "Questo accesso è stato avviato troppo tempo fa, oppure un'altra scheda ne ha avviato uno nuovo, e questa scheda non può più completarlo."
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "This URL answers, but not with the MCP protocol."
+msgstr "Questo URL risponde, ma non con il protocollo MCP."
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "This URL is not allowed. Use a public https address."
+msgstr "Questo URL non è consentito. Usa un indirizzo https pubblico."
+
+#: src/features/conversation/components/PromptVariablesFields.tsx
+msgid "This variable has no default: give it a value."
+msgstr "Questa variabile non ha un valore predefinito: assegnale un valore."
+
+#: src/features/agent-settings/components/CategoriesSettings.tsx
+msgid "This workspace has no session category yet."
+msgstr "Questo spazio di lavoro non ha ancora categorie di sessione."
+
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
+msgid "Title shown in the chat header. Defaults to {agentName} when left empty."
+msgstr "Titolo mostrato nell'intestazione della chat. Se vuoto, viene usato {agentName}."
+
+#. Between the verdict on an answer and the dataset its test case goes to
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "to"
+msgstr "in"
+
+#. The last day of a period
+#: src/features/analytics/components/DateRangeFilter.tsx
+msgid "To"
+msgstr "Al"
+
+#. What the Tab key and the digits do in the list that switches agent
+#: src/features/agents/components/CommandCenterKeys.tsx
+msgid "to change tab"
+msgstr "per cambiare scheda"
+
+#. What the arrow keys do in the list that switches agent
+#: src/features/agents/components/CommandCenterKeys.tsx
+msgid "to move"
+msgstr "per spostarti"
+
+#. What the Enter key does in the list that switches agent
+#: src/features/agents/components/CommandCenterKeys.tsx
+msgid "to open"
+msgstr "per aprire"
+
+#: src/features/history/components/HistoryList.tsx
+msgid "Today"
+msgstr "Oggi"
+
+#: src/features/extraction/components/CsvRunView.tsx
+#: src/features/extraction/components/ExtractionRunView.tsx
+msgid "Took {tookTime}"
+msgstr "Durata: {tookTime}"
+
+#. Who wrote a message: a tool the agent called
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Tool"
+msgstr "Strumento"
+
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "Tool description"
+msgstr "Descrizione dello strumento"
+
+#: src/features/agent-settings/components/SubAgentCard.tsx
+msgid "Tool name"
+msgstr "Nome dello strumento"
+
+#. The tab of an agent's optional tools
+#: src/features/agent-settings/components/AgentSettingsForm.tsx
+msgid "Tools"
+msgstr "Strumenti"
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "Tools of {name}"
+msgstr "Strumenti di {name}"
+
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Tools: {names}"
+msgstr "Strumenti: {names}"
+
+#: src/features/analytics/components/AnalyticsPage.tsx
+msgid "Total conversations"
+msgstr "Conversazioni totali"
+
+#. The link to the technical trace of a session
+#: src/components/shared/TraceLink.tsx
+msgid "Trace"
+msgstr "Traccia"
+
+#. How a category's conversations moved over the period
+#. How a category's conversations moved over the period
+#: src/features/analytics/components/CategoryRankingCard.tsx
+#: src/features/analytics/components/CategoryRankingRow.tsx
+msgid "Trend"
+msgstr "Tendenza"
+
+#: src/features/conversation/components/NewConversation.tsx
+msgid "Try {agentName} in the playground"
+msgstr "Prova {agentName} nel playground"
+
+#: src/components/shared/RouteErrorState.tsx
+#: src/components/shared/SignInProblemPage.tsx
+#: src/features/agent-settings/components/AgentSettingsPanel.tsx
+#: src/features/agent-settings/components/TabLoadState.tsx
+#: src/features/agent-versions/components/VersionHistoryBrowser.tsx
+#: src/features/extraction/components/CsvRecordsError.tsx
+#: src/features/extraction/components/CsvRunActions.tsx
+#: src/features/extraction/components/ExtractionFailure.tsx
+#: src/features/history/components/AgentHistorySection.tsx
+msgid "Try again"
+msgstr "Riprova"
+
+#: src/components/shared/SignInProblemPage.tsx
+msgid "Try again in a moment. If this page comes back, sign out, then sign in again."
+msgstr "Riprova tra un istante. Se questa pagina ricompare, esci e accedi di nuovo."
+
+#: src/components/shared/SignInProblemPage.tsx
+msgid "Try again to sign in. If this page comes back, close the other tabs of the app."
+msgstr "Riprova ad accedere. Se questa pagina ricompare, chiudi le altre schede dell'app."
+
+#: src/features/agent-members/components/MembersTable.tsx
+msgid "Try another search or remove a filter."
+msgstr "Prova un'altra ricerca o rimuovi un filtro."
+
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "Turn this answer into a test case, replayed every time the dataset runs."
+msgstr "Trasforma questa risposta in un caso di test, rieseguito a ogni esecuzione del dataset."
+
+#: src/features/agent-settings/components/SchemaFieldsEditor.tsx
+msgid "Two fields share a name: only the first one is saved."
+msgstr "Due campi hanno lo stesso nome: viene salvato solo il primo."
+
+#. The column of where a session was held
+#. The type of a field of a form: text, number, choice
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+#: src/features/extraction/components/DocumentPanel.tsx
+#: src/features/safety-review/components/review-session-columns.tsx
+msgid "Type"
+msgstr "Tipo"
+
+#: src/features/analytics/components/CategoryRankingRow.tsx
+msgid "Uncategorized"
+msgstr "Senza categoria"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Unknown library"
+msgstr "Libreria sconosciuta"
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "Unknown Tag"
+msgstr "Tag sconosciuto"
+
+#: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
+#: src/features/agent-settings/components/CategoriesSheet.tsx
+#: src/features/agent-settings/components/EmbedSheet.tsx
+#: src/features/agent-settings/components/SaveStatus.tsx
+msgid "Unsaved changes"
+msgstr "Modifiche non salvate"
+
+#: src/features/extraction/components/DeleteDocumentDialog.tsx
+#: src/features/extraction/components/DocumentPanel.tsx
+#: src/features/extraction/components/DocumentRow.tsx
+#: src/features/extraction/components/ExtractionRunView.tsx
+#: src/features/history/history-entries.ts
+msgid "Untitled document"
+msgstr "Documento senza titolo"
+
+#: src/features/agent-settings/components/DeprecatedModelBanner.tsx
+msgid "Update this agent to {replacement} and re-test it before that date. After it, runs on {model} will start failing."
+msgstr "Aggiorna questo agente a {replacement} e testalo di nuovo prima di quella data. Dopo, le esecuzioni su {model} non funzioneranno più."
+
+#: src/features/extraction/components/FileDropZone.tsx
+msgid "Uploading…"
+msgstr "Caricamento in corso…"
+
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
+msgid "URL of the logo image shown in the chat header."
+msgstr "URL dell'immagine del logo mostrata nell'intestazione della chat."
+
+#. Who wrote a message: the person
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "User"
+msgstr "Utente"
+
+#: src/features/conversation/components/PlaygroundVersionSelect.tsx
+#: src/features/conversation/components/ReplyVersion.tsx
+#: src/features/conversation/hooks/use-playground-version-label.ts
+#: src/features/extraction/components/RunHeader.tsx
+msgid "v{revision}"
+msgstr "v{revision}"
+
+#. A settings version not saved yet
+#. A settings version not saved yet
+#: src/features/conversation/components/PlaygroundVersionSelect.tsx
+#: src/features/conversation/hooks/use-playground-version-label.ts
+msgid "v{revision} · Draft"
+msgstr "v{revision} · Bozza"
+
+#: src/features/agent-settings/components/SaveStatus.tsx
+#: src/features/conversation/components/PlaygroundVersionSelect.tsx
+#: src/features/conversation/hooks/use-playground-version-label.ts
+msgid "v{revision} · in production"
+msgstr "v{revision} · in produzione"
+
+#. A saved version of an agent's settings, with no draft after it
+#: src/features/agent-settings/components/SaveStatus.tsx
+msgid "v{revision} · saved"
+msgstr "v{revision} · salvata"
+
+#: src/components/shared/SignInProblemPage.tsx
+msgid "Verify your email"
+msgstr "Verifica la tua email"
+
+#. A version of an agent's settings, by its number
+#. A version of an agent's settings, by its number
+#: src/features/agent-versions/components/VersionCompare.tsx
+#: src/features/agent-versions/components/VersionList.tsx
+msgid "Version {revision}"
+msgstr "Versione {revision}"
+
+#: src/features/agent-versions/components/SaveVersionButton.tsx
+msgid "Version {revision} is frozen. Later changes start a new draft version."
+msgstr "La versione {revision} è bloccata. Le modifiche successive avviano una nuova versione in bozza."
+
+#: src/features/agent-versions/components/SetProductionButton.tsx
+msgid "Version {revision} is now in production"
+msgstr "La versione {revision} è ora in produzione"
+
+#: src/features/agent-versions/components/DeleteVersionButton.tsx
+msgid "Version {revision} leaves the history and cannot be restored. Conversations and extractions that used it are not changed."
+msgstr "La versione {revision} esce dalla cronologia e non può essere ripristinata. Le conversazioni e le estrazioni che l'hanno usata non cambiano."
+
+#. The version of the platform the install runs: a release such as 26.10.7, or a short commit hash
+#: src/features/account/components/UserMenu.tsx
+msgid "Version {version}"
+msgstr "Versione {version}"
+
+#: src/features/agent-versions/components/SaveVersionForm.tsx
+msgid "Version description"
+msgstr "Descrizione della versione"
+
+#: src/features/agent-versions/components/VersionHistorySheet.tsx
+#: src/features/conversation/components/PlaygroundVersionSelect.tsx
+msgid "Version history"
+msgstr "Cronologia delle versioni"
+
+#: src/features/agent-versions/components/SaveVersionForm.tsx
+msgid "Version name"
+msgstr "Nome della versione"
+
+#: src/features/agent-settings/components/McpServerRow.tsx
+msgid "View tools"
+msgstr "Vedi gli strumenti"
+
+#: src/features/safety-review/components/ReviewedSession.tsx
+msgid "Visitor id: {id}"
+msgstr "ID visitatore: {id}"
+
+#. The sub-tab that lists the fields of a form, one card each
+#: src/features/agent-settings/components/OutputSchemaEditor.tsx
+msgid "Visual editor"
+msgstr "Editor visuale"
+
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "Waiting for your answer"
+msgstr "In attesa della tua risposta"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "What is good about this answer?"
+msgstr "Che cosa va bene in questa risposta?"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "What is wrong with this answer?"
+msgstr "Che cosa non va in questa risposta?"
+
+#: src/features/extraction/components/NewExtraction.tsx
+msgid "What should {agentName} read?"
+msgstr "Che cosa deve leggere {agentName}?"
+
+#: src/features/extraction/components/ColumnRoleRow.tsx
+msgid "What the agent does with {name}"
+msgstr "Cosa fa l'agente con {name}"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "What the agent got right and must keep doing"
+msgstr "Ciò che l'agente ha fatto bene e deve continuare a fare"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "What the agent got wrong, left out, or should not have said"
+msgstr "Ciò che l'agente ha sbagliato, omesso o non avrebbe dovuto dire"
+
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "What the agent remembers"
+msgstr "Cosa ricorda l'agente"
+
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "What the editor shows, not in production yet."
+msgstr "Ciò che mostra l'editor, non ancora in produzione."
+
+#: src/features/agent-settings/components/McpServerToolsDialog.tsx
+msgid "What this server provides to the agents it is enabled on."
+msgstr "Ciò che questo server fornisce agli agenti su cui è attivato."
+
+#: src/features/agents/components/DuplicateAgentDialog.tsx
+msgid "What users talk to today."
+msgstr "La versione usata oggi dagli utenti."
+
+#: src/features/agent-settings/components/SourcesSettingsFields.tsx
+msgid "When a document with this tag appears as a source in a chat conversation, it can be downloaded by the user."
+msgstr "Quando un documento con questo tag compare come fonte in una conversazione in chat, l'utente può scaricarlo."
+
+#: src/features/agents/components/NoAgentState.tsx
+msgid "When an agent is created in one of your workspaces, it appears here."
+msgstr "Quando un agente viene creato in uno dei tuoi spazi di lavoro, compare qui."
+
+#: src/features/agents/components/CommandCenterEmptyWorkspace.tsx
+#: src/features/agents/components/NoAgentState.tsx
+msgid "When an agent is created in this workspace, it appears here."
+msgstr "Quando un agente viene creato in questo spazio di lavoro, compare qui."
+
+#: src/features/agent-settings/components/SchemaFieldsEditor.tsx
+msgid "When on, the assistant asks for each field in the order below. Turn off to let it choose the order."
+msgstr "Se attivo, l'assistente chiede i campi nell'ordine indicato sotto. Disattivalo per lasciargli scegliere l'ordine."
+
+#. A way to integrate an agent: the platform's chat
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "Widget"
+msgstr "Widget"
+
+#: src/features/agent-settings/components/EmbedAppearanceSection.tsx
+msgid "Widget title"
+msgstr "Titolo del widget"
+
+#. What an invitation gives access to
+#: src/features/invitations/components/InvitationItem.tsx
+msgid "Workspace"
+msgstr "Spazio di lavoro"
+
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+msgid "Workspace created"
+msgstr "Spazio di lavoro creato"
+
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+msgid "Workspace creation failed"
+msgstr "Creazione dello spazio di lavoro non riuscita"
+
+#: src/features/agents/components/CreateWorkspaceDialog.tsx
+msgid "Workspace name is required"
+msgstr "Il nome dello spazio di lavoro è obbligatorio"
+
+#: src/features/agent-members/components/PendingInvitationCard.tsx
+msgid "Workspace role"
+msgstr "Ruolo nello spazio di lavoro"
+
+#. The tabs of the list that switches agent, one per workspace
+#: src/features/agents/components/CommandCenterProjectTabs.tsx
+msgid "Workspaces"
+msgstr "Spazi di lavoro"
+
+#: src/features/agents/components/AgentCommandSearch.tsx
+msgid "Workspaces with no agent"
+msgstr "Spazi di lavoro senza agenti"
+
+#: src/features/memory/components/MemoryRewordForm.tsx
+msgid "Write the fact in {maxLength} characters at most."
+msgstr "Scrivi l'informazione in {maxLength} caratteri al massimo."
+
+#: src/features/memory/components/MemoryRewordForm.tsx
+msgid "Write the fact to remember."
+msgstr "Scrivi l'informazione da ricordare."
+
+#: src/features/extraction/components/FieldValue.tsx
+msgid "Yes"
+msgstr "Sì"
+
+#. The type of a field of a form
+#: src/features/agent-settings/components/SchemaFieldRow.tsx
+msgid "Yes / No"
+msgstr "Sì / No"
+
+#: src/features/history/components/HistoryList.tsx
+msgid "Yesterday"
+msgstr "Ieri"
+
+#. Marks the signed-in person's own row in a list of members
+#: src/features/agent-members/components/MemberNameCell.tsx
+msgid "You"
+msgstr "Tu"
+
+#: src/features/agent-members/components/InviteMembersDialog.tsx
+msgid "You can invite {maximum} people at most in one go."
+msgstr "Puoi invitare al massimo {maximum} persone alla volta."
+
+#: src/features/extraction/components/ExtractionPending.tsx
+msgid "You can leave this page: the extraction goes on, and its mark in the sidebar turns once it ends."
+msgstr "Puoi lasciare questa pagina: l'estrazione continua e il suo indicatore nella barra laterale cambia quando termina."
+
+#: src/features/agent-settings/components/InstructionsField.tsx
+msgid "You compare the draft with v{revision}, the last saved version. Your changes go to the draft."
+msgstr "Confronti la bozza con la v{revision}, l'ultima versione salvata. Le tue modifiche vanno nella bozza."
+
+#: src/features/invitations/api/mutations.ts
+msgid "You declined the invitation to {targetName}."
+msgstr "Hai rifiutato l'invito a {targetName}."
+
+#: src/features/agents/components/NoStudioAccessPage.tsx
+msgid "You have no access to the Studio yet"
+msgstr "Non hai ancora accesso allo Studio"
+
+#: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
+#: src/features/agent-settings/components/CategoriesSheet.tsx
+#: src/features/agent-settings/components/EmbedSheet.tsx
+msgid "You have unsaved changes that will be lost. Do you want to discard them?"
+msgstr "Hai modifiche non salvate che andranno perse. Vuoi scartarle?"
+
+#: src/features/invitations/api/mutations.ts
+msgid "You joined {targetName}."
+msgstr "Ora fai parte di {targetName}."
+
+#: src/features/account/components/TermsPage.tsx
+#: src/features/memory/components/MemoryProposals.tsx
+msgid "Your answer could not be saved. Try again."
+msgstr "Impossibile salvare la tua risposta. Riprova."
+
+#: src/features/extraction/components/RecentDocuments.tsx
+msgid "Your documents"
+msgstr "I tuoi documenti"
+
+#: src/components/shared/SignInProblemPage.tsx
+msgid "Your identity provider did not share your email address with the app."
+msgstr "Il tuo provider di identità non ha condiviso il tuo indirizzo email con l'app."
+
+#: src/components/shared/SignInProblemPage.tsx
+msgid "Your identity provider refused the sign-in."
+msgstr "Il tuo provider di identità ha rifiutato l'accesso."
+
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "Your own chat interface, which calls the public API."
+msgstr "La vostra interfaccia di chat, che chiama l'API pubblica."
+
+#: src/features/agents/components/NoAgentState.tsx
+msgid "Your workspaces have no agent yet"
+msgstr "I tuoi spazi di lavoro non hanno ancora agenti"

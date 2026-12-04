@@ -248,6 +248,66 @@ COPY packages/typescript-config ./packages/typescript-config
 RUN cd apps/eval && npm run build
 
 #
+# 🧪 Studio build (only used by the app-runtime target)
+#
+# Builds apps/studio, the playground, for its `/playground/` base
+# (vite.config.ts): the API serves the result at /playground, ahead of the web
+# front. As for the Desk, no VITE_* value is baked in: the app reads the
+# configuration the API injects into its index.html. Only the Studio, its
+# contracts, the chat's contracts, the permissions, the schema routes, the MCP
+# App host, the sign-in, the API client, the frontend config, the frontend lib,
+# the chat and the shadcn components are installed.
+#
+FROM node:24.21.0-trixie-slim AS studio-build
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY apps/studio/package.json ./apps/studio/
+COPY packages/studio-contracts/package.json ./packages/studio-contracts/
+COPY packages/permissions/package.json ./packages/permissions/
+COPY packages/schema-route/package.json ./packages/schema-route/
+COPY packages/chat-contracts/package.json ./packages/chat-contracts/
+COPY packages/mcp-app-host/package.json ./packages/mcp-app-host/
+COPY packages/sign-in/package.json ./packages/sign-in/
+COPY packages/api-client/package.json ./packages/api-client/
+COPY packages/frontend-lib/package.json ./packages/frontend-lib/
+COPY packages/chat/package.json ./packages/chat/
+COPY packages/app-ui/package.json ./packages/app-ui/
+# Whole, before the install: npm links the component check it gives as a binary.
+COPY packages/frontend-config ./packages/frontend-config
+COPY packages/typescript-config/package.json ./packages/typescript-config/
+
+RUN npm ci \
+    --workspace=@bayes-platform/studio \
+    --workspace=@bayes-platform/studio-contracts \
+    --workspace=@bayes-platform/permissions \
+    --workspace=@bayes-platform/schema-route \
+    --workspace=@bayes-platform/chat-contracts \
+    --workspace=@bayes-platform/mcp-app-host \
+    --workspace=@bayes-platform/sign-in \
+    --workspace=@bayes-platform/api-client \
+    --workspace=@bayes-platform/frontend-lib \
+    --workspace=@bayes-platform/chat \
+    --workspace=@bayes-platform/app-ui \
+    --workspace=@bayes-platform/frontend-config \
+    --include-workspace-root
+
+COPY apps/studio ./apps/studio
+COPY packages/studio-contracts ./packages/studio-contracts
+COPY packages/permissions ./packages/permissions
+COPY packages/schema-route ./packages/schema-route
+COPY packages/chat-contracts ./packages/chat-contracts
+COPY packages/mcp-app-host ./packages/mcp-app-host
+COPY packages/sign-in ./packages/sign-in
+COPY packages/api-client ./packages/api-client
+COPY packages/frontend-lib ./packages/frontend-lib
+COPY packages/chat ./packages/chat
+COPY packages/app-ui ./packages/app-ui
+COPY packages/typescript-config ./packages/typescript-config
+
+RUN cd apps/studio && npm run build
+
+#
 # 💬 Chat widget build (only used by the app-runtime target)
 #
 # Builds apps/agent-widget: the widget page (dist/) and the launcher script partner pages load
@@ -316,11 +376,12 @@ FROM runtime-base AS api-runtime
 CMD ["node", "--enable-source-maps", "/app/apps/api/dist/main.js"]
 
 #
-# 🚀 App Runtime: API + web front + Desk + Evaluation app in one image
+# 🚀 App Runtime: API + web front + Desk + Evaluation app + Studio in one image
 #
 # Same process as api-runtime, plus the built web front served at /, the built
-# Desk at /app and the built Evaluation app at /eval. The API keeps /api and
-# /public. WEB_APP_DIST_DIR, DESK_APP_DIST_DIR and EVAL_APP_DIST_DIR switch the
+# Desk at /app, the built Evaluation app at /eval and the built Studio at
+# /playground. The API keeps /api and /public. WEB_APP_DIST_DIR,
+# DESK_APP_DIST_DIR, EVAL_APP_DIST_DIR and STUDIO_APP_DIST_DIR switch the
 # serving on; the API image stays API-only.
 #
 FROM api-runtime AS app-runtime
@@ -331,6 +392,8 @@ COPY --from=desk-build /app/apps/desk/dist /app/apps/desk/dist
 ENV DESK_APP_DIST_DIR=/app/apps/desk/dist
 COPY --from=eval-build /app/apps/eval/dist /app/apps/eval/dist
 ENV EVAL_APP_DIST_DIR=/app/apps/eval/dist
+COPY --from=studio-build /app/apps/studio/dist /app/apps/studio/dist
+ENV STUDIO_APP_DIST_DIR=/app/apps/studio/dist
 # The chat widget, served on its own host (WEB_AGENT_WIDGET_URL): its page and assets, and the
 # launcher partner pages load as /launcher.js.
 COPY --from=agent-widget-build /app/apps/agent-widget/dist /app/apps/agent-widget/dist

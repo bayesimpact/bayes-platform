@@ -1,0 +1,89 @@
+import { Field, FieldLabel } from "@bayes-platform/app-ui/components/field"
+import { Input } from "@bayes-platform/app-ui/components/input"
+import { hasOwnKey } from "@bayes-platform/frontend-lib"
+import { msg } from "@lingui/core/macro"
+import { Trans, useLingui } from "@lingui/react/macro"
+import { useId } from "react"
+import { ChoiceMenu } from "@/components/shared/ChoiceMenu"
+import { type ModelOptionFields, readModelOption, writeModelOption } from "@/lib/model-options"
+
+export type ModelOptionsFieldsProps = {
+  fields: ModelOptionFields
+  value: Record<string, unknown>
+  isDisabled: boolean
+  /** Whether the temperature is out of the range the model takes. */
+  isTemperatureInvalid?: boolean
+  onChange: (value: Record<string, unknown>) => void
+}
+
+/** The names of the thinking levels the providers use; another level shows as the API names it. */
+const THINKING_LEVEL_LABELS = {
+  none: msg({ message: "None", comment: "A thinking level of a model" }),
+  minimal: msg({ message: "Minimal", comment: "A thinking level of a model" }),
+  low: msg({ message: "Low", comment: "A thinking level of a model" }),
+  medium: msg({ message: "Medium", comment: "A thinking level of a model" }),
+  high: msg({ message: "High", comment: "A thinking level of a model" }),
+} as const
+
+/**
+ * The options of the agent's model: a temperature, a thinking level in a menu, or both, as the
+ * model's options schema calls for. The form owns the value.
+ */
+export function ModelOptionsFields({
+  fields,
+  value,
+  isDisabled,
+  isTemperatureInvalid = false,
+  onChange,
+}: ModelOptionsFieldsProps) {
+  const { i18n, t } = useLingui()
+  const id = useId()
+  const temperature = readModelOption(value, ["temperature"])
+  const thinkingPath = fields.thinkingLevel?.path
+  const thinkingLevel = thinkingPath ? readModelOption(value, thinkingPath) : undefined
+  return (
+    <>
+      {fields.temperature ? (
+        <Field data-invalid={isTemperatureInvalid}>
+          <FieldLabel htmlFor={`${id}-temperature`}>
+            <Trans>Temperature</Trans>
+          </FieldLabel>
+          <Input
+            id={`${id}-temperature`}
+            type="number"
+            step="0.01"
+            min={fields.temperature.minimum}
+            max={fields.temperature.maximum}
+            value={typeof temperature === "number" && !Number.isNaN(temperature) ? temperature : ""}
+            disabled={isDisabled}
+            aria-invalid={isTemperatureInvalid}
+            placeholder={t`Enter temperature 0.0 - 2.0`}
+            onChange={(event) =>
+              onChange(writeModelOption(value, ["temperature"], event.target.valueAsNumber))
+            }
+          />
+        </Field>
+      ) : null}
+      {fields.thinkingLevel && thinkingPath ? (
+        <Field>
+          <FieldLabel>
+            <Trans>Thinking level</Trans>
+          </FieldLabel>
+          <ChoiceMenu
+            label={t`Thinking level`}
+            value={typeof thinkingLevel === "string" ? thinkingLevel : ""}
+            placeholder={t`Select thinking level`}
+            options={fields.thinkingLevel.levels.map((level) => ({
+              value: level,
+              label: hasOwnKey(THINKING_LEVEL_LABELS, level)
+                ? i18n._(THINKING_LEVEL_LABELS[level])
+                : level,
+            }))}
+            isDisabled={isDisabled}
+            onChange={(level) => onChange(writeModelOption(value, thinkingPath, level))}
+          />
+        </Field>
+      ) : null}
+    </>
+  )
+}

@@ -41,6 +41,15 @@ export function getEvalAppSettings(env: NodeJS.ProcessEnv = process.env): WebApp
   return readDistSettings(env.EVAL_APP_DIST_DIR)
 }
 
+/**
+ * The Studio (apps/studio), called the playground, served by the API at `/playground`, ahead of
+ * the web front, from the `app-runtime` image. Enabled when STUDIO_APP_DIST_DIR points to a built
+ * `apps/studio/dist` folder, whose files Vite built for the `/playground/` base.
+ */
+export function getStudioAppSettings(env: NodeJS.ProcessEnv = process.env): WebAppSettings | null {
+  return readDistSettings(env.STUDIO_APP_DIST_DIR)
+}
+
 function readDistSettings(rawDistDir: string | undefined): WebAppSettings | null {
   const distDir = rawDistDir?.trim()
   if (!distDir) return null
@@ -51,9 +60,9 @@ function readDistSettings(rawDistDir: string | undefined): WebAppSettings | null
 
 /**
  * Runtime configuration handed to the browser as `window.__CONFIG__`.
- * Keys match `RuntimeConfig` in apps/web/src/config/runtime-config.ts. The Desk
- * and the Evaluation app get the same one and read their own keys (`src/app/config.ts`
- * of apps/desk and apps/eval).
+ * Keys match `RuntimeConfig` in apps/web/src/config/runtime-config.ts. The Desk,
+ * the Evaluation app and the Studio get the same one and read their own keys
+ * (`src/app/config.ts` of apps/desk, apps/eval and apps/studio).
  * Public by construction: never put a secret here.
  */
 export type WebAppRuntimeConfig = Record<string, string>
