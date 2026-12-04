@@ -101,7 +101,7 @@ export function ConversationPage({
       }
       composerDecoration={({ isBusy }) => (
         <>
-          <PlaygroundTag />
+          <PlaygroundTag placement="box" />
           <ComposerGlow isBusy={isBusy} />
         </>
       )}

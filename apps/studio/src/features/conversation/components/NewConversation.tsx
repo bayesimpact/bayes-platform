@@ -74,7 +74,7 @@ export function NewConversation({
           toolbar={<PlaygroundVersionSelect agent={agent} onShowHistory={onShowVersions} />}
           decoration={({ isBusy }) => (
             <>
-              <PlaygroundTag />
+              <PlaygroundTag placement="box" />
               <ComposerGlow isBusy={isBusy} />
             </>
           )}
