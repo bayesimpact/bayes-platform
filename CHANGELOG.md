@@ -10,6 +10,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 ### Added
 
 - Conversation categories: managers describe each category to guide the classification, and each change is kept as a version.
+- Judge instructions: evaluators save the instructions of a run's judge and reuse them in the next runs of the workspace.
 - (beta) Agent embed: managers choose between the platform's widget and their own chat on the public API.
 - (beta) Agent embed: only the allowed sites of a widget can show it.
 - (beta) Agent embed: managers turn the public page on or off, and it stays on for integrations in use.
