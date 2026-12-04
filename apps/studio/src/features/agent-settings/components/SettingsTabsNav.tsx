@@ -33,15 +33,16 @@ export type SettingsTabsNavProps = {
  * sight at any width the person gives the panel. The rules are strict, so the line never breaks:
  * - a tab is its picture, and the tab on screen alone shows its name too, which says both where
  *   the person is and where else they can go; a tooltip names each of the others;
+ * - the line takes the room of its tabs, and the tab on screen the room of its name, no more;
  * - a name never wraps: it shortens before a tab leaves the line, at the panel's narrowest;
  * - every tab shows its name only in a panel wide enough for eight names in every language
- *   (64rem), where each tab takes the room of its own name.
+ *   (64rem), where the line spans the panel and each tab takes the room of its own name.
  * It reads the panel's width with a container query, with no script.
  */
 export function SettingsTabsNav({ tabs }: SettingsTabsNavProps) {
   return (
     <div className="@container">
-      <TabsList className="w-full">
+      <TabsList className="max-w-full @5xl:w-full">
         {tabs.map((tab) => {
           const Icon = TAB_ICONS[tab.value]
           return (
@@ -52,7 +53,7 @@ export function SettingsTabsNav({ tabs }: SettingsTabsNavProps) {
                 render={
                   <TabsTrigger
                     value={tab.value}
-                    className="group/tab flex-none px-1 data-active:min-w-0 data-active:flex-1 data-active:px-2 @5xl:min-w-0 @5xl:flex-auto @5xl:px-2 @5xl:data-active:flex-auto"
+                    className="group/tab flex-none px-1 data-active:min-w-0 data-active:flex-initial data-active:px-2 @5xl:min-w-0 @5xl:flex-auto @5xl:px-2 @5xl:data-active:flex-auto"
                   />
                 }
               >
