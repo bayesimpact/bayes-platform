@@ -22,7 +22,10 @@ export const SETTINGS_SHORTCUT_KEY = "J"
 const agentIdOf = (params: object) => ("agentId" in params ? params.agentId : undefined)
 
 export type AgentSettingsPanelProviderProps = {
-  /** Whether the panel shows when the agent's pages open, as its URL asks. */
+  /**
+   * Whether the panel shows when the agent's pages open, by itself: as its URL asks, or from a
+   * wide window, where half of it beside the playground leaves the page room.
+   */
   isInitiallyOpen?: boolean
   children: ReactNode
 }
@@ -49,6 +52,8 @@ export function AgentSettingsPanelProvider({
   const navigate = useNavigate()
   const tab = useSearch({ strict: false, select: (search) => search.tab })
   const [isOpen, setIsOpen] = useState(isInitiallyOpen)
+  // Until the person closes or opens the panel themself.
+  const [isOpenedByItself, setIsOpenedByItself] = useState(isInitiallyOpen)
   const [liveDrafts, setLiveDrafts] = useState<LiveSettingsDrafts>({})
   const [isAskingToClose, setIsAskingToClose] = useState(false)
   const autosaveRef = useRef<AutosaveHandle | null>(null)
@@ -64,6 +69,7 @@ export function AgentSettingsPanelProvider({
     void navigate({ to: ".", search: (previous) => ({ ...previous, tab: next }), replace: true })
   const closeNow = () => {
     setIsOpen(false)
+    setIsOpenedByItself(false)
     setIsAskingToClose(false)
     setLiveDrafts({})
     // The URL names the tab of an open panel only: the panel opens again on its first tab.
@@ -73,7 +79,11 @@ export function AgentSettingsPanelProvider({
     if (!isOpen) return
     flushAutosave((isSaved) => (isSaved && !hasLiveDrafts ? closeNow() : setIsAskingToClose(true)))
   }
-  const toggle = () => (isOpen ? close() : setIsOpen(true))
+  const open = () => {
+    setIsOpen(true)
+    setIsOpenedByItself(false)
+  }
+  const toggle = () => (isOpen ? close() : open())
   const setLiveDraft: AgentSettingsPanelState["setLiveDraft"] = (key, draft) =>
     setLiveDrafts((drafts) => ({ ...drafts, [key]: draft }))
 
@@ -109,6 +119,7 @@ export function AgentSettingsPanelProvider({
     <AgentSettingsPanelContext
       value={{
         isOpen,
+        isOpenedByItself,
         toggle,
         close,
         tab,

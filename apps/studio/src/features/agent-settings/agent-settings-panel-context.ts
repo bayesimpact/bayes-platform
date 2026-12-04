@@ -29,6 +29,11 @@ export type AutosaveHandle = {
  */
 export type AgentSettingsPanelState = {
   isOpen: boolean
+  /**
+   * Whether the panel shows because the page opened it, not the person: it then opens at half
+   * the window and leaves the focus where it is, until the person closes or opens it.
+   */
+  isOpenedByItself: boolean
   /** Opens the panel, or closes it as `close` does. */
   toggle: () => void
   /**
@@ -56,6 +61,17 @@ export type AgentSettingsPanelState = {
 }
 
 export const AgentSettingsPanelContext = createContext<AgentSettingsPanelState | null>(null)
+
+/**
+ * How the panel's `SidePanel` opens: at half the window and with the focus left on the page when
+ * the page opened it by itself, else at the width the person gave it last, taking the focus.
+ */
+export const openingOf = ({
+  isOpenedByItself,
+}: Pick<AgentSettingsPanelState, "isOpenedByItself">) =>
+  isOpenedByItself
+    ? ({ initialPreset: "half", takesFocus: false } as const)
+    : ({ takesFocus: true } as const)
 
 /** The state of the settings panel, which the agent's frame holds for all its pages. */
 export function useAgentSettingsPanel(): AgentSettingsPanelState {

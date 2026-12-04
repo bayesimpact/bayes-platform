@@ -16,7 +16,7 @@ import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
 import { useImperativeHandle, useState } from "react"
-import { useAgentSettingsPanel } from "../agent-settings-panel-context"
+import { openingOf, useAgentSettingsPanel } from "../agent-settings-panel-context"
 import { mcpServersQueryOptions } from "../api/queries"
 import { useAutosavedSettings } from "../hooks/use-autosaved-settings"
 import { formValuesOf } from "../schemas"
@@ -179,6 +179,7 @@ export function AgentSettingsForm({
   } satisfies Record<SettingsTab, () => React.ReactNode>
   return (
     <SidePanel
+      {...openingOf(panel)}
       title={<Trans>Agent Settings</Trans>}
       description={
         canEdit ? (

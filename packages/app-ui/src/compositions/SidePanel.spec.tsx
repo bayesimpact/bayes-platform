@@ -13,7 +13,13 @@ function SidebarState() {
   return <output aria-label="Sidebar">{open ? "open" : "folded"}</output>
 }
 
-function PanelOpener({ children, takesFocus }: { children?: ReactNode; takesFocus?: boolean }) {
+type PanelOpenerProps = {
+  children?: ReactNode
+  takesFocus?: boolean
+  initialPreset?: "third" | "half" | "full"
+}
+
+function PanelOpener({ children, takesFocus, initialPreset }: PanelOpenerProps) {
   const [isOpen, setIsOpen] = useState(false)
   return (
     // The panel folds the app's sidebar when it leaves the page no room: it reads its state. The
@@ -31,6 +37,7 @@ function PanelOpener({ children, takesFocus }: { children?: ReactNode; takesFocu
         <SidePanel
           title="What the agent remembers"
           takesFocus={takesFocus}
+          initialPreset={initialPreset}
           onClose={() => setIsOpen(false)}
         >
           <button type="button">Forget</button>
@@ -191,6 +198,38 @@ describe("SidePanel's width menu", () => {
       "800",
     )
     expect(window.localStorage.getItem("app.sidePanelWidth")).toBe("800")
+  })
+
+  it("opens at the preset the page asks, in place of the width the person gave last", async () => {
+    mockMatchMedia(true)
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)
+    window.localStorage.setItem("app.sidePanelWidth", "400")
+    renderWithI18n(
+      <SidePanelStorageKeyContext value="app.sidePanelWidth">
+        <PanelOpener initialPreset="half" />
+      </SidePanelStorageKeyContext>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+
+    expect(screen.getByRole("separator", { name: "Resize the panel" })).toHaveAttribute(
+      "aria-valuenow",
+      "800",
+    )
+    expect(window.localStorage.getItem("app.sidePanelWidth")).toBe("800")
+  })
+
+  it("keeps its one width below a laptop's, whatever preset the page asks", async () => {
+    mockMatchMedia(false)
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(800)
+    window.localStorage.setItem("app.sidePanelWidth", "400")
+    renderWithI18n(
+      <SidePanelStorageKeyContext value="app.sidePanelWidth">
+        <PanelOpener initialPreset="half" />
+      </SidePanelStorageKeyContext>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+
+    expect(window.localStorage.getItem("app.sidePanelWidth")).toBe("400")
   })
 
   it("covers the page in full screen, which turns inert, until another width is picked", async () => {

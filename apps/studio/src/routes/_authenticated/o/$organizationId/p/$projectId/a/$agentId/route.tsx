@@ -1,3 +1,4 @@
+import { useMediaQuery } from "@bayes-platform/frontend-lib"
 import { createFileRoute, notFound, Outlet, useMatches, useParams } from "@tanstack/react-router"
 import { AgentName } from "@/components/shared/AgentName"
 import { AppShell } from "@/components/shared/AppShell"
@@ -73,6 +74,9 @@ function AgentLayout() {
   const { agent: foundAgent, historyAgent } = Route.useRouteContext()
   const agent = useCurrentAgent(foundAgent)
   const { settings: isSettingsAsked } = Route.useSearch()
+  // Tailwind's `xl`, from which half the window beside the playground leaves it room: the
+  // settings open by themselves there, at that width, unless a link asks them closed.
+  const isWideEnoughForSettings = useMediaQuery("(min-width: 80rem)")
   // The agent's first page and its sessions are its playground.
   // The open conversation, whose name the bar shows in place of the agent's.
   const agentSessionId = useParams({ strict: false, select: (params) => params.agentSessionId })
@@ -82,7 +86,10 @@ function AgentLayout() {
   return (
     // Around the shell, so its sidebar opens the history of the versions too. The settings
     // panel stays as the person left it from one page of the agent to the next.
-    <AgentSettingsPanelProvider key={agent.id} isInitiallyOpen={isSettingsAsked === true}>
+    <AgentSettingsPanelProvider
+      key={agent.id}
+      isInitiallyOpen={isSettingsAsked ?? isWideEnoughForSettings}
+    >
       {/* The history of the versions opens over any page of the agent. */}
       <VersionHistoryProvider
         agent={historyAgent}

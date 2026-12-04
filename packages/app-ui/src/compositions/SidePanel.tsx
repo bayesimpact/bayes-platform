@@ -63,6 +63,8 @@ type UseSidePanelWidthOptions = {
   isDocked: boolean
   /** Called with the width the panel is about to take beside the page. */
   onResize: (nextWidth: number) => void
+  /** The preset the panel opens at beside the page, whatever width it had last. */
+  initialPreset?: WidthPreset
 }
 
 /**
@@ -70,7 +72,13 @@ type UseSidePanelWidthOptions = {
  * It never goes past two thirds of the panel's row, which the layout shows at most, so the edge,
  * the arrow keys and the separator's value all move the width on screen.
  */
-function useSidePanelWidth({ storageKey, panelRef, isDocked, onResize }: UseSidePanelWidthOptions) {
+function useSidePanelWidth({
+  storageKey,
+  panelRef,
+  isDocked,
+  onResize,
+  initialPreset,
+}: UseSidePanelWidthOptions) {
   // The preset the person picked, until they drag the edge; full screen lasts while the panel
   // is open.
   const [preset, setPreset] = useState<WidthPreset | null>(null)
@@ -114,6 +122,12 @@ function useSidePanelWidth({ storageKey, panelRef, isDocked, onResize }: UseSide
     // cut short is no preset: the menu then names the width the panel got.
     setPreset(asked >= MIN_WIDTH_IN_PIXELS && asked <= maxWidth ? next : null)
   }
+  const openAtInitialPreset = useEffectEvent(() => {
+    if (initialPreset && isDocked) choosePreset(initialPreset)
+  })
+  // The window is outside React: its width gives the share the panel opens at, once it shows.
+  // Below a laptop's width, the panel covers the page and has one width.
+  useEffect(() => openAtInitialPreset(), [])
   // The window is outside React: an effect subscribes to its resize, after which a share of
   // its former width is no longer the panel's. The full screen follows the window.
   useEffect(() => {
@@ -243,6 +257,11 @@ export type SidePanelProps = {
    * the page shows from the start leaves the focus where it is.
    */
   takesFocus?: boolean
+  /**
+   * The width the panel opens at beside the page, a preset of its menu, in place of the width
+   * the person gave it last, as a panel the page opens by itself may ask.
+   */
+  initialPreset?: WidthPreset
   children: ReactNode
 }
 
@@ -264,6 +283,7 @@ export function SidePanel({
   onClose,
   footer,
   takesFocus = true,
+  initialPreset,
   children,
 }: SidePanelProps) {
   const { t } = useLingui()
@@ -298,6 +318,7 @@ export function SidePanel({
     isDocked,
     // Stretched, the panel may leave the page too little room too.
     onResize: makeRoomForPage,
+    initialPreset,
   })
   const { isFullScreen } = panelWidth
   useInertPageBehind(panelRef, !isDocked || isFullScreen, '[data-slot="sidebar-wrapper"]')

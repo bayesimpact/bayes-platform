@@ -5,7 +5,7 @@ import type { AgentParamsDto, AgentTypeDto } from "@bayes-platform/studio-contra
 import { Trans } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
 import { agentVersionsQueryOptions } from "@/features/conversation"
-import { useAgentSettingsPanel } from "../agent-settings-panel-context"
+import { openingOf, useAgentSettingsPanel } from "../agent-settings-panel-context"
 import type { SubAgentCandidate } from "../sub-agents"
 import { AgentSettingsForm } from "./AgentSettingsForm"
 
@@ -46,7 +46,7 @@ export function AgentSettingsPanel({
   if (!panel.isOpen) return null
   if (!versions.data) {
     return (
-      <SidePanel title={<Trans>Agent Settings</Trans>} onClose={panel.close}>
+      <SidePanel title={<Trans>Agent Settings</Trans>} onClose={panel.close} {...openingOf(panel)}>
         {versions.isPending || versions.isFetching ? (
           <div aria-busy="true" className="flex flex-col gap-3">
             <Skeleton className="h-8 w-40" />
@@ -75,7 +75,7 @@ export function AgentSettingsPanel({
   if (!edited) {
     // An agent without a version has nothing to edit yet, which is no failure.
     return (
-      <SidePanel title={<Trans>Agent Settings</Trans>} onClose={panel.close}>
+      <SidePanel title={<Trans>Agent Settings</Trans>} onClose={panel.close} {...openingOf(panel)}>
         <p className="text-sm text-muted-foreground">
           <Trans>This agent has no settings yet.</Trans>
         </p>
