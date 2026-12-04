@@ -370,11 +370,12 @@ checks in the `studio-tests` job.
   `withOwnForm` in `conversation-forms.ts`), as in apps/web.
 - The group about the agent stays at the foot of the sidebar, above the person's menu, while
   the history scrolls above it (`AgentPagesNav`, in the `footer` of the agent's frame). It
-  opens with the version in production, on every page of the agent: a mark names it, or says that none is, above what being in production means
-  (`ProductionStatus` in `components/shared/`, with the texts of apps/web's bar). The mark
-  gives a line to the version's name and one to its description, which stops after three
-  lines. For a person who may change the agent the mark is a button that opens the history
-  of the versions (`AgentProductionStatus` in `routes/-components/`). It reads the `currentRevision` of `agents-with-drafts`. The agent's
+  opens with the version in production, on every page of the agent: one line among the
+  sidebar's links, with the version's mark and number, or that none is in production
+  (`ProductionStatus` in `components/shared/`, with the texts of apps/web's bar). The line
+  opens a dialog that says what being in production means, with the version's name and its
+  whole description. For a person who may change the agent the dialog opens the history of
+  the versions (`AgentProductionStatus` in `routes/-components/`). It reads the `currentRevision` of `agents-with-drafts`. The agent's
   frame puts the providers of the settings panel and of the history around the shell, so the
   sidebar reaches them.
 - The pages about an agent, beside its playground: `AgentPagesNav`
