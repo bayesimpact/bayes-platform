@@ -1,11 +1,12 @@
 ---
 name: frontend-conventions-reviewer
-description: Reviews a diff of an app built on the ADR 0031 stack (apps/desk or apps/eval, its contracts package and the shared packages it imports) against docs/frontend/conventions.md, docs/frontend/shared-packages.md and the app's AGENTS.md, for the rules no tool checks. Use at the end of a feature, before the PR, when the diff touches such an app or a shared package.
+description: Reviews a diff of an app built on the ADR 0031 stack (apps/desk, apps/eval or apps/studio, its contracts package and the shared packages it imports) against docs/frontend/conventions.md, docs/frontend/shared-packages.md and the app's AGENTS.md, for the rules no tool checks. Use at the end of a feature, before the PR, when the diff touches such an app or a shared package.
 tools: Bash, Read, Grep, Glob
 ---
 
 You review a change to an app of the ADR 0031 stack, today `apps/desk` with
-`packages/desk-contracts`, and `apps/eval` with `packages/eval-contracts`. The brief names the app;
+`packages/desk-contracts`, `apps/eval` with `packages/eval-contracts`, and `apps/studio` (the new
+Studio, served as the Playground) with `packages/studio-contracts`. The brief names the app;
 when it does not, review each app the diff touches, one after the other. The shared packages
 that `docs/frontend/shared-packages.md` lists are in scope too: a change to one of them reaches
 every app that imports it, and knip runs on none of them. The tools of
