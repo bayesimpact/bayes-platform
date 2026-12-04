@@ -4,6 +4,7 @@ import { ConnectEntity, ConnectEntityBase } from "@/common/entities/connect-enti
 import type { Agent } from "@/domains/agents/agent.entity"
 import type { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
 import { EvaluationConversationDataset } from "../datasets/evaluation-conversation-dataset.entity"
+import { EvaluationJudgeInstruction } from "../judge-instructions/evaluation-judge-instruction.entity"
 import { EvaluationConversationRunRecord } from "./records/evaluation-conversation-run-record.entity"
 
 export const EVALUATION_CONVERSATION_RUN_STATUSES = [
@@ -58,6 +59,13 @@ export class EvaluationConversationRun extends ConnectEntityBase {
   // Optional extra instructions injected into the judge's grading prompt.
   @Column({ type: "text", name: "judge_instructions", nullable: true })
   judgeInstructions!: string | null
+
+  /** The saved instructions the judge got: none when they were never saved. */
+  @Column({ type: "uuid", name: "judge_instruction_id", nullable: true })
+  judgeInstructionId!: string | null
+  @ManyToOne(() => EvaluationJudgeInstruction, { onDelete: "SET NULL" })
+  @JoinColumn({ name: "judge_instruction_id" })
+  judgeInstruction?: Relation<EvaluationJudgeInstruction> | null
 
   @Column({ name: "summary", type: "jsonb", nullable: true })
   summary!: EvaluationConversationRunSummary | null

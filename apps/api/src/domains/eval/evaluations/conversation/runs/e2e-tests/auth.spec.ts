@@ -179,6 +179,7 @@ describe("Evaluation conversation runs - Auth", () => {
             datasetId,
             judgeModel: AgentModel.Gemini35Flash,
             judgeInstructions: null,
+            judgeInstructionId: null,
           },
         },
         token: accessToken,

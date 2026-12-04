@@ -9,6 +9,6 @@ export {
   loadConversationRunAgentId,
   loadConversationRuns,
   loadConversationRunsComparison,
-  loadJudgeModels,
+  loadRunJudgeChoices,
   runParamsOf,
 } from "./load-conversation-runs"

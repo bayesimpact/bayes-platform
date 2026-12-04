@@ -20,6 +20,7 @@ import { EvalConversationMessagesController } from "./conversations/conversation
 import { EvalConversationReplyController } from "./conversations/conversation-reply.controller"
 import { EvalDocumentsController } from "./documents/documents.controller"
 import { EvalConversationDatasetsController } from "./evaluations/conversation/datasets/datasets.controller"
+import { EvalJudgeInstructionsController } from "./evaluations/conversation/judge-instructions/judge-instructions.controller"
 import { EvalConversationRunsController } from "./evaluations/conversation/runs/runs.controller"
 import { EvalExtractionDatasetsController } from "./evaluations/extraction/datasets/datasets.controller"
 import { EvalExtractionRunsController } from "./evaluations/extraction/runs/runs.controller"
@@ -64,6 +65,7 @@ import { EvalTesterController } from "./review-campaigns/tester/tester.controlle
     EvalDocumentsController,
     EvalConversationDatasetsController,
     EvalConversationRunsController,
+    EvalJudgeInstructionsController,
     EvalExtractionDatasetsController,
     EvalExtractionRunsController,
     EvalReviewCampaignsController,

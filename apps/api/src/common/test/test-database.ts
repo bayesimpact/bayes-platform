@@ -168,6 +168,9 @@ WITH
   del_evaluation_conversation_run AS (
     DELETE FROM "evaluation_conversation_run"
   ),
+  del_evaluation_judge_instruction AS (
+    DELETE FROM "evaluation_judge_instruction"
+  ),
   del_evaluation_conversation_dataset_record AS (
     DELETE FROM "evaluation_conversation_dataset_record"
   ),

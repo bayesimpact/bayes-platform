@@ -290,6 +290,17 @@ export const EVALUATION_CONVERSATION_RUN_DELETE_PERMISSION =
   "evaluation.conversation.run.delete" as const
 
 /**
+ * Instructions for the judge of conversation runs that a project's evaluators saved, to give them
+ * again to other runs. Scoped to the project and never inherited from the organization.
+ */
+export const EVALUATION_JUDGE_INSTRUCTION_READ_PERMISSION =
+  "evaluation.judge_instruction.read" as const
+
+/** Save the instructions a run gave its judge. */
+export const EVALUATION_JUDGE_INSTRUCTION_CREATE_PERMISSION =
+  "evaluation.judge_instruction.create" as const
+
+/**
  * Resource libraries of a project and the resources they hold. Scoped to the
  * project and never inherited from the organization.
  */

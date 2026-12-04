@@ -901,7 +901,7 @@ msgstr "Télécharger le CSV"
 msgid "Draft"
 msgstr "Brouillon"
 
-#: src/features/conversation-runs/components/RunEvaluationPanel.tsx
+#: src/features/conversation-runs/components/JudgeInstructionsField.tsx
 msgid "e.g. Penalize answers that are not in the expected language"
 msgstr "ex. Pénaliser les réponses qui ne sont pas dans la langue attendue"
 
@@ -1356,7 +1356,7 @@ msgstr "Instructions"
 msgid "Instructions for the judge"
 msgstr "Instructions pour le juge"
 
-#: src/features/conversation-runs/components/RunEvaluationPanel.tsx
+#: src/features/conversation-runs/components/JudgeInstructionsField.tsx
 msgid "Instructions for the judge (optional)"
 msgstr "Instructions pour le juge (facultatif)"
 
@@ -1622,6 +1622,10 @@ msgstr "Nouvelle campagne"
 msgid "New dataset"
 msgstr "Nouveau jeu de données"
 
+#: src/features/conversation-runs/components/JudgeInstructionPicker.tsx
+msgid "New instructions"
+msgstr "Nouvelles instructions"
+
 #: src/features/campaigns/components/NewCampaignPage.tsx
 msgid "New review campaign"
 msgstr "Nouvelle campagne d'évaluation"
@@ -1716,6 +1720,10 @@ msgstr "Aucune campagne d'évaluation pour le moment."
 msgid "No run yet."
 msgstr "Aucune exécution pour l'instant."
 
+#: src/features/conversation-runs/components/JudgeInstructionPicker.tsx
+msgid "No saved instructions hold this text."
+msgstr "Aucune instruction enregistrée ne contient ce texte."
+
 #: src/features/campaign-review/components/ReviewerSessionLinks.tsx
 msgid "No session to review yet."
 msgstr "Aucune session à relire pour l'instant."
@@ -1737,7 +1745,7 @@ msgid "No version chosen yet."
 msgstr "Aucune version choisie pour le moment."
 
 #. A run whose judge got no instructions
-#: src/features/conversation-runs/components/RunSettingsPanel.tsx
+#: src/features/conversation-runs/components/RunJudgeInstructions.tsx
 msgid "None"
 msgstr "Aucune"
 
@@ -2268,6 +2276,10 @@ msgstr "Enregistrer"
 msgid "Save changes"
 msgstr "Enregistrer les modifications"
 
+#: src/features/conversation-runs/components/RunJudgeInstructions.tsx
+msgid "Save these instructions"
+msgstr "Enregistrer ces instructions"
+
 #: src/features/campaigns/components/CampaignStatusActions.tsx
 msgid "Save your changes first."
 msgstr "Enregistrez d'abord vos modifications."
@@ -2278,6 +2290,22 @@ msgstr "Enregistrez d'abord vos modifications."
 #: src/components/shared/AgentVersionPicker.tsx
 msgid "Saved <0/>"
 msgstr "Enregistrée <0/>"
+
+#. Instructions for the judge saved by someone who left, such as: Saved 2 days ago
+#: src/features/conversation-runs/components/JudgeInstructionAuthor.tsx
+msgctxt "judge instructions"
+msgid "Saved <0/>"
+msgstr "Enregistrées <0/>"
+
+#. Who saved instructions for the judge, such as: Saved by Sam, 2 days ago
+#: src/features/conversation-runs/components/JudgeInstructionAuthor.tsx
+msgctxt "judge instructions"
+msgid "Saved by {authorName}, <0/>"
+msgstr "Enregistrées par {authorName}, <0/>"
+
+#: src/features/conversation-runs/components/JudgeInstructionPicker.tsx
+msgid "Saved instructions"
+msgstr "Instructions enregistrées"
 
 #. The average score of a run
 #. The score the judge gave an answer
@@ -2303,6 +2331,10 @@ msgstr "Cherchez un agent par son nom, son espace de travail ou son organisation
 #: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Search an agent or a workspace…"
 msgstr "Cherchez un agent ou un espace de travail…"
+
+#: src/features/conversation-runs/components/JudgeInstructionPicker.tsx
+msgid "Search the saved instructions"
+msgstr "Rechercher dans les instructions enregistrées"
 
 #: src/routes/-components/AgentSectionsNav.tsx
 msgid "Sections of {agentName}"
@@ -2544,6 +2576,10 @@ msgstr "Retour du testeur"
 msgid "Testers chat with this version and reviewers read it, for the whole campaign."
 msgstr "Les testeurs discutent avec cette version et les relecteurs la lisent, pendant toute la campagne."
 
+#: src/features/conversation-runs/components/JudgeInstructionsField.tsx
+msgid "Text of the instructions for the judge"
+msgstr "Texte des instructions pour le juge"
+
 #: src/components/shared/ColumnFilters.tsx
 msgid "Text the column holds"
 msgstr "Texte que contient la colonne"
@@ -2707,6 +2743,14 @@ msgstr "La première virgule d'une ligne termine l'entrée : la réponse attendu
 msgid "The forms testers and reviewers will fill, as the setup stands."
 msgstr "Les formulaires que les testeurs et les relecteurs rempliront, d'après le paramétrage actuel."
 
+#: src/features/conversation-runs/components/RunJudgeInstructions.tsx
+msgid "The instructions are saved for the next runs."
+msgstr "Les instructions sont enregistrées pour les prochaines exécutions."
+
+#: src/features/conversation-runs/components/RunJudgeInstructions.tsx
+msgid "The instructions could not be saved. Try again."
+msgstr "Les instructions n'ont pas pu être enregistrées. Réessayez."
+
 #: src/features/invitations/api/mutations.ts
 msgid "The invitation could not be answered. Try again."
 msgstr "L’invitation n’a pas pu recevoir de réponse. Réessayez."
@@ -2819,6 +2863,10 @@ msgstr "L'exécution n'a pas pu être supprimée. Réessayez."
 #: src/components/shared/RunPageHeader.tsx
 msgid "The run could not start again. Try again."
 msgstr "L'exécution n'a pas pu être relancée. Réessayez."
+
+#: src/features/conversation-runs/components/JudgeInstructionsNote.tsx
+msgid "The run gives the judge no instructions."
+msgstr "L'exécution ne donne aucune instruction au juge."
 
 #: src/components/shared/RunPageHeader.tsx
 msgid "The run started again."
@@ -3069,6 +3117,11 @@ msgstr "Type"
 msgid "Type of question {position}"
 msgstr "Type de la question {position}"
 
+#. Puts back the text of saved instructions the person changed
+#: src/features/conversation-runs/components/JudgeInstructionsNote.tsx
+msgid "Undo the changes"
+msgstr "Annuler les modifications"
+
 #. A question whose text is still empty
 #: src/components/shared/QuestionField.tsx
 msgid "Untitled"
@@ -3224,9 +3277,9 @@ msgstr "Ce que l'agent a lu, et chaque champ renvoyé à côté de la valeur att
 msgid "What the agent reads"
 msgstr "Ce que l'agent lit"
 
-#: src/features/conversation-runs/components/RunEvaluationPanel.tsx
-msgid "What the judge is told, on top of the expected output."
-msgstr "Ce que le juge reçoit, en plus de la réponse attendue."
+#: src/features/conversation-runs/components/JudgeInstructionsNote.tsx
+msgid "What the judge is told, on top of the expected output. Once the run starts, you can save these instructions for the next runs."
+msgstr "Ce que le juge reçoit, en plus de la réponse attendue. Une fois l'exécution lancée, vous pouvez enregistrer ces instructions pour les prochaines exécutions."
 
 #: src/features/campaign-review/components/TesterFeedbackPanel.tsx
 msgid "What the tester reported about what happened in this session."
@@ -3298,6 +3351,10 @@ msgstr "Oui, Non, Pas sûr"
 #: src/features/campaign-review/components/OtherReviews.tsx
 msgid "You are the only reviewer of this session so far."
 msgstr "Vous êtes pour le moment le seul relecteur de cette session."
+
+#: src/features/conversation-runs/components/JudgeInstructionsNote.tsx
+msgid "You changed saved instructions: the run saves them as new instructions."
+msgstr "Vous avez modifié des instructions enregistrées : l'exécution les enregistre comme de nouvelles instructions."
 
 #: src/features/invitations/api/mutations.ts
 msgid "You declined the invitation to {targetName}."

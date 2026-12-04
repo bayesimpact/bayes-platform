@@ -219,7 +219,9 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   (`RunEvaluationPanel`): the version of the agent, picked with the shared
   `AgentVersionPicker` (the one in production first, never the draft), the judge model, among the
   project's available ones (`GET eval/.../agent-models`, on the shadcn `native-select`), optional
-  instructions for the judge, and all the records or the first ones. It creates the run, starts it,
+  instructions for the judge, new or picked among the project's saved ones
+  (`JudgeInstructionPicker`): a change to saved ones saves a new copy when the run is created,
+  and all the records or the first ones. It creates the run, starts it,
   then opens its page. The Runs tab (`ConversationRunsSection`) lists the agent's runs of the dataset (a run
   of another agent of the project shows on that agent's pages), in one sub-tab per status that holds runs (`RUN_STATUS_ORDER`). Each run shows by its short id, which opens it, and how long ago it started, the
   shared `TimeAgo`. A run's version opens the
@@ -227,7 +229,7 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   compare it with the others. A run's page, `evaluations/$datasetId/runs/$runId`
   (`ConversationRunPage`), shows its figures and all its records, with what it used in a side panel of two tabs (`RunSettingsPanel`): Agent, with its
   type, the version asked, which opens the history of its versions, its model, its thinking level
-  (`thinkingLevelOf`) and its instructions, and Judge, with its model and its instructions; its records are read as a dataset's, with
+  (`thinkingLevelOf`) and its instructions, and Judge, with its model, its instructions and who saved them, or a button that saves them (`RunJudgeInstructions`); its records are read as a dataset's, with
   Cancel while it is under way, after a confirmation, and a « ⋯ » menu that holds Retry, after a
   failure, and Delete. Its scores read out of 5, as the judge gives them (`scoreOf`). Filters above its results narrow them to
   the errors, the low scores, the records that wait or were not asked (`result-filters.ts`): only

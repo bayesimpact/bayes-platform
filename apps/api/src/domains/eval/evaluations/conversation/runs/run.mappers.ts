@@ -31,6 +31,7 @@ export function toConversationRunDto(run: ConversationRun): ConversationRunOutpu
     status: run.status,
     judgeModel: run.judgeModel,
     judgeInstructions: run.judgeInstructions,
+    judgeInstructionId: run.judgeInstructionId,
     summary: run.summary,
     createdAt: run.createdAt.getTime(),
     updatedAt: run.updatedAt.getTime(),

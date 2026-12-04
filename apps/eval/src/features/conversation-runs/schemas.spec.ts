@@ -5,6 +5,7 @@ const values = {
   versionId: crypto.randomUUID(),
   judgeModel: "judge-model",
   judgeInstructions: "",
+  judgeInstructionId: null,
   scope: "all" as const,
   limitedCount: 1,
 }

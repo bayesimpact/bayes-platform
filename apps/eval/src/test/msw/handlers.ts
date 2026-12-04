@@ -26,7 +26,7 @@ export function worldHandlers(world: EvalWorld, me = buildMe()) {
     mockRoute(EvalAgentsRoutes.getVersions, ({ params }) => agentVersionsOf(world, params.agentId)),
     ...campaignHandlers(world, me),
     ...conversationDatasetHandlers(world),
-    ...conversationRunHandlers(world),
+    ...conversationRunHandlers(world, me),
     ...extractionDatasetHandlers(world),
     ...extractionRunHandlers(world),
     ...invitationHandlers(world),

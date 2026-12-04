@@ -1,4 +1,4 @@
-import { EvalAgentsRoutes } from "@bayes-platform/eval-contracts"
+import { EvalAgentsRoutes, EvalJudgeInstructionsRoutes } from "@bayes-platform/eval-contracts"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { fireEvent, userEvent, within } from "storybook/test"
 import {
@@ -9,9 +9,11 @@ import {
 } from "@/test/eval-urls"
 import {
   buildCancelledRunWorld,
+  buildNoSavedJudgeInstructionWorld,
+  buildSavedJudgeInstructionWorld,
   buildSeveralProjectsWorld,
 } from "@/test/factories/eval-world.factory"
-import { mockRoute } from "@/test/msw/mock-route"
+import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { evaluation } from "@/test/msw/story-api"
 import { evalMeta } from "./eval-meta"
 
@@ -90,16 +92,126 @@ export const DatasetRuns: Story = {
   }),
 }
 
-/** The side panel of a dataset's page that starts an evaluation: the agent's version, the judge and how many records. */
+/** The side panel of a dataset's page that starts an evaluation: the agent's version, the judge, its instructions and how many records. */
 export const RunEvaluation: Story = {
   parameters: evaluation({
     url: (world) => `${conversationDatasetUrlOf(world, "Pricing questions")}?run=true`,
   }),
 }
 
+/** Opens the instructions the project's evaluators saved for the judge, newest first. */
+async function openSavedInstructions(canvasElement: HTMLElement) {
+  const body = within(canvasElement.ownerDocument.body)
+  await userEvent.click(
+    // The button reads its label, then the instructions it shows.
+    await body.findByRole("button", { name: /^Instructions for the judge \(optional\)/ }),
+  )
+  return body
+}
+
+/** The saved instructions of the judge, to pick from, or new ones. */
+export const PickJudgeInstructions: Story = {
+  parameters: RunEvaluation.parameters,
+  play: async ({ canvasElement }) => {
+    await openSavedInstructions(canvasElement)
+  },
+}
+
+/** A project whose evaluators saved no instructions yet: only new ones to write. */
+export const NoSavedJudgeInstructions: Story = {
+  parameters: evaluation({
+    world: buildNoSavedJudgeInstructionWorld,
+    url: (world) => `${conversationDatasetUrlOf(world, "Pricing questions")}?run=true`,
+  }),
+  play: async ({ canvasElement }) => {
+    await openSavedInstructions(canvasElement)
+  },
+}
+
+/** A search that no saved instructions hold. */
+export const SearchJudgeInstructionsNoMatch: Story = {
+  parameters: RunEvaluation.parameters,
+  play: async ({ canvasElement }) => {
+    const body = await openSavedInstructions(canvasElement)
+    fireEvent.change(await body.findByPlaceholderText("Search the saved instructions"), {
+      target: { value: "refund" },
+    })
+  },
+}
+
+/** Saved instructions picked: they fill the field, under who saved them and when. */
+export const SavedJudgeInstructions: Story = {
+  parameters: RunEvaluation.parameters,
+  play: async ({ canvasElement }) => {
+    const body = await openSavedInstructions(canvasElement)
+    await userEvent.click(await body.findByRole("option", { name: /^Only grade the facts/ }))
+  },
+}
+
+/** Saved instructions changed: the run saves them as new instructions, which can be undone. */
+export const ChangedJudgeInstructions: Story = {
+  parameters: RunEvaluation.parameters,
+  play: async ({ canvasElement }) => {
+    const body = await openSavedInstructions(canvasElement)
+    await userEvent.click(await body.findByRole("option", { name: /^Only grade the facts/ }))
+    // Written at once, as a paste: one change of the field.
+    fireEvent.change(
+      body.getByRole("textbox", { name: "Text of the instructions for the judge" }),
+      {
+        target: {
+          value:
+            "Only grade the facts: ignore the tone, the length and the formatting of the answer. Accept a rounded price.",
+        },
+      },
+    )
+  },
+}
+
 /** A run that is over: its figures, then each record with the agent's answer and its score. */
 export const CompletedRun: Story = {
   parameters: evaluation({ url: (world) => conversationRunUrlOf(world, "completed") }),
+}
+
+/** Opens the Judge tab of a run's side panel, which a narrow window starts closed. */
+async function openJudgeTab(canvasElement: HTMLElement) {
+  const body = within(canvasElement.ownerDocument.body)
+  const toggle = await body.findByRole("button", { name: "Agent and judge" })
+  if (toggle.getAttribute("aria-pressed") !== "true") await userEvent.click(toggle)
+  await userEvent.click(await body.findByRole("tab", { name: "Judge" }))
+}
+
+/** The judge of a run that is over, whose instructions nobody saved yet: a button saves them. */
+export const RunJudgeInstructionsToSave: Story = {
+  parameters: CompletedRun.parameters,
+  play: async ({ canvasElement }) => openJudgeTab(canvasElement),
+}
+
+/** The judge of a run whose instructions are saved: who saved them, and when. */
+export const RunJudgeInstructionsSaved: Story = {
+  parameters: evaluation({
+    world: buildSavedJudgeInstructionWorld,
+    url: (world) => conversationRunUrlOf(world, "completed"),
+  }),
+  play: async ({ canvasElement }) => openJudgeTab(canvasElement),
+}
+
+/** The judge of a run that got no instructions: nothing to save. */
+export const RunJudgeNoInstructions: Story = {
+  parameters: evaluation({ url: (world) => conversationRunUrlOf(world, "failed") }),
+  play: async ({ canvasElement }) => openJudgeTab(canvasElement),
+}
+
+/** The instructions of a run that the API does not save: the person is asked to try again. */
+export const RunJudgeInstructionsSaveFails: Story = {
+  parameters: evaluation({
+    handlers: () => [mockRoute(EvalJudgeInstructionsRoutes.createOne, () => apiError(500))],
+    url: (world) => conversationRunUrlOf(world, "completed"),
+  }),
+  play: async ({ canvasElement }) => {
+    await openJudgeTab(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await body.findByRole("button", { name: "Save these instructions" }))
+  },
 }
 
 /** A run under way, which a person can cancel: some records wait for their answer. */
