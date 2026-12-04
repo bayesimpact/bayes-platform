@@ -200,6 +200,7 @@ export function AgentSettingsForm({
       >
         <SettingsTabsNav
           tabs={tabs.map((tab) => ({ value: tab, label: i18n._(TAB_LABELS[tab]) }))}
+          shownTab={shownTab}
         />
         {tabs.map((tab) => (
           <TabsContent key={tab} value={tab} className="pt-4">
