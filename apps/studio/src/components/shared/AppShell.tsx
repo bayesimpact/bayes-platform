@@ -19,7 +19,7 @@ import { useIsPhone } from "@/hooks/use-is-phone"
 import { useSidebarPeek } from "@/hooks/use-sidebar-peek"
 import { HeaderActionsMenu } from "./HeaderActionsMenu"
 import { HeaderBackContext } from "./header-back-context"
-import { HeaderStartContext } from "./header-start-context"
+import { HeaderCenterContext } from "./header-center-context"
 import { HeaderTitleEndContext } from "./header-title-end-context"
 import { NewReleaseBanner } from "./NewReleaseBanner"
 import { SidebarToggle } from "./SidebarToggle"
@@ -44,7 +44,7 @@ export type AppShellProps = {
 export function AppShell({ header, sidebar, footer, title, children }: AppShellProps) {
   const { t } = useLingui()
   // The slots of the page's name, back link and actions, known once the bar is mounted.
-  const [startSlot, setStartSlot] = useState<HTMLElement | null>(null)
+  const [centerSlot, setCenterSlot] = useState<HTMLElement | null>(null)
   const [backSlot, setBackSlot] = useState<HTMLElement | null>(null)
   const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null)
   const [titleEndSlot, setTitleEndSlot] = useState<HTMLElement | null>(null)
@@ -94,12 +94,6 @@ export function AppShell({ header, sidebar, footer, title, children }: AppShellP
               peekHandlers={sidebarPeek.peekHandlers}
               onToggle={sidebarPeek.stopPeeking}
             />
-            {/* What names the page itself, such as the tag of the playground. */}
-            <div
-              ref={setStartSlot}
-              data-slot="header-start"
-              className="flex shrink-0 items-center empty:hidden"
-            />
             {/* At phone width, a page's way back takes the place of the title. */}
             <div className="min-w-0 shrink truncate text-sm font-medium empty:hidden max-sm:group-has-[[data-slot=header-back]:not(:empty)]/bar:hidden">
               {title}
@@ -115,7 +109,13 @@ export function AppShell({ header, sidebar, footer, title, children }: AppShellP
               data-slot="header-back"
               className="flex min-w-0 shrink items-center text-sm empty:hidden"
             />
-            <div className="flex-1" />
+            {/* The room left between the name and the actions, where what names the page itself,
+                such as the tag of the playground, sits in the middle. */}
+            <div
+              ref={setCenterSlot}
+              data-slot="header-center"
+              className="flex min-w-0 flex-1 items-center justify-center"
+            />
             {isPhone ? (
               <HeaderActionsMenu slotRef={setActionsSlot} />
             ) : (
@@ -124,7 +124,7 @@ export function AppShell({ header, sidebar, footer, title, children }: AppShellP
           </header>
           <NewReleaseBanner />
           {/* The page scrolls inside this frame, so a conversation can keep its message box in view. */}
-          <HeaderStartContext value={startSlot}>
+          <HeaderCenterContext value={centerSlot}>
             <HeaderBackContext value={backSlot}>
               <HeaderTitleEndContext value={titleEndSlot}>
                 <HeaderActionsContext value={actionsSlot}>
@@ -132,7 +132,7 @@ export function AppShell({ header, sidebar, footer, title, children }: AppShellP
                 </HeaderActionsContext>
               </HeaderTitleEndContext>
             </HeaderBackContext>
-          </HeaderStartContext>
+          </HeaderCenterContext>
         </SidebarInset>
       </SidebarProvider>
     </SidePanelStorageKeyContext>
