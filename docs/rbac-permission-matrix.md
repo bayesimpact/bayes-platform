@@ -122,6 +122,8 @@ The `project.review_campaign.*` permissions are not inherited either: an organiz
 | `evaluation.conversation.run.create` — create an evaluation conversation run | — | — | — | ✅ |
 | `evaluation.conversation.run.update` — execute, retry or cancel an evaluation conversation run | — | — | — | ✅ |
 | `evaluation.conversation.run.delete` — delete an evaluation conversation run | — | — | — | ✅ |
+| `evaluation.judge_instruction.read` — see the instructions for the judge that the project's evaluators saved | — | — | — | ✅ |
+| `evaluation.judge_instruction.create` — save the instructions an evaluation conversation run gave its judge | — | — | — | ✅ |
 | `resource_library.read` — see the project's resource libraries | ✅ | ✅ | — | — |
 | `resource_library.create` — create a resource library, or upload a file for one of its resources | ✅ | ✅ | — | — |
 | `resource_library.update` — rename a resource library, or add, edit and remove its resources | ✅ | ✅ | — | — |

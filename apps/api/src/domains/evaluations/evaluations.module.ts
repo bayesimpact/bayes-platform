@@ -23,7 +23,10 @@ import { EvaluationConversationDatasetsController } from "./conversation/dataset
 import { EvaluationConversationDatasetsService } from "./conversation/datasets/evaluation-conversation-datasets.service"
 import { EvaluationConversationDatasetRecord } from "./conversation/datasets/records/evaluation-conversation-dataset-record.entity"
 import { EvaluationConversationDatasetRecordRepository } from "./conversation/datasets/records/evaluation-conversation-dataset-record.repository"
+import { EvaluationJudgeInstructionRepository } from "./conversation/judge-instructions/evaluation-judge-instruction.repository"
+import { EvaluationJudgeInstructionsService } from "./conversation/judge-instructions/evaluation-judge-instructions.service"
 import { EvaluationConversationRun } from "./conversation/runs/evaluation-conversation-run.entity"
+import { EvaluationConversationRunRepository } from "./conversation/runs/evaluation-conversation-run.repository"
 import { EvaluationConversationRunBatchModule } from "./conversation/runs/evaluation-conversation-run-batch.module"
 import { EvaluationConversationRunGraderLlmService } from "./conversation/runs/evaluation-conversation-run-grader-llm.service"
 import { EvaluationConversationRunStatusNotifierService } from "./conversation/runs/evaluation-conversation-run-status-notifier.service"
@@ -88,6 +91,7 @@ import { EvaluationExtractionRunRecord } from "./extraction/runs/records/evaluat
     EvaluationConversationRunStatusNotifierService,
     EvaluationConversationRunStatusStreamService,
     EvaluationConversationRunsService,
+    EvaluationConversationRunRepository,
     EvaluationConversationRunRecordRepository,
     EvaluationConversationTestCaseLlmService,
     EvaluationConversationTestCasesService,
@@ -98,6 +102,8 @@ import { EvaluationExtractionRunRecord } from "./extraction/runs/records/evaluat
     EvaluationExtractionRunStatusNotifierService,
     EvaluationExtractionRunStatusStreamService,
     EvaluationExtractionRunsService,
+    EvaluationJudgeInstructionRepository,
+    EvaluationJudgeInstructionsService,
     OrganizationContextResolver,
     ProjectContextResolver,
     ResourceContextGuard,
@@ -116,6 +122,8 @@ import { EvaluationExtractionRunRecord } from "./extraction/runs/records/evaluat
     // The Evaluation module's cancel handler announces the new status of a run.
     EvaluationConversationRunStatusNotifierService,
     EvaluationExtractionRunsService,
+    // Evaluation's runs save the instructions of their judge, and list those saved.
+    EvaluationJudgeInstructionsService,
     // The Evaluation module's cancel handler exports the results of a cancelled run, and
     // announces its new status.
     EvaluationExtractionRunCsvExportService,

@@ -82,6 +82,7 @@ describe("Evaluation conversation runs - createOne", () => {
       datasetId: dataset.id,
       judgeModel: AgentModel.Gemini35Flash,
       judgeInstructions: null,
+      judgeInstructionId: null,
     }
     return { organization, project, agent, agentSettings, dataset, validPayload }
   }
@@ -119,6 +120,7 @@ describe("Evaluation conversation runs - createOne", () => {
       status: "pending",
       judgeModel: AgentModel.Gemini35Flash,
       judgeInstructions: null,
+      judgeInstructionId: null,
       summary: null,
       createdAt: runs[0]?.createdAt.getTime(),
       updatedAt: runs[0]?.updatedAt.getTime(),

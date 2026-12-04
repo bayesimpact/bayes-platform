@@ -51,6 +51,7 @@ export const evaluationConversationRunFactory = EvaluationConversationRunFactory
       status: params.status || "pending",
       judgeModel: params.judgeModel ?? AGENT_DEFAULT_MODELS.judge,
       judgeInstructions: params.judgeInstructions ?? null,
+      judgeInstructionId: params.judgeInstructionId ?? null,
       summary: (params.summary as EvaluationConversationRunSummary) || null,
       organizationId: transientParams.organization.id,
       projectId: transientParams.project.id,

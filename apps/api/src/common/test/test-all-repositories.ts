@@ -23,6 +23,7 @@ import { ProjectEmbeddingModel } from "@/domains/documents/embeddings/project-em
 import { DocumentSource } from "@/domains/documents/sources/document-source.entity"
 import { EvaluationConversationDataset } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-dataset.entity"
 import { EvaluationConversationDatasetRecord } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.entity"
+import { EvaluationJudgeInstruction } from "@/domains/evaluations/conversation/judge-instructions/evaluation-judge-instruction.entity"
 import { EvaluationConversationRun } from "@/domains/evaluations/conversation/runs/evaluation-conversation-run.entity"
 import { EvaluationConversationRunRecord } from "@/domains/evaluations/conversation/runs/records/evaluation-conversation-run-record.entity"
 import { EvaluationExtractionDataset } from "@/domains/evaluations/extraction/datasets/evaluation-extraction-dataset.entity"
@@ -82,6 +83,7 @@ export type AllRepositories = {
   evaluationConversationDatasetRepository: Repository<EvaluationConversationDataset>
   evaluationConversationRunRecordRepository: Repository<EvaluationConversationRunRecord>
   evaluationConversationRunRepository: Repository<EvaluationConversationRun>
+  evaluationJudgeInstructionRepository: Repository<EvaluationJudgeInstruction>
   evaluationExtractionDatasetDocumentRepository: Repository<EvaluationExtractionDatasetDocument>
   evaluationExtractionDatasetRecordRepository: Repository<EvaluationExtractionDatasetRecord>
   evaluationExtractionDatasetRepository: Repository<EvaluationExtractionDataset>
@@ -145,6 +147,7 @@ export function buildAllRepositories(
     evaluationConversationDatasetRepository: getRepository(EvaluationConversationDataset),
     evaluationConversationRunRecordRepository: getRepository(EvaluationConversationRunRecord),
     evaluationConversationRunRepository: getRepository(EvaluationConversationRun),
+    evaluationJudgeInstructionRepository: getRepository(EvaluationJudgeInstruction),
     evaluationExtractionDatasetDocumentRepository: getRepository(
       EvaluationExtractionDatasetDocument,
     ),

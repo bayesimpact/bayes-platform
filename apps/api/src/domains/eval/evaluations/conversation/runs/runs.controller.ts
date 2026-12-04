@@ -22,6 +22,8 @@ import type {
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentSettingsService } from "@/domains/agents/settings/agent-settings.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { EvaluationJudgeInstructionsService } from "@/domains/evaluations/conversation/judge-instructions/evaluation-judge-instructions.service"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationConversationRunStatusNotifierService } from "@/domains/evaluations/conversation/runs/evaluation-conversation-run-status-notifier.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationConversationRunsService } from "@/domains/evaluations/conversation/runs/evaluation-conversation-runs.service"
@@ -54,6 +56,7 @@ export class EvalConversationRunsController {
     private readonly runsService: EvaluationConversationRunsService,
     private readonly statusNotifierService: EvaluationConversationRunStatusNotifierService,
     private readonly agentSettingsService: AgentSettingsService,
+    private readonly judgeInstructionsService: EvaluationJudgeInstructionsService,
   ) {}
 
   @SchemaRoute(EvalConversationRunsRoutes.getAll, {
@@ -126,6 +129,14 @@ export class EvalConversationRunsController {
     })
     if (!isAgentModel(judgeModel))
       throw new UnprocessableEntityException(`Invalid judge model: ${judgeModel}`)
+    // Saved instructions of another project, or that do not exist, are refused before the run.
+    const startedFrom =
+      payload.judgeInstructionId === null
+        ? null
+        : await this.judgeInstructionsService.getInstruction(
+            connectScope,
+            payload.judgeInstructionId,
+          )
     const run = await this.runsService.createRun({
       connectScope,
       fields: {
@@ -139,6 +150,15 @@ export class EvalConversationRunsController {
     // The freshly created run has no relations loaded: attach the version just resolved so the
     // response exposes the pinned revision.
     run.agentSettings = agentSettings
+    // Changed saved instructions are saved anew: the run points at what its judge gets.
+    run.judgeInstructionId = await this.judgeInstructionsService.linkNewRun({
+      connectScope,
+      runId: run.id,
+      startedFrom,
+      // As the run stores it: blank instructions are none.
+      content: run.judgeInstructions,
+      userId: request.user.id,
+    })
     return { data: toConversationRunDto(run) }
   }
 
