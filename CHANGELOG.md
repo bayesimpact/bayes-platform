@@ -9,6 +9,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Added
 
+- MCP: AI assistants manage the resource libraries of a project and their links.
 - (beta) Agent embed: managers choose between the platform's widget and their own chat on the public API.
 - (beta) Agent embed: only the allowed sites of a widget can show it.
 - (beta) Agent embed: managers turn the public page on or off, and it stays on for integrations in use.

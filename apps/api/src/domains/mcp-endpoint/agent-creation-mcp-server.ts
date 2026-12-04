@@ -8,18 +8,24 @@ import {
   EVALUATION_CONVERSATION_RUN_JUDGE_INSTRUCTIONS_MAX_LENGTH,
   outputJsonSchemaSchema,
 } from "@bayes-platform/api-contracts"
-import { type CallToolResult, McpServer } from "@modelcontextprotocol/server"
+import { McpServer } from "@modelcontextprotocol/server"
 import { z } from "zod"
 import { getMcpServerTitle } from "@/config/mcp-server-title"
 import { AGENT_DEFAULT_MODELS } from "@/domains/agents/settings/agent-models.service"
-import type { McpAgentToolsService, McpCaller, McpResult } from "./mcp-agent-tools.service"
+import type { McpAgentToolsService, McpCaller } from "./mcp-agent-tools.service"
 import type { McpEvaluationToolsService } from "./mcp-evaluation-tools.service"
+import type { McpResourceLibraryToolsService } from "./mcp-resource-library-tools.service"
+import { structuredResult, toolResult } from "./mcp-tool-result"
+import {
+  RESOURCE_LIBRARY_MCP_INSTRUCTIONS,
+  registerResourceLibraryTools,
+} from "./resource-library-mcp-tools"
 
 export const MCP_SERVER_NAME = "agents"
-export const MCP_SERVER_VERSION = "1.4.0"
+export const MCP_SERVER_VERSION = "1.5.0"
 
 const MCP_SERVER_INSTRUCTIONS = [
-  "Creates, updates, duplicates and evaluates agents on the platform for the signed-in user.",
+  "Creates, updates, duplicates and evaluates agents on the platform for the signed-in user, and manages the resource libraries of their projects.",
   "Call list_projects first: an agent always belongs to a project. It lists the projects the user granted to this client, and only the ones with canCreateAgents set to true accept new agents.",
   "Then call create_agent with that project's id. It returns the agent's id and, when the platform knows its public URL, a link to the agent in the studio. The new agent's settings are a draft (published is false): change it with update_agent, and the user puts a version in production in the studio.",
   "To change an existing agent, call list_agents with the project's id, then update_agent with the agent's id: only the agents with canUpdate set to true can be changed. update_agent edits the draft, and save_agent_version saves the draft as a version. Neither puts a version in production: the user does that in the studio.",
@@ -27,6 +33,7 @@ const MCP_SERVER_INSTRUCTIONS = [
   "Call get_agent before changing an agent: it returns the instructions of its published version and of its draft, and its versions.",
   "To evaluate a conversation agent, put questions and expected answers in a dataset (list_evaluation_datasets, create_evaluation_dataset, add_dataset_records), then call run_evaluation. A run evaluates a saved version only, never the draft: to evaluate changes made with update_agent, call save_agent_version first, then pass its savedRevision as agentRevision. Pass agentRevision to compare saved versions.",
   "A run is asynchronous: call get_evaluation_run until its status is completed, failed or cancelled, then read each answer and its score with list_evaluation_run_records. Read the answers, not only the average score: a low score says that an answer is wrong, the answer says why.",
+  RESOURCE_LIBRARY_MCP_INSTRUCTIONS,
 ].join(" ")
 
 // Tool outputs are loose objects: their JSON Schema allows properties they do not list, so a
@@ -248,10 +255,12 @@ export function buildAgentCreationMcpServer({
   caller,
   toolsService,
   evaluationToolsService,
+  resourceLibraryToolsService,
 }: {
   caller: McpCaller
   toolsService: McpAgentToolsService
   evaluationToolsService: McpEvaluationToolsService
+  resourceLibraryToolsService: McpResourceLibraryToolsService
 }): McpServer {
   const server = new McpServer(
     { name: MCP_SERVER_NAME, title: getMcpServerTitle(), version: MCP_SERVER_VERSION },
@@ -572,21 +581,7 @@ export function buildAgentCreationMcpServer({
     async (input) =>
       toolResult(await evaluationToolsService.listRunRecords(caller, input), (page) => page),
   )
+  registerResourceLibraryTools(server, { caller, toolsService: resourceLibraryToolsService })
 
   return server
-}
-
-function toolResult<Value, Output extends Record<string, unknown>>(
-  result: McpResult<Value>,
-  toOutput: (value: Value) => Output,
-): CallToolResult {
-  if (!result.ok) return { isError: true, content: [{ type: "text", text: result.error }] }
-  return structuredResult(toOutput(result.value))
-}
-
-function structuredResult<T extends Record<string, unknown>>(output: T): CallToolResult {
-  return {
-    content: [{ type: "text", text: JSON.stringify(output) }],
-    structuredContent: output,
-  }
 }
