@@ -10,6 +10,7 @@ import {
   ChartColumnIcon,
   CodeXmlIcon,
   MessageSquareWarningIcon,
+  PencilIcon,
   ShieldCheckIcon,
   TagsIcon,
   UsersIcon,
@@ -34,8 +35,8 @@ export type AgentPagesNavProps = {
  * The group about an agent at the bottom of the sidebar, above the person's menu, where it
  * stays while the history scrolls: the version in production, which everyone sees and which
  * opens a dialog about it, then the links to the pages about the agent, what the Studio of apps/web
- * reaches by the cards of the agent's page. Each link shows to who may open its page. Embed
- * and the categories open a sheet over the page rather than a page.
+ * reaches by the cards of the agent's page. Each link shows to who may open its page. Rename,
+ * Embed and the categories open a sheet over the page rather than a page.
  */
 export function AgentPagesNav({ agent }: AgentPagesNavProps) {
   const params = agentPathParams(agent)
@@ -48,6 +49,7 @@ export function AgentPagesNav({ agent }: AgentPagesNavProps) {
   const hasEmbed = hasAgentEmbed(agent)
   const hasCategories = useHasSessionCategories(params, agent.type)
   const navigate = useNavigate()
+  const isRenameOpen = useSearch({ strict: false, select: (search) => search.rename === true })
   const isEmbedOpen = useSearch({ strict: false, select: (search) => search.embed === true })
   const isCategoriesOpen = useSearch({
     strict: false,
@@ -58,6 +60,19 @@ export function AgentPagesNav({ agent }: AgentPagesNavProps) {
     <SidebarGroup className="p-0">
       <SidebarMenu>
         <AgentProductionStatus agent={agent} />
+        {canManage ? (
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              isActive={isRenameOpen}
+              onClick={() =>
+                void navigate({ to: ".", search: (previous) => ({ ...previous, rename: true }) })
+              }
+            >
+              <PencilIcon aria-hidden />
+              <Trans comment="Opens the sheet that renames an agent">Rename</Trans>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        ) : null}
         {hasAnalytics ? (
           <SidebarMenuItem>
             <SidebarMenuButton

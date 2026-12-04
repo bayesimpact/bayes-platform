@@ -12,7 +12,6 @@ import { AgentSettingsForm } from "./AgentSettingsForm"
 export type AgentSettingsPanelProps = {
   agent: AgentParamsDto
   agentType: AgentTypeDto
-  agentName: string
   /** Whether the person may change the agent's settings. */
   canEdit: boolean
   /** The feature flags of the agent's project, which open some tabs and some settings. */
@@ -32,7 +31,6 @@ export type AgentSettingsPanelProps = {
 export function AgentSettingsPanel({
   agent,
   agentType,
-  agentName,
   canEdit,
   featureFlags,
   projectPermissions,
@@ -88,7 +86,6 @@ export function AgentSettingsPanel({
       key={agent.agentId}
       agent={agent}
       agentType={agentType}
-      agentName={agentName}
       version={edited}
       // The versions come draft first, then the saved ones, newest first.
       savedVersion={versions.data.find((version) => !version.isDraft)}

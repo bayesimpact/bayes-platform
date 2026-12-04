@@ -6,6 +6,7 @@ import { AppShellSkeleton } from "@/components/shared/AppShellSkeleton"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { SidebarClosedOnly } from "@/components/shared/SidebarClosedOnly"
 import {
+  AgentNameSheet,
   AgentSettingsPanelProvider,
   CategoriesSheet,
   DeprecatedModelBanner,
@@ -145,7 +146,11 @@ function AgentLayout() {
             </div>
           )}
         </AppShell>
-        {/* How the agent is embedded opens over any page of the agent, from the sidebar. */}
+        {/* The agent's name opens over any page of the agent, from the sidebar. */}
+        {canUpdateAgent(agent) ? (
+          <AgentNameSheet agent={agentPathParams(agent)} agentName={agent.name} />
+        ) : null}
+        {/* So does how the agent is embedded. */}
         {hasAgentEmbed(agent) ? (
           <EmbedSheet
             agent={agentPathParams(agent)}

@@ -70,6 +70,13 @@ export const Categories: Story = {
   },
 }
 
+/** The agent's name, in its sheet opened from the sidebar: a new name applies at once. */
+export const Rename: Story = {
+  play: async ({ canvasElement }) => {
+    await userEvent.click(await within(canvasElement).findByRole("button", { name: "Rename" }))
+  },
+}
+
 /** How the agent is embedded outside the platform, with the widget, and what to copy to embed it. */
 export const Embed: Story = { play: openEmbed }
 

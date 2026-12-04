@@ -1001,6 +1001,8 @@ msgstr "Deaktiviert"
 #. Drops the changes of a form that are not saved
 #. Drops the changes of a form that are not saved
 #. Drops the changes of a form that are not saved
+#. Drops the changes of a form that are not saved
+#: src/features/agent-settings/components/AgentNameSheet.tsx
 #: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
 #: src/features/agent-settings/components/CategoriesSheet.tsx
 #: src/features/agent-settings/components/EmbedSheet.tsx
@@ -1203,7 +1205,7 @@ msgstr "Geben Sie eine gültige Sitzungs-ID ein."
 msgid "Enter a value"
 msgstr "Wert eingeben"
 
-#: src/features/agent-settings/components/AgentNameField.tsx
+#: src/features/agent-settings/components/AgentNameForm.tsx
 #: src/features/agents/components/CreateAgentDialog.tsx
 #: src/features/agents/components/DuplicateAgentDialog.tsx
 msgid "Enter agent name"
@@ -1819,14 +1821,14 @@ msgstr "{name} nach unten verschieben"
 msgid "Move {name} up"
 msgstr "{name} nach oben verschieben"
 
-#: src/features/agent-settings/components/AgentNameField.tsx
+#: src/features/agent-settings/components/AgentNameForm.tsx
 #: src/features/agents/components/CreateAgentDialog.tsx
 #: src/features/agents/components/CreateWorkspaceDialog.tsx
 #: src/features/agents/components/DuplicateAgentDialog.tsx
 msgid "Name"
 msgstr "Name"
 
-#: src/features/agent-settings/components/AgentNameField.tsx
+#: src/features/agent-settings/components/AgentNameForm.tsx
 #: src/features/agents/components/CreateAgentDialog.tsx
 #: src/features/agents/components/DuplicateAgentDialog.tsx
 msgid "Name must be at least {minLength} characters"
@@ -2439,6 +2441,16 @@ msgstr "Diesen Agenten aus der Einladung entfernen"
 msgid "Remove this agent from the invitation?"
 msgstr "Diesen Agenten aus der Einladung entfernen?"
 
+#. Opens the sheet that renames an agent
+#: src/routes/-components/AgentPagesNav.tsx
+msgid "Rename"
+msgstr "Umbenennen"
+
+#. The title of the sheet that renames an agent
+#: src/features/agent-settings/components/AgentNameSheet.tsx
+msgid "Rename {agentName}"
+msgstr "{agentName} umbenennen"
+
 #: src/features/feedback/components/FeedbackRatingBadge.tsx
 msgid "Reported problem"
 msgstr "Gemeldetes Problem"
@@ -2567,6 +2579,8 @@ msgstr "Sicherheitsprüfung"
 
 #. Saves settings that apply at once, outside the draft
 #. Saves settings that apply at once, outside the draft
+#. Saves settings that apply at once, outside the draft
+#: src/features/agent-settings/components/AgentNameForm.tsx
 #: src/features/agent-settings/components/LiveSettingsSection.tsx
 msgid "Save"
 msgstr "Speichern"
@@ -2961,7 +2975,7 @@ msgstr "Der Agent, wie seine Benutzer ihn sehen, in seiner Version in Produktion
 msgid "The agent could not answer for this row."
 msgstr "Der Agent konnte für diese Zeile nicht antworten."
 
-#: src/features/agent-settings/components/AgentNameField.tsx
+#: src/features/agent-settings/components/AgentNameForm.tsx
 msgid "The agent could not be renamed. Try again."
 msgstr "Der Agent konnte nicht umbenannt werden. Versuchen Sie es erneut."
 
@@ -2977,7 +2991,7 @@ msgstr "Der Agent hat alles über Sie vergessen."
 msgid "The agent found nothing to fill in in this document."
 msgstr "Der Agent hat in diesem Dokument nichts zum Ausfüllen gefunden."
 
-#: src/features/agent-settings/components/AgentNameField.tsx
+#: src/features/agent-settings/components/AgentNameForm.tsx
 msgid "The agent has its new name."
 msgstr "Der Agent hat seinen neuen Namen."
 
@@ -3426,7 +3440,7 @@ msgstr "Das ist die neueste Version: Der nächste Entwurf geht von ihr aus. Spei
 msgid "This model is no longer available. Select a new model from the list."
 msgstr "Dieses Modell ist nicht mehr verfügbar. Wählen Sie ein neues Modell aus der Liste."
 
-#: src/features/agent-settings/components/AgentNameField.tsx
+#: src/features/agent-settings/components/AgentNameForm.tsx
 msgid "This name identifies the agent in the Studio and in the app. The agent does not know it: when asked for its name, it does not answer with this one. To give it a name, write it in the instructions."
 msgstr "Dieser Name kennzeichnet den Agenten im Studio und in der App. Der Agent kennt ihn nicht: Wenn er nach seinem Namen gefragt wird, antwortet er nicht mit diesem. Um ihm einen Namen zu geben, schreiben Sie ihn in die Anweisungen."
 
@@ -3602,6 +3616,7 @@ msgstr "Unbekannte Bibliothek"
 msgid "Unknown Tag"
 msgstr "Unbekanntes Tag"
 
+#: src/features/agent-settings/components/AgentNameSheet.tsx
 #: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
 #: src/features/agent-settings/components/CategoriesSheet.tsx
 #: src/features/agent-settings/components/EmbedSheet.tsx
@@ -3856,6 +3871,7 @@ msgstr "Sie haben die Einladung zu {targetName} abgelehnt."
 msgid "You have no access to the Studio yet"
 msgstr "Sie haben noch keinen Zugriff auf das Studio"
 
+#: src/features/agent-settings/components/AgentNameSheet.tsx
 #: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
 #: src/features/agent-settings/components/CategoriesSheet.tsx
 #: src/features/agent-settings/components/EmbedSheet.tsx

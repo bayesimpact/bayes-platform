@@ -22,7 +22,6 @@ import { useAutosavedSettings } from "../hooks/use-autosaved-settings"
 import { formValuesOf } from "../schemas"
 import { mcpServersFor, type SettingsTab, settingsTabsOf, shownTabOf } from "../settings-tabs"
 import type { SubAgentCandidate } from "../sub-agents"
-import { AgentNameField } from "./AgentNameField"
 import { GeneralSettingsFields } from "./GeneralSettingsFields"
 import { McpServersSettings } from "./McpServersSettings"
 import { ModelSettingsFields } from "./ModelSettingsFields"
@@ -36,7 +35,6 @@ import { ToolsSettingsFields } from "./ToolsSettingsFields"
 export type AgentSettingsFormProps = {
   agent: AgentParamsDto
   agentType: AgentTypeDto
-  agentName: string
   /** The version the panel edits: the draft, else the newest saved one, read again after a save. */
   version: AgentVersionOutputDto
   /** The newest saved version, which the draft started from: `undefined` for an agent never saved. */
@@ -78,7 +76,6 @@ const TAB_LABELS = {
 export function AgentSettingsForm({
   agent,
   agentType,
-  agentName,
   version,
   savedVersion,
   onShowVersions,
@@ -119,7 +116,6 @@ export function AgentSettingsForm({
   const contents = {
     general: () => (
       <div className="flex flex-col gap-6">
-        <AgentNameField agent={agent} agentName={agentName} isDisabled={isDisabled} />
         <GeneralSettingsFields
           control={form.control}
           isDisabled={isDisabled}
