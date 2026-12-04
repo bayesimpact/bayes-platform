@@ -11,7 +11,12 @@ import {
 import { useSidebar } from "@bayes-platform/app-ui/components/sidebar"
 import { ResizeHandle } from "@bayes-platform/app-ui/compositions/ResizeHandle"
 import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
-import { useInertPageBehind, useMediaQuery, useResizableWidth } from "@bayes-platform/frontend-lib"
+import {
+  useInertPageBehind,
+  useMediaQuery,
+  useResizableWidth,
+  useStoredFlag,
+} from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
 import { PanelRightIcon, XIcon } from "lucide-react"
@@ -59,7 +64,10 @@ const PRESET_SHARES = {
 } satisfies Record<WidthPreset, number>
 
 type UseSidePanelWidthOptions = {
-  /** Where the width the person gave is kept on this device. */
+  /**
+   * Where this device keeps the width the person gave, and whether they asked for the whole
+   * window.
+   */
   storageKey: string
   /** The panel, whose row the layout caps it in. */
   panelRef: RefObject<HTMLElement | null>
@@ -83,9 +91,18 @@ function useSidePanelWidth({
   onResize,
   initialPreset,
 }: UseSidePanelWidthOptions) {
-  // The preset the person picked, until they drag the edge; full screen lasts while the panel
-  // is open.
-  const [preset, setPreset] = useState<WidthPreset | null>(null)
+  // Whether the person asked for the whole window, which this device keeps for the next panels
+  // until they pick another width.
+  const [isFullScreenStored, storeFullScreen] = useStoredFlag(`${storageKey}.fullScreen`)
+  // The preset the person picked, until they drag the edge or the window changes; the whole
+  // window lasts.
+  const [preset, setPreset] = useState<WidthPreset | null>(() =>
+    isFullScreenStored ? "full" : null,
+  )
+  const pickPreset = (next: WidthPreset | null) => {
+    setPreset(next)
+    storeFullScreen(next === "full")
+  }
   const [rowWidth, setRowWidth] = useState(0)
   // The row is outside React: an observer follows its width, which the window and the sidebar
   // change.
@@ -111,20 +128,20 @@ function useSidePanelWidth({
     edge: "left",
     onResize: (nextWidth) => {
       // A width the person gave by the edge is no preset.
-      setPreset(null)
+      pickPreset(null)
       onResize(nextWidth)
     },
   })
   const choosePreset = (next: WidthPreset) => {
     if (next === "full") {
-      setPreset(next)
+      pickPreset(next)
       return
     }
     const asked = Math.round(rowWidthOf(panelRef.current) * PRESET_SHARES[next])
     resizable.resizeTo(asked)
     // After the resize, which forgets the preset the panel was on. A share the panel's limits
     // cut short is no preset: the menu then names the width the panel got.
-    setPreset(asked >= MIN_WIDTH_IN_PIXELS && asked <= maxWidth ? next : null)
+    pickPreset(asked >= MIN_WIDTH_IN_PIXELS && asked <= maxWidth ? next : null)
   }
   const openAtInitialPreset = useEffectEvent(() => {
     if (initialPreset && isDocked) choosePreset(initialPreset)
@@ -294,8 +311,8 @@ export type SidePanelProps = {
  * closes it from anywhere inside, and the focus goes back to what opened it. The person resizes
  * it by its left edge, or picks a width in the menu beside its close button: a third or half
  * of the room it shares with the page beside the app's sidebar, or the whole window, where it
- * covers the page as it does on a phone. Opened or
- * stretched so wide that the page has little room left, it folds the sidebar.
+ * covers the page as it does on a phone. This device keeps that width for the next panels.
+ * Opened or stretched so wide that the page has little room left, it folds the sidebar.
  */
 export function SidePanel({
   title,

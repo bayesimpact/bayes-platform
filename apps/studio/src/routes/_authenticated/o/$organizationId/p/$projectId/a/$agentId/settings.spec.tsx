@@ -438,6 +438,50 @@ describe("the settings of an agent, on a wide window", () => {
     await screen.findByRole("button", { name: "Settings" })
     expect(screen.queryByRole("complementary", { name: "Agent Settings" })).not.toBeInTheDocument()
   })
+
+  it("stay closed once the person closed them on this device", async () => {
+    setWindowWidth(1600)
+    window.localStorage.setItem("studio.settingsPanelOpen", "false")
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await screen.findByRole("button", { name: "Settings" })
+    expect(screen.queryByRole("complementary", { name: "Agent Settings" })).not.toBeInTheDocument()
+  })
+})
+
+describe("the settings of an agent the person left open on this device", () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it("open again at the width the person gave, leaving the focus on the page", async () => {
+    setWindowWidth(1200)
+    window.localStorage.setItem("studio.settingsPanelOpen", "true")
+    window.localStorage.setItem("studio.sidePanelWidth", "500")
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    const panel = await settingsOpenedByItself()
+    expect(within(panel).getByRole("separator", { name: "Resize the panel" })).toHaveAttribute(
+      "aria-valuenow",
+      "500",
+    )
+    expect(panel.contains(document.activeElement)).toBe(false)
+  })
+
+  it("are kept closed for the next visits once the person closes them", async () => {
+    window.localStorage.setItem("studio.settingsPanelOpen", "true")
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+    const panel = await settingsOpenedByItself()
+
+    await userEvent.click(within(panel).getByRole("button", { name: "Close the panel" }))
+
+    await expectSettingsClosed()
+    expect(window.localStorage.getItem("studio.settingsPanelOpen")).toBe("false")
+  })
 })
 
 /** The instructions of the main world's draft, before a test adds to them. */

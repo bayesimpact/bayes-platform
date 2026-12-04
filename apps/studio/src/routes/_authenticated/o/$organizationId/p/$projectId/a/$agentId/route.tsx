@@ -75,7 +75,7 @@ function AgentLayout() {
   const agent = useCurrentAgent(foundAgent)
   const { settings: isSettingsAsked } = Route.useSearch()
   // Tailwind's `xl`, from which the playground keeps room beside the settings: the
-  // settings open by themselves there, at that width, unless a link asks them closed.
+  // settings open by themselves there, until the person closes or opens them.
   const isWideEnoughForSettings = useMediaQuery("(min-width: 80rem)")
   // The agent's first page and its sessions are its playground.
   // The open conversation, whose name the bar shows in place of the agent's.
@@ -85,10 +85,12 @@ function AgentLayout() {
   })
   return (
     // Around the shell, so its sidebar opens the history of the versions too. The settings
-    // panel stays as the person left it from one page of the agent to the next.
+    // panel stays as the person left it from one page of the agent to the next, and from one
+    // visit to the next.
     <AgentSettingsPanelProvider
       key={agent.id}
-      isInitiallyOpen={isSettingsAsked ?? isWideEnoughForSettings}
+      isAsked={isSettingsAsked}
+      isRoomy={isWideEnoughForSettings}
     >
       {/* The history of the versions opens over any page of the agent. */}
       <VersionHistoryProvider

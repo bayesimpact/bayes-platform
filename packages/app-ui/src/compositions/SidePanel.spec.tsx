@@ -278,6 +278,27 @@ describe("SidePanel's width menu", () => {
     )
   })
 
+  it("opens the next panel in full screen once the person asked for it, until another width", async () => {
+    mockMatchMedia(true)
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)
+    renderWithI18n(
+      <SidePanelStorageKeyContext value="app.sidePanelWidth">
+        <PanelOpener />
+      </SidePanelStorageKeyContext>,
+    )
+    const opener = screen.getByRole("button", { name: "Memory" })
+    await userEvent.click(opener)
+    await pickWidth("100%")
+    expect(window.localStorage.getItem("app.sidePanelWidth.fullScreen")).toBe("true")
+
+    await userEvent.click(screen.getByRole("button", { name: "Close the panel" }))
+    await userEvent.click(opener)
+    expect(opener.closest("[inert]")).not.toBeNull()
+
+    await pickWidth("50%")
+    expect(window.localStorage.getItem("app.sidePanelWidth.fullScreen")).toBe("false")
+  })
+
   it("names a width given by the edge as its share of the window, until a preset is picked", async () => {
     mockMatchMedia(true)
     vi.spyOn(window, "innerWidth", "get").mockReturnValue(1600)

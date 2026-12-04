@@ -1,7 +1,12 @@
 import { ConversationView } from "@bayes-platform/chat"
 import type { ConversationParamsDto } from "@bayes-platform/desk-contracts"
-import { useState } from "react"
-import { MemoryButton, MemoryPanel, MemoryProposals, savedMemoryIdsOf } from "@/features/memory"
+import {
+  MemoryButton,
+  MemoryPanel,
+  MemoryProposals,
+  savedMemoryIdsOf,
+  useMemoryPanel,
+} from "@/features/memory"
 import { useConversationForms } from "../hooks/use-conversation-forms"
 import { ConversationMenu } from "./ConversationMenu"
 
@@ -22,7 +27,7 @@ export function ConversationPage({
   hasSourcesTool,
 }: ConversationPageProps) {
   const forms = useConversationForms(conversation)
-  const [isMemoryOpen, setIsMemoryOpen] = useState(false)
+  const memoryPanel = useMemoryPanel(conversation)
 
   return (
     <ConversationView
@@ -32,17 +37,21 @@ export function ConversationPage({
       headerStart={
         <MemoryButton
           agent={conversation}
-          isOpen={isMemoryOpen}
-          onToggle={() => setIsMemoryOpen((current) => !current)}
+          isOpen={memoryPanel.isOpen}
+          onToggle={memoryPanel.toggle}
         />
       }
       headerEnd={<ConversationMenu conversation={conversation} />}
       sidePanel={
-        isMemoryOpen ? (
-          <MemoryPanel agent={conversation} onClose={() => setIsMemoryOpen(false)} />
+        memoryPanel.isOpen ? (
+          <MemoryPanel
+            agent={conversation}
+            takesFocus={memoryPanel.takesFocus}
+            onClose={memoryPanel.close}
+          />
         ) : null
       }
-      onSidePanelDismiss={() => setIsMemoryOpen(false)}
+      onSidePanelDismiss={memoryPanel.close}
       renderReplyExtras={(message) => {
         const memoryIds = savedMemoryIdsOf(message.toolResults)
         return memoryIds.length > 0 ? (

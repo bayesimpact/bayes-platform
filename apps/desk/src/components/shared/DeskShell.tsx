@@ -11,7 +11,7 @@ import { HeaderActionsContext } from "@bayes-platform/app-ui/compositions/header
 import { ResizeHandle } from "@bayes-platform/app-ui/compositions/ResizeHandle"
 import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
 import { useIsMobile } from "@bayes-platform/app-ui/hooks/use-mobile"
-import { useResizableWidth } from "@bayes-platform/frontend-lib"
+import { useResizableWidth, useStoredFlag } from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { useRouter } from "@tanstack/react-router"
 import { cn } from "cn"
@@ -48,7 +48,9 @@ export function DeskShell({ header, sidebar, footer, title, children }: DeskShel
     maxWidth: 420,
     edge: "right",
   })
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true)
+  // Open or hidden as the person left it on this device, open at first.
+  const [storedSidebarOpen, setIsSidebarOpen] = useStoredFlag("desk.sidebarOpen")
+  const isSidebarOpen = storedSidebarOpen ?? true
   const isMobile = useIsMobile()
   const peek = useSidebarPeek({ canPeek: !isSidebarOpen && !isMobile })
   return (

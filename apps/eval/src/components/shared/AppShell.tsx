@@ -10,7 +10,7 @@ import {
 import { HeaderActionsContext } from "@bayes-platform/app-ui/compositions/header-actions-context"
 import { ResizeHandle } from "@bayes-platform/app-ui/compositions/ResizeHandle"
 import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
-import { useMediaQuery, useResizableWidth } from "@bayes-platform/frontend-lib"
+import { useMediaQuery, useResizableWidth, useStoredFlag } from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { useRouter } from "@tanstack/react-router"
 import { cn } from "cn"
@@ -53,9 +53,13 @@ export function AppShell({ header, sidebar, footer, title, children }: AppShellP
     maxWidth: 420,
     edge: "right",
   })
+  // Open or hidden as the person left it on this device, open at first.
+  const [isSidebarOpen, setIsSidebarOpen] = useStoredFlag("eval.sidebarOpen")
   return (
     <SidePanelStorageKeyContext value="eval.sidePanelWidth">
       <SidebarProvider
+        open={isSidebarOpen ?? true}
+        onOpenChange={setIsSidebarOpen}
         style={{ "--sidebar-width": `${sidebarWidth.width}px` }}
         // The sidebar eases its width when it opens or closes, but follows a drag at once.
         className={sidebarWidth.isResizing ? "**:transition-none" : undefined}

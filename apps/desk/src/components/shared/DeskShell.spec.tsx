@@ -41,4 +41,17 @@ describe("DeskShell", () => {
     expect(window.localStorage.getItem("desk.sidePanelWidth")).not.toBeNull()
     expect(window.localStorage.getItem("sidePanelWidth")).toBeNull()
   })
+
+  it("keeps the sidebar hidden or open as the person left it on this device", async () => {
+    window.localStorage.setItem("desk.sidebarOpen", "false")
+    const { unmount } = renderShellAround("Page")
+    const toggle = screen.getByRole("button", { name: "Show the sidebar" })
+
+    await userEvent.click(toggle)
+
+    expect(window.localStorage.getItem("desk.sidebarOpen")).toBe("true")
+    unmount()
+    renderShellAround("Page")
+    expect(screen.getByRole("button", { name: "Hide the sidebar" })).toBeInTheDocument()
+  })
 })

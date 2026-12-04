@@ -24,16 +24,19 @@ export type AutosaveHandle = {
 }
 
 /**
+ * How the panel came to show: the page opened it by itself (`byPage`), the person left it open
+ * on this device before (`leftOpen`), or the person opened it here (`byPerson`).
+ */
+export type SettingsPanelOpening = "byPage" | "leftOpen" | "byPerson"
+
+/**
  * The panel of the agent's settings: whether it shows, its tab, and the changes it holds that
  * are not saved, which it is asked about before they could be lost.
  */
 export type AgentSettingsPanelState = {
   isOpen: boolean
-  /**
-   * Whether the panel shows because the page opened it, not the person: it then opens at half
-   * the room it shares with the page beside the sidebar and leaves the focus where it is, until the person closes or opens it.
-   */
-  isOpenedByItself: boolean
+  /** How the panel came to show, while it shows. */
+  opening: SettingsPanelOpening | null
   /** Opens the panel, or closes it as `close` does. */
   toggle: () => void
   /**
@@ -63,15 +66,23 @@ export type AgentSettingsPanelState = {
 export const AgentSettingsPanelContext = createContext<AgentSettingsPanelState | null>(null)
 
 /**
- * How the panel's `SidePanel` opens: at half the room it shares with the page beside the sidebar,
- * with the focus left on the page, when the page opened it by itself, else at the width the person gave it last, taking the focus.
+ * How the panel's `SidePanel` opens. Opened by the page, at half the room it shares with the
+ * page beside the sidebar; found open from before, at the width the person gave it last; both
+ * leave the focus on the page. Opened by the person, it takes the focus.
  */
-export const openingOf = ({
-  isOpenedByItself,
-}: Pick<AgentSettingsPanelState, "isOpenedByItself">) =>
-  isOpenedByItself
-    ? ({ initialPreset: "half", takesFocus: false } as const)
-    : ({ takesFocus: true } as const)
+export const openingOf = ({ opening }: Pick<AgentSettingsPanelState, "opening">) => {
+  switch (opening) {
+    case "byPage":
+      return { initialPreset: "half", takesFocus: false } as const
+    case "leftOpen":
+      return { takesFocus: false } as const
+    case "byPerson":
+    case null:
+      return { takesFocus: true } as const
+    default:
+      return opening satisfies never
+  }
+}
 
 /** The state of the settings panel, which the agent's frame holds for all its pages. */
 export function useAgentSettingsPanel(): AgentSettingsPanelState {

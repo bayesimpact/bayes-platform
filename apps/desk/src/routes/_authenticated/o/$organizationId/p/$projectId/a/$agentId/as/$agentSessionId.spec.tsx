@@ -629,6 +629,18 @@ describe("a conversation", () => {
     expect(Object.values(world.memories).flat()).toEqual([])
   })
 
+  it("shows the memory again where the person left it open, leaving the focus on the page", async () => {
+    window.localStorage.setItem("desk.memoryPanelOpen", "true")
+    const world = serveDeskWorld()
+    renderApp(conversationUrlOf(world))
+
+    const panel = await screen.findByRole("complementary", { name: "What the agent remembers" })
+    expect(panel.contains(document.activeElement)).toBe(false)
+
+    await userEvent.click(within(panel).getByRole("button", { name: "Close the panel" }))
+    expect(window.localStorage.getItem("desk.memoryPanelOpen")).toBe("false")
+  })
+
   it("shows one panel at a time beside the conversation: the memory, the forms", async () => {
     const world = serveDeskWorld()
     renderApp(conversationUrlOf(world))
