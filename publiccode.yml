@@ -9,8 +9,8 @@ name: Bayes Platform
 url: "https://github.com/bayesimpact/bayes-platform"
 landingURL: "https://www.bayesimpact.org"
 
-softwareVersion: "26.11.5"
-releaseDate: "2026-11-30"
+softwareVersion: "26.12.0"
+releaseDate: "2026-12-04"
 
 platforms:
   - web

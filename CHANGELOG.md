@@ -9,6 +9,16 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Added
 
+### Changed
+
+### Fixed
+
+### Security
+
+## [26.12.0] - 2026-12-04
+
+### Added
+
 - Conversation categories: managers describe each category to guide the classification, and each change is kept as a version.
 - (beta) Agent embed: managers choose between the platform's widget and their own chat on the public API.
 - (beta) Agent embed: only the allowed sites of a widget can show it.
