@@ -9,8 +9,8 @@ const DOCKED_QUERY = "(min-width: 64rem)"
  * opens and closes. Their choice then holds, whatever the window's width, and this device keeps
  * it under `storageKey` for the next pages of the same kind.
  */
-export function useSidePanel(storageKey: string, roomyQuery: string = DOCKED_QUERY) {
-  const hasRoom = useMediaQuery(roomyQuery)
+export function useSidePanel(storageKey: string) {
+  const hasRoom = useMediaQuery(DOCKED_QUERY)
   const [choice, storeChoice] = useStoredFlag(storageKey)
   // Whether the person opened the panel on this page: a panel kept open from before does not
   // take the focus either.
@@ -18,7 +18,10 @@ export function useSidePanel(storageKey: string, roomyQuery: string = DOCKED_QUE
   const isOpen = choice ?? hasRoom
   return {
     isOpen,
-    /** A panel the person opened takes the focus; one the page shows from the start does not. */
+    /**
+     * A panel the person opened takes the focus; one the page shows from the start does not,
+     * unless it covers the page (`SidePanel`).
+     */
     takesFocus: isOpenedHere,
     toggle: () => {
       setIsOpenedHere(!isOpen)

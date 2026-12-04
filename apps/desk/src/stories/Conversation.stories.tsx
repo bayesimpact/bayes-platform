@@ -42,6 +42,17 @@ export const FormPanelInFullWindow: Story = {
   },
 }
 
+/**
+ * The memory's panel, which the person left open on this device: it shows again beside a
+ * conversation whose agent remembers something, without taking the focus.
+ */
+export const MemoryPanelLeftOpen: Story = {
+  parameters: desk({
+    url: (world) => conversationUrlOf(world),
+    storedFlags: { "desk.memoryPanelOpen": true },
+  }),
+}
+
 /** The person quoted passages of a reply in their message: they show as chips. */
 export const QuotedMessage: Story = {
   parameters: desk({

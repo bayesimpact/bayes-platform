@@ -1,5 +1,6 @@
 import { HeaderActions } from "@bayes-platform/app-ui/compositions/HeaderActions"
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
+import { SidebarFoldContext } from "@bayes-platform/app-ui/compositions/sidebar-fold-context"
 import {
   createMemoryHistory,
   createRootRoute,
@@ -8,7 +9,7 @@ import {
 } from "@tanstack/react-router"
 import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import type { ReactNode } from "react"
+import { type ReactNode, useContext } from "react"
 import { describe, expect, it } from "vitest"
 import { renderWithI18n } from "@/test/render-with-i18n"
 import { AppShell } from "./AppShell"
@@ -26,6 +27,16 @@ function renderShellAround(page: ReactNode) {
         {page}
       </AppShell>
     </RouterContextProvider>,
+  )
+}
+
+/** What a side panel does when the page beside it has too little room. */
+function MakeRoomButton() {
+  const foldSidebar = useContext(SidebarFoldContext)
+  return (
+    <button type="button" onClick={() => foldSidebar?.()}>
+      Make room
+    </button>
   )
 }
 
@@ -58,5 +69,29 @@ describe("AppShell", () => {
 
     expect(window.localStorage.getItem("studio.sidePanelWidth")).not.toBeNull()
     expect(window.localStorage.getItem("sidePanelWidth")).toBeNull()
+  })
+
+  it("keeps the sidebar hidden or open as the person left it on this device", async () => {
+    window.localStorage.setItem("studio.sidebarOpen", "false")
+    const { unmount } = renderShellAround("Page")
+
+    await userEvent.click(screen.getByRole("button", { name: "Show the sidebar" }))
+
+    expect(window.localStorage.getItem("studio.sidebarOpen")).toBe("true")
+    unmount()
+    renderShellAround("Page")
+    expect(screen.getByRole("button", { name: "Hide the sidebar" })).toBeInTheDocument()
+  })
+
+  it("folds the sidebar for a side panel that needs the room, for the visit alone", async () => {
+    const { unmount } = renderShellAround(<MakeRoomButton />)
+
+    await userEvent.click(screen.getByRole("button", { name: "Make room" }))
+    expect(screen.getByRole("button", { name: "Show the sidebar" })).toBeInTheDocument()
+    expect(window.localStorage.getItem("studio.sidebarOpen")).toBeNull()
+
+    unmount()
+    renderShellAround("Page")
+    expect(screen.getByRole("button", { name: "Hide the sidebar" })).toBeInTheDocument()
   })
 })

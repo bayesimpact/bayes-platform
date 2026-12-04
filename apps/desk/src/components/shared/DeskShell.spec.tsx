@@ -1,4 +1,5 @@
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
+import { SidebarFoldContext } from "@bayes-platform/app-ui/compositions/sidebar-fold-context"
 import {
   createMemoryHistory,
   createRootRoute,
@@ -7,7 +8,7 @@ import {
 } from "@tanstack/react-router"
 import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import type { ReactNode } from "react"
+import { type ReactNode, useContext } from "react"
 import { describe, expect, it } from "vitest"
 import { renderWithI18n } from "@/test/render-with-i18n"
 import { DeskShell } from "./DeskShell"
@@ -24,6 +25,16 @@ function renderShellAround(page: ReactNode) {
         {page}
       </DeskShell>
     </RouterContextProvider>,
+  )
+}
+
+/** What a side panel does when the page beside it has too little room. */
+function MakeRoomButton() {
+  const foldSidebar = useContext(SidebarFoldContext)
+  return (
+    <button type="button" onClick={() => foldSidebar?.()}>
+      Make room
+    </button>
   )
 }
 
@@ -50,6 +61,18 @@ describe("DeskShell", () => {
     await userEvent.click(toggle)
 
     expect(window.localStorage.getItem("desk.sidebarOpen")).toBe("true")
+    unmount()
+    renderShellAround("Page")
+    expect(screen.getByRole("button", { name: "Hide the sidebar" })).toBeInTheDocument()
+  })
+
+  it("folds the sidebar for a side panel that needs the room, for the visit alone", async () => {
+    const { unmount } = renderShellAround(<MakeRoomButton />)
+
+    await userEvent.click(screen.getByRole("button", { name: "Make room" }))
+    expect(screen.getByRole("button", { name: "Show the sidebar" })).toBeInTheDocument()
+    expect(window.localStorage.getItem("desk.sidebarOpen")).toBeNull()
+
     unmount()
     renderShellAround("Page")
     expect(screen.getByRole("button", { name: "Hide the sidebar" })).toBeInTheDocument()

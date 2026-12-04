@@ -21,7 +21,8 @@ function storeFlag(storageKey: string, value: boolean): void {
 /**
  * A yes or no the person chose, such as whether a sidebar or a panel is open, kept on this
  * device so it survives a reload. It is `null` until they chose: the caller then picks its
- * default, which the hook keeps no trace of.
+ * default, which the hook keeps no trace of. The key is read once: a caller whose key changes
+ * mounts the hook again, with a React `key`.
  */
 export function useStoredFlag(storageKey: string) {
   const [flag, setFlag] = useState(() => readFlag(storageKey))

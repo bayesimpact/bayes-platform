@@ -40,7 +40,8 @@ describe("useSidePanel", () => {
     expect(next.current).toMatchObject({ isOpen: true, takesFocus: true })
   })
 
-  it("shows a panel left open without the focus, on a narrow window too", () => {
+  // There the panel covers the page, which gives it the focus all the same (`SidePanel`).
+  it("shows a panel left open on a narrow window too, as one not opened here", () => {
     mockRoom(false)
     window.localStorage.setItem("eval.testPanelOpen", "true")
     const { result } = renderHook(() => useSidePanel("eval.testPanelOpen"))

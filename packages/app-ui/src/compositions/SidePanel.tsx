@@ -11,6 +11,7 @@ import {
 import { useSidebar } from "@bayes-platform/app-ui/components/sidebar"
 import { ResizeHandle } from "@bayes-platform/app-ui/compositions/ResizeHandle"
 import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
+import { SidebarFoldContext } from "@bayes-platform/app-ui/compositions/sidebar-fold-context"
 import {
   useInertPageBehind,
   useMediaQuery,
@@ -75,7 +76,10 @@ type UseSidePanelWidthOptions = {
   isDocked: boolean
   /** Called with the width the panel is about to take beside the page. */
   onResize: (nextWidth: number) => void
-  /** The preset the panel opens at beside the page, whatever width it had last. */
+  /**
+   * The preset the panel opens at beside the page, whatever width it had last. The device does
+   * not keep it: the width the person gave stays theirs for the next panels.
+   */
   initialPreset?: WidthPreset
 }
 
@@ -144,11 +148,20 @@ function useSidePanelWidth({
     pickPreset(asked >= MIN_WIDTH_IN_PIXELS && asked <= maxWidth ? next : null)
   }
   const openAtInitialPreset = useEffectEvent(() => {
-    if (initialPreset && isDocked) choosePreset(initialPreset)
+    // Below a laptop's width, the panel covers the page and has one width.
+    if (!initialPreset || !isDocked) return
+    if (initialPreset !== "full") {
+      const asked = Math.round(rowWidthOf(panelRef.current) * PRESET_SHARES[initialPreset])
+      onResize(Math.min(maxWidth, Math.max(MIN_WIDTH_IN_PIXELS, asked)))
+      resizable.showWidth(asked)
+      if (asked < MIN_WIDTH_IN_PIXELS || asked > maxWidth) {
+        setPreset(null)
+        return
+      }
+    }
+    setPreset(initialPreset)
   })
-  // The layout is outside React: the row's width gives the share the panel opens at, once it
-  // shows.
-  // Below a laptop's width, the panel covers the page and has one width.
+  // The layout is outside React: the row's width gives the share the panel opens at, once it shows.
   useEffect(() => openAtInitialPreset(), [])
   // The window is outside React: an effect subscribes to its resize, after which a share of
   // its former width is no longer the panel's. The full screen follows the window.
@@ -290,7 +303,7 @@ export type SidePanelProps = {
   footer?: ReactNode
   /**
    * Whether the panel takes the focus when it shows, as one the person just opened does. A panel
-   * the page shows from the start leaves the focus where it is.
+   * the page shows from the start leaves the focus where it is, unless it covers the page.
    */
   takesFocus?: boolean
   /**
@@ -312,7 +325,8 @@ export type SidePanelProps = {
  * it by its left edge, or picks a width in the menu beside its close button: a third or half
  * of the room it shares with the page beside the app's sidebar, or the whole window, where it
  * covers the page as it does on a phone. This device keeps that width for the next panels.
- * Opened or stretched so wide that the page has little room left, it folds the sidebar.
+ * Opened or stretched so wide that the page has little room left, it folds the sidebar, for the
+ * visit alone when the app's shell gives `SidebarFoldContext`.
  */
 export function SidePanel({
   title,
@@ -332,6 +346,7 @@ export function SidePanel({
   // Tailwind's `lg`, from which the panel docks beside the page.
   const isDocked = useMediaQuery("(min-width: 64rem)")
   const sidebar = useSidebar()
+  const foldSidebar = useContext(SidebarFoldContext)
   // A panel that leaves the page beside it little room folds the sidebar, which gives the page
   // its width back. The person opens the sidebar again when they want it.
   const makeRoomForPage = (nextPanelWidth?: number) => {
@@ -341,7 +356,10 @@ export function SidePanel({
     // The page loses what the panel is about to gain, before the layout shows it.
     const panelGrowth =
       nextPanelWidth === undefined ? 0 : nextPanelWidth - panel.getBoundingClientRect().width
-    if (page.clientWidth - panelGrowth < MIN_PAGE_WIDTH_IN_PIXELS) sidebar.setOpen(false)
+    if (page.clientWidth - panelGrowth >= MIN_PAGE_WIDTH_IN_PIXELS) return
+    // The app's shell folds it for the visit alone, when it says how.
+    if (foldSidebar) foldSidebar()
+    else sidebar.setOpen(false)
   }
   const makeRoomOnOpen = useEffectEvent(() => makeRoomForPage())
   // The layout is outside React: the page is measured once the panel shows beside it, as a panel
@@ -358,21 +376,24 @@ export function SidePanel({
     initialPreset,
   })
   const { isFullScreen } = panelWidth
-  useInertPageBehind(panelRef, !isDocked || isFullScreen, '[data-slot="sidebar-wrapper"]')
+  // Below a laptop's width or over the whole window, the panel covers the page.
+  const isCoveringPage = !isDocked || isFullScreen
+  useInertPageBehind(panelRef, isCoveringPage, '[data-slot="sidebar-wrapper"]')
   // What had the focus before the panel opened, kept across a re-run of the effect.
   const openerRef = useRef<Element | null>(null)
   // The focus is outside React, which an effect moves when the panel opens and closes.
   useEffect(() => {
     if (openerRef.current === null) openerRef.current = document.activeElement
     const opener = openerRef.current
-    if (takesFocus) titleRef.current?.focus()
+    // A panel over an inert page takes the focus, or the keyboard is left behind it.
+    if (takesFocus || isCoveringPage) titleRef.current?.focus()
     return () => {
       // A panel closed with the focus in it leaves the focus nowhere: it goes back to the opener.
       const isFocusLost =
         document.activeElement === null || document.activeElement === document.body
       if (isFocusLost && opener instanceof HTMLElement && opener.isConnected) opener.focus()
     }
-  }, [takesFocus])
+  }, [takesFocus, isCoveringPage])
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     // A dialog or menu opened from the panel sits in a portal: its Escape closes it alone.

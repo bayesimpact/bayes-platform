@@ -119,7 +119,8 @@ checks in the `studio-tests` job.
   workspace again. Once hidden, the sidebar peeks over the page, below the bar, while the pointer
   rests on its button or on it (`useSidebarPeek` in `hooks/`); a click pins it. The device keeps
   the sidebar open or hidden as the person left it (`studio.sidebarOpen`, `useStoredFlag` of
-  `@bayes-platform/frontend-lib`), and its width (`studio.sidebarWidth`). The sidebar's
+  `@bayes-platform/frontend-lib`), and its width (`studio.sidebarWidth`). A side panel that needs the room folds it for the visit alone, through
+  `SidebarFoldContext`, which the device does not keep. The sidebar's
   body holds the history of the agent; a feature adds its links beside it through `AppShell`'s
   `sidebar`, in the agent's frame.
 - The mark of the playground (`features/conversation`), since its frame is the Desk's: a small

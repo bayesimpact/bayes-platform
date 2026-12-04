@@ -10,6 +10,7 @@ import {
 import { HeaderActionsContext } from "@bayes-platform/app-ui/compositions/header-actions-context"
 import { ResizeHandle } from "@bayes-platform/app-ui/compositions/ResizeHandle"
 import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
+import { SidebarFoldContext } from "@bayes-platform/app-ui/compositions/sidebar-fold-context"
 import { useIsMobile } from "@bayes-platform/app-ui/hooks/use-mobile"
 import { useResizableWidth, useStoredFlag } from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
@@ -48,56 +49,64 @@ export function DeskShell({ header, sidebar, footer, title, children }: DeskShel
     maxWidth: 420,
     edge: "right",
   })
-  // Open or hidden as the person left it on this device, open at first.
-  const [storedSidebarOpen, setIsSidebarOpen] = useStoredFlag("desk.sidebarOpen")
-  const isSidebarOpen = storedSidebarOpen ?? true
+  // Open or hidden as the person left it on this device, open at first. A side panel that
+  // needs the room folds it for the visit alone, which the device does not keep.
+  const [storedSidebarOpen, storeSidebarOpen] = useStoredFlag("desk.sidebarOpen")
+  const [isSidebarFolded, setIsSidebarFolded] = useState(false)
+  const isSidebarOpen = !isSidebarFolded && (storedSidebarOpen ?? true)
+  const handleSidebarOpenChange = (isOpen: boolean) => {
+    setIsSidebarFolded(false)
+    storeSidebarOpen(isOpen)
+  }
   const isMobile = useIsMobile()
   const peek = useSidebarPeek({ canPeek: !isSidebarOpen && !isMobile })
   return (
     <SidePanelStorageKeyContext value="desk.sidePanelWidth">
-      <SidebarProvider
-        open={isSidebarOpen}
-        onOpenChange={setIsSidebarOpen}
-        style={{ "--sidebar-width": `${sidebarWidth.width}px` }}
-        // The sidebar eases its width when it opens or closes, but follows a drag at once.
-        className={sidebarWidth.isResizing ? "**:transition-none" : undefined}
-      >
-        <CloseSidebarOnNavigation />
-        <Sidebar
-          {...peek.sidebarProps}
-          data-peek={peek.isPeeking ? "true" : undefined}
-          className={cn(
-            // A full-height sidebar when open; a card below the bar, over the page, when it peeks.
-            // The corners and insets ease with it, unless the person asks for less motion.
-            "h-auto transition-[left,right,width,translate,top,bottom,margin] *:data-[slot=sidebar-inner]:rounded-[inherit] motion-reduce:transition-none",
-            "data-[peek=true]:top-12 data-[peek=true]:bottom-2 data-[peek=true]:z-20 data-[peek=true]:ml-2 data-[peek=true]:translate-x-(--sidebar-width) data-[peek=true]:rounded-lg data-[peek=true]:border data-[peek=true]:shadow-lg",
-          )}
+      <SidebarFoldContext value={() => setIsSidebarFolded(true)}>
+        <SidebarProvider
+          open={isSidebarOpen}
+          onOpenChange={handleSidebarOpenChange}
+          style={{ "--sidebar-width": `${sidebarWidth.width}px` }}
+          // The sidebar eases its width when it opens or closes, but follows a drag at once.
+          className={sidebarWidth.isResizing ? "**:transition-none" : undefined}
         >
-          <SidebarHeader>{header}</SidebarHeader>
-          <SidebarContent>{sidebar}</SidebarContent>
-          <SidebarFooter>{footer}</SidebarFooter>
-          <ResizeHandle
-            edge="right"
-            aria-label={t`Resize the sidebar`}
-            className="hidden md:flex"
-            {...sidebarWidth.handleProps}
-          />
-        </Sidebar>
-        <SidebarInset className="h-svh min-h-0 min-w-0">
-          {/* The bar fades into the page below it, as in the Claude app, over what scrolls under it. */}
-          <header className="relative z-10 flex h-12 shrink-0 items-center gap-2 bg-background px-3 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-background after:to-transparent">
-            {/* Shows or hides the sidebar, as ⌘B or Ctrl+B does. */}
-            <SidebarToggle {...peek.toggleProps} />
-            <div className="min-w-0 flex-1 truncate text-sm font-medium">{title}</div>
-            <div ref={setActionsSlot} className="flex shrink-0 items-center gap-2" />
-          </header>
-          <NewReleaseBanner />
-          {/* The page scrolls inside this frame, so a conversation can keep its message box in view. */}
-          <HeaderActionsContext value={actionsSlot}>
-            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
-          </HeaderActionsContext>
-        </SidebarInset>
-      </SidebarProvider>
+          <CloseSidebarOnNavigation />
+          <Sidebar
+            {...peek.sidebarProps}
+            data-peek={peek.isPeeking ? "true" : undefined}
+            className={cn(
+              // A full-height sidebar when open; a card below the bar, over the page, when it peeks.
+              // The corners and insets ease with it, unless the person asks for less motion.
+              "h-auto transition-[left,right,width,translate,top,bottom,margin] *:data-[slot=sidebar-inner]:rounded-[inherit] motion-reduce:transition-none",
+              "data-[peek=true]:top-12 data-[peek=true]:bottom-2 data-[peek=true]:z-20 data-[peek=true]:ml-2 data-[peek=true]:translate-x-(--sidebar-width) data-[peek=true]:rounded-lg data-[peek=true]:border data-[peek=true]:shadow-lg",
+            )}
+          >
+            <SidebarHeader>{header}</SidebarHeader>
+            <SidebarContent>{sidebar}</SidebarContent>
+            <SidebarFooter>{footer}</SidebarFooter>
+            <ResizeHandle
+              edge="right"
+              aria-label={t`Resize the sidebar`}
+              className="hidden md:flex"
+              {...sidebarWidth.handleProps}
+            />
+          </Sidebar>
+          <SidebarInset className="h-svh min-h-0 min-w-0">
+            {/* The bar fades into the page below it, as in the Claude app, over what scrolls under it. */}
+            <header className="relative z-10 flex h-12 shrink-0 items-center gap-2 bg-background px-3 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-background after:to-transparent">
+              {/* Shows or hides the sidebar, as ⌘B or Ctrl+B does. */}
+              <SidebarToggle {...peek.toggleProps} />
+              <div className="min-w-0 flex-1 truncate text-sm font-medium">{title}</div>
+              <div ref={setActionsSlot} className="flex shrink-0 items-center gap-2" />
+            </header>
+            <NewReleaseBanner />
+            {/* The page scrolls inside this frame, so a conversation can keep its message box in view. */}
+            <HeaderActionsContext value={actionsSlot}>
+              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+            </HeaderActionsContext>
+          </SidebarInset>
+        </SidebarProvider>
+      </SidebarFoldContext>
     </SidePanelStorageKeyContext>
   )
 }

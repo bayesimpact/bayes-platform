@@ -122,6 +122,12 @@ export function useResizableWidth({
     isResizing,
     /** Gives the element a width asked elsewhere than on its edge, such as a preset. */
     resizeTo,
+    /**
+     * Shows the element at a width this device does not keep, such as one a page asks for when
+     * it opens: the next drag or key starts from it, and the device keeps where that ends.
+     * `onResize` is not called.
+     */
+    showWidth: (next: number) => setWidth(clamp(next, minWidth, maxWidth)),
     handleProps: {
       role: "separator",
       "aria-orientation": "vertical",

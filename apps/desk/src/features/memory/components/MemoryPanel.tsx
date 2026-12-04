@@ -22,7 +22,7 @@ import { memoriesQueryOptions } from "../api/queries"
 export type MemoryPanelProps = {
   agent: AgentParamsDto
   /** Whether the panel takes the focus as it shows: one found open from before does not. */
-  takesFocus?: boolean
+  takesFocus: boolean
   onClose: () => void
 }
 

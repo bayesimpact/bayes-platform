@@ -54,6 +54,10 @@ const PAGES = {
     Story: pageStories.Conversation,
     loaded: () => screen.findByText(/Here is a short comparison/),
   },
+  MemoryPanelLeftOpen: {
+    Story: pageStories.MemoryPanelLeftOpen,
+    loaded: () => screen.findByRole("heading", { name: "What the agent remembers" }),
+  },
   // The play widens the panel, which the tests do not run: the page shows the form's button.
   FormPanelInFullWindow: {
     Story: pageStories.FormPanelInFullWindow,
