@@ -66,20 +66,22 @@ export class AgentSessionCategoryRepository {
   }
 
   /**
-   * The description of each active category of the agent that has one, by category name. An agent
-   * category takes the description of its project category.
+   * The active categories of the agent, sorted by name, each with the description of its project
+   * category, or null when it has none.
    */
-  async findDescriptionsByName(agentId: string): Promise<Record<string, string>> {
+  async findAllWithDescription(
+    agentId: string,
+  ): Promise<{ name: string; description: string | null }[]> {
     const categories = await this.repo().find({
       where: { agentId },
       relations: { projectAgentSessionCategory: true },
     })
-    const descriptionsByName: Record<string, string> = {}
-    for (const category of categories) {
-      const description = category.projectAgentSessionCategory?.description?.trim()
-      if (description) descriptionsByName[category.name] = description
-    }
-    return descriptionsByName
+    return categories
+      .map((category) => ({
+        name: category.name,
+        description: category.projectAgentSessionCategory?.description?.trim() || null,
+      }))
+      .sort((leftCategory, rightCategory) => leftCategory.name.localeCompare(rightCategory.name))
   }
 
   private repo(): Repository<AgentSessionCategory> {

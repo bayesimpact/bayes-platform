@@ -596,20 +596,10 @@ export class ToolsService {
     const hasFollowUpQuestions = agentSettings.followUpSuggestionsEnabled && includeSubAgentTools
     const followUpTurnState = { suggestedByTool: false }
 
-    const agentSessionCategories = includeSessionMetadataTools
-      ? (agent.sessionCategories ?? [])
-      : []
     // Read here and not from the loaded agent: its categories come without their project category.
-    const descriptionsByCategoryName =
-      agentSessionCategories.length > 0
-        ? await this.agentSessionCategoryRepository.findDescriptionsByName(agent.id)
-        : {}
-    const availableCategories: ClassificationCategory[] = agentSessionCategories
-      .map((agentSessionCategory) => ({
-        name: agentSessionCategory.name,
-        description: descriptionsByCategoryName[agentSessionCategory.name] ?? null,
-      }))
-      .sort((leftCategory, rightCategory) => leftCategory.name.localeCompare(rightCategory.name))
+    const availableCategories: ClassificationCategory[] = includeSessionMetadataTools
+      ? await this.agentSessionCategoryRepository.findAllWithDescription(agent.id)
+      : []
 
     const turnClassification: TurnClassificationContext | undefined =
       hasSourcesReporting ||
