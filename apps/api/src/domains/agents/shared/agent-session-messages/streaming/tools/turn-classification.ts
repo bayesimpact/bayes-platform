@@ -69,12 +69,16 @@ export type SessionMetadataRecalculator = {
   }): Promise<{ suggestedTitle: string | null; selectedCategoryNames: string[] }>
 }
 
+/** A category the classifier can pick, with what it covers when its author said so. */
+export type ClassificationCategory = {
+  name: string
+  description: string | null
+}
+
 export type SessionMetadataConfig = {
   connectScope: RequiredConnectScope
   sessionId: string
-  availableCategoryNames: string[]
-  /** What each category covers, by category name. A category without a description is absent. */
-  categoryDescriptions?: Record<string, string>
+  availableCategories: ClassificationCategory[]
   metadataRecalculator: SessionMetadataRecalculator
 }
 
@@ -237,13 +241,13 @@ async function dispatchSources({
  * decoder cannot produce an unknown value.
  */
 export function buildTurnClassificationSchema({
-  availableCategoryNames,
+  availableCategories,
   chunkAliases,
   handoff = false,
   announcedHandoffToolNames = [],
   maxFollowUpQuestions = 0,
 }: {
-  availableCategoryNames: string[]
+  availableCategories: ClassificationCategory[]
   chunkAliases: string[]
   /** Adds the hand-over fields (task concluded, summary). */
   handoff?: boolean
@@ -259,10 +263,10 @@ export function buildTurnClassificationSchema({
         "A concise title for the whole conversation, in its language, under 80 characters. null when there is nothing to name yet (a greeting alone).",
     },
   }
-  if (availableCategoryNames.length > 0) {
+  if (availableCategories.length > 0) {
     properties.categoryNames = {
       type: "array",
-      items: { type: "string", enum: availableCategoryNames },
+      items: { type: "string", enum: availableCategories.map((category) => category.name) },
       maxItems: MAX_CATEGORIES,
       description:
         "The complete set of categories that apply to the conversation as a whole, including earlier turns. Empty when none applies.",
@@ -349,20 +353,16 @@ export function llmMessageText(message: LLMChatMessage): string {
  * As soon as one category has a description, each category gets its own line, so the model
  * reads what tells two close names apart.
  */
-function describeAvailableCategories(
-  availableCategoryNames: string[],
-  categoryDescriptions: Record<string, string>,
-): string {
-  const hasDescriptions = availableCategoryNames.some(
-    (categoryName) => categoryDescriptions[categoryName],
+function describeAvailableCategories(availableCategories: ClassificationCategory[]): string {
+  const hasDescriptions = availableCategories.some((category) => category.description)
+  if (!hasDescriptions) {
+    return `Available categories: ${availableCategories.map((category) => category.name).join(", ")}.`
+  }
+  const categoryLines = availableCategories.map((category) =>
+    category.description
+      ? `- ${category.name}: ${truncate(category.description.replace(/\s+/g, " "), MAX_CATEGORY_DESCRIPTION_LENGTH)}`
+      : `- ${category.name}`,
   )
-  if (!hasDescriptions) return `Available categories: ${availableCategoryNames.join(", ")}.`
-  const categoryLines = availableCategoryNames.map((categoryName) => {
-    const description = categoryDescriptions[categoryName]
-    return description
-      ? `- ${categoryName}: ${truncate(description.replace(/\s+/g, " "), MAX_CATEGORY_DESCRIPTION_LENGTH)}`
-      : `- ${categoryName}`
-  })
   return `Available categories, with what each one covers when its author said so:\n${categoryLines.join("\n")}\nReturn the category names exactly as written before the colon.`
 }
 
@@ -370,8 +370,7 @@ export function buildTurnClassificationPrompt({
   earlierMessages,
   userMessage,
   answerText,
-  availableCategoryNames,
-  categoryDescriptions = {},
+  availableCategories,
   passages,
   handoff,
   announcedHandoff,
@@ -381,9 +380,7 @@ export function buildTurnClassificationPrompt({
   earlierMessages: LLMChatMessage[]
   userMessage: string
   answerText: string
-  availableCategoryNames: string[]
-  /** What each category covers, by category name. */
-  categoryDescriptions?: Record<string, string>
+  availableCategories: ClassificationCategory[]
   passages: Array<{ alias: string; documentTitle: string; content: string }>
   handoff?: Pick<HandoffClassificationConfig, "childAgentName" | "parentAgentName">
   announcedHandoff?: Pick<AnnouncedHandoffClassificationConfig, "candidates">
@@ -410,9 +407,9 @@ export function buildTurnClassificationPrompt({
   sections.push(
     "## Title\nSuggest a concise title for the whole conversation, in its language. Return null when the conversation is only a greeting or contains nothing to name yet.",
   )
-  if (availableCategoryNames.length > 0) {
+  if (availableCategories.length > 0) {
     sections.push(
-      `## Categories\n${describeAvailableCategories(availableCategoryNames, categoryDescriptions)}\nReturn the complete set of categories that apply to the conversation as a whole (earlier turns included), at most ${MAX_CATEGORIES}. Return an empty array when none applies.`,
+      `## Categories\n${describeAvailableCategories(availableCategories)}\nReturn the complete set of categories that apply to the conversation as a whole (earlier turns included), at most ${MAX_CATEGORIES}. Return an empty array when none applies.`,
     )
   }
   if (passages.length > 0) {
@@ -516,20 +513,19 @@ export async function runTurnClassification({
           content: chunk.content,
         }))
       : []
-    const availableCategoryNames = sessionMetadata?.availableCategoryNames ?? []
+    const availableCategories = sessionMetadata?.availableCategories ?? []
     const { systemPrompt, userContent } = buildTurnClassificationPrompt({
       earlierMessages,
       userMessage,
       answerText,
-      availableCategoryNames,
-      categoryDescriptions: sessionMetadata?.categoryDescriptions,
+      availableCategories,
       passages,
       handoff,
       announcedHandoff,
       followUpQuestions,
     })
     const schema = buildTurnClassificationSchema({
-      availableCategoryNames,
+      availableCategories,
       chunkAliases: passages.map((passage) => passage.alias),
       handoff: handoff !== undefined,
       announcedHandoffToolNames: announcedHandoff?.candidates.map(

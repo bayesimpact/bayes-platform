@@ -30,8 +30,7 @@ type BuildToolsAccessor = {
     turnClassification?: {
       retrievedChunksRegistry?: unknown
       sessionMetadata?: {
-        availableCategoryNames: string[]
-        categoryDescriptions?: Record<string, string>
+        availableCategories: { name: string; description: string | null }[]
       }
     }
   }>
@@ -176,13 +175,10 @@ describe("buildTools", () => {
 
     // The legacy tool name only survives in execution logs.
     expect(tools?.[ToolName.RecalculateConversationSessionMetadata]).toBeUndefined()
-    expect(turnClassification?.sessionMetadata?.availableCategoryNames).toEqual([
-      "billing",
-      "support",
+    expect(turnClassification?.sessionMetadata?.availableCategories).toEqual([
+      { name: "billing", description: null },
+      { name: "support", description: "The user asks for help with the product." },
     ])
-    expect(turnClassification?.sessionMetadata?.categoryDescriptions).toEqual({
-      support: "The user asks for help with the product.",
-    })
   })
 
   it("should omit configured sub-agent tools when orchestration feature is disabled", async () => {

@@ -63,7 +63,7 @@ import type { SessionStateTarget } from "./tools/session-state-target"
 import { suggestFollowUpQuestionsTool } from "./tools/suggest-follow-up-questions.tool"
 import { surfaceResourcesTool } from "./tools/surface-resources.tool"
 import { createSurfacedResourcesRegistry } from "./tools/surfaced-resources-registry"
-import type { TurnClassificationContext } from "./tools/turn-classification"
+import type { ClassificationCategory, TurnClassificationContext } from "./tools/turn-classification"
 
 /**
  * Tools whose output the model never needs: they only log/notify (resource
@@ -596,18 +596,20 @@ export class ToolsService {
     const hasFollowUpQuestions = agentSettings.followUpSuggestionsEnabled && includeSubAgentTools
     const followUpTurnState = { suggestedByTool: false }
 
-    const availableCategoryNames = includeSessionMetadataTools
+    const agentSessionCategories = includeSessionMetadataTools
       ? (agent.sessionCategories ?? [])
-          .map((agentSessionCategory) => agentSessionCategory.name)
-          .sort((leftCategoryName, rightCategoryName) =>
-            leftCategoryName.localeCompare(rightCategoryName),
-          )
       : []
     // Read here and not from the loaded agent: its categories come without their project category.
-    const categoryDescriptions =
-      availableCategoryNames.length > 0
+    const descriptionsByCategoryName =
+      agentSessionCategories.length > 0
         ? await this.agentSessionCategoryRepository.findDescriptionsByName(agent.id)
         : {}
+    const availableCategories: ClassificationCategory[] = agentSessionCategories
+      .map((agentSessionCategory) => ({
+        name: agentSessionCategory.name,
+        description: descriptionsByCategoryName[agentSessionCategory.name] ?? null,
+      }))
+      .sort((leftCategory, rightCategory) => leftCategory.name.localeCompare(rightCategory.name))
 
     const turnClassification: TurnClassificationContext | undefined =
       hasSourcesReporting ||
@@ -621,8 +623,7 @@ export class ToolsService {
               ? {
                   connectScope,
                   sessionId: session.id,
-                  availableCategoryNames,
-                  categoryDescriptions,
+                  availableCategories,
                   metadataRecalculator:
                     sessionState?.metadataRecalculator ?? this.conversationAgentSessionsService,
                 }

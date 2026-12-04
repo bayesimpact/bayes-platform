@@ -101,14 +101,17 @@ describe("resolveSources", () => {
 describe("buildTurnClassificationSchema", () => {
   it("declares only the fields the turn needs, as closed enums", () => {
     const titleOnly = buildTurnClassificationSchema({
-      availableCategoryNames: [],
+      availableCategories: [],
       chunkAliases: [],
     })
     expect(Object.keys(titleOnly.properties as object)).toEqual(["suggestedTitle"])
     expect(titleOnly.required).toEqual(["suggestedTitle"])
 
     const full = buildTurnClassificationSchema({
-      availableCategoryNames: ["HR", "IT"],
+      availableCategories: [
+        { name: "HR", description: null },
+        { name: "IT", description: "Questions about computers and accounts." },
+      ],
       chunkAliases: ["c1", "c2"],
     })
     const properties = full.properties as Record<string, { items?: { enum: string[] } }>
@@ -119,27 +122,26 @@ describe("buildTurnClassificationSchema", () => {
 })
 
 describe("buildTurnClassificationPrompt", () => {
-  const promptWithCategories = (categoryDescriptions?: Record<string, string>) =>
+  const promptWithCategories = (invoiceLookupDescription: string | null) =>
     buildTurnClassificationPrompt({
       earlierMessages: [],
       userMessage: "Where is my invoice?",
       answerText: "Here it is.",
-      availableCategoryNames: ["Billing question", "Invoice lookup"],
-      categoryDescriptions,
+      availableCategories: [
+        { name: "Billing question", description: null },
+        { name: "Invoice lookup", description: invoiceLookupDescription },
+      ],
       passages: [],
     }).userContent
 
   it("lists the category names on one line when none has a description", () => {
-    expect(promptWithCategories()).toContain(
+    expect(promptWithCategories(null)).toContain(
       "Available categories: Billing question, Invoice lookup.",
     )
-    expect(promptWithCategories({})).toBe(promptWithCategories())
   })
 
   it("gives each category its description when one has a description", () => {
-    const userContent = promptWithCategories({
-      "Invoice lookup": "The user asks for a copy\n of an invoice.",
-    })
+    const userContent = promptWithCategories("The user asks for a copy\n of an invoice.")
 
     expect(userContent).toContain("- Billing question\n")
     expect(userContent).toContain("- Invoice lookup: The user asks for a copy of an invoice.")
@@ -154,7 +156,10 @@ describe("buildTurnClassificationPrompt", () => {
       ],
       userMessage: "How many days of leave?",
       answerText: "27 days.",
-      availableCategoryNames: ["HR", "IT"],
+      availableCategories: [
+        { name: "HR", description: null },
+        { name: "IT", description: null },
+      ],
       passages: [{ alias: "c1", documentTitle: "Handbook", content: "x".repeat(800) }],
     })
 
@@ -174,7 +179,7 @@ describe("buildTurnClassificationPrompt", () => {
       earlierMessages: [],
       userMessage: "hi",
       answerText: "Hello!",
-      availableCategoryNames: [],
+      availableCategories: [],
       passages: [],
     })
     expect(userContent).not.toContain("## Categories")
@@ -207,7 +212,7 @@ describe("runTurnClassification", () => {
         sessionMetadata: {
           connectScope,
           sessionId: "session-1",
-          availableCategoryNames: [],
+          availableCategories: [],
           metadataRecalculator: recalculator,
         },
         onExecute: (execution) => {
@@ -257,7 +262,10 @@ describe("runTurnClassification", () => {
         sessionMetadata: {
           connectScope,
           sessionId: "session-1",
-          availableCategoryNames: ["HR", "IT"],
+          availableCategories: [
+            { name: "HR", description: null },
+            { name: "IT", description: null },
+          ],
           metadataRecalculator: recalculator,
         },
         onExecute: (execution) => {
@@ -300,7 +308,7 @@ describe("runTurnClassification", () => {
       sessionMetadata: {
         connectScope,
         sessionId: "session-1",
-        availableCategoryNames: [],
+        availableCategories: [],
         metadataRecalculator: recalculator,
       },
       onExecute: () => undefined,
@@ -336,7 +344,7 @@ describe("runTurnClassification", () => {
         sessionMetadata: {
           connectScope,
           sessionId: "session-1",
-          availableCategoryNames: [],
+          availableCategories: [],
           metadataRecalculator: recalculator,
         },
         onExecute: () => undefined,

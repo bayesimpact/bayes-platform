@@ -147,7 +147,10 @@ Always answer in English.`
       sessionMetadata: {
         connectScope,
         sessionId: "session-1",
-        availableCategoryNames: HANDBOOK_CATEGORY_NAMES,
+        availableCategories: HANDBOOK_CATEGORY_NAMES.map((categoryName) => ({
+          name: categoryName,
+          description: null,
+        })),
         metadataRecalculator: passthroughRecalculator,
       },
       onExecute,
@@ -219,7 +222,10 @@ export async function runFatPromptTurnScenario({
       sessionMetadata: {
         connectScope,
         sessionId: "session-1",
-        availableCategoryNames: FAT_AGENT_CATEGORY_NAMES,
+        availableCategories: FAT_AGENT_CATEGORY_NAMES.map((categoryName) => ({
+          name: categoryName,
+          description: null,
+        })),
         metadataRecalculator: passthroughRecalculator,
       },
       onExecute,
