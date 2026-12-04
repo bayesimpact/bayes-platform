@@ -1,6 +1,5 @@
 import type { AgentVersionOutputDto } from "@bayes-platform/studio-contracts"
 import type { SaveState } from "../hooks/use-autosaved-settings"
-import { ProductionVersionButton } from "./ProductionVersionButton"
 import { SaveStatus } from "./SaveStatus"
 
 export type SettingsPanelFooterProps = {
@@ -8,25 +7,22 @@ export type SettingsPanelFooterProps = {
   state: SaveState | null
   /** The version the panel edits. */
   version: AgentVersionOutputDto
-  /** The version in production, or `undefined` for an agent never saved. */
-  production: AgentVersionOutputDto | undefined
   onRetry?: () => void
   onShowVersions: (revision?: number) => void
 }
 
 /**
  * The foot of the settings panel, which holds what concerns the whole agent, not one tab: where
- * its changes stand and the version in production. Both open the history of its versions.
+ * its changes stand, which opens the history of its versions.
  */
 export function SettingsPanelFooter({
   state,
   version,
-  production,
   onRetry,
   onShowVersions,
 }: SettingsPanelFooterProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       {state ? (
         <SaveStatus
           state={state}
@@ -34,10 +30,7 @@ export function SettingsPanelFooter({
           onRetry={onRetry}
           onShowVersions={() => onShowVersions()}
         />
-      ) : (
-        <span />
-      )}
-      <ProductionVersionButton production={production} onShowVersions={onShowVersions} />
+      ) : null}
     </div>
   )
 }

@@ -259,17 +259,6 @@ describe("the settings of an agent, beside its playground", () => {
     expect(world.settingsUpdates).toHaveLength(1)
   })
 
-  it("name the version in production at the foot, and open the history of the versions", async () => {
-    const world = buildStudioWorld()
-    server.use(...worldHandlers(world))
-    renderApp(agentUrlOf(world))
-    const panel = await openSettings()
-
-    await userEvent.click(await within(panel).findByRole("button", { name: /In production v2/ }))
-
-    expect(await screen.findByRole("dialog", { name: "Version history" })).toBeInTheDocument()
-  })
-
   it("edit the default of each variable the instructions declare", async () => {
     const world = buildPromptVariablesWorld()
     server.use(...worldHandlers(world))

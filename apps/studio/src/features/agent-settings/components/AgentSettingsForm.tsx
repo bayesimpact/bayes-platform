@@ -41,8 +41,6 @@ export type AgentSettingsFormProps = {
   version: AgentVersionOutputDto
   /** The newest saved version, which the draft started from: `undefined` for an agent never saved. */
   savedVersion: AgentVersionOutputDto | undefined
-  /** The version in production, or `undefined` for an agent never saved. */
-  productionVersion: AgentVersionOutputDto | undefined
   /** Opens the history of the agent's versions, on a revision when one is given. */
   onShowVersions: (revision?: number) => void
   canEdit: boolean
@@ -83,7 +81,6 @@ export function AgentSettingsForm({
   agentName,
   version,
   savedVersion,
-  productionVersion,
   onShowVersions,
   canEdit,
   featureFlags,
@@ -193,7 +190,6 @@ export function AgentSettingsForm({
         <SettingsPanelFooter
           state={canEdit ? state : null}
           version={version}
-          production={productionVersion}
           onRetry={retry}
           onShowVersions={onShowVersions}
         />

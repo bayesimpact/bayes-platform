@@ -1537,7 +1537,6 @@ msgid "Image"
 msgstr "Image"
 
 #: src/components/shared/ProductionStatus.tsx
-#: src/features/agent-settings/components/ProductionVersionButton.tsx
 #: src/features/agent-versions/components/VersionStatusBadge.tsx
 msgid "In production"
 msgstr "In production"
@@ -2012,7 +2011,6 @@ msgid "Not found"
 msgstr "Not found"
 
 #: src/components/shared/ProductionStatus.tsx
-#: src/features/agent-settings/components/ProductionVersionButton.tsx
 msgid "Not in production"
 msgstr "Not in production"
 
@@ -2087,10 +2085,6 @@ msgstr "Open the session {sessionId}"
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Open the verification email your identity provider sent you, and check your spam folder. Click the link it contains, then try again."
 msgstr "Open the verification email your identity provider sent you, and check your spam folder. Click the link it contains, then try again."
-
-#: src/features/agent-settings/components/ProductionVersionButton.tsx
-msgid "Open the version history to change the version in production"
-msgstr "Open the version history to change the version in production"
 
 #: src/features/agent-settings/components/EmbedPublicPageSection.tsx
 msgid "Opens the chat with {agentName} as a page of its own, from a link or a QR code, without a host site."
@@ -2578,7 +2572,6 @@ msgid "Save"
 msgstr "Save"
 
 #: src/components/shared/ProductionStatus.tsx
-#: src/features/agent-settings/components/ProductionVersionButton.tsx
 msgid "Save a version to make this agent available in the app, the embed and the public API."
 msgstr "Save a version to make this agent available in the app, the embed and the public API."
 

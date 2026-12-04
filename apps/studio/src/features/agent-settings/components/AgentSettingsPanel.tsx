@@ -92,7 +92,6 @@ export function AgentSettingsPanel({
       version={edited}
       // The versions come draft first, then the saved ones, newest first.
       savedVersion={versions.data.find((version) => !version.isDraft)}
-      productionVersion={versions.data.find((version) => version.isProduction)}
       onShowVersions={onShowVersions}
       canEdit={canEdit}
       featureFlags={featureFlags}

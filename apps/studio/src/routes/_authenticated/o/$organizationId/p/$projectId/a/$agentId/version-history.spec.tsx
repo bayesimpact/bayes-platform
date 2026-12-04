@@ -227,32 +227,20 @@ describe("the history of the versions, while the settings hold changes", () => {
       await within(panel).findByRole("textbox", { name: "Instructions" }),
       " Be brief.",
     )
-    await userEvent.click(within(panel).getByRole("button", { name: /^In production/ }))
+    await userEvent.click(
+      await screen.findByRole("button", { name: /^Settings version new messages run with/ }),
+    )
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Version history" }))
 
     const sheet = await screen.findByRole("dialog", { name: "Version history" })
     expect(world.settingsUpdates).toHaveLength(1)
-    // The mark opens the history on the version in production: the draft it lists holds the change.
+    // The menu opens the history on the version in production: the draft it lists holds the change.
     await showVersion(sheet, /^Version 3/)
     expect(await within(sheet).findByRole("heading", { name: /^Version 3/ })).toBeInTheDocument()
     expect(within(sheet).getByRole("link", { name: "Instructions" })).toBeInTheDocument()
   })
 
   it("stays closed on a change the settings cannot save, and says to fix it first", async () => {
-    const { world } = buildVersionsWorld()
-    server.use(...worldHandlers(world))
-    renderApp(agentUrlOf(world))
-    const panel = await openSettings()
-    await typeRefusedTemperature(panel)
-
-    await userEvent.click(within(panel).getByRole("button", { name: /^In production/ }))
-
-    expect(
-      await screen.findByText("Fix the unsaved changes before you manage versions"),
-    ).toBeInTheDocument()
-    expect(screen.queryByRole("dialog", { name: "Version history" })).not.toBeInTheDocument()
-  })
-
-  it("stays closed from the menu of the versions too, while the panel is open", async () => {
     const { world } = buildVersionsWorld()
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
@@ -283,7 +271,10 @@ describe("the history of the versions, while the settings hold changes", () => {
       await within(panel).findByRole("textbox", { name: "Instructions" }),
       " Be brief.",
     )
-    await userEvent.click(within(panel).getByRole("button", { name: /^In production/ }))
+    await userEvent.click(
+      await screen.findByRole("button", { name: /^Settings version new messages run with/ }),
+    )
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Version history" }))
 
     expect(
       await screen.findByText("Fix the unsaved changes before you manage versions"),
