@@ -7,9 +7,12 @@ import { listProjects } from "@/common/features/projects/projects.thunks"
 import type { AppDispatch, RootState } from "@/common/store/types"
 import {
   addProjectAgentSessionCategory,
+  CATEGORY_NAME_TAKEN,
   deleteProject,
   deleteProjectAgentSessionCategory,
+  listProjectAgentSessionCategoryRevisions,
   updateProject,
+  updateProjectAgentSessionCategory,
 } from "./projects.thunks"
 
 // Create typed listener middleware
@@ -30,10 +33,18 @@ function registerListeners() {
   listenerMiddleware.startListening({
     matcher: isAnyOf(
       addProjectAgentSessionCategory.fulfilled,
+      updateProjectAgentSessionCategory.fulfilled,
       deleteProjectAgentSessionCategory.fulfilled,
     ),
     effect: async (_, listenerApi) => {
       await listenerApi.dispatch(listProjects())
+    },
+  })
+  listenerMiddleware.startListening({
+    // The agents hold a copy of the name of their categories.
+    actionCreator: updateProjectAgentSessionCategory.fulfilled,
+    effect: async (_, listenerApi) => {
+      await listenerApi.dispatch(listAgents({ includeDrafts: true }))
     },
   })
   listenerMiddleware.startListening({
@@ -44,15 +55,49 @@ function registerListeners() {
       }
     },
   })
+  // One success notification per change of a category.
+  const categorySuccessNotifications = [
+    [addProjectAgentSessionCategory.fulfilled, "project:notifications.conversationCategoryAdded"],
+    [
+      updateProjectAgentSessionCategory.fulfilled,
+      "project:notifications.conversationCategoryUpdated",
+    ],
+    [
+      deleteProjectAgentSessionCategory.fulfilled,
+      "project:notifications.conversationCategoryRemoved",
+    ],
+  ] as const
+  for (const [actionCreator, titleKey] of categorySuccessNotifications) {
+    listenerMiddleware.startListening({
+      actionCreator,
+      effect: async (_, listenerApi) => {
+        listenerApi.dispatch(notificationsActions.show({ titleKey, type: "success" }))
+      },
+    })
+  }
   listenerMiddleware.startListening({
     matcher: isAnyOf(
       addProjectAgentSessionCategory.rejected,
+      updateProjectAgentSessionCategory.rejected,
       deleteProjectAgentSessionCategory.rejected,
     ),
-    effect: async (_, listenerApi) => {
+    effect: async (action, listenerApi) => {
+      if (action.payload === CATEGORY_NAME_TAKEN) return
       listenerApi.dispatch(
         notificationsActions.show({
           titleKey: "project:notifications.conversationCategoriesUpdateError",
+          type: "error",
+        }),
+      )
+    },
+  })
+
+  listenerMiddleware.startListening({
+    actionCreator: listProjectAgentSessionCategoryRevisions.rejected,
+    effect: async (_, listenerApi) => {
+      listenerApi.dispatch(
+        notificationsActions.show({
+          titleKey: "projectAdmin:agentSessionCategories.history.loadError",
           type: "error",
         }),
       )

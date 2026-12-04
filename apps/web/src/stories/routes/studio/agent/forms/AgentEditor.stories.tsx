@@ -21,11 +21,20 @@ import {
 } from "@/studio/features/mcp-servers/mcp-servers.factory"
 
 const organization = organizationFactory.build()
-const billingCategory = projectAgentSessionCategoryFactory.build({ name: "Billing" })
-const supportCategory = projectAgentSessionCategoryFactory.build({ name: "Support" })
+const billingCategory = projectAgentSessionCategoryFactory.build({
+  name: "Billing",
+  description:
+    "The user asks how an amount was calculated, disputes a charge or asks about payment terms.",
+})
+const supportCategory = projectAgentSessionCategoryFactory.build({
+  name: "Support",
+  description: "The user needs help to use the product or reports that something does not work.",
+})
+// A category created before descriptions existed: a name only.
+const onboardingCategory = projectAgentSessionCategoryFactory.build({ name: "Onboarding" })
 const project = projectFactory
   .transient({ organization })
-  .build({ agentSessionCategories: [billingCategory, supportCategory] })
+  .build({ agentSessionCategories: [billingCategory, supportCategory, onboardingCategory] })
 const projectWithOrchestration = {
   ...project,
   featureFlags: ["agent-orchestration" as const],
@@ -129,6 +138,25 @@ export const ConversationEdit: Story = {
   args: {
     agent: conversationAgent,
     agentSettings: conversationAgentSettings,
+  },
+}
+
+/** The categories tab: each category of the project, with its description when it has one. */
+export const ConversationCategories: Story = {
+  decorators: [
+    withRedux({
+      state: mergeSeeds(
+        seed.currentProject(project),
+        seed.studio.documentTags(documentTags),
+        seed.studio.mcpServers([]),
+        seed.agents([conversationAgent], { currentId: conversationAgent.id }),
+      ),
+    }),
+  ],
+  args: {
+    agent: conversationAgent,
+    agentSettings: conversationAgentSettings,
+    defaultTab: "categories",
   },
 }
 

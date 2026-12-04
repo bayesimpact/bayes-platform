@@ -26,6 +26,21 @@
         "conversations": "Conversaciones",
         "share": "Porcentaje",
         "trend": "Tendencia"
+      },
+      "changes": {
+        "summary_one": "{{count}} categoría modificada durante el periodo. Un cambio mueve conversaciones entre categorías: los recuentos de antes y de después no son del todo comparables.",
+        "summary_many": "{{count}} categorías modificadas durante el periodo. Un cambio mueve conversaciones entre categorías: los recuentos de antes y de después no son del todo comparables.",
+        "summary_other": "{{count}} categorías modificadas durante el periodo. Un cambio mueve conversaciones entre categorías: los recuentos de antes y de después no son del todo comparables.",
+        "versionsLink": "Ver las versiones",
+        "rowHint": "Nueva versión el {{dates}}",
+        "legend": "Nueva versión de la categoría",
+        "kind": {
+          "name": "renombrada",
+          "description": "descripción modificada",
+          "both": "nombre y descripción modificados"
+        },
+        "version": "Versión {{revision}}",
+        "versionShort": "v{{revision}}"
       }
     }
   }

@@ -9,10 +9,12 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Added
 
+- Conversation categories: managers describe each category to guide the classification, and each change is kept as a version.
 - (beta) Agent embed: managers choose between the platform's widget and their own chat on the public API.
 - (beta) Agent embed: only the allowed sites of a widget can show it.
 - (beta) Agent embed: managers turn the public page on or off, and it stays on for integrations in use.
 - (beta) Playground: a new app to try and set up agents, opened from each agent in the Studio.
+- (beta) Agent analytics: the category ranking marks the days when the name or the description of a category changed.
 
 ### Changed
 

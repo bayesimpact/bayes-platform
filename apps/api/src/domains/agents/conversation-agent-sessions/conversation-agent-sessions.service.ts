@@ -2,10 +2,11 @@ import { Injectable, NotFoundException } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import { IsNull, type Repository } from "typeorm"
 import { v4 } from "uuid"
-
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { resolveSessionStartPromptVariables } from "@/common/utils/prompt-variables"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AgentSessionCategoryRepository } from "@/domains/agents/session-categories/agent-session-category.repository"
 import { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
 import type {
   BaseAgentSessionType,
@@ -41,6 +42,7 @@ export class ConversationAgentSessionsService {
     agentSettingsRepository: Repository<AgentSettings>,
     @InjectRepository(ConversationAgentSessionCategory)
     conversationAgentSessionCategoryRepository: Repository<ConversationAgentSessionCategory>,
+    private readonly agentSessionCategoryRepository: AgentSessionCategoryRepository,
   ) {
     this.conversationAgentSessionConnectRepository = new ConnectRepository(
       conversationAgentSessionRepository,
@@ -432,11 +434,19 @@ export class ConversationAgentSessionsService {
     })
 
     if (selectedCategories.length > 0) {
+      // The revision read now is the one the classification just used, short of a change made
+      // during the turn.
+      const revisionIdByCategoryId =
+        await this.agentSessionCategoryRepository.findCurrentRevisionIds(
+          selectedCategories.map((selectedCategory) => selectedCategory.id),
+        )
       await this.conversationAgentSessionCategoryRepository.save(
         selectedCategories.map((selectedCategory) =>
           this.conversationAgentSessionCategoryRepository.create({
             conversationAgentSessionId: sessionId,
             agentSessionCategoryId: selectedCategory.id,
+            projectAgentSessionCategoryRevisionId:
+              revisionIdByCategoryId.get(selectedCategory.id) ?? null,
           }),
         ),
       )

@@ -41,7 +41,10 @@
       "updateError": "Arbeitsbereich konnte nicht aktualisiert werden",
       "deleted": "Arbeitsbereich erfolgreich gelöscht",
       "deleteError": "Arbeitsbereich konnte nicht gelöscht werden",
-      "conversationCategoriesUpdateError": "Unterhaltungskategorien konnten nicht aktualisiert werden"
+      "conversationCategoriesUpdateError": "Unterhaltungskategorien konnten nicht aktualisiert werden",
+      "conversationCategoryAdded": "Gesprächskategorie hinzugefügt",
+      "conversationCategoryUpdated": "Gesprächskategorie aktualisiert",
+      "conversationCategoryRemoved": "Gesprächskategorie entfernt"
     }
   }
 }

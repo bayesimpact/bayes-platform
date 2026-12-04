@@ -34,6 +34,7 @@ import { AgentSessionCategoryRepository } from "./session-categories/agent-sessi
 import { ProjectAgentSessionCategoriesController } from "./session-categories/project-agent-session-categories.controller"
 import { ProjectAgentSessionCategoriesService } from "./session-categories/project-agent-session-categories.service"
 import { ProjectAgentSessionCategory } from "./session-categories/project-agent-session-category.entity"
+import { ProjectAgentSessionCategoryRepository } from "./session-categories/project-agent-session-category.repository"
 import { AgentSettingsController } from "./settings/agent-settings.controller"
 import { AgentSettings } from "./settings/agent-settings.entity"
 import { AgentSettingsModule } from "./settings/agent-settings.module"
@@ -78,6 +79,7 @@ import { AgentSubAgentsService } from "./sub-agents/agent-sub-agents.service"
     AgentSessionCategoriesService,
     AgentSubAgentsService,
     ProjectAgentSessionCategoriesService,
+    ProjectAgentSessionCategoryRepository,
     BaseAgentSessionsService,
     AgentMembershipsService,
     AgentMembershipRepository,
@@ -97,6 +99,7 @@ import { AgentSubAgentsService } from "./sub-agents/agent-sub-agents.service"
     AgentsService,
     AgentDuplicationService,
     AgentRepository,
+    AgentSessionCategoryRepository,
     AgentSessionCategoriesService,
     forwardRef(() => AgentSettingsModule),
     AgentMembershipsService,

@@ -4,7 +4,7 @@ import {
 } from "@bayes-platform/api-contracts"
 import { Button } from "@bayes-platform/ui/shad/button"
 import { Checkbox } from "@bayes-platform/ui/shad/checkbox"
-import { Field, FieldDescription, FieldLabel } from "@bayes-platform/ui/shad/field"
+import { Field, FieldContent, FieldDescription, FieldLabel } from "@bayes-platform/ui/shad/field"
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@bayes-platform/ui/shad/form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -76,9 +76,16 @@ export function SessionCategoriesTab({ agentSettings, saveControl }: AgentTabFor
                             )
                           }}
                         />
-                        <FieldLabel htmlFor={checkboxId}>
-                          {projectAgentSessionCategory.name}
-                        </FieldLabel>
+                        <FieldContent>
+                          <FieldLabel htmlFor={checkboxId}>
+                            {projectAgentSessionCategory.name}
+                          </FieldLabel>
+                          {projectAgentSessionCategory.description && (
+                            <FieldDescription>
+                              {projectAgentSessionCategory.description}
+                            </FieldDescription>
+                          )}
+                        </FieldContent>
                       </Field>
                     )
                   })}

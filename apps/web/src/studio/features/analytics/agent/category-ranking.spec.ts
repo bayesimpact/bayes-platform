@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { AnalyticsCategoryDailyPoint } from "../project/analytics.models"
-import { buildCategoryRanking } from "./category-ranking"
+import { buildCategoryRanking, getRevisionByDate } from "./category-ranking"
 
 function buildPoint(overrides: Partial<AnalyticsCategoryDailyPoint>): AnalyticsCategoryDailyPoint {
   return {
@@ -61,5 +61,103 @@ describe("buildCategoryRanking", () => {
       { date: "2026-05-10", value: 5 },
       { date: "2026-05-11", value: 0 },
     ])
+  })
+
+  it("attaches the changes to their category, one per day", () => {
+    const ranking = buildCategoryRanking({
+      points: [
+        buildPoint({ categoryId: "support", categoryName: "Support" }),
+        buildPoint({ categoryId: "pricing", categoryName: "Pricing" }),
+        buildPoint({ categoryId: undefined, categoryName: "", isUncategorized: true }),
+      ],
+      allDates: DATES,
+      uncategorizedLabel: "Uncategorized",
+      categoryChanges: [
+        {
+          categoryId: "support",
+          date: "2026-05-11",
+          changedAt: 2,
+          revision: 4,
+          nameChanged: true,
+          descriptionChanged: false,
+        },
+        {
+          categoryId: "support",
+          date: "2026-05-11",
+          changedAt: 3,
+          revision: 5,
+          nameChanged: false,
+          descriptionChanged: true,
+        },
+        {
+          categoryId: "support",
+          date: "2026-05-10",
+          changedAt: 1,
+          revision: 3,
+          nameChanged: false,
+          descriptionChanged: true,
+        },
+        // A changed category without a conversation in the period has no row, but still counts.
+        {
+          categoryId: "billing",
+          date: "2026-05-10",
+          changedAt: 1,
+          revision: 2,
+          nameChanged: true,
+          descriptionChanged: false,
+        },
+      ],
+    })
+
+    const rowsByLabel = new Map(ranking.categories.map((row) => [row.label, row]))
+    expect(rowsByLabel.get("Support")?.changes).toEqual([
+      {
+        date: "2026-05-10",
+        revision: 3,
+        previousRevision: 2,
+        nameChanged: false,
+        descriptionChanged: true,
+      },
+      {
+        date: "2026-05-11",
+        revision: 5,
+        previousRevision: 3,
+        nameChanged: true,
+        descriptionChanged: true,
+      },
+    ])
+    expect(rowsByLabel.get("Pricing")?.changes).toEqual([])
+    expect(ranking.uncategorized?.changes).toEqual([])
+    expect(ranking.changedCategoryCount).toBe(2)
+  })
+
+  it("gives the version of each day of a category that changed", () => {
+    const ranking = buildCategoryRanking({
+      points: [
+        buildPoint({ categoryId: "support", categoryName: "Support" }),
+        buildPoint({ categoryId: "pricing", categoryName: "Pricing" }),
+      ],
+      allDates: ["2026-05-10", "2026-05-11", "2026-05-12"],
+      uncategorizedLabel: "Uncategorized",
+      categoryChanges: [
+        {
+          categoryId: "support",
+          date: "2026-05-11",
+          changedAt: 1,
+          revision: 3,
+          nameChanged: false,
+          descriptionChanged: true,
+        },
+      ],
+    })
+    const rowsByLabel = new Map(ranking.categories.map((row) => [row.label, row]))
+
+    expect([...getRevisionByDate(rowsByLabel.get("Support")!)]).toEqual([
+      ["2026-05-10", 2],
+      ["2026-05-11", 3],
+      ["2026-05-12", 3],
+    ])
+    // Without a change, the period does not tell the version.
+    expect(getRevisionByDate(rowsByLabel.get("Pricing")!).size).toBe(0)
   })
 })

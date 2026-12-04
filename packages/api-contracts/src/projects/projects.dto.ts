@@ -55,6 +55,15 @@ export type RetentionSweepRunsResponseDto = {
 export type ProjectAgentSessionCategoryDto = {
   id: string
   name: string
+  /** What the category covers, read by the automatic classification. */
+  description: string | null
+  /** 1 at creation, plus one at each change of the name or of the description. */
+  revision: number
+  /**
+   * True when a conversation carries the category. A change then applies to the next
+   * classifications only.
+   */
+  isUsedInConversation: boolean
 }
 
 /** Slim project row for GET projects/mine, with the user's effective permissions. */

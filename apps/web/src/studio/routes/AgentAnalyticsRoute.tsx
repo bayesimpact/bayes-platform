@@ -1,3 +1,4 @@
+import { PROJECT_AGENT_SESSION_CATEGORY_REVISION_READ_PERMISSION } from "@bayes-platform/api-contracts"
 import ChartCard, { type DailyMetricPoint } from "@bayes-platform/ui/components/ChartCard"
 import { DateRangeCalendarWithPresetsPopover } from "@bayes-platform/ui/components/DateRangeCalendarWithPresets"
 import { getLast7DaysRange } from "@bayes-platform/ui/lib/date-range-presets"
@@ -12,11 +13,17 @@ import {
   selectCurrentAgentId,
 } from "@/common/features/agents/agents.selectors"
 import { getAgentIcon } from "@/common/features/agents/components/AgentIcon"
+import { selectCurrentOrganizationId } from "@/common/features/organizations/organizations.selectors"
+import {
+  selectCurrentProjectData,
+  selectCurrentProjectId,
+} from "@/common/features/projects/projects.selectors"
 import { useGetAgentRoute } from "@/common/hooks/use-get-path"
 import { useCurrentId, useValue } from "@/common/hooks/use-value"
 import { useAppDispatch, useAppSelector } from "@/common/store/hooks"
 import {
   selectAgentAnalyticsAvgUserQuestionsPerSessionPerDay,
+  selectAgentAnalyticsCategoryChanges,
   selectAgentAnalyticsConversationsByCategoryPerDay,
   selectAgentAnalyticsConversationsPerDay,
   selectAgentAnalyticsEmptySessionsPerDay,
@@ -27,6 +34,7 @@ import { EmptySessionsNotice } from "@/studio/features/analytics/components/Empt
 import { dateRangeToAnalyticsQueryBounds } from "@/studio/features/analytics/project/analytics-date-range"
 import { AsyncRoute } from "../../common/routes/AsyncRoute"
 import { ErrorRoute } from "../../common/routes/ErrorRoute"
+import { StudioRoutes } from "./helpers"
 
 function sumDailyMetricValues(series: DailyMetricPoint[]): number {
   return series.reduce((sum, point) => sum + point.value, 0)
@@ -62,11 +70,20 @@ export function AgentAnalyticsRoute() {
   const conversationsByCategoryPerDay = useAppSelector(
     selectAgentAnalyticsConversationsByCategoryPerDay,
   )
+  const categoryChanges = useAppSelector(selectAgentAnalyticsCategoryChanges)
   const emptySessions = useAppSelector(selectAgentAnalyticsEmptySessionsPerDay)
 
   if (!agentId) return <ErrorRoute error="Missing valid agent ID" />
   return (
-    <AsyncRoute data={[conversations, avgQuestions, conversationsByCategoryPerDay, emptySessions]}>
+    <AsyncRoute
+      data={[
+        conversations,
+        avgQuestions,
+        conversationsByCategoryPerDay,
+        categoryChanges,
+        emptySessions,
+      ]}
+    >
       <WithData onAnalyticsRangeChange={setBounds} />
     </AsyncRoute>
   )
@@ -82,7 +99,11 @@ function WithData({
   const conversationsPoints = useValue(selectAgentAnalyticsConversationsPerDay)
   const avgQuestionsPoints = useValue(selectAgentAnalyticsAvgUserQuestionsPerSessionPerDay)
   const categoryPoints = useValue(selectAgentAnalyticsConversationsByCategoryPerDay)
+  const categoryChanges = useValue(selectAgentAnalyticsCategoryChanges)
   const emptySessionsPoints = useValue(selectAgentAnalyticsEmptySessionsPerDay)
+  const project = useValue(selectCurrentProjectData)
+  const organizationId = useCurrentId(selectCurrentOrganizationId)
+  const projectId = useCurrentId(selectCurrentProjectId)
   const { t } = useTranslation("agentAnalytics")
   const navigate = useNavigate()
   const agentRoute = useGetAgentRoute()
@@ -101,6 +122,12 @@ function WithData({
 
   const Icon = getAgentIcon(agent.type)
   const hasConfiguredCategoryTaxonomy = agentSettings.hasCategories ?? false
+  // The versions of a category live in the project settings, for those allowed to read them.
+  const versionsHref = project.permissions.includes(
+    PROJECT_AGENT_SESSION_CATEGORY_REVISION_READ_PERMISSION,
+  )
+    ? `${StudioRoutes.projectAdmin.build({ organizationId, projectId })}?tab=categories`
+    : undefined
 
   return (
     <>
@@ -151,12 +178,10 @@ function WithData({
         {hasConfiguredCategoryTaxonomy ? (
           <CategoryRankingCard
             points={categoryPoints}
+            categoryChanges={categoryChanges}
+            versionsHref={versionsHref}
             conversationTotal={sumDailyMetricValues(conversationsPoints)}
             allDates={conversationsPoints.map((point) => point.date)}
-            title={t("categoriesChart.title")}
-            description={t("categoriesChart.description")}
-            noDataState={t("categoriesChart.noDataState")}
-            uncategorizedLabel={t("categoriesChart.uncategorizedLabel")}
           />
         ) : null}
       </div>

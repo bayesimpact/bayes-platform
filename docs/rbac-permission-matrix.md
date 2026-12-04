@@ -147,7 +147,9 @@ The `project.review_campaign.*` permissions are not inherited either: an organiz
 | `agent.extraction.session.playground.create` — upload a document and run a playground extraction with an agent | ✅ | ✅ | — | — |
 | `agent.extraction.session.playground.delete` — delete one of your playground extraction runs | ✅ | ✅ | — | — |
 | `project.agent_session_category.create` — create a conversation category in the project, optionally assigned to every conversational agent | ✅ | ✅ | — | — |
+| `project.agent_session_category.update` — change the name and the description of a conversation category of the project | ✅ | ✅ | — | — |
 | `project.agent_session_category.delete` — delete a conversation category from the project | ✅ | ✅ | — | — |
+| `project.agent_session_category.revision.read` — read the past names and descriptions of a conversation category of the project, with who changed them | ✅ | ✅ | — | — |
 | `project.agent_message_feedback.read` — see the feedback people left on an agent's messages | ✅ | ✅ | — | — |
 | `project.agent_message_feedback.create` — leave feedback on an agent's message | ✅ | ✅ | ✅ | — |
 | `project.mcp_server.read` — see the project's MCP servers | ✅ | ✅ | ✅ | — |

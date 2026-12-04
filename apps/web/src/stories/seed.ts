@@ -41,6 +41,7 @@ import type { AgentMembership } from "@/studio/features/agent-memberships/agent-
 import type { AgentMessageFeedback } from "@/studio/features/agent-message-feedback/agent-message-feedback.models"
 import type { AgentSubAgent } from "@/studio/features/agent-sub-agents/agent-sub-agents.models"
 import type {
+  AnalyticsCategoryChange,
   AnalyticsCategoryDailyPoint,
   AnalyticsDailyPoint,
 } from "@/studio/features/analytics/project/analytics.models"
@@ -383,6 +384,7 @@ export const seed = {
       conversationsPerDay: AnalyticsDailyPoint[]
       avgUserQuestionsPerSessionPerDay: AnalyticsDailyPoint[]
       conversationsByCategoryPerDay: AnalyticsCategoryDailyPoint[]
+      categoryChanges?: AnalyticsCategoryChange[]
       emptySessionsPerDay: AnalyticsDailyPoint[]
     }): StoryPreloadedState {
       return {
@@ -390,6 +392,7 @@ export const seed = {
           conversationsPerDay: ads.fulfilled(value.conversationsPerDay),
           avgUserQuestionsPerSessionPerDay: ads.fulfilled(value.avgUserQuestionsPerSessionPerDay),
           conversationsByCategoryPerDay: ads.fulfilled(value.conversationsByCategoryPerDay),
+          categoryChanges: ads.fulfilled(value.categoryChanges ?? []),
           emptySessionsPerDay: ads.fulfilled(value.emptySessionsPerDay),
         },
       }

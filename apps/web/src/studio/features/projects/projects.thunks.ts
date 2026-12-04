@@ -1,9 +1,11 @@
 import { createAsyncThunk } from "@reduxjs/toolkit"
 import type { RootState, ThunkExtraArg } from "@/common/store"
+import { isApiConflict } from "@/common/utils/api-error"
 import { getCurrentId } from "../../../common/features/helpers"
 import type {
   Project,
   ProjectAgentSessionCategory,
+  ProjectAgentSessionCategoryRevision,
 } from "../../../common/features/projects/projects.models"
 
 type ThunkConfig = { state: RootState; extra: ThunkExtraArg }
@@ -46,18 +48,65 @@ export const deleteProject = createAsyncThunk<void, { onSuccess?: () => void }, 
 
 export const addProjectAgentSessionCategory = createAsyncThunk<
   ProjectAgentSessionCategory,
-  { name: string; assignToAllConversationalAgents: boolean },
+  { name: string; description: string | null; assignToAllConversationalAgents: boolean },
   ThunkConfig
 >(
   "projects/addProjectAgentSessionCategory",
-  async ({ name, assignToAllConversationalAgents }, { extra: { services }, getState }) => {
+  async (
+    { name, description, assignToAllConversationalAgents },
+    { extra: { services }, getState },
+  ) => {
     const state = getState()
     const organizationId = getCurrentId({ state, name: "organizationId" })
     const projectId = getCurrentId({ state, name: "projectId" })
     return await services.projects.addProjectAgentSessionCategory(
       { organizationId, projectId },
-      { name, assignToAllConversationalAgents },
+      { name, description, assignToAllConversationalAgents },
     )
+  },
+)
+
+/** The API refused a new name: another category of the project, or of an agent, has it. */
+export const CATEGORY_NAME_TAKEN = "category-name-taken"
+
+export const updateProjectAgentSessionCategory = createAsyncThunk<
+  ProjectAgentSessionCategory,
+  { categoryId: string; name: string; description: string | null },
+  ThunkConfig & { rejectValue: typeof CATEGORY_NAME_TAKEN }
+>(
+  "projects/updateProjectAgentSessionCategory",
+  async ({ categoryId, name, description }, { extra: { services }, getState, rejectWithValue }) => {
+    const state = getState()
+    const organizationId = getCurrentId({ state, name: "organizationId" })
+    const projectId = getCurrentId({ state, name: "projectId" })
+    try {
+      return await services.projects.updateProjectAgentSessionCategory(
+        { organizationId, projectId, categoryId },
+        { name, description },
+      )
+    } catch (error) {
+      if (isApiConflict(error)) return rejectWithValue(CATEGORY_NAME_TAKEN)
+      throw error
+    }
+  },
+)
+
+/** The revisions of a category, the newest first. The history panel keeps them while it is open. */
+export const listProjectAgentSessionCategoryRevisions = createAsyncThunk<
+  ProjectAgentSessionCategoryRevision[],
+  { categoryId: string },
+  ThunkConfig
+>(
+  "projects/listProjectAgentSessionCategoryRevisions",
+  async ({ categoryId }, { extra: { services }, getState }) => {
+    const state = getState()
+    const organizationId = getCurrentId({ state, name: "organizationId" })
+    const projectId = getCurrentId({ state, name: "projectId" })
+    return await services.projects.getProjectAgentSessionCategoryRevisions({
+      organizationId,
+      projectId,
+      categoryId,
+    })
   },
 )
 

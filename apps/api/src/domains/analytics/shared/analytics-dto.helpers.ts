@@ -1,4 +1,9 @@
-import type { AnalyticsCategoryDailyPoint, AnalyticsDailyPoint } from "./analytics-metrics.types"
+import type { AnalyticsCategoryChangeDto } from "@bayes-platform/api-contracts"
+import type {
+  AnalyticsCategoryChange,
+  AnalyticsCategoryDailyPoint,
+  AnalyticsDailyPoint,
+} from "./analytics-metrics.types"
 
 export function toAnalyticsDailyPointDto(
   points: AnalyticsDailyPoint[],
@@ -26,5 +31,18 @@ export function toAnalyticsCategoryDailyPointDto(points: AnalyticsCategoryDailyP
     categoryName: point.categoryName,
     value: point.value,
     isUncategorized: point.isUncategorized,
+  }))
+}
+
+export function toAnalyticsCategoryChangeDto(
+  changes: AnalyticsCategoryChange[],
+): AnalyticsCategoryChangeDto[] {
+  return changes.map((change) => ({
+    categoryId: change.categoryId,
+    date: change.date,
+    changedAt: change.changedAt.getTime(),
+    revision: change.revision,
+    nameChanged: change.nameChanged,
+    descriptionChanged: change.descriptionChanged,
   }))
 }

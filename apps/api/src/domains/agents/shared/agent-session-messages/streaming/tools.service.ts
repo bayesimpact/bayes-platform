@@ -19,6 +19,8 @@ import { ConversationAgentSessionsService } from "@/domains/agents/conversation-
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentMemoriesService } from "@/domains/agents/memories/agent-memories.service"
 import type { AgentMemoryOwner } from "@/domains/agents/memories/agent-memory.repository"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AgentSessionCategoryRepository } from "@/domains/agents/session-categories/agent-session-category.repository"
 import type { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
 import { AgentSettingsService } from "@/domains/agents/settings/agent-settings.service"
 import { AgentMessage } from "@/domains/agents/shared/agent-session-messages/agent-message.entity"
@@ -61,7 +63,7 @@ import type { SessionStateTarget } from "./tools/session-state-target"
 import { suggestFollowUpQuestionsTool } from "./tools/suggest-follow-up-questions.tool"
 import { surfaceResourcesTool } from "./tools/surface-resources.tool"
 import { createSurfacedResourcesRegistry } from "./tools/surfaced-resources-registry"
-import type { TurnClassificationContext } from "./tools/turn-classification"
+import type { ClassificationCategory, TurnClassificationContext } from "./tools/turn-classification"
 
 /**
  * Tools whose output the model never needs: they only log/notify (resource
@@ -128,6 +130,7 @@ export class ToolsService {
     @InjectRepository(AgentMessage)
     private readonly agentMessageRepository: Repository<AgentMessage>,
     private readonly agentMemoriesService: AgentMemoriesService,
+    private readonly agentSessionCategoryRepository: AgentSessionCategoryRepository,
   ) {}
 
   buildTools: (params: BuildToolsParams) => Promise<BuiltTools> = async (params) => {
@@ -593,6 +596,11 @@ export class ToolsService {
     const hasFollowUpQuestions = agentSettings.followUpSuggestionsEnabled && includeSubAgentTools
     const followUpTurnState = { suggestedByTool: false }
 
+    // Read here and not from the loaded agent: its categories come without their project category.
+    const availableCategories: ClassificationCategory[] = includeSessionMetadataTools
+      ? await this.agentSessionCategoryRepository.findAllWithDescription(agent.id)
+      : []
+
     const turnClassification: TurnClassificationContext | undefined =
       hasSourcesReporting ||
       includeSessionMetadataTools ||
@@ -605,11 +613,7 @@ export class ToolsService {
               ? {
                   connectScope,
                   sessionId: session.id,
-                  availableCategoryNames: (agent.sessionCategories ?? [])
-                    .map((agentSessionCategory) => agentSessionCategory.name)
-                    .sort((leftCategoryName, rightCategoryName) =>
-                      leftCategoryName.localeCompare(rightCategoryName),
-                    ),
+                  availableCategories,
                   metadataRecalculator:
                     sessionState?.metadataRecalculator ?? this.conversationAgentSessionsService,
                 }

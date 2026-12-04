@@ -15,7 +15,7 @@
     },
     "agentSessionCategories": {
       "title": "Kategorie rozmów",
-      "description": "Zarządzaj kategoriami służącymi do automatycznej klasyfikacji rozmów w tej przestrzeni roboczej.",
+      "description": "Zarządzaj kategoriami używanymi do automatycznej klasyfikacji rozmów w tym obszarze roboczym. Opis mówi klasyfikacji, co obejmuje kategoria. Zmiana nazwy lub opisu tworzy nową wersję kategorii.",
       "addCategory": "Dodaj kategorię",
       "addDialogTitle": "Dodaj kategorię rozmów",
       "categoryNamePlaceholder": "Nazwa kategorii",
@@ -23,7 +23,31 @@
       "removeCategory": "Usuń: {{name}}",
       "assignToAllConversationalAgents": "Włącz także dla wszystkich istniejących agentów konwersacyjnych",
       "removeDialogTitle": "Usunąć kategorię rozmów?",
-      "removeDialogDescription": "Kategoria „{{name}}” zostanie usunięta z listy kategorii przestrzeni roboczej."
+      "removeDialogDescription": "Kategoria „{{name}}” zostanie usunięta z listy kategorii przestrzeni roboczej.",
+      "nameLabel": "Nazwa",
+      "descriptionLabel": "Opis",
+      "descriptionPlaceholder": "Co obejmuje ta kategoria, a czego nie obejmuje",
+      "descriptionHelp": "Opcjonalnie. Automatyczna klasyfikacja czyta go, aby wybrać między kategoriami o podobnych nazwach.",
+      "charactersUsed": "{{count}}/{{max}} znaków",
+      "noDescription": "Brak opisu",
+      "editCategory": "Edytuj {{name}}",
+      "editDialogTitle": "Edytuj „{{name}}”",
+      "nameRequired": "Wpisz nazwę.",
+      "nameTaken": "Inna kategoria ma tę nazwę albo miała ją przed usunięciem.",
+      "changeAppliesToNext": "Rozmowy mają już tę kategorię. Zachowują ją. Zmiana dotyczy kolejnych wiadomości, jako nowa wersja kategorii.",
+      "revisionBadge": "v{{revision}}",
+      "renameHelp": "Po zmianie nazwy sklasyfikowane już rozmowy pozostają w tej kategorii. Dla nowego tematu utwórz nową kategorię.",
+      "showHistory": "Wersje kategorii {{name}}",
+      "history": {
+        "title": "Wersje kategorii „{{name}}”",
+        "description": "Każda zmiana nazwy lub opisu utworzyła wersję. Wybierz jedną, aby zobaczyć, co zmieniła.",
+        "revisionLabel": "Wersja {{revision}}",
+        "current": "Aktualna",
+        "byline": "{{since}}, autor: {{name}}",
+        "comparing": "Zmiany od wersji {{before}} do wersji {{after}}.",
+        "firstRevision": "Pierwsza wersja kategorii.",
+        "loadError": "Nie udało się wczytać wersji kategorii"
+      }
     },
     "retention": {
       "title": "Polityka przechowywania",

@@ -16,6 +16,7 @@ import {
 } from "@/domains/analytics/shared/analytics-conversation-metrics.helpers"
 
 import type {
+  AnalyticsCategoryChange,
   AnalyticsCategoryDailyPoint,
   AnalyticsDailyPoint,
 } from "@/domains/analytics/shared/analytics-metrics.types"
@@ -25,6 +26,8 @@ import {
   getAvgUserQuestionsPerSession,
 } from "@/domains/analytics/shared/session-daily-totals.helper"
 import { PublicAgentSession } from "@/domains/public-chat/public-agent-sessions/public-agent-session.entity"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AgentCategoryChangeRepository } from "./agent-category-change.repository"
 
 @Injectable()
 export class AgentsAnalyticsService {
@@ -42,6 +45,7 @@ export class AgentsAnalyticsService {
     conversationAgentSessionRepository: Repository<ConversationAgentSession>,
     @InjectRepository(PublicAgentSession)
     publicAgentSessionRepository: Repository<PublicAgentSession>,
+    private readonly agentCategoryChangeRepository: AgentCategoryChangeRepository,
   ) {
     this.conversationAgentSessionConnectRepository = new ConnectRepository(
       conversationAgentSessionRepository,
@@ -313,6 +317,28 @@ export class AgentsAnalyticsService {
         firstPoint.date.localeCompare(secondPoint.date) ||
         firstPoint.categoryName.localeCompare(secondPoint.categoryName),
     )
+  }
+
+  /**
+   * The changes of name or description made during the period to the categories of the agent,
+   * the oldest first.
+   */
+  async getCategoryChanges({
+    connectScope,
+    agentId,
+    startAt,
+    endAt,
+  }: {
+    connectScope: RequiredConnectScope
+    agentId: string
+    startAt: TimeType
+    endAt: TimeType
+  }): Promise<AnalyticsCategoryChange[]> {
+    return this.agentCategoryChangeRepository.findChangesOfAgent(connectScope, {
+      agentId,
+      startAt: new Date(startAt),
+      endAt: new Date(endAt),
+    })
   }
 
   private getAllSessionsDailyTotals(params: {

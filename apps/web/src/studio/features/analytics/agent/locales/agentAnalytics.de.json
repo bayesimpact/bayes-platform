@@ -26,6 +26,20 @@
         "conversations": "Unterhaltungen",
         "share": "Anteil",
         "trend": "Trend"
+      },
+      "changes": {
+        "summary_one": "{{count}} Kategorie wurde im Zeitraum geändert. Eine Änderung verschiebt Konversationen zwischen Kategorien: Die Zahlen davor und danach sind nicht ganz vergleichbar.",
+        "summary_other": "{{count}} Kategorien wurden im Zeitraum geändert. Eine Änderung verschiebt Konversationen zwischen Kategorien: Die Zahlen davor und danach sind nicht ganz vergleichbar.",
+        "versionsLink": "Versionen ansehen",
+        "rowHint": "Neue Version am {{dates}}",
+        "legend": "Neue Version der Kategorie",
+        "kind": {
+          "name": "umbenannt",
+          "description": "Beschreibung geändert",
+          "both": "Name und Beschreibung geändert"
+        },
+        "version": "Version {{revision}}",
+        "versionShort": "v{{revision}}"
       }
     }
   }

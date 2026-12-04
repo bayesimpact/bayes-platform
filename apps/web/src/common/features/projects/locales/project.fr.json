@@ -41,7 +41,10 @@
       "updateError": "La mise à jour de l'espace de travail a échoué",
       "deleted": "Espace de travail supprimé avec succès",
       "deleteError": "La suppression de l'espace de travail a échoué",
-      "conversationCategoriesUpdateError": "La mise à jour des catégories de conversation a échoué"
+      "conversationCategoriesUpdateError": "La mise à jour des catégories de conversation a échoué",
+      "conversationCategoryAdded": "Catégorie de conversation ajoutée",
+      "conversationCategoryUpdated": "Catégorie de conversation mise à jour",
+      "conversationCategoryRemoved": "Catégorie de conversation supprimée"
     }
   }
 }

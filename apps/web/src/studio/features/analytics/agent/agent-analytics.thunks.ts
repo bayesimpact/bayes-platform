@@ -2,7 +2,11 @@ import { createAsyncThunk } from "@reduxjs/toolkit"
 import { getCurrentId } from "@/common/features/helpers"
 import { hasFeatureOrThrow } from "@/common/hooks/use-feature-flags"
 import type { RootState, ThunkExtraArg } from "@/common/store"
-import type { AnalyticsCategoryDailyPoint, AnalyticsDailyPoint } from "../project/analytics.models"
+import type {
+  AnalyticsCategoryChange,
+  AnalyticsCategoryDailyPoint,
+  AnalyticsDailyPoint,
+} from "../project/analytics.models"
 
 type ThunkConfig = { state: RootState; extra: ThunkExtraArg }
 
@@ -11,6 +15,7 @@ export const loadAgentAnalytics = createAsyncThunk<
     conversationsPerDay: AnalyticsDailyPoint[]
     avgUserQuestionsPerSessionPerDay: AnalyticsDailyPoint[]
     conversationsByCategoryPerDay: AnalyticsCategoryDailyPoint[]
+    categoryChanges: AnalyticsCategoryChange[]
     emptySessionsPerDay: AnalyticsDailyPoint[]
   },
   { startAt: number; endAt: number },
@@ -25,6 +30,7 @@ export const loadAgentAnalytics = createAsyncThunk<
     conversationsPerDay,
     avgUserQuestionsPerSessionPerDay,
     conversationsByCategoryPerDay,
+    categoryChanges,
     emptySessionsPerDay,
   ] = await Promise.all([
     services.agentAnalytics.getConversationsPerDay({
@@ -48,6 +54,13 @@ export const loadAgentAnalytics = createAsyncThunk<
       startAt,
       endAt,
     }),
+    services.agentAnalytics.getCategoryChanges({
+      organizationId,
+      projectId,
+      agentId,
+      startAt,
+      endAt,
+    }),
     services.agentAnalytics.getEmptySessionsPerDay({
       organizationId,
       projectId,
@@ -60,6 +73,7 @@ export const loadAgentAnalytics = createAsyncThunk<
     conversationsPerDay,
     avgUserQuestionsPerSessionPerDay,
     conversationsByCategoryPerDay,
+    categoryChanges,
     emptySessionsPerDay,
   }
 })

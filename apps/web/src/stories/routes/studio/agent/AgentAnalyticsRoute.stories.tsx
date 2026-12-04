@@ -16,6 +16,7 @@ import {
 import { mergeSeeds, seed } from "@/stories/seed"
 import type { IAgentAnalyticsSpi } from "@/studio/features/analytics/agent/agent-analytics.spi"
 import {
+  analyticsCategoryChangeFactory,
   type analyticsCategoryDailyPointFactory,
   analyticsDailyPointFactory,
 } from "@/studio/features/analytics/project/analytics.factory"
@@ -25,6 +26,7 @@ import { studioRoutes } from "@/studio/routes/StudioRoutes"
 type StoryArgs = StudioStoryArgs & {
   withAnalytics?: boolean
   withCategories?: boolean
+  withCategoryChanges?: boolean
   withMostlyEmptySessions?: boolean
 }
 
@@ -43,7 +45,24 @@ function buildEmptySessionsPerDay(
   )
 }
 
-function buildAnalytics(agent: Agent, withMostlyEmptySessions: boolean) {
+/** A description changed and a category renamed, on two days of the period. */
+function buildCategoryChanges() {
+  return [
+    analyticsCategoryChangeFactory.build({ categoryId: "support", date: DATES[2] }),
+    analyticsCategoryChangeFactory.build({
+      categoryId: "pricing",
+      date: DATES[4],
+      nameChanged: true,
+      descriptionChanged: false,
+    }),
+  ]
+}
+
+function buildAnalytics(
+  agent: Agent,
+  withMostlyEmptySessions: boolean,
+  withCategoryChanges: boolean,
+) {
   const conversationsByCategoryPerDay = buildStoryCategoryPoints({ agents: [agent], dates: DATES })
   const conversationsPerDay = buildStoryConversationsPerDay(conversationsByCategoryPerDay, DATES)
   const avgUserQuestionsPerSessionPerDay = DATES.map((date) =>
@@ -54,6 +73,7 @@ function buildAnalytics(agent: Agent, withMostlyEmptySessions: boolean) {
     conversationsPerDay,
     avgUserQuestionsPerSessionPerDay,
     conversationsByCategoryPerDay,
+    categoryChanges: withCategoryChanges ? buildCategoryChanges() : [],
     emptySessionsPerDay,
   }
 }
@@ -63,6 +83,7 @@ function buildMockAgentAnalyticsService(
     conversationsPerDay: ReturnType<typeof analyticsDailyPointFactory.build>[]
     avgUserQuestionsPerSessionPerDay: ReturnType<typeof analyticsDailyPointFactory.build>[]
     conversationsByCategoryPerDay: ReturnType<typeof analyticsCategoryDailyPointFactory.build>[]
+    categoryChanges: ReturnType<typeof analyticsCategoryChangeFactory.build>[]
     emptySessionsPerDay: ReturnType<typeof analyticsDailyPointFactory.build>[]
   }> = {},
 ): IAgentAnalyticsSpi {
@@ -75,6 +96,9 @@ function buildMockAgentAnalyticsService(
     },
     async getConversationsByCategoryPerDay() {
       return overrides.conversationsByCategoryPerDay ?? []
+    },
+    async getCategoryChanges() {
+      return overrides.categoryChanges ?? []
     },
     async getEmptySessionsPerDay() {
       return overrides.emptySessionsPerDay ?? []
@@ -90,6 +114,7 @@ const meta = {
     withAgents: { control: undefined },
     withAnalytics: { control: "boolean" },
     withCategories: { control: "boolean" },
+    withCategoryChanges: { control: "boolean" },
     withMostlyEmptySessions: { control: "boolean" },
   },
   args: {
@@ -98,6 +123,7 @@ const meta = {
     featureFlags: [...studioStoryArgs.featureFlags, "project-analytics"],
     withAnalytics: false,
     withCategories: false,
+    withCategoryChanges: false,
     withMostlyEmptySessions: false,
   },
   render: render({
@@ -112,7 +138,13 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
   decorators: [
     buildDecorator<StoryArgs>(
-      ({ withAnalytics, withCategories, withMostlyEmptySessions, ...args }) => {
+      ({
+        withAnalytics,
+        withCategories,
+        withCategoryChanges,
+        withMostlyEmptySessions,
+        ...args
+      }) => {
         const { baseSeeds, project, agents } = buildStudioData(args)
         const [firstAgent, ...restAgents] = agents
         const currentAgent = agentFactory
@@ -124,11 +156,16 @@ export const Default: Story = {
         })
 
         const analytics = withAnalytics
-          ? buildAnalytics(currentAgent, withMostlyEmptySessions ?? false)
+          ? buildAnalytics(
+              currentAgent,
+              withMostlyEmptySessions ?? false,
+              withCategoryChanges ?? false,
+            )
           : {
               conversationsPerDay: [],
               avgUserQuestionsPerSessionPerDay: [],
               conversationsByCategoryPerDay: [],
+              categoryChanges: [],
               emptySessionsPerDay: [],
             }
 
@@ -165,7 +202,13 @@ export const WithData: Story = {
 
   decorators: [
     buildDecorator<StoryArgs>(
-      ({ withAnalytics, withCategories, withMostlyEmptySessions, ...args }) => {
+      ({
+        withAnalytics,
+        withCategories,
+        withCategoryChanges,
+        withMostlyEmptySessions,
+        ...args
+      }) => {
         const { baseSeeds, project, agents } = buildStudioData(args)
         const [firstAgent, ...restAgents] = agents
         const currentAgent = agentFactory
@@ -182,11 +225,16 @@ export const WithData: Story = {
         })
 
         const analytics = withAnalytics
-          ? buildAnalytics(currentAgent, withMostlyEmptySessions ?? false)
+          ? buildAnalytics(
+              currentAgent,
+              withMostlyEmptySessions ?? false,
+              withCategoryChanges ?? false,
+            )
           : {
               conversationsPerDay: [],
               avgUserQuestionsPerSessionPerDay: [],
               conversationsByCategoryPerDay: [],
+              categoryChanges: [],
               emptySessionsPerDay: [],
             }
 
@@ -219,4 +267,10 @@ export const WithData: Story = {
 export const WithMostlyEmptySessions: Story = {
   ...WithData,
   args: { ...WithData.args, withMostlyEmptySessions: true },
+}
+
+/** Two categories changed during the period. A project owner gets the link to their versions. */
+export const WithCategoryChanges: Story = {
+  ...WithData,
+  args: { ...WithData.args, withCategoryChanges: true },
 }

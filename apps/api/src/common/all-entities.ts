@@ -13,6 +13,7 @@ import { ExtractionAgentSession } from "@/domains/agents/extraction-agent-sessio
 import { AgentMemory } from "@/domains/agents/memories/agent-memory.entity"
 import { AgentSessionCategory } from "@/domains/agents/session-categories/agent-session-category.entity"
 import { ProjectAgentSessionCategory } from "@/domains/agents/session-categories/project-agent-session-category.entity"
+import { ProjectAgentSessionCategoryRevision } from "@/domains/agents/session-categories/project-agent-session-category-revision.entity"
 import { AgentMessage } from "@/domains/agents/shared/agent-session-messages/agent-message.entity"
 import { AgentMessageAttachmentDocument } from "@/domains/agents/shared/agent-session-messages/agent-message-attachment-document.entity"
 import { AgentMessageFeedback } from "@/domains/agents/shared/agent-session-messages/feedback/agent-message-feedback.entity"
@@ -70,6 +71,7 @@ export const ALL_ENTITIES = [
   AgentSettings,
   AgentSessionCategory,
   ProjectAgentSessionCategory,
+  ProjectAgentSessionCategoryRevision,
   AgentMcpServer,
   AgentMemory,
   AgentMessage,

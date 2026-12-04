@@ -11,6 +11,7 @@ import {
 } from "typeorm"
 import { AgentSessionCategory } from "@/domains/agents/session-categories/agent-session-category.entity"
 import { ProjectAgentSessionCategory } from "@/domains/agents/session-categories/project-agent-session-category.entity"
+import { ProjectAgentSessionCategoryRevision } from "@/domains/agents/session-categories/project-agent-session-category-revision.entity"
 import { ConversationAgentSession } from "./conversation-agent-session.entity"
 
 @Entity("conversation_agent_session_category")
@@ -27,6 +28,18 @@ export class ConversationAgentSessionCategory {
 
   @Column({ type: "uuid", name: "project_agent_session_category_id", nullable: true })
   projectAgentSessionCategoryId!: string | null
+
+  /**
+   * The revision of the project category the conversation was classified with: the name and the
+   * description the classification read. Null when the category of the agent has no project
+   * category.
+   */
+  @Column({ type: "uuid", name: "project_agent_session_category_revision_id", nullable: true })
+  projectAgentSessionCategoryRevisionId!: string | null
+
+  @ManyToOne(() => ProjectAgentSessionCategoryRevision, { onDelete: "SET NULL", nullable: true })
+  @JoinColumn({ name: "project_agent_session_category_revision_id" })
+  projectAgentSessionCategoryRevision?: ProjectAgentSessionCategoryRevision | null
 
   @CreateDateColumn({ name: "created_at" })
   createdAt!: Date

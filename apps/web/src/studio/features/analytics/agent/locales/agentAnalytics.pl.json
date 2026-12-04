@@ -26,6 +26,22 @@
         "conversations": "Rozmowy",
         "share": "Udział",
         "trend": "Trend"
+      },
+      "changes": {
+        "summary_one": "{{count}} kategoria zmieniona w tym okresie. Zmiana przenosi rozmowy między kategoriami: liczby sprzed zmiany i po niej nie są w pełni porównywalne.",
+        "summary_few": "{{count}} kategorie zmienione w tym okresie. Zmiana przenosi rozmowy między kategoriami: liczby sprzed zmiany i po niej nie są w pełni porównywalne.",
+        "summary_many": "{{count}} kategorii zmienionych w tym okresie. Zmiana przenosi rozmowy między kategoriami: liczby sprzed zmiany i po niej nie są w pełni porównywalne.",
+        "summary_other": "{{count}} kategorii zmienionych w tym okresie. Zmiana przenosi rozmowy między kategoriami: liczby sprzed zmiany i po niej nie są w pełni porównywalne.",
+        "versionsLink": "Zobacz wersje",
+        "rowHint": "Nowa wersja: {{dates}}",
+        "legend": "Nowa wersja kategorii",
+        "kind": {
+          "name": "zmieniono nazwę",
+          "description": "zmieniono opis",
+          "both": "zmieniono nazwę i opis"
+        },
+        "version": "Wersja {{revision}}",
+        "versionShort": "v{{revision}}"
       }
     }
   }

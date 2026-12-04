@@ -32,6 +32,26 @@ export type RetentionSweepRuns = {
 export type ProjectAgentSessionCategory = {
   id: string
   name: string
+  /** What the category covers, read by the automatic classification. */
+  description: string | null
+  /** 1 at creation, plus one at each change of the name or of the description. */
+  revision: number
+  /**
+   * True when a conversation carries the category. A change then applies to the next
+   * classifications only.
+   */
+  isUsedInConversation: boolean
+}
+
+/** The name and the description a category had from `createdAt` until its next revision. */
+export type ProjectAgentSessionCategoryRevision = {
+  id: string
+  revision: number
+  name: string
+  description: string | null
+  createdAt: TimeType
+  /** Who made the revision. Null when the author is unknown or has left. */
+  createdByName: string | null
 }
 
 /** Slim project the current user can access, with their effective permissions. */

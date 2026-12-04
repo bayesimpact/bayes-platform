@@ -1,7 +1,8 @@
+import { PROJECT_AGENT_SESSION_CATEGORY_REVISION_READ_PERMISSION } from "@bayes-platform/api-contracts"
 import { FieldGroup, FieldSet } from "@bayes-platform/ui/shad/field"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@bayes-platform/ui/shad/tabs"
 import { useTranslation } from "react-i18next"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import { GridHeader } from "@/common/components/grid/Grid"
 import {
   selectCurrentProjectData,
@@ -16,12 +17,18 @@ import { ProjectGeneralForm } from "./ProjectGeneralForm"
 import { ProjectRetentionPolicyForm } from "./ProjectRetentionPolicyForm"
 import { RetentionSweepRunLog } from "./RetentionSweepRunLog"
 
+const PROJECT_ADMIN_TABS = ["general", "retention", "categories"] as const
+
 export function ProjectAdminPage() {
   const { t } = useTranslation()
   const project = useValue(selectCurrentProjectData)
   const retentionSweepRuns = useAppSelector(selectRetentionSweepRunsData)
   const navigate = useNavigate()
   const projectRoute = useGetProjectRoute()
+  // Optional deep link: ?tab=categories opens the page on that tab.
+  const [searchParams] = useSearchParams()
+  const tabParam = searchParams.get("tab")
+  const defaultTab = PROJECT_ADMIN_TABS.find((tab) => tab === tabParam) ?? "general"
 
   return (
     <>
@@ -33,7 +40,7 @@ export function ProjectAdminPage() {
       <div className="p-4 bg-white">
         <FieldGroup>
           <FieldSet>
-            <Tabs defaultValue="general">
+            <Tabs defaultValue={defaultTab}>
               <TabsList>
                 <TabsTrigger value="general">{t("projectAdmin:tabs.general")}</TabsTrigger>
                 <TabsTrigger value="retention">{t("projectAdmin:tabs.retention")}</TabsTrigger>
@@ -57,7 +64,12 @@ export function ProjectAdminPage() {
                 </TabsContent>
 
                 <TabsContent value="categories" forceMount className="data-[state=inactive]:hidden">
-                  <ProjectAgentSessionCategoriesForm categories={project.agentSessionCategories} />
+                  <ProjectAgentSessionCategoriesForm
+                    categories={project.agentSessionCategories}
+                    canReadRevisions={project.permissions.includes(
+                      PROJECT_AGENT_SESSION_CATEGORY_REVISION_READ_PERMISSION,
+                    )}
+                  />
                 </TabsContent>
               </div>
             </Tabs>

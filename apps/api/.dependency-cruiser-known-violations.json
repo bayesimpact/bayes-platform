@@ -1,25 +1,6 @@
 [
   {
     "type": "cycle",
-    "from": "../../packages/api-contracts/src/agents/agents.dto.ts",
-    "to": "../../packages/api-contracts/src/agents/settings/agent-settings.dto.ts",
-    "rule": {
-      "severity": "error",
-      "name": "no-circular"
-    },
-    "cycle": [
-      {
-        "name": "../../packages/api-contracts/src/agents/settings/agent-settings.dto.ts",
-        "dependencyTypes": ["local", "import"]
-      },
-      {
-        "name": "../../packages/api-contracts/src/agents/agents.dto.ts",
-        "dependencyTypes": ["local", "type-only", "import"]
-      }
-    ]
-  },
-  {
-    "type": "cycle",
     "from": "src/domains/agents/agent.entity.ts",
     "to": "src/domains/agents/conversation-agent-sessions/conversation-agent-session.entity.ts",
     "rule": {
@@ -97,32 +78,6 @@
           "type-only",
           "import"
         ]
-      }
-    ]
-  },
-  {
-    "type": "cycle",
-    "from": "src/domains/documents/sources/document-source.entity.ts",
-    "to": "src/domains/documents/tags/document-tag.entity.ts",
-    "rule": {
-      "severity": "error",
-      "name": "no-circular"
-    },
-    "cycle": [
-      {
-        "name": "src/domains/documents/tags/document-tag.entity.ts",
-        "dependencyTypes": [
-          "aliased",
-          "aliased-tsconfig",
-          "aliased-tsconfig-paths",
-          "local",
-          "type-only",
-          "import"
-        ]
-      },
-      {
-        "name": "src/domains/documents/sources/document-source.entity.ts",
-        "dependencyTypes": ["local", "type-only", "import"]
       }
     ]
   },
@@ -591,6 +546,41 @@
   {
     "type": "cycle",
     "from": "src/domains/agents/conversation-agent-sessions/conversation-agent-session-category.entity.ts",
+    "to": "src/domains/agents/session-categories/project-agent-session-category-revision.entity.ts",
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/domains/agents/session-categories/project-agent-session-category-revision.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/domains/agents/session-categories/project-agent-session-category.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/agents/conversation-agent-sessions/conversation-agent-session-category.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/domains/agents/conversation-agent-sessions/conversation-agent-session-category.entity.ts",
     "to": "src/domains/agents/session-categories/project-agent-session-category.entity.ts",
     "rule": {
       "severity": "error",
@@ -873,17 +863,7 @@
         ]
       },
       {
-        "name": "src/domains/users/user.entity.ts",
-        "dependencyTypes": [
-          "aliased",
-          "aliased-tsconfig",
-          "aliased-tsconfig-paths",
-          "local",
-          "import"
-        ]
-      },
-      {
-        "name": "src/domains/review-campaigns/reviewer-session-reviews/reviewer-session-review.entity.ts",
+        "name": "src/domains/review-campaigns/review-campaign.entity.ts",
         "dependencyTypes": [
           "aliased",
           "aliased-tsconfig",
@@ -969,7 +949,11 @@
         "dependencyTypes": ["local", "import"]
       },
       {
-        "name": "src/domains/review-campaigns/review-campaign.entity.ts",
+        "name": "src/domains/agents/conversation-agent-sessions/conversation-agent-session-category.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/agents/session-categories/project-agent-session-category-revision.entity.ts",
         "dependencyTypes": [
           "aliased",
           "aliased-tsconfig",
@@ -977,6 +961,71 @@
           "local",
           "import"
         ]
+      },
+      {
+        "name": "src/domains/users/user.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/domains/review-campaigns/reviewer-session-reviews/reviewer-session-review.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/domains/agents/extraction-agent-sessions/extraction-agent-session.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/domains/agents/extraction-agent-sessions/extraction-agent-session.entity.ts",
+    "to": "src/domains/documents/document.entity.ts",
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/domains/documents/document.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/domains/projects/project.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/domains/review-campaigns/review-campaign.entity.ts",
+        "dependencyTypes": ["local", "import"]
       },
       {
         "name": "src/domains/agents/extraction-agent-sessions/extraction-agent-session.entity.ts",
@@ -1172,6 +1221,180 @@
   },
   {
     "type": "cycle",
+    "from": "src/domains/agents/session-categories/project-agent-session-category-revision.entity.ts",
+    "to": "src/domains/agents/session-categories/project-agent-session-category.entity.ts",
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/domains/agents/session-categories/project-agent-session-category.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/agents/session-categories/agent-session-category.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/agents/agent.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/documents/tags/document-tag.entity.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/domains/documents/document.entity.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/domains/documents/sources/document-source.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/projects/project.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/domains/agents/shared/agent-session-messages/feedback/agent-message-feedback.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/agents/shared/agent-session-messages/agent-message.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/agents/conversation-agent-sessions/conversation-agent-session.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/agents/conversation-agent-sessions/conversation-agent-session-category.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/agents/session-categories/project-agent-session-category-revision.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/domains/agents/session-categories/project-agent-session-category-revision.entity.ts",
+    "to": "src/domains/users/user.entity.ts",
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/domains/users/user.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/domains/agents/shared/agent-session-messages/feedback/agent-message-feedback.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/agents/shared/agent-session-messages/agent-message.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/agents/conversation-agent-sessions/conversation-agent-session.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/agents/shared/conversation-forms/conversation-form.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/agents/agent.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/domains/documents/tags/document-tag.entity.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/domains/documents/document.entity.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/domains/documents/sources/document-source.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/projects/project.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/domains/agents/session-categories/project-agent-session-category.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/domains/agents/session-categories/agent-session-category.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/agents/conversation-agent-sessions/conversation-agent-session-category.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/domains/agents/session-categories/project-agent-session-category-revision.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
     "from": "src/domains/agents/session-categories/project-agent-session-category.entity.ts",
     "to": "src/domains/projects/project.entity.ts",
     "rule": {
@@ -1231,6 +1454,56 @@
       {
         "name": "src/domains/documents/sources/document-source.entity.ts",
         "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/projects/project.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/domains/agents/shared/agent-session-messages/feedback/agent-message-feedback.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/agents/shared/agent-session-messages/agent-message.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/agents/settings/agent-settings.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "type-only",
+          "import"
+        ]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/domains/agents/settings/agent-settings.entity.ts",
+    "to": "src/external/llm/workspace-models/custom-model.entity.ts",
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/external/llm/workspace-models/custom-model.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
       },
       {
         "name": "src/domains/projects/project.entity.ts",
@@ -1936,6 +2209,32 @@
   {
     "type": "cycle",
     "from": "src/domains/documents/sources/document-source.entity.ts",
+    "to": "src/domains/documents/tags/document-tag.entity.ts",
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/domains/documents/tags/document-tag.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "type-only",
+          "import"
+        ]
+      },
+      {
+        "name": "src/domains/documents/sources/document-source.entity.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/domains/documents/sources/document-source.entity.ts",
     "to": "src/domains/projects/project.entity.ts",
     "rule": {
       "severity": "error",
@@ -2160,37 +2459,6 @@
   },
   {
     "type": "cycle",
-    "from": "src/domains/rbac/role-grant.entity.ts",
-    "to": "src/domains/users/user.entity.ts",
-    "rule": {
-      "severity": "error",
-      "name": "no-circular"
-    },
-    "cycle": [
-      {
-        "name": "src/domains/users/user.entity.ts",
-        "dependencyTypes": [
-          "aliased",
-          "aliased-tsconfig",
-          "aliased-tsconfig-paths",
-          "local",
-          "import"
-        ]
-      },
-      {
-        "name": "src/domains/rbac/role-grant.entity.ts",
-        "dependencyTypes": [
-          "aliased",
-          "aliased-tsconfig",
-          "aliased-tsconfig-paths",
-          "local",
-          "import"
-        ]
-      }
-    ]
-  },
-  {
-    "type": "cycle",
     "from": "src/domains/organizations/organization.entity.ts",
     "to": "src/domains/projects/project.entity.ts",
     "rule": {
@@ -2261,6 +2529,37 @@
       {
         "name": "src/domains/public-chat/public-agent-sessions/public-agent-session-category.entity.ts",
         "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/domains/rbac/role-grant.entity.ts",
+    "to": "src/domains/users/user.entity.ts",
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/domains/users/user.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/domains/rbac/role-grant.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
       }
     ]
   },
@@ -2466,7 +2765,21 @@
         "dependencyTypes": ["local", "import"]
       },
       {
-        "name": "src/domains/review-campaigns/review-campaign.entity.ts",
+        "name": "src/domains/agents/conversation-agent-sessions/conversation-agent-session-category.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/agents/session-categories/project-agent-session-category-revision.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/domains/users/user.entity.ts",
         "dependencyTypes": [
           "aliased",
           "aliased-tsconfig",
@@ -2477,7 +2790,13 @@
       },
       {
         "name": "src/domains/review-campaigns/reviewer-session-reviews/reviewer-session-review.entity.ts",
-        "dependencyTypes": ["local", "import"]
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
       }
     ]
   },
@@ -2636,7 +2955,11 @@
         "dependencyTypes": ["local", "import"]
       },
       {
-        "name": "src/domains/review-campaigns/review-campaign.entity.ts",
+        "name": "src/domains/agents/conversation-agent-sessions/conversation-agent-session-category.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/agents/session-categories/project-agent-session-category-revision.entity.ts",
         "dependencyTypes": [
           "aliased",
           "aliased-tsconfig",
@@ -2644,6 +2967,30 @@
           "local",
           "import"
         ]
+      },
+      {
+        "name": "src/domains/users/user.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/domains/review-campaigns/reviewer-session-reviews/reviewer-session-review.entity.ts",
+        "dependencyTypes": [
+          "aliased",
+          "aliased-tsconfig",
+          "aliased-tsconfig-paths",
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "src/domains/review-campaigns/review-campaign.entity.ts",
+        "dependencyTypes": ["local", "import"]
       },
       {
         "name": "src/domains/review-campaigns/tester-session-feedbacks/tester-session-feedback.entity.ts",
@@ -2672,15 +3019,6 @@
   {
     "type": "dependency",
     "from": "src/domains/agents/base-agent-sessions/base-agent-sessions-module.helpers.ts",
-    "to": "src/domains/rbac/role-grant.entity.ts",
-    "rule": {
-      "severity": "error",
-      "name": "no-cross-domain-entity-import"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domains/agents/base-agent-sessions/base-agent-sessions-module.helpers.ts",
     "to": "src/domains/organizations/organization.entity.ts",
     "rule": {
       "severity": "error",
@@ -2698,7 +3036,7 @@
   },
   {
     "type": "dependency",
-    "from": "src/domains/agents/conversation-agent-sessions/agent-sessions-service-tests/test-setup.ts",
+    "from": "src/domains/agents/base-agent-sessions/base-agent-sessions-module.helpers.ts",
     "to": "src/domains/rbac/role-grant.entity.ts",
     "rule": {
       "severity": "error",
@@ -2718,6 +3056,15 @@
     "type": "dependency",
     "from": "src/domains/agents/conversation-agent-sessions/agent-sessions-service-tests/test-setup.ts",
     "to": "src/domains/projects/project.entity.ts",
+    "rule": {
+      "severity": "error",
+      "name": "no-cross-domain-entity-import"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/agents/conversation-agent-sessions/agent-sessions-service-tests/test-setup.ts",
+    "to": "src/domains/rbac/role-grant.entity.ts",
     "rule": {
       "severity": "error",
       "name": "no-cross-domain-entity-import"
@@ -3049,6 +3396,15 @@
   },
   {
     "type": "dependency",
+    "from": "src/domains/apps/apps.module.ts",
+    "to": "src/domains/projects/project.entity.ts",
+    "rule": {
+      "severity": "error",
+      "name": "no-cross-domain-entity-import"
+    }
+  },
+  {
+    "type": "dependency",
     "from": "src/domains/backoffice/backoffice.helpers.ts",
     "to": "src/domains/agents/agent.entity.ts",
     "rule": {
@@ -3337,15 +3693,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/domains/evaluations/conversation/runs/evaluation-conversation-runs.controller.ts",
-    "to": "src/domains/agents/settings/agent-settings.entity.ts",
-    "rule": {
-      "severity": "error",
-      "name": "no-cross-domain-entity-import"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/domains/evaluations/conversation/runs/evaluation-conversation-runs.service.ts",
     "to": "src/domains/agents/agent.entity.ts",
     "rule": {
@@ -3473,24 +3820,6 @@
   {
     "type": "dependency",
     "from": "src/domains/invitations/invitations.module.ts",
-    "to": "src/domains/projects/project.entity.ts",
-    "rule": {
-      "severity": "error",
-      "name": "no-cross-domain-entity-import"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domains/invitations/invitations.module.ts",
-    "to": "src/domains/review-campaigns/review-campaign.entity.ts",
-    "rule": {
-      "severity": "error",
-      "name": "no-cross-domain-entity-import"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domains/apps/apps.module.ts",
     "to": "src/domains/projects/project.entity.ts",
     "rule": {
       "severity": "error",
@@ -3724,15 +4053,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/domains/review-campaigns/reports/campaign-report.policy.ts",
-    "to": "src/domains/projects/project.entity.ts",
-    "rule": {
-      "severity": "error",
-      "name": "no-cross-domain-entity-import"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/domains/review-campaigns/reports/reports.service.ts",
     "to": "src/domains/agents/conversation-agent-sessions/conversation-agent-session.entity.ts",
     "rule": {
@@ -3832,15 +4152,6 @@
   },
   {
     "type": "dependency",
-    "from": "src/domains/review-campaigns/reviewer/reviewer-session-detail.controller.ts",
-    "to": "src/domains/agents/shared/agent-session-messages/agent-message.entity.ts",
-    "rule": {
-      "severity": "error",
-      "name": "no-cross-domain-entity-import"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "src/domains/review-campaigns/reviewer/reviewer.service.ts",
     "to": "src/domains/agents/agent.entity.ts",
     "rule": {
@@ -3861,24 +4172,6 @@
     "type": "dependency",
     "from": "src/domains/review-campaigns/reviewer/reviewer.service.ts",
     "to": "src/domains/agents/shared/agent-session-messages/agent-message.entity.ts",
-    "rule": {
-      "severity": "error",
-      "name": "no-cross-domain-entity-import"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domains/review-campaigns/tester/tester.controller.ts",
-    "to": "src/domains/agents/agent.entity.ts",
-    "rule": {
-      "severity": "error",
-      "name": "no-cross-domain-entity-import"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domains/review-campaigns/tester/tester.controller.ts",
-    "to": "src/domains/agents/settings/agent-settings.entity.ts",
     "rule": {
       "severity": "error",
       "name": "no-cross-domain-entity-import"
@@ -3918,6 +4211,24 @@
     "rule": {
       "severity": "error",
       "name": "no-cross-domain-entity-import"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/agents/agents.controller.ts",
+    "to": "src/domains/rbac/permission.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/agents/agents.service.ts",
+    "to": "src/domains/rbac/permission.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
     }
   },
   {
@@ -3985,8 +4296,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/domains/agents/settings/agent-models.service.ts",
-    "to": "src/domains/projects/projects.service.ts",
+    "from": "src/domains/agents/settings/agent-settings.service.ts",
+    "to": "src/domains/documents/embeddings/project-embedding-models/project-embedding-models.service.ts",
     "rule": {
       "severity": "warn",
       "name": "no-cross-domain-service-reach"
@@ -4005,6 +4316,15 @@
     "type": "dependency",
     "from": "src/domains/agents/settings/agent-settings.service.ts",
     "to": "src/domains/resource-libraries/resource-libraries.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/agents/shared/agent-session-messages/feedback/agent-message-feedback.service.ts",
+    "to": "src/domains/rbac/permission.service.ts",
     "rule": {
       "severity": "warn",
       "name": "no-cross-domain-service-reach"
@@ -4111,6 +4431,24 @@
   },
   {
     "type": "dependency",
+    "from": "src/domains/apps/conversations/apps-conversations.service.ts",
+    "to": "src/domains/public-chat/public-chat.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/apps/conversations/apps-conversations.service.ts",
+    "to": "src/domains/rbac/permission.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
     "from": "src/domains/apps/document-sources/apps-document-sources.controller.ts",
     "to": "src/domains/documents/sources/document-sources.service.ts",
     "rule": {
@@ -4147,6 +4485,15 @@
   },
   {
     "type": "dependency",
+    "from": "src/domains/backoffice/backoffice.helpers.ts",
+    "to": "src/domains/rbac/permission.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
     "from": "src/domains/backoffice/backoffice.module.ts",
     "to": "src/domains/agents/memberships/agent-memberships.service.ts",
     "rule": {
@@ -4176,6 +4523,15 @@
     "type": "dependency",
     "from": "src/domains/backoffice/backoffice.module.ts",
     "to": "src/domains/review-campaigns/memberships/review-campaign-memberships.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/backoffice/backoffice.service.ts",
+    "to": "src/domains/agents/conversation-reviewers/agent-conversation-reviewers.service.ts",
     "rule": {
       "severity": "warn",
       "name": "no-cross-domain-service-reach"
@@ -4220,7 +4576,628 @@
   {
     "type": "dependency",
     "from": "src/domains/backoffice/backoffice.service.ts",
+    "to": "src/domains/rbac/platform-role.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/backoffice/backoffice.service.ts",
     "to": "src/domains/review-campaigns/memberships/review-campaign-memberships.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/account/account.controller.ts",
+    "to": "src/domains/terms-compliance/terms-compliance.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/account/account.controller.ts",
+    "to": "src/domains/users/users.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/agents/agents.controller.ts",
+    "to": "src/domains/agents/agents.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/agents/agents.controller.ts",
+    "to": "src/domains/agents/settings/agent-settings.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/conversations/conversation-messages.controller.ts",
+    "to": "src/domains/agents/conversation-agent-sessions/conversation-agent-sessions.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/conversations/conversation-messages.controller.ts",
+    "to": "src/domains/agents/shared/agent-session-messages/agent-message-attachment-documents.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/conversations/conversation-messages.controller.ts",
+    "to": "src/domains/agents/shared/agent-session-messages/feedback/agent-message-feedback.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/conversations/conversation-messages.controller.ts",
+    "to": "src/domains/agents/shared/agent-session-messages/mcp-app-html.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/conversations/conversation-reply.controller.ts",
+    "to": "src/domains/agents/conversation-agent-sessions/conversation-agent-sessions.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/conversations/conversation-reply.controller.ts",
+    "to": "src/domains/agents/settings/agent-settings.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/conversations/conversation-reply.controller.ts",
+    "to": "src/domains/agents/shared/agent-session-messages/streaming/active-agent-scope.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/conversations/conversation-reply.controller.ts",
+    "to": "src/domains/agents/shared/agent-session-messages/streaming/streaming-llm.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/conversations/conversation.mappers.ts",
+    "to": "src/domains/agents/conversation-agent-sessions/conversation-agent-sessions.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/conversations/conversations.controller.ts",
+    "to": "src/domains/agents/base-agent-sessions/base-agent-sessions.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/conversations/conversations.controller.ts",
+    "to": "src/domains/agents/conversation-agent-sessions/conversation-agent-sessions.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/conversations/conversations.controller.ts",
+    "to": "src/domains/agents/settings/agent-settings.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/csv-extractions/csv-extraction.mappers.ts",
+    "to": "src/domains/agents/csv-extraction-runs/agent-csv-extraction-runs.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/csv-extractions/csv-extractions.controller.ts",
+    "to": "src/domains/agents/csv-extraction-runs/agent-csv-extraction-run-csv-export.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/csv-extractions/csv-extractions.controller.ts",
+    "to": "src/domains/agents/csv-extraction-runs/agent-csv-extraction-run-status-notifier.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/csv-extractions/csv-extractions.controller.ts",
+    "to": "src/domains/agents/csv-extraction-runs/agent-csv-extraction-runs.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/csv-extractions/csv-extractions.controller.ts",
+    "to": "src/domains/agents/settings/agent-settings.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/csv-extractions/csv-extractions.controller.ts",
+    "to": "src/domains/documents/documents.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/documents/documents.controller.ts",
+    "to": "src/domains/rbac/permission.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/extractions/extraction.mappers.ts",
+    "to": "src/domains/agents/extraction-agent-sessions/extraction-agent-sessions.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/extractions/extraction.mappers.ts",
+    "to": "src/domains/documents/documents.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/extractions/extractions.controller.ts",
+    "to": "src/domains/agents/base-agent-sessions/base-agent-sessions.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/extractions/extractions.controller.ts",
+    "to": "src/domains/agents/extraction-agent-sessions/extraction-agent-sessions.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/extractions/extractions.controller.ts",
+    "to": "src/domains/agents/settings/agent-settings.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/extractions/extractions.controller.ts",
+    "to": "src/domains/documents/documents.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/invitations/invitations.controller.ts",
+    "to": "src/domains/invitations/invitations.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/memories/memories.controller.ts",
+    "to": "src/domains/agents/memories/agent-memories.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/organizations/organizations.controller.ts",
+    "to": "src/domains/organizations/organizations.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/desk/projects/projects.controller.ts",
+    "to": "src/domains/projects/projects.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/documents/documents.controller.ts",
+    "to": "src/domains/rbac/permission.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/documents/embeddings/project-embedding-models/project-embedding-models.controller.ts",
+    "to": "src/domains/projects/projects.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/account/account.controller.ts",
+    "to": "src/domains/rbac/permission.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/agents/agents.controller.ts",
+    "to": "src/domains/agents/agents.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/agents/agents.controller.ts",
+    "to": "src/domains/agents/settings/agent-models.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/agents/agents.controller.ts",
+    "to": "src/domains/agents/settings/agent-settings.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/conversations/conversation-messages.controller.ts",
+    "to": "src/domains/agents/conversation-agent-sessions/conversation-agent-sessions.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/conversations/conversation-messages.controller.ts",
+    "to": "src/domains/agents/shared/agent-session-messages/agent-message-attachment-documents.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/conversations/conversation-messages.controller.ts",
+    "to": "src/domains/agents/shared/agent-session-messages/feedback/agent-message-feedback.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/conversations/conversation-messages.controller.ts",
+    "to": "src/domains/agents/shared/agent-session-messages/mcp-app-html.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/conversations/conversation-reply.controller.ts",
+    "to": "src/domains/agents/conversation-agent-sessions/conversation-agent-sessions.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/conversations/conversation-reply.controller.ts",
+    "to": "src/domains/agents/settings/agent-settings.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/conversations/conversation-reply.controller.ts",
+    "to": "src/domains/agents/shared/agent-session-messages/streaming/active-agent-scope.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/conversations/conversation-reply.controller.ts",
+    "to": "src/domains/agents/shared/agent-session-messages/streaming/streaming-llm.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/conversations/conversation.mappers.ts",
+    "to": "src/domains/agents/conversation-agent-sessions/conversation-agent-sessions.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/documents/documents.controller.ts",
+    "to": "src/domains/rbac/permission.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/evaluations/conversation/runs/runs.controller.ts",
+    "to": "src/domains/agents/settings/agent-settings.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/evaluations/extraction/runs/runs.controller.ts",
+    "to": "src/domains/agents/settings/agent-settings.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/invitations/invitations.controller.ts",
+    "to": "src/domains/invitations/invitations.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/organizations/organizations.controller.ts",
+    "to": "src/domains/organizations/organizations.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/projects/projects.controller.ts",
+    "to": "src/domains/projects/projects.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/review-campaigns/campaigns/campaign-invitations.controller.ts",
+    "to": "src/domains/invitations/invitations.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/review-campaigns/campaigns/campaign.mappers.ts",
+    "to": "src/domains/invitations/invitations.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/review-campaigns/campaigns/campaign.mappers.ts",
+    "to": "src/domains/review-campaigns/reports/reports.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/review-campaigns/campaigns/campaign.mappers.ts",
+    "to": "src/domains/review-campaigns/review-campaigns.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/review-campaigns/campaigns/campaign.mappers.ts",
+    "to": "src/domains/review-campaigns/tester/tester.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/review-campaigns/campaigns/campaigns.controller.ts",
+    "to": "src/domains/review-campaigns/reports/reports.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/review-campaigns/campaigns/campaigns.controller.ts",
+    "to": "src/domains/review-campaigns/review-campaigns.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/review-campaigns/campaigns/campaigns.controller.ts",
+    "to": "src/domains/review-campaigns/tester/tester.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/review-campaigns/campaigns/my-campaigns.controller.ts",
+    "to": "src/domains/review-campaigns/tester/tester.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/review-campaigns/reviewer/reviewer.controller.ts",
+    "to": "src/domains/agents/shared/agent-session-messages/mcp-app-html.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/review-campaigns/reviewer/reviewer.controller.ts",
+    "to": "src/domains/review-campaigns/reviewer/reviewer.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/review-campaigns/reviewer/reviewer.mappers.ts",
+    "to": "src/domains/review-campaigns/reviewer/reviewer.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/review-campaigns/tester/tester.controller.ts",
+    "to": "src/domains/review-campaigns/tester/tester.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/review-campaigns/tester/tester.mappers.ts",
+    "to": "src/domains/review-campaigns/tester/tester.service.ts",
     "rule": {
       "severity": "warn",
       "name": "no-cross-domain-service-reach"
@@ -4237,8 +5214,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/domains/evaluations/conversation/runs/evaluation-conversation-runs.controller.ts",
-    "to": "src/domains/agents/settings/agent-models.service.ts",
+    "from": "src/domains/evaluations/conversation/test-cases/evaluation-conversation-test-cases.controller.ts",
+    "to": "src/domains/rbac/permission.service.ts",
     "rule": {
       "severity": "warn",
       "name": "no-cross-domain-service-reach"
@@ -4246,8 +5223,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/domains/evaluations/conversation/runs/evaluation-conversation-runs.controller.ts",
-    "to": "src/domains/agents/settings/agent-settings.service.ts",
+    "from": "src/domains/evaluations/conversation/test-cases/evaluation-conversation-test-cases.service.ts",
+    "to": "src/domains/rbac/permission.service.ts",
     "rule": {
       "severity": "warn",
       "name": "no-cross-domain-service-reach"
@@ -4275,15 +5252,6 @@
     "type": "dependency",
     "from": "src/domains/evaluations/extraction/runs/evaluation-extraction-run-workers.module.ts",
     "to": "src/domains/agents/shared/structured-extraction-agent-run-llm.service.ts",
-    "rule": {
-      "severity": "warn",
-      "name": "no-cross-domain-service-reach"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "src/domains/evaluations/extraction/runs/evaluation-extraction-runs.controller.ts",
-    "to": "src/domains/agents/settings/agent-settings.service.ts",
     "rule": {
       "severity": "warn",
       "name": "no-cross-domain-service-reach"
@@ -4337,7 +5305,178 @@
   {
     "type": "dependency",
     "from": "src/domains/invitations/invitations.service.ts",
+    "to": "src/domains/rbac/permission.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/invitations/invitations.service.ts",
     "to": "src/domains/users/users.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/maintenance-jobs/legacy-web-crawl/legacy-web-crawl-migration.job.ts",
+    "to": "src/domains/documents/documents.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/maintenance-jobs/legacy-web-crawl/legacy-web-crawl-migration.job.ts",
+    "to": "src/domains/documents/sources/document-sources.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/maintenance-jobs/legacy-web-crawl/legacy-web-crawl-migration.module.ts",
+    "to": "src/domains/documents/documents.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/maintenance-jobs/legacy-web-crawl/legacy-web-crawl-migration.module.ts",
+    "to": "src/domains/documents/embeddings/document-embedding-status-notifier.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/maintenance-jobs/legacy-web-crawl/legacy-web-crawl-migration.module.ts",
+    "to": "src/domains/documents/sources/document-sources.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/maintenance-jobs/legacy-web-crawl/legacy-web-crawl-migration.module.ts",
+    "to": "src/domains/documents/tags/document-tags.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/mcp-endpoint/agent-creation-mcp-server.ts",
+    "to": "src/domains/agents/settings/agent-models.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/mcp-endpoint/mcp-agent-tools.service.ts",
+    "to": "src/domains/activities/activities.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/mcp-endpoint/mcp-agent-tools.service.ts",
+    "to": "src/domains/agents/agent-duplication.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/mcp-endpoint/mcp-agent-tools.service.ts",
+    "to": "src/domains/agents/agents.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/mcp-endpoint/mcp-agent-tools.service.ts",
+    "to": "src/domains/agents/settings/agent-settings.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/mcp-endpoint/mcp-agent-tools.service.ts",
+    "to": "src/domains/rbac/permission.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/mcp-endpoint/mcp-evaluation-tools.service.ts",
+    "to": "src/domains/activities/activities.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/mcp-endpoint/mcp-evaluation-tools.service.ts",
+    "to": "src/domains/agents/settings/agent-settings.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/mcp-endpoint/mcp-evaluation-tools.service.ts",
+    "to": "src/domains/evaluations/conversation/datasets/evaluation-conversation-datasets.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/mcp-endpoint/mcp-evaluation-tools.service.ts",
+    "to": "src/domains/evaluations/conversation/runs/evaluation-conversation-runs.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/mcp-endpoint/mcp-evaluation-tools.service.ts",
+    "to": "src/domains/rbac/permission.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/me/me.controller.ts",
+    "to": "src/domains/agents/conversation-reviewers/agent-conversation-reviewers.service.ts",
     "rule": {
       "severity": "warn",
       "name": "no-cross-domain-service-reach"
@@ -4381,8 +5520,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/domains/me/me.service.ts",
-    "to": "src/domains/agents/memberships/agent-memberships.service.ts",
+    "from": "src/domains/oauth/oauth-access-token.guard.ts",
+    "to": "src/domains/users/users.service.ts",
     "rule": {
       "severity": "warn",
       "name": "no-cross-domain-service-reach"
@@ -4390,8 +5529,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/domains/me/me.service.ts",
-    "to": "src/domains/organizations/memberships/organization-memberships.service.ts",
+    "from": "src/domains/oauth/oauth-authorization.service.ts",
+    "to": "src/domains/apps/apps.service.ts",
     "rule": {
       "severity": "warn",
       "name": "no-cross-domain-service-reach"
@@ -4399,8 +5538,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/domains/me/me.service.ts",
-    "to": "src/domains/projects/memberships/project-memberships.service.ts",
+    "from": "src/domains/oauth/oauth-authorization.service.ts",
+    "to": "src/domains/rbac/permission.service.ts",
     "rule": {
       "severity": "warn",
       "name": "no-cross-domain-service-reach"
@@ -4408,8 +5547,8 @@
   },
   {
     "type": "dependency",
-    "from": "src/domains/me/me.service.ts",
-    "to": "src/domains/review-campaigns/memberships/review-campaign-memberships.service.ts",
+    "from": "src/domains/oauth/oauth-clients.service.ts",
+    "to": "src/domains/apps/apps.service.ts",
     "rule": {
       "severity": "warn",
       "name": "no-cross-domain-service-reach"
@@ -4446,6 +5585,15 @@
     "type": "dependency",
     "from": "src/domains/projects/memberships/project-memberships.service.ts",
     "to": "src/domains/agents/memberships/agent-memberships.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/projects/memberships/project-memberships.service.ts",
+    "to": "src/domains/rbac/permission.service.ts",
     "rule": {
       "severity": "warn",
       "name": "no-cross-domain-service-reach"
@@ -4516,8 +5664,26 @@
   },
   {
     "type": "dependency",
+    "from": "src/domains/review-campaigns/reports/reports.service.ts",
+    "to": "src/domains/rbac/permission.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
     "from": "src/domains/review-campaigns/review-campaigns.service.ts",
     "to": "src/domains/agents/settings/agent-settings.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/review-campaigns/review-campaigns.service.ts",
+    "to": "src/domains/projects/memberships/project-memberships.service.ts",
     "rule": {
       "severity": "warn",
       "name": "no-cross-domain-service-reach"
@@ -4576,55 +5742,5 @@
       "severity": "warn",
       "name": "no-cross-domain-service-reach"
     }
-  },
-  {
-    "type": "cycle",
-    "from": "src/domains/agents/settings/agent-settings.entity.ts",
-    "to": "src/external/llm/workspace-models/custom-model.entity.ts",
-    "rule": {
-      "severity": "error",
-      "name": "no-circular"
-    },
-    "cycle": [
-      {
-        "name": "src/external/llm/workspace-models/custom-model.entity.ts",
-        "dependencyTypes": [
-          "aliased",
-          "aliased-tsconfig",
-          "aliased-tsconfig-paths",
-          "local",
-          "import"
-        ]
-      },
-      {
-        "name": "src/domains/projects/project.entity.ts",
-        "dependencyTypes": [
-          "aliased",
-          "aliased-tsconfig",
-          "aliased-tsconfig-paths",
-          "local",
-          "import"
-        ]
-      },
-      {
-        "name": "src/domains/agents/shared/agent-session-messages/feedback/agent-message-feedback.entity.ts",
-        "dependencyTypes": ["local", "import"]
-      },
-      {
-        "name": "src/domains/agents/shared/agent-session-messages/agent-message.entity.ts",
-        "dependencyTypes": ["local", "import"]
-      },
-      {
-        "name": "src/domains/agents/settings/agent-settings.entity.ts",
-        "dependencyTypes": [
-          "aliased",
-          "aliased-tsconfig",
-          "aliased-tsconfig-paths",
-          "local",
-          "type-only",
-          "import"
-        ]
-      }
-    ]
   }
 ]

@@ -26,6 +26,20 @@
         "conversations": "Conversations",
         "share": "Share",
         "trend": "Trend"
+      },
+      "changes": {
+        "summary_one": "{{count}} category changed during this period. A change moves conversations between categories, so counts before and after it are not fully comparable.",
+        "summary_other": "{{count}} categories changed during this period. A change moves conversations between categories, so counts before and after it are not fully comparable.",
+        "versionsLink": "See the versions",
+        "rowHint": "New version on {{dates}}",
+        "legend": "New version of the category",
+        "kind": {
+          "name": "renamed",
+          "description": "description changed",
+          "both": "name and description changed"
+        },
+        "version": "Version {{revision}}",
+        "versionShort": "v{{revision}}"
       }
     }
   }
