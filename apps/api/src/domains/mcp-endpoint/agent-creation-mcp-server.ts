@@ -101,6 +101,13 @@ const updateAgentInputSchema = z.object({
     .nullable()
     .optional()
     .describe("New first message of a conversation agent, or null to remove it."),
+  greetingMessagesByLocale: z
+    .record(z.string(), z.string().max(2000))
+    .nullable()
+    .optional()
+    .describe(
+      'First message by page language, keyed by locale ("en", "fr"): the embedded chat opens with the one for its data-locale, and with greetingMessage otherwise. Replaces the whole set; null removes them.',
+    ),
 })
 
 const duplicateAgentInputSchema = z.object({
@@ -131,6 +138,7 @@ const agentVersionSchema = z.looseObject({
   model: z.string(),
   instructions: z.string(),
   greetingMessage: z.string().nullable(),
+  greetingMessagesByLocale: z.record(z.string(), z.string()).nullable(),
 })
 
 const agentDetailsSchema = agentSchema.extend({

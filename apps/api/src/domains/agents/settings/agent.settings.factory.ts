@@ -51,6 +51,8 @@ export const agentSettingsFactory = AgentSettingsFactory.define(
       deletedTemperature: params.deletedTemperature ?? 0.7,
       documentsRagMode: params.documentsRagMode || DocumentsRagMode.All,
       greetingMessage: params.greetingMessage ?? null,
+      greetingMessagesByLocale:
+        (params.greetingMessagesByLocale as Record<string, string> | undefined) ?? null,
       outputJsonSchema: params.outputJsonSchema ?? null,
       fillFormEnabled: params.fillFormEnabled ?? false,
       priorityCallsEnabled: params.priorityCallsEnabled ?? false,

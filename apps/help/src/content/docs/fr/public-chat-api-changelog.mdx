@@ -4,12 +4,12 @@ highlight: Journal
 description: Chaque version de l'API de chat publique, avec la date, les changements et les étapes de migration quand un changement est cassant.
 category: developers
 order: 3
-updated: 2026-11-30
-apiVersion: "1.7"
+updated: 2026-12-06
+apiVersion: "1.8"
 ---
 
 Cette page liste chaque version de l'API de chat publique. La version courante est la
-**1.7**. Les versions mineures ajoutent des éléments et gardent les clients existants
+**1.8**. Les versions mineures ajoutent des éléments et gardent les clients existants
 fonctionnels. Les versions majeures peuvent casser des clients et viennent avec une période
 de dépréciation. Voir la
 [politique de versions et de dépréciation](/fr/public-chat-api-versioning).
@@ -34,6 +34,19 @@ de dépréciation. Voir la
   ### Migration
   - ... (obligatoire pour une version majeure)
 */}
+
+## 1.8 (2026-12-06)
+
+### Ajouté
+
+- `payload.locale` sur [créer une session](/fr/public-chat-api#créer-une-session) : la langue
+  de la page (`en`, `fr`, `fr-CG`…). La session s'ouvre sur le message d'accueil de l'agent
+  pour cette langue quand il en a un, une langue régionale se rabattant sur sa langue, et sur
+  son message d'accueil sinon. Le widget de la plateforme envoie son `data-locale`.
+
+### Migration
+
+- Aucune. Sans `locale`, une session s'ouvre sur le message d'accueil de l'agent, comme avant.
 
 ## 1.7 (2026-11-30)
 

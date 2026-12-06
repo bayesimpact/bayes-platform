@@ -99,6 +99,13 @@ export class AgentSettings extends ConnectEntityBase {
   @Column({ type: "text", nullable: true, name: "greeting_message" })
   greetingMessage!: string | null
 
+  /**
+   * The greeting in the page's language, keyed by lowercase locale ("en", "fr"): the embedded chat
+   * sends its `data-locale` when it opens a session and gets the matching one, or `greetingMessage`.
+   */
+  @Column({ type: "jsonb", nullable: true, name: "greeting_messages_by_locale" })
+  greetingMessagesByLocale!: Record<string, string> | null
+
   @Column({ type: "jsonb", nullable: true, name: "output_json_schema" })
   outputJsonSchema!: Record<string, unknown> | null
 

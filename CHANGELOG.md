@@ -9,11 +9,15 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Added
 
+- Studio: a conversation agent can have a greeting for English pages and one for French pages. The embedded chat opens with the one for its `data-locale`, and with the agent's greeting otherwise. Public chat API 1.8: `payload.locale` when creating a session.
+
 ### Changed
 
 - (beta) Playground: each agent links to its page in the Studio, where its analytics, feedback and members stay.
 
 ### Fixed
+
+- Embedded chat: the launcher's button, the dismiss cross of its message and the chat frame are labelled in French when the page sets `data-locale="fr"`, instead of always in English.
 
 ### Security
 

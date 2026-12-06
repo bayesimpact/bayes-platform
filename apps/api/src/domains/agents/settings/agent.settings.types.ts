@@ -32,6 +32,7 @@ export type AgentSettingsCreateFields = Pick<
       AgentSettings,
       | "outputJsonSchema"
       | "greetingMessage"
+      | "greetingMessagesByLocale"
       | "fillFormEnabled"
       | "priorityCallsEnabled"
       | "deletedTemperature"
@@ -50,6 +51,7 @@ export type AgentSettingsUpdateFields = Partial<
     AgentSettings,
     | "instructions"
     | "greetingMessage"
+    | "greetingMessagesByLocale"
     | "documentsRagMode"
     | "model"
     | "deletedTemperature"

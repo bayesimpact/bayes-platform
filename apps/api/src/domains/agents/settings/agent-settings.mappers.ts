@@ -47,6 +47,7 @@ export function toAgentSettingsDto({
     priorityCallsEnabled: agentSettings.priorityCallsEnabled,
     customModelId: agentSettings.customModelId ?? null,
     greetingMessage: agentSettings.greetingMessage ?? undefined,
+    greetingMessagesByLocale: agentSettings.greetingMessagesByLocale ?? null,
     hasCategories,
     id: agentSettings.id,
     instructions: agentSettings.instructions,

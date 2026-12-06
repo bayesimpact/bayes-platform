@@ -48,11 +48,13 @@ export class PublicChatService {
     embedConfig: AgentEmbedConfig,
     externalVisitorId?: string,
     callerVariables?: Record<string, string>,
+    locale?: string,
   ): Promise<{ session: PublicAgentSession; sessionToken: string }> {
     return this.publicAgentSessionsService.createSession(
       embedConfig,
       externalVisitorId,
       callerVariables,
+      locale,
     )
   }
 

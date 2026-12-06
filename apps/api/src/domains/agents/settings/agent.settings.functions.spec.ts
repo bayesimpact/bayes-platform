@@ -8,6 +8,8 @@ import {
   extractAgentSettingsCreateFields,
   extractAgentSettingsUpdateFields,
   hasSameAgentSettings,
+  normalizeGreetingMessagesByLocale,
+  pickGreetingMessage,
   requiresUpdateAgentSettings,
 } from "./agent.settings.functions"
 
@@ -232,5 +234,53 @@ describe("hasSameAgentSettings", () => {
         { ...fullFields, greetingMessage: undefined },
       ),
     ).toBe(true)
+  })
+})
+
+describe("normalizeGreetingMessagesByLocale", () => {
+  it("lowercases the locales, trims the texts and drops the empty ones", () => {
+    expect(
+      normalizeGreetingMessagesByLocale({ EN: " Hello ", fr: "  ", "fr-CG": "Mbote" }),
+    ).toEqual({ en: "Hello", "fr-cg": "Mbote" })
+  })
+
+  it("gives null when no greeting is left, and keeps undefined for an update without it", () => {
+    expect(normalizeGreetingMessagesByLocale({ en: "", fr: " " })).toBeNull()
+    expect(normalizeGreetingMessagesByLocale(null)).toBeNull()
+    expect(normalizeGreetingMessagesByLocale(undefined)).toBeUndefined()
+  })
+})
+
+describe("pickGreetingMessage", () => {
+  const settings = {
+    greetingMessage: "Bonjour",
+    greetingMessagesByLocale: { en: "Hello", "fr-cg": "Mbote" },
+  }
+
+  it("greets in the page's locale when the agent has it", () => {
+    expect(pickGreetingMessage(settings, "en")).toBe("Hello")
+    expect(pickGreetingMessage(settings, "fr-CG")).toBe("Mbote")
+    expect(pickGreetingMessage(settings, "fr_CG")).toBe("Mbote")
+  })
+
+  it("falls back from a regional locale to its language", () => {
+    expect(pickGreetingMessage(settings, "en-GB")).toBe("Hello")
+  })
+
+  it("falls back to the agent's greeting without a locale or a match", () => {
+    expect(pickGreetingMessage(settings)).toBe("Bonjour")
+    expect(pickGreetingMessage(settings, "de")).toBe("Bonjour")
+    expect(pickGreetingMessage({ ...settings, greetingMessagesByLocale: null }, "en")).toBe(
+      "Bonjour",
+    )
+  })
+
+  it("gives null when the agent has no greeting at all", () => {
+    expect(
+      pickGreetingMessage({ greetingMessage: null, greetingMessagesByLocale: null }, "en"),
+    ).toBe(null)
+    expect(
+      pickGreetingMessage({ greetingMessage: "  ", greetingMessagesByLocale: null }),
+    ).toBeNull()
   })
 })
