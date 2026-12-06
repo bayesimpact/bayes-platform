@@ -74,6 +74,7 @@ const toAgentSettings = (dto: AgentSettingsDto): AgentSettings => ({
   fillFormEnabled: dto.fillFormEnabled,
   priorityCallsEnabled: dto.priorityCallsEnabled,
   greetingMessage: dto.greetingMessage,
+  greetingMessagesByLocale: dto.greetingMessagesByLocale ?? null,
   hasCategories: dto.hasCategories,
   id: dto.id,
   instructions: dto.instructions,

@@ -4,11 +4,11 @@ highlight: changelog
 description: Every version of the public chat API, with the date, the changes and the migration steps when a change is breaking.
 category: developers
 order: 3
-updated: 2026-11-30
-apiVersion: "1.7"
+updated: 2026-12-06
+apiVersion: "1.8"
 ---
 
-This page lists every version of the public chat API. The current version is **1.7**.
+This page lists every version of the public chat API. The current version is **1.8**.
 Minor versions add things and keep existing clients working. Major versions can break
 clients and come with a deprecation period. See the
 [versioning and deprecation policy](/en/public-chat-api-versioning).
@@ -33,6 +33,19 @@ clients and come with a deprecation period. See the
   ### Migration
   - ... (mandatory for a major version)
 */}
+
+## 1.8 (2026-12-06)
+
+### Added
+
+- `payload.locale` on [create a session](/en/public-chat-api#create-a-session): the page's
+  language (`en`, `fr`, `fr-CG`…). The session opens with the agent's greeting for that
+  locale when it has one, a regional locale falling back to its language, and with its
+  greeting otherwise. The platform's widget sends its `data-locale`.
+
+### Migration
+
+- None. Without `locale`, a session opens with the agent's greeting, as before.
 
 ## 1.7 (2026-11-30)
 

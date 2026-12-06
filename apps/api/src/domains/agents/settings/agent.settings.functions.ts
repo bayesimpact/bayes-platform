@@ -38,6 +38,7 @@ const agentSettingsFieldKeys: (keyof AgentSettingsCreateFields)[] = [
   "deletedTemperature",
   "outputJsonSchema",
   "greetingMessage",
+  "greetingMessagesByLocale",
   "fillFormEnabled",
   "priorityCallsEnabled",
   "providerOptions",
@@ -99,6 +100,38 @@ export function requiresUpdateAgentSettings({
     if (initialValue !== modifiedValue) return true
   }
   return false
+}
+
+/**
+ * The greetings by locale as stored: keys in lowercase, texts trimmed, empty ones dropped, and
+ * `null` when none is left. `undefined` stays `undefined`, so an update without it keeps them.
+ */
+export function normalizeGreetingMessagesByLocale(
+  value: Record<string, string> | null | undefined,
+): Record<string, string> | null | undefined {
+  if (value === undefined) return undefined
+  if (value === null) return null
+  const entries = Object.entries(value)
+    .map(([locale, text]) => [locale.trim().toLowerCase(), text.trim()] as const)
+    .filter(([locale, text]) => locale.length > 0 && text.length > 0)
+  return entries.length > 0 ? Object.fromEntries(entries) : null
+}
+
+/**
+ * The greeting a session opens with: the one for the page's locale when the agent has it ("fr-CG"
+ * falls back to "fr"), else the agent's greeting, else none.
+ */
+export function pickGreetingMessage(
+  settings: Pick<AgentSettings, "greetingMessage" | "greetingMessagesByLocale">,
+  locale?: string,
+): string | null {
+  const byLocale = settings.greetingMessagesByLocale
+  if (locale && byLocale) {
+    const full = locale.trim().toLowerCase().replace("_", "-")
+    const text = byLocale[full] ?? byLocale[full.split("-")[0] ?? ""]
+    if (text?.trim()) return text
+  }
+  return settings.greetingMessage?.trim() ? settings.greetingMessage : null
 }
 
 /**

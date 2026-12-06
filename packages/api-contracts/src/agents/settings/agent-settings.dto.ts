@@ -247,6 +247,11 @@ export type AgentSettingsDto = {
   /** Set when the agent runs a model its workspace added; `model` is then that model's type. */
   customModelId: string | null
   greetingMessage?: string
+  /**
+   * The greeting in the page's language, keyed by lowercase locale ("en", "fr"). The embedded
+   * chat opens with the one for its `data-locale`, and with `greetingMessage` otherwise.
+   */
+  greetingMessagesByLocale: Record<string, string> | null
   hasCategories?: boolean
   id: string
   instructions: string
@@ -364,11 +369,17 @@ export const FOLLOW_UP_SUGGESTIONS_DEFAULT_MAX = 2
 export const FOLLOW_UP_SUGGESTIONS_INSTRUCTIONS_MAX_LENGTH = 2000
 /** Longest greeting an agent can send. The editor shows it next to the field. */
 export const GREETING_MESSAGE_MAX_LENGTH = 2000
+/** Locales an agent can greet in, by page language: "en", "fr", "fr-cg"… */
+export const GREETING_LOCALE_PATTERN = /^[a-zA-Z]{2,3}([-_][a-zA-Z0-9]{2,8})?$/
+const greetingMessagesByLocaleSchema = z
+  .record(z.string().regex(GREETING_LOCALE_PATTERN), z.string().max(GREETING_MESSAGE_MAX_LENGTH))
+  .refine((value) => Object.keys(value).length <= 20, "At most 20 locales")
 
 // Every editable agent field lives on a settings revision. This is the single source of truth
 // for their validation; the create/update payload schemas below are all derived from it.
 export const agentSettingsValidationSchema = z.object({
   greetingMessage: z.string().max(GREETING_MESSAGE_MAX_LENGTH).optional(),
+  greetingMessagesByLocale: greetingMessagesByLocaleSchema.nullable().optional(),
   instructions: z.string(),
   documentTagIds: z.array(documentTagSchema.shape.id),
   documentsRagMode: z.enum(DocumentsRagMode),
@@ -418,6 +429,7 @@ export const hasRequiredDocumentTags = (data: {
 export const updateAgentSettingsSchema = agentSettingsValidationSchema
   .pick({
     greetingMessage: true,
+    greetingMessagesByLocale: true,
     instructions: true,
     documentTagIds: true,
     documentsRagMode: true,
@@ -448,7 +460,7 @@ const greetingMessageUpdateSchema = z
   .optional()
 
 export const updateAgentSettingsGeneralSchema = agentSettingsValidationSchema
-  .pick({ instructions: true, variables: true })
+  .pick({ instructions: true, variables: true, greetingMessagesByLocale: true })
   .extend({
     name: z.string().trim().min(3).max(100),
     greetingMessage: greetingMessageUpdateSchema,
