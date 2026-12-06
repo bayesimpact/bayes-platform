@@ -26,6 +26,12 @@ const historyGroups = () =>
     )
     .filter((links) => links.length > 0)
 
+/**
+ * The links of the foot of the sidebar: the agent in the Studio, whose text ends with what it
+ * says to screen readers, then the pages about the agent.
+ */
+const FOOT_LINKS = ["Open in the Studio(opens in a new tab)", "Feedback", "Members"]
+
 describe("the history of an agent", () => {
   it("marks the page as the playground, without the version it runs", async () => {
     const world = buildStudioWorld()
@@ -54,15 +60,16 @@ describe("the history of an agent", () => {
         screen.queryByText(period),
       ),
     ).toEqual(["Today", "Yesterday", "Previous 7 days", "Older"])
-    // The link to a new conversation first, then the history, then the pages about the agent, at
-    // the foot of the sidebar: a conversation without a title yet reads as a new one too.
+    // The link to a new conversation first, then the history, then the agent in the Studio and
+    // the pages about it, at the foot of the sidebar: a conversation without a title yet reads as
+    // a new one too.
     expect(historyGroups()).toEqual([
       ["New conversation"],
       ["Pricing of the yearly plan", "New conversation"],
       ["Refund after a downgrade"],
       ["Discount for a large team"],
       ["First test of the greeting"],
-      ["Feedback", "Members"],
+      FOOT_LINKS,
     ])
   })
 
@@ -86,7 +93,7 @@ describe("the history of an agent", () => {
       ["First test of the greeting", "Pricing of the yearly plan", "New conversation"],
       ["Refund after a downgrade"],
       ["Discount for a large team"],
-      ["Feedback", "Members"],
+      FOOT_LINKS,
     ])
   })
 

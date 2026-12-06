@@ -11,6 +11,8 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Changed
 
+- (beta) Playground: each agent links to its page in the Studio, where its analytics, feedback and members stay.
+
 ### Fixed
 
 ### Security

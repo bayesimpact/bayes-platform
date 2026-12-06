@@ -104,8 +104,7 @@ describe("the stories of an agent's settings", () => {
 
   it("EmbedFailure says the embedding could not load, with a retry", async () => {
     await EmbedFailure.load()
-    const { container } = render(<EmbedFailure />)
-    await act(() => EmbedFailure.play?.({ canvasElement: container }))
+    render(<EmbedFailure />)
 
     const sheet = await screen.findByRole("dialog", { name: "Embed" })
     expect(
@@ -131,9 +130,7 @@ describe("the stories of an agent's settings", () => {
 
   it("Categories opens the sheet of the agent's categories", async () => {
     await Categories.load()
-    const { container } = render(<Categories />)
-    await screen.findByRole("button", { name: "Settings" })
-    await act(() => Categories.play?.({ canvasElement: container }))
+    render(<Categories />)
 
     const sheet = await screen.findByRole("dialog", { name: "Conversation categories" })
     expect(await within(sheet).findByRole("checkbox", { name: "Support" })).toBeInTheDocument()
@@ -141,9 +138,7 @@ describe("the stories of an agent's settings", () => {
 
   it("Rename opens the sheet of the agent's name", async () => {
     await Rename.load()
-    const { container } = render(<Rename />)
-    await screen.findByRole("button", { name: "Settings" })
-    await act(() => Rename.play?.({ canvasElement: container }))
+    render(<Rename />)
 
     const sheet = await screen.findByRole("dialog", { name: /^Rename / })
     expect(within(sheet).getByRole("textbox", { name: "Name" })).toBeInTheDocument()

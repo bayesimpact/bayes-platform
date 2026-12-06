@@ -464,7 +464,7 @@ msgid "An object with its properties: each one has a type, and may have a descri
 msgstr "Un oggetto con le sue proprietà: ognuna ha un tipo e può avere una descrizione, i valori accettati (enum), un intervallo o il tipo dei suoi elementi (items)."
 
 #. The page of the analytics of an agent's conversations
-#: src/routes/-components/AgentPagesNav.tsx
+#: src/routes/-components/AgentPageLinks.tsx
 msgid "Analytics"
 msgstr "Analisi"
 
@@ -764,7 +764,7 @@ msgstr "Agenti conversazionali"
 #. Opens the sheet of the categories an agent sorts its conversations in
 #. The title of the sheet of the categories an agent sorts its conversations in
 #: src/features/agent-settings/components/CategoriesSheet.tsx
-#: src/routes/-components/AgentPagesNav.tsx
+#: src/routes/-components/AgentPageLinks.tsx
 msgid "Conversation categories"
 msgstr "Categorie di conversazione"
 
@@ -1139,7 +1139,7 @@ msgstr "Email già aggiunta"
 #. The title of the sheet of how an agent is embedded outside the platform
 #: src/features/agent-settings/components/EmbedSheet.tsx
 #: src/features/safety-review/session-labels.ts
-#: src/routes/-components/AgentPagesNav.tsx
+#: src/routes/-components/AgentPageLinks.tsx
 msgid "Embed"
 msgstr "Incorporamento"
 
@@ -1359,7 +1359,7 @@ msgstr "Impossibile aggiornare i sotto-agenti"
 #. The page of the feedback on an agent's replies
 #. The page of the feedback on an agent's replies
 #: src/features/feedback/components/FeedbackPage.tsx
-#: src/routes/-components/AgentPagesNav.tsx
+#: src/routes/-components/AgentPageLinks.tsx
 msgid "Feedback"
 msgstr "Feedback"
 
@@ -1740,7 +1740,7 @@ msgstr "Membro"
 #. The page of the people who can use an agent
 #. The page of the people who can use an agent
 #: src/features/agent-members/components/MembersPage.tsx
-#: src/routes/-components/AgentPagesNav.tsx
+#: src/routes/-components/AgentPageLinks.tsx
 msgid "Members"
 msgstr "Membri"
 
@@ -2071,6 +2071,11 @@ msgstr "Solo questi siti possono mostrare il widget."
 #: src/features/safety-review/components/SessionLookupForm.tsx
 msgid "Open"
 msgstr "Apri"
+
+#. The link to the agent's page in the Studio of the platform, where the playground comes from
+#: src/routes/-components/AgentStudioLink.tsx
+msgid "Open in the Studio"
+msgstr "Apri nello Studio"
 
 #: src/features/extraction/components/CsvRecordsTable.tsx
 msgid "Open row {rowNumber}"
@@ -2447,7 +2452,7 @@ msgid "Rename {agentName}"
 msgstr "Rinomina {agentName}"
 
 #. Opens the sheet that renames an agent
-#: src/routes/-components/AgentPagesNav.tsx
+#: src/routes/-components/AgentPageLinks.tsx
 msgid "Rename agent"
 msgstr "Rinomina l'agente"
 
@@ -2569,7 +2574,7 @@ msgid "Runs on {model} now fail. Update this agent to {replacement} and re-test 
 msgstr "Le esecuzioni su {model} non funzionano più. Aggiorna questo agente a {replacement} e testalo di nuovo."
 
 #. The page of the safety review of an agent's sessions
-#: src/routes/-components/AgentPagesNav.tsx
+#: src/routes/-components/AgentPageLinks.tsx
 msgid "Safety"
 msgstr "Sicurezza"
 
@@ -3046,6 +3051,10 @@ msgstr "La risposta dell'agente non corrispondeva ai campi da compilare. Spesso 
 #: src/features/test-cases/components/TestCaseReviewStep.tsx
 msgid "The agent's answer, kept as the reference each run is graded against."
 msgstr "La risposta dell'agente, conservata come riferimento su cui viene valutata ogni esecuzione."
+
+#: src/routes/-components/AgentStudioLink.tsx
+msgid "The agent's page in the Studio."
+msgstr "La pagina dell'agente nello Studio."
 
 #: src/features/agents/components/AgentMoreActions.tsx
 msgid "The agent's workspace in the Studio."

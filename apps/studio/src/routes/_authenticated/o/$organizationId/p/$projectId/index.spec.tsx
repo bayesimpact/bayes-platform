@@ -56,7 +56,11 @@ describe("the page of a project with no agent", () => {
         routerPathOf(agentUrlOf(world, "Writing Helper")),
       ),
     )
-    expect(await screen.findByRole("complementary", { name: "Agent Settings" })).toBeInTheDocument()
+    // The panel shows a skeleton while the versions load, then their form in a panel of its own:
+    // its first tab says it is there.
+    await screen.findByRole("tab", { name: "General" })
+    const settings = screen.getByRole("complementary", { name: "Agent Settings" })
+    expect(within(settings).getByRole("tab", { name: "General" })).toBeInTheDocument()
   })
 
   it("offers no creation to a person who may not create agents in the project", async () => {

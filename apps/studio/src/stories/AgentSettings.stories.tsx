@@ -34,11 +34,14 @@ const tab = (tabName: string): Story["play"] =>
     await userEvent.click(await canvas.findByRole("tab", { name: tabName }))
   }
 
-/** A story that opens the Embed sheet from the sidebar. The sheet shows over the page, out of
- * the story's root. */
-const openEmbed: Story["play"] = async function openEmbed({ canvasElement }) {
-  await userEvent.click(await within(canvasElement).findByRole("button", { name: "Embed" }))
-}
+/**
+ * The agent's page with one of its sheets open by its URL, as its link in the sidebar opens it.
+ * The sheet shows over the page, out of the story's root.
+ */
+const sheetUrl =
+  (sheet: "categories" | "embed" | "rename") =>
+  (world: Parameters<typeof agentUrlOf>[0]): string =>
+    `${agentUrlOf(world, "Helpful Assistant")}?${sheet}=true`
 
 /** The agent's name, which applies at once, its instructions and its greeting. */
 export const General: Story = { play: tab("General") }
@@ -59,33 +62,27 @@ export const McpServers: Story = { play: tab("MCP Servers") }
 export const SubAgents: Story = { play: tab("Orchestration") }
 
 /**
- * The categories the agent sorts its conversations in, in their sheet opened from the sidebar:
- * one in use cannot be taken away.
+ * The categories the agent sorts its conversations in, in their sheet over the page: one in use
+ * cannot be taken away.
  */
 export const Categories: Story = {
-  play: async ({ canvasElement }) => {
-    await userEvent.click(
-      await within(canvasElement).findByRole("button", { name: "Conversation categories" }),
-    )
-  },
+  parameters: studio({ world: buildAgentSettingsWorld, url: sheetUrl("categories") }),
 }
 
-/** The agent's name, in its sheet opened from the sidebar: a new name applies at once. */
+/** The agent's name, in its sheet over the page: a new name applies at once. */
 export const Rename: Story = {
-  play: async ({ canvasElement }) => {
-    await userEvent.click(
-      await within(canvasElement).findByRole("button", { name: "Rename agent" }),
-    )
-  },
+  parameters: studio({ world: buildAgentSettingsWorld, url: sheetUrl("rename") }),
 }
 
 /** How the agent is embedded outside the platform, with the widget, and what to copy to embed it. */
-export const Embed: Story = { play: openEmbed }
+export const Embed: Story = {
+  parameters: studio({ world: buildAgentSettingsWorld, url: sheetUrl("embed") }),
+}
 
 /** The agent on its public API: the base URL to call, and the sites whose pages may call it. */
 export const EmbedApiMode: Story = {
+  parameters: studio({ world: buildAgentSettingsWorld, url: sheetUrl("embed") }),
   play: async function pickApiMode(context) {
-    await openEmbed?.(context)
     const page = within(context.canvasElement.ownerDocument.body)
     await userEvent.click(await page.findByRole("radio", { name: /^API/ }))
   },
@@ -168,8 +165,7 @@ export const TabFailure: Story = {
 export const EmbedFailure: Story = {
   parameters: studio({
     world: buildAgentSettingsWorld,
-    url: (world) => agentUrlOf(world, "Helpful Assistant"),
+    url: sheetUrl("embed"),
     handlers: () => [mockRoute(StudioAgentSettingsRoutes.getEmbedConfig, () => apiError(503))],
   }),
-  play: openEmbed,
 }

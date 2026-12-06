@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
+import { agentPageLinks } from "@/routes/-components/agent-page-links"
 import {
   buildAgentPagesWorld,
   buildExtractionAgentWorld,
@@ -147,6 +148,21 @@ describe("the version in production, in the sidebar of an agent", () => {
     expect(feedback.compareDocumentPosition(personMenu)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
+  it("stands alone while the links to the pages about the agent are hidden", async () => {
+    agentPageLinks.isShown = false
+    const world = buildAgentPagesWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    expect(await screen.findByRole("button", { name: /^(In|Not in) production/ })).toBeVisible()
+    for (const name of ["Rename agent", "Embed", "Conversation categories"]) {
+      expect(screen.queryByRole("button", { name })).not.toBeInTheDocument()
+    }
+    for (const name of ["Analytics", "Feedback", "Members", "Safety"]) {
+      expect(screen.queryByRole("link", { name })).not.toBeInTheDocument()
+    }
+  })
+
   it("shows to a person who may open none of the pages about the agent", async () => {
     const world = buildStudioWorld()
     const agent = required(world.agents[0], "the agent")
@@ -157,5 +173,20 @@ describe("the version in production, in the sidebar of an agent", () => {
     expect(await screen.findByRole("button", { name: "In production v2" })).toBeInTheDocument()
     expect(screen.queryByRole("link", { name: "Feedback" })).not.toBeInTheDocument()
     expect(screen.queryByRole("link", { name: "Members" })).not.toBeInTheDocument()
+  })
+
+  it("is followed by the link to the agent in the Studio, which opens in a new tab", async () => {
+    agentPageLinks.isShown = false
+    const world = buildStudioWorld()
+    const agent = required(world.agents[0], "the agent")
+    agent.permissions = []
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    const mark = await screen.findByRole("button", { name: "In production v2" })
+    const studio = screen.getByRole("link", { name: "Open in the Studio (opens in a new tab)" })
+    expect(studio.getAttribute("href")).toMatch(new RegExp(`^/studio/o/.+/p/.+/a/${agent.id}$`))
+    expect(studio).toHaveAttribute("target", "_blank")
+    expect(mark.compareDocumentPosition(studio)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 })

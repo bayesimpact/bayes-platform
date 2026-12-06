@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest"
 import { activateLocale } from "@/app/i18n"
 import { forgetChosenRevisions } from "@/features/conversation/playground-version"
 import { appUpdate } from "@/lib/app-update"
+import { agentPageLinks } from "@/routes/-components/agent-page-links"
 import { studioHandlers } from "./msw/handlers"
 import { server } from "./msw/server"
 
@@ -46,6 +47,9 @@ beforeEach(async () => {
   window.sessionStorage.clear()
   appUpdate.reset()
   forgetChosenRevisions()
+  // The links to the pages about an agent are hidden in the app for now: the specs show them, so
+  // they keep working until they come back. A spec that checks they are hidden turns them off.
+  agentPageLinks.isShown = true
   await activateLocale("en")
 })
 afterEach(() => {
