@@ -65,8 +65,11 @@ describe("the actions on an agent, in its More menu", () => {
       "the new agent",
     )
     await waitFor(() => expect(router.state.location.pathname).toContain(created.id))
-    // A new agent is a draft to write: its settings come next.
-    expect(await screen.findByRole("complementary", { name: "Agent Settings" })).toBeInTheDocument()
+    // A new agent is a draft to write: its settings come next. The panel shows a skeleton while
+    // the versions load, then their form in a panel of its own: its first tab says it is there.
+    await screen.findByRole("tab", { name: "General" })
+    const settings = screen.getByRole("complementary", { name: "Agent Settings" })
+    expect(within(settings).getByRole("tab", { name: "General" })).toBeInTheDocument()
     expect(await screen.findByText("Agent created as a draft")).toBeInTheDocument()
   })
 
