@@ -906,6 +906,11 @@ msgstr "Delete this run?"
 msgid "Delete this session?"
 msgstr "Delete this session?"
 
+#. The subset an evaluation was about to ask, deleted since it was chosen
+#: src/features/conversation-runs/components/RunRecordsFields.tsx
+msgid "Deleted subset"
+msgstr "Deleted subset"
+
 #: src/features/campaigns/components/CampaignGeneralFields.tsx
 #: src/features/campaigns/components/CampaignSetupView.tsx
 #: src/features/conversation-runs/components/conversation-run-columns.tsx
@@ -3236,6 +3241,10 @@ msgstr "This sign-in started too long ago, or another tab started a new one, and
 #: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
 msgid "This subset has no record yet."
 msgstr "This subset has no record yet."
+
+#: src/features/conversation-runs/components/RunRecordsFields.tsx
+msgid "This subset was deleted. Choose the records the evaluation asks again."
+msgstr "This subset was deleted. Choose the records the evaluation asks again."
 
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
 msgid "This version has no output schema: it returns no field to compare."

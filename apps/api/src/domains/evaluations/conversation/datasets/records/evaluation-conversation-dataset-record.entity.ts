@@ -1,4 +1,4 @@
-import { Column, JoinColumn, ManyToOne, type Relation } from "typeorm"
+import { Column, Index, JoinColumn, ManyToOne, type Relation } from "typeorm"
 import { ConnectEntity, ConnectEntityBase } from "@/common/entities/connect-entity"
 import { EvaluationConversationDataset } from "../evaluation-conversation-dataset.entity"
 import { EvaluationConversationDatasetSubset } from "../subsets/evaluation-conversation-dataset-subset.entity"
@@ -16,6 +16,8 @@ export class EvaluationConversationDatasetRecord extends ConnectEntityBase {
   evaluationConversationDataset!: Relation<EvaluationConversationDataset>
 
   /** The subset of the dataset the record belongs to: none for a record of the dataset alone. */
+  // Indexed: a run of a subset reads its records, and deleting a subset deletes them.
+  @Index()
   @Column({ type: "uuid", name: "evaluation_conversation_dataset_subset_id", nullable: true })
   evaluationConversationDatasetSubsetId!: string | null
   // Deleting a subset deletes its records.

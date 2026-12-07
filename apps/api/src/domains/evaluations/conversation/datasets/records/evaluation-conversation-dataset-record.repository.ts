@@ -9,7 +9,10 @@ import { EvaluationConversationDatasetRecord } from "./evaluation-conversation-d
 export type CreateEvaluationConversationDatasetRecordFields = Pick<
   EvaluationConversationDatasetRecord,
   "evaluationConversationDatasetId" | "input" | "expectedOutput" | "comment"
->
+> &
+  Partial<Pick<EvaluationConversationDatasetRecord, "evaluationConversationDatasetSubsetId">>
+
+const ALIAS = "evaluationConversationDatasetRecord"
 
 @Injectable()
 export class EvaluationConversationDatasetRecordRepository {
@@ -20,6 +23,96 @@ export class EvaluationConversationDatasetRecordRepository {
     fields: CreateEvaluationConversationDatasetRecordFields,
   ): Promise<EvaluationConversationDatasetRecord> {
     return this.connectRepo().createAndSave(connectScope, fields)
+  }
+
+  /**
+   * Creates several records of one dataset at once, all in one subset of it or in none. A subset
+   * deleted meanwhile fails the foreign key (`isSubsetForeignKeyViolation`).
+   */
+  createRecords(
+    connectScope: RequiredConnectScope,
+    {
+      datasetId,
+      subsetId,
+      records,
+    }: {
+      datasetId: string
+      subsetId: string | null
+      records: Array<{ input: string; expectedOutput: string }>
+    },
+  ): Promise<EvaluationConversationDatasetRecord[]> {
+    return this.connectRepo().createAndSaveMany({
+      connectScope,
+      entities: records.map((record) => ({
+        evaluationConversationDatasetId: datasetId,
+        evaluationConversationDatasetSubsetId: subsetId,
+        input: record.input,
+        expectedOutput: record.expectedOutput,
+      })),
+    })
+  }
+
+  /**
+   * Changes the texts of a record of a dataset, and moves it to another subset when `subsetId` is
+   * given (`null` takes it out of its subset). None when the dataset has no record with that id.
+   */
+  async updateRecord(
+    connectScope: RequiredConnectScope,
+    {
+      datasetId,
+      recordId,
+      input,
+      expectedOutput,
+      subsetId,
+    }: {
+      datasetId: string
+      recordId: string
+      input: string
+      expectedOutput: string
+      subsetId?: string | null
+    },
+  ): Promise<EvaluationConversationDatasetRecord | null> {
+    const [record] = await this.connectRepo().find(connectScope, {
+      where: { id: recordId, evaluationConversationDatasetId: datasetId },
+    })
+    if (!record) return null
+    record.input = input
+    record.expectedOutput = expectedOutput
+    if (subsetId !== undefined) record.evaluationConversationDatasetSubsetId = subsetId
+    await this.connectRepo().saveOne(record)
+    return record
+  }
+
+  /**
+   * The records a run asks: those of its dataset, or of its subset alone, in the order they were
+   * added, and only the first ones when `limit` is given.
+   */
+  findForRun(
+    connectScope: RequiredConnectScope,
+    {
+      datasetId,
+      subsetId,
+      limit,
+    }: { datasetId: string; subsetId: string | null; limit: number | null },
+  ): Promise<EvaluationConversationDatasetRecord[]> {
+    const query = this.connectRepo()
+      .newQueryBuilderWithConnectScope(connectScope)
+      .andWhere(`${ALIAS}.evaluationConversationDatasetId = :datasetId`, { datasetId })
+      .orderBy(`${ALIAS}.createdAt`, "ASC")
+      .addOrderBy(`${ALIAS}.id`, "ASC")
+    if (subsetId !== null) {
+      query.andWhere(`${ALIAS}.evaluationConversationDatasetSubsetId = :subsetId`, { subsetId })
+    }
+    if (limit !== null) query.take(limit)
+    return query.getMany()
+  }
+
+  /** Number of records of one subset, in a single COUNT query. */
+  countOfSubset(connectScope: RequiredConnectScope, subsetId: string): Promise<number> {
+    return this.connectRepo()
+      .newQueryBuilderWithConnectScope(connectScope)
+      .andWhere(`${ALIAS}.evaluationConversationDatasetSubsetId = :subsetId`, { subsetId })
+      .getCount()
   }
 
   /** Number of records of one dataset, in a single COUNT query. */

@@ -17,13 +17,20 @@ export type RunRecordsFieldsProps = {
   dataset: ConversationDatasetOutputDto
   /** The subset chosen, none for the whole dataset or a subset deleted since it was chosen. */
   subset: ConversationDatasetSubsetOutputDto | null
+  /** Whether the subset chosen was deleted since: the person chooses again before the run. */
+  isSubsetDeleted: boolean
 }
 
 /**
  * The part of the form that starts an evaluation which says which records it asks: those of the
  * whole dataset or of one of its subsets, when it has some, and all of these or the first ones.
  */
-export function RunRecordsFields({ control, dataset, subset }: RunRecordsFieldsProps) {
+export function RunRecordsFields({
+  control,
+  dataset,
+  subset,
+  isSubsetDeleted,
+}: RunRecordsFieldsProps) {
   const { t, i18n } = useLingui()
   const datasetRecordCount = dataset.recordCount
   const formattedCount = i18n.number(datasetRecordCount)
@@ -46,8 +53,18 @@ export function RunRecordsFields({ control, dataset, subset }: RunRecordsFieldsP
                 <Trans>An evaluation asks the records of one subset alone, or all of them.</Trans>
               }
               subsets={dataset.subsets}
-              // What the choice shows is what the run asks: a subset deleted since is none.
-              value={subset?.id ?? null}
+              value={field.value}
+              deletedLabel={t({
+                message: "Deleted subset",
+                comment: "The subset an evaluation was about to ask, deleted since it was chosen",
+              })}
+              error={
+                isSubsetDeleted ? (
+                  <Trans>
+                    This subset was deleted. Choose the records the evaluation asks again.
+                  </Trans>
+                ) : null
+              }
               onChange={field.onChange}
               onBlur={field.onBlur}
             />

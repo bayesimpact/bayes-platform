@@ -16,6 +16,7 @@ import {
 } from "@/common/test/test-database"
 import { agentSettingsFactory } from "@/domains/agents/settings/agent.settings.factory"
 import { evaluationConversationDatasetFactory } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-dataset.factory"
+import { evaluationConversationDatasetRecordFactory } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.factory"
 import { evaluationConversationDatasetSubsetFactory } from "@/domains/evaluations/conversation/datasets/subsets/evaluation-conversation-dataset-subset.factory"
 import { evaluationJudgeInstructionFactory } from "@/domains/evaluations/conversation/judge-instructions/evaluation-judge-instruction.factory"
 import {
@@ -151,6 +152,11 @@ describe("Evaluation conversation runs - createOne", () => {
         .transient({ organization, project, evaluationConversationDataset: dataset })
         .build(),
     )
+    await repositories.evaluationConversationDatasetRecordRepository.save(
+      evaluationConversationDatasetRecordFactory
+        .transient({ organization, project, evaluationConversationDataset: dataset })
+        .build({ evaluationConversationDatasetSubsetId: subset.id }),
+    )
 
     const response = await subject({ ...validPayload, subsetId: subset.id })
 
@@ -158,6 +164,18 @@ describe("Evaluation conversation runs - createOne", () => {
     expect(response.body.data.evaluationConversationDatasetSubsetId).toBe(subset.id)
     const [run] = await repositories.evaluationConversationRunRepository.find()
     expect(run?.evaluationConversationDatasetSubsetId).toBe(subset.id)
+  })
+
+  it("answers 422 for a subset with no record, and creates no run", async () => {
+    const { organization, project, dataset, validPayload } = await createContext()
+    const subset = await repositories.evaluationConversationDatasetSubsetRepository.save(
+      evaluationConversationDatasetSubsetFactory
+        .transient({ organization, project, evaluationConversationDataset: dataset })
+        .build(),
+    )
+
+    expectResponse(await subject({ ...validPayload, subsetId: subset.id }), 422)
+    await expectNoRun()
   })
 
   it("answers 404 for a subset of another dataset, and creates no run", async () => {

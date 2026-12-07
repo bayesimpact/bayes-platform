@@ -906,6 +906,11 @@ msgstr "Supprimer cette exécution ?"
 msgid "Delete this session?"
 msgstr "Supprimer cette session ?"
 
+#. The subset an evaluation was about to ask, deleted since it was chosen
+#: src/features/conversation-runs/components/RunRecordsFields.tsx
+msgid "Deleted subset"
+msgstr "Sous-ensemble supprimé"
+
 #: src/features/campaigns/components/CampaignGeneralFields.tsx
 #: src/features/campaigns/components/CampaignSetupView.tsx
 #: src/features/conversation-runs/components/conversation-run-columns.tsx
@@ -3236,6 +3241,10 @@ msgstr "Cette connexion a commencé il y a trop longtemps, ou un autre onglet en
 #: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
 msgid "This subset has no record yet."
 msgstr "Ce sous-ensemble n'a pas encore d'enregistrement."
+
+#: src/features/conversation-runs/components/RunRecordsFields.tsx
+msgid "This subset was deleted. Choose the records the evaluation asks again."
+msgstr "Ce sous-ensemble a été supprimé. Choisissez de nouveau les enregistrements à évaluer."
 
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
 msgid "This version has no output schema: it returns no field to compare."

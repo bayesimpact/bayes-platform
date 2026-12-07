@@ -78,13 +78,15 @@ export function RunEvaluationPanel({
   })
   const agentName = agent.name
   const datasetName = dataset.name
-  // The subset chosen, none when it was deleted meanwhile: the run then asks the whole dataset,
-  // as the choice shows.
-  const subset = subsetOf(dataset.subsets, useWatch({ control: form.control, name: "subsetId" }))
+  const subsetId = useWatch({ control: form.control, name: "subsetId" })
+  const subset = subsetOf(dataset.subsets, subsetId)
+  // A subset deleted since it was chosen asks nothing: the run waits for another choice, rather
+  // than ask the whole dataset, which may be far larger.
+  const isSubsetDeleted = subsetId !== null && subset === null
   // A subset with no record has nothing to ask.
   const isSubsetEmpty = subset?.recordCount === 0
   const hasJudgeModel = judge.models.length > 0
-  const canStart = hasJudgeModel && !isSubsetEmpty
+  const canStart = hasJudgeModel && !isSubsetEmpty && !isSubsetDeleted
   const handleSubmit = form.handleSubmit((values) => {
     const version = versions.find((candidate) => candidate.id === values.versionId)
     if (!version) return
@@ -93,7 +95,7 @@ export function RunEvaluationPanel({
         agentId: agentParams.agentId,
         agentSettingsRevision: version.revision,
         datasetId: dataset.id,
-        subsetId: subset?.id ?? null,
+        subsetId: values.subsetId,
         judgeModel: values.judgeModel,
         judgeInstructions: values.judgeInstructions.trim() || null,
         judgeInstructionId: values.judgeInstructionId,
@@ -237,7 +239,12 @@ export function RunEvaluationPanel({
             />
           )}
         />
-        <RunRecordsFields control={form.control} dataset={dataset} subset={subset} />
+        <RunRecordsFields
+          control={form.control}
+          dataset={dataset}
+          subset={subset}
+          isSubsetDeleted={isSubsetDeleted}
+        />
       </form>
     </SidePanel>
   )

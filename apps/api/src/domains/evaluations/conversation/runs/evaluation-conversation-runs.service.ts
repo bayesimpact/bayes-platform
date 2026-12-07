@@ -11,7 +11,12 @@ import type { RequiredConnectScope } from "@/common/entities/connect-required-fi
 import { Agent } from "@/domains/agents/agent.entity"
 import { EvaluationConversationDataset } from "../datasets/evaluation-conversation-dataset.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { EvaluationConversationDatasetSubsetRepository } from "../datasets/subsets/evaluation-conversation-dataset-subset.repository"
+import { EvaluationConversationDatasetRecordRepository } from "../datasets/records/evaluation-conversation-dataset-record.repository"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import {
+  EvaluationConversationDatasetSubsetRepository,
+  isSubsetForeignKeyViolation,
+} from "../datasets/subsets/evaluation-conversation-dataset-subset.repository"
 import {
   EvaluationConversationRun,
   type EvaluationConversationRunSummary,
@@ -50,6 +55,7 @@ export class EvaluationConversationRunsService {
     private readonly runRecordRepository: EvaluationConversationRunRecordRepository,
     private readonly runRepository: EvaluationConversationRunRepository,
     private readonly subsetRepository: EvaluationConversationDatasetSubsetRepository,
+    private readonly datasetRecordRepository: EvaluationConversationDatasetRecordRepository,
   ) {
     this.runConnectRepository = new ConnectRepository(
       evaluationConversationRunRepository,
@@ -113,8 +119,12 @@ export class EvaluationConversationRunsService {
         datasetId: fields.evaluationConversationDatasetId,
         subsetId,
       })
-      if (!subset) {
-        throw new NotFoundException(`Evaluation dataset subset with id ${subsetId} not found`)
+      if (!subset) throw subsetNotFound(subsetId)
+      // A run of an empty subset would end at once, with no score.
+      if ((await this.datasetRecordRepository.countOfSubset(connectScope, subsetId)) === 0) {
+        throw new UnprocessableEntityException(
+          `Evaluation dataset subset with id ${subsetId} has no record to evaluate`,
+        )
       }
     }
 
@@ -129,17 +139,23 @@ export class EvaluationConversationRunsService {
       )
     }
 
-    return this.runConnectRepository.createAndSave(connectScope, {
-      evaluationConversationDatasetId: fields.evaluationConversationDatasetId,
-      evaluationConversationDatasetSubsetId: subsetId,
-      agentId: fields.agentId,
-      agentSettingsId: fields.agentSettingsId,
-      judgeModel: fields.judgeModel,
-      judgeInstructions,
-      description,
-      status: "pending",
-      summary: null,
-    })
+    try {
+      return await this.runConnectRepository.createAndSave(connectScope, {
+        evaluationConversationDatasetId: fields.evaluationConversationDatasetId,
+        evaluationConversationDatasetSubsetId: subsetId,
+        agentId: fields.agentId,
+        agentSettingsId: fields.agentSettingsId,
+        judgeModel: fields.judgeModel,
+        judgeInstructions,
+        description,
+        status: "pending",
+        summary: null,
+      })
+    } catch (error) {
+      // The subset was deleted since it was checked.
+      if (subsetId !== null && isSubsetForeignKeyViolation(error)) throw subsetNotFound(subsetId)
+      throw error
+    }
   }
 
   async getDataset({
@@ -452,6 +468,27 @@ export class EvaluationConversationRunsService {
     }
   }
 
+  /**
+   * Removes the pending jobs of the runs that asked a subset, before the subset and its runs are
+   * deleted. Best-effort, as for one run.
+   */
+  async removePendingJobsOfSubsetRuns({
+    connectScope,
+    subsetId,
+  }: {
+    connectScope: RequiredConnectScope
+    subsetId: string
+  }): Promise<void> {
+    const runIds = await this.runRepository.findIdsOfSubset(connectScope, subsetId)
+    for (const evaluationConversationRunId of runIds) {
+      try {
+        await this.removePendingJobsForRun({ connectScope, evaluationConversationRunId })
+      } catch {
+        // Best-effort: the runs go with their subset even if job cleanup fails
+      }
+    }
+  }
+
   async deleteRun({
     connectScope,
     evaluationConversationRunId,
@@ -494,4 +531,8 @@ function toRunDescription(description: string | null): string | null {
     )
   }
   return trimmed
+}
+
+function subsetNotFound(subsetId: string): NotFoundException {
+  return new NotFoundException(`Evaluation dataset subset with id ${subsetId} not found`)
 }

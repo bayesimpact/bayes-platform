@@ -10,6 +10,7 @@ import { createOrganizationWithAgent } from "@/domains/organizations/organizatio
 import { evaluationConversationDatasetFactory } from "../datasets/evaluation-conversation-dataset.factory"
 import type { EvaluationConversationDatasetRecord } from "../datasets/records/evaluation-conversation-dataset-record.entity"
 import { evaluationConversationDatasetRecordFactory } from "../datasets/records/evaluation-conversation-dataset-record.factory"
+import { EvaluationConversationDatasetRecordRepository } from "../datasets/records/evaluation-conversation-dataset-record.repository"
 import { evaluationConversationDatasetSubsetFactory } from "../datasets/subsets/evaluation-conversation-dataset-subset.factory"
 import { EVALUATION_CONVERSATION_RUN_QUEUE_NAME } from "./evaluation-conversation-run.constants"
 import { evaluationConversationRunFactory } from "./evaluation-conversation-run.factory"
@@ -28,6 +29,7 @@ describe("EvaluationConversationRunStarterService", () => {
     setup = await setupE2eTestDatabase({
       providers: [
         EvaluationConversationRunStarterService,
+        EvaluationConversationDatasetRecordRepository,
         { provide: getQueueToken(EVALUATION_CONVERSATION_RUN_QUEUE_NAME), useValue: mockQueue },
         { provide: EvaluationConversationRunStatusNotifierService, useValue: mockStatusNotifier },
       ],

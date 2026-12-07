@@ -207,7 +207,60 @@ describe("an evaluation of a subset", () => {
     expect(screen.getByRole("button", { name: "Run" })).toBeDisabled()
   })
 
-  it("asks the whole dataset when its subset is deleted while the panel is open", async () => {
+  it("follows the subset the page shows", async () => {
+    const world = buildDatasetSubsetsWorld()
+    const plans = subsetOf(world, "Plans")
+    const billing = subsetOf(world, "Billing")
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?subset=${plans.id}&run=true`)
+
+    expect(await screen.findByRole("combobox", { name: "Subset" })).toHaveValue(plans.id)
+    await userEvent.click(screen.getByRole("button", { name: "Subset: Plans (5)" }))
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "Billing (5)" }))
+
+    await waitFor(() =>
+      expect(screen.getByRole("combobox", { name: "Subset" })).toHaveValue(billing.id),
+    )
+  })
+
+  it("runs nothing on a subset another person deleted, until the person chooses again", async () => {
+    const world = buildDatasetSubsetsWorld()
+    const plans = subsetOf(world, "Plans")
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?subset=${plans.id}&run=true`)
+    expect(await screen.findByRole("combobox", { name: "Subset" })).toHaveValue(plans.id)
+
+    // Another person deletes the subset, which the page learns when it reads the dataset again.
+    const pricing = pricingOf(world)
+    pricing.subsets = pricing.subsets.filter((subset) => subset.id !== plans.id)
+    pricing.records = pricing.records.filter((record) => record.subsetId !== plans.id)
+    await userEvent.click(screen.getByRole("button", { name: "Add a record" }))
+    const recordDialog = await screen.findByRole("dialog", { name: "Add a record" })
+    await userEvent.selectOptions(
+      within(recordDialog).getByRole("combobox", { name: "Subset" }),
+      "None: the dataset alone",
+    )
+    await userEvent.type(within(recordDialog).getByRole("textbox", { name: "Input" }), "Hello?")
+    await userEvent.type(
+      within(recordDialog).getByRole("textbox", { name: "Expected output" }),
+      "Hi.",
+    )
+    await userEvent.click(within(recordDialog).getByRole("button", { name: "Add the record" }))
+
+    expect(
+      await screen.findByText(
+        "This subset was deleted. Choose the records the evaluation asks again.",
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Run" })).toBeDisabled()
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: "Subset" }),
+      "The whole dataset (8)",
+    )
+    expect(screen.getByRole("button", { name: "Run" })).toBeEnabled()
+  })
+
+  it("starts again on every record when the person deletes the subset from the page", async () => {
     const world = buildDatasetSubsetsWorld()
     const plans = subsetOf(world, "Plans")
     server.use(...worldHandlers(world))

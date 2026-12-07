@@ -10,6 +10,7 @@ import {
 } from "@/common/test/test-database"
 import { createOrganizationWithAgent } from "@/domains/organizations/organization.factory"
 import { evaluationConversationDatasetFactory } from "../datasets/evaluation-conversation-dataset.factory"
+import { EvaluationConversationDatasetRecordRepository } from "../datasets/records/evaluation-conversation-dataset-record.repository"
 import { EvaluationConversationDatasetSubsetRepository } from "../datasets/subsets/evaluation-conversation-dataset-subset.repository"
 import { evaluationConversationRunFactory } from "./evaluation-conversation-run.factory"
 import { EvaluationConversationRunRepository } from "./evaluation-conversation-run.repository"
@@ -28,6 +29,7 @@ describe("EvaluationConversationRunsService", () => {
         EvaluationConversationRunsService,
         EvaluationConversationRunRepository,
         EvaluationConversationDatasetSubsetRepository,
+        EvaluationConversationDatasetRecordRepository,
         EvaluationConversationRunRecordRepository,
         { provide: EVALUATION_CONVERSATION_RUN_BATCH_SERVICE, useValue: {} },
       ],

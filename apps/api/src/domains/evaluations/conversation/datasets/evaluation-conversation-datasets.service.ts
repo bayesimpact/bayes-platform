@@ -16,7 +16,10 @@ import { EvaluationConversationDatasetRecord } from "./records/evaluation-conver
 import { EvaluationConversationDatasetRecordRepository } from "./records/evaluation-conversation-dataset-record.repository"
 import type { EvaluationConversationDatasetSubset } from "./subsets/evaluation-conversation-dataset-subset.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { EvaluationConversationDatasetSubsetRepository } from "./subsets/evaluation-conversation-dataset-subset.repository"
+import {
+  EvaluationConversationDatasetSubsetRepository,
+  isSubsetForeignKeyViolation,
+} from "./subsets/evaluation-conversation-dataset-subset.repository"
 
 /** A subset of a dataset, and how many records it holds. */
 export type EvaluationConversationDatasetSubsetWithCount = {
@@ -168,12 +171,20 @@ export class EvaluationConversationDatasetsService {
         datasetId: copy.id,
         names: sourceSubsets.map((subset) => subset.name),
       })
+      const subsetIdMap = new Map<string, string>()
+      for (const [index, subset] of sourceSubsets.entries()) {
+        const copiedSubset = copiedSubsets[index]
+        if (!copiedSubset) {
+          throw new Error(
+            `Duplicating dataset ${source.id} copied ${copiedSubsets.length} of its ${sourceSubsets.length} subsets`,
+          )
+        }
+        subsetIdMap.set(subset.id, copiedSubset.id)
+      }
       await this.recordRepository.copyRecords(connectScope, {
         fromDatasetId: source.id,
         toDatasetId: copy.id,
-        subsetIdMap: new Map(
-          sourceSubsets.map((subset, index) => [subset.id, copiedSubsets[index]?.id ?? ""]),
-        ),
+        subsetIdMap,
       })
       return copy
     })
@@ -252,12 +263,15 @@ export class EvaluationConversationDatasetsService {
     }
     await this.assertSubsetOfDataset({ connectScope, datasetId, subsetId })
 
-    return this.recordConnectRepository.createAndSave(connectScope, {
-      evaluationConversationDatasetId: datasetId,
-      evaluationConversationDatasetSubsetId: subsetId,
-      input,
-      expectedOutput,
-    })
+    return withSubsetNotFound(subsetId, () =>
+      this.recordRepository.createRecord(connectScope, {
+        evaluationConversationDatasetId: datasetId,
+        evaluationConversationDatasetSubsetId: subsetId,
+        input,
+        expectedOutput,
+        comment: null,
+      }),
+    )
   }
 
   async createRecords({
@@ -285,15 +299,13 @@ export class EvaluationConversationDatasetsService {
     }
     await this.assertSubsetOfDataset({ connectScope, datasetId, subsetId })
 
-    return this.recordConnectRepository.createAndSaveMany({
-      connectScope,
-      entities: records.map((record) => ({
-        evaluationConversationDatasetId: datasetId,
-        evaluationConversationDatasetSubsetId: subsetId,
-        input: record.input,
-        expectedOutput: record.expectedOutput,
-      })),
-    })
+    return withSubsetNotFound(subsetId, () =>
+      this.recordRepository.createRecords(connectScope, {
+        datasetId,
+        subsetId,
+        records: records.map(({ input, expectedOutput }) => ({ input, expectedOutput })),
+      }),
+    )
   }
 
   async updateRecord({
@@ -316,18 +328,18 @@ export class EvaluationConversationDatasetsService {
       await this.assertSubsetOfDataset({ connectScope, datasetId, subsetId })
     }
 
-    const [record] = await this.recordConnectRepository.find(connectScope, {
-      where: { id: recordId, evaluationConversationDatasetId: datasetId },
-    })
+    const record = await withSubsetNotFound(subsetId ?? null, () =>
+      this.recordRepository.updateRecord(connectScope, {
+        datasetId,
+        recordId,
+        input,
+        expectedOutput,
+        subsetId,
+      }),
+    )
     if (!record) {
       throw new NotFoundException(`Evaluation dataset record with id ${recordId} not found`)
     }
-
-    record.input = input
-    record.expectedOutput = expectedOutput
-    if (subsetId !== undefined) record.evaluationConversationDatasetSubsetId = subsetId
-    await this.recordConnectRepository.saveOne(record)
-
     return record
   }
 
@@ -433,21 +445,21 @@ export class EvaluationConversationDatasetsService {
     datasetId: string
     subsetId: string
   }): Promise<void> {
-    await this.assertSubsetOfDataset({ connectScope, datasetId, subsetId })
-    const runs = await this.evaluationConversationRunsService.listRuns({ connectScope })
-    await Promise.all(
-      runs
-        .filter((run) => run.evaluationConversationDatasetSubsetId === subsetId)
-        .map((run) =>
-          this.evaluationConversationRunsService.deleteRun({
-            connectScope,
-            evaluationConversationRunId: run.id,
-          }),
-        ),
-    )
-    // The subset's records go with it, through the foreign key.
-    const isDeleted = await this.subsetRepository.delete(connectScope, { datasetId, subsetId })
-    if (!isDeleted) throw subsetNotFound(subsetId)
+    await this.transactionService.run(async () => {
+      // Locked first: a record or a run created meanwhile for this subset waits, then fails.
+      const isLocked = await this.subsetRepository.lockOneOfDataset(connectScope, {
+        datasetId,
+        subsetId,
+      })
+      if (!isLocked) throw subsetNotFound(subsetId)
+      await this.evaluationConversationRunsService.removePendingJobsOfSubsetRuns({
+        connectScope,
+        subsetId,
+      })
+      // Its records and its runs, with their records, go with it through the foreign keys.
+      const isDeleted = await this.subsetRepository.delete(connectScope, { datasetId, subsetId })
+      if (!isDeleted) throw subsetNotFound(subsetId)
+    })
   }
 
   /** Refuses a subset that is not one of the dataset's, with a 404. `null` is no subset. */
@@ -506,4 +518,17 @@ function toSubsetName(name: string): string {
 /** One answer for a subset that does not exist and one of another dataset or project. */
 function subsetNotFound(subsetId: string): NotFoundException {
   return new NotFoundException(`Evaluation dataset subset with id ${subsetId} not found`)
+}
+
+/**
+ * Runs a write that names a subset of a dataset, and answers 404 when the subset was deleted since
+ * it was checked: the foreign key refuses the write.
+ */
+async function withSubsetNotFound<T>(subsetId: string | null, write: () => Promise<T>): Promise<T> {
+  try {
+    return await write()
+  } catch (error) {
+    if (subsetId !== null && isSubsetForeignKeyViolation(error)) throw subsetNotFound(subsetId)
+    throw error
+  }
 }

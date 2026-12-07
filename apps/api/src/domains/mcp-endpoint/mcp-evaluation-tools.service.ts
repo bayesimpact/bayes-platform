@@ -81,6 +81,10 @@ export const EVALUATED_VERSION_IS_DRAFT_ERROR =
 export const SUBSET_NOT_FOUND_ERROR =
   "Subset not found in this dataset. Call list_evaluation_datasets to see the subsets of each dataset."
 
+/** A run of a subset with no record would end at once, with no score. */
+export const EMPTY_SUBSET_ERROR =
+  "This subset has no record, so a run of it would evaluate nothing. Call add_dataset_records with its subsetId first, then run the evaluation again."
+
 /** A named part of a dataset: some of its records, which a run can ask alone. */
 export type McpEvaluationDatasetSubset = {
   id: string
@@ -362,6 +366,9 @@ export class McpEvaluationToolsService {
     if (!(await this.isSubsetOfDataset(connectScope, input.datasetId, subsetId))) {
       return { ok: false, error: SUBSET_NOT_FOUND_ERROR }
     }
+    if (subsetId !== null && (await this.isSubsetEmpty(connectScope, input.datasetId, subsetId))) {
+      return { ok: false, error: EMPTY_SUBSET_ERROR }
+    }
     const startedFrom =
       input.judgeInstructionId === undefined
         ? null
@@ -622,6 +629,20 @@ export class McpEvaluationToolsService {
       if (error instanceof NotFoundException) return false
       throw error
     }
+  }
+
+  /** Whether a subset of the dataset holds no record. */
+  private async isSubsetEmpty(
+    connectScope: RequiredConnectScope,
+    datasetId: string,
+    subsetId: string,
+  ): Promise<boolean> {
+    const subsets = await this.datasetsService.listSubsetsByDatasetId({
+      connectScope,
+      datasetIds: [datasetId],
+    })
+    const subset = subsets[datasetId]?.find((candidate) => candidate.subset.id === subsetId)
+    return subset?.recordCount === 0
   }
 
   /** A dataset with how many records it holds, and its subsets. */

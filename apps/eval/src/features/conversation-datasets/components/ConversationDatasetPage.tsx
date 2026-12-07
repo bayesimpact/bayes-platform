@@ -80,6 +80,8 @@ export function ConversationDatasetPage({
         isStartingRun && canRun
           ? (onClose) => (
               <RunEvaluationPanel
+                // Another subset on the page starts the form again on it: the run asks what shows.
+                key={subsetId ?? "all"}
                 agent={agent}
                 agentParams={agentParams}
                 dataset={dataset}

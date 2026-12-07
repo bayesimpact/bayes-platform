@@ -36,6 +36,7 @@ import { AGENT_NOT_READABLE_ERROR } from "../mcp-agent-tools.service"
 import { McpEndpointModule } from "../mcp-endpoint.module"
 import {
   DATASET_NOT_FOUND_ERROR,
+  EMPTY_SUBSET_ERROR,
   EVALUATED_AGENT_NOT_FOUND_ERROR,
   EVALUATED_VERSION_IS_DRAFT_ERROR,
   EVALUATION_PROJECT_NOT_FOUND_ERROR,
@@ -654,6 +655,18 @@ describe("MCP endpoint - evaluation tools", () => {
       })
       const subsetId: string = subset.output.subset.id
 
+      const empty = await call(client, "run_evaluation", {
+        projectId: project.id,
+        agentId,
+        datasetId,
+        subsetId,
+      })
+      await call(client, "add_dataset_records", {
+        projectId: project.id,
+        datasetId,
+        subsetId,
+        records: [{ input: "I forgot my password.", expectedOutput: "Use the reset link." }],
+      })
       const started = await call(client, "run_evaluation", {
         projectId: project.id,
         agentId,
@@ -667,6 +680,8 @@ describe("MCP endpoint - evaluation tools", () => {
         subsetId: randomUUID(),
       })
 
+      expect(empty.isError).toBe(true)
+      expect(empty.text).toBe(EMPTY_SUBSET_ERROR)
       expect(started.isError).toBe(false)
       expect(started.output.run).toMatchObject({ datasetId, subsetId })
       expect(unknownSubset.isError).toBe(true)

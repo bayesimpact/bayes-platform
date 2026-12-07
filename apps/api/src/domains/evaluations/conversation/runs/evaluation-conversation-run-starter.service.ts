@@ -8,7 +8,8 @@ import type { RequiredConnectScope } from "@/common/entities/connect-required-fi
 import { Agent } from "@/domains/agents/agent.entity"
 import { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
 import { EvaluationConversationDataset } from "../datasets/evaluation-conversation-dataset.entity"
-import { EvaluationConversationDatasetRecord } from "../datasets/records/evaluation-conversation-dataset-record.entity"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { EvaluationConversationDatasetRecordRepository } from "../datasets/records/evaluation-conversation-dataset-record.repository"
 import {
   EVALUATION_CONVERSATION_RUN_QUEUE_NAME,
   EVALUATION_CONVERSATION_RUN_RECORD_JOB_NAME,
@@ -31,7 +32,6 @@ export class EvaluationConversationRunStarterService {
   private readonly runConnectRepository: ConnectRepository<EvaluationConversationRun>
   private readonly runRecordConnectRepository: ConnectRepository<EvaluationConversationRunRecord>
   private readonly datasetConnectRepository: ConnectRepository<EvaluationConversationDataset>
-  private readonly datasetRecordConnectRepository: ConnectRepository<EvaluationConversationDatasetRecord>
   private readonly agentConnectRepository: ConnectRepository<Agent>
   private readonly agentSettingsConnectRepository: ConnectRepository<AgentSettings>
 
@@ -42,8 +42,6 @@ export class EvaluationConversationRunStarterService {
     runRecordRepository: Repository<EvaluationConversationRunRecord>,
     @InjectRepository(EvaluationConversationDataset)
     datasetRepository: Repository<EvaluationConversationDataset>,
-    @InjectRepository(EvaluationConversationDatasetRecord)
-    datasetRecordRepository: Repository<EvaluationConversationDatasetRecord>,
     @InjectRepository(Agent)
     agentRepository: Repository<Agent>,
     @InjectRepository(AgentSettings)
@@ -51,6 +49,7 @@ export class EvaluationConversationRunStarterService {
     @InjectQueue(EVALUATION_CONVERSATION_RUN_QUEUE_NAME)
     private readonly queue: Queue<ProcessEvaluationConversationRunRecordJobPayload>,
     private readonly statusNotifierService: EvaluationConversationRunStatusNotifierService,
+    private readonly datasetRecordRepository: EvaluationConversationDatasetRecordRepository,
   ) {
     this.runConnectRepository = new ConnectRepository(runRepository, "evaluationConversationRun")
     this.runRecordConnectRepository = new ConnectRepository(
@@ -60,10 +59,6 @@ export class EvaluationConversationRunStarterService {
     this.datasetConnectRepository = new ConnectRepository(
       datasetRepository,
       "evaluationConversationDataset",
-    )
-    this.datasetRecordConnectRepository = new ConnectRepository(
-      datasetRecordRepository,
-      "evaluationConversationDatasetRecord",
     )
     this.agentConnectRepository = new ConnectRepository(agentRepository, "agent")
     this.agentSettingsConnectRepository = new ConnectRepository(
@@ -108,18 +103,11 @@ export class EvaluationConversationRunStarterService {
 
     // The records of the run's subset alone, when it has one, in the order they were added: a
     // limited run asks the first ones.
-    const allDatasetRecords = await this.datasetRecordConnectRepository.find(connectScope, {
-      where: {
-        evaluationConversationDatasetId: dataset.id,
-        ...(run.evaluationConversationDatasetSubsetId !== null
-          ? { evaluationConversationDatasetSubsetId: run.evaluationConversationDatasetSubsetId }
-          : {}),
-      },
-      order: { createdAt: "ASC", id: "ASC" },
+    const datasetRecords = await this.datasetRecordRepository.findForRun(connectScope, {
+      datasetId: dataset.id,
+      subsetId: run.evaluationConversationDatasetSubsetId,
+      limit: recordLimit ?? null,
     })
-
-    const datasetRecords =
-      recordLimit != null ? allDatasetRecords.slice(0, recordLimit) : allDatasetRecords
 
     if (datasetRecords.length === 0) {
       // Nothing to enqueue: complete the run immediately, otherwise no worker would
