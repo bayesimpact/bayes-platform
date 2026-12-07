@@ -15,6 +15,8 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Fixed
 
+- Log out: users stay signed out and are no longer signed back in at once.
+
 ### Security
 
 ## [26.12.0] - 2026-12-04
