@@ -1,7 +1,7 @@
 import { Button } from "@bayes-platform/ui/shad/button"
 import { FlaskConicalIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import type { AgentLinkProps } from "@/common/components/sidebar/list/SidebarAgentSessionList"
+import type { AgentLinkProps } from "@/common/components/sidebar/list/SidebarAgentList"
 import { PlaygroundRoutes } from "@/common/routes/playground-routes"
 
 /**
