@@ -51,12 +51,29 @@
       "evaluation_conversation_run_create": {
         "name": "Eseguire valutazioni",
         "description": "Valutare agenti su un dataset e leggere risposte e punteggi. Ogni esecuzione chiama modelli linguistici per ogni domanda del dataset."
+      },
+      "resource_library_read": {
+        "name": "Vedere le librerie di risorse",
+        "description": "Leggere le librerie di risorse dei progetti selezionati e le loro risorse."
+      },
+      "resource_library_create": {
+        "name": "Creare librerie di risorse",
+        "description": "Aggiungere nuove librerie di risorse ai progetti selezionati."
+      },
+      "resource_library_update": {
+        "name": "Modificare le librerie di risorse",
+        "description": "Rinominare le librerie di risorse dei progetti selezionati e aggiungere, modificare e rimuovere le loro risorse. Gli agenti che usano una libreria vedono subito le modifiche."
+      },
+      "resource_library_delete": {
+        "name": "Eliminare librerie di risorse",
+        "description": "Rimuovere definitivamente le librerie di risorse dai progetti selezionati."
       }
     },
     "resource": {
       "project": "Progetti",
       "agent": "Agenti",
-      "evaluation": "Valutazioni"
+      "evaluation": "Valutazioni",
+      "resource_library": "Librerie di risorse"
     },
     "appPermission": {
       "document_read": {
