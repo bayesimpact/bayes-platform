@@ -98,11 +98,8 @@ export const backofficeAgentListItemFactory = BackofficeAgentListItemFactory.def
             customModelName: params.settings?.customModelName ?? null,
             documentsRagMode: params.settings?.documentsRagMode ?? DocumentsRagMode.All,
           },
-    mcpServerNames: (params.mcpServerNames ?? []).filter(
-      (serverName): serverName is string => serverName !== undefined,
-    ),
-    embedMode: params.embedMode ?? null,
-    isPublicPageEnabled: params.isPublicPageEnabled ?? false,
+    hasMcpServers: params.hasMcpServers ?? false,
+    hasIntegration: params.hasIntegration ?? false,
   }),
 )
 

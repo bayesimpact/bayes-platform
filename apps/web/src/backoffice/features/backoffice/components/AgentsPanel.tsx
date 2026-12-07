@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from "@bayes-platform/ui/shad/select"
 import { type ColumnDef, getCoreRowModel, useReactTable } from "@tanstack/react-table"
-import { XIcon } from "lucide-react"
+import { CheckIcon, XIcon } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { BackofficeAgentRoutes } from "@/backoffice/routes/helpers"
@@ -41,8 +41,6 @@ const DOCUMENT_SEARCH_LABELS = {
   [DocumentsRagMode.Tags]: "By tags",
   [DocumentsRagMode.None]: "Off",
 } as const satisfies Record<DocumentsRagMode, string>
-
-const MAX_MCP_SERVER_BADGES = 2
 
 function modelName(model: AgentModel): string {
   return AgentModelDisplayNames[model] ?? model
@@ -162,12 +160,14 @@ function WithData() {
       {
         id: "mcpServers",
         header: () => "MCP servers",
-        cell: ({ row }) => <McpServersCell serverNames={row.original.mcpServerNames} />,
+        cell: ({ row }) => <YesCell isYes={row.original.hasMcpServers} label="Has MCP servers" />,
       },
       {
         id: "integration",
         header: () => "Integration",
-        cell: ({ row }) => <IntegrationCell agent={row.original} />,
+        cell: ({ row }) => (
+          <YesCell isYes={row.original.hasIntegration} label="Integration enabled" />
+        ),
       },
     ],
     [],
@@ -197,12 +197,14 @@ function WithData() {
 
   return (
     <>
-      <div className="flex flex-col gap-3 border-b p-4">
-        <SearchField
-          value={searchInput}
-          onChange={setSearchInput}
-          placeholder="Search by name or UUID…"
-        />
+      <div className="flex flex-wrap items-center gap-2 border-b p-4">
+        <div className="w-52 shrink-0">
+          <SearchField
+            value={searchInput}
+            onChange={setSearchInput}
+            placeholder="Search by name or UUID…"
+          />
+        </div>
         <AgentFilters
           filters={query.filters}
           modelOptions={agents.modelOptions}
@@ -236,36 +238,10 @@ function Dash() {
   return <span className="text-sm text-muted-foreground">–</span>
 }
 
-function McpServersCell({ serverNames }: { serverNames: string[] }) {
-  if (serverNames.length === 0) return <Dash />
-  const shownNames = serverNames.slice(0, MAX_MCP_SERVER_BADGES)
-  const hiddenNames = serverNames.slice(MAX_MCP_SERVER_BADGES)
-  return (
-    <div className="flex flex-wrap items-center gap-1">
-      {shownNames.map((serverName) => (
-        <Badge key={serverName} variant="outline">
-          {serverName}
-        </Badge>
-      ))}
-      {hiddenNames.length > 0 && (
-        <span className="text-xs text-muted-foreground" title={hiddenNames.join(", ")}>
-          +{hiddenNames.length}
-        </span>
-      )}
-    </div>
-  )
-}
-
-function IntegrationCell({ agent }: { agent: BackofficeAgentListItem }) {
-  if (!agent.embedMode && !agent.isPublicPageEnabled) return <Dash />
-  return (
-    <div className="flex flex-wrap items-center gap-1">
-      {agent.embedMode && (
-        <Badge variant="outline">{agent.embedMode === "api" ? "API" : "Widget"}</Badge>
-      )}
-      {agent.isPublicPageEnabled && <Badge variant="outline">Public page</Badge>}
-    </div>
-  )
+/** A yes or a dash: the agent's page has the detail. */
+function YesCell({ isYes, label }: { isYes: boolean; label: string }) {
+  if (!isYes) return <Dash />
+  return <CheckIcon className="size-4 text-green-700 dark:text-green-400" aria-label={label} />
 }
 
 function AgentFilters({
@@ -295,7 +271,7 @@ function AgentFilters({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <>
       <FilterSelect
         label="Status"
         value={filters.publication}
@@ -324,7 +300,7 @@ function AgentFilters({
         onChange={handleModelChange}
       />
       <FilterSelect
-        label="Document search"
+        label="Documents"
         value={filters.ragMode}
         options={Object.values(DocumentsRagMode).map((ragMode) => ({
           value: ragMode,
@@ -333,23 +309,22 @@ function AgentFilters({
         onChange={(ragMode) => onChange({ ...filters, ragMode })}
       />
       <FilterSelect
-        label="MCP servers"
+        label="MCP"
         value={filters.mcp}
         options={[
-          { value: "with", label: "At least one" },
-          { value: "without", label: "None" },
+          { value: "with", label: "Yes" },
+          { value: "without", label: "No" },
         ]}
         onChange={(mcp) => onChange({ ...filters, mcp })}
       />
       <FilterSelect
         label="Integration"
-        value={filters.embed}
+        value={filters.integration}
         options={[
-          { value: "embed", label: "Widget or API" },
-          { value: "public-page", label: "Public page" },
-          { value: "none", label: "None" },
+          { value: "with", label: "Enabled" },
+          { value: "without", label: "Not enabled" },
         ]}
-        onChange={(embed) => onChange({ ...filters, embed })}
+        onChange={(integration) => onChange({ ...filters, integration })}
       />
       {hasFilters && (
         <Button variant="ghost" size="sm" onClick={() => onChange({})}>
@@ -357,7 +332,7 @@ function AgentFilters({
           Clear filters
         </Button>
       )}
-    </div>
+    </>
   )
 }
 
@@ -373,22 +348,25 @@ function FilterSelect<TValue extends string>({
   options: { value: TValue; label: string }[]
   onChange: (value: TValue | undefined) => void
 }) {
+  const selected = options.find((option) => option.value === value)
   return (
     <Select
       value={value ?? ANY}
       onValueChange={(next) => onChange(next === ANY ? undefined : (next as TValue))}
     >
       <SelectTrigger size="sm" aria-label={label} className={value ? "border-primary" : undefined}>
-        {value ? (
-          <span>
-            <span className="text-muted-foreground">{label}: </span>
-            <SelectValue />
-          </span>
-        ) : (
-          <span className="text-muted-foreground">{label}</span>
-        )}
+        <SelectValue>
+          {selected ? (
+            <span>
+              <span className="text-muted-foreground">{label}: </span>
+              {selected.label}
+            </span>
+          ) : (
+            <span className="text-muted-foreground">{label}</span>
+          )}
+        </SelectValue>
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent position="popper" align="start">
         <SelectItem value={ANY}>Any</SelectItem>
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value}>

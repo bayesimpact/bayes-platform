@@ -34,7 +34,6 @@ import type {
   CreateBackofficeCustomModelRequestDto,
   CurrentTermsDto,
   DocumentsRagMode,
-  EmbedIntegrationMode,
   FeatureFlagKey,
   MembershipRoleDto,
   PaginatedBackofficeAgentsDto,
@@ -106,11 +105,10 @@ export type BackofficeAgentListItem = {
   isPublished: boolean
   /** Of the revision in production, else of the latest revision. Null without any revision. */
   settings: (BackofficeAgentModel & { documentsRagMode: DocumentsRagMode }) | null
-  /** The MCP servers enabled on the agent, by name. The built-in ones are left out. */
-  mcpServerNames: string[]
-  /** How the widget or API integration is open, or null when it is off. */
-  embedMode: EmbedIntegrationMode | null
-  isPublicPageEnabled: boolean
+  /** Whether an MCP server is enabled on the agent. The built-in ones do not count. */
+  hasMcpServers: boolean
+  /** Whether the widget, the API integration or the public page is on. */
+  hasIntegration: boolean
 }
 
 /** A model at least one listed agent runs, with how many of them do. */
@@ -166,9 +164,8 @@ export const toBackofficeAgentListItem = (
   createdAt: dto.createdAt,
   isPublished: dto.isPublished,
   settings: dto.settings,
-  mcpServerNames: dto.mcpServerNames,
-  embedMode: dto.embedMode,
-  isPublicPageEnabled: dto.isPublicPageEnabled,
+  hasMcpServers: dto.hasMcpServers,
+  hasIntegration: dto.hasIntegration,
 })
 
 export const toPaginatedBackofficeAgents = (

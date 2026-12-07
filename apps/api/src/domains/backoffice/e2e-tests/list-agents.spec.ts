@@ -215,9 +215,8 @@ describe("Backoffice - list agents", () => {
           customModelName: null,
           documentsRagMode: DocumentsRagMode.Tags,
         },
-        mcpServerNames: [],
-        embedMode: null,
-        isPublicPageEnabled: false,
+        hasMcpServers: false,
+        hasIntegration: false,
       })
     })
 
@@ -341,7 +340,7 @@ describe("Backoffice - list agents", () => {
       expect(namesOf(agents)).toEqual(["rag-none"])
     })
 
-    it("lists the enabled MCP servers without the built-in ones, and filters on them", async () => {
+    it("tells and filters the agents with an enabled MCP server, built-in ones left out", async () => {
       const context = await createAuthorizedContext()
       const withServers = await addAgent(context, { name: "mcp-enabled" })
       const onlyDisabled = await addAgent(context, { name: "mcp-disabled" })
@@ -367,10 +366,11 @@ describe("Backoffice - list agents", () => {
 
       const withMcp = await listAgents({ search: "mcp-", mcp: "with" })
       expect(namesOf(withMcp.agents)).toEqual(["mcp-enabled"])
-      expect(withMcp.agents[0]?.mcpServerNames).toEqual(["Calendar", "Search"])
+      expect(withMcp.agents[0]?.hasMcpServers).toBe(true)
 
       const withoutMcp = await listAgents({ search: "mcp-", mcp: "without" })
       expect(namesOf(withoutMcp.agents)).toEqual(["mcp-built-in", "mcp-disabled"])
+      expect(withoutMcp.agents.map((agent) => agent.hasMcpServers)).toEqual([false, false])
     })
 
     it("filters by integration", async () => {
@@ -391,20 +391,17 @@ describe("Backoffice - list agents", () => {
         agentEmbedConfigFactory.transient({ ...context, agent: off }).build({ isEnabled: false }),
       ])
 
-      const embedded = await listAgents({ search: "embed-", embed: "embed" })
-      expect(
-        embedded.agents.map((agent) => [agent.name, agent.embedMode, agent.isPublicPageEnabled]),
-      ).toEqual([
-        ["embed-api", "api", false],
-        ["embed-widget", "widget", false],
+      const withIntegration = await listAgents({ search: "embed-", integration: "with" })
+      expect(namesOf(withIntegration.agents)).toEqual(["embed-api", "embed-page", "embed-widget"])
+      expect(withIntegration.agents.map((agent) => agent.hasIntegration)).toEqual([
+        true,
+        true,
+        true,
       ])
 
-      const publicPages = await listAgents({ search: "embed-", embed: "public-page" })
-      expect(namesOf(publicPages.agents)).toEqual(["embed-page"])
-      expect(publicPages.agents[0]).toMatchObject({ embedMode: null, isPublicPageEnabled: true })
-
-      const none = await listAgents({ search: "embed-", embed: "none" })
-      expect(namesOf(none.agents)).toEqual(["embed-never-set", "embed-off"])
+      const without = await listAgents({ search: "embed-", integration: "without" })
+      expect(namesOf(without.agents)).toEqual(["embed-never-set", "embed-off"])
+      expect(without.agents.map((agent) => agent.hasIntegration)).toEqual([false, false])
     })
 
     it("combines the filters and ignores a value it does not know", async () => {

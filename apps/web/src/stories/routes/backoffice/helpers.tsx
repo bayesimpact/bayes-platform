@@ -203,15 +203,14 @@ function buildAgentsPage(): PaginatedBackofficeAgents {
     backofficeAgentListItemFactory.build({
       name: "Helpful Assistant",
       projectName: "Support",
-      mcpServerNames: ["Calendar", "Search"],
-      embedMode: "widget",
+      hasMcpServers: true,
+      hasIntegration: true,
     }),
     backofficeAgentListItemFactory.build({
       name: "Pricing Guide",
       projectName: "Product",
       settings: { documentsRagMode: DocumentsRagMode.Tags },
-      embedMode: "api",
-      isPublicPageEnabled: true,
+      hasIntegration: true,
     }),
     backofficeAgentListItemFactory.build({
       name: "Summary Writer",
@@ -229,8 +228,7 @@ function buildAgentsPage(): PaginatedBackofficeAgents {
       name: "Onboarding Helper",
       projectName: "Support",
       settings: workspaceModel,
-      mcpServerNames: ["Calendar", "Notes", "Search", "Tickets"],
-      isPublicPageEnabled: true,
+      hasMcpServers: true,
     }),
     backofficeAgentListItemFactory.build({
       name: "New Agent",
@@ -268,7 +266,6 @@ function filterAgents(
 ): BackofficeAgentListItem[] {
   const pattern = search?.trim().toLowerCase() ?? ""
   return agents.filter((agent) => {
-    const hasEmbed = agent.embedMode !== null
     if (
       pattern &&
       !`${agent.name} ${agent.projectName} ${agent.id}`.toLowerCase().includes(pattern)
@@ -286,10 +283,9 @@ function filterAgents(
     )
       return false
     if (filters.ragMode && agent.settings?.documentsRagMode !== filters.ragMode) return false
-    if (filters.mcp && agent.mcpServerNames.length > 0 !== (filters.mcp === "with")) return false
-    if (filters.embed === "embed" && !hasEmbed) return false
-    if (filters.embed === "public-page" && !agent.isPublicPageEnabled) return false
-    if (filters.embed === "none" && (hasEmbed || agent.isPublicPageEnabled)) return false
+    if (filters.mcp && agent.hasMcpServers !== (filters.mcp === "with")) return false
+    if (filters.integration && agent.hasIntegration !== (filters.integration === "with"))
+      return false
     return true
   })
 }

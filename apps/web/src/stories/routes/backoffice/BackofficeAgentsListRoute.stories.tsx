@@ -58,9 +58,7 @@ export const NoMatch: Story = {
     await userEvent.click(await canvas.findByRole("combobox", { name: "Type" }))
     await userEvent.click(await within(document.body).findByRole("option", { name: "Extraction" }))
     await userEvent.click(await canvas.findByRole("combobox", { name: "Integration" }))
-    await userEvent.click(
-      await within(document.body).findByRole("option", { name: "Widget or API" }),
-    )
+    await userEvent.click(await within(document.body).findByRole("option", { name: "Enabled" }))
   },
 }
 

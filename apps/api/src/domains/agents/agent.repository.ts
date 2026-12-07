@@ -3,7 +3,6 @@ import type {
   AgentType,
   BackofficeAgentListFiltersDto,
   DocumentsRagMode,
-  EmbedIntegrationMode,
 } from "@bayes-platform/api-contracts"
 import { Injectable } from "@nestjs/common"
 import type { Repository, SelectQueryBuilder } from "typeorm"
@@ -52,10 +51,10 @@ export type BackofficeAgentListRecord = {
   isPublished: boolean
   /** Of the revision in production, else of the latest revision. Null without any revision. */
   settings: (AgentModelRecord & { documentsRagMode: DocumentsRagMode }) | null
-  /** Names of the enabled MCP servers, the built-in ones left out. */
-  mcpServerNames: string[]
-  embedMode: EmbedIntegrationMode | null
-  isPublicPageEnabled: boolean
+  /** Whether an MCP server other than the built-in ones is enabled. */
+  hasMcpServers: boolean
+  /** Whether the widget, the API integration or the public page is on. */
+  hasIntegration: boolean
 }
 
 export type BackofficeAgentModelOptionRecord = AgentModelRecord & { agentCount: number }
@@ -72,15 +71,14 @@ type BackofficeAgentListRow = {
   custom_model_id: string | null
   custom_model_name: string | null
   documents_rag_mode: DocumentsRagMode | null
-  mcp_server_names: string[]
-  embed_mode: EmbedIntegrationMode | null
-  is_public_page_enabled: boolean
+  has_mcp_servers: boolean
+  has_integration: boolean
 }
 
 /**
  * One row per live agent among the ids of `$1`, with the settings of its revision in production
- * (its latest revision when none is), its enabled MCP servers other than the built-in ones of
- * `$2`, and its embed config.
+ * (its latest revision when none is), whether it has an enabled MCP server other than the built-in ones
+ * of `$2`, and whether its embed config opens a channel.
  */
 const BACKOFFICE_AGENT_LIST_SQL = `
   SELECT
@@ -95,9 +93,17 @@ const BACKOFFICE_AGENT_LIST_SQL = `
     settings.custom_model_id,
     custom_model.name AS custom_model_name,
     settings.documents_rag_mode,
-    COALESCE(mcp.names, ARRAY[]::varchar[]) AS mcp_server_names,
-    CASE WHEN embed.is_enabled THEN embed.integration_mode END AS embed_mode,
-    COALESCE(embed.is_public_page_enabled, false) AS is_public_page_enabled
+    EXISTS (
+      SELECT 1
+      FROM agent_mcp_server link
+      JOIN mcp_server server ON server.id = link.mcp_server_id
+      WHERE link.agent_id = agent.id
+        AND link.enabled = true
+        AND link.deleted_at IS NULL
+        AND server.deleted_at IS NULL
+        AND (server.preset_slug IS NULL OR server.preset_slug <> ALL($2::varchar[]))
+    ) AS has_mcp_servers,
+    COALESCE(embed.is_enabled OR embed.is_public_page_enabled, false) AS has_integration
   FROM agent
   LEFT JOIN project ON project.id = agent.project_id
   LEFT JOIN LATERAL (
@@ -109,16 +115,6 @@ const BACKOFFICE_AGENT_LIST_SQL = `
     LIMIT 1
   ) settings ON true
   LEFT JOIN custom_model ON custom_model.id = settings.custom_model_id
-  LEFT JOIN LATERAL (
-    SELECT array_agg(server.name ORDER BY server.name) AS names
-    FROM agent_mcp_server link
-    JOIN mcp_server server ON server.id = link.mcp_server_id
-    WHERE link.agent_id = agent.id
-      AND link.enabled = true
-      AND link.deleted_at IS NULL
-      AND server.deleted_at IS NULL
-      AND (server.preset_slug IS NULL OR server.preset_slug <> ALL($2::varchar[]))
-  ) mcp ON true
   LEFT JOIN agent_embed_config embed ON embed.agent_id = agent.id AND embed.deleted_at IS NULL
   WHERE agent.deleted_at IS NULL AND agent.id = ANY($1::uuid[])`
 
@@ -263,14 +259,10 @@ export class AgentRepository {
       conditions.push(`listed.documents_rag_mode = ${addParameter(filters.ragMode)}`)
     }
     if (filters.mcp) {
-      conditions.push(
-        `cardinality(listed.mcp_server_names) ${filters.mcp === "with" ? ">" : "="} 0`,
-      )
+      conditions.push(`listed.has_mcp_servers = ${addParameter(filters.mcp === "with")}`)
     }
-    if (filters.embed === "embed") conditions.push("listed.embed_mode IS NOT NULL")
-    if (filters.embed === "public-page") conditions.push("listed.is_public_page_enabled = true")
-    if (filters.embed === "none") {
-      conditions.push("(listed.embed_mode IS NULL AND listed.is_public_page_enabled = false)")
+    if (filters.integration) {
+      conditions.push(`listed.has_integration = ${addParameter(filters.integration === "with")}`)
     }
 
     const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : ""
@@ -309,9 +301,8 @@ export class AgentRepository {
                 documentsRagMode: row.documents_rag_mode,
               }
             : null,
-        mcpServerNames: row.mcp_server_names,
-        embedMode: row.embed_mode,
-        isPublicPageEnabled: row.is_public_page_enabled,
+        hasMcpServers: row.has_mcp_servers,
+        hasIntegration: row.has_integration,
       })),
     }
   }

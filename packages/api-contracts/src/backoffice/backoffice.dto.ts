@@ -1,5 +1,4 @@
 import { z } from "zod"
-import type { EmbedIntegrationMode } from "../agent-embed-configs/agent-embed-configs.dto"
 import { type AgentType, agentTypeSchema } from "../agents/agents.dto"
 import {
   type AgentModel,
@@ -141,11 +140,10 @@ export type BackofficeAgentListItemDto = {
    * latest revision, and null when it has no revision at all.
    */
   settings: BackofficeAgentListSettingsDto | null
-  /** The MCP servers enabled on the agent, by name. The built-in ones are left out. */
-  mcpServerNames: string[]
-  /** How the widget or API integration is open, or null when it is off. */
-  embedMode: EmbedIntegrationMode | null
-  isPublicPageEnabled: boolean
+  /** Whether an MCP server is enabled on the agent. The built-in ones do not count. */
+  hasMcpServers: boolean
+  /** Whether the widget, the API integration or the public page is on. */
+  hasIntegration: boolean
 }
 
 /** A model at least one listed agent runs, with how many of them do. */
@@ -158,12 +156,9 @@ export type BackofficeAgentPublicationFilter = z.infer<
   typeof backofficeAgentPublicationFilterSchema
 >
 
-export const backofficeAgentMcpFilterSchema = z.enum(["with", "without"])
-export type BackofficeAgentMcpFilter = z.infer<typeof backofficeAgentMcpFilterSchema>
-
-/** `embed` is the widget or API integration, `public-page` the hosted page, `none` neither. */
-export const backofficeAgentEmbedFilterSchema = z.enum(["embed", "public-page", "none"])
-export type BackofficeAgentEmbedFilter = z.infer<typeof backofficeAgentEmbedFilterSchema>
+/** Keeps the agents with, or without, what the filter is about. */
+export const backofficeAgentPresenceFilterSchema = z.enum(["with", "without"])
+export type BackofficeAgentPresenceFilter = z.infer<typeof backofficeAgentPresenceFilterSchema>
 
 /**
  * The filters of the agents list, as query parameters. A value the schema refuses is ignored.
@@ -176,8 +171,8 @@ export const backofficeAgentListFiltersSchema = z.object({
   model: z.string().min(1).optional().catch(undefined),
   customModelId: z.uuid().optional().catch(undefined),
   ragMode: z.enum(DocumentsRagMode).optional().catch(undefined),
-  mcp: backofficeAgentMcpFilterSchema.optional().catch(undefined),
-  embed: backofficeAgentEmbedFilterSchema.optional().catch(undefined),
+  mcp: backofficeAgentPresenceFilterSchema.optional().catch(undefined),
+  integration: backofficeAgentPresenceFilterSchema.optional().catch(undefined),
 })
 export type BackofficeAgentListFiltersDto = z.infer<typeof backofficeAgentListFiltersSchema>
 
