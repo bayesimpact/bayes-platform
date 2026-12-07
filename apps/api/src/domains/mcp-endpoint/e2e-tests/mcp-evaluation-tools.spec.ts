@@ -368,6 +368,100 @@ describe("MCP endpoint - evaluation tools", () => {
       await client.close()
     })
 
+    it("duplicates a dataset with its records, leaving its runs with the original", async () => {
+      const { project, user } = await createContext()
+      const client = await connect([project.id])
+      const created = await call(client, "create_evaluation_dataset", {
+        projectId: project.id,
+        name: "Support questions",
+      })
+      const datasetId: string = created.output.dataset.id
+      await call(client, "add_dataset_records", {
+        projectId: project.id,
+        datasetId,
+        records: RECORDS,
+      })
+      const agentId = await createAgentWithDraft(client, project.id)
+      await call(client, "run_evaluation", { projectId: project.id, agentId, datasetId })
+
+      const duplicated = await call(client, "duplicate_evaluation_dataset", {
+        projectId: project.id,
+        datasetId,
+        name: "Support questions (copy)",
+      })
+      const copyId: string = duplicated.output.dataset.id
+      const copiedRecords = await call(client, "list_dataset_records", {
+        projectId: project.id,
+        datasetId: copyId,
+      })
+      const listed = await call(client, "list_evaluation_datasets", { projectId: project.id })
+
+      expect(duplicated.isError).toBe(false)
+      expect(duplicated.output.dataset).toMatchObject({
+        name: "Support questions (copy)",
+        recordCount: RECORDS.length,
+      })
+      expect(copyId).not.toBe(datasetId)
+      expect(copiedRecords.output.items).toMatchObject(RECORDS)
+      expect(listed.output.datasets).toHaveLength(2)
+      expect(
+        await setup
+          .getRepository(EvaluationConversationRun)
+          .countBy({ evaluationConversationDatasetId: copyId }),
+      ).toBe(0)
+      await expectActivityCreated("evaluationConversationDataset.duplicate", {
+        userId: user.id,
+        projectId: project.id,
+      })
+      await client.close()
+    })
+
+    it("answers a dataset of another project as not found when duplicating", async () => {
+      const { project } = await createContext()
+      const other = await createOrganizationWithProject(repositories)
+      const { dataset } = await createDatasetWithRecords({
+        getRepository: setup.getRepository.bind(setup),
+        organization: other.organization,
+        project: other.project,
+      })
+      const client = await connect([project.id])
+
+      const { isError, text } = await call(client, "duplicate_evaluation_dataset", {
+        projectId: project.id,
+        datasetId: dataset.id,
+        name: "Support questions (copy)",
+      })
+
+      expect(isError).toBe(true)
+      expect(text).toBe(DATASET_NOT_FOUND_ERROR)
+      expect(await setup.getRepository(EvaluationConversationDataset).count()).toBe(1)
+      await client.close()
+    })
+
+    it("refuses to duplicate without the dataset grant", async () => {
+      const { organization, project } = await createContext()
+      const { dataset } = await createDatasetWithRecords({
+        getRepository: setup.getRepository.bind(setup),
+        organization,
+        project,
+      })
+      const client = await connect(
+        [project.id],
+        ["project.read", "evaluation.conversation.run.create"],
+      )
+
+      const { isError, text } = await call(client, "duplicate_evaluation_dataset", {
+        projectId: project.id,
+        datasetId: dataset.id,
+        name: "Support questions (copy)",
+      })
+
+      expect(isError).toBe(true)
+      expect(text).toBe(EVALUATION_PROJECT_NOT_FOUND_ERROR)
+      expect(await setup.getRepository(EvaluationConversationDataset).count()).toBe(1)
+      await client.close()
+    })
+
     it("answers a dataset of another project as not found", async () => {
       const { project } = await createContext()
       const other = await createOrganizationWithProject(repositories)

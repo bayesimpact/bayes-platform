@@ -40,6 +40,7 @@ const {
   NewDataset,
   AddRecord,
   AddSeveralRecords,
+  DuplicateDataset,
   RunEvaluation,
   PickJudgeInstructions,
   SavedJudgeInstructions,
@@ -691,6 +692,18 @@ describe("the stories of the app", () => {
       await within(dialog).findByText("Line 2 has no input or no expected output."),
     ).toBeInTheDocument()
     expect(within(dialog).getByRole("button", { name: "Add 1 record" })).toBeDisabled()
+  })
+
+  it("DuplicateDataset names the copy after its dataset, ready to send", async () => {
+    await DuplicateDataset.load()
+    const { container } = render(<DuplicateDataset />)
+    await act(() => DuplicateDataset.play?.({ canvasElement: container }))
+
+    const dialog = await screen.findByRole("dialog", { name: "Duplicate Pricing questions" })
+    expect(within(dialog).getByRole("textbox", { name: "Name" })).toHaveValue(
+      "Copy of Pricing questions",
+    )
+    expect(within(dialog).getByRole("button", { name: "Duplicate" })).toBeEnabled()
   })
 
   it("PageNotFound says so", async () => {

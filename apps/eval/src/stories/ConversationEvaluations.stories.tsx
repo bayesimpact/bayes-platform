@@ -85,6 +85,17 @@ export const AddSeveralRecords: Story = {
   },
 }
 
+/** The dialog that names the copy of a dataset, opened from its page's « ⋯ » menu. */
+export const DuplicateDataset: Story = {
+  parameters: evaluation({ url: (world) => conversationDatasetUrlOf(world, "Pricing questions") }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "More actions" }))
+    const body = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await body.findByRole("menuitem", { name: "Duplicate" }))
+  },
+}
+
 /** The runs of a dataset: one under way, two over and one that failed. */
 export const DatasetRuns: Story = {
   parameters: evaluation({

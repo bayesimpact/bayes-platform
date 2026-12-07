@@ -45,6 +45,7 @@ const ROUTE_CASES: Record<RouteName, RouteCase> = {
   getAll: { status: 200, hasDataset: false, hasRecord: false, unknownDatasetStatus: 200 },
   createOne: { status: 201, hasDataset: false, hasRecord: false, unknownDatasetStatus: 201 },
   renameOne: { status: 200, hasDataset: true, hasRecord: false, unknownDatasetStatus: 404 },
+  duplicateOne: { status: 201, hasDataset: true, hasRecord: false, unknownDatasetStatus: 404 },
   deleteOne: { status: 200, hasDataset: true, hasRecord: false, unknownDatasetStatus: 404 },
   getRecords: { status: 200, hasDataset: true, hasRecord: false, unknownDatasetStatus: 200 },
   createRecord: { status: 201, hasDataset: true, hasRecord: false, unknownDatasetStatus: 404 },
@@ -158,6 +159,13 @@ describe("Evaluation conversation datasets - Auth", () => {
         route: EvalConversationDatasetsRoutes.renameOne,
         pathParams: { organizationId, projectId, datasetId },
         body: { payload: { name: "Pricing questions" } },
+        token: accessToken,
+      }),
+    duplicateOne: () =>
+      request({
+        route: EvalConversationDatasetsRoutes.duplicateOne,
+        pathParams: { organizationId, projectId, datasetId },
+        body: { payload: { name: "Pricing questions (copy)" } },
         token: accessToken,
       }),
     deleteOne: () =>

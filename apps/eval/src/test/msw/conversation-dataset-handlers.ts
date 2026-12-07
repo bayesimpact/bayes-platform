@@ -6,7 +6,10 @@ import {
 import type { EvalWorld } from "../factories/eval-world.factory"
 import { apiError, mockRoute } from "./mock-route"
 
-/** The conversation datasets of a project and their records: list, create, change, delete. */
+/**
+ * The conversation datasets of a project and their records: list, create, change, duplicate,
+ * delete.
+ */
 export function conversationDatasetHandlers(world: EvalWorld) {
   const find = (datasetId: string) =>
     world.conversationDatasets.find((entry) => entry.dataset.id === datasetId)
@@ -35,6 +38,17 @@ export function conversationDatasetHandlers(world: EvalWorld) {
       entry.dataset.name = payload.name
       touch(params.datasetId)
       return { success: true }
+    }),
+    mockRoute(EvalConversationDatasetsRoutes.duplicateOne, ({ params, payload }) => {
+      const entry = find(params.datasetId)
+      if (!entry) return apiError(404)
+      const copy = buildConversationDataset(
+        params.projectId,
+        { name: payload.name, updatedAt: Date.now() },
+        entry.records.map((record) => ({ ...record, id: crypto.randomUUID() })),
+      )
+      world.conversationDatasets.push(copy)
+      return { ...copy.dataset, recordCount: copy.records.length }
     }),
     mockRoute(EvalConversationDatasetsRoutes.deleteOne, ({ params }) => {
       const index = world.conversationDatasets.findIndex(

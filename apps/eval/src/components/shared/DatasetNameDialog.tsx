@@ -19,19 +19,28 @@ export type DatasetNameDialogProps = {
   title: ReactNode
   description: ReactNode
   submitLabel: ReactNode
-  /** The name the field starts with: the dataset's, or none for a new one. */
+  /** The name the field starts with: the dataset's, the copy's, or none for a new one. */
   defaultName: string
+  /**
+   * Whether the name the field starts with may be sent as it is, as a copy's may. A rename sends a
+   * name only once the person changed it.
+   */
+  isDefaultNameSendable?: boolean
   isPending: boolean
   onSubmit: (name: string) => void
   onClose: () => void
 }
 
-/** Asks the name of a dataset, to create it or to rename it. Its owner mounts it while it shows. */
+/**
+ * Asks the name of a dataset, to create it, to rename it or to name its copy. Its owner mounts it
+ * while it shows.
+ */
 export function DatasetNameDialog({
   title,
   description,
   submitLabel,
   defaultName,
+  isDefaultNameSendable = false,
   isPending,
   onSubmit,
   onClose,
@@ -91,8 +100,11 @@ export function DatasetNameDialog({
             <Button type="button" variant="outline" onClick={onClose}>
               <Trans>Cancel</Trans>
             </Button>
-            {/* A name left as it was has nothing to save. */}
-            <Button type="submit" disabled={isPending || !form.formState.isDirty}>
+            {/* A name left as it was has nothing to save, unless it names a copy. */}
+            <Button
+              type="submit"
+              disabled={isPending || (!isDefaultNameSendable && !form.formState.isDirty)}
+            >
               {submitLabel}
             </Button>
           </DialogFooter>
