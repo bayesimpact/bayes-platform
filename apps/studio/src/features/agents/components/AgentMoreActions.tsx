@@ -54,6 +54,7 @@ export function AgentMoreActions({ agent }: AgentMoreActionsProps) {
   const { organizationId, projectId, agentId } = agentPathParams(agent)
   // The app lists no agent that only has a draft: its link shows once a version is in production.
   const productionRevision = agent.productionRevision
+  // Only the evaluator role of the workspace grants it: its owners and admins see no Evaluation.
   const canOpenEvaluation = agent.project.permissions.includes(EVALUATION_UI_READ_PERMISSION)
 
   const handleDelete = () =>
