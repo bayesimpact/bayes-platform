@@ -192,6 +192,10 @@ describe("OAuth authorization server", () => {
         "agent.settings.draft.update",
         "evaluation.conversation.dataset.update",
         "evaluation.conversation.run.create",
+        "resource_library.read",
+        "resource_library.create",
+        "resource_library.update",
+        "resource_library.delete",
       ]
       const { organization, project } = await createContext()
       const clientId = await registerTestClient(baseUrl)
