@@ -18,26 +18,6 @@ import { useTranslation } from "react-i18next"
 
 export const DEFAULT_PAGE_SIZE = 10
 
-export function TruncatedCell({ value, className }: { value: string; className?: string }) {
-  if (!value) return <span className="text-muted-foreground">-</span>
-
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          className={`truncate block text-left max-w-full cursor-pointer hover:text-foreground/80 ${className ?? ""}`}
-        >
-          {value}
-        </button>
-      </PopoverTrigger>
-      <PopoverContent className="max-h-80 w-96 overflow-auto">
-        <p className="text-sm whitespace-pre-wrap wrap-break-word">{value}</p>
-      </PopoverContent>
-    </Popover>
-  )
-}
-
 export function Search({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const { t } = useTranslation()
   const [localValue, setLocalValue] = useState(value)
