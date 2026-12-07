@@ -163,7 +163,7 @@ describe("the actions on an agent, in its More menu", () => {
     expect(screen.queryByRole("menuitem", { name: "New Agent" })).not.toBeInTheDocument()
   })
 
-  it("leads to the agent's workspace in the Studio, in a new tab", async () => {
+  it("leads to the agent's workspace in the Studio, in the same tab", async () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
@@ -177,7 +177,7 @@ describe("the actions on an agent, in its More menu", () => {
       "the agent's workspace",
     )
     expect(studio).toHaveAttribute("href", `/studio/o/${project.organizationId}/p/${project.id}`)
-    expect(studio).toHaveAttribute("target", "_blank")
+    expect(studio).not.toHaveAttribute("target")
   })
 
   it("keeps the link to the Studio for a person with nothing else to do there", async () => {
