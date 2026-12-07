@@ -162,7 +162,12 @@ export class BackofficeController {
     })
     if (!result) throw new NotFoundException(`Agent ${agentId} not found`)
     return {
-      data: toBackofficeAgentDetailDto(result.agent, result.members, result.conversationReviewers),
+      data: toBackofficeAgentDetailDto(
+        result.agent,
+        result.configuration,
+        result.members,
+        result.conversationReviewers,
+      ),
     }
   }
 

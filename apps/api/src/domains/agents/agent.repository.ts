@@ -3,6 +3,7 @@ import type {
   AgentType,
   BackofficeAgentListFiltersDto,
   DocumentsRagMode,
+  EmbedIntegrationMode,
 } from "@bayes-platform/api-contracts"
 import { Injectable } from "@nestjs/common"
 import type { Repository, SelectQueryBuilder } from "typeorm"
@@ -55,6 +56,21 @@ export type BackofficeAgentListRecord = {
   hasMcpServers: boolean
   /** Whether the widget, the API integration or the public page is on. */
   hasIntegration: boolean
+}
+
+/** How an agent is set up, as its page in the backoffice shows it. */
+export type BackofficeAgentConfigurationRecord = {
+  type: AgentType
+  isPublished: boolean
+  /** Of the revision in production, else of the latest revision. Null without any revision. */
+  settings:
+    | (AgentModelRecord & { documentsRagMode: DocumentsRagMode; documentTagNames: string[] })
+    | null
+  /** The enabled MCP servers, built-in ones left out. */
+  mcpServerNames: string[]
+  /** The integration that is on, the widget or the API. Null when none is. */
+  integrationMode: EmbedIntegrationMode | null
+  isPublicPageEnabled: boolean
 }
 
 export type BackofficeAgentModelOptionRecord = AgentModelRecord & { agentCount: number }
@@ -306,6 +322,87 @@ export class AgentRepository {
         hasMcpServers: row.has_mcp_servers,
         hasIntegration: row.has_integration,
       })),
+    }
+  }
+
+  /** How the agent is set up, or null when no live agent has this id. */
+  async findBackofficeConfiguration(
+    agentId: string,
+  ): Promise<BackofficeAgentConfigurationRecord | null> {
+    const rows: {
+      type: AgentType
+      is_published: boolean
+      model: AgentModel | null
+      custom_model_id: string | null
+      custom_model_name: string | null
+      documents_rag_mode: DocumentsRagMode | null
+      document_tag_names: string[]
+      mcp_server_names: string[]
+      is_embed_enabled: boolean
+      integration_mode: EmbedIntegrationMode | null
+      is_public_page_enabled: boolean
+    }[] = await this.transactionService.getManager().query(
+      `SELECT
+         agent.type,
+         COALESCE(settings.is_production, false) AS is_published,
+         settings.model,
+         settings.custom_model_id,
+         custom_model.name AS custom_model_name,
+         settings.documents_rag_mode,
+         ARRAY(
+           SELECT tag.name
+           FROM agent_document_tag link
+           JOIN document_tag tag ON tag.id = link.document_tag_id
+           WHERE link.agent_id = agent.id AND tag.deleted_at IS NULL
+           ORDER BY tag.name ASC
+         ) AS document_tag_names,
+         ARRAY(
+           SELECT server.name
+           FROM agent_mcp_server link
+           JOIN mcp_server server ON server.id = link.mcp_server_id
+           WHERE link.agent_id = agent.id
+             AND link.enabled = true
+             AND link.deleted_at IS NULL
+             AND server.deleted_at IS NULL
+             AND (server.preset_slug IS NULL OR server.preset_slug <> ALL($2::varchar[]))
+           ORDER BY server.name ASC
+         ) AS mcp_server_names,
+         COALESCE(embed.is_enabled, false) AS is_embed_enabled,
+         embed.integration_mode,
+         COALESCE(embed.is_public_page_enabled, false) AS is_public_page_enabled
+       FROM agent
+       LEFT JOIN LATERAL (
+         SELECT revision.model, revision.custom_model_id, revision.documents_rag_mode,
+           revision.is_production
+         FROM agent_settings revision
+         WHERE revision.agent_id = agent.id AND revision.deleted_at IS NULL
+         ORDER BY revision.is_production DESC, revision.is_archived ASC, revision.revision DESC
+         LIMIT 1
+       ) settings ON true
+       LEFT JOIN custom_model ON custom_model.id = settings.custom_model_id
+       LEFT JOIN agent_embed_config embed
+         ON embed.agent_id = agent.id AND embed.deleted_at IS NULL
+       WHERE agent.deleted_at IS NULL AND agent.id = $1`,
+      [agentId, [...BUILT_IN_PRESET_SLUGS]],
+    )
+    const row = rows[0]
+    if (!row) return null
+    return {
+      type: row.type,
+      isPublished: row.is_published,
+      settings:
+        row.model && row.documents_rag_mode
+          ? {
+              model: row.model,
+              customModelId: row.custom_model_id,
+              customModelName: row.custom_model_name,
+              documentsRagMode: row.documents_rag_mode,
+              documentTagNames: row.document_tag_names,
+            }
+          : null,
+      mcpServerNames: row.mcp_server_names,
+      integrationMode: row.is_embed_enabled ? row.integration_mode : null,
+      isPublicPageEnabled: row.is_public_page_enabled,
     }
   }
 

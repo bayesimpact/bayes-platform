@@ -23,7 +23,10 @@ import type {
   TimeType,
 } from "@bayes-platform/api-contracts"
 import type { Agent } from "@/domains/agents/agent.entity"
-import type { BackofficeAgentListRecord } from "@/domains/agents/agent.repository"
+import type {
+  BackofficeAgentConfigurationRecord,
+  BackofficeAgentListRecord,
+} from "@/domains/agents/agent.repository"
 import type { AgentConversationReviewerRecord } from "@/domains/agents/conversation-reviewers/agent-conversation-reviewer.repository"
 import type { AgentMembershipModel } from "@/domains/agents/memberships/agent-membership.model"
 import type { FeatureFlag } from "@/domains/feature-flags/feature-flag.entity"
@@ -107,6 +110,7 @@ export function toBackofficeAgentDetailDto(
       organization?: { id: string; name: string }
     }
   },
+  configuration: BackofficeAgentConfigurationRecord,
   members: AgentMembershipModel[],
   conversationReviewers: AgentConversationReviewerRecord[],
 ): BackofficeAgentDetailDto {
@@ -118,6 +122,7 @@ export function toBackofficeAgentDetailDto(
     organizationId: agent.project?.organization?.id ?? agent.project?.organizationId ?? "",
     organizationName: agent.project?.organization?.name ?? "",
     createdAt: agent.createdAt.getTime() as TimeType,
+    configuration,
     conversationReviewers: conversationReviewers.map((reviewer) => ({
       userId: reviewer.userId,
       email: reviewer.email,

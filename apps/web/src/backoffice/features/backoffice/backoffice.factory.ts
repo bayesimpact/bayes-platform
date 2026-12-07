@@ -7,6 +7,7 @@ import {
   BACKOFFICE_ORGANIZATION_READ_PERMISSION,
   BACKOFFICE_PROJECT_READ_PERMISSION,
   BACKOFFICE_PROJECT_UPDATE_PERMISSION,
+  DocumentsRagMode,
   type ReviewCampaignMembershipRole,
   type TermsDocumentType,
   type TimeType,
@@ -121,6 +122,24 @@ export const backofficeAgentDetailFactory = BackofficeAgentDetailFactory.define(
   organizationId: params.organizationId ?? faker.string.uuid(),
   organizationName: params.organizationName ?? faker.company.name(),
   createdAt: (params.createdAt ?? faker.date.past().getTime()) as TimeType,
+  configuration: {
+    type: params.configuration?.type ?? "conversation",
+    isPublished: params.configuration?.isPublished ?? true,
+    settings:
+      params.configuration?.settings === null
+        ? null
+        : {
+            model: params.configuration?.settings?.model ?? AgentModel.Gemini35Flash,
+            customModelId: params.configuration?.settings?.customModelId ?? null,
+            customModelName: params.configuration?.settings?.customModelName ?? null,
+            documentsRagMode:
+              params.configuration?.settings?.documentsRagMode ?? DocumentsRagMode.All,
+            documentTagNames: (params.configuration?.settings?.documentTagNames ?? []) as string[],
+          },
+    mcpServerNames: (params.configuration?.mcpServerNames ?? []) as string[],
+    integrationMode: params.configuration?.integrationMode ?? null,
+    isPublicPageEnabled: params.configuration?.isPublicPageEnabled ?? false,
+  },
   members: params.members ?? [],
   conversationReviewers: params.conversationReviewers ?? [],
 }))

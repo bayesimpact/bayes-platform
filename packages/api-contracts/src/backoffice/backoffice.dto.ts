@@ -1,9 +1,11 @@
 import { z } from "zod"
+import type { EmbedIntegrationMode } from "../agent-embed-configs/agent-embed-configs.dto"
 import { type AgentType, agentTypeSchema } from "../agents/agents.dto"
 import type {
   AgentModel,
   AgentModelDeprecation,
   AgentProvider,
+  DocumentsRagMode,
 } from "../agents/settings/agent-settings.dto"
 import type { FeatureFlagsDto } from "../feature-flags/feature-flags.dto"
 import type { TimeType } from "../generic"
@@ -192,6 +194,26 @@ export type BackofficeAgentMemberDto = {
   roles: MembershipRoleDto[]
 }
 
+/** How an agent is set up: what its page in the backoffice shows. */
+export type BackofficeAgentConfigurationDto = {
+  type: AgentType
+  /** Whether a revision is in production. */
+  isPublished: boolean
+  /** Of the revision in production, else of the latest revision. Null without any revision. */
+  settings:
+    | (BackofficeAgentModelDto & {
+        documentsRagMode: DocumentsRagMode
+        /** The tags of the agent, which it searches when the mode is `tags`. */
+        documentTagNames: string[]
+      })
+    | null
+  /** The enabled MCP servers, built-in ones left out. */
+  mcpServerNames: string[]
+  /** The integration that is on, the widget or the API. Null when none is. */
+  integrationMode: EmbedIntegrationMode | null
+  isPublicPageEnabled: boolean
+}
+
 export type BackofficeAgentDetailDto = {
   id: string
   name: string
@@ -200,6 +222,7 @@ export type BackofficeAgentDetailDto = {
   organizationId: string
   organizationName: string
   createdAt: TimeType
+  configuration: BackofficeAgentConfigurationDto
   members: BackofficeAgentMemberDto[]
   /** The people granted to read any conversation of this agent for safety review. */
   conversationReviewers: BackofficeAgentConversationReviewerDto[]

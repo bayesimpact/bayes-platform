@@ -15,6 +15,7 @@ import {
 } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
+import type { SupportedLanguage } from "@/locales/loader"
 
 export const DEFAULT_PAGE_SIZE = 10
 
@@ -111,11 +112,14 @@ export function PaginationControls({
   pageCount,
   total,
   onPageChange,
+  language,
 }: {
   pageIndex: number
   pageCount: number
   total: number
   onPageChange: (pageIndex: number) => void
+  /** The language of the labels, for a screen that is not translated. The user's by default. */
+  language?: SupportedLanguage
 }) {
   const { t } = useTranslation()
   const from = pageIndex * DEFAULT_PAGE_SIZE + 1
@@ -124,7 +128,7 @@ export function PaginationControls({
   return (
     <div className="flex items-center justify-between pt-4">
       <span className="text-sm text-muted-foreground">
-        {t("actions:pagination", { from, to, total })}
+        {t("actions:pagination", { from, to, total, lng: language })}
       </span>
       <div className="flex items-center gap-2">
         <Button
@@ -134,7 +138,7 @@ export function PaginationControls({
           onClick={() => onPageChange(pageIndex - 1)}
         >
           <ChevronLeftIcon className="size-4" />
-          {t("actions:previous")}
+          {t("actions:previous", { lng: language })}
         </Button>
         <span className="text-sm text-muted-foreground">
           {pageIndex + 1} / {pageCount}
@@ -145,7 +149,7 @@ export function PaginationControls({
           disabled={pageIndex >= pageCount - 1}
           onClick={() => onPageChange(pageIndex + 1)}
         >
-          {t("actions:next")}
+          {t("actions:next", { lng: language })}
           <ChevronRightIcon className="size-4" />
         </Button>
       </div>

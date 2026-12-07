@@ -35,6 +35,7 @@ import {
 } from "@/domains/rbac/rbac.constants"
 import { Agent } from "../agents/agent.entity"
 import type {
+  BackofficeAgentConfigurationRecord,
   BackofficeAgentListRecord,
   BackofficeAgentModelOptionRecord,
 } from "../agents/agent.repository"
@@ -236,6 +237,7 @@ export class BackofficeService {
 
   async getAgentDetail({ targetAgentId }: { targetAgentId: string }): Promise<{
     agent: Agent
+    configuration: BackofficeAgentConfigurationRecord
     members: AgentMembershipModel[]
     conversationReviewers: AgentConversationReviewerRecord[]
   } | null> {
@@ -251,14 +253,17 @@ export class BackofficeService {
 
     if (!agent) return null
 
-    const [members, conversationReviewers] = await Promise.all([
+    const [configuration, members, conversationReviewers] = await Promise.all([
+      this.agentListRepository.findBackofficeConfiguration(targetAgentId),
       this.agentMembershipsService
         .listAgentMemberships(targetAgentId)
         .then(sortMembershipsByUserEmail),
       this.agentConversationReviewersService.listReviewersOfAgent(targetAgentId),
     ])
 
-    return { agent, members, conversationReviewers }
+    if (!configuration) return null
+
+    return { agent, configuration, members, conversationReviewers }
   }
 
   /**

@@ -1,4 +1,3 @@
-import { type AgentModel, AgentModelDisplayNames } from "@bayes-platform/api-contracts"
 import { Badge } from "@bayes-platform/ui/shad/badge"
 import { Button } from "@bayes-platform/ui/shad/button"
 import {
@@ -27,19 +26,11 @@ import type {
 } from "../backoffice.models"
 import { selectBackofficeAgents, selectBackofficeAgentsQuery } from "../backoffice.selectors"
 import { backofficeActions } from "../backoffice.slice"
+import { agentModelLabel } from "./agent-model-label"
 import { SearchField } from "./BackofficeTable"
 
 /** The value of a filter's first option, which does not filter. */
 const ANY = "any"
-
-function modelName(model: AgentModel): string {
-  return AgentModelDisplayNames[model] ?? model
-}
-
-/** A workspace model shows its own name, and the platform model it is a type of beside it. */
-function agentModelLabel({ model, customModelName }: BackofficeAgentModel): string {
-  return customModelName ? `${customModelName} (${modelName(model)})` : modelName(model)
-}
 
 function modelFilterValue({
   model,
@@ -123,7 +114,9 @@ function WithData() {
         header: () => "Model",
         cell: ({ row }) =>
           row.original.settings ? (
-            <span className="text-sm">{agentModelLabel(row.original.settings)}</span>
+            <span className="text-sm text-muted-foreground">
+              {agentModelLabel(row.original.settings)}
+            </span>
           ) : (
             <Dash />
           ),
@@ -204,6 +197,7 @@ function WithData() {
         />
         {agents.total > 0 && (
           <PaginationControls
+            language="en"
             pageIndex={agents.page}
             pageCount={pageCount}
             total={agents.total}

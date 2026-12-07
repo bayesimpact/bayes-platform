@@ -33,6 +33,8 @@ import type {
   BackofficeUserReviewCampaignMembershipDto,
   CreateBackofficeCustomModelRequestDto,
   CurrentTermsDto,
+  DocumentsRagMode,
+  EmbedIntegrationMode,
   FeatureFlagKey,
   MembershipRoleDto,
   PaginatedBackofficeAgentsDto,
@@ -123,6 +125,25 @@ export type BackofficeAgentMember = {
   role: LegacyMembershipRole
 }
 
+/** How an agent is set up: what its page shows. */
+export type BackofficeAgentConfiguration = {
+  type: AgentType
+  isPublished: boolean
+  /** Of the revision in production, else of the latest revision. Null without any revision. */
+  settings:
+    | (BackofficeAgentModel & {
+        documentsRagMode: DocumentsRagMode
+        /** The tags of the agent, which it searches when the mode is `tags`. */
+        documentTagNames: string[]
+      })
+    | null
+  /** The enabled MCP servers, built-in ones left out. */
+  mcpServerNames: string[]
+  /** The integration that is on, the widget or the API. Null when none is. */
+  integrationMode: EmbedIntegrationMode | null
+  isPublicPageEnabled: boolean
+}
+
 export type BackofficeAgentDetail = {
   id: string
   name: string
@@ -131,6 +152,7 @@ export type BackofficeAgentDetail = {
   organizationId: string
   organizationName: string
   createdAt: TimeType
+  configuration: BackofficeAgentConfiguration
   members: BackofficeAgentMember[]
   /** The people granted to read any conversation of this agent for safety review. */
   conversationReviewers: BackofficeAgentConversationReviewer[]
@@ -192,6 +214,7 @@ export const toBackofficeAgentDetail = (dto: BackofficeAgentDetailDto): Backoffi
   organizationId: dto.organizationId,
   organizationName: dto.organizationName,
   createdAt: dto.createdAt,
+  configuration: dto.configuration,
   members: dto.members.map(toBackofficeAgentMember),
   conversationReviewers: dto.conversationReviewers.map((reviewer) => ({
     userId: reviewer.userId,
