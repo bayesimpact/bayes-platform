@@ -33,7 +33,6 @@ import type {
   BackofficeUserReviewCampaignMembershipDto,
   CreateBackofficeCustomModelRequestDto,
   CurrentTermsDto,
-  DocumentsRagMode,
   FeatureFlagKey,
   MembershipRoleDto,
   PaginatedBackofficeAgentsDto,
@@ -104,7 +103,7 @@ export type BackofficeAgentListItem = {
   /** Whether a revision is in production, so that the live channels can run the agent. */
   isPublished: boolean
   /** Of the revision in production, else of the latest revision. Null without any revision. */
-  settings: (BackofficeAgentModel & { documentsRagMode: DocumentsRagMode }) | null
+  settings: (BackofficeAgentModel & { hasDocumentSearch: boolean }) | null
   /** Whether an MCP server is enabled on the agent. The built-in ones do not count. */
   hasMcpServers: boolean
   /** Whether the widget, the API integration or the public page is on. */

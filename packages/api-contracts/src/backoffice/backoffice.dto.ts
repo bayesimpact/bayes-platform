@@ -1,10 +1,9 @@
 import { z } from "zod"
 import { type AgentType, agentTypeSchema } from "../agents/agents.dto"
-import {
-  type AgentModel,
-  type AgentModelDeprecation,
-  type AgentProvider,
-  DocumentsRagMode,
+import type {
+  AgentModel,
+  AgentModelDeprecation,
+  AgentProvider,
 } from "../agents/settings/agent-settings.dto"
 import type { FeatureFlagsDto } from "../feature-flags/feature-flags.dto"
 import type { TimeType } from "../generic"
@@ -123,7 +122,8 @@ export type BackofficeAgentModelDto = {
 
 /** The settings the list shows and filters on, read on one revision of the agent. */
 export type BackofficeAgentListSettingsDto = BackofficeAgentModelDto & {
-  documentsRagMode: DocumentsRagMode
+  /** Whether the agent searches documents, all of them or those of its tags. */
+  hasDocumentSearch: boolean
 }
 
 export type BackofficeAgentListItemDto = {
@@ -170,7 +170,7 @@ export const backofficeAgentListFiltersSchema = z.object({
   publication: backofficeAgentPublicationFilterSchema.optional().catch(undefined),
   model: z.string().min(1).optional().catch(undefined),
   customModelId: z.uuid().optional().catch(undefined),
-  ragMode: z.enum(DocumentsRagMode).optional().catch(undefined),
+  documentSearch: backofficeAgentPresenceFilterSchema.optional().catch(undefined),
   mcp: backofficeAgentPresenceFilterSchema.optional().catch(undefined),
   integration: backofficeAgentPresenceFilterSchema.optional().catch(undefined),
 })

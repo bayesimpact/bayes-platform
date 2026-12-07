@@ -213,7 +213,7 @@ describe("Backoffice - list agents", () => {
           model: AgentModel.Gemini35Flash,
           customModelId: null,
           customModelName: null,
-          documentsRagMode: DocumentsRagMode.Tags,
+          hasDocumentSearch: true,
         },
         hasMcpServers: false,
         hasIntegration: false,
@@ -324,7 +324,7 @@ describe("Backoffice - list agents", () => {
       )
     })
 
-    it("filters by document search mode", async () => {
+    it("tells and filters the agents that search documents", async () => {
       const context = await createAuthorizedContext()
       await addAgent(context, {
         name: "rag-all",
@@ -334,10 +334,22 @@ describe("Backoffice - list agents", () => {
         name: "rag-none",
         settings: { isProduction: true, documentsRagMode: DocumentsRagMode.None },
       })
+      await addAgent(context, {
+        name: "rag-tags",
+        settings: { isProduction: true, documentsRagMode: DocumentsRagMode.Tags },
+      })
+      await addAgent(context, { name: "rag-without-revision" })
 
-      const { agents } = await listAgents({ search: "rag-", ragMode: DocumentsRagMode.None })
+      const without = await listAgents({ search: "rag-", documentSearch: "without" })
+      expect(namesOf(without.agents)).toEqual(["rag-none", "rag-without-revision"])
+      expect(without.agents[0]?.settings?.hasDocumentSearch).toBe(false)
 
-      expect(namesOf(agents)).toEqual(["rag-none"])
+      const withSearch = await listAgents({ search: "rag-", documentSearch: "with" })
+      expect(namesOf(withSearch.agents)).toEqual(["rag-all", "rag-tags"])
+      expect(withSearch.agents.map((agent) => agent.settings?.hasDocumentSearch)).toEqual([
+        true,
+        true,
+      ])
     })
 
     it("tells and filters the agents with an enabled MCP server, built-in ones left out", async () => {
@@ -418,7 +430,7 @@ describe("Backoffice - list agents", () => {
       const combined = await listAgents({
         search: "combined-",
         publication: "published",
-        ragMode: DocumentsRagMode.None,
+        documentSearch: "without",
         mcp: "without",
       })
       expect(namesOf(combined.agents)).toEqual(["combined-match"])

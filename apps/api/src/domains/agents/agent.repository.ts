@@ -50,7 +50,7 @@ export type BackofficeAgentListRecord = {
   createdAt: Date
   isPublished: boolean
   /** Of the revision in production, else of the latest revision. Null without any revision. */
-  settings: (AgentModelRecord & { documentsRagMode: DocumentsRagMode }) | null
+  settings: (AgentModelRecord & { hasDocumentSearch: boolean }) | null
   /** Whether an MCP server other than the built-in ones is enabled. */
   hasMcpServers: boolean
   /** Whether the widget, the API integration or the public page is on. */
@@ -255,8 +255,10 @@ export class AgentRepository {
         `(listed.model = ${addParameter(filters.model)} AND listed.custom_model_id IS NULL)`,
       )
     }
-    if (filters.ragMode) {
-      conditions.push(`listed.documents_rag_mode = ${addParameter(filters.ragMode)}`)
+    if (filters.documentSearch) {
+      conditions.push(
+        `COALESCE(listed.documents_rag_mode <> 'none', false) = ${addParameter(filters.documentSearch === "with")}`,
+      )
     }
     if (filters.mcp) {
       conditions.push(`listed.has_mcp_servers = ${addParameter(filters.mcp === "with")}`)
@@ -298,7 +300,7 @@ export class AgentRepository {
                 model: row.model,
                 customModelId: row.custom_model_id,
                 customModelName: row.custom_model_name,
-                documentsRagMode: row.documents_rag_mode,
+                hasDocumentSearch: row.documents_rag_mode !== "none",
               }
             : null,
         hasMcpServers: row.has_mcp_servers,

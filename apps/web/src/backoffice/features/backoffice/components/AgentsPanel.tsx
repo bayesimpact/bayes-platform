@@ -1,8 +1,4 @@
-import {
-  type AgentModel,
-  AgentModelDisplayNames,
-  DocumentsRagMode,
-} from "@bayes-platform/api-contracts"
+import { type AgentModel, AgentModelDisplayNames } from "@bayes-platform/api-contracts"
 import { Badge } from "@bayes-platform/ui/shad/badge"
 import { Button } from "@bayes-platform/ui/shad/button"
 import {
@@ -35,12 +31,6 @@ import { SearchField } from "./BackofficeTable"
 
 /** The value of a filter's first option, which does not filter. */
 const ANY = "any"
-
-const DOCUMENT_SEARCH_LABELS = {
-  [DocumentsRagMode.All]: "All documents",
-  [DocumentsRagMode.Tags]: "By tags",
-  [DocumentsRagMode.None]: "Off",
-} as const satisfies Record<DocumentsRagMode, string>
 
 function modelName(model: AgentModel): string {
   return AgentModelDisplayNames[model] ?? model
@@ -125,15 +115,8 @@ function WithData() {
       },
       {
         id: "publication",
-        header: () => "Status",
-        cell: ({ row }) =>
-          row.original.isPublished ? (
-            <Badge variant="success">Published</Badge>
-          ) : (
-            <Badge variant="outline" className="text-muted-foreground">
-              Not published
-            </Badge>
-          ),
+        header: () => "Published",
+        cell: ({ row }) => <YesCell isYes={row.original.isPublished} label="Published" />,
       },
       {
         id: "model",
@@ -148,14 +131,12 @@ function WithData() {
       {
         id: "documentSearch",
         header: () => "Document search",
-        cell: ({ row }) =>
-          row.original.settings ? (
-            <span className="text-sm">
-              {DOCUMENT_SEARCH_LABELS[row.original.settings.documentsRagMode]}
-            </span>
-          ) : (
-            <Dash />
-          ),
+        cell: ({ row }) => (
+          <YesCell
+            isYes={row.original.settings?.hasDocumentSearch ?? false}
+            label="Document search enabled"
+          />
+        ),
       },
       {
         id: "mcpServers",
@@ -273,11 +254,11 @@ function AgentFilters({
   return (
     <>
       <FilterSelect
-        label="Status"
+        label="Published"
         value={filters.publication}
         options={[
-          { value: "published", label: "Published" },
-          { value: "unpublished", label: "Not published" },
+          { value: "published", label: "Yes" },
+          { value: "unpublished", label: "No" },
         ]}
         onChange={(publication) => onChange({ ...filters, publication })}
       />
@@ -301,12 +282,12 @@ function AgentFilters({
       />
       <FilterSelect
         label="Documents"
-        value={filters.ragMode}
-        options={Object.values(DocumentsRagMode).map((ragMode) => ({
-          value: ragMode,
-          label: DOCUMENT_SEARCH_LABELS[ragMode],
-        }))}
-        onChange={(ragMode) => onChange({ ...filters, ragMode })}
+        value={filters.documentSearch}
+        options={[
+          { value: "with", label: "Enabled" },
+          { value: "without", label: "Not enabled" },
+        ]}
+        onChange={(documentSearch) => onChange({ ...filters, documentSearch })}
       />
       <FilterSelect
         label="MCP"

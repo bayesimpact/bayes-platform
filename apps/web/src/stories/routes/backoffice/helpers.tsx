@@ -1,4 +1,4 @@
-import { AgentModel, DocumentsRagMode } from "@bayes-platform/api-contracts"
+import { AgentModel } from "@bayes-platform/api-contracts"
 import {
   appManifestFactory,
   backofficeAgentDetailFactory,
@@ -209,20 +209,19 @@ function buildAgentsPage(): PaginatedBackofficeAgents {
     backofficeAgentListItemFactory.build({
       name: "Pricing Guide",
       projectName: "Product",
-      settings: { documentsRagMode: DocumentsRagMode.Tags },
       hasIntegration: true,
     }),
     backofficeAgentListItemFactory.build({
       name: "Summary Writer",
       projectName: "Product",
       isPublished: false,
-      settings: { model: AgentModel.Gemma4_26B, documentsRagMode: DocumentsRagMode.None },
+      settings: { model: AgentModel.Gemma4_26B, hasDocumentSearch: false },
     }),
     backofficeAgentListItemFactory.build({
       name: "Form Reader",
       projectName: "Support",
       type: "extraction",
-      settings: { ...workspaceModel, documentsRagMode: DocumentsRagMode.None },
+      settings: { ...workspaceModel, hasDocumentSearch: false },
     }),
     backofficeAgentListItemFactory.build({
       name: "Onboarding Helper",
@@ -282,7 +281,11 @@ function filterAgents(
       (agent.settings?.model !== filters.model || agent.settings.customModelId !== null)
     )
       return false
-    if (filters.ragMode && agent.settings?.documentsRagMode !== filters.ragMode) return false
+    if (
+      filters.documentSearch &&
+      (agent.settings?.hasDocumentSearch ?? false) !== (filters.documentSearch === "with")
+    )
+      return false
     if (filters.mcp && agent.hasMcpServers !== (filters.mcp === "with")) return false
     if (filters.integration && agent.hasIntegration !== (filters.integration === "with"))
       return false

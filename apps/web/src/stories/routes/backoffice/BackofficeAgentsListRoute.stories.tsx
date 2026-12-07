@@ -41,13 +41,11 @@ type Story = StoryObj<typeof meta>
 export const Populated: Story = {}
 
 /** One filter set: its trigger shows the choice, and "Clear filters" appears. */
-export const FilteredByStatus: Story = {
+export const FilteredByPublication: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(await canvas.findByRole("combobox", { name: "Status" }))
-    await userEvent.click(
-      await within(document.body).findByRole("option", { name: "Not published" }),
-    )
+    await userEvent.click(await canvas.findByRole("combobox", { name: "Published" }))
+    await userEvent.click(await within(document.body).findByRole("option", { name: "No" }))
   },
 }
 
