@@ -402,7 +402,11 @@ describe("MCP endpoint - evaluation tools", () => {
         recordCount: RECORDS.length,
       })
       expect(copyId).not.toBe(datasetId)
-      expect(copiedRecords.output.items).toMatchObject(RECORDS)
+      // The records added together share their creation date: the service spec checks the order.
+      expect(copiedRecords.output.items).toHaveLength(RECORDS.length)
+      expect(copiedRecords.output.items).toEqual(
+        expect.arrayContaining(RECORDS.map((record) => expect.objectContaining(record))),
+      )
       expect(listed.output.datasets).toHaveLength(2)
       expect(
         await setup
