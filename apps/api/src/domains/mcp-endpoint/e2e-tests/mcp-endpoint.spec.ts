@@ -189,9 +189,11 @@ describe("MCP endpoint", () => {
         "list_evaluation_datasets",
         "list_evaluation_run_records",
         "list_evaluation_runs",
+        "list_judge_instructions",
         "list_projects",
         "run_evaluation",
         "save_agent_version",
+        "save_judge_instructions",
         "update_agent",
       ])
       await client.close()
