@@ -34,22 +34,10 @@ import {
   RESOURCE_TYPE_PERMISSIONS_MAP,
   type ResourceReadPermission,
 } from "@/domains/rbac/rbac.constants"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { WorkspaceModelsService } from "@/external/llm/workspace-models/workspace-models.service"
 import { Agent } from "../agents/agent.entity"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { AgentRepository } from "../agents/agent.repository"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { AgentSettingsRepository } from "../agents/settings/agent-settings.repository"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { DocumentTagRepository } from "../documents/tags/document-tag.repository"
 import { FeatureFlag } from "../feature-flags/feature-flag.entity"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { AgentMcpServerRepository } from "../mcp-servers/agent-mcp-server.repository"
 import { Organization } from "../organizations/organization.entity"
 import { Project } from "../projects/project.entity"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { AgentEmbedConfigsService } from "../public-chat/agent-embed-configs/agent-embed-configs.service"
 import type { ReviewCampaignMembershipModel } from "../review-campaigns/memberships/review-campaign-membership.model"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { ReviewCampaignMembershipsService } from "../review-campaigns/memberships/review-campaign-memberships.service"
@@ -126,13 +114,6 @@ export class BackofficeService {
     private readonly agentConversationReviewersService: AgentConversationReviewersService,
     private readonly platformRoleService: PlatformRoleService,
     private readonly backofficeAgentRepository: BackofficeAgentRepository,
-    // Named apart from `agentRepository`, the TypeORM repository the older methods still use.
-    private readonly agentDomainRepository: AgentRepository,
-    private readonly agentSettingsRepository: AgentSettingsRepository,
-    private readonly agentMcpServerRepository: AgentMcpServerRepository,
-    private readonly agentEmbedConfigsService: AgentEmbedConfigsService,
-    private readonly documentTagRepository: DocumentTagRepository,
-    private readonly workspaceModelsService: WorkspaceModelsService,
   ) {}
 
   async createOrganization({
@@ -261,13 +242,7 @@ export class BackofficeService {
   } | null> {
     const agent = await this.agentRepository
       .createQueryBuilder("agent")
-      .select([
-        "agent.id",
-        "agent.name",
-        "agent.createdAt",
-        "agent.projectId",
-        "agent.organizationId",
-      ])
+      .select(["agent.id", "agent.name", "agent.createdAt"])
       .leftJoin("agent.project", "project")
       .addSelect(["project.id", "project.name", "project.organizationId"])
       .leftJoin("project.organization", "organization")
@@ -278,7 +253,7 @@ export class BackofficeService {
     if (!agent) return null
 
     const [configuration, members, conversationReviewers] = await Promise.all([
-      this.readAgentConfiguration(agent),
+      this.backofficeAgentRepository.findConfiguration(targetAgentId),
       this.agentMembershipsService
         .listAgentMemberships(targetAgentId)
         .then(sortMembershipsByUserEmail),
@@ -288,53 +263,6 @@ export class BackofficeService {
     if (!configuration) return null
 
     return { agent, configuration, members, conversationReviewers }
-  }
-
-  /**
-   * How the agent is set up, read through the repository of each domain. The revision is the
-   * one the agents list reads: the one in production, else the newest that is not archived.
-   */
-  private async readAgentConfiguration(
-    agent: Pick<Agent, "id" | "projectId" | "organizationId">,
-  ): Promise<BackofficeAgentConfigurationDto | null> {
-    const connectScope = { organizationId: agent.organizationId, projectId: agent.projectId }
-    const [source, production, mcpServerNames, embedConfig] = await Promise.all([
-      this.agentDomainRepository.findDuplicationSource(connectScope, agent.id),
-      this.agentSettingsRepository.findProduction(connectScope, agent.id),
-      this.agentMcpServerRepository.findEnabledServerNames(agent.id),
-      this.agentEmbedConfigsService.findByAgentId(agent.id),
-    ])
-    if (!source) return null
-
-    const revision =
-      production ?? (await this.agentSettingsRepository.findLatest(connectScope, agent.id))
-    const [documentTags, customModels] = await Promise.all([
-      this.documentTagRepository.findByIds(connectScope, source.documentTagIds),
-      revision?.customModelId
-        ? this.workspaceModelsService.listCustomModels(agent.projectId)
-        : Promise.resolve([]),
-    ])
-
-    return {
-      type: source.type,
-      isPublished: production !== null,
-      settings: revision
-        ? {
-            model: revision.model,
-            customModelId: revision.customModelId,
-            customModelName:
-              customModels.find((customModel) => customModel.id === revision.customModelId)?.name ??
-              null,
-            documentsRagMode: revision.documentsRagMode,
-            documentTagNames: documentTags
-              .map((documentTag) => documentTag.name)
-              .sort((first, second) => first.localeCompare(second)),
-          }
-        : null,
-      mcpServerNames,
-      integrationMode: embedConfig?.isEnabled ? embedConfig.integrationMode : null,
-      isPublicPageEnabled: embedConfig?.isPublicPageEnabled ?? false,
-    }
   }
 
   /**

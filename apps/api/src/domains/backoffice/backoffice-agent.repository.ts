@@ -1,8 +1,10 @@
 import type {
   AgentModel,
   AgentType,
+  BackofficeAgentConfigurationDto,
   BackofficeAgentListFiltersDto,
   DocumentsRagMode,
+  EmbedIntegrationMode,
 } from "@bayes-platform/api-contracts"
 import { Injectable } from "@nestjs/common"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -52,9 +54,8 @@ type BackofficeAgentListRow = {
 }
 
 /**
- * The revision the backoffice reads on `agent`: the one in production, else its newest one that
- * is not archived. The agent's page reads the same one, through `AgentSettingsRepository`
- * (`findProduction`, then `findLatest`).
+ * The revision the backoffice reads on `agent`: the one in production, else its newest one
+ * that is not archived.
  */
 const READ_REVISION_SQL = `
   SELECT revision.model, revision.custom_model_id, revision.documents_rag_mode,
@@ -67,23 +68,24 @@ const READ_REVISION_SQL = `
   LIMIT 1`
 
 /**
- * Whether `agent` has an enabled MCP server other than the built-in ones, whose slugs are `$2`.
- * The agent's page lists the same servers, through `AgentMcpServerRepository`.
+ * The MCP servers that count for `agent`: enabled, and not one of the built-in ones, whose
+ * slugs are `$2`. The platform adds those, nobody chose them for this agent.
  */
-const HAS_MCP_SERVERS_SQL = `
-  EXISTS (
-    SELECT 1
-    FROM agent_mcp_server link
-    JOIN mcp_server server ON server.id = link.mcp_server_id
-    WHERE link.agent_id = agent.id
-      AND link.enabled = true
-      AND link.deleted_at IS NULL
-      AND server.deleted_at IS NULL
-      AND (server.preset_slug IS NULL OR server.preset_slug <> ALL($2::varchar[]))
-  )`
+const COUNTED_MCP_SERVERS_SQL = `
+  FROM agent_mcp_server link
+  JOIN mcp_server server ON server.id = link.mcp_server_id
+  WHERE link.agent_id = agent.id
+    AND link.enabled = true
+    AND link.deleted_at IS NULL
+    AND server.deleted_at IS NULL
+    AND (server.preset_slug IS NULL OR server.preset_slug <> ALL($2::varchar[]))`
 
 /** Whether the embed config of `agent`, joined as `embed`, opens a channel to the outside. */
 const HAS_INTEGRATION_SQL = "COALESCE(embed.is_enabled OR embed.is_public_page_enabled, false)"
+
+/** The embed config of `agent`, joined as `embed`. */
+const EMBED_JOIN_SQL =
+  "LEFT JOIN agent_embed_config embed ON embed.agent_id = agent.id AND embed.deleted_at IS NULL"
 
 /** One row per live agent among the ids of `$1`, with what the list shows and filters on. */
 const AGENT_LIST_SQL = `
@@ -99,18 +101,49 @@ const AGENT_LIST_SQL = `
     settings.custom_model_id,
     custom_model.name AS custom_model_name,
     settings.documents_rag_mode,
-    ${HAS_MCP_SERVERS_SQL} AS has_mcp_servers,
+    EXISTS (SELECT 1 ${COUNTED_MCP_SERVERS_SQL}) AS has_mcp_servers,
     ${HAS_INTEGRATION_SQL} AS has_integration
   FROM agent
   LEFT JOIN project ON project.id = agent.project_id
   LEFT JOIN LATERAL (${READ_REVISION_SQL}) settings ON true
   LEFT JOIN custom_model ON custom_model.id = settings.custom_model_id
-  LEFT JOIN agent_embed_config embed ON embed.agent_id = agent.id AND embed.deleted_at IS NULL
+  ${EMBED_JOIN_SQL}
   WHERE agent.deleted_at IS NULL AND agent.id = ANY($1::uuid[])`
 
 /**
- * What the backoffice reads on agents across workspaces: a read model of its own, in SQL, so
- * that the search, the filters, the total and the page all run in the database.
+ * How one live agent, of id `$1`, is set up. It reads the same revision, the same MCP servers
+ * and the same embed config as the list.
+ */
+const AGENT_CONFIGURATION_SQL = `
+  SELECT
+    agent.type,
+    COALESCE(settings.is_production, false) AS is_published,
+    settings.model,
+    settings.custom_model_id,
+    custom_model.name AS custom_model_name,
+    settings.documents_rag_mode,
+    ARRAY(
+      SELECT tag.name
+      FROM agent_document_tag link
+      JOIN document_tag tag ON tag.id = link.document_tag_id
+      WHERE link.agent_id = agent.id AND tag.deleted_at IS NULL
+      ORDER BY tag.name ASC
+    ) AS document_tag_names,
+    ARRAY(SELECT server.name ${COUNTED_MCP_SERVERS_SQL} ORDER BY server.name ASC)
+      AS mcp_server_names,
+    COALESCE(embed.is_enabled, false) AS is_embed_enabled,
+    embed.integration_mode,
+    COALESCE(embed.is_public_page_enabled, false) AS is_public_page_enabled
+  FROM agent
+  LEFT JOIN LATERAL (${READ_REVISION_SQL}) settings ON true
+  LEFT JOIN custom_model ON custom_model.id = settings.custom_model_id
+  ${EMBED_JOIN_SQL}
+  WHERE agent.deleted_at IS NULL AND agent.id = $1`
+
+/**
+ * What the backoffice reads on agents across workspaces: a read model of its own, in SQL. The
+ * backoffice reads the tables itself, as it does for organizations, projects and users, so the
+ * search, the filters, the total and the page all run in the database.
  */
 @Injectable()
 export class BackofficeAgentRepository {
@@ -211,6 +244,44 @@ export class BackofficeAgentRepository {
         hasMcpServers: row.has_mcp_servers,
         hasIntegration: row.has_integration,
       })),
+    }
+  }
+
+  /** How the agent is set up, or null when no live agent has this id. */
+  async findConfiguration(agentId: string): Promise<BackofficeAgentConfigurationDto | null> {
+    const rows: {
+      type: AgentType
+      is_published: boolean
+      model: AgentModel | null
+      custom_model_id: string | null
+      custom_model_name: string | null
+      documents_rag_mode: DocumentsRagMode | null
+      document_tag_names: string[]
+      mcp_server_names: string[]
+      is_embed_enabled: boolean
+      integration_mode: EmbedIntegrationMode | null
+      is_public_page_enabled: boolean
+    }[] = await this.transactionService
+      .getManager()
+      .query(AGENT_CONFIGURATION_SQL, [agentId, [...BUILT_IN_PRESET_SLUGS]])
+    const row = rows[0]
+    if (!row) return null
+    return {
+      type: row.type,
+      isPublished: row.is_published,
+      settings:
+        row.model && row.documents_rag_mode
+          ? {
+              model: row.model,
+              customModelId: row.custom_model_id,
+              customModelName: row.custom_model_name,
+              documentsRagMode: row.documents_rag_mode,
+              documentTagNames: row.document_tag_names,
+            }
+          : null,
+      mcpServerNames: row.mcp_server_names,
+      integrationMode: row.is_embed_enabled ? row.integration_mode : null,
+      isPublicPageEnabled: row.is_public_page_enabled,
     }
   }
 
