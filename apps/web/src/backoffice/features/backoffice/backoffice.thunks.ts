@@ -8,6 +8,7 @@ import type {
   AppOAuthClient,
   AppOAuthClientSecret,
   BackofficeAgentDetail,
+  BackofficeAgentListFilters,
   BackofficeOrganization,
   BackofficeOrganizationDetail,
   BackofficeProjectDetail,
@@ -59,7 +60,8 @@ const getOrganization = createAsyncThunk<BackofficeOrganizationDetail, string, T
 
 const listAgents = createAsyncThunk<
   PaginatedBackofficeAgents,
-  { page?: number; limit?: number; search?: string } | undefined,
+  | { page?: number; limit?: number; search?: string; filters?: BackofficeAgentListFilters }
+  | undefined,
   ThunkConfig
 >("backoffice/fetchAgents", async (params, { extra: { services } }) => {
   return services.backoffice.listAgents(params ?? {})

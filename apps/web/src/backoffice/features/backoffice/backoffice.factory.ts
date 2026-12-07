@@ -7,6 +7,7 @@ import {
   BACKOFFICE_ORGANIZATION_READ_PERMISSION,
   BACKOFFICE_PROJECT_READ_PERMISSION,
   BACKOFFICE_PROJECT_UPDATE_PERMISSION,
+  DocumentsRagMode,
   type ReviewCampaignMembershipRole,
   type TermsDocumentType,
   type TimeType,
@@ -19,6 +20,7 @@ import type {
   BackofficeAgentDetail,
   BackofficeAgentListItem,
   BackofficeAgentMember,
+  BackofficeAgentModelOption,
   BackofficeOrganization,
   BackofficeOrganizationDetail,
   BackofficeOrganizationMember,
@@ -82,9 +84,25 @@ export const backofficeAgentListItemFactory = BackofficeAgentListItemFactory.def
   ({ params }) => ({
     id: params.id ?? faker.string.uuid(),
     name: params.name ?? "Helpful Assistant",
+    type: params.type ?? "conversation",
     projectId: params.projectId ?? faker.string.uuid(),
     projectName: params.projectName ?? faker.commerce.productName(),
     createdAt: (params.createdAt ?? faker.date.past().getTime()) as TimeType,
+    isPublished: params.isPublished ?? true,
+    settings:
+      params.settings === null
+        ? null
+        : {
+            model: params.settings?.model ?? AgentModel.Gemini35Flash,
+            customModelId: params.settings?.customModelId ?? null,
+            customModelName: params.settings?.customModelName ?? null,
+            documentsRagMode: params.settings?.documentsRagMode ?? DocumentsRagMode.All,
+          },
+    mcpServerNames: (params.mcpServerNames ?? []).filter(
+      (serverName): serverName is string => serverName !== undefined,
+    ),
+    embedMode: params.embedMode ?? null,
+    isPublicPageEnabled: params.isPublicPageEnabled ?? false,
   }),
 )
 
@@ -129,12 +147,13 @@ class PaginatedBackofficeAgentsFactory extends Factory<PaginatedBackofficeAgents
 
 export const paginatedBackofficeAgentsFactory = PaginatedBackofficeAgentsFactory.define(
   ({ params }) => {
-    const agents = params.agents ?? []
+    const agents = (params.agents ?? []) as BackofficeAgentListItem[]
     return {
       agents,
       total: params.total ?? agents.length,
       page: params.page ?? 0,
       limit: params.limit ?? 10,
+      modelOptions: (params.modelOptions as BackofficeAgentModelOption[] | undefined) ?? [],
     }
   },
 )

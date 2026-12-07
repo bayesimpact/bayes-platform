@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { userEvent, within } from "storybook/test"
 import { backofficeRoutes } from "@/backoffice/routes/BackofficeRoutes"
 import { BackofficeAgentRoutes } from "@/backoffice/routes/helpers"
 import { buildDecorator, render } from "@/stories/decorators"
@@ -36,7 +37,32 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
+/** Agents in every state: change a filter to see the list answer. */
 export const Populated: Story = {}
+
+/** One filter set: its trigger shows the choice, and "Clear filters" appears. */
+export const FilteredByStatus: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(await canvas.findByRole("combobox", { name: "Status" }))
+    await userEvent.click(
+      await within(document.body).findByRole("option", { name: "Not published" }),
+    )
+  },
+}
+
+/** Filters that no agent matches. */
+export const NoMatch: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(await canvas.findByRole("combobox", { name: "Type" }))
+    await userEvent.click(await within(document.body).findByRole("option", { name: "Extraction" }))
+    await userEvent.click(await canvas.findByRole("combobox", { name: "Integration" }))
+    await userEvent.click(
+      await within(document.body).findByRole("option", { name: "Widget or API" }),
+    )
+  },
+}
 
 export const Empty: Story = {
   args: { ...backofficeStoryArgs, withAgents: false },

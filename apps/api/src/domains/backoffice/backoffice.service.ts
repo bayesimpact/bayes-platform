@@ -1,4 +1,8 @@
-import type { BackofficeGlobalRoleKey, FeatureFlagKey } from "@bayes-platform/api-contracts"
+import type {
+  BackofficeAgentListFiltersDto,
+  BackofficeGlobalRoleKey,
+  FeatureFlagKey,
+} from "@bayes-platform/api-contracts"
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import { In, type Repository } from "typeorm"
@@ -30,6 +34,12 @@ import {
   type ResourceReadPermission,
 } from "@/domains/rbac/rbac.constants"
 import { Agent } from "../agents/agent.entity"
+import type {
+  BackofficeAgentListRecord,
+  BackofficeAgentModelOptionRecord,
+} from "../agents/agent.repository"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AgentRepository } from "../agents/agent.repository"
 import { FeatureFlag } from "../feature-flags/feature-flag.entity"
 import { Organization } from "../organizations/organization.entity"
 import { Project } from "../projects/project.entity"
@@ -102,6 +112,8 @@ export class BackofficeService {
     private readonly permissionService: PermissionService,
     private readonly agentConversationReviewersService: AgentConversationReviewersService,
     private readonly platformRoleService: PlatformRoleService,
+    // Named apart from `agentRepository`, the TypeORM repository the older methods still use.
+    private readonly agentListRepository: AgentRepository,
   ) {}
 
   async createOrganization({
@@ -199,41 +211,27 @@ export class BackofficeService {
     page,
     limit,
     search,
+    filters,
   }: {
     userId: string
     page: number
     limit: number
     search?: string
-  }): Promise<{ agents: Agent[]; total: number }> {
-    const qb = this.agentRepository
-      .createQueryBuilder("agent")
-      .leftJoin("agent.project", "project")
-      .addSelect(["project.id", "project.name"])
-      .orderBy("agent.name", "ASC")
-
+    filters: BackofficeAgentListFiltersDto
+  }): Promise<{
+    agents: BackofficeAgentListRecord[]
+    total: number
+    modelOptions: BackofficeAgentModelOptionRecord[]
+  }> {
     const agentIds = await this.permissionService.listResourceIds(
       userId,
       BACKOFFICE_AGENT_READ_PERMISSION,
     )
-    if (agentIds.length === 0) {
-      return { agents: [], total: 0 }
-    }
-    qb.andWhere("agent.id IN (:...agentIds)", { agentIds })
-
-    const trimmedSearch = search?.trim()
-    if (trimmedSearch) {
-      const searchPattern = `%${trimmedSearch.toLowerCase()}%`
-      qb.andWhere(
-        "(LOWER(agent.name) LIKE :searchPattern OR LOWER(project.name) LIKE :searchPattern OR CAST(agent.id AS TEXT) LIKE :searchPattern)",
-        { searchPattern },
-      )
-    }
-
-    const [agents, total] = await qb
-      .skip(page * limit)
-      .take(limit)
-      .getManyAndCount()
-    return { agents, total }
+    const [{ agents, total }, modelOptions] = await Promise.all([
+      this.agentListRepository.findBackofficePage({ agentIds, page, limit, search, filters }),
+      this.agentListRepository.countBackofficeModels(agentIds),
+    ])
+    return { agents, total, modelOptions }
   }
 
   async getAgentDetail({ targetAgentId }: { targetAgentId: string }): Promise<{

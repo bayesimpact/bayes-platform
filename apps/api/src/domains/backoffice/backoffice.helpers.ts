@@ -23,6 +23,7 @@ import type {
   TimeType,
 } from "@bayes-platform/api-contracts"
 import type { Agent } from "@/domains/agents/agent.entity"
+import type { BackofficeAgentListRecord } from "@/domains/agents/agent.repository"
 import type { AgentConversationReviewerRecord } from "@/domains/agents/conversation-reviewers/agent-conversation-reviewer.repository"
 import type { AgentMembershipModel } from "@/domains/agents/memberships/agent-membership.model"
 import type { FeatureFlag } from "@/domains/feature-flags/feature-flag.entity"
@@ -92,15 +93,9 @@ export function toBackofficeOrganizationDetailDto(
 }
 
 export function toBackofficeAgentListItemDto(
-  agent: Agent & { project?: { id: string; name: string } },
+  agent: BackofficeAgentListRecord,
 ): BackofficeAgentListItemDto {
-  return {
-    id: agent.id,
-    name: agent.name,
-    projectId: agent.project?.id ?? "",
-    projectName: agent.project?.name ?? "",
-    createdAt: agent.createdAt.getTime() as TimeType,
-  }
+  return { ...agent, createdAt: agent.createdAt.getTime() as TimeType }
 }
 
 export function toBackofficeAgentDetailDto(

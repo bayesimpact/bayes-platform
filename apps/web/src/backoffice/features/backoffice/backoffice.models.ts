@@ -1,7 +1,10 @@
 import type {
+  AgentModel,
+  AgentType,
   AppGrantablePermission,
   AppManifestDto,
   BackofficeAgentDetailDto,
+  BackofficeAgentListFiltersDto,
   BackofficeAgentListItemDto,
   BackofficeAgentMemberDto,
   BackofficeCustomModelDto,
@@ -30,6 +33,8 @@ import type {
   BackofficeUserReviewCampaignMembershipDto,
   CreateBackofficeCustomModelRequestDto,
   CurrentTermsDto,
+  DocumentsRagMode,
+  EmbedIntegrationMode,
   FeatureFlagKey,
   MembershipRoleDto,
   PaginatedBackofficeAgentsDto,
@@ -82,13 +87,37 @@ export type BackofficeOrganizationDetail = {
   projects: BackofficeOrganizationProject[]
 }
 
+/** The model an agent runs: a model of the platform, or one its workspace added. */
+export type BackofficeAgentModel = {
+  /** The model, or the type of the workspace's model when `customModelId` is set. */
+  model: AgentModel
+  customModelId: string | null
+  customModelName: string | null
+}
+
 export type BackofficeAgentListItem = {
   id: string
   name: string
+  type: AgentType
   projectId: string
   projectName: string
   createdAt: TimeType
+  /** Whether a revision is in production, so that the live channels can run the agent. */
+  isPublished: boolean
+  /** Of the revision in production, else of the latest revision. Null without any revision. */
+  settings: (BackofficeAgentModel & { documentsRagMode: DocumentsRagMode }) | null
+  /** The MCP servers enabled on the agent, by name. The built-in ones are left out. */
+  mcpServerNames: string[]
+  /** How the widget or API integration is open, or null when it is off. */
+  embedMode: EmbedIntegrationMode | null
+  isPublicPageEnabled: boolean
 }
+
+/** A model at least one listed agent runs, with how many of them do. */
+export type BackofficeAgentModelOption = BackofficeAgentModel & { agentCount: number }
+
+/** The filters of the agents list. A key left out does not filter. */
+export type BackofficeAgentListFilters = BackofficeAgentListFiltersDto
 
 export type BackofficeAgentMember = {
   userId: string
@@ -122,6 +151,8 @@ export type PaginatedBackofficeAgents = {
   total: number
   page: number
   limit: number
+  /** The models the agents the caller may read run, whatever the filters. */
+  modelOptions: BackofficeAgentModelOption[]
 }
 
 export const toBackofficeAgentListItem = (
@@ -129,9 +160,15 @@ export const toBackofficeAgentListItem = (
 ): BackofficeAgentListItem => ({
   id: dto.id,
   name: dto.name,
+  type: dto.type,
   projectId: dto.projectId,
   projectName: dto.projectName,
   createdAt: dto.createdAt,
+  isPublished: dto.isPublished,
+  settings: dto.settings,
+  mcpServerNames: dto.mcpServerNames,
+  embedMode: dto.embedMode,
+  isPublicPageEnabled: dto.isPublicPageEnabled,
 })
 
 export const toPaginatedBackofficeAgents = (
@@ -141,6 +178,7 @@ export const toPaginatedBackofficeAgents = (
   total: dto.total,
   page: dto.page,
   limit: dto.limit,
+  modelOptions: dto.modelOptions,
 })
 
 const toBackofficeAgentMember = (dto: BackofficeAgentMemberDto): BackofficeAgentMember => ({

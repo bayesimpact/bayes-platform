@@ -1,8 +1,11 @@
 import { z } from "zod"
-import type {
-  AgentModel,
-  AgentModelDeprecation,
-  AgentProvider,
+import type { EmbedIntegrationMode } from "../agent-embed-configs/agent-embed-configs.dto"
+import { type AgentType, agentTypeSchema } from "../agents/agents.dto"
+import {
+  type AgentModel,
+  type AgentModelDeprecation,
+  type AgentProvider,
+  DocumentsRagMode,
 } from "../agents/settings/agent-settings.dto"
 import type { FeatureFlagsDto } from "../feature-flags/feature-flags.dto"
 import type { TimeType } from "../generic"
@@ -111,19 +114,80 @@ export type BackofficeProjectDetailDto = {
   agents: BackofficeProjectAgentDto[]
 }
 
+/** The model an agent runs: a model of the platform, or one its workspace added. */
+export type BackofficeAgentModelDto = {
+  /** The model, or the type of the workspace's model when `customModelId` is set. */
+  model: AgentModel
+  customModelId: string | null
+  customModelName: string | null
+}
+
+/** The settings the list shows and filters on, read on one revision of the agent. */
+export type BackofficeAgentListSettingsDto = BackofficeAgentModelDto & {
+  documentsRagMode: DocumentsRagMode
+}
+
 export type BackofficeAgentListItemDto = {
   id: string
   name: string
+  type: AgentType
   projectId: string
   projectName: string
   createdAt: TimeType
+  /** Whether a revision is in production, so that the live channels can run the agent. */
+  isPublished: boolean
+  /**
+   * Read on the revision in production. An agent that is not published gives those of its
+   * latest revision, and null when it has no revision at all.
+   */
+  settings: BackofficeAgentListSettingsDto | null
+  /** The MCP servers enabled on the agent, by name. The built-in ones are left out. */
+  mcpServerNames: string[]
+  /** How the widget or API integration is open, or null when it is off. */
+  embedMode: EmbedIntegrationMode | null
+  isPublicPageEnabled: boolean
 }
+
+/** A model at least one listed agent runs, with how many of them do. */
+export type BackofficeAgentModelOptionDto = BackofficeAgentModelDto & {
+  agentCount: number
+}
+
+export const backofficeAgentPublicationFilterSchema = z.enum(["published", "unpublished"])
+export type BackofficeAgentPublicationFilter = z.infer<
+  typeof backofficeAgentPublicationFilterSchema
+>
+
+export const backofficeAgentMcpFilterSchema = z.enum(["with", "without"])
+export type BackofficeAgentMcpFilter = z.infer<typeof backofficeAgentMcpFilterSchema>
+
+/** `embed` is the widget or API integration, `public-page` the hosted page, `none` neither. */
+export const backofficeAgentEmbedFilterSchema = z.enum(["embed", "public-page", "none"])
+export type BackofficeAgentEmbedFilter = z.infer<typeof backofficeAgentEmbedFilterSchema>
+
+/**
+ * The filters of the agents list, as query parameters. A value the schema refuses is ignored.
+ * `model` alone keeps the agents on that platform model, `customModelId` those on that
+ * workspace model.
+ */
+export const backofficeAgentListFiltersSchema = z.object({
+  type: agentTypeSchema.optional().catch(undefined),
+  publication: backofficeAgentPublicationFilterSchema.optional().catch(undefined),
+  model: z.string().min(1).optional().catch(undefined),
+  customModelId: z.uuid().optional().catch(undefined),
+  ragMode: z.enum(DocumentsRagMode).optional().catch(undefined),
+  mcp: backofficeAgentMcpFilterSchema.optional().catch(undefined),
+  embed: backofficeAgentEmbedFilterSchema.optional().catch(undefined),
+})
+export type BackofficeAgentListFiltersDto = z.infer<typeof backofficeAgentListFiltersSchema>
 
 export type PaginatedBackofficeAgentsDto = {
   agents: BackofficeAgentListItemDto[]
   total: number
   page: number
   limit: number
+  /** The models the agents the caller may read run, whatever the filters. */
+  modelOptions: BackofficeAgentModelOptionDto[]
 }
 
 export type BackofficeAgentMemberDto = {

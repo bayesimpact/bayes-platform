@@ -1,4 +1,10 @@
-import type { AgentType } from "@bayes-platform/api-contracts"
+import type {
+  AgentModel,
+  AgentType,
+  BackofficeAgentListFiltersDto,
+  DocumentsRagMode,
+  EmbedIntegrationMode,
+} from "@bayes-platform/api-contracts"
 import { Injectable } from "@nestjs/common"
 import type { Repository, SelectQueryBuilder } from "typeorm"
 import { ALL_ENTITIES } from "@/common/all-entities"
@@ -6,6 +12,7 @@ import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { TransactionService } from "@/common/transaction/transaction.service"
+import { BUILT_IN_PRESET_SLUGS } from "@/domains/mcp-servers/built-in/built-in-mcp-servers"
 import { Agent } from "./agent.entity"
 
 export type AgentSummary = {
@@ -26,6 +33,94 @@ export type CreateAgentFields = {
   documentTagIds: string[]
   resourceLibraryIds: string[]
 }
+
+/** The model an agent runs: a platform model, or a model its workspace added. */
+export type AgentModelRecord = {
+  model: AgentModel
+  customModelId: string | null
+  customModelName: string | null
+}
+
+/** An agent as the backoffice lists it, with what its filters read. */
+export type BackofficeAgentListRecord = {
+  id: string
+  name: string
+  type: AgentType
+  projectId: string
+  projectName: string
+  createdAt: Date
+  isPublished: boolean
+  /** Of the revision in production, else of the latest revision. Null without any revision. */
+  settings: (AgentModelRecord & { documentsRagMode: DocumentsRagMode }) | null
+  /** Names of the enabled MCP servers, the built-in ones left out. */
+  mcpServerNames: string[]
+  embedMode: EmbedIntegrationMode | null
+  isPublicPageEnabled: boolean
+}
+
+export type BackofficeAgentModelOptionRecord = AgentModelRecord & { agentCount: number }
+
+type BackofficeAgentListRow = {
+  id: string
+  name: string
+  type: AgentType
+  project_id: string | null
+  project_name: string | null
+  created_at: Date
+  is_published: boolean
+  model: AgentModel | null
+  custom_model_id: string | null
+  custom_model_name: string | null
+  documents_rag_mode: DocumentsRagMode | null
+  mcp_server_names: string[]
+  embed_mode: EmbedIntegrationMode | null
+  is_public_page_enabled: boolean
+}
+
+/**
+ * One row per live agent among the ids of `$1`, with the settings of its revision in production
+ * (its latest revision when none is), its enabled MCP servers other than the built-in ones of
+ * `$2`, and its embed config.
+ */
+const BACKOFFICE_AGENT_LIST_SQL = `
+  SELECT
+    agent.id,
+    agent.name,
+    agent.type,
+    agent.created_at,
+    project.id AS project_id,
+    project.name AS project_name,
+    COALESCE(settings.is_production, false) AS is_published,
+    settings.model,
+    settings.custom_model_id,
+    custom_model.name AS custom_model_name,
+    settings.documents_rag_mode,
+    COALESCE(mcp.names, ARRAY[]::varchar[]) AS mcp_server_names,
+    CASE WHEN embed.is_enabled THEN embed.integration_mode END AS embed_mode,
+    COALESCE(embed.is_public_page_enabled, false) AS is_public_page_enabled
+  FROM agent
+  LEFT JOIN project ON project.id = agent.project_id
+  LEFT JOIN LATERAL (
+    SELECT revision.model, revision.custom_model_id, revision.documents_rag_mode,
+      revision.is_production
+    FROM agent_settings revision
+    WHERE revision.agent_id = agent.id AND revision.deleted_at IS NULL
+    ORDER BY revision.is_production DESC, revision.is_archived ASC, revision.revision DESC
+    LIMIT 1
+  ) settings ON true
+  LEFT JOIN custom_model ON custom_model.id = settings.custom_model_id
+  LEFT JOIN LATERAL (
+    SELECT array_agg(server.name ORDER BY server.name) AS names
+    FROM agent_mcp_server link
+    JOIN mcp_server server ON server.id = link.mcp_server_id
+    WHERE link.agent_id = agent.id
+      AND link.enabled = true
+      AND link.deleted_at IS NULL
+      AND server.deleted_at IS NULL
+      AND (server.preset_slug IS NULL OR server.preset_slug <> ALL($2::varchar[]))
+  ) mcp ON true
+  LEFT JOIN agent_embed_config embed ON embed.agent_id = agent.id AND embed.deleted_at IS NULL
+  WHERE agent.deleted_at IS NULL AND agent.id = ANY($1::uuid[])`
 
 @Injectable()
 export class AgentRepository {
@@ -118,6 +213,134 @@ export class AgentRepository {
       where: { id: agentId },
       select: { id: true, name: true, type: true, organizationId: true, projectId: true },
     })
+  }
+
+  /**
+   * A page of the agents among `agentIds` for the backoffice list, by name, with the total of
+   * those the search and the filters keep.
+   */
+  async findBackofficePage({
+    agentIds,
+    page,
+    limit,
+    search,
+    filters,
+  }: {
+    agentIds: readonly string[]
+    page: number
+    limit: number
+    search?: string
+    filters: BackofficeAgentListFiltersDto
+  }): Promise<{ agents: BackofficeAgentListRecord[]; total: number }> {
+    if (agentIds.length === 0) return { agents: [], total: 0 }
+
+    const parameters: unknown[] = [[...agentIds], [...BUILT_IN_PRESET_SLUGS]]
+    const addParameter = (value: unknown): string => {
+      parameters.push(value)
+      return `$${parameters.length}`
+    }
+    const conditions: string[] = []
+
+    const trimmedSearch = search?.trim().toLowerCase()
+    if (trimmedSearch) {
+      const pattern = addParameter(`%${trimmedSearch}%`)
+      conditions.push(
+        `(LOWER(listed.name) LIKE ${pattern} OR LOWER(listed.project_name) LIKE ${pattern} OR CAST(listed.id AS TEXT) LIKE ${pattern})`,
+      )
+    }
+    if (filters.type) conditions.push(`listed.type = ${addParameter(filters.type)}`)
+    if (filters.publication) {
+      conditions.push(`listed.is_published = ${addParameter(filters.publication === "published")}`)
+    }
+    if (filters.customModelId) {
+      conditions.push(`listed.custom_model_id = ${addParameter(filters.customModelId)}`)
+    } else if (filters.model) {
+      conditions.push(
+        `(listed.model = ${addParameter(filters.model)} AND listed.custom_model_id IS NULL)`,
+      )
+    }
+    if (filters.ragMode) {
+      conditions.push(`listed.documents_rag_mode = ${addParameter(filters.ragMode)}`)
+    }
+    if (filters.mcp) {
+      conditions.push(
+        `cardinality(listed.mcp_server_names) ${filters.mcp === "with" ? ">" : "="} 0`,
+      )
+    }
+    if (filters.embed === "embed") conditions.push("listed.embed_mode IS NOT NULL")
+    if (filters.embed === "public-page") conditions.push("listed.is_public_page_enabled = true")
+    if (filters.embed === "none") {
+      conditions.push("(listed.embed_mode IS NULL AND listed.is_public_page_enabled = false)")
+    }
+
+    const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : ""
+    const manager = this.transactionService.getManager()
+    const [countRow]: { total: number }[] = await manager.query(
+      `SELECT COUNT(*)::int AS total FROM (${BACKOFFICE_AGENT_LIST_SQL}) listed ${where}`,
+      parameters,
+    )
+    const total = countRow?.total ?? 0
+    if (total === 0) return { agents: [], total }
+
+    const pageSize = addParameter(limit)
+    const pageOffset = addParameter(page * limit)
+    const rows: BackofficeAgentListRow[] = await manager.query(
+      `SELECT listed.* FROM (${BACKOFFICE_AGENT_LIST_SQL}) listed ${where}
+       ORDER BY listed.name ASC, listed.id ASC
+       LIMIT ${pageSize} OFFSET ${pageOffset}`,
+      parameters,
+    )
+    return {
+      total,
+      agents: rows.map((row) => ({
+        id: row.id,
+        name: row.name,
+        type: row.type,
+        projectId: row.project_id ?? "",
+        projectName: row.project_name ?? "",
+        createdAt: row.created_at,
+        isPublished: row.is_published,
+        settings:
+          row.model && row.documents_rag_mode
+            ? {
+                model: row.model,
+                customModelId: row.custom_model_id,
+                customModelName: row.custom_model_name,
+                documentsRagMode: row.documents_rag_mode,
+              }
+            : null,
+        mcpServerNames: row.mcp_server_names,
+        embedMode: row.embed_mode,
+        isPublicPageEnabled: row.is_public_page_enabled,
+      })),
+    }
+  }
+
+  /** The models the agents among `agentIds` run, with how many agents run each, most used first. */
+  async countBackofficeModels(
+    agentIds: readonly string[],
+  ): Promise<BackofficeAgentModelOptionRecord[]> {
+    if (agentIds.length === 0) return []
+    const rows: {
+      model: AgentModel
+      custom_model_id: string | null
+      custom_model_name: string | null
+      agent_count: number
+    }[] = await this.transactionService.getManager().query(
+      `SELECT listed.model, listed.custom_model_id, listed.custom_model_name,
+         COUNT(*)::int AS agent_count
+       FROM (${BACKOFFICE_AGENT_LIST_SQL}) listed
+       WHERE listed.model IS NOT NULL
+       GROUP BY listed.model, listed.custom_model_id, listed.custom_model_name
+       ORDER BY agent_count DESC, listed.model ASC, listed.custom_model_name ASC`,
+      [[...agentIds], [...BUILT_IN_PRESET_SLUGS]],
+    )
+    return rows.map((row) => ({
+      model: row.model,
+      customModelId: row.custom_model_id,
+      customModelName: row.custom_model_name,
+      agentCount: row.agent_count,
+    }))
   }
 
   async findIdsByProject(projectId: string): Promise<string[]> {

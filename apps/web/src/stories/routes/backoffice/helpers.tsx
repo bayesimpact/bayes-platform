@@ -1,3 +1,4 @@
+import { AgentModel, DocumentsRagMode } from "@bayes-platform/api-contracts"
 import {
   appManifestFactory,
   backofficeAgentDetailFactory,
@@ -24,7 +25,9 @@ import {
 import type {
   AppManifest,
   BackofficeAgentDetail,
+  BackofficeAgentListFilters,
   BackofficeAgentListItem,
+  BackofficeAgentModelOption,
   BackofficeOrganization,
   BackofficeOrganizationDetail,
   BackofficeProjectDetail,
@@ -189,11 +192,106 @@ function buildOrganizationsPage(): PaginatedBackofficeOrganizations {
   })
 }
 
+/** Agents in every state the list shows: published or not, each model, search mode and channel. */
 function buildAgentsPage(): PaginatedBackofficeAgents {
-  const total = 12
-  const pageSize = 10
-  const agents: BackofficeAgentListItem[] = backofficeAgentListItemFactory.buildList(pageSize)
-  return paginatedBackofficeAgentsFactory.build({ agents, total, page: 0, limit: pageSize })
+  const workspaceModel = {
+    model: AgentModel.Gemma4_26B,
+    customModelId: "7b0f6a52-3c1d-4e8a-9f2b-5d6c7e8f9a01",
+    customModelName: "Team model",
+  }
+  const agents: BackofficeAgentListItem[] = [
+    backofficeAgentListItemFactory.build({
+      name: "Helpful Assistant",
+      projectName: "Support",
+      mcpServerNames: ["Calendar", "Search"],
+      embedMode: "widget",
+    }),
+    backofficeAgentListItemFactory.build({
+      name: "Pricing Guide",
+      projectName: "Product",
+      settings: { documentsRagMode: DocumentsRagMode.Tags },
+      embedMode: "api",
+      isPublicPageEnabled: true,
+    }),
+    backofficeAgentListItemFactory.build({
+      name: "Summary Writer",
+      projectName: "Product",
+      isPublished: false,
+      settings: { model: AgentModel.Gemma4_26B, documentsRagMode: DocumentsRagMode.None },
+    }),
+    backofficeAgentListItemFactory.build({
+      name: "Form Reader",
+      projectName: "Support",
+      type: "extraction",
+      settings: { ...workspaceModel, documentsRagMode: DocumentsRagMode.None },
+    }),
+    backofficeAgentListItemFactory.build({
+      name: "Onboarding Helper",
+      projectName: "Support",
+      settings: workspaceModel,
+      mcpServerNames: ["Calendar", "Notes", "Search", "Tickets"],
+      isPublicPageEnabled: true,
+    }),
+    backofficeAgentListItemFactory.build({
+      name: "New Agent",
+      projectName: "Product",
+      isPublished: false,
+      settings: null,
+    }),
+  ]
+  return paginatedBackofficeAgentsFactory.build({
+    agents,
+    total: agents.length,
+    page: 0,
+    limit: 10,
+    modelOptions: countAgentModels(agents),
+  })
+}
+
+function countAgentModels(agents: BackofficeAgentListItem[]): BackofficeAgentModelOption[] {
+  const options = new Map<string, BackofficeAgentModelOption>()
+  for (const agent of agents) {
+    if (!agent.settings) continue
+    const { model, customModelId, customModelName } = agent.settings
+    const key = customModelId ?? model
+    const option = options.get(key) ?? { model, customModelId, customModelName, agentCount: 0 }
+    options.set(key, { ...option, agentCount: option.agentCount + 1 })
+  }
+  return [...options.values()].sort((left, right) => right.agentCount - left.agentCount)
+}
+
+/** What the API does with the search and the filters, so that the stories answer to them. */
+function filterAgents(
+  agents: BackofficeAgentListItem[],
+  search: string | undefined,
+  filters: BackofficeAgentListFilters,
+): BackofficeAgentListItem[] {
+  const pattern = search?.trim().toLowerCase() ?? ""
+  return agents.filter((agent) => {
+    const hasEmbed = agent.embedMode !== null
+    if (
+      pattern &&
+      !`${agent.name} ${agent.projectName} ${agent.id}`.toLowerCase().includes(pattern)
+    )
+      return false
+    if (filters.type && agent.type !== filters.type) return false
+    if (filters.publication && agent.isPublished !== (filters.publication === "published"))
+      return false
+    if (filters.customModelId && agent.settings?.customModelId !== filters.customModelId)
+      return false
+    if (
+      filters.model &&
+      !filters.customModelId &&
+      (agent.settings?.model !== filters.model || agent.settings.customModelId !== null)
+    )
+      return false
+    if (filters.ragMode && agent.settings?.documentsRagMode !== filters.ragMode) return false
+    if (filters.mcp && agent.mcpServerNames.length > 0 !== (filters.mcp === "with")) return false
+    if (filters.embed === "embed" && !hasEmbed) return false
+    if (filters.embed === "public-page" && !agent.isPublicPageEnabled) return false
+    if (filters.embed === "none" && (hasEmbed || agent.isPublicPageEnabled)) return false
+    return true
+  })
 }
 
 function buildProjectsPage(): PaginatedBackofficeProjects {
@@ -276,8 +374,9 @@ export function buildMockBackofficeService(overrides: {
       }
       return detail
     },
-    async listAgents() {
-      return agents
+    async listAgents({ search, filters = {} }) {
+      const matching = filterAgents(agents.agents, search, filters)
+      return { ...agents, agents: matching, total: matching.length }
     },
     async getAgent(agentId) {
       const detail = agentDetails[agentId]
