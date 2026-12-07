@@ -338,6 +338,10 @@ msgstr "Activate the campaign to invite testers and reviewers: they can accept a
 msgid "Active"
 msgstr "Active"
 
+#: src/features/conversation-runs/components/RunDescription.tsx
+msgid "Add a description"
+msgstr "Add a description"
+
 #: src/features/campaigns/components/QuestionListEditor.tsx
 msgid "Add a question"
 msgstr "Add a question"
@@ -555,6 +559,7 @@ msgstr "Can we switch plan later?, Yes, at any time, from the billing page."
 #: src/features/campaign-test/components/SessionFeedbackForm.tsx
 #: src/features/conversation-datasets/components/BulkRecordsDialog.tsx
 #: src/features/conversation-datasets/components/RecordDialog.tsx
+#: src/features/conversation-runs/components/RunDescriptionForm.tsx
 #: src/features/conversation-runs/components/RunEvaluationPanel.tsx
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
 msgid "Cancel"
@@ -860,8 +865,14 @@ msgstr "Delete this session?"
 
 #: src/features/campaigns/components/CampaignGeneralFields.tsx
 #: src/features/campaigns/components/CampaignSetupView.tsx
+#: src/features/conversation-runs/components/conversation-run-columns.tsx
 msgid "Description"
 msgstr "Description"
+
+#. What a person writes about a run of an evaluation
+#: src/features/conversation-runs/components/RunDescriptionField.tsx
+msgid "Description (optional)"
+msgstr "Description (optional)"
 
 #. Lets go of the files checked in a list
 #: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
@@ -919,6 +930,10 @@ msgstr "Duplicate"
 msgid "Duplicate {duplicatedName}"
 msgstr "Duplicate {duplicatedName}"
 
+#: src/features/conversation-runs/components/RunDescriptionField.tsx
+msgid "e.g. Checks the answers after the new pricing page"
+msgstr "e.g. Checks the answers after the new pricing page"
+
 #: src/features/conversation-runs/components/JudgeInstructionsField.tsx
 msgid "e.g. Penalize answers that are not in the expected language"
 msgstr "e.g. Penalize answers that are not in the expected language"
@@ -959,6 +974,10 @@ msgstr "Edit"
 #: src/features/campaign-test/components/SurveyCard.tsx
 msgid "Edit my survey"
 msgstr "Edit my survey"
+
+#: src/features/conversation-runs/components/RunDescription.tsx
+msgid "Edit the description"
+msgstr "Edit the description"
 
 #: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
 msgid "Edit the record"
@@ -2286,6 +2305,7 @@ msgid "Runs"
 msgstr "Runs"
 
 #: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-runs/components/RunDescriptionForm.tsx
 msgid "Save"
 msgstr "Save"
 
@@ -2712,6 +2732,18 @@ msgstr "The dataset was renamed."
 #: src/components/shared/DatasetDialogs.tsx
 msgid "The dataset, its records and its runs are deleted for good."
 msgstr "The dataset, its records and its runs are deleted for good."
+
+#: src/features/conversation-runs/components/RunDescriptionForm.tsx
+msgid "The description could not be saved. Try again."
+msgstr "The description could not be saved. Try again."
+
+#: src/features/conversation-runs/components/RunDescriptionField.tsx
+msgid "The description holds {maxLength} characters at most."
+msgstr "The description holds {maxLength} characters at most."
+
+#: src/features/conversation-runs/components/RunDescriptionForm.tsx
+msgid "The description is saved."
+msgstr "The description is saved."
 
 #. An agent searches the documents that carry its tags
 #: src/lib/document-search-labels.ts
@@ -3338,6 +3370,10 @@ msgstr "When you are done testing, share an overall rating of the agent. It is o
 #: src/features/extraction-runs/components/ExtractionComparisonRecords.tsx
 msgid "Where each record stands in each run, with how many of its compared fields match."
 msgstr "Where each record stands in each run, with how many of its compared fields match."
+
+#: src/features/conversation-runs/components/RunDescriptionField.tsx
+msgid "Why the run was made, or what it showed."
+msgstr "Why the run was made, or what it showed."
 
 #. What an invitation gives access to
 #: src/features/invitations/components/InvitationItem.tsx

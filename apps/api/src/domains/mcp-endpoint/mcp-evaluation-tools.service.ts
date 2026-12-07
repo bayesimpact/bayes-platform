@@ -101,6 +101,8 @@ export type McpEvaluationRun = {
   judgeInstructions: string | null
   /** The saved instructions the run gave its judge: none when they were never saved. */
   judgeInstructionId: string | null
+  /** What a person or a client wrote about the run. */
+  description: string | null
   summary: EvaluationConversationRunSummaryDto | null
   createdAt: string
   evalUrl: string | null
@@ -293,6 +295,7 @@ export class McpEvaluationToolsService {
       judgeModel: AgentModel
       judgeInstructions?: string
       judgeInstructionId?: string
+      description?: string
     },
   ): Promise<McpResult<McpEvaluationRun>> {
     const connectScope = await this.resolveScope(caller, input.projectId, MCP_RUN_PERMISSION, [
@@ -334,6 +337,7 @@ export class McpEvaluationToolsService {
           agentSettingsId: agentSettings.id,
           judgeModel: input.judgeModel,
           judgeInstructions,
+          description: input.description ?? null,
         },
       })
       await this.trackActivity(caller, connectScope, "evaluationConversationRun.create")
@@ -431,6 +435,29 @@ export class McpEvaluationToolsService {
         limit: input.limit,
       },
     }
+  }
+
+  /** Replaces the description of a run, like the Evaluation workspace does: empty clears it. */
+  async updateRunDescription(
+    caller: McpCaller,
+    input: { projectId: string; runId: string; description: string },
+  ): Promise<McpResult<McpEvaluationRun>> {
+    const connectScope = await this.resolveScope(caller, input.projectId, MCP_RUN_PERMISSION, [
+      EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION,
+    ])
+    if (!connectScope) return { ok: false, error: EVALUATION_PROJECT_NOT_FOUND_ERROR }
+    const run = await this.findRun(connectScope, input.runId)
+    if (!run) return { ok: false, error: RUN_NOT_FOUND_ERROR }
+
+    return this.withReadableErrors(async () => {
+      const updated = await this.runsService.setRunDescription({
+        connectScope,
+        evaluationConversationRun: run,
+        description: input.description,
+      })
+      await this.trackActivity(caller, connectScope, "evaluationConversationRun.update")
+      return toMcpRun(updated, connectScope)
+    })
   }
 
   /** The project's saved instructions for the judge, newest first. */
@@ -598,6 +625,7 @@ function toMcpRun(
     judgeModel: run.judgeModel,
     judgeInstructions: run.judgeInstructions,
     judgeInstructionId: run.judgeInstructionId,
+    description: run.description,
     summary: run.summary,
     createdAt: run.createdAt.toISOString(),
     evalUrl: buildEvalRunUrl({

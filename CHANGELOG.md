@@ -11,6 +11,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 - MCP: AI assistants list, save and reuse the judge instructions of a workspace in evaluation runs.
 - Dataset duplication: evaluators copy a conversation dataset with its records but not its runs, in Evaluation and through MCP.
+- Evaluation run descriptions: evaluators and AI assistants describe why a run was made or what it showed.
 
 ### Changed
 

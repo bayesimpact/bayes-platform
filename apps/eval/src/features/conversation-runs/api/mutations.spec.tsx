@@ -44,6 +44,7 @@ describe("useStartConversationRun", () => {
         judgeModel: "model-large",
         judgeInstructions: null,
         judgeInstructionId: null,
+        description: null,
         recordLimit: null,
       }),
     )

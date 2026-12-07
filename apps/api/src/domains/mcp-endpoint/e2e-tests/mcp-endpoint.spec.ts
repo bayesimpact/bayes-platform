@@ -196,6 +196,7 @@ describe("MCP endpoint", () => {
         "save_agent_version",
         "save_judge_instructions",
         "update_agent",
+        "update_evaluation_run_description",
       ])
       await client.close()
     })

@@ -6,6 +6,7 @@ const values = {
   judgeModel: "judge-model",
   judgeInstructions: "",
   judgeInstructionId: null,
+  description: "",
   scope: "all" as const,
   limitedCount: 1,
 }

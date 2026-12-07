@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto"
 import { AgentModel } from "@bayes-platform/api-contracts"
 import {
+  CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH,
   CONVERSATION_RUN_JUDGE_INSTRUCTIONS_MAX_LENGTH,
   type ConversationRunInputDto,
   EvalConversationRunsRoutes,
@@ -85,6 +86,7 @@ describe("Evaluation conversation runs - createOne", () => {
       judgeModel: AgentModel.Gemini35Flash,
       judgeInstructions: null,
       judgeInstructionId: null,
+      description: null,
     }
     return { organization, project, agent, agentSettings, dataset, validPayload, user }
   }
@@ -132,6 +134,7 @@ describe("Evaluation conversation runs - createOne", () => {
       judgeModel: AgentModel.Gemini35Flash,
       judgeInstructions: null,
       judgeInstructionId: null,
+      description: null,
       summary: null,
       createdAt: runs[0]?.createdAt.getTime(),
       updatedAt: runs[0]?.updatedAt.getTime(),
@@ -306,6 +309,41 @@ describe("Evaluation conversation runs - createOne", () => {
       pathParams: { organizationId, projectId },
       body: { payload: { ...validPayload, judgeInstructions: 123 } },
       token: "token",
+    })
+
+    expectResponse(response, 400)
+    await expectNoRun()
+  })
+
+  it("stores the description of the run, trimmed", async () => {
+    const { validPayload } = await createContext()
+
+    const response = await subject({ ...validPayload, description: "  Checks the new greeting  " })
+
+    expectSchemaResponse(EvalConversationRunsRoutes.createOne, response, 201)
+    expect(response.body.data.description).toBe("Checks the new greeting")
+    const run = await repositories.evaluationConversationRunRepository.findOneByOrFail({
+      id: response.body.data.id,
+    })
+    expect(run.description).toBe("Checks the new greeting")
+  })
+
+  it("creates a run with no description from a payload without one, as an earlier release sends", async () => {
+    const { validPayload } = await createContext()
+    const { description: _description, ...earlierPayload } = validPayload
+
+    const response = await subject(earlierPayload)
+
+    expectSchemaResponse(EvalConversationRunsRoutes.createOne, response, 201)
+    expect(response.body.data.description).toBeNull()
+  })
+
+  it("answers 400 for a description that is too long", async () => {
+    const { validPayload } = await createContext()
+
+    const response = await subject({
+      ...validPayload,
+      description: "a".repeat(CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH + 1),
     })
 
     expectResponse(response, 400)

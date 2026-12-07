@@ -793,6 +793,20 @@ export function buildProjectAndCampaignAgentWorld(): EvalWorld {
   }
 }
 
+/** The main world, for an evaluator who may read the runs of the project but not change them. */
+export function buildRunReaderWorld(): EvalWorld {
+  const world = buildEvalWorld()
+  return {
+    ...world,
+    projects: world.projects.map((project) => ({
+      ...project,
+      permissions: project.permissions.filter(
+        (permission) => permission !== EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION,
+      ),
+    })),
+  }
+}
+
 /** The main world, whose project's evaluators saved no instructions for the judge yet. */
 export function buildNoSavedJudgeInstructionWorld(): EvalWorld {
   const world = buildEvalWorld()

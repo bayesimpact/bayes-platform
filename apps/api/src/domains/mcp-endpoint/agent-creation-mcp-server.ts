@@ -5,6 +5,7 @@ import {
   duplicateAgentSchema,
   EVALUATION_CONVERSATION_DATASET_NAME_MIN_LENGTH,
   EVALUATION_CONVERSATION_DATASET_RECORD_MAX_LENGTH,
+  EVALUATION_CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH,
   EVALUATION_CONVERSATION_RUN_JUDGE_INSTRUCTIONS_MAX_LENGTH,
   outputJsonSchemaSchema,
 } from "@bayes-platform/api-contracts"
@@ -28,6 +29,7 @@ const MCP_SERVER_INSTRUCTIONS = [
   "To evaluate a conversation agent, put questions and expected answers in a dataset (list_evaluation_datasets, create_evaluation_dataset, add_dataset_records), then call run_evaluation. To start a dataset from another one, call duplicate_evaluation_dataset: it copies the records, not the runs. A run evaluates a saved version only, never the draft: to evaluate changes made with update_agent, call save_agent_version first, then pass its savedRevision as agentRevision. Pass agentRevision to compare saved versions.",
   "A run is asynchronous: call get_evaluation_run until its status is completed, failed or cancelled, then read each answer and its score with list_evaluation_run_records. Read the answers, not only the average score: a low score says that an answer is wrong, the answer says why.",
   "The project's evaluators save the instructions they give the judge, to reuse them. Call list_judge_instructions to see them, and pass the id of one as judgeInstructionId to run_evaluation to give its text to the judge. To save the instructions a run gave its judge, call save_judge_instructions with the run's id.",
+  "A run has a description that the project's evaluators read in Evaluation: say in it why the run was made (pass description to run_evaluation), and what it showed once it is over (call update_evaluation_run_description).",
 ].join(" ")
 
 // Tool outputs are loose objects: their JSON Schema allows properties they do not list, so a
@@ -166,6 +168,7 @@ const runSchema = z.looseObject({
   judgeModel: z.string(),
   judgeInstructions: z.string().nullable(),
   judgeInstructionId: z.string().nullable(),
+  description: z.string().nullable(),
   summary: z
     .looseObject({
       averageScore: z.number().nullable(),
@@ -225,6 +228,11 @@ const recordInput = z.object({
     ),
 })
 
+const runDescriptionInput = z
+  .string()
+  .trim()
+  .max(EVALUATION_CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH)
+
 const runEvaluationInputSchema = z.object({
   projectId: projectIdInput,
   agentId: z.uuid().describe("Id of a conversation agent of the project, from list_agents."),
@@ -254,6 +262,11 @@ const runEvaluationInputSchema = z.object({
     .optional()
     .describe(
       "Id of saved instructions for the judge, from list_judge_instructions, to give their text to the judge.",
+    ),
+  description: runDescriptionInput
+    .optional()
+    .describe(
+      `What the run is for, such as the change it checks, which the project's evaluators read in Evaluation. ${EVALUATION_CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH} characters at most.`,
     ),
 })
 
@@ -613,6 +626,33 @@ export function buildAgentCreationMcpServer({
     },
     async (input) =>
       toolResult(await evaluationToolsService.listRunRecords(caller, input), (page) => page),
+  )
+
+  server.registerTool(
+    "update_evaluation_run_description",
+    {
+      title: "Update evaluation run description",
+      description:
+        "Replaces the description of an evaluation run, whatever its status: why it was made, what it showed. The project's evaluators read it in Evaluation. An empty text clears it.",
+      inputSchema: z.object({
+        projectId: projectIdInput,
+        runId: z.uuid().describe("Id of the run, from run_evaluation or list_evaluation_runs."),
+        description: runDescriptionInput.describe(
+          `The new description, ${EVALUATION_CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH} characters at most. Read the current one with get_evaluation_run to add to it.`,
+        ),
+      }),
+      outputSchema: z.looseObject({ run: runSchema }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async (input) =>
+      toolResult(await evaluationToolsService.updateRunDescription(caller, input), (run) => ({
+        run,
+      })),
   )
 
   server.registerTool(

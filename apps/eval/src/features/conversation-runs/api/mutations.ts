@@ -1,5 +1,7 @@
 import {
   type ConversationRunInputDto,
+  type ConversationRunParamsDto,
+  type ConversationRunUpdateInputDto,
   EvalConversationRunsRoutes,
   EvalJudgeInstructionsRoutes,
   type ProjectParamsDto,
@@ -69,6 +71,22 @@ export function useSaveJudgeInstruction(project: ProjectParamsDto) {
           queryKey: conversationRunKeys.detail({ ...project, evaluationConversationRunId }),
         }),
         queryClient.invalidateQueries({ queryKey: conversationRunKeys.ofProject(project) }),
+      ]),
+  })
+}
+
+/** Changes the description of a run: the run shows it at once, and the project's list again. */
+export function useUpdateConversationRunDescription(run: ConversationRunParamsDto) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: ConversationRunUpdateInputDto) =>
+      apiRequest(EvalConversationRunsRoutes.updateOne, { params: run, body }),
+    onSuccess: (updated) =>
+      queryClient.setQueryData(conversationRunQueryOptions(run).queryKey, updated),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: conversationRunKeys.detail(run) }),
+        queryClient.invalidateQueries({ queryKey: conversationRunKeys.ofProject(run) }),
       ]),
   })
 }
