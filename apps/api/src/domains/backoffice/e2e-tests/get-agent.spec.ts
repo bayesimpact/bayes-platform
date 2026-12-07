@@ -9,6 +9,7 @@ import {
   teardownE2eTestDatabase,
 } from "@/common/test/test-database"
 import { agentFactory } from "@/domains/agents/agent.factory"
+import { agentSettingsFactory } from "@/domains/agents/settings/agent.settings.factory"
 import { DocumentTag } from "@/domains/documents/tags/document-tag.entity"
 import { documentTagFactory } from "@/domains/documents/tags/document-tag.factory"
 import { agentMcpServerFactory } from "@/domains/mcp-servers/agent-mcp-server.factory"
@@ -17,6 +18,7 @@ import { mcpServerFactory } from "@/domains/mcp-servers/mcp-server.factory"
 import { createOrganizationWithAgent } from "@/domains/organizations/organization.factory"
 import { agentEmbedConfigFactory } from "@/domains/public-chat/agent-embed-configs/agent-embed-config.factory"
 import { RbacModule } from "@/domains/rbac/rbac.module"
+import { customModelFactory } from "@/external/llm/workspace-models/custom-model.factory"
 import { mockOidcEmailForSub, setupUserGuardForTesting } from "../../../../test/e2e.helpers"
 import {
   assignPlatformSuperadminToUser,
@@ -145,6 +147,51 @@ describe("Backoffice - get agent", () => {
       mcpServerNames: ["Search"],
       integrationMode: "api",
       isPublicPageEnabled: true,
+    })
+  })
+
+  it("reads the latest revision and its workspace model when none is in production", async () => {
+    const context = await createAuthorizedContext()
+    const { agent, agentSettings, project } = context
+    const customModel = await repositories.customModelRepository.save(
+      customModelFactory.build({
+        projectId: project.id,
+        name: "Sample workspace model",
+        baseModel: AgentModel.Gemma4_26B,
+      }),
+    )
+    await repositories.agentSettingsRepository.update(agentSettings.id, {
+      isProduction: false,
+      model: AgentModel.Gemini35Flash,
+    })
+    await repositories.agentSettingsRepository.save(
+      agentSettingsFactory
+        .transient({ ...context, agent })
+        .draft()
+        .build({
+          revision: agentSettings.revision + 1,
+          model: AgentModel.Gemma4_26B,
+          customModelId: customModel.id,
+          documentsRagMode: DocumentsRagMode.None,
+        }),
+    )
+
+    const response = await request({
+      route: BackofficeRoutes.getAgent,
+      pathParams: { agentId: agent.id },
+      token: "token",
+    })
+
+    expectResponse(response, 200)
+    expect(response.body.data.configuration).toMatchObject({
+      isPublished: false,
+      settings: {
+        model: AgentModel.Gemma4_26B,
+        customModelId: customModel.id,
+        customModelName: "Sample workspace model",
+        documentsRagMode: DocumentsRagMode.None,
+        documentTagNames: [],
+      },
     })
   })
 

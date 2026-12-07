@@ -1,4 +1,5 @@
 import type {
+  BackofficeAgentConfigurationDto,
   BackofficeAgentDetailDto,
   BackofficeAgentListItemDto,
   BackofficeAgentMemberDto,
@@ -23,10 +24,6 @@ import type {
   TimeType,
 } from "@bayes-platform/api-contracts"
 import type { Agent } from "@/domains/agents/agent.entity"
-import type {
-  BackofficeAgentConfigurationRecord,
-  BackofficeAgentListRecord,
-} from "@/domains/agents/agent.repository"
 import type { AgentConversationReviewerRecord } from "@/domains/agents/conversation-reviewers/agent-conversation-reviewer.repository"
 import type { AgentMembershipModel } from "@/domains/agents/memberships/agent-membership.model"
 import type { FeatureFlag } from "@/domains/feature-flags/feature-flag.entity"
@@ -40,6 +37,7 @@ import type { ResolvedRole } from "@/domains/rbac/permission.types"
 import { unionRolePermissions } from "@/domains/rbac/union-role-permissions"
 import type { User } from "@/domains/users/user.entity"
 import type { ReviewCampaignMembershipModel } from "../review-campaigns/memberships/review-campaign-membership.model"
+import type { BackofficeAgentListRecord } from "./backoffice-agent.repository"
 
 function toFeatureFlagsDto(featureFlags: FeatureFlag[] | undefined): FeatureFlagsDto {
   return (
@@ -110,7 +108,7 @@ export function toBackofficeAgentDetailDto(
       organization?: { id: string; name: string }
     }
   },
-  configuration: BackofficeAgentConfigurationRecord,
+  configuration: BackofficeAgentConfigurationDto,
   members: AgentMembershipModel[],
   conversationReviewers: AgentConversationReviewerRecord[],
 ): BackofficeAgentDetailDto {
