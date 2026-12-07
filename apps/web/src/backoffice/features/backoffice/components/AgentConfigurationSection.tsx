@@ -1,5 +1,6 @@
 import { DocumentsRagMode } from "@bayes-platform/api-contracts"
 import { Badge } from "@bayes-platform/ui/shad/badge"
+import { CheckIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import type { BackofficeAgentConfiguration } from "../backoffice.models"
 import { agentModelLabel } from "./agent-model-label"
@@ -20,7 +21,11 @@ export function AgentConfigurationSection({
       </div>
       <dl className="-mb-px grid md:grid-cols-2">
         <Row label="Published">
-          {configuration.isPublished ? "Yes" : <Muted>No revision in production</Muted>}
+          {configuration.isPublished ? (
+            <Check label="Published" />
+          ) : (
+            <Muted>No revision in production</Muted>
+          )}
         </Row>
         <Row label="Type">
           {configuration.type === "extraction" ? "Extraction" : "Conversation"}
@@ -40,7 +45,11 @@ export function AgentConfigurationSection({
           )}
         </Row>
         <Row label="Public page">
-          {configuration.isPublicPageEnabled ? "On" : <Muted>Off</Muted>}
+          {configuration.isPublicPageEnabled ? (
+            <Check label="Public page on" />
+          ) : (
+            <Muted>Off</Muted>
+          )}
         </Row>
       </dl>
     </div>
@@ -53,6 +62,16 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className="text-sm">{children}</dd>
     </div>
+  )
+}
+
+/** The same check as in the agents list. */
+function Check({ label }: { label: string }) {
+  return (
+    <CheckIcon
+      className="size-4 self-center text-green-700 dark:text-green-400"
+      aria-label={label}
+    />
   )
 }
 
