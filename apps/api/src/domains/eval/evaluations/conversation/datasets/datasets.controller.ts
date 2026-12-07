@@ -117,6 +117,29 @@ export class EvalConversationDatasetsController {
     return { data: { success: true } }
   }
 
+  /** A dataset of another project is not found, as one that does not exist. */
+  @SchemaRoute(EvalConversationDatasetsRoutes.duplicateOne, {
+    permission: { key: EVALUATION_CONVERSATION_DATASET_CREATE_PERMISSION, on: "project" },
+    context: ["organization", "project", "evaluationConversationDataset"],
+    activity: { action: "evaluationConversationDataset.duplicate" },
+  })
+  async duplicateOne(
+    @Req() request: EndpointRequestWithEvaluationConversationDataset,
+    @RouteInput() { payload }: SchemaRouteInput<typeof EvalConversationDatasetsRoutes.duplicateOne>,
+  ): Promise<SchemaRouteResponse<typeof EvalConversationDatasetsRoutes.duplicateOne>> {
+    const connectScope = getRequiredConnectScope(request)
+    const dataset = await this.datasetsService.duplicateDataset({
+      connectScope,
+      datasetId: request.evaluationConversationDataset.id,
+      name: payload.name,
+    })
+    const recordCount = await this.datasetsService.countRecords({
+      connectScope,
+      datasetId: dataset.id,
+    })
+    return { data: toConversationDatasetDto({ dataset, recordCount }) }
+  }
+
   @SchemaRoute(EvalConversationDatasetsRoutes.deleteOne, {
     permission: { key: EVALUATION_CONVERSATION_DATASET_DELETE_PERMISSION, on: "project" },
     context: ["organization", "project", "evaluationConversationDataset"],

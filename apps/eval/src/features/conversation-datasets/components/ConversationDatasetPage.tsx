@@ -1,6 +1,7 @@
 import {
   type AgentParamsDto,
   type ConversationDatasetParamsDto,
+  EVALUATION_CONVERSATION_DATASET_CREATE_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_DELETE_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION,
   EVALUATION_CONVERSATION_RUN_CREATE_PERMISSION,
@@ -82,6 +83,11 @@ export function ConversationDatasetPage({
           : null
       }
       onRename={canUpdate ? () => setAction({ kind: "rename", dataset }) : null}
+      onDuplicate={
+        can(EVALUATION_CONVERSATION_DATASET_CREATE_PERMISSION)
+          ? () => setAction({ kind: "duplicate", dataset })
+          : null
+      }
       onDelete={
         can(EVALUATION_CONVERSATION_DATASET_DELETE_PERMISSION)
           ? () => setAction({ kind: "delete", dataset })
@@ -99,7 +105,7 @@ export function ConversationDatasetPage({
         <ConversationRecordsSection dataset={datasetParams} canEdit={canUpdate} />
       )}
       <ConversationDatasetDialogs
-        project={datasetParams}
+        agentParams={agentParams}
         action={action}
         onClose={() => setAction(null)}
         onDeleted={() =>

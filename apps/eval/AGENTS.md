@@ -202,8 +202,11 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   and `evaluations/$datasetId` shows one with all its records: the API pages them, 100 at most,
   and the app reads every page (`conversationDatasetRecordsQueryOptions`). Creating, renaming and deleting a
   dataset each check their own `evaluation.conversation.dataset.*` permission; a record is added,
-  changed and deleted with the update one, as the API does. A row's actions are Open grouped with
-  a « ⋯ » menu (`DatasetRowActions`); a record's and the dataset page's are a « ⋯ » menu alone.
+  changed and deleted with the update one, as the API does. Duplicating a dataset checks the
+  create one: the copy gets a copy of each record, in the same order, and none of the runs. Its
+  dialog starts with "Copy of" and the dataset's name, ready to send, then the copy opens. A row's
+  actions are Open grouped with a « ⋯ » menu (`DatasetRowActions`); a record's and the dataset
+  page's are a « ⋯ » menu alone.
   Records are added one at a time (`RecordDialog`) or pasted, one per line, the input then the
   expected output after the first comma (`BulkRecordsDialog`, `parseBulkRecords`). A record's
   comment comes from the Studio's "Save as test case" and is only read here. In the sidebar,
@@ -245,8 +248,9 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   `src/routes/-components/`).
 - What the evaluations of both types of agent share lives in `components/shared/` and `lib/`, and
   each feature gives its own data, texts and calls: the list of datasets (`DatasetsListPage`,
-  `DatasetsTable`), the dialogs that create, rename and delete one (`DatasetDialogs`, which takes
-  the feature's mutations as `MutationLike`), the frame of a dataset's page (`DatasetPageFrame`),
+  `DatasetsTable`), the dialogs that create, rename, duplicate and delete one (`DatasetDialogs`,
+  which takes the feature's mutations as `MutationLike`, and its duplication or `null`: an
+  extraction dataset holds files and is not duplicated), the frame of a dataset's page (`DatasetPageFrame`),
   the sidebar's entries (`DatasetsSidebarEntries`, `DatasetSidebarLinks`, `RunSidebarLinks`), the
   runs of a dataset (`RunsSection`, which takes the feature's runs, its delete mutation and its
   table; `RunsByStatus`, whose sub-tab the `status` search param holds; `RunRowActions`,

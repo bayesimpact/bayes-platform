@@ -38,6 +38,14 @@ export const EvalConversationDatasetsRoutes = {
     body: datasetNameInputSchema,
     response: successOutputSchema,
   }),
+  /** Creates a dataset under a new name with a copy of each record of this one: its runs stay. */
+  duplicateOne: defineSchemaRoute({
+    method: "post",
+    path: `${DATASET_PATH}/duplicate`,
+    params: conversationDatasetParamsSchema,
+    body: datasetNameInputSchema,
+    response: conversationDatasetOutputSchema,
+  }),
   deleteOne: defineSchemaRoute({
     method: "delete",
     path: DATASET_PATH,

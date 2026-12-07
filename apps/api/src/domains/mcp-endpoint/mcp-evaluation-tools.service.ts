@@ -186,6 +186,34 @@ export class McpEvaluationToolsService {
     })
   }
 
+  /** Creates a dataset under a new name with a copy of each record of another one: its runs stay. */
+  async duplicateDataset(
+    caller: McpCaller,
+    input: { projectId: string; datasetId: string; name: string },
+  ): Promise<McpResult<McpEvaluationDataset>> {
+    const connectScope = await this.resolveScope(caller, input.projectId, MCP_DATASET_PERMISSION, [
+      EVALUATION_CONVERSATION_DATASET_READ_PERMISSION,
+      EVALUATION_CONVERSATION_DATASET_CREATE_PERMISSION,
+    ])
+    if (!connectScope) return { ok: false, error: EVALUATION_PROJECT_NOT_FOUND_ERROR }
+    const source = await this.findDataset(connectScope, input.datasetId)
+    if (!source) return { ok: false, error: DATASET_NOT_FOUND_ERROR }
+
+    return this.withReadableErrors(async () => {
+      const copy = await this.datasetsService.duplicateDataset({
+        connectScope,
+        datasetId: source.id,
+        name: input.name,
+      })
+      await this.trackActivity(caller, connectScope, "evaluationConversationDataset.duplicate")
+      const recordCount = await this.datasetsService.countRecords({
+        connectScope,
+        datasetId: copy.id,
+      })
+      return { id: copy.id, name: copy.name, recordCount }
+    })
+  }
+
   async addDatasetRecords(
     caller: McpCaller,
     input: {

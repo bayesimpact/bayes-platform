@@ -16,7 +16,7 @@ import type { McpAgentToolsService, McpCaller, McpResult } from "./mcp-agent-too
 import type { McpEvaluationToolsService } from "./mcp-evaluation-tools.service"
 
 export const MCP_SERVER_NAME = "agents"
-export const MCP_SERVER_VERSION = "1.5.0"
+export const MCP_SERVER_VERSION = "1.6.0"
 
 const MCP_SERVER_INSTRUCTIONS = [
   "Creates, updates, duplicates and evaluates agents on the platform for the signed-in user.",
@@ -25,7 +25,7 @@ const MCP_SERVER_INSTRUCTIONS = [
   "To change an existing agent, call list_agents with the project's id, then update_agent with the agent's id: only the agents with canUpdate set to true can be changed. update_agent edits the draft, and save_agent_version saves the draft as a version. Neither puts a version in production: the user does that in the studio.",
   "To start a variant of an existing agent, call duplicate_agent with the agent's id from list_agents and a new name: only the agents with canDuplicate set to true can be copied. The copy is a new agent of the same project whose settings are a draft (published is false): nothing uses it until the user puts a version in production in the studio.",
   "Call get_agent before changing an agent: it returns the instructions of its published version and of its draft, and its versions.",
-  "To evaluate a conversation agent, put questions and expected answers in a dataset (list_evaluation_datasets, create_evaluation_dataset, add_dataset_records), then call run_evaluation. A run evaluates a saved version only, never the draft: to evaluate changes made with update_agent, call save_agent_version first, then pass its savedRevision as agentRevision. Pass agentRevision to compare saved versions.",
+  "To evaluate a conversation agent, put questions and expected answers in a dataset (list_evaluation_datasets, create_evaluation_dataset, add_dataset_records), then call run_evaluation. To start a dataset from another one, call duplicate_evaluation_dataset: it copies the records, not the runs. A run evaluates a saved version only, never the draft: to evaluate changes made with update_agent, call save_agent_version first, then pass its savedRevision as agentRevision. Pass agentRevision to compare saved versions.",
   "A run is asynchronous: call get_evaluation_run until its status is completed, failed or cancelled, then read each answer and its score with list_evaluation_run_records. Read the answers, not only the average score: a low score says that an answer is wrong, the answer says why.",
   "The project's evaluators save the instructions they give the judge, to reuse them. Call list_judge_instructions to see them, and pass the id of one as judgeInstructionId to run_evaluation to give its text to the judge. To save the instructions a run gave its judge, call save_judge_instructions with the run's id.",
 ].join(" ")
@@ -465,6 +465,37 @@ export function buildAgentCreationMcpServer({
     },
     async (input) =>
       toolResult(await evaluationToolsService.createDataset(caller, input), (dataset) => ({
+        dataset,
+      })),
+  )
+
+  server.registerTool(
+    "duplicate_evaluation_dataset",
+    {
+      title: "Duplicate evaluation dataset",
+      description:
+        "Creates a conversation evaluation dataset under a new name, with a copy of each record (user message, expected answer) of another dataset of the project. The runs of the original are not copied: the copy has none. Change the copy without changing the original.",
+      inputSchema: z.object({
+        projectId: projectIdInput,
+        datasetId: z.uuid().describe("Id of the dataset to copy, from list_evaluation_datasets."),
+        name: z
+          .string()
+          .trim()
+          .min(EVALUATION_CONVERSATION_DATASET_NAME_MIN_LENGTH)
+          .describe(
+            `Name of the copy, at least ${EVALUATION_CONVERSATION_DATASET_NAME_MIN_LENGTH} characters.`,
+          ),
+      }),
+      outputSchema: z.looseObject({ dataset: datasetSchema }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
+    },
+    async (input) =>
+      toolResult(await evaluationToolsService.duplicateDataset(caller, input), (dataset) => ({
         dataset,
       })),
   )

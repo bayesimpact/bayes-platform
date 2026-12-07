@@ -10,6 +10,9 @@ import { apiRequest } from "@/lib/api-client"
 import { CONVERSATION_RUNS_QUERY_KEY } from "@/lib/run-query-keys"
 import { conversationDatasetKeys } from "./keys"
 
+/** A dataset, and the name a rename or a copy gives it. */
+type DatasetAndName = DatasetNameInputDto & Pick<ConversationDatasetParamsDto, "datasetId">
+
 /** A dataset's records changed: they load again, and the list, which counts them. */
 const invalidateRecords = (queryClient: QueryClient, dataset: ConversationDatasetParamsDto) =>
   Promise.all([
@@ -32,8 +35,25 @@ export function useCreateConversationDataset(project: ProjectParamsDto) {
 export function useRenameConversationDataset(project: ProjectParamsDto) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ datasetId, name }: { datasetId: string; name: string }) =>
+    mutationFn: ({ datasetId, name }: DatasetAndName) =>
       apiRequest(EvalConversationDatasetsRoutes.renameOne, {
+        params: { ...project, datasetId },
+        body: { name },
+      }),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: conversationDatasetKeys.ofProject(project) }),
+  })
+}
+
+/**
+ * Copies a dataset and its records under a new name, then loads the project's list again, which
+ * holds the copy. Its runs stay with the original.
+ */
+export function useDuplicateConversationDataset(project: ProjectParamsDto) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ datasetId, name }: DatasetAndName) =>
+      apiRequest(EvalConversationDatasetsRoutes.duplicateOne, {
         params: { ...project, datasetId },
         body: { name },
       }),

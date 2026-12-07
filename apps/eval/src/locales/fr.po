@@ -724,6 +724,11 @@ msgstr "Agents de conversation"
 msgid "Conversational agent"
 msgstr "Agent conversationnel"
 
+#. The name a copy of a dataset starts with
+#: src/components/shared/DatasetDialogs.tsx
+msgid "Copy of {duplicatedName}"
+msgstr "Copie de {duplicatedName}"
+
 #: src/features/campaigns/components/PendingInvitations.tsx
 msgid "Copy the invitation link"
 msgstr "Copier le lien d'invitation"
@@ -900,6 +905,19 @@ msgstr "Télécharger le CSV"
 #: src/lib/campaign-status.ts
 msgid "Draft"
 msgstr "Brouillon"
+
+#. Creates a copy of a dataset
+#. Creates a copy of a dataset
+#. Creates a copy of a dataset
+#: src/components/shared/DatasetDialogs.tsx
+#: src/components/shared/DatasetPageFrame.tsx
+#: src/components/shared/DatasetRowActions.tsx
+msgid "Duplicate"
+msgstr "Dupliquer"
+
+#: src/components/shared/DatasetDialogs.tsx
+msgid "Duplicate {duplicatedName}"
+msgstr "Dupliquer {duplicatedName}"
 
 #: src/features/conversation-runs/components/JudgeInstructionsField.tsx
 msgid "e.g. Penalize answers that are not in the expected language"
@@ -2642,6 +2660,10 @@ msgstr "La campagne a été supprimée."
 msgid "The changes to this step are not saved yet. They are lost if you leave."
 msgstr "Les changements de cette étape ne sont pas encore enregistrés. Ils sont perdus si vous quittez la page."
 
+#: src/components/shared/DatasetDialogs.tsx
+msgid "The copy gets a copy of each record. The runs stay with this dataset."
+msgstr "La copie reçoit une copie de chaque enregistrement. Les exécutions restent avec ce jeu de données."
+
 #: src/features/extraction-runs/components/ExtractionRunPage.tsx
 #: src/features/extraction-runs/components/ExtractionRunsSection.tsx
 msgid "The CSV file could not be opened. Try again."
@@ -2660,6 +2682,10 @@ msgid "The dataset could not be deleted. Try again."
 msgstr "Le jeu de données n'a pas pu être supprimé. Réessayez."
 
 #: src/components/shared/DatasetDialogs.tsx
+msgid "The dataset could not be duplicated. Try again."
+msgstr "Le jeu de données n'a pas pu être dupliqué. Réessayez."
+
+#: src/components/shared/DatasetDialogs.tsx
 msgid "The dataset could not be renamed. Try again."
 msgstr "Le jeu de données n'a pas pu être renommé. Réessayez."
 
@@ -2674,6 +2700,10 @@ msgstr "Le jeu de données a été créé."
 #: src/components/shared/DatasetDialogs.tsx
 msgid "The dataset was deleted."
 msgstr "Le jeu de données a été supprimé."
+
+#: src/components/shared/DatasetDialogs.tsx
+msgid "The dataset was duplicated."
+msgstr "Le jeu de données a été dupliqué."
 
 #: src/components/shared/DatasetDialogs.tsx
 msgid "The dataset was renamed."

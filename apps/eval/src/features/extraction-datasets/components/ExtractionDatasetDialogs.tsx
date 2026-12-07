@@ -37,6 +37,8 @@ export function ExtractionDatasetDialogs({
       createDataset={useCreateExtractionDataset(project)}
       renameDataset={useRenameExtractionDataset(project)}
       deleteDataset={useDeleteExtractionDataset(project)}
+      // An extraction dataset holds files: it is not duplicated.
+      duplicate={null}
     />
   )
 }
