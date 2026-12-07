@@ -906,7 +906,9 @@ msgstr "¿Eliminar esta ejecución?"
 msgid "Delete this session?"
 msgstr "¿Eliminar esta sesión?"
 
-#. The subset an evaluation was about to ask, deleted since it was chosen
+#. A subset that was chosen in a form, then deleted
+#. A subset that was chosen in a form, then deleted
+#: src/features/conversation-datasets/components/RecordSubsetField.tsx
 #: src/features/conversation-runs/components/RunRecordsFields.tsx
 msgid "Deleted subset"
 msgstr "Subconjunto eliminado"
@@ -1859,9 +1861,7 @@ msgid "None"
 msgstr "Ninguno"
 
 #. The choice of no subset for a record of a dataset
-#. The choice of no subset for a record of a dataset
-#: src/features/conversation-datasets/components/BulkRecordsDialog.tsx
-#: src/features/conversation-datasets/components/RecordDialog.tsx
+#: src/features/conversation-datasets/components/RecordSubsetField.tsx
 msgid "None: the dataset alone"
 msgstr "Ninguno: solo el conjunto de datos"
 
@@ -2642,12 +2642,10 @@ msgstr "Enviada"
 
 #. The subset of a dataset a record belongs to
 #. The subset of a dataset a record belongs to
-#. The subset of a dataset the records go to
 #. Which part of a dataset an evaluation asks
 #. Which subset of a dataset shows its records
-#: src/features/conversation-datasets/components/BulkRecordsDialog.tsx
 #: src/features/conversation-datasets/components/conversation-record-columns.tsx
-#: src/features/conversation-datasets/components/RecordDialog.tsx
+#: src/features/conversation-datasets/components/RecordSubsetField.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 #: src/features/conversation-runs/components/RunRecordsFields.tsx
 msgid "Subset"
@@ -3245,6 +3243,10 @@ msgstr "Este subconjunto aún no tiene registros."
 #: src/features/conversation-runs/components/RunRecordsFields.tsx
 msgid "This subset was deleted. Choose the records the evaluation asks again."
 msgstr "Este subconjunto se ha eliminado. Vuelva a elegir los registros que usa la evaluación."
+
+#: src/features/conversation-datasets/components/RecordSubsetField.tsx
+msgid "This subset was deleted. Choose where the record goes again."
+msgstr "Este subconjunto se eliminó. Elija de nuevo adónde va el registro."
 
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
 msgid "This version has no output schema: it returns no field to compare."

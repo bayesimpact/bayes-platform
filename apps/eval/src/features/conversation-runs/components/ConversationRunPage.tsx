@@ -67,8 +67,10 @@ export function ConversationRunPage({
   const canUpdate = can(EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION)
   const canDelete = can(EVALUATION_CONVERSATION_RUN_DELETE_PERMISSION)
   const datasetName = dataset.name
-  // A run of one subset names it; a subset deleted takes its runs with it.
-  const subsetName = subsetOf(dataset.subsets, run.evaluationConversationDatasetSubsetId)?.name
+  // A run of one subset names it. A subset deleted takes its runs with it, but the cached list may
+  // lack it a moment first: a dash then, never the whole dataset.
+  const subsetId = run.evaluationConversationDatasetSubsetId
+  const subsetName = subsetId === null ? null : (subsetOf(dataset.subsets, subsetId)?.name ?? "–")
   const agentName = agent.name
   const revision = run.agentSettings.revision
   const summary = run.summary

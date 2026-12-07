@@ -36,7 +36,8 @@ export function RunRecordsFields({
   const formattedCount = i18n.number(datasetRecordCount)
   return (
     <>
-      {dataset.subsets.length > 0 ? (
+      {/* A subset deleted since it was chosen keeps the choice in view, the last one too. */}
+      {dataset.subsets.length > 0 || isSubsetDeleted ? (
         <Controller
           control={control}
           name="subsetId"
@@ -56,7 +57,7 @@ export function RunRecordsFields({
               value={field.value}
               deletedLabel={t({
                 message: "Deleted subset",
-                comment: "The subset an evaluation was about to ask, deleted since it was chosen",
+                comment: "A subset that was chosen in a form, then deleted",
               })}
               error={
                 isSubsetDeleted ? (

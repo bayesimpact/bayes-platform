@@ -218,8 +218,10 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   update permission creates and renames, the delete one deletes, after a confirmation, since the
   subset's records and the runs that asked it go with it. While all the records show, a column
   names each one's subset. The dialogs of a record (`ConversationRecordDialogs`) choose its subset,
-  the one that shows by default (`SubsetField` in `components/shared/`). `lib/dataset-subsets.ts`
-  finds a subset by its id and labels it with its number of records. In the sidebar,
+  the one that shows by default (`RecordSubsetField`, on `SubsetField` in `components/shared/`):
+  a subset another person deleted meanwhile adds nothing until the person chooses again.
+  `lib/dataset-subsets.ts` finds a subset by its id, tells one deleted since it was chosen, and
+  labels it with its number of records. In the sidebar,
   Evaluations is then a menu that folds, as Campaigns: List all, New dataset, which opens the
   list with its dialog (the `create` search param), then the datasets
   (`ConversationDatasetsSidebarEntries`). A dataset's page has two tabs, Records and Runs (the
@@ -237,12 +239,12 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   and the records it asks (`RunRecordsFields`): those of the whole dataset or of one subset, the
   one that shows by default, and all of these or the first ones; another subset on the page
   starts the panel again on it, a subset with no record runs nothing, and a subset another person
-  deleted meanwhile blocks the run until the person chooses again. It creates the run,
-  starts it,
-  then opens its page. The Runs tab (`ConversationRunsSection`) lists the agent's runs of the dataset (a run
+  deleted meanwhile, the last one too, blocks the run until the person chooses again. It creates
+  the run, starts it, then opens its page. The Runs tab (`ConversationRunsSection`) lists the agent's runs of the dataset (a run
   of another agent of the project shows on that agent's pages), in one sub-tab per status that holds runs (`RUN_STATUS_ORDER`). Each run shows by its short id, which opens it, and how long ago it started, the
   shared `TimeAgo`, and, when the dataset has subsets, the records it asked: a subset's name or
-  the whole dataset. A run's page names its subset next to its dataset. A run's version opens the
+  the whole dataset (a dash for a subset the list lacks a moment after its deletion). A run's page
+  names its subset next to its dataset. A run's version opens the
   history of the agent's versions on it, the shared `AgentVersionsSheet` without its choice, to
   compare it with the others. A run's page, `evaluations/$datasetId/runs/$runId`
   (`ConversationRunPage`), shows its figures and all its records, with what it used in a side panel of two tabs (`RunSettingsPanel`): Agent, with its

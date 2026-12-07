@@ -71,8 +71,8 @@ export function conversationRunColumnsOf({
   locale: string
   translate: (descriptor: MessageDescriptor) => string
   /**
-   * The name of the subset a run asked alone, none for a run of the whole dataset; `null` hides
-   * the column.
+   * The name of the subset a run asked alone, none for a run of the whole dataset or of a subset
+   * the list lacks; `null` hides the column.
    */
   subsetNameOf: ((run: ConversationRunOutputDto) => string | null) | null
   /** The version a run asked, which opens the history of the agent's versions on it. */
@@ -119,14 +119,17 @@ export function conversationRunColumnsOf({
             header: translate(runColumnLabels.records),
             enableSorting: false,
             cell: (context) => {
+              // A run with no subset asked the whole dataset. One whose subset the cached list
+              // lacks, deleted meanwhile, is a dash: it never asked the whole dataset.
+              if (context.row.original.evaluationConversationDatasetSubsetId === null) {
+                return (
+                  <span className="text-muted-foreground">
+                    {translate(runColumnLabels.wholeDataset)}
+                  </span>
+                )
+              }
               const name = context.getValue()
-              return name === "" ? (
-                <span className="text-muted-foreground">
-                  {translate(runColumnLabels.wholeDataset)}
-                </span>
-              ) : (
-                name
-              )
+              return name === "" ? <span className="text-muted-foreground">–</span> : name
             },
           }),
         ]

@@ -21,8 +21,9 @@ import type {
 import { CONVERSATION_DATASET_RECORD_MAX_LENGTH } from "@bayes-platform/eval-contracts"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
 import { useId, useState } from "react"
-import { SubsetField } from "@/components/shared/SubsetField"
+import { isSubsetDeleted } from "@/lib/dataset-subsets"
 import { parseBulkRecords } from "../bulk-records"
+import { RecordSubsetField } from "./RecordSubsetField"
 
 export type BulkRecordsDialogProps = {
   /** The subsets of the dataset, which the records may go to: none hides the choice. */
@@ -58,7 +59,8 @@ export function BulkRecordsDialog({
   const invalidCount = invalidLines.length
   const tooLongCount = tooLongLines.length
   const maxLength = i18n.number(CONVERSATION_DATASET_RECORD_MAX_LENGTH)
-  const hasProblem = invalidLines.length > 0 || tooLongLines.length > 0
+  const hasProblem =
+    invalidLines.length > 0 || tooLongLines.length > 0 || isSubsetDeleted(subsets, subsetId)
   const recordCount = records.length
   return (
     <Dialog
@@ -124,19 +126,7 @@ export function BulkRecordsDialog({
               </FieldError>
             ) : null}
           </Field>
-          {subsets.length > 0 ? (
-            <SubsetField
-              label={<Trans comment="The subset of a dataset the records go to">Subset</Trans>}
-              noneLabel={t({
-                message: "None: the dataset alone",
-                comment: "The choice of no subset for a record of a dataset",
-              })}
-              optionLabelOf={(subset) => subset.name}
-              subsets={subsets}
-              value={subsetId}
-              onChange={setSubsetId}
-            />
-          ) : null}
+          <RecordSubsetField subsets={subsets} value={subsetId} onChange={setSubsetId} />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
               <Trans>Cancel</Trans>

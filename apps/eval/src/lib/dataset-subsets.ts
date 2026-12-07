@@ -15,3 +15,11 @@ export function subsetChoiceLabelOf(
 ): string {
   return `${name} (${formatNumber(recordCount)})`
 }
+
+/** Whether a subset was chosen, then deleted: the person chooses again before anything is sent. */
+export function isSubsetDeleted(
+  subsets: Pick<ConversationDatasetSubsetOutputDto, "id">[],
+  subsetId: string | null | undefined,
+): boolean {
+  return typeof subsetId === "string" && subsetOf(subsets, subsetId) === null
+}

@@ -21,10 +21,11 @@ import {
   conversationDatasetRecordInputSchema,
 } from "@bayes-platform/eval-contracts"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Trans, useLingui } from "@lingui/react/macro"
+import { Trans } from "@lingui/react/macro"
 import { type ReactNode, useId } from "react"
-import { Controller, useForm } from "react-hook-form"
-import { SubsetField } from "@/components/shared/SubsetField"
+import { Controller, useForm, useWatch } from "react-hook-form"
+import { isSubsetDeleted } from "@/lib/dataset-subsets"
+import { RecordSubsetField } from "./RecordSubsetField"
 
 export type RecordDialogProps = {
   title: ReactNode
@@ -51,13 +52,16 @@ export function RecordDialog({
   onSubmit,
   onClose,
 }: RecordDialogProps) {
-  const { t } = useLingui()
   const inputId = useId()
   const expectedOutputId = useId()
   const form = useForm({
     resolver: zodResolver(conversationDatasetRecordInputSchema),
     defaultValues,
   })
+  const hasDeletedSubset = isSubsetDeleted(
+    subsets,
+    useWatch({ control: form.control, name: "subsetId" }),
+  )
   const handleSubmit = form.handleSubmit((values) => onSubmit(values))
   const maxLength = CONVERSATION_DATASET_RECORD_MAX_LENGTH
   return (
@@ -137,33 +141,23 @@ export function RecordDialog({
               </Field>
             )}
           />
-          {subsets.length > 0 ? (
-            <Controller
-              control={form.control}
-              name="subsetId"
-              render={({ field }) => (
-                <SubsetField
-                  label={
-                    <Trans comment="The subset of a dataset a record belongs to">Subset</Trans>
-                  }
-                  noneLabel={t({
-                    message: "None: the dataset alone",
-                    comment: "The choice of no subset for a record of a dataset",
-                  })}
-                  optionLabelOf={(subset) => subset.name}
-                  subsets={subsets}
-                  value={field.value ?? null}
-                  onChange={field.onChange}
-                  onBlur={field.onBlur}
-                />
-              )}
-            />
-          ) : null}
+          <Controller
+            control={form.control}
+            name="subsetId"
+            render={({ field }) => (
+              <RecordSubsetField
+                subsets={subsets}
+                value={field.value ?? null}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+              />
+            )}
+          />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
               <Trans>Cancel</Trans>
             </Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" disabled={isPending || hasDeletedSubset}>
               {submitLabel}
             </Button>
           </DialogFooter>

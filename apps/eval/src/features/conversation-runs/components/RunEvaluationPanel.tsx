@@ -19,7 +19,7 @@ import { toast } from "sonner"
 import { AgentVersionPicker } from "@/components/shared/AgentVersionPicker"
 import type { EvaluationAgent } from "@/features/agents"
 import { agentVersionsQueryOptions } from "@/features/agents"
-import { subsetOf } from "@/lib/dataset-subsets"
+import { isSubsetDeleted, subsetOf } from "@/lib/dataset-subsets"
 import { useStartConversationRun } from "../api/mutations"
 import { judgeInstructionsQueryOptions, judgeModelsQueryOptions } from "../api/queries"
 import { conversationRunFormSchema } from "../schemas"
@@ -82,11 +82,11 @@ export function RunEvaluationPanel({
   const subset = subsetOf(dataset.subsets, subsetId)
   // A subset deleted since it was chosen asks nothing: the run waits for another choice, rather
   // than ask the whole dataset, which may be far larger.
-  const isSubsetDeleted = subsetId !== null && subset === null
+  const hasDeletedSubset = isSubsetDeleted(dataset.subsets, subsetId)
   // A subset with no record has nothing to ask.
   const isSubsetEmpty = subset?.recordCount === 0
   const hasJudgeModel = judge.models.length > 0
-  const canStart = hasJudgeModel && !isSubsetEmpty && !isSubsetDeleted
+  const canStart = hasJudgeModel && !isSubsetEmpty && !hasDeletedSubset
   const handleSubmit = form.handleSubmit((values) => {
     const version = versions.find((candidate) => candidate.id === values.versionId)
     if (!version) return
@@ -243,7 +243,7 @@ export function RunEvaluationPanel({
           control={form.control}
           dataset={dataset}
           subset={subset}
-          isSubsetDeleted={isSubsetDeleted}
+          isSubsetDeleted={hasDeletedSubset}
         />
       </form>
     </SidePanel>
