@@ -18,7 +18,7 @@ export function AgentConfigurationSection({
       <div className="bg-muted/50 px-4 py-2 border-b">
         <h3 className="text-sm font-medium text-muted-foreground">Configuration</h3>
       </div>
-      <dl className="divide-y">
+      <dl className="-mb-px grid md:grid-cols-2">
         <Row label="Published">
           {configuration.isPublished ? "Yes" : <Muted>No revision in production</Muted>}
         </Row>
@@ -49,7 +49,7 @@ export function AgentConfigurationSection({
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[10rem_1fr] items-baseline gap-4 px-4 py-3">
+    <div className="grid grid-cols-[9rem_1fr] items-baseline gap-4 border-b px-4 py-3 md:odd:border-r">
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className="text-sm">{children}</dd>
     </div>
