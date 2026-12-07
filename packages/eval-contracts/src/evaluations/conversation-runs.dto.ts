@@ -53,6 +53,8 @@ export const conversationRunSummarySchema = z.object({
 export const conversationRunOutputSchema = z.object({
   id: z.uuid(),
   evaluationConversationDatasetId: z.uuid(),
+  /** The subset of the dataset the run asks alone: none when it asks the whole dataset. */
+  evaluationConversationDatasetSubsetId: z.uuid().nullable(),
   agentId: z.uuid(),
   /** The version of the agent the run asks, as it was when the run was created. */
   agentSettings: z.object({
@@ -132,6 +134,11 @@ export const conversationRunInputSchema = z.strictObject({
   /** A saved version of the agent; `null` takes the one in production. */
   agentSettingsRevision: z.number().int().nullable(),
   datasetId: z.uuid(),
+  /**
+   * A subset of the dataset, for a run that asks its records alone: `null`, or none, asks the
+   * whole dataset.
+   */
+  subsetId: z.uuid().nullable().optional(),
   judgeModel: z.string().min(1),
   judgeInstructions: z
     .string()

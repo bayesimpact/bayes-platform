@@ -10,6 +10,7 @@ import { createOrganizationWithAgent } from "@/domains/organizations/organizatio
 import { evaluationConversationDatasetFactory } from "../datasets/evaluation-conversation-dataset.factory"
 import type { EvaluationConversationDatasetRecord } from "../datasets/records/evaluation-conversation-dataset-record.entity"
 import { evaluationConversationDatasetRecordFactory } from "../datasets/records/evaluation-conversation-dataset-record.factory"
+import { evaluationConversationDatasetSubsetFactory } from "../datasets/subsets/evaluation-conversation-dataset-subset.factory"
 import { EVALUATION_CONVERSATION_RUN_QUEUE_NAME } from "./evaluation-conversation-run.constants"
 import { evaluationConversationRunFactory } from "./evaluation-conversation-run.factory"
 import { EvaluationConversationRunStarterService } from "./evaluation-conversation-run-starter.service"
@@ -181,6 +182,67 @@ describe("EvaluationConversationRunStarterService", () => {
       running: 1,
       averageScore: null,
     })
+  })
+
+  it("startRun - should ask only the records of the run's subset, first ones first", async () => {
+    const { organization, project, agent, agentSettings } = await createOrganizationWithAgent(
+      repositories,
+      { agent: { name: "Helpful Assistant", type: "conversation" } },
+    )
+    const dataset = await repositories.evaluationConversationDatasetRepository.save(
+      evaluationConversationDatasetFactory.transient({ organization, project }).build(),
+    )
+    const subset = await repositories.evaluationConversationDatasetSubsetRepository.save(
+      evaluationConversationDatasetSubsetFactory
+        .transient({ organization, project, evaluationConversationDataset: dataset })
+        .build({ name: "Pricing" }),
+    )
+    await repositories.evaluationConversationDatasetRecordRepository.save(
+      [
+        { input: "Third of the subset", subsetId: subset.id, minute: 4 },
+        { input: "Of the dataset alone", subsetId: null, minute: 1 },
+        { input: "First of the subset", subsetId: subset.id, minute: 2 },
+        { input: "Second of the subset", subsetId: subset.id, minute: 3 },
+      ].map(({ input, subsetId, minute }) =>
+        evaluationConversationDatasetRecordFactory
+          .transient({ organization, project, evaluationConversationDataset: dataset })
+          .build({
+            input,
+            evaluationConversationDatasetSubsetId: subsetId,
+            createdAt: new Date(`2026-11-01T10:0${minute}:00Z`),
+          }),
+      ),
+    )
+    const run = await repositories.evaluationConversationRunRepository.save(
+      evaluationConversationRunFactory
+        .transient({
+          organization,
+          project,
+          agent,
+          agentSettings,
+          evaluationConversationDataset: dataset,
+        })
+        .build({
+          status: "pending",
+          summary: null,
+          evaluationConversationDatasetSubsetId: subset.id,
+        }),
+    )
+
+    await service.startRun({
+      evaluationConversationRunId: run.id,
+      organizationId: organization.id,
+      projectId: project.id,
+      recordLimit: 2,
+    })
+
+    const records = await repositories.evaluationConversationRunRecordRepository.find({
+      where: { evaluationConversationRunId: run.id },
+    })
+    expect(records.map((record) => record.input).sort()).toEqual([
+      "First of the subset",
+      "Second of the subset",
+    ])
   })
 
   it("startRun - should keep a description written while it creates the records", async () => {

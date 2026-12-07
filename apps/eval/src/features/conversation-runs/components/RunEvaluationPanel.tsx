@@ -14,34 +14,38 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { PlayIcon } from "lucide-react"
 import { useId } from "react"
-import { Controller, useForm } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { AgentVersionPicker } from "@/components/shared/AgentVersionPicker"
-import { RunScopeField } from "@/components/shared/RunScopeField"
 import type { EvaluationAgent } from "@/features/agents"
 import { agentVersionsQueryOptions } from "@/features/agents"
+import { subsetOf } from "@/lib/dataset-subsets"
 import { useStartConversationRun } from "../api/mutations"
 import { judgeInstructionsQueryOptions, judgeModelsQueryOptions } from "../api/queries"
 import { conversationRunFormSchema } from "../schemas"
 import { JudgeInstructionsField } from "./JudgeInstructionsField"
 import { RunDescriptionField } from "./RunDescriptionField"
+import { RunRecordsFields } from "./RunRecordsFields"
 
 export type RunEvaluationPanelProps = {
   agent: EvaluationAgent
   agentParams: AgentParamsDto
   dataset: ConversationDatasetOutputDto
+  /** The subset of the dataset the form starts with, as the records the page shows: none for all. */
+  defaultSubsetId: string | null
   onClose: () => void
 }
 
 /**
- * The side panel of a dataset's page that starts an evaluation of the agent over it: a saved version of the agent
- * answers the dataset's records, and a judge model grades each answer. Once started, the run's
- * page opens.
+ * The side panel of a dataset's page that starts an evaluation of the agent over it, or over one of
+ * its subsets: a saved version of the agent answers the records, and a judge model grades each
+ * answer. Once started, the run's page opens.
  */
 export function RunEvaluationPanel({
   agent,
   agentParams,
   dataset,
+  defaultSubsetId,
   onClose,
 }: RunEvaluationPanelProps) {
   const { t } = useLingui()
@@ -64,14 +68,23 @@ export function RunEvaluationPanel({
       judgeInstructions: "",
       judgeInstructionId: null,
       description: "",
+      // A subset deleted since the page named it leaves the whole dataset.
+      subsetId: dataset.subsets.some((subset) => subset.id === defaultSubsetId)
+        ? defaultSubsetId
+        : null,
       scope: "all" as const,
       limitedCount: 1,
     },
   })
   const agentName = agent.name
   const datasetName = dataset.name
-  const recordCount = dataset.recordCount
-  const canStart = judge.models.length > 0
+  // The subset chosen, none when it was deleted meanwhile: the run then asks the whole dataset,
+  // as the choice shows.
+  const subset = subsetOf(dataset.subsets, useWatch({ control: form.control, name: "subsetId" }))
+  // A subset with no record has nothing to ask.
+  const isSubsetEmpty = subset?.recordCount === 0
+  const hasJudgeModel = judge.models.length > 0
+  const canStart = hasJudgeModel && !isSubsetEmpty
   const handleSubmit = form.handleSubmit((values) => {
     const version = versions.find((candidate) => candidate.id === values.versionId)
     if (!version) return
@@ -80,6 +93,7 @@ export function RunEvaluationPanel({
         agentId: agentParams.agentId,
         agentSettingsRevision: version.revision,
         datasetId: dataset.id,
+        subsetId: subset?.id ?? null,
         judgeModel: values.judgeModel,
         judgeInstructions: values.judgeInstructions.trim() || null,
         judgeInstructionId: values.judgeInstructionId,
@@ -172,7 +186,7 @@ export function RunEvaluationPanel({
                   )
                 })}
               </NativeSelect>
-              {canStart ? (
+              {hasJudgeModel ? (
                 <FieldDescription>
                   <Trans>The model that compares each answer with the expected output.</Trans>
                 </FieldDescription>
@@ -223,26 +237,7 @@ export function RunEvaluationPanel({
             />
           )}
         />
-        <Controller
-          control={form.control}
-          name="scope"
-          render={({ field: scopeField }) => (
-            <Controller
-              control={form.control}
-              name="limitedCount"
-              render={({ field: countField, fieldState }) => (
-                <RunScopeField
-                  recordCount={recordCount}
-                  scope={scopeField.value}
-                  onScopeChange={scopeField.onChange}
-                  limitedCount={countField.value}
-                  onLimitedCountChange={countField.onChange}
-                  isLimitedCountInvalid={fieldState.invalid}
-                />
-              )}
-            />
-          )}
-        />
+        <RunRecordsFields control={form.control} dataset={dataset} subset={subset} />
       </form>
     </SidePanel>
   )

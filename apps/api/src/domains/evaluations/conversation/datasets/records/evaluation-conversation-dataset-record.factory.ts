@@ -30,6 +30,7 @@ export const evaluationConversationDatasetRecordFactory =
       id: params.id || randomUUID(),
       evaluationConversationDatasetId: transientParams.evaluationConversationDataset.id,
       evaluationConversationDataset: transientParams.evaluationConversationDataset,
+      evaluationConversationDatasetSubsetId: params.evaluationConversationDatasetSubsetId ?? null,
       organizationId: transientParams.organization.id,
       projectId: transientParams.project.id,
       input: params.input || `Sample question ${sequence}`,

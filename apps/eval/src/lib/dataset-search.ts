@@ -14,6 +14,11 @@ export const datasetSearchSchema = recordsSearchSchema.extend({
   run: z.literal(true).optional().catch(undefined),
   /** The status whose runs show, in the runs tab: the first one that holds runs without it. */
   status: z.enum(RUN_STATUS_ORDER).optional().catch(undefined),
+  /**
+   * The subset of a conversation dataset whose records show, which a new evaluation asks by
+   * default: every record without it.
+   */
+  subset: z.uuid().optional().catch(undefined),
 })
 
 /** Which records of a dataset show, of the search params of its page. */

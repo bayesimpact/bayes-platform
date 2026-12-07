@@ -14,6 +14,15 @@ import { EvaluationConversationDatasetRepository } from "./evaluation-conversati
 import { EvaluationConversationDatasetRecord } from "./records/evaluation-conversation-dataset-record.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationConversationDatasetRecordRepository } from "./records/evaluation-conversation-dataset-record.repository"
+import type { EvaluationConversationDatasetSubset } from "./subsets/evaluation-conversation-dataset-subset.entity"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { EvaluationConversationDatasetSubsetRepository } from "./subsets/evaluation-conversation-dataset-subset.repository"
+
+/** A subset of a dataset, and how many records it holds. */
+export type EvaluationConversationDatasetSubsetWithCount = {
+  subset: EvaluationConversationDatasetSubset
+  recordCount: number
+}
 
 @Injectable()
 export class EvaluationConversationDatasetsService {
@@ -28,6 +37,7 @@ export class EvaluationConversationDatasetsService {
     private readonly evaluationConversationRunsService: EvaluationConversationRunsService,
     private readonly recordRepository: EvaluationConversationDatasetRecordRepository,
     private readonly datasetRepository: EvaluationConversationDatasetRepository,
+    private readonly subsetRepository: EvaluationConversationDatasetSubsetRepository,
     private readonly transactionService: TransactionService,
   ) {
     this.datasetConnectRepository = new ConnectRepository(
@@ -150,9 +160,20 @@ export class EvaluationConversationDatasetsService {
         throw new NotFoundException(`Evaluation dataset with id ${datasetId} not found`)
       }
       const copy = await this.datasetRepository.createDataset(connectScope, name)
+      // The copy gets a copy of each subset, which holds the copies of its records.
+      const sourceSubsets = await this.subsetRepository.findAll(connectScope, {
+        datasetIds: [source.id],
+      })
+      const copiedSubsets = await this.subsetRepository.createSubsets(connectScope, {
+        datasetId: copy.id,
+        names: sourceSubsets.map((subset) => subset.name),
+      })
       await this.recordRepository.copyRecords(connectScope, {
         fromDatasetId: source.id,
         toDatasetId: copy.id,
+        subsetIdMap: new Map(
+          sourceSubsets.map((subset, index) => [subset.id, copiedSubsets[index]?.id ?? ""]),
+        ),
       })
       return copy
     })
@@ -216,11 +237,12 @@ export class EvaluationConversationDatasetsService {
   async createRecord({
     connectScope,
     datasetId,
-    fields: { input, expectedOutput },
+    fields: { input, expectedOutput, subsetId = null },
   }: {
     connectScope: RequiredConnectScope
     datasetId: string
-    fields: { input: string; expectedOutput: string }
+    /** `subsetId`: the subset of the dataset the record goes to; none leaves it in the dataset alone. */
+    fields: { input: string; expectedOutput: string; subsetId?: string | null }
   }): Promise<EvaluationConversationDatasetRecord> {
     assertValidRecordFields({ input, expectedOutput })
 
@@ -228,9 +250,11 @@ export class EvaluationConversationDatasetsService {
     if (!dataset) {
       throw new NotFoundException(`Evaluation dataset with id ${datasetId} not found`)
     }
+    await this.assertSubsetOfDataset({ connectScope, datasetId, subsetId })
 
     return this.recordConnectRepository.createAndSave(connectScope, {
       evaluationConversationDatasetId: datasetId,
+      evaluationConversationDatasetSubsetId: subsetId,
       input,
       expectedOutput,
     })
@@ -240,10 +264,13 @@ export class EvaluationConversationDatasetsService {
     connectScope,
     datasetId,
     records,
+    subsetId = null,
   }: {
     connectScope: RequiredConnectScope
     datasetId: string
     records: Array<{ input: string; expectedOutput: string }>
+    /** The subset of the dataset all the records go to; none leaves them in the dataset alone. */
+    subsetId?: string | null
   }): Promise<EvaluationConversationDatasetRecord[]> {
     if (records.length === 0) {
       throw new UnprocessableEntityException("At least one record is required")
@@ -256,11 +283,13 @@ export class EvaluationConversationDatasetsService {
     if (!dataset) {
       throw new NotFoundException(`Evaluation dataset with id ${datasetId} not found`)
     }
+    await this.assertSubsetOfDataset({ connectScope, datasetId, subsetId })
 
     return this.recordConnectRepository.createAndSaveMany({
       connectScope,
       entities: records.map((record) => ({
         evaluationConversationDatasetId: datasetId,
+        evaluationConversationDatasetSubsetId: subsetId,
         input: record.input,
         expectedOutput: record.expectedOutput,
       })),
@@ -271,14 +300,21 @@ export class EvaluationConversationDatasetsService {
     connectScope,
     datasetId,
     recordId,
-    fields: { input, expectedOutput },
+    fields: { input, expectedOutput, subsetId },
   }: {
     connectScope: RequiredConnectScope
     datasetId: string
     recordId: string
-    fields: { input: string; expectedOutput: string }
+    /**
+     * `subsetId`: the subset of the dataset the record moves to, `null` to take it out of its
+     * subset; none leaves it where it is.
+     */
+    fields: { input: string; expectedOutput: string; subsetId?: string | null }
   }): Promise<EvaluationConversationDatasetRecord> {
     assertValidRecordFields({ input, expectedOutput })
+    if (subsetId !== undefined) {
+      await this.assertSubsetOfDataset({ connectScope, datasetId, subsetId })
+    }
 
     const [record] = await this.recordConnectRepository.find(connectScope, {
       where: { id: recordId, evaluationConversationDatasetId: datasetId },
@@ -289,6 +325,7 @@ export class EvaluationConversationDatasetsService {
 
     record.input = input
     record.expectedOutput = expectedOutput
+    if (subsetId !== undefined) record.evaluationConversationDatasetSubsetId = subsetId
     await this.recordConnectRepository.saveOne(record)
 
     return record
@@ -312,6 +349,123 @@ export class EvaluationConversationDatasetsService {
     if (deletedCount === 0) {
       throw new NotFoundException(`Evaluation dataset record with id ${recordId} not found`)
     }
+  }
+
+  /**
+   * The subsets of every dataset of the project, oldest first, each with how many records it
+   * holds, by dataset id. A dataset without subsets is missing.
+   */
+  async listSubsetsByDatasetId({
+    connectScope,
+    datasetIds,
+  }: {
+    connectScope: RequiredConnectScope
+    /** Only the subsets of these datasets; none reads those of every dataset. */
+    datasetIds?: string[]
+  }): Promise<Record<string, EvaluationConversationDatasetSubsetWithCount[]>> {
+    const [subsets, recordCountBySubsetId] = await Promise.all([
+      this.subsetRepository.findAll(connectScope, { datasetIds }),
+      this.recordRepository.countBySubset(connectScope),
+    ])
+    const subsetsByDatasetId: Record<string, EvaluationConversationDatasetSubsetWithCount[]> = {}
+    for (const subset of subsets) {
+      const datasetSubsets = subsetsByDatasetId[subset.evaluationConversationDatasetId] ?? []
+      datasetSubsets.push({ subset, recordCount: recordCountBySubsetId[subset.id] ?? 0 })
+      subsetsByDatasetId[subset.evaluationConversationDatasetId] = datasetSubsets
+    }
+    return subsetsByDatasetId
+  }
+
+  /** Creates an empty subset of a dataset of the project. */
+  async createSubset({
+    connectScope,
+    datasetId,
+    name,
+  }: {
+    connectScope: RequiredConnectScope
+    datasetId: string
+    name: string
+  }): Promise<EvaluationConversationDatasetSubset> {
+    const subsetName = toSubsetName(name)
+    const dataset = await this.datasetRepository.findOne(connectScope, datasetId)
+    if (!dataset) {
+      throw new NotFoundException(`Evaluation dataset with id ${datasetId} not found`)
+    }
+    return this.subsetRepository.createSubset(connectScope, { datasetId, name: subsetName })
+  }
+
+  /** Gives a subset of a dataset another name, and returns it with how many records it holds. */
+  async renameSubset({
+    connectScope,
+    datasetId,
+    subsetId,
+    name,
+  }: {
+    connectScope: RequiredConnectScope
+    datasetId: string
+    subsetId: string
+    name: string
+  }): Promise<EvaluationConversationDatasetSubsetWithCount> {
+    const subsetName = toSubsetName(name)
+    const isRenamed = await this.subsetRepository.rename(connectScope, {
+      datasetId,
+      subsetId,
+      name: subsetName,
+    })
+    if (!isRenamed) throw subsetNotFound(subsetId)
+    const subsets = await this.listSubsetsByDatasetId({ connectScope, datasetIds: [datasetId] })
+    const renamed = subsets[datasetId]?.find(({ subset }) => subset.id === subsetId)
+    // The subset was deleted since it was renamed.
+    if (!renamed) throw subsetNotFound(subsetId)
+    return renamed
+  }
+
+  /**
+   * Deletes a subset of a dataset, with its records and the runs that asked it, as deleting a
+   * dataset deletes its runs. The runs of the whole dataset keep their copy of the records.
+   */
+  async deleteSubset({
+    connectScope,
+    datasetId,
+    subsetId,
+  }: {
+    connectScope: RequiredConnectScope
+    datasetId: string
+    subsetId: string
+  }): Promise<void> {
+    await this.assertSubsetOfDataset({ connectScope, datasetId, subsetId })
+    const runs = await this.evaluationConversationRunsService.listRuns({ connectScope })
+    await Promise.all(
+      runs
+        .filter((run) => run.evaluationConversationDatasetSubsetId === subsetId)
+        .map((run) =>
+          this.evaluationConversationRunsService.deleteRun({
+            connectScope,
+            evaluationConversationRunId: run.id,
+          }),
+        ),
+    )
+    // The subset's records go with it, through the foreign key.
+    const isDeleted = await this.subsetRepository.delete(connectScope, { datasetId, subsetId })
+    if (!isDeleted) throw subsetNotFound(subsetId)
+  }
+
+  /** Refuses a subset that is not one of the dataset's, with a 404. `null` is no subset. */
+  async assertSubsetOfDataset({
+    connectScope,
+    datasetId,
+    subsetId,
+  }: {
+    connectScope: RequiredConnectScope
+    datasetId: string
+    subsetId: string | null
+  }): Promise<void> {
+    if (subsetId === null) return
+    const subset = await this.subsetRepository.findOneOfDataset(connectScope, {
+      datasetId,
+      subsetId,
+    })
+    if (!subset) throw subsetNotFound(subsetId)
   }
 }
 
@@ -338,4 +492,18 @@ function assertValidRecordFields({
       `Record expected output must be at most ${max} characters`,
     )
   }
+}
+
+/** The name of a subset as it is stored: trimmed. A blank one is refused. */
+function toSubsetName(name: string): string {
+  const trimmed = name.trim()
+  if (!trimmed) {
+    throw new UnprocessableEntityException("Subset name is required")
+  }
+  return trimmed
+}
+
+/** One answer for a subset that does not exist and one of another dataset or project. */
+function subsetNotFound(subsetId: string): NotFoundException {
+  return new NotFoundException(`Evaluation dataset subset with id ${subsetId} not found`)
 }

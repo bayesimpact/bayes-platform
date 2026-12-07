@@ -44,6 +44,7 @@ export const evaluationConversationRunFactory = EvaluationConversationRunFactory
       id: params.id || randomUUID(),
       evaluationConversationDatasetId: transientParams.evaluationConversationDataset.id,
       evaluationConversationDataset: transientParams.evaluationConversationDataset,
+      evaluationConversationDatasetSubsetId: params.evaluationConversationDatasetSubsetId ?? null,
       agentId: transientParams.agent.id,
       agent: transientParams.agent,
       agentSettingsId: transientParams.agentSettings.id,

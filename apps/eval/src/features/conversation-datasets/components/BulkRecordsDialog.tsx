@@ -14,15 +14,23 @@ import {
   FieldLabel,
 } from "@bayes-platform/app-ui/components/field"
 import { Textarea } from "@bayes-platform/app-ui/components/textarea"
-import type { ConversationDatasetRecordInputDto } from "@bayes-platform/eval-contracts"
+import type {
+  ConversationDatasetRecordsInputDto,
+  ConversationDatasetSubsetOutputDto,
+} from "@bayes-platform/eval-contracts"
 import { CONVERSATION_DATASET_RECORD_MAX_LENGTH } from "@bayes-platform/eval-contracts"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
 import { useId, useState } from "react"
+import { SubsetField } from "@/components/shared/SubsetField"
 import { parseBulkRecords } from "../bulk-records"
 
 export type BulkRecordsDialogProps = {
+  /** The subsets of the dataset, which the records may go to: none hides the choice. */
+  subsets: ConversationDatasetSubsetOutputDto[]
+  /** The subset the choice starts with, `null` for none. */
+  defaultSubsetId: string | null
   isPending: boolean
-  onSubmit: (records: ConversationDatasetRecordInputDto[]) => void
+  onSubmit: (body: ConversationDatasetRecordsInputDto) => void
   onClose: () => void
 }
 
@@ -31,10 +39,17 @@ export type BulkRecordsDialogProps = {
  * output. It says which lines make no record before anything is added. Its owner mounts it while
  * it shows.
  */
-export function BulkRecordsDialog({ isPending, onSubmit, onClose }: BulkRecordsDialogProps) {
+export function BulkRecordsDialog({
+  subsets,
+  defaultSubsetId,
+  isPending,
+  onSubmit,
+  onClose,
+}: BulkRecordsDialogProps) {
   const { t, i18n } = useLingui()
   const linesId = useId()
   const [text, setText] = useState("")
+  const [subsetId, setSubsetId] = useState(defaultSubsetId)
   const { records, invalidLines, tooLongLines } = parseBulkRecords(text)
   const lineList = new Intl.ListFormat(i18n.locale, { type: "conjunction" })
   const listOf = (lines: number[]) => lineList.format(lines.map(String))
@@ -67,7 +82,7 @@ export function BulkRecordsDialog({ isPending, onSubmit, onClose }: BulkRecordsD
         <form
           onSubmit={(event) => {
             event.preventDefault()
-            if (!hasProblem && recordCount > 0) onSubmit(records)
+            if (!hasProblem && recordCount > 0) onSubmit({ records, subsetId })
           }}
           className="flex flex-col gap-4"
           noValidate
@@ -109,6 +124,19 @@ export function BulkRecordsDialog({ isPending, onSubmit, onClose }: BulkRecordsD
               </FieldError>
             ) : null}
           </Field>
+          {subsets.length > 0 ? (
+            <SubsetField
+              label={<Trans comment="The subset of a dataset the records go to">Subset</Trans>}
+              noneLabel={t({
+                message: "None: the dataset alone",
+                comment: "The choice of no subset for a record of a dataset",
+              })}
+              optionLabelOf={(subset) => subset.name}
+              subsets={subsets}
+              value={subsetId}
+              onChange={setSubsetId}
+            />
+          ) : null}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
               <Trans>Cancel</Trans>

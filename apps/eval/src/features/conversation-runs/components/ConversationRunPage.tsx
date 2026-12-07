@@ -1,5 +1,6 @@
 import {
   type AgentParamsDto,
+  type ConversationDatasetOutputDto,
   type ConversationRunParamsDto,
   EVALUATION_CONVERSATION_RUN_DELETE_PERMISSION,
   EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION,
@@ -14,6 +15,7 @@ import { StatCard } from "@/components/shared/StatCard"
 import { type EvaluationAgent, hasProjectPermission } from "@/features/agents"
 import { useRunEndToasts } from "@/hooks/use-run-end-toasts"
 import { useSidePanel } from "@/hooks/use-side-panel"
+import { subsetOf } from "@/lib/dataset-subsets"
 import { isRunActive } from "@/lib/run-status"
 import {
   useCancelConversationRun,
@@ -30,8 +32,8 @@ import { RunSettingsPanel } from "./RunSettingsPanel"
 export type ConversationRunPageProps = {
   agent: EvaluationAgent
   agentParams: AgentParamsDto
-  /** The dataset the run asked, and its name, for the way back. */
-  dataset: { id: string; name: string }
+  /** The dataset the run asked, its name and its subsets, which name the records it asked. */
+  dataset: Pick<ConversationDatasetOutputDto, "id" | "name" | "subsets">
   runParams: ConversationRunParamsDto
   /** The filter of the results the URL names. */
   resultFilter: string | undefined
@@ -65,6 +67,8 @@ export function ConversationRunPage({
   const canUpdate = can(EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION)
   const canDelete = can(EVALUATION_CONVERSATION_RUN_DELETE_PERMISSION)
   const datasetName = dataset.name
+  // A run of one subset names it; a subset deleted takes its runs with it.
+  const subsetName = subsetOf(dataset.subsets, run.evaluationConversationDatasetSubsetId)?.name
   const agentName = agent.name
   const revision = run.agentSettings.revision
   const summary = run.summary
@@ -93,9 +97,15 @@ export function ConversationRunPage({
           run={run}
           remainingCount={summary?.running ?? 0}
           description={
-            <Trans comment="Under the title of a run: the dataset it asked and the agent's version">
-              {datasetName} · {agentName}, version {revision}
-            </Trans>
+            subsetName ? (
+              <Trans comment="Under the title of a run: the dataset and the subset it asked, and the agent's version">
+                {datasetName} › {subsetName} · {agentName}, version {revision}
+              </Trans>
+            ) : (
+              <Trans comment="Under the title of a run: the dataset it asked and the agent's version">
+                {datasetName} · {agentName}, version {revision}
+              </Trans>
+            )
           }
           panel={{
             isOpen: panel.isOpen,

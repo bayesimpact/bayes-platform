@@ -1,8 +1,12 @@
 import type {
   ConversationDatasetOutputDto,
   ConversationDatasetRecordOutputDto,
+  ConversationDatasetSubsetOutputDto,
 } from "@bayes-platform/eval-contracts"
-import type { EvaluationConversationDatasetsService } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-datasets.service"
+import type {
+  EvaluationConversationDatasetSubsetWithCount,
+  EvaluationConversationDatasetsService,
+} from "@/domains/evaluations/conversation/datasets/evaluation-conversation-datasets.service"
 
 type ConversationDataset = Awaited<
   ReturnType<EvaluationConversationDatasetsService["listDatasets"]>
@@ -16,14 +20,18 @@ type ConversationDatasetRecord = Awaited<
 export function toConversationDatasetDto({
   dataset,
   recordCount,
+  subsets,
 }: {
   dataset: ConversationDataset
   recordCount: number
+  /** Its subsets, oldest first: none when it has none. */
+  subsets: EvaluationConversationDatasetSubsetWithCount[] | undefined
 }): ConversationDatasetOutputDto {
   return {
     id: dataset.id,
     name: dataset.name,
     recordCount,
+    subsets: (subsets ?? []).map(toConversationDatasetSubsetDto),
     updatedAt: dataset.updatedAt.getTime(),
   }
 }
@@ -37,5 +45,14 @@ export function toConversationDatasetRecordDto(
     input: record.input,
     expectedOutput: record.expectedOutput,
     comment: record.comment,
+    subsetId: record.evaluationConversationDatasetSubsetId,
   }
+}
+
+/** A subset of a dataset, and how many records it holds. */
+export function toConversationDatasetSubsetDto({
+  subset,
+  recordCount,
+}: EvaluationConversationDatasetSubsetWithCount): ConversationDatasetSubsetOutputDto {
+  return { id: subset.id, name: subset.name, recordCount }
 }

@@ -1,6 +1,7 @@
 import {
   type ConversationDatasetParamsDto,
   type ConversationDatasetRecordInputDto,
+  type ConversationDatasetRecordsInputDto,
   type DatasetNameInputDto,
   EvalConversationDatasetsRoutes,
   type ProjectParamsDto,
@@ -93,15 +94,12 @@ export function useCreateConversationDatasetRecord(dataset: ConversationDatasetP
   })
 }
 
-/** Adds several records to a dataset at once. */
+/** Adds several records to a dataset at once, all in one of its subsets or in none. */
 export function useCreateConversationDatasetRecords(dataset: ConversationDatasetParamsDto) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (records: ConversationDatasetRecordInputDto[]) =>
-      apiRequest(EvalConversationDatasetsRoutes.createRecords, {
-        params: dataset,
-        body: { records },
-      }),
+    mutationFn: (body: ConversationDatasetRecordsInputDto) =>
+      apiRequest(EvalConversationDatasetsRoutes.createRecords, { params: dataset, body }),
     onSettled: () => invalidateRecords(queryClient, dataset),
   })
 }
@@ -128,5 +126,49 @@ export function useDeleteConversationDatasetRecord(dataset: ConversationDatasetP
         params: { ...dataset, recordId },
       }),
     onSettled: () => invalidateRecords(queryClient, dataset),
+  })
+}
+
+/** Creates an empty subset of a dataset, then loads the project's list again, which holds it. */
+export function useCreateConversationDatasetSubset(dataset: ConversationDatasetParamsDto) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: DatasetNameInputDto) =>
+      apiRequest(EvalConversationDatasetsRoutes.createSubset, { params: dataset, body }),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: conversationDatasetKeys.ofProject(dataset) }),
+  })
+}
+
+/** Renames a subset of a dataset, then loads the project's list again. */
+export function useRenameConversationDatasetSubset(dataset: ConversationDatasetParamsDto) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ subsetId, name }: DatasetNameInputDto & { subsetId: string }) =>
+      apiRequest(EvalConversationDatasetsRoutes.renameSubset, {
+        params: { ...dataset, subsetId },
+        body: { name },
+      }),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: conversationDatasetKeys.ofProject(dataset) }),
+  })
+}
+
+/**
+ * Deletes a subset of a dataset with its records. The API deletes the runs that asked it, so the
+ * runs load again too.
+ */
+export function useDeleteConversationDatasetSubset(dataset: ConversationDatasetParamsDto) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (subsetId: string) =>
+      apiRequest(EvalConversationDatasetsRoutes.deleteSubset, {
+        params: { ...dataset, subsetId },
+      }),
+    onSettled: () =>
+      Promise.all([
+        invalidateRecords(queryClient, dataset),
+        queryClient.invalidateQueries({ queryKey: CONVERSATION_RUNS_QUERY_KEY }),
+      ]),
   })
 }

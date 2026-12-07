@@ -10,11 +10,14 @@ import {
   conversationDatasetRecordsInputSchema,
   conversationDatasetRecordsOutputSchema,
   conversationDatasetRecordsQuerySchema,
+  conversationDatasetSubsetOutputSchema,
+  conversationDatasetSubsetParamsSchema,
 } from "./conversation-datasets.dto"
 import { datasetNameInputSchema } from "./datasets.dto"
 
 const DATASETS_PATH = `${PROJECT_PATH}/evaluation-conversation-datasets`
 const DATASET_PATH = `${DATASETS_PATH}/:datasetId`
+const SUBSETS_PATH = `${DATASET_PATH}/subsets`
 
 /** The conversation datasets of a project, and their records, for who evaluates its agents. */
 export const EvalConversationDatasetsRoutes = {
@@ -84,6 +87,29 @@ export const EvalConversationDatasetsRoutes = {
     method: "delete",
     path: `${DATASET_PATH}/records/:recordId`,
     params: conversationDatasetRecordParamsSchema,
+    response: successOutputSchema,
+  }),
+  /** Creates an empty subset of the dataset. */
+  createSubset: defineSchemaRoute({
+    method: "post",
+    path: SUBSETS_PATH,
+    params: conversationDatasetParamsSchema,
+    body: datasetNameInputSchema,
+    response: conversationDatasetSubsetOutputSchema,
+  }),
+  /** Gives a subset of the dataset another name: its records and its runs stay as they are. */
+  renameSubset: defineSchemaRoute({
+    method: "patch",
+    path: `${SUBSETS_PATH}/:subsetId`,
+    params: conversationDatasetSubsetParamsSchema,
+    body: datasetNameInputSchema,
+    response: conversationDatasetSubsetOutputSchema,
+  }),
+  /** Deletes a subset with its records, and the runs that asked it. */
+  deleteSubset: defineSchemaRoute({
+    method: "delete",
+    path: `${SUBSETS_PATH}/:subsetId`,
+    params: conversationDatasetSubsetParamsSchema,
     response: successOutputSchema,
   }),
 }

@@ -15,6 +15,7 @@ const recordColumnLabels = {
     message: "Expected output",
     comment: "The answer an evaluation expects from the agent",
   }),
+  subset: msg({ message: "Subset", comment: "The subset of a dataset a record belongs to" }),
 } satisfies Record<string, MessageDescriptor>
 
 /** A record's text in a cell: whole, on as many lines as it takes. */
@@ -22,12 +23,18 @@ function RecordText({ children }: { children: string }) {
   return <p className="min-w-48 whitespace-pre-wrap wrap-anywhere">{children}</p>
 }
 
-/** The columns of a dataset's records: what the agent gets, then what it should answer. */
+/**
+ * The columns of a dataset's records: what the agent gets, then what it should answer, then the
+ * subset it belongs to, when asked.
+ */
 export function conversationRecordColumnsOf({
   translate,
+  subsetNameOf,
   renderActions,
 }: {
   translate: (descriptor: MessageDescriptor) => string
+  /** The name of a record's subset, none for a record of the dataset alone; `null` hides the column. */
+  subsetNameOf: ((record: ConversationDatasetRecordOutputDto) => string | null) | null
   /** What the person can do with a record, or `null` when nothing. */
   renderActions: ((record: ConversationDatasetRecordOutputDto) => ReactNode) | null
 }): ColumnDef<ConversationDatasetRecordOutputDto, unknown>[] {
@@ -59,6 +66,19 @@ export function conversationRecordColumnsOf({
       },
     }),
   ] as ColumnDef<ConversationDatasetRecordOutputDto, unknown>[]
+  if (subsetNameOf) {
+    columns.push(
+      columnHelper.accessor((record) => subsetNameOf(record) ?? "", {
+        id: "subset",
+        header: translate(recordColumnLabels.subset),
+        enableSorting: false,
+        cell: (context) => {
+          const name = context.getValue()
+          return name === "" ? <span className="text-muted-foreground">–</span> : name
+        },
+      }),
+    )
+  }
   if (renderActions) {
     columns.push(
       columnHelper.display({

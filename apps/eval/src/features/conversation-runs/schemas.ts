@@ -7,7 +7,8 @@ import { isRunScopeValid, runScopeShape } from "@/lib/run-scope"
 
 /**
  * The form that starts an evaluation of a conversation agent: the version to evaluate, the judge,
- * with the rules of the route that creates the run, and how much of the dataset to ask.
+ * with the rules of the route that creates the run, and which records of the dataset to ask: those
+ * of one subset or all of them, and all of these or the first ones.
  */
 export const conversationRunFormSchema = z
   .object({
@@ -19,6 +20,8 @@ export const conversationRunFormSchema = z
     judgeInstructionId: conversationRunInputSchema.shape.judgeInstructionId,
     // A text too, sent as `null` when it is blank.
     description: conversationRunInputSchema.shape.description.unwrap().unwrap(),
+    // The subset the run asks alone, none for the whole dataset.
+    subsetId: conversationRunInputSchema.shape.subsetId.unwrap(),
     ...runScopeShape,
   })
   .refine(isRunScopeValid, { path: ["limitedCount"] })

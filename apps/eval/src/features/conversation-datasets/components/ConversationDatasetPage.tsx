@@ -31,11 +31,15 @@ export type ConversationDatasetPageProps = {
   tab: DatasetTab
   /** Whether the side panel that starts an evaluation shows: the `run` search param. */
   isStartingRun: boolean
+  /** The subset whose records show, which a new evaluation asks by default: the `subset` search param. */
+  subsetId: string | null
+  onSubsetChange: (subsetId: string | null) => void
 }
 
 /**
- * A conversation dataset: its name, which its owner changes, its records and its runs, in two
- * tabs, with the way to a new evaluation of the agent on it.
+ * A conversation dataset: its name, which its owner changes, its records, all of them or those of
+ * one of its subsets, and its runs, in two tabs, with the way to a new evaluation of the agent on
+ * it or on one of its subsets.
  */
 export function ConversationDatasetPage({
   agent,
@@ -43,6 +47,8 @@ export function ConversationDatasetPage({
   datasetParams,
   tab,
   isStartingRun,
+  subsetId,
+  onSubsetChange,
 }: ConversationDatasetPageProps) {
   const { t } = useLingui()
   const navigate = useNavigate()
@@ -77,6 +83,7 @@ export function ConversationDatasetPage({
                 agent={agent}
                 agentParams={agentParams}
                 dataset={dataset}
+                defaultSubsetId={subsetId}
                 onClose={onClose}
               />
             )
@@ -99,10 +106,18 @@ export function ConversationDatasetPage({
           agentParams={agentParams}
           agentName={agent.name}
           dataset={datasetParams}
+          subsets={dataset.subsets}
           canDelete={can(EVALUATION_CONVERSATION_RUN_DELETE_PERMISSION)}
         />
       ) : (
-        <ConversationRecordsSection dataset={datasetParams} canEdit={canUpdate} />
+        <ConversationRecordsSection
+          dataset={datasetParams}
+          subsets={dataset.subsets}
+          subsetId={subsetId}
+          onSubsetChange={onSubsetChange}
+          canEdit={canUpdate}
+          canDeleteSubsets={can(EVALUATION_CONVERSATION_DATASET_DELETE_PERMISSION)}
+        />
       )}
       <ConversationDatasetDialogs
         agentParams={agentParams}

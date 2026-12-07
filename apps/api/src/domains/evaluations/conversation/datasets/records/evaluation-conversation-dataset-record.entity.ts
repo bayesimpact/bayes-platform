@@ -1,6 +1,7 @@
 import { Column, JoinColumn, ManyToOne, type Relation } from "typeorm"
 import { ConnectEntity, ConnectEntityBase } from "@/common/entities/connect-entity"
 import { EvaluationConversationDataset } from "../evaluation-conversation-dataset.entity"
+import { EvaluationConversationDatasetSubset } from "../subsets/evaluation-conversation-dataset-subset.entity"
 
 @ConnectEntity("evaluation_conversation_dataset_record")
 export class EvaluationConversationDatasetRecord extends ConnectEntityBase {
@@ -13,6 +14,18 @@ export class EvaluationConversationDatasetRecord extends ConnectEntityBase {
   )
   @JoinColumn({ name: "evaluation_conversation_dataset_id" })
   evaluationConversationDataset!: Relation<EvaluationConversationDataset>
+
+  /** The subset of the dataset the record belongs to: none for a record of the dataset alone. */
+  @Column({ type: "uuid", name: "evaluation_conversation_dataset_subset_id", nullable: true })
+  evaluationConversationDatasetSubsetId!: string | null
+  // Deleting a subset deletes its records.
+  @ManyToOne(
+    () => EvaluationConversationDatasetSubset,
+    (evaluationConversationDatasetSubset) => evaluationConversationDatasetSubset.records,
+    { onDelete: "CASCADE", nullable: true },
+  )
+  @JoinColumn({ name: "evaluation_conversation_dataset_subset_id" })
+  evaluationConversationDatasetSubset?: Relation<EvaluationConversationDatasetSubset> | null
 
   @Column({ name: "input", nullable: false, type: "text" })
   input!: string

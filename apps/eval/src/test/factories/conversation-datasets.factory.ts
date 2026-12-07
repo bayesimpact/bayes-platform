@@ -1,15 +1,23 @@
 import {
   type ConversationDatasetOutputDto,
   type ConversationDatasetRecordOutputDto,
+  type ConversationDatasetSubsetOutputDto,
   conversationDatasetOutputSchema,
   conversationDatasetRecordOutputSchema,
 } from "@bayes-platform/eval-contracts"
 import { daysAgo } from "./review-campaigns.factory"
 
-/** A conversation dataset of a project with its records, whole: the handlers page the records. */
+/** A subset of a dataset: the handlers count its records. */
+export type ConversationDatasetSubsetEntry = Omit<ConversationDatasetSubsetOutputDto, "recordCount">
+
+/**
+ * A conversation dataset of a project with its subsets and its records, whole: the handlers page
+ * the records and count them.
+ */
 export type ConversationDatasetRecord = {
   projectId: string
-  dataset: Omit<ConversationDatasetOutputDto, "recordCount">
+  dataset: Omit<ConversationDatasetOutputDto, "recordCount" | "subsets">
+  subsets: ConversationDatasetSubsetEntry[]
   records: ConversationDatasetRecordOutputDto[]
 }
 
@@ -22,23 +30,37 @@ export function buildConversationDatasetRecord(
     input: "Which plan should a team of five pick?",
     expectedOutput: "The Pro plan: it includes five seats and shared workspaces.",
     comment: null,
+    subsetId: null,
     ...overrides,
   })
 }
 
-/** A dataset of a project with its records, checked against the contract. */
+/** A dataset of a project with its records and its subsets, checked against the contract. */
 export function buildConversationDataset(
   projectId: string,
-  overrides: Partial<Omit<ConversationDatasetOutputDto, "recordCount">> = {},
+  overrides: Partial<Omit<ConversationDatasetOutputDto, "recordCount" | "subsets">> = {},
   records: ConversationDatasetRecordOutputDto[] = [],
+  subsets: ConversationDatasetSubsetEntry[] = [],
 ): ConversationDatasetRecord {
-  const dataset = conversationDatasetOutputSchema.omit({ recordCount: true }).parse({
+  const dataset = conversationDatasetOutputSchema.omit({ recordCount: true, subsets: true }).parse({
     id: crypto.randomUUID(),
     name: "Pricing questions",
     updatedAt: daysAgo(1),
     ...overrides,
   })
-  return { projectId, dataset, records }
+  return { projectId, dataset, subsets, records }
+}
+
+/** A dataset as the API lists it: its number of records, and its subsets with theirs. */
+export function conversationDatasetOutputOf(entry: ConversationDatasetRecord) {
+  return conversationDatasetOutputSchema.parse({
+    ...entry.dataset,
+    recordCount: entry.records.length,
+    subsets: entry.subsets.map((subset) => ({
+      ...subset,
+      recordCount: entry.records.filter((record) => record.subsetId === subset.id).length,
+    })),
+  })
 }
 
 /** The questions of the main dataset: enough of them for a second page. */

@@ -16,6 +16,7 @@ import {
 } from "@/common/test/test-database"
 import { agentSettingsFactory } from "@/domains/agents/settings/agent.settings.factory"
 import { evaluationConversationDatasetFactory } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-dataset.factory"
+import { evaluationConversationDatasetSubsetFactory } from "@/domains/evaluations/conversation/datasets/subsets/evaluation-conversation-dataset-subset.factory"
 import { evaluationJudgeInstructionFactory } from "@/domains/evaluations/conversation/judge-instructions/evaluation-judge-instruction.factory"
 import {
   createOrganizationWithAgent,
@@ -122,6 +123,7 @@ describe("Evaluation conversation runs - createOne", () => {
     expect(response.body.data).toStrictEqual({
       id: runs[0]?.id,
       evaluationConversationDatasetId: dataset.id,
+      evaluationConversationDatasetSubsetId: null,
       agentId: agent.id,
       agentSettings: {
         instructions: agentSettings.instructions,
@@ -140,6 +142,37 @@ describe("Evaluation conversation runs - createOne", () => {
       updatedAt: runs[0]?.updatedAt.getTime(),
     })
     expect(runs[0]?.agentSettingsId).toBe(agentSettings.id)
+  })
+
+  it("creates a run of a subset of the dataset", async () => {
+    const { organization, project, dataset, validPayload } = await createContext()
+    const subset = await repositories.evaluationConversationDatasetSubsetRepository.save(
+      evaluationConversationDatasetSubsetFactory
+        .transient({ organization, project, evaluationConversationDataset: dataset })
+        .build(),
+    )
+
+    const response = await subject({ ...validPayload, subsetId: subset.id })
+
+    expectSchemaResponse(EvalConversationRunsRoutes.createOne, response, 201)
+    expect(response.body.data.evaluationConversationDatasetSubsetId).toBe(subset.id)
+    const [run] = await repositories.evaluationConversationRunRepository.find()
+    expect(run?.evaluationConversationDatasetSubsetId).toBe(subset.id)
+  })
+
+  it("answers 404 for a subset of another dataset, and creates no run", async () => {
+    const { organization, project, validPayload } = await createContext()
+    const otherDataset = await repositories.evaluationConversationDatasetRepository.save(
+      evaluationConversationDatasetFactory.transient({ organization, project }).build(),
+    )
+    const otherSubset = await repositories.evaluationConversationDatasetSubsetRepository.save(
+      evaluationConversationDatasetSubsetFactory
+        .transient({ organization, project, evaluationConversationDataset: otherDataset })
+        .build(),
+    )
+
+    expectResponse(await subject({ ...validPayload, subsetId: otherSubset.id }), 404)
+    await expectNoRun()
   })
 
   it("records evaluationConversationRun.create once", async () => {

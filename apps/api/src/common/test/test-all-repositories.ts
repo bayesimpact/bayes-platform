@@ -23,6 +23,7 @@ import { ProjectEmbeddingModel } from "@/domains/documents/embeddings/project-em
 import { DocumentSource } from "@/domains/documents/sources/document-source.entity"
 import { EvaluationConversationDataset } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-dataset.entity"
 import { EvaluationConversationDatasetRecord } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.entity"
+import { EvaluationConversationDatasetSubset } from "@/domains/evaluations/conversation/datasets/subsets/evaluation-conversation-dataset-subset.entity"
 import { EvaluationJudgeInstruction } from "@/domains/evaluations/conversation/judge-instructions/evaluation-judge-instruction.entity"
 import { EvaluationConversationRun } from "@/domains/evaluations/conversation/runs/evaluation-conversation-run.entity"
 import { EvaluationConversationRunRecord } from "@/domains/evaluations/conversation/runs/records/evaluation-conversation-run-record.entity"
@@ -81,6 +82,7 @@ export type AllRepositories = {
   projectEmbeddingModelRepository: Repository<ProjectEmbeddingModel>
   evaluationConversationDatasetRecordRepository: Repository<EvaluationConversationDatasetRecord>
   evaluationConversationDatasetRepository: Repository<EvaluationConversationDataset>
+  evaluationConversationDatasetSubsetRepository: Repository<EvaluationConversationDatasetSubset>
   evaluationConversationRunRecordRepository: Repository<EvaluationConversationRunRecord>
   evaluationConversationRunRepository: Repository<EvaluationConversationRun>
   evaluationJudgeInstructionRepository: Repository<EvaluationJudgeInstruction>
@@ -145,6 +147,9 @@ export function buildAllRepositories(
       EvaluationConversationDatasetRecord,
     ),
     evaluationConversationDatasetRepository: getRepository(EvaluationConversationDataset),
+    evaluationConversationDatasetSubsetRepository: getRepository(
+      EvaluationConversationDatasetSubset,
+    ),
     evaluationConversationRunRecordRepository: getRepository(EvaluationConversationRunRecord),
     evaluationConversationRunRepository: getRepository(EvaluationConversationRun),
     evaluationJudgeInstructionRepository: getRepository(EvaluationJudgeInstruction),

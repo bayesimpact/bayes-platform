@@ -83,6 +83,7 @@ export function buildConversationRun(
       providerOptions: { google: { thinkingConfig: { thinkingLevel: "low" } } },
       documentsRagMode: "all",
     },
+    evaluationConversationDatasetSubsetId: null,
     status: "completed",
     judgeModel: "model-large",
     judgeInstructions: null,

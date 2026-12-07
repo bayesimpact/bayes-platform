@@ -10,6 +10,8 @@ import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { Agent } from "@/domains/agents/agent.entity"
 import { EvaluationConversationDataset } from "../datasets/evaluation-conversation-dataset.entity"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { EvaluationConversationDatasetSubsetRepository } from "../datasets/subsets/evaluation-conversation-dataset-subset.repository"
 import {
   EvaluationConversationRun,
   type EvaluationConversationRunSummary,
@@ -47,6 +49,7 @@ export class EvaluationConversationRunsService {
     private readonly batchService: EvaluationConversationRunBatchService,
     private readonly runRecordRepository: EvaluationConversationRunRecordRepository,
     private readonly runRepository: EvaluationConversationRunRepository,
+    private readonly subsetRepository: EvaluationConversationDatasetSubsetRepository,
   ) {
     this.runConnectRepository = new ConnectRepository(
       evaluationConversationRunRepository,
@@ -70,6 +73,8 @@ export class EvaluationConversationRunsService {
     connectScope: RequiredConnectScope
     fields: {
       evaluationConversationDatasetId: string
+      /** A subset of the dataset, for a run that asks its records alone: none asks them all. */
+      evaluationConversationDatasetSubsetId?: string | null
       agentId: string
       agentSettingsId: string
       judgeModel: AgentModel
@@ -101,6 +106,17 @@ export class EvaluationConversationRunsService {
 
     // Ensure dataset exists and belongs to the same project/organization before creating run to avoid orphaned runs and to validate access upfront
     await this.getDataset({ id: fields.evaluationConversationDatasetId, connectScope })
+    // A subset of another dataset, or of another project, is not found either.
+    const subsetId = fields.evaluationConversationDatasetSubsetId ?? null
+    if (subsetId !== null) {
+      const subset = await this.subsetRepository.findOneOfDataset(connectScope, {
+        datasetId: fields.evaluationConversationDatasetId,
+        subsetId,
+      })
+      if (!subset) {
+        throw new NotFoundException(`Evaluation dataset subset with id ${subsetId} not found`)
+      }
+    }
 
     const agent = await this.agentConnectRepository.getOneById(connectScope, fields.agentId)
     if (!agent) {
@@ -115,6 +131,7 @@ export class EvaluationConversationRunsService {
 
     return this.runConnectRepository.createAndSave(connectScope, {
       evaluationConversationDatasetId: fields.evaluationConversationDatasetId,
+      evaluationConversationDatasetSubsetId: subsetId,
       agentId: fields.agentId,
       agentSettingsId: fields.agentSettingsId,
       judgeModel: fields.judgeModel,

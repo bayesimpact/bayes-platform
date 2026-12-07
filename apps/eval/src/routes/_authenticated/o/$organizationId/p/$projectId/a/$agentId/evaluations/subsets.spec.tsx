@@ -1,0 +1,238 @@
+import { EVALUATION_CONVERSATION_DATASET_DELETE_PERMISSION } from "@bayes-platform/eval-contracts"
+import { screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { describe, expect, it } from "vitest"
+import { conversationDatasetUrlOf } from "@/test/eval-urls"
+import type { ConversationDatasetRecord } from "@/test/factories/conversation-datasets.factory"
+import {
+  buildDatasetSubsetsWorld,
+  buildEvalWorld,
+  type EvalWorld,
+} from "@/test/factories/eval-world.factory"
+import { worldHandlers } from "@/test/msw/handlers"
+import { server } from "@/test/msw/server"
+import { renderApp } from "@/test/render-app"
+import { required } from "@/test/required"
+
+const pricingOf = (world: EvalWorld): ConversationDatasetRecord =>
+  required(
+    world.conversationDatasets.find((entry) => entry.dataset.name === "Pricing questions"),
+    "the pricing dataset",
+  )
+
+const subsetOf = (world: EvalWorld, name: string) =>
+  required(
+    pricingOf(world).subsets.find((subset) => subset.name === name),
+    `the subset ${name}`,
+  )
+
+describe("the subsets of a conversation dataset", () => {
+  it("creates a subset, shows it empty, then adds a record to it", async () => {
+    const world = buildEvalWorld()
+    server.use(...worldHandlers(world))
+    renderApp(conversationDatasetUrlOf(world, "Pricing questions"))
+
+    await userEvent.click(await screen.findByRole("button", { name: "New subset" }))
+    const dialog = await screen.findByRole("dialog", { name: "New subset" })
+    await userEvent.type(within(dialog).getByRole("textbox", { name: "Name" }), "Refunds")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create" }))
+
+    expect(await screen.findByText("The subset was created.")).toBeInTheDocument()
+    expect(await screen.findByText("This subset has no record yet.")).toBeInTheDocument()
+    const refunds = subsetOf(world, "Refunds")
+
+    await userEvent.click(screen.getByRole("button", { name: "Add a record" }))
+    const recordDialog = await screen.findByRole("dialog", { name: "Add a record" })
+    expect(within(recordDialog).getByRole("combobox", { name: "Subset" })).toHaveValue(refunds.id)
+    await userEvent.type(
+      within(recordDialog).getByRole("textbox", { name: "Input" }),
+      "Can I get a refund?",
+    )
+    await userEvent.type(
+      within(recordDialog).getByRole("textbox", { name: "Expected output" }),
+      "Yes, within 30 days.",
+    )
+    await userEvent.click(within(recordDialog).getByRole("button", { name: "Add the record" }))
+
+    expect(await screen.findByText("Can I get a refund?")).toBeInTheDocument()
+    expect(pricingOf(world).records.at(-1)?.subsetId).toBe(refunds.id)
+  })
+
+  it("shows the records of the subset chosen, and all of them again", async () => {
+    const world = buildDatasetSubsetsWorld()
+    const [firstRecord] = pricingOf(world).records
+    server.use(...worldHandlers(world))
+    renderApp(conversationDatasetUrlOf(world, "Pricing questions"))
+
+    // Every record shows, with its subset.
+    expect(await screen.findByText(required(firstRecord, "the first record").input)).toBeVisible()
+    expect(screen.getAllByRole("cell", { name: "Plans" })).toHaveLength(5)
+
+    await userEvent.click(screen.getByRole("button", { name: "Subset: All records (12)" }))
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "Billing (5)" }))
+
+    expect(await screen.findByText("5 records")).toBeInTheDocument()
+    expect(
+      screen.queryByText(required(firstRecord, "the first record").input),
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Subset: Billing (5)" })).toBeInTheDocument()
+  })
+
+  it("renames the subset that shows", async () => {
+    const world = buildDatasetSubsetsWorld()
+    const billing = subsetOf(world, "Billing")
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?subset=${billing.id}`)
+
+    await userEvent.click(await screen.findByRole("button", { name: "More actions on the subset" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Rename" }))
+    const dialog = await screen.findByRole("dialog", { name: "Rename the subset" })
+    const name = within(dialog).getByRole("textbox", { name: "Name" })
+    await userEvent.clear(name)
+    await userEvent.type(name, "Payments")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }))
+
+    expect(await screen.findByText("The subset was renamed.")).toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: "Subset: Payments (5)" })).toBeInTheDocument()
+  })
+
+  it("deletes a subset with its records and its runs, after a confirmation", async () => {
+    const world = buildDatasetSubsetsWorld()
+    const billing = subsetOf(world, "Billing")
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?subset=${billing.id}`)
+
+    await userEvent.click(await screen.findByRole("button", { name: "More actions on the subset" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }))
+    const dialog = await screen.findByRole("alertdialog", { name: "Delete the subset Billing?" })
+    expect(
+      within(dialog).getByText(
+        "Its 5 records leave the dataset for good, and the runs that asked it are deleted too.",
+      ),
+    ).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }))
+
+    expect(await screen.findByText("The subset was deleted.")).toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: "Subset: All records (7)" })).toBeVisible()
+    expect(pricingOf(world).records).toHaveLength(7)
+    expect(
+      world.conversationRuns.some(
+        (entry) => entry.run.evaluationConversationDatasetSubsetId === billing.id,
+      ),
+    ).toBe(false)
+  })
+
+  it("offers no deletion of a subset to who may not delete the dataset", async () => {
+    const world = buildDatasetSubsetsWorld()
+    const billing = subsetOf(world, "Billing")
+    for (const project of world.projects) {
+      project.permissions = project.permissions.filter(
+        (permission) => permission !== EVALUATION_CONVERSATION_DATASET_DELETE_PERMISSION,
+      )
+    }
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?subset=${billing.id}`)
+
+    await userEvent.click(await screen.findByRole("button", { name: "More actions on the subset" }))
+    expect(await screen.findByRole("menuitem", { name: "Rename" })).toBeInTheDocument()
+    expect(screen.queryByRole("menuitem", { name: "Delete" })).not.toBeInTheDocument()
+  })
+})
+
+describe("the records of a dataset with subsets", () => {
+  it("moves a record to another subset", async () => {
+    const world = buildDatasetSubsetsWorld()
+    const plans = subsetOf(world, "Plans")
+    const billing = subsetOf(world, "Billing")
+    const moved = required(pricingOf(world).records[0], "the first record")
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?subset=${plans.id}`)
+
+    const [firstActions] = await screen.findAllByRole("button", {
+      name: "More actions on the record",
+    })
+    await userEvent.click(required(firstActions, "the actions of the first record"))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Edit" }))
+    const dialog = await screen.findByRole("dialog", { name: "Edit the record" })
+    const subset = within(dialog).getByRole("combobox", { name: "Subset" })
+    expect(subset).toHaveValue(plans.id)
+    await userEvent.selectOptions(subset, "Billing")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }))
+
+    expect(await screen.findByRole("button", { name: "Subset: Plans (4)" })).toBeVisible()
+    await waitFor(() => expect(screen.queryByText(moved.input)).not.toBeInTheDocument())
+    expect(moved.subsetId).toBe(billing.id)
+  })
+
+  it("shows every record when the URL names a subset the dataset does not hold", async () => {
+    const world = buildDatasetSubsetsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(
+      `${conversationDatasetUrlOf(world, "Pricing questions")}?subset=${crypto.randomUUID()}`,
+    )
+
+    expect(await screen.findByRole("button", { name: "Subset: All records (12)" })).toBeVisible()
+    expect(screen.getByText("12 records")).toBeInTheDocument()
+  })
+})
+
+describe("an evaluation of a subset", () => {
+  it("asks the records of the subset that shows alone, and names it on its page", async () => {
+    const world = buildDatasetSubsetsWorld()
+    const plans = subsetOf(world, "Plans")
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?subset=${plans.id}&run=true`)
+
+    const subset = await screen.findByRole("combobox", { name: "Subset" })
+    expect(subset).toHaveValue(plans.id)
+    expect(screen.getByText("All 5 records of Plans")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Run" }))
+
+    await waitFor(() =>
+      expect(world.conversationRuns[0]?.run.evaluationConversationDatasetSubsetId).toBe(plans.id),
+    )
+    expect(world.conversationRuns[0]?.records).toHaveLength(5)
+    expect(await screen.findByText(/Pricing questions › Plans/)).toBeInTheDocument()
+  })
+
+  it("starts nothing on a subset with no record", async () => {
+    const world = buildDatasetSubsetsWorld()
+    const refunds = subsetOf(world, "Refunds")
+    server.use(...worldHandlers(world))
+    renderApp(
+      `${conversationDatasetUrlOf(world, "Pricing questions")}?subset=${refunds.id}&run=true`,
+    )
+
+    expect(await screen.findByText("No record in Refunds")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Run" })).toBeDisabled()
+  })
+
+  it("asks the whole dataset when its subset is deleted while the panel is open", async () => {
+    const world = buildDatasetSubsetsWorld()
+    const plans = subsetOf(world, "Plans")
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?subset=${plans.id}&run=true`)
+
+    expect(await screen.findByRole("combobox", { name: "Subset" })).toHaveValue(plans.id)
+    await userEvent.click(screen.getByRole("button", { name: "More actions on the subset" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }))
+    const dialog = await screen.findByRole("alertdialog", { name: "Delete the subset Plans?" })
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }))
+
+    expect(await screen.findByText("The subset was deleted.")).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole("combobox", { name: "Subset" })).toHaveValue(""))
+    await userEvent.click(screen.getByRole("button", { name: "Run" }))
+
+    await waitFor(() => expect(world.conversationRuns[0]?.records).toHaveLength(7))
+    expect(world.conversationRuns[0]?.run.evaluationConversationDatasetSubsetId).toBeNull()
+  })
+
+  it("names the subset of each run in the runs of the dataset", async () => {
+    const world = buildDatasetSubsetsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?tab=runs&status=completed`)
+
+    expect(await screen.findByRole("cell", { name: "Billing" })).toBeInTheDocument()
+    expect(screen.getAllByRole("cell", { name: "Whole dataset" })).not.toHaveLength(0)
+  })
+})

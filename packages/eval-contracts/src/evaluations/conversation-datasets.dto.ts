@@ -27,11 +27,33 @@ export const conversationDatasetRecordParamsSchema = conversationDatasetParamsSc
   recordId: z.uuid(),
 })
 
+/** The params of the routes under one subset of a dataset. */
+export const conversationDatasetSubsetParamsSchema = conversationDatasetParamsSchema.extend({
+  subsetId: z.uuid(),
+})
+
+/**
+ * A subset of a dataset: a name, and some of the dataset's records, which a run can ask alone. A
+ * record belongs to one subset at most.
+ */
+export const conversationDatasetSubsetOutputSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  recordCount: z.number(),
+})
+
+export type ConversationDatasetSubsetOutputDto = z.output<
+  typeof conversationDatasetSubsetOutputSchema
+>
+
 /** A dataset of a project: the questions an evaluation asks a conversation agent. */
 export const conversationDatasetOutputSchema = z.object({
   id: z.uuid(),
   name: z.string(),
+  /** All its records, those of its subsets included. */
   recordCount: z.number(),
+  /** Its subsets, in the order they were created. */
+  subsets: z.array(conversationDatasetSubsetOutputSchema),
   updatedAt: z.number(),
 })
 
@@ -44,6 +66,8 @@ export const conversationDatasetRecordOutputSchema = z.object({
   expectedOutput: z.string(),
   /** Why the expected output is the reference, for a record saved from an agent's answer. */
   comment: z.string().nullable(),
+  /** The subset of the dataset it belongs to: none for a record of the dataset alone. */
+  subsetId: z.uuid().nullable(),
 })
 
 export type ConversationDatasetRecordOutputDto = z.output<
@@ -68,15 +92,31 @@ export type ConversationDatasetRecordsOutputDto = z.output<
   typeof conversationDatasetRecordsOutputSchema
 >
 
-/** A record to add to a dataset, or what a record becomes. */
-export const conversationDatasetRecordInputSchema = z.strictObject({
+/**
+ * The subset of the dataset a record goes to: `null` takes it out of any subset. Optional: a new
+ * record without it belongs to the dataset alone, and a changed one stays where it is.
+ */
+const recordSubsetIdSchema = z.uuid().nullable().optional()
+
+/** The text of a record: what to ask the agent, and the answer expected of it. */
+const recordFieldsSchema = z.strictObject({
   input: z.string().trim().min(1).max(CONVERSATION_DATASET_RECORD_MAX_LENGTH),
   expectedOutput: z.string().trim().min(1).max(CONVERSATION_DATASET_RECORD_MAX_LENGTH),
 })
 
+/** A record to add to a dataset, or what a record becomes, and the subset it goes to. */
+export const conversationDatasetRecordInputSchema = recordFieldsSchema.extend({
+  subsetId: recordSubsetIdSchema,
+})
+
 export type ConversationDatasetRecordInputDto = z.input<typeof conversationDatasetRecordInputSchema>
 
-/** Several records to add to a dataset at once. */
+/** Several records to add to a dataset at once, all in one subset, or in none. */
 export const conversationDatasetRecordsInputSchema = z.strictObject({
-  records: z.array(conversationDatasetRecordInputSchema).min(1),
+  records: z.array(recordFieldsSchema).min(1),
+  subsetId: recordSubsetIdSchema,
 })
+
+export type ConversationDatasetRecordsInputDto = z.input<
+  typeof conversationDatasetRecordsInputSchema
+>

@@ -11,6 +11,7 @@ import {
 } from "@/common/test/test-database"
 import { evaluationConversationDatasetFactory } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-dataset.factory"
 import { evaluationConversationDatasetRecordFactory } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.factory"
+import { evaluationConversationDatasetSubsetFactory } from "@/domains/evaluations/conversation/datasets/subsets/evaluation-conversation-dataset-subset.factory"
 import { addUserToOrganization } from "@/domains/organizations/memberships/organization-membership.factory"
 import { createOrganizationWithProject } from "@/domains/organizations/organization.factory"
 import type { ProjectRoleKey } from "@/domains/projects/memberships/project-membership.types"
@@ -34,6 +35,8 @@ type RouteCase = {
   hasDataset: boolean
   /** The route names a record in its path. */
   hasRecord: boolean
+  /** The route names a subset of the dataset in its path. */
+  hasSubset?: boolean
   /**
    * What an unknown dataset answers: a 404 from the context resolver (`@AddContext` today) or
    * from the service, and an empty page for `getRecords`, which reads by project and dataset id.
@@ -52,6 +55,21 @@ const ROUTE_CASES: Record<RouteName, RouteCase> = {
   createRecords: { status: 201, hasDataset: true, hasRecord: false, unknownDatasetStatus: 404 },
   updateRecord: { status: 200, hasDataset: true, hasRecord: true, unknownDatasetStatus: 404 },
   deleteRecord: { status: 200, hasDataset: true, hasRecord: true, unknownDatasetStatus: 404 },
+  createSubset: { status: 201, hasDataset: true, hasRecord: false, unknownDatasetStatus: 404 },
+  renameSubset: {
+    status: 200,
+    hasDataset: true,
+    hasRecord: false,
+    hasSubset: true,
+    unknownDatasetStatus: 404,
+  },
+  deleteSubset: {
+    status: 200,
+    hasDataset: true,
+    hasRecord: false,
+    hasSubset: true,
+    unknownDatasetStatus: 404,
+  },
 }
 
 const ROUTE_NAMES = Object.keys(ROUTE_CASES) as RouteName[]
@@ -59,6 +77,8 @@ const ROUTE_NAMES = Object.keys(ROUTE_CASES) as RouteName[]
 const DATASET_ROUTE_NAMES = ROUTE_NAMES.filter((routeName) => ROUTE_CASES[routeName].hasDataset)
 
 const RECORD_ROUTE_NAMES = ROUTE_NAMES.filter((routeName) => ROUTE_CASES[routeName].hasRecord)
+
+const SUBSET_ROUTE_NAMES = ROUTE_NAMES.filter((routeName) => ROUTE_CASES[routeName].hasSubset)
 
 describe("Evaluation conversation datasets - Auth", () => {
   let app: INestApplication<App>
@@ -70,6 +90,7 @@ describe("Evaluation conversation datasets - Auth", () => {
   let projectId: string = randomUUID()
   let datasetId: string = randomUUID()
   let recordId: string = randomUUID()
+  let subsetId: string = randomUUID()
   let accessToken: string | undefined = "token"
   let authSubject = `oidc|${randomUUID()}`
 
@@ -91,6 +112,7 @@ describe("Evaluation conversation datasets - Auth", () => {
     projectId = randomUUID()
     datasetId = randomUUID()
     recordId = randomUUID()
+    subsetId = randomUUID()
     accessToken = "token"
     authSubject = `oidc|${randomUUID()}`
   })
@@ -100,7 +122,10 @@ describe("Evaluation conversation datasets - Auth", () => {
     await app.close()
   })
 
-  /** A project with a dataset that holds one record, and a caller with the given project roles. */
+  /**
+   * A project with a dataset that holds one record and one subset, and a caller with the given
+   * project roles.
+   */
   const createContextForRoles = async (...roleKeys: ProjectRoleKey[]) => {
     const { organization, project } = await createOrganizationWithProject(repositories, {
       user: { authSubject, email: mockOidcEmailForSub(authSubject) },
@@ -114,11 +139,17 @@ describe("Evaluation conversation datasets - Auth", () => {
         .transient({ organization, project, evaluationConversationDataset: dataset })
         .build(),
     )
+    const subset = await repositories.evaluationConversationDatasetSubsetRepository.save(
+      evaluationConversationDatasetSubsetFactory
+        .transient({ organization, project, evaluationConversationDataset: dataset })
+        .build(),
+    )
     organizationId = organization.id
     projectId = project.id
     datasetId = dataset.id
     recordId = record.id
-    return { organization, project }
+    subsetId = subset.id
+    return { organization, project, dataset }
   }
 
   /** Switches the caller to an organization admin who holds no role on the project. */
@@ -206,6 +237,26 @@ describe("Evaluation conversation datasets - Auth", () => {
       request({
         route: EvalConversationDatasetsRoutes.deleteRecord,
         pathParams: { organizationId, projectId, datasetId, recordId },
+        token: accessToken,
+      }),
+    createSubset: () =>
+      request({
+        route: EvalConversationDatasetsRoutes.createSubset,
+        pathParams: { organizationId, projectId, datasetId },
+        body: { payload: { name: "Pricing" } },
+        token: accessToken,
+      }),
+    renameSubset: () =>
+      request({
+        route: EvalConversationDatasetsRoutes.renameSubset,
+        pathParams: { organizationId, projectId, datasetId, subsetId },
+        body: { payload: { name: "Support" } },
+        token: accessToken,
+      }),
+    deleteSubset: () =>
+      request({
+        route: EvalConversationDatasetsRoutes.deleteSubset,
+        pathParams: { organizationId, projectId, datasetId, subsetId },
         token: accessToken,
       }),
   }
@@ -314,6 +365,41 @@ describe("Evaluation conversation datasets - Auth", () => {
     it("answers 404 for an unknown record", async () => {
       await createContextForRoles("project_owner", "project_evaluator")
       recordId = randomUUID()
+      expectResponse(await subject(), 404)
+    })
+  })
+
+  describe.each(
+    SUBSET_ROUTE_NAMES,
+  )("EvalConversationDatasetsRoutes.%s, its subset", (routeName) => {
+    const subject = () => subjects[routeName]()
+
+    it("answers 400 for a subset id that is not a UUID", async () => {
+      await createContextForRoles("project_owner", "project_evaluator")
+      subsetId = "not-a-uuid"
+      expectResponse(await subject(), 400)
+    })
+
+    it("answers 404 for an unknown subset", async () => {
+      await createContextForRoles("project_owner", "project_evaluator")
+      subsetId = randomUUID()
+      expectResponse(await subject(), 404)
+    })
+
+    it("answers 404 for a subset of another dataset of the project", async () => {
+      const { organization, project } = await createContextForRoles(
+        "project_owner",
+        "project_evaluator",
+      )
+      const otherDataset = await repositories.evaluationConversationDatasetRepository.save(
+        evaluationConversationDatasetFactory.transient({ organization, project }).build(),
+      )
+      const otherSubset = await repositories.evaluationConversationDatasetSubsetRepository.save(
+        evaluationConversationDatasetSubsetFactory
+          .transient({ organization, project, evaluationConversationDataset: otherDataset })
+          .build(),
+      )
+      subsetId = otherSubset.id
       expectResponse(await subject(), 404)
     })
   })

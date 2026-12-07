@@ -181,6 +181,7 @@ describe("MCP endpoint", () => {
         "add_dataset_records",
         "create_agent",
         "create_evaluation_dataset",
+        "create_evaluation_dataset_subset",
         "duplicate_agent",
         "duplicate_evaluation_dataset",
         "get_agent",

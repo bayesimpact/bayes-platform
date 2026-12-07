@@ -4,6 +4,7 @@ import { ConnectEntity, ConnectEntityBase } from "@/common/entities/connect-enti
 import type { Agent } from "@/domains/agents/agent.entity"
 import type { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
 import { EvaluationConversationDataset } from "../datasets/evaluation-conversation-dataset.entity"
+import { EvaluationConversationDatasetSubset } from "../datasets/subsets/evaluation-conversation-dataset-subset.entity"
 import { EvaluationJudgeInstruction } from "../judge-instructions/evaluation-judge-instruction.entity"
 import { EvaluationConversationRunRecord } from "./records/evaluation-conversation-run-record.entity"
 
@@ -35,6 +36,14 @@ export class EvaluationConversationRun extends ConnectEntityBase {
   )
   @JoinColumn({ name: "evaluation_conversation_dataset_id" })
   evaluationConversationDataset!: Relation<EvaluationConversationDataset>
+
+  /** The subset of the dataset the run asks alone: none when it asks the whole dataset. */
+  @Column({ type: "uuid", name: "evaluation_conversation_dataset_subset_id", nullable: true })
+  evaluationConversationDatasetSubsetId!: string | null
+  // The service deletes the runs of a subset before the subset: the cascade only backs it up.
+  @ManyToOne(() => EvaluationConversationDatasetSubset, { onDelete: "CASCADE", nullable: true })
+  @JoinColumn({ name: "evaluation_conversation_dataset_subset_id" })
+  evaluationConversationDatasetSubset?: Relation<EvaluationConversationDatasetSubset> | null
 
   @Column({ type: "uuid", name: "agent_id", nullable: false })
   agentId!: string

@@ -30,6 +30,7 @@ import { DocumentSource } from "@/domains/documents/sources/document-source.enti
 import { DocumentTag } from "@/domains/documents/tags/document-tag.entity"
 import { EvaluationConversationDataset } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-dataset.entity"
 import { EvaluationConversationDatasetRecord } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.entity"
+import { EvaluationConversationDatasetSubset } from "@/domains/evaluations/conversation/datasets/subsets/evaluation-conversation-dataset-subset.entity"
 import { EvaluationJudgeInstruction } from "@/domains/evaluations/conversation/judge-instructions/evaluation-judge-instruction.entity"
 import { EvaluationConversationRun } from "@/domains/evaluations/conversation/runs/evaluation-conversation-run.entity"
 import { EvaluationConversationRunRecord } from "@/domains/evaluations/conversation/runs/records/evaluation-conversation-run-record.entity"
@@ -97,6 +98,7 @@ export const ALL_ENTITIES = [
   DocumentTag,
   EvaluationConversationDataset,
   EvaluationConversationDatasetRecord,
+  EvaluationConversationDatasetSubset,
   EvaluationConversationRun,
   EvaluationJudgeInstruction,
   EvaluationConversationRunRecord,

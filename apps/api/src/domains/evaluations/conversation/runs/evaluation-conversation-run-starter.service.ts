@@ -106,8 +106,16 @@ export class EvaluationConversationRunStarterService {
       )
     }
 
+    // The records of the run's subset alone, when it has one, in the order they were added: a
+    // limited run asks the first ones.
     const allDatasetRecords = await this.datasetRecordConnectRepository.find(connectScope, {
-      where: { evaluationConversationDatasetId: dataset.id },
+      where: {
+        evaluationConversationDatasetId: dataset.id,
+        ...(run.evaluationConversationDatasetSubsetId !== null
+          ? { evaluationConversationDatasetSubsetId: run.evaluationConversationDatasetSubsetId }
+          : {}),
+      },
+      order: { createdAt: "ASC", id: "ASC" },
     })
 
     const datasetRecords =
