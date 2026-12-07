@@ -235,8 +235,9 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   instructions for the judge, new or picked among the project's saved ones
   (`JudgeInstructionPicker`): a change to saved ones saves a new copy when the run is created,
   and the records it asks (`RunRecordsFields`): those of the whole dataset or of one subset, the
-  one that shows by default, and all of these or the first ones; a subset with no record runs
-  nothing, and one deleted while the panel is open leaves the whole dataset. It creates the run,
+  one that shows by default, and all of these or the first ones; another subset on the page
+  starts the panel again on it, a subset with no record runs nothing, and a subset another person
+  deleted meanwhile blocks the run until the person chooses again. It creates the run,
   starts it,
   then opens its page. The Runs tab (`ConversationRunsSection`) lists the agent's runs of the dataset (a run
   of another agent of the project shows on that agent's pages), in one sub-tab per status that holds runs (`RUN_STATUS_ORDER`). Each run shows by its short id, which opens it, and how long ago it started, the
