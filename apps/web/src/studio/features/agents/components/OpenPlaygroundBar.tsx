@@ -5,15 +5,15 @@ import type { AgentLinkProps } from "@/common/components/sidebar/list/SidebarAge
 import { PlaygroundRoutes } from "@/common/routes/playground-routes"
 
 /**
- * The band under an agent page's name that opens the agent in the playground, another app, in a
- * new tab.
+ * The band under an agent page's name that opens the agent in the playground, another app, in the
+ * same tab.
  */
 export function OpenPlaygroundBar(props: AgentLinkProps) {
   const { t } = useTranslation()
   return (
     <div className="border-b px-6 py-3">
       <Button asChild variant="outline" size="sm">
-        <a href={PlaygroundRoutes.agent.build(props)} target="_blank" rel="noopener noreferrer">
+        <a href={PlaygroundRoutes.agent.build(props)}>
           <FlaskConicalIcon />
           {t("agent:openPlayground")}
         </a>
