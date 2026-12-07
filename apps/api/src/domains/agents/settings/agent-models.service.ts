@@ -9,10 +9,10 @@ import {
 import { BadRequestException, Inject, Injectable } from "@nestjs/common"
 import { z } from "zod"
 import { LLM_PROVIDERS, type LlmProviders } from "@/external/llm/llm.module"
+import { defaultVertexLocations } from "@/external/llm/workspace-models/vertex-location"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import {
   type AgentCustomModelView,
-  defaultVertexLocations,
   isSelfHostedModel,
   WorkspaceModelsService,
 } from "@/external/llm/workspace-models/workspace-models.service"

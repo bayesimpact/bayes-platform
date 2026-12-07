@@ -32,7 +32,7 @@ import { AISDKQwenProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-qwen.p
 import { AISDKVertexProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex.provider"
 import { AISDKVertex3Provider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex3.provider"
 import { AISDKVertex4Provider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex4.provider"
-import type { VertexLocationResolver } from "@/external/llm/workspace-models/vertex-location.types"
+import type { VertexLocationResolver } from "@/external/llm/workspace-models/vertex-location"
 
 jest.mock("google-auth-library", () => ({
   GoogleAuth: jest.fn().mockImplementation(() => ({

@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto"
 import {
   AgentModel,
+  BACKOFFICE_ZONE_CONFLICT_CODE,
   type BackofficeProjectModelDto,
   BackofficeRoutes,
+  type BackofficeZoneConflictDto,
   type VertexLocation,
 } from "@bayes-platform/api-contracts"
 import type { INestApplication } from "@nestjs/common"
@@ -14,7 +16,12 @@ import {
   teardownE2eTestDatabase,
 } from "@/common/test/test-database"
 import { ActivitiesModule } from "@/domains/activities/activities.module"
+import type { Agent } from "@/domains/agents/agent.entity"
+import { agentFactory } from "@/domains/agents/agent.factory"
+import { agentSettingsFactory } from "@/domains/agents/settings/agent.settings.factory"
+import type { Organization } from "@/domains/organizations/organization.entity"
 import { createOrganizationWithProject } from "@/domains/organizations/organization.factory"
+import type { Project } from "@/domains/projects/project.entity"
 import { RbacModule } from "@/domains/rbac/rbac.module"
 import type { User } from "@/domains/users/user.entity"
 import { userFactory } from "@/domains/users/user.factory"
@@ -39,6 +46,8 @@ describe("Backoffice - workspace models", () => {
   let authSubject = `oidc|${randomUUID()}`
   let accessToken: string | undefined = "token"
   let projectId: string
+  let organization: Organization
+  let project: Project
 
   beforeAll(async () => {
     setup = await setupE2eTestDatabase({
@@ -66,7 +75,9 @@ describe("Backoffice - workspace models", () => {
   const createContext = async (
     assignGlobalRole: typeof assignPlatformSuperadminToUser = assignPlatformSuperadminToUser,
   ): Promise<User> => {
-    const { project } = await createOrganizationWithProject(repositories)
+    const created = await createOrganizationWithProject(repositories)
+    organization = created.organization
+    project = created.project
     projectId = project.id
     const user = userFactory.build({ authSubject, email: mockOidcEmailForSub(authSubject) })
     await repositories.userRepository.save(user)
@@ -81,13 +92,59 @@ describe("Backoffice - workspace models", () => {
       token: accessToken,
     })
 
-  const setModel = (model: string, enabled: boolean, locations?: VertexLocation[]) =>
+  const setModel = (
+    model: string,
+    enabled: boolean,
+    locations?: VertexLocation[],
+    confirm?: boolean,
+  ) =>
     request({
       route: BackofficeRoutes.setProjectModel,
       pathParams: { projectId },
       token: accessToken,
-      request: { payload: { model, enabled, ...(locations ? { locations } : {}) } },
+      request: {
+        payload: {
+          model,
+          enabled,
+          ...(locations ? { locations } : {}),
+          ...(confirm ? { confirm } : {}),
+        },
+      },
     })
+
+  const resetModel = (model: string, confirm?: boolean) =>
+    request({
+      route: BackofficeRoutes.resetProjectModel,
+      pathParams: { projectId },
+      token: accessToken,
+      request: { payload: { model, ...(confirm ? { confirm } : {}) } },
+    })
+
+  const createAgent = async (name: string): Promise<Agent> =>
+    repositories.agentRepository.save(
+      agentFactory.transient({ organization, project }).build({ name }),
+    )
+
+  /** A version of the agent on the model, run in `location` when one is given. */
+  const createRevision = async (
+    agent: Agent,
+    params: {
+      model: AgentModel
+      location?: VertexLocation
+      revision: number
+      isDraft?: boolean
+      isProduction?: boolean
+      isArchived?: boolean
+    },
+  ) => {
+    const { location, ...fields } = params
+    await repositories.agentSettingsRepository.save(
+      agentSettingsFactory.transient({ organization, project, agent }).build({
+        ...fields,
+        providerOptions: location ? { providerOptions: { vertex: { location } } } : {},
+      }),
+    )
+  }
 
   const createCustomModel = (
     payload: Partial<typeof BackofficeRoutes.createCustomModel.request.payload> = {},
@@ -107,6 +164,9 @@ describe("Backoffice - workspace models", () => {
         },
       },
     })
+
+  /** The body of a 409 for a change of zones, on a route typed with its success body. */
+  const conflictOf = (body: unknown) => body as BackofficeZoneConflictDto
 
   const entryOf = (models: BackofficeProjectModelDto[], model: AgentModel) =>
     models.find((entry) => entry.model === model)
@@ -181,6 +241,94 @@ describe("Backoffice - workspace models", () => {
       enabled: true,
       customized: false,
       locations: ["eu"],
+    })
+  })
+
+  describe("zones that agent versions use", () => {
+    it("refuses zones that leave agent versions with no zone, then saves them once confirmed", async () => {
+      await createContext()
+      const agent = await createAgent("Helpful Assistant")
+      const model = AgentModel.Gemini35Flash
+      await createRevision(agent, { model, location: "eu", revision: 1, isProduction: true })
+      await createRevision(agent, { model, location: "us", revision: 2, isDraft: true })
+      await createRevision(agent, { model, location: "global", revision: 3, isArchived: true })
+      // Another model, and a version with no zone of its own: neither is listed.
+      await createRevision(agent, {
+        model: AgentModel.Gemini31FlashLite,
+        location: "eu",
+        revision: 4,
+      })
+      await createRevision(agent, { model, revision: 5 })
+
+      const refused = await setModel(model, true, ["global"])
+
+      expectResponse(refused, 409)
+      expect(conflictOf(refused.body).code).toBe(BACKOFFICE_ZONE_CONFLICT_CODE)
+      expect(
+        conflictOf(refused.body).revisions.map((revision) => ({
+          agentName: revision.agentName,
+          revision: revision.revision,
+          location: revision.location,
+          isDraft: revision.isDraft,
+          isProduction: revision.isProduction,
+        })),
+      ).toEqual([
+        {
+          agentName: "Helpful Assistant",
+          revision: 1,
+          location: "eu",
+          isDraft: false,
+          isProduction: true,
+        },
+        {
+          agentName: "Helpful Assistant",
+          revision: 2,
+          location: "us",
+          isDraft: true,
+          isProduction: false,
+        },
+      ])
+      expect(entryOf((await listModels()).body.data.models, model)).toMatchObject({
+        customized: false,
+        locations: ["eu"],
+      })
+
+      const confirmed = await setModel(model, true, ["global"], true)
+
+      expectResponse(confirmed, 200)
+      expect(entryOf(confirmed.body.data.models, model)).toMatchObject({ locations: ["global"] })
+    })
+
+    it("saves zones without asking when each version keeps a zone at least as protective", async () => {
+      await createContext()
+      const agent = await createAgent("Helpful Assistant")
+      const model = AgentModel.Gemini35Flash
+      await createRevision(agent, { model, location: "global", revision: 1, isProduction: true })
+      await createRevision(agent, { model, location: "us", revision: 2 })
+
+      expectResponse(await setModel(model, true, ["eu"]), 200)
+    })
+
+    it("refuses a reset to default zones that leaves versions with no zone, unless confirmed", async () => {
+      await createContext()
+      const agent = await createAgent("Helpful Assistant")
+      // Google serves this model outside the EU: its default zone is the global one.
+      const model = AgentModel.Gemini4Carbon
+      expectResponse(await setModel(model, true, ["eu", "global"]), 200)
+      await createRevision(agent, { model, location: "eu", revision: 1, isProduction: true })
+
+      const refused = await resetModel(model)
+
+      expectResponse(refused, 409)
+      expect(conflictOf(refused.body).revisions).toHaveLength(1)
+
+      const confirmed = await resetModel(model, true)
+
+      expectResponse(confirmed, 201)
+      expect(entryOf(confirmed.body.data.models, model)).toMatchObject({
+        customized: false,
+        locations: ["global"],
+      })
     })
   })
 

@@ -691,6 +691,28 @@ export type ProjectModel = {
   locations: VertexLocation[] | null
 }
 
+/** A version of an agent that a change of zones would leave with no zone to run in. */
+export type AgentRevisionLosingZone = {
+  agentId: string
+  agentName: string
+  revision: number
+  revisionName: string | null
+  isDraft: boolean
+  isProduction: boolean
+  isArchived: boolean
+  location: VertexLocation
+}
+
+/**
+ * The API refused a change of zones: these versions would lose their zone. Sent again with
+ * `confirm`, the change is saved.
+ */
+export class ZoneConflictError extends Error {
+  constructor(readonly revisions: AgentRevisionLosingZone[]) {
+    super("Agent versions would lose their zone")
+  }
+}
+
 /** A model a workspace added next to the platform models: a self-hosted type on its server. */
 export type CustomModel = {
   id: string

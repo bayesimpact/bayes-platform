@@ -2,7 +2,7 @@ import { Global, Module } from "@nestjs/common"
 import { CustomModelRepository } from "./custom-model.repository"
 import { MODEL_ENDPOINT_RESOLVER } from "./model-endpoint.types"
 import { ProjectModelRepository } from "./project-model.repository"
-import { VERTEX_LOCATION_RESOLVER } from "./vertex-location.types"
+import { VERTEX_LOCATION_RESOLVER } from "./vertex-location"
 import { WorkspaceModelsService } from "./workspace-models.service"
 
 /**

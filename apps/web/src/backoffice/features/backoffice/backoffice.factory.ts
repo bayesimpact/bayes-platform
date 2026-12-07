@@ -17,6 +17,7 @@ import {
 import { faker } from "@faker-js/faker"
 import { Factory } from "fishery"
 import type {
+  AgentRevisionLosingZone,
   AppManifest,
   BackofficeAgentConversationReviewer,
   BackofficeAgentDetail,
@@ -790,6 +791,22 @@ export const projectModelFactory = ProjectModelFactory.define(({ params }) => {
           : null,
   }
 })
+
+class AgentRevisionLosingZoneFactory extends Factory<AgentRevisionLosingZone> {}
+
+/** A saved version of an agent, run in the EU, that a change of zones would leave with none. */
+export const agentRevisionLosingZoneFactory = AgentRevisionLosingZoneFactory.define(
+  ({ params, sequence }) => ({
+    agentId: params.agentId ?? faker.string.uuid(),
+    agentName: params.agentName ?? `Helpful Assistant ${sequence}`,
+    revision: params.revision ?? sequence,
+    revisionName: params.revisionName ?? null,
+    isDraft: params.isDraft ?? false,
+    isProduction: params.isProduction ?? false,
+    isArchived: params.isArchived ?? false,
+    location: params.location ?? "eu",
+  }),
+)
 
 class CustomModelFactory extends Factory<CustomModel> {}
 

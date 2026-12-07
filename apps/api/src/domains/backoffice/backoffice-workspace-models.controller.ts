@@ -1,14 +1,18 @@
 import {
   BACKOFFICE_PROJECT_MODEL_UPDATE_PERMISSION,
+  BACKOFFICE_ZONE_CONFLICT_CODE,
   BackofficeRoutes,
+  type BackofficeZoneConflictDto,
   createBackofficeCustomModelSchema,
   resetBackofficeProjectModelSchema,
   setBackofficeProjectModelSchema,
   supportsVertexLocations,
   updateBackofficeCustomModelSchema,
+  type VertexLocation,
 } from "@bayes-platform/api-contracts"
 import {
   Body,
+  ConflictException,
   Controller,
   Delete,
   Get,
@@ -28,10 +32,10 @@ import { CheckPermission } from "@/domains/rbac/check-permission.decorator"
 import { CheckPermissionGuard } from "@/domains/rbac/check-permission.guard"
 import { UserGuard } from "@/domains/users/user.guard"
 import { LLM_PROVIDERS, type LlmProviders } from "@/external/llm/llm.module"
+import { defaultVertexLocations } from "@/external/llm/workspace-models/vertex-location"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import {
   type CustomModelView,
-  defaultVertexLocations,
   type ProjectModelView,
   WorkspaceModelsService,
 } from "@/external/llm/workspace-models/workspace-models.service"
@@ -71,7 +75,14 @@ export class BackofficeWorkspaceModelsController {
     body: typeof BackofficeRoutes.setProjectModel.request,
   ): Promise<ProjectModelsResponse> {
     await this.assertProjectExists(projectId)
-    await this.workspaceModelsService.setProjectModel({ projectId, ...body.payload })
+    const { confirm, ...change } = body.payload
+    if (change.locations !== undefined && !confirm)
+      await this.assertNoRevisionLosesZone({
+        projectId,
+        model: change.model,
+        allowed: change.locations,
+      })
+    await this.workspaceModelsService.setProjectModel({ projectId, ...change })
     return this.projectModels(projectId)
   }
 
@@ -84,7 +95,14 @@ export class BackofficeWorkspaceModelsController {
     body: typeof BackofficeRoutes.resetProjectModel.request,
   ): Promise<ProjectModelsResponse> {
     await this.assertProjectExists(projectId)
-    await this.workspaceModelsService.resetProjectModel({ projectId, model: body.payload.model })
+    const { model, confirm } = body.payload
+    if (!confirm) {
+      // A reset brings back the default zones, which can take away the zone of a version.
+      const defaultLocations = await this.defaultLocationsOf({ projectId, model })
+      if (defaultLocations)
+        await this.assertNoRevisionLosesZone({ projectId, model, allowed: defaultLocations })
+    }
+    await this.workspaceModelsService.resetProjectModel({ projectId, model })
     return this.projectModels(projectId)
   }
 
@@ -159,6 +177,38 @@ export class BackofficeWorkspaceModelsController {
         }),
       },
     }
+  }
+
+  /**
+   * Refuses a change of zones that leaves agent versions with no zone to run in, with the list of
+   * those versions (409). The back-office shows them and sends the change again with `confirm`.
+   */
+  private async assertNoRevisionLosesZone(params: {
+    projectId: string
+    model: string
+    allowed: readonly VertexLocation[]
+  }): Promise<void> {
+    const revisions = await this.workspaceModelsService.findRevisionsLosingZone(params)
+    if (revisions.length === 0) return
+    const conflict: BackofficeZoneConflictDto = {
+      code: BACKOFFICE_ZONE_CONFLICT_CODE,
+      message: `${revisions.length} agent version(s) of ${params.model} would have no zone to run in`,
+      revisions,
+    }
+    throw new ConflictException({ statusCode: 409, error: "Conflict", ...conflict })
+  }
+
+  /** The zones a reset brings back, or null for a model that takes no zone. */
+  private async defaultLocationsOf(params: {
+    projectId: string
+    model: string
+  }): Promise<VertexLocation[] | null> {
+    const models = await this.workspaceModelsService.listProjectModels(params.projectId)
+    const view = models.find((candidate) => candidate.model === params.model)
+    if (!view || !supportsVertexLocations(view.model)) return null
+    const servedOutsideEu =
+      this.llmProviders[view.provider].getModelInfos(view.model).servedOutsideEu === true
+    return defaultVertexLocations({ servedOutsideEu })
   }
 
   private async customModels(projectId: string): Promise<CustomModelsResponse> {

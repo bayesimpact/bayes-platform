@@ -10,14 +10,12 @@ import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node"
 import type { LLMConfig, LLMServiceTier } from "@/common/interfaces/llm-provider.interface"
 import { getAgentModelKey } from "@/external/llm/agent-provider"
 import type { ModelInfos } from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
-import {
-  pickVertexLocation,
-  VertexLocationNotAllowedError,
-} from "@/external/llm/ai-sdk/providers/ai-sdk-gemini-provider-base"
+import { VertexLocationNotAllowedError } from "@/external/llm/ai-sdk/providers/ai-sdk-gemini-provider-base"
 import { AISDKVertex3Provider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex3.provider"
 import { ProviderSpecs } from "@/external/llm/ai-sdk/providers/provider-specs"
 import { gcpCredentialsCheck } from "@/external/llm/ai-sdk/providers/spec-gcp-tools"
 import { sdk } from "@/external/llm/open-telemetry-init"
+import { pickVertexLocation } from "@/external/llm/workspace-models/vertex-location"
 
 const testModels = Object.values(AgentModel)
   .filter(

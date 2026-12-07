@@ -23,8 +23,11 @@ import { CustomModelRepository } from "./custom-model.repository"
 import type { ModelEndpointResolver, ModelEndpointSettings } from "./model-endpoint.types"
 import { assertSafeModelEndpointUrl, InvalidModelEndpointUrlError } from "./model-endpoint-url"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ProjectModelRepository } from "./project-model.repository"
-import type { VertexLocationResolver } from "./vertex-location.types"
+import {
+  type AgentRevisionLocationRecord,
+  ProjectModelRepository,
+} from "./project-model.repository"
+import { pickVertexLocation, type VertexLocationResolver } from "./vertex-location"
 
 /** The providers whose models run on vLLM servers: only they can be added with a server. */
 export const SELF_HOSTED_PROVIDERS: ReadonlySet<AgentProvider> = new Set([
@@ -47,18 +50,6 @@ const OPT_IN_PROVIDERS: ReadonlySet<AgentProvider> = new Set([
 /** Whether a workspace offers a model of the code when it never set it. */
 export function isModelEnabledByDefault(model: AgentModel): boolean {
   return !OPT_IN_PROVIDERS.has(AgentModelToAgentProvider[model])
-}
-
-/**
- * The zones a Gemini model runs in when the workspace never chose: the EU, or the global endpoint
- * for a model Google does not serve from the EU (`servedOutsideEu`).
- */
-export function defaultVertexLocations({
-  servedOutsideEu,
-}: {
-  servedOutsideEu: boolean
-}): VertexLocation[] {
-  return servedOutsideEu ? ["global"] : ["eu"]
 }
 
 export function isSelfHostedModel(model: AgentModel): boolean {
@@ -167,6 +158,29 @@ export class WorkspaceModelsService implements ModelEndpointResolver, VertexLoca
   async listEnabledModels(projectId: string): Promise<Set<AgentModel>> {
     const models = await this.listProjectModels(projectId)
     return new Set(models.filter((model) => model.enabled).map((model) => model.model))
+  }
+
+  /**
+   * The versions of the workspace's agents that the zones `allowed` would leave with no zone to
+   * run in: their pick is gone and no allowed zone is at least as protective. Their calls would
+   * fail. A version that moves to another zone still runs, so it is not listed.
+   */
+  async findRevisionsLosingZone(params: {
+    projectId: string
+    model: string
+    allowed: readonly VertexLocation[]
+  }): Promise<(AgentRevisionLocationRecord & { location: VertexLocation })[]> {
+    const revisions = await this.projectModelRepository.findRevisionLocations({
+      projectId: params.projectId,
+      model: toAgentModel(params.model),
+    })
+    return revisions.flatMap((revision) => {
+      const location = toVertexLocation(revision.location)
+      if (!location) return []
+      return pickVertexLocation({ requested: location, allowed: params.allowed })
+        ? []
+        : [{ ...revision, location }]
+    })
   }
 
   /** Left out, `locations` keeps the zones the workspace chose. */
@@ -446,4 +460,8 @@ function toCustomModelView(model: CustomModelRecord, agentCount: number): Custom
     agentCount,
     createdAt: model.createdAt,
   }
+}
+
+function toVertexLocation(stored: string): VertexLocation | undefined {
+  return VERTEX_LOCATIONS.find((location) => location === stored)
 }

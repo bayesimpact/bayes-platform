@@ -21,10 +21,11 @@ import type { CallOrigin } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
 import { defineModelOptions, type ModelOptions } from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
 import { AISDKLLMProviderBase } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
 import {
+  defaultVertexLocations,
+  pickVertexLocation,
   VERTEX_LOCATION_RESOLVER,
   type VertexLocationResolver,
-} from "@/external/llm/workspace-models/vertex-location.types"
-import { defaultVertexLocations } from "@/external/llm/workspace-models/workspace-models.service"
+} from "@/external/llm/workspace-models/vertex-location"
 
 export type GeminiAgentProvider = AgentProvider.Vertex3 | AgentProvider.Vertex4
 type VertexThinkingLevel = "minimal" | "low" | "medium" | "high"
@@ -241,23 +242,4 @@ export abstract class AISDKGeminiProviderBase<
       serviceTier: config.serviceTier?.toUpperCase(),
     }
   }
-}
-
-/**
- * The zone a call runs in: the pick when allowed, else the most protective allowed zone that is at
- * least as protective as the pick. Undefined when there is none.
- */
-export function pickVertexLocation({
-  requested,
-  allowed,
-}: {
-  requested: VertexLocation | undefined
-  allowed: readonly VertexLocation[]
-}): VertexLocation | undefined {
-  if (requested && allowed.includes(requested)) return requested
-  const rank = (location: VertexLocation) => VERTEX_LOCATIONS.indexOf(location)
-  const ceiling = requested ? rank(requested) : VERTEX_LOCATIONS.length - 1
-  return [...allowed]
-    .sort((first, second) => rank(first) - rank(second))
-    .find((location) => rank(location) <= ceiling)
 }
