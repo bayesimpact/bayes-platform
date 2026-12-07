@@ -48,6 +48,16 @@ function WithData() {
       onToggle={(model, enabled) =>
         void dispatch(backofficeActions.setProjectModel({ projectId, model, enabled }))
       }
+      onLocationsChange={(model, locations) =>
+        void dispatch(
+          backofficeActions.setProjectModel({
+            projectId,
+            model: model.model,
+            enabled: model.enabled,
+            locations,
+          }),
+        )
+      }
       onReset={(model) => void dispatch(backofficeActions.resetProjectModel({ projectId, model }))}
       onCreate={async (input) => {
         const result = await dispatch(backofficeActions.createCustomModel({ projectId, input }))

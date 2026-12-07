@@ -4,7 +4,7 @@ import type { Repository } from "typeorm"
 import { TransactionService } from "@/common/transaction/transaction.service"
 import { ProjectModel } from "./project-model.entity"
 
-export type ProjectModelRecord = { model: string; enabled: boolean }
+export type ProjectModelRecord = { model: string; enabled: boolean; locations: string[] | null }
 
 @Injectable()
 export class ProjectModelRepository {
@@ -12,12 +12,29 @@ export class ProjectModelRepository {
 
   async findByProject(projectId: string): Promise<ProjectModelRecord[]> {
     const rows = await this.repo().find({ where: { projectId }, order: { model: "ASC" } })
-    return rows.map((row) => ({ model: row.model, enabled: row.enabled }))
+    return rows.map((row) => ({ model: row.model, enabled: row.enabled, locations: row.locations }))
   }
 
-  async upsert(params: { projectId: string; model: string; enabled: boolean }): Promise<void> {
+  async findOne(params: { projectId: string; model: string }): Promise<ProjectModelRecord | null> {
+    const row = await this.repo().findOne({
+      where: { projectId: params.projectId, model: params.model },
+    })
+    return row ? { model: row.model, enabled: row.enabled, locations: row.locations } : null
+  }
+
+  async upsert(params: {
+    projectId: string
+    model: string
+    enabled: boolean
+    locations: string[] | null
+  }): Promise<void> {
     await this.repo().upsert(
-      { projectId: params.projectId, model: params.model, enabled: params.enabled },
+      {
+        projectId: params.projectId,
+        model: params.model,
+        enabled: params.enabled,
+        locations: params.locations,
+      },
       { conflictPaths: ["projectId", "model"] },
     )
   }

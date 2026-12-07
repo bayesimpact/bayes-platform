@@ -4,6 +4,7 @@ import {
   AGENT_SCOPED_PERMISSIONS,
   AgentModel,
   AgentProvider,
+  supportsVertexLocations,
 } from "@bayes-platform/api-contracts"
 import { faker } from "@faker-js/faker"
 import { Factory } from "fishery"
@@ -199,6 +200,7 @@ function vertexOptions({
         required: ["thinkingLevel", "includeThoughts"],
         additionalProperties: false,
       },
+      location: { type: "string", enum: ["eu", "us", "global"] },
     },
     required: ["thinkingConfig"],
     additionalProperties: false,
@@ -230,7 +232,7 @@ function vertexOptions({
 }
 
 /** The catalog of the API, model by model (the test model is never listed). */
-const CATALOG: Omit<AgentModelEntry, "isAvailable" | "selfHosted">[] = [
+const CATALOG: Omit<AgentModelEntry, "isAvailable" | "selfHosted" | "locations">[] = [
   {
     model: AgentModel.Gemini25Flash,
     provider: AgentProvider.Vertex,
@@ -411,6 +413,12 @@ export const agentModelsCatalogFactory = AgentModelsCatalogFactory.define(
           isAvailable:
             availableProviders.includes(entry.provider) && !RETIRED_MODELS.includes(entry.model),
           selfHosted: SELF_HOSTED_PROVIDERS.includes(entry.provider),
+          // The default of the API: the EU, or the global endpoint for a model not served there.
+          locations: supportsVertexLocations(entry.model)
+            ? entry.servedOutsideEu
+              ? ["global" as const]
+              : ["eu" as const]
+            : null,
         })),
       defaults: { ...defaultAgentModels, ...params.defaults },
       customModels: (params.customModels as AgentModelsCatalog["customModels"] | undefined) ?? [],

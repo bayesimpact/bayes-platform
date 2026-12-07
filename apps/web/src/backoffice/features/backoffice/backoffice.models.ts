@@ -44,6 +44,7 @@ import type {
   ReviewCampaignMembershipRole,
   TimeType,
   UpdateBackofficeCustomModelRequestDto,
+  VertexLocation,
 } from "@bayes-platform/api-contracts"
 import { AgentModelDisplayNames, AgentProviderVendors } from "@bayes-platform/api-contracts"
 import {
@@ -686,6 +687,8 @@ export type ProjectModel = {
   retirement: { date: string; replacement: string } | null
   /** The provider serves the model outside the European Union. */
   servedOutsideEu: boolean
+  /** The zones the workspace allows for a Gemini model, in protection order. Null: no zone. */
+  locations: VertexLocation[] | null
 }
 
 /** A model a workspace added next to the platform models: a self-hosted type on its server. */
@@ -726,6 +729,7 @@ export const toProjectModel = (dto: BackofficeProjectModelDto): ProjectModel => 
       }
     : null,
   servedOutsideEu: dto.servedOutsideEu,
+  locations: dto.locations,
 })
 
 export const toCustomModel = (dto: BackofficeCustomModelDto): CustomModel => ({

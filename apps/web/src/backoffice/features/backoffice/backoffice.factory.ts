@@ -9,8 +9,10 @@ import {
   BACKOFFICE_PROJECT_UPDATE_PERMISSION,
   DocumentsRagMode,
   type ReviewCampaignMembershipRole,
+  supportsVertexLocations,
   type TermsDocumentType,
   type TimeType,
+  type VertexLocation,
 } from "@bayes-platform/api-contracts"
 import { faker } from "@faker-js/faker"
 import { Factory } from "fishery"
@@ -780,6 +782,12 @@ export const projectModelFactory = ProjectModelFactory.define(({ params }) => {
         ? { date: params.retirement.date, replacement: params.retirement.replacement }
         : null,
     servedOutsideEu: params.servedOutsideEu ?? false,
+    locations:
+      params.locations !== undefined
+        ? ((params.locations as VertexLocation[] | null) ?? null)
+        : supportsVertexLocations(model)
+          ? ["eu" as const]
+          : null,
   }
 })
 

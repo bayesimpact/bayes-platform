@@ -4,6 +4,7 @@ import {
   createBackofficeCustomModelSchema,
   resetBackofficeProjectModelSchema,
   setBackofficeProjectModelSchema,
+  supportsVertexLocations,
   updateBackofficeCustomModelSchema,
 } from "@bayes-platform/api-contracts"
 import {
@@ -27,12 +28,13 @@ import { CheckPermission } from "@/domains/rbac/check-permission.decorator"
 import { CheckPermissionGuard } from "@/domains/rbac/check-permission.guard"
 import { UserGuard } from "@/domains/users/user.guard"
 import { LLM_PROVIDERS, type LlmProviders } from "@/external/llm/llm.module"
-import type {
-  CustomModelView,
-  ProjectModelView,
-} from "@/external/llm/workspace-models/workspace-models.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { WorkspaceModelsService } from "@/external/llm/workspace-models/workspace-models.service"
+import {
+  type CustomModelView,
+  defaultVertexLocations,
+  type ProjectModelView,
+  WorkspaceModelsService,
+} from "@/external/llm/workspace-models/workspace-models.service"
 import { BackofficeGuard } from "./backoffice.guard"
 
 type ProjectModelsResponse = typeof BackofficeRoutes.listProjectModels.response
@@ -145,10 +147,14 @@ export class BackofficeWorkspaceModelsController {
       data: {
         models: models.map((view) => {
           const modelInfos = this.llmProviders[view.provider].getModelInfos(view.model)
+          const servedOutsideEu = modelInfos.servedOutsideEu === true
           return {
             ...toProjectModelDto(view),
             deprecation: modelInfos.deprecation ?? null,
-            servedOutsideEu: modelInfos.servedOutsideEu === true,
+            servedOutsideEu,
+            locations: supportsVertexLocations(view.model)
+              ? (view.storedLocations ?? defaultVertexLocations({ servedOutsideEu }))
+              : null,
           }
         }),
       },

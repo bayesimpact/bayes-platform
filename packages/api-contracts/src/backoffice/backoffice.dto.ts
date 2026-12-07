@@ -1,11 +1,13 @@
 import { z } from "zod"
 import type { EmbedIntegrationMode } from "../agent-embed-configs/agent-embed-configs.dto"
 import { type AgentType, agentTypeSchema } from "../agents/agents.dto"
-import type {
-  AgentModel,
-  AgentModelDeprecation,
-  AgentProvider,
-  DocumentsRagMode,
+import {
+  type AgentModel,
+  type AgentModelDeprecation,
+  type AgentProvider,
+  type DocumentsRagMode,
+  VERTEX_LOCATIONS,
+  type VertexLocation,
 } from "../agents/settings/agent-settings.dto"
 import type { FeatureFlagsDto } from "../feature-flags/feature-flags.dto"
 import type { TimeType } from "../generic"
@@ -433,6 +435,11 @@ export type BackofficeProjectModelDto = {
   deprecation: AgentModelDeprecation | null
   /** The provider serves the model outside the European Union. */
   servedOutsideEu: boolean
+  /**
+   * The zones the workspace allows for the model, in protection order. Null: the model takes no
+   * zone. Follows the default of the code (EU) until the workspace sets it.
+   */
+  locations: VertexLocation[] | null
 }
 
 export type ListBackofficeProjectModelsResponseDto = {
@@ -443,6 +450,8 @@ export const setBackofficeProjectModelSchema = z
   .object({
     model: z.string().min(1),
     enabled: z.boolean(),
+    /** Left out keeps the zones the workspace allows. Only for a model that takes a zone. */
+    locations: z.array(z.enum(VERTEX_LOCATIONS)).min(1).optional(),
   })
   .strict()
 

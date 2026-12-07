@@ -53,6 +53,7 @@ const meta = {
     types: buildCustomModelTypes(),
     canUpdate: true,
     onToggle: fn(),
+    onLocationsChange: fn(),
     onReset: fn(),
     onCreate: fn(async () => true),
     onUpdate: fn(async () => true),
@@ -87,6 +88,19 @@ export const WithAddedModels: Story = {
         servedModelName: "qwen-test",
       }),
     ],
+  },
+}
+
+/** Gemini 3.5 Flash also allowed on the US endpoint, Gemini 4 Argon on the global one only. */
+export const WithZones: Story = {
+  args: {
+    models: codeModels.map((model) =>
+      model.model === AgentModel.Gemini35Flash
+        ? { ...model, customized: true, locations: ["eu" as const, "us" as const] }
+        : model.model === AgentModel.Gemini4Argon
+          ? { ...model, customized: true, locations: ["global" as const] }
+          : model,
+    ),
   },
 }
 

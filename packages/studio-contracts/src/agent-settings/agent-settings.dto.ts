@@ -139,6 +139,11 @@ export const agentModelOutputSchema = z.object({
     .object({ deprecatedOn: z.string(), recommendedReplacement: z.string() })
     .nullable(),
   servedOutsideEu: z.boolean(),
+  /**
+   * The zones the workspace allows for a Gemini model, from the most protective, the first being
+   * the one a call runs in when the agent picked none. `null` for a model that takes no zone.
+   */
+  locations: z.array(z.enum(["eu", "us", "global"])).nullable(),
   /** The JSON Schema of its options: a temperature, a thinking level, or neither. */
   optionsSchema: z.record(z.string(), z.unknown()),
   /** The options a model starts on when it is picked. */

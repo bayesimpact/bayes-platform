@@ -14,6 +14,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - Evaluation run descriptions: evaluators and AI assistants describe why a run was made or what it showed.
 - MCP: AI assistants manage the resource libraries of a project and their links.
 - Backoffice agents: staff filter the list by publication, type, model, documents, MCP servers and integration, detailed on each agent's page.
+- Gemini zones: managers choose where an agent's Gemini model runs, among the zones the workspace allows.
 
 ### Changed
 

@@ -1,4 +1,8 @@
-import type { BackofficeGlobalRoleKey, FeatureFlagKey } from "@bayes-platform/api-contracts"
+import type {
+  BackofficeGlobalRoleKey,
+  FeatureFlagKey,
+  VertexLocation,
+} from "@bayes-platform/api-contracts"
 import { createAsyncThunk } from "@reduxjs/toolkit"
 import type { RootState, ThunkExtraArg } from "@/common/store"
 import { getApiErrorMessage } from "@/common/utils/api-error"
@@ -261,7 +265,7 @@ const listProjectModels = createAsyncThunk<ProjectModel[], string, ThunkConfig>(
 
 const setProjectModel = createAsyncThunk<
   ProjectModel[],
-  { projectId: string; model: string; enabled: boolean },
+  { projectId: string; model: string; enabled: boolean; locations?: VertexLocation[] },
   ThunkConfig
 >("backoffice/setProjectModel", async (params, { extra: { services } }) =>
   withApiError(() => services.backoffice.setProjectModel(params)),

@@ -1,6 +1,7 @@
 import type {
   CreateBackofficeCustomModelRequestDto,
   UpdateBackofficeCustomModelRequestDto,
+  VertexLocation,
 } from "@bayes-platform/api-contracts"
 import type { ReactNode } from "react"
 import type { CustomModel, CustomModelType, ProjectModel } from "../../backoffice.models"
@@ -17,6 +18,7 @@ export function WorkspaceModelsSection({
   types,
   canUpdate,
   onToggle,
+  onLocationsChange,
   onReset,
   onCreate,
   onUpdate,
@@ -27,6 +29,7 @@ export function WorkspaceModelsSection({
   types: CustomModelType[]
   canUpdate: boolean
   onToggle: (model: string, enabled: boolean) => void
+  onLocationsChange: (model: ProjectModel, locations: VertexLocation[]) => void
   onReset: (model: string) => void
   onCreate: (input: CreateBackofficeCustomModelRequestDto) => Promise<boolean>
   onUpdate: (id: string, input: UpdateBackofficeCustomModelRequestDto) => Promise<boolean>
@@ -49,12 +52,13 @@ export function WorkspaceModelsSection({
       </Panel>
       <Panel
         title="Platform models"
-        description="The models this workspace's agents may pick. Agents already on a model turned off keep it."
+        description="The models this workspace's agents may pick, and for a Gemini model the zones they may run it in. Agents already on a model turned off keep it. A call never runs in a zone less protective than its agent picked."
       >
         <ProjectModelsTable
           models={models}
           canUpdate={canUpdate}
           onToggle={onToggle}
+          onLocationsChange={onLocationsChange}
           onReset={onReset}
         />
       </Panel>

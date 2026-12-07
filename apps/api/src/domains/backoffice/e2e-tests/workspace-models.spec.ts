@@ -3,6 +3,7 @@ import {
   AgentModel,
   type BackofficeProjectModelDto,
   BackofficeRoutes,
+  type VertexLocation,
 } from "@bayes-platform/api-contracts"
 import type { INestApplication } from "@nestjs/common"
 import type { App } from "supertest/types"
@@ -80,12 +81,12 @@ describe("Backoffice - workspace models", () => {
       token: accessToken,
     })
 
-  const setModel = (model: string, enabled: boolean) =>
+  const setModel = (model: string, enabled: boolean, locations?: VertexLocation[]) =>
     request({
       route: BackofficeRoutes.setProjectModel,
       pathParams: { projectId },
       token: accessToken,
-      request: { payload: { model, enabled } },
+      request: { payload: { model, enabled, ...(locations ? { locations } : {}) } },
     })
 
   const createCustomModel = (
@@ -137,6 +138,7 @@ describe("Backoffice - workspace models", () => {
       customized: false,
       deprecation: null,
       servedOutsideEu: false,
+      locations: ["eu"],
     })
     expect(entryOf(response.body.data.models, AgentModel.Gemini25Flash)?.deprecation).toEqual({
       deprecatedOn: expect.any(String),
@@ -146,7 +148,47 @@ describe("Backoffice - workspace models", () => {
       selfHosted: true,
       enabled: false,
       customized: false,
+      locations: null,
     })
+  })
+
+  it("allows the zones of a Gemini model, keeps them when the model is turned off, then resets them", async () => {
+    await createContext()
+
+    const allowed = await setModel(AgentModel.Gemini35Flash, true, ["global", "eu"])
+
+    expectResponse(allowed, 200)
+    expect(entryOf(allowed.body.data.models, AgentModel.Gemini35Flash)).toMatchObject({
+      customized: true,
+      locations: ["eu", "global"],
+    })
+
+    const turnedOff = await setModel(AgentModel.Gemini35Flash, false)
+
+    expect(entryOf(turnedOff.body.data.models, AgentModel.Gemini35Flash)).toMatchObject({
+      enabled: false,
+      locations: ["eu", "global"],
+    })
+
+    const reset = await request({
+      route: BackofficeRoutes.resetProjectModel,
+      pathParams: { projectId },
+      token: accessToken,
+      request: { payload: { model: AgentModel.Gemini35Flash } },
+    })
+
+    expect(entryOf(reset.body.data.models, AgentModel.Gemini35Flash)).toMatchObject({
+      enabled: true,
+      customized: false,
+      locations: ["eu"],
+    })
+  })
+
+  it("refuses zones for a model that takes none, and an empty list of zones", async () => {
+    await createContext()
+
+    expectResponse(await setModel(AgentModel.Gemma4_26B, true, ["eu"]), 400)
+    expectResponse(await setModel(AgentModel.Gemini35Flash, true, []), 400)
   })
 
   it("turns a model on for the workspace, then back to its default", async () => {

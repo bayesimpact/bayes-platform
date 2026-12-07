@@ -1,4 +1,9 @@
-import { type AgentModel, AgentProvider } from "@bayes-platform/api-contracts"
+import {
+  type AgentModel,
+  AgentProvider,
+  VERTEX_LOCATIONS,
+  type VertexLocation,
+} from "@bayes-platform/api-contracts"
 import type { LLMServiceTier } from "@/common/interfaces/llm-provider.interface"
 import type { AISDKLLMProviderBase } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
 import {
@@ -27,6 +32,7 @@ import { AISDKQwenProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-qwen.p
 import { AISDKVertexProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex.provider"
 import { AISDKVertex3Provider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex3.provider"
 import { AISDKVertex4Provider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex4.provider"
+import type { VertexLocationResolver } from "@/external/llm/workspace-models/vertex-location.types"
 
 jest.mock("google-auth-library", () => ({
   GoogleAuth: jest.fn().mockImplementation(() => ({
@@ -61,7 +67,26 @@ const GEMINI_LOCATIONS: OptionLocations = {
     readOption(request.body, ["generationConfig", "thinkingConfig", "includeThoughts"]),
   "providerOptions.vertex.sharedRequestType": (request) =>
     request.headers["x-vertex-ai-llm-shared-request-type"],
+  // The zone is not in the request: it picks the host the request goes to.
+  "providerOptions.vertex.location": (request) => vertexLocationOfHost(new URL(request.url).host),
 }
+
+/** The zone of a Vertex host: `aiplatform.{eu,us}.rep.googleapis.com`, or the global one. */
+function vertexLocationOfHost(host: string): VertexLocation | undefined {
+  if (host === "aiplatform.googleapis.com") return "global"
+  return VERTEX_LOCATIONS.find((location) => host === `aiplatform.${location}.rep.googleapis.com`)
+}
+
+/** A workspace that allows every zone, so the zone a case asks for is the zone it gets. */
+const everyLocation: VertexLocationResolver = {
+  getVertexLocations: async () => [...VERTEX_LOCATIONS],
+}
+
+/**
+ * Options with no default of their own: the workspace sets them. The suite checks only the values
+ * a call asks for.
+ */
+const WORKSPACE_SET_OPTIONS = ["providerOptions.vertex.location"]
 
 /** The OpenAI chat and Open Responses APIs (vLLM): settings at the top of the body. */
 const OPENAI_LOCATIONS: OptionLocations = {
@@ -97,7 +122,7 @@ type ProviderUnderTest = {
 const PROVIDERS: ProviderUnderTest[] = [
   {
     provider: AgentProvider.Vertex3,
-    instance: new AISDKVertex3Provider(),
+    instance: new AISDKVertex3Provider(everyLocation),
     locations: GEMINI_LOCATIONS,
     responseFor: {
       generateText: () => gemini.text("Hello"),
@@ -106,7 +131,7 @@ const PROVIDERS: ProviderUnderTest[] = [
   },
   {
     provider: AgentProvider.Vertex4,
-    instance: new AISDKVertex4Provider(),
+    instance: new AISDKVertex4Provider(everyLocation),
     locations: GEMINI_LOCATIONS,
     responseFor: {
       generateText: () => gemini.text("Hello"),
@@ -267,6 +292,7 @@ describe("AI SDK non-regression - model options reach the request", () => {
         const request = await send(providerUnderTest, call, model, undefined)
 
         for (const leaf of leaves) {
+          if (WORKSPACE_SET_OPTIONS.includes(leaf.path.join("."))) continue
           const expected = readOption(defaults, leaf.path)
           const location = providerUnderTest.locations[leaf.path.join(".")]
           expect({ option: leaf.path.join("."), sent: location?.(request) }).toEqual({

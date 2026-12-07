@@ -1,4 +1,8 @@
-import type { BackofficeGlobalRoleKey, FeatureFlagKey } from "@bayes-platform/api-contracts"
+import type {
+  BackofficeGlobalRoleKey,
+  FeatureFlagKey,
+  VertexLocation,
+} from "@bayes-platform/api-contracts"
 import type {
   AppManifest,
   AppOAuthClient,
@@ -85,6 +89,8 @@ export interface IBackofficeSpi {
     projectId: string
     model: string
     enabled: boolean
+    /** Left out keeps the zones the workspace allows. */
+    locations?: VertexLocation[]
   }) => Promise<ProjectModel[]>
   resetProjectModel: (params: { projectId: string; model: string }) => Promise<ProjectModel[]>
   listCustomModels: (projectId: string) => Promise<CustomModels>

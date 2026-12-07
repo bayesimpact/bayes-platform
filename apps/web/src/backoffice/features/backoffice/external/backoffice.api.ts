@@ -214,11 +214,13 @@ export default {
     )
     return response.data.data.models.map(toProjectModel)
   },
-  setProjectModel: async ({ projectId, model, enabled }) => {
+  setProjectModel: async ({ projectId, model, enabled, locations }) => {
     const axios = getAxiosInstance()
     const response = await axios.put<typeof BackofficeRoutes.setProjectModel.response>(
       BackofficeRoutes.setProjectModel.getPath({ projectId }),
-      { payload: { model, enabled } } satisfies typeof BackofficeRoutes.setProjectModel.request,
+      {
+        payload: { model, enabled, ...(locations ? { locations } : {}) },
+      } satisfies typeof BackofficeRoutes.setProjectModel.request,
     )
     return response.data.data.models.map(toProjectModel)
   },

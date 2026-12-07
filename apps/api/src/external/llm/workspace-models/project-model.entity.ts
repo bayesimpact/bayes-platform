@@ -22,4 +22,11 @@ export class ProjectModel extends Base4AllEntity {
 
   @Column({ type: "boolean", name: "enabled" })
   enabled!: boolean
+
+  /**
+   * The zones (`VertexLocation` values) the workspace allows for a Gemini model. Null follows the
+   * default of the code (`defaultVertexLocations`).
+   */
+  @Column({ type: "text", array: true, name: "locations", nullable: true, default: null })
+  locations!: string[] | null
 }
