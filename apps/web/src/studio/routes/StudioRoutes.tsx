@@ -1,25 +1,12 @@
-import { useMemo } from "react"
 import { Outlet } from "react-router-dom"
 import { RestrictedFeature } from "@/common/components/RestrictedFeature"
-import { selectPlaygroundRevision } from "@/common/features/agents/agent-settings/agent-settings.selectors"
-import { selectCurrentAgentData } from "@/common/features/agents/agents.selectors"
-import { useValue } from "@/common/hooks/use-value"
 import { AgentRoute } from "@/common/routes/AgentRoute"
-import { AgentSessionRoute } from "@/common/routes/agents/AgentSessionRoute"
-import { ConversationAgentSessionsRoute } from "@/common/routes/agents/ConversationAgentSessionsRoute"
-import { AgentCsvExtractionRunRoute } from "@/common/routes/agents/extraction/AgentCsvExtractionRunRoute"
-import { AgentExtractionRoute } from "@/common/routes/agents/extraction/AgentExtractionRoute"
-import { AgentExtractionRunRoute } from "@/common/routes/agents/extraction/AgentExtractionRunRoute"
 import { RoutesBuilderProvider } from "@/common/routes/build-routes/RoutesBuilderProvider"
-import { ErrorRoute } from "@/common/routes/ErrorRoute"
 import { OrganizationRoute } from "@/common/routes/OrganizationRoute"
 import { ProjectRoute } from "@/common/routes/ProjectRoute"
-import { useAppSelector } from "@/common/store/hooks"
-import { CurrentAgentRevisionBadge } from "@/studio/features/agents/agent-settings/components/CurrentAgentRevisionBadge"
-import { ConversationAgentSessionList } from "@/studio/features/agents/components/AgentSessionList"
+import { AgentOverview } from "@/studio/features/agents/components/AgentOverview"
 import { ProjectAdminRoute } from "@/studio/routes/ProjectAdminRoute"
 import { StudioLayout } from "../components/StudioLayout"
-import { AgentSettingsVersionSelect } from "../features/agents/agent-settings/components/AgentSettingsVersionSelect"
 import { AgentList } from "../features/analytics/agent/components/AgentList"
 import { AgentAnalyticsRoute } from "./AgentAnalyticsRoute"
 import { AgentConversationReviewRoute } from "./AgentConversationReviewRoute"
@@ -31,6 +18,7 @@ import { ProjectDocumentsRoute } from "./DocumentsRoute"
 import { ExternalSourcesRoute } from "./ExternalSourcesRoute"
 import { FeedbackRoute } from "./FeedbackRoute"
 import { StudioRoutes } from "./helpers"
+import { LegacySessionRoute } from "./LegacySessionRoute"
 import { McpServersRoute } from "./McpServersRoute"
 import { ProjectAnalyticsRoute } from "./ProjectAnalyticsRoute"
 import { ProjectMembershipRoute } from "./ProjectMembershipRoute"
@@ -42,8 +30,6 @@ import { ResourceLibraryCreatorRoute } from "./ResourceLibraryCreatorRoute"
 import { ResourceLibraryEditorRoute } from "./ResourceLibraryEditorRoute"
 import { RestrictedAccess } from "./RestrictedAccess"
 import { StudioAgentRoute } from "./StudioAgentRoute"
-import { StudioAgentSessionRoute } from "./StudioAgentSessionRoute"
-import { StudioExtractionAgentSessionsRoute } from "./StudioExtractionAgentSessionsRoute"
 import { StudioRoute } from "./StudioRoute"
 
 export const studioRoutes = {
@@ -58,9 +44,6 @@ export const studioRoutes = {
             <RoutesBuilderProvider
               build={{
                 agentRoute: StudioRoutes.agent.build,
-                agentSessionRoute: StudioRoutes.agentSession.build,
-                agentExtractionCsvRunRoute: StudioRoutes.agentExtractionCsvRun.build,
-                agentExtractionRunRoute: StudioRoutes.agentExtractionRun.build,
                 projectRoute: StudioRoutes.project.build,
               }}
             >
@@ -82,6 +65,9 @@ export const studioRoutes = {
             </AgentRoute>
           ),
         },
+        // The sessions and runs of an agent moved to the playground, which keeps their paths.
+        { path: `${StudioRoutes.agent.path}/as/:agentSessionId`, element: <LegacySessionRoute /> },
+        { path: `${StudioRoutes.agent.path}/extraction/*`, element: <LegacySessionRoute /> },
         {
           // A layout route without a path only renders when one of its children matches: the
           // project's own page is its index child, or the project URL would show nothing.
@@ -171,56 +157,16 @@ export const studioRoutes = {
               element: (
                 <AgentRoute>
                   <StudioAgentRoute>
-                    <AgentSessionsHandler />
+                    <Outlet />
                   </StudioAgentRoute>
                 </AgentRoute>
               ),
               children: [
-                {
-                  path: StudioRoutes.agentSession.path,
-                  element: <AgentSessionRoute Component={StudioAgentSessionRoute} />,
-                },
+                { index: true, element: <AgentOverview /> },
                 {
                   // Gated by a safety review grant on the agent, not by agent roles.
                   path: StudioRoutes.agentConversationReview.path,
                   element: <AgentConversationReviewRoute />,
-                },
-                {
-                  path: StudioRoutes.agentExtraction.path,
-                  element: (
-                    <AgentExtractionRoute
-                      buildCsvRunPath={StudioRoutes.agentExtractionCsvRun.build}
-                      renderVersionPicker={<StudioExtractionVersionPicker />}
-                    />
-                  ),
-                  children: [
-                    {
-                      path: StudioRoutes.agentExtractionCsvRun.path,
-                      element: (
-                        <AgentCsvExtractionRunRoute
-                          renderRevisionBadge={(revision) => (
-                            <CurrentAgentRevisionBadge
-                              revision={revision}
-                              tooltipKey="runRevisionTooltip"
-                            />
-                          )}
-                        />
-                      ),
-                    },
-                    {
-                      path: StudioRoutes.agentExtractionRun.path,
-                      element: (
-                        <AgentExtractionRunRoute
-                          renderRevisionBadge={(revision) => (
-                            <CurrentAgentRevisionBadge
-                              revision={revision}
-                              tooltipKey="runRevisionTooltip"
-                            />
-                          )}
-                        />
-                      ),
-                    },
-                  ],
                 },
                 {
                   element: <RestrictedAccess ability="canManageAgent" />,
@@ -250,31 +196,4 @@ export const studioRoutes = {
       ],
     },
   ],
-}
-
-function AgentSessionsHandler() {
-  const agent = useValue(selectCurrentAgentData)
-  switch (agent.type) {
-    case "conversation":
-      return (
-        <ConversationAgentSessionsRoute>
-          <ConversationAgentSessionList />
-        </ConversationAgentSessionsRoute>
-      )
-    case "extraction":
-      return <StudioExtractionAgentSessionsRoute />
-    default:
-      return <ErrorRoute error={"Unknown agent type"} />
-  }
-}
-
-/** Reads the current agent from the store so the route table stays hook-free. */
-function StudioExtractionVersionPicker() {
-  const agent = useValue(selectCurrentAgentData)
-  const selectPlayground = useMemo(
-    () => selectPlaygroundRevision({ agentId: agent.id }),
-    [agent.id],
-  )
-  const runningRevision = useAppSelector(selectPlayground)
-  return <AgentSettingsVersionSelect agentId={agent.id} revision={runningRevision} />
 }

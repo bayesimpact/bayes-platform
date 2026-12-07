@@ -93,7 +93,6 @@
         "retiredOn": "Ritirato il {{date}}"
       }
     },
-    "playground": "Area di prova",
     "openPlayground": "Apri l'area di prova",
     "notifications": {
       "updateError": "Aggiornamento dell'agente non riuscito",

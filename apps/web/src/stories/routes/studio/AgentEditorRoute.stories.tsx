@@ -247,8 +247,6 @@ export const ConversationAgent: Story = {
                 versions: [agentSettingsFactory.transient({ agent: childAgent }).build()],
               }),
             ),
-            // The agent layout above the editor lists the agent's conversations.
-            seed.conversationAgentSessions({ [rawParentAgent.id]: [] }),
             seed.studio.mcpServers([]),
             seed.studio.projectEmbeddingModels(embeddingModels),
             // Embedding is on, so the Embed section shows its snippet, links and public API.
@@ -317,7 +315,6 @@ export const WithPromptVariables: Story = {
           baseSeeds,
           seed.agents([agent], { currentId: agent.id }),
           seed.studio.agentHistory({ agentId: agent.id, versions: [agentSettings] }),
-          seed.conversationAgentSessions({ [agent.id]: [] }),
           seed.studio.documentTags([]),
           seed.studio.mcpServers([]),
         ),
@@ -375,7 +372,6 @@ export const ExtractionAgent: Story = {
           baseSeeds,
           seed.agents([agent], { currentId: agent.id }),
           seed.studio.agentHistory({ agentId: agent.id, versions }),
-          seed.extractionAgentSessions({ [agent.id]: { csvSessions: [], others: [] } }),
           seed.studio.mcpServers([]),
         ),
         services: {

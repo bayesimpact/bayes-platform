@@ -4,10 +4,7 @@ import type { JSX } from "react"
 import { Provider } from "react-redux"
 import { createMemoryRouter, RouterProvider } from "react-router-dom"
 import { backofficeSliceList } from "@/backoffice/store/slices"
-import { selectCurrentAgentSessionId } from "@/common/features/agents/agent-sessions/current-agent-session-id/current-agent-session-id.selectors"
-import { selectCurrentExtractionRunId } from "@/common/features/agents/agent-sessions/extraction/extraction-agent-sessions.selectors"
 import { selectCurrentAgentId } from "@/common/features/agents/agents.selectors"
-import { selectCurrentCsvRunId } from "@/common/features/agents/csv-extraction-runs/agent-csv-extraction-runs.selectors"
 import { selectCurrentOrganizationId } from "@/common/features/organizations/organizations.selectors"
 import { selectCurrentProjectId } from "@/common/features/projects/projects.selectors"
 import type { RootState } from "@/common/store"
@@ -128,18 +125,12 @@ function useReplaceIds(path: string) {
   const organizationId = useAppSelector(selectCurrentOrganizationId)
   const projectId = useAppSelector(selectCurrentProjectId)
   const agentId = useAppSelector(selectCurrentAgentId)
-  const agentSessionId = useAppSelector(selectCurrentAgentSessionId)
-  const extractionRunId = useAppSelector(selectCurrentExtractionRunId)
-  const csvRunId = useAppSelector(selectCurrentCsvRunId)
   const resourceLibraryId = useAppSelector(selectCurrentResourceLibraryId)
   const resourceId = useAppSelector(selectCurrentResourceId)
 
   if (organizationId) path = path.replace(":organizationId", organizationId)
   if (projectId) path = path.replace(":projectId", projectId)
   if (agentId) path = path.replace(":agentId", agentId)
-  if (agentSessionId) path = path.replace(":agentSessionId", agentSessionId)
-  if (extractionRunId) path = path.replace(":extractionRunId", extractionRunId)
-  if (csvRunId) path = path.replace(":csvRunId", csvRunId)
   if (resourceLibraryId) path = path.replace(":resourceLibraryId", resourceLibraryId)
   if (resourceId) path = path.replace(":resourceId", resourceId)
 

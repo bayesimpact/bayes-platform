@@ -4,7 +4,7 @@ import Markdown, { type Components } from "react-markdown"
 import remarkBreaks from "remark-breaks"
 import remarkGfm from "remark-gfm"
 
-export type MarkdownProps = {
+type MarkdownProps = {
   content: string
   theme?: "light" | "dark"
   end?: React.ReactNode

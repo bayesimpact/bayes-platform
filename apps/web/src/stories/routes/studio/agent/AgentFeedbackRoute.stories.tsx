@@ -81,7 +81,6 @@ export const Default: Story = {
           baseSeeds,
           seed.studio.conversationDatasets(datasets),
           seed.agents([...restAgents, currentAgent], { currentId: currentAgent.id }),
-          seed.conversationAgentSessions({ [currentAgent.id]: [] }),
           seed.studio.agentHistory({
             agentId: currentAgent.id,
             versions: [currentAgentSettings],
