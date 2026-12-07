@@ -18,6 +18,7 @@ import { ProjectDocumentsRoute } from "./DocumentsRoute"
 import { ExternalSourcesRoute } from "./ExternalSourcesRoute"
 import { FeedbackRoute } from "./FeedbackRoute"
 import { StudioRoutes } from "./helpers"
+import { LegacySessionRoute } from "./LegacySessionRoute"
 import { McpServersRoute } from "./McpServersRoute"
 import { ProjectAnalyticsRoute } from "./ProjectAnalyticsRoute"
 import { ProjectMembershipRoute } from "./ProjectMembershipRoute"
@@ -64,6 +65,9 @@ export const studioRoutes = {
             </AgentRoute>
           ),
         },
+        // The sessions and runs of an agent moved to the playground, which keeps their paths.
+        { path: `${StudioRoutes.agent.path}/as/:agentSessionId`, element: <LegacySessionRoute /> },
+        { path: `${StudioRoutes.agent.path}/extraction/*`, element: <LegacySessionRoute /> },
         {
           // A layout route without a path only renders when one of its children matches: the
           // project's own page is its index child, or the project URL would show nothing.
@@ -153,11 +157,12 @@ export const studioRoutes = {
               element: (
                 <AgentRoute>
                   <StudioAgentRoute>
-                    <AgentOverview />
+                    <Outlet />
                   </StudioAgentRoute>
                 </AgentRoute>
               ),
               children: [
+                { index: true, element: <AgentOverview /> },
                 {
                   // Gated by a safety review grant on the agent, not by agent roles.
                   path: StudioRoutes.agentConversationReview.path,

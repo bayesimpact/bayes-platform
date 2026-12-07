@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { useNavigate, useOutlet } from "react-router-dom"
+import { useNavigate } from "react-router-dom"
 import { Grid, GridContent, GridHeader } from "@/common/components/grid/Grid"
 import { selectCurrentAgentData } from "@/common/features/agents/agents.selectors"
 import { getAgentIcon } from "@/common/features/agents/components/AgentIcon"
@@ -21,15 +21,9 @@ import { OpenPlaygroundBar } from "./OpenPlaygroundBar"
 
 /**
  * The page of an agent: its name, the link to the playground, where people chat with it or run
- * extractions, and its cards. A nested route replaces this view entirely.
+ * extractions, and its cards: the index child of the agent's route.
  */
 export function AgentOverview() {
-  const outlet = useOutlet()
-  if (outlet) return outlet
-  return <WithData />
-}
-
-function WithData() {
   const { t } = useTranslation()
   const agent = useValue(selectCurrentAgentData)
   const organizationId = useCurrentId(selectCurrentOrganizationId)

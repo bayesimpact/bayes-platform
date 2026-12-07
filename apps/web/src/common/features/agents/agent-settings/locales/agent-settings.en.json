@@ -100,11 +100,6 @@
       "characterCount_other": "{{formattedCount}} characters",
       "characterCountWithMax": "{{current}} / {{max}} characters"
     },
-    "defaultPromptDialog": {
-      "title": "Instructions",
-      "description": "These instructions define the behavior of the agent.",
-      "button": "View Instructions"
-    },
     "tabs": {
       "general": "General",
       "model": "Model",
@@ -171,10 +166,6 @@
       "loadError": "Failed to load version history",
       "revisionLabel": "Version {{revision}}",
       "revisionBadge": "v{{revision}}",
-      "revisionBadgeAria": "Version {{revision}} of the agent settings",
-      "messageRevisionTooltip": "Answered with version {{revision}}",
-      "runRevisionTooltip": "Extracted with version {{revision}}",
-      "headerRevisionTooltip": "New messages run with version {{revision}}",
       "compareWithPrevious": "Changes in this version",
       "compareWithCurrent": "Compare with production",
       "compareWithDraft": "Compare with draft",
@@ -188,7 +179,6 @@
         "title": "Restore version {{revision}}?",
         "description": "The settings of version {{revision}} are copied into the draft, so you can edit them and save them as a new version. The version in production does not change."
       },
-      "draft": "Draft",
       "manage": "Manage versions",
       "changedFields_one": "{{count}} changed field:",
       "changedFields_other": "{{count}} changed fields:",
@@ -209,20 +199,12 @@
         "description": "All changes made since the last saved version are lost. The editor goes back to the last saved version. The version in production does not change."
       }
     },
-    "version": {
-      "ariaLabel": "Settings version new messages run with",
-      "extractionAriaLabel": "Settings version extractions run with",
-      "placeholder": "Select a version",
-      "item": "v{{revision}} — {{detail}}",
-      "current": "In production ({{date}})"
-    },
     "orchestration": {
       "selectedTitle": "Sub-agents",
       "availableTitle": "Available conversation agents",
       "emptyTitle": "No sub-agents",
       "emptyDescription": "This agent answers directly without delegating to another agent.",
       "noAvailableAgents": "No other conversation agents are available.",
-      "missingAgent": "Missing agent",
       "add": "Add",
       "remove": "Remove",
       "removeConfirm": {
@@ -240,8 +222,7 @@
       "modeHandoff": "Takes over",
       "modeRelayHint": "The orchestrator calls this agent for one exchange and answers the user itself.",
       "modeHandoffHint": "This agent talks to the user directly until its part is done, then hands the conversation back.",
-      "unpublishedHint": "Not offered to the orchestrator until it is published.",
-      "talkingTo": "Talking to {{name}}"
+      "unpublishedHint": "Not offered to the orchestrator until it is published."
     },
     "embed": {
       "loading": "Loading embed configuration…",

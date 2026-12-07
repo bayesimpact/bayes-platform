@@ -1,4 +1,3 @@
-import type { AgentMessageFeedbackRating, SuccessResponseDTO } from "@bayes-platform/api-contracts"
 import type { AgentMessageFeedback } from "./agent-message-feedback.models"
 
 export interface IAgentMessageFeedbackSpi {
@@ -7,11 +6,4 @@ export interface IAgentMessageFeedbackSpi {
     projectId: string
     agentId: string
   }): Promise<AgentMessageFeedback[]>
-  createOne(params: {
-    organizationId: string
-    projectId: string
-    agentMessageId: string
-    rating: AgentMessageFeedbackRating
-    content?: string
-  }): Promise<SuccessResponseDTO>
 }

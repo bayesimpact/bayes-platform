@@ -26,10 +26,7 @@ const historyGroups = () =>
     )
     .filter((links) => links.length > 0)
 
-/**
- * The links of the foot of the sidebar: the agent in the Studio, whose text ends with what it
- * says to screen readers, then the pages about the agent.
- */
+/** The links of the foot of the sidebar: the agent in the Studio, then the pages about the agent. */
 const FOOT_LINKS = ["Open in the Studio", "Feedback", "Members"]
 
 describe("the history of an agent", () => {
