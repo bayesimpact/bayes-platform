@@ -78,7 +78,8 @@ for apps. MCP clients use it first.**
   project (added 2026-11-02, issue #1106). `evaluation.conversation.dataset.update`
   lets the client read, create and fill datasets.
   `evaluation.conversation.run.create` lets it start runs and read their
-  results. Each one covers a family of tools, and the person must hold every
+  results, and list, save and reuse the instructions for the judge (added
+  2026-12-07). Each one covers a family of tools, and the person must hold every
   RBAC permission a tool uses. A run evaluates a published version only
   (changed 2026-11-16: a run on the draft read the draft as it changed), so a
   person publishes the draft in the studio before a client evaluates it.
