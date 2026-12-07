@@ -16,7 +16,7 @@ import type { McpAgentToolsService, McpCaller, McpResult } from "./mcp-agent-too
 import type { McpEvaluationToolsService } from "./mcp-evaluation-tools.service"
 
 export const MCP_SERVER_NAME = "agents"
-export const MCP_SERVER_VERSION = "1.4.0"
+export const MCP_SERVER_VERSION = "1.5.0"
 
 const MCP_SERVER_INSTRUCTIONS = [
   "Creates, updates, duplicates and evaluates agents on the platform for the signed-in user.",
@@ -27,6 +27,7 @@ const MCP_SERVER_INSTRUCTIONS = [
   "Call get_agent before changing an agent: it returns the instructions of its published version and of its draft, and its versions.",
   "To evaluate a conversation agent, put questions and expected answers in a dataset (list_evaluation_datasets, create_evaluation_dataset, add_dataset_records), then call run_evaluation. A run evaluates a saved version only, never the draft: to evaluate changes made with update_agent, call save_agent_version first, then pass its savedRevision as agentRevision. Pass agentRevision to compare saved versions.",
   "A run is asynchronous: call get_evaluation_run until its status is completed, failed or cancelled, then read each answer and its score with list_evaluation_run_records. Read the answers, not only the average score: a low score says that an answer is wrong, the answer says why.",
+  "The project's evaluators save the instructions they give the judge, to reuse them. Call list_judge_instructions to see them, and pass the id of one as judgeInstructionId to run_evaluation to give its text to the judge. To save the instructions a run gave its judge, call save_judge_instructions with the run's id.",
 ].join(" ")
 
 // Tool outputs are loose objects: their JSON Schema allows properties they do not list, so a
@@ -164,6 +165,7 @@ const runSchema = z.looseObject({
   datasetId: z.string(),
   judgeModel: z.string(),
   judgeInstructions: z.string().nullable(),
+  judgeInstructionId: z.string().nullable(),
   summary: z
     .looseObject({
       averageScore: z.number().nullable(),
@@ -175,6 +177,13 @@ const runSchema = z.looseObject({
     .nullable(),
   createdAt: z.string(),
   evalUrl: z.string().nullable(),
+})
+
+const judgeInstructionSchema = z.looseObject({
+  id: z.string(),
+  content: z.string(),
+  createdBy: z.string().nullable(),
+  createdAt: z.string(),
 })
 
 const runRecordSchema = z.looseObject({
@@ -237,7 +246,15 @@ const runEvaluationInputSchema = z.object({
     .trim()
     .max(EVALUATION_CONVERSATION_RUN_JUDGE_INSTRUCTIONS_MAX_LENGTH)
     .optional()
-    .describe("Extra grading rules for the judge, such as what to penalize."),
+    .describe(
+      "Extra grading rules for the judge, such as what to penalize. With judgeInstructionId, the saved text when left out: a different text is saved as other instructions, which the run points at.",
+    ),
+  judgeInstructionId: z
+    .uuid()
+    .optional()
+    .describe(
+      "Id of saved instructions for the judge, from list_judge_instructions, to give their text to the judge.",
+    ),
 })
 
 /**
@@ -511,13 +528,7 @@ export function buildAgentCreationMcpServer({
       },
     },
     async (input) =>
-      toolResult(
-        await evaluationToolsService.runEvaluation(caller, {
-          ...input,
-          judgeInstructions: input.judgeInstructions || null,
-        }),
-        (run) => ({ run }),
-      ),
+      toolResult(await evaluationToolsService.runEvaluation(caller, input), (run) => ({ run })),
   )
 
   server.registerTool(
@@ -571,6 +582,48 @@ export function buildAgentCreationMcpServer({
     },
     async (input) =>
       toolResult(await evaluationToolsService.listRunRecords(caller, input), (page) => page),
+  )
+
+  server.registerTool(
+    "list_judge_instructions",
+    {
+      title: "List judge instructions",
+      description:
+        "Lists the instructions for the judge that the project's evaluators saved, newest first, with who saved them. Pass the id of one as judgeInstructionId to run_evaluation to reuse its text.",
+      inputSchema: z.object({ projectId: projectIdInput }),
+      outputSchema: z.looseObject({ judgeInstructions: z.array(judgeInstructionSchema) }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ projectId }) =>
+      toolResult(
+        await evaluationToolsService.listJudgeInstructions(caller, projectId),
+        (judgeInstructions) => ({ judgeInstructions }),
+      ),
+  )
+
+  server.registerTool(
+    "save_judge_instructions",
+    {
+      title: "Save judge instructions",
+      description:
+        "Saves the instructions an evaluation run gave its judge, so that other runs can reuse them with judgeInstructionId. Saved instructions never change. A run with no instructions, or whose instructions are saved already, is refused: list_judge_instructions lists the saved ones.",
+      inputSchema: z.object({
+        projectId: projectIdInput,
+        runId: z.uuid().describe("Id of the run, from run_evaluation or list_evaluation_runs."),
+      }),
+      outputSchema: z.looseObject({ judgeInstruction: judgeInstructionSchema }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
+    },
+    async (input) =>
+      toolResult(
+        await evaluationToolsService.saveJudgeInstructions(caller, input),
+        (judgeInstruction) => ({ judgeInstruction }),
+      ),
   )
 
   return server

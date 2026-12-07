@@ -19,6 +19,8 @@ import { Agent } from "@/domains/agents/agent.entity"
 import { AgentSettingsService } from "@/domains/agents/settings/agent-settings.service"
 import { EvaluationConversationDataset } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-dataset.entity"
 import { EvaluationConversationDatasetRecord } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.entity"
+import { EvaluationJudgeInstruction } from "@/domains/evaluations/conversation/judge-instructions/evaluation-judge-instruction.entity"
+import { evaluationJudgeInstructionFactory } from "@/domains/evaluations/conversation/judge-instructions/evaluation-judge-instruction.factory"
 import { createDatasetWithRecords } from "@/domains/evaluations/conversation/runs/e2e-tests/conversation-dataset.helpers"
 import { EvaluationConversationRun } from "@/domains/evaluations/conversation/runs/evaluation-conversation-run.entity"
 import { EVALUATION_CONVERSATION_RUN_BATCH_SERVICE } from "@/domains/evaluations/conversation/runs/evaluation-conversation-run-batch.interface"
@@ -36,6 +38,7 @@ import {
   EVALUATED_AGENT_NOT_FOUND_ERROR,
   EVALUATED_VERSION_IS_DRAFT_ERROR,
   EVALUATION_PROJECT_NOT_FOUND_ERROR,
+  JUDGE_INSTRUCTION_NOT_FOUND_ERROR,
   RUN_NOT_FOUND_ERROR,
 } from "../mcp-evaluation-tools.service"
 
@@ -585,6 +588,210 @@ describe("MCP endpoint - evaluation tools", () => {
       expect(isError).toBe(true)
       expect(text).toBe(RUN_NOT_FOUND_ERROR)
       await client.close()
+    })
+
+    describe("judge instructions", () => {
+      const JUDGE_INSTRUCTIONS = "Penalize answers longer than two sentences."
+
+      it("saves the instructions of a run, then gives them to another run", async () => {
+        const { project, user } = await createContext()
+        const client = await connect([project.id])
+        const agentId = await createAgentWithDraft(client, project.id)
+        const datasetId = await createDataset(client, project.id)
+        const first = await call(client, "run_evaluation", {
+          projectId: project.id,
+          agentId,
+          datasetId,
+          judgeInstructions: JUDGE_INSTRUCTIONS,
+        })
+        const firstRunId: string = first.output.run.id
+
+        const saved = await call(client, "save_judge_instructions", {
+          projectId: project.id,
+          runId: firstRunId,
+        })
+        const judgeInstructionId: string = saved.output.judgeInstruction.id
+        const listed = await call(client, "list_judge_instructions", { projectId: project.id })
+        const firstRun = await call(client, "get_evaluation_run", {
+          projectId: project.id,
+          runId: firstRunId,
+        })
+        const reused = await call(client, "run_evaluation", {
+          projectId: project.id,
+          agentId,
+          datasetId,
+          judgeInstructionId,
+        })
+
+        expect(first.output.run).toMatchObject({ judgeInstructionId: null })
+        expect(saved.isError).toBe(false)
+        expect(saved.output.judgeInstruction).toMatchObject({
+          content: JUDGE_INSTRUCTIONS,
+          createdBy: user.name ?? user.email,
+        })
+        expect(listed.output.judgeInstructions).toMatchObject([{ id: judgeInstructionId }])
+        expect(firstRun.output.run).toMatchObject({ judgeInstructionId })
+        expect(reused.isError).toBe(false)
+        expect(reused.output.run).toMatchObject({
+          judgeInstructions: JUDGE_INSTRUCTIONS,
+          judgeInstructionId,
+        })
+        expect(await setup.getRepository(EvaluationJudgeInstruction).count()).toBe(1)
+        await expectActivityCreated("evaluationJudgeInstruction.create", {
+          userId: user.id,
+          projectId: project.id,
+        })
+        await client.close()
+      })
+
+      it("lists the saved instructions of the project only, newest first", async () => {
+        const { project, organization, user } = await createContext()
+        const other = await createOrganizationWithProject(repositories)
+        const save = (content: string, daysAgo: number, inProject = project) =>
+          repositories.evaluationJudgeInstructionRepository.save(
+            evaluationJudgeInstructionFactory
+              .transient({
+                organization: inProject === project ? organization : other.organization,
+                project: inProject,
+                createdByUser: user,
+              })
+              .build({ content, createdAt: new Date(Date.now() - daysAgo * 86_400_000) }),
+          )
+        const oldest = await save("Oldest", 5)
+        const newest = await save("Newest", 1)
+        await save("Of another project", 0, other.project)
+        const client = await connect([project.id])
+
+        const { isError, output } = await call(client, "list_judge_instructions", {
+          projectId: project.id,
+        })
+
+        expect(isError).toBe(false)
+        expect(output.judgeInstructions).toMatchObject([
+          { id: newest.id, content: "Newest", createdBy: user.name ?? user.email },
+          { id: oldest.id, content: "Oldest" },
+        ])
+        await client.close()
+      })
+
+      it("saves a changed text as other instructions, which the run points at", async () => {
+        const { project, organization, user } = await createContext()
+        const instruction = await repositories.evaluationJudgeInstructionRepository.save(
+          evaluationJudgeInstructionFactory
+            .transient({ organization, project, createdByUser: user })
+            .build({ content: JUDGE_INSTRUCTIONS }),
+        )
+        const client = await connect([project.id])
+        const agentId = await createAgentWithDraft(client, project.id)
+        const datasetId = await createDataset(client, project.id)
+
+        const { isError, output } = await call(client, "run_evaluation", {
+          projectId: project.id,
+          agentId,
+          datasetId,
+          judgeInstructionId: instruction.id,
+          judgeInstructions: "Penalize answers longer than one sentence.",
+        })
+
+        expect(isError).toBe(false)
+        expect(output.run.judgeInstructions).toBe("Penalize answers longer than one sentence.")
+        expect(output.run.judgeInstructionId).not.toBe(instruction.id)
+        expect(
+          await repositories.evaluationJudgeInstructionRepository.findOneByOrFail({
+            id: output.run.judgeInstructionId,
+          }),
+        ).toMatchObject({ content: "Penalize answers longer than one sentence." })
+        await client.close()
+      })
+
+      it("answers saved instructions of another project as not found", async () => {
+        const { project } = await createContext()
+        const other = await createOrganizationWithProject(repositories)
+        const instruction = await repositories.evaluationJudgeInstructionRepository.save(
+          evaluationJudgeInstructionFactory
+            .transient({ organization: other.organization, project: other.project })
+            .build(),
+        )
+        const client = await connect([project.id])
+        const agentId = await createAgentWithDraft(client, project.id)
+        const datasetId = await createDataset(client, project.id)
+
+        const { isError, text } = await call(client, "run_evaluation", {
+          projectId: project.id,
+          agentId,
+          datasetId,
+          judgeInstructionId: instruction.id,
+        })
+
+        expect(isError).toBe(true)
+        expect(text).toBe(JUDGE_INSTRUCTION_NOT_FOUND_ERROR)
+        expect(await setup.getRepository(EvaluationConversationRun).count()).toBe(0)
+        expect(mockEnqueueExecuteRun).not.toHaveBeenCalled()
+        await client.close()
+      })
+
+      it("refuses to save the instructions of a run that gave its judge none", async () => {
+        const { project } = await createContext()
+        const client = await connect([project.id])
+        const agentId = await createAgentWithDraft(client, project.id)
+        const datasetId = await createDataset(client, project.id)
+        const run = await call(client, "run_evaluation", {
+          projectId: project.id,
+          agentId,
+          datasetId,
+        })
+
+        const { isError, text } = await call(client, "save_judge_instructions", {
+          projectId: project.id,
+          runId: run.output.run.id,
+        })
+
+        expect(isError).toBe(true)
+        expect(text).toBe("This run gave its judge no instructions")
+        expect(await setup.getRepository(EvaluationJudgeInstruction).count()).toBe(0)
+        await client.close()
+      })
+
+      it("answers a run of another project as not found when saving", async () => {
+        const { project } = await createContext()
+        const client = await connect([project.id])
+
+        const { isError, text } = await call(client, "save_judge_instructions", {
+          projectId: project.id,
+          runId: "6b0c6f3e-6a2d-4f4b-9c55-2f7a2a8f1d10",
+        })
+
+        expect(isError).toBe(true)
+        expect(text).toBe(RUN_NOT_FOUND_ERROR)
+        await client.close()
+      })
+
+      it("refuses without the run grant", async () => {
+        const { project } = await createContext()
+        const client = await connect([project.id], ["evaluation.conversation.dataset.update"])
+
+        const { isError, text } = await call(client, "list_judge_instructions", {
+          projectId: project.id,
+        })
+
+        expect(isError).toBe(true)
+        expect(text).toBe(EVALUATION_PROJECT_NOT_FOUND_ERROR)
+        await client.close()
+      })
+
+      it("refuses a project owner who is not an evaluator, even with the grant", async () => {
+        const { user, project } = await createOrganizationWithProject(repositories)
+        authSubject = user.authSubject!
+        const client = await connect([project.id])
+
+        const { isError, text } = await call(client, "list_judge_instructions", {
+          projectId: project.id,
+        })
+
+        expect(isError).toBe(true)
+        expect(text).toBe(EVALUATION_PROJECT_NOT_FOUND_ERROR)
+        await client.close()
+      })
     })
   })
 })
