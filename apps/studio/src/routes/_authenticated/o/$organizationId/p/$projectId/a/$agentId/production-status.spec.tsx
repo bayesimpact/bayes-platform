@@ -175,7 +175,7 @@ describe("the version in production, in the sidebar of an agent", () => {
     expect(screen.queryByRole("link", { name: "Members" })).not.toBeInTheDocument()
   })
 
-  it("is followed by the link to the agent in the Studio, which opens in a new tab", async () => {
+  it("is followed by the link to the agent in the Studio, which opens in the same tab", async () => {
     agentPageLinks.isShown = false
     const world = buildStudioWorld()
     const agent = required(world.agents[0], "the agent")
@@ -184,9 +184,9 @@ describe("the version in production, in the sidebar of an agent", () => {
     renderApp(agentUrlOf(world))
 
     const mark = await screen.findByRole("button", { name: "In production v2" })
-    const studio = screen.getByRole("link", { name: "Open in the Studio (opens in a new tab)" })
+    const studio = screen.getByRole("link", { name: "Open in the Studio" })
     expect(studio.getAttribute("href")).toMatch(new RegExp(`^/studio/o/.+/p/.+/a/${agent.id}$`))
-    expect(studio).toHaveAttribute("target", "_blank")
+    expect(studio).not.toHaveAttribute("target")
     expect(mark.compareDocumentPosition(studio)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 })

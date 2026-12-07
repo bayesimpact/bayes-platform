@@ -1,5 +1,4 @@
 import { SidebarMenuButton, SidebarMenuItem } from "@bayes-platform/app-ui/components/sidebar"
-import { ExternalLink } from "@bayes-platform/app-ui/compositions/ExternalLink"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { LayoutGridIcon } from "lucide-react"
 import { agentPathParams, type StudioAgent } from "@/features/agents"
@@ -10,8 +9,7 @@ export type AgentStudioLinkProps = {
 
 /**
  * The link to the agent's page in the Studio of apps/web, in the sidebar under the version in
- * production. It opens in a new tab, with a full page load, as the other apps do from the « ⋯ »
- * menu: the Studio is an app of its own.
+ * production. It opens in the same tab, with a full page load: the Studio is an app of its own.
  */
 export function AgentStudioLink({ agent }: AgentStudioLinkProps) {
   const { t } = useLingui()
@@ -20,7 +18,8 @@ export function AgentStudioLink({ agent }: AgentStudioLinkProps) {
     <SidebarMenuItem>
       <SidebarMenuButton
         render={
-          <ExternalLink
+          // biome-ignore lint/a11y/useAnchorContent: Base UI renders the button's icon and text inside the link.
+          <a
             href={`/studio/o/${organizationId}/p/${projectId}/a/${agentId}`}
             title={t`The agent's page in the Studio.`}
           />
