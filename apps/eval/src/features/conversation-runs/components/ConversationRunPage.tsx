@@ -23,6 +23,7 @@ import {
 import { conversationRunQueryOptions, conversationRunRecordsQueryOptions } from "../api/queries"
 import type { ResultFilter } from "../result-filters"
 import { scoreOf } from "../score"
+import { RunDescription } from "./RunDescription"
 import { RunResultsSection } from "./RunResultsSection"
 import { RunSettingsPanel } from "./RunSettingsPanel"
 
@@ -104,6 +105,13 @@ export function ConversationRunPage({
           cancelRun={canUpdate ? cancelRun : null}
           retryRun={canRetry ? retryRun : null}
           deleteRun={canDelete ? deleteRun : null}
+        />
+        <RunDescription
+          // Another run's page starts from its own description, not from an edit left open.
+          key={run.id}
+          runParams={runParams}
+          description={run.description}
+          canUpdate={canUpdate}
         />
         <div className="grid gap-3 sm:grid-cols-3">
           <StatCard

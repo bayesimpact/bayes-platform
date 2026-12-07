@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import type { Repository } from "typeorm"
+import { IsNull, type Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -25,6 +25,25 @@ export class EvaluationConversationRunRepository {
       where: { id: runId },
       fields: { judgeInstructionId },
     })
+  }
+
+  /**
+   * Writes what a person said about a run: `null` clears it. False when no run of the scope has
+   * that id, a deleted one included. The time of change stays as it was: a note about a run does
+   * not change the run, and the page of a finished run shows how long it took from that time.
+   */
+  async setDescription(
+    connectScope: RequiredConnectScope,
+    runId: string,
+    description: string | null,
+  ): Promise<boolean> {
+    const updatedCount = await this.connectRepo().updateManyBy({
+      connectScope,
+      where: { id: runId, deletedAt: IsNull() },
+      // Set to itself, so that the update does not set it to now.
+      fields: { description, updatedAt: () => '"updated_at"' },
+    })
+    return updatedCount > 0
   }
 
   private connectRepo(): ConnectRepository<EvaluationConversationRun> {

@@ -3,6 +3,7 @@ import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Link } from "@tanstack/react-router"
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table"
+import { cn } from "cn"
 import type { ReactNode } from "react"
 import { Count } from "@/components/shared/Count"
 import { RunCompareAllCheckbox } from "@/components/shared/RunCompareAllCheckbox"
@@ -24,9 +25,29 @@ const runColumnLabels = {
     message: "Instructions for the judge",
     comment: "The header of the column of the instructions a run gave its judge",
   }),
+  description: msg({ message: "Description" }),
   score: msg({ message: "Score", comment: "The average score of a run" }),
   graded: msg({ message: "Graded", comment: "How many records of a run are graded" }),
 } satisfies Record<string, MessageDescriptor>
+
+/**
+ * A long text of a run in its row, two lines at most, whole on hover: the run's page shows it
+ * whole. An empty one is a dash.
+ */
+function clampedTextOf(text: string, { isMuted = false }: { isMuted?: boolean } = {}) {
+  if (text === "") return <span className="text-muted-foreground">–</span>
+  return (
+    <p
+      title={text}
+      className={cn(
+        "line-clamp-2 max-w-64 min-w-40 whitespace-normal wrap-anywhere",
+        isMuted && "text-muted-foreground",
+      )}
+    >
+      {text}
+    </p>
+  )
+}
 
 /** The columns of the runs of a dataset that stand at one status: an id opens its run. */
 export function conversationRunColumnsOf({
@@ -95,19 +116,13 @@ export function conversationRunColumnsOf({
       id: "judgeInstructions",
       header: translate(runColumnLabels.judgeInstructions),
       enableSorting: false,
-      cell: (context) => {
-        const instructions = context.getValue()
-        if (instructions === "") return <span className="text-muted-foreground">–</span>
-        return (
-          // Two lines at most: the run's page shows them whole.
-          <p
-            title={instructions}
-            className="line-clamp-2 max-w-64 min-w-40 whitespace-normal wrap-anywhere text-muted-foreground"
-          >
-            {instructions}
-          </p>
-        )
-      },
+      cell: (context) => clampedTextOf(context.getValue(), { isMuted: true }),
+    }),
+    columnHelper.accessor((run) => run.description ?? "", {
+      id: "description",
+      header: translate(runColumnLabels.description),
+      enableSorting: false,
+      cell: (context) => clampedTextOf(context.getValue()),
     }),
     columnHelper.accessor((run) => run.summary?.averageScore ?? null, {
       id: "score",

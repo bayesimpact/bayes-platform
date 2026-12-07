@@ -338,6 +338,10 @@ msgstr "Aktivieren Sie die Kampagne, um Tester und Reviewer einzuladen: Diese k�
 msgid "Active"
 msgstr "Aktiv"
 
+#: src/features/conversation-runs/components/RunDescription.tsx
+msgid "Add a description"
+msgstr "Beschreibung hinzufügen"
+
 #: src/features/campaigns/components/QuestionListEditor.tsx
 msgid "Add a question"
 msgstr "Frage hinzufügen"
@@ -555,6 +559,7 @@ msgstr "Kann man den Tarif später wechseln?, Ja, jederzeit über die Abrechnung
 #: src/features/campaign-test/components/SessionFeedbackForm.tsx
 #: src/features/conversation-datasets/components/BulkRecordsDialog.tsx
 #: src/features/conversation-datasets/components/RecordDialog.tsx
+#: src/features/conversation-runs/components/RunDescriptionForm.tsx
 #: src/features/conversation-runs/components/RunEvaluationPanel.tsx
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
 msgid "Cancel"
@@ -860,8 +865,14 @@ msgstr "Diese Sitzung löschen?"
 
 #: src/features/campaigns/components/CampaignGeneralFields.tsx
 #: src/features/campaigns/components/CampaignSetupView.tsx
+#: src/features/conversation-runs/components/conversation-run-columns.tsx
 msgid "Description"
 msgstr "Beschreibung"
+
+#. What a person writes about a run of an evaluation
+#: src/features/conversation-runs/components/RunDescriptionField.tsx
+msgid "Description (optional)"
+msgstr "Beschreibung (optional)"
 
 #. Lets go of the files checked in a list
 #: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
@@ -919,6 +930,10 @@ msgstr "Duplizieren"
 msgid "Duplicate {duplicatedName}"
 msgstr "{duplicatedName} duplizieren"
 
+#: src/features/conversation-runs/components/RunDescriptionField.tsx
+msgid "e.g. Checks the answers after the new pricing page"
+msgstr "z. B. Prüft die Antworten nach der neuen Preisseite"
+
 #: src/features/conversation-runs/components/JudgeInstructionsField.tsx
 msgid "e.g. Penalize answers that are not in the expected language"
 msgstr "z. B. Antworten abwerten, die nicht in der erwarteten Sprache sind"
@@ -959,6 +974,10 @@ msgstr "Bearbeiten"
 #: src/features/campaign-test/components/SurveyCard.tsx
 msgid "Edit my survey"
 msgstr "Meine Umfrage bearbeiten"
+
+#: src/features/conversation-runs/components/RunDescription.tsx
+msgid "Edit the description"
+msgstr "Beschreibung bearbeiten"
 
 #: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
 msgid "Edit the record"
@@ -2286,6 +2305,7 @@ msgid "Runs"
 msgstr "Durchläufe"
 
 #: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-runs/components/RunDescriptionForm.tsx
 msgid "Save"
 msgstr "Speichern"
 
@@ -2712,6 +2732,18 @@ msgstr "Der Datensatz wurde umbenannt."
 #: src/components/shared/DatasetDialogs.tsx
 msgid "The dataset, its records and its runs are deleted for good."
 msgstr "Der Datensatz, seine Einträge und seine Durchläufe werden endgültig gelöscht."
+
+#: src/features/conversation-runs/components/RunDescriptionForm.tsx
+msgid "The description could not be saved. Try again."
+msgstr "Die Beschreibung konnte nicht gespeichert werden. Versuchen Sie es erneut."
+
+#: src/features/conversation-runs/components/RunDescriptionField.tsx
+msgid "The description holds {maxLength} characters at most."
+msgstr "Die Beschreibung enthält höchstens {maxLength} Zeichen."
+
+#: src/features/conversation-runs/components/RunDescriptionForm.tsx
+msgid "The description is saved."
+msgstr "Die Beschreibung ist gespeichert."
 
 #. An agent searches the documents that carry its tags
 #: src/lib/document-search-labels.ts
@@ -3338,6 +3370,10 @@ msgstr "Wenn Sie mit dem Testen fertig sind, geben Sie eine Gesamtbewertung des 
 #: src/features/extraction-runs/components/ExtractionComparisonRecords.tsx
 msgid "Where each record stands in each run, with how many of its compared fields match."
 msgstr "Der Stand jedes Eintrags in jedem Durchlauf, mit der Anzahl seiner verglichenen Felder, die übereinstimmen."
+
+#: src/features/conversation-runs/components/RunDescriptionField.tsx
+msgid "Why the run was made, or what it showed."
+msgstr "Warum der Durchlauf gestartet wurde oder was er gezeigt hat."
 
 #. What an invitation gives access to
 #: src/features/invitations/components/InvitationItem.tsx

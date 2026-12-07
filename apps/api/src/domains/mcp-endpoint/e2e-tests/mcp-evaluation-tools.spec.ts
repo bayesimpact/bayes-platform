@@ -688,6 +688,96 @@ describe("MCP endpoint - evaluation tools", () => {
       await client.close()
     })
 
+    describe("description", () => {
+      it("starts a run with a description, then replaces and clears it", async () => {
+        const { project, user } = await createContext()
+        const client = await connect([project.id])
+        const agentId = await createAgentWithDraft(client, project.id)
+        const datasetId = await createDataset(client, project.id)
+
+        const started = await call(client, "run_evaluation", {
+          projectId: project.id,
+          agentId,
+          datasetId,
+          agentRevision: 1,
+          description: "  Checks the shorter answers  ",
+        })
+        const runId: string = started.output.run.id
+        const updated = await call(client, "update_evaluation_run_description", {
+          projectId: project.id,
+          runId,
+          description: "The shorter answers keep their score",
+        })
+        const fetched = await call(client, "get_evaluation_run", { projectId: project.id, runId })
+        const cleared = await call(client, "update_evaluation_run_description", {
+          projectId: project.id,
+          runId,
+          description: "",
+        })
+
+        expect(started.output.run.description).toBe("Checks the shorter answers")
+        expect(updated.isError).toBe(false)
+        expect(updated.output.run).toMatchObject({
+          id: runId,
+          agentRevision: 1,
+          description: "The shorter answers keep their score",
+        })
+        expect(fetched.output.run.description).toBe("The shorter answers keep their score")
+        expect(cleared.output.run.description).toBeNull()
+        await expectActivityCreated("evaluationConversationRun.update", {
+          userId: user.id,
+          projectId: project.id,
+        })
+        await client.close()
+      })
+
+      it("answers a run of another project as not found", async () => {
+        const { project } = await createContext()
+        const client = await connect([project.id])
+
+        const { isError, text } = await call(client, "update_evaluation_run_description", {
+          projectId: project.id,
+          runId: "6b0c6f3e-6a2d-4f4b-9c55-2f7a2a8f1d10",
+          description: "Checks the shorter answers",
+        })
+
+        expect(isError).toBe(true)
+        expect(text).toBe(RUN_NOT_FOUND_ERROR)
+        await client.close()
+      })
+
+      it("refuses without the run grant", async () => {
+        const { project } = await createContext()
+        const client = await connect([project.id], ["evaluation.conversation.dataset.update"])
+
+        const { isError, text } = await call(client, "update_evaluation_run_description", {
+          projectId: project.id,
+          runId: "6b0c6f3e-6a2d-4f4b-9c55-2f7a2a8f1d10",
+          description: "Checks the shorter answers",
+        })
+
+        expect(isError).toBe(true)
+        expect(text).toBe(EVALUATION_PROJECT_NOT_FOUND_ERROR)
+        await client.close()
+      })
+
+      it("refuses a project owner who is not an evaluator, even with the grant", async () => {
+        const { user, project } = await createOrganizationWithProject(repositories)
+        authSubject = user.authSubject!
+        const client = await connect([project.id])
+
+        const { isError, text } = await call(client, "update_evaluation_run_description", {
+          projectId: project.id,
+          runId: "6b0c6f3e-6a2d-4f4b-9c55-2f7a2a8f1d10",
+          description: "Checks the shorter answers",
+        })
+
+        expect(isError).toBe(true)
+        expect(text).toBe(EVALUATION_PROJECT_NOT_FOUND_ERROR)
+        await client.close()
+      })
+    })
+
     describe("judge instructions", () => {
       const JUDGE_INSTRUCTIONS = "Penalize answers longer than two sentences."
 

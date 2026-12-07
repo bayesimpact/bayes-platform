@@ -183,6 +183,59 @@ describe("EvaluationConversationRunStarterService", () => {
     })
   })
 
+  it("startRun - should keep a description written while it creates the records", async () => {
+    const { organizationId, projectId, run } = await seedRunAndDatasetRecords(2)
+    const runRecordRepository = repositories.evaluationConversationRunRecordRepository
+    const saveRecords = runRecordRepository.save.bind(runRecordRepository)
+    // A person writes the description of the pending run while its records are created.
+    jest
+      .spyOn(runRecordRepository, "save")
+      .mockImplementationOnce(async (...args: Parameters<typeof saveRecords>) => {
+        await repositories.evaluationConversationRunRepository.update(run.id, {
+          description: "Checks the shorter greeting",
+        })
+        return saveRecords(...args)
+      })
+
+    await service.startRun({
+      evaluationConversationRunId: run.id,
+      organizationId,
+      projectId,
+      recordLimit: null,
+    })
+
+    const updatedRun = await repositories.evaluationConversationRunRepository.findOneByOrFail({
+      id: run.id,
+    })
+    expect(updatedRun.status).toBe("running")
+    expect(updatedRun.description).toBe("Checks the shorter greeting")
+  })
+
+  it("startRun - should keep a description written before it fails to enqueue", async () => {
+    const { organizationId, projectId, run } = await seedRunAndDatasetRecords(2)
+    mockQueue.addBulk.mockImplementationOnce(async () => {
+      await repositories.evaluationConversationRunRepository.update(run.id, {
+        description: "Checks the shorter greeting",
+      })
+      throw new Error("The queue is down")
+    })
+
+    await expect(
+      service.startRun({
+        evaluationConversationRunId: run.id,
+        organizationId,
+        projectId,
+        recordLimit: null,
+      }),
+    ).rejects.toThrow("Failed to start evaluation run")
+
+    const updatedRun = await repositories.evaluationConversationRunRepository.findOneByOrFail({
+      id: run.id,
+    })
+    expect(updatedRun.status).toBe("failed")
+    expect(updatedRun.description).toBe("Checks the shorter greeting")
+  })
+
   it("startRun - should complete immediately when the dataset has no record", async () => {
     const { organizationId, projectId, run } = await seedRunAndDatasetRecords(0)
 

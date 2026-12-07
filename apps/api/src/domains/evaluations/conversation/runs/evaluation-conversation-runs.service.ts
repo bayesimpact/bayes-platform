@@ -1,5 +1,6 @@
 import {
   AgentModel,
+  EVALUATION_CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH,
   EVALUATION_CONVERSATION_RUN_JUDGE_INSTRUCTIONS_MAX_LENGTH,
 } from "@bayes-platform/api-contracts"
 import { Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common"
@@ -14,6 +15,8 @@ import {
   type EvaluationConversationRunSummary,
 } from "./evaluation-conversation-run.entity"
 import { batchArray } from "./evaluation-conversation-run.helpers"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { EvaluationConversationRunRepository } from "./evaluation-conversation-run.repository"
 import {
   EVALUATION_CONVERSATION_RUN_BATCH_SERVICE,
   type EvaluationConversationRunBatchService,
@@ -43,6 +46,7 @@ export class EvaluationConversationRunsService {
     @Inject(EVALUATION_CONVERSATION_RUN_BATCH_SERVICE)
     private readonly batchService: EvaluationConversationRunBatchService,
     private readonly runRecordRepository: EvaluationConversationRunRecordRepository,
+    private readonly runRepository: EvaluationConversationRunRepository,
   ) {
     this.runConnectRepository = new ConnectRepository(
       evaluationConversationRunRepository,
@@ -70,6 +74,8 @@ export class EvaluationConversationRunsService {
       agentSettingsId: string
       judgeModel: AgentModel
       judgeInstructions: string | null
+      /** What the person says about the run: blank is none. */
+      description?: string | null
     }
   }): Promise<EvaluationConversationRun> {
     if (!Object.values(AgentModel).includes(fields.judgeModel)) {
@@ -91,6 +97,7 @@ export class EvaluationConversationRunsService {
     }
     // Blank instructions are stored as null so the grader can skip them.
     const judgeInstructions = fields.judgeInstructions?.trim() || null
+    const description = toRunDescription(fields.description ?? null)
 
     // Ensure dataset exists and belongs to the same project/organization before creating run to avoid orphaned runs and to validate access upfront
     await this.getDataset({ id: fields.evaluationConversationDatasetId, connectScope })
@@ -112,6 +119,7 @@ export class EvaluationConversationRunsService {
       agentSettingsId: fields.agentSettingsId,
       judgeModel: fields.judgeModel,
       judgeInstructions,
+      description,
       status: "pending",
       summary: null,
     })
@@ -140,6 +148,35 @@ export class EvaluationConversationRunsService {
     runId: string
   }): Promise<EvaluationConversationRun | null> {
     return this.runConnectRepository.getOneById(connectScope, runId)
+  }
+
+  /**
+   * Writes what a person says about a run, whatever its status: blank clears it. Returns the run
+   * with its new description.
+   */
+  async setRunDescription({
+    connectScope,
+    evaluationConversationRun,
+    description,
+  }: {
+    connectScope: RequiredConnectScope
+    evaluationConversationRun: EvaluationConversationRun
+    description: string | null
+  }): Promise<EvaluationConversationRun> {
+    const runDescription = toRunDescription(description)
+    const isUpdated = await this.runRepository.setDescription(
+      connectScope,
+      evaluationConversationRun.id,
+      runDescription,
+    )
+    // The run was deleted since it was loaded.
+    if (!isUpdated) {
+      throw new NotFoundException(
+        `Evaluation conversation run with id ${evaluationConversationRun.id} not found`,
+      )
+    }
+    evaluationConversationRun.description = runDescription
+    return evaluationConversationRun
   }
 
   async markRunCancelled({
@@ -429,4 +466,15 @@ export class EvaluationConversationRunsService {
       )
     }
   }
+}
+
+/** A run's description as it is stored: trimmed, and none when blank. Too long is refused. */
+function toRunDescription(description: string | null): string | null {
+  const trimmed = description?.trim() || null
+  if (trimmed !== null && trimmed.length > EVALUATION_CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH) {
+    throw new UnprocessableEntityException(
+      `description must be at most ${EVALUATION_CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH} characters`,
+    )
+  }
+  return trimmed
 }

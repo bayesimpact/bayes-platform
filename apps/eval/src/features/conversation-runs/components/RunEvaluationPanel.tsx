@@ -24,6 +24,7 @@ import { useStartConversationRun } from "../api/mutations"
 import { judgeInstructionsQueryOptions, judgeModelsQueryOptions } from "../api/queries"
 import { conversationRunFormSchema } from "../schemas"
 import { JudgeInstructionsField } from "./JudgeInstructionsField"
+import { RunDescriptionField } from "./RunDescriptionField"
 
 export type RunEvaluationPanelProps = {
   agent: EvaluationAgent
@@ -62,6 +63,7 @@ export function RunEvaluationPanel({
         : (judge.models[0]?.model ?? ""),
       judgeInstructions: "",
       judgeInstructionId: null,
+      description: "",
       scope: "all" as const,
       limitedCount: 1,
     },
@@ -81,6 +83,7 @@ export function RunEvaluationPanel({
         judgeModel: values.judgeModel,
         judgeInstructions: values.judgeInstructions.trim() || null,
         judgeInstructionId: values.judgeInstructionId,
+        description: values.description || null,
         recordLimit: values.scope === "limited" ? values.limitedCount : null,
       },
       {
@@ -205,6 +208,18 @@ export function RunEvaluationPanel({
                   isInvalid={fieldState.invalid}
                 />
               )}
+            />
+          )}
+        />
+        <Controller
+          control={form.control}
+          name="description"
+          render={({ field, fieldState }) => (
+            <RunDescriptionField
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              isInvalid={fieldState.invalid}
             />
           )}
         />

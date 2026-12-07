@@ -113,6 +113,7 @@ describe("Evaluation conversation runs - getOne", () => {
       judgeModel: run.judgeModel,
       judgeInstructions: run.judgeInstructions,
       judgeInstructionId: null,
+      description: null,
       summary: null,
       createdAt: run.createdAt.getTime(),
       updatedAt: run.updatedAt.getTime(),

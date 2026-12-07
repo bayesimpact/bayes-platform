@@ -67,6 +67,10 @@ export class EvaluationConversationRun extends ConnectEntityBase {
   @JoinColumn({ name: "judge_instruction_id" })
   judgeInstruction?: Relation<EvaluationJudgeInstruction> | null
 
+  /** What a person or an MCP client wrote about the run: why it was made, what it showed. */
+  @Column({ type: "text", name: "description", nullable: true })
+  description!: string | null
+
   @Column({ name: "summary", type: "jsonb", nullable: true })
   summary!: EvaluationConversationRunSummary | null
 

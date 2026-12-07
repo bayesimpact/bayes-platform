@@ -118,7 +118,7 @@ export class EvaluationConversationRunStarterService {
       // ever move it out of "running".
       run.summary = { total: 0, graded: 0, errors: 0, running: 0, averageScore: null }
       run.status = "completed"
-      await this.runConnectRepository.saveOne(run)
+      await this.writeRunProgress(connectScope, run)
       await this.statusNotifierService.notifyRunStatusChanged({
         evaluationConversationRunId: run.id,
         organizationId: run.organizationId,
@@ -179,7 +179,7 @@ export class EvaluationConversationRunStarterService {
         averageScore: null,
       }
       run.status = "running"
-      await this.runConnectRepository.saveOne(run)
+      await this.writeRunProgress(connectScope, run)
 
       await Promise.all(
         batchArray(runRecords, BATCH_SIZE).map((batch) =>
@@ -201,7 +201,7 @@ export class EvaluationConversationRunStarterService {
         `Failed to start evaluation run ${run.id}: ${error instanceof Error ? error.message : String(error)}`,
       )
       run.status = "failed"
-      await this.runConnectRepository.saveOne(run)
+      await this.writeRunProgress(connectScope, run)
 
       await Promise.all(
         runRecords.map((runRecord) => {
@@ -214,5 +214,22 @@ export class EvaluationConversationRunStarterService {
         `Failed to start evaluation run ${run.id}. Error: ${error instanceof Error ? error.message : "No error message"}`,
       )
     }
+  }
+
+  /**
+   * Writes the status and the summary of a run, and nothing else. A full save of the run loaded
+   * at the start would write back what changed meanwhile, such as the description a person wrote
+   * while the records were created.
+   */
+  private async writeRunProgress(
+    connectScope: RequiredConnectScope,
+    run: EvaluationConversationRun,
+  ): Promise<void> {
+    await this.runConnectRepository.updateManyBy({
+      connectScope,
+      where: { id: run.id },
+      fields: { status: run.status, summary: run.summary },
+    })
+    run.updatedAt = new Date()
   }
 }

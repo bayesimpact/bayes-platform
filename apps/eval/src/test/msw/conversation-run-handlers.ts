@@ -107,6 +107,8 @@ export function conversationRunHandlers(world: EvalWorld, me: MeOutputDto) {
             payload.judgeInstructionId,
             payload.judgeInstructions,
           ),
+          // As the API: a blank description is none.
+          description: payload.description || null,
           summary: null,
           createdAt: Date.now(),
           updatedAt: Date.now(),
@@ -124,6 +126,12 @@ export function conversationRunHandlers(world: EvalWorld, me: MeOutputDto) {
       )
       world.conversationRuns.unshift(created)
       return created.run
+    }),
+    mockRoute(EvalConversationRunsRoutes.updateOne, ({ params, payload }) => {
+      const entry = find(params.evaluationConversationRunId)
+      if (!entry || entry.projectId !== params.projectId) return apiError(404)
+      entry.run.description = payload.description || null
+      return entry.run
     }),
     mockRoute(EvalConversationRunsRoutes.executeOne, ({ params }) =>
       setStatus(params.evaluationConversationRunId, "running"),
