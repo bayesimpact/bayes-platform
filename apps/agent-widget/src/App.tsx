@@ -1,3 +1,4 @@
+import { decodeVariables } from "./variables"
 import type {
   AgentSessionMessageDto,
   EmbedDisplayMode,
@@ -117,6 +118,8 @@ function LiveChat({
   onClose: () => void
 }) {
   const [remoteConfig, setRemoteConfig] = useState<EmbedPublicConfigDto | null>(null)
+  // The values of the agent's {{variables}} the host page gave the launcher (data-variables).
+  const variables = useMemo(() => decodeVariables(readParam("variables")), [])
 
   useEffect(() => {
     getEmbedConfig(embedToken)
@@ -141,7 +144,7 @@ function LiveChat({
     errorKey,
     send,
     reset,
-  } = usePublicChat(embedToken)
+  } = usePublicChat(embedToken, variables)
 
   useLauncherPreview(
     status === "ready",
