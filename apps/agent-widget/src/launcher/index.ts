@@ -23,10 +23,18 @@
  * window.__agentStudioResetSession():
  *   Starts a new conversation in the widget, for example when the visitor
  *   logs out of the host site.
+ *
+ * window.__agentStudioAsk(text):
+ *   Opens the chat and sends `text` as the visitor's question, for example
+ *   from an "Ask about this" button on the host page. The text is trimmed
+ *   and cut to 2000 characters. A question asked while the chat is still
+ *   loading is sent once it is ready.
  */
-import { encodeVariables, parseVariables } from "../variables"
+
+import { ASK_MESSAGE } from "../ask"
 import { OPEN_LINK_MESSAGE } from "../open-link"
 import { DEFAULT_PRIMARY_COLOR, themeColors } from "../theme"
+import { encodeVariables, parseVariables } from "../variables"
 
 declare global {
   interface Window {
@@ -41,6 +49,11 @@ declare global {
      * Exposed by the launcher once the iframe is injected.
      */
     __agentStudioResetSession?: () => void
+    /**
+     * Opens the chat and sends the text as the visitor's question.
+     * Exposed by the launcher once the iframe is injected.
+     */
+    __agentStudioAsk?: (text: string) => void
   }
 }
 
@@ -211,6 +224,7 @@ function injectModalWidget({ position, color, iframeSrc, hint }: WidgetOptions) 
   container.appendChild(row)
   document.body.appendChild(container)
   exposeResetSession(iframe, iframeSrc)
+  exposeAsk(iframe, iframeSrc, () => setOpen(true))
   openLinksFromChat(iframe)
 }
 
@@ -321,6 +335,9 @@ function injectDrawerWidget({ position, color, iframeSrc, hint }: WidgetOptions)
   document.body.appendChild(overlay)
   document.body.appendChild(row)
   exposeResetSession(iframe, iframeSrc)
+  exposeAsk(iframe, iframeSrc, () => {
+    if (!isOpen) open()
+  })
   openLinksFromChat(iframe)
 }
 
@@ -429,6 +446,29 @@ function exposeResetSession(iframe: HTMLIFrameElement, iframeSrc: string) {
   const targetOrigin = new URL(iframeSrc, window.location.href).origin
   window.__agentStudioResetSession = () => {
     iframe.contentWindow?.postMessage({ type: "agent-studio:reset-session" }, targetOrigin)
+  }
+}
+
+/**
+ * Lets the host page open the chat and ask a question. The chat checks and trims the text, and
+ * keeps it until its session is ready. Before the chat's page has loaded, a message would reach
+ * the iframe's blank first document and be lost, so the last question waits for the load.
+ */
+function exposeAsk(iframe: HTMLIFrameElement, iframeSrc: string, open: () => void) {
+  const targetOrigin = new URL(iframeSrc, window.location.href).origin
+  const post = (text: string) =>
+    iframe.contentWindow?.postMessage({ type: ASK_MESSAGE, text }, targetOrigin)
+  let isLoaded = false
+  let waiting: string | null = null
+  iframe.addEventListener("load", () => {
+    isLoaded = true
+    if (waiting !== null) post(waiting)
+    waiting = null
+  })
+  window.__agentStudioAsk = (text: string) => {
+    open()
+    if (isLoaded) post(text)
+    else waiting = text
   }
 }
 
