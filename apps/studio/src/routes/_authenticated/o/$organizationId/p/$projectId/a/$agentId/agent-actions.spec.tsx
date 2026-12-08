@@ -1,4 +1,7 @@
-import { AGENT_CREATE_PERMISSION } from "@bayes-platform/studio-contracts"
+import {
+  AGENT_CREATE_PERMISSION,
+  EVALUATION_UI_READ_PERMISSION,
+} from "@bayes-platform/studio-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
@@ -163,7 +166,7 @@ describe("the actions on an agent, in its More menu", () => {
     expect(screen.queryByRole("menuitem", { name: "New Agent" })).not.toBeInTheDocument()
   })
 
-  it("leads to the agent's workspace in the Studio, in a new tab", async () => {
+  it("leads to the agent's workspace in the Studio, in the same tab", async () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
@@ -177,7 +180,40 @@ describe("the actions on an agent, in its More menu", () => {
       "the agent's workspace",
     )
     expect(studio).toHaveAttribute("href", `/studio/o/${project.organizationId}/p/${project.id}`)
-    expect(studio).toHaveAttribute("target", "_blank")
+    expect(studio).not.toHaveAttribute("target")
+  })
+
+  it("leads an evaluator of the workspace to Evaluation, in a new tab", async () => {
+    const world = buildStudioWorld()
+    // Only the evaluator role of a workspace grants it, never the owner's or the admin's.
+    for (const project of world.projects) project.permissions.push(EVALUATION_UI_READ_PERMISSION)
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await userEvent.click(await screen.findByRole("button", { name: "More" }))
+
+    const evaluation = await screen.findByRole("menuitem", { name: /^Evaluation/ })
+    const agent = required(world.agents[0], "the world's agent")
+    const project = required(
+      world.projects.find((candidate) => candidate.id === agent.projectId),
+      "the agent's workspace",
+    )
+    expect(evaluation).toHaveAttribute(
+      "href",
+      `/eval/o/${project.organizationId}/p/${project.id}/${agent.type}`,
+    )
+    expect(evaluation).toHaveAttribute("target", "_blank")
+  })
+
+  it("leaves Evaluation out for a person who is no evaluator of the workspace, an owner too", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await userEvent.click(await screen.findByRole("button", { name: "More" }))
+
+    expect(await screen.findByRole("menuitem", { name: /^Studio/ })).toBeInTheDocument()
+    expect(screen.queryByRole("menuitem", { name: /^Evaluation/ })).not.toBeInTheDocument()
   })
 
   it("keeps the link to the Studio for a person with nothing else to do there", async () => {

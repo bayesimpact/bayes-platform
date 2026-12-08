@@ -104,11 +104,6 @@
       "characterCount_other": "{{formattedCount}} caractères",
       "characterCountWithMax": "{{current}} / {{max}} caractères"
     },
-    "defaultPromptDialog": {
-      "title": "Instructions",
-      "description": "Ces instructions définissent le comportement de l'agent.",
-      "button": "Voir les instructions"
-    },
     "tabs": {
       "general": "Général",
       "model": "Modèle",
@@ -175,10 +170,6 @@
       "loadError": "Échec du chargement de l'historique des versions",
       "revisionLabel": "Version {{revision}}",
       "revisionBadge": "v{{revision}}",
-      "revisionBadgeAria": "Version {{revision}} des paramètres de l'agent",
-      "messageRevisionTooltip": "Répondu avec la version {{revision}}",
-      "runRevisionTooltip": "Extrait avec la version {{revision}}",
-      "headerRevisionTooltip": "Les nouveaux messages utilisent la version {{revision}}",
       "compareWithPrevious": "Changements de cette version",
       "compareWithCurrent": "Comparer avec la production",
       "compareWithDraft": "Comparer avec le brouillon",
@@ -192,7 +183,6 @@
         "title": "Restaurer la version {{revision}} ?",
         "description": "Les paramètres de la version {{revision}} sont copiés dans le brouillon. Vous pouvez les modifier, puis les enregistrer comme nouvelle version. La version en production ne change pas."
       },
-      "draft": "Brouillon",
       "manage": "Gérer les versions",
       "changedFields_one": "{{count}} champ modifié :",
       "changedFields_other": "{{count}} champs modifiés :",
@@ -213,20 +203,12 @@
         "description": "Toutes les modifications faites depuis la dernière version enregistrée sont perdues. L'éditeur revient à la dernière version enregistrée. La version en production ne change pas."
       }
     },
-    "version": {
-      "ariaLabel": "Version des paramètres utilisée par les nouveaux messages",
-      "extractionAriaLabel": "Version des paramètres utilisée par les extractions",
-      "placeholder": "Sélectionner une version",
-      "item": "v{{revision}} — {{detail}}",
-      "current": "En production ({{date}})"
-    },
     "orchestration": {
       "selectedTitle": "Sous-agents",
       "availableTitle": "Agents conversationnels disponibles",
       "emptyTitle": "Aucun sous-agent",
       "emptyDescription": "Cet agent répond directement sans déléguer à un autre agent.",
       "noAvailableAgents": "Aucun autre agent conversationnel n'est disponible.",
-      "missingAgent": "Agent manquant",
       "add": "Ajouter",
       "remove": "Retirer",
       "removeConfirm": {
@@ -244,8 +226,7 @@
       "modeHandoff": "Prend la main",
       "modeRelayHint": "L'orchestrateur consulte cet agent pour un échange et répond lui-même à l'usager.",
       "modeHandoffHint": "Cet agent parle directement à l'usager jusqu'à la fin de sa partie, puis rend la conversation.",
-      "unpublishedHint": "Proposé à l'orchestrateur une fois publié.",
-      "talkingTo": "En conversation avec {{name}}"
+      "unpublishedHint": "Proposé à l'orchestrateur une fois publié."
     },
     "embed": {
       "loading": "Chargement de la configuration d'intégration…",

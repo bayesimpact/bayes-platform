@@ -107,11 +107,6 @@
       "characterCount_many": "{{formattedCount}} znaków",
       "characterCountWithMax": "{{current}} / {{max}} znaków"
     },
-    "defaultPromptDialog": {
-      "title": "Instrukcje",
-      "description": "Te instrukcje określają zachowanie agenta.",
-      "button": "Pokaż instrukcje"
-    },
     "tabs": {
       "general": "Ogólne",
       "model": "Model",
@@ -178,10 +173,6 @@
       "loadError": "Nie udało się wczytać historii wersji",
       "revisionLabel": "Wersja {{revision}}",
       "revisionBadge": "v{{revision}}",
-      "revisionBadgeAria": "Wersja {{revision}} ustawień agenta",
-      "messageRevisionTooltip": "Odpowiedź udzielona w wersji {{revision}}",
-      "runRevisionTooltip": "Ekstrakcja wykonana w wersji {{revision}}",
-      "headerRevisionTooltip": "Nowe wiadomości korzystają z wersji {{revision}}",
       "compareWithPrevious": "Zmiany w tej wersji",
       "compareWithCurrent": "Porównaj z produkcyjną",
       "compareWithDraft": "Porównaj z wersją roboczą",
@@ -195,7 +186,6 @@
         "title": "Przywrócić wersję {{revision}}?",
         "description": "Ustawienia wersji {{revision}} zostaną skopiowane do wersji roboczej, aby można je było edytować i zapisać jako nową wersję. Wersja produkcyjna się nie zmienia."
       },
-      "draft": "Wersja robocza",
       "manage": "Zarządzaj wersjami",
       "changedFields_one": "{{count}} zmienione pole:",
       "changedFields_few": "{{count}} zmienione pola:",
@@ -217,20 +207,12 @@
         "description": "Wszystkie zmiany wprowadzone od ostatniej zapisanej wersji zostaną utracone. Edytor wróci do ostatniej zapisanej wersji. Wersja na produkcji się nie zmieni."
       }
     },
-    "version": {
-      "ariaLabel": "Wersja ustawień dla nowych wiadomości",
-      "extractionAriaLabel": "Wersja ustawień dla ekstrakcji",
-      "placeholder": "Wybierz wersję",
-      "item": "v{{revision}} — {{detail}}",
-      "current": "Produkcyjna ({{date}})"
-    },
     "orchestration": {
       "selectedTitle": "Subagenci",
       "availableTitle": "Dostępni agenci konwersacyjni",
       "emptyTitle": "Brak subagentów",
       "emptyDescription": "Ten agent odpowiada bezpośrednio, bez przekazywania zadań innemu agentowi.",
       "noAvailableAgents": "Brak innych dostępnych agentów konwersacyjnych.",
-      "missingAgent": "Brakujący agent",
       "add": "Dodaj",
       "remove": "Usuń",
       "removeConfirm": {
@@ -248,8 +230,7 @@
       "modeHandoff": "Przejmuje rozmowę",
       "modeRelayHint": "Orkiestrator wywołuje tego agenta na jedną wymianę i sam odpowiada użytkownikowi.",
       "modeHandoffHint": "Ten agent rozmawia z użytkownikiem bezpośrednio, aż wykona swoją część, a potem oddaje rozmowę.",
-      "unpublishedHint": "Niedostępny dla orkiestratora, dopóki nie zostanie opublikowany.",
-      "talkingTo": "Rozmowa z: {{name}}"
+      "unpublishedHint": "Niedostępny dla orkiestratora, dopóki nie zostanie opublikowany."
     },
     "embed": {
       "loading": "Wczytywanie konfiguracji osadzania…",

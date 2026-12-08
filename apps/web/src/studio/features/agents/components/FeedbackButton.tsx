@@ -1,5 +1,4 @@
 import { Item } from "@bayes-platform/ui/shad/item"
-import { cn } from "@bayes-platform/ui/utils"
 import { MessageSquareWarningIcon, ThumbsDownIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router-dom"
@@ -10,12 +9,10 @@ export function FeedbackButton({
   agentId,
   organizationId,
   projectId,
-  withBorderBottom,
 }: {
   agentId: string
   organizationId: string
   projectId: string
-  withBorderBottom?: boolean
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -24,7 +21,7 @@ export function FeedbackButton({
     navigate(path)
   }
   return (
-    <GridCard className={cn("bg-white", withBorderBottom && "border-b")}>
+    <GridCard className="bg-white">
       <GridCard.Body>
         <GridCard.Title>{t("agentMessageFeedback:feedback")}</GridCard.Title>
         <GridCard.Description>{t("agentMessageFeedback:list.description")}</GridCard.Description>

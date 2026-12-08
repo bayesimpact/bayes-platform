@@ -90,6 +90,8 @@ export function ExtractionDatasetPage({
           : null
       }
       onRename={canUpdate ? () => setAction({ kind: "rename", dataset }) : null}
+      // An extraction dataset holds files: it is not duplicated.
+      onDuplicate={null}
       onDelete={
         can(EVALUATION_EXTRACTION_DATASET_DELETE_PERMISSION)
           ? () => setAction({ kind: "delete", dataset })

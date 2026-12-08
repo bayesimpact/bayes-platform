@@ -97,7 +97,6 @@ const decorator = buildDecorator<StoryArgs>(
       state: mergeSeeds(
         baseSeeds,
         seed.agents([currentAgent, ...restAgents], { currentId: currentAgent.id }),
-        seed.conversationAgentSessions({ [currentAgent.id]: [] }),
         seed.studio.agentMemberships(memberships),
         seed.studio.agentAssignableRoles(SAMPLE_ASSIGNABLE_ROLES.agent),
         seed.studio.agentHistory({ agentId: currentAgent.id, versions: [currentAgentSettings] }),

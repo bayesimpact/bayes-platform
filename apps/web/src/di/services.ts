@@ -1,11 +1,6 @@
 import type { IBackofficeSpi } from "@/backoffice/features/backoffice/backoffice.spi"
-import type { IAgentMemoriesSpi } from "@/common/features/agents/agent-memories/agent-memories.spi"
-import type { IConversationAgentSessionsSpi } from "@/common/features/agents/agent-sessions/conversation/conversation-agent-sessions.spi"
-import type { IExtractionAgentSessionsSpi } from "@/common/features/agents/agent-sessions/extraction/extraction-agent-sessions.spi"
-import type { IAgentSessionMessagesSpi } from "@/common/features/agents/agent-sessions/shared/agent-session-messages/agent-session-messages.spi"
 import type { IAgentSettingsSpi } from "@/common/features/agents/agent-settings/agent-settings.spi"
 import type { IAgentsSpi } from "@/common/features/agents/agents.spi"
-import type { IAgentCsvExtractionRunsSpi } from "@/common/features/agents/csv-extraction-runs/agent-csv-extraction-runs.spi"
 import type { IMeSpi } from "@/common/features/me/me.spi"
 import type { IOAuthConsentSpi } from "@/common/features/oauth-consent/oauth-consent.spi"
 import type { IOAuthGrantsSpi } from "@/common/features/oauth-grants/oauth-grants.spi"
@@ -34,23 +29,18 @@ import type { ITestCasesSpi } from "@/studio/features/test-cases/test-cases.spi"
 
 export type Services = {
   agentAnalytics: IAgentAnalyticsSpi
-  agentCsvExtractionRuns: IAgentCsvExtractionRunsSpi
   agentEmbedConfigs: IAgentEmbedConfigsSpi
   agentMemberships: IAgentMembershipsSpi
-  agentMemories: IAgentMemoriesSpi
   agentMessageFeedback: IAgentMessageFeedbackSpi
   agentSubAgents: IAgentSubAgentsSpi
   agents: IAgentsSpi
   agentSettings: IAgentSettingsSpi
-  agentSessionMessages: IAgentSessionMessagesSpi
   backoffice: IBackofficeSpi
-  conversationAgentSessions: IConversationAgentSessionsSpi
   conversationReview: IConversationReviewSpi
   documentSources: IDocumentSourcesSpi
   documents: IDocumentsSpi
   documentTags: IDocumentTagsSpi
   evaluationConversationDatasets: IEvaluationConversationDatasetsSpi
-  extractionAgentSessions: IExtractionAgentSessionsSpi
   mcpServers: IMcpServersSpi
   appCatalog: IAppCatalogSpi
   appInstallations: IAppInstallationsSpi

@@ -49,12 +49,15 @@ export default {
     )
     return toBackofficeOrganization(response.data.data)
   },
-  listAgents: async ({ page, limit, search }) => {
+  listAgents: async ({ page, limit, search, filters }) => {
     const axios = getAxiosInstance()
     const queryParams: Record<string, string> = {}
     if (page !== undefined) queryParams.page = String(page)
     if (limit !== undefined) queryParams.limit = String(limit)
     if (search) queryParams.search = search
+    for (const [filterKey, filterValue] of Object.entries(filters ?? {})) {
+      if (filterValue) queryParams[filterKey] = filterValue
+    }
 
     const response = await axios.get<typeof BackofficeRoutes.listAgents.response>(
       BackofficeRoutes.listAgents.getPath(),

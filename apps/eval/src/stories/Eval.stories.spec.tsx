@@ -40,6 +40,7 @@ const {
   NewDataset,
   AddRecord,
   AddSeveralRecords,
+  DuplicateDataset,
   RunEvaluation,
   PickJudgeInstructions,
   SavedJudgeInstructions,
@@ -50,6 +51,9 @@ const {
   SearchJudgeInstructionsNoMatch,
   RunJudgeNoInstructions,
   RunJudgeInstructionsSaveFails,
+  EditRunDescription,
+  RunDescriptionSaveFails,
+  RunDescriptionReadOnly,
   ...conversationEvaluationPages
 } = composeStories(conversationEvaluationStories)
 // The reviewer and the tester both have a story named after their campaign.
@@ -355,6 +359,52 @@ describe("the stories of the app", () => {
     await userEvent.click(screen.getByRole("button", { name: "Run" }))
     expect(await screen.findByRole("button", { name: "Cancel the run" })).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: /^Run of / })).toBeInTheDocument()
+  })
+
+  it("RunEvaluation starts a run with its description, which the run's page shows", async () => {
+    await RunEvaluation.load()
+    render(<RunEvaluation />)
+
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "Description (optional)" }),
+      "Checks the shorter greeting",
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Run" }))
+
+    expect(await screen.findByRole("button", { name: "Cancel the run" })).toBeInTheDocument()
+    expect(screen.getByText("Checks the shorter greeting")).toBeInTheDocument()
+  })
+
+  it("EditRunDescription fills the field with the run's description", async () => {
+    await EditRunDescription.load()
+    const { container } = render(<EditRunDescription />)
+    await act(() => EditRunDescription.play?.({ canvasElement: container }))
+
+    expect(await screen.findByRole("textbox", { name: "Description (optional)" })).toHaveValue(
+      "Checks the answers on the yearly plans after the new pricing page.",
+    )
+  })
+
+  it("RunDescriptionSaveFails asks to try again, and keeps the field open", async () => {
+    await RunDescriptionSaveFails.load()
+    const { container } = render(<RunDescriptionSaveFails />)
+    await act(() => RunDescriptionSaveFails.play?.({ canvasElement: container }))
+
+    expect(
+      await screen.findByText("The description could not be saved. Try again."),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("textbox", { name: "Description (optional)" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Save" })).toBeEnabled()
+  })
+
+  it("RunDescriptionReadOnly shows the description, with nothing to edit it", async () => {
+    await RunDescriptionReadOnly.load()
+    render(<RunDescriptionReadOnly />)
+
+    expect(
+      await screen.findByText("Checks the answers on the yearly plans after the new pricing page."),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Edit the description" })).toBeNull()
   })
 
   it("CompletedRun lists the runs of its dataset in the sidebar, under the dataset", async () => {
@@ -691,6 +741,18 @@ describe("the stories of the app", () => {
       await within(dialog).findByText("Line 2 has no input or no expected output."),
     ).toBeInTheDocument()
     expect(within(dialog).getByRole("button", { name: "Add 1 record" })).toBeDisabled()
+  })
+
+  it("DuplicateDataset names the copy after its dataset, ready to send", async () => {
+    await DuplicateDataset.load()
+    const { container } = render(<DuplicateDataset />)
+    await act(() => DuplicateDataset.play?.({ canvasElement: container }))
+
+    const dialog = await screen.findByRole("dialog", { name: "Duplicate Pricing questions" })
+    expect(within(dialog).getByRole("textbox", { name: "Name" })).toHaveValue(
+      "Copy of Pricing questions",
+    )
+    expect(within(dialog).getByRole("button", { name: "Duplicate" })).toBeEnabled()
   })
 
   it("PageNotFound says so", async () => {

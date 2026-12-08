@@ -1,6 +1,6 @@
 # MCP endpoint
 
-The platform serves an MCP server at `/api/mcp`, for MCP clients (Claude, IDEs, agent frameworks) that create, change and evaluate agents. Decisions: [ADR 0027](adr/0027-platform-mcp-endpoint.md) for the endpoint, [ADR 0028](adr/0028-oauth-authorization-server.md) for its authorization server.
+The platform serves an MCP server at `/api/mcp`, for MCP clients (Claude, IDEs, agent frameworks) that create, change and evaluate agents, and manage resource libraries. Decisions: [ADR 0027](adr/0027-platform-mcp-endpoint.md) for the endpoint, [ADR 0028](adr/0028-oauth-authorization-server.md) for its authorization server.
 
 ## Connect a client
 
@@ -27,14 +27,27 @@ Access tokens last 15 minutes, refresh tokens 7 days. The person sees and revoke
 | `get_agent` | `project.read` granted on the project, and the person can read the agent's settings (`agent.settings.read`, or `agent.settings.draft.update` as owner or admin of the agent) | Returns the agent with the model, instructions and greeting of its published version and of its draft, and its versions. A person who only uses the agent does not read its instructions here, as in the studio. |
 | `list_evaluation_datasets` | `evaluation.conversation.dataset.update` granted on the project, and `evaluation.conversation.dataset.read` held | Lists the conversation evaluation datasets of the project, with their number of records. |
 | `create_evaluation_dataset` | `evaluation.conversation.dataset.update` granted on the project, and `evaluation.conversation.dataset.create` held | Creates an empty dataset. |
+| `duplicate_evaluation_dataset` | `evaluation.conversation.dataset.update` granted on the project, and `evaluation.conversation.dataset.read` and `evaluation.conversation.dataset.create` held | Creates a dataset under a new name with a copy of each record of another one, in the same order. The runs stay with the original. |
 | `add_dataset_records` | `evaluation.conversation.dataset.update` granted and held on the project | Adds up to 100 records (a user message and its expected answer, 10,000 characters each at most) to a dataset. |
 | `list_dataset_records` | `evaluation.conversation.dataset.update` granted on the project, and `evaluation.conversation.dataset.read` held | Lists the records of a dataset, page by page. |
-| `run_evaluation` | `evaluation.conversation.run.create` granted on the project, `evaluation.conversation.run.create` and `.update` held, and the person can see the agent | Creates a run and starts it. It evaluates the version in production or a given saved revision, never the draft: `save_agent_version` saves the draft before a run can evaluate it. Each run calls language models for every record. |
+| `run_evaluation` | `evaluation.conversation.run.create` granted on the project, `evaluation.conversation.run.create` and `.update` held, and the person can see the agent. With `judgeInstructionId`, `evaluation.judge_instruction.read` held too | Creates a run and starts it. It evaluates the version in production or a given saved revision, never the draft: `save_agent_version` saves the draft before a run can evaluate it. Each run calls language models for every record. `judgeInstructionId` gives the judge saved instructions: their text when `judgeInstructions` is left out, else the given text, saved as other instructions when it differs, as in Evaluation. `description` says what the run is for, which the project's evaluators read in Evaluation. |
 | `list_evaluation_runs` | `evaluation.conversation.run.create` granted on the project, and `evaluation.conversation.run.read` held | Lists the runs of the project, or of one agent, newest first, page by page. |
 | `get_evaluation_run` | `evaluation.conversation.run.create` granted on the project, and `evaluation.conversation.run.read` held | Returns a run with its status, the agent version it evaluated and its summary (graded records, errors, average score). |
 | `list_evaluation_run_records` | `evaluation.conversation.run.create` granted on the project, and `evaluation.conversation.run.read` held | Lists each record of a run with the agent's answer, its score from 1 to 5, or its error. |
+| `update_evaluation_run_description` | `evaluation.conversation.run.create` granted on the project, and `evaluation.conversation.run.update` held | Replaces the description of a run, whatever its status: why it was made, what it showed. An empty text clears it. |
+| `list_judge_instructions` | `evaluation.conversation.run.create` granted on the project, and `evaluation.judge_instruction.read` held | Lists the instructions for the judge that the project's evaluators saved, newest first, with who saved them. |
+| `save_judge_instructions` | `evaluation.conversation.run.create` granted on the project, and `evaluation.judge_instruction.create` held | Saves the instructions a run gave its judge, so that other runs can reuse them, and points the run at them. A run with no instructions, or whose instructions are saved already, is refused. |
+| `list_resource_libraries` | `resource_library.read` granted on the project, and held by the person | Lists the project's resource libraries with their resources, and whether the other library tools can change or delete them. A file resource gives its file name, not where it is stored. |
+| `create_resource_library` | `resource_library.create` granted and held | Creates an empty library. The person links it to agents in the studio. |
+| `update_resource_library` | `resource_library.update` granted and held | Renames a library. |
+| `delete_resource_library` | `resource_library.delete` granted and held | Deletes a library and its resources, and unlinks it from its agents. |
+| `add_resource` | `resource_library.update` granted and held | Adds a link (url) to a library. Files are uploaded in the studio only. |
+| `update_resource` | `resource_library.update` granted and held | Changes the given fields of a resource (title, description, matching hints, url). A url turns a file resource into a link. |
+| `delete_resource` | `resource_library.update` granted and held | Removes a resource from a library. |
 
 A right needs both: the person holds it on the project now, and granted it to the client.
+
+Library changes apply at once to the agents that use the library: unlike agent settings, there is no draft to publish. A client connected before 1.7.0 has no `resource_library.*` permission in its grant: the person connects it again to grant them.
 
 Tool results can gain fields from one release to the next. Their output schemas accept properties they do not list, so a client keeps working with the tool list it read at connection. A client connected before 1.1.0, whose schemas did not allow that yet, has to reconnect once.
 

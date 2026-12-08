@@ -10,7 +10,7 @@ import type { AgentParamsDto } from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { cn } from "cn"
-import { EllipsisIcon, PencilIcon, PlayIcon, Trash2Icon } from "lucide-react"
+import { CopyIcon, EllipsisIcon, PencilIcon, PlayIcon, Trash2Icon } from "lucide-react"
 import type { ReactNode } from "react"
 import { BackLink } from "./BackLink"
 import { PageContainer } from "./PageContainer"
@@ -36,6 +36,8 @@ export type DatasetPageFrameProps = {
   run: { disabledReason: string | null } | null
   /** Renames the dataset, for who may; none hides the action. */
   onRename: (() => void) | null
+  /** Copies the dataset and its records, for who may; none hides the action. */
+  onDuplicate: (() => void) | null
   /** Deletes the dataset, for who may; none hides the action. */
   onDelete: (() => void) | null
   /** Whether the page takes all the width there is, for a table with a column per data column. */
@@ -60,6 +62,7 @@ export function DatasetPageFrame({
   tab,
   run,
   onRename,
+  onDuplicate,
   onDelete,
   isWide = false,
   runPanel = null,
@@ -129,7 +132,7 @@ export function DatasetPageFrame({
                   {runLabel}
                 </Button>
               ) : null}
-              {onRename || onDelete ? (
+              {onRename || onDuplicate || onDelete ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger
                     render={<Button variant="outline" size="icon" aria-label={t`More actions`} />}
@@ -141,6 +144,12 @@ export function DatasetPageFrame({
                       <DropdownMenuItem onClick={onRename}>
                         <PencilIcon aria-hidden />
                         <Trans comment="Renames a dataset">Rename</Trans>
+                      </DropdownMenuItem>
+                    ) : null}
+                    {onDuplicate ? (
+                      <DropdownMenuItem onClick={onDuplicate}>
+                        <CopyIcon aria-hidden />
+                        <Trans comment="Creates a copy of a dataset">Duplicate</Trans>
                       </DropdownMenuItem>
                     ) : null}
                     {onDelete ? (

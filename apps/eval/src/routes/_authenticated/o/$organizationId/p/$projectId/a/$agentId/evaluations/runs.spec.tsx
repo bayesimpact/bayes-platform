@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { conversationDatasetUrlOf, conversationRunUrlOf, evaluationsUrlOf } from "@/test/eval-urls"
 import { buildMe } from "@/test/factories/account.factory"
-import { buildEvalWorld } from "@/test/factories/eval-world.factory"
+import { buildEvalWorld, buildRunReaderWorld } from "@/test/factories/eval-world.factory"
 import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
@@ -129,6 +129,114 @@ describe("a conversation run's page", () => {
   })
 })
 
+describe("a conversation run's description", () => {
+  const DESCRIPTION = "Checks the answers on the yearly plans after the new pricing page."
+
+  /** The run of the world that has a description, and the one under way, which has none. */
+  const runsOf = (world: ReturnType<typeof buildEvalWorld>) => ({
+    described: required(
+      world.conversationRuns.find((candidate) => candidate.run.description !== null),
+      "a run with a description",
+    ).run,
+    undescribed: required(
+      world.conversationRuns.find((candidate) => candidate.run.status === "running"),
+      "a run under way",
+    ).run,
+  })
+
+  it("shows the description, then changes it", async () => {
+    const world = buildEvalWorld()
+    const { described } = runsOf(world)
+    server.use(...worldHandlers(world))
+    renderApp(conversationRunUrlOf(world, "completed"))
+
+    expect(await screen.findByText(DESCRIPTION)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Edit the description" }))
+    const field = screen.getByRole("textbox", { name: "Description (optional)" })
+    expect(field).toHaveValue(DESCRIPTION)
+    await userEvent.clear(field)
+    await userEvent.type(field, "  The yearly plans keep their score  ")
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+
+    expect(await screen.findByText("The description is saved.")).toBeInTheDocument()
+    expect(await screen.findByText("The yearly plans keep their score")).toBeInTheDocument()
+    expect(described.description).toBe("The yearly plans keep their score")
+    // The focus is back on the button that opened the form.
+    expect(screen.getByRole("button", { name: "Edit the description" })).toHaveFocus()
+  })
+
+  it("shows the changed description in the runs of the dataset", async () => {
+    const world = buildEvalWorld()
+    server.use(...worldHandlers(world))
+    renderApp(conversationRunUrlOf(world, "completed"))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Edit the description" }))
+    const field = screen.getByRole("textbox", { name: "Description (optional)" })
+    await userEvent.clear(field)
+    await userEvent.type(field, "The yearly plans keep their score")
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+    await screen.findByText("The description is saved.")
+    await userEvent.click(screen.getByRole("link", { name: "Runs" }))
+    await userEvent.click(await screen.findByRole("tab", { name: /^Completed/ }))
+
+    expect(await screen.findByRole("columnheader", { name: "Description" })).toBeInTheDocument()
+    expect(await screen.findByText("The yearly plans keep their score")).toBeInTheDocument()
+  })
+
+  it("clears the description with an empty text", async () => {
+    const world = buildEvalWorld()
+    const { described } = runsOf(world)
+    server.use(...worldHandlers(world))
+    renderApp(conversationRunUrlOf(world, "completed"))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Edit the description" }))
+    await userEvent.clear(screen.getByRole("textbox", { name: "Description (optional)" }))
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+
+    expect(await screen.findByRole("button", { name: "Add a description" })).toHaveFocus()
+    expect(described.description).toBeNull()
+  })
+
+  it("leaves the description as it was when the person cancels", async () => {
+    const world = buildEvalWorld()
+    server.use(...worldHandlers(world))
+    renderApp(conversationRunUrlOf(world, "completed"))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Edit the description" }))
+    await userEvent.type(screen.getByRole("textbox", { name: "Description (optional)" }), " More")
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }))
+
+    expect(screen.getByText(DESCRIPTION)).toBeInTheDocument()
+    expect(screen.queryByRole("textbox", { name: "Description (optional)" })).toBeNull()
+  })
+
+  it("adds a description to a run that has none", async () => {
+    const world = buildEvalWorld()
+    const { undescribed } = runsOf(world)
+    server.use(...worldHandlers(world))
+    renderApp(conversationRunUrlOf(world, "running"))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Add a description" }))
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Description (optional)" }),
+      "Checks the shorter greeting",
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Save" }))
+
+    expect(await screen.findByText("Checks the shorter greeting")).toBeInTheDocument()
+    expect(undescribed.description).toBe("Checks the shorter greeting")
+  })
+
+  it("shows the description, and nothing to change it, to who may not change the run", async () => {
+    const world = buildRunReaderWorld()
+    server.use(...worldHandlers(world))
+    renderApp(conversationRunUrlOf(world, "completed"))
+
+    expect(await screen.findByText(DESCRIPTION)).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Edit the description" })).toBeNull()
+  })
+})
+
 describe("the runs of a conversation dataset", () => {
   it("keeps the status whose runs show in the URL", async () => {
     const world = buildEvalWorld()
@@ -143,5 +251,16 @@ describe("the runs of a conversation dataset", () => {
 
     await userEvent.click(screen.getByRole("tab", { name: "Failed (1)" }))
     await waitFor(() => expect(router.state.location.search).toMatchObject({ status: "failed" }))
+  })
+
+  it("shows the description of each run", async () => {
+    const world = buildEvalWorld()
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?tab=runs&status=completed`)
+
+    expect(await screen.findByRole("columnheader", { name: "Description" })).toBeInTheDocument()
+    expect(
+      screen.getByText("Checks the answers on the yearly plans after the new pricing page."),
+    ).toBeInTheDocument()
   })
 })

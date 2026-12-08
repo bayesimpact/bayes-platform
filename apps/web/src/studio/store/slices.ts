@@ -1,16 +1,5 @@
-import { agentMemoriesMiddleware } from "@/common/features/agents/agent-memories/agent-memories.middleware"
-import { agentMemoriesSlice } from "@/common/features/agents/agent-memories/agent-memories.slice"
-import { conversationAgentSessionsMiddleware } from "@/common/features/agents/agent-sessions/conversation/conversation-agent-sessions.middleware"
-import { conversationAgentSessionsSlice } from "@/common/features/agents/agent-sessions/conversation/conversation-agent-sessions.slice"
-import { extractionAgentSessionsMiddleware } from "@/common/features/agents/agent-sessions/extraction/extraction-agent-sessions.middleware"
-import { extractionAgentSessionsSlice } from "@/common/features/agents/agent-sessions/extraction/extraction-agent-sessions.slice"
-import { agentSessionMessagesMiddleware } from "@/common/features/agents/agent-sessions/shared/agent-session-messages/agent-session-messages.middleware"
-import { agentSessionMessagesSlice } from "@/common/features/agents/agent-sessions/shared/agent-session-messages/agent-session-messages.slice"
-import { baseAgentSessionsMiddleware } from "@/common/features/agents/agent-sessions/shared/base-agent-session/base-agent-sessions.middleware"
 import { createAgentsMiddleware } from "@/common/features/agents/agents.middleware"
 import { agentsSlice } from "@/common/features/agents/agents.slice"
-import { agentCsvExtractionRunsMiddleware } from "@/common/features/agents/csv-extraction-runs/agent-csv-extraction-runs.middleware"
-import { agentCsvExtractionRunsSlice } from "@/common/features/agents/csv-extraction-runs/agent-csv-extraction-runs.slice"
 import { projectsSlice } from "@/common/features/projects/projects.slice"
 import { agentEmbedConfigsMiddleware } from "@/studio/features/agent-embed-configs/agent-embed-configs.middleware"
 import { agentEmbedConfigsSlice } from "@/studio/features/agent-embed-configs/agent-embed-configs.slice"
@@ -56,26 +45,20 @@ import { currentIdsSlice } from "./currentIds.slice"
 
 const studioMiddlewareList = [
   agentAnalyticsMiddleware,
-  agentCsvExtractionRunsMiddleware,
   agentEmbedConfigsMiddleware,
   agentSettingsMiddleware,
   agentMembershipsMiddleware,
-  agentMemoriesMiddleware,
   agentMessageFeedbackMiddleware,
-  agentSessionMessagesMiddleware,
   appCatalogMiddleware,
   appInstallationsMiddleware,
   createAgentsMiddleware({ includeDrafts: true }),
   agentSubAgentsMiddleware,
-  baseAgentSessionsMiddleware,
-  conversationAgentSessionsMiddleware,
   conversationReviewMiddleware,
   documentSourcesMiddleware,
   documentsMiddleware,
   documentTagsMiddleware,
   // The test case dialog picks one of the project's conversation datasets.
   evaluationConversationDatasetsMiddleware,
-  extractionAgentSessionsMiddleware,
   mcpServersMiddleware,
   projectAnalyticsMiddleware,
   projectEmbeddingModelsMiddleware,
@@ -88,25 +71,20 @@ const studioMiddlewareList = [
 
 export const studioSliceList = [
   agentAnalyticsSlice,
-  agentCsvExtractionRunsSlice,
   agentEmbedConfigsSlice,
   agentSettingsSlice,
   agentMembershipsSlice,
-  agentMemoriesSlice,
   agentMessageFeedbackSlice,
-  agentSessionMessagesSlice,
   appCatalogSlice,
   appInstallationsSlice,
   agentsSlice,
   agentSubAgentsSlice,
-  conversationAgentSessionsSlice,
   conversationReviewSlice,
   currentIdsSlice,
   documentSourcesSlice,
   documentsSlice,
   documentTagsSlice,
   evaluationConversationDatasetsSlice,
-  extractionAgentSessionsSlice,
   mcpServersSlice,
   projectAnalyticsSlice,
   projectEmbeddingModelsSlice,

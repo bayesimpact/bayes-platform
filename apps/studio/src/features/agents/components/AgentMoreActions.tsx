@@ -54,6 +54,7 @@ export function AgentMoreActions({ agent }: AgentMoreActionsProps) {
   const { organizationId, projectId, agentId } = agentPathParams(agent)
   // The app lists no agent that only has a draft: its link shows once a version is in production.
   const productionRevision = agent.productionRevision
+  // Only the evaluator role of the workspace grants it: its owners and admins see no Evaluation.
   const canOpenEvaluation = agent.project.permissions.includes(EVALUATION_UI_READ_PERMISSION)
 
   const handleDelete = () =>
@@ -77,10 +78,12 @@ export function AgentMoreActions({ agent }: AgentMoreActionsProps) {
           <EllipsisIcon aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-56">
-          {/* The other apps open in a new tab, with a full page load: they are apps of their own. */}
+          {/* The other apps load whole, as apps of their own: the Studio, where the playground
+              comes from, in the same tab, the app and Evaluation in a new one. */}
           <DropdownMenuItem
             render={
-              <ExternalLink
+              // biome-ignore lint/a11y/useAnchorContent: Base UI renders the item's icon and text inside the link.
+              <a
                 href={`/studio/o/${organizationId}/p/${projectId}`}
                 title={t`The agent's workspace in the Studio.`}
               />

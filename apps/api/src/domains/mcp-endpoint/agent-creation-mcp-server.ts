@@ -5,28 +5,38 @@ import {
   duplicateAgentSchema,
   EVALUATION_CONVERSATION_DATASET_NAME_MIN_LENGTH,
   EVALUATION_CONVERSATION_DATASET_RECORD_MAX_LENGTH,
+  EVALUATION_CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH,
   EVALUATION_CONVERSATION_RUN_JUDGE_INSTRUCTIONS_MAX_LENGTH,
   outputJsonSchemaSchema,
 } from "@bayes-platform/api-contracts"
-import { type CallToolResult, McpServer } from "@modelcontextprotocol/server"
+import { McpServer } from "@modelcontextprotocol/server"
 import { z } from "zod"
 import { getMcpServerTitle } from "@/config/mcp-server-title"
 import { AGENT_DEFAULT_MODELS } from "@/domains/agents/settings/agent-models.service"
-import type { McpAgentToolsService, McpCaller, McpResult } from "./mcp-agent-tools.service"
+import type { McpAgentToolsService, McpCaller } from "./mcp-agent-tools.service"
 import type { McpEvaluationToolsService } from "./mcp-evaluation-tools.service"
+import type { McpResourceLibraryToolsService } from "./mcp-resource-library-tools.service"
+import { structuredResult, toolResult } from "./mcp-tool-result"
+import {
+  RESOURCE_LIBRARY_MCP_INSTRUCTIONS,
+  registerResourceLibraryTools,
+} from "./resource-library-mcp-tools"
 
 export const MCP_SERVER_NAME = "agents"
-export const MCP_SERVER_VERSION = "1.4.0"
+export const MCP_SERVER_VERSION = "1.7.0"
 
 const MCP_SERVER_INSTRUCTIONS = [
-  "Creates, updates, duplicates and evaluates agents on the platform for the signed-in user.",
+  "Creates, updates, duplicates and evaluates agents on the platform for the signed-in user, and manages the resource libraries of their projects.",
   "Call list_projects first: an agent always belongs to a project. It lists the projects the user granted to this client, and only the ones with canCreateAgents set to true accept new agents.",
   "Then call create_agent with that project's id. It returns the agent's id and, when the platform knows its public URL, a link to the agent in the studio. The new agent's settings are a draft (published is false): change it with update_agent, and the user puts a version in production in the studio.",
   "To change an existing agent, call list_agents with the project's id, then update_agent with the agent's id: only the agents with canUpdate set to true can be changed. update_agent edits the draft, and save_agent_version saves the draft as a version. Neither puts a version in production: the user does that in the studio.",
   "To start a variant of an existing agent, call duplicate_agent with the agent's id from list_agents and a new name: only the agents with canDuplicate set to true can be copied. The copy is a new agent of the same project whose settings are a draft (published is false): nothing uses it until the user puts a version in production in the studio.",
   "Call get_agent before changing an agent: it returns the instructions of its published version and of its draft, and its versions.",
-  "To evaluate a conversation agent, put questions and expected answers in a dataset (list_evaluation_datasets, create_evaluation_dataset, add_dataset_records), then call run_evaluation. A run evaluates a saved version only, never the draft: to evaluate changes made with update_agent, call save_agent_version first, then pass its savedRevision as agentRevision. Pass agentRevision to compare saved versions.",
+  "To evaluate a conversation agent, put questions and expected answers in a dataset (list_evaluation_datasets, create_evaluation_dataset, add_dataset_records), then call run_evaluation. To start a dataset from another one, call duplicate_evaluation_dataset: it copies the records, not the runs. A run evaluates a saved version only, never the draft: to evaluate changes made with update_agent, call save_agent_version first, then pass its savedRevision as agentRevision. Pass agentRevision to compare saved versions.",
   "A run is asynchronous: call get_evaluation_run until its status is completed, failed or cancelled, then read each answer and its score with list_evaluation_run_records. Read the answers, not only the average score: a low score says that an answer is wrong, the answer says why.",
+  "The project's evaluators save the instructions they give the judge, to reuse them. Call list_judge_instructions to see them, and pass the id of one as judgeInstructionId to run_evaluation to give its text to the judge. To save the instructions a run gave its judge, call save_judge_instructions with the run's id.",
+  "A run has a description that the project's evaluators read in Evaluation: say in it why the run was made (pass description to run_evaluation), and what it showed once it is over (call update_evaluation_run_description).",
+  RESOURCE_LIBRARY_MCP_INSTRUCTIONS,
 ].join(" ")
 
 // Tool outputs are loose objects: their JSON Schema allows properties they do not list, so a
@@ -172,6 +182,8 @@ const runSchema = z.looseObject({
   datasetId: z.string(),
   judgeModel: z.string(),
   judgeInstructions: z.string().nullable(),
+  judgeInstructionId: z.string().nullable(),
+  description: z.string().nullable(),
   summary: z
     .looseObject({
       averageScore: z.number().nullable(),
@@ -183,6 +195,13 @@ const runSchema = z.looseObject({
     .nullable(),
   createdAt: z.string(),
   evalUrl: z.string().nullable(),
+})
+
+const judgeInstructionSchema = z.looseObject({
+  id: z.string(),
+  content: z.string(),
+  createdBy: z.string().nullable(),
+  createdAt: z.string(),
 })
 
 const runRecordSchema = z.looseObject({
@@ -224,6 +243,11 @@ const recordInput = z.object({
     ),
 })
 
+const runDescriptionInput = z
+  .string()
+  .trim()
+  .max(EVALUATION_CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH)
+
 const runEvaluationInputSchema = z.object({
   projectId: projectIdInput,
   agentId: z.uuid().describe("Id of a conversation agent of the project, from list_agents."),
@@ -245,7 +269,20 @@ const runEvaluationInputSchema = z.object({
     .trim()
     .max(EVALUATION_CONVERSATION_RUN_JUDGE_INSTRUCTIONS_MAX_LENGTH)
     .optional()
-    .describe("Extra grading rules for the judge, such as what to penalize."),
+    .describe(
+      "Extra grading rules for the judge, such as what to penalize. With judgeInstructionId, the saved text when left out: a different text is saved as other instructions, which the run points at.",
+    ),
+  judgeInstructionId: z
+    .uuid()
+    .optional()
+    .describe(
+      "Id of saved instructions for the judge, from list_judge_instructions, to give their text to the judge.",
+    ),
+  description: runDescriptionInput
+    .optional()
+    .describe(
+      `What the run is for, such as the change it checks, which the project's evaluators read in Evaluation. ${EVALUATION_CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH} characters at most.`,
+    ),
 })
 
 /**
@@ -256,10 +293,12 @@ export function buildAgentCreationMcpServer({
   caller,
   toolsService,
   evaluationToolsService,
+  resourceLibraryToolsService,
 }: {
   caller: McpCaller
   toolsService: McpAgentToolsService
   evaluationToolsService: McpEvaluationToolsService
+  resourceLibraryToolsService: McpResourceLibraryToolsService
 }): McpServer {
   const server = new McpServer(
     { name: MCP_SERVER_NAME, title: getMcpServerTitle(), version: MCP_SERVER_VERSION },
@@ -461,6 +500,37 @@ export function buildAgentCreationMcpServer({
   )
 
   server.registerTool(
+    "duplicate_evaluation_dataset",
+    {
+      title: "Duplicate evaluation dataset",
+      description:
+        "Creates a conversation evaluation dataset under a new name, with a copy of each record (user message, expected answer) of another dataset of the project. The runs of the original are not copied: the copy has none. Change the copy without changing the original.",
+      inputSchema: z.object({
+        projectId: projectIdInput,
+        datasetId: z.uuid().describe("Id of the dataset to copy, from list_evaluation_datasets."),
+        name: z
+          .string()
+          .trim()
+          .min(EVALUATION_CONVERSATION_DATASET_NAME_MIN_LENGTH)
+          .describe(
+            `Name of the copy, at least ${EVALUATION_CONVERSATION_DATASET_NAME_MIN_LENGTH} characters.`,
+          ),
+      }),
+      outputSchema: z.looseObject({ dataset: datasetSchema }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
+    },
+    async (input) =>
+      toolResult(await evaluationToolsService.duplicateDataset(caller, input), (dataset) => ({
+        dataset,
+      })),
+  )
+
+  server.registerTool(
     "add_dataset_records",
     {
       title: "Add dataset records",
@@ -519,13 +589,7 @@ export function buildAgentCreationMcpServer({
       },
     },
     async (input) =>
-      toolResult(
-        await evaluationToolsService.runEvaluation(caller, {
-          ...input,
-          judgeInstructions: input.judgeInstructions || null,
-        }),
-        (run) => ({ run }),
-      ),
+      toolResult(await evaluationToolsService.runEvaluation(caller, input), (run) => ({ run })),
   )
 
   server.registerTool(
@@ -580,21 +644,76 @@ export function buildAgentCreationMcpServer({
     async (input) =>
       toolResult(await evaluationToolsService.listRunRecords(caller, input), (page) => page),
   )
+  registerResourceLibraryTools(server, { caller, toolsService: resourceLibraryToolsService })
+
+  server.registerTool(
+    "update_evaluation_run_description",
+    {
+      title: "Update evaluation run description",
+      description:
+        "Replaces the description of an evaluation run, whatever its status: why it was made, what it showed. The project's evaluators read it in Evaluation. An empty text clears it.",
+      inputSchema: z.object({
+        projectId: projectIdInput,
+        runId: z.uuid().describe("Id of the run, from run_evaluation or list_evaluation_runs."),
+        description: runDescriptionInput.describe(
+          `The new description, ${EVALUATION_CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH} characters at most. Read the current one with get_evaluation_run to add to it.`,
+        ),
+      }),
+      outputSchema: z.looseObject({ run: runSchema }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async (input) =>
+      toolResult(await evaluationToolsService.updateRunDescription(caller, input), (run) => ({
+        run,
+      })),
+  )
+
+  server.registerTool(
+    "list_judge_instructions",
+    {
+      title: "List judge instructions",
+      description:
+        "Lists the instructions for the judge that the project's evaluators saved, newest first, with who saved them. Pass the id of one as judgeInstructionId to run_evaluation to reuse its text.",
+      inputSchema: z.object({ projectId: projectIdInput }),
+      outputSchema: z.looseObject({ judgeInstructions: z.array(judgeInstructionSchema) }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ projectId }) =>
+      toolResult(
+        await evaluationToolsService.listJudgeInstructions(caller, projectId),
+        (judgeInstructions) => ({ judgeInstructions }),
+      ),
+  )
+
+  server.registerTool(
+    "save_judge_instructions",
+    {
+      title: "Save judge instructions",
+      description:
+        "Saves the instructions an evaluation run gave its judge, so that other runs can reuse them with judgeInstructionId. Saved instructions never change. A run with no instructions, or whose instructions are saved already, is refused: list_judge_instructions lists the saved ones.",
+      inputSchema: z.object({
+        projectId: projectIdInput,
+        runId: z.uuid().describe("Id of the run, from run_evaluation or list_evaluation_runs."),
+      }),
+      outputSchema: z.looseObject({ judgeInstruction: judgeInstructionSchema }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
+    },
+    async (input) =>
+      toolResult(
+        await evaluationToolsService.saveJudgeInstructions(caller, input),
+        (judgeInstruction) => ({ judgeInstruction }),
+      ),
+  )
 
   return server
-}
-
-function toolResult<Value, Output extends Record<string, unknown>>(
-  result: McpResult<Value>,
-  toOutput: (value: Value) => Output,
-): CallToolResult {
-  if (!result.ok) return { isError: true, content: [{ type: "text", text: result.error }] }
-  return structuredResult(toOutput(result.value))
-}
-
-function structuredResult<T extends Record<string, unknown>>(output: T): CallToolResult {
-  return {
-    content: [{ type: "text", text: JSON.stringify(output) }],
-    structuredContent: output,
-  }
 }

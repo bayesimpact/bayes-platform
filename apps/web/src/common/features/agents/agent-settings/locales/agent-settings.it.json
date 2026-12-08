@@ -105,11 +105,6 @@
       "characterCount_other": "{{formattedCount}} caratteri",
       "characterCountWithMax": "{{current}} / {{max}} caratteri"
     },
-    "defaultPromptDialog": {
-      "title": "Istruzioni",
-      "description": "Queste istruzioni definiscono il comportamento dell'agente.",
-      "button": "Visualizza istruzioni"
-    },
     "tabs": {
       "general": "Generale",
       "model": "Modello",
@@ -176,10 +171,6 @@
       "loadError": "Impossibile caricare la cronologia delle versioni",
       "revisionLabel": "Versione {{revision}}",
       "revisionBadge": "v{{revision}}",
-      "revisionBadgeAria": "Versione {{revision}} delle impostazioni dell'agente",
-      "messageRevisionTooltip": "Risposta data con la versione {{revision}}",
-      "runRevisionTooltip": "Estratto con la versione {{revision}}",
-      "headerRevisionTooltip": "I nuovi messaggi usano la versione {{revision}}",
       "compareWithPrevious": "Modifiche in questa versione",
       "compareWithCurrent": "Confronta con la produzione",
       "compareWithDraft": "Confronta con la bozza",
@@ -193,7 +184,6 @@
         "title": "Ripristinare la versione {{revision}}?",
         "description": "Le impostazioni della versione {{revision}} vengono copiate nella bozza, così puoi modificarle e salvarle come nuova versione. La versione in produzione non cambia."
       },
-      "draft": "Bozza",
       "manage": "Gestisci le versioni",
       "changedFields_one": "{{count}} campo modificato:",
       "changedFields_other": "{{count}} campi modificati:",
@@ -214,20 +204,12 @@
         "description": "Tutte le modifiche fatte dall'ultima versione salvata vanno perse. L'editor torna all'ultima versione salvata. La versione in produzione non cambia."
       }
     },
-    "version": {
-      "ariaLabel": "Versione delle impostazioni usata per i nuovi messaggi",
-      "extractionAriaLabel": "Versione delle impostazioni usata per le estrazioni",
-      "placeholder": "Seleziona una versione",
-      "item": "v{{revision}} · {{detail}}",
-      "current": "In produzione ({{date}})"
-    },
     "orchestration": {
       "selectedTitle": "Sotto-agenti",
       "availableTitle": "Agenti conversazionali disponibili",
       "emptyTitle": "Nessun sotto-agente",
       "emptyDescription": "Questo agente risponde direttamente senza delegare a un altro agente.",
       "noAvailableAgents": "Nessun altro agente conversazionale disponibile.",
-      "missingAgent": "Agente mancante",
       "add": "Aggiungi",
       "remove": "Rimuovi",
       "removeConfirm": {
@@ -245,8 +227,7 @@
       "modeHandoff": "Subentra",
       "modeRelayHint": "L'orchestratore chiama questo agente per un solo scambio e risponde lui stesso all'utente.",
       "modeHandoffHint": "Questo agente parla direttamente con l'utente finché non ha concluso la sua parte, poi restituisce la conversazione.",
-      "unpublishedHint": "Non proposto all'orchestratore finché non è pubblicato.",
-      "talkingTo": "In conversazione con {{name}}"
+      "unpublishedHint": "Non proposto all'orchestratore finché non è pubblicato."
     },
     "embed": {
       "loading": "Caricamento della configurazione di incorporamento…",

@@ -1,4 +1,8 @@
-import { EvalAgentsRoutes, EvalJudgeInstructionsRoutes } from "@bayes-platform/eval-contracts"
+import {
+  EvalAgentsRoutes,
+  EvalConversationRunsRoutes,
+  EvalJudgeInstructionsRoutes,
+} from "@bayes-platform/eval-contracts"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { fireEvent, userEvent, within } from "storybook/test"
 import {
@@ -10,6 +14,7 @@ import {
 import {
   buildCancelledRunWorld,
   buildNoSavedJudgeInstructionWorld,
+  buildRunReaderWorld,
   buildSavedJudgeInstructionWorld,
   buildSeveralProjectsWorld,
 } from "@/test/factories/eval-world.factory"
@@ -82,6 +87,17 @@ export const AddSeveralRecords: Story = {
         value: "How do I invite a colleague?, From Settings, then Team.\nWhere is the mobile app?",
       },
     })
+  },
+}
+
+/** The dialog that names the copy of a dataset, opened from its page's « ⋯ » menu. */
+export const DuplicateDataset: Story = {
+  parameters: evaluation({ url: (world) => conversationDatasetUrlOf(world, "Pricing questions") }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "More actions" }))
+    const body = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await body.findByRole("menuitem", { name: "Duplicate" }))
   },
 }
 
@@ -212,6 +228,36 @@ export const RunJudgeInstructionsSaveFails: Story = {
     const body = within(canvasElement.ownerDocument.body)
     await userEvent.click(await body.findByRole("button", { name: "Save these instructions" }))
   },
+}
+
+/** The description of a run that is over, in its field, which the person changes or clears. */
+export const EditRunDescription: Story = {
+  parameters: CompletedRun.parameters,
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await body.findByRole("button", { name: "Edit the description" }))
+  },
+}
+
+/** A description the API does not save: the person is asked to try again, and keeps the text. */
+export const RunDescriptionSaveFails: Story = {
+  parameters: evaluation({
+    handlers: () => [mockRoute(EvalConversationRunsRoutes.updateOne, () => apiError(500))],
+    url: (world) => conversationRunUrlOf(world, "completed"),
+  }),
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await body.findByRole("button", { name: "Edit the description" }))
+    await userEvent.click(await body.findByRole("button", { name: "Save" }))
+  },
+}
+
+/** The description of a run, for who may not change the run: it shows, with nothing to edit it. */
+export const RunDescriptionReadOnly: Story = {
+  parameters: evaluation({
+    world: buildRunReaderWorld,
+    url: (world) => conversationRunUrlOf(world, "completed"),
+  }),
 }
 
 /** A run under way, which a person can cancel: some records wait for their answer. */

@@ -104,11 +104,6 @@
       "characterCount_other": "{{formattedCount}} Zeichen",
       "characterCountWithMax": "{{current}} / {{max}} Zeichen"
     },
-    "defaultPromptDialog": {
-      "title": "Anweisungen",
-      "description": "Diese Anweisungen bestimmen das Verhalten des Agenten.",
-      "button": "Anweisungen anzeigen"
-    },
     "tabs": {
       "general": "Allgemein",
       "model": "Modell",
@@ -175,10 +170,6 @@
       "loadError": "Versionsverlauf konnte nicht geladen werden",
       "revisionLabel": "Version {{revision}}",
       "revisionBadge": "v{{revision}}",
-      "revisionBadgeAria": "Version {{revision}} der Agenteneinstellungen",
-      "messageRevisionTooltip": "Mit Version {{revision}} beantwortet",
-      "runRevisionTooltip": "Mit Version {{revision}} extrahiert",
-      "headerRevisionTooltip": "Neue Nachrichten verwenden Version {{revision}}",
       "compareWithPrevious": "Änderungen in dieser Version",
       "compareWithCurrent": "Mit Produktion vergleichen",
       "compareWithDraft": "Mit Entwurf vergleichen",
@@ -192,7 +183,6 @@
         "title": "Version {{revision}} wiederherstellen?",
         "description": "Die Einstellungen von Version {{revision}} werden in den Entwurf kopiert, damit Sie sie bearbeiten und als neue Version speichern können. Die Version in Produktion ändert sich nicht."
       },
-      "draft": "Entwurf",
       "manage": "Versionen verwalten",
       "changedFields_one": "{{count}} geändertes Feld:",
       "changedFields_other": "{{count}} geänderte Felder:",
@@ -213,20 +203,12 @@
         "description": "Alle Änderungen seit der zuletzt gespeicherten Version gehen verloren. Der Editor kehrt zur zuletzt gespeicherten Version zurück. Die Version in Produktion ändert sich nicht."
       }
     },
-    "version": {
-      "ariaLabel": "Einstellungsversion für neue Nachrichten",
-      "extractionAriaLabel": "Einstellungsversion für Extraktionen",
-      "placeholder": "Version auswählen",
-      "item": "v{{revision}} – {{detail}}",
-      "current": "In Produktion ({{date}})"
-    },
     "orchestration": {
       "selectedTitle": "Sub-Agenten",
       "availableTitle": "Verfügbare Konversationsagenten",
       "emptyTitle": "Keine Sub-Agenten",
       "emptyDescription": "Dieser Agent antwortet direkt, ohne an einen anderen Agenten zu delegieren.",
       "noAvailableAgents": "Keine anderen Konversationsagenten verfügbar.",
-      "missingAgent": "Fehlender Agent",
       "add": "Hinzufügen",
       "remove": "Entfernen",
       "removeConfirm": {
@@ -244,8 +226,7 @@
       "modeHandoff": "Übernimmt",
       "modeRelayHint": "Der Orchestrator ruft diesen Agenten für einen Austausch auf und antwortet dem Benutzer selbst.",
       "modeHandoffHint": "Dieser Agent spricht direkt mit dem Benutzer, bis sein Teil erledigt ist, und gibt die Unterhaltung dann zurück.",
-      "unpublishedHint": "Wird dem Orchestrator erst nach der Veröffentlichung angeboten.",
-      "talkingTo": "Im Gespräch mit {{name}}"
+      "unpublishedHint": "Wird dem Orchestrator erst nach der Veröffentlichung angeboten."
     },
     "embed": {
       "loading": "Einbettungskonfiguration wird geladen…",

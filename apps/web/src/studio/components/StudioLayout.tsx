@@ -12,7 +12,6 @@ import { useAppSelector } from "@/common/store/hooks"
 import { DotsBackground } from "@/studio/components/DotsBackground"
 import { SidebarAgentCreatorButton } from "@/studio/features/agents/components/AgentCreator"
 import { OpenPlaygroundSidebarLink } from "@/studio/features/agents/components/OpenPlaygroundSidebarLink"
-import { PlaygroundAgentSessionCreator } from "@/studio/features/agents/components/PlaygroundAgentSessionCreator"
 import { selectUploaderState } from "../features/documents/documents.selectors"
 import { useHelpLauncher } from "../hooks/use-help-launcher"
 import { StudioRoutes } from "../routes/helpers"
@@ -44,7 +43,6 @@ export function StudioLayout({ children }: { children: React.ReactNode }) {
           organizationId={organization.id}
           project={project}
           action={<SidebarAgentCreatorButton project={project} />}
-          sessionCreator={PlaygroundAgentSessionCreator}
           agentLink={OpenPlaygroundSidebarLink}
         />
       }

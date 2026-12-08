@@ -107,6 +107,24 @@ export class EvalConversationRunsController {
     }
   }
 
+  /** Any run, whatever its status: a description says why it was made or what it showed. */
+  @SchemaRoute(EvalConversationRunsRoutes.updateOne, {
+    permission: { key: EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION, on: "project" },
+    context: ["organization", "project", "evaluationConversationRun"],
+    activity: { action: "evaluationConversationRun.update" },
+  })
+  async updateOne(
+    @Req() request: EndpointRequestWithEvaluationConversationRun,
+    @RouteInput() { payload }: SchemaRouteInput<typeof EvalConversationRunsRoutes.updateOne>,
+  ): Promise<SchemaRouteResponse<typeof EvalConversationRunsRoutes.updateOne>> {
+    const run = await this.runsService.setRunDescription({
+      connectScope: getRequiredConnectScope(request),
+      evaluationConversationRun: request.evaluationConversationRun,
+      description: payload.description,
+    })
+    return { data: toConversationRunDto(run) }
+  }
+
   @SchemaRoute(EvalConversationRunsRoutes.createOne, {
     permission: { key: EVALUATION_CONVERSATION_RUN_CREATE_PERMISSION, on: "project" },
     context: ["organization", "project"],
@@ -145,6 +163,7 @@ export class EvalConversationRunsController {
         agentSettingsId: agentSettings.id,
         judgeModel,
         judgeInstructions: payload.judgeInstructions,
+        description: payload.description,
       },
     })
     // The freshly created run has no relations loaded: attach the version just resolved so the

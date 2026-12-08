@@ -338,6 +338,10 @@ msgstr "Attiva la campagna per invitare tester e revisori: possono accettare un 
 msgid "Active"
 msgstr "Attiva"
 
+#: src/features/conversation-runs/components/RunDescription.tsx
+msgid "Add a description"
+msgstr "Aggiungi una descrizione"
+
 #: src/features/campaigns/components/QuestionListEditor.tsx
 msgid "Add a question"
 msgstr "Aggiungi una domanda"
@@ -555,6 +559,7 @@ msgstr "Si può cambiare piano in seguito?, Sì, in qualsiasi momento, dalla pag
 #: src/features/campaign-test/components/SessionFeedbackForm.tsx
 #: src/features/conversation-datasets/components/BulkRecordsDialog.tsx
 #: src/features/conversation-datasets/components/RecordDialog.tsx
+#: src/features/conversation-runs/components/RunDescriptionForm.tsx
 #: src/features/conversation-runs/components/RunEvaluationPanel.tsx
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
 msgid "Cancel"
@@ -724,6 +729,11 @@ msgstr "Agenti conversazionali"
 msgid "Conversational agent"
 msgstr "Agente conversazionale"
 
+#. The name a copy of a dataset starts with
+#: src/components/shared/DatasetDialogs.tsx
+msgid "Copy of {duplicatedName}"
+msgstr "Copia di {duplicatedName}"
+
 #: src/features/campaigns/components/PendingInvitations.tsx
 msgid "Copy the invitation link"
 msgstr "Copia il link di invito"
@@ -855,8 +865,14 @@ msgstr "Eliminare questa sessione?"
 
 #: src/features/campaigns/components/CampaignGeneralFields.tsx
 #: src/features/campaigns/components/CampaignSetupView.tsx
+#: src/features/conversation-runs/components/conversation-run-columns.tsx
 msgid "Description"
 msgstr "Descrizione"
+
+#. What a person writes about a run of an evaluation
+#: src/features/conversation-runs/components/RunDescriptionField.tsx
+msgid "Description (optional)"
+msgstr "Descrizione (facoltativa)"
 
 #. Lets go of the files checked in a list
 #: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
@@ -901,6 +917,23 @@ msgstr "Scarica CSV"
 msgid "Draft"
 msgstr "Bozza"
 
+#. Creates a copy of a dataset
+#. Creates a copy of a dataset
+#. Creates a copy of a dataset
+#: src/components/shared/DatasetDialogs.tsx
+#: src/components/shared/DatasetPageFrame.tsx
+#: src/components/shared/DatasetRowActions.tsx
+msgid "Duplicate"
+msgstr "Duplica"
+
+#: src/components/shared/DatasetDialogs.tsx
+msgid "Duplicate {duplicatedName}"
+msgstr "Duplica {duplicatedName}"
+
+#: src/features/conversation-runs/components/RunDescriptionField.tsx
+msgid "e.g. Checks the answers after the new pricing page"
+msgstr "es. Verifica le risposte dopo la nuova pagina dei prezzi"
+
 #: src/features/conversation-runs/components/JudgeInstructionsField.tsx
 msgid "e.g. Penalize answers that are not in the expected language"
 msgstr "es. Penalizza le risposte che non sono nella lingua attesa"
@@ -941,6 +974,10 @@ msgstr "Modifica"
 #: src/features/campaign-test/components/SurveyCard.tsx
 msgid "Edit my survey"
 msgstr "Modifica il mio questionario"
+
+#: src/features/conversation-runs/components/RunDescription.tsx
+msgid "Edit the description"
+msgstr "Modifica la descrizione"
 
 #: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
 msgid "Edit the record"
@@ -2268,6 +2305,7 @@ msgid "Runs"
 msgstr "Esecuzioni"
 
 #: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-runs/components/RunDescriptionForm.tsx
 msgid "Save"
 msgstr "Salva"
 
@@ -2642,6 +2680,10 @@ msgstr "La campagna è stata eliminata."
 msgid "The changes to this step are not saved yet. They are lost if you leave."
 msgstr "Le modifiche a questo passaggio non sono ancora state salvate. Andranno perse se abbandoni la pagina."
 
+#: src/components/shared/DatasetDialogs.tsx
+msgid "The copy gets a copy of each record. The runs stay with this dataset."
+msgstr "La copia riceve una copia di ogni record. Le esecuzioni restano con questo dataset."
+
 #: src/features/extraction-runs/components/ExtractionRunPage.tsx
 #: src/features/extraction-runs/components/ExtractionRunsSection.tsx
 msgid "The CSV file could not be opened. Try again."
@@ -2660,6 +2702,10 @@ msgid "The dataset could not be deleted. Try again."
 msgstr "Impossibile eliminare il dataset. Riprova."
 
 #: src/components/shared/DatasetDialogs.tsx
+msgid "The dataset could not be duplicated. Try again."
+msgstr "Impossibile duplicare il dataset. Riprova."
+
+#: src/components/shared/DatasetDialogs.tsx
 msgid "The dataset could not be renamed. Try again."
 msgstr "Impossibile rinominare il dataset. Riprova."
 
@@ -2676,12 +2722,28 @@ msgid "The dataset was deleted."
 msgstr "Il dataset è stato eliminato."
 
 #: src/components/shared/DatasetDialogs.tsx
+msgid "The dataset was duplicated."
+msgstr "Il dataset è stato duplicato."
+
+#: src/components/shared/DatasetDialogs.tsx
 msgid "The dataset was renamed."
 msgstr "Il dataset è stato rinominato."
 
 #: src/components/shared/DatasetDialogs.tsx
 msgid "The dataset, its records and its runs are deleted for good."
 msgstr "Il dataset, i suoi record e le sue esecuzioni vengono eliminati definitivamente."
+
+#: src/features/conversation-runs/components/RunDescriptionForm.tsx
+msgid "The description could not be saved. Try again."
+msgstr "Non è stato possibile salvare la descrizione. Riprova."
+
+#: src/features/conversation-runs/components/RunDescriptionField.tsx
+msgid "The description holds {maxLength} characters at most."
+msgstr "La descrizione contiene al massimo {maxLength} caratteri."
+
+#: src/features/conversation-runs/components/RunDescriptionForm.tsx
+msgid "The description is saved."
+msgstr "La descrizione è stata salvata."
 
 #. An agent searches the documents that carry its tags
 #: src/lib/document-search-labels.ts
@@ -3308,6 +3370,10 @@ msgstr "Quando hai finito di provare l'agente, dagli un voto complessivo. È fac
 #: src/features/extraction-runs/components/ExtractionComparisonRecords.tsx
 msgid "Where each record stands in each run, with how many of its compared fields match."
 msgstr "Lo stato di ogni record in ogni esecuzione, con il numero dei suoi campi confrontati che corrispondono."
+
+#: src/features/conversation-runs/components/RunDescriptionField.tsx
+msgid "Why the run was made, or what it showed."
+msgstr "Perché l'esecuzione è stata avviata o cosa ha mostrato."
 
 #. What an invitation gives access to
 #: src/features/invitations/components/InvitationItem.tsx

@@ -14,6 +14,8 @@ import { AgentSettingsService } from "@/domains/agents/settings/agent-settings.s
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationConversationDatasetsService } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-datasets.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { EvaluationJudgeInstructionsService } from "@/domains/evaluations/conversation/judge-instructions/evaluation-judge-instructions.service"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationConversationRunsService } from "@/domains/evaluations/conversation/runs/evaluation-conversation-runs.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { ProjectRepository } from "@/domains/projects/project.repository"
@@ -27,12 +29,17 @@ import {
   EVALUATION_CONVERSATION_RUN_CREATE_PERMISSION,
   EVALUATION_CONVERSATION_RUN_READ_PERMISSION,
   EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION,
+  EVALUATION_JUDGE_INSTRUCTION_CREATE_PERMISSION,
+  EVALUATION_JUDGE_INSTRUCTION_READ_PERMISSION,
 } from "@/domains/rbac/rbac.constants"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { McpAgentToolsService, type McpCaller, type McpResult } from "./mcp-agent-tools.service"
 
 /** A stored version of an agent's settings, as the agents domain returns it. */
 type AgentSettings = Awaited<ReturnType<AgentSettingsService["getById"]>>
+
+/** Saved instructions for the judge, with who saved them, as the evaluations domain returns them. */
+type JudgeInstruction = Awaited<ReturnType<EvaluationJudgeInstructionsService["getInstruction"]>>
 
 /** A run as the evaluations domain returns it. */
 type EvaluationConversationRun = NonNullable<
@@ -42,7 +49,7 @@ type EvaluationConversationRun = NonNullable<
 /** The grantable permission behind the dataset tools (ADR 0028). */
 export const MCP_DATASET_PERMISSION = EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION
 
-/** The grantable permission behind the run tools (ADR 0028). */
+/** The grantable permission behind the run tools and the judge instruction tools (ADR 0028). */
 export const MCP_RUN_PERMISSION = EVALUATION_CONVERSATION_RUN_CREATE_PERMISSION
 
 /** Same answer for a missing project, one outside the grant and one the caller cannot use. */
@@ -56,6 +63,10 @@ export const DATASET_NOT_FOUND_ERROR =
 /** Same answer for a missing run and one of another project. */
 export const RUN_NOT_FOUND_ERROR =
   "Evaluation run not found in this project. Call list_evaluation_runs to see its runs."
+
+/** Same answer for missing saved instructions and those of another project. */
+export const JUDGE_INSTRUCTION_NOT_FOUND_ERROR =
+  "Judge instructions not found in this project. Call list_judge_instructions to see its saved instructions."
 
 /** Same answer for a missing agent, one of another project and one whose version the caller cannot see. */
 export const EVALUATED_AGENT_NOT_FOUND_ERROR =
@@ -88,9 +99,21 @@ export type McpEvaluationRun = {
   datasetId: string
   judgeModel: AgentModel
   judgeInstructions: string | null
+  /** The saved instructions the run gave its judge: none when they were never saved. */
+  judgeInstructionId: string | null
+  /** What a person or a client wrote about the run. */
+  description: string | null
   summary: EvaluationConversationRunSummaryDto | null
   createdAt: string
   evalUrl: string | null
+}
+
+export type McpJudgeInstruction = {
+  id: string
+  content: string
+  /** The name of who saved them, else their email: none once that person left the platform. */
+  createdBy: string | null
+  createdAt: string
 }
 
 export type McpEvaluationRunRecord = {
@@ -110,7 +133,8 @@ export type McpPage<Item> = { items: Item[]; total: number; page: number; limit:
  * checks are the ones the HTTP routes run on the project, restricted to the projects and
  * permissions of the grant. One grantable permission covers a family of tools: the dataset one
  * lets the client read, create and fill datasets, the run one lets it start runs and read their
- * results, while the person must hold each RBAC permission the tool uses.
+ * results and those of the judge instruction tools, while the person must hold each RBAC
+ * permission the tool uses.
  */
 @Injectable()
 export class McpEvaluationToolsService {
@@ -120,6 +144,7 @@ export class McpEvaluationToolsService {
     private readonly agentSettingsService: AgentSettingsService,
     private readonly datasetsService: EvaluationConversationDatasetsService,
     private readonly runsService: EvaluationConversationRunsService,
+    private readonly judgeInstructionsService: EvaluationJudgeInstructionsService,
     private readonly activitiesService: ActivitiesService,
     private readonly agentToolsService: McpAgentToolsService,
   ) {}
@@ -160,6 +185,34 @@ export class McpEvaluationToolsService {
       const dataset = await this.datasetsService.createDataset({ connectScope, name: input.name })
       await this.trackActivity(caller, connectScope, "evaluationConversationDataset.create")
       return { id: dataset.id, name: dataset.name, recordCount: 0 }
+    })
+  }
+
+  /** Creates a dataset under a new name with a copy of each record of another one: its runs stay. */
+  async duplicateDataset(
+    caller: McpCaller,
+    input: { projectId: string; datasetId: string; name: string },
+  ): Promise<McpResult<McpEvaluationDataset>> {
+    const connectScope = await this.resolveScope(caller, input.projectId, MCP_DATASET_PERMISSION, [
+      EVALUATION_CONVERSATION_DATASET_READ_PERMISSION,
+      EVALUATION_CONVERSATION_DATASET_CREATE_PERMISSION,
+    ])
+    if (!connectScope) return { ok: false, error: EVALUATION_PROJECT_NOT_FOUND_ERROR }
+    const source = await this.findDataset(connectScope, input.datasetId)
+    if (!source) return { ok: false, error: DATASET_NOT_FOUND_ERROR }
+
+    return this.withReadableErrors(async () => {
+      const copy = await this.datasetsService.duplicateDataset({
+        connectScope,
+        datasetId: source.id,
+        name: input.name,
+      })
+      await this.trackActivity(caller, connectScope, "evaluationConversationDataset.duplicate")
+      const recordCount = await this.datasetsService.countRecords({
+        connectScope,
+        datasetId: copy.id,
+      })
+      return { id: copy.id, name: copy.name, recordCount }
     })
   }
 
@@ -229,6 +282,8 @@ export class McpEvaluationToolsService {
   /**
    * Creates a run and starts it, like the Evaluation workspace's Run button. A run pins a
    * published version: a person publishes the draft in the studio before a client evaluates it.
+   * A run can start from saved instructions for the judge: their text when `judgeInstructions` is
+   * left out, else the given text, which is saved as other instructions when it differs.
    */
   async runEvaluation(
     caller: McpCaller,
@@ -238,12 +293,17 @@ export class McpEvaluationToolsService {
       datasetId: string
       agentRevision?: number
       judgeModel: AgentModel
-      judgeInstructions: string | null
+      judgeInstructions?: string
+      judgeInstructionId?: string
+      description?: string
     },
   ): Promise<McpResult<McpEvaluationRun>> {
     const connectScope = await this.resolveScope(caller, input.projectId, MCP_RUN_PERMISSION, [
       EVALUATION_CONVERSATION_RUN_CREATE_PERMISSION,
       EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION,
+      ...(input.judgeInstructionId === undefined
+        ? []
+        : [EVALUATION_JUDGE_INSTRUCTION_READ_PERMISSION]),
     ])
     if (!connectScope) return { ok: false, error: EVALUATION_PROJECT_NOT_FOUND_ERROR }
 
@@ -253,6 +313,16 @@ export class McpEvaluationToolsService {
     if (!(await this.findDataset(connectScope, input.datasetId))) {
       return { ok: false, error: DATASET_NOT_FOUND_ERROR }
     }
+    const startedFrom =
+      input.judgeInstructionId === undefined
+        ? null
+        : await this.findJudgeInstruction(connectScope, input.judgeInstructionId)
+    if (startedFrom === undefined) return { ok: false, error: JUDGE_INSTRUCTION_NOT_FOUND_ERROR }
+    // Blank instructions are none, as the run stores them.
+    const judgeInstructions =
+      input.judgeInstructions === undefined
+        ? (startedFrom?.content ?? null)
+        : input.judgeInstructions || null
 
     return this.withReadableErrors(async () => {
       await this.agentSettingsService.assertModelAvailable({
@@ -266,10 +336,19 @@ export class McpEvaluationToolsService {
           agentId: input.agentId,
           agentSettingsId: agentSettings.id,
           judgeModel: input.judgeModel,
-          judgeInstructions: input.judgeInstructions,
+          judgeInstructions,
+          description: input.description ?? null,
         },
       })
       await this.trackActivity(caller, connectScope, "evaluationConversationRun.create")
+      // Changed saved instructions are saved anew: the run points at what its judge gets.
+      run.judgeInstructionId = await this.judgeInstructionsService.linkNewRun({
+        connectScope,
+        runId: run.id,
+        startedFrom,
+        content: run.judgeInstructions,
+        userId: caller.userId,
+      })
       await this.runsService.enqueueExecuteRun({
         evaluationConversationRun: run,
         connectScope,
@@ -358,6 +437,69 @@ export class McpEvaluationToolsService {
     }
   }
 
+  /** Replaces the description of a run, like the Evaluation workspace does: empty clears it. */
+  async updateRunDescription(
+    caller: McpCaller,
+    input: { projectId: string; runId: string; description: string },
+  ): Promise<McpResult<McpEvaluationRun>> {
+    const connectScope = await this.resolveScope(caller, input.projectId, MCP_RUN_PERMISSION, [
+      EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION,
+    ])
+    if (!connectScope) return { ok: false, error: EVALUATION_PROJECT_NOT_FOUND_ERROR }
+    const run = await this.findRun(connectScope, input.runId)
+    if (!run) return { ok: false, error: RUN_NOT_FOUND_ERROR }
+
+    return this.withReadableErrors(async () => {
+      const updated = await this.runsService.setRunDescription({
+        connectScope,
+        evaluationConversationRun: run,
+        description: input.description,
+      })
+      await this.trackActivity(caller, connectScope, "evaluationConversationRun.update")
+      return toMcpRun(updated, connectScope)
+    })
+  }
+
+  /** The project's saved instructions for the judge, newest first. */
+  async listJudgeInstructions(
+    caller: McpCaller,
+    projectId: string,
+  ): Promise<McpResult<McpJudgeInstruction[]>> {
+    const connectScope = await this.resolveScope(caller, projectId, MCP_RUN_PERMISSION, [
+      EVALUATION_JUDGE_INSTRUCTION_READ_PERMISSION,
+    ])
+    if (!connectScope) return { ok: false, error: EVALUATION_PROJECT_NOT_FOUND_ERROR }
+
+    const instructions = await this.judgeInstructionsService.listInstructions(connectScope)
+    return { ok: true, value: instructions.map(toMcpJudgeInstruction) }
+  }
+
+  /**
+   * Saves the instructions a run gave its judge, like the Evaluation workspace's Save button, so
+   * that other runs can start from them. The run then points at them.
+   */
+  async saveJudgeInstructions(
+    caller: McpCaller,
+    input: { projectId: string; runId: string },
+  ): Promise<McpResult<McpJudgeInstruction>> {
+    const connectScope = await this.resolveScope(caller, input.projectId, MCP_RUN_PERMISSION, [
+      EVALUATION_JUDGE_INSTRUCTION_CREATE_PERMISSION,
+    ])
+    if (!connectScope) return { ok: false, error: EVALUATION_PROJECT_NOT_FOUND_ERROR }
+    const run = await this.runsService.getRun({ connectScope, runId: input.runId })
+    if (!run) return { ok: false, error: RUN_NOT_FOUND_ERROR }
+
+    return this.withReadableErrors(async () => {
+      const instruction = await this.judgeInstructionsService.saveRunInstructions({
+        connectScope,
+        run,
+        userId: caller.userId,
+      })
+      await this.trackActivity(caller, connectScope, "evaluationJudgeInstruction.create")
+      return toMcpJudgeInstruction(instruction)
+    })
+  }
+
   /**
    * The project's scope when the client was granted `grantedPermission` on it and the person
    * holds every permission the tool uses there now, or null.
@@ -417,6 +559,19 @@ export class McpEvaluationToolsService {
     }
   }
 
+  /** Saved instructions of the project, or undefined for an id of none of them. */
+  private async findJudgeInstruction(
+    connectScope: RequiredConnectScope,
+    id: string,
+  ): Promise<JudgeInstruction | undefined> {
+    try {
+      return await this.judgeInstructionsService.getInstruction(connectScope, id)
+    } catch (error) {
+      if (error instanceof NotFoundException) return undefined
+      throw error
+    }
+  }
+
   /** The run with the agent version it pinned, which its answer shows. */
   private async findRun(
     connectScope: RequiredConnectScope,
@@ -469,6 +624,8 @@ function toMcpRun(
     datasetId: run.evaluationConversationDatasetId,
     judgeModel: run.judgeModel,
     judgeInstructions: run.judgeInstructions,
+    judgeInstructionId: run.judgeInstructionId,
+    description: run.description,
     summary: run.summary,
     createdAt: run.createdAt.toISOString(),
     evalUrl: buildEvalRunUrl({
@@ -476,6 +633,16 @@ function toMcpRun(
       datasetId: run.evaluationConversationDatasetId,
       runId: run.id,
     }),
+  }
+}
+
+function toMcpJudgeInstruction(instruction: JudgeInstruction): McpJudgeInstruction {
+  const author = instruction.createdByUser
+  return {
+    id: instruction.id,
+    content: instruction.content,
+    createdBy: author ? (author.name ?? author.email) : null,
+    createdAt: instruction.createdAt.toISOString(),
   }
 }
 

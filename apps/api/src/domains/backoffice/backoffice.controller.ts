@@ -2,6 +2,7 @@ import {
   BACKOFFICE_GLOBAL_ROLE_KEYS,
   type BackofficeGlobalRoleKey,
   BackofficeRoutes,
+  backofficeAgentListFiltersSchema,
   createBackofficeOrganizationSchema,
   type FeatureFlagKey,
   FeatureFlags,
@@ -128,15 +129,17 @@ export class BackofficeController {
     @Query("page") pageParam?: string,
     @Query("limit") limitParam?: string,
     @Query("search") search?: string,
+    @Query() query?: Record<string, unknown>,
   ): Promise<typeof BackofficeRoutes.listAgents.response> {
     const { user } = request
     const page = Math.max(0, Number(pageParam) || 0)
     const limit = Math.min(100, Math.max(1, Number(limitParam) || 10))
-    const { agents, total } = await this.backofficeService.listAgents({
+    const { agents, total, modelOptions } = await this.backofficeService.listAgents({
       userId: user.id,
       page,
       limit,
       search,
+      filters: backofficeAgentListFiltersSchema.parse(query ?? {}),
     })
     return {
       data: {
@@ -144,6 +147,7 @@ export class BackofficeController {
         total,
         page,
         limit,
+        modelOptions,
       },
     }
   }
@@ -158,7 +162,12 @@ export class BackofficeController {
     })
     if (!result) throw new NotFoundException(`Agent ${agentId} not found`)
     return {
-      data: toBackofficeAgentDetailDto(result.agent, result.members, result.conversationReviewers),
+      data: toBackofficeAgentDetailDto(
+        result.agent,
+        result.configuration,
+        result.members,
+        result.conversationReviewers,
+      ),
     }
   }
 

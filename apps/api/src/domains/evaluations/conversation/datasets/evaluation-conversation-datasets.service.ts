@@ -5,8 +5,12 @@ import type { Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { TransactionService } from "@/common/transaction/transaction.service"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationConversationRunsService } from "../runs/evaluation-conversation-runs.service"
 import { EvaluationConversationDataset } from "./evaluation-conversation-dataset.entity"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { EvaluationConversationDatasetRepository } from "./evaluation-conversation-dataset.repository"
 import { EvaluationConversationDatasetRecord } from "./records/evaluation-conversation-dataset-record.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationConversationDatasetRecordRepository } from "./records/evaluation-conversation-dataset-record.repository"
@@ -23,6 +27,8 @@ export class EvaluationConversationDatasetsService {
     evaluationConversationDatasetRecordRepository: Repository<EvaluationConversationDatasetRecord>,
     private readonly evaluationConversationRunsService: EvaluationConversationRunsService,
     private readonly recordRepository: EvaluationConversationDatasetRecordRepository,
+    private readonly datasetRepository: EvaluationConversationDatasetRepository,
+    private readonly transactionService: TransactionService,
   ) {
     this.datasetConnectRepository = new ConnectRepository(
       evaluationConversationDatasetRepository,
@@ -119,6 +125,37 @@ export class EvaluationConversationDatasetsService {
     })
 
     return dataset
+  }
+
+  /**
+   * Creates a dataset of the project under a new name, with a copy of each record of another one.
+   * The runs stay with the original. A dataset of another project is not found.
+   */
+  async duplicateDataset({
+    connectScope,
+    datasetId,
+    name,
+  }: {
+    connectScope: RequiredConnectScope
+    datasetId: string
+    name: string
+  }): Promise<EvaluationConversationDataset> {
+    if (!name.trim()) {
+      throw new UnprocessableEntityException("Dataset name is required")
+    }
+
+    return this.transactionService.run(async () => {
+      const source = await this.datasetRepository.findOne(connectScope, datasetId)
+      if (!source) {
+        throw new NotFoundException(`Evaluation dataset with id ${datasetId} not found`)
+      }
+      const copy = await this.datasetRepository.createDataset(connectScope, name)
+      await this.recordRepository.copyRecords(connectScope, {
+        fromDatasetId: source.id,
+        toDatasetId: copy.id,
+      })
+      return copy
+    })
   }
 
   async renameDataset({

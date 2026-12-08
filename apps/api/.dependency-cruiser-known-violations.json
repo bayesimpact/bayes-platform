@@ -5458,6 +5458,15 @@
   {
     "type": "dependency",
     "from": "src/domains/mcp-endpoint/mcp-evaluation-tools.service.ts",
+    "to": "src/domains/evaluations/conversation/judge-instructions/evaluation-judge-instructions.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/mcp-endpoint/mcp-evaluation-tools.service.ts",
     "to": "src/domains/evaluations/conversation/runs/evaluation-conversation-runs.service.ts",
     "rule": {
       "severity": "warn",

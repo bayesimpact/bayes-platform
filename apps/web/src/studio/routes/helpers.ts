@@ -24,26 +24,18 @@ const projectMembership = projectMemberships.extend("/:memberUserId")
 const projectAdmin = project.extend("/admin")
 
 // AGENT-LEVEL
-const agentSession = agent.extend("/as/:agentSessionId")
 const agentEdit = agent.extend("/edit")
 const feedback = agent.extend("/f")
 const agentMemberships = agent.extend("/members")
 const agentAnalytics = agent.extend("/analytics")
 const agentConversationReview = agent.extend("/safety")
-const agentExtraction = agent.extend("/extraction")
-const agentExtractionCsvRun = agentExtraction.extend("/csv-runs/:csvRunId")
-const agentExtractionRun = agentExtraction.extend("/runs/:extractionRunId")
 
 export const StudioRoutes = {
   agent,
   agentAnalytics,
   agentConversationReview,
-  agentExtraction,
-  agentExtractionCsvRun,
-  agentExtractionRun,
   agentEdit,
   agentMemberships,
-  agentSession,
   appCatalog,
   appInstallations,
   document,

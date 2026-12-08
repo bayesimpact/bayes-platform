@@ -20,7 +20,6 @@ function AgentExternalAppCard({
   openLabel,
   href,
   icon: Icon,
-  withBorderBottom,
 }: {
   title: ReactNode
   description: string
@@ -29,10 +28,9 @@ function AgentExternalAppCard({
   href: string
   /** Drawn on the placeholder lines at the bottom of the card. */
   icon: LucideIcon
-  withBorderBottom?: boolean
 }) {
   return (
-    <GridCard className={cn("bg-white", withBorderBottom && "border-b")}>
+    <GridCard className="bg-white">
       <GridCard.Body>
         <GridCard.Title>{title}</GridCard.Title>
         <GridCard.Description>{description}</GridCard.Description>
@@ -64,7 +62,6 @@ function AgentExternalAppCard({
 type AgentCardProps = {
   organizationId: string
   projectId: string
-  withBorderBottom?: boolean
 }
 
 /**
@@ -75,7 +72,6 @@ export function AgentEvaluationCard({
   agentType,
   organizationId,
   projectId,
-  withBorderBottom,
 }: AgentCardProps & { agentType: Agent["type"] }) {
   const { t } = useTranslation()
   const route = agentType === "extraction" ? EvalRoutes.extraction : EvalRoutes.conversation
@@ -86,7 +82,6 @@ export function AgentEvaluationCard({
       openLabel={t("agent:evaluationCard.open")}
       href={route.build({ organizationId, projectId })}
       icon={CircleCheckIcon}
-      withBorderBottom={withBorderBottom}
     />
   )
 }
@@ -101,7 +96,6 @@ export function AgentProductionAppCard({
   productionRevision,
   organizationId,
   projectId,
-  withBorderBottom,
 }: AgentCardProps & { agentId: string; productionRevision: number }) {
   const { t } = useTranslation()
   return (
@@ -119,7 +113,6 @@ export function AgentProductionAppCard({
       openLabel={t("agent:productionAppCard.open")}
       href={DeskRoutes.agent.build({ organizationId, projectId, agentId })}
       icon={MessageSquareIcon}
-      withBorderBottom={withBorderBottom}
     />
   )
 }

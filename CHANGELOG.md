@@ -9,6 +9,11 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Added
 
+- MCP: AI assistants list, save and reuse the judge instructions of a workspace in evaluation runs.
+- Dataset duplication: evaluators copy a conversation dataset with its records but not its runs, in Evaluation and through MCP.
+- Evaluation run descriptions: evaluators and AI assistants describe why a run was made or what it showed.
+- MCP: AI assistants manage the resource libraries of a project and their links.
+- Backoffice agents: staff filter the list by publication, type, model, documents, MCP servers and integration, detailed on each agent's page.
 - Studio: a conversation agent can have a greeting for English pages and one for French pages. The embedded chat opens with the one for its `data-locale`, and with the agent's greeting otherwise. Public chat API 1.8: `payload.locale` when creating a session.
 
 ### Changed
