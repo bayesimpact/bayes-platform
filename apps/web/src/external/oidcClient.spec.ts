@@ -5,6 +5,7 @@ const userManagerMock = vi.hoisted(() => ({
   getUser: vi.fn(),
   signinSilent: vi.fn(),
   signinRedirect: vi.fn(),
+  signoutRedirect: vi.fn(),
   settings: {
     accessTokenExpiringNotificationTimeInSeconds: 60,
     authority: "https://idp.example.org",
@@ -266,5 +267,31 @@ describe("the session shared with the other apps of the origin", () => {
     change("desk.oidc.user:https://idp.example.org:platform-web", "x", null)
 
     expect(reload).not.toHaveBeenCalled()
+  })
+})
+
+describe("sign-out", () => {
+  beforeEach(() => {
+    vi.resetModules()
+    userManagerMock.getUser.mockReset().mockResolvedValue({ id_token: "id-token" })
+    userManagerMock.signinRedirect.mockReset()
+    vi.stubGlobal("window", {
+      location: { origin: "https://app.test", pathname: "/onboarding", search: "", hash: "" },
+    })
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it("starts no sign-in while the sign-out redirect leaves the page", async () => {
+    const freshClient = await import("./oidcClient")
+    // The app asks for a sign-in once the stored user is gone, before the page leaves
+    userManagerMock.signoutRedirect.mockReset().mockImplementation(() => freshClient.login())
+
+    await freshClient.logout()
+
+    expect(userManagerMock.signoutRedirect).toHaveBeenCalledWith({ id_token_hint: "id-token" })
+    expect(userManagerMock.signinRedirect).not.toHaveBeenCalled()
   })
 })
