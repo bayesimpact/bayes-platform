@@ -1,11 +1,13 @@
 import { z } from "zod"
 import type { EmbedIntegrationMode } from "../agent-embed-configs/agent-embed-configs.dto"
 import { type AgentType, agentTypeSchema } from "../agents/agents.dto"
-import type {
-  AgentModel,
-  AgentModelDeprecation,
-  AgentProvider,
-  DocumentsRagMode,
+import {
+  type AgentModel,
+  type AgentModelDeprecation,
+  type AgentProvider,
+  type DocumentsRagMode,
+  VERTEX_LOCATIONS,
+  type VertexLocation,
 } from "../agents/settings/agent-settings.dto"
 import type { FeatureFlagsDto } from "../feature-flags/feature-flags.dto"
 import type { TimeType } from "../generic"
@@ -433,6 +435,11 @@ export type BackofficeProjectModelDto = {
   deprecation: AgentModelDeprecation | null
   /** The provider serves the model outside the European Union. */
   servedOutsideEu: boolean
+  /**
+   * The zones the workspace allows for the model, in protection order. Null: the model takes no
+   * zone. Follows the default of the code (EU) until the workspace sets it.
+   */
+  locations: VertexLocation[] | null
 }
 
 export type ListBackofficeProjectModelsResponseDto = {
@@ -443,6 +450,10 @@ export const setBackofficeProjectModelSchema = z
   .object({
     model: z.string().min(1),
     enabled: z.boolean(),
+    /** Left out keeps the zones the workspace allows. Only for a model that takes a zone. */
+    locations: z.array(z.enum(VERTEX_LOCATIONS)).min(1).optional(),
+    /** Saves even when agent versions lose their zone (see {@link BackofficeZoneConflictDto}). */
+    confirm: z.boolean().optional(),
   })
   .strict()
 
@@ -451,12 +462,39 @@ export type SetBackofficeProjectModelRequestDto = z.infer<typeof setBackofficePr
 export const resetBackofficeProjectModelSchema = z
   .object({
     model: z.string().min(1),
+    /** Resets even when agent versions lose their zone (see {@link BackofficeZoneConflictDto}). */
+    confirm: z.boolean().optional(),
   })
   .strict()
 
 export type ResetBackofficeProjectModelRequestDto = z.infer<
   typeof resetBackofficeProjectModelSchema
 >
+
+/** A version of an agent whose zone the change of zones would leave with no zone to run in. */
+export type BackofficeAgentRevisionDto = {
+  agentId: string
+  agentName: string
+  revision: number
+  revisionName: string | null
+  isDraft: boolean
+  isProduction: boolean
+  isArchived: boolean
+  location: VertexLocation
+}
+
+/**
+ * The body of the 409 that a change of zones gets when agent versions use a zone it takes away,
+ * with no zone at least as protective left: their calls would fail. Sent again with `confirm`, the
+ * change is saved.
+ */
+export type BackofficeZoneConflictDto = {
+  code: typeof BACKOFFICE_ZONE_CONFLICT_CODE
+  message: string
+  revisions: BackofficeAgentRevisionDto[]
+}
+
+export const BACKOFFICE_ZONE_CONFLICT_CODE = "zone_breaks_agent_versions"
 
 /** A model a workspace added. The key is never sent back. Only the backoffice reads the URL. */
 export type BackofficeCustomModelDto = {

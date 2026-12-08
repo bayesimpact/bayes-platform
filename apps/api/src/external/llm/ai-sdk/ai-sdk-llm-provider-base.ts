@@ -54,6 +54,19 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     return undefined
   }
 
+  /**
+   * The config of the call once the provider settled what depends on the workspace (the zone of a
+   * Gemini model). Resolved first, so the telemetry and the model read the same config.
+   */
+  protected async resolveConfig({
+    config,
+  }: {
+    config: LLMConfig
+    callContext: LLMCallContext
+  }): Promise<LLMConfig> {
+    return config
+  }
+
   /** All the metadata of a call: the caller's, then the provider and model levels. */
   private getTelemetryMetadata(
     config: LLMConfig,
@@ -68,7 +81,7 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
 
   async *streamChatResponse({
     messages,
-    config,
+    config: requestedConfig,
     callContext,
     additionalMetadata,
   }: {
@@ -77,6 +90,7 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     callContext: LLMCallContext
     additionalMetadata: AdditionalMetadata
   }): AsyncGenerator<string, void, unknown> {
+    const config = await this.resolveConfig({ config: requestedConfig, callContext })
     const callOrigin = config.tools
       ? CallOrigin.streamChatResponse_withTools
       : CallOrigin.streamChatResponse
@@ -193,7 +207,7 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
 
   private async generateTextOnce({
     prompt,
-    config,
+    config: requestedConfig,
     callContext,
     additionalMetadata,
   }: {
@@ -202,6 +216,7 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     callContext: LLMCallContext
     additionalMetadata: AdditionalMetadata
   }): Promise<string> {
+    const config = await this.resolveConfig({ config: requestedConfig, callContext })
     const callOrigin = CallOrigin.generateText
     this.checkConfigProviderAndModel(config)
     const telemetryMetadata = this.getTelemetryMetadata(config, additionalMetadata)
@@ -238,7 +253,7 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
   private async generateStructuredOutputOnce({
     message,
     schema,
-    config,
+    config: requestedConfig,
     callContext,
     additionalMetadata,
   }: {
@@ -248,6 +263,7 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     callContext: LLMCallContext
     additionalMetadata: AdditionalMetadata
   }): Promise<Record<string, unknown>> {
+    const config = await this.resolveConfig({ config: requestedConfig, callContext })
     const callOrigin = CallOrigin.generateStructuredOutput
     this.checkConfigProviderAndModel(config)
     message = this.applySpecificToStructuredOutputMessage({ message, config })

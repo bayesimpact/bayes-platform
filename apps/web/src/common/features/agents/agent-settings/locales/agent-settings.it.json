@@ -96,6 +96,12 @@
         "medium": "Medio",
         "high": "Alto"
       },
+      "location": "Zona",
+      "locations": {
+        "eu": "Europa (UE)",
+        "us": "Stati Uniti",
+        "global": "Globale (nessuna garanzia di posizione)"
+      },
       "modelOptions": "Opzioni del modello",
       "characterCount_one": "{{formattedCount}} carattere",
       "characterCount_other": "{{formattedCount}} caratteri",
