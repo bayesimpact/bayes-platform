@@ -23,6 +23,8 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Fixed
 
+- App installation: a long workspace name no longer overflows the authorization screen.
+
 ### Security
 
 ## [26.12.0] - 2026-12-04

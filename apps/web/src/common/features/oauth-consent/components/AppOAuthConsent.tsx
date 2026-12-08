@@ -204,7 +204,8 @@ export function AppOAuthConsent({ request }: { request: OAuthAuthorizationReques
                 control={form.control}
                 name="projectIds"
                 render={({ field }) => (
-                  <FormItem className="gap-0">
+                  // One column that can shrink: a long workspace name must not widen the card.
+                  <FormItem className="grid-cols-1 gap-0">
                     <FormLabel className={SECTION_TITLE}>{t("workspace")}</FormLabel>
                     <FormDescription className={cn("mt-0.5", SECTION_HINT)}>
                       {t("workspaceHint")}
@@ -315,25 +316,38 @@ function WorkspaceSelect({
 }) {
   const { t } = useTranslation("oauthConsent")
   const installedHint = useInstalledHint()
+  const selectedName = projects.find((project) => project.id === value)?.name
   return (
     <Select value={value ?? ""} onValueChange={onChange} disabled={disabled}>
       <FormControl>
-        <SelectTrigger className="mt-4 h-10 w-full rounded-lg shadow-none">
-          <SelectValue placeholder={t("selectWorkspaceFirst")} />
+        <SelectTrigger
+          className="mt-4 h-10 w-full min-w-0 rounded-lg shadow-none"
+          title={selectedName}
+        >
+          {/* The name alone, cut with an ellipsis. The options list shows it whole, with its hint. */}
+          <SelectValue placeholder={t("selectWorkspaceFirst")}>
+            <span className="truncate">{selectedName}</span>
+          </SelectValue>
         </SelectTrigger>
       </FormControl>
-      <SelectContent>
+      {/* As wide as the trigger: a long name wraps in its row, with its hint under it. */}
+      <SelectContent
+        position="popper"
+        className="max-w-[calc(var(--radix-select-trigger-width)+2px)]"
+      >
         {groupConsentProjectsByOrganization(projects).map((group) => (
           <SelectGroup key={group.organizationId}>
             <SelectLabel>{group.organizationName}</SelectLabel>
             {group.projects.map((project) => (
               <SelectItem key={project.id} value={project.id}>
-                {project.name}
-                {project.installedBy && (
-                  <span className="text-xs text-muted-foreground">
-                    {installedHint(project.installedBy)}
-                  </span>
-                )}
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="wrap-anywhere">{project.name}</span>
+                  {project.installedBy && (
+                    <span className="text-xs text-muted-foreground">
+                      {installedHint(project.installedBy)}
+                    </span>
+                  )}
+                </span>
               </SelectItem>
             ))}
           </SelectGroup>
