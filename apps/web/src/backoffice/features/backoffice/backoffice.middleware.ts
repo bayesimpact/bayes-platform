@@ -39,7 +39,10 @@ function registerListeners() {
   listenerMiddleware.startListening({
     actionCreator: backofficeActions.agentsPanelMount,
     effect: async (_, listenerApi) => {
-      listenerApi.dispatch(backofficeActions.listAgents({ page: 0, limit: 10 }))
+      // The search field and the filters start empty: drop those of the last visit.
+      listenerApi.dispatch(
+        backofficeActions.listAgents({ page: 0, limit: 10, search: "", filters: {} }),
+      )
     },
   })
 

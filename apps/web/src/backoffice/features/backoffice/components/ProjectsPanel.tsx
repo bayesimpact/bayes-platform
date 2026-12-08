@@ -151,6 +151,7 @@ function WithData() {
         />
         {projects.total > 0 && (
           <PaginationControls
+            language="en"
             pageIndex={projects.page}
             pageCount={pageCount}
             total={projects.total}

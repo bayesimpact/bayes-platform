@@ -1,4 +1,5 @@
 import type {
+  BackofficeAgentConfigurationDto,
   BackofficeAgentDetailDto,
   BackofficeAgentListItemDto,
   BackofficeAgentMemberDto,
@@ -36,6 +37,7 @@ import type { ResolvedRole } from "@/domains/rbac/permission.types"
 import { unionRolePermissions } from "@/domains/rbac/union-role-permissions"
 import type { User } from "@/domains/users/user.entity"
 import type { ReviewCampaignMembershipModel } from "../review-campaigns/memberships/review-campaign-membership.model"
+import type { BackofficeAgentListRecord } from "./backoffice-agent.repository"
 
 function toFeatureFlagsDto(featureFlags: FeatureFlag[] | undefined): FeatureFlagsDto {
   return (
@@ -92,15 +94,9 @@ export function toBackofficeOrganizationDetailDto(
 }
 
 export function toBackofficeAgentListItemDto(
-  agent: Agent & { project?: { id: string; name: string } },
+  agent: BackofficeAgentListRecord,
 ): BackofficeAgentListItemDto {
-  return {
-    id: agent.id,
-    name: agent.name,
-    projectId: agent.project?.id ?? "",
-    projectName: agent.project?.name ?? "",
-    createdAt: agent.createdAt.getTime() as TimeType,
-  }
+  return { ...agent, createdAt: agent.createdAt.getTime() as TimeType }
 }
 
 export function toBackofficeAgentDetailDto(
@@ -112,6 +108,7 @@ export function toBackofficeAgentDetailDto(
       organization?: { id: string; name: string }
     }
   },
+  configuration: BackofficeAgentConfigurationDto,
   members: AgentMembershipModel[],
   conversationReviewers: AgentConversationReviewerRecord[],
 ): BackofficeAgentDetailDto {
@@ -123,6 +120,7 @@ export function toBackofficeAgentDetailDto(
     organizationId: agent.project?.organization?.id ?? agent.project?.organizationId ?? "",
     organizationName: agent.project?.organization?.name ?? "",
     createdAt: agent.createdAt.getTime() as TimeType,
+    configuration,
     conversationReviewers: conversationReviewers.map((reviewer) => ({
       userId: reviewer.userId,
       email: reviewer.email,

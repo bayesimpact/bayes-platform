@@ -75,6 +75,9 @@ export {
 export type * from "./backoffice/backoffice.dto"
 export {
   BACKOFFICE_GLOBAL_ROLE_KEYS,
+  backofficeAgentListFiltersSchema,
+  backofficeAgentPresenceFilterSchema,
+  backofficeAgentPublicationFilterSchema,
   createBackofficeCustomModelSchema,
   createBackofficeOrganizationSchema,
   grantBackofficeAgentConversationReviewerSchema,

@@ -3,6 +3,7 @@ import { ADS, type AsyncData, defaultAsyncData } from "@/common/store/async-data
 import type {
   AppManifest,
   BackofficeAgentDetail,
+  BackofficeAgentListFilters,
   BackofficeOrganizationDetail,
   BackofficeProjectDetail,
   BackofficeRbacCatalog,
@@ -24,12 +25,16 @@ interface ListQuery {
   search: string
 }
 
+interface AgentsListQuery extends ListQuery {
+  filters: BackofficeAgentListFilters
+}
+
 interface State {
   organizations: AsyncData<PaginatedBackofficeOrganizations>
   organizationsQuery: ListQuery
   organizationDetail: AsyncData<BackofficeOrganizationDetail>
   agents: AsyncData<PaginatedBackofficeAgents>
-  agentsQuery: ListQuery
+  agentsQuery: AgentsListQuery
   agentDetail: AsyncData<BackofficeAgentDetail>
   projects: AsyncData<PaginatedBackofficeProjects>
   projectsQuery: ListQuery
@@ -52,7 +57,7 @@ const initialState: State = {
   organizationsQuery: defaultListQuery,
   organizationDetail: defaultAsyncData,
   agents: defaultAsyncData,
-  agentsQuery: defaultListQuery,
+  agentsQuery: { ...defaultListQuery, filters: {} },
   agentDetail: defaultAsyncData,
   projects: defaultAsyncData,
   projectsQuery: defaultListQuery,
@@ -165,6 +170,7 @@ const slice = createSlice({
           page: action.meta.arg?.page ?? state.agentsQuery.page,
           limit: action.meta.arg?.limit ?? state.agentsQuery.limit,
           search: action.meta.arg?.search ?? state.agentsQuery.search,
+          filters: action.meta.arg?.filters ?? state.agentsQuery.filters,
         }
       })
       .addCase(backofficeThunks.listAgents.fulfilled, (state, action) => {

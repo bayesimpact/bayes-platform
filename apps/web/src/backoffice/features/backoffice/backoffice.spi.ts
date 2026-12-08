@@ -4,6 +4,7 @@ import type {
   AppOAuthClient,
   AppOAuthClientSecret,
   BackofficeAgentDetail,
+  BackofficeAgentListFilters,
   BackofficeOrganization,
   BackofficeOrganizationDetail,
   BackofficeProjectDetail,
@@ -36,6 +37,7 @@ export interface IBackofficeSpi {
     page?: number
     limit?: number
     search?: string
+    filters?: BackofficeAgentListFilters
   }) => Promise<PaginatedBackofficeAgents>
   getAgent: (agentId: string) => Promise<BackofficeAgentDetail>
   grantAgentConversationReviewer: (params: { agentId: string; email: string }) => Promise<void>

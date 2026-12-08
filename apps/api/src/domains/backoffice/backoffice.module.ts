@@ -23,6 +23,7 @@ import { WorkspaceModelsModule } from "@/external/llm/workspace-models/workspace
 import { BackofficeController } from "./backoffice.controller"
 import { BackofficeGuard } from "./backoffice.guard"
 import { BackofficeService } from "./backoffice.service"
+import { BackofficeAgentRepository } from "./backoffice-agent.repository"
 import { BackofficeWorkspaceModelsController } from "./backoffice-workspace-models.controller"
 
 @Module({
@@ -39,6 +40,7 @@ import { BackofficeWorkspaceModelsController } from "./backoffice-workspace-mode
   controllers: [BackofficeController, BackofficeWorkspaceModelsController],
   providers: [
     BackofficeService,
+    BackofficeAgentRepository,
     BackofficeGuard,
     OrganizationMembershipRepository,
     OrganizationMembershipsService,
