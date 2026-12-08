@@ -1,5 +1,6 @@
 import { AgentModel } from "@bayes-platform/api-contracts"
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { type ComponentProps, useState } from "react"
 import { fn } from "storybook/test"
 import {
   buildCustomModelTypes,
@@ -32,10 +33,58 @@ const codeModels = [
   }),
 ]
 
+/**
+ * The section with switches, zones and resets that work, as the page does once the API answered:
+ * a switch or a zone stores the choice of the workspace, a reset puts the model back as the
+ * platform sets it.
+ */
+function InteractiveSection(props: ComponentProps<typeof WorkspaceModelsSection>) {
+  const [models, setModels] = useState(props.models)
+  return (
+    <WorkspaceModelsSection
+      {...props}
+      models={models}
+      onToggle={(model, enabled) => {
+        props.onToggle(model, enabled)
+        setModels((current) =>
+          current.map((entry) =>
+            entry.model === model ? { ...entry, enabled, customized: true } : entry,
+          ),
+        )
+      }}
+      onLocationsChange={(model, locations) => {
+        props.onLocationsChange(model, locations)
+        setModels((current) =>
+          current.map((entry) =>
+            entry.model === model.model ? { ...entry, locations, customized: true } : entry,
+          ),
+        )
+      }}
+      onReset={(model) => {
+        props.onReset(model)
+        const platformModel = codeModels.find((entry) => entry.model === model)
+        setModels((current) =>
+          current.map((entry) =>
+            entry.model === model && platformModel
+              ? {
+                  ...entry,
+                  enabled: platformModel.enabled,
+                  locations: platformModel.locations,
+                  customized: false,
+                }
+              : entry,
+          ),
+        )
+      }}
+    />
+  )
+}
+
 const meta = {
   title: "workspace-models/WorkspaceModelsSection",
   component: WorkspaceModelsSection,
   parameters: { layout: "padded" },
+  render: (args) => <InteractiveSection {...args} />,
   decorators: [
     (Story) => (
       <div className="mx-auto flex max-w-5xl flex-col gap-6">
