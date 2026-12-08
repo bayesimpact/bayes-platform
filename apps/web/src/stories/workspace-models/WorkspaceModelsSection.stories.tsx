@@ -140,17 +140,31 @@ export const WithAddedModels: Story = {
   },
 }
 
-/** Gemini 3.5 Flash also allowed on the US endpoint, Gemini 4 Argon on the global one only. */
+/**
+ * Gemini 3.5 Flash also allowed on the US endpoint, Gemini 3.5 Flash Lite on all three, Gemini 4
+ * Argon on the global one only.
+ */
 export const WithZones: Story = {
   args: {
     models: codeModels.map((model) =>
       model.model === AgentModel.Gemini35Flash
         ? { ...model, customized: true, locations: ["eu" as const, "us" as const] }
-        : model.model === AgentModel.Gemini4Argon
-          ? { ...model, customized: true, locations: ["global" as const] }
-          : model,
+        : model.model === AgentModel.Gemini35FlashLite
+          ? {
+              ...model,
+              customized: true,
+              locations: ["eu" as const, "us" as const, "global" as const],
+            }
+          : model.model === AgentModel.Gemini4Argon
+            ? { ...model, customized: true, locations: ["global" as const] }
+            : model,
     ),
   },
+}
+
+/** The zones as someone who cannot change them reads them. */
+export const WithZonesReadOnly: Story = {
+  args: { ...WithZones.args, canUpdate: false },
 }
 
 /** Someone who may read the backoffice but not set the models. */

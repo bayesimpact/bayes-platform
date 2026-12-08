@@ -50,7 +50,7 @@ export function WorkspaceModelsSection({
             <span className="text-xs text-muted-foreground tabular-nums">of {models.length}</span>
           </>
         }
-        description="The models the platform provides. Turn on the ones the agents of this workspace can choose, and for a Gemini model check the zones they may run it in. Turning a model off does not change the agents that already use it. A call never runs in a zone less protective than its agent picked."
+        description="The models the platform provides. Turn on the ones the agents of this workspace can choose, and for a Gemini model the zones they may run it in. Turning a model off does not change the agents that already use it. A call never runs in a zone less protective than its agent picked."
       >
         <ProjectModelsTable
           models={models}
