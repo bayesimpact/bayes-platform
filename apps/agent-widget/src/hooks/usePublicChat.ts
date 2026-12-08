@@ -1,4 +1,3 @@
-import type { WidgetVariables } from "../variables"
 import type {
   AgentSessionMcpAppHtmlDto,
   AgentSessionMessageDto,
@@ -13,6 +12,7 @@ import {
   streamReply,
 } from "../api/public-chat-api"
 import { hasMcpAppPointer } from "../chat/components/mcp-app-view"
+import type { WidgetVariables } from "../variables"
 
 // ─── Session persistence ───────────────────────────────────────────────────
 
@@ -129,7 +129,10 @@ export type UsePublicChatResult = {
 }
 
 /** `variables`: the values of the agent's {{variables}} the host page gave, sent when a session opens. */
-export function usePublicChat(embedToken: string, variables?: WidgetVariables): UsePublicChatResult {
+export function usePublicChat(
+  embedToken: string,
+  variables?: WidgetVariables,
+): UsePublicChatResult {
   const [status, setStatus] = useState<PublicChatStatus>("initializing")
   const [messages, setMessages] = useState<AgentSessionMessageDto[]>([])
   const [mcpAppHtml, setMcpAppHtml] = useState<McpAppHtmlState>(NO_MCP_APP_HTML)
