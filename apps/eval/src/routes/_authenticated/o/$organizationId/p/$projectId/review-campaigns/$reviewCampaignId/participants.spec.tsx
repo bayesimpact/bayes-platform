@@ -674,6 +674,52 @@ describe("a tester's session with the agent", () => {
     expect(tabTitles()).toEqual(["Form in progress", "Plan comparison", "How was this session?"])
   })
 
+  it("brings the feedback in front from behind the forms, with what the tester wrote", async () => {
+    const world = buildParticipantWorld()
+    const campaignId = campaignOf(world, "Support assistant pilot").id
+    const session = required(world.testerSessions[campaignId]?.[0], "the open session")
+    world.testerSessions[campaignId] = [
+      {
+        ...session,
+        forms: [
+          {
+            agentId: session.agentId,
+            status: "in_progress",
+            state: { plan: "Pro" },
+            updatedAt: Date.now(),
+          },
+        ],
+      },
+    ]
+    server.use(...worldHandlers(world))
+    renderApp(testerSessionUrlOf(world, "Support assistant pilot", 0))
+
+    const button = await screen.findByRole("button", { name: "End the session and give feedback" })
+    await userEvent.click(button)
+    const feedback = await screen.findByRole("complementary", { name: "How was this session?" })
+    await userEvent.type(
+      within(feedback).getByRole("textbox", { name: "Comment" }),
+      "Clear answers",
+    )
+    expect(button).toHaveAttribute("aria-pressed", "true")
+
+    // The forms come in front: the feedback waits behind them.
+    await openInSidePanel("Form in progress")
+    expect(await screen.findByRole("complementary", { name: "Form in progress" })).toBeVisible()
+    expect(button).toHaveAttribute("aria-pressed", "false")
+
+    // The session's button brings the feedback back in front, as the tester left it.
+    await userEvent.click(button)
+    const back = await screen.findByRole("complementary", { name: "How was this session?" })
+    expect(within(back).getByRole("textbox", { name: "Comment" })).toHaveValue("Clear answers")
+    expect(tabTitles()).toEqual(["How was this session?", "Form in progress"])
+    expect(button).toHaveAttribute("aria-pressed", "true")
+
+    // From the front, the button closes it, as before.
+    await userEvent.click(button)
+    await waitFor(() => expect(tabTitles()).toEqual(["Form in progress"]))
+  })
+
   it("keeps a session whose feedback is given readable, with no way to end it again", async () => {
     const world = buildParticipantWorld()
     server.use(...worldHandlers(world))

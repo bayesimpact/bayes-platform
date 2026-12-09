@@ -7,6 +7,8 @@ import { Trans } from "@lingui/react/macro"
 import { SessionFeedbackForm } from "./SessionFeedbackForm"
 
 export type SessionFeedbackPanelProps = {
+  /** The id of its tab in the side panel, which the session's button brings in front. */
+  id: string
   sessionParams: CampaignSessionParamsDto
   context: CampaignContextOutputDto
   onClose: () => void
@@ -19,6 +21,7 @@ export type SessionFeedbackPanelProps = {
  * while they answer.
  */
 export function SessionFeedbackPanel({
+  id,
   sessionParams,
   context,
   onClose,
@@ -27,7 +30,7 @@ export function SessionFeedbackPanel({
   return (
     // A tab of the side panel, which the session's button opens beside the chat's own.
     <SidePanel
-      id="session-feedback"
+      id={id}
       title={<Trans>How was this session?</Trans>}
       description={
         <Trans>
