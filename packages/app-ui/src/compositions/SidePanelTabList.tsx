@@ -1,4 +1,5 @@
 import { Button } from "@bayes-platform/app-ui/components/button"
+import { Kbd, KbdGroup } from "@bayes-platform/app-ui/components/kbd"
 import { Tabs, TabsList, TabsTrigger } from "@bayes-platform/app-ui/components/tabs"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
 import { SidePanelMoreTabsMenu } from "@bayes-platform/app-ui/compositions/SidePanelMoreTabsMenu"
@@ -7,6 +8,7 @@ import type {
   SidePanelOpener,
   SidePanelTab,
 } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
+import { isApplePlatform } from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { XIcon } from "lucide-react"
 import { type ReactNode, useEffect, useRef } from "react"
@@ -22,6 +24,22 @@ export type SidePanelTabListProps = {
   widthMenu: ReactNode
   /** The ids of a tab's element and of its body's, by which each names the other. */
   idsOf: (tabId: string) => { tab: string; panel: string }
+  /** The letter that opens and closes the panel with the system's command key, if any. */
+  shortcutKey?: string
+}
+
+/** The keys of the panel's shortcut: ⌘ on an Apple system, Ctrl elsewhere, then its letter. */
+function ShortcutKeys({ letter }: { letter: string }) {
+  const { t } = useLingui()
+  const modifier = isApplePlatform()
+    ? "⌘"
+    : t({ message: "Ctrl", comment: "The Control key of a keyboard" })
+  return (
+    <KbdGroup>
+      <Kbd>{modifier}</Kbd>
+      <Kbd>{letter.toUpperCase()}</Kbd>
+    </KbdGroup>
+  )
 }
 
 /**
@@ -38,6 +56,7 @@ export function SidePanelTabList({
   openers,
   widthMenu,
   idsOf,
+  shortcutKey,
 }: SidePanelTabListProps) {
   const { t } = useLingui()
   const listRef = useRef<HTMLDivElement>(null)
@@ -130,16 +149,32 @@ export function SidePanelTabList({
       <div className="flex shrink-0 items-center gap-1">
         {openers.length > 0 ? <SidePanelOpenMenu openers={openers} tabs={tabs} /> : null}
         {widthMenu}
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t`Close the panel`}
-          onClick={() => {
-            for (const tab of tabs) tab.onClose()
-          }}
-        >
-          <XIcon aria-hidden />
-        </Button>
+        {/* The tooltip names the panel's shortcut, which closes it and opens it again. */}
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t`Close the panel`}
+                aria-keyshortcuts={
+                  shortcutKey
+                    ? `${isApplePlatform() ? "Meta" : "Control"}+${shortcutKey.toUpperCase()}`
+                    : undefined
+                }
+                onClick={() => {
+                  for (const tab of tabs) tab.onClose()
+                }}
+              />
+            }
+          >
+            <XIcon aria-hidden />
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            {t`Close the panel`}
+            {shortcutKey ? <ShortcutKeys letter={shortcutKey} /> : null}
+          </TooltipContent>
+        </Tooltip>
       </div>
     </div>
   )

@@ -179,6 +179,7 @@ export function SidePanelHost() {
             openers={host.openers}
             widthMenu={widthMenu}
             idsOf={idsOf}
+            shortcutKey={host.shortcutKey}
           />
           <FocusOverCoveredPage
             isCoveringPage={isCoveringPage}

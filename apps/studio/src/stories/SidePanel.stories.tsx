@@ -41,15 +41,14 @@ async function openResource(canvasElement: HTMLElement, title: RegExp) {
 
 /**
  * The video of the reply opened beside the settings: it opens in a tab of its own, in front. The
- * shortcut then brings the settings forward again.
+ * settings' tab then comes forward again.
  */
 export const VideoAndSettings: Story = {
   parameters: withSettings,
   play: async function openVideoThenSettings({ canvasElement }) {
     await openResource(canvasElement, /^How to change your plan/)
     await within(canvasElement).findByRole("tab", { name: "How to change your plan" })
-    // Command on a Mac, Control elsewhere: the page takes the one its platform asks for.
-    await userEvent.keyboard("{Control>}{Meta>}j{/Meta}{/Control}")
+    await userEvent.click(within(canvasElement).getByRole("tab", { name: "Settings" }))
   },
 }
 

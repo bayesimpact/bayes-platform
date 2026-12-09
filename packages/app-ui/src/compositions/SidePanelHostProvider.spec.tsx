@@ -2,9 +2,11 @@ import { SidebarProvider } from "@bayes-platform/app-ui/components/sidebar"
 import { SidePanelFrame } from "@bayes-platform/app-ui/compositions/SidePanelFrame"
 import { SidePanelHostProvider } from "@bayes-platform/app-ui/compositions/SidePanelHostProvider"
 import { SidePanelHostContext } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
+import { useSidePanelOpener } from "@bayes-platform/app-ui/compositions/use-side-panel-opener"
 import { useSidePanelTabState } from "@bayes-platform/app-ui/compositions/use-side-panel-tab"
-import { act, fireEvent, render, screen } from "@testing-library/react"
-import { type ReactNode, useContext, useEffect } from "react"
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { type ReactNode, useCallback, useContext, useEffect, useEffectEvent, useState } from "react"
 import { describe, expect, it, vi } from "vitest"
 import { renderWithI18n } from "../test/render-with-i18n"
 
@@ -34,6 +36,11 @@ function Probe() {
       {host.tabs.map((tab) => (
         <button key={tab.id} type="button" onClick={() => host.activate(tab.id)}>
           show {tab.id}
+        </button>
+      ))}
+      {host.openers.map((opener) => (
+        <button key={opener.id} type="button" onClick={opener.open}>
+          open {opener.id}
         </button>
       ))}
     </>
@@ -194,6 +201,95 @@ describe("SidePanelHostProvider", () => {
     }
     render(<Owner />)
     expect(screen.getByRole("status")).toHaveTextContent("null")
+  })
+})
+
+/** A page's tab that its opener opens and its close button closes, as the settings are. */
+function OpenableTab({ id }: { id: string }) {
+  const [isOpen, setIsOpen] = useState(false)
+  const open = useCallback(() => setIsOpen(true), [])
+  useSidePanelOpener({ id, title: id, open })
+  return isOpen ? <ClosableTabOwner id={id} onClose={() => setIsOpen(false)} /> : null
+}
+
+/** Registers a tab with its close button, for as long as it is mounted. */
+function ClosableTabOwner({ id, onClose }: { id: string; onClose: () => void }) {
+  const register = useContext(SidePanelHostContext)?.register
+  const close = useEffectEvent(onClose)
+  // Syncs the host's tab row with this owner: the tab exists while the owner is mounted.
+  useEffect(
+    () => register?.({ id, title: id, takesFocus: true, onClose: () => close() }),
+    [register, id],
+  )
+  return null
+}
+
+/** ⌘J on an Apple system, Ctrl+J elsewhere: the keys of both, whichever system runs the tests. */
+const pressShortcut = () => userEvent.keyboard("{Meta>}{Control>}j{/Control}{/Meta}")
+
+describe("SidePanelHostProvider's shortcut", () => {
+  const withShortcut = (owners: ReactNode) => (
+    <SidePanelHostProvider shortcutKey="J">
+      <Probe />
+      {owners}
+    </SidePanelHostProvider>
+  )
+
+  it("opens the first thing the page can open while the panel never showed", async () => {
+    render(
+      withShortcut(
+        <>
+          <OpenableTab id="settings" />
+          <OpenableTab id="memory" />
+        </>,
+      ),
+    )
+    await pressShortcut()
+    await waitFor(() => expect(tabs()).toBe("settings"))
+  })
+
+  it("closes every tab, then opens the panel again on the one that was in front", async () => {
+    render(
+      withShortcut(
+        <>
+          <OpenableTab id="settings" />
+          <OpenableTab id="memory" />
+        </>,
+      ),
+    )
+    await pressShortcut()
+    await waitFor(() => expect(tabs()).toBe("settings"))
+    const host = screen.getByLabelText("Tabs")
+    await act(async () => {
+      // The memory opens from the « + » menu in the app; its opener is reached here directly.
+      fireEvent.click(screen.getByRole("button", { name: "open memory" }))
+    })
+    await waitFor(() => expect(active()).toBe("memory"))
+
+    await pressShortcut()
+    await waitFor(() => expect(host).toHaveTextContent(/^$/))
+
+    await pressShortcut()
+    await waitFor(() => expect(tabs()).toBe("memory"))
+    expect(active()).toBe("memory")
+  })
+
+  it("leaves the keys to the browser on a page with nothing to open", async () => {
+    render(withShortcut(null))
+    const event = new KeyboardEvent("keydown", {
+      key: "j",
+      metaKey: true,
+      ctrlKey: true,
+      cancelable: true,
+    })
+    window.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+  })
+
+  it("has no shortcut unless the shell gives one", async () => {
+    render(withHost(<OpenableTab id="settings" />))
+    await pressShortcut()
+    expect(tabs()).toBe("")
   })
 })
 

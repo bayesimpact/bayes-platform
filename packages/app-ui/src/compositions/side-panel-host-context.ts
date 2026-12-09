@@ -51,6 +51,8 @@ export type SidePanelHostState = {
   registerOpener: (opener: SidePanelOpener) => () => void
   /** Replaces the registered opener with the same id, keeping its place. */
   updateOpener: (opener: SidePanelOpener) => void
+  /** The letter that opens and closes the panel with the system's command key, if any. */
+  shortcutKey?: string
 }
 
 /**

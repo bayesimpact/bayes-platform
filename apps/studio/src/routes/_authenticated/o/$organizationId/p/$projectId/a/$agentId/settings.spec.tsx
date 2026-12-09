@@ -68,7 +68,7 @@ describe("the settings of an agent, beside its playground", () => {
     expect(within(panel).getByRole("status")).toHaveTextContent("Draft saved")
   })
 
-  it("open and close with their shortcut, from a field too", async () => {
+  it("open with the side panel's shortcut when it holds nothing, and close with it, from a field too", async () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
@@ -725,13 +725,13 @@ describe("the settings of an agent, as a tab of the side panel", () => {
     expect(screen.queryByRole("button", { name: "Settings" })).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole("button", { name: "Open in the panel" }))
-    // The memory's tab is open already; the settings come with their shortcut.
+    // The memory's tab is open already. ⌘J belongs to the whole panel: the settings show no
+    // shortcut of their own.
     expect(await screen.findByRole("menuitem", { name: /^Memory \(1\)/ })).toHaveAttribute(
       "aria-disabled",
       "true",
     )
-    const settingsItem = screen.getByRole("menuitem", { name: /^Settings/ })
-    expect(settingsItem).toHaveTextContent(/J$/)
+    const settingsItem = screen.getByRole("menuitem", { name: "Settings" })
     await userEvent.click(settingsItem)
 
     await waitFor(() => expect(sidePanelTab("Settings")).toHaveFocus())
@@ -743,7 +743,7 @@ describe("the settings of an agent, as a tab of the side panel", () => {
     expect(screen.getByRole("button", { name: "Memory (1)" })).toBeInTheDocument()
   })
 
-  it("brings the settings forward with ⌘J when another tab is in front, and closes them when they are", async () => {
+  it("closes the whole panel with ⌘J, and opens it again on the tab that was in front", async () => {
     const world = buildRememberingWorld()
     server.use(...worldHandlers(world))
     renderApp(sessionUrlOf(world, CONVERSATION))
@@ -752,14 +752,15 @@ describe("the settings of an agent, as a tab of the side panel", () => {
     await screen.findByRole("complementary", { name: "Memory" })
 
     await userEvent.keyboard("{Meta>}{Control>}j{/Control}{/Meta}")
-    await waitFor(() => expect(sidePanelTab("Settings")).toHaveAttribute("aria-selected", "true"))
-    expect(sidePanelTab("Memory")).toHaveAttribute("aria-selected", "false")
+    await waitFor(() =>
+      expect(screen.queryByRole("tab", { name: "Memory" })).not.toBeInTheDocument(),
+    )
+    expect(screen.queryByRole("tab", { name: "Settings" })).not.toBeInTheDocument()
 
     await userEvent.keyboard("{Meta>}{Control>}j{/Control}{/Meta}")
-    await waitFor(() =>
-      expect(screen.queryByRole("tab", { name: "Settings" })).not.toBeInTheDocument(),
-    )
+    await screen.findByRole("complementary", { name: "Memory" })
     expect(sidePanelTab("Memory")).toHaveAttribute("aria-selected", "true")
+    expect(screen.queryByRole("tab", { name: "Settings" })).not.toBeInTheDocument()
   })
 
   it("keeps the settings' tab in its place and in front from one page of the agent to the next", async () => {
@@ -770,7 +771,7 @@ describe("the settings of an agent, as a tab of the side panel", () => {
     await userEvent.click(await within(panel).findByRole("tab", { name: "Model" }))
     await openFromPanelMenu(/^Memory \(1\)/)
     await screen.findByRole("complementary", { name: "Memory" })
-    await userEvent.keyboard("{Meta>}{Control>}j{/Control}{/Meta}")
+    await userEvent.click(sidePanelTab("Settings"))
     await waitFor(() => expect(sidePanelTab("Settings")).toHaveAttribute("aria-selected", "true"))
 
     await userEvent.click(screen.getByRole("link", { name: OTHER_CONVERSATION }))

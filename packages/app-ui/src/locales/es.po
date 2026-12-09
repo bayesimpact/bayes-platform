@@ -26,6 +26,11 @@ msgstr "Cerrar la pestaña"
 msgid "Copied"
 msgstr "Copiado"
 
+#. The Control key of a keyboard
+#: ../../packages/app-ui/src/compositions/SidePanelTabList.tsx
+msgid "Ctrl"
+msgstr "Ctrl"
+
 #. A width of the side panel the person set by hand, beside the preset widths
 #: ../../packages/app-ui/src/compositions/SidePanelWidthMenu.tsx
 msgid "Custom"

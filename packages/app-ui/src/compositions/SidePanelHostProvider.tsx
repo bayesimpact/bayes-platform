@@ -1,4 +1,13 @@
-import { isValidElement, type ReactNode, useCallback, useRef, useState } from "react"
+import { isApplePlatform } from "@bayes-platform/frontend-lib"
+import {
+  isValidElement,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react"
 import {
   SidePanelHostContext,
   type SidePanelHostState,
@@ -9,6 +18,8 @@ import {
 type TabsState = {
   tabs: SidePanelTab[]
   activeTabId: string | null
+  /** The tab that was in front last, kept once the panel closed: the shortcut opens it again. */
+  lastActiveTabId: string | null
   focusRequest: SidePanelHostState["focusRequest"]
 }
 
@@ -40,11 +51,25 @@ function isSameNode(first: ReactNode, second: ReactNode) {
   )
 }
 
-/** Holds the tabs the side panels register, for the host that shows them. */
-export function SidePanelHostProvider({ children }: { children: ReactNode }) {
+export type SidePanelHostProviderProps = {
+  /**
+   * The key that opens and closes the panel with the system's command key (`J` for ⌘J on an
+   * Apple system, Ctrl+J elsewhere). Without it, the panel has no shortcut.
+   */
+  shortcutKey?: string
+  children: ReactNode
+}
+
+/**
+ * Holds the tabs the side panels register, for the host that shows them. Its shortcut works from
+ * anywhere on the page, a field included: it closes the panel, every tab with it, and opens it
+ * again on the tab that was in front last, else on the first thing the page can open in it.
+ */
+export function SidePanelHostProvider({ shortcutKey, children }: SidePanelHostProviderProps) {
   const [state, setState] = useState<TabsState>({
     tabs: [],
     activeTabId: null,
+    lastActiveTabId: null,
     focusRequest: null,
   })
   const [bodies, setBodies] = useState<ReadonlyMap<string, HTMLElement>>(new Map())
@@ -60,6 +85,7 @@ export function SidePanelHostProvider({ children }: { children: ReactNode }) {
       tabs: previous.tabs.filter((tab) => tab.id !== id),
       activeTabId:
         previous.activeTabId === id ? neighbourOf(previous.tabs, id) : previous.activeTabId,
+      lastActiveTabId: previous.activeTabId ?? previous.lastActiveTabId,
     }))
   }, [])
 
@@ -79,6 +105,7 @@ export function SidePanelHostProvider({ children }: { children: ReactNode }) {
           }
         }
         return {
+          ...previous,
           tabs: isKnown
             ? previous.tabs.map((known) => (known.id === tab.id ? tab : known))
             : [...previous.tabs, tab],
@@ -158,6 +185,30 @@ export function SidePanelHostProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
+  /** Closes the open panel, or opens it again; says whether it did either. */
+  const toggleByShortcut = useEffectEvent(() => {
+    if (state.tabs.length > 0) {
+      for (const tab of state.tabs) tab.onClose()
+      return true
+    }
+    const opener = openers.find((candidate) => candidate.id === state.lastActiveTabId) ?? openers[0]
+    opener?.open()
+    return opener !== undefined
+  })
+  // The shortcut is a key of the window, which an effect subscribes to.
+  useEffect(() => {
+    if (!shortcutKey) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const hasModifier = isApplePlatform() ? event.metaKey : event.ctrlKey
+      const isShortcutKey = event.key.toUpperCase() === shortcutKey.toUpperCase()
+      if (!hasModifier || event.altKey || event.shiftKey || !isShortcutKey) return
+      // A page with nothing to show in the panel leaves the keys to the browser.
+      if (toggleByShortcut()) event.preventDefault()
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [shortcutKey])
+
   const value: SidePanelHostState = {
     tabs: state.tabs,
     activeTabId: state.activeTabId,
@@ -170,6 +221,7 @@ export function SidePanelHostProvider({ children }: { children: ReactNode }) {
     openers,
     registerOpener,
     updateOpener,
+    shortcutKey,
   }
 
   return <SidePanelHostContext.Provider value={value}>{children}</SidePanelHostContext.Provider>

@@ -1,12 +1,11 @@
 import { useSidePanelOpener } from "@bayes-platform/app-ui/compositions/use-side-panel-opener"
 import { useSidePanelTabState } from "@bayes-platform/app-ui/compositions/use-side-panel-tab"
-import { isApplePlatform, useStoredFlag } from "@bayes-platform/frontend-lib"
+import { useStoredFlag } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useBlocker, useNavigate, useSearch } from "@tanstack/react-router"
 import { SlidersHorizontalIcon } from "lucide-react"
-import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react"
+import { type ReactNode, useRef, useState } from "react"
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
-import { ShortcutHint } from "@/components/shared/ShortcutHint"
 import {
   AgentSettingsPanelContext,
   type AgentSettingsPanelState,
@@ -15,15 +14,6 @@ import {
   SETTINGS_PANEL_ID,
   type SettingsPanelOpening,
 } from "../agent-settings-panel-context"
-
-/**
- * The key that opens and closes the settings, with the system's command key: ⌘J on an Apple
- * system, Ctrl+J elsewhere, the key that toggles a panel in a code editor. Open behind another
- * tab of the side panel, the settings come forward instead. It is a letter on
- * purpose: a sign such as the period sits behind Shift on some keyboards, AZERTY among them, and
- * a shortcut on it fails there.
- */
-export const SETTINGS_SHORTCUT_KEY = "J"
 
 /** The agent a page belongs to, read from the params of its route: none outside an agent's pages. */
 const agentIdOf = (params: object) => ("agentId" in params ? params.agentId : undefined)
@@ -58,8 +48,7 @@ export type AgentSettingsPanelProviderProps = {
  * opened on a new conversation is still there once their first message opened the conversation.
  * This device keeps it as the person left it, for the next agents and visits: a link that asks
  * it open or closed wins, and a person who never chose finds it open on a wide window.
- * Its shortcut opens and closes it from anywhere on these pages, a field included, and brings
- * its tab forward when another tab of the side panel is in front.
+ * The side panel's shortcut (⌘J) opens and closes the whole panel, the settings with it.
  *
  * It also keeps what the panel holds unsaved, and is the one place that is asked before any of
  * it could be lost, as the editor of apps/web's Studio does:
@@ -137,23 +126,8 @@ export function AgentSettingsPanelProvider({
     id: SETTINGS_PANEL_ID,
     title: t`Settings`,
     icon: <SlidersHorizontalIcon aria-hidden />,
-    shortcut: <ShortcutHint letter={SETTINGS_SHORTCUT_KEY} />,
     open,
   })
-
-  const toggleByShortcut = useEffectEvent(toggle)
-  // The shortcut is a key of the window, which an effect subscribes to.
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      const hasModifier = isApplePlatform() ? event.metaKey : event.ctrlKey
-      const isShortcutKey = event.key.toUpperCase() === SETTINGS_SHORTCUT_KEY
-      if (!hasModifier || event.altKey || event.shiftKey || !isShortcutKey) return
-      event.preventDefault()
-      toggleByShortcut()
-    }
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [])
 
   // A page that changes takes the form of the draft away, and what it could not save with it; a
   // tab that waits for its Save button keeps its changes until the person leaves the agent.
