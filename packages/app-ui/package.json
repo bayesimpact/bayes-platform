@@ -17,6 +17,7 @@
     "./compositions/header-actions-context": "./src/compositions/header-actions-context.ts",
     "./compositions/side-panel-storage-key-context": "./src/compositions/side-panel-storage-key-context.ts",
     "./compositions/sidebar-fold-context": "./src/compositions/sidebar-fold-context.ts",
+    "./compositions/use-side-panel-width": "./src/compositions/use-side-panel-width.ts",
     "./hooks/*": "./src/hooks/*.ts",
     "./lib/*": "./src/lib/*.ts",
     "./locales": "./src/locales/index.ts"

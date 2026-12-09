@@ -21,7 +21,7 @@ msgid "Copied"
 msgstr "Copiado"
 
 #. A width of the side panel the person set by hand, beside the preset widths
-#: ../../packages/app-ui/src/compositions/SidePanel.tsx
+#: ../../packages/app-ui/src/compositions/SidePanelWidthMenu.tsx
 msgid "Custom"
 msgstr "Personalizado"
 
@@ -30,10 +30,10 @@ msgstr "Personalizado"
 msgid "just now"
 msgstr "ahora mismo"
 
-#: ../../packages/app-ui/src/compositions/SidePanel.tsx
+#: ../../packages/app-ui/src/compositions/SidePanelWidthMenu.tsx
 msgid "Panel width"
 msgstr "Ancho del panel"
 
-#: ../../packages/app-ui/src/compositions/SidePanel.tsx
+#: ../../packages/app-ui/src/compositions/SidePanelFrame.tsx
 msgid "Resize the panel"
 msgstr "Cambiar el tamaño del panel"
