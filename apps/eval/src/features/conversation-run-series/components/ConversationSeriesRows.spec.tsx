@@ -13,9 +13,7 @@ const rowOf = (input: string, scores: number[]): ConversationRunSeriesRowDto => 
   const spread = Math.max(...scores) - Math.min(...scores)
   return {
     key: crypto.randomUUID(),
-    evaluationConversationDatasetRecordId: crypto.randomUUID(),
     input,
-    expectedOutput: "The expected answer.",
     scores: scores.map((score, index) => ({
       runId: required(RUN_IDS[index], "a run id"),
       position: index + 1,
@@ -24,7 +22,6 @@ const rowOf = (input: string, scores: number[]): ConversationRunSeriesRowDto => 
     })),
     median: [...scores].sort((first, second) => first - second)[1] ?? null,
     spread,
-    errors: 0,
     isStable: spread === 0,
   }
 }

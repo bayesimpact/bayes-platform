@@ -1,17 +1,9 @@
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@bayes-platform/app-ui/components/sheet"
-import { Skeleton } from "@bayes-platform/app-ui/components/skeleton"
 import { Markdown } from "@bayes-platform/chat"
 import type { ConversationRunSeriesParamsDto } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import type { ReactNode } from "react"
-import { RecordSheetBoundary } from "@/components/shared/RecordSheetBoundary"
+import { RunSeriesRecordSheet } from "@/components/shared/RunSeriesRecordSheet"
 import { SeriesRunNoRecord } from "@/components/shared/SeriesRunNoRecord"
 import { RunRecordScore, RunRecordStatusBadge } from "@/features/conversation-runs"
 import { conversationRunSeriesRecordQueryOptions } from "../api/queries"
@@ -34,53 +26,29 @@ export function ConversationSeriesRecordSheet({
   onClose,
 }: ConversationSeriesRecordSheetProps) {
   return (
-    <Sheet
-      open={recordKey !== null}
-      onOpenChange={(isOpen) => {
-        if (!isOpen) onClose()
-      }}
-    >
-      <SheetContent
-        side="right"
-        className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl"
-      >
-        <SheetHeader className="border-b pr-12">
-          <SheetTitle>
-            <Trans comment="The title of the sheet that shows what each run of a series gave for one record">
-              Record
-            </Trans>
-          </SheetTitle>
-          <SheetDescription>
-            <Trans>What the agent got, what it should answer, and what each run answered.</Trans>
-          </SheetDescription>
-        </SheetHeader>
-        {recordKey === null ? null : (
-          <RecordSheetBoundary resetKey={recordKey} fallback={<RecordSkeleton />}>
-            <RecordRuns seriesParams={seriesParams} recordKey={recordKey} />
-          </RecordSheetBoundary>
-        )}
-      </SheetContent>
-    </Sheet>
+    <RunSeriesRecordSheet
+      recordKey={recordKey}
+      description={
+        <Trans>What the agent got, what it should answer, and what each run answered.</Trans>
+      }
+      renderRecord={(key) => <RecordRuns seriesParams={seriesParams} recordKey={key} />}
+      onClose={onClose}
+    />
   )
 }
 
+type BlockProps = {
+  title: ReactNode
+  children: ReactNode
+}
+
 /** A block of the sheet: its name, then its text. */
-function Block({ title, children }: { title: ReactNode; children: ReactNode }) {
+function Block({ title, children }: BlockProps) {
   return (
     <section className="flex flex-col gap-2">
       <h3 className="text-sm font-semibold">{title}</h3>
       <div className="rounded-lg border bg-muted/30 p-3 text-sm">{children}</div>
     </section>
-  )
-}
-
-function RecordSkeleton() {
-  return (
-    <div className="flex flex-col gap-4 p-4" aria-busy="true">
-      <Skeleton className="h-20 w-full rounded-lg" />
-      <Skeleton className="h-32 w-full rounded-lg" />
-      <Skeleton className="h-32 w-full rounded-lg" />
-    </div>
   )
 }
 

@@ -9,7 +9,7 @@ import {
 import type {
   AgentParamsDto,
   AgentVersionOutputDto,
-  RunSeriesStatusDto,
+  ConversationRunSeriesOutputDto,
 } from "@bayes-platform/eval-contracts"
 import { fullDateTimeOf } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
@@ -32,14 +32,11 @@ export type RunSeriesPageHeaderProps = {
   dataset: { id: string; name: string }
   /** The subset of the dataset every run asked alone: none when they asked the whole dataset. */
   subsetName?: string | null
-  series: {
-    id: string
-    status: RunSeriesStatusDto
-    repetitions: number
-    /** What a person said about the series: none hides it. */
-    description: string | null
-    createdAt: number
-  }
+  /** What the top of the page reads of a series, whatever the type of its agent. */
+  series: Pick<
+    ConversationRunSeriesOutputDto,
+    "id" | "status" | "repetitions" | "description" | "createdAt"
+  >
   /** The agent's name, and the revision of the version every run of the series asked. */
   agentName: string
   revision: number

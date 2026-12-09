@@ -1,11 +1,3 @@
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@bayes-platform/app-ui/components/sheet"
-import { Skeleton } from "@bayes-platform/app-ui/components/skeleton"
 import type {
   ExtractionDatasetColumnDto,
   ExtractionRunKeyMappingEntryDto,
@@ -15,7 +7,7 @@ import { Trans } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { cn } from "cn"
 import { CheckIcon, XIcon } from "lucide-react"
-import { RecordSheetBoundary } from "@/components/shared/RecordSheetBoundary"
+import { RunSeriesRecordSheet } from "@/components/shared/RunSeriesRecordSheet"
 import { SeriesRunNoRecord } from "@/components/shared/SeriesRunNoRecord"
 import { comparedFieldOf, RecordStatusBadge } from "@/features/extraction-runs"
 import { cellTextOf } from "@/lib/extraction-columns"
@@ -47,46 +39,19 @@ export function ExtractionSeriesRecordSheet({
   onClose,
 }: ExtractionSeriesRecordSheetProps) {
   return (
-    <Sheet
-      open={recordKey !== null}
-      onOpenChange={(isOpen) => {
-        if (!isOpen) onClose()
-      }}
-    >
-      <SheetContent
-        side="right"
-        className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl"
-      >
-        <SheetHeader className="border-b pr-12">
-          <SheetTitle>
-            <Trans comment="The title of the sheet that shows what each run of a series gave for one record">
-              Record
-            </Trans>
-          </SheetTitle>
-          <SheetDescription>
-            <Trans>What the agent read, and each field each run returned.</Trans>
-          </SheetDescription>
-        </SheetHeader>
-        {recordKey === null ? null : (
-          <RecordSheetBoundary
-            resetKey={recordKey}
-            fallback={
-              <div className="flex flex-col gap-4 p-4" aria-busy="true">
-                <Skeleton className="h-20 w-full rounded-lg" />
-                <Skeleton className="h-32 w-full rounded-lg" />
-              </div>
-            }
-          >
-            <RecordRuns
-              seriesParams={seriesParams}
-              recordKey={recordKey}
-              inputColumns={inputColumns}
-              keyMapping={keyMapping}
-            />
-          </RecordSheetBoundary>
-        )}
-      </SheetContent>
-    </Sheet>
+    <RunSeriesRecordSheet
+      recordKey={recordKey}
+      description={<Trans>What the agent read, and each field each run returned.</Trans>}
+      renderRecord={(key) => (
+        <RecordRuns
+          seriesParams={seriesParams}
+          recordKey={key}
+          inputColumns={inputColumns}
+          keyMapping={keyMapping}
+        />
+      )}
+      onClose={onClose}
+    />
   )
 }
 

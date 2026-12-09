@@ -1,18 +1,14 @@
-import type { RunSeriesFiguresDto } from "@bayes-platform/eval-contracts"
+import type { ConversationRunSeriesStabilityOutputDto } from "@bayes-platform/eval-contracts"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
 import type { ReactNode } from "react"
 import { StatCard } from "./StatCard"
 
 export type RunSeriesFiguresProps = {
   /** What the stability of a series counts, whatever the type of its agent. */
-  stability: {
-    completedRuns: number
-    totalRuns: number
-    figures: RunSeriesFiguresDto
-    /** None below 2 completed runs. */
-    stableRecords: number | null
-    totalRecords: number
-  }
+  stability: Pick<
+    ConversationRunSeriesStabilityOutputDto,
+    "completedRuns" | "totalRuns" | "figures" | "stableRecords" | "totalRecords"
+  >
   /** A figure as the type of agent words it: a score out of 5, or a share of matches. */
   formatFigure: (value: number) => string
   /** What each figure is taken over, such as the average score of each run. */

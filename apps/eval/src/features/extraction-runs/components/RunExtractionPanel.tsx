@@ -19,6 +19,7 @@ import { RepetitionsField } from "@/components/shared/RepetitionsField"
 import { RunScopeField } from "@/components/shared/RunScopeField"
 import type { EvaluationAgent } from "@/features/agents"
 import { agentVersionsQueryOptions } from "@/features/agents"
+import { useStartRunSeries } from "@/hooks/use-start-run-series"
 import { columnsOfRole } from "@/lib/extraction-columns"
 import { useStartExtractionRun } from "../api/mutations"
 import { defaultKeyMappingOf } from "../key-mapping"
@@ -51,6 +52,7 @@ export function RunExtractionPanel({
 }: RunExtractionPanelProps) {
   const { t } = useLingui()
   const navigate = useNavigate()
+  const startSeriesOf = useStartRunSeries(agentParams, dataset.id)
   const formId = useId()
   const { data: versions } = useSuspenseQuery(agentVersionsQueryOptions(agentParams))
   const startRun = useStartExtractionRun(agentParams)
@@ -80,19 +82,7 @@ export function RunExtractionPanel({
     }
     const recordLimit = values.scope === "limited" ? values.limitedCount : null
     if (startSeries && values.repetitions > 1) {
-      startSeries.mutate(
-        { ...runInput, repetitions: values.repetitions, recordLimit },
-        {
-          onSuccess: (series) => {
-            toast.success(t`The series started.`)
-            void navigate({
-              to: "/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/series/$seriesId",
-              params: { ...agentParams, datasetId: dataset.id, seriesId: series.id },
-            })
-          },
-          onError: () => toast.error(t`The series could not start. Try again.`),
-        },
-      )
+      startSeriesOf(startSeries, { ...runInput, repetitions: values.repetitions, recordLimit })
       return
     }
     startRun.mutate(

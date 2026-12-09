@@ -2,7 +2,6 @@ import {
   type AgentParamsDto,
   type ConversationDatasetOutputDto,
   type ConversationRunSeriesParamsDto,
-  type ConversationRunSeriesRowDto,
   EVALUATION_CONVERSATION_RUN_DELETE_PERMISSION,
   EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION,
 } from "@bayes-platform/eval-contracts"
@@ -18,6 +17,7 @@ import {
   hasProjectPermission,
 } from "@/features/agents"
 import { scoreOf } from "@/features/conversation-runs"
+import { useRunSeriesRecords } from "@/hooks/use-run-series-records"
 import { subsetOf } from "@/lib/dataset-subsets"
 import type { RunSeriesSearch } from "@/lib/run-series-search"
 import { useCancelConversationRunSeries, useDeleteConversationRunSeries } from "../api/mutations"
@@ -27,9 +27,6 @@ import {
 } from "../api/queries"
 import { ConversationSeriesRecordSheet } from "./ConversationSeriesRecordSheet"
 import { ConversationSeriesRows } from "./ConversationSeriesRows"
-
-/** No row yet: the same list from one render to the next, which the table needs. */
-const NO_ROWS: ConversationRunSeriesRowDto[] = []
 
 export type ConversationRunSeriesPageProps = {
   agent: EvaluationAgent
@@ -56,7 +53,6 @@ export function ConversationRunSeriesPage({
   onSearchChange,
 }: ConversationRunSeriesPageProps) {
   const { i18n } = useLingui()
-  const page = search.page ?? 0
   const { data: series } = useSuspenseQuery(conversationRunSeriesQueryOptions(seriesParams))
   // The figures, the same on every page: the first page's, which the loader read.
   const { data: stability } = useSuspenseQuery(
@@ -64,8 +60,14 @@ export function ConversationRunSeriesPage({
   )
   // useQuery: another page of the records keeps the rows shown until its own arrive.
   const rowsPage = useQuery({
-    ...conversationRunSeriesStabilityQueryOptions(seriesParams, page),
+    ...conversationRunSeriesStabilityQueryOptions(seriesParams, search.page ?? 0),
     placeholderData: keepPreviousData,
+  })
+  const records = useRunSeriesRecords({
+    rowsPage,
+    firstPageTotal: stability.total,
+    search,
+    onSearchChange,
   })
   const { data: versions } = useSuspenseQuery(agentVersionsQueryOptions(agentParams))
   const cancelSeries = useCancelConversationRunSeries(seriesParams)
@@ -105,23 +107,8 @@ export function ConversationRunSeriesPage({
           run.summary?.averageScore == null ? "–" : scoreOf(run.summary.averageScore, i18n.locale)
         }
       />
-      <ConversationSeriesRows
-        rows={rowsPage.data?.rows ?? NO_ROWS}
-        page={page}
-        total={rowsPage.data?.total ?? stability.total}
-        isLoading={rowsPage.isPending}
-        isRefreshing={rowsPage.isPlaceholderData}
-        hasFailed={rowsPage.isError}
-        onRetry={() => void rowsPage.refetch()}
-        onPageChange={(next) => onSearchChange({ ...search, page: next })}
-        openKey={search.record ?? null}
-        onOpen={(key) => onSearchChange({ ...search, record: key })}
-      />
-      <ConversationSeriesRecordSheet
-        seriesParams={seriesParams}
-        recordKey={search.record ?? null}
-        onClose={() => onSearchChange({ ...search, record: undefined })}
-      />
+      <ConversationSeriesRows {...records.table} />
+      <ConversationSeriesRecordSheet seriesParams={seriesParams} {...records.sheet} />
     </PageContainer>
   )
 }

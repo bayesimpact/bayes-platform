@@ -1,16 +1,11 @@
 import { Badge } from "@bayes-platform/app-ui/components/badge"
-import type {
-  ConversationRunRecordOutputDto,
-  ConversationRunRecordStatusDto,
-} from "@bayes-platform/eval-contracts"
+import type { ConversationRunSeriesScoreDto } from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { scoreOf } from "../score"
 
 export type RunRecordScoreProps = {
   /** A record of a run, or the score a run of a series gave a record: none when it has no result. */
-  record: Pick<ConversationRunRecordOutputDto, "score"> & {
-    status: ConversationRunRecordStatusDto | null
-  }
+  record: Pick<ConversationRunSeriesScoreDto, "score" | "status">
 }
 
 /**

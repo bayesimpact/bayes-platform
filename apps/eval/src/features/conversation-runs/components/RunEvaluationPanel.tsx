@@ -25,6 +25,7 @@ import type { MutationLike } from "@/components/shared/mutation-like"
 import { RepetitionsField } from "@/components/shared/RepetitionsField"
 import type { EvaluationAgent } from "@/features/agents"
 import { agentVersionsQueryOptions } from "@/features/agents"
+import { useStartRunSeries } from "@/hooks/use-start-run-series"
 import { isSubsetDeleted, subsetOf } from "@/lib/dataset-subsets"
 import { useStartConversationRun } from "../api/mutations"
 import { judgeInstructionsQueryOptions, judgeModelsQueryOptions } from "../api/queries"
@@ -62,6 +63,7 @@ export function RunEvaluationPanel({
 }: RunEvaluationPanelProps) {
   const { t } = useLingui()
   const navigate = useNavigate()
+  const startSeriesOf = useStartRunSeries(agentParams, dataset.id)
   const formId = useId()
   const judgeModelId = useId()
   const { data: versions } = useSuspenseQuery(agentVersionsQueryOptions(agentParams))
@@ -116,19 +118,7 @@ export function RunEvaluationPanel({
     }
     const recordLimit = values.scope === "limited" ? values.limitedCount : null
     if (startSeries && values.repetitions > 1) {
-      startSeries.mutate(
-        { ...runInput, repetitions: values.repetitions, recordLimit },
-        {
-          onSuccess: (series) => {
-            toast.success(t`The series started.`)
-            void navigate({
-              to: "/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/series/$seriesId",
-              params: { ...agentParams, datasetId: dataset.id, seriesId: series.id },
-            })
-          },
-          onError: () => toast.error(t`The series could not start. Try again.`),
-        },
-      )
+      startSeriesOf(startSeries, { ...runInput, repetitions: values.repetitions, recordLimit })
       return
     }
     startRun.mutate(

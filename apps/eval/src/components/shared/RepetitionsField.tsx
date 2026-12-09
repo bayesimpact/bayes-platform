@@ -6,8 +6,9 @@ import {
 } from "@bayes-platform/app-ui/components/field"
 import { Input } from "@bayes-platform/app-ui/components/input"
 import { RUN_SERIES_MAX_REPETITIONS } from "@bayes-platform/eval-contracts"
-import { Trans } from "@lingui/react/macro"
+import { Trans, useLingui } from "@lingui/react/macro"
 import { useId } from "react"
+import { RUN_MIN_REPETITIONS } from "@/lib/run-scope"
 
 export type RepetitionsFieldProps = {
   /** How many times the evaluation runs: `NaN` while the field is empty. */
@@ -22,7 +23,10 @@ export type RepetitionsFieldProps = {
  * several times, to see how stable the agent is.
  */
 export function RepetitionsField({ value, onChange, onBlur, isInvalid }: RepetitionsFieldProps) {
+  const { i18n } = useLingui()
   const id = useId()
+  const min = i18n.number(RUN_MIN_REPETITIONS)
+  const max = i18n.number(RUN_SERIES_MAX_REPETITIONS)
   return (
     <Field data-invalid={isInvalid}>
       <FieldLabel htmlFor={id}>
@@ -31,7 +35,7 @@ export function RepetitionsField({ value, onChange, onBlur, isInvalid }: Repetit
       <Input
         id={id}
         type="number"
-        min={1}
+        min={RUN_MIN_REPETITIONS}
         max={RUN_SERIES_MAX_REPETITIONS}
         className="w-28"
         value={Number.isNaN(value) ? "" : value}
@@ -44,7 +48,9 @@ export function RepetitionsField({ value, onChange, onBlur, isInvalid }: Repetit
       </FieldDescription>
       {isInvalid ? (
         <FieldError>
-          <Trans>Give a whole number of repetitions, from 1 to {RUN_SERIES_MAX_REPETITIONS}.</Trans>
+          <Trans>
+            Give a whole number of repetitions, from {min} to {max}.
+          </Trans>
         </FieldError>
       ) : null}
     </Field>

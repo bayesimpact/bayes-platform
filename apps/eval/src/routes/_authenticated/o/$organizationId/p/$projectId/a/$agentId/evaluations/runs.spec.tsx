@@ -298,23 +298,18 @@ describe("the runs of a conversation dataset", () => {
   it("shows the place of a run in its series, and none for a run alone", async () => {
     const world = buildConversationRunSeriesWorld()
     const { series } = required(world.conversationRunSeries[0], "a series")
-    series.repetitions = 5
-    const completed = world.conversationRuns.filter(
-      (candidate) => candidate.run.status === "completed",
-    )
-    const inSeries = required(completed[0], "a completed run").run
-    inSeries.seriesId = series.id
-    inSeries.seriesPosition = 2
     server.use(...worldHandlers(world))
     renderApp(
       `${conversationRunUrlOf(world, "completed").replace(/\/runs\/.*$/, "")}?tab=runs&status=completed`,
     )
 
-    const badge = await screen.findByRole("link", { name: "2/5" })
+    const badge = await screen.findByRole("link", { name: "Run 2 of 3 of its series" })
+    expect(badge).toHaveTextContent("2/3")
     expect(badge).toHaveAttribute("href", expect.stringContaining(`/series/${series.id}`))
     expect(screen.getByRole("columnheader", { name: "Series" })).toBeInTheDocument()
-    // Every other run of the table stands alone.
-    expect(screen.getAllByRole("link", { name: /^\d+\/\d+$/ })).toHaveLength(1)
+    // The three runs of the series have their place; the runs started alone have none.
+    expect(screen.getAllByRole("link", { name: /of its series$/ })).toHaveLength(3)
+    expect(rowCount()).toBeGreaterThan(3)
   })
 
   it("shows no Series column when no run of the table belongs to a series", async () => {
@@ -330,47 +325,33 @@ describe("the runs of a conversation dataset", () => {
 
   it("offers no delete for a run of a series in its row", async () => {
     const world = buildConversationRunSeriesWorld()
-    const { series } = required(world.conversationRunSeries[0], "a series")
-    const inSeries = required(
-      world.conversationRuns.find((candidate) => candidate.run.status === "completed"),
-      "a completed run",
-    ).run
-    inSeries.seriesId = series.id
-    inSeries.seriesPosition = 2
     server.use(...worldHandlers(world))
     renderApp(
       `${conversationRunUrlOf(world, "completed").replace(/\/runs\/.*$/, "")}?tab=runs&status=completed`,
     )
 
-    const badge = await screen.findByRole("link", { name: "2/3" })
+    const badge = await screen.findByRole("link", { name: "Run 2 of 3 of its series" })
     const seriesRow = required(badge.closest("tr"), "the row of the run of the series")
     expect(
       within(seriesRow).queryByRole("button", { name: /^More actions on the run/ }),
     ).not.toBeInTheDocument()
-    // A run alone keeps its Delete.
+    // A run alone keeps its Delete; the three runs of the series have none.
     expect(screen.getAllByRole("button", { name: /^More actions on the run/ }).length).toBe(
-      rowCount() - 1,
+      rowCount() - 3,
     )
   })
 
   it("shows the position alone while the series is not in the project's list", async () => {
     const world = buildConversationRunSeriesWorld()
     const { series } = required(world.conversationRunSeries[0], "a series")
-    const inSeries = required(
-      world.conversationRuns.find((candidate) => candidate.run.status === "completed"),
-      "a completed run",
-    ).run
-    inSeries.seriesId = series.id
-    inSeries.seriesPosition = 2
     world.conversationRunSeries.length = 0
     server.use(...worldHandlers(world))
     renderApp(
       `${conversationRunUrlOf(world, "completed").replace(/\/runs\/.*$/, "")}?tab=runs&status=completed`,
     )
 
-    expect(await screen.findByRole("link", { name: "2" })).toHaveAttribute(
-      "href",
-      expect.stringContaining(`/series/${series.id}`),
-    )
+    const badge = await screen.findByRole("link", { name: "Run 2 of its series" })
+    expect(badge).toHaveTextContent(/^2$/)
+    expect(badge).toHaveAttribute("href", expect.stringContaining(`/series/${series.id}`))
   })
 })

@@ -4,7 +4,6 @@ import {
   EVALUATION_EXTRACTION_RUN_UPDATE_PERMISSION,
   type ExtractionDatasetOutputDto,
   type ExtractionRunSeriesParamsDto,
-  type ExtractionRunSeriesRowDto,
 } from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-query"
@@ -18,6 +17,7 @@ import {
   hasProjectPermission,
 } from "@/features/agents"
 import { percentOf } from "@/features/extraction-runs"
+import { useRunSeriesRecords } from "@/hooks/use-run-series-records"
 import { columnsOfRole } from "@/lib/extraction-columns"
 import type { RunSeriesSearch } from "@/lib/run-series-search"
 import { useCancelExtractionRunSeries, useDeleteExtractionRunSeries } from "../api/mutations"
@@ -27,9 +27,6 @@ import {
 } from "../api/queries"
 import { ExtractionSeriesRecordSheet } from "./ExtractionSeriesRecordSheet"
 import { ExtractionSeriesRows } from "./ExtractionSeriesRows"
-
-/** No row yet: the same list from one render to the next, which the table needs. */
-const NO_ROWS: ExtractionRunSeriesRowDto[] = []
 
 export type ExtractionRunSeriesPageProps = {
   agent: EvaluationAgent
@@ -56,7 +53,6 @@ export function ExtractionRunSeriesPage({
   onSearchChange,
 }: ExtractionRunSeriesPageProps) {
   const { i18n } = useLingui()
-  const page = search.page ?? 0
   const { data: series } = useSuspenseQuery(extractionRunSeriesQueryOptions(seriesParams))
   // The figures, the same on every page: the first page's, which the loader read.
   const { data: stability } = useSuspenseQuery(
@@ -64,8 +60,14 @@ export function ExtractionRunSeriesPage({
   )
   // useQuery: another page of the records keeps the rows shown until its own arrive.
   const rowsPage = useQuery({
-    ...extractionRunSeriesStabilityQueryOptions(seriesParams, page),
+    ...extractionRunSeriesStabilityQueryOptions(seriesParams, search.page ?? 0),
     placeholderData: keepPreviousData,
+  })
+  const records = useRunSeriesRecords({
+    rowsPage,
+    firstPageTotal: stability.total,
+    search,
+    onSearchChange,
   })
   const { data: versions } = useSuspenseQuery(agentVersionsQueryOptions(agentParams))
   const cancelSeries = useCancelExtractionRunSeries(seriesParams)
@@ -114,24 +116,14 @@ export function ExtractionRunSeriesPage({
         }}
       />
       <ExtractionSeriesRows
-        rows={rowsPage.data?.rows ?? NO_ROWS}
+        {...records.table}
         inputColumnIds={inputColumns.map((column) => column.id)}
-        page={page}
-        total={rowsPage.data?.total ?? stability.total}
-        isLoading={rowsPage.isPending}
-        isRefreshing={rowsPage.isPlaceholderData}
-        hasFailed={rowsPage.isError}
-        onRetry={() => void rowsPage.refetch()}
-        onPageChange={(next) => onSearchChange({ ...search, page: next })}
-        openKey={search.record ?? null}
-        onOpen={(key) => onSearchChange({ ...search, record: key })}
       />
       <ExtractionSeriesRecordSheet
         seriesParams={seriesParams}
-        recordKey={search.record ?? null}
+        {...records.sheet}
         inputColumns={inputColumns}
         keyMapping={series.keyMapping}
-        onClose={() => onSearchChange({ ...search, record: undefined })}
       />
     </PageContainer>
   )

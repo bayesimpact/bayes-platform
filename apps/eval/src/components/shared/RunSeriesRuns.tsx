@@ -1,11 +1,13 @@
-import type { AgentParamsDto } from "@bayes-platform/eval-contracts"
+import type { AgentParamsDto, ConversationRunSeriesRunDto } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { Link } from "@tanstack/react-router"
 import { type ReactNode, useId } from "react"
-import type { RunStatus } from "@/lib/run-status"
 import { RunStatusBadge } from "./RunStatusBadge"
 
-export type RunSeriesRunsProps<TRun extends { id: string; position: number; status: RunStatus }> = {
+/** What the list reads of a run of a series, whatever the type of its agent. */
+type SeriesRun = Pick<ConversationRunSeriesRunDto, "id" | "position" | "status">
+
+export type RunSeriesRunsProps<TRun extends SeriesRun> = {
   agentParams: AgentParamsDto
   datasetId: string
   /** The runs of the series, in position order. */
@@ -18,7 +20,7 @@ export type RunSeriesRunsProps<TRun extends { id: string; position: number; stat
  * The runs of a series, for an agent of any type: each by its place, which opens its page, with
  * where it stands and its figure.
  */
-export function RunSeriesRuns<TRun extends { id: string; position: number; status: RunStatus }>({
+export function RunSeriesRuns<TRun extends SeriesRun>({
   agentParams,
   datasetId,
   runs,

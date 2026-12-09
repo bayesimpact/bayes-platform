@@ -168,6 +168,11 @@ msgstr "{invalidCount, plural, one {Linia {invalidList} nie ma danych wejściowy
 msgid "{label}: {current}"
 msgstr "{label}: {current}"
 
+#. In how many completed runs of a series a record matched on every compared field, out of all
+#: src/features/extraction-run-series/components/extraction-series-row-columns.tsx
+msgid "{matched} / {runCount}"
+msgstr "{matched} / {runCount}"
+
 #. Beside a record in the comparison of runs: its compared fields that match, out of all of them, such as 1 / 2 fields
 #: src/features/extraction-runs/components/ExtractionComparisonRecords.tsx
 msgid "{matched} / {scored} fields"
@@ -1403,8 +1408,8 @@ msgid "Give a rating from 1 to 5 stars."
 msgstr "Wystaw ocenę od 1 do 5 gwiazdek."
 
 #: src/components/shared/RepetitionsField.tsx
-msgid "Give a whole number of repetitions, from 1 to {RUN_SERIES_MAX_REPETITIONS}."
-msgstr "Podaj całkowitą liczbę powtórzeń, od 1 do {RUN_SERIES_MAX_REPETITIONS}."
+msgid "Give a whole number of repetitions, from {min} to {max}."
+msgstr "Podaj całkowitą liczbę powtórzeń, od {min} do {max}."
 
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
 msgid "Give each compared field a column, or only show it."
@@ -1535,8 +1540,8 @@ msgstr "dane wejściowe"
 #. What an evaluation sends to the agent
 #: src/features/conversation-datasets/components/conversation-record-columns.tsx
 #: src/features/conversation-datasets/components/RecordDialog.tsx
+#: src/features/conversation-run-series/components/conversation-series-row-columns.tsx
 #: src/features/conversation-run-series/components/ConversationSeriesRecordSheet.tsx
-#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
 #: src/features/conversation-runs/components/conversation-run-record-columns.tsx
 #: src/features/conversation-runs/components/ConversationComparisonRecords.tsx
 #: src/features/conversation-runs/components/RunRecordSheet.tsx
@@ -1659,9 +1664,8 @@ msgstr "Pokaż wszystkie"
 msgid "List all datasets"
 msgstr "Pokaż wszystkie zbiory danych"
 
-#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
+#: src/components/shared/RunSeriesRecordsTable.tsx
 #: src/features/extraction-datasets/components/ExtractionRecordsSection.tsx
-#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
 msgid "Loading the records…"
 msgstr "Wczytywanie rekordów…"
 
@@ -1730,7 +1734,7 @@ msgstr "Średnia ocena testerów"
 #. The median of a figure over the runs of a series
 #. The median of the scores the runs of a series gave a record
 #: src/components/shared/RunSeriesFigures.tsx
-#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
+#: src/features/conversation-run-series/components/conversation-series-row-columns.tsx
 msgid "Median"
 msgstr "Mediana"
 
@@ -2147,11 +2151,7 @@ msgstr "Otwórz w Studio"
 msgid "Open the record of row {rowNumber}"
 msgstr "Otwórz rekord z wiersza {rowNumber}"
 
-#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
-msgid "Open the record: {input}"
-msgstr "Otwórz rekord: {input}"
-
-#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
+#: src/components/shared/run-series-columns.tsx
 msgid "Open the record: {label}"
 msgstr "Otwórz rekord: {label}"
 
@@ -2252,7 +2252,7 @@ msgid "People invited to this campaign who have not answered yet."
 msgstr "Osoby zaproszone do tej kampanii, które jeszcze nie odpowiedziały."
 
 #. In how many runs of a series a record matched on every compared field
-#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
+#: src/features/extraction-run-series/components/extraction-series-row-columns.tsx
 msgid "Perfect matches"
 msgstr "Pełne zgodności"
 
@@ -2317,11 +2317,9 @@ msgstr "Ostatnie"
 #. The header of the column of the records of a series
 #. The title of the sheet that shows one record of a dataset
 #. The title of the sheet that shows what each run of a series gave for one record
-#. The title of the sheet that shows what each run of a series gave for one record
-#: src/features/conversation-run-series/components/ConversationSeriesRecordSheet.tsx
+#: src/components/shared/RunSeriesRecordSheet.tsx
 #: src/features/extraction-datasets/components/ExtractionDatasetRecordSheet.tsx
-#: src/features/extraction-run-series/components/ExtractionSeriesRecordSheet.tsx
-#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
+#: src/features/extraction-run-series/components/extraction-series-row-columns.tsx
 #: src/features/extraction-runs/components/ExtractionComparisonRecords.tsx
 msgid "Record"
 msgstr "Rekord"
@@ -2341,15 +2339,13 @@ msgstr "Rekord po rekordzie"
 #. The title of the records of a dataset
 #. The title of the records of a dataset
 #. The title of the records of a series
-#. The title of the records of a series
 #: src/components/shared/dataset-columns.tsx
 #: src/components/shared/DatasetPageFrame.tsx
+#: src/components/shared/RunSeriesRecordsTable.tsx
 #: src/features/conversation-datasets/components/BulkRecordsDialog.tsx
 #: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
-#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
 #: src/features/conversation-runs/components/ConversationRunsComparePage.tsx
 #: src/features/extraction-datasets/components/ExtractionRecordsSection.tsx
-#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
 #: src/features/extraction-runs/components/ExtractionRunsComparePage.tsx
 msgid "Records"
 msgstr "Rekordy"
@@ -2563,16 +2559,26 @@ msgstr "Wiersze {first}–{last} z {count}"
 msgid "Run"
 msgstr "Uruchom"
 
+#. The link from a run to its series, by its place in it and how many runs it holds
+#: src/components/shared/RunSeriesBadge.tsx
+msgid "Run {place} of {count} of its series"
+msgstr "Uruchomienie {place} z {count} w swojej serii"
+
+#. The link from a run to its series, by its place in it
+#: src/components/shared/RunSeriesBadge.tsx
+msgid "Run {place} of its series"
+msgstr "Uruchomienie {place} w swojej serii"
+
 #. A run of a series, by its place in it, such as Run 2
 #. The header of the column of one run of a series, by its place
 #. The header of the column of one run of a series, by its place
 #. The title of what one run of a series gave, by its place
 #. The title of what one run of a series gave, by its place
 #: src/components/shared/RunSeriesRuns.tsx
+#: src/features/conversation-run-series/components/conversation-series-row-columns.tsx
 #: src/features/conversation-run-series/components/ConversationSeriesRecordSheet.tsx
-#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
+#: src/features/extraction-run-series/components/extraction-series-row-columns.tsx
 #: src/features/extraction-run-series/components/ExtractionSeriesRecordSheet.tsx
-#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
 msgid "Run {position}"
 msgstr "Uruchomienie {position}"
 
@@ -2852,21 +2858,17 @@ msgstr "Nie udało się usunąć niektórych plików. Spróbuj ponownie."
 #. The best score the runs of a series gave a record, minus the worst
 #. The highest reviewer rating minus the lowest
 #: src/features/campaign-report/components/report-session-columns.tsx
-#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
+#: src/features/conversation-run-series/components/conversation-series-row-columns.tsx
 msgid "Spread"
 msgstr "Rozpiętość"
 
 #. Whether a record got the same result in every run of a series
-#. Whether a record got the same score in every run of a series
-#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
-#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
+#: src/components/shared/run-series-columns.tsx
 msgid "Stability"
 msgstr "Stabilność"
 
 #. A record that got the same result in every run of a series
-#. A record that got the same result in every run of a series
-#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
-#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
+#: src/components/shared/run-series-columns.tsx
 msgid "Stable"
 msgstr "Stabilny"
 
@@ -3275,9 +3277,8 @@ msgstr "Nie udało się dodać rekordów. Spróbuj ponownie."
 msgid "The records could not be moved. Try again."
 msgstr "Nie udało się przenieść rekordów. Spróbuj ponownie."
 
-#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
+#: src/components/shared/RunSeriesRecordsTable.tsx
 #: src/features/extraction-datasets/components/ExtractionRecordsSection.tsx
-#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
 msgid "The records could not load."
 msgstr "Nie udało się wczytać rekordów."
 
@@ -3361,13 +3362,11 @@ msgstr "Nie udało się anulować serii. Spróbuj ponownie."
 msgid "The series could not be deleted. Try again."
 msgstr "Nie udało się usunąć serii. Spróbuj ponownie."
 
-#: src/features/conversation-runs/components/RunEvaluationPanel.tsx
-#: src/features/extraction-runs/components/RunExtractionPanel.tsx
+#: src/hooks/use-start-run-series.ts
 msgid "The series could not start. Try again."
 msgstr "Nie udało się uruchomić serii. Spróbuj ponownie."
 
-#: src/features/conversation-runs/components/RunEvaluationPanel.tsx
-#: src/features/extraction-runs/components/RunExtractionPanel.tsx
+#: src/hooks/use-start-run-series.ts
 msgid "The series started."
 msgstr "Seria została uruchomiona."
 
@@ -3591,8 +3590,7 @@ msgstr "To uruchomienie nie powiodło się, zanim przetworzyło pierwszy rekord.
 msgid "This run has no record yet."
 msgstr "To uruchomienie nie ma jeszcze rekordów."
 
-#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
-#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
+#: src/components/shared/RunSeriesRecordsTable.tsx
 msgid "This series has no record yet."
 msgstr "Ta seria nie ma jeszcze rekordów."
 
@@ -3735,7 +3733,7 @@ msgid "Use this file"
 msgstr "Użyj tego pliku"
 
 #. The fields whose value differs from one run of a series to another
-#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
+#: src/features/extraction-run-series/components/extraction-series-row-columns.tsx
 msgid "Varying fields"
 msgstr "Zmienne pola"
 

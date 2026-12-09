@@ -278,7 +278,7 @@ describe("an extraction run series' page", () => {
     const [failed, varying, stable] = bodyRows()
     expect(within(required(failed, "a first row")).getByText("Error")).toBeInTheDocument()
     expect(within(required(varying, "a second row")).getByText("category")).toBeInTheDocument()
-    expect(within(required(varying, "a second row")).getByText("1/3")).toBeInTheDocument()
+    expect(within(required(varying, "a second row")).getByText("1 / 3")).toBeInTheDocument()
     expect(within(required(stable, "a third row")).getByText("Stable")).toBeInTheDocument()
   })
 

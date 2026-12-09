@@ -15,7 +15,6 @@ const rowOf = (
   varyingFields: string[] = [],
 ): ExtractionRunSeriesRowDto => ({
   key: crypto.randomUUID(),
-  evaluationExtractionDatasetRecordId: crypto.randomUUID(),
   datasetRecordData: { message, source: "email", title: "A title" },
   results: statuses.map((status, index) => ({
     runId: required(RUN_IDS[index], "a run id"),
@@ -24,7 +23,6 @@ const rowOf = (
   })),
   perfectMatches: statuses.filter((status) => status === "match").length,
   varyingFields,
-  errors: statuses.filter((status) => status === "error").length,
   isStable: statuses.every((status) => status === statuses[0]) && varyingFields.length === 0,
 })
 
@@ -62,11 +60,11 @@ describe("ExtractionSeriesRows", () => {
     // Named by what the agent read, in the order of the input columns.
     expect(varyingRow.getByText("The export does nothing. · email")).toBeInTheDocument()
     expect(varyingRow.getAllByText("Mismatch")).toHaveLength(2)
-    expect(varyingRow.getByText("1/3")).toBeInTheDocument()
+    expect(varyingRow.getByText("1 / 3")).toBeInTheDocument()
     expect(varyingRow.getByText("category, title")).toBeInTheDocument()
     expect(varyingRow.queryByText("Stable")).not.toBeInTheDocument()
     const stableRow = within(required(stable, "the stable row"))
-    expect(stableRow.getByText("3/3")).toBeInTheDocument()
+    expect(stableRow.getByText("3 / 3")).toBeInTheDocument()
     expect(stableRow.getByText("Stable")).toBeInTheDocument()
   })
 
@@ -74,7 +72,7 @@ describe("ExtractionSeriesRows", () => {
     const row = rowOf("The export does nothing.", ["match", "match", "error"])
     const onOpen = renderRows([row])
 
-    await userEvent.click(screen.getByText("2/3"))
+    await userEvent.click(screen.getByText("2 / 3"))
     expect(onOpen).toHaveBeenCalledWith(row.key)
     await userEvent.click(
       screen.getByRole("button", { name: "Open the record: The export does nothing. · email" }),

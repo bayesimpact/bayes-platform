@@ -1,4 +1,3 @@
-import { EVAL_REPEATED_RUNS_FEATURE_FLAG } from "@bayes-platform/eval-contracts"
 import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
@@ -7,18 +6,12 @@ import {
   buildDatasetSubsetsWorld,
   buildEvalWorld,
   buildExtractionWorld,
-  type EvalWorld,
+  withRepeatedRuns,
 } from "@/test/factories/eval-world.factory"
 import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
-
-/** The project of the world may repeat an evaluation. */
-const withRepeatedRuns = (world: EvalWorld) => {
-  for (const project of world.projects) project.featureFlags.push(EVAL_REPEATED_RUNS_FEATURE_FLAG)
-  return world
-}
 
 const repetitionsField = () => screen.getByRole("spinbutton", { name: "Repetitions" })
 
@@ -57,7 +50,7 @@ describe("the panel that starts a conversation evaluation", () => {
     expect(await screen.findByText("The series started.")).toBeInTheDocument()
     const series = required(world.conversationRunSeries[0], "the series that started").series
     expect(series.repetitions).toBe(3)
-    expect(series.recordLimit).toBeNull()
+    expect(series.runs).toHaveLength(3)
     expect(router.state.location.pathname).toMatch(new RegExp(`/series/${series.id}$`))
   })
 
