@@ -101,7 +101,6 @@ function rowOf(
   const errors = scores.filter((entry) => entry.status === "error").length
   const spread =
     gradedScores.length > 0 ? Math.max(...gradedScores) - Math.min(...gradedScores) : null
-  const everyRunHasIt = scores.every((entry) => entry.status !== null)
   return {
     key,
     evaluationConversationDatasetRecordId: first.evaluationConversationDatasetRecordId,
@@ -111,7 +110,7 @@ function rowOf(
     median: median(gradedScores),
     spread,
     errors,
-    isStable: hasSeveralRuns ? everyRunHasIt && errors === 0 && spread === 0 : null,
+    isStable: hasSeveralRuns ? gradedScores.length === runs.length && spread === 0 : null,
   }
 }
 

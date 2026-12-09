@@ -59,7 +59,9 @@ export function extractionStabilityOf(input: {
       )
       return values.size > 1
     })
-    const everyRunHasIt = results.every((result) => result.status !== null)
+    const everyRunSettled = results.every(
+      (result) => result.status === "match" || result.status === "mismatch",
+    )
     return {
       key: id,
       evaluationExtractionDatasetRecordId: id,
@@ -67,7 +69,7 @@ export function extractionStabilityOf(input: {
       perfectMatches,
       varyingFields,
       errors,
-      isStable: hasSeveralRuns ? everyRunHasIt && errors === 0 && varyingFields.length === 0 : null,
+      isStable: hasSeveralRuns ? everyRunSettled && varyingFields.length === 0 : null,
     }
   })
 

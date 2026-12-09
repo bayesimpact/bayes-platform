@@ -1,4 +1,4 @@
-import type { EvaluationConversationRunStatus } from "../conversation/runs/evaluation-conversation-run.entity"
+type RunStatus = "pending" | "running" | "completed" | "failed" | "cancelled"
 
 export type RunSeriesStatus = "running" | "completed" | "failed" | "cancelled"
 
@@ -12,7 +12,7 @@ export function median(values: number[]): number | null {
 }
 
 /** The status of a series from the statuses of its runs. */
-export function runSeriesStatusOf(statuses: EvaluationConversationRunStatus[]): RunSeriesStatus {
+export function runSeriesStatusOf(statuses: RunStatus[]): RunSeriesStatus {
   if (statuses.some((status) => status === "pending" || status === "running")) return "running"
   if (statuses.includes("failed")) return "failed"
   if (statuses.includes("cancelled")) return "cancelled"

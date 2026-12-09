@@ -88,4 +88,34 @@ describe("extractionStabilityOf", () => {
     expect(result.stableRecords).toBeNull()
     expect(result.rows[0]?.isStable).toBeNull()
   })
+
+  it("is unstable when a record is missing from one run", () => {
+    const result = extractionStabilityOf({
+      datasetRecordIds: ["a"],
+      scoredKeys: ["title"],
+      runs: [run(1, [record("a", { title: "x" })]), run(2, [])],
+    })
+    expect(result.rows[0]).toMatchObject({ isStable: false })
+  })
+
+  it("is unstable when a record is still running in one run", () => {
+    const result = extractionStabilityOf({
+      datasetRecordIds: ["a"],
+      scoredKeys: ["title"],
+      runs: [
+        run(1, [record("a", { title: "x" })]),
+        run(2, [record("a", { title: "x" }, "running")]),
+      ],
+    })
+    expect(result.rows[0]).toMatchObject({ isStable: false })
+  })
+
+  it("counts an error and marks the row unstable", () => {
+    const result = extractionStabilityOf({
+      datasetRecordIds: ["a"],
+      scoredKeys: ["title"],
+      runs: [run(1, [record("a", { title: "x" })]), run(2, [record("a", { title: "x" }, "error")])],
+    })
+    expect(result.rows[0]).toMatchObject({ errors: 1, isStable: false })
+  })
 })

@@ -97,4 +97,30 @@ describe("conversationStabilityOf", () => {
     expect(result.stableRecords).toBeNull()
     expect(result.rows[0]).toMatchObject({ isStable: null, median: 4 })
   })
+
+  it("is unstable when a completed run holds a cancelled record", () => {
+    const result = conversationStabilityOf({
+      datasetRecordIds: ["a"],
+      runs: [
+        run(1, [record("a", 4)]),
+        run(2, [record("a", 4)]),
+        run(3, [record("a", null, { status: "cancelled" })]),
+      ],
+    })
+    expect(result.rows[0]).toMatchObject({ isStable: false, spread: 0 })
+  })
+
+  it("sorts a row without any graded score after rows with a spread at equal errors", () => {
+    const result = conversationStabilityOf({
+      datasetRecordIds: ["none", "some"],
+      runs: [
+        run(1, [record("none", null), record("some", null)]),
+        run(2, [record("none", null), record("some", null)]),
+        run(3, [record("none", null, { status: "cancelled" }), record("some", 3)]),
+      ],
+    })
+    expect(result.rows.map((row) => row.key)).toEqual(["some", "none"])
+    expect(result.rows.map((row) => row.errors)).toEqual([2, 2])
+    expect(result.rows[1]?.spread).toBeNull()
+  })
 })
