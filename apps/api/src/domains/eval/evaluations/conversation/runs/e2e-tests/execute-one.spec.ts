@@ -120,6 +120,7 @@ describe("Evaluation conversation runs - executeOne", () => {
       organizationId,
       projectId,
       recordLimit: null,
+      datasetRecordIds: null,
     })
     await expectActivityCreated("evaluationConversationRun.execute", { organizationId, projectId })
   })
@@ -133,6 +134,7 @@ describe("Evaluation conversation runs - executeOne", () => {
       organizationId,
       projectId,
       recordLimit: 2,
+      datasetRecordIds: null,
     })
   })
 

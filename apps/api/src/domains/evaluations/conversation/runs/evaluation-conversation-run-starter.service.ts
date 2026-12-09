@@ -2,7 +2,7 @@ import { InjectQueue } from "@nestjs/bullmq"
 import { Injectable, Logger, NotFoundException, UnprocessableEntityException } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import type { Queue } from "bullmq"
-import type { Repository } from "typeorm"
+import { In, type Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { Agent } from "@/domains/agents/agent.entity"
@@ -68,7 +68,13 @@ export class EvaluationConversationRunStarterService {
   }
 
   async startRun(payload: ExecuteEvaluationConversationRunJobPayload): Promise<void> {
-    const { evaluationConversationRunId, organizationId, projectId, recordLimit } = payload
+    const {
+      evaluationConversationRunId,
+      organizationId,
+      projectId,
+      recordLimit,
+      datasetRecordIds,
+    } = payload
     const connectScope: RequiredConnectScope = { organizationId, projectId }
 
     const run = await this.runConnectRepository.getOneById(
@@ -101,13 +107,16 @@ export class EvaluationConversationRunStarterService {
       )
     }
 
-    // The records of the run's subset alone, when it has one, in the order they were added: a
-    // limited run asks the first ones.
-    const datasetRecords = await this.datasetRecordRepository.findForRun(connectScope, {
-      datasetId: dataset.id,
-      subsetId: run.evaluationConversationDatasetSubsetId,
-      limit: recordLimit ?? null,
-    })
+    // The records the run's series fixed, when it has some. Otherwise the records of the run's
+    // subset alone, when it has one, in the order they were added: a limited run asks the first
+    // ones.
+    const datasetRecords = datasetRecordIds
+      ? await this.findGivenDatasetRecords(connectScope, dataset.id, datasetRecordIds)
+      : await this.datasetRecordRepository.findForRun(connectScope, {
+          datasetId: dataset.id,
+          subsetId: run.evaluationConversationDatasetSubsetId,
+          limit: recordLimit ?? null,
+        })
 
     if (datasetRecords.length === 0) {
       // Nothing to enqueue: complete the run immediately, otherwise no worker would
@@ -210,6 +219,21 @@ export class EvaluationConversationRunStarterService {
         `Failed to start evaluation run ${run.id}. Error: ${error instanceof Error ? error.message : "No error message"}`,
       )
     }
+  }
+
+  /** The records a series fixed, in its order. A record deleted since is skipped. */
+  private async findGivenDatasetRecords(
+    connectScope: RequiredConnectScope,
+    datasetId: string,
+    datasetRecordIds: string[],
+  ): Promise<EvaluationConversationDatasetRecord[]> {
+    const foundRecords = await this.datasetRecordConnectRepository.find(connectScope, {
+      where: { evaluationConversationDatasetId: datasetId, id: In(datasetRecordIds) },
+    })
+    const positionById = new Map(datasetRecordIds.map((recordId, position) => [recordId, position]))
+    return foundRecords.sort(
+      (first, second) => (positionById.get(first.id) ?? 0) - (positionById.get(second.id) ?? 0),
+    )
   }
 
   /**

@@ -131,6 +131,7 @@ describe("Evaluation extraction runs - executeOne", () => {
       organizationId,
       projectId,
       recordLimit: null,
+      datasetRecordIds: null,
     })
     await expectActivityCreated("evaluationExtractionRun.execute", { organizationId, projectId })
   })
@@ -149,6 +150,7 @@ describe("Evaluation extraction runs - executeOne", () => {
       organizationId,
       projectId,
       recordLimit: 2,
+      datasetRecordIds: null,
     })
   })
 

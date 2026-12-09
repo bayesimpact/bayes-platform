@@ -8,6 +8,8 @@ export type ExecuteEvaluationExtractionRunJobPayload = {
   organizationId: string
   projectId: string
   recordLimit: number | null
+  /** The records a run of a series asks, in order. Absent on a job queued before series existed. */
+  datasetRecordIds?: string[] | null
 }
 
 export type ProcessEvaluationExtractionRunRecordJobPayload = {

@@ -2,7 +2,7 @@ import { InjectQueue } from "@nestjs/bullmq"
 import { Injectable, Logger, NotFoundException, UnprocessableEntityException } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import type { Queue } from "bullmq"
-import type { Repository } from "typeorm"
+import { In, type Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { Agent } from "@/domains/agents/agent.entity"
@@ -76,7 +76,8 @@ export class EvaluationExtractionRunStarterService {
   }
 
   async startRun(payload: ExecuteEvaluationExtractionRunJobPayload): Promise<void> {
-    const { evaluationExtractionRunId, organizationId, projectId, recordLimit } = payload
+    const { evaluationExtractionRunId, organizationId, projectId, recordLimit, datasetRecordIds } =
+      payload
     const connectScope: RequiredConnectScope = { organizationId, projectId }
 
     const run = await this.runConnectRepository.getOneById(connectScope, evaluationExtractionRunId)
@@ -96,12 +97,9 @@ export class EvaluationExtractionRunStarterService {
       )
     }
 
-    const allDatasetRecords = await this.datasetRecordConnectRepository.find(connectScope, {
-      where: { evaluationExtractionDatasetId: dataset.id },
-    })
-
-    const datasetRecords =
-      recordLimit != null ? allDatasetRecords.slice(0, recordLimit) : allDatasetRecords
+    const datasetRecords = datasetRecordIds
+      ? await this.findGivenDatasetRecords(connectScope, dataset.id, datasetRecordIds)
+      : await this.findLimitedDatasetRecords(connectScope, dataset.id, recordLimit)
 
     const batches = batchArray(datasetRecords, BATCH_SIZE)
 
@@ -193,6 +191,32 @@ export class EvaluationExtractionRunStarterService {
         evaluationExtractionRunId: run.id,
       })
     }
+  }
+
+  /** The records a series fixed, in its order. A record deleted since is skipped. */
+  private async findGivenDatasetRecords(
+    connectScope: RequiredConnectScope,
+    datasetId: string,
+    datasetRecordIds: string[],
+  ): Promise<EvaluationExtractionDatasetRecord[]> {
+    const foundRecords = await this.datasetRecordConnectRepository.find(connectScope, {
+      where: { evaluationExtractionDatasetId: datasetId, id: In(datasetRecordIds) },
+    })
+    const positionById = new Map(datasetRecordIds.map((recordId, position) => [recordId, position]))
+    return foundRecords.sort(
+      (first, second) => (positionById.get(first.id) ?? 0) - (positionById.get(second.id) ?? 0),
+    )
+  }
+
+  private async findLimitedDatasetRecords(
+    connectScope: RequiredConnectScope,
+    datasetId: string,
+    recordLimit: number | null,
+  ): Promise<EvaluationExtractionDatasetRecord[]> {
+    const allDatasetRecords = await this.datasetRecordConnectRepository.find(connectScope, {
+      where: { evaluationExtractionDatasetId: datasetId },
+    })
+    return recordLimit != null ? allDatasetRecords.slice(0, recordLimit) : allDatasetRecords
   }
 }
 

@@ -220,4 +220,71 @@ describe("EvaluationExtractionRunStarterService", () => {
 
     expect(mockQueue.addBulk).not.toHaveBeenCalled()
   })
+
+  describe("with the records a series fixed", () => {
+    const startOn = async (
+      datasetRecordIds: string[] | undefined,
+      seeded: Awaited<ReturnType<typeof seedRunAndDatasetRecords>>,
+    ) => {
+      await service.startRun({
+        evaluationExtractionRunId: seeded.run.id,
+        organizationId: seeded.organizationId,
+        projectId: seeded.projectId,
+        recordLimit: null,
+        ...(datasetRecordIds === undefined ? {} : { datasetRecordIds }),
+      })
+      const runRecords = await repositories.evaluationExtractionRunRecordRepository.find({
+        where: { evaluationExtractionRunId: seeded.run.id },
+      })
+      const datasetRecordIdByRunRecordId = new Map(
+        runRecords.map((runRecord) => [
+          runRecord.id,
+          runRecord.evaluationExtractionDatasetRecordId,
+        ]),
+      )
+      const enqueuedJobs: { opts: { jobId: string } }[] = mockQueue.addBulk.mock.calls[0]?.[0] ?? []
+      return {
+        runRecords,
+        enqueuedDatasetRecordIds: enqueuedJobs.map((job) =>
+          datasetRecordIdByRunRecordId.get(job.opts.jobId),
+        ),
+      }
+    }
+
+    it("asks the given records, in the given order", async () => {
+      const seeded = await seedRunAndDatasetRecords(3)
+      const recordA = seeded.datasetRecords[0]!
+      const recordC = seeded.datasetRecords[2]!
+
+      const { runRecords, enqueuedDatasetRecordIds } = await startOn(
+        [recordC.id, recordA.id],
+        seeded,
+      )
+
+      expect(runRecords).toHaveLength(2)
+      expect(enqueuedDatasetRecordIds).toEqual([recordC.id, recordA.id])
+    })
+
+    it("skips a given record that no longer exists", async () => {
+      const seeded = await seedRunAndDatasetRecords(2)
+      const recordA = seeded.datasetRecords[0]!
+
+      const { runRecords } = await startOn(
+        [recordA.id, "00000000-0000-4000-8000-000000000001"],
+        seeded,
+      )
+
+      expect(runRecords.map((runRecord) => runRecord.evaluationExtractionDatasetRecordId)).toEqual([
+        recordA.id,
+      ])
+    })
+
+    it("asks the whole dataset when the payload has no ids", async () => {
+      const seeded = await seedRunAndDatasetRecords(3)
+
+      const { runRecords } = await startOn(undefined, seeded)
+
+      expect(runRecords).toHaveLength(3)
+    })
+  })
 })

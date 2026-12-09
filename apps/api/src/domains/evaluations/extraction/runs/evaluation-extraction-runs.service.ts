@@ -287,16 +287,19 @@ export class EvaluationExtractionRunsService {
     evaluationExtractionRun,
     connectScope,
     recordLimit,
+    datasetRecordIds,
   }: {
     evaluationExtractionRun: EvaluationExtractionRun
     connectScope: RequiredConnectScope
     recordLimit?: number | null
+    datasetRecordIds?: string[] | null
   }): Promise<void> {
     await this.batchService.enqueueExecuteRun({
       evaluationExtractionRunId: evaluationExtractionRun.id,
       organizationId: connectScope.organizationId,
       projectId: connectScope.projectId,
       recordLimit: recordLimit ?? null,
+      datasetRecordIds: datasetRecordIds ?? null,
     })
   }
 
