@@ -216,15 +216,17 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   `SubsetsBar` picks the subset that shows, all the records, or those of no subset (the `subset`
   search param, `none` for no subset, `NO_SUBSET`, which a new run reads as the whole dataset; a
   subset the dataset no longer holds shows them all), and creates, renames and deletes one: the
-  update permission creates and renames, the delete one deletes. Deleting a subset deletes the
+  update permission creates and renames, the delete one deletes. New subset sits at the foot of
+  the menu of the subsets, below a separator (`footer` of `ChoiceMenu`), and is a button of its own
+  while the dataset has none. Deleting a subset deletes the
   runs that asked it, and its dialog (`DeleteSubsetDialog`) asks what becomes of its records:
   they stay in the dataset in no subset, the choice it starts on, move to another subset, or go
   with it; the page then shows where they went. While all the records show, a column names each
   one's subset. With the update permission and a subset at least, a box per record and a
   select-all box (`RecordSelectCheckbox`, `RecordsSelectAllCheckbox`, on TanStack's row selection)
   pick records, and the bar beside `SubsetsBar` (`RecordsSelectionBar`, always there so the table
-  does not move) moves them to another subset or out of theirs; showing another subset lets the
-  records picked go. The dialogs of a record (`ConversationRecordDialogs`) choose its subset,
+  does not move) moves them to another subset, to a new one, which its menu creates first, or out
+  of theirs; showing another subset lets the records picked go. The dialogs of a record (`ConversationRecordDialogs`) choose its subset,
   the one that shows by default (`RecordSubsetField`, on `SubsetField` in `components/shared/`):
   a subset another person deleted meanwhile adds nothing until the person chooses again.
   `lib/dataset-subsets.ts` finds a subset by its id, tells one deleted since it was chosen, and
