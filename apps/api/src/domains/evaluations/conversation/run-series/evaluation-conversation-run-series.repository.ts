@@ -4,7 +4,6 @@ import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { TransactionService } from "@/common/transaction/transaction.service"
-import { EvaluationConversationRun } from "../runs/evaluation-conversation-run.entity"
 import { EvaluationConversationRunSeries } from "./evaluation-conversation-run-series.entity"
 
 export type CreateEvaluationConversationRunSeriesFields = Omit<
@@ -34,7 +33,10 @@ export class EvaluationConversationRunSeriesRepository {
     return this.connectRepo().createAndSave(connectScope, fields)
   }
 
-  /** One series of the scope with its settings and its runs, or null when it is not there. */
+  /**
+   * One series of the scope with its settings and its runs in position order, or null when it is
+   * not there.
+   */
   findOneWithRuns(
     connectScope: RequiredConnectScope,
     seriesId: string,
@@ -43,16 +45,17 @@ export class EvaluationConversationRunSeriesRepository {
       .find(connectScope, {
         where: { id: seriesId },
         relations: { agentSettings: true, runs: true },
+        order: { runs: { seriesPosition: "ASC" } },
         take: 1,
       })
       .then((seriesList) => seriesList[0] ?? null)
   }
 
-  /** Every series of the scope with its runs, the newest first. */
+  /** Every series of the scope with its runs in position order, the newest series first. */
   listWithRuns(connectScope: RequiredConnectScope): Promise<EvaluationConversationRunSeries[]> {
     return this.connectRepo().find(connectScope, {
       relations: { agentSettings: true, runs: true },
-      order: { createdAt: "DESC", id: "DESC" },
+      order: { createdAt: "DESC", id: "DESC", runs: { seriesPosition: "ASC" } },
     })
   }
 
@@ -87,16 +90,12 @@ export class EvaluationConversationRunSeriesRepository {
     return updatedCount > 0
   }
 
-  /** Deletes a series and its runs. False when no series of the scope has that id. */
-  async deleteOne(connectScope: RequiredConnectScope, seriesId: string): Promise<boolean> {
-    const isDeleted = await this.connectRepo().deleteOneById({ connectScope, id: seriesId })
-    if (isDeleted) {
-      await new ConnectRepository(
-        this.transactionService.getManager().getRepository(EvaluationConversationRun),
-        "evaluationConversationRun",
-      ).deleteManyBy({ connectScope, where: { seriesId } })
-    }
-    return isDeleted
+  /**
+   * Deletes the row of a series for good. Its runs are deleted first, with their records and
+   * jobs, by the service. False when no series of the scope has that id.
+   */
+  deleteOne(connectScope: RequiredConnectScope, seriesId: string): Promise<boolean> {
+    return this.connectRepo().deleteOneById({ connectScope, id: seriesId, softDelete: false })
   }
 
   private connectRepo(): ConnectRepository<EvaluationConversationRunSeries> {

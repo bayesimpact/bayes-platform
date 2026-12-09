@@ -76,6 +76,29 @@ export class EvaluationExtractionRunsService {
       keyMapping: EvaluationExtractionRunKeyMapping
     }
   }): Promise<EvaluationExtractionRun> {
+    await this.validateRunFields({ connectScope, fields })
+
+    return this.runConnectRepository.createAndSave(connectScope, {
+      evaluationExtractionDatasetId: fields.evaluationExtractionDatasetId,
+      agentId: fields.agentId,
+      agentSettingsId: fields.agentSettingsId,
+      keyMapping: fields.keyMapping,
+      status: "pending",
+      summary: null,
+    })
+  }
+
+  /**
+   * Checks what starts a run, or a series of runs: the dataset of the scope and its extraction
+   * agent.
+   */
+  async validateRunFields({
+    connectScope,
+    fields,
+  }: {
+    connectScope: RequiredConnectScope
+    fields: { evaluationExtractionDatasetId: string; agentId: string }
+  }): Promise<void> {
     // Ensure dataset exists and belongs to the same project/organization before creating run to avoid orphaned runs and to validate access upfront
     await this.getDataset({ id: fields.evaluationExtractionDatasetId, connectScope })
 
@@ -89,15 +112,6 @@ export class EvaluationExtractionRunsService {
         "Only extraction agents can be used for evaluation runs",
       )
     }
-
-    return this.runConnectRepository.createAndSave(connectScope, {
-      evaluationExtractionDatasetId: fields.evaluationExtractionDatasetId,
-      agentId: fields.agentId,
-      agentSettingsId: fields.agentSettingsId,
-      keyMapping: fields.keyMapping,
-      status: "pending",
-      summary: null,
-    })
   }
 
   async getDataset({

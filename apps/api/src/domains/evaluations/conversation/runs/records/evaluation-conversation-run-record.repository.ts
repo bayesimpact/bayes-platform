@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { In } from "typeorm"
+import { In, IsNull } from "typeorm"
 import type { QueryDeepPartialEntity } from "typeorm/query-builder/QueryPartialEntity"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
@@ -46,6 +46,28 @@ export class EvaluationConversationRunRecordRepository {
         errorDetails: null,
         traceId: null,
       },
+    })
+  }
+
+  /**
+   * The records of some runs, in the order of each run. With `datasetRecordId`, only the records
+   * of that dataset record, or, when it is null, those whose dataset record was deleted.
+   */
+  listOfRuns(
+    connectScope: RequiredConnectScope,
+    runIds: string[],
+    options?: { datasetRecordId: string | null },
+  ): Promise<EvaluationConversationRunRecord[]> {
+    if (runIds.length === 0) return Promise.resolve([])
+    return this.connectRepo().find(connectScope, {
+      where: {
+        evaluationConversationRunId: In(runIds),
+        ...(options === undefined
+          ? {}
+          : { evaluationConversationDatasetRecordId: options.datasetRecordId ?? IsNull() }),
+      },
+      // Bulk-inserted records share created_at; the id keeps one order from one read to the next.
+      order: { createdAt: "ASC", id: "ASC" },
     })
   }
 

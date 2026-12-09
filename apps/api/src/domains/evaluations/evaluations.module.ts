@@ -27,6 +27,7 @@ import { EvaluationConversationDatasetSubsetRepository } from "./conversation/da
 import { EvaluationJudgeInstructionRepository } from "./conversation/judge-instructions/evaluation-judge-instruction.repository"
 import { EvaluationJudgeInstructionsService } from "./conversation/judge-instructions/evaluation-judge-instructions.service"
 import { EvaluationConversationRunSeriesRepository } from "./conversation/run-series/evaluation-conversation-run-series.repository"
+import { EvaluationConversationRunSeriesService } from "./conversation/run-series/evaluation-conversation-run-series.service"
 import { EvaluationConversationRun } from "./conversation/runs/evaluation-conversation-run.entity"
 import { EvaluationConversationRunRepository } from "./conversation/runs/evaluation-conversation-run.repository"
 import { EvaluationConversationRunBatchModule } from "./conversation/runs/evaluation-conversation-run-batch.module"
@@ -46,6 +47,7 @@ import { EvaluationExtractionDatasetsService } from "./extraction/datasets/evalu
 import { EvaluationExtractionDatasetRecord } from "./extraction/datasets/records/evaluation-extraction-dataset-record.entity"
 import { EvaluationExtractionDatasetRecordRepository } from "./extraction/datasets/records/evaluation-extraction-dataset-record.repository"
 import { EvaluationExtractionRunSeriesRepository } from "./extraction/run-series/evaluation-extraction-run-series.repository"
+import { EvaluationExtractionRunSeriesService } from "./extraction/run-series/evaluation-extraction-run-series.service"
 import { EvaluationExtractionRun } from "./extraction/runs/evaluation-extraction-run.entity"
 import { EvaluationExtractionRunRepository } from "./extraction/runs/evaluation-extraction-run.repository"
 import { EvaluationExtractionRunBatchModule } from "./extraction/runs/evaluation-extraction-run-batch.module"
@@ -55,6 +57,7 @@ import { EvaluationExtractionRunStatusNotifierService } from "./extraction/runs/
 import { EvaluationExtractionRunStatusStreamService } from "./extraction/runs/evaluation-extraction-run-status-stream.service"
 import { EvaluationExtractionRunsService } from "./extraction/runs/evaluation-extraction-runs.service"
 import { EvaluationExtractionRunRecord } from "./extraction/runs/records/evaluation-extraction-run-record.entity"
+import { EvaluationExtractionRunRecordRepository } from "./extraction/runs/records/evaluation-extraction-run-record.repository"
 
 @Module({
   imports: [
@@ -100,6 +103,7 @@ import { EvaluationExtractionRunRecord } from "./extraction/runs/records/evaluat
     EvaluationConversationRunRepository,
     EvaluationConversationRunRecordRepository,
     EvaluationConversationRunSeriesRepository,
+    EvaluationConversationRunSeriesService,
     EvaluationConversationTestCaseLlmService,
     EvaluationConversationTestCasesService,
     EvaluationExtractionDatasetDocumentRepository,
@@ -107,8 +111,10 @@ import { EvaluationExtractionRunRecord } from "./extraction/runs/records/evaluat
     EvaluationExtractionDatasetsService,
     EvaluationExtractionRunCsvExportService,
     EvaluationExtractionRunGraderService,
+    EvaluationExtractionRunRecordRepository,
     EvaluationExtractionRunRepository,
     EvaluationExtractionRunSeriesRepository,
+    EvaluationExtractionRunSeriesService,
     EvaluationExtractionRunStatusNotifierService,
     EvaluationExtractionRunStatusStreamService,
     EvaluationExtractionRunsService,
@@ -131,6 +137,9 @@ import { EvaluationExtractionRunRecord } from "./extraction/runs/records/evaluat
     EvaluationExtractionDatasetRecordRepository,
     EvaluationExtractionRunRepository,
     EvaluationExtractionRunSeriesRepository,
+    // Evaluation's series routes create, read, cancel and delete series through these.
+    EvaluationConversationRunSeriesService,
+    EvaluationExtractionRunSeriesService,
     // The context resolver of a dataset document reads it, in `EvaluationContextModule`.
     EvaluationExtractionDatasetDocumentRepository,
     EvaluationConversationDatasetsService,

@@ -47,13 +47,13 @@ export function conversationStabilityOf(input: {
     { first: ConversationRunRecordLike; byRunId: Map<string, ConversationRunRecordLike> }
   >()
   for (const run of runs) {
-    const deletedAsked = new Map<string, number>()
-    for (const record of run.records) {
-      const key = record.evaluationConversationDatasetRecordId ?? deletedKeyOf(record, deletedAsked)
+    const keys = conversationRecordKeysOf(run.records)
+    run.records.forEach((record, index) => {
+      const key = keys[index] ?? ""
       const entry = recordsByKey.get(key) ?? { first: record, byRunId: new Map() }
       entry.byRunId.set(run.runId, record)
       recordsByKey.set(key, entry)
-    }
+    })
   }
 
   const rows = [...recordsByKey.entries()].map(([key, { first, byRunId }]) =>
@@ -112,6 +112,22 @@ function rowOf(
     errors,
     isStable: hasSeveralRuns ? gradedScores.length === runs.length && spread === 0 : null,
   }
+}
+
+/**
+ * The key of each record of one run, in the order of the records: its dataset record id, or, when
+ * that record was deleted, what it asked and which time in the run.
+ */
+export function conversationRecordKeysOf(
+  records: Pick<
+    ConversationRunRecordLike,
+    "evaluationConversationDatasetRecordId" | "input" | "expectedOutput"
+  >[],
+): string[] {
+  const deletedAsked = new Map<string, number>()
+  return records.map(
+    (record) => record.evaluationConversationDatasetRecordId ?? deletedKeyOf(record, deletedAsked),
+  )
 }
 
 /** The key of a record whose dataset record was deleted: what it asked, and which time in its run. */

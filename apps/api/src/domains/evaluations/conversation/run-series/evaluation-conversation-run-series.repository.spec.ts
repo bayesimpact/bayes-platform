@@ -10,7 +10,9 @@ import { createOrganizationWithAgent } from "@/domains/organizations/organizatio
 import { evaluationConversationDatasetFactory } from "../datasets/evaluation-conversation-dataset.factory"
 import { evaluationConversationDatasetRecordFactory } from "../datasets/records/evaluation-conversation-dataset-record.factory"
 import { EvaluationConversationDatasetRecordRepository } from "../datasets/records/evaluation-conversation-dataset-record.repository"
+import { evaluationJudgeInstructionFactory } from "../judge-instructions/evaluation-judge-instruction.factory"
 import { EvaluationConversationRunRepository } from "../runs/evaluation-conversation-run.repository"
+import { evaluationConversationRunSeriesFactory } from "./evaluation-conversation-run-series.factory"
 import { EvaluationConversationRunSeriesRepository } from "./evaluation-conversation-run-series.repository"
 
 describe("EvaluationConversationRunSeriesRepository", () => {
@@ -95,12 +97,11 @@ describe("EvaluationConversationRunSeriesRepository", () => {
 
       expect(found?.id).toBe(series.id)
       expect(found?.agentSettings.id).toBe(agentSettings.id)
-      const positions = (found?.runs ?? [])
-        .map((run) => run.seriesPosition)
-        .sort((first, second) => (first ?? 0) - (second ?? 0))
-      expect(positions).toEqual([1, 2, 3])
+      expect(found?.runs.map((run) => run.seriesPosition)).toEqual([1, 2, 3])
       expect(found?.runs.every((run) => run.status === "pending")).toBe(true)
-      expect(await seriesRepository.listWithRuns(connectScope)).toHaveLength(1)
+      const listed = await seriesRepository.listWithRuns(connectScope)
+      expect(listed).toHaveLength(1)
+      expect(listed[0]?.runs.map((run) => run.seriesPosition)).toEqual([1, 2, 3])
     })
 
     it("does not return a series to another project", async () => {
@@ -123,6 +124,90 @@ describe("EvaluationConversationRunSeriesRepository", () => {
 
       expect(await seriesRepository.findOneWithRuns(otherScope, series.id)).toBeNull()
       expect(await seriesRepository.listWithRuns(otherScope)).toEqual([])
+    })
+  })
+
+  /** A series of the seed's project, with no run. */
+  const seedSeries = async () => {
+    const seeded = await seed()
+    const series = await repositories.evaluationConversationRunSeriesRepository.save(
+      evaluationConversationRunSeriesFactory
+        .transient({
+          organization: seeded.organization,
+          project: seeded.project,
+          agent: seeded.agent,
+          agentSettings: seeded.agentSettings,
+          evaluationConversationDataset: seeded.dataset,
+        })
+        .build({ description: "Before the change" }),
+    )
+    return { ...seeded, series }
+  }
+
+  describe("setDescription", () => {
+    it("writes the description and keeps the time of change", async () => {
+      const { series, connectScope } = await seedSeries()
+
+      const isUpdated = await seriesRepository.setDescription(
+        connectScope,
+        series.id,
+        "Checks the shorter greeting",
+      )
+
+      expect(isUpdated).toBe(true)
+      const stored = await repositories.evaluationConversationRunSeriesRepository.findOneByOrFail({
+        id: series.id,
+      })
+      expect(stored.description).toBe("Checks the shorter greeting")
+      expect(stored.updatedAt).toEqual(series.updatedAt)
+    })
+
+    it("answers false for an unknown series", async () => {
+      const { connectScope } = await seedSeries()
+
+      expect(
+        await seriesRepository.setDescription(connectScope, randomUUID(), "Checks the greeting"),
+      ).toBe(false)
+    })
+  })
+
+  describe("setJudgeInstruction", () => {
+    it("points the series at saved instructions", async () => {
+      const { series, organization, project, connectScope } = await seedSeries()
+      const instruction = await repositories.evaluationJudgeInstructionRepository.save(
+        evaluationJudgeInstructionFactory.transient({ organization, project }).build(),
+      )
+
+      await seriesRepository.setJudgeInstruction(connectScope, series.id, instruction.id)
+
+      const stored = await repositories.evaluationConversationRunSeriesRepository.findOneByOrFail({
+        id: series.id,
+      })
+      expect(stored.judgeInstructionId).toBe(instruction.id)
+    })
+  })
+
+  describe("deleteOne", () => {
+    it("deletes the series row for good", async () => {
+      const { series, connectScope } = await seedSeries()
+
+      expect(await seriesRepository.deleteOne(connectScope, series.id)).toBe(true)
+
+      expect(
+        await repositories.evaluationConversationRunSeriesRepository.findOne({
+          where: { id: series.id },
+          withDeleted: true,
+        }),
+      ).toBeNull()
+    })
+
+    it("answers false for an unknown series or one of another project", async () => {
+      const { series, connectScope } = await seedSeries()
+
+      expect(await seriesRepository.deleteOne(connectScope, randomUUID())).toBe(false)
+      expect(
+        await seriesRepository.deleteOne({ ...connectScope, projectId: randomUUID() }, series.id),
+      ).toBe(false)
     })
   })
 
