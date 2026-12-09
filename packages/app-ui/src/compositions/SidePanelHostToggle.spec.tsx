@@ -49,6 +49,27 @@ describe("SidePanelHostToggle", () => {
     expect(screen.getByRole("button", { name: "Show the side panel" })).toBeInTheDocument()
   })
 
+  it("lists on hover the tabs the page can open, each of which shows the panel on it", async () => {
+    renderWithI18n(
+      <SidePanelHostProvider shortcutKey="J">
+        <SidePanelHostToggle />
+        <OpenableTab id="settings" />
+        <OpenableTab id="memory" />
+      </SidePanelHostProvider>,
+    )
+
+    await userEvent.hover(await screen.findByRole("button", { name: "Show the side panel" }))
+    const items = await screen.findAllByRole("menuitem")
+    expect(items.map((item) => item.textContent)).toEqual([
+      expect.stringMatching(/^Show the side panel.*J$/),
+      "settings",
+      "memory",
+    ])
+
+    await userEvent.click(screen.getByRole("menuitem", { name: "memory" }))
+    expect(await screen.findByLabelText("Open tab")).toHaveTextContent("memory")
+  })
+
   it("shows no button on a page with nothing to open in the panel", () => {
     renderWithI18n(
       <SidePanelHostProvider shortcutKey="J">
