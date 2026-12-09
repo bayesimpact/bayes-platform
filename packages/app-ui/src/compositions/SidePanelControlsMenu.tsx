@@ -26,10 +26,10 @@ export type SidePanelControlsMenuProps = {
 }
 
 /**
- * The one button at the end of the side panel's row, as in Claude Desktop: the pointer that rests
- * on it, a click or the keyboard opens a popover with the panel's widths on its first line, each
- * named by its share of the panel's row, then the line that closes the panel, with the keys of
- * its shortcut. A width the person gave by the panel's edge shows first, as its own share, unless
+ * The one button at the end of the side panel's row, as in Claude Desktop: a click closes the
+ * panel, and the pointer that rests on it, or the keyboard, opens a popover with the panel's
+ * widths on its first line, each named by its share of the panel's row, then the line that closes
+ * the panel, with the keys of its shortcut. A width the person gave by the panel's edge shows first, as its own share, unless
  * it reads as a preset (`chosenWidthOf`).
  */
 export function SidePanelControlsMenu({ width, onClose, shortcutKey }: SidePanelControlsMenuProps) {
@@ -51,6 +51,13 @@ export function SidePanelControlsMenu({ width, onClose, shortcutKey }: SidePanel
       <PopoverTrigger
         openOnHover
         delay={150}
+        onClick={(event) => {
+          // A click of the pointer closes the panel, as in Claude Desktop. The keyboard's, whose
+          // `detail` is 0, opens the popover, which the keyboard has no other way to reach.
+          if (event.detail === 0) return
+          event.preventBaseUIHandler()
+          onClose()
+        }}
         render={
           <Button
             ref={triggerRef}

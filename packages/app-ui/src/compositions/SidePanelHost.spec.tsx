@@ -162,12 +162,22 @@ describe("SidePanelHost", () => {
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
   })
 
-  it("closes every tab from the panel's options, beside its widths", async () => {
+  it("closes every tab with a click of the panel's options button", async () => {
     mockMatchMedia(true)
     renderWithHost(<Page panels={[MEMORY, PLAN]} initiallyOpen={["Memory", "Plan"]} />)
 
-    // One button holds the panel's widths and its closing, as in Claude Desktop.
+    // As in Claude Desktop, a click closes the panel; the pointer that rests opens its options.
     await userEvent.click(screen.getByRole("button", { name: "Panel options" }))
+    await settle()
+
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
+  })
+
+  it("shows the panel's widths and its closing to the pointer that rests on its options", async () => {
+    mockMatchMedia(true)
+    renderWithHost(<Page panels={[MEMORY, PLAN]} initiallyOpen={["Memory", "Plan"]} />)
+
+    await userEvent.hover(screen.getByRole("button", { name: "Panel options" }))
     expect(await screen.findByRole("group", { name: "Panel width" })).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Close the panel" }))
     await settle()
@@ -186,11 +196,12 @@ describe("SidePanelHost", () => {
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
   })
 
-  it("picks a width of the panel from its options", async () => {
+  it("picks a width of the panel from its options, which the keyboard opens", async () => {
     mockMatchMedia(true)
     renderWithHost(<Page panels={[MEMORY]} initiallyOpen={["Memory"]} />)
 
-    await userEvent.click(screen.getByRole("button", { name: "Panel options" }))
+    screen.getByRole("button", { name: "Panel options" }).focus()
+    await userEvent.keyboard("{Enter}")
     const widths = await screen.findByRole("group", { name: "Panel width" })
     const half = within(widths).getByRole("button", { name: "50%" })
     await userEvent.click(half)
