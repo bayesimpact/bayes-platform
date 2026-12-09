@@ -23,12 +23,20 @@ import type {
 } from "./evaluation-extraction-run.types"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationExtractionRunProcessorService } from "./evaluation-extraction-run-processor.service"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { EvaluationExtractionRunStatusNotifierService } from "./evaluation-extraction-run-status-notifier.service"
 import { EvaluationExtractionRunRecord } from "./records/evaluation-extraction-run-record.entity"
 
 const BATCH_SIZE = 500
 
 @Injectable()
 export class EvaluationExtractionRunStarterService {
+  /**
+   * The most dataset record ids one query loads. Postgres binds at most 65 535 parameters in a
+   * query, and a series may fix more records than that. Tests lower it.
+   */
+  static datasetRecordIdsPerQuery = 10_000
+
   private readonly logger = new Logger(EvaluationExtractionRunStarterService.name)
   private readonly runConnectRepository: ConnectRepository<EvaluationExtractionRun>
   private readonly runRecordConnectRepository: ConnectRepository<EvaluationExtractionRunRecord>
@@ -54,6 +62,7 @@ export class EvaluationExtractionRunStarterService {
     private readonly queue: Queue<ProcessEvaluationExtractionRunRecordJobPayload>,
     private readonly projectRepository: ProjectRepository,
     private readonly processorService: EvaluationExtractionRunProcessorService,
+    private readonly statusNotifierService: EvaluationExtractionRunStatusNotifierService,
   ) {
     this.runConnectRepository = new ConnectRepository(runRepository, "evaluationExtractionRun")
     this.runRecordConnectRepository = new ConnectRepository(
@@ -76,8 +85,7 @@ export class EvaluationExtractionRunStarterService {
   }
 
   async startRun(payload: ExecuteEvaluationExtractionRunJobPayload): Promise<void> {
-    const { evaluationExtractionRunId, organizationId, projectId, recordLimit, datasetRecordIds } =
-      payload
+    const { evaluationExtractionRunId, organizationId, projectId } = payload
     const connectScope: RequiredConnectScope = { organizationId, projectId }
 
     const run = await this.runConnectRepository.getOneById(connectScope, evaluationExtractionRunId)
@@ -97,35 +105,12 @@ export class EvaluationExtractionRunStarterService {
       return
     }
 
-    const dataset = await this.datasetConnectRepository.getOneById(
-      connectScope,
-      run.evaluationExtractionDatasetId,
-    )
-    if (!dataset) {
-      throw new NotFoundException(
-        `Evaluation extraction dataset with id ${run.evaluationExtractionDatasetId} not found`,
+    const { dataset, datasetRecords, agent, agentSettings, llmFeatures } =
+      await this.failRunIfThrows(connectScope, run, () =>
+        this.loadRunInputs(connectScope, run, payload),
       )
-    }
-
-    const datasetRecords = datasetRecordIds
-      ? await this.findGivenDatasetRecords(connectScope, dataset.id, datasetRecordIds)
-      : await this.findLimitedDatasetRecords(connectScope, dataset.id, recordLimit)
 
     const batches = batchArray(datasetRecords, BATCH_SIZE)
-
-    const agent = await this.agentConnectRepository.getOneById(connectScope, run.agentId)
-    if (!agent) {
-      throw new NotFoundException(`Agent with id ${run.agentId} not found`)
-    }
-
-    const agentSettings = await this.agentSettingsConnectRepository.getOneById(
-      connectScope,
-      run.agentSettingsId,
-    )
-    if (!agentSettings) {
-      throw new NotFoundException(`AgentSettings with id ${run.agentSettingsId} not found`)
-    }
-    const llmFeatures = await this.projectRepository.getLlmFeatures(connectScope)
 
     const runRecords: EvaluationExtractionRunRecord[] = []
 
@@ -203,15 +188,117 @@ export class EvaluationExtractionRunStarterService {
     }
   }
 
-  /** The records a series fixed, in its order. A record deleted since is skipped. */
+  /** What the run reads before its records exist: its dataset and records, agent and settings. */
+  private async loadRunInputs(
+    connectScope: RequiredConnectScope,
+    run: EvaluationExtractionRun,
+    {
+      recordLimit,
+      datasetRecordIds,
+    }: Pick<ExecuteEvaluationExtractionRunJobPayload, "recordLimit" | "datasetRecordIds">,
+  ) {
+    const dataset = await this.datasetConnectRepository.getOneById(
+      connectScope,
+      run.evaluationExtractionDatasetId,
+    )
+    if (!dataset) {
+      throw new NotFoundException(
+        `Evaluation extraction dataset with id ${run.evaluationExtractionDatasetId} not found`,
+      )
+    }
+
+    const datasetRecords = datasetRecordIds
+      ? await this.findGivenDatasetRecords(connectScope, dataset.id, datasetRecordIds)
+      : await this.findLimitedDatasetRecords(connectScope, dataset.id, recordLimit)
+
+    const agent = await this.agentConnectRepository.getOneById(connectScope, run.agentId)
+    if (!agent) {
+      throw new NotFoundException(`Agent with id ${run.agentId} not found`)
+    }
+
+    const agentSettings = await this.agentSettingsConnectRepository.getOneById(
+      connectScope,
+      run.agentSettingsId,
+    )
+    if (!agentSettings) {
+      throw new NotFoundException(`AgentSettings with id ${run.agentSettingsId} not found`)
+    }
+    const llmFeatures = await this.projectRepository.getLlmFeatures(connectScope)
+
+    return { dataset, datasetRecords, agent, agentSettings, llmFeatures }
+  }
+
+  /**
+   * Runs what loads the inputs of a run before its records exist. When it throws, the run is
+   * marked "failed" and its status announced, so that it does not stay "pending" for ever; then
+   * the error is thrown again.
+   */
+  private async failRunIfThrows<T>(
+    connectScope: RequiredConnectScope,
+    run: EvaluationExtractionRun,
+    load: () => Promise<T>,
+  ): Promise<T> {
+    try {
+      return await load()
+    } catch (error) {
+      this.logger.error(
+        `Failed to load the inputs of evaluation run ${run.id}: ${error instanceof Error ? error.message : String(error)}`,
+      )
+      await this.markRunFailedAtBest(connectScope, run)
+      throw error
+    }
+  }
+
+  /** Marks a run that has not started "failed". A failure is logged: the caller's error is thrown. */
+  private async markRunFailedAtBest(
+    connectScope: RequiredConnectScope,
+    run: EvaluationExtractionRun,
+  ): Promise<void> {
+    try {
+      // Only a run still pending: one cancelled meanwhile stays cancelled.
+      const updatedCount = await this.runConnectRepository.updateManyBy({
+        connectScope,
+        where: { id: run.id, status: "pending" },
+        fields: { status: "failed" },
+      })
+      if (updatedCount === 0) return
+      run.status = "failed"
+      run.updatedAt = new Date()
+      await this.statusNotifierService.notifyRunStatusChanged({
+        evaluationExtractionRunId: run.id,
+        organizationId: run.organizationId,
+        projectId: run.projectId,
+        status: run.status,
+        summary: run.summary,
+        updatedAt: run.updatedAt.getTime(),
+      })
+    } catch (markError) {
+      this.logger.error(
+        `Failed to mark evaluation run ${run.id} as failed: ${markError instanceof Error ? markError.message : String(markError)}`,
+      )
+    }
+  }
+
+  /**
+   * The records a series fixed, in its order. A record deleted since is skipped. The ids are
+   * loaded in chunks, each one query.
+   */
   private async findGivenDatasetRecords(
     connectScope: RequiredConnectScope,
     datasetId: string,
     datasetRecordIds: string[],
   ): Promise<EvaluationExtractionDatasetRecord[]> {
-    const foundRecords = await this.datasetRecordConnectRepository.find(connectScope, {
-      where: { evaluationExtractionDatasetId: datasetId, id: In(datasetRecordIds) },
-    })
+    const foundRecords: EvaluationExtractionDatasetRecord[] = []
+    // One id given twice gives one record, as one query would.
+    for (const idChunk of batchArray(
+      [...new Set(datasetRecordIds)],
+      EvaluationExtractionRunStarterService.datasetRecordIdsPerQuery,
+    )) {
+      const chunkRecords = await this.datasetRecordConnectRepository.find(connectScope, {
+        where: { evaluationExtractionDatasetId: datasetId, id: In(idChunk) },
+      })
+      foundRecords.push(...chunkRecords)
+    }
     const positionById = new Map(datasetRecordIds.map((recordId, position) => [recordId, position]))
     return foundRecords.sort(
       (first, second) => (positionById.get(first.id) ?? 0) - (positionById.get(second.id) ?? 0),
@@ -232,8 +319,8 @@ export class EvaluationExtractionRunStarterService {
 
 function batchArray<T>(array: T[], batchSize: number): T[][] {
   const batches: T[][] = []
-  for (let i = 0; i < array.length; i += batchSize) {
-    batches.push(array.slice(i, i + batchSize))
+  for (let start = 0; start < array.length; start += batchSize) {
+    batches.push(array.slice(start, start + batchSize))
   }
   return batches
 }

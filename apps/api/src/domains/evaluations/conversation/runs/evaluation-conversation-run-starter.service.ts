@@ -28,6 +28,12 @@ const BATCH_SIZE = 500
 
 @Injectable()
 export class EvaluationConversationRunStarterService {
+  /**
+   * The most dataset record ids one query loads. Postgres binds at most 65 535 parameters in a
+   * query, and a series may fix more records than that. Tests lower it.
+   */
+  static datasetRecordIdsPerQuery = 10_000
+
   private readonly logger = new Logger(EvaluationConversationRunStarterService.name)
   private readonly runConnectRepository: ConnectRepository<EvaluationConversationRun>
   private readonly runRecordConnectRepository: ConnectRepository<EvaluationConversationRunRecord>
@@ -68,13 +74,7 @@ export class EvaluationConversationRunStarterService {
   }
 
   async startRun(payload: ExecuteEvaluationConversationRunJobPayload): Promise<void> {
-    const {
-      evaluationConversationRunId,
-      organizationId,
-      projectId,
-      recordLimit,
-      datasetRecordIds,
-    } = payload
+    const { evaluationConversationRunId, organizationId, projectId } = payload
     const connectScope: RequiredConnectScope = { organizationId, projectId }
 
     const run = await this.runConnectRepository.getOneById(
@@ -97,26 +97,9 @@ export class EvaluationConversationRunStarterService {
       return
     }
 
-    const dataset = await this.datasetConnectRepository.getOneById(
-      connectScope,
-      run.evaluationConversationDatasetId,
+    const datasetRecords = await this.failRunIfThrows(connectScope, run, () =>
+      this.loadDatasetRecords(connectScope, run, payload),
     )
-    if (!dataset) {
-      throw new NotFoundException(
-        `Evaluation conversation dataset with id ${run.evaluationConversationDatasetId} not found`,
-      )
-    }
-
-    // The records the run's series fixed, when it has some. Otherwise the records of the run's
-    // subset alone, when it has one, in the order they were added: a limited run asks the first
-    // ones.
-    const datasetRecords = datasetRecordIds
-      ? await this.findGivenDatasetRecords(connectScope, dataset.id, datasetRecordIds)
-      : await this.datasetRecordRepository.findForRun(connectScope, {
-          datasetId: dataset.id,
-          subsetId: run.evaluationConversationDatasetSubsetId,
-          limit: recordLimit ?? null,
-        })
 
     if (datasetRecords.length === 0) {
       // Nothing to enqueue: complete the run immediately, otherwise no worker would
@@ -137,18 +120,20 @@ export class EvaluationConversationRunStarterService {
 
     // Validation only: the processor reloads the pinned agent + settings per
     // record, but failing here avoids fanning out hundreds of doomed jobs.
-    const agent = await this.agentConnectRepository.getOneById(connectScope, run.agentId)
-    if (!agent) {
-      throw new NotFoundException(`Agent with id ${run.agentId} not found`)
-    }
+    await this.failRunIfThrows(connectScope, run, async () => {
+      const agent = await this.agentConnectRepository.getOneById(connectScope, run.agentId)
+      if (!agent) {
+        throw new NotFoundException(`Agent with id ${run.agentId} not found`)
+      }
 
-    const agentSettings = await this.agentSettingsConnectRepository.getOneById(
-      connectScope,
-      run.agentSettingsId,
-    )
-    if (!agentSettings) {
-      throw new NotFoundException(`AgentSettings with id ${run.agentSettingsId} not found`)
-    }
+      const agentSettings = await this.agentSettingsConnectRepository.getOneById(
+        connectScope,
+        run.agentSettingsId,
+      )
+      if (!agentSettings) {
+        throw new NotFoundException(`AgentSettings with id ${run.agentSettingsId} not found`)
+      }
+    })
 
     const runRecords: EvaluationConversationRunRecord[] = []
 
@@ -221,15 +206,107 @@ export class EvaluationConversationRunStarterService {
     }
   }
 
-  /** The records a series fixed, in its order. A record deleted since is skipped. */
+  /**
+   * Runs what loads the inputs of a run before its records exist. When it throws, the run is
+   * marked "failed" and its status announced, so that it does not stay "pending" for ever; then
+   * the error is thrown again.
+   */
+  private async failRunIfThrows<T>(
+    connectScope: RequiredConnectScope,
+    run: EvaluationConversationRun,
+    load: () => Promise<T>,
+  ): Promise<T> {
+    try {
+      return await load()
+    } catch (error) {
+      this.logger.error(
+        `Failed to load the inputs of evaluation run ${run.id}: ${error instanceof Error ? error.message : String(error)}`,
+      )
+      await this.markRunFailedAtBest(connectScope, run)
+      throw error
+    }
+  }
+
+  /** Marks a run that has not started "failed". A failure is logged: the caller's error is thrown. */
+  private async markRunFailedAtBest(
+    connectScope: RequiredConnectScope,
+    run: EvaluationConversationRun,
+  ): Promise<void> {
+    try {
+      // Only a run still pending: one cancelled meanwhile stays cancelled.
+      const updatedCount = await this.runConnectRepository.updateManyBy({
+        connectScope,
+        where: { id: run.id, status: "pending" },
+        fields: { status: "failed" },
+      })
+      if (updatedCount === 0) return
+      run.status = "failed"
+      run.updatedAt = new Date()
+      await this.statusNotifierService.notifyRunStatusChanged({
+        evaluationConversationRunId: run.id,
+        organizationId: run.organizationId,
+        projectId: run.projectId,
+        status: run.status,
+        summary: run.summary,
+        updatedAt: run.updatedAt.getTime(),
+      })
+    } catch (markError) {
+      this.logger.error(
+        `Failed to mark evaluation run ${run.id} as failed: ${markError instanceof Error ? markError.message : String(markError)}`,
+      )
+    }
+  }
+
+  private async loadDatasetRecords(
+    connectScope: RequiredConnectScope,
+    run: EvaluationConversationRun,
+    {
+      recordLimit,
+      datasetRecordIds,
+    }: Pick<ExecuteEvaluationConversationRunJobPayload, "recordLimit" | "datasetRecordIds">,
+  ): Promise<EvaluationConversationDatasetRecord[]> {
+    const dataset = await this.datasetConnectRepository.getOneById(
+      connectScope,
+      run.evaluationConversationDatasetId,
+    )
+    if (!dataset) {
+      throw new NotFoundException(
+        `Evaluation conversation dataset with id ${run.evaluationConversationDatasetId} not found`,
+      )
+    }
+
+    // The records the run's series fixed, when it has some. Otherwise the records of the run's
+    // subset alone, when it has one, in the order they were added: a limited run asks the first
+    // ones.
+    return datasetRecordIds
+      ? this.findGivenDatasetRecords(connectScope, dataset.id, datasetRecordIds)
+      : this.datasetRecordRepository.findForRun(connectScope, {
+          datasetId: dataset.id,
+          subsetId: run.evaluationConversationDatasetSubsetId,
+          limit: recordLimit ?? null,
+        })
+  }
+
+  /**
+   * The records a series fixed, in its order. A record deleted since is skipped. The ids are
+   * loaded in chunks, each one query.
+   */
   private async findGivenDatasetRecords(
     connectScope: RequiredConnectScope,
     datasetId: string,
     datasetRecordIds: string[],
   ): Promise<EvaluationConversationDatasetRecord[]> {
-    const foundRecords = await this.datasetRecordConnectRepository.find(connectScope, {
-      where: { evaluationConversationDatasetId: datasetId, id: In(datasetRecordIds) },
-    })
+    const foundRecords: EvaluationConversationDatasetRecord[] = []
+    // One id given twice gives one record, as one query would.
+    for (const idChunk of batchArray(
+      [...new Set(datasetRecordIds)],
+      EvaluationConversationRunStarterService.datasetRecordIdsPerQuery,
+    )) {
+      const chunkRecords = await this.datasetRecordConnectRepository.find(connectScope, {
+        where: { evaluationConversationDatasetId: datasetId, id: In(idChunk) },
+      })
+      foundRecords.push(...chunkRecords)
+    }
     const positionById = new Map(datasetRecordIds.map((recordId, position) => [recordId, position]))
     return foundRecords.sort(
       (first, second) => (positionById.get(first.id) ?? 0) - (positionById.get(second.id) ?? 0),

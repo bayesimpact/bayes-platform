@@ -1,6 +1,6 @@
 import { Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
-import type { Repository } from "typeorm"
+import { In, type Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type { LLMFeatures } from "@/common/interfaces/llm-provider.interface"
@@ -158,7 +158,15 @@ export class EvaluationExtractionRunsService {
       )
     }
 
-    evaluationExtractionRun.status = "cancelled"
+    // Targeted update instead of saving the given entity, which may be stale (a series cancel
+    // passes the runs it loaded at the start of the request): a full save would write back its
+    // status and summary over those a worker committed since. The status filter keeps the
+    // transition atomic if a worker completes the run concurrently.
+    await this.runConnectRepository.updateManyBy({
+      connectScope,
+      where: { id: evaluationExtractionRun.id, status: In(["pending", "running"]) },
+      fields: { status: "cancelled" },
+    })
 
     await this.runRecordConnectRepository.updateManyBy({
       connectScope,
@@ -166,7 +174,18 @@ export class EvaluationExtractionRunsService {
       fields: { status: "cancelled" },
     })
 
-    return this.runConnectRepository.saveOne(evaluationExtractionRun)
+    const cancelledRun = await this.runConnectRepository.getOneById(
+      connectScope,
+      evaluationExtractionRun.id,
+      // The response DTO exposes the pinned agent-settings revision.
+      { relations: ["agentSettings"] },
+    )
+    if (!cancelledRun) {
+      throw new NotFoundException(
+        `Evaluation extraction run with id ${evaluationExtractionRun.id} not found`,
+      )
+    }
+    return cancelledRun
   }
 
   async listRuns({

@@ -1,5 +1,7 @@
-import { afterAll, beforeAll, beforeEach } from "@jest/globals"
+import { randomUUID } from "node:crypto"
+import { afterAll, afterEach, beforeAll, beforeEach } from "@jest/globals"
 import { getQueueToken } from "@nestjs/bullmq"
+import { ConnectRepository } from "@/common/entities/connect-repository"
 import {
   type AllRepositories,
   clearTestDatabase,
@@ -56,6 +58,10 @@ describe("EvaluationExtractionRunStarterService", () => {
   beforeEach(async () => {
     await clearTestDatabase(setup.dataSource)
     jest.clearAllMocks()
+  })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
   })
 
   const seedRunAndDatasetRecords = async (datasetRecordCount: number) => {
@@ -249,6 +255,32 @@ describe("EvaluationExtractionRunStarterService", () => {
     expect(mockQueue.addBulk).not.toHaveBeenCalled()
   })
 
+  it("startRun - marks the run failed when it cannot load its records", async () => {
+    const { organizationId, projectId, run } = await seedRunAndDatasetRecords(2)
+    jest
+      .spyOn(ConnectRepository.prototype, "find")
+      .mockRejectedValueOnce(new Error("The database is down"))
+
+    await expect(
+      service.startRun({
+        evaluationExtractionRunId: run.id,
+        organizationId,
+        projectId,
+        recordLimit: null,
+      }),
+    ).rejects.toThrow("The database is down")
+
+    // Left "pending", the run would wait for ever for a start that will not come.
+    const updatedRun = await repositories.evaluationExtractionRunRepository.findOneByOrFail({
+      id: run.id,
+    })
+    expect(updatedRun.status).toBe("failed")
+    expect(mockStatusNotifier.notifyRunStatusChanged).toHaveBeenCalledWith(
+      expect.objectContaining({ evaluationExtractionRunId: run.id, status: "failed" }),
+    )
+    expect(mockQueue.addBulk).not.toHaveBeenCalled()
+  })
+
   describe("with the records a series fixed", () => {
     const startOn = async (
       datasetRecordIds: string[] | undefined,
@@ -305,6 +337,43 @@ describe("EvaluationExtractionRunStarterService", () => {
       expect(runRecords.map((runRecord) => runRecord.evaluationExtractionDatasetRecordId)).toEqual([
         recordA.id,
       ])
+    })
+
+    it("loads the given records in chunks, complete and in the given order", async () => {
+      jest.replaceProperty(EvaluationExtractionRunStarterService, "datasetRecordIdsPerQuery", 2)
+      const findSpy = jest.spyOn(ConnectRepository.prototype, "find")
+      const seeded = await seedRunAndDatasetRecords(4)
+      const [recordA, recordB, recordC, recordD] = seeded.datasetRecords
+
+      const { runRecords, enqueuedDatasetRecordIds } = await startOn(
+        [
+          recordD!.id,
+          "00000000-0000-4000-8000-000000000001",
+          recordB!.id,
+          recordA!.id,
+          recordC!.id,
+        ],
+        seeded,
+      )
+
+      expect(runRecords).toHaveLength(4)
+      expect(enqueuedDatasetRecordIds).toEqual([recordD!.id, recordB!.id, recordA!.id, recordC!.id])
+      // Five ids, two per query.
+      expect(findSpy).toHaveBeenCalledTimes(3)
+    })
+
+    it("loads more given ids than one query can bind", async () => {
+      const seeded = await seedRunAndDatasetRecords(2)
+      const [recordA, recordB] = seeded.datasetRecords
+      // Postgres binds at most 65 535 parameters in one query.
+      const missingIds = Array.from({ length: 70_000 }, () => randomUUID())
+
+      const { enqueuedDatasetRecordIds } = await startOn(
+        [recordB!.id, ...missingIds, recordA!.id],
+        seeded,
+      )
+
+      expect(enqueuedDatasetRecordIds).toEqual([recordB!.id, recordA!.id])
     })
 
     it("asks the whole dataset when the payload has no ids", async () => {
