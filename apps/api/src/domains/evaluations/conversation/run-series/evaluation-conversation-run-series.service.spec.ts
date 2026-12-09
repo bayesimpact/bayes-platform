@@ -718,44 +718,4 @@ describe("EvaluationConversationRunSeriesService", () => {
       expect(await runCount()).toBe(0)
     })
   })
-
-  describe("setDescription", () => {
-    it("stores the description trimmed and returns the series with it", async () => {
-      const seeded = await seed({ recordCount: 1 })
-      const { series } = await seedSeriesWithRuns(seeded, [{ status: "completed" }])
-      const loaded = await service.getSeries(seeded.connectScope, series.id)
-      if (!loaded) throw new Error("The series is not there")
-
-      const updated = await service.setDescription({
-        connectScope: seeded.connectScope,
-        series: loaded,
-        description: "  Checks the shorter greeting  ",
-      })
-
-      expect(updated.description).toBe("Checks the shorter greeting")
-      expect(
-        (
-          await repositories.evaluationConversationRunSeriesRepository.findOneByOrFail({
-            id: series.id,
-          })
-        ).description,
-      ).toBe("Checks the shorter greeting")
-    })
-
-    it("answers not found for a series deleted since it was loaded", async () => {
-      const seeded = await seed({ recordCount: 1 })
-      const { series } = await seedSeriesWithRuns(seeded, [{ status: "completed" }])
-      const loaded = await service.getSeries(seeded.connectScope, series.id)
-      if (!loaded) throw new Error("The series is not there")
-      await service.deleteSeries({ connectScope: seeded.connectScope, seriesId: series.id })
-
-      await expect(
-        service.setDescription({
-          connectScope: seeded.connectScope,
-          series: loaded,
-          description: "Checks the shorter greeting",
-        }),
-      ).rejects.toThrow(NotFoundException)
-    })
-  })
 })

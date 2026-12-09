@@ -39,16 +39,9 @@ export function toExtractionRunSeriesDto(
     id: series.id,
     evaluationExtractionDatasetId: series.evaluationExtractionDatasetId,
     agentId: series.agentId,
-    agentSettings: {
-      instructions: series.agentSettings.instructions,
-      model: series.agentSettings.model,
-      revision: series.agentSettings.revision,
-      providerOptions: series.agentSettings.providerOptions,
-      documentsRagMode: series.agentSettings.documentsRagMode,
-    },
+    agentSettings: { revision: series.agentSettings.revision },
     keyMapping: series.keyMapping,
     repetitions: series.repetitions,
-    recordLimit: series.recordLimit,
     description: series.description,
     status: runSeriesStatusOf(series.runs.map((run) => run.status)),
     runs: series.runs.map((run) => ({
@@ -58,7 +51,6 @@ export function toExtractionRunSeriesDto(
       summary: run.summary,
     })),
     createdAt: series.createdAt.getTime(),
-    updatedAt: series.updatedAt.getTime(),
   }
 }
 
@@ -74,7 +66,6 @@ export function toExtractionRunSeriesStabilityDto(
     totalRecords: stability.totalRecords,
     rows: stability.rows.map((row) => ({
       key: row.key,
-      evaluationExtractionDatasetRecordId: row.evaluationExtractionDatasetRecordId,
       datasetRecordData: row.datasetRecordData,
       results: row.results.map((result) => ({
         runId: result.runId,
@@ -83,7 +74,6 @@ export function toExtractionRunSeriesStabilityDto(
       })),
       perfectMatches: row.perfectMatches,
       varyingFields: row.varyingFields,
-      errors: row.errors,
       isStable: row.isStable,
     })),
     total: stability.total,

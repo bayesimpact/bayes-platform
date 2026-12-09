@@ -2,7 +2,6 @@ import { defineSchemaRoute } from "@bayes-platform/schema-route"
 import { z } from "zod"
 import { PROJECT_PATH, projectParamsSchema } from "../common/params.dto"
 import { successOutputSchema } from "../review-campaigns/review-campaigns.dto"
-import { conversationRunUpdateInputSchema } from "./conversation-runs.dto"
 import {
   extractionRunSeriesInputSchema,
   extractionRunSeriesOutputSchema,
@@ -66,13 +65,5 @@ export const EvalExtractionRunSeriesRoutes = {
     path: SERIES_PATH,
     params: extractionRunSeriesParamsSchema,
     response: successOutputSchema,
-  }),
-  /** Changes the description of a series, whatever its status. */
-  updateOne: defineSchemaRoute({
-    method: "patch",
-    path: SERIES_PATH,
-    params: extractionRunSeriesParamsSchema,
-    body: conversationRunUpdateInputSchema,
-    response: extractionRunSeriesOutputSchema,
   }),
 }

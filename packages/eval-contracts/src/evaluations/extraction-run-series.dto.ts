@@ -1,6 +1,5 @@
 import { z } from "zod"
 import { projectParamsSchema } from "../common/params.dto"
-import { conversationRunOutputSchema } from "./conversation-runs.dto"
 import {
   extractionRunInputSchema,
   extractionRunKeyMappingEntrySchema,
@@ -10,6 +9,7 @@ import {
   extractionRunSummarySchema,
 } from "./extraction-runs.dto"
 import {
+  runSeriesAgentSettingsSchema,
   runSeriesFiguresSchema,
   runSeriesRecordLimitSchema,
   runSeriesRepetitionsSchema,
@@ -41,17 +41,14 @@ export const extractionRunSeriesOutputSchema = z.object({
   evaluationExtractionDatasetId: z.uuid(),
   agentId: z.uuid(),
   /** The version of the agent every run of the series asks. */
-  agentSettings: conversationRunOutputSchema.shape.agentSettings,
+  agentSettings: runSeriesAgentSettingsSchema,
   keyMapping: z.array(extractionRunKeyMappingEntrySchema),
   repetitions: z.number().int(),
-  /** How many of the first records of the dataset the runs ask: none for all of them. */
-  recordLimit: z.number().int().nullable(),
   description: z.string().nullable(),
   status: runSeriesStatusSchema,
   /** In position order. */
   runs: z.array(extractionRunSeriesRunSchema),
   createdAt: z.number(),
-  updatedAt: z.number(),
 })
 
 export type ExtractionRunSeriesOutputDto = z.output<typeof extractionRunSeriesOutputSchema>
@@ -75,7 +72,6 @@ export const extractionRunSeriesResultSchema = z.object({
 export const extractionRunSeriesRowSchema = z.object({
   /** What finds the row again: the dataset record id. */
   key: z.string(),
-  evaluationExtractionDatasetRecordId: z.uuid(),
   /** The row of the dataset, with a value per column id: what names the record on screen. */
   datasetRecordData: z.record(z.string(), z.unknown()),
   /** One entry per completed run, in position order. */
@@ -84,7 +80,6 @@ export const extractionRunSeriesRowSchema = z.object({
   perfectMatches: z.number().int(),
   /** The scored fields whose extracted value differs from one run to another. */
   varyingFields: z.array(z.string()),
-  errors: z.number().int(),
   /** None below 2 completed runs. */
   isStable: z.boolean().nullable(),
 })

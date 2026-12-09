@@ -40,18 +40,9 @@ export function toConversationRunSeriesDto(
     evaluationConversationDatasetId: series.evaluationConversationDatasetId,
     subsetId: series.evaluationConversationDatasetSubsetId,
     agentId: series.agentId,
-    agentSettings: {
-      instructions: series.agentSettings.instructions,
-      model: series.agentSettings.model,
-      revision: series.agentSettings.revision,
-      providerOptions: series.agentSettings.providerOptions,
-      documentsRagMode: series.agentSettings.documentsRagMode,
-    },
+    agentSettings: { revision: series.agentSettings.revision },
     repetitions: series.repetitions,
-    recordLimit: series.recordLimit,
     judgeModel: series.judgeModel,
-    judgeInstructions: series.judgeInstructions,
-    judgeInstructionId: series.judgeInstructionId,
     description: series.description,
     status: runSeriesStatusOf(series.runs.map((run) => run.status)),
     runs: series.runs.map((run) => ({
@@ -61,7 +52,6 @@ export function toConversationRunSeriesDto(
       summary: run.summary,
     })),
     createdAt: series.createdAt.getTime(),
-    updatedAt: series.updatedAt.getTime(),
   }
 }
 
@@ -77,9 +67,7 @@ export function toConversationRunSeriesStabilityDto(
     totalRecords: stability.totalRecords,
     rows: stability.rows.map((row) => ({
       key: row.key,
-      evaluationConversationDatasetRecordId: row.evaluationConversationDatasetRecordId,
       input: row.input,
-      expectedOutput: row.expectedOutput,
       scores: row.scores.map((score) => ({
         runId: score.runId,
         position: score.position,
@@ -88,7 +76,6 @@ export function toConversationRunSeriesStabilityDto(
       })),
       median: row.median,
       spread: row.spread,
-      errors: row.errors,
       isStable: row.isStable,
     })),
     total: stability.total,

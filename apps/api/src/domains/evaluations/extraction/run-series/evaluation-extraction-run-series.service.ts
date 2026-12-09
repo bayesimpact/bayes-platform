@@ -300,27 +300,6 @@ export class EvaluationExtractionRunSeriesService {
     if (!isDeleted) throw seriesNotFound(seriesId)
   }
 
-  /** Writes what a person says about a series: blank clears it. Returns the series with it. */
-  async setDescription({
-    connectScope,
-    series,
-    description,
-  }: {
-    connectScope: RequiredConnectScope
-    series: EvaluationExtractionRunSeries
-    description: string | null
-  }): Promise<EvaluationExtractionRunSeries> {
-    const seriesDescription = toRunDescription(description)
-    const isUpdated = await this.seriesRepository.setDescription(
-      connectScope,
-      series.id,
-      seriesDescription,
-    )
-    // The series was deleted since it was loaded.
-    if (!isUpdated) throw seriesNotFound(series.id)
-    return this.getSeriesOrThrow(connectScope, series.id)
-  }
-
   /** Removes the pending jobs of a run, at best, then cancels it and announces its new status. */
   private async cancelRun(
     connectScope: RequiredConnectScope,

@@ -43,7 +43,6 @@ const ROUTE_STATUSES: Record<RouteName, number> = {
   getRecord: 200,
   cancelOne: 201,
   deleteOne: 200,
-  updateOne: 200,
 }
 
 const ROUTE_NAMES = Object.keys(ROUTE_STATUSES) as RouteName[]
@@ -55,7 +54,6 @@ const SERIES_ROUTE_NAMES: RouteName[] = [
   "getRecord",
   "cancelOne",
   "deleteOne",
-  "updateOne",
 ]
 
 describe("Evaluation conversation run series - Auth", () => {
@@ -222,13 +220,6 @@ describe("Evaluation conversation run series - Auth", () => {
       request({
         route: EvalConversationRunSeriesRoutes.deleteOne,
         pathParams: seriesParams(),
-        token: accessToken,
-      }),
-    updateOne: () =>
-      request({
-        route: EvalConversationRunSeriesRoutes.updateOne,
-        pathParams: seriesParams(),
-        body: { payload: { description: "Checks the new greeting" } },
         token: accessToken,
       }),
   }

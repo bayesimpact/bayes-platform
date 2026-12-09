@@ -198,24 +198,6 @@ export class EvalExtractionRunSeriesController {
     return { data: { success: true } }
   }
 
-  /** Any series, whatever its status: a description says why it was made or what it showed. */
-  @SchemaRoute(EvalExtractionRunSeriesRoutes.updateOne, {
-    permission: { key: EVALUATION_EXTRACTION_RUN_UPDATE_PERMISSION, on: "project" },
-    context: ["organization", "project", "evaluationExtractionRunSeries"],
-    activity: { action: "evaluationExtractionRunSeries.update" },
-  })
-  async updateOne(
-    @Req() request: EndpointRequestWithEvaluationExtractionRunSeries,
-    @RouteInput() { payload }: SchemaRouteInput<typeof EvalExtractionRunSeriesRoutes.updateOne>,
-  ): Promise<SchemaRouteResponse<typeof EvalExtractionRunSeriesRoutes.updateOne>> {
-    const series = await this.seriesService.setDescription({
-      connectScope: getRequiredConnectScope(request),
-      series: request.evaluationExtractionRunSeries,
-      description: payload.description,
-    })
-    return { data: toExtractionRunSeriesDto(series) }
-  }
-
   /** Builds the CSV export of each run the cancel ended. A failure is logged. */
   private async exportCancelledRuns(
     runs: RunSeries["runs"],

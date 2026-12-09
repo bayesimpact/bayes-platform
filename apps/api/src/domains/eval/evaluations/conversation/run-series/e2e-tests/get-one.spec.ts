@@ -104,18 +104,9 @@ describe("Evaluation conversation run series - getOne", () => {
       evaluationConversationDatasetId: dataset.id,
       subsetId: null,
       agentId: agent.id,
-      agentSettings: {
-        instructions: agentSettings.instructions,
-        model: agentSettings.model,
-        revision: agentSettings.revision,
-        providerOptions: agentSettings.providerOptions,
-        documentsRagMode: agentSettings.documentsRagMode,
-      },
+      agentSettings: { revision: agentSettings.revision },
       repetitions: 3,
-      recordLimit: null,
       judgeModel: series.judgeModel,
-      judgeInstructions: null,
-      judgeInstructionId: null,
       description: null,
       status: "completed",
       runs: runs.map((run, index) => ({
@@ -125,7 +116,6 @@ describe("Evaluation conversation run series - getOne", () => {
         summary: run.summary,
       })),
       createdAt: series.createdAt.getTime(),
-      updatedAt: series.updatedAt.getTime(),
     })
   })
 

@@ -513,29 +513,4 @@ describe("EvaluationExtractionRunSeriesService", () => {
       expect(await runCount()).toBe(0)
     })
   })
-
-  describe("setDescription", () => {
-    it("stores the description trimmed, and answers not found once the series is gone", async () => {
-      const seeded = await seed({ recordCount: 1 })
-      const { series } = await seedSeriesWithRuns(seeded, [{ status: "completed" }])
-      const loaded = await service.getSeries(seeded.connectScope, series.id)
-      if (!loaded) throw new Error("The series is not there")
-
-      const updated = await service.setDescription({
-        connectScope: seeded.connectScope,
-        series: loaded,
-        description: "  Checks the shorter titles  ",
-      })
-      expect(updated.description).toBe("Checks the shorter titles")
-
-      await service.deleteSeries({ connectScope: seeded.connectScope, seriesId: series.id })
-      await expect(
-        service.setDescription({
-          connectScope: seeded.connectScope,
-          series: loaded,
-          description: "Checks the titles",
-        }),
-      ).rejects.toThrow(NotFoundException)
-    })
-  })
 })

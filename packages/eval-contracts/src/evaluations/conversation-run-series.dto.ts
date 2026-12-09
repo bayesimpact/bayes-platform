@@ -2,13 +2,13 @@ import { z } from "zod"
 import { projectParamsSchema } from "../common/params.dto"
 import {
   conversationRunInputSchema,
-  conversationRunOutputSchema,
   conversationRunRecordOutputSchema,
   conversationRunRecordStatusSchema,
   conversationRunStatusSchema,
   conversationRunSummarySchema,
 } from "./conversation-runs.dto"
 import {
+  runSeriesAgentSettingsSchema,
   runSeriesFiguresSchema,
   runSeriesRecordLimitSchema,
   runSeriesRepetitionsSchema,
@@ -42,20 +42,14 @@ export const conversationRunSeriesOutputSchema = z.object({
   subsetId: z.uuid().nullable(),
   agentId: z.uuid(),
   /** The version of the agent every run of the series asks. */
-  agentSettings: conversationRunOutputSchema.shape.agentSettings,
+  agentSettings: runSeriesAgentSettingsSchema,
   repetitions: z.number().int(),
-  /** How many of the first records of the dataset, or of its subset, the runs ask: none for all. */
-  recordLimit: z.number().int().nullable(),
   judgeModel: z.string(),
-  judgeInstructions: z.string().nullable(),
-  /** The saved instructions every run gave its judge: none when they were never saved. */
-  judgeInstructionId: z.uuid().nullable(),
   description: z.string().nullable(),
   status: runSeriesStatusSchema,
   /** In position order. */
   runs: z.array(conversationRunSeriesRunSchema),
   createdAt: z.number(),
-  updatedAt: z.number(),
 })
 
 export type ConversationRunSeriesOutputDto = z.output<typeof conversationRunSeriesOutputSchema>
@@ -76,19 +70,18 @@ export const conversationRunSeriesScoreSchema = z.object({
   score: z.number().nullable(),
 })
 
+export type ConversationRunSeriesScoreDto = z.output<typeof conversationRunSeriesScoreSchema>
+
 /** One record of the dataset, compared across the completed runs of a series. */
 export const conversationRunSeriesRowSchema = z.object({
   /** What finds the row again: the dataset record id, or a key of its own once it was deleted. */
   key: z.string(),
-  evaluationConversationDatasetRecordId: z.uuid().nullable(),
   input: z.string(),
-  expectedOutput: z.string(),
   /** One entry per completed run, in position order. */
   scores: z.array(conversationRunSeriesScoreSchema),
   median: z.number().nullable(),
   /** The best graded score minus the worst: none when no run graded the record. */
   spread: z.number().nullable(),
-  errors: z.number().int(),
   /** None below 2 completed runs. */
   isStable: z.boolean().nullable(),
 })

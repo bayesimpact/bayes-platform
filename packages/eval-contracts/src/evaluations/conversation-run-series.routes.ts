@@ -9,7 +9,6 @@ import {
   conversationRunSeriesRecordOutputSchema,
   conversationRunSeriesStabilityOutputSchema,
 } from "./conversation-run-series.dto"
-import { conversationRunUpdateInputSchema } from "./conversation-runs.dto"
 import { runSeriesRecordQuerySchema, runSeriesRowsQuerySchema } from "./run-series.dto"
 
 const SERIES_LIST_PATH = `${PROJECT_PATH}/evaluation-conversation-run-series`
@@ -66,13 +65,5 @@ export const EvalConversationRunSeriesRoutes = {
     path: SERIES_PATH,
     params: conversationRunSeriesParamsSchema,
     response: successOutputSchema,
-  }),
-  /** Changes the description of a series, whatever its status. */
-  updateOne: defineSchemaRoute({
-    method: "patch",
-    path: SERIES_PATH,
-    params: conversationRunSeriesParamsSchema,
-    body: conversationRunUpdateInputSchema,
-    response: conversationRunSeriesOutputSchema,
   }),
 }

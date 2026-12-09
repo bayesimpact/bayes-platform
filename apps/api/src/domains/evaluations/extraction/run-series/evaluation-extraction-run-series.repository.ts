@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { type FindOptionsSelect, IsNull, type Repository } from "typeorm"
+import type { FindOptionsSelect, Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -85,24 +85,6 @@ export class EvaluationExtractionRunSeriesRepository {
       relations: { agentSettings: true, runs: true },
       order: { createdAt: "DESC", id: "DESC", runs: { seriesPosition: "ASC" } },
     })
-  }
-
-  /**
-   * Writes what a person said about a series: `null` clears it. False when no series of the
-   * scope has that id, a deleted one included. The time of change stays as it was.
-   */
-  async setDescription(
-    connectScope: RequiredConnectScope,
-    seriesId: string,
-    description: string | null,
-  ): Promise<boolean> {
-    const updatedCount = await this.connectRepo().updateManyBy({
-      connectScope,
-      where: { id: seriesId, deletedAt: IsNull() },
-      // Set to itself, so that the update does not set it to now.
-      fields: { description, updatedAt: () => '"updated_at"' },
-    })
-    return updatedCount > 0
   }
 
   /**

@@ -135,13 +135,9 @@ describe("Evaluation extraction run series - getStability", () => {
     // The figures are over the perfect-match rate of each run: 1, 1 and 0.
     expect(figures.average).toBeCloseTo(2 / 3)
     expect(figures).toMatchObject({ median: 1, min: 0, max: 1 })
-    expect(rows.map((row) => row.evaluationExtractionDatasetRecordId)).toEqual([
-      unstableRecord.id,
-      stableRecord.id,
-    ])
+    expect(rows.map((row) => row.key)).toEqual([unstableRecord.id, stableRecord.id])
     expect(rows[0]).toStrictEqual({
       key: unstableRecord.id,
-      evaluationExtractionDatasetRecordId: unstableRecord.id,
       datasetRecordData: unstableRecord.data,
       results: runs.map((run, index) => ({
         runId: run.id,
@@ -150,13 +146,11 @@ describe("Evaluation extraction run series - getStability", () => {
       })),
       perfectMatches: 2,
       varyingFields: ["answer"],
-      errors: 0,
       isStable: false,
     })
     expect(rows[1]).toMatchObject({
       perfectMatches: 3,
       varyingFields: [],
-      errors: 0,
       isStable: true,
     })
   })

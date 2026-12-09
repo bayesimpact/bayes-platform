@@ -104,16 +104,9 @@ describe("Evaluation extraction run series - getOne", () => {
       id: series.id,
       evaluationExtractionDatasetId: dataset.id,
       agentId: agent.id,
-      agentSettings: {
-        instructions: agentSettings.instructions,
-        model: agentSettings.model,
-        revision: agentSettings.revision,
-        providerOptions: agentSettings.providerOptions,
-        documentsRagMode: agentSettings.documentsRagMode,
-      },
+      agentSettings: { revision: agentSettings.revision },
       keyMapping: SERIES_KEY_MAPPING,
       repetitions: 3,
-      recordLimit: null,
       description: null,
       status: "completed",
       runs: runs.map((run, index) => ({
@@ -123,7 +116,6 @@ describe("Evaluation extraction run series - getOne", () => {
         summary: run.summary,
       })),
       createdAt: series.createdAt.getTime(),
-      updatedAt: series.updatedAt.getTime(),
     })
   })
 

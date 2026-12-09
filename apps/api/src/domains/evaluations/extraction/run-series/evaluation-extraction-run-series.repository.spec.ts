@@ -142,33 +142,6 @@ describe("EvaluationExtractionRunSeriesRepository", () => {
     return { ...seeded, series }
   }
 
-  describe("setDescription", () => {
-    it("writes the description and keeps the time of change", async () => {
-      const { series, connectScope } = await seedSeries()
-
-      const isUpdated = await seriesRepository.setDescription(
-        connectScope,
-        series.id,
-        "Checks the shorter summary",
-      )
-
-      expect(isUpdated).toBe(true)
-      const stored = await repositories.evaluationExtractionRunSeriesRepository.findOneByOrFail({
-        id: series.id,
-      })
-      expect(stored.description).toBe("Checks the shorter summary")
-      expect(stored.updatedAt).toEqual(series.updatedAt)
-    })
-
-    it("answers false for an unknown series", async () => {
-      const { connectScope } = await seedSeries()
-
-      expect(
-        await seriesRepository.setDescription(connectScope, randomUUID(), "Checks the summary"),
-      ).toBe(false)
-    })
-  })
-
   describe("deleteOne", () => {
     it("deletes the series row for good", async () => {
       const { series, connectScope } = await seedSeries()

@@ -160,18 +160,9 @@ describe("Evaluation conversation run series - createOne", () => {
       evaluationConversationDatasetId: dataset.id,
       subsetId: null,
       agentId: agent.id,
-      agentSettings: {
-        instructions: agentSettings.instructions,
-        model: agentSettings.model,
-        revision: agentSettings.revision,
-        providerOptions: agentSettings.providerOptions,
-        documentsRagMode: agentSettings.documentsRagMode,
-      },
+      agentSettings: { revision: agentSettings.revision },
       repetitions: 3,
-      recordLimit: null,
       judgeModel: AgentModel.Gemini35Flash,
-      judgeInstructions: null,
-      judgeInstructionId: null,
       description: "Checks the greeting",
       status: "running",
       runs: runs.map((run, index) => ({
@@ -181,7 +172,6 @@ describe("Evaluation conversation run series - createOne", () => {
         summary: null,
       })),
       createdAt: series[0]?.createdAt.getTime(),
-      updatedAt: series[0]?.updatedAt.getTime(),
     })
     expect(mockEnqueueExecuteRun).toHaveBeenCalledTimes(3)
     await expectActivityCreated("evaluationConversationRunSeries.create", {
@@ -203,11 +193,11 @@ describe("Evaluation conversation run series - createOne", () => {
     const response = await subject({ ...validPayload, repetitions: 2, recordLimit: 2 })
 
     expectSchemaResponse(EvalConversationRunSeriesRoutes.createOne, response, 201)
-    expect(response.body.data.recordLimit).toBe(2)
     expect(response.body.data.runs).toHaveLength(2)
     const series = await repositories.evaluationConversationRunSeriesRepository.findOneByOrFail({
       id: response.body.data.id,
     })
+    expect(series.recordLimit).toBe(2)
     expect(series.datasetRecordIds).toEqual(
       datasetRecords.slice(0, 2).map((datasetRecord) => datasetRecord.id),
     )
@@ -349,7 +339,10 @@ describe("Evaluation conversation run series - createOne", () => {
     })
 
     expectSchemaResponse(EvalConversationRunSeriesRoutes.createOne, response, 201)
-    expect(response.body.data.judgeInstructionId).toBe(saved.id)
+    const series = await repositories.evaluationConversationRunSeriesRepository.findOneByOrFail({
+      id: response.body.data.id,
+    })
+    expect(series.judgeInstructionId).toBe(saved.id)
     const runs = await repositories.evaluationConversationRunRepository.find()
     expect(runs.map((run) => run.judgeInstructionId)).toEqual([saved.id, saved.id, saved.id])
   })

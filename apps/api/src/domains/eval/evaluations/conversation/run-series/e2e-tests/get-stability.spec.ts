@@ -131,15 +131,10 @@ describe("Evaluation conversation run series - getStability", () => {
       page: 0,
       limit: 50,
     })
-    expect(rows.map((row) => row.evaluationConversationDatasetRecordId)).toEqual([
-      unstableRecord.id,
-      stableRecord.id,
-    ])
+    expect(rows.map((row) => row.key)).toEqual([unstableRecord.id, stableRecord.id])
     expect(rows[0]).toStrictEqual({
       key: unstableRecord.id,
-      evaluationConversationDatasetRecordId: unstableRecord.id,
       input: unstableRecord.input,
-      expectedOutput: unstableRecord.expectedOutput,
       scores: runs.map((run, index) => ({
         runId: run.id,
         position: index + 1,
@@ -148,7 +143,6 @@ describe("Evaluation conversation run series - getStability", () => {
       })),
       median: 4,
       spread: 3,
-      errors: 0,
       isStable: false,
     })
     expect(rows[1]).toMatchObject({ spread: 0, isStable: true })

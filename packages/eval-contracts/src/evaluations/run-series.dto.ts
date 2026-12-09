@@ -38,6 +38,9 @@ export const runSeriesFiguresSchema = z.object({
 
 export type RunSeriesFiguresDto = z.output<typeof runSeriesFiguresSchema>
 
+/** The version of the agent every run of a series asks: the app reads its revision alone. */
+export const runSeriesAgentSettingsSchema = z.object({ revision: z.number() })
+
 /** A page of the rows of the stability of a series: `page` counts from 0. */
 export const runSeriesRowsQuerySchema = z.strictObject({
   page: queryNumberSchema(z.number().int().min(0)),

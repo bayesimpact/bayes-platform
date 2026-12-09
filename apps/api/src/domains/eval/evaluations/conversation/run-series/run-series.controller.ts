@@ -177,22 +177,4 @@ export class EvalConversationRunSeriesController {
     })
     return { data: { success: true } }
   }
-
-  /** Any series, whatever its status: a description says why it was made or what it showed. */
-  @SchemaRoute(EvalConversationRunSeriesRoutes.updateOne, {
-    permission: { key: EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION, on: "project" },
-    context: ["organization", "project", "evaluationConversationRunSeries"],
-    activity: { action: "evaluationConversationRunSeries.update" },
-  })
-  async updateOne(
-    @Req() request: EndpointRequestWithEvaluationConversationRunSeries,
-    @RouteInput() { payload }: SchemaRouteInput<typeof EvalConversationRunSeriesRoutes.updateOne>,
-  ): Promise<SchemaRouteResponse<typeof EvalConversationRunSeriesRoutes.updateOne>> {
-    const series = await this.seriesService.setDescription({
-      connectScope: getRequiredConnectScope(request),
-      series: request.evaluationConversationRunSeries,
-      description: payload.description,
-    })
-    return { data: toConversationRunSeriesDto(series) }
-  }
 }

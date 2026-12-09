@@ -4,7 +4,6 @@ import { validate as isUuid } from "uuid"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { TransactionService } from "@/common/transaction/transaction.service"
-import { toRunDescription } from "../../run-series/run-description"
 import { type Figures, figuresOf } from "../../run-series/run-series-stability"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationConversationDatasetRecordRepository } from "../datasets/records/evaluation-conversation-dataset-record.repository"
@@ -316,27 +315,6 @@ export class EvaluationConversationRunSeriesService {
     }
     const isDeleted = await this.seriesRepository.deleteOne(connectScope, seriesId)
     if (!isDeleted) throw seriesNotFound(seriesId)
-  }
-
-  /** Writes what a person says about a series: blank clears it. Returns the series with it. */
-  async setDescription({
-    connectScope,
-    series,
-    description,
-  }: {
-    connectScope: RequiredConnectScope
-    series: EvaluationConversationRunSeries
-    description: string | null
-  }): Promise<EvaluationConversationRunSeries> {
-    const seriesDescription = toRunDescription(description)
-    const isUpdated = await this.seriesRepository.setDescription(
-      connectScope,
-      series.id,
-      seriesDescription,
-    )
-    // The series was deleted since it was loaded.
-    if (!isUpdated) throw seriesNotFound(series.id)
-    return this.getSeriesOrThrow(connectScope, series.id)
   }
 
   /**
