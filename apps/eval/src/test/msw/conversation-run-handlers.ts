@@ -87,7 +87,16 @@ export function conversationRunHandlers(world: EvalWorld, me: MeOutputDto) {
       const dataset = world.conversationDatasets.find(
         (entry) => entry.dataset.id === payload.datasetId,
       )
+      const subsetId = payload.subsetId ?? null
       if (!dataset) return apiError(404)
+      // As the API: a subset of another dataset is not found, and a run of one asks its records.
+      if (subsetId !== null && !dataset.subsets.some((subset) => subset.id === subsetId)) {
+        return apiError(404)
+      }
+      const askedRecords =
+        subsetId === null
+          ? dataset.records
+          : dataset.records.filter((record) => record.subsetId === subsetId)
       // As the API: saved instructions of no run of this project are not found, and no run starts.
       const pickedId = payload.judgeInstructionId
       const isPickedFound = world.judgeInstructions.some(
@@ -99,6 +108,7 @@ export function conversationRunHandlers(world: EvalWorld, me: MeOutputDto) {
         {
           agentId: payload.agentId,
           evaluationConversationDatasetId: payload.datasetId,
+          evaluationConversationDatasetSubsetId: subsetId,
           status: "pending",
           judgeModel: payload.judgeModel,
           judgeInstructions: payload.judgeInstructions,
@@ -113,7 +123,7 @@ export function conversationRunHandlers(world: EvalWorld, me: MeOutputDto) {
           createdAt: Date.now(),
           updatedAt: Date.now(),
         },
-        dataset.records.map((record) =>
+        askedRecords.map((record) =>
           buildConversationRunRecord({
             evaluationConversationDatasetRecordId: record.id,
             status: "running",

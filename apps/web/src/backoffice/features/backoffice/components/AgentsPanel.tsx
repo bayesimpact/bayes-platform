@@ -9,7 +9,7 @@ import {
 } from "@bayes-platform/ui/shad/select"
 import { type ColumnDef, getCoreRowModel, useReactTable } from "@tanstack/react-table"
 import { CheckIcon, XIcon } from "lucide-react"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { BackofficeAgentRoutes } from "@/backoffice/routes/helpers"
 import { DataTable } from "@/common/components/data-table/DataTable"
@@ -26,6 +26,7 @@ import type {
 } from "../backoffice.models"
 import { selectBackofficeAgents, selectBackofficeAgentsQuery } from "../backoffice.selectors"
 import { backofficeActions } from "../backoffice.slice"
+import { AgentModelLogo } from "./AgentModelLogo"
 import { agentModelLabel } from "./agent-model-label"
 import { SearchField } from "./BackofficeTable"
 
@@ -113,13 +114,7 @@ function WithData() {
         id: "model",
         header: () => "Model",
         cell: ({ row }) =>
-          row.original.settings ? (
-            <span className="text-sm text-muted-foreground">
-              {agentModelLabel(row.original.settings)}
-            </span>
-          ) : (
-            <Dash />
-          ),
+          row.original.settings ? <ModelCell model={row.original.settings} /> : <Dash />,
       },
       {
         id: "documentSearch",
@@ -213,6 +208,16 @@ function Dash() {
   return <span className="text-sm text-muted-foreground">–</span>
 }
 
+/** A model's name, with the logo of its vendor when the vendor is known. */
+function ModelCell({ model }: { model: BackofficeAgentModel }) {
+  return (
+    <div className="flex items-center gap-2">
+      <AgentModelLogo model={model} />
+      <span className="text-sm text-muted-foreground">{agentModelLabel(model)}</span>
+    </div>
+  )
+}
+
 /** A yes or a dash: the agent's page has the detail. */
 function YesCell({ isYes, label }: { isYes: boolean; label: string }) {
   if (!isYes) return <Dash />
@@ -271,6 +276,7 @@ function AgentFilters({
         options={modelOptions.map((option) => ({
           value: modelFilterValue(option),
           label: `${agentModelLabel(option)} · ${option.agentCount}`,
+          icon: <AgentModelLogo model={option} />,
         }))}
         onChange={handleModelChange}
       />
@@ -311,7 +317,7 @@ function AgentFilters({
   )
 }
 
-/** A filter of the list: its first option, the label alone, does not filter. */
+/** A filter of the list: its first option, the label alone, does not filter. An option can have an icon. */
 function FilterSelect<TValue extends string>({
   label,
   value,
@@ -320,7 +326,7 @@ function FilterSelect<TValue extends string>({
 }: {
   label: string
   value: TValue | undefined
-  options: { value: TValue; label: string }[]
+  options: { value: TValue; label: string; icon?: ReactNode }[]
   onChange: (value: TValue | undefined) => void
 }) {
   const selected = options.find((option) => option.value === value)
@@ -332,8 +338,9 @@ function FilterSelect<TValue extends string>({
       <SelectTrigger size="sm" aria-label={label} className={value ? "border-primary" : undefined}>
         <SelectValue>
           {selected ? (
-            <span>
+            <span className="flex items-center whitespace-pre">
               <span className="text-muted-foreground">{label}: </span>
+              {selected.icon && <span className="mr-1.5">{selected.icon}</span>}
               {selected.label}
             </span>
           ) : (
@@ -345,6 +352,7 @@ function FilterSelect<TValue extends string>({
         <SelectItem value={ANY}>Any</SelectItem>
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value}>
+            {option.icon}
             {option.label}
           </SelectItem>
         ))}

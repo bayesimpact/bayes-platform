@@ -101,6 +101,12 @@
         "medium": "Średni",
         "high": "Wysoki"
       },
+      "location": "Strefa",
+      "locations": {
+        "eu": "Europa (UE)",
+        "us": "Stany Zjednoczone",
+        "global": "Globalna (brak gwarancji lokalizacji)"
+      },
       "modelOptions": "Opcje modelu",
       "characterCount_one": "{{formattedCount}} znak",
       "characterCount_few": "{{formattedCount}} znaki",

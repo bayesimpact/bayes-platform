@@ -73,9 +73,13 @@ function WithData({
   const { build } = useRoutesBuilder()
   return (
     <SidebarGroup>
-      <div className="flex items-center gap-2">
-        <SidebarGroupLabel className="uppercase flex-1">
+      {/* The heading stays in view, with its action, while the list scrolls under it: it covers
+          the group's padding, then fades into the entries below. */}
+      <div className="sticky top-0 z-10 -mx-2 -mt-2 flex items-center gap-2 bg-sidebar px-2 pt-2 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-2 after:bg-linear-to-b after:from-sidebar after:to-transparent">
+        <SidebarGroupLabel className="uppercase flex-1 gap-1.5">
           {t(agents.length === 1 ? "agent:agent" : "agent:agents")}
+          {/* The space is for a screen reader, which would read the two as one word. */}{" "}
+          <span className="font-normal tabular-nums">{agents.length}</span>
         </SidebarGroupLabel>
         {action}
       </div>

@@ -1,4 +1,8 @@
-import type { BackofficeGlobalRoleKey, FeatureFlagKey } from "@bayes-platform/api-contracts"
+import type {
+  BackofficeGlobalRoleKey,
+  FeatureFlagKey,
+  VertexLocation,
+} from "@bayes-platform/api-contracts"
 import { createAsyncThunk } from "@reduxjs/toolkit"
 import type { RootState, ThunkExtraArg } from "@/common/store"
 import { getApiErrorMessage } from "@/common/utils/api-error"
@@ -28,6 +32,7 @@ import type {
   UpdateCustomModelInput,
   UpdateTermsDocumentsInput,
 } from "./backoffice.models"
+import { type AgentRevisionLosingZone, ZoneConflictError } from "./backoffice.models"
 
 type ThunkConfig = { state: RootState; extra: ThunkExtraArg }
 
@@ -250,6 +255,7 @@ const withApiError = async <Result>(call: () => Promise<Result>): Promise<Result
   try {
     return await call()
   } catch (error) {
+    if (error instanceof ZoneConflictError) throw error
     throw new Error(getApiErrorMessage(error, "Something went wrong, please try again."))
   }
 }
@@ -259,21 +265,47 @@ const listProjectModels = createAsyncThunk<ProjectModel[], string, ThunkConfig>(
   async (projectId, { extra: { services } }) => services.backoffice.listProjectModels(projectId),
 )
 
+/**
+ * A change of zones that agent versions use is refused until confirmed: the thunk rejects with
+ * those versions, which the page shows before it sends the change again with `confirm`.
+ */
+type ZoneChangeThunkConfig = ThunkConfig & {
+  rejectValue: { revisionsLosingZone: AgentRevisionLosingZone[] }
+}
+
 const setProjectModel = createAsyncThunk<
   ProjectModel[],
-  { projectId: string; model: string; enabled: boolean },
-  ThunkConfig
->("backoffice/setProjectModel", async (params, { extra: { services } }) =>
-  withApiError(() => services.backoffice.setProjectModel(params)),
-)
+  {
+    projectId: string
+    model: string
+    enabled: boolean
+    locations?: VertexLocation[]
+    confirm?: boolean
+  },
+  ZoneChangeThunkConfig
+>("backoffice/setProjectModel", async (params, { extra: { services }, rejectWithValue }) => {
+  try {
+    return await withApiError(() => services.backoffice.setProjectModel(params))
+  } catch (error) {
+    if (error instanceof ZoneConflictError)
+      return rejectWithValue({ revisionsLosingZone: error.revisions })
+    throw error
+  }
+})
 
 const resetProjectModel = createAsyncThunk<
   ProjectModel[],
-  { projectId: string; model: string },
-  ThunkConfig
->("backoffice/resetProjectModel", async (params, { extra: { services } }) =>
-  withApiError(() => services.backoffice.resetProjectModel(params)),
-)
+  { projectId: string; model: string; confirm?: boolean },
+  ZoneChangeThunkConfig
+>("backoffice/resetProjectModel", async (params, { extra: { services }, rejectWithValue }) => {
+  try {
+    return await withApiError(() => services.backoffice.resetProjectModel(params))
+  } catch (error) {
+    if (error instanceof ZoneConflictError)
+      return rejectWithValue({ revisionsLosingZone: error.revisions })
+    throw error
+  }
+})
 
 const listCustomModels = createAsyncThunk<CustomModels, string, ThunkConfig>(
   "backoffice/listCustomModels",

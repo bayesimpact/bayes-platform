@@ -159,6 +159,7 @@ export class EvalConversationRunsController {
       connectScope,
       fields: {
         evaluationConversationDatasetId: payload.datasetId,
+        evaluationConversationDatasetSubsetId: payload.subsetId ?? null,
         agentId: payload.agentId,
         agentSettingsId: agentSettings.id,
         judgeModel,

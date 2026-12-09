@@ -4,12 +4,13 @@ import {
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@bayes-platform/app-ui/components/dropdown-menu"
 import { useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
 import { ChevronDownIcon } from "lucide-react"
-import type { RefObject } from "react"
+import type { ReactNode, RefObject } from "react"
 
 export type ChoiceMenuProps<TValue extends string> = {
   /** What the choice sets, which names the button for screen readers with its current value. */
@@ -20,6 +21,8 @@ export type ChoiceMenuProps<TValue extends string> = {
   className?: string
   /** Where the focus goes once the menu closes: its button, unless told otherwise. */
   finalFocus?: RefObject<HTMLElement | null>
+  /** Items after the choices, below a separator, such as one that adds a choice. */
+  footer?: ReactNode
   onChange: (value: TValue) => void
 }
 
@@ -30,6 +33,7 @@ export function ChoiceMenu<TValue extends string>({
   options,
   className,
   finalFocus,
+  footer,
   onChange,
 }: ChoiceMenuProps<TValue>) {
   const { t } = useLingui()
@@ -53,7 +57,13 @@ export function ChoiceMenu<TValue extends string>({
         <span className="truncate">{current}</span>
         <ChevronDownIcon aria-hidden className="text-muted-foreground" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" finalFocus={finalFocus}>
+      <DropdownMenuContent
+        align="start"
+        finalFocus={finalFocus}
+        // As wide as its longest choice, and never narrower than the button: a short choice picked
+        // would wrap the others.
+        className="w-auto min-w-(--anchor-width)"
+      >
         <DropdownMenuRadioGroup
           value={value}
           onValueChange={(next) => {
@@ -68,6 +78,12 @@ export function ChoiceMenu<TValue extends string>({
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
+        {footer ? (
+          <>
+            <DropdownMenuSeparator />
+            {footer}
+          </>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   )

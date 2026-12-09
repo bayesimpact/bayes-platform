@@ -11,6 +11,7 @@ import { getAppPublicUrl } from "@/config/app-public-url"
 import { ActivitiesService } from "@/domains/activities/activities.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentSettingsService } from "@/domains/agents/settings/agent-settings.service"
+import type { EvaluationConversationDatasetSubsetWithCount } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-datasets.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationConversationDatasetsService } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-datasets.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -76,16 +77,35 @@ export const EVALUATED_AGENT_NOT_FOUND_ERROR =
 export const EVALUATED_VERSION_IS_DRAFT_ERROR =
   "This version is a draft, and a run evaluates a saved version only. Call save_agent_version to save the draft, then run the evaluation again with its savedRevision."
 
-export type McpEvaluationDataset = {
+/** Same answer for a missing subset and one of another dataset or project. */
+export const SUBSET_NOT_FOUND_ERROR =
+  "Subset not found in this dataset. Call list_evaluation_datasets to see the subsets of each dataset."
+
+/** A run of a subset with no record would end at once, with no score. */
+export const EMPTY_SUBSET_ERROR =
+  "This subset has no record, so a run of it would evaluate nothing. Call add_dataset_records with its subsetId first, then run the evaluation again."
+
+/** A named part of a dataset: some of its records, which a run can ask alone. */
+export type McpEvaluationDatasetSubset = {
   id: string
   name: string
   recordCount: number
+}
+
+export type McpEvaluationDataset = {
+  id: string
+  name: string
+  /** All its records, those of its subsets included. */
+  recordCount: number
+  subsets: McpEvaluationDatasetSubset[]
 }
 
 export type McpEvaluationDatasetRecord = {
   id: string
   input: string
   expectedOutput: string
+  /** The subset of the dataset the record belongs to: none for a record of the dataset alone. */
+  subsetId: string | null
 }
 
 export type McpEvaluationRun = {
@@ -97,6 +117,8 @@ export type McpEvaluationRun = {
   /** True for a run created on a draft, before runs were limited to published versions. */
   agentRevisionIsDraft: boolean
   datasetId: string
+  /** The subset of the dataset the run asks alone: none when it asks the whole dataset. */
+  subsetId: string | null
   judgeModel: AgentModel
   judgeInstructions: string | null
   /** The saved instructions the run gave its judge: none when they were never saved. */
@@ -158,9 +180,10 @@ export class McpEvaluationToolsService {
     ])
     if (!connectScope) return { ok: false, error: EVALUATION_PROJECT_NOT_FOUND_ERROR }
 
-    const [datasets, recordCounts] = await Promise.all([
+    const [datasets, recordCounts, subsetsByDatasetId] = await Promise.all([
       this.datasetsService.listDatasets({ connectScope }),
       this.datasetsService.countRecordsByDatasetId({ connectScope }),
+      this.datasetsService.listSubsetsByDatasetId({ connectScope }),
     ])
     return {
       ok: true,
@@ -168,6 +191,7 @@ export class McpEvaluationToolsService {
         id: dataset.id,
         name: dataset.name,
         recordCount: recordCounts[dataset.id] ?? 0,
+        subsets: (subsetsByDatasetId[dataset.id] ?? []).map(toMcpSubset),
       })),
     }
   }
@@ -184,7 +208,7 @@ export class McpEvaluationToolsService {
     return this.withReadableErrors(async () => {
       const dataset = await this.datasetsService.createDataset({ connectScope, name: input.name })
       await this.trackActivity(caller, connectScope, "evaluationConversationDataset.create")
-      return { id: dataset.id, name: dataset.name, recordCount: 0 }
+      return { id: dataset.id, name: dataset.name, recordCount: 0, subsets: [] }
     })
   }
 
@@ -208,11 +232,7 @@ export class McpEvaluationToolsService {
         name: input.name,
       })
       await this.trackActivity(caller, connectScope, "evaluationConversationDataset.duplicate")
-      const recordCount = await this.datasetsService.countRecords({
-        connectScope,
-        datasetId: copy.id,
-      })
-      return { id: copy.id, name: copy.name, recordCount }
+      return this.toMcpDataset(connectScope, copy)
     })
   }
 
@@ -222,6 +242,8 @@ export class McpEvaluationToolsService {
       projectId: string
       datasetId: string
       records: Array<{ input: string; expectedOutput: string }>
+      /** The subset of the dataset the records go to: none leaves them in the dataset alone. */
+      subsetId?: string
     },
   ): Promise<McpResult<McpEvaluationDataset>> {
     const connectScope = await this.resolveScope(caller, input.projectId, MCP_DATASET_PERMISSION, [
@@ -230,19 +252,43 @@ export class McpEvaluationToolsService {
     if (!connectScope) return { ok: false, error: EVALUATION_PROJECT_NOT_FOUND_ERROR }
     const dataset = await this.findDataset(connectScope, input.datasetId)
     if (!dataset) return { ok: false, error: DATASET_NOT_FOUND_ERROR }
+    const subsetId = input.subsetId ?? null
+    if (!(await this.isSubsetOfDataset(connectScope, dataset.id, subsetId))) {
+      return { ok: false, error: SUBSET_NOT_FOUND_ERROR }
+    }
 
     return this.withReadableErrors(async () => {
       await this.datasetsService.createRecords({
         connectScope,
         datasetId: dataset.id,
         records: input.records,
+        subsetId,
       })
       await this.trackActivity(caller, connectScope, "evaluationConversationDataset.createRecords")
-      const recordCount = await this.datasetsService.countRecords({
+      return this.toMcpDataset(connectScope, dataset)
+    })
+  }
+
+  /** Creates an empty subset of a dataset, which add_dataset_records fills. */
+  async createDatasetSubset(
+    caller: McpCaller,
+    input: { projectId: string; datasetId: string; name: string },
+  ): Promise<McpResult<McpEvaluationDatasetSubset>> {
+    const connectScope = await this.resolveScope(caller, input.projectId, MCP_DATASET_PERMISSION, [
+      EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION,
+    ])
+    if (!connectScope) return { ok: false, error: EVALUATION_PROJECT_NOT_FOUND_ERROR }
+    const dataset = await this.findDataset(connectScope, input.datasetId)
+    if (!dataset) return { ok: false, error: DATASET_NOT_FOUND_ERROR }
+
+    return this.withReadableErrors(async () => {
+      const subset = await this.datasetsService.createSubset({
         connectScope,
         datasetId: dataset.id,
+        name: input.name,
       })
-      return { id: dataset.id, name: dataset.name, recordCount }
+      await this.trackActivity(caller, connectScope, "evaluationConversationDataset.createSubset")
+      return { id: subset.id, name: subset.name, recordCount: 0 }
     })
   }
 
@@ -271,6 +317,7 @@ export class McpEvaluationToolsService {
           id: record.id,
           input: record.input,
           expectedOutput: record.expectedOutput,
+          subsetId: record.evaluationConversationDatasetSubsetId,
         })),
         total,
         page: input.page,
@@ -291,6 +338,8 @@ export class McpEvaluationToolsService {
       projectId: string
       agentId: string
       datasetId: string
+      /** A subset of the dataset, for a run that asks its records alone. */
+      subsetId?: string
       agentRevision?: number
       judgeModel: AgentModel
       judgeInstructions?: string
@@ -313,6 +362,13 @@ export class McpEvaluationToolsService {
     if (!(await this.findDataset(connectScope, input.datasetId))) {
       return { ok: false, error: DATASET_NOT_FOUND_ERROR }
     }
+    const subsetId = input.subsetId ?? null
+    if (!(await this.isSubsetOfDataset(connectScope, input.datasetId, subsetId))) {
+      return { ok: false, error: SUBSET_NOT_FOUND_ERROR }
+    }
+    if (subsetId !== null && (await this.isSubsetEmpty(connectScope, input.datasetId, subsetId))) {
+      return { ok: false, error: EMPTY_SUBSET_ERROR }
+    }
     const startedFrom =
       input.judgeInstructionId === undefined
         ? null
@@ -333,6 +389,7 @@ export class McpEvaluationToolsService {
         connectScope,
         fields: {
           evaluationConversationDatasetId: input.datasetId,
+          evaluationConversationDatasetSubsetId: subsetId,
           agentId: input.agentId,
           agentSettingsId: agentSettings.id,
           judgeModel: input.judgeModel,
@@ -559,6 +616,52 @@ export class McpEvaluationToolsService {
     }
   }
 
+  /** Whether a subset is one of the dataset's: `null`, no subset, is. */
+  private async isSubsetOfDataset(
+    connectScope: RequiredConnectScope,
+    datasetId: string,
+    subsetId: string | null,
+  ): Promise<boolean> {
+    try {
+      await this.datasetsService.assertSubsetOfDataset({ connectScope, datasetId, subsetId })
+      return true
+    } catch (error) {
+      if (error instanceof NotFoundException) return false
+      throw error
+    }
+  }
+
+  /** Whether a subset of the dataset holds no record. */
+  private async isSubsetEmpty(
+    connectScope: RequiredConnectScope,
+    datasetId: string,
+    subsetId: string,
+  ): Promise<boolean> {
+    const subsets = await this.datasetsService.listSubsetsByDatasetId({
+      connectScope,
+      datasetIds: [datasetId],
+    })
+    const subset = subsets[datasetId]?.find((candidate) => candidate.subset.id === subsetId)
+    return subset?.recordCount === 0
+  }
+
+  /** A dataset with how many records it holds, and its subsets. */
+  private async toMcpDataset(
+    connectScope: RequiredConnectScope,
+    dataset: { id: string; name: string },
+  ): Promise<McpEvaluationDataset> {
+    const [recordCount, subsetsByDatasetId] = await Promise.all([
+      this.datasetsService.countRecords({ connectScope, datasetId: dataset.id }),
+      this.datasetsService.listSubsetsByDatasetId({ connectScope, datasetIds: [dataset.id] }),
+    ])
+    return {
+      id: dataset.id,
+      name: dataset.name,
+      recordCount,
+      subsets: (subsetsByDatasetId[dataset.id] ?? []).map(toMcpSubset),
+    }
+  }
+
   /** Saved instructions of the project, or undefined for an id of none of them. */
   private async findJudgeInstruction(
     connectScope: RequiredConnectScope,
@@ -622,6 +725,7 @@ function toMcpRun(
     agentRevision: run.agentSettings.revision,
     agentRevisionIsDraft: run.agentSettings.isDraft,
     datasetId: run.evaluationConversationDatasetId,
+    subsetId: run.evaluationConversationDatasetSubsetId,
     judgeModel: run.judgeModel,
     judgeInstructions: run.judgeInstructions,
     judgeInstructionId: run.judgeInstructionId,
@@ -634,6 +738,13 @@ function toMcpRun(
       runId: run.id,
     }),
   }
+}
+
+function toMcpSubset({
+  subset,
+  recordCount,
+}: EvaluationConversationDatasetSubsetWithCount): McpEvaluationDatasetSubset {
+  return { id: subset.id, name: subset.name, recordCount }
 }
 
 function toMcpJudgeInstruction(instruction: JudgeInstruction): McpJudgeInstruction {

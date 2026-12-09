@@ -17,28 +17,37 @@ import { Textarea } from "@bayes-platform/app-ui/components/textarea"
 import {
   CONVERSATION_DATASET_RECORD_MAX_LENGTH,
   type ConversationDatasetRecordInputDto,
+  type ConversationDatasetSubsetOutputDto,
   conversationDatasetRecordInputSchema,
 } from "@bayes-platform/eval-contracts"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Trans } from "@lingui/react/macro"
 import { type ReactNode, useId } from "react"
-import { Controller, useForm } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
+import { isSubsetDeleted } from "@/lib/dataset-subsets"
+import { RecordSubsetField } from "./RecordSubsetField"
 
 export type RecordDialogProps = {
   title: ReactNode
   submitLabel: ReactNode
-  /** What the fields start with: the record's texts, or none for a new one. */
+  /** What the fields start with: the record's texts and subset, or none for a new one. */
   defaultValues: ConversationDatasetRecordInputDto
+  /** The subsets of the dataset, which the record may go to: none hides the choice. */
+  subsets: ConversationDatasetSubsetOutputDto[]
   isPending: boolean
   onSubmit: (record: ConversationDatasetRecordInputDto) => void
   onClose: () => void
 }
 
-/** Asks a record's input and expected output, to add it or to change it. Its owner mounts it while it shows. */
+/**
+ * Asks a record's input and expected output, and its subset when the dataset has some, to add it
+ * or to change it. Its owner mounts it while it shows.
+ */
 export function RecordDialog({
   title,
   submitLabel,
   defaultValues,
+  subsets,
   isPending,
   onSubmit,
   onClose,
@@ -49,6 +58,10 @@ export function RecordDialog({
     resolver: zodResolver(conversationDatasetRecordInputSchema),
     defaultValues,
   })
+  const hasDeletedSubset = isSubsetDeleted(
+    subsets,
+    useWatch({ control: form.control, name: "subsetId" }),
+  )
   const handleSubmit = form.handleSubmit((values) => onSubmit(values))
   const maxLength = CONVERSATION_DATASET_RECORD_MAX_LENGTH
   return (
@@ -128,11 +141,23 @@ export function RecordDialog({
               </Field>
             )}
           />
+          <Controller
+            control={form.control}
+            name="subsetId"
+            render={({ field }) => (
+              <RecordSubsetField
+                subsets={subsets}
+                value={field.value ?? null}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+              />
+            )}
+          />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
               <Trans>Cancel</Trans>
             </Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" disabled={isPending || hasDeletedSubset}>
               {submitLabel}
             </Button>
           </DialogFooter>

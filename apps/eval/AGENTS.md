@@ -203,13 +203,36 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   and the app reads every page (`conversationDatasetRecordsQueryOptions`). Creating, renaming and deleting a
   dataset each check their own `evaluation.conversation.dataset.*` permission; a record is added,
   changed and deleted with the update one, as the API does. Duplicating a dataset checks the
-  create one: the copy gets a copy of each record, in the same order, and none of the runs. Its
+  create one: the copy gets a copy of each record, in the same order, a copy of each subset,
+  and none of the runs. Its
   dialog starts with "Copy of" and the dataset's name, ready to send, then the copy opens. A row's
   actions are Open grouped with a « ⋯ » menu (`DatasetRowActions`); a record's and the dataset
   page's are a « ⋯ » menu alone.
   Records are added one at a time (`RecordDialog`) or pasted, one per line, the input then the
   expected output after the first comma (`BulkRecordsDialog`, `parseBulkRecords`). A record's
-  comment comes from the Studio's "Save as test case" and is only read here. In the sidebar,
+  comment comes from the Studio's "Save as test case" and is only read here.
+  A dataset holds named subsets, several of them, each a group of its records that a run can ask
+  alone; a record belongs to one subset at most, and the dataset holds them all. Above the records,
+  `SubsetsBar` picks the subset that shows, all the records, or those of no subset (the `subset`
+  search param, `none` for no subset, `NO_SUBSET`, which a new run reads as the whole dataset; a
+  subset the dataset no longer holds shows them all), and creates, renames and deletes one: the
+  update permission creates and renames, the delete one deletes. Two subsets of a dataset never
+  share a name, whatever its case: the API answers 409, and the dialog stays open with a toast
+  (`isSubsetNameTaken`). New subset sits at the foot of
+  the menu of the subsets, below a separator (`footer` of `ChoiceMenu`), and is a button of its own
+  while the dataset has none. Deleting a subset deletes the
+  runs that asked it, and its dialog (`DeleteSubsetDialog`) asks what becomes of its records:
+  they stay in the dataset in no subset, the choice it starts on, move to another subset, or go
+  with it; the page then shows where they went. While all the records show, a column names each
+  one's subset. With the update permission and a subset at least, a box per record and a
+  select-all box (`RecordSelectCheckbox`, `RecordsSelectAllCheckbox`, on TanStack's row selection)
+  pick records, and the bar beside `SubsetsBar` (`RecordsSelectionBar`, always there so the table
+  does not move) moves them to another subset, to a new one, which its menu creates first, or out
+  of theirs; showing another subset lets the records picked go. The dialogs of a record (`ConversationRecordDialogs`) choose its subset,
+  the one that shows by default (`RecordSubsetField`, on `SubsetField` in `components/shared/`):
+  a subset another person deleted meanwhile adds nothing until the person chooses again.
+  `lib/dataset-subsets.ts` finds a subset by its id, tells one deleted since it was chosen, and
+  labels it with its number of records. In the sidebar,
   Evaluations is then a menu that folds, as Campaigns: List all, New dataset, which opens the
   list with its dialog (the `create` search param), then the datasets
   (`ConversationDatasetsSidebarEntries`). A dataset's page has two tabs, Records and Runs (the
@@ -224,10 +247,15 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   project's available ones (`GET eval/.../agent-models`, on the shadcn `native-select`), optional
   instructions for the judge, new or picked among the project's saved ones
   (`JudgeInstructionPicker`): a change to saved ones saves a new copy when the run is created,
-  and all the records or the first ones. It creates the run, starts it,
-  then opens its page. The Runs tab (`ConversationRunsSection`) lists the agent's runs of the dataset (a run
+  and the records it asks (`RunRecordsFields`): those of the whole dataset or of one subset, the
+  one that shows by default, and all of these or the first ones; another subset on the page
+  starts the panel again on it, a subset with no record runs nothing, and a subset another person
+  deleted meanwhile, the last one too, blocks the run until the person chooses again. It creates
+  the run, starts it, then opens its page. The Runs tab (`ConversationRunsSection`) lists the agent's runs of the dataset (a run
   of another agent of the project shows on that agent's pages), in one sub-tab per status that holds runs (`RUN_STATUS_ORDER`). Each run shows by its short id, which opens it, and how long ago it started, the
-  shared `TimeAgo`. A run's version opens the
+  shared `TimeAgo`, and, when the dataset has subsets, the records it asked: a subset's name or
+  the whole dataset (a dash for a subset the list lacks a moment after its deletion). A run's page
+  names its subset next to its dataset. A run's version opens the
   history of the agent's versions on it, the shared `AgentVersionsSheet` without its choice, to
   compare it with the others. A run's page, `evaluations/$datasetId/runs/$runId`
   (`ConversationRunPage`), shows its figures and all its records, with what it used in a side panel of two tabs (`RunSettingsPanel`): Agent, with its

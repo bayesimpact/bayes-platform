@@ -6,7 +6,7 @@ import { faker } from "@faker-js/faker"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Provider } from "react-redux"
 import { createMemoryRouter, RouterProvider } from "react-router-dom"
-import { within } from "storybook/test"
+import { userEvent, within } from "storybook/test"
 import { appInstallerFactory } from "@/common/features/app-installers/app-installers.factory"
 import type { AppInstaller } from "@/common/features/app-installers/app-installers.models"
 import { userFactory } from "@/common/features/me/me.factory"
@@ -26,6 +26,8 @@ type StoryArgs = {
   withProjects: boolean
   singleWorkspace: boolean
   manyItems: boolean
+  /** The first workspace has a name of about 60 characters. */
+  longName: boolean
   invalidRequest: boolean
   /** Who already installed the app on the first workspace. */
   installedBy: "nobody" | AppInstaller["kind"]
@@ -41,6 +43,19 @@ const installers: Record<AppInstaller["kind"], AppInstaller> = {
     email: "alex.morgan@example.com",
   }),
   "former-member": appInstallerFactory.build({ kind: "former-member" }),
+}
+
+/** About 60 characters. It starts with a "C", so it sorts first and is the default choice. */
+const LONG_WORKSPACE_NAME = "Customer support knowledge base and product release notes 2026"
+
+function withLongName<Workspace extends { name: string }>(
+  workspaces: Workspace[],
+  longName: boolean,
+): Workspace[] {
+  if (!longName) return workspaces
+  return workspaces.map((workspace, index) =>
+    index === 0 ? { ...workspace, name: LONG_WORKSPACE_NAME } : workspace,
+  )
 }
 
 const request = oauthAuthorizationRequestFactory.build({ client_id: "helpful-assistant" })
@@ -106,6 +121,7 @@ function appWorkspacesFor({
   withProjects,
   singleWorkspace,
   manyItems,
+  longName,
   installedBy,
   mixedInstallations,
 }: StoryArgs) {
@@ -115,7 +131,7 @@ function appWorkspacesFor({
     : singleWorkspace
       ? appWorkspaces.slice(0, 1)
       : appWorkspaces
-  return workspaces.map((workspace, index) => {
+  return withLongName(workspaces, longName).map((workspace, index) => {
     if (index === 0) {
       return {
         ...workspace,
@@ -148,7 +164,9 @@ function buildPage(args: StoryArgs) {
     client: verified
       ? { name: "Helpful Assistant", redirectHost: "app.example.com", verified: true }
       : { name: "Helpful Assistant", redirectHost: "127.0.0.1", verified: false },
-    projects: args.withProjects ? (args.singleWorkspace ? projects.slice(0, 1) : projects) : [],
+    projects: args.withProjects
+      ? withLongName(args.singleWorkspace ? projects.slice(0, 1) : projects, args.longName)
+      : [],
     grantablePermissions: [...OAUTH_GRANTABLE_PERMISSIONS],
   })
 }
@@ -181,6 +199,7 @@ const meta = {
     withProjects: { control: "boolean" },
     singleWorkspace: { control: "boolean" },
     manyItems: { control: "boolean" },
+    longName: { control: "boolean" },
     invalidRequest: { control: "boolean" },
     installedBy: { control: "inline-radio", options: ["nobody", "me", "member", "former-member"] },
     mixedInstallations: { control: "boolean" },
@@ -191,6 +210,7 @@ const meta = {
     withProjects: true,
     singleWorkspace: false,
     manyItems: false,
+    longName: false,
     invalidRequest: false,
     installedBy: "nobody",
     mixedInstallations: false,
@@ -214,6 +234,11 @@ export const McpConnectOneProject: Story = {
   args: { singleWorkspace: true },
 }
 
+/** A long project name wraps in its row. */
+export const McpConnectLongName: Story = {
+  args: { longName: true },
+}
+
 export const McpConnectNoProjects: Story = {
   args: { withProjects: false },
 }
@@ -235,6 +260,29 @@ export const AppInstallOneWorkspace: Story = {
 /** Many workspaces go in a select, and every permission an app can ask for fits in a few rows. */
 export const AppInstallManyItems: Story = {
   args: { kind: "app", manyItems: true },
+}
+
+/** A long workspace name in the select: it stays in the card and ends with an ellipsis. */
+export const AppInstallManyItemsLongName: Story = {
+  args: { kind: "app", manyItems: true, longName: true },
+}
+
+/** The same long name, on a workspace where the person installed the app before. */
+export const AppInstallManyItemsLongNameInstalled: Story = {
+  args: { kind: "app", manyItems: true, longName: true, installedBy: "me" },
+}
+
+/** The open list shows the long name whole, with the line that says who installed the app. */
+export const AppInstallManyItemsLongNameOpen: Story = {
+  args: { kind: "app", manyItems: true, longName: true, installedBy: "me" },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(await within(canvasElement).findByRole("combobox"))
+  },
+}
+
+/** A long workspace name in the rows: it wraps in its row. */
+export const AppInstallLongName: Story = {
+  args: { kind: "app", longName: true },
 }
 
 /** The person installed the app on this workspace before: approving reconnects it. */

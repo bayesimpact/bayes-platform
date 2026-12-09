@@ -4,6 +4,7 @@ import { TypeOrmModule } from "@nestjs/typeorm"
 import { ALL_ENTITIES } from "@/common/all-entities"
 import { AgentLlmModule } from "@/domains/agents/shared/agent-session-messages/streaming/agent-llm.module"
 import { LlmModule } from "@/external/llm/llm.module"
+import { EvaluationConversationDatasetRecordRepository } from "../datasets/records/evaluation-conversation-dataset-record.repository"
 import {
   EVALUATION_CONVERSATION_RUN_EXECUTE_QUEUE_NAME,
   EVALUATION_CONVERSATION_RUN_QUEUE_NAME,
@@ -32,6 +33,7 @@ import { EvaluationConversationRunRecordRepository } from "./records/evaluation-
     EvaluationConversationRunWorker,
     EvaluationConversationRunProcessorService,
     EvaluationConversationRunRecordRepository,
+    EvaluationConversationDatasetRecordRepository,
     EvaluationConversationRunStatusNotifierService,
     EvaluationConversationRunGraderLlmService,
     EvaluationConversationRunLlmService,

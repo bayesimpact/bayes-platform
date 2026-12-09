@@ -13,10 +13,12 @@ import {
 } from "@/test/eval-urls"
 import {
   buildCancelledRunWorld,
+  buildDatasetSubsetsWorld,
   buildNoSavedJudgeInstructionWorld,
   buildRunReaderWorld,
   buildSavedJudgeInstructionWorld,
   buildSeveralProjectsWorld,
+  type EvalWorld,
 } from "@/test/factories/eval-world.factory"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { evaluation } from "@/test/msw/story-api"
@@ -99,6 +101,130 @@ export const DuplicateDataset: Story = {
     const body = within(canvasElement.ownerDocument.body)
     await userEvent.click(await body.findByRole("menuitem", { name: "Duplicate" }))
   },
+}
+
+/** The URL of the pricing dataset of a world with subsets, showing one of them. */
+function subsetUrlOf(world: EvalWorld, subsetName: string, search = "") {
+  const pricing = world.conversationDatasets.find(
+    (entry) => entry.dataset.name === "Pricing questions",
+  )
+  const subset = pricing?.subsets.find((candidate) => candidate.name === subsetName)
+  if (!subset) throw new Error(`The world has no subset ${subsetName}`)
+  return `${conversationDatasetUrlOf(world, "Pricing questions")}?subset=${subset.id}${search}`
+}
+
+/** A dataset with two subsets: all its records, each with its subset, and the choice of one. */
+export const DatasetWithSubsets: Story = {
+  parameters: evaluation({
+    world: buildDatasetSubsetsWorld,
+    url: (world) => conversationDatasetUrlOf(world, "Pricing questions"),
+  }),
+}
+
+/** The records of one subset alone, with what renames or deletes it. */
+export const DatasetSubset: Story = {
+  parameters: evaluation({
+    world: buildDatasetSubsetsWorld,
+    url: (world) => subsetUrlOf(world, "Billing"),
+  }),
+}
+
+/** The records of the dataset in no subset. */
+export const RecordsInNoSubset: Story = {
+  parameters: evaluation({
+    world: buildDatasetSubsetsWorld,
+    url: (world) => `${conversationDatasetUrlOf(world, "Pricing questions")}?subset=none`,
+  }),
+}
+
+/** A subset with no record yet. */
+export const EmptySubset: Story = {
+  parameters: evaluation({
+    world: buildDatasetSubsetsWorld,
+    url: (world) => subsetUrlOf(world, "Refunds"),
+  }),
+}
+
+/** The dialog that adds a record, to the subset that shows by default. */
+export const AddRecordToSubset: Story = {
+  parameters: DatasetSubset.parameters,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "Add a record" }))
+  },
+}
+
+/** The dialog that names a new subset of a dataset. */
+export const NewSubset: Story = {
+  parameters: evaluation({ url: (world) => conversationDatasetUrlOf(world, "Pricing questions") }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "New subset" }))
+  },
+}
+
+/**
+ * The confirmation before a subset goes with its runs, which asks what becomes of its records: they
+ * stay in no subset, move to another one, or go with it.
+ */
+export const DeleteSubset: Story = {
+  parameters: DatasetSubset.parameters,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "More actions on the subset" }))
+    const body = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await body.findByRole("menuitem", { name: "Delete" }))
+  },
+}
+
+/**
+ * Records of two subsets and of none, picked in the table: the bar above it moves them to another
+ * subset, or takes them out of theirs.
+ */
+export const MoveRecordsToSubset: Story = {
+  parameters: DatasetWithSubsets.parameters,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    for (const rowNumber of [1, 6, 11]) {
+      await userEvent.click(
+        await canvas.findByRole("checkbox", { name: `Select record ${rowNumber}` }),
+      )
+    }
+    await userEvent.click(canvas.getByRole("button", { name: "Move to subset" }))
+  },
+}
+
+/** The side panel that starts an evaluation, on the subset that shows: it asks its records alone. */
+export const RunEvaluationOnSubset: Story = {
+  parameters: evaluation({
+    world: buildDatasetSubsetsWorld,
+    url: (world) => subsetUrlOf(world, "Plans", "&run=true"),
+  }),
+}
+
+/** The side panel that starts an evaluation, on a subset with no record: nothing to run. */
+export const RunEvaluationOnEmptySubset: Story = {
+  parameters: evaluation({
+    world: buildDatasetSubsetsWorld,
+    url: (world) => subsetUrlOf(world, "Refunds", "&run=true"),
+  }),
+}
+
+/** The runs of a dataset with subsets: each names the records it asked. */
+export const DatasetRunsWithSubsets: Story = {
+  parameters: evaluation({
+    world: buildDatasetSubsetsWorld,
+    url: (world) =>
+      `${conversationDatasetUrlOf(world, "Pricing questions")}?tab=runs&status=completed`,
+  }),
+}
+
+/** A run of one subset: its page names the subset next to the dataset. */
+export const SubsetRun: Story = {
+  parameters: evaluation({
+    world: buildDatasetSubsetsWorld,
+    url: (world) => conversationRunUrlOf(world, "completed"),
+  }),
 }
 
 /** The runs of a dataset: one under way, two over and one that failed. */

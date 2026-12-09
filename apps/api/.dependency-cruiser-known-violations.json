@@ -2309,6 +2309,44 @@
   },
   {
     "type": "cycle",
+    "from": "src/domains/evaluations/conversation/datasets/evaluation-conversation-dataset.entity.ts",
+    "to": "src/domains/evaluations/conversation/datasets/subsets/evaluation-conversation-dataset-subset.entity.ts",
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/domains/evaluations/conversation/datasets/subsets/evaluation-conversation-dataset-subset.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/evaluations/conversation/datasets/evaluation-conversation-dataset.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.entity.ts",
+    "to": "src/domains/evaluations/conversation/datasets/subsets/evaluation-conversation-dataset-subset.entity.ts",
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/domains/evaluations/conversation/datasets/subsets/evaluation-conversation-dataset-subset.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
     "from": "src/domains/evaluations/conversation/runs/evaluation-conversation-run.entity.ts",
     "to": "src/domains/evaluations/conversation/runs/records/evaluation-conversation-run-record.entity.ts",
     "rule": {

@@ -174,6 +174,9 @@ WITH
   del_evaluation_conversation_dataset_record AS (
     DELETE FROM "evaluation_conversation_dataset_record"
   ),
+  del_evaluation_conversation_dataset_subset AS (
+    DELETE FROM "evaluation_conversation_dataset_subset"
+  ),
   del_evaluation_conversation_dataset AS (
     DELETE FROM "evaluation_conversation_dataset"
   ),

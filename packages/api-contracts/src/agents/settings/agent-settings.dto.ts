@@ -149,6 +149,24 @@ export function supportsFlexTier(model: string | undefined): boolean {
   return supportsServiceTiers(model) && !MODELS_WITHOUT_FLEX.includes(model as AgentModel)
 }
 
+/**
+ * The Vertex AI endpoints a Gemini 3.x or 4 call can go to, from the most to the least protective:
+ * "eu" and "us" keep the processing in that region, "global" gives no guarantee of where it runs.
+ */
+export const VERTEX_LOCATIONS = ["eu", "us", "global"] as const
+export type VertexLocation = (typeof VERTEX_LOCATIONS)[number]
+
+const VERTEX_LOCATION_PROVIDERS: readonly AgentProvider[] = [
+  AgentProvider.Vertex3,
+  AgentProvider.Vertex4,
+]
+
+/** Whether `model` runs in a zone a workspace chooses (Gemini 3.x and 4). */
+export function supportsVertexLocations(model: string | undefined): boolean {
+  if (model === undefined || !(model in AgentModelToAgentProvider)) return false
+  return VERTEX_LOCATION_PROVIDERS.includes(AgentModelToAgentProvider[model as AgentModel])
+}
+
 export type AgentModelOf<Provider extends AgentProvider> = {
   [Model in AgentModel]: (typeof AgentModelToAgentProvider)[Model] extends Provider ? Model : never
 }[AgentModel]
@@ -167,6 +185,8 @@ export type AgentModelDto = {
   selfHosted: boolean
   deprecation: AgentModelDeprecation | null
   servedOutsideEu: boolean
+  /** The zones the workspace allows for the model, in protection order. Null: it takes no zone. */
+  locations: VertexLocation[] | null
   optionsSchema: Record<string, unknown>
   defaultOptions: Record<string, unknown>
 }

@@ -18,6 +18,15 @@ const columnHelper = createColumnHelper<ConversationRunOutputDto>()
 const runColumnLabels = {
   id: msg({ message: "ID", comment: "The header of the column of the short ids of the runs" }),
   started: msg({ message: "Started", comment: "The header of the column of when a run started" }),
+  records: msg({
+    message: "Records",
+    context: "run scope",
+    comment: "The header of the column of the records a run asked: a subset, or the whole dataset",
+  }),
+  wholeDataset: msg({
+    message: "Whole dataset",
+    comment: "A run that asked every record of its dataset, rather than those of one subset",
+  }),
   version: msg({ message: "Version", comment: "The version of the agent a run evaluated" }),
   model: msg({ message: "Model", comment: "The model of the agent's version a run evaluated" }),
   judge: msg({ message: "Judge model", comment: "The model that graded a run" }),
@@ -54,12 +63,18 @@ export function conversationRunColumnsOf({
   agent,
   locale,
   translate,
+  subsetNameOf,
   renderVersion,
   renderActions,
 }: {
   agent: AgentParamsDto
   locale: string
   translate: (descriptor: MessageDescriptor) => string
+  /**
+   * The name of the subset a run asked alone, none for a run of the whole dataset or of a subset
+   * the list lacks; `null` hides the column.
+   */
+  subsetNameOf: ((run: ConversationRunOutputDto) => string | null) | null
   /** The version a run asked, which opens the history of the agent's versions on it. */
   renderVersion: (run: ConversationRunOutputDto) => ReactNode
   /** What a row offers: the way to its run, and what the person can do with it. */
@@ -97,6 +112,28 @@ export function conversationRunColumnsOf({
       // How long ago, with the full date and time on hover.
       cell: (context) => <TimeAgo moment={context.getValue()} />,
     }),
+    ...(subsetNameOf
+      ? [
+          columnHelper.accessor((run) => subsetNameOf(run) ?? "", {
+            id: "records",
+            header: translate(runColumnLabels.records),
+            enableSorting: false,
+            cell: (context) => {
+              // A run with no subset asked the whole dataset. One whose subset the cached list
+              // lacks, deleted meanwhile, is a dash: it never asked the whole dataset.
+              if (context.row.original.evaluationConversationDatasetSubsetId === null) {
+                return (
+                  <span className="text-muted-foreground">
+                    {translate(runColumnLabels.wholeDataset)}
+                  </span>
+                )
+              }
+              const name = context.getValue()
+              return name === "" ? <span className="text-muted-foreground">–</span> : name
+            },
+          }),
+        ]
+      : []),
     columnHelper.accessor((run) => run.agentSettings.revision, {
       id: "version",
       header: translate(runColumnLabels.version),

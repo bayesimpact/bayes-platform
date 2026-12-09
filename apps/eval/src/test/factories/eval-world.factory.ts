@@ -45,7 +45,12 @@ import {
   buildPricingDatasets,
   type ConversationDatasetRecord,
 } from "./conversation-datasets.factory"
-import { buildPricingRuns, type ConversationRunRecord } from "./conversation-runs.factory"
+import {
+  buildConversationRun,
+  buildConversationRunRecord,
+  buildPricingRuns,
+  type ConversationRunRecord,
+} from "./conversation-runs.factory"
 import { buildConversationMessage, buildToolCall } from "./conversations.factory"
 import {
   buildExtractionFile,
@@ -307,6 +312,50 @@ export function buildCancelledRunWorld(): EvalWorld {
       if (record.status === "running") record.status = "cancelled"
     }
   }
+  return world
+}
+
+/**
+ * The main case, whose main dataset has three subsets: Plans holds its first five records, Billing
+ * the five after, Refunds none yet, and the last two records belong to none. The main agent ran an
+ * evaluation on Billing alone.
+ */
+export function buildDatasetSubsetsWorld(): EvalWorld {
+  const world = buildEvalWorld()
+  const [project] = world.projects
+  const [agent] = world.agents
+  const pricing = world.conversationDatasets.find(
+    (entry) => entry.dataset.name === "Pricing questions",
+  )
+  if (!project || !agent || !pricing) throw new Error("The main world has no pricing dataset")
+  const plans = { id: crypto.randomUUID(), name: "Plans" }
+  const billing = { id: crypto.randomUUID(), name: "Billing" }
+  pricing.subsets = [plans, billing, { id: crypto.randomUUID(), name: "Refunds" }]
+  pricing.records.forEach((record, index) => {
+    if (index < 5) record.subsetId = plans.id
+    else if (index < 10) record.subsetId = billing.id
+  })
+  const billingRun = buildConversationRun(
+    project.id,
+    {
+      agentId: agent.id,
+      evaluationConversationDatasetId: pricing.dataset.id,
+      evaluationConversationDatasetSubsetId: billing.id,
+      createdAt: daysAgo(1) + 3_600_000,
+      updatedAt: daysAgo(1) + 3_700_000,
+    },
+    pricing.records
+      .filter((record) => record.subsetId === billing.id)
+      .map((record) =>
+        buildConversationRunRecord({
+          evaluationConversationDatasetRecordId: record.id,
+          input: record.input,
+          expectedOutput: record.expectedOutput,
+          output: record.expectedOutput,
+        }),
+      ),
+  )
+  world.conversationRuns = [billingRun, ...world.conversationRuns]
   return world
 }
 

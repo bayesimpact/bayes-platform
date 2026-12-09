@@ -1244,6 +1244,11 @@ msgstr "Code d'erreur : {code}"
 msgid "Esc"
 msgstr "Échap"
 
+#. A zone a model runs in
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "Europe (EU)"
+msgstr "Europe (UE)"
+
 #. The link to the app that evaluates an agent
 #: src/features/agents/components/AgentMoreActions.tsx
 msgid "Evaluation"
@@ -1469,6 +1474,11 @@ msgstr "Donnez une valeur à chaque variable sans valeur par défaut."
 #: src/features/extraction/components/NewExtraction.tsx
 msgid "Give the agent one file at a time."
 msgstr "Donnez un seul fichier à la fois à l’agent."
+
+#. A zone a model runs in
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "Global (no guarantee of location)"
+msgstr "Mondial (aucune garantie de localisation)"
 
 #. A feedback that says a reply was good
 #: src/features/feedback/components/FeedbackRatingBadge.tsx
@@ -3617,6 +3627,11 @@ msgstr "Type"
 msgid "Uncategorized"
 msgstr "Non catégorisé"
 
+#. A zone a model runs in
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "United States"
+msgstr "États-Unis"
+
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "Unknown library"
 msgstr "Bibliothèque inconnue"
@@ -3915,3 +3930,9 @@ msgstr "Votre propre interface de chat, qui appelle l'API publique."
 #: src/features/agents/components/NoAgentState.tsx
 msgid "Your workspaces have no agent yet"
 msgstr "Vos espaces de travail n'ont pas encore d'agent"
+
+#. The zone a model runs in
+#. The zone a model runs in
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "Zone"
+msgstr "Zone"

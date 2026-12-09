@@ -76,7 +76,11 @@ export function ModelSettingsFields({
   }
   const models = catalog.data
   const choice = { model, customModelId }
-  const optionFields = describeModelOptionFields(modelEntryOf(models, model)?.optionsSchema ?? {})
+  const modelEntry = modelEntryOf(models, model)
+  const optionFields = describeModelOptionFields(
+    modelEntry?.optionsSchema ?? {},
+    modelEntry?.locations ?? null,
+  )
   // The priority tier follows the model picked in the form: another provider hides it.
   const canUsePriorityTier = hasPriorityCalls && hasPriorityTier(models, choice)
 

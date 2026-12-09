@@ -23,6 +23,7 @@ import { EvaluationConversationDatasetsController } from "./conversation/dataset
 import { EvaluationConversationDatasetsService } from "./conversation/datasets/evaluation-conversation-datasets.service"
 import { EvaluationConversationDatasetRecord } from "./conversation/datasets/records/evaluation-conversation-dataset-record.entity"
 import { EvaluationConversationDatasetRecordRepository } from "./conversation/datasets/records/evaluation-conversation-dataset-record.repository"
+import { EvaluationConversationDatasetSubsetRepository } from "./conversation/datasets/subsets/evaluation-conversation-dataset-subset.repository"
 import { EvaluationJudgeInstructionRepository } from "./conversation/judge-instructions/evaluation-judge-instruction.repository"
 import { EvaluationJudgeInstructionsService } from "./conversation/judge-instructions/evaluation-judge-instructions.service"
 import { EvaluationConversationRun } from "./conversation/runs/evaluation-conversation-run.entity"
@@ -86,6 +87,7 @@ import { EvaluationExtractionRunRecord } from "./extraction/runs/records/evaluat
     AgentMessageRepository,
     EvaluationConversationDatasetRecordRepository,
     EvaluationConversationDatasetRepository,
+    EvaluationConversationDatasetSubsetRepository,
     EvaluationConversationDatasetsService,
     EvaluationConversationRunGraderLlmService,
     EvaluationConversationRunStatusNotifierService,

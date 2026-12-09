@@ -41,6 +41,10 @@ const {
   AddRecord,
   AddSeveralRecords,
   DuplicateDataset,
+  NewSubset,
+  DeleteSubset,
+  AddRecordToSubset,
+  MoveRecordsToSubset,
   RunEvaluation,
   PickJudgeInstructions,
   SavedJudgeInstructions,
@@ -90,6 +94,38 @@ const PAGES = {
   Dataset: {
     Story: pageStories.Dataset,
     loaded: () => screen.findByText("Do unused seats get refunded?"),
+  },
+  DatasetWithSubsets: {
+    Story: pageStories.DatasetWithSubsets,
+    loaded: () => screen.findByRole("button", { name: "Subset: All records (12)" }),
+  },
+  DatasetSubset: {
+    Story: pageStories.DatasetSubset,
+    loaded: () => screen.findByRole("button", { name: "Subset: Billing (5)" }),
+  },
+  RecordsInNoSubset: {
+    Story: pageStories.RecordsInNoSubset,
+    loaded: () => screen.findByRole("button", { name: "Subset: Not in a subset (2)" }),
+  },
+  EmptySubset: {
+    Story: pageStories.EmptySubset,
+    loaded: () => screen.findByText("This subset has no record yet."),
+  },
+  RunEvaluationOnEmptySubset: {
+    Story: pageStories.RunEvaluationOnEmptySubset,
+    loaded: () => screen.findByText("No record in Refunds"),
+  },
+  RunEvaluationOnSubset: {
+    Story: pageStories.RunEvaluationOnSubset,
+    loaded: () => screen.findByText("All 5 records of Plans"),
+  },
+  DatasetRunsWithSubsets: {
+    Story: pageStories.DatasetRunsWithSubsets,
+    loaded: () => screen.findByRole("cell", { name: "Billing" }),
+  },
+  SubsetRun: {
+    Story: pageStories.SubsetRun,
+    loaded: () => screen.findByText(/Pricing questions › Billing/),
   },
   DatasetRuns: {
     Story: pageStories.DatasetRuns,
@@ -753,6 +789,49 @@ describe("the stories of the app", () => {
       "Copy of Pricing questions",
     )
     expect(within(dialog).getByRole("button", { name: "Duplicate" })).toBeEnabled()
+  })
+
+  it("NewSubset asks the name of the subset", async () => {
+    await NewSubset.load()
+    const { container } = render(<NewSubset />)
+    await act(() => NewSubset.play?.({ canvasElement: container }))
+
+    const dialog = await screen.findByRole("dialog", { name: "New subset" })
+    expect(within(dialog).getByRole("textbox", { name: "Name" })).toHaveValue("")
+  })
+
+  it("AddRecordToSubset adds the record to the subset that shows by default", async () => {
+    await AddRecordToSubset.load()
+    const { container } = render(<AddRecordToSubset />)
+    await act(() => AddRecordToSubset.play?.({ canvasElement: container }))
+
+    const dialog = await screen.findByRole("dialog", { name: "Add a record" })
+    const subset = within(dialog).getByRole("combobox", { name: "Subset" })
+    expect(within(subset).getByRole("option", { selected: true })).toHaveTextContent("Billing")
+  })
+
+  it("DeleteSubset asks what becomes of the records of the subset", async () => {
+    await DeleteSubset.load()
+    const { container } = render(<DeleteSubset />)
+    await act(() => DeleteSubset.play?.({ canvasElement: container }))
+
+    const dialog = await screen.findByRole("alertdialog", { name: "Delete the subset Billing?" })
+    expect(within(dialog).getByText("What becomes of its 5 records?")).toBeInTheDocument()
+    expect(within(dialog).getAllByRole("radio")).toHaveLength(3)
+  })
+
+  it("MoveRecordsToSubset offers the subsets to move the records picked to", async () => {
+    await MoveRecordsToSubset.load()
+    const { container } = render(<MoveRecordsToSubset />)
+    await act(() => MoveRecordsToSubset.play?.({ canvasElement: container }))
+
+    expect(await screen.findByText("3 records selected")).toBeInTheDocument()
+    expect((await screen.findAllByRole("menuitem")).map((item) => item.textContent)).toEqual([
+      "Plans (5)",
+      "Billing (5)",
+      "Refunds (0)",
+      "New subset",
+    ])
   })
 
   it("PageNotFound says so", async () => {
