@@ -14,7 +14,6 @@ import { useNavigate } from "react-router-dom"
 import { BackofficeAgentRoutes } from "@/backoffice/routes/helpers"
 import { DataTable } from "@/common/components/data-table/DataTable"
 import { DEFAULT_PAGE_SIZE, PaginationControls } from "@/common/components/shared/RecordTableParts"
-import { VendorLogo } from "@/common/components/VendorLogo"
 import { useMount } from "@/common/hooks/use-mount"
 import { useValue } from "@/common/hooks/use-value"
 import { AsyncRoute } from "@/common/routes/AsyncRoute"
@@ -27,7 +26,8 @@ import type {
 } from "../backoffice.models"
 import { selectBackofficeAgents, selectBackofficeAgentsQuery } from "../backoffice.selectors"
 import { backofficeActions } from "../backoffice.slice"
-import { agentModelLabel, agentModelVendor } from "./agent-model-label"
+import { AgentModelLogo } from "./AgentModelLogo"
+import { agentModelLabel } from "./agent-model-label"
 import { SearchField } from "./BackofficeTable"
 
 /** The value of a filter's first option, which does not filter. */
@@ -212,15 +212,10 @@ function Dash() {
 function ModelCell({ model }: { model: BackofficeAgentModel }) {
   return (
     <div className="flex items-center gap-2">
-      <ModelLogo model={model} />
+      <AgentModelLogo model={model} />
       <span className="text-sm text-muted-foreground">{agentModelLabel(model)}</span>
     </div>
   )
-}
-
-function ModelLogo({ model }: { model: BackofficeAgentModel }) {
-  const vendor = agentModelVendor(model)
-  return vendor ? <VendorLogo vendor={vendor} className="size-4 text-foreground" /> : null
 }
 
 /** A yes or a dash: the agent's page has the detail. */
@@ -281,7 +276,7 @@ function AgentFilters({
         options={modelOptions.map((option) => ({
           value: modelFilterValue(option),
           label: `${agentModelLabel(option)} · ${option.agentCount}`,
-          icon: <ModelLogo model={option} />,
+          icon: <AgentModelLogo model={option} />,
         }))}
         onChange={handleModelChange}
       />

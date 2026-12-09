@@ -3,6 +3,7 @@ import { Badge } from "@bayes-platform/ui/shad/badge"
 import { CheckIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import type { BackofficeAgentConfiguration } from "../backoffice.models"
+import { AgentModelLogo } from "./AgentModelLogo"
 import { agentModelLabel } from "./agent-model-label"
 
 const INTEGRATION_LABELS = { widget: "Widget", api: "API" } as const
@@ -30,7 +31,16 @@ export function AgentConfigurationSection({
         <Row label="Type">
           {configuration.type === "extraction" ? "Extraction" : "Conversation"}
         </Row>
-        <Row label="Model">{settings ? agentModelLabel(settings) : <Muted>No revision</Muted>}</Row>
+        <Row label="Model">
+          {settings ? (
+            <span className="flex items-baseline gap-2 [&>svg]:self-center">
+              <AgentModelLogo model={settings} />
+              <span>{agentModelLabel(settings)}</span>
+            </span>
+          ) : (
+            <Muted>No revision</Muted>
+          )}
+        </Row>
         <Row label="Document search">
           {settings ? <DocumentSearch settings={settings} /> : <Muted>No revision</Muted>}
         </Row>
