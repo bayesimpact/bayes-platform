@@ -1,0 +1,127 @@
+import { median } from "../../run-series/run-series-stability"
+
+export type ConversationRunRecordLike = {
+  evaluationConversationDatasetRecordId: string | null
+  input: string
+  expectedOutput: string
+  status: "graded" | "error" | "running" | "cancelled"
+  score: number | null
+}
+
+export type ConversationStabilityScore = {
+  runId: string
+  position: number
+  status: ConversationRunRecordLike["status"] | null
+  score: number | null
+}
+
+export type ConversationStabilityRow = {
+  key: string
+  evaluationConversationDatasetRecordId: string | null
+  input: string
+  expectedOutput: string
+  scores: ConversationStabilityScore[]
+  median: number | null
+  spread: number | null
+  errors: number
+  isStable: boolean | null
+}
+
+export type ConversationStability = {
+  stableRecords: number | null
+  totalRecords: number
+  rows: ConversationStabilityRow[]
+}
+
+type StabilityRun = { runId: string; position: number; records: ConversationRunRecordLike[] }
+
+export function conversationStabilityOf(input: {
+  datasetRecordIds: string[]
+  runs: StabilityRun[]
+}): ConversationStability {
+  const { datasetRecordIds, runs } = input
+  const hasSeveralRuns = runs.length >= 2
+
+  const recordsByKey = new Map<
+    string,
+    { first: ConversationRunRecordLike; byRunId: Map<string, ConversationRunRecordLike> }
+  >()
+  for (const run of runs) {
+    const deletedAsked = new Map<string, number>()
+    for (const record of run.records) {
+      const key = record.evaluationConversationDatasetRecordId ?? deletedKeyOf(record, deletedAsked)
+      const entry = recordsByKey.get(key) ?? { first: record, byRunId: new Map() }
+      entry.byRunId.set(run.runId, record)
+      recordsByKey.set(key, entry)
+    }
+  }
+
+  const rows = [...recordsByKey.entries()].map(([key, { first, byRunId }]) =>
+    rowOf(key, first, byRunId, runs, hasSeveralRuns),
+  )
+
+  const datasetIndexOf = new Map(datasetRecordIds.map((id, index) => [id, index]))
+  const orderOf = new Map(rows.map((row, index) => [row.key, index]))
+  const positionOf = (row: ConversationStabilityRow): number =>
+    datasetIndexOf.get(row.key) ?? datasetRecordIds.length + (orderOf.get(row.key) ?? 0)
+
+  rows.sort(
+    (first, second) =>
+      second.errors - first.errors ||
+      (second.spread ?? -1) - (first.spread ?? -1) ||
+      positionOf(first) - positionOf(second),
+  )
+
+  return {
+    stableRecords: hasSeveralRuns ? rows.filter((row) => row.isStable).length : null,
+    totalRecords: rows.length,
+    rows,
+  }
+}
+
+function rowOf(
+  key: string,
+  first: ConversationRunRecordLike,
+  byRunId: Map<string, ConversationRunRecordLike>,
+  runs: StabilityRun[],
+  hasSeveralRuns: boolean,
+): ConversationStabilityRow {
+  const scores = runs.map((run) => {
+    const record = byRunId.get(run.runId)
+    return {
+      runId: run.runId,
+      position: run.position,
+      status: record?.status ?? null,
+      score: record?.score ?? null,
+    }
+  })
+  const gradedScores = scores.flatMap((entry) =>
+    entry.status === "graded" && entry.score !== null ? [entry.score] : [],
+  )
+  const errors = scores.filter((entry) => entry.status === "error").length
+  const spread =
+    gradedScores.length > 0 ? Math.max(...gradedScores) - Math.min(...gradedScores) : null
+  const everyRunHasIt = scores.every((entry) => entry.status !== null)
+  return {
+    key,
+    evaluationConversationDatasetRecordId: first.evaluationConversationDatasetRecordId,
+    input: first.input,
+    expectedOutput: first.expectedOutput,
+    scores,
+    median: median(gradedScores),
+    spread,
+    errors,
+    isStable: hasSeveralRuns ? everyRunHasIt && errors === 0 && spread === 0 : null,
+  }
+}
+
+/** The key of a record whose dataset record was deleted: what it asked, and which time in its run. */
+function deletedKeyOf(
+  record: Pick<ConversationRunRecordLike, "input" | "expectedOutput">,
+  deletedAsked: Map<string, number>,
+): string {
+  const asked = JSON.stringify([record.input, record.expectedOutput])
+  const occurrence = deletedAsked.get(asked) ?? 0
+  deletedAsked.set(asked, occurrence + 1)
+  return `deleted:${occurrence}:${asked}`
+}
