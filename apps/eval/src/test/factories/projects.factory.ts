@@ -28,6 +28,7 @@ export function buildMyProject(
     name: "Pricing",
     organizationId: organization.id,
     permissions: [PROJECT_READ_PERMISSION, EVALUATION_UI_READ_PERMISSION],
+    featureFlags: [],
     ...overrides,
   })
 }

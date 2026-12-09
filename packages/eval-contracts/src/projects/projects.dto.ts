@@ -13,6 +13,9 @@ export {
   TESTER_UI_READ_PERMISSION,
 } from "@bayes-platform/permissions"
 
+/** The flag that lets a project start the same evaluation run several times, as a series. */
+export const EVAL_REPEATED_RUNS_FEATURE_FLAG = "eval-repeated-runs" as const
+
 /** A project the signed-in person can read, as `GET eval/projects/mine` returns it. */
 export const myProjectOutputSchema = z.object({
   id: z.uuid(),
@@ -20,6 +23,8 @@ export const myProjectOutputSchema = z.object({
   organizationId: z.uuid(),
   /** The permission keys the person holds on the project. */
   permissions: z.array(z.string()),
+  /** The keys of the feature flags enabled on the project. */
+  featureFlags: z.array(z.string()),
 })
 
 export type MyProjectOutputDto = z.output<typeof myProjectOutputSchema>

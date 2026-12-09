@@ -11,12 +11,14 @@ const pricing: EvaluationProject = {
   id: crypto.randomUUID(),
   name: "Pricing",
   permissions: [],
+  featureFlags: [],
   organization,
 }
 const support: EvaluationProject = {
   id: crypto.randomUUID(),
   name: "Support",
   permissions: [],
+  featureFlags: [],
   organization,
 }
 
