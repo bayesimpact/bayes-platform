@@ -8,13 +8,14 @@ import {
 } from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
+import { SlidersHorizontalIcon } from "lucide-react"
 import { PageContainer } from "@/components/shared/PageContainer"
 import { RunPageHeader } from "@/components/shared/RunPageHeader"
 import { SplitPage } from "@/components/shared/SplitPage"
 import { StatCard } from "@/components/shared/StatCard"
 import { type EvaluationAgent, hasProjectPermission } from "@/features/agents"
+import { useDefaultPanel } from "@/hooks/use-default-panel"
 import { useRunEndToasts } from "@/hooks/use-run-end-toasts"
-import { useSidePanel } from "@/hooks/use-side-panel"
 import { subsetOf } from "@/lib/dataset-subsets"
 import { isRunActive } from "@/lib/run-status"
 import {
@@ -28,6 +29,9 @@ import { scoreOf } from "../score"
 import { RunDescription } from "./RunDescription"
 import { RunResultsSection } from "./RunResultsSection"
 import { RunSettingsPanel } from "./RunSettingsPanel"
+
+/** The tab of what the run used in the side panel. */
+const RUN_SETTINGS_TAB_ID = "run-settings"
 
 export type ConversationRunPageProps = {
   agent: EvaluationAgent
@@ -51,13 +55,19 @@ export function ConversationRunPage({
   resultFilter,
   onResultFilterChange,
 }: ConversationRunPageProps) {
-  const { i18n } = useLingui()
+  const { t, i18n } = useLingui()
   const { data: run } = useSuspenseQuery(conversationRunQueryOptions(runParams))
   const isActive = isRunActive(run.status)
   const { data: results } = useSuspenseQuery(
     conversationRunRecordsQueryOptions(runParams, { isActive }),
   )
-  const panel = useSidePanel("eval.runPanelOpen")
+  // What the run used, the page's tab of the side panel, which its menus open.
+  const panel = useDefaultPanel({
+    id: RUN_SETTINGS_TAB_ID,
+    storageKey: "eval.runPanelOpen",
+    title: t`Agent and judge`,
+    icon: <SlidersHorizontalIcon aria-hidden />,
+  })
   // The run itself: the loader found it among the agent's.
   useRunEndToasts([{ id: run.id, status: run.status, datasetName: dataset.name }])
   const cancelRun = useCancelConversationRun(runParams)
@@ -81,6 +91,7 @@ export function ConversationRunPage({
       panel={
         panel.isOpen ? (
           <RunSettingsPanel
+            id={panel.id}
             run={run}
             agent={agent}
             canOpenStudio={can(STUDIO_UI_READ_PERMISSION)}
@@ -109,11 +120,6 @@ export function ConversationRunPage({
               </Trans>
             )
           }
-          panel={{
-            isOpen: panel.isOpen,
-            onToggle: panel.toggle,
-            label: <Trans>Agent and judge</Trans>,
-          }}
           cancelRun={canUpdate ? cancelRun : null}
           retryRun={canRetry ? retryRun : null}
           deleteRun={canDelete ? deleteRun : null}

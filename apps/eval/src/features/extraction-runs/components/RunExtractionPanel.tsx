@@ -80,7 +80,9 @@ export function RunExtractionPanel({
     )
   })
   return (
+    // A tab of the side panel, which the dataset page's Run evaluation opens.
     <SidePanel
+      id="run-evaluation"
       title={<Trans>Run an evaluation</Trans>}
       description={
         <Trans>

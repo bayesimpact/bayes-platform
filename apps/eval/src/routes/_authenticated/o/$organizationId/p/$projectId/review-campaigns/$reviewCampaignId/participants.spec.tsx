@@ -1,3 +1,4 @@
+import { openInSidePanel } from "@bayes-platform/app-ui/testing/side-panel"
 import {
   EvalConversationsRoutes,
   EvalReviewerRoutes,
@@ -22,6 +23,23 @@ import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
 import { sidebarMenuEntries, sidebarMenuLink } from "@/test/sidebar-menus"
+
+/** The titles of the side panel's tabs, in the order of its row. */
+const tabTitles = () => screen.queryAllByRole("tab").map((tab) => tab.textContent)
+
+/**
+ * What the bar's side panel button lists when the pointer rests on it: the line that shows the
+ * panel, then what the page can open in it. The menu closes as the pointer leaves.
+ */
+async function barMenuItems() {
+  const button = await screen.findByRole("button", { name: "Show the side panel" })
+  await userEvent.hover(button)
+  const items = await screen.findAllByRole("menuitem")
+  const titles = items.map((item) => item.textContent)
+  await userEvent.keyboard("{Escape}")
+  await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument())
+  return titles
+}
 
 describe("a person who only takes part in campaigns", () => {
   it("opens on their first campaign, with their campaigns in the sidebar and no agent", async () => {
@@ -455,14 +473,16 @@ describe("a tester's session with the agent", () => {
     renderApp(testerSessionUrlOf(world, "Support assistant pilot", 0))
 
     expect(await screen.findByText(/For a team of five/)).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Form in progress" })).not.toBeInTheDocument()
+    // No form yet: the page offers nothing to open in the side panel.
+    expect(screen.queryByRole("button", { name: "Show the side panel" })).not.toBeInTheDocument()
     await writeMessage(
       screen.getByRole("textbox", { name: "Message to Helpful Assistant" }),
       "We pick Pro",
       { send: true },
     )
 
-    expect(await screen.findByRole("button", { name: "Form in progress" })).toBeInTheDocument()
+    // The form is the page's one thing to open: the bar's button shows once it arrives.
+    expect(await barMenuItems()).toContain("Form in progress")
   })
 
   it("shows a form the agent fills in while the reply is still being written", async () => {
@@ -504,7 +524,8 @@ describe("a tester's session with the agent", () => {
 
     try {
       // The stream is still open: the reply has not ended.
-      expect(await screen.findByRole("button", { name: "Form in progress" })).toBeInTheDocument()
+      // The form is the page's one thing to open: the bar's button shows once it arrives.
+      expect(await barMenuItems()).toContain("Form in progress")
     } finally {
       // Whatever happened above, the stream ends here: it never stays open for the next spec.
       stream.send({ type: "end", messageId: replyId, fullContent: "Noted." })
@@ -549,14 +570,16 @@ describe("a tester's session with the agent", () => {
     renderApp(testerSessionUrlOf(world, "Support assistant pilot", 0))
 
     expect(await screen.findByText(/For a team of five/)).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Form in progress" })).not.toBeInTheDocument()
+    // No form yet: the page offers nothing to open in the side panel.
+    expect(screen.queryByRole("button", { name: "Show the side panel" })).not.toBeInTheDocument()
     await writeMessage(
       screen.getByRole("textbox", { name: "Message to Helpful Assistant" }),
       "We pick Pro",
       { send: true },
     )
 
-    expect(await screen.findByRole("button", { name: "Form in progress" })).toBeInTheDocument()
+    // The form is the page's one thing to open: the bar's button shows once it arrives.
+    expect(await barMenuItems()).toContain("Form in progress")
   })
 
   it("ends with the tester's feedback, then goes back to the campaign", async () => {
@@ -581,7 +604,7 @@ describe("a tester's session with the agent", () => {
     await waitFor(() => expect(screen.getAllByText("Feedback given")).toHaveLength(2))
   })
 
-  it("shows one panel at a time beside the conversation: the forms and the feedback", async () => {
+  it("opens the forms of the session beside the feedback, as tabs", async () => {
     const world = buildParticipantWorld()
     const campaignId = campaignOf(world, "Support assistant pilot").id
     const session = required(world.testerSessions[campaignId]?.[0], "the open session")
@@ -621,32 +644,34 @@ describe("a tester's session with the agent", () => {
     server.use(...worldHandlers(world))
     renderApp(testerSessionUrlOf(world, "Support assistant pilot", 0))
 
-    await userEvent.click(await screen.findByRole("button", { name: "Form in progress" }))
-    expect(await screen.findByRole("complementary", { name: "Form in progress" })).toBeVisible()
-
-    // The feedback takes the place of the forms.
-    await userEvent.click(screen.getByRole("button", { name: "End the session and give feedback" }))
-    const feedback = await screen.findByRole("complementary", { name: "How was this session?" })
-    expect(screen.queryByRole("complementary", { name: "Form in progress" })).toBeNull()
-
-    // Closing the feedback does not bring the forms back.
-    await userEvent.click(within(feedback).getByRole("button", { name: "Close the panel" }))
-    expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
-
-    // The forms take the place of the feedback.
-    await userEvent.click(screen.getByRole("button", { name: "End the session and give feedback" }))
+    // The session's button opens the feedback, as a tab of the side panel.
+    await userEvent.click(
+      await screen.findByRole("button", { name: "End the session and give feedback" }),
+    )
     await screen.findByRole("complementary", { name: "How was this session?" })
-    await userEvent.click(screen.getByRole("button", { name: "Form in progress" }))
-    expect(await screen.findByRole("complementary", { name: "Form in progress" })).toBeVisible()
-    expect(screen.queryByRole("complementary", { name: "How was this session?" })).toBeNull()
 
-    // A resource of a reply takes the place of the feedback.
-    await userEvent.click(screen.getByRole("button", { name: "End the session and give feedback" }))
-    await screen.findByRole("complementary", { name: "How was this session?" })
+    // The panel's « + » menu opens the forms beside it, in front: the feedback stays open.
+    await openInSidePanel("Form in progress")
+    expect(await screen.findByRole("complementary", { name: "Form in progress" })).toBeVisible()
+    expect(tabTitles()).toEqual(["How was this session?", "Form in progress"])
+
+    // A resource of a reply opens in a tab of its own, beside them.
     await userEvent.click(screen.getByRole("link", { name: /Plan comparison/ }))
     expect(await screen.findByRole("complementary", { name: "Plan comparison" })).toBeVisible()
-    expect(screen.getAllByRole("complementary")).toHaveLength(1)
-    expect(screen.queryByRole("complementary", { name: "How was this session?" })).toBeNull()
+    expect(tabTitles()).toEqual(["How was this session?", "Form in progress", "Plan comparison"])
+
+    // Closing the feedback's tab leaves the others open.
+    await userEvent.click(
+      screen.getByRole("button", { name: "Close the tab How was this session?" }),
+    )
+    await waitFor(() => expect(tabTitles()).toEqual(["Form in progress", "Plan comparison"]))
+
+    // The session's button opens the feedback again, at the end of the row.
+    await userEvent.click(screen.getByRole("button", { name: "End the session and give feedback" }))
+    expect(
+      await screen.findByRole("complementary", { name: "How was this session?" }),
+    ).toBeVisible()
+    expect(tabTitles()).toEqual(["Form in progress", "Plan comparison", "How was this session?"])
   })
 
   it("keeps a session whose feedback is given readable, with no way to end it again", async () => {

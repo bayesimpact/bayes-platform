@@ -18,7 +18,8 @@ export type TesterSessionPageProps = {
 
 /**
  * A tester's session: the conversation with the campaign's agent, and the way to end it with their
- * feedback, in a panel beside the conversation. A session whose feedback is given stays readable.
+ * feedback, in a tab of the side panel beside the chat's own (the forms, the resources), which
+ * stay open with it. A session whose feedback is given stays readable.
  */
 export function TesterSessionPage({ sessionParams }: TesterSessionPageProps) {
   const navigate = useNavigate()
@@ -90,7 +91,6 @@ export function TesterSessionPage({ sessionParams }: TesterSessionPageProps) {
             />
           ) : null
         }
-        onSidePanelDismiss={() => setIsGivingFeedback(false)}
       />
     </>
   )

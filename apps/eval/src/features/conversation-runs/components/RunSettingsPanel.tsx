@@ -15,6 +15,8 @@ import { temperatureOf, thinkingLevelLabelOf, thinkingLevelOf } from "../thinkin
 import { RunJudgeInstructions } from "./RunJudgeInstructions"
 
 export type RunSettingsPanelProps = {
+  /** The id of its tab in the side panel, which the page's menus open. */
+  id: string
   run: ConversationRunOutputDto
   /** The agent the run asked: its name and its type. */
   agent: { name: string; type: AgentTypeDto }
@@ -32,6 +34,7 @@ export type RunSettingsPanelProps = {
  * a person saves for the next runs.
  */
 export function RunSettingsPanel({
+  id,
   run,
   agent,
   agentParams,
@@ -45,7 +48,12 @@ export function RunSettingsPanel({
   const thinkingLevelLabel = thinkingLevel ? thinkingLevelLabelOf(thinkingLevel) : null
   const temperature = temperatureOf(run.agentSettings.providerOptions)
   return (
-    <SidePanel title={<Trans>Agent and judge</Trans>} onClose={onClose} takesFocus={takesFocus}>
+    <SidePanel
+      id={id}
+      title={<Trans>Agent and judge</Trans>}
+      onClose={onClose}
+      takesFocus={takesFocus}
+    >
       <Tabs defaultValue="agent">
         <TabsList variant="line">
           <TabsTrigger value="agent">

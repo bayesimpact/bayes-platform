@@ -53,6 +53,20 @@ export const Session: Story = {
   }),
 }
 
+/**
+ * A session the tester ends: their feedback in a tab of the side panel, beside the conversation,
+ * which stays in view. The chat's forms and resources open beside it, as tabs.
+ */
+export const GiveFeedback: Story = {
+  parameters: Session.parameters,
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body)
+    await userEvent.click(
+      await body.findByRole("button", { name: "End the session and give feedback" }),
+    )
+  },
+}
+
 /** A session whose feedback is given: it stays readable. */
 export const RatedSession: Story = {
   parameters: evaluation({

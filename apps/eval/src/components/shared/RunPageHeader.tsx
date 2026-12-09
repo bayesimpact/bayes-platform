@@ -27,7 +27,6 @@ import { DeleteRunDialog } from "./DeleteRunDialog"
 import type { MutationLike } from "./mutation-like"
 import { PageHeader } from "./PageHeader"
 import { RunStatusBadge } from "./RunStatusBadge"
-import { SidePanelToggle } from "./SidePanelToggle"
 
 export type RunPageHeaderProps = {
   agentParams: AgentParamsDto
@@ -37,8 +36,6 @@ export type RunPageHeaderProps = {
   remainingCount: number
   /** Under the title: the dataset the run asked, the agent and its version. */
   description: ReactNode
-  /** The side panel of the page: whether it shows, and the name of what it holds. */
-  panel: { isOpen: boolean; onToggle: () => void; label: ReactNode }
   /** Stops the run, for who may; none hides the action. */
   cancelRun: MutationLike<string> | null
   /** Asks again the records that failed, for who may and when some did; none hides the action. */
@@ -49,8 +46,8 @@ export type RunPageHeaderProps = {
 
 /**
  * The top of a run's page, for an agent of any type: the way back to the runs of its dataset, its
- * id, when it started, where it stands, how long it took, and what a person does with it: open
- * the side panel, stop it, ask its failures again, delete it.
+ * id, when it started, where it stands, how long it took, and what a person does with it: stop
+ * it, ask its failures again, delete it. What it used opens in the side panel, from the bar.
  */
 export function RunPageHeader({
   agentParams,
@@ -58,7 +55,6 @@ export function RunPageHeader({
   run,
   remainingCount,
   description,
-  panel,
   cancelRun,
   retryRun,
   deleteRun,
@@ -125,9 +121,6 @@ export function RunPageHeader({
         description={description}
         actions={
           <>
-            <SidePanelToggle isOpen={panel.isOpen} onToggle={panel.onToggle}>
-              {panel.label}
-            </SidePanelToggle>
             {cancelRun && isActive ? (
               <Button variant="outline" onClick={() => setConfirming("cancel")}>
                 <Trans comment="Stops a run under way">Cancel the run</Trans>

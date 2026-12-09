@@ -14,6 +14,8 @@ import { agentVersionsQueryOptions } from "@/features/agents"
 import { DOCUMENT_SEARCH_LABELS } from "@/lib/document-search-labels"
 
 export type ExtractionRunPanelProps = {
+  /** The id of its tab in the side panel, which the page's menus open. */
+  id: string
   run: ExtractionRunOutputDto
   /** The dataset the run asked: its columns name what each field is compared with. */
   dataset: ExtractionDatasetOutputDto
@@ -33,6 +35,7 @@ export type ExtractionRunPanelProps = {
  * dataset it is compared with.
  */
 export function ExtractionRunPanel({
+  id,
   run,
   dataset,
   agent,
@@ -47,7 +50,12 @@ export function ExtractionRunPanel({
   // An archived version is not in the history: its number shows alone, with no model.
   const version = versions.find((candidate) => candidate.revision === revision)
   return (
-    <SidePanel title={<Trans>Agent and fields</Trans>} onClose={onClose} takesFocus={takesFocus}>
+    <SidePanel
+      id={id}
+      title={<Trans>Agent and fields</Trans>}
+      onClose={onClose}
+      takesFocus={takesFocus}
+    >
       <Tabs defaultValue="agent">
         <TabsList variant="line">
           <TabsTrigger value="agent">

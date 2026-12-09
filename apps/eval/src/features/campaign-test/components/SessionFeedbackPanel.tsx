@@ -25,7 +25,9 @@ export function SessionFeedbackPanel({
   onSubmitted,
 }: SessionFeedbackPanelProps) {
   return (
+    // A tab of the side panel, which the session's button opens beside the chat's own.
     <SidePanel
+      id="session-feedback"
       title={<Trans>How was this session?</Trans>}
       description={
         <Trans>

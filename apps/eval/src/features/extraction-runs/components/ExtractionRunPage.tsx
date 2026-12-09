@@ -9,14 +9,15 @@ import {
 import { openBlankTab } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
+import { SlidersHorizontalIcon } from "lucide-react"
 import { toast } from "sonner"
 import { PageContainer } from "@/components/shared/PageContainer"
 import { RunPageHeader } from "@/components/shared/RunPageHeader"
 import { SplitPage } from "@/components/shared/SplitPage"
 import { StatCard } from "@/components/shared/StatCard"
 import { type EvaluationAgent, hasProjectPermission } from "@/features/agents"
+import { useDefaultPanel } from "@/hooks/use-default-panel"
 import { useRunEndToasts } from "@/hooks/use-run-end-toasts"
-import { useSidePanel } from "@/hooks/use-side-panel"
 import type { RunSearch } from "@/lib/run-search"
 import { isRunActive } from "@/lib/run-status"
 import {
@@ -29,6 +30,9 @@ import { extractionRunQueryOptions } from "../api/queries"
 import { matchRateOf, percentOf } from "../match-rate"
 import { ExtractionResultsSection } from "./ExtractionResultsSection"
 import { ExtractionRunPanel } from "./ExtractionRunPanel"
+
+/** The tab of what the run used in the side panel. */
+const RUN_SETTINGS_TAB_ID = "run-settings"
 
 export type ExtractionRunPageProps = {
   agent: EvaluationAgent
@@ -57,7 +61,13 @@ export function ExtractionRunPage({
   const { t, i18n } = useLingui()
   const { data: run } = useSuspenseQuery(extractionRunQueryOptions(runParams))
   const isActive = isRunActive(run.status)
-  const panel = useSidePanel("eval.extractionRunPanelOpen")
+  // What the run used, the page's tab of the side panel, which its menus open.
+  const panel = useDefaultPanel({
+    id: RUN_SETTINGS_TAB_ID,
+    storageKey: "eval.extractionRunPanelOpen",
+    title: t`Agent and fields`,
+    icon: <SlidersHorizontalIcon aria-hidden />,
+  })
   // The run itself: the loader found it among the agent's.
   useRunEndToasts([{ id: run.id, status: run.status, datasetName: dataset.name }])
   const cancelRun = useCancelExtractionRun(runParams)
@@ -79,6 +89,7 @@ export function ExtractionRunPage({
       panel={
         panel.isOpen ? (
           <ExtractionRunPanel
+            id={panel.id}
             run={run}
             dataset={dataset}
             agent={agent}
@@ -102,11 +113,6 @@ export function ExtractionRunPage({
               {datasetName} · {agentName}, version {revision}
             </Trans>
           }
-          panel={{
-            isOpen: panel.isOpen,
-            onToggle: panel.toggle,
-            label: <Trans>Agent and fields</Trans>,
-          }}
           cancelRun={canUpdate ? cancelRun : null}
           retryRun={canRetry ? retryRun : null}
           deleteRun={can(EVALUATION_EXTRACTION_RUN_DELETE_PERMISSION) ? deleteRun : null}
