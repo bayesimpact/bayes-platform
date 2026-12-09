@@ -1,3 +1,4 @@
+import { openInSidePanel } from "@bayes-platform/app-ui/testing/side-panel"
 import { TOOL_NAMES } from "@bayes-platform/studio-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -9,7 +10,6 @@ import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
-import { openInSidePanel } from "@/test/side-panel"
 import { sessionUrlOf } from "@/test/studio-urls"
 
 const CONVERSATION = "Refund after a downgrade"

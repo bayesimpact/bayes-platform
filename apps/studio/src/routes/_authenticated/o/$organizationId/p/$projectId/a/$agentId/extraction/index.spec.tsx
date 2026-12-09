@@ -1,3 +1,4 @@
+import { closeSidePanel } from "@bayes-platform/app-ui/testing/side-panel"
 import { fileSizeOf } from "@bayes-platform/frontend-lib"
 import { EXTRACTION_MAX_BYTES } from "@bayes-platform/studio-contracts"
 import { screen, within } from "@testing-library/react"
@@ -10,7 +11,6 @@ import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
-import { closeSidePanel } from "@/test/side-panel"
 import { extractionUrlsOf } from "@/test/studio-urls"
 
 /** A world with an extraction agent, served by the mocked API, which the test reads back. */

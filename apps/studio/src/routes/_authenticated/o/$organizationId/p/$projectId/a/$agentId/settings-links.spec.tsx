@@ -1,3 +1,4 @@
+import { closeSidePanel } from "@bayes-platform/app-ui/testing/side-panel"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
@@ -5,7 +6,6 @@ import { buildAgentSettingsWorld, buildStudioWorld } from "@/test/factories/stud
 import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
-import { closeSidePanel } from "@/test/side-panel"
 import { agentUrlOf, routerPathOf } from "@/test/studio-urls"
 
 const findPanel = () => screen.findByRole("complementary", { name: "Settings" })

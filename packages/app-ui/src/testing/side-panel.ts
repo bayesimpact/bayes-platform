@@ -2,8 +2,9 @@ import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
 /**
- * Opens a tab of the side panel as a person does: the bar's button shows the panel, on the
- * settings, then its « + » menu opens the tab its item names.
+ * Opens a tab of the side panel as a person does, in a spec of an app on the host
+ * (`SidePanelHostProvider`): the bar's button shows the panel, on its default tab, then its « + »
+ * menu opens the tab its item names.
  */
 export async function openInSidePanel(item: string | RegExp) {
   // The bar's button shows the panel, and leaves while the panel shows.

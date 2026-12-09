@@ -1,3 +1,4 @@
+import { closeSidePanel } from "@bayes-platform/app-ui/testing/side-panel"
 import {
   StudioAgentSettingsRoutes,
   StudioAgentsRoutes,
@@ -21,7 +22,6 @@ import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
-import { closeSidePanel } from "@/test/side-panel"
 import { agentUrlOf, routerPathOf, sessionUrlOf } from "@/test/studio-urls"
 
 /** Opens the settings panel from the button of the page, and returns it. */

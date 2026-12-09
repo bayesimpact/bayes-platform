@@ -1,3 +1,4 @@
+import { closeSidePanel } from "@bayes-platform/app-ui/testing/side-panel"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
@@ -6,7 +7,6 @@ import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
-import { closeSidePanel } from "@/test/side-panel"
 import { agentUrlOf, routerPathOf } from "@/test/studio-urls"
 
 /** Renders the page of the agent of the world with every feature, and returns what a test reads. */
