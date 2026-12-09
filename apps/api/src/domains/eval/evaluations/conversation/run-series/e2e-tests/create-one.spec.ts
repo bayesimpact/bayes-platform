@@ -15,6 +15,7 @@ import {
   teardownE2eTestDatabase,
 } from "@/common/test/test-database"
 import { agentSettingsFactory } from "@/domains/agents/settings/agent.settings.factory"
+import { evaluationConversationDatasetSubsetFactory } from "@/domains/evaluations/conversation/datasets/subsets/evaluation-conversation-dataset-subset.factory"
 import { evaluationJudgeInstructionFactory } from "@/domains/evaluations/conversation/judge-instructions/evaluation-judge-instruction.factory"
 import { createDatasetWithRecords } from "@/domains/evaluations/conversation/runs/e2e-tests/conversation-dataset.helpers"
 import { EVALUATION_CONVERSATION_RUN_BATCH_SERVICE } from "@/domains/evaluations/conversation/runs/evaluation-conversation-run-batch.interface"
@@ -157,6 +158,7 @@ describe("Evaluation conversation run series - createOne", () => {
     expect(response.body.data).toStrictEqual({
       id: series[0]?.id,
       evaluationConversationDatasetId: dataset.id,
+      subsetId: null,
       agentId: agent.id,
       agentSettings: {
         instructions: agentSettings.instructions,
@@ -209,6 +211,127 @@ describe("Evaluation conversation run series - createOne", () => {
     expect(series.datasetRecordIds).toEqual(
       datasetRecords.slice(0, 2).map((datasetRecord) => datasetRecord.id),
     )
+  })
+
+  describe("with a subset of the dataset", () => {
+    /** A subset of the dataset, of the records given by their index in the dataset. */
+    const createSubset = async (
+      context: Awaited<ReturnType<typeof createContext>>,
+      recordIndexes: number[],
+    ) => {
+      const subset = await repositories.evaluationConversationDatasetSubsetRepository.save(
+        evaluationConversationDatasetSubsetFactory
+          .transient({
+            organization: context.organization,
+            project: context.project,
+            evaluationConversationDataset: context.dataset,
+          })
+          .build({ name: "Pricing" }),
+      )
+      for (const recordIndex of recordIndexes) {
+        await repositories.evaluationConversationDatasetRecordRepository.update(
+          context.datasetRecords[recordIndex]!.id,
+          { evaluationConversationDatasetSubsetId: subset.id },
+        )
+      }
+      return subset
+    }
+
+    it("stores the subset on the series and its runs, and fixes only its records", async () => {
+      const context = await createContext()
+      // The records were saved at once: they get distinct times of creation, in the array's order.
+      const baseTime = Date.now() - 60_000
+      for (const [index, datasetRecord] of context.datasetRecords.entries()) {
+        await repositories.evaluationConversationDatasetRecordRepository.update(datasetRecord.id, {
+          createdAt: new Date(baseTime + index * 1000),
+        })
+      }
+      const subset = await createSubset(context, [0, 2])
+
+      const response = await subject({
+        ...context.validPayload,
+        subsetId: subset.id,
+        repetitions: 2,
+      })
+
+      expectSchemaResponse(EvalConversationRunSeriesRoutes.createOne, response, 201)
+      expect(response.body.data.subsetId).toBe(subset.id)
+      const series = await repositories.evaluationConversationRunSeriesRepository.findOneByOrFail({
+        id: response.body.data.id,
+      })
+      expect(series.evaluationConversationDatasetSubsetId).toBe(subset.id)
+      expect(series.datasetRecordIds).toEqual([
+        context.datasetRecords[0]!.id,
+        context.datasetRecords[2]!.id,
+      ])
+      const runs = await repositories.evaluationConversationRunRepository.find()
+      expect(runs).toHaveLength(2)
+      expect(runs.map((run) => run.evaluationConversationDatasetSubsetId)).toEqual([
+        subset.id,
+        subset.id,
+      ])
+      expect(mockEnqueueExecuteRun).toHaveBeenCalledWith(
+        expect.objectContaining({
+          datasetRecordIds: [context.datasetRecords[0]!.id, context.datasetRecords[2]!.id],
+        }),
+      )
+    })
+
+    it("asks only the first records of the subset with a record limit", async () => {
+      const context = await createContext()
+      const baseTime = Date.now() - 60_000
+      for (const [index, datasetRecord] of context.datasetRecords.entries()) {
+        await repositories.evaluationConversationDatasetRecordRepository.update(datasetRecord.id, {
+          createdAt: new Date(baseTime + index * 1000),
+        })
+      }
+      const subset = await createSubset(context, [1, 2])
+
+      const response = await subject({
+        ...context.validPayload,
+        subsetId: subset.id,
+        recordLimit: 1,
+      })
+
+      expectSchemaResponse(EvalConversationRunSeriesRoutes.createOne, response, 201)
+      const series = await repositories.evaluationConversationRunSeriesRepository.findOneByOrFail({
+        id: response.body.data.id,
+      })
+      expect(series.datasetRecordIds).toEqual([context.datasetRecords[1]!.id])
+    })
+
+    it("answers 404 for an unknown subset, as a single run does", async () => {
+      const { validPayload } = await createContext()
+      const unknownSubsetId = randomUUID()
+
+      expectResponse(
+        await subject({ ...validPayload, subsetId: unknownSubsetId }),
+        404,
+        `Evaluation dataset subset with id ${unknownSubsetId} not found`,
+      )
+      await expectNothingCreated()
+    })
+
+    it("answers 404 for a subset of another dataset", async () => {
+      const context = await createContext()
+      const { dataset: otherDataset } = await createDatasetWithRecords({
+        getRepository: setup.getRepository,
+        organization: context.organization,
+        project: context.project,
+      })
+      const otherSubset = await createSubset({ ...context, dataset: otherDataset }, [])
+
+      expectResponse(await subject({ ...context.validPayload, subsetId: otherSubset.id }), 404)
+      await expectNothingCreated()
+    })
+
+    it("answers 422 for a subset with no record, as a single run does", async () => {
+      const context = await createContext()
+      const subset = await createSubset(context, [])
+
+      expectResponse(await subject({ ...context.validPayload, subsetId: subset.id }), 422)
+      await expectNothingCreated()
+    })
   })
 
   it("points the series and its runs at the saved instructions it started from", async () => {

@@ -1,10 +1,11 @@
 import type { AgentModel } from "@bayes-platform/api-contracts"
-import { Column, JoinColumn, ManyToOne, OneToMany, type Relation } from "typeorm"
+import { Column, Index, JoinColumn, ManyToOne, OneToMany, type Relation } from "typeorm"
 import { ConnectEntity, ConnectEntityBase } from "@/common/entities/connect-entity"
 import type { Agent } from "@/domains/agents/agent.entity"
 import type { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
 import { User } from "@/domains/users/user.entity"
 import { EvaluationConversationDataset } from "../datasets/evaluation-conversation-dataset.entity"
+import { EvaluationConversationDatasetSubset } from "../datasets/subsets/evaluation-conversation-dataset-subset.entity"
 import { EvaluationJudgeInstruction } from "../judge-instructions/evaluation-judge-instruction.entity"
 import { EvaluationConversationRun } from "../runs/evaluation-conversation-run.entity"
 
@@ -16,6 +17,15 @@ export class EvaluationConversationRunSeries extends ConnectEntityBase {
   @ManyToOne(() => EvaluationConversationDataset, { onDelete: "CASCADE" })
   @JoinColumn({ name: "evaluation_conversation_dataset_id" })
   evaluationConversationDataset!: Relation<EvaluationConversationDataset>
+
+  /** The subset of the dataset every run asks alone: none when they ask the whole dataset. */
+  // Indexed: deleting a subset deletes the series that asked it, with their runs.
+  @Index()
+  @Column({ type: "uuid", name: "evaluation_conversation_dataset_subset_id", nullable: true })
+  evaluationConversationDatasetSubsetId!: string | null
+  @ManyToOne(() => EvaluationConversationDatasetSubset, { onDelete: "CASCADE", nullable: true })
+  @JoinColumn({ name: "evaluation_conversation_dataset_subset_id" })
+  evaluationConversationDatasetSubset?: Relation<EvaluationConversationDatasetSubset> | null
 
   @Column({ type: "uuid", name: "agent_id", nullable: false })
   agentId!: string
@@ -34,7 +44,7 @@ export class EvaluationConversationRunSeries extends ConnectEntityBase {
   @Column({ type: "int", name: "repetitions", nullable: false })
   repetitions!: number
 
-  /** The first records of the dataset the runs use: none when they use them all. */
+  /** The first records of the dataset, or of its subset, the runs use: none for all of them. */
   @Column({ type: "int", name: "record_limit", nullable: true })
   recordLimit!: number | null
 

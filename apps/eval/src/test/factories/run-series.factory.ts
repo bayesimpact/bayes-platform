@@ -73,6 +73,7 @@ export function buildConversationRunSeries(
   return conversationRunSeriesOutputSchema.parse({
     id: crypto.randomUUID(),
     evaluationConversationDatasetId: crypto.randomUUID(),
+    subsetId: null,
     agentId: crypto.randomUUID(),
     agentSettings: AGENT_SETTINGS,
     repetitions,

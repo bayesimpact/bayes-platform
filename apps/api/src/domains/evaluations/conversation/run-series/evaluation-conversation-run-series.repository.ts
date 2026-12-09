@@ -18,6 +18,7 @@ export type CreateEvaluationConversationRunSeriesFields = Omit<
   | "agent"
   | "agentSettings"
   | "evaluationConversationDataset"
+  | "evaluationConversationDatasetSubset"
   | "createdBy"
   | "judgeInstruction"
 >
@@ -36,6 +37,7 @@ const LISTED_SERIES_COLUMNS = {
   organizationId: true,
   projectId: true,
   evaluationConversationDatasetId: true,
+  evaluationConversationDatasetSubsetId: true,
   agentId: true,
   agentSettingsId: true,
   repetitions: true,

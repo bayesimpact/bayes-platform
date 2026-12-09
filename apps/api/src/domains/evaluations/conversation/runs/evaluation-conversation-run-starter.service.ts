@@ -2,12 +2,13 @@ import { InjectQueue } from "@nestjs/bullmq"
 import { Injectable, Logger, NotFoundException, UnprocessableEntityException } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import type { Queue } from "bullmq"
-import { In, type Repository } from "typeorm"
+import type { Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { Agent } from "@/domains/agents/agent.entity"
 import { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
 import { EvaluationConversationDataset } from "../datasets/evaluation-conversation-dataset.entity"
+import type { EvaluationConversationDatasetRecord } from "../datasets/records/evaluation-conversation-dataset-record.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationConversationDatasetRecordRepository } from "../datasets/records/evaluation-conversation-dataset-record.repository"
 import {
@@ -28,12 +29,6 @@ const BATCH_SIZE = 500
 
 @Injectable()
 export class EvaluationConversationRunStarterService {
-  /**
-   * The most dataset record ids one query loads. Postgres binds at most 65 535 parameters in a
-   * query, and a series may fix more records than that. Tests lower it.
-   */
-  static datasetRecordIdsPerQuery = 10_000
-
   private readonly logger = new Logger(EvaluationConversationRunStarterService.name)
   private readonly runConnectRepository: ConnectRepository<EvaluationConversationRun>
   private readonly runRecordConnectRepository: ConnectRepository<EvaluationConversationRunRecord>
@@ -275,42 +270,19 @@ export class EvaluationConversationRunStarterService {
       )
     }
 
-    // The records the run's series fixed, when it has some. Otherwise the records of the run's
-    // subset alone, when it has one, in the order they were added: a limited run asks the first
-    // ones.
+    // The records the run's series fixed, when it has some, in its order: a record deleted since is
+    // skipped. Otherwise the records of the run's subset alone, when it has one, in the order they
+    // were added: a limited run asks the first ones.
     return datasetRecordIds
-      ? this.findGivenDatasetRecords(connectScope, dataset.id, datasetRecordIds)
+      ? this.datasetRecordRepository.findByIdsInOrder(connectScope, {
+          datasetId: dataset.id,
+          recordIds: datasetRecordIds,
+        })
       : this.datasetRecordRepository.findForRun(connectScope, {
           datasetId: dataset.id,
           subsetId: run.evaluationConversationDatasetSubsetId,
           limit: recordLimit ?? null,
         })
-  }
-
-  /**
-   * The records a series fixed, in its order. A record deleted since is skipped. The ids are
-   * loaded in chunks, each one query.
-   */
-  private async findGivenDatasetRecords(
-    connectScope: RequiredConnectScope,
-    datasetId: string,
-    datasetRecordIds: string[],
-  ): Promise<EvaluationConversationDatasetRecord[]> {
-    const foundRecords: EvaluationConversationDatasetRecord[] = []
-    // One id given twice gives one record, as one query would.
-    for (const idChunk of batchArray(
-      [...new Set(datasetRecordIds)],
-      EvaluationConversationRunStarterService.datasetRecordIdsPerQuery,
-    )) {
-      const chunkRecords = await this.datasetRecordConnectRepository.find(connectScope, {
-        where: { evaluationConversationDatasetId: datasetId, id: In(idChunk) },
-      })
-      foundRecords.push(...chunkRecords)
-    }
-    const positionById = new Map(datasetRecordIds.map((recordId, position) => [recordId, position]))
-    return foundRecords.sort(
-      (first, second) => (positionById.get(first.id) ?? 0) - (positionById.get(second.id) ?? 0),
-    )
   }
 
   /**

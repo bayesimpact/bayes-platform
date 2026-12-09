@@ -2347,6 +2347,25 @@
   },
   {
     "type": "cycle",
+    "from": "src/domains/evaluations/conversation/run-series/evaluation-conversation-run-series.entity.ts",
+    "to": "src/domains/evaluations/conversation/runs/evaluation-conversation-run.entity.ts",
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/domains/evaluations/conversation/runs/evaluation-conversation-run.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/evaluations/conversation/run-series/evaluation-conversation-run-series.entity.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
     "from": "src/domains/evaluations/conversation/runs/evaluation-conversation-run.entity.ts",
     "to": "src/domains/evaluations/conversation/runs/records/evaluation-conversation-run-record.entity.ts",
     "rule": {
@@ -2380,6 +2399,25 @@
       {
         "name": "src/domains/evaluations/extraction/datasets/evaluation-extraction-dataset.entity.ts",
         "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "cycle",
+    "from": "src/domains/evaluations/extraction/run-series/evaluation-extraction-run-series.entity.ts",
+    "to": "src/domains/evaluations/extraction/runs/evaluation-extraction-run.entity.ts",
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/domains/evaluations/extraction/runs/evaluation-extraction-run.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      },
+      {
+        "name": "src/domains/evaluations/extraction/run-series/evaluation-extraction-run-series.entity.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
       }
     ]
   },
@@ -5072,7 +5110,61 @@
   },
   {
     "type": "dependency",
+    "from": "src/domains/eval/evaluations/conversation/run-series/run-series.controller.ts",
+    "to": "src/domains/agents/settings/agent-settings.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/evaluations/conversation/run-series/run-series.controller.ts",
+    "to": "src/domains/projects/projects.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/evaluations/conversation/runs/run-agent-version.ts",
+    "to": "src/domains/agents/settings/agent-settings.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
     "from": "src/domains/eval/evaluations/conversation/runs/runs.controller.ts",
+    "to": "src/domains/agents/settings/agent-settings.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/evaluations/extraction/run-series/run-series.controller.ts",
+    "to": "src/domains/agents/settings/agent-settings.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/evaluations/extraction/run-series/run-series.controller.ts",
+    "to": "src/domains/projects/projects.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/eval/evaluations/extraction/runs/run-agent-version.ts",
     "to": "src/domains/agents/settings/agent-settings.service.ts",
     "rule": {
       "severity": "warn",
@@ -5515,6 +5607,33 @@
     "type": "dependency",
     "from": "src/domains/mcp-endpoint/mcp-evaluation-tools.service.ts",
     "to": "src/domains/rbac/permission.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/mcp-endpoint/mcp-resource-library-tools.service.ts",
+    "to": "src/domains/activities/activities.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/mcp-endpoint/mcp-resource-library-tools.service.ts",
+    "to": "src/domains/rbac/permission.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/mcp-endpoint/mcp-resource-library-tools.service.ts",
+    "to": "src/domains/resource-libraries/resource-libraries.service.ts",
     "rule": {
       "severity": "warn",
       "name": "no-cross-domain-service-reach"

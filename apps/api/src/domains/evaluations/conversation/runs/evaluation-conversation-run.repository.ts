@@ -9,6 +9,7 @@ import { EvaluationConversationRun } from "./evaluation-conversation-run.entity"
 export type CreateEvaluationConversationRunOfSeriesFields = Pick<
   EvaluationConversationRun,
   | "evaluationConversationDatasetId"
+  | "evaluationConversationDatasetSubsetId"
   | "agentId"
   | "agentSettingsId"
   | "judgeModel"

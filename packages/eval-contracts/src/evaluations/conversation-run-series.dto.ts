@@ -38,11 +38,13 @@ export type ConversationRunSeriesRunDto = z.output<typeof conversationRunSeriesR
 export const conversationRunSeriesOutputSchema = z.object({
   id: z.uuid(),
   evaluationConversationDatasetId: z.uuid(),
+  /** The subset of the dataset every run asks alone: none when they ask the whole dataset. */
+  subsetId: z.uuid().nullable(),
   agentId: z.uuid(),
   /** The version of the agent every run of the series asks. */
   agentSettings: conversationRunOutputSchema.shape.agentSettings,
   repetitions: z.number().int(),
-  /** How many of the first records of the dataset the runs ask: none for all of them. */
+  /** How many of the first records of the dataset, or of its subset, the runs ask: none for all. */
   recordLimit: z.number().int().nullable(),
   judgeModel: z.string(),
   judgeInstructions: z.string().nullable(),

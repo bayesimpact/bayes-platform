@@ -361,7 +361,7 @@ describe("EvaluationConversationRunStarterService", () => {
   it("startRun - marks the run failed when it cannot load its records", async () => {
     const { organizationId, projectId, run } = await seedRunAndDatasetRecords(2)
     jest
-      .spyOn(ConnectRepository.prototype, "find")
+      .spyOn(EvaluationConversationDatasetRecordRepository.prototype, "findForRun")
       .mockRejectedValueOnce(new Error("The database is down"))
 
     await expect(
@@ -443,7 +443,7 @@ describe("EvaluationConversationRunStarterService", () => {
     })
 
     it("loads the given records in chunks, complete and in the given order", async () => {
-      jest.replaceProperty(EvaluationConversationRunStarterService, "datasetRecordIdsPerQuery", 2)
+      jest.replaceProperty(EvaluationConversationDatasetRecordRepository, "recordIdsPerQuery", 2)
       const findSpy = jest.spyOn(ConnectRepository.prototype, "find")
       const seeded = await seedRunAndDatasetRecords(4)
       const [recordA, recordB, recordC, recordD] = seeded.datasetRecords

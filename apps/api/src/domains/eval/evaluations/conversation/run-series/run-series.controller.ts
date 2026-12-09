@@ -101,6 +101,7 @@ export class EvalConversationRunSeriesController {
       userId: request.user.id,
       fields: {
         evaluationConversationDatasetId: payload.datasetId,
+        evaluationConversationDatasetSubsetId: payload.subsetId ?? null,
         agentId: payload.agentId,
         agentSettingsId: agentSettings.id,
         judgeModel,

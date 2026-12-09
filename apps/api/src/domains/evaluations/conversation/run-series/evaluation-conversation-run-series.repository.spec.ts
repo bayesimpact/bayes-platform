@@ -10,6 +10,7 @@ import { createOrganizationWithAgent } from "@/domains/organizations/organizatio
 import { evaluationConversationDatasetFactory } from "../datasets/evaluation-conversation-dataset.factory"
 import { evaluationConversationDatasetRecordFactory } from "../datasets/records/evaluation-conversation-dataset-record.factory"
 import { EvaluationConversationDatasetRecordRepository } from "../datasets/records/evaluation-conversation-dataset-record.repository"
+import { evaluationConversationDatasetSubsetFactory } from "../datasets/subsets/evaluation-conversation-dataset-subset.factory"
 import { evaluationJudgeInstructionFactory } from "../judge-instructions/evaluation-judge-instruction.factory"
 import { EvaluationConversationRunRepository } from "../runs/evaluation-conversation-run.repository"
 import { evaluationConversationRunSeriesFactory } from "./evaluation-conversation-run-series.factory"
@@ -68,6 +69,7 @@ describe("EvaluationConversationRunSeriesRepository", () => {
       const { dataset, agent, agentSettings, connectScope } = await seed()
       const series = await seriesRepository.createSeries(connectScope, {
         evaluationConversationDatasetId: dataset.id,
+        evaluationConversationDatasetSubsetId: null,
         agentId: agent.id,
         agentSettingsId: agentSettings.id,
         repetitions: 3,
@@ -83,6 +85,7 @@ describe("EvaluationConversationRunSeriesRepository", () => {
         connectScope,
         {
           evaluationConversationDatasetId: dataset.id,
+          evaluationConversationDatasetSubsetId: null,
           agentId: agent.id,
           agentSettingsId: agentSettings.id,
           judgeModel: AGENT_DEFAULT_MODELS.judge,
@@ -114,6 +117,7 @@ describe("EvaluationConversationRunSeriesRepository", () => {
       const { dataset, agent, agentSettings, connectScope } = await seed()
       const series = await seriesRepository.createSeries(connectScope, {
         evaluationConversationDatasetId: dataset.id,
+        evaluationConversationDatasetSubsetId: null,
         agentId: agent.id,
         agentSettingsId: agentSettings.id,
         repetitions: 2,
@@ -231,11 +235,61 @@ describe("EvaluationConversationRunSeriesRepository", () => {
       }
 
       expect(
-        await datasetRecordRepository.listRecordIdsInOrder(connectScope, dataset.id, 2),
+        await datasetRecordRepository.listRecordIdsInOrder(connectScope, {
+          datasetId: dataset.id,
+          subsetId: null,
+          limit: 2,
+        }),
       ).toEqual(savedIds.slice(0, 2))
       expect(
-        await datasetRecordRepository.listRecordIdsInOrder(connectScope, dataset.id, null),
+        await datasetRecordRepository.listRecordIdsInOrder(connectScope, {
+          datasetId: dataset.id,
+          subsetId: null,
+          limit: null,
+        }),
       ).toEqual(savedIds)
+    })
+
+    it("returns the records of a subset alone, as a run of that subset asks them", async () => {
+      const { dataset, organization, project, connectScope } = await seed()
+      const subset = await repositories.evaluationConversationDatasetSubsetRepository.save(
+        evaluationConversationDatasetSubsetFactory
+          .transient({ organization, project, evaluationConversationDataset: dataset })
+          .build({ name: "Pricing" }),
+      )
+      const baseTime = Date.now()
+      for (const [index, subsetId] of [subset.id, null, subset.id, subset.id].entries()) {
+        await repositories.evaluationConversationDatasetRecordRepository.save(
+          evaluationConversationDatasetRecordFactory
+            .transient({ organization, project, evaluationConversationDataset: dataset })
+            .build({
+              evaluationConversationDatasetSubsetId: subsetId,
+              createdAt: new Date(baseTime + index * 1000),
+            }),
+        )
+      }
+
+      for (const limit of [2, null]) {
+        const runRecords = await datasetRecordRepository.findForRun(connectScope, {
+          datasetId: dataset.id,
+          subsetId: subset.id,
+          limit,
+        })
+        expect(
+          await datasetRecordRepository.listRecordIdsInOrder(connectScope, {
+            datasetId: dataset.id,
+            subsetId: subset.id,
+            limit,
+          }),
+        ).toEqual(runRecords.map((record) => record.id))
+      }
+      expect(
+        await datasetRecordRepository.listRecordIdsInOrder(connectScope, {
+          datasetId: dataset.id,
+          subsetId: subset.id,
+          limit: null,
+        }),
+      ).toHaveLength(3)
     })
   })
 })

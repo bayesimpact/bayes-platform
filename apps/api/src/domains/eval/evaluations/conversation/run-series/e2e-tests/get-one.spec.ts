@@ -102,6 +102,7 @@ describe("Evaluation conversation run series - getOne", () => {
     expect(response.body.data).toStrictEqual({
       id: series.id,
       evaluationConversationDatasetId: dataset.id,
+      subsetId: null,
       agentId: agent.id,
       agentSettings: {
         instructions: agentSettings.instructions,

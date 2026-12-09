@@ -38,6 +38,7 @@ export function toConversationRunSeriesDto(
   return {
     id: series.id,
     evaluationConversationDatasetId: series.evaluationConversationDatasetId,
+    subsetId: series.evaluationConversationDatasetSubsetId,
     agentId: series.agentId,
     agentSettings: {
       instructions: series.agentSettings.instructions,

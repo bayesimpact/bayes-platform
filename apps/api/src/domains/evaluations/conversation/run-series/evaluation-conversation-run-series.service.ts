@@ -8,6 +8,7 @@ import { toRunDescription } from "../../run-series/run-description"
 import { type Figures, figuresOf } from "../../run-series/run-series-stability"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationConversationDatasetRecordRepository } from "../datasets/records/evaluation-conversation-dataset-record.repository"
+import { isSubsetForeignKeyViolation } from "../datasets/subsets/evaluation-conversation-dataset-subset.repository"
 import type { EvaluationJudgeInstruction } from "../judge-instructions/evaluation-judge-instruction.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationJudgeInstructionsService } from "../judge-instructions/evaluation-judge-instructions.service"
@@ -39,6 +40,8 @@ import {
 /** What starts a series of conversation runs. */
 export type ConversationRunSeriesFields = {
   evaluationConversationDatasetId: string
+  /** A subset of the dataset, for runs that ask its records alone: none asks them all. */
+  evaluationConversationDatasetSubsetId?: string | null
   agentId: string
   agentSettingsId: string
   judgeModel: AgentModel
@@ -48,7 +51,7 @@ export type ConversationRunSeriesFields = {
   /** What the person says about the series: blank is none. */
   description: string | null
   repetitions: number
-  /** The first records of the dataset the runs use: none for all of them. */
+  /** The first records of the dataset, or of its subset, the runs use: none for all of them. */
   recordLimit: number | null
 }
 
@@ -91,8 +94,9 @@ export class EvaluationConversationRunSeriesService {
   ) {}
 
   /**
-   * Creates a series and its pending runs on the first records of the dataset, fixed now, and
-   * starts them. When a run cannot be started, the series is deleted and the error thrown.
+   * Creates a series and its pending runs on the first records of the dataset, or of its subset,
+   * fixed now, and starts them. When a run cannot be started, the series is deleted and the error
+   * thrown.
    */
   async createSeries({
     connectScope,
@@ -103,44 +107,54 @@ export class EvaluationConversationRunSeriesService {
     userId: string
     fields: ConversationRunSeriesFields
   }): Promise<EvaluationConversationRunSeries> {
-    const { judgeInstructions, description } = await this.runsService.validateRunFields({
+    const { judgeInstructions, description, subsetId } = await this.runsService.validateRunFields({
       connectScope,
       fields,
     })
-    const datasetRecordIds = await this.datasetRecordRepository.listRecordIdsInOrder(
-      connectScope,
-      fields.evaluationConversationDatasetId,
-      fields.recordLimit,
-    )
+    // The records a single run of the subset, or of the dataset, with the same limit asks.
+    const datasetRecordIds = await this.datasetRecordRepository.listRecordIdsInOrder(connectScope, {
+      datasetId: fields.evaluationConversationDatasetId,
+      subsetId,
+      limit: fields.recordLimit,
+    })
     if (datasetRecordIds.length === 0) {
       throw new UnprocessableEntityException("The dataset has no records")
     }
 
     const runFields = {
       evaluationConversationDatasetId: fields.evaluationConversationDatasetId,
+      evaluationConversationDatasetSubsetId: subsetId,
       agentId: fields.agentId,
       agentSettingsId: fields.agentSettingsId,
       judgeModel: fields.judgeModel,
       judgeInstructions,
       judgeInstructionId: null,
     }
-    const { series, runs } = await this.transactionService.run(async () => {
-      const createdSeries = await this.seriesRepository.createSeries(connectScope, {
-        ...runFields,
-        repetitions: fields.repetitions,
-        recordLimit: fields.recordLimit,
-        description,
-        createdById: userId,
-        datasetRecordIds,
+    const { series, runs } = await this.transactionService
+      .run(async () => {
+        const createdSeries = await this.seriesRepository.createSeries(connectScope, {
+          ...runFields,
+          repetitions: fields.repetitions,
+          recordLimit: fields.recordLimit,
+          description,
+          createdById: userId,
+          datasetRecordIds,
+        })
+        const createdRuns = await this.runRepository.createRunsOfSeries(
+          connectScope,
+          runFields,
+          createdSeries.id,
+          fields.repetitions,
+        )
+        return { series: createdSeries, runs: createdRuns }
       })
-      const createdRuns = await this.runRepository.createRunsOfSeries(
-        connectScope,
-        runFields,
-        createdSeries.id,
-        fields.repetitions,
-      )
-      return { series: createdSeries, runs: createdRuns }
-    })
+      .catch((error: unknown) => {
+        // The subset was deleted since it was checked: answer as a single run does.
+        if (subsetId !== null && isSubsetForeignKeyViolation(error)) {
+          throw new NotFoundException(`Evaluation dataset subset with id ${subsetId} not found`)
+        }
+        throw error
+      })
 
     try {
       await this.linkJudgeInstructions({
