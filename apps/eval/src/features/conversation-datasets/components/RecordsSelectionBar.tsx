@@ -76,7 +76,8 @@ export function RecordsSelectionBar({
       },
     )
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    // A border sets the bar apart from the choice of the subset beside it and the table below.
+    <div className="flex flex-wrap items-center gap-2 rounded-lg border px-3 py-1.5">
       <p
         className={cn("text-sm", count === 0 ? "text-muted-foreground" : "font-medium")}
         aria-live="polite"
