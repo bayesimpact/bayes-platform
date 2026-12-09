@@ -12,13 +12,19 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - MCP: AI assistants list, save and reuse the judge instructions of a workspace in evaluation runs.
 - Dataset duplication: evaluators copy a conversation dataset with its records but not its runs, in Evaluation and through MCP.
 - Evaluation run descriptions: evaluators and AI assistants describe why a run was made or what it showed.
+- MCP: AI assistants manage the resource libraries of a project and their links.
+- Backoffice agents: staff filter the list by publication, type, model, documents, MCP servers and integration, detailed on each agent's page.
+- Gemini zones: managers choose where an agent's Gemini model runs, among the zones the workspace allows.
 - Dataset subsets: evaluators group conversation records into named subsets and evaluate one subset alone, in Evaluation and through MCP.
 
 ### Changed
 
+- Workspace models: the backoffice names the platform and custom models more clearly and shows each vendor's logo.
 - (beta) Playground: each agent links to its page in the Studio, where its analytics, feedback and members stay.
 
 ### Fixed
+
+- App installation: a long workspace name no longer overflows the authorization screen.
 
 ### Security
 

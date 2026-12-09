@@ -95,6 +95,12 @@
         "medium": "Moyen",
         "high": "Élevé"
       },
+      "location": "Zone",
+      "locations": {
+        "eu": "Europe (UE)",
+        "us": "États-Unis",
+        "global": "Mondial (aucune garantie de localisation)"
+      },
       "modelOptions": "Options du modèle",
       "characterCount_one": "{{formattedCount}} caractère",
       "characterCount_other": "{{formattedCount}} caractères",

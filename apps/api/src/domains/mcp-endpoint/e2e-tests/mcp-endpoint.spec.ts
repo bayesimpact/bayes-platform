@@ -23,6 +23,10 @@ import {
 } from "@/domains/organizations/organization.factory"
 import { addUserToProject } from "@/domains/projects/memberships/project-membership.factory"
 import type { ProjectRoleKey } from "@/domains/projects/memberships/project-membership.types"
+import {
+  buildResource,
+  createResourceLibraryForProject,
+} from "@/domains/resource-libraries/resource-library.factory"
 import { listenOnLoopback, setupUserGuardForTesting } from "../../../../test/e2e.helpers"
 import { ensureRbacCatalog } from "../../../../test/rbac-test.helpers"
 import {
@@ -32,6 +36,11 @@ import {
   PROJECT_NOT_FOUND_ERROR,
 } from "../mcp-agent-tools.service"
 import { McpEndpointModule } from "../mcp-endpoint.module"
+import {
+  RESOURCE_LIBRARY_NOT_FOUND_ERROR,
+  RESOURCE_LIBRARY_PROJECT_NOT_FOUND_ERROR,
+  RESOURCE_NOT_FOUND_ERROR,
+} from "../mcp-resource-library-tools.service"
 
 type ProtocolEra = "2026-07-28" | "2025"
 
@@ -41,6 +50,10 @@ const ALL_PERMISSIONS: OAuthGrantablePermission[] = [
   "agent.settings.draft.update",
   "evaluation.conversation.dataset.update",
   "evaluation.conversation.run.create",
+  "resource_library.read",
+  "resource_library.create",
+  "resource_library.update",
+  "resource_library.delete",
 ]
 
 describe("MCP endpoint", () => {
@@ -179,9 +192,13 @@ describe("MCP endpoint", () => {
 
       expect(tools.map((tool) => tool.name).sort()).toEqual([
         "add_dataset_records",
+        "add_resource",
         "create_agent",
         "create_evaluation_dataset",
         "create_evaluation_dataset_subset",
+        "create_resource_library",
+        "delete_resource",
+        "delete_resource_library",
         "duplicate_agent",
         "duplicate_evaluation_dataset",
         "get_agent",
@@ -193,11 +210,14 @@ describe("MCP endpoint", () => {
         "list_evaluation_runs",
         "list_judge_instructions",
         "list_projects",
+        "list_resource_libraries",
         "run_evaluation",
         "save_agent_version",
         "save_judge_instructions",
         "update_agent",
         "update_evaluation_run_description",
+        "update_resource",
+        "update_resource_library",
       ])
       await client.close()
     })
@@ -771,6 +791,329 @@ describe("MCP endpoint", () => {
       expect(result.structuredContent).toEqual({
         agents: roles.listed ? [expect.objectContaining({ id: agent.id, published: false })] : [],
       })
+      await client.close()
+    })
+  })
+
+  describe("resource libraries", () => {
+    type ToolLibrary = {
+      id: string
+      title: string
+      resources: Array<Record<string, unknown> & { id: string }>
+    }
+    const libraryOf = (result: Awaited<ReturnType<Client["callTool"]>>) =>
+      (result.structuredContent as { resourceLibrary: ToolLibrary }).resourceLibrary
+    const findLibrary = (id: string) => repositories.resourceLibraryRepository.findOneBy({ id })
+
+    it("creates a library, then adds, changes and removes a link", async () => {
+      const { organization, project, user } = await createContext()
+      const client = await connect(await grantAccess([project.id]))
+
+      const created = await client.callTool({
+        name: "create_resource_library",
+        arguments: { projectId: project.id, title: "Product guides" },
+      })
+      expect(created.isError).toBeFalsy()
+      const resourceLibraryId = libraryOf(created).id
+      expect(libraryOf(created)).toMatchObject({
+        title: "Product guides",
+        resources: [],
+        canUpdate: true,
+        canDelete: true,
+      })
+      await expectActivityCreated("resourceLibrary.create", {
+        userId: user.id,
+        organizationId: organization.id,
+        projectId: project.id,
+      })
+
+      const added = await client.callTool({
+        name: "add_resource",
+        arguments: {
+          projectId: project.id,
+          resourceLibraryId,
+          title: "Pricing",
+          url: "https://example.com/pricing",
+          matchingHints: "price, cost, plans",
+        },
+      })
+      expect(added.isError).toBeFalsy()
+      const [resource] = libraryOf(added).resources
+      expect(resource).toEqual({
+        id: expect.any(String),
+        title: "Pricing",
+        description: "",
+        matchingHints: "price, cost, plans",
+        linkType: "url",
+        url: "https://example.com/pricing",
+        fileName: null,
+      })
+      await expectActivityCreated("resourceLibrary.addResource", {
+        userId: user.id,
+        entityId: resourceLibraryId,
+        entityType: "resourceLibrary",
+      })
+
+      const updated = await client.callTool({
+        name: "update_resource",
+        arguments: {
+          projectId: project.id,
+          resourceLibraryId,
+          resourceId: resource!.id,
+          description: "Plans and prices.",
+          matchingHints: null,
+        },
+      })
+      expect(updated.isError).toBeFalsy()
+      expect((await findLibrary(resourceLibraryId))?.resources).toEqual([
+        {
+          id: resource!.id,
+          title: "Pricing",
+          description: "Plans and prices.",
+          linkType: "url",
+          url: "https://example.com/pricing",
+        },
+      ])
+
+      const deleted = await client.callTool({
+        name: "delete_resource",
+        arguments: { projectId: project.id, resourceLibraryId, resourceId: resource!.id },
+      })
+      expect(deleted.isError).toBeFalsy()
+      expect((await findLibrary(resourceLibraryId))?.resources).toEqual([])
+      await expectActivityCreated("resourceLibrary.deleteResource", {
+        entityId: resourceLibraryId,
+      })
+      await client.close()
+    })
+
+    it("lists the libraries, naming a file without its storage path", async () => {
+      const { organization, project } = await createContext()
+      const fileResource = buildResource({
+        title: "Handbook",
+        linkType: "file",
+        file: {
+          storageRelativePath: "organizations/handbook.pdf",
+          fileName: "handbook.pdf",
+          mimeType: "application/pdf",
+        },
+      })
+      const library = await createResourceLibraryForProject({
+        repositories,
+        organization,
+        project,
+        params: { resourceLibrary: { title: "Guides", resources: [fileResource] } },
+      })
+      const client = await connect(await grantAccess([project.id]))
+
+      const result = await client.callTool({
+        name: "list_resource_libraries",
+        arguments: { projectId: project.id },
+      })
+
+      expect(result.structuredContent).toMatchObject({
+        resourceLibraries: [
+          {
+            id: library.id,
+            title: "Guides",
+            resources: [
+              {
+                id: fileResource.id,
+                title: "Handbook",
+                description: fileResource.description,
+                matchingHints: null,
+                linkType: "file",
+                url: null,
+                fileName: "handbook.pdf",
+              },
+            ],
+            canUpdate: true,
+            canDelete: true,
+          },
+        ],
+        canCreate: true,
+      })
+      await client.close()
+    })
+
+    it("turns a file resource into a link when given a url", async () => {
+      const { organization, project } = await createContext()
+      const fileResource = buildResource({
+        linkType: "file",
+        file: { storageRelativePath: "a/b.pdf", fileName: "b.pdf", mimeType: "application/pdf" },
+      })
+      const library = await createResourceLibraryForProject({
+        repositories,
+        organization,
+        project,
+        params: { resourceLibrary: { resources: [fileResource] } },
+      })
+      const client = await connect(await grantAccess([project.id]))
+
+      const result = await client.callTool({
+        name: "update_resource",
+        arguments: {
+          projectId: project.id,
+          resourceLibraryId: library.id,
+          resourceId: fileResource.id,
+          url: "https://example.com/b",
+        },
+      })
+
+      expect(result.isError).toBeFalsy()
+      expect((await findLibrary(library.id))?.resources).toEqual([
+        {
+          id: fileResource.id,
+          title: fileResource.title,
+          description: fileResource.description,
+          linkType: "url",
+          url: "https://example.com/b",
+        },
+      ])
+      await client.close()
+    })
+
+    it("renames and deletes a library", async () => {
+      const { organization, project } = await createContext()
+      const library = await createResourceLibraryForProject({ repositories, organization, project })
+      const client = await connect(await grantAccess([project.id]))
+
+      const renamed = await client.callTool({
+        name: "update_resource_library",
+        arguments: { projectId: project.id, resourceLibraryId: library.id, title: "Support" },
+      })
+      expect(libraryOf(renamed).title).toBe("Support")
+
+      const deleted = await client.callTool({
+        name: "delete_resource_library",
+        arguments: { projectId: project.id, resourceLibraryId: library.id },
+      })
+
+      expect(deleted.structuredContent).toEqual({ deletedResourceLibraryId: library.id })
+      expect(await findLibrary(library.id)).toBeNull()
+      await expectActivityCreated("resourceLibrary.delete", {
+        entityId: library.id,
+        entityType: "resourceLibrary",
+      })
+      await client.close()
+    })
+
+    it("says which resource is missing apart from which library is", async () => {
+      const { organization, project } = await createContext()
+      const library = await createResourceLibraryForProject({ repositories, organization, project })
+      const client = await connect(await grantAccess([project.id]))
+
+      const missingResource = await client.callTool({
+        name: "delete_resource",
+        arguments: {
+          projectId: project.id,
+          resourceLibraryId: library.id,
+          resourceId: "00000000-0000-4000-8000-000000000000",
+        },
+      })
+      const missingLibrary = await client.callTool({
+        name: "update_resource_library",
+        arguments: {
+          projectId: project.id,
+          resourceLibraryId: "00000000-0000-4000-8000-000000000000",
+          title: "Support",
+        },
+      })
+
+      expect(missingResource.content).toEqual([{ type: "text", text: RESOURCE_NOT_FOUND_ERROR }])
+      expect(missingLibrary.content).toEqual([
+        { type: "text", text: RESOURCE_LIBRARY_NOT_FOUND_ERROR },
+      ])
+      await client.close()
+    })
+
+    it("refuses changes without the resource_library.update grant", async () => {
+      const { organization, project } = await createContext()
+      const library = await createResourceLibraryForProject({ repositories, organization, project })
+      const client = await connect(
+        await grantAccess([project.id], ["project.read", "resource_library.read"]),
+      )
+
+      const listed = await client.callTool({
+        name: "list_resource_libraries",
+        arguments: { projectId: project.id },
+      })
+      const result = await client.callTool({
+        name: "add_resource",
+        arguments: {
+          projectId: project.id,
+          resourceLibraryId: library.id,
+          title: "Pricing",
+          url: "https://example.com/pricing",
+        },
+      })
+
+      expect(listed.structuredContent).toMatchObject({
+        resourceLibraries: [{ id: library.id, canUpdate: false, canDelete: false }],
+        canCreate: false,
+      })
+      expect(result.isError).toBe(true)
+      expect(result.content).toEqual([{ type: "text", text: RESOURCE_LIBRARY_NOT_FOUND_ERROR }])
+      expect((await findLibrary(library.id))?.resources).toEqual(library.resources)
+      await client.close()
+    })
+
+    it("refuses a project member, even with the whole grant", async () => {
+      const { organization, project } = await createContext("org_member", "project_member")
+      const library = await createResourceLibraryForProject({ repositories, organization, project })
+      const client = await connect(await grantAccess([project.id]))
+
+      const listed = await client.callTool({
+        name: "list_resource_libraries",
+        arguments: { projectId: project.id },
+      })
+      const deleted = await client.callTool({
+        name: "delete_resource_library",
+        arguments: { projectId: project.id, resourceLibraryId: library.id },
+      })
+
+      expect(listed.content).toEqual([
+        { type: "text", text: RESOURCE_LIBRARY_PROJECT_NOT_FOUND_ERROR },
+      ])
+      expect(deleted.content).toEqual([{ type: "text", text: RESOURCE_LIBRARY_NOT_FOUND_ERROR }])
+      expect(await findLibrary(library.id)).not.toBeNull()
+      await client.close()
+    })
+
+    it("refuses a library of a project outside the grant", async () => {
+      const { project, user } = await createContext()
+      const { organization: otherOrganization, project: otherProject } =
+        await createOrganizationWithProject(repositories)
+      await addUserToProject({
+        repositories,
+        project: otherProject,
+        user,
+        membership: { roleKeys: ["project_owner"] },
+      })
+      authSubject = user.authSubject!
+      const otherLibrary = await createResourceLibraryForProject({
+        repositories,
+        organization: otherOrganization,
+        project: otherProject,
+      })
+      const client = await connect(await grantAccess([project.id]))
+
+      const outsideGrant = await client.callTool({
+        name: "delete_resource_library",
+        arguments: { projectId: otherProject.id, resourceLibraryId: otherLibrary.id },
+      })
+      const wrongProject = await client.callTool({
+        name: "delete_resource_library",
+        arguments: { projectId: project.id, resourceLibraryId: otherLibrary.id },
+      })
+
+      expect(outsideGrant.content).toEqual([
+        { type: "text", text: RESOURCE_LIBRARY_NOT_FOUND_ERROR },
+      ])
+      expect(wrongProject.content).toEqual([
+        { type: "text", text: RESOURCE_LIBRARY_NOT_FOUND_ERROR },
+      ])
+      expect(await findLibrary(otherLibrary.id)).not.toBeNull()
       await client.close()
     })
   })

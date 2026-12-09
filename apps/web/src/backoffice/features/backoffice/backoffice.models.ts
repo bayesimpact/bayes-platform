@@ -1,7 +1,10 @@
 import type {
+  AgentModel,
+  AgentType,
   AppGrantablePermission,
   AppManifestDto,
   BackofficeAgentDetailDto,
+  BackofficeAgentListFiltersDto,
   BackofficeAgentListItemDto,
   BackofficeAgentMemberDto,
   BackofficeCustomModelDto,
@@ -30,6 +33,8 @@ import type {
   BackofficeUserReviewCampaignMembershipDto,
   CreateBackofficeCustomModelRequestDto,
   CurrentTermsDto,
+  DocumentsRagMode,
+  EmbedIntegrationMode,
   FeatureFlagKey,
   MembershipRoleDto,
   PaginatedBackofficeAgentsDto,
@@ -39,6 +44,7 @@ import type {
   ReviewCampaignMembershipRole,
   TimeType,
   UpdateBackofficeCustomModelRequestDto,
+  VertexLocation,
 } from "@bayes-platform/api-contracts"
 import { AgentModelDisplayNames, AgentProviderVendors } from "@bayes-platform/api-contracts"
 import {
@@ -82,19 +88,61 @@ export type BackofficeOrganizationDetail = {
   projects: BackofficeOrganizationProject[]
 }
 
+/** The model an agent runs: a model of the platform, or one its workspace added. */
+export type BackofficeAgentModel = {
+  /** The model, or the type of the workspace's model when `customModelId` is set. */
+  model: AgentModel
+  customModelId: string | null
+  customModelName: string | null
+}
+
 export type BackofficeAgentListItem = {
   id: string
   name: string
+  type: AgentType
   projectId: string
   projectName: string
   createdAt: TimeType
+  /** Whether a revision is in production, so that the live channels can run the agent. */
+  isPublished: boolean
+  /** Of the revision in production, else of the latest revision. Null without any revision. */
+  settings: (BackofficeAgentModel & { hasDocumentSearch: boolean }) | null
+  /** Whether an MCP server is enabled on the agent. The built-in ones do not count. */
+  hasMcpServers: boolean
+  /** Whether the widget, the API integration or the public page is on. */
+  hasIntegration: boolean
 }
+
+/** A model at least one listed agent runs, with how many of them do. */
+export type BackofficeAgentModelOption = BackofficeAgentModel & { agentCount: number }
+
+/** The filters of the agents list. A key left out does not filter. */
+export type BackofficeAgentListFilters = BackofficeAgentListFiltersDto
 
 export type BackofficeAgentMember = {
   userId: string
   userEmail: string
   userName: string | null
   role: LegacyMembershipRole
+}
+
+/** How an agent is set up: what its page shows. */
+export type BackofficeAgentConfiguration = {
+  type: AgentType
+  isPublished: boolean
+  /** Of the revision in production, else of the latest revision. Null without any revision. */
+  settings:
+    | (BackofficeAgentModel & {
+        documentsRagMode: DocumentsRagMode
+        /** The tags of the agent, which it searches when the mode is `tags`. */
+        documentTagNames: string[]
+      })
+    | null
+  /** The enabled MCP servers, built-in ones left out. */
+  mcpServerNames: string[]
+  /** The integration that is on, the widget or the API. Null when none is. */
+  integrationMode: EmbedIntegrationMode | null
+  isPublicPageEnabled: boolean
 }
 
 export type BackofficeAgentDetail = {
@@ -105,6 +153,7 @@ export type BackofficeAgentDetail = {
   organizationId: string
   organizationName: string
   createdAt: TimeType
+  configuration: BackofficeAgentConfiguration
   members: BackofficeAgentMember[]
   /** The people granted to read any conversation of this agent for safety review. */
   conversationReviewers: BackofficeAgentConversationReviewer[]
@@ -122,6 +171,8 @@ export type PaginatedBackofficeAgents = {
   total: number
   page: number
   limit: number
+  /** The models the agents the caller may read run, whatever the filters. */
+  modelOptions: BackofficeAgentModelOption[]
 }
 
 export const toBackofficeAgentListItem = (
@@ -129,9 +180,14 @@ export const toBackofficeAgentListItem = (
 ): BackofficeAgentListItem => ({
   id: dto.id,
   name: dto.name,
+  type: dto.type,
   projectId: dto.projectId,
   projectName: dto.projectName,
   createdAt: dto.createdAt,
+  isPublished: dto.isPublished,
+  settings: dto.settings,
+  hasMcpServers: dto.hasMcpServers,
+  hasIntegration: dto.hasIntegration,
 })
 
 export const toPaginatedBackofficeAgents = (
@@ -141,6 +197,7 @@ export const toPaginatedBackofficeAgents = (
   total: dto.total,
   page: dto.page,
   limit: dto.limit,
+  modelOptions: dto.modelOptions,
 })
 
 const toBackofficeAgentMember = (dto: BackofficeAgentMemberDto): BackofficeAgentMember => ({
@@ -158,6 +215,7 @@ export const toBackofficeAgentDetail = (dto: BackofficeAgentDetailDto): Backoffi
   organizationId: dto.organizationId,
   organizationName: dto.organizationName,
   createdAt: dto.createdAt,
+  configuration: dto.configuration,
   members: dto.members.map(toBackofficeAgentMember),
   conversationReviewers: dto.conversationReviewers.map((reviewer) => ({
     userId: reviewer.userId,
@@ -629,6 +687,30 @@ export type ProjectModel = {
   retirement: { date: string; replacement: string } | null
   /** The provider serves the model outside the European Union. */
   servedOutsideEu: boolean
+  /** The zones the workspace allows for a Gemini model, in protection order. Null: no zone. */
+  locations: VertexLocation[] | null
+}
+
+/** A version of an agent that a change of zones would leave with no zone to run in. */
+export type AgentRevisionLosingZone = {
+  agentId: string
+  agentName: string
+  revision: number
+  revisionName: string | null
+  isDraft: boolean
+  isProduction: boolean
+  isArchived: boolean
+  location: VertexLocation
+}
+
+/**
+ * The API refused a change of zones: these versions would lose their zone. Sent again with
+ * `confirm`, the change is saved.
+ */
+export class ZoneConflictError extends Error {
+  constructor(readonly revisions: AgentRevisionLosingZone[]) {
+    super("Agent versions would lose their zone")
+  }
 }
 
 /** A model a workspace added next to the platform models: a self-hosted type on its server. */
@@ -669,6 +751,7 @@ export const toProjectModel = (dto: BackofficeProjectModelDto): ProjectModel => 
       }
     : null,
   servedOutsideEu: dto.servedOutsideEu,
+  locations: dto.locations,
 })
 
 export const toCustomModel = (dto: BackofficeCustomModelDto): CustomModel => ({

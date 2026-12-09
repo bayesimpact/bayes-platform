@@ -292,6 +292,7 @@ function toAgentModelDto(model: AgentModelData): AgentModelDto {
     selfHosted: model.selfHosted,
     deprecation: model.agentModelDeprecation,
     servedOutsideEu: model.servedOutsideEu,
+    locations: model.locations,
     optionsSchema: model.optionsSchema,
     defaultOptions: model.defaultOptions,
   }

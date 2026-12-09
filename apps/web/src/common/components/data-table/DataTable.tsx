@@ -30,12 +30,15 @@ export type DataTableColumnMeta = {
  * A column narrows its header cell with `meta: { className: "w-10" }`. A column that sets `size`
  * gets that width, and its cells that max width, so long values truncate instead of widening it.
  * An expanded row (`row.getIsExpanded()`) shows `renderExpanded` under it, across all columns.
+ * Inside a panel that already has a border, `frameless` drops the table's own: the rows run from
+ * one edge of the panel to the other, and the outer cells take the panel's side padding.
  */
 export function DataTable<TData>({
   table,
   onRowClick,
   renderExpanded,
   empty,
+  frameless = false,
 }: {
   table: TanStackTable<TData>
   onRowClick?: (row: TData) => void
@@ -43,6 +46,8 @@ export function DataTable<TData>({
   renderExpanded?: (row: Row<TData>) => ReactNode
   /** Shown in place of the rows when there are none. */
   empty: ReactNode
+  /** No border of its own, for a table that fills a bordered panel. */
+  frameless?: boolean
 }) {
   // The table instance stays the same across renders, so the React Compiler would memoize the
   // row model and show stale rows after a sort, a filter or a selection.
@@ -51,7 +56,13 @@ export function DataTable<TData>({
   const columnCount = table.getVisibleLeafColumns().length
 
   return (
-    <div className="rounded-md border">
+    <div
+      className={
+        frameless
+          ? "[&_td:first-child]:pl-4 [&_td:last-child]:pr-4 [&_th:first-child]:pl-4 [&_th:last-child]:pr-4"
+          : "rounded-md border"
+      }
+    >
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (

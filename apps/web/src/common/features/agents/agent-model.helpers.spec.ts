@@ -259,10 +259,31 @@ describe("buildAgentModelOptions", () => {
 })
 
 describe("describeModelOptionFields", () => {
-  const fieldsOf = (model: AgentModel) =>
-    describeModelOptionFields(findAgentModelEntry(catalog, model))
+  // The zone has its own tests below: the other tests read the remaining fields.
+  const fieldsOf = (model: AgentModel) => {
+    const { location: _location, ...fields } = describeModelOptionFields(
+      findAgentModelEntry(catalog, model),
+    )
+    return fields
+  }
   const thinkingLevelPath = ["providerOptions", "vertex", "thinkingConfig", "thinkingLevel"]
   const temperature = { minimum: 0, maximum: 2 }
+
+  it("offers the zones the workspace allows for a Gemini model", () => {
+    const entry = findAgentModelEntry(catalog, AgentModel.Gemini35Flash)
+    if (!entry) throw new Error("missing gemini-3.5-flash in the catalog")
+
+    expect(describeModelOptionFields({ ...entry, locations: ["eu", "us"] }).location).toEqual({
+      path: ["providerOptions", "vertex", "location"],
+      locations: ["eu", "us"],
+    })
+  })
+
+  it("offers no zone for a model that takes none", () => {
+    expect(
+      describeModelOptionFields(findAgentModelEntry(catalog, AgentModel.ClaudeSonnet55)).location,
+    ).toBeUndefined()
+  })
 
   it.each([
     AgentModel.Gemini25Flash,

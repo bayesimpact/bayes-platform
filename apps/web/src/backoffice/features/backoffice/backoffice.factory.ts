@@ -7,18 +7,23 @@ import {
   BACKOFFICE_ORGANIZATION_READ_PERMISSION,
   BACKOFFICE_PROJECT_READ_PERMISSION,
   BACKOFFICE_PROJECT_UPDATE_PERMISSION,
+  DocumentsRagMode,
   type ReviewCampaignMembershipRole,
+  supportsVertexLocations,
   type TermsDocumentType,
   type TimeType,
+  type VertexLocation,
 } from "@bayes-platform/api-contracts"
 import { faker } from "@faker-js/faker"
 import { Factory } from "fishery"
 import type {
+  AgentRevisionLosingZone,
   AppManifest,
   BackofficeAgentConversationReviewer,
   BackofficeAgentDetail,
   BackofficeAgentListItem,
   BackofficeAgentMember,
+  BackofficeAgentModelOption,
   BackofficeOrganization,
   BackofficeOrganizationDetail,
   BackofficeOrganizationMember,
@@ -82,9 +87,22 @@ export const backofficeAgentListItemFactory = BackofficeAgentListItemFactory.def
   ({ params }) => ({
     id: params.id ?? faker.string.uuid(),
     name: params.name ?? "Helpful Assistant",
+    type: params.type ?? "conversation",
     projectId: params.projectId ?? faker.string.uuid(),
     projectName: params.projectName ?? faker.commerce.productName(),
     createdAt: (params.createdAt ?? faker.date.past().getTime()) as TimeType,
+    isPublished: params.isPublished ?? true,
+    settings:
+      params.settings === null
+        ? null
+        : {
+            model: params.settings?.model ?? AgentModel.Gemini35Flash,
+            customModelId: params.settings?.customModelId ?? null,
+            customModelName: params.settings?.customModelName ?? null,
+            hasDocumentSearch: params.settings?.hasDocumentSearch ?? true,
+          },
+    hasMcpServers: params.hasMcpServers ?? false,
+    hasIntegration: params.hasIntegration ?? false,
   }),
 )
 
@@ -107,6 +125,24 @@ export const backofficeAgentDetailFactory = BackofficeAgentDetailFactory.define(
   organizationId: params.organizationId ?? faker.string.uuid(),
   organizationName: params.organizationName ?? faker.company.name(),
   createdAt: (params.createdAt ?? faker.date.past().getTime()) as TimeType,
+  configuration: {
+    type: params.configuration?.type ?? "conversation",
+    isPublished: params.configuration?.isPublished ?? true,
+    settings:
+      params.configuration?.settings === null
+        ? null
+        : {
+            model: params.configuration?.settings?.model ?? AgentModel.Gemini35Flash,
+            customModelId: params.configuration?.settings?.customModelId ?? null,
+            customModelName: params.configuration?.settings?.customModelName ?? null,
+            documentsRagMode:
+              params.configuration?.settings?.documentsRagMode ?? DocumentsRagMode.All,
+            documentTagNames: (params.configuration?.settings?.documentTagNames ?? []) as string[],
+          },
+    mcpServerNames: (params.configuration?.mcpServerNames ?? []) as string[],
+    integrationMode: params.configuration?.integrationMode ?? null,
+    isPublicPageEnabled: params.configuration?.isPublicPageEnabled ?? false,
+  },
   members: params.members ?? [],
   conversationReviewers: params.conversationReviewers ?? [],
 }))
@@ -129,12 +165,13 @@ class PaginatedBackofficeAgentsFactory extends Factory<PaginatedBackofficeAgents
 
 export const paginatedBackofficeAgentsFactory = PaginatedBackofficeAgentsFactory.define(
   ({ params }) => {
-    const agents = params.agents ?? []
+    const agents = (params.agents ?? []) as BackofficeAgentListItem[]
     return {
       agents,
       total: params.total ?? agents.length,
       page: params.page ?? 0,
       limit: params.limit ?? 10,
+      modelOptions: (params.modelOptions as BackofficeAgentModelOption[] | undefined) ?? [],
     }
   },
 )
@@ -746,8 +783,30 @@ export const projectModelFactory = ProjectModelFactory.define(({ params }) => {
         ? { date: params.retirement.date, replacement: params.retirement.replacement }
         : null,
     servedOutsideEu: params.servedOutsideEu ?? false,
+    locations:
+      params.locations !== undefined
+        ? ((params.locations as VertexLocation[] | null) ?? null)
+        : supportsVertexLocations(model)
+          ? ["eu" as const]
+          : null,
   }
 })
+
+class AgentRevisionLosingZoneFactory extends Factory<AgentRevisionLosingZone> {}
+
+/** A saved version of an agent, run in the EU, that a change of zones would leave with none. */
+export const agentRevisionLosingZoneFactory = AgentRevisionLosingZoneFactory.define(
+  ({ params, sequence }) => ({
+    agentId: params.agentId ?? faker.string.uuid(),
+    agentName: params.agentName ?? `Helpful Assistant ${sequence}`,
+    revision: params.revision ?? sequence,
+    revisionName: params.revisionName ?? null,
+    isDraft: params.isDraft ?? false,
+    isProduction: params.isProduction ?? false,
+    isArchived: params.isArchived ?? false,
+    location: params.location ?? "eu",
+  }),
+)
 
 class CustomModelFactory extends Factory<CustomModel> {}
 

@@ -3,10 +3,13 @@ import {
   type AgentModelDeprecation,
   AgentModelToAgentProvider,
   type AgentProvider,
+  supportsVertexLocations,
+  type VertexLocation,
 } from "@bayes-platform/api-contracts"
 import { BadRequestException, Inject, Injectable } from "@nestjs/common"
 import { z } from "zod"
 import { LLM_PROVIDERS, type LlmProviders } from "@/external/llm/llm.module"
+import { defaultVertexLocations } from "@/external/llm/workspace-models/vertex-location"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import {
   type AgentCustomModelView,
@@ -26,6 +29,8 @@ export type AgentModelData = {
   selfHosted: boolean
   agentModelDeprecation: AgentModelDeprecation | null
   servedOutsideEu: boolean
+  /** The zones the workspace allows, in protection order. Null: the model takes no zone. */
+  locations: VertexLocation[] | null
   optionsSchema: Record<string, unknown>
   defaultOptions: Record<string, unknown>
 }
@@ -51,24 +56,32 @@ export class AgentModelsService {
    * and the models the workspace added.
    */
   async getAvailableModels(projectId: string): Promise<AvailableModels> {
-    const [enabledModels, customModels] = await Promise.all([
-      this.workspaceModelsService.listEnabledModels(projectId),
+    const [projectModels, customModels] = await Promise.all([
+      this.workspaceModelsService.listProjectModels(projectId),
       this.workspaceModelsService.listCustomModelsForAgents(projectId),
     ])
+    const projectModelsByModel = new Map(
+      projectModels.map((projectModel) => [projectModel.model, projectModel]),
+    )
     const availableModels = Object.values(AgentModel)
       .filter((agentModel) => agentModel !== AgentModel._Mock)
       .map((agentModel) => {
         const agentProvider = AgentModelToAgentProvider[agentModel]
         const llmProvider = this.llmProviders[agentProvider]
         const modelInfos = llmProvider.getModelInfos(agentModel)
+        const projectModel = projectModelsByModel.get(agentModel)
         return {
           agentModel,
           agentProvider,
           isAvailable:
-            enabledModels.has(agentModel) && !this.isModelRetired(modelInfos.deprecation),
+            projectModel?.enabled === true && !this.isModelRetired(modelInfos.deprecation),
           selfHosted: isSelfHostedModel(agentModel),
           agentModelDeprecation: modelInfos.deprecation ?? null,
           servedOutsideEu: modelInfos.servedOutsideEu === true,
+          locations: this.allowedLocations({
+            model: agentModel,
+            storedLocations: projectModel?.storedLocations ?? null,
+          }),
           optionsSchema: z.toJSONSchema(llmProvider.getModelOptionsSchema(agentModel)) as Record<
             string,
             unknown
@@ -114,6 +127,48 @@ export class AgentModelsService {
     const llmProvider = this.llmProviders[provider]
     if (this.isModelRetired(llmProvider.getModelInfos(model as AgentModel).deprecation))
       throw new BadRequestException(`Model ${model} is no longer available`)
+  }
+
+  /**
+   * The zones a workspace allows for a model: the ones it chose, else the default of the code.
+   * Null for a model that takes no zone.
+   */
+  allowedLocations({
+    model,
+    storedLocations,
+  }: {
+    model: AgentModel
+    storedLocations: VertexLocation[] | null
+  }): VertexLocation[] | null {
+    if (!supportsVertexLocations(model)) return null
+    const servedOutsideEu =
+      this.llmProviders[AgentModelToAgentProvider[model]].getModelInfos(model).servedOutsideEu ===
+      true
+    return storedLocations ?? defaultVertexLocations({ servedOutsideEu })
+  }
+
+  /** Checks the zone an agent picks in its model options: the workspace must allow it. */
+  async assertLocationAllowed({
+    projectId,
+    model,
+    providerOptions,
+  }: {
+    projectId: string
+    model: AgentModel
+    providerOptions: Record<string, unknown> | null | undefined
+  }): Promise<void> {
+    const location = (
+      providerOptions?.providerOptions as { vertex?: { location?: VertexLocation } } | undefined
+    )?.vertex?.location
+    if (location === undefined) return
+    const allowed = this.allowedLocations({
+      model,
+      storedLocations: await this.workspaceModelsService.getVertexLocations({ projectId, model }),
+    })
+    if (!allowed?.includes(location))
+      throw new BadRequestException(
+        `Zone ${location} is not allowed for ${model} in this workspace`,
+      )
   }
 
   resolveModelOptions({

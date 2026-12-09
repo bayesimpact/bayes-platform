@@ -1,4 +1,11 @@
-import { AgentModel, AgentModelToAgentProvider, AgentProvider } from "@bayes-platform/api-contracts"
+import {
+  AgentModel,
+  AgentModelToAgentProvider,
+  AgentProvider,
+  supportsVertexLocations,
+  VERTEX_LOCATIONS,
+  type VertexLocation,
+} from "@bayes-platform/api-contracts"
 import {
   BadRequestException,
   ConflictException,
@@ -16,7 +23,11 @@ import { CustomModelRepository } from "./custom-model.repository"
 import type { ModelEndpointResolver, ModelEndpointSettings } from "./model-endpoint.types"
 import { assertSafeModelEndpointUrl, InvalidModelEndpointUrlError } from "./model-endpoint-url"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ProjectModelRepository } from "./project-model.repository"
+import {
+  type AgentRevisionLocationRecord,
+  ProjectModelRepository,
+} from "./project-model.repository"
+import { pickVertexLocation, type VertexLocationResolver } from "./vertex-location"
 
 /** The providers whose models run on vLLM servers: only they can be added with a server. */
 export const SELF_HOSTED_PROVIDERS: ReadonlySet<AgentProvider> = new Set([
@@ -58,6 +69,11 @@ export type ProjectModelView = {
   enabled: boolean
   /** True when the workspace set it, false when it follows the default of the code. */
   customized: boolean
+  /**
+   * The zones the workspace chose for a Gemini model. Null: the default of the code applies
+   * ({@link defaultVertexLocations}), or the model takes no zone.
+   */
+  storedLocations: VertexLocation[] | null
 }
 
 /** A model the workspace added, as the backoffice shows it. The key is never read back. */
@@ -92,11 +108,15 @@ const logger = new Logger("WorkspaceModelsService")
  * {@link ModelEndpointResolver}.
  */
 @Injectable()
-export class WorkspaceModelsService implements ModelEndpointResolver {
+export class WorkspaceModelsService implements ModelEndpointResolver, VertexLocationResolver {
   private encryptionService?: EncryptionService
   private readonly endpointCache = new Map<
     string,
     { expiresAt: number; endpoint: ModelEndpointSettings | null }
+  >()
+  private readonly locationsCache = new Map<
+    string,
+    { expiresAt: number; locations: VertexLocation[] | null }
   >()
 
   constructor(
@@ -118,10 +138,7 @@ export class WorkspaceModelsService implements ModelEndpointResolver {
 
   async listProjectModels(projectId: string): Promise<ProjectModelView[]> {
     const rows = new Map(
-      (await this.projectModelRepository.findByProject(projectId)).map((row) => [
-        row.model,
-        row.enabled,
-      ]),
+      (await this.projectModelRepository.findByProject(projectId)).map((row) => [row.model, row]),
     )
     return listAgentModels().map((model) => {
       const stored = rows.get(model)
@@ -129,8 +146,11 @@ export class WorkspaceModelsService implements ModelEndpointResolver {
         model,
         provider: AgentModelToAgentProvider[model],
         selfHosted: isSelfHostedModel(model),
-        enabled: stored ?? isModelEnabledByDefault(model),
+        enabled: stored?.enabled ?? isModelEnabledByDefault(model),
         customized: stored !== undefined,
+        storedLocations: supportsVertexLocations(model)
+          ? toVertexLocations(stored?.locations ?? null)
+          : null,
       }
     })
   }
@@ -140,16 +160,76 @@ export class WorkspaceModelsService implements ModelEndpointResolver {
     return new Set(models.filter((model) => model.enabled).map((model) => model.model))
   }
 
+  /**
+   * The versions of the workspace's agents that the zones `allowed` would leave with no zone to
+   * run in: their pick is gone and no allowed zone is at least as protective. Their calls would
+   * fail. A version that moves to another zone still runs, so it is not listed.
+   */
+  async findRevisionsLosingZone(params: {
+    projectId: string
+    model: string
+    allowed: readonly VertexLocation[]
+  }): Promise<(AgentRevisionLocationRecord & { location: VertexLocation })[]> {
+    const revisions = await this.projectModelRepository.findRevisionLocations({
+      projectId: params.projectId,
+      model: toAgentModel(params.model),
+    })
+    return revisions.flatMap((revision) => {
+      const location = toVertexLocation(revision.location)
+      if (!location) return []
+      return pickVertexLocation({ requested: location, allowed: params.allowed })
+        ? []
+        : [{ ...revision, location }]
+    })
+  }
+
+  /** Left out, `locations` keeps the zones the workspace chose. */
   async setProjectModel(params: {
     projectId: string
     model: string
     enabled: boolean
+    locations?: VertexLocation[]
   }): Promise<void> {
-    await this.projectModelRepository.upsert({ ...params, model: toAgentModel(params.model) })
+    const model = toAgentModel(params.model)
+    if (params.locations !== undefined && !supportsVertexLocations(model))
+      throw new BadRequestException(`Model ${model} takes no zone`)
+    const locations =
+      params.locations !== undefined
+        ? sortVertexLocations(params.locations)
+        : ((await this.projectModelRepository.findOne({ projectId: params.projectId, model }))
+            ?.locations ?? null)
+    await this.projectModelRepository.upsert({
+      projectId: params.projectId,
+      model,
+      enabled: params.enabled,
+      locations,
+    })
+    this.locationsCache.clear()
   }
 
   async resetProjectModel(params: { projectId: string; model: string }): Promise<void> {
     await this.projectModelRepository.deleteOne({ ...params, model: toAgentModel(params.model) })
+    this.locationsCache.clear()
+  }
+
+  /**
+   * The zones the workspace chose for a Gemini model, read again at most every
+   * {@link ENDPOINT_CACHE_TTL_MS}. Null: the default of the code applies.
+   */
+  async getVertexLocations({
+    projectId,
+    model,
+  }: {
+    projectId: string
+    model: string
+  }): Promise<VertexLocation[] | null> {
+    const cacheKey = `${projectId}:${model}`
+    const cached = this.locationsCache.get(cacheKey)
+    if (cached && cached.expiresAt > Date.now()) return cached.locations
+    const row = await this.projectModelRepository.findOne({ projectId, model })
+    const locations = toVertexLocations(row?.locations ?? null)
+    this.locationsCache.set(cacheKey, { expiresAt: Date.now() + ENDPOINT_CACHE_TTL_MS, locations })
+    return locations
   }
 
   // --- Added models ---
@@ -340,6 +420,18 @@ function listAgentModels(): AgentModel[] {
   return Object.values(AgentModel).filter((model) => model !== AgentModel._Mock)
 }
 
+/** The zones in protection order, each once. */
+function sortVertexLocations(locations: readonly string[]): VertexLocation[] {
+  return VERTEX_LOCATIONS.filter((location) => locations.includes(location))
+}
+
+/** The stored zones the code knows. Null or none known: the default of the code applies. */
+function toVertexLocations(stored: string[] | null): VertexLocation[] | null {
+  if (stored === null) return null
+  const locations = sortVertexLocations(stored)
+  return locations.length > 0 ? locations : null
+}
+
 function toAgentModel(value: string): AgentModel {
   const model = listAgentModels().find((agentModel) => agentModel === value)
   if (!model) throw new BadRequestException(`Unknown model: ${value}`)
@@ -368,4 +460,8 @@ function toCustomModelView(model: CustomModelRecord, agentCount: number): Custom
     agentCount,
     createdAt: model.createdAt,
   }
+}
+
+function toVertexLocation(stored: string): VertexLocation | undefined {
+  return VERTEX_LOCATIONS.find((location) => location === stored)
 }

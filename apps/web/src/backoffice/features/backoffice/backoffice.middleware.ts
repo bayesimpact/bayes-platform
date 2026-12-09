@@ -39,7 +39,10 @@ function registerListeners() {
   listenerMiddleware.startListening({
     actionCreator: backofficeActions.agentsPanelMount,
     effect: async (_, listenerApi) => {
-      listenerApi.dispatch(backofficeActions.listAgents({ page: 0, limit: 10 }))
+      // The search field and the filters start empty: drop those of the last visit.
+      listenerApi.dispatch(
+        backofficeActions.listAgents({ page: 0, limit: 10, search: "", filters: {} }),
+      )
     },
   })
 
@@ -137,6 +140,8 @@ function registerListeners() {
     listenerMiddleware.startListening({
       actionCreator: rejected,
       effect: async (action, listenerApi) => {
+        // A change of zones that agent versions use: the page asks for a confirmation instead.
+        if (isZoneConflictRejection(action.payload)) return
         listenerApi.dispatch(
           notificationsActions.show({
             titleKey: "backoffice:notifications.modelEndpointSaveError",
@@ -392,3 +397,7 @@ function registerListeners() {
 }
 
 export const backofficeMiddleware = { listenerMiddleware, registerListeners }
+
+function isZoneConflictRejection(payload: unknown): boolean {
+  return typeof payload === "object" && payload !== null && "revisionsLosingZone" in payload
+}

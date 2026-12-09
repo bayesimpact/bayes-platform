@@ -51,12 +51,29 @@
       "evaluation_conversation_run_create": {
         "name": "Evaluierungen ausführen",
         "description": "Agenten anhand eines Datensatzes evaluieren und die Antworten und Bewertungen lesen. Jeder Durchlauf ruft für jede Frage des Datensatzes Sprachmodelle auf."
+      },
+      "resource_library_read": {
+        "name": "Ressourcenbibliotheken ansehen",
+        "description": "Die Ressourcenbibliotheken der ausgewählten Projekte und ihre Ressourcen lesen."
+      },
+      "resource_library_create": {
+        "name": "Ressourcenbibliotheken erstellen",
+        "description": "Den ausgewählten Projekten neue Ressourcenbibliotheken hinzufügen."
+      },
+      "resource_library_update": {
+        "name": "Ressourcenbibliotheken bearbeiten",
+        "description": "Die Ressourcenbibliotheken der ausgewählten Projekte umbenennen und ihre Ressourcen hinzufügen, bearbeiten und entfernen. Agenten, die eine Bibliothek nutzen, sehen die Änderungen sofort."
+      },
+      "resource_library_delete": {
+        "name": "Ressourcenbibliotheken löschen",
+        "description": "Ressourcenbibliotheken endgültig aus den ausgewählten Projekten entfernen."
       }
     },
     "resource": {
       "project": "Projekte",
       "agent": "Agenten",
-      "evaluation": "Evaluierungen"
+      "evaluation": "Evaluierungen",
+      "resource_library": "Ressourcenbibliotheken"
     },
     "appPermission": {
       "document_read": {
