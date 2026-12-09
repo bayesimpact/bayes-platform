@@ -2,6 +2,12 @@ import type { ReactNode } from "react"
 import { createContext } from "react"
 import type { WidthPreset } from "./use-side-panel-width"
 
+/**
+ * How long, in milliseconds, the pointer rests on a button of the side panel before its menu
+ * opens: a pointer that only crosses it opens nothing.
+ */
+export const SIDE_PANEL_MENU_HOVER_DELAY = 150
+
 /** A tab of the side panel: what its owner registers, and what the host shows in the tab row. */
 export type SidePanelTab = {
   id: string

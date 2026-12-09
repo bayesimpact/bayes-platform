@@ -2,13 +2,15 @@ import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@bayes-platform/app-ui/components/dropdown-menu"
 import { ariaKeyShortcutsOf, ShortcutKeys } from "@bayes-platform/app-ui/compositions/ShortcutKeys"
-import { SidePanelHostContext } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
+import { SidePanelOpenerItem } from "@bayes-platform/app-ui/compositions/SidePanelOpenerItem"
+import {
+  SIDE_PANEL_MENU_HOVER_DELAY,
+  SidePanelHostContext,
+} from "@bayes-platform/app-ui/compositions/side-panel-host-context"
 import { useLingui } from "@lingui/react/macro"
 import { PanelRightIcon } from "lucide-react"
 import { useContext, useState } from "react"
@@ -38,7 +40,7 @@ export function SidePanelHostToggle() {
     <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
       <DropdownMenuTrigger
         openOnHover
-        delay={150}
+        delay={SIDE_PANEL_MENU_HOVER_DELAY}
         onClick={(event) => {
           // A click shows the panel, the pointer's and the keyboard's: only the hover opens the menu.
           event.preventBaseUIHandler()
@@ -62,24 +64,21 @@ export function SidePanelHostToggle() {
         <PanelRightIcon aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-56">
-        <DropdownMenuItem onClick={() => host.toggle()}>
-          <PanelRightIcon aria-hidden />
-          {action}
-          {shortcutKey ? (
-            <DropdownMenuShortcut className="pl-4">
-              <ShortcutKeys letter={shortcutKey} />
-            </DropdownMenuShortcut>
-          ) : null}
-        </DropdownMenuItem>
+        <SidePanelOpenerItem
+          icon={<PanelRightIcon aria-hidden />}
+          title={action}
+          shortcut={shortcutKey ? <ShortcutKeys letter={shortcutKey} /> : null}
+          onClick={() => host.toggle()}
+        />
         <DropdownMenuSeparator />
         {openers.map((opener) => (
-          <DropdownMenuItem key={opener.id} onClick={() => opener.open()}>
-            {opener.icon}
-            {opener.title}
-            {opener.shortcut ? (
-              <DropdownMenuShortcut className="pl-4">{opener.shortcut}</DropdownMenuShortcut>
-            ) : null}
-          </DropdownMenuItem>
+          <SidePanelOpenerItem
+            key={opener.id}
+            icon={opener.icon}
+            title={opener.title}
+            shortcut={opener.shortcut}
+            onClick={() => opener.open()}
+          />
         ))}
       </DropdownMenuContent>
     </DropdownMenu>

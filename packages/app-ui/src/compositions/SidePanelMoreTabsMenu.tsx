@@ -9,7 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/
 import type { SidePanelTab } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
 import { useLingui } from "@lingui/react/macro"
 import { ChevronDownIcon } from "lucide-react"
-import { useRef } from "react"
+import { useFocusAfterChoice } from "./use-focus-after-choice"
 
 export type SidePanelMoreTabsMenuProps = {
   /** The tabs the row has no room for, in their order. */
@@ -25,8 +25,8 @@ export type SidePanelMoreTabsMenuProps = {
  */
 export function SidePanelMoreTabsMenu({ tabs, onChoose }: SidePanelMoreTabsMenuProps) {
   const { t } = useLingui()
-  // Whether the menu closes on a choice: the tab it brings forward takes the focus, not the button.
-  const hasChosenRef = useRef(false)
+  // The tab a choice brings forward takes the focus, not the button.
+  const focusAfterChoice = useFocusAfterChoice()
   const label = t({
     message: "More tabs",
     comment:
@@ -35,7 +35,7 @@ export function SidePanelMoreTabsMenu({ tabs, onChoose }: SidePanelMoreTabsMenuP
   return (
     <DropdownMenu
       onOpenChange={(isOpen) => {
-        if (isOpen) hasChosenRef.current = false
+        if (isOpen) focusAfterChoice.onMenuOpen()
       }}
     >
       <Tooltip>
@@ -55,13 +55,13 @@ export function SidePanelMoreTabsMenu({ tabs, onChoose }: SidePanelMoreTabsMenuP
       <DropdownMenuContent
         align="start"
         className="w-auto max-w-72"
-        finalFocus={() => !hasChosenRef.current}
+        finalFocus={focusAfterChoice.finalFocus}
       >
         {tabs.map((tab) => (
           <DropdownMenuItem
             key={tab.id}
             onClick={() => {
-              hasChosenRef.current = true
+              focusAfterChoice.onChoice()
               onChoose(tab.id)
             }}
           >

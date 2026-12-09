@@ -3,6 +3,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@bayes-platform/app-ui/
 import { Separator } from "@bayes-platform/app-ui/components/separator"
 import { ToggleGroup, ToggleGroupItem } from "@bayes-platform/app-ui/components/toggle-group"
 import { ariaKeyShortcutsOf, ShortcutKeys } from "@bayes-platform/app-ui/compositions/ShortcutKeys"
+import { SIDE_PANEL_MENU_HOVER_DELAY } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
 import {
   CUSTOM_WIDTH,
   chosenWidthOf,
@@ -70,7 +71,7 @@ export function SidePanelControlsMenu({ width, onClose, shortcutKey }: SidePanel
     >
       <PopoverTrigger
         openOnHover
-        delay={150}
+        delay={SIDE_PANEL_MENU_HOVER_DELAY}
         onPointerDown={(event) => {
           isMousePressRef.current =
             event.pointerType === "mouse" && !isVirtualPointerEvent(event.nativeEvent)

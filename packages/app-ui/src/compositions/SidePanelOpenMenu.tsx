@@ -2,17 +2,18 @@ import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@bayes-platform/app-ui/components/dropdown-menu"
-import type {
-  SidePanelOpener,
-  SidePanelTab,
+import { SidePanelOpenerItem } from "@bayes-platform/app-ui/compositions/SidePanelOpenerItem"
+import {
+  SIDE_PANEL_MENU_HOVER_DELAY,
+  type SidePanelOpener,
+  type SidePanelTab,
 } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
 import { useLingui } from "@lingui/react/macro"
 import { PlusIcon } from "lucide-react"
-import { useRef, useState } from "react"
+import { useState } from "react"
+import { useFocusAfterChoice } from "./use-focus-after-choice"
 
 export type SidePanelOpenMenuProps = {
   openers: SidePanelOpener[]
@@ -30,26 +31,26 @@ export type SidePanelOpenMenuProps = {
 export function SidePanelOpenMenu({ openers, tabs }: SidePanelOpenMenuProps) {
   const { t } = useLingui()
   const [isOpen, setIsOpen] = useState(false)
-  // Whether the menu closes on a choice: the tab it opens takes the focus, not the « + » button.
-  const hasChosenRef = useRef(false)
+  // The tab a choice opens takes the focus, not the « + » button.
+  const focusAfterChoice = useFocusAfterChoice()
   const closedOpeners = openers.filter((opener) => !tabs.some((tab) => tab.id === opener.id))
   return (
     <DropdownMenu
       open={isOpen}
       onOpenChange={(next) => {
-        if (next) hasChosenRef.current = false
+        if (next) focusAfterChoice.onMenuOpen()
         setIsOpen(next)
       }}
     >
       <DropdownMenuTrigger
         openOnHover
-        delay={150}
+        delay={SIDE_PANEL_MENU_HOVER_DELAY}
         onClick={(event) => {
           // A click of the pointer opens the menu, or keeps open the one its hover opened. The
           // keyboard's, whose `detail` is 0, opens and closes it as usual.
           if (event.detail === 0) return
           event.preventBaseUIHandler()
-          hasChosenRef.current = false
+          focusAfterChoice.onMenuOpen()
           setIsOpen(true)
         }}
         render={
@@ -69,22 +70,19 @@ export function SidePanelOpenMenu({ openers, tabs }: SidePanelOpenMenuProps) {
       <DropdownMenuContent
         align="start"
         className="w-auto"
-        finalFocus={() => !hasChosenRef.current}
+        finalFocus={focusAfterChoice.finalFocus}
       >
         {closedOpeners.map((opener) => (
-          <DropdownMenuItem
+          <SidePanelOpenerItem
             key={opener.id}
+            icon={opener.icon}
+            title={opener.title}
+            shortcut={opener.shortcut}
             onClick={() => {
-              hasChosenRef.current = true
+              focusAfterChoice.onChoice()
               opener.open()
             }}
-          >
-            {opener.icon}
-            {opener.title}
-            {opener.shortcut ? (
-              <DropdownMenuShortcut className="pl-4">{opener.shortcut}</DropdownMenuShortcut>
-            ) : null}
-          </DropdownMenuItem>
+          />
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
