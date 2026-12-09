@@ -19,6 +19,36 @@ function mockRoom(hasRoom: boolean) {
   )
 }
 
+/**
+ * A window whose room changes as a person resizes it: returns what resizes it, which tells the
+ * query's change listeners, as the browser does.
+ */
+function mockResizableRoom(hasRoom: boolean) {
+  const room = { hasRoom }
+  const listeners = new Set<() => void>()
+  // Safe: the hook reads only `matches` and the change listeners of the list.
+  vi.spyOn(window, "matchMedia").mockImplementation(
+    (query) =>
+      ({
+        get matches() {
+          return room.hasRoom
+        },
+        media: query,
+        addEventListener: (_type: string, listener: () => void) => {
+          listeners.add(listener)
+        },
+        removeEventListener: (_type: string, listener: () => void) => {
+          listeners.delete(listener)
+        },
+      }) as unknown as MediaQueryList,
+  )
+  return (nextHasRoom: boolean) =>
+    act(() => {
+      room.hasRoom = nextHasRoom
+      for (const listener of listeners) listener()
+    })
+}
+
 afterEach(() => vi.restoreAllMocks())
 
 describe("useStoredPanelOpening", () => {
@@ -59,6 +89,33 @@ describe("useStoredPanelOpening", () => {
       useStoredPanelOpening({ storageKey: STORAGE_KEY }),
     )
     expect(withoutRoom.current.isOpen).toBe(false)
+  })
+
+  it("follows the window while nobody chose: closes as it narrows, opens again as it widens", () => {
+    const resize = mockResizableRoom(true)
+    const { result } = renderHook(() =>
+      useStoredPanelOpening({ storageKey: STORAGE_KEY, roomQuery: ROOM_QUERY }),
+    )
+    expect(result.current.isOpen).toBe(true)
+
+    resize(false)
+    expect(result.current.isOpen).toBe(false)
+
+    resize(true)
+    expect(result.current).toMatchObject({ isOpen: true, takesFocus: false })
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull()
+  })
+
+  it("stays closed once the person closes it, as the window narrows then widens", () => {
+    const resize = mockResizableRoom(true)
+    const { result } = renderHook(() =>
+      useStoredPanelOpening({ storageKey: STORAGE_KEY, roomQuery: ROOM_QUERY }),
+    )
+    act(() => result.current.close())
+
+    resize(false)
+    resize(true)
+    expect(result.current.isOpen).toBe(false)
   })
 
   it("stores the person's opening, which takes the focus", () => {
