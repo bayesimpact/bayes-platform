@@ -37,7 +37,8 @@ const sidePanelTab = (name: string) => screen.getByRole("tab", { name })
 const closeButtonOfTab = (name: string) =>
   within(required(sidePanelTab(name).parentElement, "the tab's place in the row")).getByRole(
     "button",
-    { name: "Close the tab" },
+    // Named after its tab, so each close button of the row says which tab it closes.
+    { name: `Close the tab ${name}` },
   )
 
 /**
@@ -709,7 +710,7 @@ describe("the settings of an agent, as a tab of the side panel", () => {
     await openFromPanelMenu(/^Memory \(1\)/)
 
     const panel = await screen.findByRole("complementary", { name: "Memory" })
-    expect(within(panel).getAllByRole("button", { name: "Close the tab" })).toHaveLength(2)
+    expect(within(panel).getAllByRole("button", { name: /^Close the tab / })).toHaveLength(2)
     expect(sidePanelTab("Memory")).toHaveAttribute("aria-selected", "true")
     expect(sidePanelTab("Settings")).toHaveAttribute("aria-selected", "false")
     // What is open is a tab: the page's bar does not show it twice.
@@ -781,7 +782,7 @@ describe("the settings of an agent, as a tab of the side panel", () => {
     // on the section the person was on.
     const next = await screen.findByRole("complementary", { name: "Settings" })
     await waitFor(() =>
-      expect(within(next).getAllByRole("button", { name: "Close the tab" })).toHaveLength(1),
+      expect(within(next).getAllByRole("button", { name: /^Close the tab / })).toHaveLength(1),
     )
     expect(sidePanelTab("Settings")).toHaveAttribute("aria-selected", "true")
     expect(await within(next).findByRole("tab", { name: "Model" })).toHaveAttribute(

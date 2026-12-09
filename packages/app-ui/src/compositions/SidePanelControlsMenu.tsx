@@ -26,11 +26,29 @@ export type SidePanelControlsMenuProps = {
 }
 
 /**
- * The one button at the end of the side panel's row, as in Claude Desktop: a click closes the
- * panel, and the pointer that rests on it, or the keyboard, opens a popover with the panel's
- * widths on its first line, each named by its share of the panel's row, then the line that closes
- * the panel, with the keys of its shortcut. A width the person gave by the panel's edge shows first, as its own share, unless
- * it reads as a preset (`chosenWidthOf`).
+ * Whether a pointer event is one a screen reader or another assistive tool makes up, which only
+ * looks like a mouse or a finger: the rule of Base UI's own `isVirtualPointerEvent`, which it
+ * does not export.
+ */
+function isVirtualPointerEvent(event: PointerEvent) {
+  const hasNoPressure = event.pressure === 0 && event.detail === 0
+  return (
+    (event.width === 0 && event.height === 0) ||
+    // Chrome makes a screen reader's press a 1×1 mouse press with no pressure.
+    (event.pointerType === "mouse" && event.width === 1 && event.height === 1 && hasNoPressure) ||
+    // iOS VoiceOver's touch is less than a pixel wide.
+    (event.pointerType === "touch" && event.width < 1 && event.height < 1 && hasNoPressure)
+  )
+}
+
+/**
+ * The one button at the end of the side panel's row, as in Claude Desktop: a click of the mouse
+ * closes the panel, and the mouse that rests on it opens a popover with the panel's widths on
+ * its first line, each named by its share of the panel's row, then the line that closes the
+ * panel, with the keys of its shortcut. Any other press, of a finger, a pen, the keyboard or a
+ * screen reader, opens the popover: a finger cannot rest on the button, and the button's name
+ * says it holds the panel's options. A width the person gave by the panel's edge shows first, as
+ * its own share, unless it reads as a preset (`chosenWidthOf`).
  */
 export function SidePanelControlsMenu({ width, onClose, shortcutKey }: SidePanelControlsMenuProps) {
   const { t, i18n } = useLingui()
@@ -42,6 +60,8 @@ export function SidePanelControlsMenu({ width, onClose, shortcutKey }: SidePanel
   const { chosen, shareLabel } = chosenWidthOf(width.value, share, percent)
   // The button sits inside the panel, which it measures from.
   const triggerRef = useRef<HTMLButtonElement>(null)
+  // Whether the press that ends in the next click is a real mouse's, read and cleared by it.
+  const isMousePressRef = useRef(false)
   return (
     <Popover
       onOpenChange={(isOpen) => {
@@ -51,10 +71,17 @@ export function SidePanelControlsMenu({ width, onClose, shortcutKey }: SidePanel
       <PopoverTrigger
         openOnHover
         delay={150}
+        onPointerDown={(event) => {
+          isMousePressRef.current =
+            event.pointerType === "mouse" && !isVirtualPointerEvent(event.nativeEvent)
+        }}
         onClick={(event) => {
-          // A click of the pointer closes the panel, as in Claude Desktop. The keyboard's, whose
-          // `detail` is 0, opens the popover, which the keyboard has no other way to reach.
-          if (event.detail === 0) return
+          const isMousePress = isMousePressRef.current
+          isMousePressRef.current = false
+          // A click of the mouse closes the panel, as in Claude Desktop. Any other, a finger's,
+          // the keyboard's (whose `detail` is 0) or a screen reader's, opens the popover, which
+          // it has no other way to reach.
+          if (!isMousePress || event.detail === 0) return
           event.preventBaseUIHandler()
           onClose()
         }}

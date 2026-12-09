@@ -1,11 +1,14 @@
+import { SidebarProvider } from "@bayes-platform/app-ui/components/sidebar"
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
+import { SidePanelHost } from "@bayes-platform/app-ui/compositions/SidePanelHost"
 import { SidePanelHostProvider } from "@bayes-platform/app-ui/compositions/SidePanelHostProvider"
 import { SidePanelHostToggle } from "@bayes-platform/app-ui/compositions/SidePanelHostToggle"
 import { SidePanelHostContext } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
 import { useSidePanelOpener } from "@bayes-platform/app-ui/compositions/use-side-panel-opener"
-import { screen } from "@testing-library/react"
+import { act, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { useCallback, useContext, useEffect, useEffectEvent, useState } from "react"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { renderWithI18n } from "../test/render-with-i18n"
 
 /** A page's tab that its opener opens, registered with its close button while it is open. */
@@ -82,5 +85,112 @@ describe("SidePanelHostToggle", () => {
   it("shows no button outside a host", () => {
     renderWithI18n(<SidePanelHostToggle />)
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
+  })
+
+  it("is a plain button to assistive technologies, since its press shows the panel", async () => {
+    renderWithI18n(
+      <SidePanelHostProvider shortcutKey="J">
+        <SidePanelHostToggle />
+        <OpenableTab id="settings" />
+      </SidePanelHostProvider>,
+    )
+    const show = await screen.findByRole("button", { name: "Show the side panel" })
+    expect(show).not.toHaveAttribute("aria-haspopup", "menu")
+    expect(show).not.toHaveAttribute("aria-expanded")
+  })
+})
+
+/** A page whose one panel its opener shows, as a person opens the settings. */
+function PageWithPanel() {
+  const [isOpen, setIsOpen] = useState(false)
+  const open = useCallback(() => setIsOpen(true), [])
+  useSidePanelOpener({ id: "settings", title: "Settings", open })
+  return isOpen ? (
+    <SidePanel id="settings" title="Settings" onClose={() => setIsOpen(false)}>
+      <p>What the agent does</p>
+    </SidePanel>
+  ) : null
+}
+
+/** The app's shell: the bar's button, the page, then the host of its panels, beside it. */
+function renderShell() {
+  return renderWithI18n(
+    <SidePanelHostProvider shortcutKey="J">
+      <SidebarProvider>
+        <header>
+          <SidePanelHostToggle />
+        </header>
+        <PageWithPanel />
+        <SidePanelHost />
+      </SidebarProvider>
+    </SidePanelHostProvider>,
+  )
+}
+
+/** A laptop or a phone: whether the panel's breakpoint, and every other one, matches. */
+function mockMatchMedia(matches: boolean) {
+  // Safe: the panel reads only `matches` and the change listeners of the list.
+  vi.spyOn(window, "matchMedia").mockImplementation(
+    (query) =>
+      ({
+        matches,
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }) as unknown as MediaQueryList,
+  )
+}
+
+/** Opens the panel from the bar's button, by the keyboard. */
+async function openFromBarByKeyboard() {
+  screen.getByRole("button", { name: "Show the side panel" }).focus()
+  await userEvent.keyboard("{Enter}")
+  expect(await screen.findByRole("tab", { name: "Settings" })).toHaveFocus()
+}
+
+describe("SidePanelHostToggle's focus", () => {
+  // A failed assertion must not leave the next test on a mocked breakpoint.
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it("comes back to the bar's button when Escape closes the panel it opened", async () => {
+    mockMatchMedia(true)
+    renderShell()
+    await openFromBarByKeyboard()
+
+    await userEvent.keyboard("{Escape}")
+    await act(async () => {})
+
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Show the side panel" })).toHaveFocus()
+  })
+
+  it("comes back to the bar's button when the panel's options close it", async () => {
+    mockMatchMedia(true)
+    renderShell()
+    await openFromBarByKeyboard()
+
+    screen.getByRole("button", { name: "Panel options" }).focus()
+    await userEvent.keyboard("{Enter}")
+    const closePanel = await screen.findByRole("button", { name: "Close the panel" })
+    closePanel.focus()
+    await userEvent.keyboard("{Enter}")
+    await act(async () => {})
+
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Show the side panel" })).toHaveFocus()
+  })
+
+  it("comes back to the bar's button when the panel that covered the page closes", async () => {
+    mockMatchMedia(false)
+    renderShell()
+    await openFromBarByKeyboard()
+
+    await userEvent.click(screen.getByRole("button", { name: "Close the panel" }))
+    await act(async () => {})
+
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Show the side panel" })).toHaveFocus()
   })
 })

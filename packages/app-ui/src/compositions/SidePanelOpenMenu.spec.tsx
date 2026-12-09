@@ -6,9 +6,7 @@ import {
   SidePanelHostContext,
   type SidePanelOpener,
 } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
-import { useIsSidePanelHostOpen } from "@bayes-platform/app-ui/compositions/use-side-panel-host-open"
 import { useSidePanelOpener } from "@bayes-platform/app-ui/compositions/use-side-panel-opener"
-import { useSidePanelTabState } from "@bayes-platform/app-ui/compositions/use-side-panel-tab"
 import { act, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import {
@@ -47,8 +45,8 @@ function PanelOpener({ panel, onOpen }: PanelOpenerProps) {
     shortcut: `Ctrl+${panel.shortcutLetter}`,
     open: onOpen,
   })
-  const tab = useSidePanelTabState(panel.id)
-  const bringForward = useEffectEvent(() => tab?.activate())
+  const host = useContext(SidePanelHostContext)
+  const bringForward = useEffectEvent(() => host?.activate(panel.id))
   // The shortcut is a key of the window, which an effect subscribes to.
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -306,45 +304,5 @@ describe("SidePanelOpenMenu", () => {
     const memoryTab = screen.getByRole("tab", { name: MEMORY.title })
     expect(memoryTab).toHaveAttribute("aria-selected", "true")
     expect(memoryTab).toHaveFocus()
-  })
-})
-
-/** Says whether the side panel shows, as the page's bar reads it. */
-function HostOpenProbe() {
-  return <output>{useIsSidePanelHostOpen() ? "open" : "closed"}</output>
-}
-
-describe("useIsSidePanelHostOpen", () => {
-  it("is false without a host", () => {
-    renderWithI18n(<HostOpenProbe />)
-
-    expect(screen.getByRole("status")).toHaveTextContent("closed")
-  })
-
-  it("is false with a host that holds no tab", () => {
-    renderWithHost(
-      <>
-        <Page panels={[MEMORY]} />
-        <HostOpenProbe />
-      </>,
-    )
-
-    expect(screen.getByRole("status")).toHaveTextContent("closed")
-  })
-
-  it("is true with a host that holds a tab, until it closes", async () => {
-    renderWithHost(
-      <>
-        <Page panels={[MEMORY]} initiallyOpen={[MEMORY.id]} />
-        <HostOpenProbe />
-      </>,
-    )
-    expect(screen.getByRole("status")).toHaveTextContent("open")
-
-    await userEvent.click(screen.getByRole("button", { name: "Close the tab" }))
-    // The host drops the tabs whose panel closed once the commit is over.
-    await act(async () => {})
-
-    expect(screen.getByRole("status")).toHaveTextContent("closed")
   })
 })

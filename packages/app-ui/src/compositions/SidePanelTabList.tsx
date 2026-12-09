@@ -45,6 +45,8 @@ export type SidePanelTabListProps = {
   tabs: SidePanelTab[]
   activeTabId: string | null
   onActivate: (id: string) => void
+  /** Closes the panel, every tab with it. */
+  onCloseAll: () => void
   /**
    * What the page can open in the panel, behind the « + » button: the button hides while every
    * one of them is open, or there is none.
@@ -71,15 +73,13 @@ export function SidePanelTabList({
   tabs,
   activeTabId,
   onActivate,
+  onCloseAll,
   openers,
   widthControl,
   idsOf,
   shortcutKey,
 }: SidePanelTabListProps) {
   const { t } = useLingui()
-  const closePanel = () => {
-    for (const tab of tabs) tab.onClose()
-  }
   // The « + » menu shows while it has something left to open.
   const hasMoreToOpen = openers.some((opener) => !tabs.some((tab) => tab.id === opener.id))
   const listRef = useRef<HTMLDivElement>(null)
@@ -122,6 +122,8 @@ export function SidePanelTabList({
         >
           {visibleTabs.map((tab) => {
             const ids = idsOf(tab.id)
+            // Named by its own text, then by its tab's title: "Close the tab Memory".
+            const closeId = `${ids.tab}-close`
             return (
               <div
                 key={tab.id}
@@ -137,8 +139,10 @@ export function SidePanelTabList({
                   <TabTitle title={tab.title} />
                 </TabsTrigger>
                 <Button
+                  id={closeId}
                   variant="ghost"
                   size="icon-xs"
+                  aria-labelledby={`${closeId} ${ids.tab}`}
                   aria-label={t({
                     message: "Close the tab",
                     comment: "The button on a tab of the side panel, which closes that tab alone",
@@ -170,7 +174,7 @@ export function SidePanelTabList({
       {widthControl ? (
         <SidePanelControlsMenu
           width={widthControl}
-          onClose={closePanel}
+          onClose={onCloseAll}
           shortcutKey={shortcutKey}
         />
       ) : (
@@ -184,7 +188,7 @@ export function SidePanelTabList({
                 size="icon-sm"
                 aria-label={t`Close the panel`}
                 aria-keyshortcuts={shortcutKey ? ariaKeyShortcutsOf(shortcutKey) : undefined}
-                onClick={closePanel}
+                onClick={onCloseAll}
               />
             }
           >

@@ -15,8 +15,8 @@ export type SidePanelTab = {
 }
 
 /**
- * What a page can open in the side panel, which the panel lists behind its « + » button while it
- * shows: the page's own buttons leave its bar then.
+ * What a page can open in the side panel: the bar's button lists it in its menu while the panel
+ * is closed, and the panel's « + » button while its tab is not open.
  */
 export type SidePanelOpener = {
   /** The id of the tab it opens, by which the menu knows the tab is open already. */
@@ -54,10 +54,23 @@ export type SidePanelHostState = {
   /** Replaces the registered opener with the same id, keeping its place. */
   updateOpener: (opener: SidePanelOpener) => void
   /**
+   * Closes the panel, every tab with it: the tab in front then is the one the panel opens on
+   * again.
+   */
+  closeAll: () => void
+  /**
    * Closes the panel, every tab with it, or opens it again on the tab that was in front last,
-   * else on the first opener; says whether it did either, as a page with nothing to open does not.
+   * else on the page's default opener (`isDefault`), else on its first one; says whether it did
+   * either, as a page with nothing to open does not.
    */
   toggle: () => boolean
+  /** Keeps the bar's button that shows the panel, as a callback ref, while it is on the page. */
+  setBarButton: (element: HTMLButtonElement | null) => void
+  /**
+   * Gives the focus to the bar's button, where it goes back when the last tab closes with
+   * nothing else to go back to.
+   */
+  focusBarButton: () => void
   /** The letter that opens and closes the panel with the system's command key, if any. */
   shortcutKey?: string
 }

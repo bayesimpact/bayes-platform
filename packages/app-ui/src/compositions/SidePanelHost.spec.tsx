@@ -151,13 +151,12 @@ describe("SidePanelHost", () => {
     mockMatchMedia(true)
     renderWithHost(<Page panels={[MEMORY, PLAN]} initiallyOpen={["Memory", "Plan"]} />)
 
-    const [closeMemory] = screen.getAllByRole("button", { name: "Close the tab" })
-    if (!closeMemory) throw new Error("The tab of the memory has no close button.")
-    await userEvent.click(closeMemory)
+    // Each close button says which tab it closes.
+    await userEvent.click(screen.getByRole("button", { name: `Close the tab ${MEMORY.title}` }))
     await settle()
     expect(tabNames()).toEqual([PLAN.title])
 
-    await userEvent.click(screen.getByRole("button", { name: "Close the tab" }))
+    await userEvent.click(screen.getByRole("button", { name: `Close the tab ${PLAN.title}` }))
     await settle()
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
   })
@@ -183,6 +182,21 @@ describe("SidePanelHost", () => {
     await settle()
 
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
+  })
+
+  it("opens the panel's options for a finger's press, and leaves the panel open", async () => {
+    mockMatchMedia(true)
+    renderWithHost(<Page panels={[MEMORY, PLAN]} initiallyOpen={["Memory", "Plan"]} />)
+
+    // A finger cannot rest on the button: its press is the one way to the options.
+    await userEvent.pointer({
+      keys: "[TouchA]",
+      target: screen.getByRole("button", { name: "Panel options" }),
+    })
+    await settle()
+
+    expect(await screen.findByRole("group", { name: "Panel width" })).toBeInTheDocument()
+    expect(tabNames()).toEqual([MEMORY.title, PLAN.title])
   })
 
   it("keeps a plain close button where the panel has one width", async () => {
@@ -231,6 +245,23 @@ describe("SidePanelHost", () => {
     expect(memoryButton).toHaveFocus()
   })
 
+  it("gives the focus back to what opened the panel once its last tab closes over the page", async () => {
+    mockMatchMedia(false)
+    renderWithHost(<Page panels={[MEMORY]} />)
+    const memoryButton = screen.getByRole("button", { name: "Memory" })
+    memoryButton.focus()
+    await userEvent.keyboard("{Enter}")
+    expect(screen.getByRole("tab", { name: MEMORY.title })).toHaveFocus()
+    expect(memoryButton.closest("[inert]")).not.toBeNull()
+
+    await userEvent.keyboard("{Escape}")
+    await settle()
+
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
+    expect(memoryButton.closest("[inert]")).toBeNull()
+    expect(memoryButton).toHaveFocus()
+  })
+
   it("shows no tooltip on a title that shows whole", async () => {
     mockMatchMedia(true)
     renderWithHost(<Page panels={[MEMORY]} initiallyOpen={["Memory"]} />)
@@ -269,7 +300,7 @@ describe("SidePanelHost", () => {
       await userEvent.tab()
       reached.add(document.activeElement)
     }
-    for (const closeButton of screen.getAllByRole("button", { name: "Close the tab" })) {
+    for (const closeButton of screen.getAllByRole("button", { name: /^Close the tab / })) {
       expect(reached).toContain(closeButton)
     }
   })

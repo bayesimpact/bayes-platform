@@ -240,7 +240,7 @@ describe("the resources a reply points to", () => {
 
     await screen.findByRole("complementary", { name: VIDEO.title })
     expect(screen.getAllByRole("tab", { name: VIDEO.title })).toHaveLength(1)
-    expect(within(panel).getAllByRole("button", { name: "Close the tab" })).toHaveLength(2)
+    expect(within(panel).getAllByRole("button", { name: /^Close the tab / })).toHaveLength(2)
   })
 })
 

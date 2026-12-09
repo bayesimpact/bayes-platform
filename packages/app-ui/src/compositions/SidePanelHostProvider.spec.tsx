@@ -3,7 +3,6 @@ import { SidePanelFrame } from "@bayes-platform/app-ui/compositions/SidePanelFra
 import { SidePanelHostProvider } from "@bayes-platform/app-ui/compositions/SidePanelHostProvider"
 import { SidePanelHostContext } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
 import { useSidePanelOpener } from "@bayes-platform/app-ui/compositions/use-side-panel-opener"
-import { useSidePanelTabState } from "@bayes-platform/app-ui/compositions/use-side-panel-tab"
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { type ReactNode, useCallback, useContext, useEffect, useEffectEvent, useState } from "react"
@@ -170,38 +169,6 @@ describe("SidePanelHostProvider", () => {
     expect(tabs()).toBe("c")
     expect(active()).toBe("c")
   })
-
-  it("tells an owner whether its tab is open and in front, and brings it forward", () => {
-    function Owner() {
-      const state = useSidePanelTabState("a")
-      return (
-        <button type="button" onClick={state?.activate}>
-          {`open ${state?.isOpen}, in front ${state?.isActive}`}
-        </button>
-      )
-    }
-    render(
-      withHost(
-        <>
-          <TabOwner id="a" />
-          <TabOwner id="b" />
-          <Owner />
-        </>,
-      ),
-    )
-    const owner = screen.getByRole("button", { name: /^open/ })
-    expect(owner).toHaveTextContent("open true, in front false")
-    fireEvent.click(owner)
-    expect(owner).toHaveTextContent("open true, in front true")
-  })
-
-  it("says there is no host where no shell gives one", () => {
-    function Owner() {
-      return <output>{String(useSidePanelTabState("a"))}</output>
-    }
-    render(<Owner />)
-    expect(screen.getByRole("status")).toHaveTextContent("null")
-  })
 })
 
 /** A page's tab that its opener opens and its close button closes, as the settings are. */
@@ -285,6 +252,68 @@ describe("SidePanelHostProvider's shortcut", () => {
     await pressShortcut()
     await waitFor(() => expect(tabs()).toBe("memory"))
     expect(active()).toBe("memory")
+  })
+
+  it("opens the panel again on the tab in front at the close-all, whatever its place in the row", async () => {
+    render(
+      withShortcut(
+        <>
+          <OpenableTab id="settings" />
+          <OpenableTab id="memory" />
+        </>,
+      ),
+    )
+    await pressShortcut()
+    await waitFor(() => expect(tabs()).toBe("settings"))
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "open memory" }))
+    })
+    await waitFor(() => expect(tabs()).toBe("settings,memory"))
+    // The settings in front, with the memory on their right.
+    fireEvent.click(screen.getByRole("button", { name: "show settings" }))
+    expect(active()).toBe("settings")
+
+    await pressShortcut()
+    await waitFor(() => expect(tabs()).toBe(""))
+
+    await pressShortcut()
+    await waitFor(() => expect(tabs()).toBe("settings"))
+    expect(active()).toBe("settings")
+  })
+
+  it("opens the panel again on the tab in front when the row's button closed it", async () => {
+    /** The row's close action, as the host's options button calls it. */
+    function CloseAllButton() {
+      const host = useContext(SidePanelHostContext)
+      return (
+        <button type="button" onClick={() => host?.closeAll()}>
+          close all
+        </button>
+      )
+    }
+    render(
+      withShortcut(
+        <>
+          <CloseAllButton />
+          <OpenableTab id="settings" />
+          <OpenableTab id="memory" />
+        </>,
+      ),
+    )
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "open settings" }))
+      fireEvent.click(screen.getByRole("button", { name: "open memory" }))
+    })
+    await waitFor(() => expect(tabs()).toBe("settings,memory"))
+    fireEvent.click(screen.getByRole("button", { name: "show settings" }))
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "close all" }))
+    })
+    await waitFor(() => expect(tabs()).toBe(""))
+
+    await pressShortcut()
+    await waitFor(() => expect(tabs()).toBe("settings"))
   })
 
   it("leaves the keys to the browser on a page with nothing to open", async () => {

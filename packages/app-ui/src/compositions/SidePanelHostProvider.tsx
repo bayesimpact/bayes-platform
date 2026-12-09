@@ -20,6 +20,11 @@ type TabsState = {
   activeTabId: string | null
   /** The tab that was in front last, kept once the panel closed: the shortcut opens it again. */
   lastActiveTabId: string | null
+  /**
+   * Whether a close-all empties the panel: each tab it removes keeps, as the one in front last,
+   * the tab that was in front when it started, not the neighbour that came in front meanwhile.
+   */
+  isClosingAll: boolean
   focusRequest: SidePanelHostState["focusRequest"]
 }
 
@@ -63,13 +68,15 @@ export type SidePanelHostProviderProps = {
 /**
  * Holds the tabs the side panels register, for the host that shows them. Its shortcut works from
  * anywhere on the page, a field included: it closes the panel, every tab with it, and opens it
- * again on the tab that was in front last, else on the first thing the page can open in it.
+ * again on the tab that was in front last, else on the page's default opener, else on the first
+ * thing the page can open in it.
  */
 export function SidePanelHostProvider({ shortcutKey, children }: SidePanelHostProviderProps) {
   const [state, setState] = useState<TabsState>({
     tabs: [],
     activeTabId: null,
     lastActiveTabId: null,
+    isClosingAll: false,
     focusRequest: null,
   })
   const [bodies, setBodies] = useState<ReadonlyMap<string, HTMLElement>>(new Map())
@@ -78,15 +85,28 @@ export function SidePanelHostProvider({ shortcutKey, children }: SidePanelHostPr
   const pendingRemovals = useRef(new Set<string>())
   // Openers whose page unmounted: removed in a microtask, unless the same id registers meanwhile.
   const pendingOpenerRemovals = useRef(new Set<string>())
+  // The bar's button that shows the panel, while it is on the page: the panel's own row hides it.
+  const barButtonRef = useRef<HTMLButtonElement | null>(null)
+  const setBarButton = useCallback((element: HTMLButtonElement | null) => {
+    barButtonRef.current = element
+  }, [])
+  const focusBarButton = useCallback(() => barButtonRef.current?.focus(), [])
 
   const remove = useCallback((id: string) => {
-    setState((previous) => ({
-      ...previous,
-      tabs: previous.tabs.filter((tab) => tab.id !== id),
-      activeTabId:
-        previous.activeTabId === id ? neighbourOf(previous.tabs, id) : previous.activeTabId,
-      lastActiveTabId: previous.activeTabId ?? previous.lastActiveTabId,
-    }))
+    setState((previous) => {
+      const tabs = previous.tabs.filter((tab) => tab.id !== id)
+      return {
+        ...previous,
+        tabs,
+        activeTabId:
+          previous.activeTabId === id ? neighbourOf(previous.tabs, id) : previous.activeTabId,
+        lastActiveTabId: previous.isClosingAll
+          ? previous.lastActiveTabId
+          : (previous.activeTabId ?? previous.lastActiveTabId),
+        // The close-all ends with the panel, or with a tab whose owner keeps it open.
+        isClosingAll: previous.isClosingAll && tabs.length > 0,
+      }
+    })
   }, [])
 
   // Stable, so that an owner registering in an effect keyed on `register` does not register again
@@ -109,6 +129,8 @@ export function SidePanelHostProvider({ shortcutKey, children }: SidePanelHostPr
           tabs: isKnown
             ? previous.tabs.map((known) => (known.id === tab.id ? tab : known))
             : [...previous.tabs, tab],
+          // A tab that opens ends a close-all an owner held back, as one that asks first does.
+          isClosingAll: false,
           activeTabId: tab.takesFocus ? tab.id : (previous.activeTabId ?? tab.id),
           focusRequest: tab.takesFocus
             ? { id: tab.id, count: (previous.focusRequest?.count ?? 0) + 1 }
@@ -136,7 +158,9 @@ export function SidePanelHostProvider({ shortcutKey, children }: SidePanelHostPr
   const activate = useCallback((id: string) => {
     // A tab that is not open stays closed: the panel shows only the tabs it has.
     setState((previous) =>
-      previous.tabs.some((tab) => tab.id === id) ? { ...previous, activeTabId: id } : previous,
+      previous.tabs.some((tab) => tab.id === id)
+        ? { ...previous, activeTabId: id, isClosingAll: false }
+        : previous,
     )
   }, [])
 
@@ -186,10 +210,20 @@ export function SidePanelHostProvider({ shortcutKey, children }: SidePanelHostPr
     })
   }, [])
 
+  const closeAll = () => {
+    // Recorded once, before the first tab leaves: the tab in front changes as each one does.
+    setState((previous) => ({
+      ...previous,
+      lastActiveTabId: previous.activeTabId ?? previous.tabs[0]?.id ?? previous.lastActiveTabId,
+      isClosingAll: previous.tabs.length > 0,
+    }))
+    for (const tab of state.tabs) tab.onClose()
+  }
+
   /** Closes the open panel, or opens it again; says whether it did either. */
   const toggle = () => {
     if (state.tabs.length > 0) {
-      for (const tab of state.tabs) tab.onClose()
+      closeAll()
       return true
     }
     const opener =
@@ -226,7 +260,10 @@ export function SidePanelHostProvider({ shortcutKey, children }: SidePanelHostPr
     openers,
     registerOpener,
     updateOpener,
+    closeAll,
     toggle,
+    setBarButton,
+    focusBarButton,
     shortcutKey,
   }
 

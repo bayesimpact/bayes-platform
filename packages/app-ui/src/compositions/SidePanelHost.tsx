@@ -24,19 +24,28 @@ type UseTabsFocusOptions = {
   activeTabId: string | null
   focusRequest: SidePanelHostState["focusRequest"]
   panelRef: RefObject<HTMLElement | null>
+  /** Gives the focus to the bar's button that shows the panel, when nothing else is left. */
+  focusBarButton: () => void
   focusTab: (id: string) => void
 }
+
+/** Whether what had the focus is still a place on the page it can go back to. */
+const isStillOnPage = (element: Element | undefined): element is HTMLElement =>
+  element instanceof HTMLElement && element.isConnected
 
 /**
  * The focus rules of the tabs. A tab the person opened takes the focus. A tab that closes with
  * the focus in it leaves the focus to the tab in front; the last one gives it back to what
- * opened it, once the panel is gone and the page behind it no longer inert.
+ * opened it, once the panel is gone and the page behind it no longer inert. When what opened it
+ * left the page, as the bar's button does while the panel shows, the focus goes to that button,
+ * back in the bar, rather than nowhere.
  */
 function useTabsFocus({
   tabs,
   activeTabId,
   focusRequest,
   panelRef,
+  focusBarButton,
   focusTab,
 }: UseTabsFocusOptions) {
   // What had the focus, outside the panel, when each tab opened.
@@ -55,12 +64,13 @@ function useTabsFocus({
   }, [tabs, panelRef])
 
   const settleFocus = useEffectEvent((closedIds: string[]) => {
-    const [firstClosedId] = closedIds
-    const opener = firstClosedId === undefined ? undefined : openers.current.get(firstClosedId)
+    // A close-all closes several tabs at once: the first whose opener is still there gives it back.
+    const opener = closedIds.map((id) => openers.current.get(id)).find(isStillOnPage)
     for (const id of closedIds) openers.current.delete(id)
     if (!isFocusLost()) return
     if (activeTabId !== null) focusTab(activeTabId)
-    else if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
+    else if (opener) opener.focus()
+    else focusBarButton()
   })
   // The focus is outside React: it leaves with a tab that closes, after the commit that removes
   // the tab and, for the last one, the panel and the inert page behind it.
@@ -154,6 +164,7 @@ export function SidePanelHost() {
     activeTabId,
     focusRequest: host?.focusRequest ?? null,
     panelRef,
+    focusBarButton: () => host?.focusBarButton(),
     focusTab,
   })
 
@@ -176,6 +187,7 @@ export function SidePanelHost() {
             tabs={tabs}
             activeTabId={activeTab.id}
             onActivate={host.activate}
+            onCloseAll={host.closeAll}
             openers={host.openers}
             widthControl={widthControl}
             idsOf={idsOf}

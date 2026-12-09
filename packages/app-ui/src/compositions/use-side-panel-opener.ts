@@ -3,7 +3,8 @@ import { SidePanelHostContext, type SidePanelOpener } from "./side-panel-host-co
 
 /**
  * Declares to the side panel what the page can open in it, for as long as the page is mounted:
- * the panel lists it behind its « + » button. `null` declares nothing, as a page does while it
+ * the menus of the bar's side panel button and of the panel's « + » button list it. `null`
+ * declares nothing, as a page does while it
  * has nothing to open. Without a host, it does nothing.
  *
  * It registers once per id, as `SidePanel` registers its tab: a change of the title, the icon or
