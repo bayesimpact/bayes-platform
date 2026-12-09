@@ -156,7 +156,8 @@ export class EvaluationConversationRunSeriesService {
         })
       }
     } catch (error) {
-      await this.deleteSeries({ connectScope, seriesId: series.id })
+      // Instructions that linking saved anew stay: saved instructions are an asset of the project.
+      await this.deleteSeriesAfterFailedCreate(connectScope, series.id)
       throw error
     }
 
@@ -268,31 +269,19 @@ export class EvaluationConversationRunSeriesService {
     series: EvaluationConversationRunSeries
   }): Promise<EvaluationConversationRunSeries> {
     const unfinishedRuns = series.runs.filter((run) => UNFINISHED_STATUSES.includes(run.status))
+    // Each run is cancelled on its own: one that fails does not keep the others running.
+    let firstError: unknown = null
     for (const run of unfinishedRuns) {
       try {
-        await this.runsService.removePendingJobsForRun({
-          evaluationConversationRunId: run.id,
-          connectScope,
-        })
+        await this.cancelRun(connectScope, run)
       } catch (error) {
-        // Best effort, as for one run: the processor skips the records of a cancelled run.
-        this.logger.warn(
-          `Failed to remove pending jobs for run ${run.id}; continuing with cancel: ${error instanceof Error ? error.message : String(error)}`,
+        this.logger.error(
+          `Failed to cancel run ${run.id} of series ${series.id}: ${error instanceof Error ? error.message : String(error)}`,
         )
+        firstError ??= error
       }
-      const cancelledRun = await this.runsService.markRunCancelled({
-        evaluationConversationRun: run,
-        connectScope,
-      })
-      await this.statusNotifierService.notifyRunStatusChanged({
-        evaluationConversationRunId: cancelledRun.id,
-        organizationId: cancelledRun.organizationId,
-        projectId: cancelledRun.projectId,
-        status: cancelledRun.status,
-        summary: cancelledRun.summary,
-        updatedAt: cancelledRun.updatedAt.getTime(),
-      })
     }
+    if (firstError !== null) throw firstError
     return this.getSeriesOrThrow(connectScope, series.id)
   }
 
@@ -330,8 +319,7 @@ export class EvaluationConversationRunSeriesService {
     )
     // The series was deleted since it was loaded.
     if (!isUpdated) throw seriesNotFound(series.id)
-    series.description = seriesDescription
-    return series
+    return this.getSeriesOrThrow(connectScope, series.id)
   }
 
   /**
@@ -385,6 +373,51 @@ export class EvaluationConversationRunSeriesService {
     // Not an id: no record holds it.
     if (!isUuid(key)) return Promise.resolve([])
     return this.runRecordRepository.listOfRuns(connectScope, runIds, { datasetRecordId: key })
+  }
+
+  /** Removes the pending jobs of a run, at best, then cancels it and announces its new status. */
+  private async cancelRun(
+    connectScope: RequiredConnectScope,
+    run: EvaluationConversationRun,
+  ): Promise<void> {
+    try {
+      await this.runsService.removePendingJobsForRun({
+        evaluationConversationRunId: run.id,
+        connectScope,
+      })
+    } catch (error) {
+      // Best effort, as for one run: the processor skips the records of a cancelled run.
+      this.logger.warn(
+        `Failed to remove pending jobs for run ${run.id}; continuing with cancel: ${error instanceof Error ? error.message : String(error)}`,
+      )
+    }
+    const cancelledRun = await this.runsService.markRunCancelled({
+      evaluationConversationRun: run,
+      connectScope,
+    })
+    await this.statusNotifierService.notifyRunStatusChanged({
+      evaluationConversationRunId: cancelledRun.id,
+      organizationId: cancelledRun.organizationId,
+      projectId: cancelledRun.projectId,
+      status: cancelledRun.status,
+      summary: cancelledRun.summary,
+      updatedAt: cancelledRun.updatedAt.getTime(),
+    })
+  }
+
+  /** Deletes what a failed create left. A failure is logged: the create's own error is thrown. */
+  private async deleteSeriesAfterFailedCreate(
+    connectScope: RequiredConnectScope,
+    seriesId: string,
+  ): Promise<void> {
+    try {
+      await this.deleteSeries({ connectScope, seriesId })
+    } catch (cleanupError) {
+      this.logger.error(
+        `Failed to delete series ${seriesId} after its create failed: ${cleanupError instanceof Error ? cleanupError.message : String(cleanupError)}`,
+        cleanupError instanceof Error ? cleanupError.stack : undefined,
+      )
+    }
   }
 
   private async getSeriesOrThrow(

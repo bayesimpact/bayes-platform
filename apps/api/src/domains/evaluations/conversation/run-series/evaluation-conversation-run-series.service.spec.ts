@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { afterAll, beforeAll, beforeEach } from "@jest/globals"
+import { afterAll, afterEach, beforeAll, beforeEach } from "@jest/globals"
 import { NotFoundException, UnprocessableEntityException } from "@nestjs/common"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { type AllRepositories, clearTestDatabase } from "@/common/test/test-database"
@@ -16,6 +16,7 @@ import { EvaluationConversationDatasetsService } from "../datasets/evaluation-co
 import type { EvaluationConversationDatasetRecord } from "../datasets/records/evaluation-conversation-dataset-record.entity"
 import { evaluationConversationDatasetRecordFactory } from "../datasets/records/evaluation-conversation-dataset-record.factory"
 import { evaluationJudgeInstructionFactory } from "../judge-instructions/evaluation-judge-instruction.factory"
+import { EvaluationJudgeInstructionsService } from "../judge-instructions/evaluation-judge-instructions.service"
 import type {
   EvaluationConversationRun,
   EvaluationConversationRunStatus,
@@ -24,6 +25,7 @@ import type {
 import { evaluationConversationRunFactory } from "../runs/evaluation-conversation-run.factory"
 import { EVALUATION_CONVERSATION_RUN_BATCH_SERVICE } from "../runs/evaluation-conversation-run-batch.interface"
 import { EvaluationConversationRunStatusNotifierService } from "../runs/evaluation-conversation-run-status-notifier.service"
+import { EvaluationConversationRunsService } from "../runs/evaluation-conversation-runs.service"
 import { evaluationConversationRunRecordFactory } from "../runs/records/evaluation-conversation-run-record.factory"
 import { evaluationConversationRunSeriesFactory } from "./evaluation-conversation-run-series.factory"
 import { EvaluationConversationRunSeriesService } from "./evaluation-conversation-run-series.service"
@@ -62,6 +64,15 @@ describe("EvaluationConversationRunSeriesService", () => {
 
   afterAll(async () => {
     await teardownTestDatabase(setup)
+  })
+
+  afterEach(() => {
+    // Undoes the spies a test sets on a service, and keeps the notifier spy.
+    jest.restoreAllMocks()
+    notifyRunStatusChanged = jest.spyOn(
+      setup.module.get(EvaluationConversationRunStatusNotifierService),
+      "notifyRunStatusChanged",
+    )
   })
 
   beforeEach(async () => {
@@ -316,6 +327,50 @@ describe("EvaluationConversationRunSeriesService", () => {
       ).rejects.toThrow("Queue unavailable")
       expect(await seriesCount()).toBe(0)
       expect(await runCount()).toBe(0)
+      // The job of the run that started is taken away with it.
+      const firstRunId = mockEnqueueExecuteRun.mock.calls[0]?.[0].evaluationConversationRunId
+      expect(mockRemovePendingExecuteRun).toHaveBeenCalledWith(firstRunId)
+    })
+
+    it("deletes the series and its runs when its judge instructions cannot be linked", async () => {
+      const seeded = await seed({ recordCount: 1 })
+      const instruction = await repositories.evaluationJudgeInstructionRepository.save(
+        evaluationJudgeInstructionFactory
+          .transient({ organization: seeded.organization, project: seeded.project })
+          .build({ content: "Accept an answer that names the right plan." }),
+      )
+      jest
+        .spyOn(setup.module.get(EvaluationJudgeInstructionsService), "linkNewRun")
+        .mockRejectedValueOnce(new Error("Database unavailable"))
+
+      await expect(
+        service.createSeries({
+          connectScope: seeded.connectScope,
+          userId: seeded.user.id,
+          fields: {
+            ...fieldsOf(seeded),
+            judgeInstructions: "Accept an answer that names the right plan.",
+            startedFrom: instruction,
+          },
+        }),
+      ).rejects.toThrow("Database unavailable")
+      expect(await seriesCount()).toBe(0)
+      expect(await runCount()).toBe(0)
+      expect(mockEnqueueExecuteRun).not.toHaveBeenCalled()
+    })
+
+    it("throws the error of the create when the clean-up fails too", async () => {
+      const seeded = await seed({ recordCount: 1 })
+      mockEnqueueExecuteRun.mockRejectedValueOnce(new Error("Queue unavailable"))
+      jest.spyOn(service, "deleteSeries").mockRejectedValueOnce(new Error("Clean-up failed"))
+
+      await expect(
+        service.createSeries({
+          connectScope: seeded.connectScope,
+          userId: seeded.user.id,
+          fields: fieldsOf(seeded),
+        }),
+      ).rejects.toThrow("Queue unavailable")
     })
   })
 
@@ -578,6 +633,30 @@ describe("EvaluationConversationRunSeriesService", () => {
       })
 
       expect(cancelled.runs.map((run) => run.status)).toEqual(["cancelled"])
+    })
+
+    it("cancels the other runs when one fails, then throws its error", async () => {
+      const seeded = await seed({ recordCount: 1 })
+      const { series, runs } = await seedSeriesWithRuns(seeded, [
+        { status: "running" },
+        { status: "running" },
+        { status: "pending" },
+      ])
+      const runsService = setup.module.get(EvaluationConversationRunsService)
+      const markRunCancelled = runsService.markRunCancelled.bind(runsService)
+      jest.spyOn(runsService, "markRunCancelled").mockImplementation(async (params) => {
+        if (params.evaluationConversationRun.id === runs[0]?.id) throw new Error("Lock timeout")
+        return markRunCancelled(params)
+      })
+      const loaded = await service.getSeries(seeded.connectScope, series.id)
+      if (!loaded) throw new Error("The series is not there")
+
+      await expect(
+        service.cancelSeries({ connectScope: seeded.connectScope, series: loaded }),
+      ).rejects.toThrow("Lock timeout")
+
+      const after = await service.getSeries(seeded.connectScope, series.id)
+      expect(after?.runs.map((run) => run.status)).toEqual(["running", "cancelled", "cancelled"])
     })
   })
 

@@ -9,6 +9,7 @@ import type { EvaluationExtractionDatasetRecordData } from "../datasets/records/
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationExtractionDatasetRecordRepository } from "../datasets/records/evaluation-extraction-dataset-record.repository"
 import type {
+  EvaluationExtractionRun,
   EvaluationExtractionRunKeyMapping,
   EvaluationExtractionRunStatus,
 } from "../runs/evaluation-extraction-run.entity"
@@ -45,7 +46,7 @@ export type ExtractionRunSeriesFields = {
 
 /** A row of the comparison, with the data of its dataset record that names it on screen. */
 export type ExtractionRunSeriesStabilityRow = ExtractionStabilityRow & {
-  /** Empty when no run record holds its dataset record. */
+  /** Empty when the dataset record is gone. */
   datasetRecordData: EvaluationExtractionDatasetRecordData
 }
 
@@ -144,7 +145,7 @@ export class EvaluationExtractionRunSeriesService {
         })
       }
     } catch (error) {
-      await this.deleteSeries({ connectScope, seriesId: series.id })
+      await this.deleteSeriesAfterFailedCreate(connectScope, series.id)
       throw error
     }
 
@@ -195,11 +196,12 @@ export class EvaluationExtractionRunSeriesService {
         records: records.filter((record) => record.evaluationExtractionRunId === run.id),
       })),
     })
-    const dataByDatasetRecordId = new Map<string, EvaluationExtractionDatasetRecordData>()
-    for (const record of records) {
-      const data = record.evaluationExtractionDatasetRecord?.data
-      if (data) dataByDatasetRecordId.set(record.evaluationExtractionDatasetRecordId, data)
-    }
+    const pageRows = stability.rows.slice(page * limit, (page + 1) * limit)
+    // Only the rows of the page name their record on screen.
+    const dataById = await this.datasetRecordRepository.findDataByIds(
+      connectScope,
+      pageRows.map((row) => row.evaluationExtractionDatasetRecordId),
+    )
     const perfectMatchRates = completedRuns.flatMap((run) =>
       run.summary && run.summary.total > 0 ? [run.summary.perfectMatches / run.summary.total] : [],
     )
@@ -209,9 +211,9 @@ export class EvaluationExtractionRunSeriesService {
       figures: figuresOf(perfectMatchRates),
       stableRecords: stability.stableRecords,
       totalRecords: stability.totalRecords,
-      rows: stability.rows.slice(page * limit, (page + 1) * limit).map((row) => ({
+      rows: pageRows.map((row) => ({
         ...row,
-        datasetRecordData: dataByDatasetRecordId.get(row.evaluationExtractionDatasetRecordId) ?? {},
+        datasetRecordData: dataById.get(row.evaluationExtractionDatasetRecordId) ?? {},
       })),
       total: stability.rows.length,
       page,
@@ -237,10 +239,10 @@ export class EvaluationExtractionRunSeriesService {
     )
     // The key of a row is the id of its dataset record: anything else is of no record.
     const records = isUuid(key)
-      ? await this.runRecordRepository.listOfRuns(
+      ? await this.runRecordRepository.listOfRunsForDatasetRecord(
           connectScope,
           runs.map((run) => run.id),
-          { datasetRecordId: key },
+          key,
         )
       : []
     return runs.map((run) => ({
@@ -263,31 +265,19 @@ export class EvaluationExtractionRunSeriesService {
     series: EvaluationExtractionRunSeries
   }): Promise<EvaluationExtractionRunSeries> {
     const unfinishedRuns = series.runs.filter((run) => UNFINISHED_STATUSES.includes(run.status))
+    // Each run is cancelled on its own: one that fails does not keep the others running.
+    let firstError: unknown = null
     for (const run of unfinishedRuns) {
       try {
-        await this.runsService.removePendingJobsForRun({
-          evaluationExtractionRunId: run.id,
-          connectScope,
-        })
+        await this.cancelRun(connectScope, run)
       } catch (error) {
-        // Best effort, as for one run: the processor skips the records of a cancelled run.
-        this.logger.warn(
-          `Failed to remove pending jobs for run ${run.id}; continuing with cancel: ${error instanceof Error ? error.message : String(error)}`,
+        this.logger.error(
+          `Failed to cancel run ${run.id} of series ${series.id}: ${error instanceof Error ? error.message : String(error)}`,
         )
+        firstError ??= error
       }
-      const cancelledRun = await this.runsService.markRunCancelled({
-        evaluationExtractionRun: run,
-        connectScope,
-      })
-      await this.statusNotifierService.notifyRunStatusChanged({
-        evaluationExtractionRunId: cancelledRun.id,
-        organizationId: cancelledRun.organizationId,
-        projectId: cancelledRun.projectId,
-        status: cancelledRun.status,
-        summary: cancelledRun.summary,
-        updatedAt: cancelledRun.updatedAt.getTime(),
-      })
     }
+    if (firstError !== null) throw firstError
     return this.getSeriesOrThrow(connectScope, series.id)
   }
 
@@ -325,8 +315,52 @@ export class EvaluationExtractionRunSeriesService {
     )
     // The series was deleted since it was loaded.
     if (!isUpdated) throw seriesNotFound(series.id)
-    series.description = seriesDescription
-    return series
+    return this.getSeriesOrThrow(connectScope, series.id)
+  }
+
+  /** Removes the pending jobs of a run, at best, then cancels it and announces its new status. */
+  private async cancelRun(
+    connectScope: RequiredConnectScope,
+    run: EvaluationExtractionRun,
+  ): Promise<void> {
+    try {
+      await this.runsService.removePendingJobsForRun({
+        evaluationExtractionRunId: run.id,
+        connectScope,
+      })
+    } catch (error) {
+      // Best effort, as for one run: the processor skips the records of a cancelled run.
+      this.logger.warn(
+        `Failed to remove pending jobs for run ${run.id}; continuing with cancel: ${error instanceof Error ? error.message : String(error)}`,
+      )
+    }
+    const cancelledRun = await this.runsService.markRunCancelled({
+      evaluationExtractionRun: run,
+      connectScope,
+    })
+    await this.statusNotifierService.notifyRunStatusChanged({
+      evaluationExtractionRunId: cancelledRun.id,
+      organizationId: cancelledRun.organizationId,
+      projectId: cancelledRun.projectId,
+      status: cancelledRun.status,
+      summary: cancelledRun.summary,
+      updatedAt: cancelledRun.updatedAt.getTime(),
+    })
+  }
+
+  /** Deletes what a failed create left. A failure is logged: the create's own error is thrown. */
+  private async deleteSeriesAfterFailedCreate(
+    connectScope: RequiredConnectScope,
+    seriesId: string,
+  ): Promise<void> {
+    try {
+      await this.deleteSeries({ connectScope, seriesId })
+    } catch (cleanupError) {
+      this.logger.error(
+        `Failed to delete series ${seriesId} after its create failed: ${cleanupError instanceof Error ? cleanupError.message : String(cleanupError)}`,
+        cleanupError instanceof Error ? cleanupError.stack : undefined,
+      )
+    }
   }
 
   private async getSeriesOrThrow(

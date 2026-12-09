@@ -1,10 +1,13 @@
 import { Injectable } from "@nestjs/common"
-import type { Repository } from "typeorm"
+import { In, type Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { TransactionService } from "@/common/transaction/transaction.service"
-import { EvaluationExtractionDatasetRecord } from "./evaluation-extraction-dataset-record.entity"
+import {
+  EvaluationExtractionDatasetRecord,
+  type EvaluationExtractionDatasetRecordData,
+} from "./evaluation-extraction-dataset-record.entity"
 
 @Injectable()
 export class EvaluationExtractionDatasetRecordRepository {
@@ -26,6 +29,19 @@ export class EvaluationExtractionDatasetRecordRepository {
       ...(limit === null ? {} : { take: limit }),
     })
     return records.map((record) => record.id)
+  }
+
+  /** The data of the records of the scope with these ids, by id: an id of no record is left out. */
+  async findDataByIds(
+    connectScope: RequiredConnectScope,
+    ids: string[],
+  ): Promise<Map<string, EvaluationExtractionDatasetRecordData>> {
+    if (ids.length === 0) return new Map()
+    const records = await this.connectRepo().find(connectScope, {
+      where: { id: In(ids) },
+      select: { id: true, data: true },
+    })
+    return new Map(records.map((record) => [record.id, record.data]))
   }
 
   private connectRepo(): ConnectRepository<EvaluationExtractionDatasetRecord> {

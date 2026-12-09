@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { afterAll, beforeAll, beforeEach } from "@jest/globals"
+import { afterAll, afterEach, beforeAll, beforeEach } from "@jest/globals"
 import { NotFoundException, UnprocessableEntityException } from "@nestjs/common"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { type AllRepositories, clearTestDatabase } from "@/common/test/test-database"
@@ -23,6 +23,7 @@ import type {
 import { evaluationExtractionRunFactory } from "../runs/evaluation-extraction-run.factory"
 import { EVALUATION_EXTRACTION_RUN_BATCH_SERVICE } from "../runs/evaluation-extraction-run-batch.interface"
 import { EvaluationExtractionRunStatusNotifierService } from "../runs/evaluation-extraction-run-status-notifier.service"
+import { EvaluationExtractionRunsService } from "../runs/evaluation-extraction-runs.service"
 import type { EvaluationExtractionRunRecordStatus } from "../runs/records/evaluation-extraction-run-record.entity"
 import { evaluationExtractionRunRecordFactory } from "../runs/records/evaluation-extraction-run-record.factory"
 import { evaluationExtractionRunSeriesFactory } from "./evaluation-extraction-run-series.factory"
@@ -65,6 +66,15 @@ describe("EvaluationExtractionRunSeriesService", () => {
 
   afterAll(async () => {
     await teardownTestDatabase(setup)
+  })
+
+  afterEach(() => {
+    // Undoes the spies a test sets on a service, and keeps the notifier spy.
+    jest.restoreAllMocks()
+    notifyRunStatusChanged = jest.spyOn(
+      setup.module.get(EvaluationExtractionRunStatusNotifierService),
+      "notifyRunStatusChanged",
+    )
   })
 
   beforeEach(async () => {
@@ -269,6 +279,10 @@ describe("EvaluationExtractionRunSeriesService", () => {
 
     it("deletes the series and its runs when a run cannot be started", async () => {
       const seeded = await seed({ recordCount: 2 })
+      const removePendingJobsForRun = jest.spyOn(
+        setup.module.get(EvaluationExtractionRunsService),
+        "removePendingJobsForRun",
+      )
       mockEnqueueExecuteRun
         .mockResolvedValueOnce(undefined)
         .mockRejectedValueOnce(new Error("Queue unavailable"))
@@ -282,6 +296,11 @@ describe("EvaluationExtractionRunSeriesService", () => {
       ).rejects.toThrow("Queue unavailable")
       expect(await seriesCount()).toBe(0)
       expect(await runCount()).toBe(0)
+      // The jobs of the run that started are taken away with it.
+      const firstRunId = mockEnqueueExecuteRun.mock.calls[0]?.[0].evaluationExtractionRunId
+      expect(removePendingJobsForRun).toHaveBeenCalledWith(
+        expect.objectContaining({ evaluationExtractionRunId: firstRunId }),
+      )
     })
   })
 

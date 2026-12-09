@@ -14,25 +14,32 @@ import { EvaluationExtractionRunRecord } from "./evaluation-extraction-run-recor
 export class EvaluationExtractionRunRecordRepository {
   constructor(private readonly transactionService: TransactionService) {}
 
-  /**
-   * The records of some runs, each with its dataset record, in the order of each run. With
-   * `datasetRecordId`, only the records of that dataset record.
-   */
+  /** The records of some runs, without their dataset record. */
   listOfRuns(
     connectScope: RequiredConnectScope,
     runIds: string[],
-    options?: { datasetRecordId: string },
+  ): Promise<EvaluationExtractionRunRecord[]> {
+    if (runIds.length === 0) return Promise.resolve([])
+    return this.connectRepo().find(connectScope, {
+      where: { evaluationExtractionRunId: In(runIds) },
+      order: { createdAt: "ASC", evaluationExtractionDatasetRecordId: "ASC" },
+    })
+  }
+
+  /** The records of some runs for one dataset record, each with that dataset record. */
+  listOfRunsForDatasetRecord(
+    connectScope: RequiredConnectScope,
+    runIds: string[],
+    datasetRecordId: string,
   ): Promise<EvaluationExtractionRunRecord[]> {
     if (runIds.length === 0) return Promise.resolve([])
     return this.connectRepo().find(connectScope, {
       where: {
         evaluationExtractionRunId: In(runIds),
-        ...(options === undefined
-          ? {}
-          : { evaluationExtractionDatasetRecordId: options.datasetRecordId }),
+        evaluationExtractionDatasetRecordId: datasetRecordId,
       },
       relations: { evaluationExtractionDatasetRecord: true },
-      order: { createdAt: "ASC", evaluationExtractionDatasetRecordId: "ASC" },
+      order: { createdAt: "ASC" },
     })
   }
 
