@@ -12,8 +12,14 @@ msgid "(opens in a new tab)"
 msgstr "(opens in a new tab)"
 
 #: ../../packages/app-ui/src/compositions/SidePanel.tsx
+#: ../../packages/app-ui/src/compositions/SidePanelTabList.tsx
 msgid "Close the panel"
 msgstr "Close the panel"
+
+#. The button on a tab of the side panel, which closes that tab alone
+#: ../../packages/app-ui/src/compositions/SidePanelTabList.tsx
+msgid "Close the tab"
+msgstr "Close the tab"
 
 #. The copy button, once it copied its text
 #: ../../packages/app-ui/src/compositions/CopyButton.tsx

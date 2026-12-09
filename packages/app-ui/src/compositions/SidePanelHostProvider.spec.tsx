@@ -1,9 +1,12 @@
+import { SidebarProvider } from "@bayes-platform/app-ui/components/sidebar"
+import { SidePanelFrame } from "@bayes-platform/app-ui/compositions/SidePanelFrame"
 import { SidePanelHostProvider } from "@bayes-platform/app-ui/compositions/SidePanelHostProvider"
 import { SidePanelHostContext } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
 import { useSidePanelTabState } from "@bayes-platform/app-ui/compositions/use-side-panel-tab"
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import { type ReactNode, useContext, useEffect } from "react"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
+import { renderWithI18n } from "../test/render-with-i18n"
 
 /** Registers a tab for as long as it is mounted, as a side panel does. */
 function TabOwner({ id, takesFocus = true }: { id: string; takesFocus?: boolean }) {
@@ -94,6 +97,45 @@ describe("SidePanelHostProvider", () => {
     expect(active()).toBe("b")
   })
 
+  it("asks no focus for a tab whose owner mounts again in the same commit, behind another", async () => {
+    const owners = (bKey: string) =>
+      withHost(
+        <>
+          <TabOwner id="a" />
+          <TabOwner key={bKey} id="b" />
+          <TabOwner id="c" />
+        </>,
+      )
+    const { rerender } = render(owners("first"))
+    fireEvent.click(screen.getByRole("button", { name: "show a" }))
+    rerender(owners("second"))
+    await act(async () => {})
+    expect(tabs()).toBe("a,b,c")
+    expect(active()).toBe("a")
+    expect(screen.getByLabelText("Focus")).toHaveTextContent("c:3")
+  })
+
+  it("ignores a request to bring forward a tab that is not open", () => {
+    function Stranger() {
+      const host = useContext(SidePanelHostContext)
+      return (
+        <button type="button" onClick={() => host?.activate("z")}>
+          show z
+        </button>
+      )
+    }
+    render(
+      withHost(
+        <>
+          <TabOwner id="a" />
+          <Stranger />
+        </>,
+      ),
+    )
+    fireEvent.click(screen.getByRole("button", { name: "show z" }))
+    expect(active()).toBe("a")
+  })
+
   it("activates the tab on the left of the active tab that closes, else the next", async () => {
     const { rerender } = render(
       withHost(
@@ -152,5 +194,21 @@ describe("SidePanelHostProvider", () => {
     }
     render(<Owner />)
     expect(screen.getByRole("status")).toHaveTextContent("null")
+  })
+})
+
+describe("SidePanelFrame", () => {
+  it("gives its element to a callback ref, and takes it back when it unmounts", () => {
+    const ref = vi.fn((_element: HTMLElement | null) => () => {})
+    const { unmount } = renderWithI18n(
+      <SidebarProvider>
+        <SidePanelFrame labelledBy="title" onEscape={() => {}} header={() => null} ref={ref}>
+          <h2 id="title">Memory</h2>
+        </SidePanelFrame>
+      </SidebarProvider>,
+    )
+    expect(ref).toHaveBeenLastCalledWith(screen.getByRole("complementary"))
+    unmount()
+    expect(ref).toHaveBeenLastCalledWith(null)
   })
 })

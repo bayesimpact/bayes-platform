@@ -1,0 +1,255 @@
+import { SidebarProvider } from "@bayes-platform/app-ui/components/sidebar"
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
+import { SidePanelHost } from "@bayes-platform/app-ui/compositions/SidePanelHost"
+import { SidePanelHostProvider } from "@bayes-platform/app-ui/compositions/SidePanelHostProvider"
+import { act, screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { type ReactElement, useState } from "react"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { renderWithI18n } from "../test/render-with-i18n"
+
+type PagePanel = {
+  /** The page's button that opens and closes the panel. */
+  name: string
+  title: string
+  description?: string
+}
+
+const MEMORY = { name: "Memory", title: "What the agent remembers" } satisfies PagePanel
+const PLAN = { name: "Plan", title: "How to change your plan" } satisfies PagePanel
+
+type PageProps = {
+  panels: PagePanel[]
+  /** The names of the panels open from the start, in the order they open. */
+  initiallyOpen?: string[]
+}
+
+/** A page with a button per panel, which renders each open panel in the order it opened. */
+function Page({ panels, initiallyOpen = [] }: PageProps) {
+  const [openNames, setOpenNames] = useState(initiallyOpen)
+  const close = (name: string) => setOpenNames((current) => current.filter((open) => open !== name))
+  return (
+    <main>
+      {panels.map((panel) => (
+        <button
+          key={panel.name}
+          type="button"
+          onClick={() =>
+            setOpenNames((current) =>
+              current.includes(panel.name)
+                ? current.filter((open) => open !== panel.name)
+                : [...current, panel.name],
+            )
+          }
+        >
+          {panel.name}
+        </button>
+      ))}
+      {openNames.map((name) => {
+        const panel = panels.find((candidate) => candidate.name === name)
+        return panel ? (
+          <SidePanel
+            key={name}
+            title={panel.title}
+            description={panel.description}
+            onClose={() => close(name)}
+          >
+            <label>
+              Note
+              <input />
+            </label>
+          </SidePanel>
+        ) : null
+      })}
+    </main>
+  )
+}
+
+/** The app's shell: the page, then the host of its panels, beside it. */
+function renderWithHost(page: ReactElement) {
+  return renderWithI18n(
+    <SidePanelHostProvider>
+      <SidebarProvider>
+        {page}
+        <SidePanelHost />
+      </SidebarProvider>
+    </SidePanelHostProvider>,
+  )
+}
+
+/** A laptop or a phone: whether the panel's breakpoint, and every other one, matches. */
+function mockMatchMedia(matches: boolean) {
+  // Safe: the panel reads only `matches` and the change listeners of the list.
+  vi.spyOn(window, "matchMedia").mockImplementation(
+    (query) =>
+      ({
+        matches,
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }) as unknown as MediaQueryList,
+  )
+}
+
+/** Lets the host drop the tabs whose panel closed, which it does once the commit is over. */
+const settle = () => act(async () => {})
+
+const tabNames = () => screen.getAllByRole("tab").map((tab) => tab.textContent)
+
+// A failed assertion must not leave the next test on a mocked breakpoint.
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe("SidePanelHost", () => {
+  it("shows each open panel as a tab of one panel, the last opened in front", async () => {
+    mockMatchMedia(true)
+    renderWithHost(<Page panels={[MEMORY, PLAN]} />)
+
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+    await userEvent.click(screen.getByRole("button", { name: "Plan" }))
+
+    expect(screen.getAllByRole("complementary")).toHaveLength(1)
+    expect(tabNames()).toEqual([MEMORY.title, PLAN.title])
+    expect(screen.getByRole("tab", { name: PLAN.title })).toHaveAttribute("aria-selected", "true")
+    expect(screen.getByRole("tabpanel", { name: PLAN.title })).toBeVisible()
+    // A hidden element has no accessible name: the panel is found by the tab that labels it.
+    const memoryTab = screen.getByRole("tab", { name: MEMORY.title })
+    const memoryPanel = screen
+      .getAllByRole("tabpanel", { hidden: true })
+      .find((tabPanel) => tabPanel.getAttribute("aria-labelledby") === memoryTab.id)
+    expect(memoryPanel).toBeDefined()
+    expect(memoryPanel).not.toBeVisible()
+  })
+
+  it("keeps what a tab holds while another is in front", async () => {
+    mockMatchMedia(true)
+    renderWithHost(<Page panels={[MEMORY, PLAN]} />)
+    await userEvent.click(screen.getByRole("button", { name: "Memory" }))
+    await userEvent.click(screen.getByRole("button", { name: "Plan" }))
+
+    await userEvent.click(screen.getByRole("tab", { name: MEMORY.title }))
+    await userEvent.type(screen.getByRole("textbox", { name: "Note" }), "The dog is called Rex")
+    await userEvent.click(screen.getByRole("tab", { name: PLAN.title }))
+    expect(screen.getByRole("textbox", { name: "Note" })).toHaveValue("")
+    await userEvent.click(screen.getByRole("tab", { name: MEMORY.title }))
+
+    expect(screen.getByRole("textbox", { name: "Note" })).toHaveValue("The dog is called Rex")
+  })
+
+  it("shows a panel's description as the first line of its tab", async () => {
+    mockMatchMedia(true)
+    const description = "Only you and the agent see it."
+    renderWithHost(<Page panels={[{ ...MEMORY, description }]} initiallyOpen={["Memory"]} />)
+
+    const tabPanel = screen.getByRole("tabpanel", { name: MEMORY.title })
+    expect(tabPanel.firstElementChild).toHaveTextContent(description)
+    expect(within(tabPanel).getByRole("textbox", { name: "Note" })).toBeInTheDocument()
+  })
+
+  it("closes a tab by its button, and the panel with its last tab", async () => {
+    mockMatchMedia(true)
+    renderWithHost(<Page panels={[MEMORY, PLAN]} initiallyOpen={["Memory", "Plan"]} />)
+
+    const [closeMemory] = screen.getAllByRole("button", { name: "Close the tab" })
+    if (!closeMemory) throw new Error("The tab of the memory has no close button.")
+    await userEvent.click(closeMemory)
+    await settle()
+    expect(tabNames()).toEqual([PLAN.title])
+
+    await userEvent.click(screen.getByRole("button", { name: "Close the tab" }))
+    await settle()
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
+  })
+
+  it("closes every tab with the panel's close button", async () => {
+    mockMatchMedia(true)
+    renderWithHost(<Page panels={[MEMORY, PLAN]} initiallyOpen={["Memory", "Plan"]} />)
+
+    await userEvent.click(screen.getByRole("button", { name: "Close the panel" }))
+    await settle()
+
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
+  })
+
+  it("closes the tab in front on Escape, and gives the focus back once the last closes", async () => {
+    mockMatchMedia(true)
+    renderWithHost(<Page panels={[MEMORY, PLAN]} />)
+    const memoryButton = screen.getByRole("button", { name: "Memory" })
+    await userEvent.click(memoryButton)
+    expect(screen.getByRole("tab", { name: MEMORY.title })).toHaveFocus()
+    await userEvent.click(screen.getByRole("button", { name: "Plan" }))
+    expect(screen.getByRole("tab", { name: PLAN.title })).toHaveFocus()
+
+    await userEvent.keyboard("{Escape}")
+    await settle()
+    expect(tabNames()).toEqual([MEMORY.title])
+    expect(screen.getByRole("tab", { name: MEMORY.title })).toHaveFocus()
+
+    // From inside the tab's body, which the page renders.
+    await userEvent.click(screen.getByRole("textbox", { name: "Note" }))
+    await userEvent.keyboard("{Escape}")
+    await settle()
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
+    expect(memoryButton).toHaveFocus()
+  })
+
+  it("names a long title whole in a tooltip, and scrolls the row to the tab in front", async () => {
+    mockMatchMedia(true)
+    const scrollIntoView = vi.spyOn(HTMLElement.prototype, "scrollIntoView")
+    const panels = Array.from({ length: 10 }, (_, index) => ({
+      name: `Resource ${index + 1}`,
+      title: `Resource ${index + 1}: ${"a video about the way the agent answers ".repeat(2)}`.slice(
+        0,
+        80,
+      ),
+    }))
+    renderWithHost(<Page panels={panels} initiallyOpen={panels.map((panel) => panel.name)} />)
+
+    const lastTitle = panels.at(-1)?.title ?? ""
+    const frontTab = screen.getByRole("tab", { name: lastTitle })
+    expect(frontTab).toHaveAttribute("aria-selected", "true")
+    expect(scrollIntoView.mock.contexts).toContain(frontTab)
+
+    await userEvent.hover(within(frontTab).getByText(lastTitle))
+    // The tooltip shows a moment after the pointer comes over the title.
+    await waitFor(() => expect(screen.getAllByText(lastTitle)).toHaveLength(2))
+
+    const reached = new Set<Element | null>()
+    for (let step = 0; step < 40; step++) {
+      await userEvent.tab()
+      reached.add(document.activeElement)
+    }
+    for (const closeButton of screen.getAllByRole("button", { name: "Close the tab" })) {
+      expect(reached).toContain(closeButton)
+    }
+  })
+
+  it("covers the page below a laptop's width, with every tab, and keeps the page inert", async () => {
+    mockMatchMedia(false)
+    renderWithHost(<Page panels={[MEMORY, PLAN]} initiallyOpen={["Memory", "Plan"]} />)
+
+    expect(screen.getAllByRole("complementary")).toHaveLength(1)
+    expect(tabNames()).toEqual([MEMORY.title, PLAN.title])
+    expect(screen.getByRole("button", { name: "Memory" }).closest("[inert]")).not.toBeNull()
+
+    await userEvent.keyboard("{Escape}")
+    await settle()
+
+    expect(tabNames()).toEqual([MEMORY.title])
+    expect(screen.getByRole("button", { name: "Memory" }).closest("[inert]")).not.toBeNull()
+  })
+
+  it("renders a panel as before where no shell gives a host", () => {
+    mockMatchMedia(true)
+    renderWithI18n(
+      <SidebarProvider>
+        <Page panels={[MEMORY]} initiallyOpen={["Memory"]} />
+      </SidebarProvider>,
+    )
+
+    const panel = screen.getByRole("complementary", { name: MEMORY.title })
+    expect(within(panel).getByRole("heading", { level: 2, name: MEMORY.title })).toBeVisible()
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument()
+  })
+})

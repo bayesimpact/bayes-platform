@@ -118,8 +118,10 @@ export function SidePanelFrame({
   // The panel's own ref feeds the width and the inert page; the caller's gets the element too.
   const setPanel = (element: HTMLElement | null) => {
     panelRef.current = element
-    if (typeof ref === "function") return ref(element)
-    if (ref) ref.current = element
+    // A cleanup the caller's ref returns stays its own: React then calls this function with
+    // `null` as the panel leaves, which empties the panel's own ref too.
+    if (typeof ref === "function") ref(element)
+    else if (ref) ref.current = element
   }
 
   return (

@@ -42,9 +42,17 @@ export function SidePanelHostProvider({ children }: { children: ReactNode }) {
   // each time the tabs change.
   const register = useCallback(
     (tab: SidePanelTab) => {
-      pendingRemovals.current.delete(tab.id)
+      // An owner that mounts again in the same commit, as a page does across a navigation.
+      const isRemount = pendingRemovals.current.delete(tab.id)
       setState((previous) => {
         const isKnown = previous.tabs.some((known) => known.id === tab.id)
+        // The tab keeps its place and its active state, and asks no focus: nothing opened.
+        if (isRemount && isKnown) {
+          return {
+            ...previous,
+            tabs: previous.tabs.map((known) => (known.id === tab.id ? tab : known)),
+          }
+        }
         return {
           tabs: isKnown
             ? previous.tabs.map((known) => (known.id === tab.id ? tab : known))
@@ -74,7 +82,10 @@ export function SidePanelHostProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const activate = useCallback((id: string) => {
-    setState((previous) => ({ ...previous, activeTabId: id }))
+    // A tab that is not open stays closed: the panel shows only the tabs it has.
+    setState((previous) =>
+      previous.tabs.some((tab) => tab.id === id) ? { ...previous, activeTabId: id } : previous,
+    )
   }, [])
 
   const setBody = useCallback((id: string, element: HTMLElement | null) => {

@@ -1,0 +1,109 @@
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { Tabs, TabsList, TabsTrigger } from "@bayes-platform/app-ui/components/tabs"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
+import type { SidePanelTab } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
+import { useLingui } from "@lingui/react/macro"
+import { XIcon } from "lucide-react"
+import { type ReactNode, useEffect, useRef } from "react"
+
+export type SidePanelTabListProps = {
+  tabs: SidePanelTab[]
+  activeTabId: string | null
+  onActivate: (id: string) => void
+  /** The panel's width menu, `null` where the panel has one width. */
+  widthMenu: ReactNode
+  /** The ids of a tab's element and of its body's, by which each names the other. */
+  idsOf: (tabId: string) => { tab: string; panel: string }
+}
+
+/**
+ * The row of tabs at the top of the side panel, at the height of the page's top bar: each tab
+ * shows its title, cut short and whole in a tooltip, and its close button. Too many tabs to fit
+ * scroll sideways, the tab in front kept in view. The row ends with the width menu and the
+ * button that closes the panel, every tab.
+ */
+export function SidePanelTabList({
+  tabs,
+  activeTabId,
+  onActivate,
+  widthMenu,
+  idsOf,
+}: SidePanelTabListProps) {
+  const { t } = useLingui()
+  const listRef = useRef<HTMLDivElement>(null)
+  // The row's scroll is outside React: it follows the tab in front, as that tab changes.
+  useEffect(() => {
+    if (activeTabId === null) return
+    const activeTab = listRef.current?.querySelector('[role="tab"][aria-selected="true"]')
+    activeTab?.scrollIntoView({ block: "nearest", inline: "nearest" })
+  }, [activeTabId])
+
+  return (
+    <div className="flex h-12 shrink-0 items-center gap-1 border-b pr-2">
+      <Tabs
+        value={activeTabId}
+        onValueChange={(value) => {
+          if (typeof value === "string") onActivate(value)
+        }}
+        className="min-w-0 flex-1 gap-0"
+      >
+        <TabsList
+          ref={listRef}
+          variant="line"
+          className="w-full justify-start gap-1 overflow-x-auto px-2"
+        >
+          {tabs.map((tab) => {
+            const ids = idsOf(tab.id)
+            return (
+              <div
+                key={tab.id}
+                className="flex shrink-0 items-center rounded-md pr-0.5 hover:bg-muted has-data-active:bg-muted"
+              >
+                <TabsTrigger
+                  value={tab.id}
+                  id={ids.tab}
+                  aria-controls={ids.panel}
+                  className="flex-none after:hidden"
+                >
+                  {/* On the title, not the tab: a tab the person opens takes the focus, which
+                  would open a tooltip that Escape closes before the tab. The tab's name is the
+                  whole title already. */}
+                  <Tooltip>
+                    <TooltipTrigger render={<span className="max-w-48 truncate" />}>
+                      {tab.title}
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom">{tab.title}</TooltipContent>
+                  </Tooltip>
+                </TabsTrigger>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label={t({
+                    message: "Close the tab",
+                    comment: "The button on a tab of the side panel, which closes that tab alone",
+                  })}
+                  onClick={tab.onClose}
+                >
+                  <XIcon aria-hidden />
+                </Button>
+              </div>
+            )
+          })}
+        </TabsList>
+      </Tabs>
+      <div className="flex shrink-0 items-center gap-1">
+        {widthMenu}
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={t`Close the panel`}
+          onClick={() => {
+            for (const tab of tabs) tab.onClose()
+          }}
+        >
+          <XIcon aria-hidden />
+        </Button>
+      </div>
+    </div>
+  )
+}

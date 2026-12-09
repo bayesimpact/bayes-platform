@@ -1,11 +1,32 @@
 import { Button } from "@bayes-platform/app-ui/components/button"
 import { SidePanelFrame } from "@bayes-platform/app-ui/compositions/SidePanelFrame"
+import {
+  SidePanelHostContext,
+  type SidePanelHostState,
+  type SidePanelTab,
+} from "@bayes-platform/app-ui/compositions/side-panel-host-context"
 import type { WidthPreset } from "@bayes-platform/app-ui/compositions/use-side-panel-width"
 import { useLingui } from "@lingui/react/macro"
 import { XIcon } from "lucide-react"
-import { type ReactNode, useEffect, useId, useRef } from "react"
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+} from "react"
+import { createPortal } from "react-dom"
 
 export type SidePanelProps = {
+  /**
+   * What makes two panels the same thing, under a shell that gives a host: a panel the next page
+   * renders with the same id keeps its tab, its place and its active state. Without one, a panel
+   * is a tab of its own.
+   */
+  id?: string
   title: ReactNode
   description?: ReactNode
   onClose: () => void
@@ -82,6 +103,77 @@ function SidePanelHeader({
   )
 }
 
+type SidePanelAsTabProps = Omit<SidePanelProps, "id" | "takesFocus"> &
+  Required<Pick<SidePanelProps, "id" | "takesFocus">> & {
+    host: SidePanelHostState
+  }
+
+/**
+ * A panel under a shell that gives a host: a tab of the host's panel, for as long as it is
+ * mounted, whose body it renders into the tab through a portal. It stays in its page's tree,
+ * which gives it its data, and its tab keeps what it holds while another is in front.
+ */
+function SidePanelAsTab({
+  host,
+  id,
+  title,
+  description,
+  onClose,
+  footer,
+  takesFocus,
+  initialPreset,
+  onWidthChosen,
+  children,
+}: SidePanelAsTabProps) {
+  const { register, update } = host
+  // What the host calls when the person closes the tab or gives the panel a width.
+  const callbacks = useRef({ onClose, onWidthChosen })
+  // Syncs the callbacks the host calls with the page's latest, which may change at each render.
+  useLayoutEffect(() => {
+    callbacks.current = { onClose, onWidthChosen }
+  })
+  const tabOf = useEffectEvent(
+    (): SidePanelTab => ({
+      id,
+      title,
+      description,
+      takesFocus,
+      initialPreset,
+      onClose: () => callbacks.current.onClose(),
+      onWidthChosen: () => callbacks.current.onWidthChosen?.(),
+    }),
+  )
+  // Syncs the host's tabs with this panel, before the first paint: its tab exists while the
+  // panel is mounted.
+  useLayoutEffect(() => register({ ...tabOf(), id }), [register, id])
+  // Syncs the tab with what the page shows in it.
+  useLayoutEffect(() => {
+    update({ ...tabOf(), title, description, takesFocus, initialPreset })
+  }, [update, title, description, takesFocus, initialPreset])
+
+  // Escape from the body closes the tab: the body sits in the host's panel, but its keys go up
+  // through the page's tree. A dialog or menu opened from it sits in a portal: its Escape closes
+  // it alone.
+  const handleKeyDown = (event: KeyboardEvent<HTMLFieldSetElement>) => {
+    if (event.key !== "Escape" || event.defaultPrevented) return
+    if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return
+    event.preventDefault()
+    onClose()
+  }
+
+  const body = host.bodyOf(id)
+  if (!body) return null
+  return createPortal(
+    // The group of what the panel holds, which hears its keys before the page does: a fieldset,
+    // the element of a group, as wide as the panel (`min-w-0`) rather than its widest line.
+    <fieldset onKeyDown={handleKeyDown} className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 text-sm">{children}</div>
+      {footer ? <footer className="border-t px-4 py-3">{footer}</footer> : null}
+    </fieldset>,
+    body,
+  )
+}
+
 /**
  * A panel docked on the right of the page, beside it rather than over it, as an artifact opens in
  * the Claude app: a card with rounded corners and a soft shadow, a little apart from the window's
@@ -95,8 +187,12 @@ function SidePanelHeader({
  * covers the page as it does on a phone. This device keeps that width for the next panels.
  * Opened or stretched so wide that the page has little room left, it folds the sidebar, for the
  * visit alone when the app's shell gives `SidebarFoldContext`.
+ *
+ * Under a shell that gives a host (`SidePanelHostContext`), it draws no panel of its own: it is a
+ * tab of the host's panel, which shows its title as the tab's label.
  */
 export function SidePanel({
+  id,
   title,
   description,
   onClose,
@@ -106,7 +202,25 @@ export function SidePanel({
   onWidthChosen,
   children,
 }: SidePanelProps) {
+  const host = useContext(SidePanelHostContext)
   const titleId = useId()
+  if (host) {
+    return (
+      <SidePanelAsTab
+        host={host}
+        id={id ?? titleId}
+        title={title}
+        description={description}
+        onClose={onClose}
+        footer={footer}
+        takesFocus={takesFocus}
+        initialPreset={initialPreset}
+        onWidthChosen={onWidthChosen}
+      >
+        {children}
+      </SidePanelAsTab>
+    )
+  }
   return (
     <SidePanelFrame
       labelledBy={titleId}
