@@ -34,8 +34,9 @@ export const EVALUATION_CONTEXT_RESOLVERS = [
  * `reviewCampaign`, `agentSessionInCampaign`, `agentSessionReviewCampaign`,
  * `evaluationConversationDataset`, `evaluationConversationRun`, `evaluationConversationRunSeries`,
  * `evaluationExtractionDataset`, `evaluationExtractionDatasetDocument` and `evaluationExtractionRun`,
- * with the repositories they read. A module of another domain uses it so it does not import the entities of these domains. It
- * goes with `ResourceContextModule`, which gives the guard and the other resolvers.
+ * with the repositories they read. A module of another domain uses it so it does not import the
+ * entities of these domains. It goes with `ResourceContextModule`, which gives the guard and the
+ * other resolvers.
  */
 @Module({
   imports: [

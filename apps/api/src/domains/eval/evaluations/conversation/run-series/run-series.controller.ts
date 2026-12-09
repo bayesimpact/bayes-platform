@@ -2,7 +2,7 @@ import {
   EVAL_REPEATED_RUNS_FEATURE_FLAG,
   EvalConversationRunSeriesRoutes,
 } from "@bayes-platform/eval-contracts"
-import { Controller, ForbiddenException, Req, UnprocessableEntityException } from "@nestjs/common"
+import { Controller, ForbiddenException, Req } from "@nestjs/common"
 import type {
   EndpointRequestWithEvaluationConversationRunSeries,
   EndpointRequestWithProject,
@@ -28,7 +28,7 @@ import {
   EVALUATION_CONVERSATION_RUN_READ_PERMISSION,
   EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION,
 } from "@/domains/rbac/rbac.constants"
-import { isAgentModel, resolveRunAgentVersion } from "../runs/run-agent-version"
+import { resolveConversationRunStart } from "../runs/run-agent-version"
 import {
   toConversationRunSeriesDto,
   toConversationRunSeriesRecordDto,
@@ -84,27 +84,12 @@ export class EvalConversationRunSeriesController {
     @RouteInput() { payload }: SchemaRouteInput<typeof EvalConversationRunSeriesRoutes.createOne>,
   ): Promise<SchemaRouteResponse<typeof EvalConversationRunSeriesRoutes.createOne>> {
     const connectScope = getRequiredConnectScope(request)
-    const { judgeModel } = payload
-    // As for a run: a known judge model must be available to the project, an unknown one is
-    // refused with a 422 after the version is resolved.
-    if (isAgentModel(judgeModel))
-      await this.agentSettingsService.assertModelAvailable({ connectScope, model: judgeModel })
-    const agentSettings = await resolveRunAgentVersion({
-      agentSettingsService: this.agentSettingsService,
+    const { agentSettings, judgeModel, startedFrom } = await resolveConversationRunStart({
       connectScope,
-      agentId: payload.agentId,
-      agentSettingsRevision: payload.agentSettingsRevision,
+      payload,
+      agentSettingsService: this.agentSettingsService,
+      judgeInstructionsService: this.judgeInstructionsService,
     })
-    if (!isAgentModel(judgeModel))
-      throw new UnprocessableEntityException(`Invalid judge model: ${judgeModel}`)
-    // Saved instructions of another project, or that do not exist, are refused before the series.
-    const startedFrom =
-      payload.judgeInstructionId === null
-        ? null
-        : await this.judgeInstructionsService.getInstruction(
-            connectScope,
-            payload.judgeInstructionId,
-          )
     const isEnabled = await this.projectsService.hasFeature({
       connectScope,
       feature: EVAL_REPEATED_RUNS_FEATURE_FLAG,

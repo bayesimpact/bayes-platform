@@ -1,11 +1,5 @@
 import { EvalConversationRunsRoutes } from "@bayes-platform/eval-contracts"
-import {
-  ConflictException,
-  Controller,
-  Logger,
-  Req,
-  UnprocessableEntityException,
-} from "@nestjs/common"
+import { ConflictException, Controller, Logger, Req } from "@nestjs/common"
 import type {
   EndpointRequestWithEvaluationConversationRun,
   EndpointRequestWithProject,
@@ -32,7 +26,7 @@ import {
   EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION,
 } from "@/domains/rbac/rbac.constants"
 import { toConversationRunDto, toConversationRunRecordDto } from "./run.mappers"
-import { isAgentModel, resolveRunAgentVersion } from "./run-agent-version"
+import { resolveConversationRunStart } from "./run-agent-version"
 
 /**
  * The conversation runs of a project and their records. No route streams the status of the runs:
@@ -125,27 +119,12 @@ export class EvalConversationRunsController {
     @RouteInput() { payload }: SchemaRouteInput<typeof EvalConversationRunsRoutes.createOne>,
   ): Promise<SchemaRouteResponse<typeof EvalConversationRunsRoutes.createOne>> {
     const connectScope = getRequiredConnectScope(request)
-    const { judgeModel } = payload
-    // A known judge model must be available to the project. An unknown one is refused with a 422
-    // after the version is resolved, where the service refused it before.
-    if (isAgentModel(judgeModel))
-      await this.agentSettingsService.assertModelAvailable({ connectScope, model: judgeModel })
-    const agentSettings = await resolveRunAgentVersion({
-      agentSettingsService: this.agentSettingsService,
+    const { agentSettings, judgeModel, startedFrom } = await resolveConversationRunStart({
       connectScope,
-      agentId: payload.agentId,
-      agentSettingsRevision: payload.agentSettingsRevision,
+      payload,
+      agentSettingsService: this.agentSettingsService,
+      judgeInstructionsService: this.judgeInstructionsService,
     })
-    if (!isAgentModel(judgeModel))
-      throw new UnprocessableEntityException(`Invalid judge model: ${judgeModel}`)
-    // Saved instructions of another project, or that do not exist, are refused before the run.
-    const startedFrom =
-      payload.judgeInstructionId === null
-        ? null
-        : await this.judgeInstructionsService.getInstruction(
-            connectScope,
-            payload.judgeInstructionId,
-          )
     const run = await this.runsService.createRun({
       connectScope,
       fields: {

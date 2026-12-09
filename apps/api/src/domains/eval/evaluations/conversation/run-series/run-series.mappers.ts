@@ -3,6 +3,7 @@ import type {
   ConversationRunSeriesRecordOutputDto,
   ConversationRunSeriesStabilityOutputDto,
 } from "@bayes-platform/eval-contracts"
+import { InternalServerErrorException } from "@nestjs/common"
 import type { EndpointRequestWithEvaluationConversationRunSeries } from "@/common/context/request.interface"
 import type { EvaluationConversationRunSeriesService } from "@/domains/evaluations/conversation/run-series/evaluation-conversation-run-series.service"
 import { runSeriesStatusOf } from "@/domains/evaluations/run-series/run-series-stability"
@@ -18,6 +19,14 @@ type ConversationRunSeriesStability = Awaited<
 type ConversationRecordAcrossRuns = Awaited<
   ReturnType<EvaluationConversationRunSeriesService["getRecordAcrossRuns"]>
 >
+
+/** The place of a run in its series: every run of a series has one. */
+function positionOf(run: ConversationRunSeries["runs"][number]): number {
+  if (run.seriesPosition === null) {
+    throw new InternalServerErrorException(`Run ${run.id} of a series has no position`)
+  }
+  return run.seriesPosition
+}
 
 /**
  * A series, with the fields Evaluation reads: its status comes from its runs, which come in
@@ -46,7 +55,7 @@ export function toConversationRunSeriesDto(
     status: runSeriesStatusOf(series.runs.map((run) => run.status)),
     runs: series.runs.map((run) => ({
       id: run.id,
-      position: run.seriesPosition ?? 0,
+      position: positionOf(run),
       status: run.status,
       summary: run.summary,
     })),
