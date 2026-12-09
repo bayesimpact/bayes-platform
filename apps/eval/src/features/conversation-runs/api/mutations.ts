@@ -8,6 +8,7 @@ import {
 } from "@bayes-platform/eval-contracts"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
+import { CONVERSATION_RUN_SERIES_QUERY_KEY } from "@/lib/run-query-keys"
 import { conversationRunKeys } from "./keys"
 import { conversationRunQueryOptions } from "./queries"
 
@@ -91,7 +92,10 @@ export function useUpdateConversationRunDescription(run: ConversationRunParamsDt
   })
 }
 
-/** A run changed: itself, its records and the project's list load again. */
+/**
+ * A run changed: itself, its records and the project's list load again, and its series, whose
+ * status and figures follow its runs.
+ */
 function useRunChange(
   project: ProjectParamsDto,
   route: typeof EvalConversationRunsRoutes.cancelOne | typeof EvalConversationRunsRoutes.retryOne,
@@ -106,13 +110,20 @@ function useRunChange(
         conversationRunQueryOptions({ ...project, evaluationConversationRunId }).queryKey,
         run,
       ),
-    onSettled: (_run, _error, evaluationConversationRunId) =>
-      Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: conversationRunKeys.ofRun({ ...project, evaluationConversationRunId }),
-        }),
+    onSettled: (run, _error, evaluationConversationRunId) => {
+      const params = { ...project, evaluationConversationRunId }
+      // A failed call answers no run: the run the cache holds says whether it belongs to a series.
+      const seriesId = (
+        run ?? queryClient.getQueryData(conversationRunQueryOptions(params).queryKey)
+      )?.seriesId
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: conversationRunKeys.ofRun(params) }),
         queryClient.invalidateQueries({ queryKey: conversationRunKeys.ofProject(project) }),
-      ]),
+        seriesId == null
+          ? undefined
+          : queryClient.invalidateQueries({ queryKey: CONVERSATION_RUN_SERIES_QUERY_KEY }),
+      ])
+    },
   })
 }
 

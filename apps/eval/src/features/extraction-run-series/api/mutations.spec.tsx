@@ -4,11 +4,16 @@ import { act, renderHook, waitFor } from "@testing-library/react"
 import type { ReactNode } from "react"
 import { describe, expect, it } from "vitest"
 import { createQueryClient } from "@/app/query-client"
+import { extractionRunQueryKeyOf } from "@/lib/run-query-keys"
 import { buildExtractionRunSeries } from "@/test/factories/run-series.factory"
 import { mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
-import { useDeleteExtractionRunSeries, useStartExtractionRunSeries } from "./mutations"
-import { extractionRunSeriesQueryOptions } from "./queries"
+import {
+  useCancelExtractionRunSeries,
+  useDeleteExtractionRunSeries,
+  useStartExtractionRunSeries,
+} from "./mutations"
+import { extractionRunSeriesQueryOptions, projectExtractionRunSeriesQueryOptions } from "./queries"
 
 const project = { organizationId: crypto.randomUUID(), projectId: crypto.randomUUID() }
 
@@ -59,6 +64,24 @@ describe("useStartExtractionRunSeries", () => {
   })
 })
 
+describe("useCancelExtractionRunSeries", () => {
+  it("reads again the queries of each run the answer lists", async () => {
+    const series = buildExtractionRunSeries({ status: "cancelled" })
+    server.use(mockRoute(EvalExtractionRunSeriesRoutes.cancelOne, () => series))
+    const { queryClient, wrapper } = setup()
+    const runKeys = series.runs.map((run) => [...extractionRunQueryKeyOf(run.id), "detail"])
+    for (const key of runKeys) queryClient.setQueryData(key, {})
+    const { result } = renderHook(() => useCancelExtractionRunSeries(project), { wrapper })
+
+    act(() => result.current.mutate(series.id))
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    for (const key of runKeys) {
+      expect(queryClient.getQueryState(key)?.isInvalidated).toBe(true)
+    }
+  })
+})
+
 describe("useDeleteExtractionRunSeries", () => {
   it("removes the queries of the series it deletes", async () => {
     const series = buildExtractionRunSeries()
@@ -75,5 +98,23 @@ describe("useDeleteExtractionRunSeries", () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(queryClient.getQueryData(options.queryKey)).toBeUndefined()
+  })
+
+  it("removes the queries of its runs, which the API deleted with it", async () => {
+    const series = buildExtractionRunSeries()
+    const otherRunKey = [...extractionRunQueryKeyOf(crypto.randomUUID()), "detail"]
+    server.use(mockRoute(EvalExtractionRunSeriesRoutes.deleteOne, () => ({ success: true })))
+    const { queryClient, wrapper } = setup()
+    // The cache knows the series from the project's list alone.
+    queryClient.setQueryData(projectExtractionRunSeriesQueryOptions(project).queryKey, [series])
+    const runKeys = series.runs.map((run) => [...extractionRunQueryKeyOf(run.id), "detail"])
+    for (const key of [...runKeys, otherRunKey]) queryClient.setQueryData(key, {})
+    const { result } = renderHook(() => useDeleteExtractionRunSeries(project), { wrapper })
+
+    act(() => result.current.mutate(series.id))
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    for (const key of runKeys) expect(queryClient.getQueryData(key)).toBeUndefined()
+    expect(queryClient.getQueryData(otherRunKey)).toEqual({})
   })
 })

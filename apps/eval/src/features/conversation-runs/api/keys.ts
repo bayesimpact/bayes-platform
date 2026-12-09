@@ -3,6 +3,7 @@ import {
   CONVERSATION_RUNS_QUERY_KEY,
   conversationRunQueryKeyOf,
   conversationRunsOfProjectKey,
+  judgeInstructionsQueryKeyOf,
 } from "@/lib/run-query-keys"
 
 export const conversationRunKeys = {
@@ -17,6 +18,5 @@ export const conversationRunKeys = {
   projectModels: (project: ProjectParamsDto) =>
     [...conversationRunKeys.all, "models", project.projectId] as const,
   /** The project's saved instructions for the judge. */
-  judgeInstructions: (project: ProjectParamsDto) =>
-    [...conversationRunKeys.all, "judge-instructions", project.projectId] as const,
+  judgeInstructions: judgeInstructionsQueryKeyOf,
 }

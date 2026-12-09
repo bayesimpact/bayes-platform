@@ -1,13 +1,21 @@
 import {
   type ConversationRunSeriesInputDto,
+  type ConversationRunSeriesParamsDto,
   EvalConversationRunSeriesRoutes,
   type ProjectParamsDto,
 } from "@bayes-platform/eval-contracts"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { type QueryClient, useMutation, useQueryClient } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
-import { conversationRunsOfProjectKey } from "@/lib/run-query-keys"
+import {
+  conversationRunQueryKeyOf,
+  conversationRunsOfProjectKey,
+  judgeInstructionsQueryKeyOf,
+} from "@/lib/run-query-keys"
 import { conversationRunSeriesKeys } from "./keys"
-import { conversationRunSeriesQueryOptions } from "./queries"
+import {
+  conversationRunSeriesQueryOptions,
+  projectConversationRunSeriesQueryOptions,
+} from "./queries"
 
 /** The project's runs and series load again: a series changes its runs, and they its status. */
 const invalidateProjectRuns = (
@@ -18,6 +26,16 @@ const invalidateProjectRuns = (
     queryClient.invalidateQueries({ queryKey: conversationRunSeriesKeys.ofProject(project) }),
     queryClient.invalidateQueries({ queryKey: conversationRunsOfProjectKey(project) }),
   ])
+
+/** The runs of a series the cache knows: from its page, else from the project's list. */
+function cachedRunsOf(queryClient: QueryClient, series: ConversationRunSeriesParamsDto) {
+  const read =
+    queryClient.getQueryData(conversationRunSeriesQueryOptions(series).queryKey) ??
+    queryClient
+      .getQueryData(projectConversationRunSeriesQueryOptions(series).queryKey)
+      ?.find((entry) => entry.id === series.evaluationConversationRunSeriesId)
+  return read?.runs ?? []
+}
 
 /** Creates a series and starts its runs, in one call of the API. */
 export function useStartConversationRunSeries(project: ProjectParamsDto) {
@@ -34,7 +52,15 @@ export function useStartConversationRunSeries(project: ProjectParamsDto) {
         }).queryKey,
         series,
       ),
-    onSettled: () => invalidateProjectRuns(queryClient, project),
+    // Changed saved instructions are saved as new ones when the series is created, as for a run:
+    // only a series that started from saved instructions may add some.
+    onSettled: (_series, _error, values) =>
+      Promise.all([
+        invalidateProjectRuns(queryClient, project),
+        values.judgeInstructionId == null
+          ? undefined
+          : queryClient.invalidateQueries({ queryKey: judgeInstructionsQueryKeyOf(project) }),
+      ]),
   })
 }
 
@@ -46,14 +72,15 @@ export function useCancelConversationRunSeries(project: ProjectParamsDto) {
       apiRequest(EvalConversationRunSeriesRoutes.cancelOne, {
         params: { ...project, evaluationConversationRunSeriesId },
       }),
-    // The series as the API answers it shows at once; its stability and the lists load again.
+    // The series as the API answers it shows at once; its stability, its runs and the lists load
+    // again.
     onSuccess: (series, evaluationConversationRunSeriesId) =>
       queryClient.setQueryData(
         conversationRunSeriesQueryOptions({ ...project, evaluationConversationRunSeriesId })
           .queryKey,
         series,
       ),
-    onSettled: (_series, _error, evaluationConversationRunSeriesId) =>
+    onSettled: (series, _error, evaluationConversationRunSeriesId) =>
       Promise.all([
         queryClient.invalidateQueries({
           queryKey: conversationRunSeriesKeys.ofSeries({
@@ -62,11 +89,17 @@ export function useCancelConversationRunSeries(project: ProjectParamsDto) {
           }),
         }),
         invalidateProjectRuns(queryClient, project),
+        ...(series?.runs ?? []).map((run) =>
+          queryClient.invalidateQueries({ queryKey: conversationRunQueryKeyOf(run.id) }),
+        ),
       ]),
   })
 }
 
-/** Deletes a series with its runs: its own queries go, so a step back does not show it. */
+/**
+ * Deletes a series with its runs: its own queries and those of its runs go, so a step back does not
+ * show them.
+ */
 export function useDeleteConversationRunSeries(project: ProjectParamsDto) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -74,13 +107,13 @@ export function useDeleteConversationRunSeries(project: ProjectParamsDto) {
       apiRequest(EvalConversationRunSeriesRoutes.deleteOne, {
         params: { ...project, evaluationConversationRunSeriesId },
       }),
-    onSuccess: (_answer, evaluationConversationRunSeriesId) =>
-      queryClient.removeQueries({
-        queryKey: conversationRunSeriesKeys.ofSeries({
-          ...project,
-          evaluationConversationRunSeriesId,
-        }),
-      }),
+    onSuccess: (_answer, evaluationConversationRunSeriesId) => {
+      const series = { ...project, evaluationConversationRunSeriesId }
+      for (const run of cachedRunsOf(queryClient, series)) {
+        queryClient.removeQueries({ queryKey: conversationRunQueryKeyOf(run.id) })
+      }
+      queryClient.removeQueries({ queryKey: conversationRunSeriesKeys.ofSeries(series) })
+    },
     onSettled: () => invalidateProjectRuns(queryClient, project),
   })
 }
