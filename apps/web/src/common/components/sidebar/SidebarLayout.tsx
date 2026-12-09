@@ -3,7 +3,6 @@ import { NavUser } from "@bayes-platform/ui/components/layouts/sidebar/NavUser"
 import type { User } from "@bayes-platform/ui/components/layouts/sidebar/types"
 import {
   Sidebar,
-  SidebarContent,
   SidebarFooter,
   SidebarHeader,
   SidebarInset,
@@ -19,6 +18,7 @@ import { publicAssetUrl } from "@/config/runtime-config"
 import { isStudioInterface, type StudioRoutes } from "@/studio/routes/helpers"
 import { NavUserMenuItems, type UserMenuDialog, UserMenuDialogs } from "./nav/NavUserMenuItems"
 import { SidebarBreadcrumb } from "./SidebarBreadcrumb"
+import { SidebarScrollContent } from "./SidebarScrollContent"
 
 export function SidebarLayout({
   user,
@@ -60,7 +60,7 @@ export function SidebarLayout({
           </SidebarMenu>
         </SidebarHeader>
 
-        <SidebarContent>{sidebarContentChildren}</SidebarContent>
+        <SidebarScrollContent>{sidebarContentChildren}</SidebarScrollContent>
 
         {sidebarFooterChildren}
 
