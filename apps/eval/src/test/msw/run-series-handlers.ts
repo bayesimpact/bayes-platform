@@ -3,7 +3,9 @@ import {
   EvalExtractionRunSeriesRoutes,
   type RunSeriesFiguresDto,
 } from "@bayes-platform/eval-contracts"
+import { buildConversationRun } from "../factories/conversation-runs.factory"
 import type { EvalWorld } from "../factories/eval-world.factory"
+import { buildExtractionRun } from "../factories/extraction-runs.factory"
 import {
   buildConversationRunSeries,
   buildConversationRunSeriesRecord,
@@ -15,7 +17,7 @@ import {
 import { apiError, mockRoute } from "./mock-route"
 
 /** What the stability of a series answers from its entry: its runs, and a page of its rows. */
-function stabilityOf<TRow extends { isStable: boolean | null }>(
+export function stabilityOf<TRow extends { isStable: boolean | null }>(
   entry: {
     series: { runs: { status: string }[] }
     rows?: TRow[]
@@ -48,7 +50,7 @@ const pendingRunsOf = (repetitions: number) =>
     summary: null,
   }))
 
-/** The conversation run series of a project: read, started, cancelled, renamed and deleted. */
+/** The conversation run series of a project: read, started, cancelled and deleted. */
 export function conversationRunSeriesHandlers(world: EvalWorld) {
   const find = (projectId: string, seriesId: string) =>
     world.conversationRunSeries.find(
@@ -71,17 +73,34 @@ export function conversationRunSeriesHandlers(world: EvalWorld) {
         subsetId: payload.subsetId ?? null,
         agentId: payload.agentId,
         repetitions: payload.repetitions,
-        recordLimit: payload.recordLimit,
         judgeModel: payload.judgeModel,
-        judgeInstructions: payload.judgeInstructions,
         // As the API: a blank description is none.
         description: payload.description || null,
         status: "running",
         runs: pendingRunsOf(payload.repetitions),
         createdAt: Date.now(),
-        updatedAt: Date.now(),
       })
       world.conversationRunSeries.unshift({ projectId: params.projectId, series: created })
+      // As the API: each run of the series is a run of the project too, which waits.
+      for (const run of created.runs) {
+        world.conversationRuns.unshift(
+          buildConversationRun(params.projectId, {
+            id: run.id,
+            agentId: payload.agentId,
+            evaluationConversationDatasetId: payload.datasetId,
+            evaluationConversationDatasetSubsetId: payload.subsetId ?? null,
+            status: "pending",
+            judgeModel: payload.judgeModel,
+            judgeInstructions: payload.judgeInstructions,
+            description: payload.description || null,
+            seriesId: created.id,
+            seriesPosition: run.position,
+            summary: null,
+            createdAt: created.createdAt,
+            updatedAt: created.createdAt,
+          }),
+        )
+      }
       return created
     }),
     mockRoute(EvalConversationRunSeriesRoutes.getStability, ({ params, query }) => {
@@ -101,13 +120,6 @@ export function conversationRunSeriesHandlers(world: EvalWorld) {
       const entry = find(params.projectId, params.evaluationConversationRunSeriesId)
       if (!entry) return apiError(404)
       entry.series.status = "cancelled"
-      entry.series.updatedAt = Date.now()
-      return entry.series
-    }),
-    mockRoute(EvalConversationRunSeriesRoutes.updateOne, ({ params, payload }) => {
-      const entry = find(params.projectId, params.evaluationConversationRunSeriesId)
-      if (!entry) return apiError(404)
-      entry.series.description = payload.description || null
       return entry.series
     }),
     mockRoute(EvalConversationRunSeriesRoutes.deleteOne, ({ params }) => {
@@ -123,7 +135,7 @@ export function conversationRunSeriesHandlers(world: EvalWorld) {
   ]
 }
 
-/** The extraction run series of a project: read, started, cancelled, renamed and deleted. */
+/** The extraction run series of a project: read, started, cancelled and deleted. */
 export function extractionRunSeriesHandlers(world: EvalWorld) {
   const find = (projectId: string, seriesId: string) =>
     world.extractionRunSeries.find(
@@ -146,13 +158,28 @@ export function extractionRunSeriesHandlers(world: EvalWorld) {
         agentId: payload.agentId,
         keyMapping: payload.keyMapping,
         repetitions: payload.repetitions,
-        recordLimit: payload.recordLimit,
         status: "running",
         runs: pendingRunsOf(payload.repetitions),
         createdAt: Date.now(),
-        updatedAt: Date.now(),
       })
       world.extractionRunSeries.unshift({ projectId: params.projectId, series: created })
+      // As the API: each run of the series is a run of the project too, which waits.
+      for (const run of created.runs) {
+        world.extractionRuns.unshift(
+          buildExtractionRun(params.projectId, {
+            id: run.id,
+            agentId: payload.agentId,
+            evaluationExtractionDatasetId: payload.evaluationExtractionDatasetId,
+            keyMapping: payload.keyMapping,
+            status: "pending",
+            seriesId: created.id,
+            seriesPosition: run.position,
+            summary: null,
+            createdAt: created.createdAt,
+            updatedAt: created.createdAt,
+          }),
+        )
+      }
       return created
     }),
     mockRoute(EvalExtractionRunSeriesRoutes.getStability, ({ params, query }) => {
@@ -172,13 +199,6 @@ export function extractionRunSeriesHandlers(world: EvalWorld) {
       const entry = find(params.projectId, params.evaluationExtractionRunSeriesId)
       if (!entry) return apiError(404)
       entry.series.status = "cancelled"
-      entry.series.updatedAt = Date.now()
-      return entry.series
-    }),
-    mockRoute(EvalExtractionRunSeriesRoutes.updateOne, ({ params, payload }) => {
-      const entry = find(params.projectId, params.evaluationExtractionRunSeriesId)
-      if (!entry) return apiError(404)
-      entry.series.description = payload.description || null
       return entry.series
     }),
     mockRoute(EvalExtractionRunSeriesRoutes.deleteOne, ({ params }) => {

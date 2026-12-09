@@ -1,5 +1,6 @@
 import {
   EvalAgentsRoutes,
+  EvalConversationRunSeriesRoutes,
   EvalConversationRunsRoutes,
   EvalJudgeInstructionsRoutes,
 } from "@bayes-platform/eval-contracts"
@@ -10,6 +11,7 @@ import {
   conversationDatasetUrlOf,
   conversationRunSeriesUrlOf,
   conversationRunUrlOf,
+  conversationSeriesRunUrlOf,
   evaluationsUrlOf,
 } from "@/test/eval-urls"
 import {
@@ -22,7 +24,9 @@ import {
   buildSeveralProjectsWorld,
   type EvalWorld,
 } from "@/test/factories/eval-world.factory"
+import { buildConversationRunSeriesStability } from "@/test/factories/run-series.factory"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
+import { stabilityOf } from "@/test/msw/run-series-handlers"
 import { evaluation } from "@/test/msw/story-api"
 import { required } from "@/test/required"
 import { evalMeta } from "./eval-meta"
@@ -441,36 +445,106 @@ export const RunSeries: Story = {
 /** The page of a run of a series: no Delete of its own, but the way to its series. */
 export const RunOfSeries: Story = {
   parameters: evaluation({
-    world: () => {
-      const world = buildConversationRunSeriesWorld()
-      const { series } = required(world.conversationRunSeries[0], "a series")
-      const run = required(
-        world.conversationRuns.find((candidate) => candidate.run.status === "completed"),
-        "a completed run",
-      ).run
-      run.seriesId = series.id
-      run.seriesPosition = 1
-      return world
-    },
-    url: (world) => conversationRunUrlOf(world, "completed"),
+    world: buildConversationRunSeriesWorld,
+    url: (world) => conversationSeriesRunUrlOf(world, 1),
   }),
 }
 
 /** The sheet of a record of a series: what each run answered, in the order of the runs. */
 export const RunSeriesRecord: Story = {
-  parameters: evaluation({
-    world: buildConversationRunSeriesWorld,
-    url: (world) => {
-      const [row] = required(world.conversationRunSeries[0], "a series").rows ?? []
-      return `${conversationRunSeriesUrlOf(world)}?record=${required(row, "a row").key}`
-    },
-  }),
+  parameters: evaluation({ world: buildConversationRunSeriesWorld, url: seriesRecordUrlOf }),
 }
 
 /** A series under way with one run over: too few to measure its stability, and the way to stop it. */
 export const RunSeriesUnderWay: Story = {
   parameters: evaluation({
     world: () => buildConversationRunSeriesWorld({ completedRuns: 1 }),
+    url: conversationRunSeriesUrlOf,
+  }),
+}
+
+/** The URL of the first record of the first series of the world, its sheet open. */
+function seriesRecordUrlOf(world: EvalWorld) {
+  const [row] = required(world.conversationRunSeries[0], "a series").rows ?? []
+  return `${conversationRunSeriesUrlOf(world)}?record=${required(row, "a row").key}`
+}
+
+/**
+ * A series of three runs whose last one ended as `status` after the first two completed: the
+ * series ends with it.
+ */
+function buildEndedSeriesWorld(status: "failed" | "cancelled") {
+  const world = buildConversationRunSeriesWorld({ completedRuns: 2 })
+  const { series } = required(world.conversationRunSeries[0], "a series")
+  series.status = status
+  series.runs = series.runs.map((run) => (run.status === "completed" ? run : { ...run, status }))
+  for (const entry of world.conversationRuns) {
+    if (entry.run.seriesId === series.id && entry.run.status !== "completed") {
+      entry.run.status = status
+    }
+  }
+  return world
+}
+
+/**
+ * The side panel that starts an evaluation, in a project that may repeat one: how many times it
+ * runs, once by default.
+ */
+export const RunEvaluationWithRepetitions: Story = {
+  parameters: evaluation({
+    world: buildConversationRunSeriesWorld,
+    url: (world) => `${conversationDatasetUrlOf(world, "Pricing questions")}?run=true`,
+  }),
+}
+
+/** The runs of a dataset with a series: each run of the series has its place, which opens it. */
+export const DatasetRunsWithSeries: Story = {
+  parameters: evaluation({
+    world: buildConversationRunSeriesWorld,
+    url: (world) =>
+      `${conversationDatasetUrlOf(world, "Pricing questions")}?tab=runs&status=completed`,
+  }),
+}
+
+/** A page of the records of a series that could not load: the table says so, with a retry. */
+export const RunSeriesRecordsFailToLoad: Story = {
+  parameters: evaluation({
+    world: buildConversationRunSeriesWorld,
+    // The first page, which every page reads for its figures, loads; the second one fails.
+    handlers: (world) => [
+      mockRoute(EvalConversationRunSeriesRoutes.getStability, ({ query }) =>
+        query.page > 0
+          ? apiError(500)
+          : buildConversationRunSeriesStability(
+              stabilityOf(required(world.conversationRunSeries[0], "a series"), query),
+            ),
+      ),
+    ],
+    url: (world) => `${conversationRunSeriesUrlOf(world)}?page=1`,
+  }),
+}
+
+/** The sheet of a record of a series that could not load: it says so, with a retry. */
+export const RunSeriesRecordFailsToLoad: Story = {
+  parameters: evaluation({
+    world: buildConversationRunSeriesWorld,
+    handlers: () => [mockRoute(EvalConversationRunSeriesRoutes.getRecord, () => apiError(500))],
+    url: seriesRecordUrlOf,
+  }),
+}
+
+/** A series whose last run failed: the series failed, and its figures count the two others. */
+export const FailedRunSeries: Story = {
+  parameters: evaluation({
+    world: () => buildEndedSeriesWorld("failed"),
+    url: conversationRunSeriesUrlOf,
+  }),
+}
+
+/** A series a person cancelled before its last run ended. */
+export const CancelledRunSeries: Story = {
+  parameters: evaluation({
+    world: () => buildEndedSeriesWorld("cancelled"),
     url: conversationRunSeriesUrlOf,
   }),
 }

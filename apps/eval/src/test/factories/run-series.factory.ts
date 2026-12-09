@@ -18,9 +18,17 @@ import {
   type RunSeriesFiguresDto,
 } from "@bayes-platform/eval-contracts"
 import type { ConversationDatasetRecord } from "./conversation-datasets.factory"
-import { buildConversationRunRecord } from "./conversation-runs.factory"
+import {
+  buildConversationRun,
+  buildConversationRunRecord,
+  type ConversationRunRecord,
+} from "./conversation-runs.factory"
 import { columnIdOf, type ExtractionDatasetEntry } from "./extraction-datasets.factory"
-import { buildExtractionRunRecord } from "./extraction-runs.factory"
+import {
+  buildExtractionRun,
+  buildExtractionRunRecord,
+  type ExtractionRunEntry,
+} from "./extraction-runs.factory"
 import { daysAgo } from "./review-campaigns.factory"
 
 /**
@@ -47,13 +55,7 @@ export type ExtractionRunSeriesEntry = {
   records?: ExtractionRunSeriesRecordOutputDto[]
 }
 
-const AGENT_SETTINGS = {
-  instructions: "You answer questions about plans and billing, in a few sentences.",
-  model: "model-large",
-  revision: 2,
-  providerOptions: { google: { thinkingConfig: { thinkingLevel: "low" } } },
-  documentsRagMode: "all",
-}
+const AGENT_SETTINGS = { revision: 2 }
 
 /** The runs of a series, all of one status, in position order. */
 function seriesRunsOf<TStatus extends string>(repetitions: number, status: TStatus) {
@@ -77,15 +79,11 @@ export function buildConversationRunSeries(
     agentId: crypto.randomUUID(),
     agentSettings: AGENT_SETTINGS,
     repetitions,
-    recordLimit: null,
     judgeModel: "model-large",
-    judgeInstructions: null,
-    judgeInstructionId: null,
     description: null,
     status: "completed",
     runs: seriesRunsOf(repetitions, "completed"),
     createdAt: daysAgo(1),
-    updatedAt: daysAgo(1) + 125_000,
     ...overrides,
   })
 }
@@ -128,12 +126,10 @@ export function buildExtractionRunSeries(
     agentSettings: AGENT_SETTINGS,
     keyMapping: [{ agentOutputKey: "title", datasetColumnId: crypto.randomUUID(), mode: "scored" }],
     repetitions,
-    recordLimit: null,
     description: null,
     status: "completed",
     runs: seriesRunsOf(repetitions, "completed"),
     createdAt: daysAgo(1),
-    updatedAt: daysAgo(1) + 125_000,
     ...overrides,
   })
 }
@@ -214,11 +210,10 @@ export function buildConversationRunSeriesEntry(
   agentId: string,
   dataset: ConversationDatasetRecord,
   { completedRuns = 3 }: { completedRuns?: number } = {},
-): ConversationRunSeriesEntry {
+): { entry: ConversationRunSeriesEntry; runs: ConversationRunRecord[] } {
   const series = buildConversationRunSeries({
     evaluationConversationDatasetId: dataset.dataset.id,
     agentId,
-    recordLimit: 2,
     status: completedRuns === 3 ? "completed" : "running",
     runs: runsOfSeries(3, completedRuns),
   })
@@ -235,31 +230,30 @@ export function buildConversationRunSeriesEntry(
     const spread = graded.length > 0 ? Math.max(...graded) - Math.min(...graded) : null
     return {
       key: source.id,
-      evaluationConversationDatasetRecordId: source.id,
       input: source.input,
-      expectedOutput: source.expectedOutput,
       scores,
       median: medianOf(graded),
       spread,
-      errors: 0,
       isStable: completed.length < 2 ? null : spread === 0,
     }
   })
-  const records = rows.map((row) => ({
+  const records = rows.map((row, index) => ({
     key: row.key,
     runs: series.runs.map((run) => {
+      const source = sources[index]
+      const expectedOutput = source?.expectedOutput ?? ""
       const score = row.scores.find((entry) => entry.runId === run.id)?.score ?? null
       const record: ConversationRunRecordOutputDto = buildConversationRunRecord({
-        evaluationConversationDatasetRecordId: row.evaluationConversationDatasetRecordId,
+        evaluationConversationDatasetRecordId: row.key,
         input: row.input,
-        expectedOutput: row.expectedOutput,
+        expectedOutput,
         status: run.status === "completed" ? "graded" : "running",
         output:
           run.status !== "completed"
             ? null
             : score === null || score === 5
-              ? `Answer of run ${run.position}: ${row.expectedOutput}`
-              : `Answer of run ${run.position}: ${WEAKER_ANSWERS[score] ?? row.expectedOutput}`,
+              ? `Answer of run ${run.position}: ${expectedOutput}`
+              : `Answer of run ${run.position}: ${WEAKER_ANSWERS[score] ?? expectedOutput}`,
         score,
       })
       return { runId: run.id, position: run.position, status: run.status, record }
@@ -280,7 +274,24 @@ export function buildConversationRunSeriesEntry(
     const total = rows.length
     return { ...run, summary: { total, graded: total, errors: 0, running: 0, averageScore } }
   })
-  return { projectId, series, rows, figures: figuresOf(runAverages), records }
+  // Each run of the series is a run of the project too, whose page opens from the series'.
+  const runs = series.runs.map((run) =>
+    buildConversationRun(
+      projectId,
+      {
+        id: run.id,
+        agentId,
+        evaluationConversationDatasetId: dataset.dataset.id,
+        status: run.status,
+        seriesId: series.id,
+        seriesPosition: run.position,
+      },
+      records.flatMap(
+        (entry) => entry.runs.find((candidate) => candidate.runId === run.id)?.record ?? [],
+      ),
+    ),
+  )
+  return { entry: { projectId, series, rows, figures: figuresOf(runAverages), records }, runs }
 }
 
 /** What three runs return for the category of each record: the second one's varies. */
@@ -291,15 +302,17 @@ const EXTRACTION_SERIES_CATEGORIES = [
 ]
 
 /**
- * A series of three runs over the first three records of an extraction dataset, all over: the
- * first record matches in every run, the second one's category varies, and the third one fails
- * in the last run. Both of those come first.
+ * A series of three runs over the first three records of an extraction dataset: the first
+ * `completedRuns` are over, all three by default, and the others run. The first record matches in
+ * every run, the second one's category varies, and the third one fails in the last run. Both of
+ * those come first.
  */
 export function buildExtractionRunSeriesEntry(
   projectId: string,
   agentId: string,
   dataset: ExtractionDatasetEntry,
-): ExtractionRunSeriesEntry {
+  { completedRuns = 3 }: { completedRuns?: number } = {},
+): { entry: ExtractionRunSeriesEntry; runs: ExtractionRunEntry[] } {
   const series = buildExtractionRunSeries({
     evaluationExtractionDatasetId: dataset.dataset.id,
     agentId,
@@ -307,11 +320,20 @@ export function buildExtractionRunSeriesEntry(
       { agentOutputKey: "title", datasetColumnId: columnIdOf(1), mode: "scored" },
       { agentOutputKey: "category", datasetColumnId: columnIdOf(2), mode: "scored" },
     ],
-    recordLimit: 3,
+    status: completedRuns === 3 ? "completed" : "running",
+    runs: runsOfSeries(3, completedRuns),
   })
   const sources = dataset.records.slice(0, EXTRACTION_SERIES_CATEGORIES.length)
   const recordsOfRow = sources.map((source, index) =>
     series.runs.map((run): ExtractionRunRecordOutputDto => {
+      if (run.status !== "completed") {
+        return buildExtractionRunRecord({
+          evaluationExtractionDatasetRecordId: source.id,
+          status: "running",
+          comparison: null,
+          datasetRecordData: source.data,
+        })
+      }
       const title = String(source.data[columnIdOf(1)] ?? "")
       const truth = String(source.data[columnIdOf(2)] ?? "")
       const category = EXTRACTION_SERIES_CATEGORIES[index]?.[run.position - 1] ?? null
@@ -342,11 +364,12 @@ export function buildExtractionRunSeriesEntry(
   )
   const rows = sources.map((source, index): ExtractionRunSeriesRowDto => {
     const runRecords = recordsOfRow[index] ?? []
-    const results = series.runs.map((run, runIndex) => ({
-      runId: run.id,
-      position: run.position,
-      status: runRecords[runIndex]?.status ?? null,
-    }))
+    // One result per completed run, as the API counts them.
+    const results = series.runs.flatMap((run, runIndex) =>
+      run.status === "completed"
+        ? [{ runId: run.id, position: run.position, status: runRecords[runIndex]?.status ?? null }]
+        : [],
+    )
     const categories = new Set(
       runRecords.flatMap((record) => record.comparison?.category?.agentValue ?? []),
     )
@@ -354,13 +377,11 @@ export function buildExtractionRunSeriesEntry(
     const varyingFields = categories.size > 1 ? ["category"] : []
     return {
       key: source.id,
-      evaluationExtractionDatasetRecordId: source.id,
       datasetRecordData: source.data,
       results,
       perfectMatches: results.filter((result) => result.status === "match").length,
       varyingFields,
-      errors,
-      isStable: errors === 0 && varyingFields.length === 0,
+      isStable: results.length < 2 ? null : errors === 0 && varyingFields.length === 0,
     }
   })
   const records = rows.map((row, index) => ({
@@ -373,12 +394,16 @@ export function buildExtractionRunSeriesEntry(
     })),
   }))
   // The records with an error first, then those that vary, as the API sorts them.
+  const errorsOf = (row: ExtractionRunSeriesRowDto) =>
+    row.results.filter((result) => result.status === "error").length
   rows.sort(
     (first, second) =>
-      second.errors - first.errors || second.varyingFields.length - first.varyingFields.length,
+      errorsOf(second) - errorsOf(first) ||
+      second.varyingFields.length - first.varyingFields.length,
   )
-  // Each run gives its summary, as the series' runs carry it.
+  // Each completed run gives its summary, as the series' runs carry it.
   series.runs = series.runs.map((run) => {
+    if (run.status !== "completed") return run
     const statuses = rows.flatMap(
       (row) => row.results.find((result) => result.runId === run.id)?.status ?? [],
     )
@@ -394,6 +419,24 @@ export function buildExtractionRunSeriesEntry(
       },
     }
   })
-  const matchRates = series.runs.map((run) => (run.summary?.perfectMatches ?? 0) / rows.length)
-  return { projectId, series, rows, figures: figuresOf(matchRates), records }
+  const matchRates = series.runs.flatMap((run) =>
+    run.summary ? [run.summary.perfectMatches / rows.length] : [],
+  )
+  // Each run of the series is a run of the project too, whose page opens from the series'.
+  const runs = series.runs.map((run, runIndex) =>
+    buildExtractionRun(
+      projectId,
+      {
+        id: run.id,
+        agentId,
+        evaluationExtractionDatasetId: dataset.dataset.id,
+        keyMapping: series.keyMapping,
+        status: run.status,
+        seriesId: series.id,
+        seriesPosition: run.position,
+      },
+      recordsOfRow.flatMap((runRecords) => runRecords[runIndex] ?? []),
+    ),
+  )
+  return { entry: { projectId, series, rows, figures: figuresOf(matchRates), records }, runs }
 }

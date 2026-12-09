@@ -14,6 +14,7 @@ import type {
 } from "@bayes-platform/eval-contracts"
 import {
   DESK_UI_READ_PERMISSION,
+  EVAL_REPEATED_RUNS_FEATURE_FLAG,
   EVALUATION_CONVERSATION_DATASET_CREATE_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_DELETE_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION,
@@ -880,8 +881,15 @@ export function buildNoSavedJudgeInstructionWorld(): EvalWorld {
   return world
 }
 
+/** A world whose projects may repeat an evaluation: the form that starts one asks how many times. */
+export function withRepeatedRuns(world: EvalWorld): EvalWorld {
+  for (const project of world.projects) project.featureFlags.push(EVAL_REPEATED_RUNS_FEATURE_FLAG)
+  return world
+}
+
 /**
- * The main case, with a series of three runs over the first two records of its first dataset:
+ * The main case, whose project may repeat an evaluation, with a series of three runs over the
+ * first two records of its first dataset:
  * `completedRuns` of them are over, all three by default, and the others run.
  */
 export function buildConversationRunSeriesWorld({
@@ -889,24 +897,38 @@ export function buildConversationRunSeriesWorld({
 }: {
   completedRuns?: number
 } = {}): EvalWorld {
-  const world = buildEvalWorld()
+  const world = withRepeatedRuns(buildEvalWorld())
   const [project] = world.projects
   const [agent] = world.agents
   const [dataset] = world.conversationDatasets
   if (!project || !agent || !dataset) throw new Error("The main world has no dataset")
-  world.conversationRunSeries.push(
-    buildConversationRunSeriesEntry(project.id, agent.id, dataset, { completedRuns }),
-  )
+  const { entry, runs } = buildConversationRunSeriesEntry(project.id, agent.id, dataset, {
+    completedRuns,
+  })
+  world.conversationRunSeries.push(entry)
+  world.conversationRuns.push(...runs)
   return world
 }
 
-/** The extraction case, with a series of three runs over the first records of its main dataset. */
-export function buildExtractionRunSeriesWorld(): EvalWorld {
-  const world = buildExtractionWorld()
+/**
+ * The extraction case, whose project may repeat an evaluation, with a series of three runs over
+ * the first records of its main dataset:
+ * `completedRuns` of them are over, all three by default, and the others run.
+ */
+export function buildExtractionRunSeriesWorld({
+  completedRuns = 3,
+}: {
+  completedRuns?: number
+} = {}): EvalWorld {
+  const world = withRepeatedRuns(buildExtractionWorld())
   const [project] = world.projects
   const [agent] = world.agents
   const [dataset] = world.extractionDatasets
   if (!project || !agent || !dataset) throw new Error("The extraction world has no dataset")
-  world.extractionRunSeries.push(buildExtractionRunSeriesEntry(project.id, agent.id, dataset))
+  const { entry, runs } = buildExtractionRunSeriesEntry(project.id, agent.id, dataset, {
+    completedRuns,
+  })
+  world.extractionRunSeries.push(entry)
+  world.extractionRuns.push(...runs)
   return world
 }
