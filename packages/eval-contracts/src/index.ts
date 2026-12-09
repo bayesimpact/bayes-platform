@@ -26,6 +26,8 @@ export { EvalConversationRunsRoutes } from "./evaluations/conversation-runs.rout
 export * from "./evaluations/datasets.dto"
 export * from "./evaluations/extraction-datasets.dto"
 export { EvalExtractionDatasetsRoutes } from "./evaluations/extraction-datasets.routes"
+export * from "./evaluations/extraction-run-series.dto"
+export { EvalExtractionRunSeriesRoutes } from "./evaluations/extraction-run-series.routes"
 export * from "./evaluations/extraction-runs.dto"
 export { EvalExtractionRunsRoutes } from "./evaluations/extraction-runs.routes"
 export * from "./evaluations/judge-instructions.dto"

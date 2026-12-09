@@ -42,6 +42,8 @@ import { EvaluationExtractionDatasetDocumentContextResolver } from "./resolvers/
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationExtractionRunContextResolver } from "./resolvers/evaluation-extraction-run-context.resolver"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { EvaluationExtractionRunSeriesContextResolver } from "./resolvers/evaluation-extraction-run-series-context.resolver"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { McpServerContextResolver } from "./resolvers/mcp-server-context.resolver"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { OrganizationContextResolver } from "./resolvers/organization-context.resolver"
@@ -73,6 +75,7 @@ const RESOLUTION_ORDER: ContextResource[] = [
   "evaluationExtractionDataset",
   "evaluationExtractionDatasetDocument",
   "evaluationExtractionRun",
+  "evaluationExtractionRunSeries",
   "agentSessionInCampaign",
   "reviewCampaign",
 ]
@@ -110,6 +113,8 @@ export class ResourceContextGuard implements CanActivate {
     agentSessionReviewCampaignContextResolver?: AgentSessionReviewCampaignContextResolver,
     @Optional()
     evaluationConversationRunSeriesContextResolver?: EvaluationConversationRunSeriesContextResolver,
+    @Optional()
+    evaluationExtractionRunSeriesContextResolver?: EvaluationExtractionRunSeriesContextResolver,
   ) {
     const resolverEntries: Array<[ContextResource, ContextResolver]> = []
     if (organizationContextResolver) {
@@ -173,6 +178,12 @@ export class ResourceContextGuard implements CanActivate {
       resolverEntries.push([
         evaluationConversationRunSeriesContextResolver.resource,
         evaluationConversationRunSeriesContextResolver,
+      ])
+    }
+    if (evaluationExtractionRunSeriesContextResolver) {
+      resolverEntries.push([
+        evaluationExtractionRunSeriesContextResolver.resource,
+        evaluationExtractionRunSeriesContextResolver,
       ])
     }
     if (evaluationExtractionDatasetContextResolver) {

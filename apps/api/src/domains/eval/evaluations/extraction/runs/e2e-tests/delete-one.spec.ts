@@ -10,6 +10,7 @@ import {
   setupE2eTestDatabase,
   teardownE2eTestDatabase,
 } from "@/common/test/test-database"
+import { createSeriesWithRuns } from "@/domains/evaluations/extraction/run-series/e2e-tests/extraction-run-series.helpers"
 import { createRunWithCsvDataset } from "@/domains/evaluations/extraction/runs/e2e-tests/csv-dataset.helpers"
 import { evaluationExtractionRunRecordFactory } from "@/domains/evaluations/extraction/runs/records/evaluation-extraction-run-record.factory"
 import {
@@ -127,5 +128,23 @@ describe("Evaluation extraction runs - deleteOne", () => {
     await createContext()
     evaluationExtractionRunId = randomUUID()
     expectResponse(await subject(), 404)
+  })
+
+  it("answers 409 for a run of a series, and keeps it", async () => {
+    const { organization, project, agent, agentSettings } = await createContext()
+    const { runs } = await createSeriesWithRuns({
+      getRepository: setup.getRepository,
+      organization,
+      project,
+      agent,
+      agentSettings,
+      runs: [{ status: "completed" }, { status: "completed" }],
+    })
+    const runCount = await repositories.evaluationExtractionRunRepository.count()
+    evaluationExtractionRunId = runs[0]?.id ?? ""
+
+    expectResponse(await subject(), 409, "A run of a series is deleted with its series")
+
+    expect(await repositories.evaluationExtractionRunRepository.count()).toBe(runCount)
   })
 })

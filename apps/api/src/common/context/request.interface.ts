@@ -10,6 +10,7 @@ import type { EvaluationConversationRunSeries } from "@/domains/evaluations/conv
 import type { EvaluationConversationRun } from "@/domains/evaluations/conversation/runs/evaluation-conversation-run.entity"
 import type { EvaluationExtractionDataset } from "@/domains/evaluations/extraction/datasets/evaluation-extraction-dataset.entity"
 import type { EvaluationExtractionDatasetDocument } from "@/domains/evaluations/extraction/datasets/evaluation-extraction-dataset-document.entity"
+import type { EvaluationExtractionRunSeries } from "@/domains/evaluations/extraction/run-series/evaluation-extraction-run-series.entity"
 import type { EvaluationExtractionRun } from "@/domains/evaluations/extraction/runs/evaluation-extraction-run.entity"
 import type { McpServer } from "@/domains/mcp-servers/mcp-server.entity"
 import type { OrganizationMembershipContextModel } from "@/domains/organizations/memberships/organization-membership.model"
@@ -128,6 +129,12 @@ export interface EndpointRequestWithEvaluationConversationRun extends EndpointRe
 export interface EndpointRequestWithEvaluationConversationRunSeries
   extends EndpointRequestWithProject {
   evaluationConversationRunSeries: EvaluationConversationRunSeries
+}
+
+/** An extraction run series with its version and its runs in position order. */
+export interface EndpointRequestWithEvaluationExtractionRunSeries
+  extends EndpointRequestWithProject {
+  evaluationExtractionRunSeries: EvaluationExtractionRunSeries
 }
 
 export interface EndpointRequestWithEvaluationExtractionRun extends EndpointRequestWithProject {

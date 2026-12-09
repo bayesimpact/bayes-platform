@@ -1,17 +1,10 @@
 import { EvalExtractionRunsRoutes } from "@bayes-platform/eval-contracts"
-import {
-  Controller,
-  Logger,
-  NotFoundException,
-  Req,
-  UnprocessableEntityException,
-} from "@nestjs/common"
+import { ConflictException, Controller, Logger, Req } from "@nestjs/common"
 import type {
   EndpointRequestWithEvaluationExtractionRun,
   EndpointRequestWithProject,
 } from "@/common/context/request.interface"
 import { getRequiredConnectScope } from "@/common/context/request-context.helpers"
-import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { RouteInput } from "@/common/schema-route/route-input.decorator"
 import { SchemaRoute } from "@/common/schema-route/schema-route.decorator"
 import type {
@@ -33,11 +26,7 @@ import {
   EVALUATION_EXTRACTION_RUN_UPDATE_PERMISSION,
 } from "@/domains/rbac/rbac.constants"
 import { toExtractionRunDto, toExtractionRunRecordDto } from "./run.mappers"
-
-type AgentVersion = Awaited<ReturnType<AgentSettingsService["getProduction"]>>
-
-/** The largest revision Postgres stores in an `int4`: a larger value would error at query time. */
-const MAX_REVISION = 2147483647
+import { resolveExtractionRunAgentVersion } from "./run-agent-version"
 
 /**
  * The extraction runs of a project and their records. No route streams the status of the runs:
@@ -118,7 +107,8 @@ export class EvalExtractionRunsController {
     @RouteInput() { payload }: SchemaRouteInput<typeof EvalExtractionRunsRoutes.createOne>,
   ): Promise<SchemaRouteResponse<typeof EvalExtractionRunsRoutes.createOne>> {
     const connectScope = getRequiredConnectScope(request)
-    const agentSettings = await this.resolveAgentSettings({
+    const agentSettings = await resolveExtractionRunAgentVersion({
+      agentSettingsService: this.agentSettingsService,
       connectScope,
       agentId: payload.agentId,
       agentSettingsRevision: payload.agentSettingsRevision,
@@ -136,49 +126,6 @@ export class EvalExtractionRunsController {
     // response exposes the pinned revision.
     run.agentSettings = agentSettings
     return { data: toExtractionRunDto(run) }
-  }
-
-  /**
-   * The version a run pins: the requested one, or the one in production. The schema takes any
-   * whole number as a revision: the range stays a check of the handler.
-   */
-  private async resolveAgentSettings({
-    connectScope,
-    agentId,
-    agentSettingsRevision,
-  }: {
-    connectScope: RequiredConnectScope
-    agentId: string
-    agentSettingsRevision: number | null
-  }): Promise<AgentVersion> {
-    if (agentSettingsRevision === null) {
-      return this.agentSettingsService.getProduction({ connectScope, agentId })
-    }
-    if (agentSettingsRevision < 1 || agentSettingsRevision > MAX_REVISION) {
-      throw new UnprocessableEntityException("Settings version must be a positive integer")
-    }
-    const agentSettings = await this.agentSettingsService.get({
-      connectScope,
-      agentId,
-      revision: agentSettingsRevision,
-    })
-    if (!agentSettings) {
-      throw new NotFoundException(
-        `Revision ${agentSettingsRevision} not found for agent with id ${agentId}`,
-      )
-    }
-    if (agentSettings.isArchived) {
-      throw new UnprocessableEntityException(
-        `Revision ${agentSettingsRevision} is archived and cannot be run`,
-      )
-    }
-    // A run evaluates a saved version: a draft still changes under the run.
-    if (agentSettings.isDraft) {
-      throw new UnprocessableEntityException(
-        `Revision ${agentSettingsRevision} is a draft and cannot be evaluated`,
-      )
-    }
-    return agentSettings
   }
 
   /** The schema refuses a record limit under 1 and a body without `recordLimit`. */
@@ -272,6 +219,10 @@ export class EvalExtractionRunsController {
   async deleteOne(
     @Req() request: EndpointRequestWithEvaluationExtractionRun,
   ): Promise<SchemaRouteResponse<typeof EvalExtractionRunsRoutes.deleteOne>> {
+    // A series is deleted whole, so that its figures always cover all its runs.
+    if (request.evaluationExtractionRun.seriesId !== null) {
+      throw new ConflictException("A run of a series is deleted with its series")
+    }
     await this.runsService.deleteRun({
       connectScope: getRequiredConnectScope(request),
       evaluationExtractionRunId: request.evaluationExtractionRun.id,

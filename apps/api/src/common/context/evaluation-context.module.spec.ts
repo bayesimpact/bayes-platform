@@ -8,6 +8,7 @@ import { EvaluationConversationRunSeriesContextResolver } from "./resolvers/eval
 import { EvaluationExtractionDatasetContextResolver } from "./resolvers/evaluation-extraction-dataset-context.resolver"
 import { EvaluationExtractionDatasetDocumentContextResolver } from "./resolvers/evaluation-extraction-dataset-document-context.resolver"
 import { EvaluationExtractionRunContextResolver } from "./resolvers/evaluation-extraction-run-context.resolver"
+import { EvaluationExtractionRunSeriesContextResolver } from "./resolvers/evaluation-extraction-run-series-context.resolver"
 import { ReviewCampaignContextResolver } from "./resolvers/review-campaign-context.resolver"
 
 // `ResourceContextGuard` takes each resolver as optional: a resolver the module cannot build
@@ -33,6 +34,7 @@ describe("EvaluationContextModule", () => {
     EvaluationExtractionDatasetContextResolver,
     EvaluationExtractionDatasetDocumentContextResolver,
     EvaluationExtractionRunContextResolver,
+    EvaluationExtractionRunSeriesContextResolver,
   ])("provides %p", (resolverClass) => {
     const resolver = setup.module
       .select(EvaluationContextModule)

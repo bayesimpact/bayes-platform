@@ -21,6 +21,7 @@ export type ContextResource =
   | "evaluationExtractionDataset"
   | "evaluationExtractionDatasetDocument"
   | "evaluationExtractionRun"
+  | "evaluationExtractionRunSeries"
   | "reviewCampaign"
   | "agentSessionInCampaign"
   | "mcpServer"
