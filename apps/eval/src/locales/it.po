@@ -194,6 +194,11 @@ msgstr "{otherCount, plural, one {# altro revisore ha revisionato questa session
 msgid "{pending, plural, one {# to review} other {# to review}}"
 msgstr "{pending, plural, one {# da revisionare} other {# da revisionare}}"
 
+#. How many records of a run of a series matched in every field, out of all
+#: src/features/extraction-run-series/components/ExtractionRunSeriesPage.tsx
+msgid "{perfectMatches} / {total} perfect matches"
+msgstr "{perfectMatches} / {total} corrispondenze perfette"
+
 #: src/components/shared/RunProgressNote.tsx
 msgid "{processed} of {total} records processed. This may take a few minutes."
 msgstr "{processed} record su {total} elaborati. Potrebbe richiedere qualche minuto."
@@ -2017,6 +2022,11 @@ msgstr "Nessuno: solo il dataset"
 msgid "Not answered"
 msgstr "Senza risposta"
 
+#. A run of a series, still under way, that has no answer for a record yet
+#: src/components/shared/SeriesRunNoRecord.tsx
+msgid "Not answered yet"
+msgstr "Ancora senza risposta"
+
 #. A record of a run stopped before the agent answered it
 #. A record of a run stopped before the agent answered it
 #. A record of a run stopped before the agent answered it
@@ -2031,9 +2041,7 @@ msgid "Not asked"
 msgstr "Non sottoposto"
 
 #. A run of a series that has no record for a row
-#. A run of a series that has no record for a row
-#: src/features/conversation-run-series/components/ConversationSeriesRecordSheet.tsx
-#: src/features/extraction-run-series/components/ExtractionSeriesRecordSheet.tsx
+#: src/components/shared/SeriesRunNoRecord.tsx
 msgid "Not asked in this run"
 msgstr "Non chiesto in questa esecuzione"
 
@@ -2551,10 +2559,12 @@ msgstr "Righe {first}–{last} di {count}"
 msgid "Run"
 msgstr "Esegui"
 
+#. A run of a series, by its place in it, such as Run 2
 #. The header of the column of one run of a series, by its place
 #. The header of the column of one run of a series, by its place
 #. The title of what one run of a series gave, by its place
 #. The title of what one run of a series gave, by its place
+#: src/components/shared/RunSeriesRuns.tsx
 #: src/features/conversation-run-series/components/ConversationSeriesRecordSheet.tsx
 #: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
 #: src/features/extraction-run-series/components/ExtractionSeriesRecordSheet.tsx
@@ -2594,6 +2604,7 @@ msgstr "Esegui questo agente su dataset di documenti e leggi che cosa ha estratt
 msgid "Running"
 msgstr "In corso"
 
+#. The heading of the list of the runs of a series
 #. The link back from a run to the runs of its dataset
 #. The link back from a run to the runs of its dataset
 #. The link back from a series to the runs of its dataset
@@ -2604,6 +2615,7 @@ msgstr "In corso"
 #: src/components/shared/RunPageHeader.tsx
 #: src/components/shared/RunsByStatus.tsx
 #: src/components/shared/RunSeriesPageHeader.tsx
+#: src/components/shared/RunSeriesRuns.tsx
 msgid "Runs"
 msgstr "Esecuzioni"
 
@@ -3558,6 +3570,15 @@ msgstr "Questa persona perde questo ruolo nella campagna. Ciò che ha già invia
 msgid "This question has no option yet."
 msgstr "Questa domanda non ha ancora opzioni."
 
+#: src/components/shared/RecordSheetBoundary.tsx
+msgid "This record could not load."
+msgstr "Impossibile caricare questo record."
+
+#. Instead of Delete on the page of a run of a series, which is deleted whole
+#: src/components/shared/RunPageHeader.tsx
+msgid "This run belongs to a series: <0>delete the series</0>."
+msgstr "Questa esecuzione fa parte di una serie: <0>elimina la serie</0>."
+
 #: src/features/conversation-runs/components/RunResultsSection.tsx
 #: src/features/extraction-runs/components/ExtractionResultsSection.tsx
 msgid "This run failed before it asked a record."
@@ -3635,6 +3656,7 @@ msgid "Took {took}"
 msgstr "Durata: {took}"
 
 #. Reads again a file whose columns could not be read
+#: src/components/shared/RecordSheetBoundary.tsx
 #: src/components/shared/RouteErrorState.tsx
 #: src/components/shared/SidebarSection.tsx
 #: src/components/shared/SignInProblemPage.tsx

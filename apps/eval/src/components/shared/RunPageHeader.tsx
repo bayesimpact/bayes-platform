@@ -9,7 +9,7 @@ import {
 import type { AgentParamsDto } from "@bayes-platform/eval-contracts"
 import { durationOf, fullDateTimeOf } from "@bayes-platform/frontend-lib"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
-import { useNavigate } from "@tanstack/react-router"
+import { Link, useNavigate } from "@tanstack/react-router"
 import {
   CircleAlertIcon,
   EllipsisIcon,
@@ -32,7 +32,8 @@ import { SidePanelToggle } from "./SidePanelToggle"
 export type RunPageHeaderProps = {
   agentParams: AgentParamsDto
   datasetId: string
-  run: RunSummary
+  /** The run: one of a series has the id of its series. */
+  run: RunSummary & { seriesId: string | null }
   /** How many records of the run still wait for their answer: none hides the badge. */
   remainingCount: number
   /** Under the title: the dataset the run asked, the agent and its version. */
@@ -43,14 +44,18 @@ export type RunPageHeaderProps = {
   cancelRun: MutationLike<string> | null
   /** Asks again the records that failed, for who may and when some did; none hides the action. */
   retryRun: MutationLike<string> | null
-  /** Deletes the run, for who may; none hides the action. */
+  /**
+   * Deletes the run, for who may; none hides the action. A run of a series is not deleted alone:
+   * a note leads to its series instead.
+   */
   deleteRun: MutationLike<string> | null
 }
 
 /**
  * The top of a run's page, for an agent of any type: the way back to the runs of its dataset, its
  * id, when it started, where it stands, how long it took, and what a person does with it: open
- * the side panel, stop it, ask its failures again, delete it.
+ * the side panel, stop it, ask its failures again, delete it. A run of a series leads to its series,
+ * which is deleted whole.
  */
 export function RunPageHeader({
   agentParams,
@@ -67,6 +72,10 @@ export function RunPageHeader({
   const navigate = useNavigate()
   const [confirming, setConfirming] = useState<"cancel" | "delete" | null>(null)
   const isActive = isRunActive(run.status)
+  // A series is deleted whole, so that its figures always cover all its runs.
+  const seriesId = run.seriesId
+  const runDelete = seriesId === null ? deleteRun : null
+  const seriesParams = seriesId === null ? null : { ...agentParams, datasetId, seriesId }
   const datasetRuns = {
     to: "/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId",
     params: { ...agentParams, datasetId },
@@ -133,7 +142,7 @@ export function RunPageHeader({
                 <Trans comment="Stops a run under way">Cancel the run</Trans>
               </Button>
             ) : null}
-            {retryRun || deleteRun ? (
+            {retryRun || runDelete ? (
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={<Button variant="outline" size="icon" aria-label={t`More actions`} />}
@@ -155,7 +164,7 @@ export function RunPageHeader({
                       <Trans comment="Asks again the records of a run that failed">Retry</Trans>
                     </DropdownMenuItem>
                   ) : null}
-                  {deleteRun ? (
+                  {runDelete ? (
                     <DropdownMenuItem variant="destructive" onClick={() => setConfirming("delete")}>
                       <Trash2Icon aria-hidden />
                       <Trans comment="Deletes a run">Delete</Trans>
@@ -194,11 +203,26 @@ export function RunPageHeader({
           }
         />
       ) : null}
-      {deleteRun ? (
+      {deleteRun && seriesParams ? (
+        <p className="text-sm text-muted-foreground">
+          <Trans comment="Instead of Delete on the page of a run of a series, which is deleted whole">
+            This run belongs to a series:{" "}
+            <Link
+              to="/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/series/$seriesId"
+              params={seriesParams}
+              className="font-medium text-foreground underline-offset-4 hover:underline"
+            >
+              delete the series
+            </Link>
+            .
+          </Trans>
+        </p>
+      ) : null}
+      {runDelete ? (
         <DeleteRunDialog
           runId={confirming === "delete" ? run.id : null}
           onClose={() => setConfirming(null)}
-          deleteRun={deleteRun}
+          deleteRun={runDelete}
           onDeleted={() => void navigate(datasetRuns)}
         />
       ) : null}

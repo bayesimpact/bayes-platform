@@ -142,7 +142,10 @@ const PAGES = {
   },
   RunSeries: {
     Story: pageStories.RunSeries,
-    loaded: () => screen.findByText("Stable records: 1 of 2"),
+    loaded: async () => {
+      await screen.findByText("Checks the answers after the pricing change")
+      return screen.findByText("Stable records: 1 of 2")
+    },
   },
   RunSeriesRecord: {
     Story: pageStories.RunSeriesRecord,
@@ -154,6 +157,10 @@ const PAGES = {
   RunSeriesUnderWay: {
     Story: pageStories.RunSeriesUnderWay,
     loaded: () => screen.findByText("Not enough completed runs to measure stability"),
+  },
+  RunOfSeries: {
+    Story: pageStories.RunOfSeries,
+    loaded: () => screen.findByRole("link", { name: "delete the series" }),
   },
   CompletedRun: {
     Story: pageStories.CompletedRun,

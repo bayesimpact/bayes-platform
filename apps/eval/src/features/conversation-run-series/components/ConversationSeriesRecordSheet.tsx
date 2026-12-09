@@ -10,7 +10,9 @@ import { Markdown } from "@bayes-platform/chat"
 import type { ConversationRunSeriesParamsDto } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { type ReactNode, Suspense } from "react"
+import type { ReactNode } from "react"
+import { RecordSheetBoundary } from "@/components/shared/RecordSheetBoundary"
+import { SeriesRunNoRecord } from "@/components/shared/SeriesRunNoRecord"
 import { RunRecordScore, RunRecordStatusBadge } from "@/features/conversation-runs"
 import { conversationRunSeriesRecordQueryOptions } from "../api/queries"
 
@@ -23,7 +25,8 @@ export type ConversationSeriesRecordSheetProps = {
 
 /**
  * A record of a series, whole: what it asks and what it expects, then what each run answered, in
- * the order of the runs, with the score the judge gave. A run that did not ask it says so.
+ * the order of the runs, with the score the judge gave. A run that did not ask it, or has not
+ * answered it yet, says so. A record that cannot load says so in the sheet.
  */
 export function ConversationSeriesRecordSheet({
   seriesParams,
@@ -52,9 +55,9 @@ export function ConversationSeriesRecordSheet({
           </SheetDescription>
         </SheetHeader>
         {recordKey === null ? null : (
-          <Suspense fallback={<RecordSkeleton />}>
+          <RecordSheetBoundary resetKey={recordKey} fallback={<RecordSkeleton />}>
             <RecordRuns seriesParams={seriesParams} recordKey={recordKey} />
-          </Suspense>
+          </RecordSheetBoundary>
         )}
       </SheetContent>
     </Sheet>
@@ -111,7 +114,7 @@ function RecordRuns({ seriesParams, recordKey }: RecordRunsProps) {
           </Block>
         </>
       ) : null}
-      {data.runs.map(({ runId, position, record }) => (
+      {data.runs.map(({ runId, position, status, record }) => (
         <section key={runId} className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-semibold">
@@ -129,9 +132,7 @@ function RecordRuns({ seriesParams, recordKey }: RecordRunsProps) {
           <div className="rounded-lg border bg-muted/30 p-3 text-sm">
             {record === null ? (
               <p className="text-muted-foreground">
-                <Trans comment="A run of a series that has no record for a row">
-                  Not asked in this run
-                </Trans>
+                <SeriesRunNoRecord status={status} />
               </p>
             ) : record.output ? (
               <Markdown>{record.output}</Markdown>

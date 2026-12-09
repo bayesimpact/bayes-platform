@@ -63,21 +63,40 @@ describe("conversationRunSeriesQueryOptions", () => {
     expect(queryClient.getQueryState(record.queryKey)?.isInvalidated).toBe(true)
     expect(queryClient.getQueryState(options.queryKey)?.isInvalidated).toBe(false)
   })
+  it("reads its stability and its records again when a run of the series completes", async () => {
+    const params = { ...project, evaluationConversationRunSeriesId: crypto.randomUUID() }
+    const series = buildConversationRunSeries({
+      id: params.evaluationConversationRunSeriesId,
+      status: "running",
+      runs: [
+        { id: crypto.randomUUID(), position: 1, status: "completed", summary: null },
+        { id: crypto.randomUUID(), position: 2, status: "running", summary: null },
+      ],
+    })
+    server.use(mockRoute(EvalConversationRunSeriesRoutes.getOne, () => series))
+    const queryClient = createQueryClient({ isRetrying: false })
+    const stability = conversationRunSeriesStabilityQueryOptions(params, 0)
+    const record = conversationRunSeriesRecordQueryOptions(params, "a-row")
+    queryClient.setQueryData(stability.queryKey, buildConversationRunSeriesStability())
+    queryClient.setQueryData(record.queryKey, buildConversationRunSeriesRecord("a-row"))
+    const options = conversationRunSeriesQueryOptions(params)
+    await queryClient.fetchQuery(options)
+
+    series.runs = series.runs.map((run) => ({ ...run, status: "completed" }))
+    await queryClient.refetchQueries({ queryKey: options.queryKey })
+
+    expect(queryClient.getQueryState(stability.queryKey)?.isInvalidated).toBe(true)
+    expect(queryClient.getQueryState(record.queryKey)?.isInvalidated).toBe(true)
+  })
 })
 
 describe("conversationRunSeriesStabilityQueryOptions", () => {
   const series = { ...project, evaluationConversationRunSeriesId: crypto.randomUUID() }
 
-  it("polls only when the series is running", () => {
-    expect(
-      intervalOf(
-        conversationRunSeriesStabilityQueryOptions(series, 0, { isRunning: true }).refetchInterval,
-        undefined,
-      ),
-    ).toBe(3000)
+  it("never polls on its own: the series' read refreshes it", () => {
     expect(
       intervalOf(conversationRunSeriesStabilityQueryOptions(series, 0).refetchInterval, undefined),
-    ).toBe(false)
+    ).toBeUndefined()
   })
 
   it("keys each page apart and asks the page it is given", async () => {

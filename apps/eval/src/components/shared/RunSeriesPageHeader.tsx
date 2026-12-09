@@ -34,6 +34,8 @@ export type RunSeriesPageHeaderProps = {
     id: string
     status: RunSeriesStatusDto
     repetitions: number
+    /** What a person said about the series: none hides it. */
+    description: string | null
     createdAt: number
   }
   /** The agent's name, and the revision of the version every run of the series asked. */
@@ -52,7 +54,7 @@ export type RunSeriesPageHeaderProps = {
 /**
  * The top of a series' page, for an agent of any type: the way back to the runs of its dataset,
  * how many runs it holds, where it stands, the version its runs asked, which opens the history of
- * the agent's versions, and what a person does with it: stop it while it runs, delete it.
+ * the agent's versions, what a person said about it, and what a person does with it: stop it while it runs, delete it.
  */
 export function RunSeriesPageHeader({
   agentParams,
@@ -113,6 +115,11 @@ export function RunSeriesPageHeader({
               {datasetName} · {agentName}, version {version}
             </Trans>
             <span className="block text-sm">{facts}</span>
+            {series.description ? (
+              <span className="mt-1 block text-sm whitespace-pre-wrap text-foreground">
+                {series.description}
+              </span>
+            ) : null}
           </>
         }
         actions={

@@ -10,6 +10,7 @@ import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-qu
 import { PageContainer } from "@/components/shared/PageContainer"
 import { RunSeriesFigures } from "@/components/shared/RunSeriesFigures"
 import { RunSeriesPageHeader } from "@/components/shared/RunSeriesPageHeader"
+import { RunSeriesRuns } from "@/components/shared/RunSeriesRuns"
 import {
   agentVersionsQueryOptions,
   type EvaluationAgent,
@@ -40,8 +41,8 @@ export type ConversationRunSeriesPageProps = {
 }
 
 /**
- * A series of runs of a conversation agent: where it stands, the figures of its runs, and each
- * record with the score each run gave it, the least stable first. It follows a series under way
+ * A series of runs of a conversation agent: where it stands, the figures of its runs, its runs,
+ * and each record with the score each run gave it, the least stable first. It follows a series under way
  * by itself.
  */
 export function ConversationRunSeriesPage({
@@ -55,14 +56,13 @@ export function ConversationRunSeriesPage({
   const { i18n } = useLingui()
   const page = search.page ?? 0
   const { data: series } = useSuspenseQuery(conversationRunSeriesQueryOptions(seriesParams))
-  const isRunning = series.status === "running"
   // The figures, the same on every page: the first page's, which the loader read.
   const { data: stability } = useSuspenseQuery(
-    conversationRunSeriesStabilityQueryOptions(seriesParams, 0, { isRunning }),
+    conversationRunSeriesStabilityQueryOptions(seriesParams, 0),
   )
   // useQuery: another page of the records keeps the rows shown until its own arrive.
   const rowsPage = useQuery({
-    ...conversationRunSeriesStabilityQueryOptions(seriesParams, page, { isRunning }),
+    ...conversationRunSeriesStabilityQueryOptions(seriesParams, page),
     placeholderData: keepPreviousData,
   })
   const { data: versions } = useSuspenseQuery(agentVersionsQueryOptions(agentParams))
@@ -89,6 +89,14 @@ export function ConversationRunSeriesPage({
         stability={stability}
         formatFigure={(value) => scoreOf(value, i18n.locale)}
         hint={<Trans>Over the average score of each completed run.</Trans>}
+      />
+      <RunSeriesRuns
+        agentParams={agentParams}
+        datasetId={dataset.id}
+        runs={series.runs}
+        figureOf={(run) =>
+          run.summary?.averageScore == null ? "–" : scoreOf(run.summary.averageScore, i18n.locale)
+        }
       />
       <ConversationSeriesRows
         rows={rowsPage.data?.rows ?? NO_ROWS}

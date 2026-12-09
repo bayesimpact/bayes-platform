@@ -15,7 +15,8 @@ import { Trans } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { cn } from "cn"
 import { CheckIcon, XIcon } from "lucide-react"
-import { Suspense } from "react"
+import { RecordSheetBoundary } from "@/components/shared/RecordSheetBoundary"
+import { SeriesRunNoRecord } from "@/components/shared/SeriesRunNoRecord"
 import { comparedFieldOf, RecordStatusBadge } from "@/features/extraction-runs"
 import { cellTextOf } from "@/lib/extraction-columns"
 import { SUCCESS_TEXT_CLASSES } from "@/lib/success-classes"
@@ -35,7 +36,8 @@ export type ExtractionSeriesRecordSheetProps = {
 /**
  * A record of a series, whole: what the agent read and the values expected, then what each run
  * returned, in the order of the runs, each field marked when it matches or not. A run that did
- * not ask the record says so.
+ * not ask the record, or has not answered it yet, says so. A record that cannot load says so in
+ * the sheet.
  */
 export function ExtractionSeriesRecordSheet({
   seriesParams,
@@ -66,7 +68,8 @@ export function ExtractionSeriesRecordSheet({
           </SheetDescription>
         </SheetHeader>
         {recordKey === null ? null : (
-          <Suspense
+          <RecordSheetBoundary
+            resetKey={recordKey}
             fallback={
               <div className="flex flex-col gap-4 p-4" aria-busy="true">
                 <Skeleton className="h-20 w-full rounded-lg" />
@@ -80,7 +83,7 @@ export function ExtractionSeriesRecordSheet({
               inputColumns={inputColumns}
               keyMapping={keyMapping}
             />
-          </Suspense>
+          </RecordSheetBoundary>
         )}
       </SheetContent>
     </Sheet>
@@ -125,7 +128,7 @@ function RecordRuns({ seriesParams, recordKey, inputColumns, keyMapping }: Recor
           </dl>
         </section>
       ) : null}
-      {data.runs.map(({ runId, position, record }) => (
+      {data.runs.map(({ runId, position, status, record }) => (
         <section key={runId} className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-semibold">
@@ -137,9 +140,7 @@ function RecordRuns({ seriesParams, recordKey, inputColumns, keyMapping }: Recor
           </div>
           {record === null ? (
             <p className="rounded-lg border p-3 text-sm text-muted-foreground">
-              <Trans comment="A run of a series that has no record for a row">
-                Not asked in this run
-              </Trans>
+              <SeriesRunNoRecord status={status} />
             </p>
           ) : record.comparison ? (
             <ul className="flex flex-col divide-y rounded-lg border text-sm">

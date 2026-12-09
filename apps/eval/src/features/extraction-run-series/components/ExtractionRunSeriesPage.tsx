@@ -11,6 +11,7 @@ import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-qu
 import { PageContainer } from "@/components/shared/PageContainer"
 import { RunSeriesFigures } from "@/components/shared/RunSeriesFigures"
 import { RunSeriesPageHeader } from "@/components/shared/RunSeriesPageHeader"
+import { RunSeriesRuns } from "@/components/shared/RunSeriesRuns"
 import {
   agentVersionsQueryOptions,
   type EvaluationAgent,
@@ -42,8 +43,8 @@ export type ExtractionRunSeriesPageProps = {
 }
 
 /**
- * A series of runs of an extraction agent: where it stands, the figures of its runs, and each
- * record with where it stands in each run, the least stable first. It follows a series under way
+ * A series of runs of an extraction agent: where it stands, the figures of its runs, its runs,
+ * and each record with where it stands in each run, the least stable first. It follows a series under way
  * by itself.
  */
 export function ExtractionRunSeriesPage({
@@ -57,14 +58,13 @@ export function ExtractionRunSeriesPage({
   const { i18n } = useLingui()
   const page = search.page ?? 0
   const { data: series } = useSuspenseQuery(extractionRunSeriesQueryOptions(seriesParams))
-  const isRunning = series.status === "running"
   // The figures, the same on every page: the first page's, which the loader read.
   const { data: stability } = useSuspenseQuery(
-    extractionRunSeriesStabilityQueryOptions(seriesParams, 0, { isRunning }),
+    extractionRunSeriesStabilityQueryOptions(seriesParams, 0),
   )
   // useQuery: another page of the records keeps the rows shown until its own arrive.
   const rowsPage = useQuery({
-    ...extractionRunSeriesStabilityQueryOptions(seriesParams, page, { isRunning }),
+    ...extractionRunSeriesStabilityQueryOptions(seriesParams, page),
     placeholderData: keepPreviousData,
   })
   const { data: versions } = useSuspenseQuery(agentVersionsQueryOptions(agentParams))
@@ -97,6 +97,21 @@ export function ExtractionRunSeriesPage({
         stability={stability}
         formatFigure={(value) => percentOf(value, i18n.locale)}
         hint={<Trans>Over the match rate of each completed run.</Trans>}
+      />
+      <RunSeriesRuns
+        agentParams={agentParams}
+        datasetId={dataset.id}
+        runs={series.runs}
+        figureOf={(run) => {
+          if (!run.summary) return "–"
+          const perfectMatches = i18n.number(run.summary.perfectMatches)
+          const total = i18n.number(run.summary.total)
+          return (
+            <Trans comment="How many records of a run of a series matched in every field, out of all">
+              {perfectMatches} / {total} perfect matches
+            </Trans>
+          )
+        }}
       />
       <ExtractionSeriesRows
         rows={rowsPage.data?.rows ?? NO_ROWS}

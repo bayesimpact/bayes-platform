@@ -422,11 +422,37 @@ export const CompareRuns: Story = {
   parameters: evaluation({ url: conversationCompareUrlOf }),
 }
 
-/** A series of three runs, over: its figures, then its records, the unstable one first. */
+/**
+ * A series of three runs, over, with what a person said about it: its figures, its runs, then its
+ * records, the unstable one first.
+ */
 export const RunSeries: Story = {
   parameters: evaluation({
-    world: buildConversationRunSeriesWorld,
+    world: () => {
+      const world = buildConversationRunSeriesWorld()
+      required(world.conversationRunSeries[0], "a series").series.description =
+        "Checks the answers after the pricing change"
+      return world
+    },
     url: conversationRunSeriesUrlOf,
+  }),
+}
+
+/** The page of a run of a series: no Delete of its own, but the way to its series. */
+export const RunOfSeries: Story = {
+  parameters: evaluation({
+    world: () => {
+      const world = buildConversationRunSeriesWorld()
+      const { series } = required(world.conversationRunSeries[0], "a series")
+      const run = required(
+        world.conversationRuns.find((candidate) => candidate.run.status === "completed"),
+        "a completed run",
+      ).run
+      run.seriesId = series.id
+      run.seriesPosition = 1
+      return world
+    },
+    url: (world) => conversationRunUrlOf(world, "completed"),
   }),
 }
 

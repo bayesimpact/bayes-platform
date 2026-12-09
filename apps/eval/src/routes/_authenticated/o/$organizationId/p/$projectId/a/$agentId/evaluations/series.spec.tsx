@@ -1,3 +1,7 @@
+import {
+  EvalConversationRunSeriesRoutes,
+  EvalExtractionRunSeriesRoutes,
+} from "@bayes-platform/eval-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
@@ -11,6 +15,7 @@ import {
   buildExtractionRunSeriesWorld,
 } from "@/test/factories/eval-world.factory"
 import { worldHandlers } from "@/test/msw/handlers"
+import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
@@ -44,6 +49,43 @@ describe("a conversation run series' page", () => {
     expect(within(required(unstable, "a first row")).queryByText("Stable")).not.toBeInTheDocument()
     expect(within(required(unstable, "a first row")).getByText("2 / 5")).toBeInTheDocument()
     expect(within(required(stable, "a second row")).getByText("Stable")).toBeInTheDocument()
+  })
+
+  it("lists its runs, each with where it stands and its average score, and opens one", async () => {
+    const world = buildConversationRunSeriesWorld({ completedRuns: 2 })
+    const { series } = required(world.conversationRunSeries[0], "a series")
+    server.use(...worldHandlers(world))
+    renderApp(conversationRunSeriesUrlOf(world))
+
+    const runs = await screen.findByRole("region", { name: "Runs" })
+    const items = within(runs).getAllByRole("listitem")
+    expect(items.map((item) => within(item).getByRole("link").textContent)).toEqual([
+      "Run 1",
+      "Run 2",
+      "Run 3",
+    ])
+    expect(within(required(items[0], "the first run")).getByText("Completed")).toBeInTheDocument()
+    expect(within(required(items[0], "the first run")).getByText("5 / 5")).toBeInTheDocument()
+    expect(within(required(items[1], "the second run")).getByText("3.5 / 5")).toBeInTheDocument()
+    expect(within(required(items[2], "the third run")).getByText("Running")).toBeInTheDocument()
+    expect(within(required(items[2], "the third run")).getByText("–")).toBeInTheDocument()
+    const firstRunId = required(series.runs[0], "the first run").id
+    expect(within(runs).getByRole("link", { name: "Run 1" })).toHaveAttribute(
+      "href",
+      expect.stringContaining(`/${series.evaluationConversationDatasetId}/runs/${firstRunId}`),
+    )
+  })
+
+  it("shows the description of the series", async () => {
+    const world = buildConversationRunSeriesWorld()
+    const { series } = required(world.conversationRunSeries[0], "a series")
+    series.description = "Checks the answers after the pricing change"
+    server.use(...worldHandlers(world))
+    renderApp(conversationRunSeriesUrlOf(world))
+
+    expect(
+      await screen.findByText("Checks the answers after the pricing change"),
+    ).toBeInTheDocument()
   })
 
   it("opens a record with the answer of each run, in the order of the runs", async () => {
@@ -81,6 +123,39 @@ describe("a conversation run series' page", () => {
     const sheet = await screen.findByRole("dialog", { name: "Record" })
     expect(await within(sheet).findByText("Not asked in this run")).toBeInTheDocument()
     expect(within(sheet).getAllByText(/^Answer of run/)).toHaveLength(2)
+  })
+
+  it("says that a run still under way has not answered the record yet", async () => {
+    const world = buildConversationRunSeriesWorld({ completedRuns: 2 })
+    const entry = required(world.conversationRunSeries[0], "a series")
+    const [row] = entry.rows ?? []
+    const lastRun = required(
+      entry.records?.find((candidate) => candidate.key === row?.key)?.runs[2],
+      "the last run of the first row",
+    )
+    lastRun.record = null
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationRunSeriesUrlOf(world)}?record=${row?.key}`)
+
+    const sheet = await screen.findByRole("dialog", { name: "Record" })
+    expect(await within(sheet).findByText("Not answered yet")).toBeInTheDocument()
+    expect(within(sheet).queryByText("Not asked in this run")).not.toBeInTheDocument()
+  })
+
+  it("shows in the sheet that a record could not load, and keeps the page", async () => {
+    const world = buildConversationRunSeriesWorld()
+    const [row] = world.conversationRunSeries[0]?.rows ?? []
+    server.use(...worldHandlers(world))
+    server.use(mockRoute(EvalConversationRunSeriesRoutes.getRecord, () => apiError(500)))
+    renderApp(`${conversationRunSeriesUrlOf(world)}?record=${row?.key}`)
+
+    const sheet = await screen.findByRole("dialog", { name: "Record" })
+    expect(await within(sheet).findByText("This record could not load.")).toBeInTheDocument()
+    expect(within(sheet).getByRole("button", { name: "Try again" })).toBeInTheDocument()
+    // The page stays behind the sheet, which hides it from the accessibility tree.
+    expect(
+      screen.getByRole("heading", { name: "Series of 3 runs", hidden: true }),
+    ).toBeInTheDocument()
   })
 
   it("says when too few runs are over to measure the stability", async () => {
@@ -207,6 +282,26 @@ describe("an extraction run series' page", () => {
     expect(within(required(stable, "a third row")).getByText("Stable")).toBeInTheDocument()
   })
 
+  it("lists its runs, each with its perfect matches", async () => {
+    const world = buildExtractionRunSeriesWorld()
+    const { series } = required(world.extractionRunSeries[0], "a series")
+    server.use(...worldHandlers(world))
+    renderApp(extractionRunSeriesUrlOf(world))
+
+    const runs = await screen.findByRole("region", { name: "Runs" })
+    const items = within(runs).getAllByRole("listitem")
+    expect(items).toHaveLength(3)
+    series.runs.forEach((run, index) => {
+      const item = required(items[index], `the run ${run.position}`)
+      const perfectMatches = run.summary?.perfectMatches
+      const total = run.summary?.total
+      expect(within(item).getByRole("link", { name: `Run ${run.position}` })).toBeInTheDocument()
+      expect(
+        within(item).getByText(`${perfectMatches} / ${total} perfect matches`),
+      ).toBeInTheDocument()
+    })
+  })
+
   it("opens a record with the fields of each run, the mismatches marked", async () => {
     const world = buildExtractionRunSeriesWorld()
     server.use(...worldHandlers(world))
@@ -218,5 +313,37 @@ describe("an extraction run series' page", () => {
     const sheet = await screen.findByRole("dialog", { name: "Record" })
     expect(await within(sheet).findByRole("heading", { name: "Run 1" })).toBeInTheDocument()
     expect(within(sheet).getAllByText("Mismatch")).toHaveLength(2)
+  })
+
+  it("says that a run still under way has not answered the record yet", async () => {
+    const world = buildExtractionRunSeriesWorld()
+    const entry = required(world.extractionRunSeries[0], "a series")
+    const [row] = entry.rows ?? []
+    const lastRun = required(
+      entry.records?.find((candidate) => candidate.key === row?.key)?.runs[2],
+      "the last run of the first row",
+    )
+    lastRun.status = "running"
+    lastRun.record = null
+    server.use(...worldHandlers(world))
+    renderApp(`${extractionRunSeriesUrlOf(world)}?record=${row?.key}`)
+
+    const sheet = await screen.findByRole("dialog", { name: "Record" })
+    expect(await within(sheet).findByText("Not answered yet")).toBeInTheDocument()
+  })
+
+  it("shows in the sheet that a record could not load, and keeps the page", async () => {
+    const world = buildExtractionRunSeriesWorld()
+    const [row] = world.extractionRunSeries[0]?.rows ?? []
+    server.use(...worldHandlers(world))
+    server.use(mockRoute(EvalExtractionRunSeriesRoutes.getRecord, () => apiError(500)))
+    renderApp(`${extractionRunSeriesUrlOf(world)}?record=${row?.key}`)
+
+    const sheet = await screen.findByRole("dialog", { name: "Record" })
+    expect(await within(sheet).findByText("This record could not load.")).toBeInTheDocument()
+    // The page stays behind the sheet, which hides it from the accessibility tree.
+    expect(
+      screen.getByRole("heading", { name: "Series of 3 runs", hidden: true }),
+    ).toBeInTheDocument()
   })
 })

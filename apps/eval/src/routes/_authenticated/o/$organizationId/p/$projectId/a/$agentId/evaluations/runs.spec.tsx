@@ -96,6 +96,31 @@ describe("a conversation run's page", () => {
     await waitFor(() => expect(router.state.location.search).toMatchObject({ tab: "runs" }))
   })
 
+  it("offers no delete for a run of a series, and leads to its series instead", async () => {
+    const world = buildConversationRunSeriesWorld()
+    const { series } = required(world.conversationRunSeries[0], "a series")
+    const inSeries = required(
+      world.conversationRuns.find((candidate) => candidate.run.status === "completed"),
+      "a completed run",
+    ).run
+    inSeries.seriesId = series.id
+    inSeries.seriesPosition = 1
+    server.use(...worldHandlers(world))
+    renderApp(conversationRunUrlOf(world, "completed"))
+
+    expect(
+      await screen.findByText(/^This run belongs to a series: /, { selector: "p" }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "delete the series" })).toHaveAttribute(
+      "href",
+      expect.stringContaining(`/series/${series.id}`),
+    )
+    // The run had errors: its « ⋯ » menu holds Retry, and no Delete.
+    await userEvent.click(screen.getByRole("button", { name: "More actions" }))
+    expect(await screen.findByRole("menuitem", { name: "Retry" })).toBeInTheDocument()
+    expect(screen.queryByRole("menuitem", { name: "Delete" })).not.toBeInTheDocument()
+  })
+
   /** A world whose first completed run has a record with a trace, and what opens that record. */
   const buildWorldWithTrace = () => {
     const world = buildEvalWorld()
@@ -287,8 +312,45 @@ describe("the runs of a conversation dataset", () => {
 
     const badge = await screen.findByRole("link", { name: "2/5" })
     expect(badge).toHaveAttribute("href", expect.stringContaining(`/series/${series.id}`))
+    expect(screen.getByRole("columnheader", { name: "Series" })).toBeInTheDocument()
     // Every other run of the table stands alone.
     expect(screen.getAllByRole("link", { name: /^\d+\/\d+$/ })).toHaveLength(1)
+  })
+
+  it("shows no Series column when no run of the table belongs to a series", async () => {
+    const world = buildEvalWorld()
+    server.use(...worldHandlers(world))
+    renderApp(
+      `${conversationRunUrlOf(world, "completed").replace(/\/runs\/.*$/, "")}?tab=runs&status=completed`,
+    )
+
+    expect(await screen.findByRole("columnheader", { name: "Started" })).toBeInTheDocument()
+    expect(screen.queryByRole("columnheader", { name: "Series" })).not.toBeInTheDocument()
+  })
+
+  it("offers no delete for a run of a series in its row", async () => {
+    const world = buildConversationRunSeriesWorld()
+    const { series } = required(world.conversationRunSeries[0], "a series")
+    const inSeries = required(
+      world.conversationRuns.find((candidate) => candidate.run.status === "completed"),
+      "a completed run",
+    ).run
+    inSeries.seriesId = series.id
+    inSeries.seriesPosition = 2
+    server.use(...worldHandlers(world))
+    renderApp(
+      `${conversationRunUrlOf(world, "completed").replace(/\/runs\/.*$/, "")}?tab=runs&status=completed`,
+    )
+
+    const badge = await screen.findByRole("link", { name: "2/3" })
+    const seriesRow = required(badge.closest("tr"), "the row of the run of the series")
+    expect(
+      within(seriesRow).queryByRole("button", { name: /^More actions on the run/ }),
+    ).not.toBeInTheDocument()
+    // A run alone keeps its Delete.
+    expect(screen.getAllByRole("button", { name: /^More actions on the run/ }).length).toBe(
+      rowCount() - 1,
+    )
   })
 
   it("shows the position alone while the series is not in the project's list", async () => {

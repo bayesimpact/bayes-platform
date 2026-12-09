@@ -87,7 +87,7 @@ function RunsTable({
   pickedIds,
   onPickedChange,
   onShowVersion,
-  onDelete,
+  deleteActionOf,
 }: RunsTableProps) {
   // The table of TanStack Table v8 changes in place, which the React Compiler cannot memoize.
   "use no memo"
@@ -128,12 +128,16 @@ function RunsTable({
                 </DropdownMenuItem>
               ) : null
             }
-            onDelete={onDelete ? () => onDelete(run) : null}
+            onDelete={deleteActionOf(run)}
           />
         )
       },
     }),
-    state: { rowSelection },
+    // The column of the series shows only when a run of the table belongs to one.
+    state: {
+      rowSelection,
+      columnVisibility: { series: runs.some((run) => run.seriesId !== null) },
+    },
     onRowSelectionChange: (updater) =>
       onPickedChange(
         pickedAfterSelection(

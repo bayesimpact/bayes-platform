@@ -272,6 +272,13 @@ export function buildConversationRunSeriesEntry(
     )
     return scores.reduce((sum, score) => sum + score, 0) / scores.length
   })
+  // A completed run gives its summary, as the series' runs carry it.
+  series.runs = series.runs.map((run) => {
+    const averageScore = runAverages[completed.findIndex((entry) => entry.id === run.id)]
+    if (averageScore === undefined) return run
+    const total = rows.length
+    return { ...run, summary: { total, graded: total, errors: 0, running: 0, averageScore } }
+  })
   return { projectId, series, rows, figures: figuresOf(runAverages), records }
 }
 
@@ -369,11 +376,23 @@ export function buildExtractionRunSeriesEntry(
     (first, second) =>
       second.errors - first.errors || second.varyingFields.length - first.varyingFields.length,
   )
-  const matchRates = series.runs.map(
-    (run) =>
-      rows.filter((row) =>
-        row.results.some((result) => result.runId === run.id && result.status === "match"),
-      ).length / rows.length,
-  )
+  // Each run gives its summary, as the series' runs carry it.
+  series.runs = series.runs.map((run) => {
+    const statuses = rows.flatMap(
+      (row) => row.results.find((result) => result.runId === run.id)?.status ?? [],
+    )
+    const countOf = (status: string) => statuses.filter((entry) => entry === status).length
+    return {
+      ...run,
+      summary: {
+        total: rows.length,
+        perfectMatches: countOf("match"),
+        mismatches: countOf("mismatch"),
+        errors: countOf("error"),
+        running: 0,
+      },
+    }
+  })
+  const matchRates = series.runs.map((run) => (run.summary?.perfectMatches ?? 0) / rows.length)
   return { projectId, series, rows, figures: figuresOf(matchRates), records }
 }

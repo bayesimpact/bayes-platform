@@ -1,7 +1,6 @@
 import {
   type ConversationRunSeriesOutputDto,
   type ConversationRunSeriesParamsDto,
-  type ConversationRunSeriesStabilityOutputDto,
   EvalConversationRunSeriesRoutes,
   type ProjectParamsDto,
   RUN_SERIES_ROWS_PAGE_SIZE,
@@ -9,6 +8,7 @@ import {
 import { pollWhile } from "@bayes-platform/frontend-lib"
 import { queryOptions } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
+import { hasSeriesProgressed } from "@/lib/run-series-progress"
 import { ACTIVE_RUN_REFETCH_INTERVAL_IN_MILLISECONDS } from "@/lib/run-status"
 import { conversationRunSeriesKeys } from "./keys"
 
@@ -34,8 +34,8 @@ export const projectConversationRunSeriesQueryOptions = (project: ProjectParamsD
   })
 
 /**
- * A series, read again every few seconds while it is running. Once it ends, its stability and its
- * records are read one last time: their last read may come before the last run ended.
+ * A series, read again every few seconds while it is running. When one of its runs completes, and
+ * once it ends, its stability and its records are read again: they do not poll on their own.
  */
 export const conversationRunSeriesQueryOptions = (series: ConversationRunSeriesParamsDto) => {
   // The plain read: its key carries the series' type, for the read of the cache below.
@@ -51,8 +51,8 @@ export const conversationRunSeriesQueryOptions = (series: ConversationRunSeriesP
         params: series,
         signal,
       })
-      const before = client.getQueryData(plain.queryKey)
-      if (before?.status === "running" && read.status !== "running") {
+      // Its stability changes only when a run completes or the series ends: read it again then.
+      if (hasSeriesProgressed(client.getQueryData(plain.queryKey), read)) {
         void client.invalidateQueries({
           queryKey: conversationRunSeriesKeys.stabilityPages(series),
         })
@@ -68,13 +68,12 @@ export const conversationRunSeriesQueryOptions = (series: ConversationRunSeriesP
 }
 
 /**
- * A page of the stability of a series, counted from 0. `isRunning` reads it again every few
- * seconds, as the series' status is not in its answer: the page knows it from the series.
+ * A page of the stability of a series, counted from 0. It does not poll: the read of the series
+ * reads it again when a run completes.
  */
 export const conversationRunSeriesStabilityQueryOptions = (
   series: ConversationRunSeriesParamsDto,
   page: number,
-  { isRunning }: { isRunning: boolean } = { isRunning: false },
 ) =>
   queryOptions({
     queryKey: conversationRunSeriesKeys.stability(series, page),
@@ -84,10 +83,6 @@ export const conversationRunSeriesStabilityQueryOptions = (
         query: { page, limit: RUN_SERIES_ROWS_PAGE_SIZE },
         signal,
       }),
-    refetchInterval: pollWhile<ConversationRunSeriesStabilityOutputDto>(
-      () => isRunning,
-      ACTIVE_RUN_REFETCH_INTERVAL_IN_MILLISECONDS,
-    ),
   })
 
 /** What each run of a series gave for one row of its stability. */
