@@ -1,0 +1,156 @@
+import { SidePanelHostProvider } from "@bayes-platform/app-ui/compositions/SidePanelHostProvider"
+import { SidePanelHostContext } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
+import { useSidePanelTabState } from "@bayes-platform/app-ui/compositions/use-side-panel-tab"
+import { act, fireEvent, render, screen } from "@testing-library/react"
+import { type ReactNode, useContext, useEffect } from "react"
+import { describe, expect, it } from "vitest"
+
+/** Registers a tab for as long as it is mounted, as a side panel does. */
+function TabOwner({ id, takesFocus = true }: { id: string; takesFocus?: boolean }) {
+  const host = useContext(SidePanelHostContext)
+  const register = host?.register
+  // Syncs the host's tab row with this owner: the tab exists while the owner is mounted.
+  useEffect(
+    () => register?.({ id, title: id, takesFocus, onClose: () => {} }),
+    [register, id, takesFocus],
+  )
+  return null
+}
+
+/** Shows the host's state, with a button per tab to bring it forward, for the tests to read. */
+function Probe() {
+  const host = useContext(SidePanelHostContext)
+  if (!host) return null
+  return (
+    <>
+      <output aria-label="Tabs">{host.tabs.map((tab) => tab.id).join(",")}</output>
+      <output aria-label="Active">{host.activeTabId}</output>
+      <output aria-label="Focus">
+        {host.focusRequest ? `${host.focusRequest.id}:${host.focusRequest.count}` : "none"}
+      </output>
+      {host.tabs.map((tab) => (
+        <button key={tab.id} type="button" onClick={() => host.activate(tab.id)}>
+          show {tab.id}
+        </button>
+      ))}
+    </>
+  )
+}
+
+const withHost = (owners: ReactNode) => (
+  <SidePanelHostProvider>
+    <Probe />
+    {owners}
+  </SidePanelHostProvider>
+)
+
+const tabs = () => screen.getByLabelText("Tabs").textContent
+const active = () => screen.getByLabelText("Active").textContent
+
+describe("SidePanelHostProvider", () => {
+  it("adds a tab at the end of the row, active when the person opened it", () => {
+    render(
+      withHost(
+        <>
+          <TabOwner id="a" />
+          <TabOwner id="b" />
+        </>,
+      ),
+    )
+    expect(tabs()).toBe("a,b")
+    expect(active()).toBe("b")
+    expect(screen.getByLabelText("Focus")).toHaveTextContent("b:2")
+  })
+
+  it("leaves the active tab in front when the page opens one by itself", () => {
+    render(
+      withHost(
+        <>
+          <TabOwner id="a" />
+          <TabOwner id="b" takesFocus={false} />
+        </>,
+      ),
+    )
+    expect(tabs()).toBe("a,b")
+    expect(active()).toBe("a")
+    expect(screen.getByLabelText("Focus")).toHaveTextContent("a:1")
+  })
+
+  it("keeps a tab's place and its active state when its owner mounts again in the same commit", async () => {
+    const owners = (bKey: string) =>
+      withHost(
+        <>
+          <TabOwner id="a" />
+          <TabOwner key={bKey} id="b" />
+          <TabOwner id="c" />
+        </>,
+      )
+    const { rerender } = render(owners("first"))
+    fireEvent.click(screen.getByRole("button", { name: "show b" }))
+    expect(active()).toBe("b")
+    rerender(owners("second"))
+    await act(async () => {})
+    expect(tabs()).toBe("a,b,c")
+    expect(active()).toBe("b")
+  })
+
+  it("activates the tab on the left of the active tab that closes, else the next", async () => {
+    const { rerender } = render(
+      withHost(
+        <>
+          <TabOwner key="a" id="a" />
+          <TabOwner key="b" id="b" />
+          <TabOwner key="c" id="c" />
+        </>,
+      ),
+    )
+    fireEvent.click(screen.getByRole("button", { name: "show b" }))
+    rerender(
+      withHost(
+        <>
+          <TabOwner key="a" id="a" />
+          <TabOwner key="c" id="c" />
+        </>,
+      ),
+    )
+    await act(async () => {})
+    expect(tabs()).toBe("a,c")
+    expect(active()).toBe("a")
+    rerender(withHost(<TabOwner key="c" id="c" />))
+    await act(async () => {})
+    expect(tabs()).toBe("c")
+    expect(active()).toBe("c")
+  })
+
+  it("tells an owner whether its tab is open and in front, and brings it forward", () => {
+    function Owner() {
+      const state = useSidePanelTabState("a")
+      return (
+        <button type="button" onClick={state?.activate}>
+          {`open ${state?.isOpen}, in front ${state?.isActive}`}
+        </button>
+      )
+    }
+    render(
+      withHost(
+        <>
+          <TabOwner id="a" />
+          <TabOwner id="b" />
+          <Owner />
+        </>,
+      ),
+    )
+    const owner = screen.getByRole("button", { name: /^open/ })
+    expect(owner).toHaveTextContent("open true, in front false")
+    fireEvent.click(owner)
+    expect(owner).toHaveTextContent("open true, in front true")
+  })
+
+  it("says there is no host where no shell gives one", () => {
+    function Owner() {
+      return <output>{String(useSidePanelTabState("a"))}</output>
+    }
+    render(<Owner />)
+    expect(screen.getByRole("status")).toHaveTextContent("null")
+  })
+})

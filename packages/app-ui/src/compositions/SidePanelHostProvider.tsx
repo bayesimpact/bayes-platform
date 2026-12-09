@@ -1,0 +1,102 @@
+import { type ReactNode, useCallback, useRef, useState } from "react"
+import {
+  SidePanelHostContext,
+  type SidePanelHostState,
+  type SidePanelTab,
+} from "./side-panel-host-context"
+
+type TabsState = {
+  tabs: SidePanelTab[]
+  activeTabId: string | null
+  focusRequest: SidePanelHostState["focusRequest"]
+}
+
+/** The tab that comes in front when the active one leaves: its left neighbour, else the next. */
+function neighbourOf(tabs: SidePanelTab[], id: string) {
+  const index = tabs.findIndex((tab) => tab.id === id)
+  const remaining = tabs.filter((tab) => tab.id !== id)
+  return remaining[Math.max(index - 1, 0)]?.id ?? null
+}
+
+/** Holds the tabs the side panels register, for the host that shows them. */
+export function SidePanelHostProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<TabsState>({
+    tabs: [],
+    activeTabId: null,
+    focusRequest: null,
+  })
+  const [bodies, setBodies] = useState<ReadonlyMap<string, HTMLElement>>(new Map())
+  // Tabs whose owner unmounted: removed in a microtask, unless the same id registers meanwhile.
+  const pendingRemovals = useRef(new Set<string>())
+
+  const remove = useCallback((id: string) => {
+    setState((previous) => ({
+      ...previous,
+      tabs: previous.tabs.filter((tab) => tab.id !== id),
+      activeTabId:
+        previous.activeTabId === id ? neighbourOf(previous.tabs, id) : previous.activeTabId,
+    }))
+  }, [])
+
+  // Stable, so that an owner registering in an effect keyed on `register` does not register again
+  // each time the tabs change.
+  const register = useCallback(
+    (tab: SidePanelTab) => {
+      pendingRemovals.current.delete(tab.id)
+      setState((previous) => {
+        const isKnown = previous.tabs.some((known) => known.id === tab.id)
+        return {
+          tabs: isKnown
+            ? previous.tabs.map((known) => (known.id === tab.id ? tab : known))
+            : [...previous.tabs, tab],
+          activeTabId: tab.takesFocus ? tab.id : (previous.activeTabId ?? tab.id),
+          focusRequest: tab.takesFocus
+            ? { id: tab.id, count: (previous.focusRequest?.count ?? 0) + 1 }
+            : previous.focusRequest,
+        }
+      })
+      return () => {
+        pendingRemovals.current.add(tab.id)
+        queueMicrotask(() => {
+          if (!pendingRemovals.current.delete(tab.id)) return
+          remove(tab.id)
+        })
+      }
+    },
+    [remove],
+  )
+
+  const update = useCallback((tab: SidePanelTab) => {
+    setState((previous) => ({
+      ...previous,
+      tabs: previous.tabs.map((known) => (known.id === tab.id ? tab : known)),
+    }))
+  }, [])
+
+  const activate = useCallback((id: string) => {
+    setState((previous) => ({ ...previous, activeTabId: id }))
+  }, [])
+
+  const setBody = useCallback((id: string, element: HTMLElement | null) => {
+    setBodies((previous) => {
+      if ((previous.get(id) ?? null) === element) return previous
+      const next = new Map(previous)
+      if (element) next.set(id, element)
+      else next.delete(id)
+      return next
+    })
+  }, [])
+
+  const value: SidePanelHostState = {
+    tabs: state.tabs,
+    activeTabId: state.activeTabId,
+    register,
+    update,
+    activate,
+    bodyOf: (id) => bodies.get(id) ?? null,
+    setBody,
+    focusRequest: state.focusRequest,
+  }
+
+  return <SidePanelHostContext.Provider value={value}>{children}</SidePanelHostContext.Provider>
+}
