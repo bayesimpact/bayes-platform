@@ -67,7 +67,7 @@ Desk and Evaluation.
 - Keeping tabs across a reload, beyond what already persists (the settings panel's open state).
 - Reordering tabs by drag.
 - The Desk and Evaluation: they keep today's single panel until the playground is validated.
-  The shared code must not change what they show.
+  The shared code must not change what they show. (Lifted: see the last addendum.)
 
 ## Anti-goals
 
@@ -199,3 +199,43 @@ the panel, and asked to merge the two. Their pick, among three sketches:
 - The row scrolls the active tab and its close button into view together, and a tab brought
   forward by a shortcut or the « + » menu takes the focus when the focus was in the row.
 - Without a host (the Desk, Evaluation), nothing changes: the buttons stay where they are.
+
+## Addendum, after the second look in Storybook: one button in the bar
+
+The person reviewed the panel in Storybook and asked for these changes, one at a time. They
+replace the first addendum where the two differ:
+
+- The page's bar has one button for the panel, as in OpenCode (`SidePanelHostToggle`), and no
+  button per panel. ⌘J (Ctrl+J outside Apple systems) is the panel's shortcut, not the
+  settings': it closes every tab, or opens the tab in front last, else the page's default
+  opener (`isDefault`), else its first one.
+- The bar's button leaves while the panel shows. The pointer that rests on it opens a menu: a
+  line that shows the panel, with ⌘J, then each opener. A click shows the panel.
+- The « + » sits right after the tabs. It lists only the openers whose tab is not open, opens
+  when the pointer rests on it, stays open on a click, and leaves once everything is open.
+- One button at the end of the row, « Panel options », holds the widths and the closing, as in
+  Claude Desktop: the pointer that rests on it, or the keyboard, opens a popover with the widths
+  on its first line, then « Close the panel ⌘J »; a click closes the panel. Where the panel
+  covers the page, a plain close button stays.
+- A tab's title shows its tooltip only when it is cut short.
+
+## Addendum: the Desk and Evaluation move to the host
+
+The person asked that the Desk and Evaluation use the panel too, on this branch. This lifts the
+non-goal above. Their pick, of the rule for each kind of panel:
+
+- Each app's shell takes the host as the playground's does: the provider in `_authenticated`
+  (⌘J), the page's column beside the host, the bar's one button after the page's actions.
+- A panel the page always offers becomes an opener, in the « + » menu and the bar's button's
+  menu, and its button leaves the page. The Desk: the memory, which the device keeps open as
+  today (`desk.memoryPanelOpen`). Evaluation: « Agent and judge », « Agent and fields »,
+  « Session review » and « Preview », each the default opener of its page, which still open by
+  themselves on a wide window, as their stored choice says, without taking the focus.
+- A panel that shows what the person picked is one tab, which its row opens as today, and
+  which a new pick fills again rather than adding a tab: the Desk's document details and CSV
+  row. It is no opener: it has nothing to show before a pick.
+- A panel an action of the page starts is one tab, which its button opens as today, and no
+  opener: Evaluation's « Run an evaluation » (the link and `?run=true`) and the tester's « How
+  was this session? » (« End the session and give feedback »).
+- Panels no longer replace one another: the chat's forms and resources open beside the memory
+  or the feedback, as tabs.

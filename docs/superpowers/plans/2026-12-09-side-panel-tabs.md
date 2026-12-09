@@ -464,3 +464,121 @@ lines up with the bar; long titles end with an ellipsis.
 git add apps/studio/src/test apps/studio/src/stories
 git commit -m "feat(studio): stories of the side panel with tabs"
 ```
+
+### Task 10: The Desk on the host
+
+The spec's last addendum. The playground is the model: `git diff 566431e59 HEAD -- apps/studio/src`.
+
+**Files:**
+- Modify: `apps/desk/src/routes/_authenticated.tsx` (`SidePanelHostProvider shortcutKey="J"` inside
+  `TermsGate`, around `ChatProvider`)
+- Modify: `apps/desk/src/components/shared/DeskShell.tsx` (`SidebarInset` in `flex-row`, the bar,
+  the banner and the page in one column, `SidePanelHostToggle` last in the bar, `SidePanelHost`
+  right after the column)
+- Create: `apps/desk/src/features/memory/hooks/use-memory-opener.ts` (as the playground's)
+- Modify: `apps/desk/src/features/memory/components/MemoryPanel.tsx` (`id="memory"`),
+  `use-memory-panel.ts`; delete `MemoryButton.tsx` and its export
+- Modify: `apps/desk/src/features/conversation/components/ConversationPage.tsx` (no
+  `headerStart` memory button, no `onSidePanelDismiss` closing the memory)
+- Modify: `apps/desk/src/features/extraction/components/DocumentPanel.tsx` (`id="document"`),
+  `CsvRecordPanel.tsx` (`id="csv-row"`)
+- Create: `apps/desk/src/test/side-panel.ts` (the playground's `openInSidePanel` and
+  `closeSidePanel`)
+- Test: `.../as/$agentSessionId.spec.tsx`, `.../extraction/index.spec.tsx`,
+  `.../extraction/csv-runs/$csvRunId.spec.tsx`, `src/stories/*.stories.tsx` and their spec
+
+**Interfaces:**
+- Consumes: the host of Tasks 2, 3, 8 and 9 and the one bar button (`SidePanelHostToggle`), the
+  chat's openers of Task 4 (`useFormsOpener`).
+- Produces: the memory as an opener (`isDefault: true` on a conversation, its title « Memory »
+  with its count), which opens by itself once its memories arrive when `desk.memoryPanelOpen`
+  says so, without taking the focus; closing its tab stores `false`, opening it `true`. The
+  document and the CSV row are one tab each, which a new pick fills again.
+
+- [ ] **Step 1: Write the failing tests**
+
+- `$agentSessionId.spec.tsx`: `"opens the memory from the panel's menu, beside the forms, as two
+  tabs"`; `"opens the memory by itself when the device kept it open, without the focus"`;
+  `"stores the memory closed once the person closes its tab"`; `"opens a resource of a reply
+  beside the memory"` (in place of the resource that takes the panel's place). Every test that
+  clicked « Memory (N) » or « Form in progress » in the bar goes through `openInSidePanel`.
+- `extraction/index.spec.tsx`: `"shows the details of another document in the same tab"`.
+- `csv-runs/$csvRunId.spec.tsx`: `"shows another row in the same tab"`.
+
+- [ ] **Step 2: Run them to see them fail**
+
+Run: `npm run test -w @bayes-platform/desk`
+Expected: FAIL
+
+- [ ] **Step 3: Implement the shell, the provider, the openers and the ids**
+
+- [ ] **Step 4: Extract, translate and run the checks**
+
+Run: `npm run i18n:extract -w @bayes-platform/desk`, translate what it added, then
+`npm run check -w @bayes-platform/desk` and `npm run build -w @bayes-platform/desk`
+Expected: PASS
+
+- [ ] **Step 5: Look in the Desk's Storybook** (a conversation with memory and a form, a new
+  extraction with its documents, a CSV run), at a wide width and at phone width.
+
+- [ ] **Step 6: Commit**
+
+```bash
+git add apps/desk/src packages/app-ui/src/locales packages/chat/src/locales
+git commit -m "feat(desk): the Desk's side panels as tabs of the host"
+```
+
+### Task 11: Evaluation on the host
+
+The spec's last addendum, as Task 10 does it. No command that names the app runs in this
+session: the implementer writes the tests without running them, runs the checks of `app-ui`,
+`chat` and the Desk, and the person runs `npm run check -w @bayes-platform/eval` and
+`npm run build -w @bayes-platform/eval`, whose output comes back for the fixes.
+
+**Files:**
+- Modify: `apps/eval/src/routes/_authenticated.tsx` (the provider, inside
+  `EvaluationAccessGate`, around `AgentCommandCenterProvider`)
+- Modify: `apps/eval/src/components/shared/AppShell.tsx` (as Task 10's shell; the bar's button
+  outside `HeaderActionsMenu`)
+- Modify: `apps/eval/src/hooks/use-side-panel.ts` (an `open` beside `toggle` and `close`)
+- Modify: `RunSettingsPanel.tsx` (`id="run-settings"`), `ExtractionRunPanel.tsx`
+  (`id="run-settings"`), `ReviewerSessionPage.tsx` (`id="session-review"`), `FeedbackPreview.tsx`
+  (`id="preview"`), each page declaring its panel as its default opener; `RunPageHeader.tsx`,
+  `ReviewerSessionPage.tsx` and `CampaignSetupWizard.tsx` lose their `SidePanelToggle`
+  (`components/shared/SidePanelToggle.tsx` goes if nothing uses it)
+- Modify: `RunEvaluationPanel.tsx`, `RunExtractionPanel.tsx` (`id="run-evaluation"`),
+  `SessionFeedbackPanel.tsx` (`id="session-feedback"`), `TesterSessionPage.tsx` (no
+  `onSidePanelDismiss` coupling)
+- Create: `apps/eval/src/test/side-panel.ts`
+- Test: `src/stories/Eval.stories.spec.tsx`, `ExtractionEvaluations.stories.spec.tsx`,
+  `ConversationEvaluations.stories.tsx`, `campaigns.spec.tsx`, `participants.spec.tsx`,
+  `src/hooks/use-side-panel.spec.tsx`
+
+**Interfaces:**
+- Consumes: as Task 10.
+- Produces: the four fixed panels as default openers that open by themselves as their stored
+  choice says (`choice ?? hasRoom`), without the focus, and store the person's choice when
+  they open or close their tab. « Preview » is an opener only on a question step, and keeps
+  `?preview=` in the URL. « Run an evaluation » and « How was this session? » are tabs that
+  their link or button opens.
+
+- [ ] **Step 1: Write the tests**
+
+- `Eval.stories.spec.tsx`: `openRunJudgeTab` opens « Agent and judge » through the panel.
+- `participants.spec.tsx`: `"opens the forms of the session beside the feedback, as tabs"` in
+  place of the one-at-a-time test.
+- `campaigns.spec.tsx`: `"opens the preview from the panel's menu on a question step"`.
+- `use-side-panel.spec.tsx`: `"opens the panel and stores the choice"`.
+
+- [ ] **Step 2: Implement the shell, the provider, the openers and the ids**
+
+- [ ] **Step 3: Extract and translate** (`npm run i18n:extract` in the Desk writes the shared
+  catalogs; the app's own catalog waits for the person's extract), run the checks of `app-ui`,
+  `chat` and the Desk
+
+- [ ] **Step 4: Commit, then hand the app's check and build to the person**
+
+```bash
+git add apps/eval/src
+git commit -m "feat(eval): Evaluation's side panels as tabs of the host"
+```
