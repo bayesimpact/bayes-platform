@@ -42,14 +42,23 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** The video of a reply and the forms open together: two tabs, the forms in front. */
+/**
+ * The video of a reply, then the forms, which the panel's « + » menu opens beside it: two tabs,
+ * the forms in front. Under a host, the conversation has no Forms button of its own.
+ */
 export const VideoAndForms: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement)
     await userEvent.click(await canvas.findByRole("link", { name: /How to change your plan/ }))
-    await userEvent.click(await canvas.findByRole("button", { name: "Form in progress" }))
+    // The panel and its menu sit outside the conversation, the menu in a portal.
     const page = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await page.findByRole("button", { name: "Open in the panel" }))
+    await userEvent.click(await page.findByRole("menuitem", { name: "Form in progress" }))
     await expect(await page.findAllByRole("tab")).toHaveLength(2)
+    await expect(page.getByRole("tab", { name: "Form in progress" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
     await expect(args.onSidePanelDismiss).not.toHaveBeenCalled()
   },
 }

@@ -27,7 +27,7 @@ describe("useConversationPanel under a side panel host", () => {
   it("opens each resource once, beside the forms, under a host", () => {
     const { result } = renderHook(() => useConversationPanel(false), { wrapper: Host })
 
-    act(() => result.current.toggleForms())
+    act(() => result.current.openForms())
     act(() => result.current.openResource(video))
     act(() => result.current.openResource(resource))
     act(() => result.current.openResource(video))
@@ -42,7 +42,7 @@ describe("useConversationPanel under a side panel host", () => {
       (isOwnerPanelOpen: boolean) => useConversationPanel(isOwnerPanelOpen),
       { initialProps: false, wrapper: Host },
     )
-    act(() => result.current.toggleForms())
+    act(() => result.current.openForms())
     act(() => result.current.openResource(resource))
 
     rerender(true)

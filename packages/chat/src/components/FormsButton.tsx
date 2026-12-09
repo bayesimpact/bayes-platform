@@ -11,8 +11,8 @@ export type FormsButtonProps = {
 
 /**
  * The button that opens the forms the agents fill in, saying whether one is still in progress.
- * An app with a side panel host shows none: the panel's own button and its « + » menu open the
- * forms (`useFormsOpener`).
+ * An app with a side panel host shows none: the menus of the bar's side panel button and of the
+ * panel's « + » button open the forms (`useFormsOpener`).
  */
 export function FormsButton({ forms, isOpen, onToggle }: FormsButtonProps) {
   const isInProgress = forms.some((form) => form.status === "in_progress")

@@ -5,8 +5,8 @@ import { ClipboardListIcon } from "lucide-react"
 import { FORMS_TAB_ID } from "./use-conversation-panel"
 
 /**
- * Declares the conversation's forms to the side panel, which lists them behind its « + » button
- * while it shows, in place of the Forms button of the bar: with the button's icon and its text,
+ * Declares the conversation's forms to the side panel, whose menus list them in place of the
+ * Forms button, which shows only without a host: with the button's icon and its text,
  * which says whether a form is still in progress. Nothing is declared while the conversation has
  * no form, as the button does not show then. Without a host, it does nothing.
  */

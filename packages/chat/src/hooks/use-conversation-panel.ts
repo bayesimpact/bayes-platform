@@ -32,21 +32,14 @@ export function useConversationPanel(isOwnerPanelOpen: boolean) {
   }
 
   const closeForms = () => setOpen((current) => ({ ...current, isFormsOpen: false }))
-  // Opens the forms, or brings their tab forward, as the side panel's « + » menu asks.
+  // Opens the forms, as the side panel's menus ask: they list them only while their tab is closed.
   const openForms = () => {
-    if (host && open.isFormsOpen) host.activate(FORMS_TAB_ID)
-    else if (host) setOpen((current) => ({ ...current, isFormsOpen: true }))
+    if (host) setOpen((current) => ({ ...current, isFormsOpen: true }))
     else setOpen({ isFormsOpen: true, resources: [] })
   }
-  const toggleForms = () => {
-    if (!host) {
-      setOpen((current) => (current.isFormsOpen ? NO_PANEL : { isFormsOpen: true, resources: [] }))
-    } else if (open.isFormsOpen && host.activeTabId !== FORMS_TAB_ID) {
-      host.activate(FORMS_TAB_ID)
-    } else {
-      setOpen((current) => ({ ...current, isFormsOpen: !current.isFormsOpen }))
-    }
-  }
+  // The Forms button's, which shows only without a host: the forms take the panel, or leave it.
+  const toggleForms = () =>
+    setOpen((current) => (current.isFormsOpen ? NO_PANEL : { isFormsOpen: true, resources: [] }))
   const openResource = (resource: OpenedResource) => {
     if (!host) {
       setOpen({ isFormsOpen: false, resources: [resource] })

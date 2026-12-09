@@ -104,7 +104,7 @@ export function ConversationView({
   const panel = useConversationPanel(
     sidePanel != null && typeof sidePanel !== "boolean" && sidePanel !== "",
   )
-  // The forms in the side panel's « + » menu, which takes their button's place while it shows.
+  // The forms in the side panel's menus, which take their button's place under a host.
   useFormsOpener(forms, panel.openForms)
   // The element the messages render in, where the passages they quote are found.
   const [messageLayer, setMessageLayer] = useState<HTMLElement | null>(null)
@@ -129,15 +129,15 @@ export function ConversationView({
     setDraft((current) => withAppMessage(current, text))
     document.getElementById(composerId)?.focus()
   }
-  // Under a side panel host, the forms open from the panel: its button in the page's bar opens it,
-  // and its « + » menu lists them.
+  // Under a side panel host, the forms open from the panel's menus: the bar's side panel button
+  // and the panel's « + » button list them.
   const formsButton =
     forms.length > 0 && !panel.hasHost ? (
       <FormsButton
         forms={forms}
         isOpen={panel.isFormsOpen}
         onToggle={() => {
-          if (!panel.isFormsOpen && !panel.hasHost) onSidePanelDismiss?.()
+          if (!panel.isFormsOpen) onSidePanelDismiss?.()
           panel.toggleForms()
         }}
       />
