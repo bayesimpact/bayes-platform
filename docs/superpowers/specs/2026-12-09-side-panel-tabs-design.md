@@ -184,3 +184,18 @@ chat's `sampleResources`.
   the router's transition).
 - The exact look of the row of tabs, within the shadcn components of `app-ui` and the tokens.
 - Which existing specs move from the panel to the host.
+
+## Addendum, after the first look in Storybook: the buttons move into the panel
+
+The person saw the Memory and Settings buttons in the page's bar and the same things as tabs in
+the panel, and asked to merge the two. Their pick, among three sketches:
+
+- While the panel is closed, the page's bar shows its openers as today (Memory, Settings with ⌘J).
+- While the panel is open, those buttons leave the bar. What is open is a tab; a « + » button at
+  the end of the row of tabs, before the width menu, opens a menu of the page's openers: each
+  one's icon, title and shortcut, greyed out once its tab is open. ⌘J keeps working.
+- Each page declares its openers to the host (settings on every agent page, the memory on a
+  conversation with memory). Resources are not openers: they open from the replies.
+- The row scrolls the active tab and its close button into view together, and a tab brought
+  forward by a shortcut or the « + » menu takes the focus when the focus was in the row.
+- Without a host (the Desk, Evaluation), nothing changes: the buttons stay where they are.
