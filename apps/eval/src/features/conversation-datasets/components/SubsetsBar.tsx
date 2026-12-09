@@ -9,19 +9,18 @@ import type {
   ConversationDatasetParamsDto,
   ConversationDatasetSubsetOutputDto,
 } from "@bayes-platform/eval-contracts"
-import { Plural, Trans, useLingui } from "@lingui/react/macro"
+import { Trans, useLingui } from "@lingui/react/macro"
 import { EllipsisIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
 import { ChoiceMenu } from "@/components/shared/ChoiceMenu"
-import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 import { DatasetNameDialog } from "@/components/shared/DatasetNameDialog"
-import { subsetChoiceLabelOf } from "@/lib/dataset-subsets"
+import { NO_SUBSET, subsetChoiceLabelOf } from "@/lib/dataset-subsets"
 import {
   useCreateConversationDatasetSubset,
-  useDeleteConversationDatasetSubset,
   useRenameConversationDatasetSubset,
 } from "../api/mutations"
+import { DeleteSubsetDialog } from "./DeleteSubsetDialog"
 
 /** The value of the menu's choice of every record, which no subset id can be. */
 const ALL_RECORDS = "all"
@@ -36,9 +35,14 @@ export type SubsetsBarProps = {
   dataset: ConversationDatasetParamsDto
   /** The dataset's records, all of them, those of its subsets included. */
   recordCount: number
+  /** The dataset's records in no subset. */
+  noSubsetRecordCount: number
   subsets: ConversationDatasetSubsetOutputDto[]
-  /** The subset whose records show, or none for all the records. */
+  /** The subset whose records show, or none for all the records or those of no subset. */
   subset: ConversationDatasetSubsetOutputDto | null
+  /** Whether the records of no subset show. */
+  isNoSubsetShown: boolean
+  /** Another subset to show, `NO_SUBSET` for the records of none, or none for all the records. */
   onSubsetChange: (subsetId: string | null) => void
   /** Whether the person creates and renames subsets. */
   canEdit: boolean
@@ -53,8 +57,10 @@ export type SubsetsBarProps = {
 export function SubsetsBar({
   dataset,
   recordCount,
+  noSubsetRecordCount,
   subsets,
   subset,
+  isNoSubsetShown,
   onSubsetChange,
   canEdit,
   canDelete,
@@ -64,27 +70,30 @@ export function SubsetsBar({
   const close = () => setAction(null)
   const createSubset = useCreateConversationDatasetSubset(dataset)
   const renameSubset = useRenameConversationDatasetSubset(dataset)
-  const deleteSubset = useDeleteConversationDatasetSubset(dataset)
   const formattedCount = i18n.number(recordCount)
   const allRecordsLabel = t({
     message: `All records (${formattedCount})`,
     comment: "The choice that shows every record of a dataset, with their number",
   })
+  const formattedNoSubsetCount = i18n.number(noSubsetRecordCount)
+  const noSubsetLabel = t({
+    message: `Not in a subset (${formattedNoSubsetCount})`,
+    comment: "The choice that shows the records of a dataset in no subset, with their number",
+  })
   const options = [
     { value: ALL_RECORDS, label: allRecordsLabel },
+    { value: NO_SUBSET, label: noSubsetLabel },
     ...subsets.map((choice) => ({
       value: choice.id,
       label: subsetChoiceLabelOf(choice, (value) => i18n.number(value)),
     })),
   ]
-  const deletedName = action?.kind === "delete" ? action.subset.name : ""
-  const deletedCount = action?.kind === "delete" ? action.subset.recordCount : 0
   return (
     <div className="flex flex-wrap items-center gap-2">
       {subsets.length > 0 ? (
         <ChoiceMenu
           label={t({ message: "Subset", comment: "Which subset of a dataset shows its records" })}
-          value={subset?.id ?? ALL_RECORDS}
+          value={subset?.id ?? (isNoSubsetShown ? NO_SUBSET : ALL_RECORDS)}
           options={options}
           className="max-w-72"
           onChange={(value) => onSubsetChange(value === ALL_RECORDS ? null : value)}
@@ -177,35 +186,18 @@ export function SubsetsBar({
           }
         />
       ) : null}
-      <ConfirmDialog
-        isOpen={action?.kind === "delete"}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) close()
-        }}
-        title={<Trans>Delete the subset {deletedName}?</Trans>}
-        description={
-          <Plural
-            value={deletedCount}
-            _0="It holds no record. The runs that asked it are deleted too."
-            one="Its # record leaves the dataset for good, and the runs that asked it are deleted too."
-            other="Its # records leave the dataset for good, and the runs that asked it are deleted too."
-          />
-        }
-        confirmLabel={<Trans>Delete</Trans>}
-        isDestructive
-        isPending={deleteSubset.isPending}
-        onConfirm={() => {
-          if (action?.kind !== "delete") return
-          deleteSubset.mutate(action.subset.id, {
-            onSuccess: () => {
-              toast.success(t`The subset was deleted.`)
-              close()
-              onSubsetChange(null)
-            },
-            onError: () => toast.error(t`The subset could not be deleted. Try again.`),
-          })
-        }}
-      />
+      {action?.kind === "delete" ? (
+        <DeleteSubsetDialog
+          dataset={dataset}
+          subset={action.subset}
+          subsets={subsets}
+          onClose={close}
+          onDeleted={(shownNext) => {
+            close()
+            onSubsetChange(shownNext)
+          }}
+        />
+      ) : null}
     </div>
   )
 }

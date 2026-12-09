@@ -129,6 +129,14 @@ export const DatasetSubset: Story = {
   }),
 }
 
+/** The records of the dataset in no subset. */
+export const RecordsInNoSubset: Story = {
+  parameters: evaluation({
+    world: buildDatasetSubsetsWorld,
+    url: (world) => `${conversationDatasetUrlOf(world, "Pricing questions")}?subset=none`,
+  }),
+}
+
 /** A subset with no record yet. */
 export const EmptySubset: Story = {
   parameters: evaluation({
@@ -155,7 +163,10 @@ export const NewSubset: Story = {
   },
 }
 
-/** The confirmation before a subset goes, with its records and its runs. */
+/**
+ * The confirmation before a subset goes with its runs, which asks what becomes of its records: they
+ * stay in no subset, move to another one, or go with it.
+ */
 export const DeleteSubset: Story = {
   parameters: DatasetSubset.parameters,
   play: async ({ canvasElement }) => {
@@ -163,6 +174,23 @@ export const DeleteSubset: Story = {
     await userEvent.click(await canvas.findByRole("button", { name: "More actions on the subset" }))
     const body = within(canvasElement.ownerDocument.body)
     await userEvent.click(await body.findByRole("menuitem", { name: "Delete" }))
+  },
+}
+
+/**
+ * Records of two subsets and of none, picked in the table: the bar above it moves them to another
+ * subset, or takes them out of theirs.
+ */
+export const MoveRecordsToSubset: Story = {
+  parameters: DatasetWithSubsets.parameters,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    for (const rowNumber of [1, 6, 11]) {
+      await userEvent.click(
+        await canvas.findByRole("checkbox", { name: `Select record ${rowNumber}` }),
+      )
+    }
+    await userEvent.click(canvas.getByRole("button", { name: "Move to subset" }))
   },
 }
 

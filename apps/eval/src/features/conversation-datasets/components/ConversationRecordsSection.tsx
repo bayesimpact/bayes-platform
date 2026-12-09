@@ -16,17 +16,21 @@ import { getCoreRowModel, useReactTable } from "@tanstack/react-table"
 import { EllipsisIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { useMemo, useState } from "react"
 import { DataTable } from "@/components/shared/DataTable"
-import { subsetOf } from "@/lib/dataset-subsets"
+import { NO_SUBSET, subsetOf } from "@/lib/dataset-subsets"
 import { conversationDatasetRecordsQueryOptions } from "../api/queries"
 import { ConversationRecordDialogs, type RecordAction } from "./ConversationRecordDialogs"
 import { conversationRecordColumnsOf } from "./conversation-record-columns"
+import { RecordsSelectionBar } from "./RecordsSelectionBar"
 import { SubsetsBar } from "./SubsetsBar"
 
 export type ConversationRecordsSectionProps = {
   dataset: ConversationDatasetParamsDto
   /** The subsets of the dataset, oldest first. */
   subsets: ConversationDatasetSubsetOutputDto[]
-  /** The id of the subset whose records show, which the URL holds: none shows them all. */
+  /**
+   * The id of the subset whose records show, or `NO_SUBSET` for the records of none, which the URL
+   * holds: none shows them all.
+   */
   subsetId: string | null
   onSubsetChange: (subsetId: string | null) => void
   /** Whether the person adds, changes and deletes records, and creates and renames subsets. */
@@ -55,21 +59,36 @@ export function ConversationRecordsSection({
   // A subset deleted since the URL named it shows every record.
   const subset = subsetOf(subsets, subsetId)
   const shownSubsetId = subset?.id ?? null
+  // The records of no subset, while the dataset has subsets.
+  const isNoSubsetShown = subsetId === NO_SUBSET && subsets.length > 0
   // The same array from one render to the next, which the table needs.
   const records = useMemo(
     () =>
-      shownSubsetId === null
-        ? allRecords
-        : allRecords.filter((record) => record.subsetId === shownSubsetId),
-    [allRecords, shownSubsetId],
+      isNoSubsetShown
+        ? allRecords.filter((record) => record.subsetId === null)
+        : shownSubsetId === null
+          ? allRecords
+          : allRecords.filter((record) => record.subsetId === shownSubsetId),
+    [allRecords, shownSubsetId, isNoSubsetShown],
   )
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  // Only the records shown stay picked: one that moved away or was deleted lets go by itself.
+  const selectedRecords = records.filter((record) => selectedIds.includes(record.id))
+  const rowSelection = Object.fromEntries(selectedRecords.map((record) => [record.id, true]))
+  // A move needs a subset to go to, or to leave.
+  const isSelectable = canEdit && subsets.length > 0
+  const showSubset = (nextSubsetId: string | null) => {
+    setSelectedIds([])
+    onSubsetChange(nextSubsetId)
+  }
   const table = useReactTable({
     data: records,
     columns: conversationRecordColumnsOf({
       translate: (descriptor) => i18n._(descriptor),
+      isSelectable,
       // The subset of each record, while every record shows.
       subsetNameOf:
-        subsets.length > 0 && subset === null
+        subsets.length > 0 && subset === null && !isNoSubsetShown
           ? (record) => subsetOf(subsets, record.subsetId)?.name ?? null
           : null,
       renderActions: canEdit
@@ -103,6 +122,12 @@ export function ConversationRecordsSection({
           )
         : null,
     }),
+    state: { rowSelection },
+    enableRowSelection: isSelectable,
+    onRowSelectionChange: (updater) => {
+      const selection = typeof updater === "function" ? updater(rowSelection) : updater
+      setSelectedIds(Object.keys(selection).filter((recordId) => selection[recordId] === true))
+    },
     getRowId: (record) => record.id,
     getCoreRowModel: getCoreRowModel(),
   })
@@ -133,20 +158,35 @@ export function ConversationRecordsSection({
         ) : null}
       </div>
       {canEdit || subsets.length > 0 ? (
-        <SubsetsBar
-          dataset={dataset}
-          recordCount={allRecords.length}
-          subsets={subsets}
-          subset={subset}
-          onSubsetChange={onSubsetChange}
-          canEdit={canEdit}
-          canDelete={canDeleteSubsets}
-        />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <SubsetsBar
+            dataset={dataset}
+            recordCount={allRecords.length}
+            noSubsetRecordCount={allRecords.filter((record) => record.subsetId === null).length}
+            subsets={subsets}
+            subset={subset}
+            isNoSubsetShown={isNoSubsetShown}
+            onSubsetChange={showSubset}
+            canEdit={canEdit}
+            canDelete={canDeleteSubsets}
+          />
+          {isSelectable ? (
+            <RecordsSelectionBar
+              dataset={dataset}
+              subsets={subsets}
+              shownSubset={subset}
+              selectedRecords={selectedRecords}
+              onClear={() => setSelectedIds([])}
+            />
+          ) : null}
+        </div>
       ) : null}
       <DataTable
         table={table}
         empty={
-          subset === null ? (
+          isNoSubsetShown ? (
+            <Trans>Every record of this dataset is in a subset.</Trans>
+          ) : subset === null ? (
             <Trans>This dataset has no record yet.</Trans>
           ) : (
             <Trans>This subset has no record yet.</Trans>

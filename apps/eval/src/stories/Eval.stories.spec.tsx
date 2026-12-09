@@ -44,6 +44,7 @@ const {
   NewSubset,
   DeleteSubset,
   AddRecordToSubset,
+  MoveRecordsToSubset,
   RunEvaluation,
   PickJudgeInstructions,
   SavedJudgeInstructions,
@@ -101,6 +102,10 @@ const PAGES = {
   DatasetSubset: {
     Story: pageStories.DatasetSubset,
     loaded: () => screen.findByRole("button", { name: "Subset: Billing (5)" }),
+  },
+  RecordsInNoSubset: {
+    Story: pageStories.RecordsInNoSubset,
+    loaded: () => screen.findByRole("button", { name: "Subset: Not in a subset (2)" }),
   },
   EmptySubset: {
     Story: pageStories.EmptySubset,
@@ -805,13 +810,27 @@ describe("the stories of the app", () => {
     expect(within(subset).getByRole("option", { selected: true })).toHaveTextContent("Billing")
   })
 
-  it("DeleteSubset says the records and the runs of the subset go with it", async () => {
+  it("DeleteSubset asks what becomes of the records of the subset", async () => {
     await DeleteSubset.load()
     const { container } = render(<DeleteSubset />)
     await act(() => DeleteSubset.play?.({ canvasElement: container }))
 
     const dialog = await screen.findByRole("alertdialog", { name: "Delete the subset Billing?" })
-    expect(within(dialog).getByText(/Its 5 records leave the dataset for good/)).toBeInTheDocument()
+    expect(within(dialog).getByText("What becomes of its 5 records?")).toBeInTheDocument()
+    expect(within(dialog).getAllByRole("radio")).toHaveLength(3)
+  })
+
+  it("MoveRecordsToSubset offers the subsets to move the records picked to", async () => {
+    await MoveRecordsToSubset.load()
+    const { container } = render(<MoveRecordsToSubset />)
+    await act(() => MoveRecordsToSubset.play?.({ canvasElement: container }))
+
+    expect(await screen.findByText("3 records selected")).toBeInTheDocument()
+    expect((await screen.findAllByRole("menuitem")).map((item) => item.textContent)).toEqual([
+      "Plans (5)",
+      "Billing (5)",
+      "Refunds (0)",
+    ])
   })
 
   it("PageNotFound says so", async () => {

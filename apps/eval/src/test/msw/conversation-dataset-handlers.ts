@@ -111,6 +111,16 @@ export function conversationDatasetHandlers(world: EvalWorld) {
       touch(params.datasetId)
       return { success: true }
     }),
+    mockRoute(EvalConversationDatasetsRoutes.moveRecords, ({ params, payload }) => {
+      const entry = find(params.datasetId)
+      if (!entry || isSubsetMissing(entry, payload.subsetId)) return apiError(404)
+      const moved = entry.records.filter((record) => payload.recordIds.includes(record.id))
+      // As the API: all the records or none, when one is not a record of the dataset.
+      if (moved.length !== new Set(payload.recordIds).size) return apiError(404)
+      for (const record of moved) record.subsetId = payload.subsetId
+      touch(params.datasetId)
+      return { success: true }
+    }),
     mockRoute(EvalConversationDatasetsRoutes.updateRecord, ({ params, payload }) => {
       const entry = find(params.datasetId)
       const record = entry?.records.find((candidate) => candidate.id === params.recordId)
@@ -146,13 +156,23 @@ export function conversationDatasetHandlers(world: EvalWorld) {
       return subsetOutputOf(entry, subset.id)
     }),
     // As the API: the subset's records and the runs that asked it go with it.
-    mockRoute(EvalConversationDatasetsRoutes.deleteSubset, ({ params }) => {
+    mockRoute(EvalConversationDatasetsRoutes.deleteSubset, ({ params, query }) => {
       const entry = find(params.datasetId)
       if (!entry || !entry.subsets.some((subset) => subset.id === params.subsetId)) {
         return apiError(404)
       }
+      // As the API: the records go with the subset, leave it for none, or move to another one.
+      const moveToSubsetId = query.records === "move" ? (query.moveToSubsetId ?? null) : null
+      if (moveToSubsetId === params.subsetId) return apiError(422)
+      if (query.records === "move" && isSubsetMissing(entry, moveToSubsetId)) return apiError(404)
       entry.subsets = entry.subsets.filter((subset) => subset.id !== params.subsetId)
-      entry.records = entry.records.filter((record) => record.subsetId !== params.subsetId)
+      if (query.records === "delete") {
+        entry.records = entry.records.filter((record) => record.subsetId !== params.subsetId)
+      } else {
+        for (const record of entry.records) {
+          if (record.subsetId === params.subsetId) record.subsetId = moveToSubsetId
+        }
+      }
       world.conversationRuns = world.conversationRuns.filter(
         (run) => run.run.evaluationConversationDatasetSubsetId !== params.subsetId,
       )

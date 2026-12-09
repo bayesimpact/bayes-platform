@@ -21,6 +21,15 @@ import {
   isSubsetForeignKeyViolation,
 } from "./subsets/evaluation-conversation-dataset-subset.repository"
 
+/**
+ * What becomes of a subset's records when it is deleted: they go with it, they stay in the dataset
+ * out of any subset, or they move to another subset of the dataset.
+ */
+export type SubsetRecordsOnDelete =
+  | { kind: "delete" }
+  | { kind: "unassign" }
+  | { kind: "move"; subsetId: string }
+
 /** A subset of a dataset, and how many records it holds. */
 export type EvaluationConversationDatasetSubsetWithCount = {
   subset: EvaluationConversationDatasetSubset
@@ -343,6 +352,40 @@ export class EvaluationConversationDatasetsService {
     return record
   }
 
+  /**
+   * Moves records of a dataset to one of its subsets, or out of their subset (`null`): all of them
+   * or none, with a 404 when one is not a record of the dataset or the subset not one of its own.
+   */
+  async moveRecords({
+    connectScope,
+    datasetId,
+    recordIds,
+    subsetId,
+  }: {
+    connectScope: RequiredConnectScope
+    datasetId: string
+    recordIds: string[]
+    subsetId: string | null
+  }): Promise<void> {
+    const uniqueRecordIds = [...new Set(recordIds)]
+    await this.transactionService.run(async () => {
+      await this.assertSubsetOfDataset({ connectScope, datasetId, subsetId })
+      const movedCount = await withSubsetNotFound(subsetId, () =>
+        this.recordRepository.moveRecords(connectScope, {
+          datasetId,
+          recordIds: uniqueRecordIds,
+          subsetId,
+        }),
+      )
+      // Rolled back: a record of another dataset, or deleted meanwhile, moves nothing.
+      if (movedCount !== uniqueRecordIds.length) {
+        throw new NotFoundException(
+          `${uniqueRecordIds.length - movedCount} of the records are not records of evaluation dataset ${datasetId}`,
+        )
+      }
+    })
+  }
+
   async deleteRecord({
     connectScope,
     datasetId,
@@ -433,30 +476,52 @@ export class EvaluationConversationDatasetsService {
   }
 
   /**
-   * Deletes a subset of a dataset, with its records and the runs that asked it, as deleting a
-   * dataset deletes its runs. The runs of the whole dataset keep their copy of the records.
+   * Deletes a subset of a dataset and the runs that asked it, as deleting a dataset deletes its
+   * runs. Its records go with it (`delete`), stay in the dataset out of any subset (`unassign`), or
+   * move to another subset of the dataset (`move`). The runs of the whole dataset keep their copy
+   * of the records.
    */
   async deleteSubset({
     connectScope,
     datasetId,
     subsetId,
+    records,
   }: {
     connectScope: RequiredConnectScope
     datasetId: string
     subsetId: string
+    records: SubsetRecordsOnDelete
   }): Promise<void> {
+    const moveToSubsetId = records.kind === "move" ? records.subsetId : null
+    if (moveToSubsetId === subsetId) {
+      throw new UnprocessableEntityException(
+        "The records of a subset cannot move to the subset itself",
+      )
+    }
     await this.transactionService.run(async () => {
-      // Locked first: a record or a run created meanwhile for this subset waits, then fails.
-      const isLocked = await this.subsetRepository.lockOneOfDataset(connectScope, {
-        datasetId,
-        subsetId,
-      })
-      if (!isLocked) throw subsetNotFound(subsetId)
+      // Locked first, in one order: a record or a run created meanwhile for either subset waits,
+      // then fails, and two deletions that move records into each other's subset do not deadlock.
+      const lockedIds = [subsetId, ...(moveToSubsetId ? [moveToSubsetId] : [])].sort()
+      for (const lockedId of lockedIds) {
+        const isLocked = await this.subsetRepository.lockOneOfDataset(connectScope, {
+          datasetId,
+          subsetId: lockedId,
+        })
+        if (!isLocked) throw subsetNotFound(lockedId)
+      }
+      if (records.kind !== "delete") {
+        await this.recordRepository.moveRecordsOfSubset(connectScope, {
+          datasetId,
+          fromSubsetId: subsetId,
+          toSubsetId: moveToSubsetId,
+        })
+      }
       await this.evaluationConversationRunsService.removePendingJobsOfSubsetRuns({
         connectScope,
         subsetId,
       })
-      // Its records and its runs, with their records, go with it through the foreign keys.
+      // Its records left, if any, and its runs, with their records, go with it through the
+      // foreign keys.
       const isDeleted = await this.subsetRepository.delete(connectScope, { datasetId, subsetId })
       if (!isDeleted) throw subsetNotFound(subsetId)
     })

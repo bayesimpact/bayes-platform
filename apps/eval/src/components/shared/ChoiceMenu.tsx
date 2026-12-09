@@ -53,7 +53,13 @@ export function ChoiceMenu<TValue extends string>({
         <span className="truncate">{current}</span>
         <ChevronDownIcon aria-hidden className="text-muted-foreground" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" finalFocus={finalFocus}>
+      <DropdownMenuContent
+        align="start"
+        finalFocus={finalFocus}
+        // As wide as its longest choice, and never narrower than the button: a short choice picked
+        // would wrap the others.
+        className="w-auto min-w-(--anchor-width)"
+      >
         <DropdownMenuRadioGroup
           value={value}
           onValueChange={(next) => {

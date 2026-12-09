@@ -23,3 +23,9 @@ export function isSubsetDeleted(
 ): boolean {
   return typeof subsetId === "string" && subsetOf(subsets, subsetId) === null
 }
+
+/**
+ * The `subset` search param of a dataset's page that shows the records of no subset: no subset id
+ * can be it.
+ */
+export const NO_SUBSET = "none"

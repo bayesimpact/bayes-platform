@@ -5,6 +5,8 @@ import { Trans } from "@lingui/react/macro"
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table"
 import type { ReactNode } from "react"
 import { rowNumberColumnOf } from "@/components/shared/row-number-column"
+import { RecordSelectCheckbox } from "./RecordSelectCheckbox"
+import { RecordsSelectAllCheckbox } from "./RecordsSelectAllCheckbox"
 
 const columnHelper = createColumnHelper<ConversationDatasetRecordOutputDto>()
 
@@ -24,15 +26,18 @@ function RecordText({ children }: { children: string }) {
 }
 
 /**
- * The columns of a dataset's records: what the agent gets, then what it should answer, then the
- * subset it belongs to, when asked.
+ * The columns of a dataset's records: the box that picks a record, when asked, then what the agent
+ * gets, what it should answer, and the subset it belongs to, when asked.
  */
 export function conversationRecordColumnsOf({
   translate,
+  isSelectable,
   subsetNameOf,
   renderActions,
 }: {
   translate: (descriptor: MessageDescriptor) => string
+  /** Whether a box in front of each record picks it, to move it with others. */
+  isSelectable: boolean
   /** The name of a record's subset, none for a record of the dataset alone; `null` hides the column. */
   subsetNameOf: ((record: ConversationDatasetRecordOutputDto) => string | null) | null
   /** What the person can do with a record, or `null` when nothing. */
@@ -66,6 +71,17 @@ export function conversationRecordColumnsOf({
       },
     }),
   ] as ColumnDef<ConversationDatasetRecordOutputDto, unknown>[]
+  if (isSelectable) {
+    columns.unshift(
+      columnHelper.display({
+        id: "select",
+        // The components themselves, so a box stays the same one from one render to the next.
+        header: RecordsSelectAllCheckbox,
+        cell: RecordSelectCheckbox,
+        meta: { headerClassName: "w-8", cellClassName: "w-8" },
+      }),
+    )
+  }
   if (subsetNameOf) {
     columns.push(
       columnHelper.accessor((record) => subsetNameOf(record) ?? "", {

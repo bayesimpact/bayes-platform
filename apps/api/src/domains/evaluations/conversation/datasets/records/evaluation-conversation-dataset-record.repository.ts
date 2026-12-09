@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import type { Repository } from "typeorm"
+import { In, type Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -81,6 +81,48 @@ export class EvaluationConversationDatasetRecordRepository {
     if (subsetId !== undefined) record.evaluationConversationDatasetSubsetId = subsetId
     await this.connectRepo().saveOne(record)
     return record
+  }
+
+  /**
+   * Moves records of a dataset to one of its subsets, or out of their subset (`null`), and returns
+   * how many of them the dataset holds: an id of another dataset or project moves nothing. A
+   * subset deleted meanwhile fails the foreign key (`isSubsetForeignKeyViolation`).
+   */
+  moveRecords(
+    connectScope: RequiredConnectScope,
+    {
+      datasetId,
+      recordIds,
+      subsetId,
+    }: { datasetId: string; recordIds: string[]; subsetId: string | null },
+  ): Promise<number> {
+    return this.connectRepo().updateManyBy({
+      connectScope,
+      where: { id: In(recordIds), evaluationConversationDatasetId: datasetId },
+      fields: { evaluationConversationDatasetSubsetId: subsetId },
+    })
+  }
+
+  /**
+   * Moves every record of a subset of a dataset to another of its subsets, or out of any subset
+   * (`null`), and returns how many moved.
+   */
+  moveRecordsOfSubset(
+    connectScope: RequiredConnectScope,
+    {
+      datasetId,
+      fromSubsetId,
+      toSubsetId,
+    }: { datasetId: string; fromSubsetId: string; toSubsetId: string | null },
+  ): Promise<number> {
+    return this.connectRepo().updateManyBy({
+      connectScope,
+      where: {
+        evaluationConversationDatasetId: datasetId,
+        evaluationConversationDatasetSubsetId: fromSubsetId,
+      },
+      fields: { evaluationConversationDatasetSubsetId: toSubsetId },
+    })
   }
 
   /**

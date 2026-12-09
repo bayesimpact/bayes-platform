@@ -46,6 +46,29 @@ export type ConversationDatasetSubsetOutputDto = z.output<
   typeof conversationDatasetSubsetOutputSchema
 >
 
+/**
+ * What becomes of a subset's records when it is deleted: they go with it, they stay in the dataset
+ * out of any subset, or they move to another subset of the dataset.
+ */
+export const subsetRecordsOnDeleteSchema = z.enum(["delete", "unassign", "move"])
+
+export type SubsetRecordsOnDeleteDto = z.output<typeof subsetRecordsOnDeleteSchema>
+
+/** How a subset is deleted: `moveToSubsetId`, the subset its records move to, with `move` alone. */
+export const conversationDatasetSubsetDeleteQuerySchema = z
+  .strictObject({
+    records: subsetRecordsOnDeleteSchema,
+    moveToSubsetId: z.uuid().optional(),
+  })
+  .refine((query) => (query.records === "move") === (query.moveToSubsetId !== undefined), {
+    message: "moveToSubsetId goes with records=move, and only with it",
+    path: ["moveToSubsetId"],
+  })
+
+export type ConversationDatasetSubsetDeleteQueryDto = z.input<
+  typeof conversationDatasetSubsetDeleteQuerySchema
+>
+
 /** A dataset of a project: the questions an evaluation asks a conversation agent. */
 export const conversationDatasetOutputSchema = z.object({
   id: z.uuid(),
@@ -119,4 +142,20 @@ export const conversationDatasetRecordsInputSchema = z.strictObject({
 
 export type ConversationDatasetRecordsInputDto = z.input<
   typeof conversationDatasetRecordsInputSchema
+>
+
+/** How many records one move takes at most: more than a dataset's page, fewer than a huge list. */
+export const CONVERSATION_DATASET_RECORDS_MOVE_MAX = 1_000
+
+/**
+ * Records of a dataset to move to one of its subsets, or to take out of their subset (`null`): they
+ * stay in the dataset either way.
+ */
+export const conversationDatasetRecordsMoveInputSchema = z.strictObject({
+  recordIds: z.array(z.uuid()).min(1).max(CONVERSATION_DATASET_RECORDS_MOVE_MAX),
+  subsetId: z.uuid().nullable(),
+})
+
+export type ConversationDatasetRecordsMoveInputDto = z.input<
+  typeof conversationDatasetRecordsMoveInputSchema
 >

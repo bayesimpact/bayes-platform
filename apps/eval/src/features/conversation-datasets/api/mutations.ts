@@ -2,6 +2,8 @@ import {
   type ConversationDatasetParamsDto,
   type ConversationDatasetRecordInputDto,
   type ConversationDatasetRecordsInputDto,
+  type ConversationDatasetRecordsMoveInputDto,
+  type ConversationDatasetSubsetDeleteQueryDto,
   type DatasetNameInputDto,
   EvalConversationDatasetsRoutes,
   type ProjectParamsDto,
@@ -117,6 +119,16 @@ export function useUpdateConversationDatasetRecord(dataset: ConversationDatasetP
   })
 }
 
+/** Moves records of a dataset to one of its subsets, or takes them out of their subset. */
+export function useMoveConversationDatasetRecords(dataset: ConversationDatasetParamsDto) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: ConversationDatasetRecordsMoveInputDto) =>
+      apiRequest(EvalConversationDatasetsRoutes.moveRecords, { params: dataset, body }),
+    onSettled: () => invalidateRecords(queryClient, dataset),
+  })
+}
+
 /** Deletes a record of a dataset. */
 export function useDeleteConversationDatasetRecord(dataset: ConversationDatasetParamsDto) {
   const queryClient = useQueryClient()
@@ -155,15 +167,23 @@ export function useRenameConversationDatasetSubset(dataset: ConversationDatasetP
 }
 
 /**
- * Deletes a subset of a dataset with its records. The API deletes the runs that asked it, so the
- * runs load again too.
+ * Deletes a subset of a dataset, and its records, or keeps them in the dataset, or moves them to
+ * another subset, as `query` says. The API deletes the runs that asked it, so the runs load again
+ * too.
  */
 export function useDeleteConversationDatasetSubset(dataset: ConversationDatasetParamsDto) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (subsetId: string) =>
+    mutationFn: ({
+      subsetId,
+      query,
+    }: {
+      subsetId: string
+      query: ConversationDatasetSubsetDeleteQueryDto
+    }) =>
       apiRequest(EvalConversationDatasetsRoutes.deleteSubset, {
         params: { ...dataset, subsetId },
+        query,
       }),
     onSettled: () =>
       Promise.all([

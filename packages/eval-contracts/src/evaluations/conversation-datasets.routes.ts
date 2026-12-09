@@ -8,8 +8,10 @@ import {
   conversationDatasetRecordInputSchema,
   conversationDatasetRecordParamsSchema,
   conversationDatasetRecordsInputSchema,
+  conversationDatasetRecordsMoveInputSchema,
   conversationDatasetRecordsOutputSchema,
   conversationDatasetRecordsQuerySchema,
+  conversationDatasetSubsetDeleteQuerySchema,
   conversationDatasetSubsetOutputSchema,
   conversationDatasetSubsetParamsSchema,
 } from "./conversation-datasets.dto"
@@ -76,6 +78,17 @@ export const EvalConversationDatasetsRoutes = {
     body: conversationDatasetRecordsInputSchema,
     response: successOutputSchema,
   }),
+  /**
+   * Moves records of the dataset to one of its subsets, or takes them out of their subset: all of
+   * them, or none when one is not a record of the dataset.
+   */
+  moveRecords: defineSchemaRoute({
+    method: "post",
+    path: `${DATASET_PATH}/records/move`,
+    params: conversationDatasetParamsSchema,
+    body: conversationDatasetRecordsMoveInputSchema,
+    response: successOutputSchema,
+  }),
   updateRecord: defineSchemaRoute({
     method: "patch",
     path: `${DATASET_PATH}/records/:recordId`,
@@ -105,11 +118,15 @@ export const EvalConversationDatasetsRoutes = {
     body: datasetNameInputSchema,
     response: conversationDatasetSubsetOutputSchema,
   }),
-  /** Deletes a subset with its records, and the runs that asked it. */
+  /**
+   * Deletes a subset and the runs that asked it. Its records go with it, stay in the dataset out of
+   * any subset, or move to another subset, as `records` says.
+   */
   deleteSubset: defineSchemaRoute({
     method: "delete",
     path: `${SUBSETS_PATH}/:subsetId`,
     params: conversationDatasetSubsetParamsSchema,
+    query: conversationDatasetSubsetDeleteQuerySchema,
     response: successOutputSchema,
   }),
 }

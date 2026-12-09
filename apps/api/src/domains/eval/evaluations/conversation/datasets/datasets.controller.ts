@@ -20,6 +20,7 @@ import {
   EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION,
 } from "@/domains/rbac/rbac.constants"
 import {
+  subsetRecordsOnDeleteOf,
   toConversationDatasetDto,
   toConversationDatasetRecordDto,
   toConversationDatasetSubsetDto,
@@ -234,6 +235,26 @@ export class EvalConversationDatasetsController {
     return { data: { success: true } }
   }
 
+  /** A record or a subset of another dataset is not found, and nothing moves. */
+  @SchemaRoute(EvalConversationDatasetsRoutes.moveRecords, {
+    permission: { key: EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION, on: "project" },
+    context: ["organization", "project", "evaluationConversationDataset"],
+    activity: { action: "evaluationConversationDataset.moveRecords" },
+    status: 200,
+  })
+  async moveRecords(
+    @Req() request: EndpointRequestWithEvaluationConversationDataset,
+    @RouteInput() { payload }: SchemaRouteInput<typeof EvalConversationDatasetsRoutes.moveRecords>,
+  ): Promise<SchemaRouteResponse<typeof EvalConversationDatasetsRoutes.moveRecords>> {
+    await this.datasetsService.moveRecords({
+      connectScope: getRequiredConnectScope(request),
+      datasetId: request.evaluationConversationDataset.id,
+      recordIds: payload.recordIds,
+      subsetId: payload.subsetId,
+    })
+    return { data: { success: true } }
+  }
+
   @SchemaRoute(EvalConversationDatasetsRoutes.deleteRecord, {
     permission: { key: EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION, on: "project" },
     context: ["organization", "project", "evaluationConversationDataset"],
@@ -292,8 +313,9 @@ export class EvalConversationDatasetsController {
   }
 
   /**
-   * Deletes the subset's records and the runs that asked it: the dataset's delete permission,
-   * which deletes runs too.
+   * Deletes the subset and the runs that asked it, and its records or not: the dataset's delete
+   * permission, which deletes runs too. A subset to move the records to of another dataset is not
+   * found.
    */
   @SchemaRoute(EvalConversationDatasetsRoutes.deleteSubset, {
     permission: { key: EVALUATION_CONVERSATION_DATASET_DELETE_PERMISSION, on: "project" },
@@ -302,12 +324,16 @@ export class EvalConversationDatasetsController {
   })
   async deleteSubset(
     @Req() request: EndpointRequestWithEvaluationConversationDataset,
-    @RouteInput() { params }: SchemaRouteInput<typeof EvalConversationDatasetsRoutes.deleteSubset>,
+    @RouteInput() {
+      params,
+      query,
+    }: SchemaRouteInput<typeof EvalConversationDatasetsRoutes.deleteSubset>,
   ): Promise<SchemaRouteResponse<typeof EvalConversationDatasetsRoutes.deleteSubset>> {
     await this.datasetsService.deleteSubset({
       connectScope: getRequiredConnectScope(request),
       datasetId: request.evaluationConversationDataset.id,
       subsetId: params.subsetId,
+      records: subsetRecordsOnDeleteOf(query),
     })
     return { data: { success: true } }
   }

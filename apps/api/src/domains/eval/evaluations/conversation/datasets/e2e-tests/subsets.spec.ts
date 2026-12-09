@@ -235,14 +235,28 @@ describe("Evaluation conversation datasets - subsets", () => {
   })
 
   describe("deleteSubset", () => {
+    const deleteSubset = (subsetId: string, query: Record<string, string>) =>
+      request({
+        route: EvalConversationDatasetsRoutes.deleteSubset,
+        pathParams: { organizationId, projectId, datasetId, subsetId },
+        query,
+        token: "token",
+      })
+    const subsetIdsOfDataset = async () =>
+      (await recordsOfDataset(datasetId)).map(
+        (record) => record.evaluationConversationDatasetSubsetId,
+      )
+    const runIdsOfDataset = async () =>
+      (
+        await repositories.evaluationConversationRunRepository.find({
+          where: { evaluationConversationDatasetId: datasetId },
+        })
+      ).map((run) => run.id)
+
     it("deletes the subset with its records and its runs, and keeps the rest", async () => {
       const { pricing, support, wholeRun, pricingRun } = await createContext()
 
-      const response = await request({
-        route: EvalConversationDatasetsRoutes.deleteSubset,
-        pathParams: { organizationId, projectId, datasetId, subsetId: pricing.id },
-        token: "token",
-      })
+      const response = await deleteSubset(pricing.id, { records: "delete" })
 
       expectSchemaResponse(EvalConversationDatasetsRoutes.deleteSubset, response, 200)
       const subsets = await repositories.evaluationConversationDatasetSubsetRepository.find({
@@ -262,6 +276,78 @@ describe("Evaluation conversation datasets - subsets", () => {
         organizationId,
         projectId,
       })
+    })
+
+    it("keeps the subset's records in the dataset, out of any subset, and deletes its runs", async () => {
+      const { pricing, support, wholeRun } = await createContext()
+
+      expectResponse(await deleteSubset(pricing.id, { records: "unassign" }), 200)
+
+      expect(await subsetIdsOfDataset()).toEqual([null, null, support.id, null])
+      expect(await runIdsOfDataset()).toEqual([wholeRun?.id])
+      expect(
+        await repositories.evaluationConversationDatasetSubsetRepository.countBy({
+          id: pricing.id,
+        }),
+      ).toBe(0)
+    })
+
+    it("moves the subset's records to another subset of the dataset", async () => {
+      const { pricing, support, wholeRun } = await createContext()
+
+      const response = await deleteSubset(pricing.id, {
+        records: "move",
+        moveToSubsetId: support.id,
+      })
+
+      expectResponse(response, 200)
+      expect(await subsetIdsOfDataset()).toEqual([support.id, support.id, support.id, null])
+      expect(await runIdsOfDataset()).toEqual([wholeRun?.id])
+    })
+
+    it("refuses to move the records to a subset of another dataset, and deletes nothing", async () => {
+      const { organization, project, pricing } = await createContext()
+      const otherDataset = await repositories.evaluationConversationDatasetRepository.save(
+        evaluationConversationDatasetFactory.transient({ organization, project }).build(),
+      )
+      const otherSubset = await repositories.evaluationConversationDatasetSubsetRepository.save(
+        evaluationConversationDatasetSubsetFactory
+          .transient({ organization, project, evaluationConversationDataset: otherDataset })
+          .build(),
+      )
+      const before = await subsetIdsOfDataset()
+
+      const response = await deleteSubset(pricing.id, {
+        records: "move",
+        moveToSubsetId: otherSubset.id,
+      })
+
+      expectResponse(response, 404)
+      expect(await subsetIdsOfDataset()).toEqual(before)
+      expect(await runIdsOfDataset()).toHaveLength(2)
+    })
+
+    it("refuses to move the records to the subset deleted", async () => {
+      const { pricing } = await createContext()
+
+      const response = await deleteSubset(pricing.id, {
+        records: "move",
+        moveToSubsetId: pricing.id,
+      })
+
+      expectResponse(response, 422)
+      expect(await runIdsOfDataset()).toHaveLength(2)
+    })
+
+    it("requires a subset to move to with records=move, and only then", async () => {
+      const { pricing, support } = await createContext()
+
+      expectResponse(await deleteSubset(pricing.id, { records: "move" }), 400)
+      expectResponse(
+        await deleteSubset(pricing.id, { records: "delete", moveToSubsetId: support.id }),
+        400,
+      )
+      expectResponse(await deleteSubset(pricing.id, {}), 400)
     })
   })
 
@@ -370,6 +456,93 @@ describe("Evaluation conversation datasets - subsets", () => {
       expect(await subsetOfRecord()).toBe(support.id)
       expectResponse(await update(null), 200)
       expect(await subsetOfRecord()).toBeNull()
+    })
+  })
+
+  describe("moveRecords", () => {
+    const moveRecords = (recordIds: string[], subsetId: string | null) =>
+      request({
+        route: EvalConversationDatasetsRoutes.moveRecords,
+        pathParams: { organizationId, projectId, datasetId },
+        body: { payload: { recordIds, subsetId } },
+        token: "token",
+      })
+    const subsetIdsOfDataset = async () =>
+      (await recordsOfDataset(datasetId)).map(
+        (record) => record.evaluationConversationDatasetSubsetId,
+      )
+
+    it("moves records to a subset, wherever they were, and records the activity", async () => {
+      const { pricing, support, records } = await createContext()
+      const [first, , third, fourth] = records
+      if (!first || !third || !fourth) throw new Error("No records")
+
+      const response = await moveRecords([first.id, third.id, fourth.id], support.id)
+
+      expectSchemaResponse(EvalConversationDatasetsRoutes.moveRecords, response, 200)
+      expect(await subsetIdsOfDataset()).toEqual([support.id, pricing.id, support.id, support.id])
+      await expectActivityCreated("evaluationConversationDataset.moveRecords", {
+        organizationId,
+        projectId,
+      })
+    })
+
+    it("takes records out of their subset, and they stay in the dataset", async () => {
+      const { support, records } = await createContext()
+      const [first, second] = records
+      if (!first || !second) throw new Error("No records")
+
+      expectResponse(await moveRecords([first.id, second.id, first.id], null), 200)
+
+      expect(await subsetIdsOfDataset()).toEqual([null, null, support.id, null])
+    })
+
+    it("moves nothing when one record is not a record of the dataset", async () => {
+      const { organization, project, support, records } = await createContext()
+      const otherDataset = await repositories.evaluationConversationDatasetRepository.save(
+        evaluationConversationDatasetFactory.transient({ organization, project }).build(),
+      )
+      const otherRecord = await repositories.evaluationConversationDatasetRecordRepository.save(
+        evaluationConversationDatasetRecordFactory
+          .transient({ organization, project, evaluationConversationDataset: otherDataset })
+          .build(),
+      )
+      const before = await subsetIdsOfDataset()
+
+      const response = await moveRecords(
+        [...records.map((record) => record.id), otherRecord.id],
+        support.id,
+      )
+
+      expectResponse(response, 404)
+      expect(await subsetIdsOfDataset()).toEqual(before)
+    })
+
+    it("refuses a subset of another dataset, and moves nothing", async () => {
+      const { organization, project, records } = await createContext()
+      const otherDataset = await repositories.evaluationConversationDatasetRepository.save(
+        evaluationConversationDatasetFactory.transient({ organization, project }).build(),
+      )
+      const otherSubset = await repositories.evaluationConversationDatasetSubsetRepository.save(
+        evaluationConversationDatasetSubsetFactory
+          .transient({ organization, project, evaluationConversationDataset: otherDataset })
+          .build(),
+      )
+      const before = await subsetIdsOfDataset()
+
+      const response = await moveRecords(
+        records.map((record) => record.id),
+        otherSubset.id,
+      )
+
+      expectResponse(response, 404)
+      expect(await subsetIdsOfDataset()).toEqual(before)
+    })
+
+    it("refuses an empty list of records", async () => {
+      const { support } = await createContext()
+
+      expectResponse(await moveRecords([], support.id), 400)
     })
   })
 

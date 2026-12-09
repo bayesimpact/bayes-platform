@@ -45,13 +45,30 @@ msgstr "{columnName}: {filterText}"
 msgid "{comparedCount, plural, one {Compare # run} other {Compare # runs}}"
 msgstr "{comparedCount, plural, one {Compare # run} other {Compare # runs}}"
 
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "{count, plural, =0 {No record selected} one {# record selected} other {# records selected}}"
+msgstr "{count, plural, =0 {No record selected} one {# record selected} other {# records selected}}"
+
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
 msgstr "{count, plural, one {# pending invitation} other {# pending invitations}}"
 
+#. {name} is the subset the records moved to
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "{count, plural, one {# record was moved to {name}.} other {# records were moved to {name}.}}"
+msgstr "{count, plural, one {# record was moved to {name}.} other {# records were moved to {name}.}}"
+
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "{count, plural, one {# record was taken out of its subset.} other {# records were taken out of their subset.}}"
+msgstr "{count, plural, one {# record was taken out of its subset.} other {# records were taken out of their subset.}}"
+
 #: src/features/campaign-review/components/OtherReviews.tsx
 msgid "{count, plural, one {# review} other {# reviews}}"
 msgstr "{count, plural, one {# review} other {# reviews}}"
+
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "{count, plural, one {What becomes of its # record?} other {What becomes of its # records?}}"
+msgstr "{count, plural, one {What becomes of its # record?} other {What becomes of its # records?}}"
 
 #: src/features/campaign-report/components/QuestionDistribution.tsx
 msgid "{count} answers, {percent}"
@@ -77,10 +94,6 @@ msgstr "{datasetName} · {agentName}, version {revision}"
 #: src/features/conversation-runs/components/ConversationRunPage.tsx
 msgid "{datasetName} › {subsetName} · {agentName}, version {revision}"
 msgstr "{datasetName} › {subsetName} · {agentName}, version {revision}"
-
-#: src/features/conversation-datasets/components/SubsetsBar.tsx
-msgid "{deletedCount, plural, =0 {It holds no record. The runs that asked it are deleted too.} one {Its # record leaves the dataset for good, and the runs that asked it are deleted too.} other {Its # records leave the dataset for good, and the runs that asked it are deleted too.}}"
-msgstr "{deletedCount, plural, =0 {It holds no record. The runs that asked it are deleted too.} one {Its # record leaves the dataset for good, and the runs that asked it are deleted too.} other {Its # records leave the dataset for good, and the runs that asked it are deleted too.}}"
 
 #: src/features/campaigns/components/PendingInvitations.tsx
 msgid "{deletedEmail} will no longer be able to accept it."
@@ -589,6 +602,7 @@ msgstr "Can we switch plan later?, Yes, at any time, from the billing page."
 #: src/components/shared/DatasetNameDialog.tsx
 #: src/features/campaign-test/components/SessionFeedbackForm.tsx
 #: src/features/conversation-datasets/components/BulkRecordsDialog.tsx
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
 #: src/features/conversation-datasets/components/RecordDialog.tsx
 #: src/features/conversation-runs/components/RunDescriptionForm.tsx
 #: src/features/conversation-runs/components/RunEvaluationPanel.tsx
@@ -649,6 +663,10 @@ msgstr "Choose a column…"
 msgid "Choose a CSV file"
 msgstr "Choose a CSV file"
 
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "Choose a subset"
+msgstr "Choose a subset"
+
 #: src/components/shared/AgentVersionPicker.tsx
 msgid "Choose a version"
 msgstr "Choose a version"
@@ -666,6 +684,11 @@ msgstr "Choose the version the campaign runs on."
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
 msgid "Choose the version the evaluation uses."
 msgstr "Choose the version the evaluation uses."
+
+#. Unchecks every selected record
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "Clear selection"
+msgstr "Clear selection"
 
 #: src/features/campaigns/components/CampaignStatusActions.tsx
 msgid "Close “{name}”?"
@@ -886,9 +909,18 @@ msgstr "Delete the invitation of {email}"
 msgid "Delete the session of {started}"
 msgstr "Delete the session of {started}"
 
-#: src/features/conversation-datasets/components/SubsetsBar.tsx
-msgid "Delete the subset {deletedName}?"
-msgstr "Delete the subset {deletedName}?"
+#. Confirms the deletion of a subset of a dataset
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "Delete the subset"
+msgstr "Delete the subset"
+
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "Delete the subset {name}?"
+msgstr "Delete the subset {name}?"
+
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "Delete them with the subset, for good"
+msgstr "Delete them with the subset, for good"
 
 #: src/features/campaigns/components/PendingInvitations.tsx
 msgid "Delete this invitation?"
@@ -1128,6 +1160,10 @@ msgstr "Evaluation opens to the evaluators and the admins of a workspace, and to
 #: src/routes/-components/AgentSectionsNav.tsx
 msgid "Evaluations"
 msgstr "Evaluations"
+
+#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+msgid "Every record of this dataset is in a subset."
+msgstr "Every record of this dataset is in a subset."
 
 #. The value a field should have, with the name of its column
 #: src/features/extraction-runs/components/ExtractionRecordSheet.tsx
@@ -1475,6 +1511,10 @@ msgstr "Invite people to try this agent, and others to review their conversation
 msgid "Invited <0/>"
 msgstr "Invited <0/>"
 
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "It holds no record. The runs that asked it are deleted too."
+msgstr "It holds no record. The runs that asked it are deleted too."
+
 #: src/components/shared/DatasetDialogs.tsx
 msgid "Its records and its runs keep their place."
 msgstr "Its records and its runs keep their place."
@@ -1501,6 +1541,10 @@ msgstr "Judge model"
 #: src/components/shared/RunPageHeader.tsx
 msgid "Keep it running"
 msgstr "Keep it running"
+
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "Keep them in the dataset, in no subset"
+msgstr "Keep them in the dataset, in no subset"
 
 #: src/features/account/components/UserMenu.tsx
 msgid "Language"
@@ -1676,6 +1720,15 @@ msgstr "Move question {position} down"
 #: src/features/campaigns/components/QuestionEditor.tsx
 msgid "Move question {position} up"
 msgstr "Move question {position} up"
+
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "Move them to another subset"
+msgstr "Move them to another subset"
+
+#. Opens the list of the subsets the selected records can move to
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "Move to subset"
+msgstr "Move to subset"
 
 #: src/features/campaign-review/components/reviewer-session-columns.tsx
 msgid "My review"
@@ -1891,6 +1944,11 @@ msgstr "Not collected"
 #: src/features/extraction-runs/components/KeyMappingField.tsx
 msgid "Not compared"
 msgstr "Not compared"
+
+#. The choice that shows the records of a dataset in no subset, with their number
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+msgid "Not in a subset ({formattedNoSubsetCount})"
+msgstr "Not in a subset ({formattedNoSubsetCount})"
 
 #. A model with no thinking level set
 #: src/features/conversation-runs/components/RunSettingsPanel.tsx
@@ -2180,6 +2238,11 @@ msgstr "Reloading the page clears what you have not sent or saved."
 #: src/features/campaigns/components/QuestionListEditor.tsx
 msgid "Remove"
 msgstr "Remove"
+
+#. Takes the selected records out of their subset: they stay in the dataset
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "Remove from subset"
+msgstr "Remove from subset"
 
 #: src/features/campaigns/components/QuestionEditor.tsx
 msgid "Remove question {position}"
@@ -2472,9 +2535,18 @@ msgstr "Select all the columns"
 msgid "Select all the files"
 msgstr "Select all the files"
 
+#: src/features/conversation-datasets/components/RecordsSelectAllCheckbox.tsx
+msgid "Select all the records shown"
+msgstr "Select all the records shown"
+
 #: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
 msgid "Select files to delete them together"
 msgstr "Select files to delete them together"
+
+#. A record's number in the table
+#: src/features/conversation-datasets/components/RecordSelectCheckbox.tsx
+msgid "Select record {rowNumber}"
+msgstr "Select record {rowNumber}"
 
 #: src/features/extraction-datasets/components/ExtractionColumnRow.tsx
 msgid "Select the column {originalName}"
@@ -2982,6 +3054,10 @@ msgstr "The record was saved."
 msgid "The records could not be added. Try again."
 msgstr "The records could not be added. Try again."
 
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "The records could not be moved. Try again."
+msgstr "The records could not be moved. Try again."
+
 #: src/features/extraction-datasets/components/ExtractionRecordsSection.tsx
 msgid "The records could not load."
 msgstr "The records could not load."
@@ -3046,6 +3122,10 @@ msgstr "The run was cancelled."
 msgid "The run was deleted."
 msgstr "The run was deleted."
 
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "The runs that asked it are deleted too."
+msgstr "The runs that asked it are deleted too."
+
 #: src/features/conversation-runs/components/ConversationComparisonRecords.tsx
 msgid "The score each run got on each record, the best one in green."
 msgstr "The score each run got on each record, the best one in green."
@@ -3074,7 +3154,7 @@ msgstr "The sign-in keeps failing"
 msgid "The subset could not be created. Try again."
 msgstr "The subset could not be created. Try again."
 
-#: src/features/conversation-datasets/components/SubsetsBar.tsx
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
 msgid "The subset could not be deleted. Try again."
 msgstr "The subset could not be deleted. Try again."
 
@@ -3082,13 +3162,25 @@ msgstr "The subset could not be deleted. Try again."
 msgid "The subset could not be renamed. Try again."
 msgstr "The subset could not be renamed. Try again."
 
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "The subset the records move to"
+msgstr "The subset the records move to"
+
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "The subset was created."
 msgstr "The subset was created."
 
-#: src/features/conversation-datasets/components/SubsetsBar.tsx
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
 msgid "The subset was deleted."
 msgstr "The subset was deleted."
+
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "The subset was deleted. Its records moved to {targetName}."
+msgstr "The subset was deleted. Its records moved to {targetName}."
+
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "The subset was deleted. Its records stay in the dataset."
+msgstr "The subset was deleted. Its records stay in the dataset."
 
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "The subset was renamed."

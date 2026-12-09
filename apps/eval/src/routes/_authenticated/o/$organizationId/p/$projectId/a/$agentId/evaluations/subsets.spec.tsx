@@ -88,6 +88,31 @@ describe("the subsets of a conversation dataset", () => {
     expect(screen.getByRole("button", { name: "Subset: Billing (5)" })).toBeInTheDocument()
   })
 
+  it("shows the records in no subset", async () => {
+    const world = buildDatasetSubsetsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(conversationDatasetUrlOf(world, "Pricing questions"))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Subset: All records (12)" }))
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "Not in a subset (2)" }))
+
+    expect(await screen.findByText("2 records")).toBeInTheDocument()
+    // Their subset is none: no column says it.
+    expect(screen.queryByRole("columnheader", { name: "Subset" })).not.toBeInTheDocument()
+  })
+
+  it("says when every record is in a subset", async () => {
+    const world = buildDatasetSubsetsWorld()
+    const plans = subsetOf(world, "Plans")
+    for (const record of pricingOf(world).records) record.subsetId ??= plans.id
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?subset=none`)
+
+    expect(
+      await screen.findByText("Every record of this dataset is in a subset."),
+    ).toBeInTheDocument()
+  })
+
   it("renames the subset that shows", async () => {
     const world = buildDatasetSubsetsWorld()
     const billing = subsetOf(world, "Billing")
@@ -106,21 +131,25 @@ describe("the subsets of a conversation dataset", () => {
     expect(await screen.findByRole("button", { name: "Subset: Payments (5)" })).toBeInTheDocument()
   })
 
-  it("deletes a subset with its records and its runs, after a confirmation", async () => {
+  /** Opens the dialog that deletes the subset that shows. */
+  const openDeleteDialogOf = async (name: string) => {
+    await userEvent.click(await screen.findByRole("button", { name: "More actions on the subset" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }))
+    return screen.findByRole("alertdialog", { name: `Delete the subset ${name}?` })
+  }
+
+  it("deletes a subset with its records and its runs, when the person chooses so", async () => {
     const world = buildDatasetSubsetsWorld()
     const billing = subsetOf(world, "Billing")
     server.use(...worldHandlers(world))
     renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?subset=${billing.id}`)
 
-    await userEvent.click(await screen.findByRole("button", { name: "More actions on the subset" }))
-    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }))
-    const dialog = await screen.findByRole("alertdialog", { name: "Delete the subset Billing?" })
-    expect(
-      within(dialog).getByText(
-        "Its 5 records leave the dataset for good, and the runs that asked it are deleted too.",
-      ),
-    ).toBeInTheDocument()
-    await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }))
+    const dialog = await openDeleteDialogOf("Billing")
+    expect(within(dialog).getByText("What becomes of its 5 records?")).toBeInTheDocument()
+    await userEvent.click(
+      within(dialog).getByRole("radio", { name: "Delete them with the subset, for good" }),
+    )
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete the subset" }))
 
     expect(await screen.findByText("The subset was deleted.")).toBeInTheDocument()
     expect(await screen.findByRole("button", { name: "Subset: All records (7)" })).toBeVisible()
@@ -130,6 +159,74 @@ describe("the subsets of a conversation dataset", () => {
         (entry) => entry.run.evaluationConversationDatasetSubsetId === billing.id,
       ),
     ).toBe(false)
+  })
+
+  it("keeps the records of a deleted subset in the dataset by default, in no subset", async () => {
+    const world = buildDatasetSubsetsWorld()
+    const billing = subsetOf(world, "Billing")
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?subset=${billing.id}`)
+
+    const dialog = await openDeleteDialogOf("Billing")
+    expect(
+      within(dialog).getByRole("radio", { name: "Keep them in the dataset, in no subset" }),
+    ).toBeChecked()
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete the subset" }))
+
+    expect(
+      await screen.findByText("The subset was deleted. Its records stay in the dataset."),
+    ).toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: "Subset: Not in a subset (7)" })).toBeVisible()
+    expect(pricingOf(world).records).toHaveLength(12)
+    expect(pricingOf(world).subsets.map((subset) => subset.name)).toEqual(["Plans", "Refunds"])
+  })
+
+  it("moves the records of a deleted subset to the subset the person chooses", async () => {
+    const world = buildDatasetSubsetsWorld()
+    const billing = subsetOf(world, "Billing")
+    const refunds = subsetOf(world, "Refunds")
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?subset=${billing.id}`)
+
+    const dialog = await openDeleteDialogOf("Billing")
+    await userEvent.click(
+      within(dialog).getByRole("radio", { name: "Move them to another subset" }),
+    )
+    const target = within(dialog).getByRole("combobox", {
+      name: "The subset the records move to",
+    })
+    expect(
+      within(target)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Plans (5)", "Refunds (0)"])
+    await userEvent.selectOptions(target, refunds.id)
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete the subset" }))
+
+    expect(
+      await screen.findByText("The subset was deleted. Its records moved to Refunds."),
+    ).toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: "Subset: Refunds (5)" })).toBeVisible()
+    expect(
+      pricingOf(world).records.filter((record) => record.subsetId === refunds.id),
+    ).toHaveLength(5)
+  })
+
+  it("asks nothing about the records of an empty subset", async () => {
+    const world = buildDatasetSubsetsWorld()
+    const refunds = subsetOf(world, "Refunds")
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?subset=${refunds.id}`)
+
+    const dialog = await openDeleteDialogOf("Refunds")
+    expect(
+      within(dialog).getByText("It holds no record. The runs that asked it are deleted too."),
+    ).toBeInTheDocument()
+    expect(within(dialog).queryByRole("radio")).not.toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete the subset" }))
+
+    expect(await screen.findByText("The subset was deleted.")).toBeInTheDocument()
+    expect(pricingOf(world).records).toHaveLength(12)
   })
 
   it("offers no deletion of a subset to who may not delete the dataset", async () => {
@@ -172,6 +269,85 @@ describe("the records of a dataset with subsets", () => {
     expect(await screen.findByRole("button", { name: "Subset: Plans (4)" })).toBeVisible()
     await waitFor(() => expect(screen.queryByText(moved.input)).not.toBeInTheDocument())
     expect(moved.subsetId).toBe(billing.id)
+  })
+
+  it("moves the records picked to a subset, wherever they were", async () => {
+    const world = buildDatasetSubsetsWorld()
+    const refunds = subsetOf(world, "Refunds")
+    const [first, , , , , sixth, , , , , eleventh] = pricingOf(world).records
+    server.use(...worldHandlers(world))
+    renderApp(conversationDatasetUrlOf(world, "Pricing questions"))
+
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Select record 1" }))
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select record 6" }))
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select record 11" }))
+    expect(screen.getByText("3 records selected")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Move to subset" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Refunds (0)" }))
+
+    expect(await screen.findByText("3 records were moved to Refunds.")).toBeInTheDocument()
+    expect([first, sixth, eleventh].map((record) => required(record, "a record").subsetId)).toEqual(
+      [refunds.id, refunds.id, refunds.id],
+    )
+    expect(screen.queryByText("3 records selected")).not.toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: "Subset: All records (12)" })).toBeVisible()
+  })
+
+  it("takes every record shown out of its subset, and they stay in the dataset", async () => {
+    const world = buildDatasetSubsetsWorld()
+    const billing = subsetOf(world, "Billing")
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?subset=${billing.id}`)
+
+    await userEvent.click(
+      await screen.findByRole("checkbox", { name: "Select all the records shown" }),
+    )
+    expect(screen.getByText("5 records selected")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Remove from subset" }))
+
+    expect(await screen.findByText("5 records were taken out of their subset.")).toBeInTheDocument()
+    expect(await screen.findByText("This subset has no record yet.")).toBeInTheDocument()
+    expect(pricingOf(world).records).toHaveLength(12)
+    expect(pricingOf(world).records.filter((record) => record.subsetId === null)).toHaveLength(7)
+  })
+
+  it("offers to move the records shown to the other subsets only", async () => {
+    const world = buildDatasetSubsetsWorld()
+    const billing = subsetOf(world, "Billing")
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?subset=${billing.id}`)
+
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Select record 2" }))
+    await userEvent.click(screen.getByRole("button", { name: "Move to subset" }))
+
+    expect((await screen.findAllByRole("menuitem")).map((item) => item.textContent)).toEqual([
+      "Plans (5)",
+      "Refunds (0)",
+    ])
+  })
+
+  it("lets the records picked go when the person shows another subset", async () => {
+    const world = buildDatasetSubsetsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(conversationDatasetUrlOf(world, "Pricing questions"))
+
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Select record 1" }))
+    expect(screen.getByText("1 record selected")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Subset: All records (12)" }))
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "Plans (5)" }))
+
+    expect(await screen.findByText("5 records")).toBeInTheDocument()
+    expect(screen.queryByText("1 record selected")).not.toBeInTheDocument()
+    expect(screen.getByRole("checkbox", { name: "Select record 1" })).not.toBeChecked()
+  })
+
+  it("offers no box to pick records while the dataset has no subset", async () => {
+    const world = buildEvalWorld()
+    server.use(...worldHandlers(world))
+    renderApp(conversationDatasetUrlOf(world, "Pricing questions"))
+
+    expect(await screen.findByRole("button", { name: "New subset" })).toBeVisible()
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument()
   })
 
   it("adds no record to a subset another person deleted, until the person chooses again", async () => {
@@ -364,7 +540,10 @@ describe("an evaluation of a subset", () => {
     await userEvent.click(screen.getByRole("button", { name: "More actions on the subset" }))
     await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }))
     const dialog = await screen.findByRole("alertdialog", { name: "Delete the subset Plans?" })
-    await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }))
+    await userEvent.click(
+      within(dialog).getByRole("radio", { name: "Delete them with the subset, for good" }),
+    )
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete the subset" }))
 
     expect(await screen.findByText("The subset was deleted.")).toBeInTheDocument()
     await waitFor(() => expect(screen.getByRole("combobox", { name: "Subset" })).toHaveValue(""))

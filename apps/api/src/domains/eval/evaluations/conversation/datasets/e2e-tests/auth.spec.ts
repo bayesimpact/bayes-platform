@@ -33,9 +33,9 @@ type RouteCase = {
   status: number
   /** The route names a dataset in its path. */
   hasDataset: boolean
-  /** The route names a record in its path. */
+  /** The route names a record, in its path or its body. */
   hasRecord: boolean
-  /** The route names a subset of the dataset in its path. */
+  /** The route names a subset of the dataset, in its path or its body. */
   hasSubset?: boolean
   /**
    * What an unknown dataset answers: a 404 from the context resolver (`@AddContext` today) or
@@ -53,6 +53,13 @@ const ROUTE_CASES: Record<RouteName, RouteCase> = {
   getRecords: { status: 200, hasDataset: true, hasRecord: false, unknownDatasetStatus: 200 },
   createRecord: { status: 201, hasDataset: true, hasRecord: false, unknownDatasetStatus: 404 },
   createRecords: { status: 201, hasDataset: true, hasRecord: false, unknownDatasetStatus: 404 },
+  moveRecords: {
+    status: 200,
+    hasDataset: true,
+    hasRecord: true,
+    hasSubset: true,
+    unknownDatasetStatus: 404,
+  },
   updateRecord: { status: 200, hasDataset: true, hasRecord: true, unknownDatasetStatus: 404 },
   deleteRecord: { status: 200, hasDataset: true, hasRecord: true, unknownDatasetStatus: 404 },
   createSubset: { status: 201, hasDataset: true, hasRecord: false, unknownDatasetStatus: 404 },
@@ -226,6 +233,13 @@ describe("Evaluation conversation datasets - Auth", () => {
         body: { payload: { records: [recordInput] } },
         token: accessToken,
       }),
+    moveRecords: () =>
+      request({
+        route: EvalConversationDatasetsRoutes.moveRecords,
+        pathParams: { organizationId, projectId, datasetId },
+        body: { payload: { recordIds: [recordId], subsetId } },
+        token: accessToken,
+      }),
     updateRecord: () =>
       request({
         route: EvalConversationDatasetsRoutes.updateRecord,
@@ -257,6 +271,7 @@ describe("Evaluation conversation datasets - Auth", () => {
       request({
         route: EvalConversationDatasetsRoutes.deleteSubset,
         pathParams: { organizationId, projectId, datasetId, subsetId },
+        query: { records: "delete" },
         token: accessToken,
       }),
   }

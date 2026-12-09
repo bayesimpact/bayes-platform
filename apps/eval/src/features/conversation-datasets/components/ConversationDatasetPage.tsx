@@ -19,6 +19,7 @@ import {
   RunEvaluationPanel,
   useConversationRunEndToasts,
 } from "@/features/conversation-runs"
+import { NO_SUBSET } from "@/lib/dataset-subsets"
 import { projectConversationDatasetsQueryOptions } from "../api/queries"
 import { ConversationDatasetDialogs } from "./ConversationDatasetDialogs"
 import { ConversationRecordsSection } from "./ConversationRecordsSection"
@@ -31,7 +32,10 @@ export type ConversationDatasetPageProps = {
   tab: DatasetTab
   /** Whether the side panel that starts an evaluation shows: the `run` search param. */
   isStartingRun: boolean
-  /** The subset whose records show, which a new evaluation asks by default: the `subset` search param. */
+  /**
+   * The subset whose records show, which a new evaluation asks by default, or `NO_SUBSET` for the
+   * records of none: the `subset` search param.
+   */
   subsetId: string | null
   onSubsetChange: (subsetId: string | null) => void
 }
@@ -85,7 +89,8 @@ export function ConversationDatasetPage({
                 agent={agent}
                 agentParams={agentParams}
                 dataset={dataset}
-                defaultSubsetId={subsetId}
+                // A run asks the whole dataset or a subset: the records of no subset ask them all.
+                defaultSubsetId={subsetId === NO_SUBSET ? null : subsetId}
                 onClose={onClose}
               />
             )
