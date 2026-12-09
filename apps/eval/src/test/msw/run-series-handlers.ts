@@ -1,6 +1,7 @@
 import {
   EvalConversationRunSeriesRoutes,
   EvalExtractionRunSeriesRoutes,
+  type RunSeriesFiguresDto,
 } from "@bayes-platform/eval-contracts"
 import type { EvalWorld } from "../factories/eval-world.factory"
 import {
@@ -12,6 +13,31 @@ import {
   buildExtractionRunSeriesStability,
 } from "../factories/run-series.factory"
 import { apiError, mockRoute } from "./mock-route"
+
+/** What the stability of a series answers from its entry: its runs, and a page of its rows. */
+function stabilityOf<TRow extends { isStable: boolean | null }>(
+  entry: {
+    series: { runs: { status: string }[] }
+    rows?: TRow[]
+    figures?: RunSeriesFiguresDto
+  },
+  { page, limit }: { page: number; limit: number },
+) {
+  const rows = entry.rows ?? []
+  const completedRuns = entry.series.runs.filter((run) => run.status === "completed").length
+  return {
+    completedRuns,
+    totalRuns: entry.series.runs.length,
+    ...(entry.figures ? { figures: entry.figures } : {}),
+    // As the API: below 2 completed runs, no record is stable or unstable.
+    stableRecords: completedRuns < 2 ? null : rows.filter((row) => row.isStable === true).length,
+    totalRecords: rows.length,
+    rows: rows.slice(page * limit, (page + 1) * limit),
+    total: rows.length,
+    page,
+    limit,
+  }
+}
 
 /** The runs of a series that has just been created: they wait, in position order. */
 const pendingRunsOf = (repetitions: number) =>
@@ -60,19 +86,16 @@ export function conversationRunSeriesHandlers(world: EvalWorld) {
     mockRoute(EvalConversationRunSeriesRoutes.getStability, ({ params, query }) => {
       const entry = find(params.projectId, params.evaluationConversationRunSeriesId)
       if (!entry) return apiError(404)
-      const completedRuns = entry.series.runs.filter((run) => run.status === "completed").length
-      return buildConversationRunSeriesStability({
-        completedRuns,
-        totalRuns: entry.series.runs.length,
-        page: query.page,
-        limit: query.limit,
-      })
+      return buildConversationRunSeriesStability(stabilityOf(entry, query))
     }),
-    mockRoute(EvalConversationRunSeriesRoutes.getRecord, ({ params, query }) =>
-      find(params.projectId, params.evaluationConversationRunSeriesId)
-        ? buildConversationRunSeriesRecord(query.key)
-        : apiError(404),
-    ),
+    mockRoute(EvalConversationRunSeriesRoutes.getRecord, ({ params, query }) => {
+      const entry = find(params.projectId, params.evaluationConversationRunSeriesId)
+      if (!entry) return apiError(404)
+      return (
+        entry.records?.find((record) => record.key === query.key) ??
+        buildConversationRunSeriesRecord(query.key)
+      )
+    }),
     mockRoute(EvalConversationRunSeriesRoutes.cancelOne, ({ params }) => {
       const entry = find(params.projectId, params.evaluationConversationRunSeriesId)
       if (!entry) return apiError(404)
@@ -134,19 +157,16 @@ export function extractionRunSeriesHandlers(world: EvalWorld) {
     mockRoute(EvalExtractionRunSeriesRoutes.getStability, ({ params, query }) => {
       const entry = find(params.projectId, params.evaluationExtractionRunSeriesId)
       if (!entry) return apiError(404)
-      const completedRuns = entry.series.runs.filter((run) => run.status === "completed").length
-      return buildExtractionRunSeriesStability({
-        completedRuns,
-        totalRuns: entry.series.runs.length,
-        page: query.page,
-        limit: query.limit,
-      })
+      return buildExtractionRunSeriesStability(stabilityOf(entry, query))
     }),
-    mockRoute(EvalExtractionRunSeriesRoutes.getRecord, ({ params, query }) =>
-      find(params.projectId, params.evaluationExtractionRunSeriesId)
-        ? buildExtractionRunSeriesRecord(query.key)
-        : apiError(404),
-    ),
+    mockRoute(EvalExtractionRunSeriesRoutes.getRecord, ({ params, query }) => {
+      const entry = find(params.projectId, params.evaluationExtractionRunSeriesId)
+      if (!entry) return apiError(404)
+      return (
+        entry.records?.find((record) => record.key === query.key) ??
+        buildExtractionRunSeriesRecord(query.key)
+      )
+    }),
     mockRoute(EvalExtractionRunSeriesRoutes.cancelOne, ({ params }) => {
       const entry = find(params.projectId, params.evaluationExtractionRunSeriesId)
       if (!entry) return apiError(404)

@@ -136,6 +136,18 @@ export function extractionCompareUrlOf(world: EvalWorld): string {
   return `${evaluationsUrlOf(world)}/${datasetId}/compare?runs=${ids}`
 }
 
+/** The URL of the first conversation run series of the world, on its dataset's page. */
+export function conversationRunSeriesUrlOf(world: EvalWorld): string {
+  const { series } = required(world.conversationRunSeries[0], "a conversation run series")
+  return `${evaluationsUrlOf(world)}/${series.evaluationConversationDatasetId}/series/${series.id}`
+}
+
+/** The URL of the first extraction run series of the world, on its dataset's page. */
+export function extractionRunSeriesUrlOf(world: EvalWorld): string {
+  const { series } = required(world.extractionRunSeries[0], "an extraction run series")
+  return `${evaluationsUrlOf(world)}/${series.evaluationExtractionDatasetId}/series/${series.id}`
+}
+
 /** The router's path of a URL of the app: the URL without the base path. */
 export function routerPathOf(url: string): string {
   return url.replace(/^\/eval/, "")

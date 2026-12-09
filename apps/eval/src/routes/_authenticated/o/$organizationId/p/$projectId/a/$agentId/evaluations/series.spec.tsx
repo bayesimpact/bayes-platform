@@ -1,0 +1,175 @@
+import { screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { describe, expect, it } from "vitest"
+import {
+  conversationRunSeriesUrlOf,
+  evaluationsUrlOf,
+  extractionRunSeriesUrlOf,
+} from "@/test/eval-urls"
+import {
+  buildConversationRunSeriesWorld,
+  buildExtractionRunSeriesWorld,
+} from "@/test/factories/eval-world.factory"
+import { worldHandlers } from "@/test/msw/handlers"
+import { server } from "@/test/msw/server"
+import { renderApp } from "@/test/render-app"
+import { required } from "@/test/required"
+
+/** The rows of the table on screen, without its header. */
+const bodyRows = () => screen.getAllByRole("row").slice(1)
+
+/** The value of a figure of the page, by its label. */
+const figureOf = (label: string) =>
+  // The figures come before the table, whose headers may say the same.
+  required(screen.getAllByText(label)[0]?.parentElement, `the figure ${label}`)
+
+describe("a conversation run series' page", () => {
+  it("shows the figures of its runs and its records, the unstable one first", async () => {
+    const world = buildConversationRunSeriesWorld()
+    server.use(...worldHandlers(world))
+    renderApp(conversationRunSeriesUrlOf(world))
+
+    expect(await screen.findByRole("heading", { name: "Series of 3 runs" })).toBeInTheDocument()
+    // The runs scored 5, 3.5 and 4.5 on average.
+    expect(within(figureOf("Median")).getByText("4.5 / 5")).toBeInTheDocument()
+    expect(within(figureOf("Average")).getByText("4.3 / 5")).toBeInTheDocument()
+    expect(screen.getByText("Stable records: 1 of 2")).toBeInTheDocument()
+    expect(screen.getByText("3 of 3 runs completed")).toBeInTheDocument()
+
+    for (const header of ["Run 1", "Run 2", "Run 3", "Median", "Spread"]) {
+      expect(screen.getByRole("columnheader", { name: header })).toBeInTheDocument()
+    }
+    const [unstable, stable] = bodyRows()
+    expect(within(required(unstable, "a first row")).getByText("Can we switch plan later?"))
+    expect(within(required(unstable, "a first row")).queryByText("Stable")).not.toBeInTheDocument()
+    expect(within(required(unstable, "a first row")).getByText("2 / 5")).toBeInTheDocument()
+    expect(within(required(stable, "a second row")).getByText("Stable")).toBeInTheDocument()
+  })
+
+  it("opens a record with the answer of each run, in the order of the runs", async () => {
+    const world = buildConversationRunSeriesWorld()
+    const record = required(world.conversationRunSeries[0]?.rows?.[0], "an unstable row")
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(conversationRunSeriesUrlOf(world))
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Open the record: Can we switch plan later?" }),
+    )
+
+    const sheet = await screen.findByRole("dialog", { name: "Record" })
+    const answers = await within(sheet).findAllByText(/^Answer of run/)
+    expect(answers.map((answer) => answer.textContent)).toEqual([
+      "Answer of run 1: Yes, at any time, from the billing page.",
+      "Answer of run 2: You can change it, but only once a year.",
+      "Answer of run 3: Yes, you can switch plan from the billing page.",
+    ])
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ record: record.key }))
+  })
+
+  it("says which run did not ask the record", async () => {
+    const world = buildConversationRunSeriesWorld()
+    const entry = required(world.conversationRunSeries[0], "a series")
+    const [row] = entry.rows ?? []
+    const lastRun = required(
+      entry.records?.find((candidate) => candidate.key === row?.key)?.runs[2],
+      "the last run of the first row",
+    )
+    lastRun.record = null
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationRunSeriesUrlOf(world)}?record=${row?.key}`)
+
+    const sheet = await screen.findByRole("dialog", { name: "Record" })
+    expect(await within(sheet).findByText("Not asked in this run")).toBeInTheDocument()
+    expect(within(sheet).getAllByText(/^Answer of run/)).toHaveLength(2)
+  })
+
+  it("says when too few runs are over to measure the stability", async () => {
+    const world = buildConversationRunSeriesWorld({ completedRuns: 1 })
+    server.use(...worldHandlers(world))
+    renderApp(conversationRunSeriesUrlOf(world))
+
+    expect(
+      await screen.findByText("Not enough completed runs to measure stability"),
+    ).toBeInTheDocument()
+    expect(screen.getByText("1 of 3 runs completed")).toBeInTheDocument()
+    expect(screen.queryByText(/^Stable records/)).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Cancel the series" })).toBeInTheDocument()
+  })
+
+  it("cancels a series under way after a confirmation", async () => {
+    const world = buildConversationRunSeriesWorld({ completedRuns: 1 })
+    server.use(...worldHandlers(world))
+    renderApp(conversationRunSeriesUrlOf(world))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Cancel the series" }))
+    const dialog = await screen.findByRole("alertdialog", { name: "Cancel this series?" })
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel the series" }))
+
+    expect(await screen.findByText("The series was cancelled.")).toBeInTheDocument()
+    expect(world.conversationRunSeries[0]?.series.status).toBe("cancelled")
+  })
+
+  it("deletes the series after a confirmation, then goes back to the runs of its dataset", async () => {
+    const world = buildConversationRunSeriesWorld()
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(conversationRunSeriesUrlOf(world))
+
+    await userEvent.click(await screen.findByRole("button", { name: "More actions" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }))
+    const dialog = await screen.findByRole("alertdialog", { name: "Delete this series?" })
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }))
+
+    await waitFor(() => expect(world.conversationRunSeries).toHaveLength(0))
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ tab: "runs" }))
+  })
+
+  it("is not found for a series the API does not know", async () => {
+    const world = buildConversationRunSeriesWorld()
+    const { series } = required(world.conversationRunSeries[0], "a series")
+    server.use(...worldHandlers(world))
+    renderApp(
+      `${evaluationsUrlOf(world)}/${series.evaluationConversationDatasetId}/series/${crypto.randomUUID()}`,
+    )
+
+    expect(await screen.findByText("Page not found")).toBeInTheDocument()
+  })
+
+  it("is not found under another dataset", async () => {
+    const world = buildConversationRunSeriesWorld()
+    const { series } = required(world.conversationRunSeries[0], "a series")
+    server.use(...worldHandlers(world))
+    renderApp(`${evaluationsUrlOf(world)}/${crypto.randomUUID()}/series/${series.id}`)
+
+    expect(await screen.findByText("Page not found")).toBeInTheDocument()
+  })
+})
+
+describe("an extraction run series' page", () => {
+  it("shows where each record stands in each run, and the fields whose value varies", async () => {
+    const world = buildExtractionRunSeriesWorld()
+    server.use(...worldHandlers(world))
+    renderApp(extractionRunSeriesUrlOf(world))
+
+    expect(await screen.findByRole("heading", { name: "Series of 3 runs" })).toBeInTheDocument()
+    expect(screen.getByText("Stable records: 1 of 3")).toBeInTheDocument()
+    // The record that failed in the last run, then the one whose category varies.
+    const [failed, varying, stable] = bodyRows()
+    expect(within(required(failed, "a first row")).getByText("Error")).toBeInTheDocument()
+    expect(within(required(varying, "a second row")).getByText("category")).toBeInTheDocument()
+    expect(within(required(varying, "a second row")).getByText("1/3")).toBeInTheDocument()
+    expect(within(required(stable, "a third row")).getByText("Stable")).toBeInTheDocument()
+  })
+
+  it("opens a record with the fields of each run, the mismatches marked", async () => {
+    const world = buildExtractionRunSeriesWorld()
+    server.use(...worldHandlers(world))
+    renderApp(extractionRunSeriesUrlOf(world))
+
+    const [, varying] = await screen.findAllByRole("button", { name: /^Open the record: / })
+    await userEvent.click(required(varying, "the row whose category varies"))
+
+    const sheet = await screen.findByRole("dialog", { name: "Record" })
+    expect(await within(sheet).findByRole("heading", { name: "Run 1" })).toBeInTheDocument()
+    expect(within(sheet).getAllByText("Mismatch")).toHaveLength(2)
+  })
+})

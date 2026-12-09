@@ -49,6 +49,11 @@ msgstr "{comparedCount, plural, one {Porównaj # uruchomienie} few {Porównaj # 
 msgid "{count, plural, =0 {No record selected} one {# record selected} other {# records selected}}"
 msgstr "{count, plural, =0 {Nie zaznaczono żadnego rekordu} one {# zaznaczony rekord} few {# zaznaczone rekordy} many {# zaznaczonych rekordów} other {# zaznaczonego rekordu}}"
 
+#. How many runs of a series are over
+#: src/components/shared/RunSeriesFigures.tsx
+msgid "{completed} of {runs} runs completed"
+msgstr "Ukończone uruchomienia: {completed} z {runs}"
+
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
 msgstr "{count, plural, one {# oczekujące zaproszenie} few {# oczekujące zaproszenia} many {# oczekujących zaproszeń} other {# oczekującego zaproszenia}}"
@@ -98,6 +103,11 @@ msgstr "{datasetName} · {agentName}, wersja {revision}"
 #: src/features/conversation-runs/components/ConversationRunPage.tsx
 msgid "{datasetName} › {subsetName} · {agentName}, version {revision}"
 msgstr "{datasetName} › {subsetName} · {agentName}, wersja {revision}"
+
+#. Under the title of a series: the dataset it asked and the agent's version
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "{datasetName} · {agentName}, version {version}"
+msgstr "{datasetName} · {agentName}, wersja {version}"
 
 #: src/features/campaigns/components/PendingInvitations.tsx
 msgid "{deletedEmail} will no longer be able to accept it."
@@ -535,6 +545,11 @@ msgstr "Zadawane raz, gdy tester kończy swój udział."
 msgid "Asked to a reviewer for each session they review."
 msgstr "Zadawane recenzentowi przy każdej recenzowanej sesji."
 
+#. The average of a figure over the runs of a series
+#: src/components/shared/RunSeriesFigures.tsx
+msgid "Average"
+msgstr "Średnia"
+
 #. The average score of a run
 #. The average score of a run
 #: src/features/conversation-runs/components/ConversationRunPage.tsx
@@ -625,9 +640,19 @@ msgstr "Anuluj"
 msgid "Cancel the run"
 msgstr "Anuluj uruchomienie"
 
+#. Stops the runs of a series under way
+#. Stops the runs of a series under way
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "Cancel the series"
+msgstr "Anuluj serię"
+
 #: src/components/shared/RunPageHeader.tsx
 msgid "Cancel this run?"
 msgstr "Anulować to uruchomienie?"
+
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "Cancel this series?"
+msgstr "Anulować tę serię?"
 
 #. A run that a person stopped
 #: src/lib/run-status.ts
@@ -765,6 +790,11 @@ msgstr "Porównaj z"
 msgid "Compare with production"
 msgstr "Porównaj z wersją produkcyjną"
 
+#. The fields of the agent the runs of a series compare with the dataset
+#: src/features/extraction-run-series/components/ExtractionRunSeriesPage.tsx
+msgid "Compared fields: {fields}"
+msgstr "Porównywane pola: {fields}"
+
 #. How a run reads a field of the agent: compared with a column, named next
 #: src/features/extraction-runs/components/KeyMappingField.tsx
 msgid "Compared with"
@@ -883,6 +913,7 @@ msgstr "Odrzuć zaproszenie do: {name}"
 #. Deletes a run
 #. Deletes a run
 #. Deletes a subset of a dataset
+#. Deletes a series
 #. Deletes the files checked in a list
 #: src/components/shared/DatasetDialogs.tsx
 #: src/components/shared/DatasetPageFrame.tsx
@@ -890,6 +921,7 @@ msgstr "Odrzuć zaproszenie do: {name}"
 #: src/components/shared/DeleteRunDialog.tsx
 #: src/components/shared/RunPageHeader.tsx
 #: src/components/shared/RunRowActions.tsx
+#: src/components/shared/RunSeriesPageHeader.tsx
 #: src/features/campaign-test/components/TesterCampaignPage.tsx
 #: src/features/campaigns/components/CampaignStatusActions.tsx
 #: src/features/campaigns/components/PendingInvitations.tsx
@@ -944,6 +976,10 @@ msgstr "Usunąć ten rekord?"
 #: src/components/shared/DeleteRunDialog.tsx
 msgid "Delete this run?"
 msgstr "Usunąć to uruchomienie?"
+
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "Delete this series?"
+msgstr "Usunąć tę serię?"
 
 #: src/features/campaign-test/components/TesterCampaignPage.tsx
 msgid "Delete this session?"
@@ -1186,13 +1222,20 @@ msgstr "Wartość oczekiwana ({columnName})"
 #. The answer an evaluation expects from the agent
 #. The answer an evaluation expects from the agent
 #. The answer an evaluation expects from the agent
+#. The answer an evaluation expects from the agent
 #: src/features/conversation-datasets/components/conversation-record-columns.tsx
 #: src/features/conversation-datasets/components/RecordDialog.tsx
+#: src/features/conversation-run-series/components/ConversationSeriesRecordSheet.tsx
 #: src/features/conversation-runs/components/conversation-run-record-columns.tsx
 #: src/features/conversation-runs/components/ConversationComparisonRecords.tsx
 #: src/features/conversation-runs/components/RunRecordSheet.tsx
 msgid "Expected output"
 msgstr "Oczekiwana odpowiedź"
+
+#. The values the fields of a record should have
+#: src/features/extraction-run-series/components/ExtractionSeriesRecordSheet.tsx
+msgid "Expected values"
+msgstr "Oczekiwane wartości"
 
 #: src/lib/agent-type-labels.ts
 msgid "Extraction agent"
@@ -1415,6 +1458,11 @@ msgstr "Ukryj pasek boczny"
 msgid "High"
 msgstr "Wysoki"
 
+#. The highest value of a figure over the runs of a series
+#: src/components/shared/RunSeriesFigures.tsx
+msgid "Highest"
+msgstr "Najwyższa"
+
 #. Opens the platform's home, which lists the person's apps, outside this app
 #: src/features/account/components/UserMenu.tsx
 msgid "Home"
@@ -1469,8 +1517,12 @@ msgstr "dane wejściowe"
 #. What an evaluation sends to the agent
 #. What an evaluation sends to the agent
 #. What an evaluation sends to the agent
+#. What an evaluation sends to the agent
+#. What an evaluation sends to the agent
 #: src/features/conversation-datasets/components/conversation-record-columns.tsx
 #: src/features/conversation-datasets/components/RecordDialog.tsx
+#: src/features/conversation-run-series/components/ConversationSeriesRecordSheet.tsx
+#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
 #: src/features/conversation-runs/components/conversation-run-record-columns.tsx
 #: src/features/conversation-runs/components/ConversationComparisonRecords.tsx
 #: src/features/conversation-runs/components/RunRecordSheet.tsx
@@ -1548,8 +1600,15 @@ msgstr "Model oceniający"
 msgid "Judge model"
 msgstr "Model oceniający"
 
+#. The model that graded the answers of a series
+#: src/features/conversation-run-series/components/ConversationRunSeriesPage.tsx
+msgid "Judge: {judgeModel}"
+msgstr "Oceniający: {judgeModel}"
+
 #. Gives up cancelling a run under way
+#. Gives up cancelling a series under way
 #: src/components/shared/RunPageHeader.tsx
+#: src/components/shared/RunSeriesPageHeader.tsx
 msgid "Keep it running"
 msgstr "Nie przerywaj"
 
@@ -1605,6 +1664,11 @@ msgstr "Niski"
 msgid "Low scores"
 msgstr "Niskie oceny"
 
+#. The lowest value of a figure over the runs of a series
+#: src/components/shared/RunSeriesFigures.tsx
+msgid "Lowest"
+msgstr "Najniższa"
+
 #. A field of a record that has the value expected
 #. A record of a run where every compared field has the value expected
 #: src/features/extraction-runs/components/extraction-run-record-columns.tsx
@@ -1646,6 +1710,13 @@ msgstr "Średnia ocena recenzentów"
 #: src/features/campaigns/components/CampaignSummary.tsx
 msgid "Mean tester rating"
 msgstr "Średnia ocena testerów"
+
+#. The median of a figure over the runs of a series
+#. The median of the scores the runs of a series gave a record
+#: src/components/shared/RunSeriesFigures.tsx
+#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
+msgid "Median"
+msgstr "Mediana"
 
 #. A thinking level of a model
 #: src/features/conversation-runs/thinking-level.ts
@@ -1704,6 +1775,7 @@ msgstr "Opcje modelu"
 
 #: src/components/shared/DatasetPageFrame.tsx
 #: src/components/shared/RunPageHeader.tsx
+#: src/components/shared/RunSeriesPageHeader.tsx
 #: src/features/campaigns/components/CampaignStatusActions.tsx
 msgid "More actions"
 msgstr "Więcej akcji"
@@ -1825,6 +1897,8 @@ msgid "No answer yet."
 msgstr "Nie ma jeszcze odpowiedzi."
 
 #. A record of a run with no answer from the agent
+#. A record of a run with no answer from the agent
+#: src/features/conversation-run-series/components/ConversationSeriesRecordSheet.tsx
 #: src/features/conversation-runs/components/RunRecordSheet.tsx
 msgid "No answer."
 msgstr "Brak odpowiedzi."
@@ -1949,6 +2023,13 @@ msgstr "Bez odpowiedzi"
 msgid "Not asked"
 msgstr "Nie przetworzono"
 
+#. A run of a series that has no record for a row
+#. A run of a series that has no record for a row
+#: src/features/conversation-run-series/components/ConversationSeriesRecordSheet.tsx
+#: src/features/extraction-run-series/components/ExtractionSeriesRecordSheet.tsx
+msgid "Not asked in this run"
+msgstr "Niezadane w tym uruchomieniu"
+
 #: src/features/campaign-review/components/FormResultPanel.tsx
 msgid "Not collected"
 msgstr "Nie zebrano"
@@ -1963,6 +2044,10 @@ msgstr "Nieporównywane"
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "Not in a subset ({formattedNoSubsetCount})"
 msgstr "Bez podzbioru ({formattedNoSubsetCount})"
+
+#: src/components/shared/RunSeriesFigures.tsx
+msgid "Not enough completed runs to measure stability"
+msgstr "Za mało ukończonych uruchomień, by zmierzyć stabilność"
 
 #. A model with no thinking level set
 #: src/features/conversation-runs/components/RunSettingsPanel.tsx
@@ -2043,6 +2128,14 @@ msgstr "Otwórz w Studio"
 msgid "Open the record of row {rowNumber}"
 msgstr "Otwórz rekord z wiersza {rowNumber}"
 
+#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
+msgid "Open the record: {input}"
+msgstr "Otwórz rekord: {input}"
+
+#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
+msgid "Open the record: {label}"
+msgstr "Otwórz rekord: {label}"
+
 #: src/features/conversation-runs/components/RunResultsSection.tsx
 #: src/features/extraction-runs/components/ExtractionResultsSection.tsx
 msgid "Open the result of: {input}"
@@ -2080,6 +2173,14 @@ msgstr "Inni recenzenci"
 #: src/features/extraction-runs/components/ExtractionRunPanel.tsx
 msgid "Output schema"
 msgstr "Schemat wyniku"
+
+#: src/features/conversation-run-series/components/ConversationRunSeriesPage.tsx
+msgid "Over the average score of each completed run."
+msgstr "Na podstawie średniej oceny każdego ukończonego uruchomienia."
+
+#: src/features/extraction-run-series/components/ExtractionRunSeriesPage.tsx
+msgid "Over the match rate of each completed run."
+msgstr "Na podstawie wskaźnika zgodności każdego ukończonego uruchomienia."
 
 #: src/features/campaign-review/components/TesterFeedbackPanel.tsx
 #: src/features/campaign-test/components/SessionFeedbackForm.tsx
@@ -2130,6 +2231,11 @@ msgstr "Oczekujące zaproszenia"
 #: src/features/campaigns/components/ParticipantsPanel.tsx
 msgid "People invited to this campaign who have not answered yet."
 msgstr "Osoby zaproszone do tej kampanii, które jeszcze nie odpowiedziały."
+
+#. In how many runs of a series a record matched on every compared field
+#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
+msgid "Perfect matches"
+msgstr "Pełne zgodności"
 
 #. The button that shows the forms testers and reviewers will fill
 #. The panel that shows the forms of a campaign
@@ -2189,8 +2295,14 @@ msgid "Recent"
 msgstr "Ostatnie"
 
 #. The header of the column of the records compared
+#. The header of the column of the records of a series
 #. The title of the sheet that shows one record of a dataset
+#. The title of the sheet that shows what each run of a series gave for one record
+#. The title of the sheet that shows what each run of a series gave for one record
+#: src/features/conversation-run-series/components/ConversationSeriesRecordSheet.tsx
 #: src/features/extraction-datasets/components/ExtractionDatasetRecordSheet.tsx
+#: src/features/extraction-run-series/components/ExtractionSeriesRecordSheet.tsx
+#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
 #: src/features/extraction-runs/components/ExtractionComparisonRecords.tsx
 msgid "Record"
 msgstr "Rekord"
@@ -2209,12 +2321,16 @@ msgstr "Rekord po rekordzie"
 #. The tab with the records of a dataset
 #. The title of the records of a dataset
 #. The title of the records of a dataset
+#. The title of the records of a series
+#. The title of the records of a series
 #: src/components/shared/dataset-columns.tsx
 #: src/components/shared/DatasetPageFrame.tsx
 #: src/features/conversation-datasets/components/BulkRecordsDialog.tsx
 #: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
 #: src/features/conversation-runs/components/ConversationRunsComparePage.tsx
 #: src/features/extraction-datasets/components/ExtractionRecordsSection.tsx
+#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
 #: src/features/extraction-runs/components/ExtractionRunsComparePage.tsx
 msgid "Records"
 msgstr "Rekordy"
@@ -2423,6 +2539,17 @@ msgstr "Wiersze {first}–{last} z {count}"
 msgid "Run"
 msgstr "Uruchom"
 
+#. The header of the column of one run of a series, by its place
+#. The header of the column of one run of a series, by its place
+#. The title of what one run of a series gave, by its place
+#. The title of what one run of a series gave, by its place
+#: src/features/conversation-run-series/components/ConversationSeriesRecordSheet.tsx
+#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
+#: src/features/extraction-run-series/components/ExtractionSeriesRecordSheet.tsx
+#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
+msgid "Run {position}"
+msgstr "Uruchomienie {position}"
+
 #: src/components/shared/RunPageHeader.tsx
 msgid "Run {runId}"
 msgstr "Uruchomienie {runId}"
@@ -2457,12 +2584,14 @@ msgstr "W toku"
 
 #. The link back from a run to the runs of its dataset
 #. The link back from a run to the runs of its dataset
+#. The link back from a series to the runs of its dataset
 #. The tab with the runs of a dataset
 #. The title of the runs of a dataset
 #: src/components/shared/CompareRunsPageFrame.tsx
 #: src/components/shared/DatasetPageFrame.tsx
 #: src/components/shared/RunPageHeader.tsx
 #: src/components/shared/RunsByStatus.tsx
+#: src/components/shared/RunSeriesPageHeader.tsx
 msgid "Runs"
 msgstr "Uruchomienia"
 
@@ -2579,6 +2708,15 @@ msgstr "Wybierz tę wersję"
 msgid "Selected"
 msgstr "Wybrana"
 
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "Series {seriesId}"
+msgstr "Seria {seriesId}"
+
+#. The title of a series' page
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "Series of {runCount} runs"
+msgstr "Seria uruchomień: {runCount}"
+
 #. A tester's session with the agent
 #. A tester's session with the agent
 #: src/features/campaign-report/components/report-session-columns.tsx
@@ -2672,10 +2810,31 @@ msgstr "Rozmiar"
 msgid "Some files could not be deleted. Try again."
 msgstr "Nie udało się usunąć niektórych plików. Spróbuj ponownie."
 
+#. The best score the runs of a series gave a record, minus the worst
 #. The highest reviewer rating minus the lowest
 #: src/features/campaign-report/components/report-session-columns.tsx
+#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
 msgid "Spread"
 msgstr "Rozpiętość"
+
+#. Whether a record got the same result in every run of a series
+#. Whether a record got the same score in every run of a series
+#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
+#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
+msgid "Stability"
+msgstr "Stabilność"
+
+#. A record that got the same result in every run of a series
+#. A record that got the same result in every run of a series
+#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
+#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
+msgid "Stable"
+msgstr "Stabilny"
+
+#. How many records of a series gave the same result in every completed run
+#: src/components/shared/RunSeriesFigures.tsx
+msgid "Stable records: {stable} of {total}"
+msgstr "Stabilne rekordy: {stable} z {total}"
 
 #: src/features/campaign-test/components/TesterCampaignPage.tsx
 msgid "Start a session"
@@ -2693,6 +2852,11 @@ msgstr "Rozpocznij sesję"
 #: src/features/extraction-runs/components/extraction-run-columns.tsx
 msgid "Started"
 msgstr "Rozpoczęto"
+
+#. When a series started
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "Started {started}"
+msgstr "Rozpoczęta {started}"
 
 #. A row of the comparison of runs: where each run stands
 #. A row of the comparison of runs: where each run stands
@@ -3140,9 +3304,37 @@ msgstr "Usunięto uruchomienie."
 msgid "The runs that asked it are deleted too."
 msgstr "Uruchomienia, które go oceniały, też zostaną usunięte."
 
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "The runs not over yet stop, and the records they have not asked stay without an answer. The answers already graded are kept."
+msgstr "Trwające uruchomienia zatrzymają się, a rekordy jeszcze niezadane zostaną bez odpowiedzi. Odpowiedzi już ocenione zostają zachowane."
+
 #: src/features/conversation-runs/components/ConversationComparisonRecords.tsx
 msgid "The score each run got on each record, the best one in green."
 msgstr "Ocena każdego uruchomienia dla każdego rekordu, najlepsza na zielono."
+
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "The series could not be cancelled. Try again."
+msgstr "Nie udało się anulować serii. Spróbuj ponownie."
+
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "The series could not be deleted. Try again."
+msgstr "Nie udało się usunąć serii. Spróbuj ponownie."
+
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "The series used this version"
+msgstr "Seria użyła tej wersji"
+
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "The series was cancelled."
+msgstr "Seria została anulowana."
+
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "The series was deleted."
+msgstr "Seria została usunięta."
+
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "The series, its runs and their results are deleted for good."
+msgstr "Seria, jej uruchomienia i ich wyniki zostaną trwale usunięte."
 
 #: src/features/campaign-test/components/TesterCampaignPage.tsx
 msgid "The session and its messages are deleted for good."
@@ -3339,6 +3531,11 @@ msgstr "To uruchomienie nie powiodło się, zanim przetworzyło pierwszy rekord.
 msgid "This run has no record yet."
 msgstr "To uruchomienie nie ma jeszcze rekordów."
 
+#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
+#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
+msgid "This series has no record yet."
+msgstr "Ta seria nie ma jeszcze rekordów."
+
 #: src/features/campaign-review/components/SessionTranscript.tsx
 msgid "This session has no message."
 msgstr "Ta sesja nie zawiera wiadomości."
@@ -3476,6 +3673,11 @@ msgstr "Użyj pliku {fileName}"
 msgid "Use this file"
 msgstr "Użyj tego pliku"
 
+#. The fields whose value differs from one run of a series to another
+#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
+msgid "Varying fields"
+msgstr "Zmienne pola"
+
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Verify your email"
 msgstr "Zweryfikuj adres e-mail"
@@ -3575,9 +3777,17 @@ msgstr "Co tester wypełnia, gdy kończy swój udział."
 msgid "What should testers and reviewers evaluate?"
 msgstr "Co mają ocenić testerzy i recenzenci?"
 
+#: src/features/conversation-run-series/components/ConversationSeriesRecordSheet.tsx
+msgid "What the agent got, what it should answer, and what each run answered."
+msgstr "Co agent otrzymał, co powinien odpowiedzieć i co odpowiedziało każde uruchomienie."
+
 #: src/features/conversation-runs/components/RunRecordSheet.tsx
 msgid "What the agent got, what it should answer, and what it answered."
 msgstr "Co agent otrzymał, co powinien był odpowiedzieć i co odpowiedział."
+
+#: src/features/extraction-run-series/components/ExtractionSeriesRecordSheet.tsx
+msgid "What the agent read, and each field each run returned."
+msgstr "Co agent przeczytał i każde pole zwrócone przez każde uruchomienie."
 
 #: src/features/extraction-runs/components/ExtractionRecordSheet.tsx
 msgid "What the agent read, and each field it returned beside the value expected."
