@@ -381,6 +381,7 @@ msgstr "No se pudo duplicar el agente"
 
 #: src/features/agent-settings/components/AgentSettingsForm.tsx
 #: src/features/agent-settings/components/AgentSettingsPanel.tsx
+#: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
 msgid "Agent Settings"
 msgstr "Configuración del agente"
 
@@ -1760,6 +1761,7 @@ msgstr "Memoria"
 
 #. The button that opens what the agent remembers, with the number of facts
 #: src/features/memory/components/MemoryButton.tsx
+#: src/features/memory/components/MemoryOpener.tsx
 msgid "Memory ({count})"
 msgstr "Memoria ({count})"
 

@@ -176,6 +176,7 @@ export function SidePanelHost() {
             tabs={tabs}
             activeTabId={activeTab.id}
             onActivate={host.activate}
+            openers={host.openers}
             widthMenu={widthMenu}
             idsOf={idsOf}
           />

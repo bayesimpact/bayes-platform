@@ -36,6 +36,11 @@ msgstr "Personalizado"
 msgid "just now"
 msgstr "ahora mismo"
 
+#. The button at the end of the side panel's tabs, whose menu lists what the page can open in the panel
+#: ../../packages/app-ui/src/compositions/SidePanelOpenMenu.tsx
+msgid "Open in the panel"
+msgstr "Abrir en el panel"
+
 #: ../../packages/app-ui/src/compositions/SidePanelWidthMenu.tsx
 msgid "Panel width"
 msgstr "Ancho del panel"

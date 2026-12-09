@@ -56,7 +56,7 @@ describe("the changes of a tab saved by its own button", () => {
     const panel = await openSettingsTab("Orchestration")
     await addSubAgent(panel)
 
-    await userEvent.click(screen.getByRole("button", { name: "Settings" }))
+    await userEvent.click(screen.getByRole("button", { name: "Close the panel" }))
     const question = await findQuestion()
     expect(question).toHaveTextContent(
       "You have unsaved changes that will be lost. Do you want to discard them?",

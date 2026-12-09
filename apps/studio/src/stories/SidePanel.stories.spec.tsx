@@ -37,6 +37,7 @@ const TABS = {
     ],
     selected: "Plan comparison chart",
   },
+  OpenMenu: { tabs: ["Agent Settings"], selected: "Agent Settings" },
   OnAPhone: { tabs: ["Agent Settings"], selected: "Agent Settings" },
   InFrench: { tabs: ["Paramètres de l'agent"], selected: "Paramètres de l'agent" },
 } satisfies Record<keyof typeof stories, unknown>
@@ -52,5 +53,21 @@ describe("the stories of the side panel", () => {
 
     await waitFor(() => expect(tabNames()).toEqual(tabs))
     expect(selectedTab()).toBe(selected)
+  })
+
+  it("OpenMenu lists the page's openers, the settings greyed out", async () => {
+    await stories.OpenMenu.load()
+    const { container } = render(<stories.OpenMenu />)
+    await screen.findByRole("tab", { name: "Agent Settings" })
+    await act(() => stories.OpenMenu.play?.({ canvasElement: container }))
+
+    expect(await screen.findByRole("menuitem", { name: /^Agent Settings/ })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    )
+    expect(screen.getByRole("menuitem", { name: /^Memory/ })).not.toHaveAttribute(
+      "aria-disabled",
+      "true",
+    )
   })
 })

@@ -106,7 +106,7 @@ export const UnsavedChanges: Story = {
     const canvas = within(context.canvasElement)
     await tab("Orchestration")?.(context)
     await userEvent.click(await canvas.findByRole("button", { name: "Add Plan Advisor" }))
-    await userEvent.click(canvas.getByRole("button", { name: "Settings" }))
+    await userEvent.click(canvas.getByRole("button", { name: "Close the panel" }))
   },
 }
 

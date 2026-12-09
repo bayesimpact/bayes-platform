@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import type { ReactNode } from "react"
 import {
   MemoryButton,
+  MemoryOpener,
   MemoryPanel,
   MemoryProposals,
   savedMemoryIdsOf,
@@ -70,78 +71,88 @@ export function ConversationPage({
   // conversation back.
   const { data: revisions } = useQuery(messageRevisionsQueryOptions(conversation))
   return (
-    <ConversationView
-      conversation={conversation}
-      agentName={agentName}
-      forms={forms}
-      headerStart={
-        <MemoryButton agent={conversation} isOpen={memory.isOpen} onToggle={memory.toggle} />
-      }
-      headerEnd={headerEnd}
-      sidePanel={
-        sidePanel || memory.isOpen ? (
-          // One tree for both, so the owner's panel keeps its state as the memory opens and closes.
+    <>
+      {/* The memory in the side panel's « + » menu, which takes the button's place while the
+        panel shows. */}
+      <MemoryOpener
+        agent={conversation}
+        id={memory.id}
+        isOpen={memory.isOpen}
+        onOpen={memory.open}
+      />
+      <ConversationView
+        conversation={conversation}
+        agentName={agentName}
+        forms={forms}
+        headerStart={
+          <MemoryButton agent={conversation} isOpen={memory.isOpen} onToggle={memory.toggle} />
+        }
+        headerEnd={headerEnd}
+        sidePanel={
+          sidePanel || memory.isOpen ? (
+            // One tree for both, so the owner's panel keeps its state as the memory opens and closes.
+            <>
+              {sidePanel}
+              {memory.isOpen ? (
+                <MemoryPanel id={memory.id} agent={conversation} onClose={memory.close} />
+              ) : null}
+            </>
+          ) : null
+        }
+        composerToolbar={
+          <PlaygroundVersionSelect
+            agent={conversation}
+            onShowHistory={onShowVersion ? () => onShowVersion() : undefined}
+          />
+        }
+        composerDecoration={({ isBusy }) => (
           <>
-            {sidePanel}
-            {memory.isOpen ? (
-              <MemoryPanel id={memory.id} agent={conversation} onClose={memory.close} />
-            ) : null}
+            <PlaygroundTag placement="box" />
+            <ComposerGlow isBusy={isBusy} />
           </>
-        ) : null
-      }
-      composerToolbar={
-        <PlaygroundVersionSelect
-          agent={conversation}
-          onShowHistory={onShowVersion ? () => onShowVersion() : undefined}
-        />
-      }
-      composerDecoration={({ isBusy }) => (
-        <>
-          <PlaygroundTag placement="box" />
-          <ComposerGlow isBusy={isBusy} />
-        </>
-      )}
-      // The facts the reply saved or proposes to remember, which the person answers in the reply.
-      renderReplyExtras={(message) => {
-        const memoryIds = savedMemoryIdsOf(message.toolResults)
-        return memoryIds.length > 0 ? (
-          <MemoryProposals agent={conversation} memoryIds={memoryIds} />
-        ) : null
-      }}
-      // With the chat's own actions under the reply, before the copy button, and out of the way
-      // as they are until the pointer is over the reply: who wrote it, and its test case.
-      renderReplyActions={(message) => {
-        const written = revisions?.get(message.id)
-        const version = versions.find((candidate) => candidate.revision === written?.revision)
-        // A reply that ended as it should can become a test case of the project.
-        const canBeTestCase = message.status === "completed" && message.failure === null
-        if (written === undefined && !canBeTestCase) return null
-        return (
-          <span className="mr-1 flex items-center gap-1">
-            {written === undefined ? null : written.agentId !== undefined &&
-              written.agentId !== conversation.agentId ? (
-              // A sub-agent that holds the conversation writes its replies itself: its name says
-              // so, since its revision is none of this agent's versions.
-              <SubAgentReply agentName={agentNameOf?.(written.agentId) ?? null} />
-            ) : (
-              <ReplyVersion
-                revision={written.revision}
-                status={versionStatusOf(version)}
-                version={version}
-                onShow={version && onShowVersion ? () => onShowVersion(written.revision) : null}
-              />
-            )}
-            {canBeTestCase ? (
-              <SaveAsTestCase
-                project={conversation}
-                projectPermissions={projectPermissions}
-                source={{ agentMessageId: message.id, answer: message.content, feedback: null }}
-              />
-            ) : null}
-          </span>
-        )
-      }}
-      hasSourcesTool={hasSourcesTool}
-    />
+        )}
+        // The facts the reply saved or proposes to remember, which the person answers in the reply.
+        renderReplyExtras={(message) => {
+          const memoryIds = savedMemoryIdsOf(message.toolResults)
+          return memoryIds.length > 0 ? (
+            <MemoryProposals agent={conversation} memoryIds={memoryIds} />
+          ) : null
+        }}
+        // With the chat's own actions under the reply, before the copy button, and out of the way
+        // as they are until the pointer is over the reply: who wrote it, and its test case.
+        renderReplyActions={(message) => {
+          const written = revisions?.get(message.id)
+          const version = versions.find((candidate) => candidate.revision === written?.revision)
+          // A reply that ended as it should can become a test case of the project.
+          const canBeTestCase = message.status === "completed" && message.failure === null
+          if (written === undefined && !canBeTestCase) return null
+          return (
+            <span className="mr-1 flex items-center gap-1">
+              {written === undefined ? null : written.agentId !== undefined &&
+                written.agentId !== conversation.agentId ? (
+                // A sub-agent that holds the conversation writes its replies itself: its name says
+                // so, since its revision is none of this agent's versions.
+                <SubAgentReply agentName={agentNameOf?.(written.agentId) ?? null} />
+              ) : (
+                <ReplyVersion
+                  revision={written.revision}
+                  status={versionStatusOf(version)}
+                  version={version}
+                  onShow={version && onShowVersion ? () => onShowVersion(written.revision) : null}
+                />
+              )}
+              {canBeTestCase ? (
+                <SaveAsTestCase
+                  project={conversation}
+                  projectPermissions={projectPermissions}
+                  source={{ agentMessageId: message.id, answer: message.content, feedback: null }}
+                />
+              ) : null}
+            </span>
+          )
+        }}
+        hasSourcesTool={hasSourcesTool}
+      />
+    </>
   )
 }

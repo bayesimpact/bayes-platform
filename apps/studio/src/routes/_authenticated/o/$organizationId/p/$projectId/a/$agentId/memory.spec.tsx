@@ -85,30 +85,33 @@ describe("the memory of an agent, in its playground", () => {
     expect(Object.values(world.memories).flat()).toEqual([])
   })
 
-  it("brings the memory forward from its button when the settings are in front", async () => {
+  it("open from the « + » menu once the panel shows the settings", async () => {
     const world = buildMemoryWorld()
     server.use(...worldHandlers(world))
     renderApp(sessionUrlOf(world, CONVERSATION))
-    await userEvent.click(await screen.findByRole("button", { name: "Memory (2)" }))
-    await screen.findByRole("complementary", { name: "What the agent remembers" })
+    await screen.findByRole("button", { name: "Memory (2)" })
     await userEvent.click(screen.getByRole("button", { name: "Settings" }))
     await screen.findByRole("complementary", { name: "Agent Settings" })
+    // What the panel shows is a tab: the bar no longer shows the memory's button.
+    expect(screen.queryByRole("button", { name: "Memory (2)" })).not.toBeInTheDocument()
 
-    // The memory, open behind the settings, comes forward: the settings stay open.
-    await userEvent.click(screen.getByRole("button", { name: "Memory (2)" }))
-    await screen.findByRole("complementary", { name: "What the agent remembers" })
+    await userEvent.click(screen.getByRole("button", { name: "Open in the panel" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: /^Memory \(2\)/ }))
+
+    // The memory comes in front, with the focus: the settings stay open behind it.
+    const memoryTab = await screen.findByRole("tab", { name: "What the agent remembers" })
+    expect(memoryTab).toHaveAttribute("aria-selected", "true")
+    await waitFor(() => expect(memoryTab).toHaveFocus())
     expect(screen.getByRole("tab", { name: "Agent Settings" })).toHaveAttribute(
       "aria-selected",
       "false",
     )
 
-    // In front, it closes, and the settings come forward.
-    await userEvent.click(screen.getByRole("button", { name: "Memory (2)" }))
-    await screen.findByRole("complementary", { name: "Agent Settings" })
-    expect(screen.queryByRole("tab", { name: "What the agent remembers" })).not.toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Memory (2)" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
+    // Once open, the menu offers it no more.
+    await userEvent.click(screen.getByRole("button", { name: "Open in the panel" }))
+    expect(await screen.findByRole("menuitem", { name: /^Memory \(2\)/ })).toHaveAttribute(
+      "aria-disabled",
+      "true",
     )
   })
 

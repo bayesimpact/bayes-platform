@@ -2,6 +2,7 @@ import { type ReactNode, useCallback, useRef, useState } from "react"
 import {
   SidePanelHostContext,
   type SidePanelHostState,
+  type SidePanelOpener,
   type SidePanelTab,
 } from "./side-panel-host-context"
 
@@ -26,6 +27,7 @@ export function SidePanelHostProvider({ children }: { children: ReactNode }) {
     focusRequest: null,
   })
   const [bodies, setBodies] = useState<ReadonlyMap<string, HTMLElement>>(new Map())
+  const [openers, setOpeners] = useState<SidePanelOpener[]>([])
   // Tabs whose owner unmounted: removed in a microtask, unless the same id registers meanwhile.
   const pendingRemovals = useRef(new Set<string>())
 
@@ -88,6 +90,19 @@ export function SidePanelHostProvider({ children }: { children: ReactNode }) {
     )
   }, [])
 
+  // Stable, as `register` is. An opener that registers again with what it shows changed keeps its
+  // place: the one it replaces leaves in a microtask, and only if it is still there.
+  const registerOpener = useCallback((opener: SidePanelOpener) => {
+    setOpeners((previous) =>
+      previous.some((known) => known.id === opener.id)
+        ? previous.map((known) => (known.id === opener.id ? opener : known))
+        : [...previous, opener],
+    )
+    return () => {
+      queueMicrotask(() => setOpeners((previous) => previous.filter((known) => known !== opener)))
+    }
+  }, [])
+
   const setBody = useCallback((id: string, element: HTMLElement | null) => {
     setBodies((previous) => {
       if ((previous.get(id) ?? null) === element) return previous
@@ -107,6 +122,8 @@ export function SidePanelHostProvider({ children }: { children: ReactNode }) {
     bodyOf: (id) => bodies.get(id) ?? null,
     setBody,
     focusRequest: state.focusRequest,
+    openers,
+    registerOpener,
   }
 
   return <SidePanelHostContext.Provider value={value}>{children}</SidePanelHostContext.Provider>

@@ -1,7 +1,11 @@
 import { Button } from "@bayes-platform/app-ui/components/button"
 import { Tabs, TabsList, TabsTrigger } from "@bayes-platform/app-ui/components/tabs"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
-import type { SidePanelTab } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
+import { SidePanelOpenMenu } from "@bayes-platform/app-ui/compositions/SidePanelOpenMenu"
+import type {
+  SidePanelOpener,
+  SidePanelTab,
+} from "@bayes-platform/app-ui/compositions/side-panel-host-context"
 import { useLingui } from "@lingui/react/macro"
 import { XIcon } from "lucide-react"
 import { type ReactNode, useEffect, useRef } from "react"
@@ -10,6 +14,8 @@ export type SidePanelTabListProps = {
   tabs: SidePanelTab[]
   activeTabId: string | null
   onActivate: (id: string) => void
+  /** What the page can open in the panel, behind the « + » button: none hides the button. */
+  openers: SidePanelOpener[]
   /** The panel's width menu, `null` where the panel has one width. */
   widthMenu: ReactNode
   /** The ids of a tab's element and of its body's, by which each names the other. */
@@ -19,13 +25,14 @@ export type SidePanelTabListProps = {
 /**
  * The row of tabs at the top of the side panel, at the height of the page's top bar: each tab
  * shows its title, cut short and whole in a tooltip, and its close button. Too many tabs to fit
- * scroll sideways, the tab in front kept in view. The row ends with the width menu and the
- * button that closes the panel, every tab.
+ * scroll sideways, the tab in front kept in view. The row ends with the « + » menu of what the
+ * page can open in the panel, the width menu and the button that closes the panel, every tab.
  */
 export function SidePanelTabList({
   tabs,
   activeTabId,
   onActivate,
+  openers,
   widthMenu,
   idsOf,
 }: SidePanelTabListProps) {
@@ -36,6 +43,15 @@ export function SidePanelTabList({
     if (activeTabId === null) return
     const activeTab = listRef.current?.querySelector('[role="tab"][aria-selected="true"]')
     activeTab?.scrollIntoView({ block: "nearest", inline: "nearest" })
+  }, [activeTabId])
+  // The focus is outside React: a tab that comes in front by a shortcut or a menu takes it when
+  // it was in the row, so that no focus ring stays on a tab behind.
+  useEffect(() => {
+    if (activeTabId === null) return
+    const list = listRef.current
+    const activeTab = list?.querySelector('[role="tab"][aria-selected="true"]')
+    if (!(activeTab instanceof HTMLElement) || !list?.contains(document.activeElement)) return
+    if (document.activeElement !== activeTab) activeTab.focus()
   }, [activeTabId])
 
   return (
@@ -92,6 +108,7 @@ export function SidePanelTabList({
         </TabsList>
       </Tabs>
       <div className="flex shrink-0 items-center gap-1">
+        {openers.length > 0 ? <SidePanelOpenMenu openers={openers} tabs={tabs} /> : null}
         {widthMenu}
         <Button
           variant="ghost"

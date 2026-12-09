@@ -14,6 +14,21 @@ export type SidePanelTab = {
   onWidthChosen?: () => void
 }
 
+/**
+ * What a page can open in the side panel, which the panel lists behind its « + » button while it
+ * shows: the page's own buttons leave its bar then.
+ */
+export type SidePanelOpener = {
+  /** The id of the tab it opens, by which the menu knows the tab is open already. */
+  id: string
+  title: ReactNode
+  icon?: ReactNode
+  /** The keys that open it from anywhere on the page, as its button shows them. */
+  shortcut?: ReactNode
+  /** Opens its tab, which comes in front and takes the focus. */
+  open: () => void
+}
+
 export type SidePanelHostState = {
   tabs: SidePanelTab[]
   activeTabId: string | null
@@ -27,6 +42,13 @@ export type SidePanelHostState = {
   setBody: (id: string, element: HTMLElement | null) => void
   /** Asks the host to move the focus into a tab; `count` changes at each request. */
   focusRequest: { id: string; count: number } | null
+  /** What the page can open in the panel, in the order it declared them. */
+  openers: SidePanelOpener[]
+  /**
+   * Adds an opener and returns the function that removes it. An opener with the id of one
+   * already there replaces it, in its place.
+   */
+  registerOpener: (opener: SidePanelOpener) => () => void
 }
 
 /**

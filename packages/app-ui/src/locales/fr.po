@@ -36,6 +36,11 @@ msgstr "Sur mesure"
 msgid "just now"
 msgstr "à l'instant"
 
+#. The button at the end of the side panel's tabs, whose menu lists what the page can open in the panel
+#: ../../packages/app-ui/src/compositions/SidePanelOpenMenu.tsx
+msgid "Open in the panel"
+msgstr "Ouvrir dans le panneau"
+
 #: ../../packages/app-ui/src/compositions/SidePanelWidthMenu.tsx
 msgid "Panel width"
 msgstr "Largeur du panneau"

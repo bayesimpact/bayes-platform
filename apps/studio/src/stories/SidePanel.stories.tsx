@@ -55,15 +55,33 @@ export const VideoAndSettings: Story = {
 
 /**
  * Three resources, the memory and the settings: five tabs, more than the panel's width holds, so
- * the row scrolls and the long titles end with an ellipsis.
+ * the row scrolls and the long titles end with an ellipsis. With the panel open, the memory opens
+ * from the « + » menu at the end of the row, in place of its button in the page's bar.
  */
 export const ManyTabs: Story = {
   parameters: withSettings,
   play: async function openEveryTab({ canvasElement }) {
-    await userEvent.click(await within(canvasElement).findByRole("button", { name: /^Memory/ }))
+    const canvas = within(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "Open in the panel" }))
+    // The menu sits in a portal, outside the canvas.
+    const page = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await page.findByRole("menuitem", { name: /^Memory/ }))
     await openResource(canvasElement, /^How to change your plan/)
     await openResource(canvasElement, /^Pricing page/)
     await openResource(canvasElement, /^Plan comparison chart/)
+  },
+}
+
+/**
+ * The « + » menu at the end of the row, open: what the page can open in the panel, which its bar
+ * no longer shows while the panel does. The settings, open already, are greyed out.
+ */
+export const OpenMenu: Story = {
+  parameters: withSettings,
+  play: async function openTheMenu({ canvasElement }) {
+    await userEvent.click(
+      await within(canvasElement).findByRole("button", { name: "Open in the panel" }),
+    )
   },
 }
 

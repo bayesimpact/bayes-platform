@@ -1,9 +1,12 @@
+import { useSidePanelOpener } from "@bayes-platform/app-ui/compositions/use-side-panel-opener"
 import { useSidePanelTabState } from "@bayes-platform/app-ui/compositions/use-side-panel-tab"
 import { isApplePlatform, useStoredFlag } from "@bayes-platform/frontend-lib"
-import { Trans } from "@lingui/react/macro"
+import { Trans, useLingui } from "@lingui/react/macro"
 import { useBlocker, useNavigate, useSearch } from "@tanstack/react-router"
+import { SlidersHorizontalIcon } from "lucide-react"
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react"
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
+import { ShortcutHint } from "@/components/shared/ShortcutHint"
 import {
   AgentSettingsPanelContext,
   type AgentSettingsPanelState,
@@ -73,6 +76,7 @@ export function AgentSettingsPanelProvider({
   isRoomy,
   children,
 }: AgentSettingsPanelProviderProps) {
+  const { t } = useLingui()
   const navigate = useNavigate()
   const tab = useSearch({ strict: false, select: (search) => search.tab })
   const isSettingsInUrl = useSearch({
@@ -128,6 +132,14 @@ export function AgentSettingsPanelProvider({
   }
   const setLiveDraft: AgentSettingsPanelState["setLiveDraft"] = (key, draft) =>
     setLiveDrafts((drafts) => ({ ...drafts, [key]: draft }))
+  // While the side panel shows, the settings open from its « + » menu, in place of their button.
+  useSidePanelOpener({
+    id: SETTINGS_PANEL_ID,
+    title: t`Agent Settings`,
+    icon: <SlidersHorizontalIcon aria-hidden />,
+    shortcut: <ShortcutHint letter={SETTINGS_SHORTCUT_KEY} />,
+    open,
+  })
 
   const toggleByShortcut = useEffectEvent(toggle)
   // The shortcut is a key of the window, which an effect subscribes to.

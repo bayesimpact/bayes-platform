@@ -79,10 +79,10 @@ describe("the tab of the settings, in the URL", () => {
     await userEvent.click(await within(panel).findByRole("tab", { name: "Tools" }))
     await waitFor(() => expect(router.state.location.search).toEqual({ tab: "tools" }))
 
-    await userEvent.click(screen.getByRole("button", { name: "Settings" }))
+    await userEvent.click(within(panel).getByRole("button", { name: "Close the panel" }))
     await waitFor(() => expect(router.state.location.search).toEqual({}))
-    // The panel opens again on its first tab.
-    await userEvent.click(screen.getByRole("button", { name: "Settings" }))
+    // The panel opens again on its first tab, from the bar's button, back once the panel closed.
+    await userEvent.click(await screen.findByRole("button", { name: "Settings" }))
     await findPanelOnTab("General")
   })
 

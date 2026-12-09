@@ -16,5 +16,5 @@ export function useMemoryPanel(conversation: ConversationParamsDto) {
     if (isOpen && tab?.isOpen && !tab.isActive) tab.activate()
     else setIsOpen(!isOpen)
   }
-  return { id, isOpen, toggle, close: () => setIsOpen(false) }
+  return { id, isOpen, toggle, open: () => setIsOpen(true), close: () => setIsOpen(false) }
 }
