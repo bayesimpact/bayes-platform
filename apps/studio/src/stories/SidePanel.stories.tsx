@@ -56,8 +56,7 @@ export const VideoAndSettings: Story = {
  * Three resources, the memory and the settings: five tabs, more than the panel's width holds. The
  * row never scrolls: the tabs that fit show, the one in front among them, and the « More tabs »
  * button after them lists the others; the long titles end with an ellipsis. With the panel open,
- * the memory opens from the « + » menu at the end of the row, in place of its button in the
- * page's bar.
+ * the memory opens from the « + » menu right after the tabs.
  */
 export const ManyTabs: Story = {
   parameters: withSettings,
@@ -74,8 +73,8 @@ export const ManyTabs: Story = {
 }
 
 /**
- * The « + » menu at the end of the row, open: what the page can open in the panel, which its bar
- * no longer shows while the panel does. The settings, open already, are not in it.
+ * The « + » menu right after the tabs, open: what the page can open in the panel and is not open
+ * yet. The settings, open already, are not in it.
  */
 export const OpenMenu: Story = {
   parameters: withSettings,

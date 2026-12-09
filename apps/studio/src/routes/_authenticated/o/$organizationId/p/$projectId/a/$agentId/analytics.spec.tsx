@@ -55,6 +55,25 @@ const cardOf = (title: string) =>
   required(screen.getByRole("heading", { name: title }).closest("section"), `the card ${title}`)
 
 describe("the analytics of an agent", () => {
+  it("shows no side panel button, since the page has no panel to open", async () => {
+    const world = buildAgentSettingsWorld()
+    addAnalytics(world, TWO_DAYS)
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+    // The playground offers its settings in the side panel.
+    expect(await screen.findByRole("button", { name: "Show the side panel" })).toBeInTheDocument()
+
+    await userEvent.click(await screen.findByRole("link", { name: "Analytics" }))
+    expect(await screen.findByRole("heading", { name: "Agent analytics" })).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Show the side panel" })).not.toBeInTheDocument(),
+    )
+
+    // Nor does the panel's shortcut open anything: ⌘J, or Ctrl+J outside Apple systems.
+    await userEvent.keyboard("{Meta>}{Control>}j{/Control}{/Meta}")
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
+  })
+
   it("opens from the sidebar, and shows each metric with its total and its days", async () => {
     const world = buildAgentSettingsWorld()
     addAnalytics(world, TWO_DAYS)

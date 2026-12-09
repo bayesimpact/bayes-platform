@@ -7,9 +7,10 @@ import { memoriesQueryOptions } from "../api/queries"
 import { isMemoryOffered } from "../memory-offer"
 
 /**
- * Declares the memory to the side panel, which lists it behind its « + » button while it shows,
- * in place of the Memory button of the bar: with how many facts, as the button names it. Nothing
- * is declared where the button would not show (`isMemoryOffered`).
+ * Declares the memory to the side panel, whose menus list it: the bar's side panel button while
+ * the panel is closed, its « + » button while the memory's tab is. Its title says how many facts
+ * the agent remembers. Nothing is declared while it remembers none and the tab is closed
+ * (`isMemoryOffered`).
  */
 export function useMemoryOpener(
   agent: AgentParamsDto,

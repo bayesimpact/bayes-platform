@@ -39,11 +39,6 @@ export type AgentSettingsPanelState = {
   /** How the panel came to show, while it shows. */
   opening: SettingsPanelOpening | null
   /**
-   * Opens the panel; brings its tab forward when another tab of the side panel is in front;
-   * else closes it as `close` does.
-   */
-  toggle: () => void
-  /**
    * Closes the panel once nothing is left to lose: it saves what the autosave waits to save,
    * and asks before it drops a change that cannot be saved, or that waits for its Save button.
    */

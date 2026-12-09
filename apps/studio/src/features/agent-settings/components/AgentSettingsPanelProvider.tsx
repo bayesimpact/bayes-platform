@@ -1,5 +1,4 @@
 import { useSidePanelOpener } from "@bayes-platform/app-ui/compositions/use-side-panel-opener"
-import { useSidePanelTabState } from "@bayes-platform/app-ui/compositions/use-side-panel-tab"
 import { useStoredFlag } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useBlocker, useNavigate, useSearch } from "@tanstack/react-router"
@@ -40,6 +39,11 @@ export type AgentSettingsPanelProviderProps = {
    * itself while the person never closed or opened it on this device.
    */
   isRoomy: boolean
+  /**
+   * Whether the page renders the settings panel, as the playground's pages do: only there does
+   * the side panel offer the settings, by its button, its menus and ⌘J.
+   */
+  hasPanel: boolean
   children: ReactNode
 }
 
@@ -63,6 +67,7 @@ export type AgentSettingsPanelProviderProps = {
 export function AgentSettingsPanelProvider({
   isAsked,
   isRoomy,
+  hasPanel,
   children,
 }: AgentSettingsPanelProviderProps) {
   const { t } = useLingui()
@@ -78,8 +83,6 @@ export function AgentSettingsPanelProvider({
   const [liveDrafts, setLiveDrafts] = useState<LiveSettingsDrafts>({})
   const [isAskingToClose, setIsAskingToClose] = useState(false)
   const autosaveRef = useRef<AutosaveHandle | null>(null)
-  // The settings' tab in the side panel, which the shell gives: none outside it.
-  const panelTab = useSidePanelTabState(SETTINGS_PANEL_ID)
   const hasLiveDrafts = Object.values(liveDrafts).some((draft) => draft !== undefined)
 
   /** Saves at once what the form of the draft waits to save: no form on screen has nothing to save. */
@@ -113,22 +116,21 @@ export function AgentSettingsPanelProvider({
     setOpening("byPerson")
     storeIsLeftOpen(true)
   }
-  const toggle = () => {
-    // Open behind another tab of the side panel, the settings come forward rather than close.
-    if (isOpen && panelTab?.isOpen && !panelTab.isActive) panelTab.activate()
-    else if (isOpen) close()
-    else open()
-  }
   const setLiveDraft: AgentSettingsPanelState["setLiveDraft"] = (key, draft) =>
     setLiveDrafts((drafts) => ({ ...drafts, [key]: draft }))
-  // The settings open from the side panel's « + » menu, and its button opens them first.
-  useSidePanelOpener({
-    id: SETTINGS_PANEL_ID,
-    title: t`Settings`,
-    icon: <SlidersHorizontalIcon aria-hidden />,
-    isDefault: true,
-    open,
-  })
+  // The settings open from the side panel's menus, and its button opens them first, on the pages
+  // that show them: elsewhere, the button would open nothing.
+  useSidePanelOpener(
+    hasPanel
+      ? {
+          id: SETTINGS_PANEL_ID,
+          title: t`Settings`,
+          icon: <SlidersHorizontalIcon aria-hidden />,
+          isDefault: true,
+          open,
+        }
+      : null,
+  )
 
   // A page that changes takes the form of the draft away, and what it could not save with it; a
   // tab that waits for its Save button keeps its changes until the person leaves the agent.
@@ -149,7 +151,6 @@ export function AgentSettingsPanelProvider({
       value={{
         isOpen,
         opening,
-        toggle,
         close,
         tab,
         showTab,

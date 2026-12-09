@@ -69,7 +69,7 @@ export function ConversationPage({
   })
   // A tab of the side panel beside the owner's, such as the settings.
   const memory = useMemoryPanel(conversation)
-  // The memory in the side panel's « + » menu, and the tab its button opens again.
+  // The memory in the side panel's menus, which open its tab.
   useMemoryOpener(conversation, memory)
   // useQuery: optional data, shown under each reply once known, which must not hold the
   // conversation back.
