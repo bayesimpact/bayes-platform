@@ -99,6 +99,16 @@ export function SubsetsBar({
             value={subset?.id ?? (isNoSubsetShown ? NO_SUBSET : ALL_RECORDS)}
             options={options}
             className="max-w-72"
+            footer={
+              canEdit ? (
+                <DropdownMenuItem onClick={() => setAction({ kind: "create" })}>
+                  <PlusIcon aria-hidden />
+                  <Trans comment="Opens the dialog that creates a subset of a dataset">
+                    New subset
+                  </Trans>
+                </DropdownMenuItem>
+              ) : null
+            }
             onChange={(value) => onSubsetChange(value === ALL_RECORDS ? null : value)}
           />
           {subset && (canEdit || canDelete) ? (
@@ -135,7 +145,8 @@ export function SubsetsBar({
           ) : null}
         </ButtonGroup>
       ) : null}
-      {canEdit ? (
+      {/* The first subset has no menu to sit in yet: a button creates it. */}
+      {canEdit && subsets.length === 0 ? (
         <Button variant="ghost" size="sm" onClick={() => setAction({ kind: "create" })}>
           <PlusIcon data-icon="inline-start" aria-hidden />
           <Trans comment="Opens the dialog that creates a subset of a dataset">New subset</Trans>

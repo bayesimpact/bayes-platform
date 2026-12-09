@@ -66,6 +66,10 @@ msgstr "{count, plural, one {# record è stato tolto dal suo sottoinsieme.} othe
 msgid "{count, plural, one {# review} other {# reviews}}"
 msgstr "{count, plural, one {# revisione} other {# revisioni}}"
 
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "{count, plural, one {The # record selected moves to it.} other {The # records selected move to it.}}"
+msgstr "{count, plural, one {Il # record selezionato verrà spostato lì.} other {I # record selezionati verranno spostati lì.}}"
+
 #: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
 msgid "{count, plural, one {What becomes of its # record?} other {What becomes of its # records?}}"
 msgstr "{count, plural, one {Che fine fa il suo # record?} other {Che fine fanno i suoi # record?}}"
@@ -797,6 +801,8 @@ msgid "Copy the invitation link of {email}"
 msgstr "Copia il link di invito di {email}"
 
 #. Creates a subset of a dataset
+#. Creates a subset of a dataset
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "Create"
 msgstr "Crea"
@@ -1783,7 +1789,10 @@ msgstr "Nuove istruzioni"
 msgid "New review campaign"
 msgstr "Nuova campagna di revisione"
 
+#. Creates a subset of a dataset, then moves the selected records to it
 #. Opens the dialog that creates a subset of a dataset
+#. Opens the dialog that creates a subset of a dataset
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "New subset"
 msgstr "Nuovo sottoinsieme"
@@ -3150,6 +3159,7 @@ msgstr "Le sessioni avviate dai tester."
 msgid "The sign-in keeps failing"
 msgstr "L'accesso continua a fallire"
 
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "The subset could not be created. Try again."
 msgstr "Impossibile creare il sottoinsieme. Riprova."

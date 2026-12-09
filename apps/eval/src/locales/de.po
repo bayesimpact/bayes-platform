@@ -66,6 +66,10 @@ msgstr "{count, plural, one {# Eintrag wurde aus seiner Teilmenge entfernt.} oth
 msgid "{count, plural, one {# review} other {# reviews}}"
 msgstr "{count, plural, one {# Review} other {# Reviews}}"
 
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "{count, plural, one {The # record selected moves to it.} other {The # records selected move to it.}}"
+msgstr "{count, plural, one {Der # ausgewählte Eintrag wird dorthin verschoben.} other {Die # ausgewählten Einträge werden dorthin verschoben.}}"
+
 #: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
 msgid "{count, plural, one {What becomes of its # record?} other {What becomes of its # records?}}"
 msgstr "{count, plural, one {Was wird aus ihrem # Eintrag?} other {Was wird aus ihren # Einträgen?}}"
@@ -797,6 +801,8 @@ msgid "Copy the invitation link of {email}"
 msgstr "Einladungslink von {email} kopieren"
 
 #. Creates a subset of a dataset
+#. Creates a subset of a dataset
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "Create"
 msgstr "Erstellen"
@@ -1783,7 +1789,10 @@ msgstr "Neue Anweisungen"
 msgid "New review campaign"
 msgstr "Neue Review-Kampagne"
 
+#. Creates a subset of a dataset, then moves the selected records to it
 #. Opens the dialog that creates a subset of a dataset
+#. Opens the dialog that creates a subset of a dataset
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "New subset"
 msgstr "Neue Teilmenge"
@@ -3150,6 +3159,7 @@ msgstr "Die von Testern gestarteten Sitzungen."
 msgid "The sign-in keeps failing"
 msgstr "Die Anmeldung schlägt immer wieder fehl"
 
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "The subset could not be created. Try again."
 msgstr "Die Teilmenge konnte nicht erstellt werden. Versuchen Sie es erneut."

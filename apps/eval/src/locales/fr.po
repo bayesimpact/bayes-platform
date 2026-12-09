@@ -66,6 +66,10 @@ msgstr "{count, plural, one {# enregistrement a été retiré de son sous-ensemb
 msgid "{count, plural, one {# review} other {# reviews}}"
 msgstr "{count, plural, one {# relecture} other {# relectures}}"
 
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "{count, plural, one {The # record selected moves to it.} other {The # records selected move to it.}}"
+msgstr "{count, plural, one {L'enregistrement sélectionné y sera déplacé.} other {Les # enregistrements sélectionnés y seront déplacés.}}"
+
 #: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
 msgid "{count, plural, one {What becomes of its # record?} other {What becomes of its # records?}}"
 msgstr "{count, plural, one {Que devient son enregistrement ?} other {Que deviennent ses # enregistrements ?}}"
@@ -797,6 +801,8 @@ msgid "Copy the invitation link of {email}"
 msgstr "Copier le lien d'invitation de {email}"
 
 #. Creates a subset of a dataset
+#. Creates a subset of a dataset
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "Create"
 msgstr "Créer"
@@ -1783,7 +1789,10 @@ msgstr "Nouvelles instructions"
 msgid "New review campaign"
 msgstr "Nouvelle campagne d'évaluation"
 
+#. Creates a subset of a dataset, then moves the selected records to it
 #. Opens the dialog that creates a subset of a dataset
+#. Opens the dialog that creates a subset of a dataset
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "New subset"
 msgstr "Nouveau sous-ensemble"
@@ -3150,6 +3159,7 @@ msgstr "Les sessions démarrées par les testeurs."
 msgid "The sign-in keeps failing"
 msgstr "La connexion échoue à chaque fois"
 
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "The subset could not be created. Try again."
 msgstr "Le sous-ensemble n'a pas pu être créé. Réessayez."

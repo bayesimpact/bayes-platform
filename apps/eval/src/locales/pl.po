@@ -66,6 +66,10 @@ msgstr "{count, plural, one {# rekord usunięto z podzbioru.} few {# rekordy usu
 msgid "{count, plural, one {# review} other {# reviews}}"
 msgstr "{count, plural, one {# recenzja} few {# recenzje} many {# recenzji} other {# recenzji}}"
 
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "{count, plural, one {The # record selected moves to it.} other {The # records selected move to it.}}"
+msgstr "{count, plural, one {# zaznaczony rekord zostanie do niego przeniesiony.} few {# zaznaczone rekordy zostaną do niego przeniesione.} many {# zaznaczonych rekordów zostanie do niego przeniesionych.} other {# zaznaczonego rekordu zostanie do niego przeniesione.}}"
+
 #: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
 msgid "{count, plural, one {What becomes of its # record?} other {What becomes of its # records?}}"
 msgstr "{count, plural, one {Co stanie się z jego # rekordem?} few {Co stanie się z jego # rekordami?} many {Co stanie się z jego # rekordami?} other {Co stanie się z jego # rekordu?}}"
@@ -797,6 +801,8 @@ msgid "Copy the invitation link of {email}"
 msgstr "Skopiuj link z zaproszeniem dla {email}"
 
 #. Creates a subset of a dataset
+#. Creates a subset of a dataset
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "Create"
 msgstr "Utwórz"
@@ -1783,7 +1789,10 @@ msgstr "Nowe instrukcje"
 msgid "New review campaign"
 msgstr "Nowa kampania recenzji"
 
+#. Creates a subset of a dataset, then moves the selected records to it
 #. Opens the dialog that creates a subset of a dataset
+#. Opens the dialog that creates a subset of a dataset
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "New subset"
 msgstr "Nowy podzbiór"
@@ -3150,6 +3159,7 @@ msgstr "Sesje rozpoczęte przez testerów."
 msgid "The sign-in keeps failing"
 msgstr "Logowanie wciąż się nie udaje"
 
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "The subset could not be created. Try again."
 msgstr "Nie udało się utworzyć podzbioru. Spróbuj ponownie."

@@ -3,6 +3,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@bayes-platform/app-ui/components/dropdown-menu"
 import type {
@@ -13,10 +14,15 @@ import type {
 import { plural } from "@lingui/core/macro"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
-import { ChevronDownIcon, FolderInputIcon, FolderOutputIcon, XIcon } from "lucide-react"
+import { ChevronDownIcon, FolderInputIcon, FolderOutputIcon, PlusIcon, XIcon } from "lucide-react"
+import { useState } from "react"
 import { toast } from "sonner"
+import { DatasetNameDialog } from "@/components/shared/DatasetNameDialog"
 import { subsetChoiceLabelOf } from "@/lib/dataset-subsets"
-import { useMoveConversationDatasetRecords } from "../api/mutations"
+import {
+  useCreateConversationDatasetSubset,
+  useMoveConversationDatasetRecords,
+} from "../api/mutations"
 
 export type RecordsSelectionBarProps = {
   dataset: ConversationDatasetParamsDto
@@ -43,6 +49,10 @@ export function RecordsSelectionBar({
 }: RecordsSelectionBarProps) {
   const { t, i18n } = useLingui()
   const moveRecords = useMoveConversationDatasetRecords(dataset)
+  const createSubset = useCreateConversationDatasetSubset(dataset)
+  // The dialog that names a new subset to move the records to.
+  const [isCreating, setIsCreating] = useState(false)
+  const isMoving = moveRecords.isPending || createSubset.isPending
   const count = selectedRecords.length
   const recordIds = selectedRecords.map((record) => record.id)
   const hasRecordInSubset = selectedRecords.some((record) => record.subsetId !== null)
@@ -90,31 +100,37 @@ export function RecordsSelectionBar({
         />
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        {targets.length > 0 ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              disabled={count === 0 || moveRecords.isPending}
-              render={<Button variant="outline" size="sm" />}
-            >
-              <FolderInputIcon data-icon="inline-start" aria-hidden />
-              <Trans comment="Opens the list of the subsets the selected records can move to">
-                Move to subset
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            disabled={count === 0 || isMoving}
+            render={<Button variant="outline" size="sm" />}
+          >
+            <FolderInputIcon data-icon="inline-start" aria-hidden />
+            <Trans comment="Opens the list of the subsets the selected records can move to">
+              Move to subset
+            </Trans>
+            <ChevronDownIcon data-icon="inline-end" aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-auto min-w-(--anchor-width)">
+            {targets.map((target) => (
+              <DropdownMenuItem key={target.id} onClick={() => move(target)}>
+                {subsetChoiceLabelOf(target, (value) => i18n.number(value))}
+              </DropdownMenuItem>
+            ))}
+            {/* A new subset is a place to move the records to as well. */}
+            {targets.length > 0 ? <DropdownMenuSeparator /> : null}
+            <DropdownMenuItem onClick={() => setIsCreating(true)}>
+              <PlusIcon aria-hidden />
+              <Trans comment="Creates a subset of a dataset, then moves the selected records to it">
+                New subset
               </Trans>
-              <ChevronDownIcon data-icon="inline-end" aria-hidden />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {targets.map((target) => (
-                <DropdownMenuItem key={target.id} onClick={() => move(target)}>
-                  {subsetChoiceLabelOf(target, (value) => i18n.number(value))}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ) : null}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
         <Button
           variant="outline"
           size="sm"
-          disabled={!hasRecordInSubset || moveRecords.isPending}
+          disabled={!hasRecordInSubset || isMoving}
           onClick={() => move(null)}
         >
           <FolderOutputIcon data-icon="inline-start" aria-hidden />
@@ -127,6 +143,35 @@ export function RecordsSelectionBar({
           <Trans comment="Unchecks every selected record">Clear selection</Trans>
         </Button>
       </div>
+      {isCreating ? (
+        <DatasetNameDialog
+          kind="subset"
+          title={<Trans>New subset</Trans>}
+          description={
+            <Plural
+              value={count}
+              one="The # record selected moves to it."
+              other="The # records selected move to it."
+            />
+          }
+          submitLabel={<Trans comment="Creates a subset of a dataset">Create</Trans>}
+          defaultName=""
+          isPending={createSubset.isPending}
+          onClose={() => setIsCreating(false)}
+          onSubmit={(name) =>
+            createSubset.mutate(
+              { name },
+              {
+                onSuccess: (created) => {
+                  setIsCreating(false)
+                  move(created)
+                },
+                onError: () => toast.error(t`The subset could not be created. Try again.`),
+              },
+            )
+          }
+        />
+      ) : null}
     </div>
   )
 }

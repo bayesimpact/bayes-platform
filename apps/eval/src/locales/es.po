@@ -66,6 +66,10 @@ msgstr "{count, plural, one {# registro se quitó de su subconjunto.} other {# r
 msgid "{count, plural, one {# review} other {# reviews}}"
 msgstr "{count, plural, one {# revisión} other {# revisiones}}"
 
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "{count, plural, one {The # record selected moves to it.} other {The # records selected move to it.}}"
+msgstr "{count, plural, one {El # registro seleccionado se moverá allí.} other {Los # registros seleccionados se moverán allí.}}"
+
 #: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
 msgid "{count, plural, one {What becomes of its # record?} other {What becomes of its # records?}}"
 msgstr "{count, plural, one {¿Qué pasa con su # registro?} other {¿Qué pasa con sus # registros?}}"
@@ -797,6 +801,8 @@ msgid "Copy the invitation link of {email}"
 msgstr "Copiar el enlace de invitación de {email}"
 
 #. Creates a subset of a dataset
+#. Creates a subset of a dataset
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "Create"
 msgstr "Crear"
@@ -1783,7 +1789,10 @@ msgstr "Nuevas instrucciones"
 msgid "New review campaign"
 msgstr "Nueva campaña de revisión"
 
+#. Creates a subset of a dataset, then moves the selected records to it
 #. Opens the dialog that creates a subset of a dataset
+#. Opens the dialog that creates a subset of a dataset
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "New subset"
 msgstr "Nuevo subconjunto"
@@ -3150,6 +3159,7 @@ msgstr "Las sesiones que comenzaron los testers."
 msgid "The sign-in keeps failing"
 msgstr "El inicio de sesión sigue fallando"
 
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "The subset could not be created. Try again."
 msgstr "No se pudo crear el subconjunto. Inténtelo de nuevo."

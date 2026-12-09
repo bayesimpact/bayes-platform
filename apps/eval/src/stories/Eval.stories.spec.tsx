@@ -830,6 +830,7 @@ describe("the stories of the app", () => {
       "Plans (5)",
       "Billing (5)",
       "Refunds (0)",
+      "New subset",
     ])
   })
 

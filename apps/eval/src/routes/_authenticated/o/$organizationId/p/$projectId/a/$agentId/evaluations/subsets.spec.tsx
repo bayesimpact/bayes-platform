@@ -68,6 +68,23 @@ describe("the subsets of a conversation dataset", () => {
     expect(pricingOf(world).records.at(-1)?.subsetId).toBe(refunds.id)
   })
 
+  it("creates another subset from the menu of the subsets", async () => {
+    const world = buildDatasetSubsetsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(conversationDatasetUrlOf(world, "Pricing questions"))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Subset: All records (12)" }))
+    // The menu holds it: no button beside it.
+    expect(screen.queryByRole("button", { name: "New subset" })).not.toBeInTheDocument()
+    await userEvent.click(await screen.findByRole("menuitem", { name: "New subset" }))
+    const dialog = await screen.findByRole("dialog", { name: "New subset" })
+    await userEvent.type(within(dialog).getByRole("textbox", { name: "Name" }), "Accounts")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create" }))
+
+    expect(await screen.findByText("The subset was created.")).toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: "Subset: Accounts (0)" })).toBeVisible()
+  })
+
   it("shows the records of the subset chosen, and all of them again", async () => {
     const world = buildDatasetSubsetsWorld()
     const [firstRecord] = pricingOf(world).records
@@ -323,7 +340,33 @@ describe("the records of a dataset with subsets", () => {
     expect((await screen.findAllByRole("menuitem")).map((item) => item.textContent)).toEqual([
       "Plans (5)",
       "Refunds (0)",
+      "New subset",
     ])
+  })
+
+  it("moves the records picked to a new subset, which it creates first", async () => {
+    const world = buildDatasetSubsetsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(conversationDatasetUrlOf(world, "Pricing questions"))
+
+    for (const rowNumber of [1, 11]) {
+      await userEvent.click(
+        await screen.findByRole("checkbox", { name: `Select record ${rowNumber}` }),
+      )
+    }
+    await userEvent.click(screen.getByRole("button", { name: "Move to subset" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "New subset" }))
+    const dialog = await screen.findByRole("dialog", { name: "New subset" })
+    expect(within(dialog).getByText("The 2 records selected move to it.")).toBeInTheDocument()
+    await userEvent.type(within(dialog).getByRole("textbox", { name: "Name" }), "Accounts")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create" }))
+
+    expect(await screen.findByText("2 records were moved to Accounts.")).toBeInTheDocument()
+    const accounts = subsetOf(world, "Accounts")
+    expect(
+      pricingOf(world).records.filter((record) => record.subsetId === accounts.id),
+    ).toHaveLength(2)
+    expect(await screen.findByText("No record selected")).toBeInTheDocument()
   })
 
   it("lets the records picked go when the person shows another subset", async () => {
