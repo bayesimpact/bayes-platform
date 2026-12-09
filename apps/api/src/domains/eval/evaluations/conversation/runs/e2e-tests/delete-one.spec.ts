@@ -9,6 +9,7 @@ import {
   setupE2eTestDatabase,
   teardownE2eTestDatabase,
 } from "@/common/test/test-database"
+import { createSeriesWithRuns } from "@/domains/evaluations/conversation/run-series/e2e-tests/conversation-run-series.helpers"
 import { createRunWithConversationDataset } from "@/domains/evaluations/conversation/runs/e2e-tests/conversation-dataset.helpers"
 import { evaluationConversationRunRecordFactory } from "@/domains/evaluations/conversation/runs/records/evaluation-conversation-run-record.factory"
 import {
@@ -17,6 +18,7 @@ import {
 } from "@/domains/organizations/organization.factory"
 import { setupUserGuardForTesting } from "../../../../../../../test/e2e.helpers"
 import { ensureRbacCatalog } from "../../../../../../../test/rbac-test.helpers"
+import { expectResponse } from "../../../../../../../test/request"
 import {
   expectSchemaResponse,
   type SchemaRequester,
@@ -104,5 +106,36 @@ describe("Evaluation conversation runs - deleteOne", () => {
     ).toBeNull()
     expect(await repositories.evaluationConversationRunRecordRepository.count()).toBe(0)
     await expectActivityCreated("evaluationConversationRun.delete", { organizationId, projectId })
+  })
+
+  it("answers 409 for a run of a series, and keeps it", async () => {
+    const { organization, project, agent, agentSettings } = await createOrganizationWithAgent(
+      repositories,
+      {
+        user: { authSubject },
+        projectMembership: OWNER_EVALUATOR_PROJECT_MEMBERSHIP,
+        agent: { type: "conversation" },
+      },
+    )
+    const { runs } = await createSeriesWithRuns({
+      getRepository: setup.getRepository,
+      organization,
+      project,
+      agent,
+      agentSettings,
+      runs: [{ status: "completed" }, { status: "completed" }],
+    })
+    organizationId = organization.id
+    projectId = project.id
+    evaluationConversationRunId = runs[0]?.id ?? ""
+
+    const response = await request({
+      route: EvalConversationRunsRoutes.deleteOne,
+      pathParams: { organizationId, projectId, evaluationConversationRunId },
+      token: "token",
+    })
+
+    expectResponse(response, 409, "A run of a series is deleted with its series")
+    expect(await repositories.evaluationConversationRunRepository.count()).toBe(2)
   })
 })

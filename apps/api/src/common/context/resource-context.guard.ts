@@ -34,6 +34,8 @@ import { EvaluationConversationDatasetContextResolver } from "./resolvers/evalua
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationConversationRunContextResolver } from "./resolvers/evaluation-conversation-run-context.resolver"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { EvaluationConversationRunSeriesContextResolver } from "./resolvers/evaluation-conversation-run-series-context.resolver"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationExtractionDatasetContextResolver } from "./resolvers/evaluation-extraction-dataset-context.resolver"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationExtractionDatasetDocumentContextResolver } from "./resolvers/evaluation-extraction-dataset-document-context.resolver"
@@ -67,6 +69,7 @@ const RESOLUTION_ORDER: ContextResource[] = [
   "mcpServer",
   "evaluationConversationDataset",
   "evaluationConversationRun",
+  "evaluationConversationRunSeries",
   "evaluationExtractionDataset",
   "evaluationExtractionDatasetDocument",
   "evaluationExtractionRun",
@@ -105,6 +108,8 @@ export class ResourceContextGuard implements CanActivate {
     agentSessionInCampaignContextResolver?: AgentSessionInCampaignContextResolver,
     @Optional()
     agentSessionReviewCampaignContextResolver?: AgentSessionReviewCampaignContextResolver,
+    @Optional()
+    evaluationConversationRunSeriesContextResolver?: EvaluationConversationRunSeriesContextResolver,
   ) {
     const resolverEntries: Array<[ContextResource, ContextResolver]> = []
     if (organizationContextResolver) {
@@ -162,6 +167,12 @@ export class ResourceContextGuard implements CanActivate {
       resolverEntries.push([
         evaluationConversationRunContextResolver.resource,
         evaluationConversationRunContextResolver,
+      ])
+    }
+    if (evaluationConversationRunSeriesContextResolver) {
+      resolverEntries.push([
+        evaluationConversationRunSeriesContextResolver.resource,
+        evaluationConversationRunSeriesContextResolver,
       ])
     }
     if (evaluationExtractionDatasetContextResolver) {

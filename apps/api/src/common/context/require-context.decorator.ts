@@ -17,6 +17,7 @@ export type ContextResource =
   | "resourceLibrary"
   | "evaluationConversationDataset"
   | "evaluationConversationRun"
+  | "evaluationConversationRunSeries"
   | "evaluationExtractionDataset"
   | "evaluationExtractionDatasetDocument"
   | "evaluationExtractionRun"

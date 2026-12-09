@@ -1,9 +1,8 @@
-import { AgentModel } from "@bayes-platform/api-contracts"
 import { EvalConversationRunsRoutes } from "@bayes-platform/eval-contracts"
 import {
+  ConflictException,
   Controller,
   Logger,
-  NotFoundException,
   Req,
   UnprocessableEntityException,
 } from "@nestjs/common"
@@ -12,7 +11,6 @@ import type {
   EndpointRequestWithProject,
 } from "@/common/context/request.interface"
 import { getRequiredConnectScope } from "@/common/context/request-context.helpers"
-import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { RouteInput } from "@/common/schema-route/route-input.decorator"
 import { SchemaRoute } from "@/common/schema-route/schema-route.decorator"
 import type {
@@ -34,15 +32,7 @@ import {
   EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION,
 } from "@/domains/rbac/rbac.constants"
 import { toConversationRunDto, toConversationRunRecordDto } from "./run.mappers"
-
-type AgentVersion = Awaited<ReturnType<AgentSettingsService["getProduction"]>>
-
-const AGENT_MODELS: readonly string[] = Object.values(AgentModel)
-
-/** Whether a judge model the app sent is one the API knows. */
-function isAgentModel(model: string): model is AgentModel {
-  return AGENT_MODELS.includes(model)
-}
+import { isAgentModel, resolveRunAgentVersion } from "./run-agent-version"
 
 /**
  * The conversation runs of a project and their records. No route streams the status of the runs:
@@ -140,7 +130,8 @@ export class EvalConversationRunsController {
     // after the version is resolved, where the service refused it before.
     if (isAgentModel(judgeModel))
       await this.agentSettingsService.assertModelAvailable({ connectScope, model: judgeModel })
-    const agentSettings = await this.resolveAgentSettings({
+    const agentSettings = await resolveRunAgentVersion({
+      agentSettingsService: this.agentSettingsService,
       connectScope,
       agentId: payload.agentId,
       agentSettingsRevision: payload.agentSettingsRevision,
@@ -180,38 +171,6 @@ export class EvalConversationRunsController {
       userId: request.user.id,
     })
     return { data: toConversationRunDto(run) }
-  }
-
-  /** The version a run pins: the requested one, or the one in production. */
-  private async resolveAgentSettings({
-    connectScope,
-    agentId,
-    agentSettingsRevision,
-  }: {
-    connectScope: RequiredConnectScope
-    agentId: string
-    agentSettingsRevision: number | null
-  }): Promise<AgentVersion> {
-    if (agentSettingsRevision === null) {
-      return this.agentSettingsService.getProduction({ connectScope, agentId })
-    }
-    const agentSettings = await this.agentSettingsService.get({
-      connectScope,
-      agentId,
-      revision: agentSettingsRevision,
-    })
-    if (!agentSettings) {
-      throw new NotFoundException(
-        `Revision ${agentSettingsRevision} not found for agent with id ${agentId}`,
-      )
-    }
-    // A run evaluates a saved version: a draft still changes under the run.
-    if (agentSettings.isDraft) {
-      throw new UnprocessableEntityException(
-        `Revision ${agentSettingsRevision} is a draft and cannot be evaluated`,
-      )
-    }
-    return agentSettings
   }
 
   /** The schema refuses a record limit under 1, which the old handler refused with a 422. */
@@ -296,6 +255,10 @@ export class EvalConversationRunsController {
   async deleteOne(
     @Req() request: EndpointRequestWithEvaluationConversationRun,
   ): Promise<SchemaRouteResponse<typeof EvalConversationRunsRoutes.deleteOne>> {
+    // A series is deleted whole, so that its figures always cover all its runs.
+    if (request.evaluationConversationRun.seriesId !== null) {
+      throw new ConflictException("A run of a series is deleted with its series")
+    }
     await this.runsService.deleteRun({
       connectScope: getRequiredConnectScope(request),
       evaluationConversationRunId: request.evaluationConversationRun.id,
