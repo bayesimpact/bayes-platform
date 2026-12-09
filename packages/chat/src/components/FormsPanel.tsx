@@ -4,6 +4,8 @@ import { Trans } from "@lingui/react/macro"
 import { FormFields } from "./FormFields"
 
 export type FormsPanelProps = {
+  /** The id of its tab, under a side panel host. */
+  id?: string
   forms: ConversationFormOutputDto[]
   onClose: () => void
 }
@@ -12,9 +14,10 @@ export type FormsPanelProps = {
  * The forms the agents fill in from what the person tells them, in the side panel. They update
  * while the conversation goes on.
  */
-export function FormsPanel({ forms, onClose }: FormsPanelProps) {
+export function FormsPanel({ id, forms, onClose }: FormsPanelProps) {
   return (
     <SidePanel
+      id={id}
       title={<Trans>What the agent noted</Trans>}
       description={
         <Trans>The answers the agent collected from the conversation, as it fills them in.</Trans>

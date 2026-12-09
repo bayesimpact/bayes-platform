@@ -6,6 +6,8 @@ import { ExternalLinkIcon } from "lucide-react"
 import { type OpenedResource, youtubeEmbedUrlOf } from "../resource-media"
 
 export type ResourcePanelProps = {
+  /** The id of its tab, under a side panel host. */
+  id?: string
   resource: OpenedResource
   onClose: () => void
 }
@@ -15,10 +17,11 @@ export type ResourcePanelProps = {
  * app: a video plays, an image shows, a page or a file shows in a frame. Many sites refuse a
  * frame, which the page cannot tell: the panel says so, and opens the resource in a new tab too.
  */
-export function ResourcePanel({ resource, onClose }: ResourcePanelProps) {
+export function ResourcePanel({ id, resource, onClose }: ResourcePanelProps) {
   const title = resource.title
   return (
     <SidePanel
+      id={id}
       title={title}
       onClose={onClose}
       footer={

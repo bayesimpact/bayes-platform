@@ -26,7 +26,7 @@ import {
   lastReplyFollowUpQuestions,
 } from "../chat-messages"
 import { useCitedPassages } from "../hooks/use-cited-passages"
-import { useConversationPanel } from "../hooks/use-conversation-panel"
+import { FORMS_TAB_ID, resourceTabId, useConversationPanel } from "../hooks/use-conversation-panel"
 import { useConversationSend } from "../hooks/use-conversation-send"
 import { withAppMessage } from "../mcp-apps"
 import { ChatMessageView } from "./ChatMessageView"
@@ -136,7 +136,7 @@ export function ConversationView({
             forms={forms}
             isOpen={panel.isFormsOpen}
             onToggle={() => {
-              if (!panel.isFormsOpen) onSidePanelDismiss?.()
+              if (!panel.isFormsOpen && !panel.hasHost) onSidePanelDismiss?.()
               panel.toggleForms()
             }}
           />
@@ -198,7 +198,7 @@ export function ConversationView({
                               onAppMessage={handleAppMessage}
                               onOpenResource={(resource) => {
                                 panel.openResource(resource)
-                                onSidePanelDismiss?.()
+                                if (!panel.hasHost) onSidePanelDismiss?.()
                               }}
                               renderReplyExtras={renderReplyExtras}
                               renderReplyActions={renderReplyActions}
@@ -252,15 +252,16 @@ export function ConversationView({
         </div>
         {sidePanel}
         {panel.isFormsOpen && forms.length > 0 ? (
-          <FormsPanel forms={forms} onClose={panel.close} />
+          <FormsPanel id={FORMS_TAB_ID} forms={forms} onClose={panel.closeForms} />
         ) : null}
-        {panel.openedResource ? (
+        {panel.openedResources.map((resource) => (
           <ResourcePanel
-            key={panel.openedResource.url}
-            resource={panel.openedResource}
-            onClose={panel.close}
+            key={resource.url}
+            id={resourceTabId(resource.url)}
+            resource={resource}
+            onClose={() => panel.closeResource(resource.url)}
           />
-        ) : null}
+        ))}
       </div>
     </MessageScrollerProvider>
   )
