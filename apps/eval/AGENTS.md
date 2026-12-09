@@ -271,6 +271,24 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   The table also shows where each record stands and, once a record has one, the form the
   agent filled (`FilledForm`). Two runs or more, picked by their boxes, compare side by side
   (`ConversationRunsComparePage`): their figures, then the score of each record.
+- The run series (`features/conversation-run-series`, `features/extraction-run-series`), on the
+  API's `evaluation-conversation-run-series` and `evaluation-extraction-run-series` routes: the
+  same run started several times, to see how stable the agent is. A project with the
+  `eval-repeated-runs` flag (`EVAL_REPEATED_RUNS_FEATURE_FLAG`, `hasProjectFeature`) gets a
+  Repetitions field in the panel that starts a run (`RepetitionsField`, 1 to
+  `RUN_SERIES_MAX_REPETITIONS`): more than one starts a series in one call
+  (`useStartRunSeries`), then opens its page. Without the flag the field hides, and the series
+  already made stay readable. A series fixes the ids of the records it asks when it is created:
+  those of its subset when it has one, then the first ones when it is limited. Its page,
+  `evaluations/$datasetId/series/$seriesId`, shows where it stands, the version it asked, its
+  figures over its completed runs (`RunSeriesFigures`), its runs, each opening its own page
+  (`RunSeriesRuns`), and its records, the least stable first, a page at a time
+  (`RunSeriesRecordsTable`, the `page` and `record` search params of `lib/run-series-search.ts`),
+  a row opening what each run gave in a sheet (`RunSeriesRecordSheet`). It follows a series under
+  way by itself, and offers Cancel and Delete. The runs lists show a Series column when a run of
+  the table belongs to one: its place, such as 2/5, which opens the series (`RunSeriesBadge`). A
+  run of a series has no Delete and cannot be executed alone: its page leads to its series, which
+  is deleted whole. Deleting a dataset or a subset deletes its series with their runs.
 - In the sidebar, of Evaluations and Campaigns, only the menu that holds
   the current page opens at first, and both on a page neither holds (`useOpenSidebarTopMenu` in
   `src/routes/-components/`).
