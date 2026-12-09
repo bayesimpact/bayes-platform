@@ -25,6 +25,8 @@ export type SidePanelOpener = {
   icon?: ReactNode
   /** The keys that open it from anywhere on the page, as its button shows them. */
   shortcut?: ReactNode
+  /** Whether the panel's button opens it, before any tab was in front, rather than the first opener. */
+  isDefault?: boolean
   /** Opens its tab, which comes in front and takes the focus. */
   open: () => void
 }
@@ -51,6 +53,11 @@ export type SidePanelHostState = {
   registerOpener: (opener: SidePanelOpener) => () => void
   /** Replaces the registered opener with the same id, keeping its place. */
   updateOpener: (opener: SidePanelOpener) => void
+  /**
+   * Closes the panel, every tab with it, or opens it again on the tab that was in front last,
+   * else on the first opener; says whether it did either, as a page with nothing to open does not.
+   */
+  toggle: () => boolean
   /** The letter that opens and closes the panel with the system's command key, if any. */
   shortcutKey?: string
 }

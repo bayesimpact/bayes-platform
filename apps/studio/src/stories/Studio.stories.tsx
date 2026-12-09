@@ -159,7 +159,11 @@ export const SessionWithForm: Story = {
   }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(await canvas.findByRole("button", { name: "Form in progress" }))
+    // The bar's button shows the panel on the settings, and its « + » menu opens the form.
+    await userEvent.click(await canvas.findByRole("button", { name: "Show the side panel" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Open in the panel" }))
+    const body = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await body.findByRole("menuitem", { name: /^Form in progress/ }))
   },
 }
 

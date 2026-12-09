@@ -9,6 +9,7 @@ import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
+import { openInSidePanel } from "@/test/side-panel"
 import { sessionUrlOf } from "@/test/studio-urls"
 
 const CONVERSATION = "Refund after a downgrade"
@@ -68,7 +69,7 @@ describe("the memory of an agent, in its playground", () => {
     server.use(...worldHandlers(world))
     renderApp(sessionUrlOf(world, CONVERSATION))
 
-    await userEvent.click(await screen.findByRole("button", { name: "Memory (2)" }))
+    await openInSidePanel(/^Memory \(2\)/)
     const panel = await screen.findByRole("complementary", { name: "Memory" })
     await userEvent.click(
       within(panel).getByRole("button", { name: 'Forget "Works in a team of five"' }),
@@ -85,15 +86,14 @@ describe("the memory of an agent, in its playground", () => {
     expect(Object.values(world.memories).flat()).toEqual([])
   })
 
-  it("open from the « + » menu once the panel shows the settings", async () => {
+  it("opens from the « + » menu of the panel, which the bar's button shows on the settings", async () => {
     const world = buildMemoryWorld()
     server.use(...worldHandlers(world))
     renderApp(sessionUrlOf(world, CONVERSATION))
-    await screen.findByRole("button", { name: "Memory (2)" })
-    await userEvent.click(screen.getByRole("button", { name: "Settings" }))
+    // The bar has one button for the whole panel: no button of the memory's own.
+    await userEvent.click(await screen.findByRole("button", { name: "Show the side panel" }))
     await screen.findByRole("complementary", { name: "Settings" })
-    // What the panel shows is a tab: the bar no longer shows the memory's button.
-    expect(screen.queryByRole("button", { name: "Memory (2)" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /^Memory/ })).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole("button", { name: "Open in the panel" }))
     await userEvent.click(await screen.findByRole("menuitem", { name: /^Memory \(2\)/ }))
@@ -116,38 +116,36 @@ describe("the memory of an agent, in its playground", () => {
     const world = buildMemoryWorld()
     server.use(...worldHandlers(world))
     renderApp(sessionUrlOf(world, CONVERSATION))
-    await userEvent.click(await screen.findByRole("button", { name: "Memory (2)" }))
-    await screen.findByRole("complementary", { name: "Memory" })
+    await openInSidePanel(/^Memory \(2\)/)
+    await screen.findByRole("tab", { name: "Memory" })
 
     await userEvent.click(screen.getByRole("link", { name: "Discount for a large team" }))
 
-    // The memory was the conversation's the person left: the panel had no other tab.
-    await waitFor(() => expect(screen.queryByRole("complementary")).not.toBeInTheDocument())
-    expect(await screen.findByRole("button", { name: "Memory (2)" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
+    // The memory was the conversation's the person left: the settings stay, in front.
+    await waitFor(() =>
+      expect(screen.queryByRole("tab", { name: "Memory" })).not.toBeInTheDocument(),
     )
+    expect(screen.getByRole("tab", { name: "Settings" })).toHaveAttribute("aria-selected", "true")
   })
 
-  it("joins the memory and the settings in one group, after the More menu", async () => {
+  it("puts the side panel's button after the More menu, at the end of the bar", async () => {
     const world = buildMemoryWorld()
     server.use(...worldHandlers(world))
     renderApp(sessionUrlOf(world, CONVERSATION))
 
-    const memory = await screen.findByRole("button", { name: /^Memory \(\d+\)$/ })
-    const group = required(memory.closest('[role="group"]'), "the group of the panel's buttons")
-    expect(within(group as HTMLElement).getByRole("button", { name: "Settings" })).toBeVisible()
+    const toggle = await screen.findByRole("button", { name: "Show the side panel" })
     const more = screen.getByRole("button", { name: "More" })
-    expect(group.contains(more)).toBe(false)
-    expect(more.compareDocumentPosition(group) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(more.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it("shows no memory button while the agent remembers nothing", async () => {
+  it("offers no memory while the agent remembers nothing", async () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
     renderApp(sessionUrlOf(world, CONVERSATION))
 
-    await screen.findByRole("button", { name: /Settings/ })
-    expect(screen.queryByRole("button", { name: /^Memory/ })).not.toBeInTheDocument()
+    await userEvent.click(await screen.findByRole("button", { name: "Show the side panel" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Open in the panel" }))
+    await screen.findByRole("menuitem", { name: "Settings" })
+    expect(screen.queryByRole("menuitem", { name: /^Memory/ })).not.toBeInTheDocument()
   })
 })

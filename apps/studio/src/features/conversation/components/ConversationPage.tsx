@@ -2,9 +2,7 @@ import { ConversationView } from "@bayes-platform/chat"
 import type { ConversationParamsDto } from "@bayes-platform/studio-contracts"
 import { useQuery } from "@tanstack/react-query"
 import type { ReactNode } from "react"
-import { SidePanelButtons } from "@/components/shared/SidePanelButtons"
 import {
-  MemoryButton,
   MemoryPanel,
   MemoryProposals,
   savedMemoryIdsOf,
@@ -34,13 +32,11 @@ export type ConversationPageProps = {
   projectPermissions?: string[]
   /** The name of an agent of the project, by its id, for the replies a sub-agent wrote itself. */
   agentNameOf?: (agentId: string) => string | undefined
-  /** What the page's owner shows in the bar above the conversation, before the panel's buttons. */
-  headerStart?: ReactNode
   /**
-   * The owner's buttons that open a tab of the side panel, such as the settings': the bar joins
-   * them to the memory's and the forms' in one group, at its end.
+   * What the page's owner shows in the bar above the conversation. The side panel's own button
+   * follows, which opens the memory, the forms and the owner's panel.
    */
-  panelButtons?: ReactNode
+  headerStart?: ReactNode
   /**
    * The owner's panel beside the conversation, such as the agent's settings: a tab of the side
    * panel, beside the memory and the chat's own.
@@ -62,7 +58,6 @@ export function ConversationPage({
   projectPermissions = [],
   agentNameOf,
   headerStart,
-  panelButtons,
   sidePanel,
 }: ConversationPageProps) {
   const { versions, version: runningVersion } = usePlaygroundVersion(conversation)
@@ -74,7 +69,7 @@ export function ConversationPage({
   })
   // A tab of the side panel beside the owner's, such as the settings.
   const memory = useMemoryPanel(conversation)
-  // The memory in the side panel's « + » menu, which takes the button's place while it shows.
+  // The memory in the side panel's « + » menu, and the tab its button opens again.
   useMemoryOpener(conversation, memory)
   // useQuery: optional data, shown under each reply once known, which must not hold the
   // conversation back.
@@ -85,13 +80,6 @@ export function ConversationPage({
       agentName={agentName}
       forms={forms}
       headerStart={headerStart}
-      renderPanelButtons={(formsButton) => (
-        <SidePanelButtons>
-          <MemoryButton agent={conversation} isOpen={memory.isOpen} onToggle={memory.toggle} />
-          {formsButton}
-          {panelButtons}
-        </SidePanelButtons>
-      )}
       sidePanel={
         sidePanel || memory.isOpen ? (
           // One tree for both, so the owner's panel keeps its state as the memory opens and closes.

@@ -201,7 +201,7 @@ describe("the history of an agent's versions", () => {
 
 /** Opens the settings panel from the button of the page, and returns it. */
 async function openSettings() {
-  await userEvent.click(await screen.findByRole("button", { name: "Settings" }))
+  await userEvent.click(await screen.findByRole("button", { name: "Show the side panel" }))
   return screen.findByRole("complementary", { name: "Settings" })
 }
 

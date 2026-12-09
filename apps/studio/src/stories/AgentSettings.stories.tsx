@@ -30,7 +30,7 @@ type Story = StoryObj<typeof meta>
 const tab = (tabName: string): Story["play"] =>
   async function openTab({ canvasElement }) {
     const canvas = within(canvasElement)
-    await userEvent.click(await canvas.findByRole("button", { name: "Settings" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Show the side panel" }))
     await userEvent.click(await canvas.findByRole("tab", { name: tabName }))
   }
 
@@ -123,7 +123,9 @@ export const OldEditorLink: Story = {
 
 /** A story that opens the panel, on its first tab. */
 const openPanel: Story["play"] = async function openPanel({ canvasElement }) {
-  await userEvent.click(await within(canvasElement).findByRole("button", { name: "Settings" }))
+  await userEvent.click(
+    await within(canvasElement).findByRole("button", { name: "Show the side panel" }),
+  )
 }
 
 /** The panel while the agent's versions are on their way: its skeleton, beside the playground. */

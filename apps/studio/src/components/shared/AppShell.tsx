@@ -10,6 +10,7 @@ import {
 import { HeaderActionsContext } from "@bayes-platform/app-ui/compositions/header-actions-context"
 import { ResizeHandle } from "@bayes-platform/app-ui/compositions/ResizeHandle"
 import { SidePanelHost } from "@bayes-platform/app-ui/compositions/SidePanelHost"
+import { SidePanelHostToggle } from "@bayes-platform/app-ui/compositions/SidePanelHostToggle"
 import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
 import { SidebarFoldContext } from "@bayes-platform/app-ui/compositions/sidebar-fold-context"
 import { useResizableWidth, useStoredFlag } from "@bayes-platform/frontend-lib"
@@ -137,6 +138,8 @@ export function AppShell({ header, sidebar, footer, title, children }: AppShellP
                 ) : (
                   <div ref={setActionsSlot} className="flex shrink-0 items-center gap-2" />
                 )}
+                {/* The one button that opens and closes the side panel, after the page's actions. */}
+                <SidePanelHostToggle />
               </header>
               <NewReleaseBanner />
               {/* The page scrolls inside this frame, so a conversation can keep its message box in view. */}

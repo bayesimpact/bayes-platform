@@ -17,6 +17,7 @@ import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
+import { openInSidePanel } from "@/test/side-panel"
 import { agentUrlOf, routerPathOf, sessionUrlOf } from "@/test/studio-urls"
 
 const CONVERSATION = "Refund after a downgrade"
@@ -94,7 +95,7 @@ describe("the bar above an open playground conversation", () => {
     sessionOf(world, CONVERSATION).traceUrl = "https://traces.example.org/sessions/1"
     server.use(...worldHandlers(world, buildMe({ globalPermissions: [TRACE_READ_PERMISSION] })))
     renderApp(sessionUrlOf(world, CONVERSATION))
-    await screen.findByRole("button", { name: /Settings/ })
+    await screen.findByRole("button", { name: "Show the side panel" })
     await waitFor(() => expect(sessionOf(world, CONVERSATION).traceUrl).toBeDefined())
 
     expect(screen.queryByRole("link", { name: /^Trace/ })).not.toBeInTheDocument()
@@ -179,7 +180,8 @@ describe("the form of a relay sub-agent", () => {
     server.use(...worldHandlers(world))
     renderApp(sessionUrlOf(world, CONVERSATION))
 
-    await userEvent.click(await screen.findByRole("button", { name: "Form in progress" }))
+    await screen.findByRole("button", { name: "Show the side panel" })
+    await openInSidePanel(/^Form in progress/)
     const panel = await screen.findByRole("complementary", { name: "Form in progress" })
     // With several forms, each names the agent that fills it.
     expect(within(panel).getByRole("heading", { name: "Ticket Writer" })).toBeInTheDocument()
@@ -192,7 +194,10 @@ describe("the form of a relay sub-agent", () => {
     renderApp(sessionUrlOf(world, CONVERSATION))
 
     await screen.findByText(/It depends on your plan/)
-    expect(screen.queryByRole("button", { name: "Form in progress" })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Show the side panel" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Open in the panel" }))
+    await screen.findByRole("menuitem", { name: "Settings" })
+    expect(screen.queryByRole("menuitem", { name: /^Form in progress/ })).not.toBeInTheDocument()
   })
 })
 
@@ -220,7 +225,7 @@ describe("the resources a reply points to", () => {
     })
     server.use(...worldHandlers(world))
     renderApp(sessionUrlOf(world, CONVERSATION))
-    await userEvent.click(await screen.findByRole("button", { name: "Settings" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Show the side panel" }))
     await screen.findByRole("complementary", { name: "Settings" })
 
     await userEvent.click(screen.getByRole("link", { name: /^How to change your plan/ }))

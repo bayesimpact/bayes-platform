@@ -168,6 +168,7 @@ export function SidePanelHostProvider({ shortcutKey, children }: SidePanelHostPr
         (isSameNode(known.title, opener.title) &&
           isSameNode(known.icon, opener.icon) &&
           isSameNode(known.shortcut, opener.shortcut) &&
+          known.isDefault === opener.isDefault &&
           known.open === opener.open)
       return isUnchanged
         ? previous
@@ -186,15 +187,19 @@ export function SidePanelHostProvider({ shortcutKey, children }: SidePanelHostPr
   }, [])
 
   /** Closes the open panel, or opens it again; says whether it did either. */
-  const toggleByShortcut = useEffectEvent(() => {
+  const toggle = () => {
     if (state.tabs.length > 0) {
       for (const tab of state.tabs) tab.onClose()
       return true
     }
-    const opener = openers.find((candidate) => candidate.id === state.lastActiveTabId) ?? openers[0]
+    const opener =
+      openers.find((candidate) => candidate.id === state.lastActiveTabId) ??
+      openers.find((candidate) => candidate.isDefault) ??
+      openers[0]
     opener?.open()
     return opener !== undefined
-  })
+  }
+  const toggleByShortcut = useEffectEvent(toggle)
   // The shortcut is a key of the window, which an effect subscribes to.
   useEffect(() => {
     if (!shortcutKey) return
@@ -221,6 +226,7 @@ export function SidePanelHostProvider({ shortcutKey, children }: SidePanelHostPr
     openers,
     registerOpener,
     updateOpener,
+    toggle,
     shortcutKey,
   }
 

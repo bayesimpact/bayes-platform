@@ -27,7 +27,7 @@ msgid "Copied"
 msgstr "Copiato"
 
 #. The Control key of a keyboard
-#: ../../packages/app-ui/src/compositions/SidePanelTabList.tsx
+#: ../../packages/app-ui/src/compositions/ShortcutKeys.tsx
 msgid "Ctrl"
 msgstr "Ctrl"
 
@@ -35,6 +35,10 @@ msgstr "Ctrl"
 #: ../../packages/app-ui/src/compositions/SidePanelWidthMenu.tsx
 msgid "Custom"
 msgstr "Personalizzata"
+
+#: ../../packages/app-ui/src/compositions/SidePanelHostToggle.tsx
+msgid "Hide the side panel"
+msgstr "Nascondi il pannello laterale"
 
 #. Something that happened less than a minute ago
 #: ../../packages/app-ui/src/compositions/RelativeTime.tsx
@@ -58,3 +62,7 @@ msgstr "Larghezza del pannello"
 #: ../../packages/app-ui/src/compositions/SidePanelFrame.tsx
 msgid "Resize the panel"
 msgstr "Ridimensiona il pannello"
+
+#: ../../packages/app-ui/src/compositions/SidePanelHostToggle.tsx
+msgid "Show the side panel"
+msgstr "Mostra il pannello laterale"

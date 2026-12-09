@@ -28,8 +28,16 @@ export function useSidePanelOpener(opener: SidePanelOpener | null): void {
   const title = opener?.title
   const icon = opener?.icon
   const shortcut = opener?.shortcut
+  const isDefault = opener?.isDefault
   const openerOf = useEffectEvent(
-    (openerId: string): SidePanelOpener => ({ id: openerId, title, icon, shortcut, open }),
+    (openerId: string): SidePanelOpener => ({
+      id: openerId,
+      title,
+      icon,
+      shortcut,
+      isDefault,
+      open,
+    }),
   )
   // Syncs the host's openers with what this page declares, before the first paint: the opener
   // exists while the page is mounted and declares it.
@@ -40,6 +48,6 @@ export function useSidePanelOpener(opener: SidePanelOpener | null): void {
   // Syncs the opener with what the page shows in it.
   useLayoutEffect(() => {
     if (!updateOpener || id === undefined) return
-    updateOpener({ id, title, icon, shortcut, open })
-  }, [updateOpener, id, title, icon, shortcut, open])
+    updateOpener({ id, title, icon, shortcut, isDefault, open })
+  }, [updateOpener, id, title, icon, shortcut, isDefault, open])
 }

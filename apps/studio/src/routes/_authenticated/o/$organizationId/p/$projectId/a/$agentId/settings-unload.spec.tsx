@@ -39,7 +39,7 @@ function asksBeforeUnload(): boolean {
 
 /** Opens the settings panel on one of its tabs, and returns the panel. */
 async function openSettingsTab(tabName: string) {
-  await userEvent.click(await screen.findByRole("button", { name: "Settings" }))
+  await userEvent.click(await screen.findByRole("button", { name: "Show the side panel" }))
   const panel = await screen.findByRole("complementary", { name: "Settings" })
   await userEvent.click(await within(panel).findByRole("tab", { name: tabName }))
   return panel

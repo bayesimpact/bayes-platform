@@ -1,10 +1,9 @@
 import { SidebarProvider } from "@bayes-platform/app-ui/components/sidebar"
 import { SidePanelHost } from "@bayes-platform/app-ui/compositions/SidePanelHost"
 import { SidePanelHostProvider } from "@bayes-platform/app-ui/compositions/SidePanelHostProvider"
-import { act, screen } from "@testing-library/react"
+import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { FormsButton } from "../components/FormsButton"
 import { FormsPanel } from "../components/FormsPanel"
 import { ResourcePanel } from "../components/ResourcePanel"
 import type { OpenedResource } from "../resource-media"
@@ -42,7 +41,6 @@ function Chat() {
       <button type="button" onClick={() => panel.openResource(CHART)}>
         Open the chart (second reply)
       </button>
-      <FormsButton forms={FORMS} isOpen={panel.isFormsOpen} onToggle={panel.toggleForms} />
       {panel.isFormsOpen ? (
         <FormsPanel id={FORMS_TAB_ID} forms={FORMS} onClose={panel.closeForms} />
       ) : null}
@@ -80,10 +78,6 @@ function renderChatWithHost() {
 }
 
 const FORMS_TAB = "Form in progress"
-const formsButton = () => screen.getByRole("button", { name: "Form in progress" })
-
-/** Lets the host drop the tabs whose panel closed, which it does once the commit is over. */
-const settle = () => act(async () => {})
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -104,29 +98,19 @@ describe("the chat's panels as tabs", () => {
     expect(screen.getByRole("tab", { name: CHART.title })).toHaveAttribute("aria-selected", "true")
   })
 
-  it("lists the forms behind the « + » button and hides their button while the panel is open", async () => {
+  it("lists the forms behind the « + » button, once only", async () => {
     renderChatWithHost()
 
-    await userEvent.click(formsButton())
-    expect(screen.getByRole("tab", { name: FORMS_TAB })).toHaveAttribute("aria-selected", "true")
-    expect(screen.queryByRole("button", { name: "Form in progress" })).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole("button", { name: "Open in the panel" }))
-    expect(await screen.findByRole("menuitem", { name: "Form in progress" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    )
-    await userEvent.keyboard("{Escape}")
-
-    await userEvent.click(screen.getByRole("button", { name: "Close the tab" }))
-    await settle()
-    expect(formsButton()).toBeInTheDocument()
-
     await userEvent.click(screen.getByRole("button", { name: "Open the chart (first reply)" }))
-    expect(screen.queryByRole("button", { name: "Form in progress" })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Open in the panel" }))
     await userEvent.click(await screen.findByRole("menuitem", { name: "Form in progress" }))
 
     expect(screen.getByRole("tab", { name: FORMS_TAB })).toHaveAttribute("aria-selected", "true")
     expect(screen.getByRole("tab", { name: CHART.title })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Open in the panel" }))
+    expect(await screen.findByRole("menuitem", { name: "Form in progress" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    )
   })
 })

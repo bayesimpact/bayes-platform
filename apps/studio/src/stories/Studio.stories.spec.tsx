@@ -87,7 +87,7 @@ const PAGES = {
   },
   SessionWithForm: {
     Story: pageStories.SessionWithForm,
-    loaded: () => screen.findByRole("button", { name: "Form in progress" }),
+    loaded: () => screen.findByRole("button", { name: "Show the side panel" }),
   },
   VersionHistory: {
     Story: pageStories.VersionHistory,

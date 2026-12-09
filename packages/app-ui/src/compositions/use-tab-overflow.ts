@@ -33,8 +33,8 @@ const isSameLayout = (first: RowLayout, second: RowLayout) =>
 /**
  * The tabs the side panel's row shows, of `tabIds` in their order: the ones that fit, the tab in
  * front always among them (`visibleTabIdsOf`). The row is the element `areaRef` gets, which holds
- * the tab list, then the « More tabs » button; each tab's element carries its id in
- * `data-side-panel-tab`. A tab the row has not measured yet shows, for the next measure; a row
+ * the tab list, then the « More tabs » button, then what keeps its own room and carries
+ * `data-side-panel-reserved`; each tab's element carries its id in `data-side-panel-tab`. A tab the row has not measured yet shows, for the next measure; a row
  * the layout does not measure, as the tests' is not, shows every tab.
  */
 export function useTabOverflow(tabIds: string[], activeTabId: string | null) {
@@ -51,8 +51,13 @@ export function useTabOverflow(tabIds: string[], activeTabId: string | null) {
       const id = tab.getAttribute("data-side-panel-tab")
       if (id !== null) shownWidths.set(id, tab.getBoundingClientRect().width)
     }
-    const areaWidth = area.getBoundingClientRect().width
     const areaGap = pixelsOf(getComputedStyle(area).columnGap)
+    // What the row holds after the tabs, such as the « + » menu, keeps its room.
+    const reservedWidth = [...area.querySelectorAll("[data-side-panel-reserved]")].reduce(
+      (total, element) => total + element.getBoundingClientRect().width + areaGap,
+      0,
+    )
+    const areaWidth = area.getBoundingClientRect().width - reservedWidth
     setLayout((previous) => {
       // A hidden tab keeps the width it had when it showed.
       const tabWidths = new Map<string, number>()

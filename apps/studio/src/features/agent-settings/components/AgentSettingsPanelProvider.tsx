@@ -121,11 +121,12 @@ export function AgentSettingsPanelProvider({
   }
   const setLiveDraft: AgentSettingsPanelState["setLiveDraft"] = (key, draft) =>
     setLiveDrafts((drafts) => ({ ...drafts, [key]: draft }))
-  // While the side panel shows, the settings open from its « + » menu, in place of their button.
+  // The settings open from the side panel's « + » menu, and its button opens them first.
   useSidePanelOpener({
     id: SETTINGS_PANEL_ID,
     title: t`Settings`,
     icon: <SlidersHorizontalIcon aria-hidden />,
+    isDefault: true,
     open,
   })
 

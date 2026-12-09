@@ -25,7 +25,7 @@ import { agentUrlOf, routerPathOf, sessionUrlOf } from "@/test/studio-urls"
 
 /** Opens the settings panel from the button of the page, and returns it. */
 async function openSettings() {
-  await userEvent.click(await screen.findByRole("button", { name: "Settings" }))
+  await userEvent.click(await screen.findByRole("button", { name: "Show the side panel" }))
   return screen.findByRole("complementary", { name: "Settings" })
 }
 
@@ -72,7 +72,7 @@ describe("the settings of an agent, beside its playground", () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
-    await screen.findByRole("button", { name: "Settings" })
+    await screen.findByRole("button", { name: "Show the side panel" })
 
     // ⌘J on an Apple system, Ctrl+J elsewhere: the keys of both, whichever system runs the tests.
     await userEvent.keyboard("{Meta>}{Control>}j{/Control}{/Meta}")
@@ -466,7 +466,7 @@ describe("the settings of an agent, on a wide window", () => {
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 
-    await screen.findByRole("button", { name: "Settings" })
+    await screen.findByRole("button", { name: "Show the side panel" })
     expect(screen.queryByRole("complementary", { name: "Settings" })).not.toBeInTheDocument()
   })
 
@@ -477,7 +477,7 @@ describe("the settings of an agent, on a wide window", () => {
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 
-    await screen.findByRole("button", { name: "Settings" })
+    await screen.findByRole("button", { name: "Show the side panel" })
     expect(screen.queryByRole("complementary", { name: "Settings" })).not.toBeInTheDocument()
   })
 })
@@ -712,35 +712,32 @@ describe("the settings of an agent, as a tab of the side panel", () => {
     expect(sidePanelTab("Memory")).toHaveAttribute("aria-selected", "true")
     expect(sidePanelTab("Settings")).toHaveAttribute("aria-selected", "false")
     // What is open is a tab: the page's bar does not show it twice.
-    expect(screen.queryByRole("button", { name: "Settings" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Show the side panel" })).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Memory (1)" })).not.toBeInTheDocument()
   })
 
-  it("hide the Settings button while the panel is open, and open from the « + » menu", async () => {
+  it("hides and shows the whole panel with the bar's one button, on the tab in front last", async () => {
     const world = buildRememberingWorld()
     server.use(...worldHandlers(world))
     renderApp(sessionUrlOf(world, CONVERSATION))
-    await userEvent.click(await screen.findByRole("button", { name: "Memory (1)" }))
+    // The bar has one button for the panel, which names its shortcut, and no button per tab.
+    const show = await screen.findByRole("button", { name: "Show the side panel" })
+    expect(show).toHaveAttribute("aria-keyshortcuts", expect.stringMatching(/\+J$/))
+    expect(screen.queryByRole("button", { name: /^Memory/ })).not.toBeInTheDocument()
+    await userEvent.click(show)
+    // With no tab in front before, it opens on the settings.
+    await screen.findByRole("complementary", { name: "Settings" })
+    await openFromPanelMenu(/^Memory \(1\)/)
     await screen.findByRole("complementary", { name: "Memory" })
-    expect(screen.queryByRole("button", { name: "Settings" })).not.toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole("button", { name: "Open in the panel" }))
-    // The memory's tab is open already. ⌘J belongs to the whole panel: the settings show no
-    // shortcut of their own.
-    expect(await screen.findByRole("menuitem", { name: /^Memory \(1\)/ })).toHaveAttribute(
-      "aria-disabled",
+    await userEvent.click(screen.getByRole("button", { name: "Hide the side panel" }))
+    await waitFor(() => expect(screen.queryByRole("complementary")).not.toBeInTheDocument())
+
+    await userEvent.click(screen.getByRole("button", { name: "Show the side panel" }))
+    expect(await screen.findByRole("tab", { name: "Memory" })).toHaveAttribute(
+      "aria-selected",
       "true",
     )
-    const settingsItem = screen.getByRole("menuitem", { name: "Settings" })
-    await userEvent.click(settingsItem)
-
-    await waitFor(() => expect(sidePanelTab("Settings")).toHaveFocus())
-    expect(sidePanelTab("Settings")).toHaveAttribute("aria-selected", "true")
-
-    // Once the panel closes, the page's bar shows its buttons again.
-    await userEvent.click(screen.getByRole("button", { name: "Close the panel" }))
-    expect(await screen.findByRole("button", { name: "Settings" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Memory (1)" })).toBeInTheDocument()
   })
 
   it("closes the whole panel with ⌘J, and opens it again on the tab that was in front", async () => {
@@ -828,9 +825,9 @@ describe("the settings of an agent, as a tab of the side panel", () => {
     const world = buildRememberingWorld()
     server.use(...worldHandlers(world))
     renderApp(sessionUrlOf(world, CONVERSATION))
-    await userEvent.click(await screen.findByRole("button", { name: "Memory (1)" }))
-    await screen.findByRole("complementary", { name: "Memory" })
-    await openFromPanelMenu(/^Settings/)
+    await openSettings()
+    await openFromPanelMenu(/^Memory \(1\)/)
+    await userEvent.click(sidePanelTab("Settings"))
     const panel = await screen.findByRole("complementary", { name: "Settings" })
     await typeRefusedTemperature(panel)
 

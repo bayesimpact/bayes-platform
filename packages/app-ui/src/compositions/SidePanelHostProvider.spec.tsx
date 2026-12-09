@@ -205,10 +205,10 @@ describe("SidePanelHostProvider", () => {
 })
 
 /** A page's tab that its opener opens and its close button closes, as the settings are. */
-function OpenableTab({ id }: { id: string }) {
+function OpenableTab({ id, isDefault }: { id: string; isDefault?: boolean }) {
   const [isOpen, setIsOpen] = useState(false)
   const open = useCallback(() => setIsOpen(true), [])
-  useSidePanelOpener({ id, title: id, open })
+  useSidePanelOpener({ id, title: id, isDefault, open })
   return isOpen ? <ClosableTabOwner id={id} onClose={() => setIsOpen(false)} /> : null
 }
 
@@ -241,6 +241,19 @@ describe("SidePanelHostProvider's shortcut", () => {
         <>
           <OpenableTab id="settings" />
           <OpenableTab id="memory" />
+        </>,
+      ),
+    )
+    await pressShortcut()
+    await waitFor(() => expect(tabs()).toBe("settings"))
+  })
+
+  it("opens the page's default opener first, wherever it stands among the others", async () => {
+    render(
+      withShortcut(
+        <>
+          <OpenableTab id="memory" />
+          <OpenableTab id="settings" isDefault />
         </>,
       ),
     )

@@ -3,7 +3,7 @@ import { TRACE_READ_PERMISSION } from "@bayes-platform/studio-contracts"
 import { createFileRoute } from "@tanstack/react-router"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { useMe } from "@/features/account"
-import { AgentSettingsButton, useAgentSettingsPanel } from "@/features/agent-settings"
+import { useAgentSettingsPanel } from "@/features/agent-settings"
 import { useVersionHistory } from "@/features/agent-versions"
 import {
   AgentMoreActions,
@@ -68,7 +68,6 @@ function SessionRoute() {
           <AgentMoreActions agent={agent} />
         </>
       }
-      panelButtons={<AgentSettingsButton />}
       sidePanel={
         settingsPanel.isOpen ? <AgentSettings agent={agent} agentParams={historyAgent} /> : null
       }

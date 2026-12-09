@@ -1755,8 +1755,6 @@ msgstr "Mitglieder"
 msgid "Memory"
 msgstr "Gedächtnis"
 
-#. The button that opens what the agent remembers, with the number of facts
-#: src/features/memory/components/MemoryButton.tsx
 #: src/features/memory/hooks/use-memory-opener.tsx
 msgid "Memory ({count})"
 msgstr "Gedächtnis ({count})"
@@ -2755,8 +2753,6 @@ msgstr "Extraktion einrichten"
 msgid "Set up the extraction of {name}"
 msgstr "Extraktion von {name} einrichten"
 
-#. The button that opens the settings of the agent beside the playground
-#: src/features/agent-settings/components/AgentSettingsButton.tsx
 #: src/features/agent-settings/components/AgentSettingsForm.tsx
 #: src/features/agent-settings/components/AgentSettingsPanel.tsx
 #: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
