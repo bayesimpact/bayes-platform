@@ -1,4 +1,7 @@
-import { EVALUATION_CONVERSATION_DATASET_DELETE_PERMISSION } from "@bayes-platform/eval-contracts"
+import {
+  EVALUATION_CONVERSATION_DATASET_DELETE_PERMISSION,
+  EvalConversationDatasetsRoutes,
+} from "@bayes-platform/eval-contracts"
 import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
@@ -10,6 +13,7 @@ import {
   type EvalWorld,
 } from "@/test/factories/eval-world.factory"
 import { worldHandlers } from "@/test/msw/handlers"
+import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
@@ -367,6 +371,33 @@ describe("the records of a dataset with subsets", () => {
       pricingOf(world).records.filter((record) => record.subsetId === accounts.id),
     ).toHaveLength(2)
     expect(await screen.findByText("No record selected")).toBeInTheDocument()
+  })
+
+  it("says the new subset stays when the records could not move to it", async () => {
+    const world = buildDatasetSubsetsWorld()
+    // The first handler that matches answers: the move fails, the creation goes through.
+    server.use(
+      mockRoute(EvalConversationDatasetsRoutes.moveRecords, () => apiError(500)),
+      ...worldHandlers(world),
+    )
+    renderApp(conversationDatasetUrlOf(world, "Pricing questions"))
+
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Select record 1" }))
+    await userEvent.click(screen.getByRole("button", { name: "Move to subset" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "New subset" }))
+    const dialog = await screen.findByRole("dialog", { name: "New subset" })
+    await userEvent.type(within(dialog).getByRole("textbox", { name: "Name" }), "Accounts")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create" }))
+
+    expect(
+      await screen.findByText(
+        "The subset Accounts was created, but the records could not be moved to it. Move them to it again.",
+      ),
+    ).toBeInTheDocument()
+    // The record stays picked, and the new subset is a place to move it to.
+    expect(screen.getByText("1 record selected")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Move to subset" }))
+    expect(await screen.findByRole("menuitem", { name: "Accounts (0)" })).toBeInTheDocument()
   })
 
   it("lets the records picked go when the person shows another subset", async () => {

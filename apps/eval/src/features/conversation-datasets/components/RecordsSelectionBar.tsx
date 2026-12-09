@@ -58,7 +58,10 @@ export function RecordsSelectionBar({
   const hasRecordInSubset = selectedRecords.some((record) => record.subsetId !== null)
   // Moving the records shown to the subset they show from would change nothing.
   const targets = subsets.filter((subset) => subset.id !== shownSubset?.id)
-  const move = (target: ConversationDatasetSubsetOutputDto | null) =>
+  const move = (
+    target: ConversationDatasetSubsetOutputDto | null,
+    errorMessage = t`The records could not be moved. Try again.`,
+  ) =>
     moveRecords.mutate(
       { recordIds, subsetId: target?.id ?? null },
       {
@@ -82,7 +85,7 @@ export function RecordsSelectionBar({
           )
           onClear()
         },
-        onError: () => toast.error(t`The records could not be moved. Try again.`),
+        onError: () => toast.error(errorMessage),
       },
     )
   return (
@@ -164,7 +167,13 @@ export function RecordsSelectionBar({
               {
                 onSuccess: (created) => {
                   setIsCreating(false)
-                  move(created)
+                  const createdName = created.name
+                  // Two requests: a failed move leaves the new subset, empty, which the menu
+                  // offers from now on. Creating it again would make a second one of that name.
+                  move(
+                    created,
+                    t`The subset ${createdName} was created, but the records could not be moved to it. Move them to it again.`,
+                  )
                 },
                 onError: () => toast.error(t`The subset could not be created. Try again.`),
               },

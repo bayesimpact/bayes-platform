@@ -3160,6 +3160,10 @@ msgid "The sign-in keeps failing"
 msgstr "Die Anmeldung schlägt immer wieder fehl"
 
 #: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "The subset {createdName} was created, but the records could not be moved to it. Move them to it again."
+msgstr "Die Teilmenge {createdName} wurde erstellt, aber die Einträge konnten nicht dorthin verschoben werden. Verschieben Sie sie erneut dorthin."
+
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "The subset could not be created. Try again."
 msgstr "Die Teilmenge konnte nicht erstellt werden. Versuchen Sie es erneut."

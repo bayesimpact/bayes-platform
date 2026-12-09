@@ -3160,6 +3160,10 @@ msgid "The sign-in keeps failing"
 msgstr "La connexion échoue à chaque fois"
 
 #: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "The subset {createdName} was created, but the records could not be moved to it. Move them to it again."
+msgstr "Le sous-ensemble {createdName} a été créé, mais les enregistrements n'ont pas pu y être déplacés. Déplacez-les à nouveau vers lui."
+
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "The subset could not be created. Try again."
 msgstr "Le sous-ensemble n'a pas pu être créé. Réessayez."

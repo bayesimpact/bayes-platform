@@ -3160,6 +3160,10 @@ msgid "The sign-in keeps failing"
 msgstr "Logowanie wciąż się nie udaje"
 
 #: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "The subset {createdName} was created, but the records could not be moved to it. Move them to it again."
+msgstr "Podzbiór {createdName} został utworzony, ale nie udało się przenieść do niego rekordów. Przenieś je do niego ponownie."
+
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "The subset could not be created. Try again."
 msgstr "Nie udało się utworzyć podzbioru. Spróbuj ponownie."
