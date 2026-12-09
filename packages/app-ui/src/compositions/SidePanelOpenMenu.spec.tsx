@@ -2,12 +2,24 @@ import { SidebarProvider } from "@bayes-platform/app-ui/components/sidebar"
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import { SidePanelHost } from "@bayes-platform/app-ui/compositions/SidePanelHost"
 import { SidePanelHostProvider } from "@bayes-platform/app-ui/compositions/SidePanelHostProvider"
+import {
+  SidePanelHostContext,
+  type SidePanelOpener,
+} from "@bayes-platform/app-ui/compositions/side-panel-host-context"
 import { useIsSidePanelHostOpen } from "@bayes-platform/app-ui/compositions/use-side-panel-host-open"
 import { useSidePanelOpener } from "@bayes-platform/app-ui/compositions/use-side-panel-opener"
 import { useSidePanelTabState } from "@bayes-platform/app-ui/compositions/use-side-panel-tab"
 import { act, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { type ReactElement, useEffect, useEffectEvent, useState } from "react"
+import {
+  type ReactElement,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useState,
+} from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { renderWithI18n } from "../test/render-with-i18n"
 
@@ -77,6 +89,32 @@ function Page({ panels, initiallyOpen = [], declaresOpeners = true }: PageProps)
         ) : null
       })}
     </main>
+  )
+}
+
+type RegistrationCounterProps = {
+  /** Called with the id of each opener the page registers with the host. */
+  onRegister: (id: string) => void
+  children: ReactNode
+}
+
+/** Passes the host on to the page, and reports each opener the page registers with it. */
+function RegistrationCounter({ onRegister, children }: RegistrationCounterProps) {
+  const host = useContext(SidePanelHostContext)
+  const registerOpener = host?.registerOpener
+  const countingRegisterOpener = useCallback(
+    (opener: SidePanelOpener) => {
+      onRegister(opener.id)
+      return registerOpener?.(opener) ?? (() => {})
+    },
+    [onRegister, registerOpener],
+  )
+  return (
+    <SidePanelHostContext.Provider
+      value={host ? { ...host, registerOpener: countingRegisterOpener } : null}
+    >
+      {children}
+    </SidePanelHostContext.Provider>
   )
 }
 
@@ -174,6 +212,63 @@ describe("SidePanelOpenMenu", () => {
       `${renamedTitle}Ctrl+M`,
       `${PLAN.title}Ctrl+P`,
     ])
+  })
+
+  it("keeps one registration while the opener's title changes", async () => {
+    const renamedTitle = "What the agent remembers now"
+    const onRegister = vi.fn()
+    /** The page, whose memory takes a new title, as a count it shows changes. */
+    function RenamingPage() {
+      const [title, setTitle] = useState(MEMORY.title)
+      return (
+        <>
+          <button type="button" onClick={() => setTitle(renamedTitle)}>
+            Rename
+          </button>
+          <Page panels={[{ ...MEMORY, title }, PLAN]} initiallyOpen={[PLAN.id]} />
+        </>
+      )
+    }
+    renderWithHost(
+      <RegistrationCounter onRegister={onRegister}>
+        <RenamingPage />
+      </RegistrationCounter>,
+    )
+
+    await userEvent.click(screen.getByRole("button", { name: "Rename" }))
+    await act(async () => {})
+    await openMenu()
+
+    expect(await screen.findByRole("menuitem", { name: /What the agent remembers now/ })).toBe(
+      screen.getAllByRole("menuitem")[0],
+    )
+    expect(onRegister.mock.calls).toEqual([[MEMORY.id], [PLAN.id]])
+  })
+
+  it("keeps an opener whose page makes its icon again at each render", async () => {
+    /** A page the React Compiler does not memoize, as a production build may leave one. */
+    function UnmemoizedPage() {
+      "use no memo"
+      const [isOpen, setIsOpen] = useState(true)
+      useSidePanelOpener({
+        id: MEMORY.id,
+        title: MEMORY.title,
+        icon: <span aria-hidden>M</span>,
+        open: () => setIsOpen(true),
+      })
+      return isOpen ? (
+        <SidePanel id={MEMORY.id} title={MEMORY.title} onClose={() => setIsOpen(false)}>
+          <p>{MEMORY.title}</p>
+        </SidePanel>
+      ) : null
+    }
+    renderWithHost(<UnmemoizedPage />)
+
+    await openMenu()
+
+    expect(
+      await screen.findByRole("menuitem", { name: /What the agent remembers/ }),
+    ).toHaveAttribute("aria-disabled", "true")
   })
 
   it("gives the focus to a tab a shortcut brings forward while the focus is in the row", async () => {

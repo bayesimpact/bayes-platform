@@ -5,6 +5,7 @@ import { Trans } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
 import { BrainIcon } from "lucide-react"
 import { memoriesQueryOptions } from "../api/queries"
+import { isMemoryOffered } from "../memory-offer"
 
 export type MemoryButtonProps = {
   agent: AgentParamsDto
@@ -23,9 +24,9 @@ export function MemoryButton({ agent, isOpen, onToggle }: MemoryButtonProps) {
   // useQuery: optional data, shown as a button once known; a 403 hides it without an error page.
   const { data: memories = [] } = useQuery(memoriesQueryOptions(agent))
   const isSidePanelOpen = useIsSidePanelHostOpen()
-  // While the side panel shows, the memory opens from its « + » menu (`MemoryOpener`).
-  if (isSidePanelOpen || (memories.length === 0 && !isOpen)) return null
   const count = memories.length
+  // While the side panel shows, the memory opens from its « + » menu (`useMemoryOpener`).
+  if (isSidePanelOpen || !isMemoryOffered(count, isOpen)) return null
   return (
     <Button
       variant={isOpen ? "secondary" : "outline"}

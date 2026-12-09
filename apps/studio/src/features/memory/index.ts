@@ -1,7 +1,7 @@
 export { invalidateMemories } from "./api/queries"
 export { MemoryButton } from "./components/MemoryButton"
-export { MemoryOpener } from "./components/MemoryOpener"
 export { MemoryPanel } from "./components/MemoryPanel"
 export { MemoryProposals } from "./components/MemoryProposals"
+export { useMemoryOpener } from "./hooks/use-memory-opener"
 export { useMemoryPanel } from "./hooks/use-memory-panel"
 export { savedMemoryIdsOf } from "./saved-memory-ids"

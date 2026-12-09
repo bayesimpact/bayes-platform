@@ -28,6 +28,7 @@ import {
 import { useCitedPassages } from "../hooks/use-cited-passages"
 import { FORMS_TAB_ID, resourceTabId, useConversationPanel } from "../hooks/use-conversation-panel"
 import { useConversationSend } from "../hooks/use-conversation-send"
+import { useFormsOpener } from "../hooks/use-forms-opener"
 import { withAppMessage } from "../mcp-apps"
 import { ChatMessageView } from "./ChatMessageView"
 import { CitedPassageBadges } from "./CitedPassageBadges"
@@ -103,6 +104,8 @@ export function ConversationView({
   const panel = useConversationPanel(
     sidePanel != null && typeof sidePanel !== "boolean" && sidePanel !== "",
   )
+  // The forms in the side panel's « + » menu, which takes their button's place while it shows.
+  useFormsOpener(forms, panel.openForms)
   // The element the messages render in, where the passages they quote are found.
   const [messageLayer, setMessageLayer] = useState<HTMLElement | null>(null)
   const citedPassages = useCitedPassages(messages, messageLayer)

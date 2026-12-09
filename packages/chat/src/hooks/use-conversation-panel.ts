@@ -32,6 +32,12 @@ export function useConversationPanel(isOwnerPanelOpen: boolean) {
   }
 
   const closeForms = () => setOpen((current) => ({ ...current, isFormsOpen: false }))
+  // Opens the forms, or brings their tab forward, as the side panel's « + » menu asks.
+  const openForms = () => {
+    if (host && open.isFormsOpen) host.activate(FORMS_TAB_ID)
+    else if (host) setOpen((current) => ({ ...current, isFormsOpen: true }))
+    else setOpen({ isFormsOpen: true, resources: [] })
+  }
   const toggleForms = () => {
     if (!host) {
       setOpen((current) => (current.isFormsOpen ? NO_PANEL : { isFormsOpen: true, resources: [] }))
@@ -60,6 +66,7 @@ export function useConversationPanel(isOwnerPanelOpen: boolean) {
     isFormsOpen: open.isFormsOpen,
     openedResources: open.resources,
     toggleForms,
+    openForms,
     openResource,
     closeForms,
     closeResource,

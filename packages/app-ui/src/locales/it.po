@@ -36,6 +36,11 @@ msgstr "Personalizzata"
 msgid "just now"
 msgstr "proprio ora"
 
+#. The button after the side panel's tabs, whose menu lists the tabs the row has no room for
+#: ../../packages/app-ui/src/compositions/SidePanelMoreTabsMenu.tsx
+msgid "More tabs"
+msgstr "Altre schede"
+
 #. The button at the end of the side panel's tabs, whose menu lists what the page can open in the panel
 #: ../../packages/app-ui/src/compositions/SidePanelOpenMenu.tsx
 msgid "Open in the panel"

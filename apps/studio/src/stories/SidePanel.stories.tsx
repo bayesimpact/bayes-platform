@@ -54,9 +54,11 @@ export const VideoAndSettings: Story = {
 }
 
 /**
- * Three resources, the memory and the settings: five tabs, more than the panel's width holds, so
- * the row scrolls and the long titles end with an ellipsis. With the panel open, the memory opens
- * from the « + » menu at the end of the row, in place of its button in the page's bar.
+ * Three resources, the memory and the settings: five tabs, more than the panel's width holds. The
+ * row never scrolls: the tabs that fit show, the one in front among them, and the « More tabs »
+ * button after them lists the others; the long titles end with an ellipsis. With the panel open,
+ * the memory opens from the « + » menu at the end of the row, in place of its button in the
+ * page's bar.
  */
 export const ManyTabs: Story = {
   parameters: withSettings,

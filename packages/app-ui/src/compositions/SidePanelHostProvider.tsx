@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useRef, useState } from "react"
+import { isValidElement, type ReactNode, useCallback, useRef, useState } from "react"
 import {
   SidePanelHostContext,
   type SidePanelHostState,
@@ -19,6 +19,27 @@ function neighbourOf(tabs: SidePanelTab[], id: string) {
   return remaining[Math.max(index - 1, 0)]?.id ?? null
 }
 
+/**
+ * Whether two things a menu shows are the same: the same value, or two elements of one type with
+ * the same key and the same props, as a page makes again at each render where the React
+ * Compiler does not keep it.
+ */
+function isSameNode(first: ReactNode, second: ReactNode) {
+  if (Object.is(first, second)) return true
+  if (!isValidElement(first) || !isValidElement(second)) return false
+  if (first.type !== second.type || first.key !== second.key) return false
+  // Safe: the props of an element are an object, whatever its type.
+  const firstProps = first.props as Record<string, unknown>
+  const secondProps = second.props as Record<string, unknown>
+  const keys = Object.keys(firstProps)
+  return (
+    keys.length === Object.keys(secondProps).length &&
+    keys.every(
+      (key) => Object.hasOwn(secondProps, key) && Object.is(firstProps[key], secondProps[key]),
+    )
+  )
+}
+
 /** Holds the tabs the side panels register, for the host that shows them. */
 export function SidePanelHostProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<TabsState>({
@@ -30,6 +51,8 @@ export function SidePanelHostProvider({ children }: { children: ReactNode }) {
   const [openers, setOpeners] = useState<SidePanelOpener[]>([])
   // Tabs whose owner unmounted: removed in a microtask, unless the same id registers meanwhile.
   const pendingRemovals = useRef(new Set<string>())
+  // Openers whose page unmounted: removed in a microtask, unless the same id registers meanwhile.
+  const pendingOpenerRemovals = useRef(new Set<string>())
 
   const remove = useCallback((id: string) => {
     setState((previous) => ({
@@ -90,17 +113,39 @@ export function SidePanelHostProvider({ children }: { children: ReactNode }) {
     )
   }, [])
 
-  // Stable, as `register` is. An opener that registers again with what it shows changed keeps its
-  // place: the one it replaces leaves in a microtask, and only if it is still there.
+  // Stable, as `register` is. An opener whose page mounts again in the same commit keeps its
+  // place: it leaves in a microtask, unless the same id registers meanwhile.
   const registerOpener = useCallback((opener: SidePanelOpener) => {
+    pendingOpenerRemovals.current.delete(opener.id)
     setOpeners((previous) =>
       previous.some((known) => known.id === opener.id)
         ? previous.map((known) => (known.id === opener.id ? opener : known))
         : [...previous, opener],
     )
     return () => {
-      queueMicrotask(() => setOpeners((previous) => previous.filter((known) => known !== opener)))
+      pendingOpenerRemovals.current.add(opener.id)
+      queueMicrotask(() => {
+        if (!pendingOpenerRemovals.current.delete(opener.id)) return
+        setOpeners((previous) => previous.filter((known) => known.id !== opener.id))
+      })
     }
+  }, [])
+
+  // Stable too. An update that changes nothing the menu shows leaves the openers as they are, or
+  // each update would render the page again, which would update its opener again.
+  const updateOpener = useCallback((opener: SidePanelOpener) => {
+    setOpeners((previous) => {
+      const known = previous.find((candidate) => candidate.id === opener.id)
+      const isUnchanged =
+        known === undefined ||
+        (isSameNode(known.title, opener.title) &&
+          isSameNode(known.icon, opener.icon) &&
+          isSameNode(known.shortcut, opener.shortcut) &&
+          known.open === opener.open)
+      return isUnchanged
+        ? previous
+        : previous.map((candidate) => (candidate.id === opener.id ? opener : candidate))
+    })
   }, [])
 
   const setBody = useCallback((id: string, element: HTMLElement | null) => {
@@ -124,6 +169,7 @@ export function SidePanelHostProvider({ children }: { children: ReactNode }) {
     focusRequest: state.focusRequest,
     openers,
     registerOpener,
+    updateOpener,
   }
 
   return <SidePanelHostContext.Provider value={value}>{children}</SidePanelHostContext.Provider>

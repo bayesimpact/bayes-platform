@@ -49,6 +49,8 @@ export type SidePanelHostState = {
    * already there replaces it, in its place.
    */
   registerOpener: (opener: SidePanelOpener) => () => void
+  /** Replaces the registered opener with the same id, keeping its place. */
+  updateOpener: (opener: SidePanelOpener) => void
 }
 
 /**

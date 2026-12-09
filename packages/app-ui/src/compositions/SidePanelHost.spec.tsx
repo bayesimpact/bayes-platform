@@ -194,9 +194,8 @@ describe("SidePanelHost", () => {
     expect(memoryButton).toHaveFocus()
   })
 
-  it("names a long title whole in a tooltip, and scrolls the row to the tab in front", async () => {
+  it("names a long title whole in a tooltip, and reaches each close button by the keyboard", async () => {
     mockMatchMedia(true)
-    const scrollIntoView = vi.spyOn(HTMLElement.prototype, "scrollIntoView")
     const panels = Array.from({ length: 10 }, (_, index) => ({
       name: `Resource ${index + 1}`,
       title: `Resource ${index + 1}: ${"a video about the way the agent answers ".repeat(2)}`.slice(
@@ -209,7 +208,6 @@ describe("SidePanelHost", () => {
     const lastTitle = panels.at(-1)?.title ?? ""
     const frontTab = screen.getByRole("tab", { name: lastTitle })
     expect(frontTab).toHaveAttribute("aria-selected", "true")
-    expect(scrollIntoView.mock.contexts).toContain(frontTab)
 
     await userEvent.hover(within(frontTab).getByText(lastTitle))
     // The tooltip shows a moment after the pointer comes over the title.
@@ -251,5 +249,87 @@ describe("SidePanelHost", () => {
     const panel = screen.getByRole("complementary", { name: MEMORY.title })
     expect(within(panel).getByRole("heading", { level: 2, name: MEMORY.title })).toBeVisible()
     expect(screen.queryByRole("tab")).not.toBeInTheDocument()
+  })
+})
+
+/** Five panels, each named and titled "Resource" and its rank. */
+const RESOURCES = Array.from({ length: 5 }, (_, index) => ({
+  name: `Resource ${index + 1}`,
+  title: `Resource ${index + 1}`,
+}))
+
+/** The names of the five panels, open from the start in their order. */
+const ALL_RESOURCES = RESOURCES.map((resource) => resource.name)
+
+/** The width each tab takes in the row, in pixels. */
+const TAB_WIDTH = 100
+
+/**
+ * Lays the row of tabs out as a browser does, which the tests' DOM does not: the row `rowWidth`
+ * pixels wide, each tab `TAB_WIDTH`. The « More tabs » button takes 28 pixels.
+ */
+function layOutRow(rowWidth: number) {
+  const measure = Element.prototype.getBoundingClientRect
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    if (this.getAttribute("data-slot") === "tabs") return new DOMRect(0, 0, rowWidth, 48)
+    if (this.hasAttribute("data-side-panel-tab")) return new DOMRect(0, 0, TAB_WIDTH, 32)
+    return measure.call(this)
+  })
+}
+
+const openMoreTabs = () => userEvent.click(screen.getByRole("button", { name: "More tabs" }))
+
+const menuItemNames = async () =>
+  (await screen.findAllByRole("menuitem")).map((item) => item.textContent)
+
+describe("SidePanelHost's row of tabs", () => {
+  // 340 pixels hold three tabs beside the « More tabs » button, not five.
+  const NARROW_ROW = 340
+
+  it("keeps in the row the tabs that fit and lists the others under « More tabs »", async () => {
+    mockMatchMedia(true)
+    layOutRow(NARROW_ROW)
+    renderWithHost(<Page panels={RESOURCES} initiallyOpen={ALL_RESOURCES} />)
+    await userEvent.click(screen.getByRole("tab", { name: "Resource 1" }))
+
+    expect(tabNames()).toEqual(["Resource 1", "Resource 2", "Resource 3"])
+    // The row never scrolls: what does not fit is in the menu.
+    expect(screen.getByRole("tablist")).not.toHaveClass("overflow-x-auto")
+    await openMoreTabs()
+    expect(await menuItemNames()).toEqual(["Resource 4", "Resource 5"])
+  })
+
+  it("keeps the active tab in the row, in place of the last one that fits", () => {
+    mockMatchMedia(true)
+    layOutRow(NARROW_ROW)
+    renderWithHost(<Page panels={RESOURCES} initiallyOpen={ALL_RESOURCES} />)
+
+    expect(tabNames()).toEqual(["Resource 1", "Resource 2", "Resource 5"])
+    expect(screen.getByRole("tab", { name: "Resource 5" })).toHaveAttribute("aria-selected", "true")
+  })
+
+  it("brings a hidden tab forward from « More tabs », with the focus on it", async () => {
+    mockMatchMedia(true)
+    layOutRow(NARROW_ROW)
+    renderWithHost(<Page panels={RESOURCES} initiallyOpen={ALL_RESOURCES} />)
+
+    await openMoreTabs()
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Resource 3" }))
+
+    expect(tabNames()).toEqual(["Resource 1", "Resource 2", "Resource 3"])
+    const chosenTab = screen.getByRole("tab", { name: "Resource 3" })
+    expect(chosenTab).toHaveAttribute("aria-selected", "true")
+    await waitFor(() => expect(chosenTab).toHaveFocus())
+    await openMoreTabs()
+    expect(await menuItemNames()).toEqual(["Resource 4", "Resource 5"])
+  })
+
+  it("shows no « More tabs » button when every tab fits", () => {
+    mockMatchMedia(true)
+    layOutRow(RESOURCES.length * TAB_WIDTH)
+    renderWithHost(<Page panels={RESOURCES} initiallyOpen={ALL_RESOURCES} />)
+
+    expect(tabNames()).toEqual(RESOURCES.map((resource) => resource.title))
+    expect(screen.queryByRole("button", { name: "More tabs" })).not.toBeInTheDocument()
   })
 })

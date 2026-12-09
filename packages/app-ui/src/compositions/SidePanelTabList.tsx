@@ -1,6 +1,7 @@
 import { Button } from "@bayes-platform/app-ui/components/button"
 import { Tabs, TabsList, TabsTrigger } from "@bayes-platform/app-ui/components/tabs"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
+import { SidePanelMoreTabsMenu } from "@bayes-platform/app-ui/compositions/SidePanelMoreTabsMenu"
 import { SidePanelOpenMenu } from "@bayes-platform/app-ui/compositions/SidePanelOpenMenu"
 import type {
   SidePanelOpener,
@@ -9,6 +10,7 @@ import type {
 import { useLingui } from "@lingui/react/macro"
 import { XIcon } from "lucide-react"
 import { type ReactNode, useEffect, useRef } from "react"
+import { useTabOverflow } from "./use-tab-overflow"
 
 export type SidePanelTabListProps = {
   tabs: SidePanelTab[]
@@ -24,9 +26,10 @@ export type SidePanelTabListProps = {
 
 /**
  * The row of tabs at the top of the side panel, at the height of the page's top bar: each tab
- * shows its title, cut short and whole in a tooltip, and its close button. Too many tabs to fit
- * scroll sideways, the tab in front kept in view. The row ends with the « + » menu of what the
- * page can open in the panel, the width menu and the button that closes the panel, every tab.
+ * shows its title, cut short and whole in a tooltip, and its close button. The row never scrolls:
+ * the tabs that fit show, the one in front always among them, and the « More tabs » button after
+ * them lists the others, as in Claude Desktop. The row ends with the « + » menu of what the page
+ * can open in the panel, the width menu and the button that closes the panel, every tab.
  */
 export function SidePanelTabList({
   tabs,
@@ -38,19 +41,25 @@ export function SidePanelTabList({
 }: SidePanelTabListProps) {
   const { t } = useLingui()
   const listRef = useRef<HTMLDivElement>(null)
-  // The row's scroll is outside React: it follows the tab in front, as that tab changes.
-  useEffect(() => {
-    if (activeTabId === null) return
-    const activeTab = listRef.current?.querySelector('[role="tab"][aria-selected="true"]')
-    activeTab?.scrollIntoView({ block: "nearest", inline: "nearest" })
-  }, [activeTabId])
+  const { areaRef, visibleIds } = useTabOverflow(
+    tabs.map((tab) => tab.id),
+    activeTabId,
+  )
+  const visibleTabs = visibleIds.flatMap((id) => tabs.filter((tab) => tab.id === id))
+  const hiddenTabs = tabs.filter((tab) => !visibleIds.includes(tab.id))
+  // Whether the person picked the tab in front from « More tabs »: it takes the focus then.
+  const isFocusAskedRef = useRef(false)
   // The focus is outside React: a tab that comes in front by a shortcut or a menu takes it when
-  // it was in the row, so that no focus ring stays on a tab behind.
+  // it was in the row, or when the person picked the tab from « More tabs », so that no focus
+  // ring stays on a tab behind.
   useEffect(() => {
     if (activeTabId === null) return
+    const isFocusAsked = isFocusAskedRef.current
+    isFocusAskedRef.current = false
     const list = listRef.current
     const activeTab = list?.querySelector('[role="tab"][aria-selected="true"]')
-    if (!(activeTab instanceof HTMLElement) || !list?.contains(document.activeElement)) return
+    if (!(activeTab instanceof HTMLElement)) return
+    if (!isFocusAsked && !list?.contains(document.activeElement)) return
     if (document.activeElement !== activeTab) activeTab.focus()
   }, [activeTabId])
 
@@ -61,18 +70,20 @@ export function SidePanelTabList({
         onValueChange={(value) => {
           if (typeof value === "string") onActivate(value)
         }}
-        className="min-w-0 flex-1 gap-0"
+        ref={areaRef}
+        className="min-w-0 flex-1 items-center gap-1 data-horizontal:flex-row"
       >
         <TabsList
           ref={listRef}
           variant="line"
-          className="w-full justify-start gap-1 overflow-x-auto px-2"
+          className="min-w-0 shrink justify-start gap-1 overflow-x-clip px-2"
         >
-          {tabs.map((tab) => {
+          {visibleTabs.map((tab) => {
             const ids = idsOf(tab.id)
             return (
               <div
                 key={tab.id}
+                data-side-panel-tab={tab.id}
                 className="flex shrink-0 items-center rounded-md pr-0.5 hover:bg-muted has-data-active:bg-muted"
               >
                 <TabsTrigger
@@ -106,6 +117,15 @@ export function SidePanelTabList({
             )
           })}
         </TabsList>
+        {hiddenTabs.length > 0 ? (
+          <SidePanelMoreTabsMenu
+            tabs={hiddenTabs}
+            onChoose={(id) => {
+              isFocusAskedRef.current = true
+              onActivate(id)
+            }}
+          />
+        ) : null}
       </Tabs>
       <div className="flex shrink-0 items-center gap-1">
         {openers.length > 0 ? <SidePanelOpenMenu openers={openers} tabs={tabs} /> : null}

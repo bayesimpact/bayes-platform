@@ -1761,7 +1761,7 @@ msgstr "Memoria"
 
 #. The button that opens what the agent remembers, with the number of facts
 #: src/features/memory/components/MemoryButton.tsx
-#: src/features/memory/components/MemoryOpener.tsx
+#: src/features/memory/hooks/use-memory-opener.tsx
 msgid "Memory ({count})"
 msgstr "Memoria ({count})"
 
