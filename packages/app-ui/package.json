@@ -20,8 +20,10 @@
     "./compositions/sidebar-fold-context": "./src/compositions/sidebar-fold-context.ts",
     "./compositions/use-side-panel-opener": "./src/compositions/use-side-panel-opener.ts",
     "./compositions/use-side-panel-width": "./src/compositions/use-side-panel-width.ts",
+    "./compositions/use-stored-panel-opening": "./src/compositions/use-stored-panel-opening.ts",
     "./hooks/*": "./src/hooks/*.ts",
     "./lib/*": "./src/lib/*.ts",
+    "./testing/*": "./src/testing/*.ts",
     "./locales": "./src/locales/index.ts"
   },
   "files": [
