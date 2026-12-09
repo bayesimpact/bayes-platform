@@ -465,6 +465,44 @@ git add apps/studio/src/test apps/studio/src/stories
 git commit -m "feat(studio): stories of the side panel with tabs"
 ```
 
+### Task 9b: The pieces the three apps share, before the Desk and Evaluation
+
+The person's pick: what the Studio, the Desk and Evaluation would each write again goes to
+`packages/app-ui` first, the test helper included.
+
+**Files:**
+- Create: `packages/app-ui/src/compositions/use-stored-panel-opening.ts` (and its `exports`
+  entry), with its spec
+- Create: `packages/app-ui/src/compositions/SidePanelOpenerItem.tsx`, and a hook for the focus
+  after a choice of a menu, used by `SidePanelOpenMenu`, `SidePanelHostToggle` and
+  `SidePanelMoreTabsMenu`; one constant for the 150 ms hover delay
+- Modify: `SidePanelHostProvider.tsx` (`shortcutKey` defaults to `"J"`, with the comment on
+  AZERTY that `apps/studio/src/routes/_authenticated.tsx` holds today)
+- Create: `packages/app-ui/src/testing/side-panel.ts` (`openInSidePanel`, `closeSidePanel`, from
+  `apps/studio/src/test/side-panel.ts`), with an `exports` entry `./testing/*`; the Studio's specs
+  import it, and `apps/studio/src/test/side-panel.ts` goes
+- Modify: `apps/studio` where the settings' opening uses the new hook, if it fits without
+  changing what the person sees
+- Modify: `docs/frontend/shared-packages.md`, the `app-ui` row (the host, its menus, the stored
+  opening and the test helper, which the apps' specs and stories import; Testing Library is
+  already a dev dependency of the package and of each app). The person gave their go.
+
+**Interfaces:**
+- Produces: `useStoredPanelOpening({ storageKey, roomQuery, isReady? })` returns `{ isOpen,
+  takesFocus, open, close }`: open by itself when `isReady` and the stored choice says so, else
+  when the window matches `roomQuery` and nothing is stored, without the focus; `open` and
+  `close` store the person's choice, and a panel they open takes the focus. The Desk's memory
+  passes no `roomQuery` (only its stored choice opens it) and `isReady` once its memories came.
+- Produces: `openInSidePanel(item)` and `closeSidePanel()` from
+  `@bayes-platform/app-ui/testing/side-panel`.
+
+- [ ] **Step 1: Write the failing specs** (`use-stored-panel-opening.spec.tsx`: the stored
+  choice wins; with none, the room opens it without the focus; `open` stores `true` and takes
+  the focus; `close` stores `false`; nothing opens before `isReady`)
+- [ ] **Step 2: Implement, then move the Studio onto the shared pieces**
+- [ ] **Step 3: Run the checks of `app-ui`, `chat`, the Studio and the Desk, and Biome**
+- [ ] **Step 4: Commit**
+
 ### Task 10: The Desk on the host
 
 The spec's last addendum. The playground is the model: `git diff 566431e59 HEAD -- apps/studio/src`.
@@ -475,15 +513,14 @@ The spec's last addendum. The playground is the model: `git diff 566431e59 HEAD 
 - Modify: `apps/desk/src/components/shared/DeskShell.tsx` (`SidebarInset` in `flex-row`, the bar,
   the banner and the page in one column, `SidePanelHostToggle` last in the bar, `SidePanelHost`
   right after the column)
-- Create: `apps/desk/src/features/memory/hooks/use-memory-opener.ts` (as the playground's)
+- Create: `apps/desk/src/features/memory/hooks/use-memory-opener.ts` (the playground's opener, with
+  the Desk's stored choice through `useStoredPanelOpening` of Task 9b)
 - Modify: `apps/desk/src/features/memory/components/MemoryPanel.tsx` (`id="memory"`),
   `use-memory-panel.ts`; delete `MemoryButton.tsx` and its export
 - Modify: `apps/desk/src/features/conversation/components/ConversationPage.tsx` (no
   `headerStart` memory button, no `onSidePanelDismiss` closing the memory)
 - Modify: `apps/desk/src/features/extraction/components/DocumentPanel.tsx` (`id="document"`),
   `CsvRecordPanel.tsx` (`id="csv-row"`)
-- Create: `apps/desk/src/test/side-panel.ts` (the playground's `openInSidePanel` and
-  `closeSidePanel`)
 - Test: `.../as/$agentSessionId.spec.tsx`, `.../extraction/index.spec.tsx`,
   `.../extraction/csv-runs/$csvRunId.spec.tsx`, `src/stories/*.stories.tsx` and their spec
 
@@ -540,7 +577,7 @@ session: the implementer writes the tests without running them, runs the checks 
   `EvaluationAccessGate`, around `AgentCommandCenterProvider`)
 - Modify: `apps/eval/src/components/shared/AppShell.tsx` (as Task 10's shell; the bar's button
   outside `HeaderActionsMenu`)
-- Modify: `apps/eval/src/hooks/use-side-panel.ts` (an `open` beside `toggle` and `close`)
+- Modify: `apps/eval/src/hooks/use-side-panel.ts` (goes, for `useStoredPanelOpening` of Task 9b)
 - Modify: `RunSettingsPanel.tsx` (`id="run-settings"`), `ExtractionRunPanel.tsx`
   (`id="run-settings"`), `ReviewerSessionPage.tsx` (`id="session-review"`), `FeedbackPreview.tsx`
   (`id="preview"`), each page declaring its panel as its default opener; `RunPageHeader.tsx`,
@@ -549,7 +586,6 @@ session: the implementer writes the tests without running them, runs the checks 
 - Modify: `RunEvaluationPanel.tsx`, `RunExtractionPanel.tsx` (`id="run-evaluation"`),
   `SessionFeedbackPanel.tsx` (`id="session-feedback"`), `TesterSessionPage.tsx` (no
   `onSidePanelDismiss` coupling)
-- Create: `apps/eval/src/test/side-panel.ts`
 - Test: `src/stories/Eval.stories.spec.tsx`, `ExtractionEvaluations.stories.spec.tsx`,
   `ConversationEvaluations.stories.tsx`, `campaigns.spec.tsx`, `participants.spec.tsx`,
   `src/hooks/use-side-panel.spec.tsx`
