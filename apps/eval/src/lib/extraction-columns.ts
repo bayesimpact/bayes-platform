@@ -71,3 +71,13 @@ export function cellTextOf(value: unknown): string {
   if (typeof value === "number" || typeof value === "boolean") return String(value)
   return JSON.stringify(value)
 }
+
+/** What names a record of a dataset on screen: the values the agent read, in their columns' order. */
+export const recordLabelOf = (
+  data: Record<string, unknown> | null | undefined,
+  inputColumnIds: string[],
+): string =>
+  inputColumnIds
+    .map((columnId) => cellTextOf(data?.[columnId]))
+    .filter(Boolean)
+    .join(" · ")

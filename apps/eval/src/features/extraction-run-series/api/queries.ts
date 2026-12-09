@@ -33,17 +33,37 @@ export const projectExtractionRunSeriesQueryOptions = (project: ProjectParamsDto
     ),
   })
 
-/** A series, read again every few seconds while it is running. */
-export const extractionRunSeriesQueryOptions = (series: ExtractionRunSeriesParamsDto) =>
-  queryOptions({
+/**
+ * A series, read again every few seconds while it is running. Once it ends, its stability and its
+ * records are read one last time: their last read may come before the last run ended.
+ */
+export const extractionRunSeriesQueryOptions = (series: ExtractionRunSeriesParamsDto) => {
+  // The plain read: its key carries the series' type, for the read of the cache below.
+  const plain = queryOptions({
     queryKey: extractionRunSeriesKeys.detail(series),
     queryFn: ({ signal }) =>
       apiRequest(EvalExtractionRunSeriesRoutes.getOne, { params: series, signal }),
+  })
+  return queryOptions({
+    queryKey: plain.queryKey,
+    queryFn: async ({ signal, client }) => {
+      const read = await apiRequest(EvalExtractionRunSeriesRoutes.getOne, {
+        params: series,
+        signal,
+      })
+      const before = client.getQueryData(plain.queryKey)
+      if (before?.status === "running" && read.status !== "running") {
+        void client.invalidateQueries({ queryKey: extractionRunSeriesKeys.stabilityPages(series) })
+        void client.invalidateQueries({ queryKey: extractionRunSeriesKeys.records(series) })
+      }
+      return read
+    },
     refetchInterval: pollWhile(
       (current: ExtractionRunSeriesOutputDto | undefined) => current?.status === "running",
       ACTIVE_RUN_REFETCH_INTERVAL_IN_MILLISECONDS,
     ),
   })
+}
 
 /**
  * A page of the stability of a series, counted from 0. `isRunning` reads it again every few

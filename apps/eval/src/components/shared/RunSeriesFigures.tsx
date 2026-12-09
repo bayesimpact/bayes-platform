@@ -1,5 +1,5 @@
 import type { RunSeriesFiguresDto } from "@bayes-platform/eval-contracts"
-import { Trans, useLingui } from "@lingui/react/macro"
+import { Plural, Trans, useLingui } from "@lingui/react/macro"
 import type { ReactNode } from "react"
 import { StatCard } from "./StatCard"
 
@@ -28,7 +28,7 @@ export function RunSeriesFigures({ stability, formatFigure, hint }: RunSeriesFig
   const { i18n } = useLingui()
   const { figures } = stability
   const figureText = (value: number | null) => (value === null ? "–" : formatFigure(value))
-  const completed = i18n.number(stability.completedRuns)
+  const completedRuns = stability.completedRuns
   const runs = i18n.number(stability.totalRuns)
   const stable = stability.stableRecords === null ? null : i18n.number(stability.stableRecords)
   const total = i18n.number(stability.totalRecords)
@@ -68,9 +68,12 @@ export function RunSeriesFigures({ stability, formatFigure, hint }: RunSeriesFig
           )}
         </p>
         <p>
-          <Trans comment="How many runs of a series are over">
-            {completed} of {runs} runs completed
-          </Trans>
+          <Plural
+            comment="How many runs of a series are over, out of all its runs"
+            value={completedRuns}
+            one={`# of ${runs} runs completed`}
+            other={`# of ${runs} runs completed`}
+          />
         </p>
       </div>
     </section>

@@ -140,6 +140,21 @@ const PAGES = {
     Story: pageStories.CompareRuns,
     loaded: () => screen.findByRole("heading", { name: "Record by record" }),
   },
+  RunSeries: {
+    Story: pageStories.RunSeries,
+    loaded: () => screen.findByText("Stable records: 1 of 2"),
+  },
+  RunSeriesRecord: {
+    Story: pageStories.RunSeriesRecord,
+    loaded: async () => {
+      const sheet = await screen.findByRole("dialog", { name: "Record" })
+      return within(sheet).findByText(/^Answer of run 3/)
+    },
+  },
+  RunSeriesUnderWay: {
+    Story: pageStories.RunSeriesUnderWay,
+    loaded: () => screen.findByText("Not enough completed runs to measure stability"),
+  },
   CompletedRun: {
     Story: pageStories.CompletedRun,
     // Its figures, and how long it took.

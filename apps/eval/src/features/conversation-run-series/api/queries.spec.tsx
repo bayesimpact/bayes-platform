@@ -1,11 +1,16 @@
 import { EvalConversationRunSeriesRoutes } from "@bayes-platform/eval-contracts"
 import { describe, expect, it } from "vitest"
 import { createQueryClient } from "@/app/query-client"
-import { buildConversationRunSeries } from "@/test/factories/run-series.factory"
+import {
+  buildConversationRunSeries,
+  buildConversationRunSeriesRecord,
+  buildConversationRunSeriesStability,
+} from "@/test/factories/run-series.factory"
 import { mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import {
   conversationRunSeriesQueryOptions,
+  conversationRunSeriesRecordQueryOptions,
   conversationRunSeriesStabilityQueryOptions,
   projectConversationRunSeriesQueryOptions,
 } from "./queries"
@@ -31,6 +36,32 @@ describe("conversationRunSeriesQueryOptions", () => {
     expect(
       intervalOf(options.refetchInterval, buildConversationRunSeries({ status: "completed" })),
     ).toBe(false)
+  })
+
+  it("reads its stability and its records again once the series ends", async () => {
+    const params = { ...project, evaluationConversationRunSeriesId: crypto.randomUUID() }
+    const series = buildConversationRunSeries({
+      id: params.evaluationConversationRunSeriesId,
+      status: "running",
+    })
+    server.use(mockRoute(EvalConversationRunSeriesRoutes.getOne, () => series))
+    const queryClient = createQueryClient({ isRetrying: false })
+    const stability = conversationRunSeriesStabilityQueryOptions(params, 0)
+    const record = conversationRunSeriesRecordQueryOptions(params, "a-row")
+    queryClient.setQueryData(stability.queryKey, buildConversationRunSeriesStability())
+    queryClient.setQueryData(record.queryKey, buildConversationRunSeriesRecord("a-row"))
+    const options = conversationRunSeriesQueryOptions(params)
+    await queryClient.fetchQuery(options)
+    // Still running: what the page shows stays as it is.
+    await queryClient.refetchQueries({ queryKey: options.queryKey })
+    expect(queryClient.getQueryState(stability.queryKey)?.isInvalidated).toBe(false)
+
+    series.status = "completed"
+    await queryClient.refetchQueries({ queryKey: options.queryKey })
+
+    expect(queryClient.getQueryState(stability.queryKey)?.isInvalidated).toBe(true)
+    expect(queryClient.getQueryState(record.queryKey)?.isInvalidated).toBe(true)
+    expect(queryClient.getQueryState(options.queryKey)?.isInvalidated).toBe(false)
   })
 })
 

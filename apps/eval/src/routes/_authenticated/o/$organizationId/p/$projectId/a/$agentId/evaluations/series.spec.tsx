@@ -96,6 +96,53 @@ describe("a conversation run series' page", () => {
     expect(screen.getByRole("button", { name: "Cancel the series" })).toBeInTheDocument()
   })
 
+  it("reads its figures and its records one last time once the series ends", async () => {
+    const world = buildConversationRunSeriesWorld({ completedRuns: 1 })
+    const entry = required(world.conversationRunSeries[0], "a series")
+    server.use(...worldHandlers(world))
+    renderApp(conversationRunSeriesUrlOf(world))
+    expect(await screen.findByText("1 of 3 runs completed")).toBeInTheDocument()
+
+    // The last runs end: the series, its figures and its records as the API now gives them.
+    const ended = buildConversationRunSeriesWorld().conversationRunSeries[0]
+    entry.series.status = "completed"
+    entry.series.runs = entry.series.runs.map((run) => ({ ...run, status: "completed" }))
+    entry.rows = ended?.rows
+    entry.figures = ended?.figures
+
+    // The series is read again every 3 seconds.
+    expect(
+      await screen.findByText("3 of 3 runs completed", undefined, { timeout: 5000 }),
+    ).toBeInTheDocument()
+    expect(await screen.findByText("Stable records: 1 of 2")).toBeInTheDocument()
+    expect(within(figureOf("Median")).getByText("4.5 / 5")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Cancel the series" })).not.toBeInTheDocument()
+  }, 10_000)
+
+  it("goes to another page of its records with its figures in view", async () => {
+    const world = buildConversationRunSeriesWorld()
+    const entry = required(world.conversationRunSeries[0], "a series")
+    const [row] = entry.rows ?? []
+    const first = required(row, "a row")
+    entry.rows = Array.from({ length: 60 }, (_unused, index) => ({
+      ...first,
+      key: crypto.randomUUID(),
+      input: `Question ${index + 1}`,
+    }))
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(conversationRunSeriesUrlOf(world))
+
+    expect(await screen.findByText("Rows 1–50 of 60")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Next page" }))
+
+    // The page stays: its title and its figures, while the next records arrive.
+    expect(screen.getByRole("heading", { name: "Series of 3 runs" })).toBeInTheDocument()
+    expect(await screen.findByText("Rows 51–60 of 60")).toBeInTheDocument()
+    expect(screen.getByText("Question 51")).toBeInTheDocument()
+    expect(within(figureOf("Median")).getByText("4.5 / 5")).toBeInTheDocument()
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ page: 1 }))
+  })
+
   it("cancels a series under way after a confirmation", async () => {
     const world = buildConversationRunSeriesWorld({ completedRuns: 1 })
     server.use(...worldHandlers(world))

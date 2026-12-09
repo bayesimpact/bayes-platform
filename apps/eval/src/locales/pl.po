@@ -50,9 +50,10 @@ msgid "{count, plural, =0 {No record selected} one {# record selected} other {# 
 msgstr "{count, plural, =0 {Nie zaznaczono żadnego rekordu} one {# zaznaczony rekord} few {# zaznaczone rekordy} many {# zaznaczonych rekordów} other {# zaznaczonego rekordu}}"
 
 #. How many runs of a series are over
+#. How many runs of a series are over, out of all its runs
 #: src/components/shared/RunSeriesFigures.tsx
-msgid "{completed} of {runs} runs completed"
-msgstr "Ukończone uruchomienia: {completed} z {runs}"
+msgid "{completedRuns, plural, one {# of {runs} runs completed} other {# of {runs} runs completed}}"
+msgstr "{completedRuns, plural, one {Ukończone uruchomienia: # z {runs}} few {Ukończone uruchomienia: # z {runs}} many {Ukończone uruchomienia: # z {runs}} other {Ukończone uruchomienia: # z {runs}}}"
 
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
@@ -1645,7 +1646,9 @@ msgstr "Pokaż wszystkie"
 msgid "List all datasets"
 msgstr "Pokaż wszystkie zbiory danych"
 
+#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
 #: src/features/extraction-datasets/components/ExtractionRecordsSection.tsx
+#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
 msgid "Loading the records…"
 msgstr "Wczytywanie rekordów…"
 
@@ -3236,7 +3239,10 @@ msgstr "Nie udało się dodać rekordów. Spróbuj ponownie."
 msgid "The records could not be moved. Try again."
 msgstr "Nie udało się przenieść rekordów. Spróbuj ponownie."
 
+
+#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
 #: src/features/extraction-datasets/components/ExtractionRecordsSection.tsx
+#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
 msgid "The records could not load."
 msgstr "Nie udało się wczytać rekordów."
 

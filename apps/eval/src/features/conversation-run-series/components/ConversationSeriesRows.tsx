@@ -9,6 +9,8 @@ import { cn } from "cn"
 import { TriangleAlertIcon } from "lucide-react"
 import { DataTable } from "@/components/shared/DataTable"
 import { rowNumberColumnOf } from "@/components/shared/row-number-column"
+import { TableLoadError } from "@/components/shared/TableLoadError"
+import { TableLoadingRows } from "@/components/shared/TableLoadingRows"
 import { TablePagination } from "@/components/shared/TablePagination"
 import { RunRecordScore, scoreOf } from "@/features/conversation-runs"
 import { CELL_TEXT_CLASSES } from "@/lib/cell-text"
@@ -21,6 +23,13 @@ export type ConversationSeriesRowsProps = {
   page: number
   total: number
   onPageChange: (page: number) => void
+  /** Whether the page of the records is still on its way, with none to show yet. */
+  isLoading: boolean
+  /** While another page loads, the rows of the previous one show. */
+  isRefreshing: boolean
+  /** Whether the page of the records could not load, and what reads it again. */
+  hasFailed: boolean
+  onRetry: () => void
   /** The key of the record whose sheet is open. */
   openKey: string | null
   onOpen: (key: string) => void
@@ -36,6 +45,10 @@ export function ConversationSeriesRows({
   page,
   total,
   onPageChange,
+  isLoading,
+  isRefreshing,
+  hasFailed,
+  onRetry,
   openKey,
   onOpen,
 }: ConversationSeriesRowsProps) {
@@ -153,7 +166,20 @@ export function ConversationSeriesRows({
         table={table}
         onRowOpen={(row) => onOpen(row.original.key)}
         openRowId={openKey}
-        empty={<Trans>This series has no record yet.</Trans>}
+        isRefreshing={isRefreshing}
+        empty={
+          isLoading ? (
+            <TableLoadingRows>
+              <Trans>Loading the records…</Trans>
+            </TableLoadingRows>
+          ) : hasFailed ? (
+            <TableLoadError onRetry={onRetry}>
+              <Trans>The records could not load.</Trans>
+            </TableLoadError>
+          ) : (
+            <Trans>This series has no record yet.</Trans>
+          )
+        }
       />
       <TablePagination
         page={page}

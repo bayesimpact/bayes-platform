@@ -74,6 +74,17 @@ const PAGES = {
       return screen.findByRole("button", { name: "Try again" })
     },
   },
+  RunSeries: {
+    Story: pageStories.RunSeries,
+    loaded: () => screen.findByText("Stable records: 1 of 3"),
+  },
+  RunSeriesRecord: {
+    Story: pageStories.RunSeriesRecord,
+    loaded: async () => {
+      const sheet = await screen.findByRole("dialog", { name: "Record" })
+      return within(sheet).findByText("The model did not answer in time.")
+    },
+  },
   CompareRuns: {
     Story: pageStories.CompareRuns,
     loaded: () => screen.findByRole("heading", { name: "Record by record" }),

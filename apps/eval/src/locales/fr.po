@@ -50,9 +50,10 @@ msgid "{count, plural, =0 {No record selected} one {# record selected} other {# 
 msgstr "{count, plural, =0 {Aucun enregistrement sélectionné} one {# enregistrement sélectionné} other {# enregistrements sélectionnés}}"
 
 #. How many runs of a series are over
+#. How many runs of a series are over, out of all its runs
 #: src/components/shared/RunSeriesFigures.tsx
-msgid "{completed} of {runs} runs completed"
-msgstr "{completed} runs terminés sur {runs}"
+msgid "{completedRuns, plural, one {# of {runs} runs completed} other {# of {runs} runs completed}}"
+msgstr "{completedRuns, plural, one {# run terminé sur {runs}} other {# runs terminés sur {runs}}}"
 
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
@@ -1645,7 +1646,9 @@ msgstr "Tout afficher"
 msgid "List all datasets"
 msgstr "Lister tous les jeux de données"
 
+#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
 #: src/features/extraction-datasets/components/ExtractionRecordsSection.tsx
+#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
 msgid "Loading the records…"
 msgstr "Chargement des enregistrements…"
 
@@ -3236,7 +3239,10 @@ msgstr "Les enregistrements n'ont pas pu être ajoutés. Réessayez."
 msgid "The records could not be moved. Try again."
 msgstr "Les enregistrements n'ont pas pu être déplacés. Réessayez."
 
+
+#: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
 #: src/features/extraction-datasets/components/ExtractionRecordsSection.tsx
+#: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
 msgid "The records could not load."
 msgstr "Les enregistrements n'ont pas pu se charger."
 

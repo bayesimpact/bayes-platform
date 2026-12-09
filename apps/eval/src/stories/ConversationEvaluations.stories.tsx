@@ -8,11 +8,13 @@ import { fireEvent, userEvent, within } from "storybook/test"
 import {
   conversationCompareUrlOf,
   conversationDatasetUrlOf,
+  conversationRunSeriesUrlOf,
   conversationRunUrlOf,
   evaluationsUrlOf,
 } from "@/test/eval-urls"
 import {
   buildCancelledRunWorld,
+  buildConversationRunSeriesWorld,
   buildDatasetSubsetsWorld,
   buildNoSavedJudgeInstructionWorld,
   buildRunReaderWorld,
@@ -22,6 +24,7 @@ import {
 } from "@/test/factories/eval-world.factory"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { evaluation } from "@/test/msw/story-api"
+import { required } from "@/test/required"
 import { evalMeta } from "./eval-meta"
 
 /** The evaluations of a conversation agent, for who evaluates its project: its datasets. */
@@ -417,4 +420,31 @@ export const RunEvaluationWithNoJudge: Story = {
 /** The two runs that are over, side by side: their figures, then the score of each record. */
 export const CompareRuns: Story = {
   parameters: evaluation({ url: conversationCompareUrlOf }),
+}
+
+/** A series of three runs, over: its figures, then its records, the unstable one first. */
+export const RunSeries: Story = {
+  parameters: evaluation({
+    world: buildConversationRunSeriesWorld,
+    url: conversationRunSeriesUrlOf,
+  }),
+}
+
+/** The sheet of a record of a series: what each run answered, in the order of the runs. */
+export const RunSeriesRecord: Story = {
+  parameters: evaluation({
+    world: buildConversationRunSeriesWorld,
+    url: (world) => {
+      const [row] = required(world.conversationRunSeries[0], "a series").rows ?? []
+      return `${conversationRunSeriesUrlOf(world)}?record=${required(row, "a row").key}`
+    },
+  }),
+}
+
+/** A series under way with one run over: too few to measure its stability, and the way to stop it. */
+export const RunSeriesUnderWay: Story = {
+  parameters: evaluation({
+    world: () => buildConversationRunSeriesWorld({ completedRuns: 1 }),
+    url: conversationRunSeriesUrlOf,
+  }),
 }

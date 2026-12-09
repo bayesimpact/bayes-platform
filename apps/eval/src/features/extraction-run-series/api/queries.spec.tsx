@@ -1,11 +1,16 @@
 import { EvalExtractionRunSeriesRoutes } from "@bayes-platform/eval-contracts"
 import { describe, expect, it } from "vitest"
 import { createQueryClient } from "@/app/query-client"
-import { buildExtractionRunSeries } from "@/test/factories/run-series.factory"
+import {
+  buildExtractionRunSeries,
+  buildExtractionRunSeriesRecord,
+  buildExtractionRunSeriesStability,
+} from "@/test/factories/run-series.factory"
 import { mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import {
   extractionRunSeriesQueryOptions,
+  extractionRunSeriesRecordQueryOptions,
   extractionRunSeriesStabilityQueryOptions,
   projectExtractionRunSeriesQueryOptions,
 } from "./queries"
@@ -31,6 +36,32 @@ describe("extractionRunSeriesQueryOptions", () => {
     expect(
       intervalOf(options.refetchInterval, buildExtractionRunSeries({ status: "completed" })),
     ).toBe(false)
+  })
+
+  it("reads its stability and its records again once the series ends", async () => {
+    const params = { ...project, evaluationExtractionRunSeriesId: crypto.randomUUID() }
+    const series = buildExtractionRunSeries({
+      id: params.evaluationExtractionRunSeriesId,
+      status: "running",
+    })
+    server.use(mockRoute(EvalExtractionRunSeriesRoutes.getOne, () => series))
+    const queryClient = createQueryClient({ isRetrying: false })
+    const stability = extractionRunSeriesStabilityQueryOptions(params, 0)
+    const record = extractionRunSeriesRecordQueryOptions(params, "a-row")
+    queryClient.setQueryData(stability.queryKey, buildExtractionRunSeriesStability())
+    queryClient.setQueryData(record.queryKey, buildExtractionRunSeriesRecord("a-row"))
+    const options = extractionRunSeriesQueryOptions(params)
+    await queryClient.fetchQuery(options)
+    // Still running: what the page shows stays as it is.
+    await queryClient.refetchQueries({ queryKey: options.queryKey })
+    expect(queryClient.getQueryState(stability.queryKey)?.isInvalidated).toBe(false)
+
+    series.status = "completed"
+    await queryClient.refetchQueries({ queryKey: options.queryKey })
+
+    expect(queryClient.getQueryState(stability.queryKey)?.isInvalidated).toBe(true)
+    expect(queryClient.getQueryState(record.queryKey)?.isInvalidated).toBe(true)
+    expect(queryClient.getQueryState(options.queryKey)?.isInvalidated).toBe(false)
   })
 })
 

@@ -11,10 +11,16 @@ export const extractionRunSeriesKeys = {
     [...extractionRunSeriesKeys.all, "series", series.evaluationExtractionRunSeriesId] as const,
   detail: (series: ExtractionRunSeriesParamsDto) =>
     [...extractionRunSeriesKeys.ofSeries(series), "detail"] as const,
+  /** Every page of the stability of a series. */
+  stabilityPages: (series: ExtractionRunSeriesParamsDto) =>
+    [...extractionRunSeriesKeys.ofSeries(series), "stability"] as const,
   /** A page of the stability of a series, counted from 0. */
   stability: (series: ExtractionRunSeriesParamsDto, page: number) =>
-    [...extractionRunSeriesKeys.ofSeries(series), "stability", page] as const,
+    [...extractionRunSeriesKeys.stabilityPages(series), page] as const,
+  /** What each run gave for every row of the stability. */
+  records: (series: ExtractionRunSeriesParamsDto) =>
+    [...extractionRunSeriesKeys.ofSeries(series), "record"] as const,
   /** What each run gave for one row of the stability. */
   record: (series: ExtractionRunSeriesParamsDto, key: string) =>
-    [...extractionRunSeriesKeys.ofSeries(series), "record", key] as const,
+    [...extractionRunSeriesKeys.records(series), key] as const,
 }

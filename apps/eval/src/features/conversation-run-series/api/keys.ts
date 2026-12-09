@@ -19,10 +19,16 @@ export const conversationRunSeriesKeys = {
     [...conversationRunSeriesKeys.all, "series", series.evaluationConversationRunSeriesId] as const,
   detail: (series: ConversationRunSeriesParamsDto) =>
     [...conversationRunSeriesKeys.ofSeries(series), "detail"] as const,
+  /** Every page of the stability of a series. */
+  stabilityPages: (series: ConversationRunSeriesParamsDto) =>
+    [...conversationRunSeriesKeys.ofSeries(series), "stability"] as const,
   /** A page of the stability of a series, counted from 0. */
   stability: (series: ConversationRunSeriesParamsDto, page: number) =>
-    [...conversationRunSeriesKeys.ofSeries(series), "stability", page] as const,
+    [...conversationRunSeriesKeys.stabilityPages(series), page] as const,
+  /** What each run gave for every row of the stability. */
+  records: (series: ConversationRunSeriesParamsDto) =>
+    [...conversationRunSeriesKeys.ofSeries(series), "record"] as const,
   /** What each run gave for one row of the stability. */
   record: (series: ConversationRunSeriesParamsDto, key: string) =>
-    [...conversationRunSeriesKeys.ofSeries(series), "record", key] as const,
+    [...conversationRunSeriesKeys.records(series), key] as const,
 }

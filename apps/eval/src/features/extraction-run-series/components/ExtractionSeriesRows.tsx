@@ -7,9 +7,11 @@ import { Trans, useLingui } from "@lingui/react/macro"
 import { type ColumnDef, getCoreRowModel, useReactTable } from "@tanstack/react-table"
 import { DataTable } from "@/components/shared/DataTable"
 import { rowNumberColumnOf } from "@/components/shared/row-number-column"
+import { TableLoadError } from "@/components/shared/TableLoadError"
+import { TableLoadingRows } from "@/components/shared/TableLoadingRows"
 import { TablePagination } from "@/components/shared/TablePagination"
 import { RecordStatusBadge } from "@/features/extraction-runs"
-import { cellTextOf } from "@/lib/extraction-columns"
+import { recordLabelOf } from "@/lib/extraction-columns"
 import { SUCCESS_BADGE_CLASSES } from "@/lib/success-classes"
 
 export type ExtractionSeriesRowsProps = {
@@ -21,17 +23,17 @@ export type ExtractionSeriesRowsProps = {
   page: number
   total: number
   onPageChange: (page: number) => void
+  /** Whether the page of the records is still on its way, with none to show yet. */
+  isLoading: boolean
+  /** While another page loads, the rows of the previous one show. */
+  isRefreshing: boolean
+  /** Whether the page of the records could not load, and what reads it again. */
+  hasFailed: boolean
+  onRetry: () => void
   /** The key of the record whose sheet is open. */
   openKey: string | null
   onOpen: (key: string) => void
 }
-
-/** What names a record: the values the agent read, as the comparison of runs names it. */
-const labelOf = (row: ExtractionRunSeriesRowDto, inputColumnIds: string[]) =>
-  inputColumnIds
-    .map((columnId) => cellTextOf(row.datasetRecordData[columnId]))
-    .filter(Boolean)
-    .join(" · ")
 
 /**
  * The records of an extraction series, a page of them, the least stable first: what names each,
@@ -45,6 +47,10 @@ export function ExtractionSeriesRows({
   page,
   total,
   onPageChange,
+  isLoading,
+  isRefreshing,
+  hasFailed,
+  onRetry,
   openKey,
   onOpen,
 }: ExtractionSeriesRowsProps) {
@@ -61,7 +67,7 @@ export function ExtractionSeriesRows({
         <Trans comment="The header of the column of the records of a series">Record</Trans>
       ),
       cell: ({ row }) => {
-        const label = labelOf(row.original, inputColumnIds) || "–"
+        const label = recordLabelOf(row.original.datasetRecordData, inputColumnIds) || "–"
         return (
           <button
             type="button"
@@ -154,7 +160,20 @@ export function ExtractionSeriesRows({
         table={table}
         onRowOpen={(row) => onOpen(row.original.key)}
         openRowId={openKey}
-        empty={<Trans>This series has no record yet.</Trans>}
+        isRefreshing={isRefreshing}
+        empty={
+          isLoading ? (
+            <TableLoadingRows>
+              <Trans>Loading the records…</Trans>
+            </TableLoadingRows>
+          ) : hasFailed ? (
+            <TableLoadError onRetry={onRetry}>
+              <Trans>The records could not load.</Trans>
+            </TableLoadError>
+          ) : (
+            <Trans>This series has no record yet.</Trans>
+          )
+        }
       />
       <TablePagination
         page={page}

@@ -6,9 +6,11 @@ import {
   extractionCompareUrlOf,
   extractionDatasetUrlOf,
   extractionRunOfDatasetUrlOf,
+  extractionRunSeriesUrlOf,
   extractionRunUrlOf,
 } from "@/test/eval-urls"
 import {
+  buildExtractionRunSeriesWorld,
   buildExtractionWorld,
   buildFileWithoutRowsWorld,
   buildSeveralProjectsWorld,
@@ -16,6 +18,7 @@ import {
 } from "@/test/factories/eval-world.factory"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { evaluation } from "@/test/msw/story-api"
+import { required } from "@/test/required"
 import { evalMeta } from "./eval-meta"
 
 /** The evaluations of an extraction agent, for who evaluates its project: its datasets and runs. */
@@ -163,4 +166,20 @@ export const ResultsFailToLoad: Story = {
 /** The two runs that are over, side by side: their figures, then each record in each run. */
 export const CompareRuns: Story = {
   parameters: evaluation({ world: buildExtractionWorld, url: extractionCompareUrlOf }),
+}
+
+/** A series of three runs: where each record stands in each run, and the fields that vary. */
+export const RunSeries: Story = {
+  parameters: evaluation({ world: buildExtractionRunSeriesWorld, url: extractionRunSeriesUrlOf }),
+}
+
+/** The sheet of a record of a series: each field each run returned, the mismatches marked. */
+export const RunSeriesRecord: Story = {
+  parameters: evaluation({
+    world: buildExtractionRunSeriesWorld,
+    url: (world) => {
+      const [row] = required(world.extractionRunSeries[0], "a series").rows ?? []
+      return `${extractionRunSeriesUrlOf(world)}?record=${required(row, "a row").key}`
+    },
+  }),
 }

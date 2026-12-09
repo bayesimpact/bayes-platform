@@ -13,9 +13,10 @@ import {
 } from "./api/queries"
 
 /**
- * Loads a series' page: the series, and the page of its stability the URL names. The record whose
- * sheet the URL opens starts loading too, without holding the page back. A series of another
- * dataset, or of another agent, is not found: the page shows one agent's series.
+ * Loads a series' page: the series, and the first page of its stability, whose figures every page
+ * shows. The page of its records the URL names, and the record whose sheet it opens, start loading
+ * too, without holding the page back. A series of another dataset, or of another agent, is not
+ * found: the page shows one agent's series.
  */
 export async function loadConversationRunSeries(
   queryClient: QueryClient,
@@ -23,6 +24,7 @@ export async function loadConversationRunSeries(
   { datasetId, agentId }: { datasetId: string; agentId: string },
   { page, record }: RunSeriesSearch = {},
 ) {
+  if (page) startQuery(queryClient, conversationRunSeriesStabilityQueryOptions(series, page))
   if (record) startQuery(queryClient, conversationRunSeriesRecordQueryOptions(series, record))
   const [loaded] = await orNotFound(() =>
     Promise.all([
@@ -31,7 +33,7 @@ export async function loadConversationRunSeries(
         staleTime: loaderStaleTime,
       }),
       queryClient.query({
-        ...conversationRunSeriesStabilityQueryOptions(series, page ?? 0),
+        ...conversationRunSeriesStabilityQueryOptions(series, 0),
         staleTime: loaderStaleTime,
       }),
     ]),

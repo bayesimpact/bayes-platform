@@ -4,9 +4,10 @@ import {
   EVALUATION_EXTRACTION_RUN_UPDATE_PERMISSION,
   type ExtractionDatasetOutputDto,
   type ExtractionRunSeriesParamsDto,
+  type ExtractionRunSeriesRowDto,
 } from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
-import { useSuspenseQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQuery, useSuspenseQuery } from "@tanstack/react-query"
 import { PageContainer } from "@/components/shared/PageContainer"
 import { RunSeriesFigures } from "@/components/shared/RunSeriesFigures"
 import { RunSeriesPageHeader } from "@/components/shared/RunSeriesPageHeader"
@@ -25,6 +26,9 @@ import {
 } from "../api/queries"
 import { ExtractionSeriesRecordSheet } from "./ExtractionSeriesRecordSheet"
 import { ExtractionSeriesRows } from "./ExtractionSeriesRows"
+
+/** No row yet: the same list from one render to the next, which the table needs. */
+const NO_ROWS: ExtractionRunSeriesRowDto[] = []
 
 export type ExtractionRunSeriesPageProps = {
   agent: EvaluationAgent
@@ -53,11 +57,16 @@ export function ExtractionRunSeriesPage({
   const { i18n } = useLingui()
   const page = search.page ?? 0
   const { data: series } = useSuspenseQuery(extractionRunSeriesQueryOptions(seriesParams))
+  const isRunning = series.status === "running"
+  // The figures, the same on every page: the first page's, which the loader read.
   const { data: stability } = useSuspenseQuery(
-    extractionRunSeriesStabilityQueryOptions(seriesParams, page, {
-      isRunning: series.status === "running",
-    }),
+    extractionRunSeriesStabilityQueryOptions(seriesParams, 0, { isRunning }),
   )
+  // useQuery: another page of the records keeps the rows shown until its own arrive.
+  const rowsPage = useQuery({
+    ...extractionRunSeriesStabilityQueryOptions(seriesParams, page, { isRunning }),
+    placeholderData: keepPreviousData,
+  })
   const { data: versions } = useSuspenseQuery(agentVersionsQueryOptions(agentParams))
   const cancelSeries = useCancelExtractionRunSeries(seriesParams)
   const deleteSeries = useDeleteExtractionRunSeries(seriesParams)
@@ -90,10 +99,14 @@ export function ExtractionRunSeriesPage({
         hint={<Trans>Over the match rate of each completed run.</Trans>}
       />
       <ExtractionSeriesRows
-        rows={stability.rows}
+        rows={rowsPage.data?.rows ?? NO_ROWS}
         inputColumnIds={inputColumns.map((column) => column.id)}
         page={page}
-        total={stability.total}
+        total={rowsPage.data?.total ?? stability.total}
+        isLoading={rowsPage.isPending}
+        isRefreshing={rowsPage.isPlaceholderData}
+        hasFailed={rowsPage.isError}
+        onRetry={() => void rowsPage.refetch()}
         onPageChange={(next) => onSearchChange({ ...search, page: next })}
         openKey={search.record ?? null}
         onOpen={(key) => onSearchChange({ ...search, record: key })}
