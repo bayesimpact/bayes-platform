@@ -45,7 +45,9 @@ export function DocumentPanel({
   ]
 
   return (
+    // One tab for the document in view, which the next document the person opens fills again.
     <SidePanel
+      id="document"
       title={name}
       onClose={onClose}
       footer={

@@ -478,8 +478,13 @@ msgstr "Modifié le"
 msgid "member"
 msgstr "membre"
 
-#. The button that opens what the agent remembers, with the number of facts
-#: src/features/memory/components/MemoryButton.tsx
+#. The panel of what the agent remembers, named as what opens it
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "Memory"
+msgstr "Mémoire"
+
+#. What opens what the agent remembers, with the number of facts
+#: src/features/memory/hooks/use-memory-opener.tsx
 msgid "Memory ({count})"
 msgstr "Mémoire ({count})"
 
@@ -1107,10 +1112,6 @@ msgstr "Que doit lire {agentName} ?"
 #: src/features/extraction/components/ColumnRoleRow.tsx
 msgid "What the agent does with {name}"
 msgstr "Ce que l’agent fait de {name}"
-
-#: src/features/memory/components/MemoryPanel.tsx
-msgid "What the agent remembers"
-msgstr "Ce que l'agent retient"
 
 #: src/features/agents/components/NoAgentState.tsx
 msgid "When someone gives you access to an agent, it appears here."

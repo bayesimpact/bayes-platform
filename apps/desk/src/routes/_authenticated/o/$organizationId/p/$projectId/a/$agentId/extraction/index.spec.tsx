@@ -1,3 +1,4 @@
+import { closeSidePanel } from "@bayes-platform/app-ui/testing/side-panel"
 import { EXTRACTION_MAX_BYTES } from "@bayes-platform/desk-contracts"
 import { fileSizeOf } from "@bayes-platform/frontend-lib"
 import { screen, within } from "@testing-library/react"
@@ -115,8 +116,26 @@ describe("a new extraction", () => {
     expect(
       within(panel).getByText("The agent reads the document's text in its first extraction."),
     ).toBeInTheDocument()
-    await userEvent.click(within(panel).getByRole("button", { name: "Close the panel" }))
+    await closeSidePanel()
     expect(screen.queryByRole("complementary", { name: "contract.pdf" })).not.toBeInTheDocument()
+  })
+
+  it("shows the details of another document in the same tab", async () => {
+    const world = serveExtractionWorld()
+    renderApp(extractionUrlsOf(world).newExtractionUrl)
+    const documents = await screen.findByRole("region", { name: "Your documents" })
+    await userEvent.click(
+      within(documents).getByRole("button", { name: "Details of contract.pdf" }),
+    )
+    await screen.findByRole("complementary", { name: "contract.pdf" })
+
+    await userEvent.click(
+      within(documents).getByRole("button", { name: "Details of meeting-notes.md" }),
+    )
+
+    const panel = await screen.findByRole("complementary", { name: "meeting-notes.md" })
+    expect(within(panel).getByText("text/markdown")).toBeInTheDocument()
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["meeting-notes.md"])
   })
 
   it("deletes a document uploaded before, after a confirmation", async () => {

@@ -19,7 +19,8 @@ export function CsvRecordPanel({ record, fileColumns, onClose }: CsvRecordPanelP
   const rowNumber = record.rowIndex + 1
   const fields = extractedFieldsOf(record.agentRawOutput ?? {})
   return (
-    <SidePanel title={t`Row ${rowNumber}`} onClose={onClose}>
+    // One tab for the row in view, which the next row the person opens fills again.
+    <SidePanel id="csv-row" title={t`Row ${rowNumber}`} onClose={onClose}>
       <div className="flex flex-col gap-5">
         <p className="flex items-center gap-2 text-muted-foreground">
           <RecordStatusIcon record={record} />

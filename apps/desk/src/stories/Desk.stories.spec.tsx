@@ -34,7 +34,8 @@ const {
   TenProjects,
   ...generalPages
 } = composeStories(generalStories)
-const { ReplyFails, PassageSelected, ...conversationPages } = composeStories(conversationStories)
+const { ReplyFails, PassageSelected, MemoryAndForm, ...conversationPages } =
+  composeStories(conversationStories)
 const { DocumentDetails, CsvRunStopConfirmation, ...extractionPages } =
   composeStories(extractionStories)
 /** The stories of a page, from the three folders of Storybook. */
@@ -56,12 +57,12 @@ const PAGES = {
   },
   MemoryPanelLeftOpen: {
     Story: pageStories.MemoryPanelLeftOpen,
-    loaded: () => screen.findByRole("heading", { name: "What the agent remembers" }),
+    loaded: () => screen.findByRole("complementary", { name: "Memory" }),
   },
-  // The play widens the panel, which the tests do not run: the page shows the form's button.
+  // The play widens the panel, which the tests do not run: the bar shows the panel's button.
   FormPanelInFullWindow: {
     Story: pageStories.FormPanelInFullWindow,
-    loaded: () => screen.findByRole("button", { name: "Form in progress" }),
+    loaded: () => screen.findByRole("button", { name: "Show the side panel" }),
   },
   QuotedMessage: {
     Story: pageStories.QuotedMessage,
@@ -192,6 +193,19 @@ describe("the stories of the Desk", () => {
 
     const panel = await screen.findByRole("complementary", { name: "quarterly-report.pdf" })
     expect(within(panel).getByRole("heading", { name: "Quarterly report" })).toBeInTheDocument()
+  })
+
+  it("MemoryAndForm opens the form beside the memory, as two tabs", async () => {
+    await MemoryAndForm.load()
+    const { container } = render(<MemoryAndForm />)
+    await screen.findByRole("complementary", { name: "Memory" })
+    await act(() => MemoryAndForm.play?.({ canvasElement: container }))
+
+    expect(await screen.findByRole("complementary", { name: "Form in progress" })).toBeVisible()
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Memory",
+      "Form in progress",
+    ])
   })
 
   it("CsvRunStopConfirmation asks before it stops a run that still goes on", async () => {
