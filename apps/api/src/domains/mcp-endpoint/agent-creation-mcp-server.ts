@@ -32,7 +32,7 @@ const MCP_SERVER_INSTRUCTIONS = [
   "To change an existing agent, call list_agents with the project's id, then update_agent with the agent's id: only the agents with canUpdate set to true can be changed. update_agent edits the draft, and save_agent_version saves the draft as a version. Neither puts a version in production: the user does that in the studio.",
   "To start a variant of an existing agent, call duplicate_agent with the agent's id from list_agents and a new name: only the agents with canDuplicate set to true can be copied. The copy is a new agent of the same project whose settings are a draft (published is false): nothing uses it until the user puts a version in production in the studio.",
   "Call get_agent before changing an agent: it returns the instructions of its published version and of its draft, and its versions.",
-  "To evaluate a conversation agent, put questions and expected answers in a dataset (list_evaluation_datasets, create_evaluation_dataset, add_dataset_records), then call run_evaluation. To start a dataset from another one, call duplicate_evaluation_dataset: it copies the records, not the runs. A run evaluates a saved version only, never the draft: to evaluate changes made with update_agent, call save_agent_version first, then pass its savedRevision as agentRevision. Pass agentRevision to compare saved versions.",
+  "To evaluate a conversation agent, put questions and expected answers in a dataset (list_evaluation_datasets, create_evaluation_dataset, add_dataset_records), then call run_evaluation. To start a dataset from another one, call duplicate_evaluation_dataset: it copies the records and the subsets, not the runs. To evaluate a part of a dataset alone, such as one topic, put its records in a subset (create_evaluation_dataset_subset, then add_dataset_records with its subsetId) and pass the subsetId to run_evaluation. A run evaluates a saved version only, never the draft: to evaluate changes made with update_agent, call save_agent_version first, then pass its savedRevision as agentRevision. Pass agentRevision to compare saved versions.",
   "A run is asynchronous: call get_evaluation_run until its status is completed, failed or cancelled, then read each answer and its score with list_evaluation_run_records. Read the answers, not only the average score: a low score says that an answer is wrong, the answer says why.",
   "The project's evaluators save the instructions they give the judge, to reuse them. Call list_judge_instructions to see them, and pass the id of one as judgeInstructionId to run_evaluation to give its text to the judge. To save the instructions a run gave its judge, call save_judge_instructions with the run's id.",
   "A run has a description that the project's evaluators read in Evaluation: say in it why the run was made (pass description to run_evaluation), and what it showed once it is over (call update_evaluation_run_description).",
@@ -157,12 +157,24 @@ const agentDetailsSchema = agentSchema.extend({
   ),
 })
 
-const datasetSchema = z.looseObject({ id: z.string(), name: z.string(), recordCount: z.number() })
+const datasetSubsetSchema = z.looseObject({
+  id: z.string(),
+  name: z.string(),
+  recordCount: z.number(),
+})
+
+const datasetSchema = z.looseObject({
+  id: z.string(),
+  name: z.string(),
+  recordCount: z.number(),
+  subsets: z.array(datasetSubsetSchema),
+})
 
 const datasetRecordSchema = z.looseObject({
   id: z.string(),
   input: z.string(),
   expectedOutput: z.string(),
+  subsetId: z.string().nullable(),
 })
 
 const runSchema = z.looseObject({
@@ -172,6 +184,7 @@ const runSchema = z.looseObject({
   agentRevision: z.number(),
   agentRevisionIsDraft: z.boolean(),
   datasetId: z.string(),
+  subsetId: z.string().nullable(),
   judgeModel: z.string(),
   judgeInstructions: z.string().nullable(),
   judgeInstructionId: z.string().nullable(),
@@ -244,6 +257,12 @@ const runEvaluationInputSchema = z.object({
   projectId: projectIdInput,
   agentId: z.uuid().describe("Id of a conversation agent of the project, from list_agents."),
   datasetId: z.uuid().describe("Id of a dataset of the project, from list_evaluation_datasets."),
+  subsetId: z
+    .uuid()
+    .optional()
+    .describe(
+      "Id of a subset of the dataset, from list_evaluation_datasets, to ask its records alone. The whole dataset when left out.",
+    ),
   agentRevision: z
     .number()
     .int()
@@ -450,7 +469,7 @@ export function buildAgentCreationMcpServer({
     {
       title: "List evaluation datasets",
       description:
-        "Lists the conversation evaluation datasets of a project, with their number of records (questions and expected answers).",
+        "Lists the conversation evaluation datasets of a project, with their number of records (questions and expected answers) and their subsets: named parts of a dataset that run_evaluation can ask alone.",
       inputSchema: z.object({ projectId: projectIdInput }),
       outputSchema: z.looseObject({ datasets: z.array(datasetSchema) }),
       annotations: { readOnlyHint: true, openWorldHint: false },
@@ -532,6 +551,12 @@ export function buildAgentCreationMcpServer({
         projectId: projectIdInput,
         datasetId: z.uuid().describe("Id of the dataset, from list_evaluation_datasets."),
         records: z.array(recordInput).min(1).max(100).describe("Records to add, 100 at most."),
+        subsetId: z
+          .uuid()
+          .optional()
+          .describe(
+            "Id of a subset of the dataset, from list_evaluation_datasets or create_evaluation_dataset_subset, to add the records to. The dataset alone when left out.",
+          ),
       }),
       outputSchema: z.looseObject({ dataset: datasetSchema }),
       annotations: {
@@ -548,11 +573,42 @@ export function buildAgentCreationMcpServer({
   )
 
   server.registerTool(
+    "create_evaluation_dataset_subset",
+    {
+      title: "Create evaluation dataset subset",
+      description:
+        "Creates an empty subset in a conversation evaluation dataset: a named part of the dataset, such as one topic, that run_evaluation can ask alone. A dataset holds several subsets, and a record belongs to one at most. Fill it with add_dataset_records and its subsetId.",
+      inputSchema: z.object({
+        projectId: projectIdInput,
+        datasetId: z.uuid().describe("Id of the dataset, from list_evaluation_datasets."),
+        name: z
+          .string()
+          .trim()
+          .min(EVALUATION_CONVERSATION_DATASET_NAME_MIN_LENGTH)
+          .describe(
+            `Name of the subset, at least ${EVALUATION_CONVERSATION_DATASET_NAME_MIN_LENGTH} characters.`,
+          ),
+      }),
+      outputSchema: z.looseObject({ subset: datasetSubsetSchema }),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
+    },
+    async (input) =>
+      toolResult(await evaluationToolsService.createDatasetSubset(caller, input), (subset) => ({
+        subset,
+      })),
+  )
+
+  server.registerTool(
     "list_dataset_records",
     {
       title: "List dataset records",
       description:
-        "Lists the records of a conversation evaluation dataset, page by page: each user message and its expected answer.",
+        "Lists the records of a conversation evaluation dataset, page by page: each user message, its expected answer, and the subset it belongs to.",
       inputSchema: z.object({
         projectId: projectIdInput,
         datasetId: z.uuid().describe("Id of the dataset, from list_evaluation_datasets."),
@@ -570,7 +626,7 @@ export function buildAgentCreationMcpServer({
     {
       title: "Run evaluation",
       description:
-        "Evaluates a conversation agent on a dataset: the agent answers each record, then a judge model scores each answer from 1 to 5 against the expected one. The run starts at once and finishes in the background: follow it with get_evaluation_run. It calls language models for every record. It evaluates a saved version, never the draft: call save_agent_version before its changes can be evaluated.",
+        "Evaluates a conversation agent on a dataset, or on one of its subsets: the agent answers each record, then a judge model scores each answer from 1 to 5 against the expected one. The run starts at once and finishes in the background: follow it with get_evaluation_run. It calls language models for every record. It evaluates a saved version, never the draft: call save_agent_version before its changes can be evaluated.",
       inputSchema: runEvaluationInputSchema,
       outputSchema: z.looseObject({ run: runSchema }),
       annotations: {

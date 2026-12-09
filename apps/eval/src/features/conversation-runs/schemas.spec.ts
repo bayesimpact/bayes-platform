@@ -7,6 +7,7 @@ const values = {
   judgeInstructions: "",
   judgeInstructionId: null,
   description: "",
+  subsetId: null,
   scope: "all" as const,
   limitedCount: 1,
 }

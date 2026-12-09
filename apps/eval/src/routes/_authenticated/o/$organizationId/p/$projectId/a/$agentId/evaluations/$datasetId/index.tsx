@@ -45,7 +45,7 @@ function DatasetRoute() {
   const { agent } = Route.useRouteContext()
   const params = Route.useParams()
   const search = Route.useSearch()
-  const { tab, run } = search
+  const { tab, run, subset } = search
   const navigate = Route.useNavigate()
   if (agent.type === "conversation") {
     return (
@@ -55,6 +55,14 @@ function DatasetRoute() {
         datasetParams={params}
         tab={tab ?? "records"}
         isStartingRun={run === true}
+        subsetId={subset ?? null}
+        // Another subset replaces the one in the URL; the panel that starts a run stays.
+        onSubsetChange={(next) =>
+          void navigate({
+            search: (previous) => ({ ...previous, subset: next ?? undefined }),
+            replace: true,
+          })
+        }
       />
     )
   }

@@ -1,5 +1,5 @@
 import { EVALUATION_CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH } from "@bayes-platform/api-contracts"
-import { afterAll, beforeAll, beforeEach } from "@jest/globals"
+import { afterAll, beforeAll, beforeEach, jest } from "@jest/globals"
 import { NotFoundException, UnprocessableEntityException } from "@nestjs/common"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import {
@@ -10,6 +10,9 @@ import {
 } from "@/common/test/test-database"
 import { createOrganizationWithAgent } from "@/domains/organizations/organization.factory"
 import { evaluationConversationDatasetFactory } from "../datasets/evaluation-conversation-dataset.factory"
+import { EvaluationConversationDatasetRecordRepository } from "../datasets/records/evaluation-conversation-dataset-record.repository"
+import { evaluationConversationDatasetSubsetFactory } from "../datasets/subsets/evaluation-conversation-dataset-subset.factory"
+import { EvaluationConversationDatasetSubsetRepository } from "../datasets/subsets/evaluation-conversation-dataset-subset.repository"
 import { evaluationConversationRunFactory } from "./evaluation-conversation-run.factory"
 import { EvaluationConversationRunRepository } from "./evaluation-conversation-run.repository"
 import { EVALUATION_CONVERSATION_RUN_BATCH_SERVICE } from "./evaluation-conversation-run-batch.interface"
@@ -20,14 +23,21 @@ describe("EvaluationConversationRunsService", () => {
   let service: EvaluationConversationRunsService
   let setup: Awaited<ReturnType<typeof setupE2eTestDatabase>>
   let repositories: AllRepositories
+  // The queue: only the removal of jobs is called here.
+  const batchService = {
+    removePendingExecuteRun: jest.fn<(runId: string) => Promise<void>>(),
+    removePendingRunRecords: jest.fn<(runRecordIds: string[]) => Promise<void>>(),
+  }
 
   beforeAll(async () => {
     setup = await setupE2eTestDatabase({
       providers: [
         EvaluationConversationRunsService,
         EvaluationConversationRunRepository,
+        EvaluationConversationDatasetSubsetRepository,
+        EvaluationConversationDatasetRecordRepository,
         EvaluationConversationRunRecordRepository,
-        { provide: EVALUATION_CONVERSATION_RUN_BATCH_SERVICE, useValue: {} },
+        { provide: EVALUATION_CONVERSATION_RUN_BATCH_SERVICE, useValue: batchService },
       ],
     })
     repositories = setup.getAllRepositories()
@@ -40,6 +50,8 @@ describe("EvaluationConversationRunsService", () => {
 
   beforeEach(async () => {
     await clearTestDatabase(setup.dataSource)
+    batchService.removePendingExecuteRun.mockReset().mockResolvedValue(undefined)
+    batchService.removePendingRunRecords.mockReset().mockResolvedValue(undefined)
   })
 
   /** A pending run of a project, with its scope. */
@@ -163,6 +175,67 @@ describe("EvaluationConversationRunsService", () => {
         }),
       ).rejects.toThrow(NotFoundException)
       expect(await storedDescriptionOf(run.id)).toBe("Before the change")
+    })
+  })
+
+  describe("the jobs of a subset's runs", () => {
+    /** A run of a subset of the dataset, and a run of the whole dataset. */
+    const seedSubsetRuns = async () => {
+      const { organization, project, agent, agentSettings } = await createOrganizationWithAgent(
+        repositories,
+        { agent: { type: "conversation" } },
+      )
+      const dataset = await repositories.evaluationConversationDatasetRepository.save(
+        evaluationConversationDatasetFactory.transient({ organization, project }).build(),
+      )
+      const subset = await repositories.evaluationConversationDatasetSubsetRepository.save(
+        evaluationConversationDatasetSubsetFactory
+          .transient({ organization, project, evaluationConversationDataset: dataset })
+          .build(),
+      )
+      const runOf = (subsetId: string | null) =>
+        repositories.evaluationConversationRunRepository.save(
+          evaluationConversationRunFactory
+            .transient({
+              organization,
+              project,
+              agent,
+              agentSettings,
+              evaluationConversationDataset: dataset,
+            })
+            .build({ evaluationConversationDatasetSubsetId: subsetId }),
+        )
+      const subsetRun = await runOf(subset.id)
+      await runOf(null)
+      const connectScope: RequiredConnectScope = {
+        organizationId: organization.id,
+        projectId: project.id,
+      }
+      return { subset, subsetRun, connectScope }
+    }
+
+    it("finds the jobs of the runs of the subset alone, and removes none", async () => {
+      const { subset, subsetRun, connectScope } = await seedSubsetRuns()
+
+      expect(
+        await service.findPendingJobsOfSubsetRuns({ connectScope, subsetId: subset.id }),
+      ).toEqual([{ evaluationConversationRunId: subsetRun.id, runRecordIds: [] }])
+      expect(batchService.removePendingExecuteRun).not.toHaveBeenCalled()
+    })
+
+    it("removes the jobs of every deleted run, even after one fails", async () => {
+      batchService.removePendingExecuteRun.mockRejectedValueOnce(new Error("Redis is down"))
+      const firstRunId = crypto.randomUUID()
+      const secondRunId = crypto.randomUUID()
+      const runRecordId = crypto.randomUUID()
+
+      await service.removePendingJobsOfDeletedRuns([
+        { evaluationConversationRunId: firstRunId, runRecordIds: [] },
+        { evaluationConversationRunId: secondRunId, runRecordIds: [runRecordId] },
+      ])
+
+      expect(batchService.removePendingExecuteRun.mock.calls).toEqual([[firstRunId], [secondRunId]])
+      expect(batchService.removePendingRunRecords.mock.calls).toEqual([[[runRecordId]]])
     })
   })
 })

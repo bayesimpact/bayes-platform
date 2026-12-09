@@ -195,6 +195,7 @@ describe("MCP endpoint", () => {
         "add_resource",
         "create_agent",
         "create_evaluation_dataset",
+        "create_evaluation_dataset_subset",
         "create_resource_library",
         "delete_resource",
         "delete_resource_library",

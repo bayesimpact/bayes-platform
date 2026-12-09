@@ -20,6 +20,7 @@ export function toConversationRunDto(run: ConversationRun): ConversationRunOutpu
   return {
     id: run.id,
     evaluationConversationDatasetId: run.evaluationConversationDatasetId,
+    evaluationConversationDatasetSubsetId: run.evaluationConversationDatasetSubsetId,
     agentId: run.agentId,
     agentSettings: {
       instructions: run.agentSettings.instructions,

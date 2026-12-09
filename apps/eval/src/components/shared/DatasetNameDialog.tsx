@@ -26,14 +26,16 @@ export type DatasetNameDialogProps = {
    * name only once the person changed it.
    */
   isDefaultNameSendable?: boolean
+  /** What the name is of: a dataset, or a subset of one. A dataset by default. */
+  kind?: "dataset" | "subset"
   isPending: boolean
   onSubmit: (name: string) => void
   onClose: () => void
 }
 
 /**
- * Asks the name of a dataset, to create it, to rename it or to name its copy. Its owner mounts it
- * while it shows.
+ * Asks the name of a dataset, to create it, to rename it or to name its copy, or the name of a
+ * subset of a dataset. Its owner mounts it while it shows.
  */
 export function DatasetNameDialog({
   title,
@@ -41,6 +43,7 @@ export function DatasetNameDialog({
   submitLabel,
   defaultName,
   isDefaultNameSendable = false,
+  kind = "dataset",
   isPending,
   onSubmit,
   onClose,
@@ -81,16 +84,31 @@ export function DatasetNameDialog({
                   {...field}
                   id={nameId}
                   autoFocus
-                  placeholder={t`e.g. Pricing questions`}
+                  placeholder={
+                    kind === "subset"
+                      ? t({
+                          message: "e.g. Billing",
+                          comment: "An example of the name of a subset of a dataset",
+                        })
+                      : t`e.g. Pricing questions`
+                  }
                   aria-invalid={fieldState.invalid}
                 />
                 {fieldState.invalid ? (
                   <FieldError>
-                    <Plural
-                      value={DATASET_NAME_MIN_LENGTH}
-                      one="Give the dataset a name of # character or more."
-                      other="Give the dataset a name of # characters or more."
-                    />
+                    {kind === "subset" ? (
+                      <Plural
+                        value={DATASET_NAME_MIN_LENGTH}
+                        one="Give the subset a name of # character or more."
+                        other="Give the subset a name of # characters or more."
+                      />
+                    ) : (
+                      <Plural
+                        value={DATASET_NAME_MIN_LENGTH}
+                        one="Give the dataset a name of # character or more."
+                        other="Give the dataset a name of # characters or more."
+                      />
+                    )}
                   </FieldError>
                 ) : null}
               </Field>

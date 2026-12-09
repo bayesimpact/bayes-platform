@@ -5,6 +5,8 @@ import { Trans } from "@lingui/react/macro"
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table"
 import type { ReactNode } from "react"
 import { rowNumberColumnOf } from "@/components/shared/row-number-column"
+import { RecordSelectCheckbox } from "./RecordSelectCheckbox"
+import { RecordsSelectAllCheckbox } from "./RecordsSelectAllCheckbox"
 
 const columnHelper = createColumnHelper<ConversationDatasetRecordOutputDto>()
 
@@ -15,6 +17,7 @@ const recordColumnLabels = {
     message: "Expected output",
     comment: "The answer an evaluation expects from the agent",
   }),
+  subset: msg({ message: "Subset", comment: "The subset of a dataset a record belongs to" }),
 } satisfies Record<string, MessageDescriptor>
 
 /** A record's text in a cell: whole, on as many lines as it takes. */
@@ -22,12 +25,21 @@ function RecordText({ children }: { children: string }) {
   return <p className="min-w-48 whitespace-pre-wrap wrap-anywhere">{children}</p>
 }
 
-/** The columns of a dataset's records: what the agent gets, then what it should answer. */
+/**
+ * The columns of a dataset's records: the box that picks a record, when asked, then what the agent
+ * gets, what it should answer, and the subset it belongs to, when asked.
+ */
 export function conversationRecordColumnsOf({
   translate,
+  isSelectable,
+  subsetNameOf,
   renderActions,
 }: {
   translate: (descriptor: MessageDescriptor) => string
+  /** Whether a box in front of each record picks it, to move it with others. */
+  isSelectable: boolean
+  /** The name of a record's subset, none for a record of the dataset alone; `null` hides the column. */
+  subsetNameOf: ((record: ConversationDatasetRecordOutputDto) => string | null) | null
   /** What the person can do with a record, or `null` when nothing. */
   renderActions: ((record: ConversationDatasetRecordOutputDto) => ReactNode) | null
 }): ColumnDef<ConversationDatasetRecordOutputDto, unknown>[] {
@@ -59,6 +71,30 @@ export function conversationRecordColumnsOf({
       },
     }),
   ] as ColumnDef<ConversationDatasetRecordOutputDto, unknown>[]
+  if (isSelectable) {
+    columns.unshift(
+      columnHelper.display({
+        id: "select",
+        // The components themselves, so a box stays the same one from one render to the next.
+        header: RecordsSelectAllCheckbox,
+        cell: RecordSelectCheckbox,
+        meta: { headerClassName: "w-8", cellClassName: "w-8" },
+      }),
+    )
+  }
+  if (subsetNameOf) {
+    columns.push(
+      columnHelper.accessor((record) => subsetNameOf(record) ?? "", {
+        id: "subset",
+        header: translate(recordColumnLabels.subset),
+        enableSorting: false,
+        cell: (context) => {
+          const name = context.getValue()
+          return name === "" ? <span className="text-muted-foreground">–</span> : name
+        },
+      }),
+    )
+  }
   if (renderActions) {
     columns.push(
       columnHelper.display({

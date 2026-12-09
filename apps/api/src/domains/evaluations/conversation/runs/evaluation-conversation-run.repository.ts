@@ -46,6 +46,18 @@ export class EvaluationConversationRunRepository {
     return updatedCount > 0
   }
 
+  /** The ids of the runs that asked one subset of a dataset. */
+  async findIdsOfSubset(connectScope: RequiredConnectScope, subsetId: string): Promise<string[]> {
+    const runs = await this.connectRepo()
+      .newQueryBuilderWithConnectScope(connectScope)
+      .select("evaluationConversationRun.id")
+      .andWhere("evaluationConversationRun.evaluationConversationDatasetSubsetId = :subsetId", {
+        subsetId,
+      })
+      .getMany()
+    return runs.map((run) => run.id)
+  }
+
   private connectRepo(): ConnectRepository<EvaluationConversationRun> {
     return new ConnectRepository(this.repo(), "evaluationConversationRun")
   }

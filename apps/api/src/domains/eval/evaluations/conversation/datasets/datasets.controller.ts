@@ -19,7 +19,12 @@ import {
   EVALUATION_CONVERSATION_DATASET_READ_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION,
 } from "@/domains/rbac/rbac.constants"
-import { toConversationDatasetDto, toConversationDatasetRecordDto } from "./dataset.mappers"
+import {
+  subsetRecordsOnDeleteOf,
+  toConversationDatasetDto,
+  toConversationDatasetRecordDto,
+  toConversationDatasetSubsetDto,
+} from "./dataset.mappers"
 
 /**
  * The conversation datasets of a project and their records. `EvaluationConversationDatasetsController`
@@ -39,14 +44,16 @@ export class EvalConversationDatasetsController {
   ): Promise<SchemaRouteResponse<typeof EvalConversationDatasetsRoutes.getAll>> {
     const connectScope = getRequiredConnectScope(request)
     const datasets = await this.datasetsService.listDatasets({ connectScope })
-    const recordCountByDatasetId = await this.datasetsService.countRecordsByDatasetId({
-      connectScope,
-    })
+    const [recordCountByDatasetId, subsetsByDatasetId] = await Promise.all([
+      this.datasetsService.countRecordsByDatasetId({ connectScope }),
+      this.datasetsService.listSubsetsByDatasetId({ connectScope }),
+    ])
     return {
       data: datasets.map((dataset) =>
         toConversationDatasetDto({
           dataset,
           recordCount: recordCountByDatasetId[dataset.id] ?? 0,
+          subsets: subsetsByDatasetId[dataset.id],
         }),
       ),
     }
@@ -133,11 +140,17 @@ export class EvalConversationDatasetsController {
       datasetId: request.evaluationConversationDataset.id,
       name: payload.name,
     })
-    const recordCount = await this.datasetsService.countRecords({
-      connectScope,
-      datasetId: dataset.id,
-    })
-    return { data: toConversationDatasetDto({ dataset, recordCount }) }
+    const [recordCount, subsetsByDatasetId] = await Promise.all([
+      this.datasetsService.countRecords({ connectScope, datasetId: dataset.id }),
+      this.datasetsService.listSubsetsByDatasetId({ connectScope, datasetIds: [dataset.id] }),
+    ])
+    return {
+      data: toConversationDatasetDto({
+        dataset,
+        recordCount,
+        subsets: subsetsByDatasetId[dataset.id],
+      }),
+    }
   }
 
   @SchemaRoute(EvalConversationDatasetsRoutes.deleteOne, {
@@ -167,7 +180,11 @@ export class EvalConversationDatasetsController {
     await this.datasetsService.createRecord({
       connectScope: getRequiredConnectScope(request),
       datasetId: request.evaluationConversationDataset.id,
-      fields: { input: payload.input, expectedOutput: payload.expectedOutput },
+      fields: {
+        input: payload.input,
+        expectedOutput: payload.expectedOutput,
+        subsetId: payload.subsetId ?? null,
+      },
     })
     return { data: { success: true } }
   }
@@ -187,6 +204,7 @@ export class EvalConversationDatasetsController {
       connectScope: getRequiredConnectScope(request),
       datasetId: request.evaluationConversationDataset.id,
       records: payload.records,
+      subsetId: payload.subsetId ?? null,
     })
     return { data: { success: true } }
   }
@@ -207,7 +225,32 @@ export class EvalConversationDatasetsController {
       connectScope: getRequiredConnectScope(request),
       datasetId: request.evaluationConversationDataset.id,
       recordId: params.recordId,
-      fields: { input: payload.input, expectedOutput: payload.expectedOutput },
+      // No subset in the body leaves the record where it is.
+      fields: {
+        input: payload.input,
+        expectedOutput: payload.expectedOutput,
+        subsetId: payload.subsetId,
+      },
+    })
+    return { data: { success: true } }
+  }
+
+  /** A record or a subset of another dataset is not found, and nothing moves. */
+  @SchemaRoute(EvalConversationDatasetsRoutes.moveRecords, {
+    permission: { key: EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION, on: "project" },
+    context: ["organization", "project", "evaluationConversationDataset"],
+    activity: { action: "evaluationConversationDataset.moveRecords" },
+    status: 200,
+  })
+  async moveRecords(
+    @Req() request: EndpointRequestWithEvaluationConversationDataset,
+    @RouteInput() { payload }: SchemaRouteInput<typeof EvalConversationDatasetsRoutes.moveRecords>,
+  ): Promise<SchemaRouteResponse<typeof EvalConversationDatasetsRoutes.moveRecords>> {
+    await this.datasetsService.moveRecords({
+      connectScope: getRequiredConnectScope(request),
+      datasetId: request.evaluationConversationDataset.id,
+      recordIds: payload.recordIds,
+      subsetId: payload.subsetId,
     })
     return { data: { success: true } }
   }
@@ -225,6 +268,72 @@ export class EvalConversationDatasetsController {
       connectScope: getRequiredConnectScope(request),
       datasetId: request.evaluationConversationDataset.id,
       recordId: params.recordId,
+    })
+    return { data: { success: true } }
+  }
+
+  /** A dataset of another project is not found, as one that does not exist. */
+  @SchemaRoute(EvalConversationDatasetsRoutes.createSubset, {
+    permission: { key: EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION, on: "project" },
+    context: ["organization", "project", "evaluationConversationDataset"],
+    activity: { action: "evaluationConversationDataset.createSubset" },
+  })
+  async createSubset(
+    @Req() request: EndpointRequestWithEvaluationConversationDataset,
+    @RouteInput() { payload }: SchemaRouteInput<typeof EvalConversationDatasetsRoutes.createSubset>,
+  ): Promise<SchemaRouteResponse<typeof EvalConversationDatasetsRoutes.createSubset>> {
+    const subset = await this.datasetsService.createSubset({
+      connectScope: getRequiredConnectScope(request),
+      datasetId: request.evaluationConversationDataset.id,
+      name: payload.name,
+    })
+    return { data: toConversationDatasetSubsetDto({ subset, recordCount: 0 }) }
+  }
+
+  /** A subset of another dataset is not found, as one that does not exist. */
+  @SchemaRoute(EvalConversationDatasetsRoutes.renameSubset, {
+    permission: { key: EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION, on: "project" },
+    context: ["organization", "project", "evaluationConversationDataset"],
+    activity: { action: "evaluationConversationDataset.renameSubset" },
+  })
+  async renameSubset(
+    @Req() request: EndpointRequestWithEvaluationConversationDataset,
+    @RouteInput() {
+      params,
+      payload,
+    }: SchemaRouteInput<typeof EvalConversationDatasetsRoutes.renameSubset>,
+  ): Promise<SchemaRouteResponse<typeof EvalConversationDatasetsRoutes.renameSubset>> {
+    const renamed = await this.datasetsService.renameSubset({
+      connectScope: getRequiredConnectScope(request),
+      datasetId: request.evaluationConversationDataset.id,
+      subsetId: params.subsetId,
+      name: payload.name,
+    })
+    return { data: toConversationDatasetSubsetDto(renamed) }
+  }
+
+  /**
+   * Deletes the subset and the runs that asked it, and its records or not: the dataset's delete
+   * permission, which deletes runs too. A subset to move the records to of another dataset is not
+   * found.
+   */
+  @SchemaRoute(EvalConversationDatasetsRoutes.deleteSubset, {
+    permission: { key: EVALUATION_CONVERSATION_DATASET_DELETE_PERMISSION, on: "project" },
+    context: ["organization", "project", "evaluationConversationDataset"],
+    activity: { action: "evaluationConversationDataset.deleteSubset" },
+  })
+  async deleteSubset(
+    @Req() request: EndpointRequestWithEvaluationConversationDataset,
+    @RouteInput() {
+      params,
+      query,
+    }: SchemaRouteInput<typeof EvalConversationDatasetsRoutes.deleteSubset>,
+  ): Promise<SchemaRouteResponse<typeof EvalConversationDatasetsRoutes.deleteSubset>> {
+    await this.datasetsService.deleteSubset({
+      connectScope: getRequiredConnectScope(request),
+      datasetId: request.evaluationConversationDataset.id,
+      subsetId: params.subsetId,
+      records: subsetRecordsOnDeleteOf(query),
     })
     return { data: { success: true } }
   }

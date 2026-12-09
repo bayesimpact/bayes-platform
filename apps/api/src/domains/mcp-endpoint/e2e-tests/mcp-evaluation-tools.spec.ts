@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto"
 import {
   AgentModel,
   EVALUATION_CONVERSATION_DATASET_RECORD_MAX_LENGTH,
@@ -35,11 +36,13 @@ import { AGENT_NOT_READABLE_ERROR } from "../mcp-agent-tools.service"
 import { McpEndpointModule } from "../mcp-endpoint.module"
 import {
   DATASET_NOT_FOUND_ERROR,
+  EMPTY_SUBSET_ERROR,
   EVALUATED_AGENT_NOT_FOUND_ERROR,
   EVALUATED_VERSION_IS_DRAFT_ERROR,
   EVALUATION_PROJECT_NOT_FOUND_ERROR,
   JUDGE_INSTRUCTION_NOT_FOUND_ERROR,
   RUN_NOT_FOUND_ERROR,
+  SUBSET_NOT_FOUND_ERROR,
 } from "../mcp-evaluation-tools.service"
 
 const ALL_PERMISSIONS: OAuthGrantablePermission[] = [
@@ -290,6 +293,94 @@ describe("MCP endpoint - evaluation tools", () => {
         userId: user.id,
         projectId: project.id,
       })
+      await client.close()
+    })
+
+    it("creates a subset of a dataset, fills it and lists it", async () => {
+      const { project, user } = await createContext()
+      const client = await connect([project.id])
+      const created = await call(client, "create_evaluation_dataset", {
+        projectId: project.id,
+        name: "Support questions",
+      })
+      const datasetId: string = created.output.dataset.id
+      await call(client, "add_dataset_records", {
+        projectId: project.id,
+        datasetId,
+        records: RECORDS,
+      })
+
+      const subset = await call(client, "create_evaluation_dataset_subset", {
+        projectId: project.id,
+        datasetId,
+        name: "Passwords",
+      })
+      const subsetId: string = subset.output.subset.id
+      const filled = await call(client, "add_dataset_records", {
+        projectId: project.id,
+        datasetId,
+        subsetId,
+        records: [{ input: "I forgot my password.", expectedOutput: "Use the reset link." }],
+      })
+      const listed = await call(client, "list_evaluation_datasets", { projectId: project.id })
+      const read = await call(client, "list_dataset_records", {
+        projectId: project.id,
+        datasetId,
+      })
+
+      expect(subset.output.subset).toEqual({ id: subsetId, name: "Passwords", recordCount: 0 })
+      expect(filled.output.dataset).toMatchObject({
+        recordCount: 3,
+        subsets: [{ id: subsetId, name: "Passwords", recordCount: 1 }],
+      })
+      expect(listed.output.datasets).toEqual([
+        expect.objectContaining({
+          id: datasetId,
+          recordCount: 3,
+          subsets: [{ id: subsetId, name: "Passwords", recordCount: 1 }],
+        }),
+      ])
+      expect(read.output.items).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ input: "I forgot my password.", subsetId }),
+          ...RECORDS.map((record) => expect.objectContaining({ ...record, subsetId: null })),
+        ]),
+      )
+      await expectActivityCreated("evaluationConversationDataset.createSubset", {
+        userId: user.id,
+        projectId: project.id,
+      })
+      await client.close()
+    })
+
+    it("answers a subset of another dataset as not found when adding records", async () => {
+      const { project } = await createContext()
+      const client = await connect([project.id])
+      const createDataset = async (name: string) =>
+        (await call(client, "create_evaluation_dataset", { projectId: project.id, name })).output
+          .dataset.id as string
+      const datasetId = await createDataset("Support questions")
+      const otherDatasetId = await createDataset("Billing questions")
+      const otherSubset = await call(client, "create_evaluation_dataset_subset", {
+        projectId: project.id,
+        datasetId: otherDatasetId,
+        name: "Invoices",
+      })
+
+      const result = await call(client, "add_dataset_records", {
+        projectId: project.id,
+        datasetId,
+        subsetId: otherSubset.output.subset.id,
+        records: RECORDS,
+      })
+
+      expect(result.isError).toBe(true)
+      expect(result.text).toBe(SUBSET_NOT_FOUND_ERROR)
+      expect(
+        await repositories.evaluationConversationDatasetRecordRepository.countBy({
+          evaluationConversationDatasetId: datasetId,
+        }),
+      ).toBe(0)
       await client.close()
     })
 
@@ -549,6 +640,53 @@ describe("MCP endpoint - evaluation tools", () => {
         userId: user.id,
         projectId: project.id,
       })
+      await client.close()
+    })
+
+    it("evaluates a subset of the dataset", async () => {
+      const { project } = await createContext()
+      const client = await connect([project.id])
+      const agentId = await createAgentWithDraft(client, project.id)
+      const datasetId = await createDataset(client, project.id)
+      const subset = await call(client, "create_evaluation_dataset_subset", {
+        projectId: project.id,
+        datasetId,
+        name: "Passwords",
+      })
+      const subsetId: string = subset.output.subset.id
+
+      const empty = await call(client, "run_evaluation", {
+        projectId: project.id,
+        agentId,
+        datasetId,
+        subsetId,
+      })
+      await call(client, "add_dataset_records", {
+        projectId: project.id,
+        datasetId,
+        subsetId,
+        records: [{ input: "I forgot my password.", expectedOutput: "Use the reset link." }],
+      })
+      const started = await call(client, "run_evaluation", {
+        projectId: project.id,
+        agentId,
+        datasetId,
+        subsetId,
+      })
+      const unknownSubset = await call(client, "run_evaluation", {
+        projectId: project.id,
+        agentId,
+        datasetId,
+        subsetId: randomUUID(),
+      })
+
+      expect(empty.isError).toBe(true)
+      expect(empty.text).toBe(EMPTY_SUBSET_ERROR)
+      expect(started.isError).toBe(false)
+      expect(started.output.run).toMatchObject({ datasetId, subsetId })
+      expect(unknownSubset.isError).toBe(true)
+      expect(unknownSubset.text).toBe(SUBSET_NOT_FOUND_ERROR)
+      expect(await repositories.evaluationConversationRunRepository.count()).toBe(1)
       await client.close()
     })
 

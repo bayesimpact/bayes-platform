@@ -15,6 +15,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - MCP: AI assistants manage the resource libraries of a project and their links.
 - Backoffice agents: staff filter the list by publication, type, model, documents, MCP servers and integration, detailed on each agent's page.
 - Gemini zones: managers choose where an agent's Gemini model runs, among the zones the workspace allows.
+- Dataset subsets: evaluators group conversation records into named subsets and evaluate one subset alone, in Evaluation and through MCP.
 
 ### Changed
 
