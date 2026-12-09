@@ -50,7 +50,11 @@ export function MemoryPanel({ id, agent, onClose }: MemoryPanelProps) {
   return (
     <SidePanel
       id={id}
-      title={<Trans>What the agent remembers</Trans>}
+      title={
+        <Trans comment="The panel of what the agent remembers, named as the button that opens it">
+          Memory
+        </Trans>
+      }
       description={
         <Trans>The agent uses these facts in your next conversations. Only you see them.</Trans>
       }

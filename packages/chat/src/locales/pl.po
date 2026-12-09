@@ -67,6 +67,7 @@ msgid "Cancel"
 msgstr "Anuluj"
 
 #: ../../packages/chat/src/components/FormsButton.tsx
+#: ../../packages/chat/src/components/FormsPanel.tsx
 #: ../../packages/chat/src/hooks/use-forms-opener.tsx
 msgid "Completed form"
 msgstr "Ukończony formularz"
@@ -123,6 +124,7 @@ msgid "Forgetting what you asked"
 msgstr "Zapominanie na Twoją prośbę"
 
 #: ../../packages/chat/src/components/FormsButton.tsx
+#: ../../packages/chat/src/components/FormsPanel.tsx
 #: ../../packages/chat/src/hooks/use-forms-opener.tsx
 msgid "Form in progress"
 msgstr "Formularz w toku"
@@ -378,10 +380,6 @@ msgstr "Dokument bez tytułu"
 #: ../../packages/chat/src/components/ToolSteps.tsx
 msgid "Using a tool"
 msgstr "Korzystanie z narzędzia"
-
-#: ../../packages/chat/src/components/FormsPanel.tsx
-msgid "What the agent noted"
-msgstr "Co zanotował agent"
 
 #: ../../packages/chat/src/components/FeedbackDialog.tsx
 msgid "What went wrong?"

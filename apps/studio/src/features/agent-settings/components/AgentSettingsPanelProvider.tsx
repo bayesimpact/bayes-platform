@@ -135,7 +135,7 @@ export function AgentSettingsPanelProvider({
   // While the side panel shows, the settings open from its « + » menu, in place of their button.
   useSidePanelOpener({
     id: SETTINGS_PANEL_ID,
-    title: t`Agent Settings`,
+    title: t`Settings`,
     icon: <SlidersHorizontalIcon aria-hidden />,
     shortcut: <ShortcutHint letter={SETTINGS_SHORTCUT_KEY} />,
     open,

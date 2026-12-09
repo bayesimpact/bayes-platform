@@ -178,7 +178,7 @@ export function AgentSettingsForm({
     <SidePanel
       {...openingOf(panel)}
       id={SETTINGS_PANEL_ID}
-      title={<Trans>Agent Settings</Trans>}
+      title={<Trans>Settings</Trans>}
       description={
         canEdit ? (
           <Trans>Each change is saved to the draft, which the playground runs first.</Trans>

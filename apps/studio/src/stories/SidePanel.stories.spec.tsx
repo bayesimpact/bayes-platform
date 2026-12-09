@@ -22,24 +22,24 @@ const selectedTab = () =>
 
 /** Each story, its tabs by name and the one in front: every story is listed. */
 const TABS = {
-  SettingsOpen: { tabs: ["Agent Settings"], selected: "Agent Settings" },
+  SettingsOpen: { tabs: ["Settings"], selected: "Settings" },
   VideoAndSettings: {
-    tabs: ["Agent Settings", "How to change your plan"],
-    selected: "Agent Settings",
+    tabs: ["Settings", "How to change your plan"],
+    selected: "Settings",
   },
   ManyTabs: {
     tabs: [
-      "Agent Settings",
-      "What the agent remembers",
+      "Settings",
+      "Memory",
       "How to change your plan",
       "Pricing page",
       "Plan comparison chart",
     ],
     selected: "Plan comparison chart",
   },
-  OpenMenu: { tabs: ["Agent Settings"], selected: "Agent Settings" },
-  OnAPhone: { tabs: ["Agent Settings"], selected: "Agent Settings" },
-  InFrench: { tabs: ["Paramètres de l'agent"], selected: "Paramètres de l'agent" },
+  OpenMenu: { tabs: ["Settings"], selected: "Settings" },
+  OnAPhone: { tabs: ["Settings"], selected: "Settings" },
+  InFrench: { tabs: ["Réglages"], selected: "Réglages" },
 } satisfies Record<keyof typeof stories, unknown>
 
 describe("the stories of the side panel", () => {
@@ -58,10 +58,10 @@ describe("the stories of the side panel", () => {
   it("OpenMenu lists the page's openers, the settings greyed out", async () => {
     await stories.OpenMenu.load()
     const { container } = render(<stories.OpenMenu />)
-    await screen.findByRole("tab", { name: "Agent Settings" })
+    await screen.findByRole("tab", { name: "Settings" })
     await act(() => stories.OpenMenu.play?.({ canvasElement: container }))
 
-    expect(await screen.findByRole("menuitem", { name: /^Agent Settings/ })).toHaveAttribute(
+    expect(await screen.findByRole("menuitem", { name: /^Settings/ })).toHaveAttribute(
       "aria-disabled",
       "true",
     )

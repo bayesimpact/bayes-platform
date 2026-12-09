@@ -15,10 +15,12 @@ export type FormsPanelProps = {
  * while the conversation goes on.
  */
 export function FormsPanel({ id, forms, onClose }: FormsPanelProps) {
+  const isInProgress = forms.some((form) => form.status === "in_progress")
   return (
     <SidePanel
       id={id}
-      title={<Trans>What the agent noted</Trans>}
+      // Named as the Forms button that opens it, which is its tab's name under a host.
+      title={isInProgress ? <Trans>Form in progress</Trans> : <Trans>Completed form</Trans>}
       description={
         <Trans>The answers the agent collected from the conversation, as it fills them in.</Trans>
       }

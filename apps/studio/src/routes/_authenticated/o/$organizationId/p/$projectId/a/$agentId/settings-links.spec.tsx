@@ -7,7 +7,7 @@ import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { agentUrlOf, routerPathOf } from "@/test/studio-urls"
 
-const findPanel = () => screen.findByRole("complementary", { name: "Agent Settings" })
+const findPanel = () => screen.findByRole("complementary", { name: "Settings" })
 
 /**
  * Waits for the panel to show a tab, and returns the panel: a panel opened by its URL shows its
@@ -16,7 +16,7 @@ const findPanel = () => screen.findByRole("complementary", { name: "Agent Settin
 async function findPanelOnTab(tabName: string) {
   await waitFor(() =>
     expect(
-      within(screen.getByRole("complementary", { name: "Agent Settings" })).getByRole("tab", {
+      within(screen.getByRole("complementary", { name: "Settings" })).getByRole("tab", {
         name: tabName,
       }),
     ).toHaveAttribute("aria-selected", "true"),

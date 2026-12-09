@@ -622,12 +622,12 @@ describe("a tester's session with the agent", () => {
     renderApp(testerSessionUrlOf(world, "Support assistant pilot", 0))
 
     await userEvent.click(await screen.findByRole("button", { name: "Form in progress" }))
-    expect(await screen.findByRole("complementary", { name: "What the agent noted" })).toBeVisible()
+    expect(await screen.findByRole("complementary", { name: "Form in progress" })).toBeVisible()
 
     // The feedback takes the place of the forms.
     await userEvent.click(screen.getByRole("button", { name: "End the session and give feedback" }))
     const feedback = await screen.findByRole("complementary", { name: "How was this session?" })
-    expect(screen.queryByRole("complementary", { name: "What the agent noted" })).toBeNull()
+    expect(screen.queryByRole("complementary", { name: "Form in progress" })).toBeNull()
 
     // Closing the feedback does not bring the forms back.
     await userEvent.click(within(feedback).getByRole("button", { name: "Close the panel" }))
@@ -637,7 +637,7 @@ describe("a tester's session with the agent", () => {
     await userEvent.click(screen.getByRole("button", { name: "End the session and give feedback" }))
     await screen.findByRole("complementary", { name: "How was this session?" })
     await userEvent.click(screen.getByRole("button", { name: "Form in progress" }))
-    expect(await screen.findByRole("complementary", { name: "What the agent noted" })).toBeVisible()
+    expect(await screen.findByRole("complementary", { name: "Form in progress" })).toBeVisible()
     expect(screen.queryByRole("complementary", { name: "How was this session?" })).toBeNull()
 
     // A resource of a reply takes the place of the feedback.

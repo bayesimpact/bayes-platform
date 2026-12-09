@@ -379,12 +379,6 @@ msgstr "Agent duplicated as a draft"
 msgid "Agent duplication failed"
 msgstr "Agent duplication failed"
 
-#: src/features/agent-settings/components/AgentSettingsForm.tsx
-#: src/features/agent-settings/components/AgentSettingsPanel.tsx
-#: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
-msgid "Agent Settings"
-msgstr "Agent Settings"
-
 #: src/features/agents/components/CreateAgentDialog.tsx
 msgid "Agent type"
 msgstr "Agent type"
@@ -1755,7 +1749,9 @@ msgstr "Member"
 msgid "Members"
 msgstr "Members"
 
+#. The panel of what the agent remembers, named as the button that opens it
 #: src/features/agent-settings/components/ToolsSettingsFields.tsx
+#: src/features/memory/components/MemoryPanel.tsx
 msgid "Memory"
 msgstr "Memory"
 
@@ -2761,6 +2757,9 @@ msgstr "Set up the extraction of {name}"
 
 #. The button that opens the settings of the agent beside the playground
 #: src/features/agent-settings/components/AgentSettingsButton.tsx
+#: src/features/agent-settings/components/AgentSettingsForm.tsx
+#: src/features/agent-settings/components/AgentSettingsPanel.tsx
+#: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
 msgid "Settings"
 msgstr "Settings"
 
@@ -3783,10 +3782,6 @@ msgstr "What the agent got right and must keep doing"
 #: src/features/test-cases/components/TestCaseJudgeStep.tsx
 msgid "What the agent got wrong, left out, or should not have said"
 msgstr "What the agent got wrong, left out, or should not have said"
-
-#: src/features/memory/components/MemoryPanel.tsx
-msgid "What the agent remembers"
-msgstr "What the agent remembers"
 
 #: src/features/agents/components/DuplicateAgentDialog.tsx
 msgid "What the editor shows, not in production yet."

@@ -69,7 +69,7 @@ describe("the memory of an agent, in its playground", () => {
     renderApp(sessionUrlOf(world, CONVERSATION))
 
     await userEvent.click(await screen.findByRole("button", { name: "Memory (2)" }))
-    const panel = await screen.findByRole("complementary", { name: "What the agent remembers" })
+    const panel = await screen.findByRole("complementary", { name: "Memory" })
     await userEvent.click(
       within(panel).getByRole("button", { name: 'Forget "Works in a team of five"' }),
     )
@@ -91,7 +91,7 @@ describe("the memory of an agent, in its playground", () => {
     renderApp(sessionUrlOf(world, CONVERSATION))
     await screen.findByRole("button", { name: "Memory (2)" })
     await userEvent.click(screen.getByRole("button", { name: "Settings" }))
-    await screen.findByRole("complementary", { name: "Agent Settings" })
+    await screen.findByRole("complementary", { name: "Settings" })
     // What the panel shows is a tab: the bar no longer shows the memory's button.
     expect(screen.queryByRole("button", { name: "Memory (2)" })).not.toBeInTheDocument()
 
@@ -99,13 +99,10 @@ describe("the memory of an agent, in its playground", () => {
     await userEvent.click(await screen.findByRole("menuitem", { name: /^Memory \(2\)/ }))
 
     // The memory comes in front, with the focus: the settings stay open behind it.
-    const memoryTab = await screen.findByRole("tab", { name: "What the agent remembers" })
+    const memoryTab = await screen.findByRole("tab", { name: "Memory" })
     expect(memoryTab).toHaveAttribute("aria-selected", "true")
     await waitFor(() => expect(memoryTab).toHaveFocus())
-    expect(screen.getByRole("tab", { name: "Agent Settings" })).toHaveAttribute(
-      "aria-selected",
-      "false",
-    )
+    expect(screen.getByRole("tab", { name: "Settings" })).toHaveAttribute("aria-selected", "false")
 
     // Once open, the menu offers it no more.
     await userEvent.click(screen.getByRole("button", { name: "Open in the panel" }))
@@ -120,7 +117,7 @@ describe("the memory of an agent, in its playground", () => {
     server.use(...worldHandlers(world))
     renderApp(sessionUrlOf(world, CONVERSATION))
     await userEvent.click(await screen.findByRole("button", { name: "Memory (2)" }))
-    await screen.findByRole("complementary", { name: "What the agent remembers" })
+    await screen.findByRole("complementary", { name: "Memory" })
 
     await userEvent.click(screen.getByRole("link", { name: "Discount for a large team" }))
 

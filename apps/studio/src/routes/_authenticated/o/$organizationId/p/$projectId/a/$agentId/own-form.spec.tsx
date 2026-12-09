@@ -17,7 +17,7 @@ async function openForms() {
     // The first page of a spec loads the app's code too: it takes longer than a query's wait.
     await screen.findByRole("button", { name: "Form in progress" }, { timeout: 3000 }),
   )
-  return screen.findByRole("complementary", { name: "What the agent noted" })
+  return screen.findByRole("complementary", { name: "Form in progress" })
 }
 
 describe("the form of the agent of a playground conversation", () => {

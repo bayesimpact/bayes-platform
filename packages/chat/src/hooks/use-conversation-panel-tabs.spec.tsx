@@ -79,7 +79,7 @@ function renderChatWithHost() {
   )
 }
 
-const FORMS_TAB = "What the agent noted"
+const FORMS_TAB = "Form in progress"
 const formsButton = () => screen.getByRole("button", { name: "Form in progress" })
 
 /** Lets the host drop the tabs whose panel closed, which it does once the commit is over. */

@@ -49,7 +49,7 @@ describe("the stories of an agent's settings", () => {
     // A panel its URL opens shows its skeleton first: the panel is read again until its tab shows.
     await waitFor(() =>
       expect(
-        within(screen.getByRole("complementary", { name: "Agent Settings" })).getByRole("tab", {
+        within(screen.getByRole("complementary", { name: "Settings" })).getByRole("tab", {
           name: tab,
         }),
       ).toHaveAttribute("aria-selected", "true"),
@@ -73,7 +73,7 @@ describe("the stories of an agent's settings", () => {
     await screen.findByRole("button", { name: "Settings" })
     await act(() => PanelLoading.play?.({ canvasElement: container }))
 
-    const panel = await screen.findByRole("complementary", { name: "Agent Settings" })
+    const panel = await screen.findByRole("complementary", { name: "Settings" })
     expect(panel.querySelector('[aria-busy="true"]')).toBeInTheDocument()
   })
 
@@ -83,7 +83,7 @@ describe("the stories of an agent's settings", () => {
     await screen.findByRole("button", { name: "Settings" })
     await act(() => PanelFailure.play?.({ canvasElement: container }))
 
-    const panel = await screen.findByRole("complementary", { name: "Agent Settings" })
+    const panel = await screen.findByRole("complementary", { name: "Settings" })
     expect(
       await within(panel).findByText("The settings of this agent could not load."),
     ).toBeInTheDocument()

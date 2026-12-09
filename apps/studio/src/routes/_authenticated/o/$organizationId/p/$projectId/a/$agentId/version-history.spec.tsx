@@ -202,7 +202,7 @@ describe("the history of an agent's versions", () => {
 /** Opens the settings panel from the button of the page, and returns it. */
 async function openSettings() {
   await userEvent.click(await screen.findByRole("button", { name: "Settings" }))
-  return screen.findByRole("complementary", { name: "Agent Settings" })
+  return screen.findByRole("complementary", { name: "Settings" })
 }
 
 /** Gives the model a temperature its rules refuse, and waits for the panel to say so. */

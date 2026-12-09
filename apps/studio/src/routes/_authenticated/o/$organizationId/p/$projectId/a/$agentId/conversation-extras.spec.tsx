@@ -180,7 +180,7 @@ describe("the form of a relay sub-agent", () => {
     renderApp(sessionUrlOf(world, CONVERSATION))
 
     await userEvent.click(await screen.findByRole("button", { name: "Form in progress" }))
-    const panel = await screen.findByRole("complementary", { name: "What the agent noted" })
+    const panel = await screen.findByRole("complementary", { name: "Form in progress" })
     // With several forms, each names the agent that fills it.
     expect(within(panel).getByRole("heading", { name: "Ticket Writer" })).toBeInTheDocument()
     expect(within(panel).getByRole("heading", { name: "Plan Advisor" })).toBeInTheDocument()
@@ -221,19 +221,16 @@ describe("the resources a reply points to", () => {
     server.use(...worldHandlers(world))
     renderApp(sessionUrlOf(world, CONVERSATION))
     await userEvent.click(await screen.findByRole("button", { name: "Settings" }))
-    await screen.findByRole("complementary", { name: "Agent Settings" })
+    await screen.findByRole("complementary", { name: "Settings" })
 
     await userEvent.click(screen.getByRole("link", { name: /^How to change your plan/ }))
 
     const panel = await screen.findByRole("complementary", { name: VIDEO.title })
-    expect(screen.getByRole("tab", { name: "Agent Settings" })).toHaveAttribute(
-      "aria-selected",
-      "false",
-    )
+    expect(screen.getByRole("tab", { name: "Settings" })).toHaveAttribute("aria-selected", "false")
 
     // Back to the settings, then the same video again: its tab comes forward, with no second one.
-    await userEvent.click(screen.getByRole("tab", { name: "Agent Settings" }))
-    await screen.findByRole("complementary", { name: "Agent Settings" })
+    await userEvent.click(screen.getByRole("tab", { name: "Settings" }))
+    await screen.findByRole("complementary", { name: "Settings" })
     await userEvent.click(screen.getByRole("link", { name: /^How to change your plan/ }))
 
     await screen.findByRole("complementary", { name: VIDEO.title })

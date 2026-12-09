@@ -50,7 +50,7 @@ export function AgentSettingsPanel({
     return (
       <SidePanel
         id={SETTINGS_PANEL_ID}
-        title={<Trans>Agent Settings</Trans>}
+        title={<Trans>Settings</Trans>}
         onClose={panel.close}
         {...openingOf(panel)}
       >
@@ -84,7 +84,7 @@ export function AgentSettingsPanel({
     return (
       <SidePanel
         id={SETTINGS_PANEL_ID}
-        title={<Trans>Agent Settings</Trans>}
+        title={<Trans>Settings</Trans>}
         onClose={panel.close}
         {...openingOf(panel)}
       >
