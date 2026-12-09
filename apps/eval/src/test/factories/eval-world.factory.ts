@@ -77,6 +77,7 @@ import {
   daysAgo,
   type ReviewSessionRecord,
 } from "./review-campaigns.factory"
+import type { ConversationRunSeriesEntry, ExtractionRunSeriesEntry } from "./run-series.factory"
 
 /** What a project's owner or admin holds for its review campaigns, beside evaluating its agents. */
 const MANAGER_PERMISSIONS = [
@@ -130,6 +131,10 @@ export type EvalWorld = {
   extractionDatasets: ExtractionDatasetEntry[]
   /** The extraction runs of the projects, each with its records, newest first. */
   extractionRuns: ExtractionRunEntry[]
+  /** The conversation run series of the projects, newest first. */
+  conversationRunSeries: ConversationRunSeriesEntry[]
+  /** The extraction run series of the projects, newest first. */
+  extractionRunSeries: ExtractionRunSeriesEntry[]
   /** The pending invitations of each campaign, by campaign id. */
   invitations: Record<string, CampaignInvitationOutputDto[]>
   /** The report of each campaign, by campaign id: an empty one when none is set. */
@@ -163,6 +168,8 @@ const emptyCampaignData = {
   extractionFiles: [],
   extractionDatasets: [],
   extractionRuns: [],
+  conversationRunSeries: [],
+  extractionRunSeries: [],
   invitations: {},
   reports: {},
   myCampaignRoles: {},

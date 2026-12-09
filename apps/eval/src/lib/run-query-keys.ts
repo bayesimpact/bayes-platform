@@ -1,3 +1,4 @@
+import type { ProjectParamsDto } from "@bayes-platform/eval-contracts"
 import type { QueryClient } from "@tanstack/react-query"
 
 /**
@@ -37,3 +38,9 @@ export function removeConversationRunsOfSubset(queryClient: QueryClient, subsetI
     queryClient.removeQueries({ queryKey: conversationRunQueryKeyOf(runId) })
   }
 }
+
+/** The key of the runs list of a project: what a series start, cancel or deletion reads again. */
+export const conversationRunsOfProjectKey = (project: ProjectParamsDto) =>
+  [...CONVERSATION_RUNS_QUERY_KEY, "project", project.organizationId, project.projectId] as const
+export const extractionRunsOfProjectKey = (project: ProjectParamsDto) =>
+  [...EXTRACTION_RUNS_QUERY_KEY, "project", project.organizationId, project.projectId] as const
