@@ -55,19 +55,13 @@ describe("the stories of the side panel", () => {
     expect(selectedTab()).toBe(selected)
   })
 
-  it("OpenMenu lists the page's openers, the settings greyed out", async () => {
+  it("OpenMenu lists the page's openers whose tab is not open, not the settings", async () => {
     await stories.OpenMenu.load()
     const { container } = render(<stories.OpenMenu />)
     await screen.findByRole("tab", { name: "Settings" })
     await act(() => stories.OpenMenu.play?.({ canvasElement: container }))
 
-    expect(await screen.findByRole("menuitem", { name: /^Settings/ })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    )
-    expect(screen.getByRole("menuitem", { name: /^Memory/ })).not.toHaveAttribute(
-      "aria-disabled",
-      "true",
-    )
+    expect(await screen.findByRole("menuitem", { name: /^Memory/ })).toBeInTheDocument()
+    expect(screen.queryByRole("menuitem", { name: /^Settings/ })).not.toBeInTheDocument()
   })
 })

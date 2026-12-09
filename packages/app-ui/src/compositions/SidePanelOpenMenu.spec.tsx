@@ -32,6 +32,7 @@ type PagePanel = {
 
 const MEMORY = { id: "memory", title: "What the agent remembers", shortcutLetter: "M" }
 const PLAN = { id: "plan", title: "How to change your plan", shortcutLetter: "P" }
+const NOTES = { id: "notes", title: "Notes on the conversation", shortcutLetter: "N" }
 
 type PanelOpenerProps = {
   panel: PagePanel
@@ -152,18 +153,25 @@ afterEach(() => {
 })
 
 describe("SidePanelOpenMenu", () => {
-  it("lists the page's openers behind the « + » button, the open ones disabled", async () => {
+  it("lists behind the « + » button the page's openers whose tab is not open", async () => {
     renderWithHost(<Page panels={[MEMORY, PLAN]} initiallyOpen={[MEMORY.id]} />)
 
     await openMenu()
 
     const items = await screen.findAllByRole("menuitem")
-    expect(items.map((item) => item.textContent)).toEqual([
-      `${MEMORY.title}Ctrl+M`,
-      `${PLAN.title}Ctrl+P`,
-    ])
-    expect(items[0]).toHaveAttribute("aria-disabled", "true")
-    expect(items[1]).not.toHaveAttribute("aria-disabled", "true")
+    expect(items.map((item) => item.textContent)).toEqual([`${PLAN.title}Ctrl+P`])
+  })
+
+  it("keeps open the menu its hover opened when the pointer clicks the « + » button", async () => {
+    renderWithHost(<Page panels={[MEMORY, PLAN, NOTES]} initiallyOpen={[NOTES.id]} />)
+    const plus = screen.getByRole("button", { name: "Open in the panel" })
+
+    await userEvent.hover(plus)
+    await screen.findByRole("menu")
+    await userEvent.click(plus)
+    await act(async () => {})
+
+    expect(screen.getByRole("menu")).toBeInTheDocument()
   })
 
   it("opens a tab in front from the « + » menu, with the focus on it", async () => {
@@ -197,7 +205,7 @@ describe("SidePanelOpenMenu", () => {
           <button type="button" onClick={() => setTitle(renamedTitle)}>
             Rename
           </button>
-          <Page panels={[{ ...MEMORY, title }, PLAN]} initiallyOpen={[PLAN.id]} />
+          <Page panels={[{ ...MEMORY, title }, PLAN, NOTES]} initiallyOpen={[NOTES.id]} />
         </>
       )
     }
@@ -268,9 +276,13 @@ describe("SidePanelOpenMenu", () => {
 
     await openMenu()
 
+    // The open tab is still the opener's: the menu leaves it out, and offers the other.
     expect(
-      await screen.findByRole("menuitem", { name: /What the agent remembers/ }),
-    ).toHaveAttribute("aria-disabled", "true")
+      await screen.findByRole("menuitem", { name: /How to change your plan/ }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole("menuitem", { name: /What the agent remembers/ }),
+    ).not.toBeInTheDocument()
   })
 
   it("hides the « + » button once everything the page can open is open", async () => {

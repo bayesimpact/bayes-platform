@@ -75,7 +75,7 @@ export const ManyTabs: Story = {
 
 /**
  * The « + » menu at the end of the row, open: what the page can open in the panel, which its bar
- * no longer shows while the panel does. The settings, open already, are greyed out.
+ * no longer shows while the panel does. The settings, open already, are not in it.
  */
 export const OpenMenu: Story = {
   parameters: withSettings,
