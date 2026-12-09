@@ -1,4 +1,5 @@
 import { Button } from "@bayes-platform/app-ui/components/button"
+import { ButtonGroup } from "@bayes-platform/app-ui/components/button-group"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -91,41 +92,48 @@ export function SubsetsBar({
   return (
     <div className="flex flex-wrap items-center gap-2">
       {subsets.length > 0 ? (
-        <ChoiceMenu
-          label={t({ message: "Subset", comment: "Which subset of a dataset shows its records" })}
-          value={subset?.id ?? (isNoSubsetShown ? NO_SUBSET : ALL_RECORDS)}
-          options={options}
-          className="max-w-72"
-          onChange={(value) => onSubsetChange(value === ALL_RECORDS ? null : value)}
-        />
-      ) : null}
-      {subset && (canEdit || canDelete) ? (
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button variant="ghost" size="icon-sm" aria-label={t`More actions on the subset`} />
-            }
-          >
-            <EllipsisIcon aria-hidden />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            {canEdit ? (
-              <DropdownMenuItem onClick={() => setAction({ kind: "rename", subset })}>
-                <PencilIcon aria-hidden />
-                <Trans comment="Renames a subset of a dataset">Rename</Trans>
-              </DropdownMenuItem>
-            ) : null}
-            {canDelete ? (
-              <DropdownMenuItem
-                variant="destructive"
-                onClick={() => setAction({ kind: "delete", subset })}
+        // The subset's menu sits against the choice of the subset it acts on.
+        <ButtonGroup>
+          <ChoiceMenu
+            label={t({ message: "Subset", comment: "Which subset of a dataset shows its records" })}
+            value={subset?.id ?? (isNoSubsetShown ? NO_SUBSET : ALL_RECORDS)}
+            options={options}
+            className="max-w-72"
+            onChange={(value) => onSubsetChange(value === ALL_RECORDS ? null : value)}
+          />
+          {subset && (canEdit || canDelete) ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="outline"
+                    size="icon-sm"
+                    aria-label={t`More actions on the subset`}
+                  />
+                }
               >
-                <Trash2Icon aria-hidden />
-                <Trans comment="Deletes a subset of a dataset">Delete</Trans>
-              </DropdownMenuItem>
-            ) : null}
-          </DropdownMenuContent>
-        </DropdownMenu>
+                <EllipsisIcon aria-hidden />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                {canEdit ? (
+                  <DropdownMenuItem onClick={() => setAction({ kind: "rename", subset })}>
+                    <PencilIcon aria-hidden />
+                    <Trans comment="Renames a subset of a dataset">Rename</Trans>
+                  </DropdownMenuItem>
+                ) : null}
+                {canDelete ? (
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() => setAction({ kind: "delete", subset })}
+                  >
+                    <Trash2Icon aria-hidden />
+                    <Trans comment="Deletes a subset of a dataset">Delete</Trans>
+                  </DropdownMenuItem>
+                ) : null}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : null}
+        </ButtonGroup>
       ) : null}
       {canEdit ? (
         <Button variant="ghost" size="sm" onClick={() => setAction({ kind: "create" })}>
