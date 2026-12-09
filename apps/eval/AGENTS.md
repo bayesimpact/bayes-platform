@@ -216,7 +216,9 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   `SubsetsBar` picks the subset that shows, all the records, or those of no subset (the `subset`
   search param, `none` for no subset, `NO_SUBSET`, which a new run reads as the whole dataset; a
   subset the dataset no longer holds shows them all), and creates, renames and deletes one: the
-  update permission creates and renames, the delete one deletes. New subset sits at the foot of
+  update permission creates and renames, the delete one deletes. Two subsets of a dataset never
+  share a name, whatever its case: the API answers 409, and the dialog stays open with a toast
+  (`isSubsetNameTaken`). New subset sits at the foot of
   the menu of the subsets, below a separator (`footer` of `ChoiceMenu`), and is a button of its own
   while the dataset has none. Deleting a subset deletes the
   runs that asked it, and its dialog (`DeleteSubsetDialog`) asks what becomes of its records:
