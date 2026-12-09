@@ -11,7 +11,13 @@ msgstr ""
 msgid "(opens in a new tab)"
 msgstr "(wird in einem neuen Tab geöffnet)"
 
+#. A width of the side panel the person set by hand, beside the preset widths
+#: ../../packages/app-ui/src/compositions/SidePanelControlsMenu.tsx
+msgid "{shareLabel}, custom"
+msgstr "{shareLabel}, benutzerdefiniert"
+
 #: ../../packages/app-ui/src/compositions/SidePanel.tsx
+#: ../../packages/app-ui/src/compositions/SidePanelControlsMenu.tsx
 #: ../../packages/app-ui/src/compositions/SidePanelTabList.tsx
 msgid "Close the panel"
 msgstr "Seitenbereich schließen"
@@ -55,6 +61,12 @@ msgstr "Weitere Tabs"
 msgid "Open in the panel"
 msgstr "Im Seitenbereich öffnen"
 
+#. The button at the end of the side panel's row: its width, and its closing
+#: ../../packages/app-ui/src/compositions/SidePanelControlsMenu.tsx
+msgid "Panel options"
+msgstr "Optionen des Seitenbereichs"
+
+#: ../../packages/app-ui/src/compositions/SidePanelControlsMenu.tsx
 #: ../../packages/app-ui/src/compositions/SidePanelWidthMenu.tsx
 msgid "Panel width"
 msgstr "Breite des Panels"

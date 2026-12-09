@@ -10,6 +10,7 @@ import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
+import { closeSidePanel } from "@/test/side-panel"
 import { extractionUrlsOf } from "@/test/studio-urls"
 
 /** A world with an extraction agent, served by the mocked API, which the test reads back. */
@@ -127,7 +128,7 @@ describe("a new extraction", () => {
     expect(
       within(panel).getByText("The agent reads the document's text in its first extraction."),
     ).toBeInTheDocument()
-    await userEvent.click(within(panel).getByRole("button", { name: "Close the panel" }))
+    await closeSidePanel()
     expect(screen.queryByRole("complementary", { name: "contract.pdf" })).not.toBeInTheDocument()
   })
 

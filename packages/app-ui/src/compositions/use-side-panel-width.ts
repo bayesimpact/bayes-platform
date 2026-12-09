@@ -165,3 +165,51 @@ export function useSidePanelWidth({
  */
 export const rowWidthOf = (panel: HTMLElement | null) =>
   panel?.parentElement?.getBoundingClientRect().width || window.innerWidth
+
+/**
+ * What a control of the panel's width needs: the preset the panel is on, `null` once the person
+ * dragged its edge, the width the person asked, and how to pick a preset. The control measures
+ * the panel itself, from its own element, when it opens (`shareOfRow`).
+ */
+export type SidePanelWidthControl = {
+  value: WidthPreset | null
+  /** The width the person asked, in pixels, for a layout that measures nothing. */
+  width: number
+  onChange: (preset: WidthPreset) => void
+}
+
+/**
+ * The share of its row the panel shows, measured from an element inside it: the layout may show
+ * the panel narrower than the width the person asked, which a layout that measures nothing, as
+ * the tests' does, leaves as it is.
+ */
+export function shareOfRow(inside: HTMLElement | null, askedWidth: number): number {
+  const panel = inside?.closest("aside") ?? null
+  const width = panel?.getBoundingClientRect().width || askedWidth
+  return Math.min(1, width / rowWidthOf(panel))
+}
+
+/** What a control holds while the panel has a width the person gave by its edge. */
+export const CUSTOM_WIDTH = "custom"
+
+/** The preset a value of a control names, if it names one. */
+export const widthPresetOf = (value: unknown): WidthPreset | undefined =>
+  WIDTH_PRESETS.find((preset) => preset === value)
+
+/**
+ * The width a control shows as chosen, with the share it reads as. A width the person gave by
+ * the panel's edge is named by its share of its row; when that share reads as one of the
+ * presets, 33% or 50%, the preset is chosen, so no two choices say the same. The whole window is
+ * the full screen alone: a panel beside the page never reads as 100%.
+ */
+export function chosenWidthOf(
+  value: WidthPreset | null,
+  share: number,
+  percent: Intl.NumberFormat,
+): { chosen: WidthPreset | typeof CUSTOM_WIDTH; shareLabel: string } {
+  const shareLabel = percent.format(share)
+  const sameAsPreset = WIDTH_PRESETS.find(
+    (preset) => preset !== "full" && percent.format(PRESET_SHARES[preset]) === shareLabel,
+  )
+  return { chosen: value ?? sameAsPreset ?? CUSTOM_WIDTH, shareLabel }
+}

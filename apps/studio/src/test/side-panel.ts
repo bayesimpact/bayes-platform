@@ -12,3 +12,13 @@ export async function openInSidePanel(item: string | RegExp) {
   await userEvent.click(await screen.findByRole("button", { name: "Open in the panel" }))
   await userEvent.click(await screen.findByRole("menuitem", { name: item }))
 }
+
+/**
+ * Closes the side panel, every tab, as a person does from its row: beside the page, the panel's
+ * options hold its closing with its widths; over the page, a plain button closes it.
+ */
+export async function closeSidePanel() {
+  const options = screen.queryByRole("button", { name: "Panel options" })
+  if (options) await userEvent.click(options)
+  await userEvent.click(await screen.findByRole("button", { name: "Close the panel" }))
+}

@@ -9,20 +9,16 @@ import {
   DropdownMenuTrigger,
 } from "@bayes-platform/app-ui/components/dropdown-menu"
 import {
+  CUSTOM_WIDTH,
+  chosenWidthOf,
   PRESET_SHARES,
   WIDTH_PRESETS,
   type WidthPreset,
+  widthPresetOf,
 } from "@bayes-platform/app-ui/compositions/use-side-panel-width"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { PanelRightIcon } from "lucide-react"
 import { useState } from "react"
-
-/** The preset a value of the menu names, if it names one. */
-const widthPresetOf = (value: unknown): WidthPreset | undefined =>
-  WIDTH_PRESETS.find((preset) => preset === value)
-
-/** What the menu's choice holds while the panel has a width the person gave by its edge. */
-const CUSTOM_WIDTH = "custom"
 
 type WidthChoicesProps = {
   /** The preset the panel is on; `null` once the person dragged its edge. */
@@ -33,19 +29,9 @@ type WidthChoicesProps = {
   percent: Intl.NumberFormat
 }
 
-/**
- * The widths the menu offers, with the panel's own ticked. A width the person gave by the
- * panel's edge is named by its share of its row; when that share reads as one of the presets,
- * 33% or 50%, the preset is ticked and no other line says the same. The whole window is the full
- * screen alone: a panel beside the page never reads as 100%.
- */
+/** The widths the menu offers, with the panel's own ticked, once (`chosenWidthOf`). */
 function WidthChoices({ value, share, percent, onChange }: WidthChoicesProps) {
-  const shareLabel = percent.format(share)
-  // The preset the panel's width reads as, though the person did not pick it.
-  const sameAsPreset = WIDTH_PRESETS.find(
-    (preset) => preset !== "full" && percent.format(PRESET_SHARES[preset]) === shareLabel,
-  )
-  const chosen = value ?? sameAsPreset ?? CUSTOM_WIDTH
+  const { chosen, shareLabel } = chosenWidthOf(value, share, percent)
   return (
     <DropdownMenuRadioGroup
       value={chosen}

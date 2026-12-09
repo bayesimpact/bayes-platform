@@ -5,6 +5,7 @@ import { buildAgentSettingsWorld, buildStudioWorld } from "@/test/factories/stud
 import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
+import { closeSidePanel } from "@/test/side-panel"
 import { agentUrlOf, routerPathOf } from "@/test/studio-urls"
 
 const findPanel = () => screen.findByRole("complementary", { name: "Settings" })
@@ -41,9 +42,9 @@ describe("a link to the settings of an agent", () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
     const { router } = renderApp(`${agentUrlOf(world)}?settings=true&tab=model`)
-    const panel = await findPanelOnTab("Model")
+    await findPanelOnTab("Model")
 
-    await userEvent.click(within(panel).getByRole("button", { name: "Close the panel" }))
+    await closeSidePanel()
 
     await waitFor(() => expect(router.state.location.search).toEqual({}))
   })
@@ -79,7 +80,7 @@ describe("the tab of the settings, in the URL", () => {
     await userEvent.click(await within(panel).findByRole("tab", { name: "Tools" }))
     await waitFor(() => expect(router.state.location.search).toEqual({ tab: "tools" }))
 
-    await userEvent.click(within(panel).getByRole("button", { name: "Close the panel" }))
+    await closeSidePanel()
     await waitFor(() => expect(router.state.location.search).toEqual({}))
     // The panel opens again on its first tab, from the bar's button, back once the panel closed.
     await userEvent.click(await screen.findByRole("button", { name: "Show the side panel" }))

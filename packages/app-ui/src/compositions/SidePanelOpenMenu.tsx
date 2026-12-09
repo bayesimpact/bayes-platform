@@ -21,10 +21,10 @@ export type SidePanelOpenMenuProps = {
 }
 
 /**
- * The « + » button at the end of the side panel's row of tabs, and its menu of what the page can
- * open in the panel, which the page's bar no longer shows while the panel does: each opener's
- * icon, title and shortcut. An opener whose tab is open is disabled; the tab it opens comes in
- * front and takes the focus.
+ * The « + » button right after the side panel's tabs, and its menu of what the page can open in
+ * the panel: each opener's icon, title and shortcut. The menu opens when the pointer rests on
+ * the button, as a click or the keyboard opens it. An opener whose tab is open is disabled; the
+ * tab it opens comes in front and takes the focus.
  */
 export function SidePanelOpenMenu({ openers, tabs }: SidePanelOpenMenuProps) {
   const { t } = useLingui()
@@ -37,6 +37,8 @@ export function SidePanelOpenMenu({ openers, tabs }: SidePanelOpenMenuProps) {
       }}
     >
       <DropdownMenuTrigger
+        openOnHover
+        delay={150}
         render={
           <Button
             variant="ghost"
@@ -51,7 +53,11 @@ export function SidePanelOpenMenu({ openers, tabs }: SidePanelOpenMenuProps) {
       >
         <PlusIcon aria-hidden />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-auto" finalFocus={() => !hasChosenRef.current}>
+      <DropdownMenuContent
+        align="start"
+        className="w-auto"
+        finalFocus={() => !hasChosenRef.current}
+      >
         {openers.map((opener) => (
           <DropdownMenuItem
             key={opener.id}

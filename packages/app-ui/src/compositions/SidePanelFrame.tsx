@@ -5,6 +5,7 @@ import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/
 import { SidebarFoldContext } from "@bayes-platform/app-ui/compositions/sidebar-fold-context"
 import {
   rowWidthOf,
+  type SidePanelWidthControl,
   useSidePanelWidth,
   type WidthPreset,
 } from "@bayes-platform/app-ui/compositions/use-side-panel-width"
@@ -38,11 +39,16 @@ export type SidePanelFrameProps = {
   /** Called when the person gives the panel a width, by its edge or its menu. */
   onWidthChosen?: () => void
   /**
-   * The panel's header, which places the width menu where the caller wants it. The menu is `null`
-   * below a laptop's width, where the panel covers the page and has one width. `isCoveringPage`
-   * says whether the panel covers the page, below a laptop's width or over the whole window.
+   * The panel's header, which places the width menu where the caller wants it, or builds its own
+   * control on `widthControl`. Both are `null` below a laptop's width, where the panel covers the
+   * page and has one width. `isCoveringPage` says whether the panel covers the page, below a
+   * laptop's width or over the whole window.
    */
-  header: (controls: { widthMenu: ReactNode; isCoveringPage: boolean }) => ReactNode
+  header: (controls: {
+    widthMenu: ReactNode
+    widthControl: SidePanelWidthControl | null
+    isCoveringPage: boolean
+  }) => ReactNode
   children: ReactNode
   /** The panel's element, for the focus rules of the caller. */
   ref?: Ref<HTMLElement>
@@ -106,6 +112,10 @@ export function SidePanelFrame({
   // Below a laptop's width or over the whole window, the panel covers the page.
   const isCoveringPage = !isDocked || isFullScreen
   useInertPageBehind(panelRef, isCoveringPage, '[data-slot="sidebar-wrapper"]')
+  // Below a laptop's width the panel covers the page already: it has one width.
+  const widthControl: SidePanelWidthControl | null = isDocked
+    ? { value: panelWidth.preset, width: panelWidth.width, onChange: panelWidth.choosePreset }
+    : null
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     // A dialog or menu opened from the panel sits in a portal: its Escape closes it alone.
@@ -150,7 +160,7 @@ export function SidePanelFrame({
       )}
       {header({
         isCoveringPage,
-        // Below a laptop's width the panel covers the page already: it has one width.
+        widthControl,
         widthMenu: isDocked ? (
           <SidePanelWidthMenu
             value={panelWidth.preset}

@@ -170,14 +170,14 @@ export function SidePanelHost() {
       onWidthChosen={() => {
         for (const tab of tabs) tab.onWidthChosen?.()
       }}
-      header={({ widthMenu, isCoveringPage }) => (
+      header={({ widthControl, isCoveringPage }) => (
         <>
           <SidePanelTabList
             tabs={tabs}
             activeTabId={activeTab.id}
             onActivate={host.activate}
             openers={host.openers}
-            widthMenu={widthMenu}
+            widthControl={widthControl}
             idsOf={idsOf}
             shortcutKey={host.shortcutKey}
           />

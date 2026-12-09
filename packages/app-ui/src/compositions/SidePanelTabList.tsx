@@ -2,15 +2,17 @@ import { Button } from "@bayes-platform/app-ui/components/button"
 import { Tabs, TabsList, TabsTrigger } from "@bayes-platform/app-ui/components/tabs"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
 import { ariaKeyShortcutsOf, ShortcutKeys } from "@bayes-platform/app-ui/compositions/ShortcutKeys"
+import { SidePanelControlsMenu } from "@bayes-platform/app-ui/compositions/SidePanelControlsMenu"
 import { SidePanelMoreTabsMenu } from "@bayes-platform/app-ui/compositions/SidePanelMoreTabsMenu"
 import { SidePanelOpenMenu } from "@bayes-platform/app-ui/compositions/SidePanelOpenMenu"
 import type {
   SidePanelOpener,
   SidePanelTab,
 } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
+import type { SidePanelWidthControl } from "@bayes-platform/app-ui/compositions/use-side-panel-width"
 import { useLingui } from "@lingui/react/macro"
 import { XIcon } from "lucide-react"
-import { type ReactNode, useEffect, useRef } from "react"
+import { useEffect, useRef } from "react"
 import { useTabOverflow } from "./use-tab-overflow"
 
 export type SidePanelTabListProps = {
@@ -19,8 +21,8 @@ export type SidePanelTabListProps = {
   onActivate: (id: string) => void
   /** What the page can open in the panel, behind the « + » button: none hides the button. */
   openers: SidePanelOpener[]
-  /** The panel's width menu, `null` where the panel has one width. */
-  widthMenu: ReactNode
+  /** The panel's width and how to change it, `null` where the panel has one width. */
+  widthControl: SidePanelWidthControl | null
   /** The ids of a tab's element and of its body's, by which each names the other. */
   idsOf: (tabId: string) => { tab: string; panel: string }
   /** The letter that opens and closes the panel with the system's command key, if any. */
@@ -31,19 +33,24 @@ export type SidePanelTabListProps = {
  * The row of tabs at the top of the side panel, at the height of the page's top bar: each tab
  * shows its title, cut short and whole in a tooltip, and its close button. The row never scrolls:
  * the tabs that fit show, the one in front always among them, and the « More tabs » button after
- * them lists the others, as in Claude Desktop. The row ends with the « + » menu of what the page
- * can open in the panel, the width menu and the button that closes the panel, every tab.
+ * them lists the others, as in Claude Desktop. The « + » menu of what the page can open in the
+ * panel follows the tabs. The row ends with one button, whose popover holds the panel's widths
+ * and the line that closes the panel, every tab; where the panel has one width, a plain button
+ * closes it.
  */
 export function SidePanelTabList({
   tabs,
   activeTabId,
   onActivate,
   openers,
-  widthMenu,
+  widthControl,
   idsOf,
   shortcutKey,
 }: SidePanelTabListProps) {
   const { t } = useLingui()
+  const closePanel = () => {
+    for (const tab of tabs) tab.onClose()
+  }
   const listRef = useRef<HTMLDivElement>(null)
   const { areaRef, visibleIds } = useTabOverflow(
     tabs.map((tab) => tab.id),
@@ -137,9 +144,15 @@ export function SidePanelTabList({
           </div>
         ) : null}
       </Tabs>
-      <div className="flex shrink-0 items-center gap-1">
-        {widthMenu}
-        {/* The tooltip names the panel's shortcut, which closes it and opens it again. */}
+      {widthControl ? (
+        <SidePanelControlsMenu
+          width={widthControl}
+          onClose={closePanel}
+          shortcutKey={shortcutKey}
+        />
+      ) : (
+        // With one width, closing is the panel's one control: a plain button, whose tooltip
+        // names the panel's shortcut.
         <Tooltip>
           <TooltipTrigger
             render={
@@ -148,9 +161,7 @@ export function SidePanelTabList({
                 size="icon-sm"
                 aria-label={t`Close the panel`}
                 aria-keyshortcuts={shortcutKey ? ariaKeyShortcutsOf(shortcutKey) : undefined}
-                onClick={() => {
-                  for (const tab of tabs) tab.onClose()
-                }}
+                onClick={closePanel}
               />
             }
           >
@@ -161,7 +172,7 @@ export function SidePanelTabList({
             {shortcutKey ? <ShortcutKeys letter={shortcutKey} /> : null}
           </TooltipContent>
         </Tooltip>
-      </div>
+      )}
     </div>
   )
 }

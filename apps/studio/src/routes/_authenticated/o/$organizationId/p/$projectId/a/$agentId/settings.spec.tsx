@@ -21,6 +21,7 @@ import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
+import { closeSidePanel } from "@/test/side-panel"
 import { agentUrlOf, routerPathOf, sessionUrlOf } from "@/test/studio-urls"
 
 /** Opens the settings panel from the button of the page, and returns it. */
@@ -450,8 +451,8 @@ describe("the settings of an agent, on a wide window", () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
-    const panel = await settingsOpenedByItself()
-    await userEvent.click(within(panel).getByRole("button", { name: "Close the panel" }))
+    await settingsOpenedByItself()
+    await closeSidePanel()
     await expectSettingsClosed()
 
     const opened = await openSettings()
@@ -506,9 +507,9 @@ describe("the settings of an agent the person left open on this device", () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
-    const panel = await settingsOpenedByItself()
+    await settingsOpenedByItself()
 
-    await userEvent.click(within(panel).getByRole("button", { name: "Close the panel" }))
+    await closeSidePanel()
 
     await expectSettingsClosed()
     expect(window.localStorage.getItem("studio.settingsPanelOpen")).toBe("false")
@@ -570,7 +571,7 @@ describe("the changes of the settings, when their panel goes away", () => {
       await within(reopened).findByRole("textbox", { name: "Instructions" }),
       " Two.",
     )
-    await userEvent.click(within(reopened).getByRole("button", { name: "Close the panel" }))
+    await closeSidePanel()
     await expectSettingsClosed()
     expect(world.settingsUpdates.at(-1)).toEqual({ instructions: `${INSTRUCTIONS} One. Two.` })
   })
@@ -841,7 +842,7 @@ describe("the settings of an agent, as a tab of the side panel", () => {
     expect(sidePanelTab("Settings")).toHaveAttribute("aria-selected", "true")
     expect(within(panel).getByRole("spinbutton", { name: "Temperature" })).toHaveValue(9)
 
-    await userEvent.click(within(panel).getByRole("button", { name: "Close the panel" }))
+    await closeSidePanel()
     await userEvent.click(
       within(await screen.findByRole("alertdialog", { name: "Unsaved changes" })).getByRole(
         "button",

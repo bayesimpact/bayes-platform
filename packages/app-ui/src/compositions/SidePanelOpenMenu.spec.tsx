@@ -315,7 +315,7 @@ describe("useIsSidePanelHostOpen", () => {
     )
     expect(screen.getByRole("status")).toHaveTextContent("open")
 
-    await userEvent.click(screen.getByRole("button", { name: "Close the panel" }))
+    await userEvent.click(screen.getByRole("button", { name: "Close the tab" }))
     // The host drops the tabs whose panel closed once the commit is over.
     await act(async () => {})
 

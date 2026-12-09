@@ -162,14 +162,40 @@ describe("SidePanelHost", () => {
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
   })
 
-  it("closes every tab with the panel's close button", async () => {
+  it("closes every tab from the panel's options, beside its widths", async () => {
     mockMatchMedia(true)
     renderWithHost(<Page panels={[MEMORY, PLAN]} initiallyOpen={["Memory", "Plan"]} />)
 
+    // One button holds the panel's widths and its closing, as in Claude Desktop.
+    await userEvent.click(screen.getByRole("button", { name: "Panel options" }))
+    expect(await screen.findByRole("group", { name: "Panel width" })).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Close the panel" }))
     await settle()
 
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
+  })
+
+  it("keeps a plain close button where the panel has one width", async () => {
+    mockMatchMedia(false)
+    renderWithHost(<Page panels={[MEMORY]} initiallyOpen={["Memory"]} />)
+
+    expect(screen.queryByRole("button", { name: "Panel options" })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Close the panel" }))
+    await settle()
+
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
+  })
+
+  it("picks a width of the panel from its options", async () => {
+    mockMatchMedia(true)
+    renderWithHost(<Page panels={[MEMORY]} initiallyOpen={["Memory"]} />)
+
+    await userEvent.click(screen.getByRole("button", { name: "Panel options" }))
+    const widths = await screen.findByRole("group", { name: "Panel width" })
+    const half = within(widths).getByRole("button", { name: "50%" })
+    await userEvent.click(half)
+
+    expect(half).toHaveAttribute("aria-pressed", "true")
   })
 
   it("closes the tab in front on Escape, and gives the focus back once the last closes", async () => {

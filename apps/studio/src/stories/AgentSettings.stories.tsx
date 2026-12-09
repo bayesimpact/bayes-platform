@@ -106,7 +106,11 @@ export const UnsavedChanges: Story = {
     const canvas = within(context.canvasElement)
     await tab("Orchestration")?.(context)
     await userEvent.click(await canvas.findByRole("button", { name: "Add Plan Advisor" }))
-    await userEvent.click(canvas.getByRole("button", { name: "Close the panel" }))
+    // Beside the page, the panel's options hold its closing; over the page, a plain button does.
+    const options = canvas.queryByRole("button", { name: "Panel options" })
+    if (options) await userEvent.click(options)
+    const body = within(context.canvasElement.ownerDocument.body)
+    await userEvent.click(await body.findByRole("button", { name: "Close the panel" }))
   },
 }
 
