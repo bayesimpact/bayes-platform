@@ -30,6 +30,8 @@ export type RunSeriesPageHeaderProps = {
   agentParams: AgentParamsDto
   /** The dataset the series asked: its id, for the way back, and its name. */
   dataset: { id: string; name: string }
+  /** The subset of the dataset every run asked alone: none when they asked the whole dataset. */
+  subsetName?: string | null
   series: {
     id: string
     status: RunSeriesStatusDto
@@ -59,6 +61,7 @@ export type RunSeriesPageHeaderProps = {
 export function RunSeriesPageHeader({
   agentParams,
   dataset,
+  subsetName = null,
   series,
   agentName,
   revision,
@@ -111,9 +114,15 @@ export function RunSeriesPageHeader({
         badge={<RunStatusBadge status={series.status} />}
         description={
           <>
-            <Trans comment="Under the title of a series: the dataset it asked and the agent's version">
-              {datasetName} · {agentName}, version {version}
-            </Trans>
+            {subsetName ? (
+              <Trans comment="Under the title of a series: the dataset and the subset it asked, and the agent's version">
+                {datasetName} › {subsetName} · {agentName}, version {version}
+              </Trans>
+            ) : (
+              <Trans comment="Under the title of a series: the dataset it asked and the agent's version">
+                {datasetName} · {agentName}, version {version}
+              </Trans>
+            )}
             <span className="block text-sm">{facts}</span>
             {series.description ? (
               <span className="mt-1 block text-sm whitespace-pre-wrap text-foreground">

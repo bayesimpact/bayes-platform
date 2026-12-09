@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { conversationDatasetUrlOf, extractionDatasetUrlOf } from "@/test/eval-urls"
 import {
+  buildDatasetSubsetsWorld,
   buildEvalWorld,
   buildExtractionWorld,
   type EvalWorld,
@@ -58,6 +59,30 @@ describe("the panel that starts a conversation evaluation", () => {
     expect(series.repetitions).toBe(3)
     expect(series.recordLimit).toBeNull()
     expect(router.state.location.pathname).toMatch(new RegExp(`/series/${series.id}$`))
+  })
+
+  it("starts a series of the subset that shows alone, and names it on its page", async () => {
+    const world = withRepeatedRuns(buildDatasetSubsetsWorld())
+    const pricing = required(
+      world.conversationDatasets.find((entry) => entry.dataset.name === "Pricing questions"),
+      "the pricing dataset",
+    )
+    const plans = required(
+      pricing.subsets.find((subset) => subset.name === "Plans"),
+      "the subset Plans",
+    )
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?subset=${plans.id}&run=true`)
+
+    expect(await screen.findByRole("combobox", { name: "Subset" })).toHaveValue(plans.id)
+    await userEvent.clear(repetitionsField())
+    await userEvent.type(repetitionsField(), "2")
+    await userEvent.click(screen.getByRole("button", { name: "Run" }))
+
+    expect(await screen.findByRole("heading", { name: "Series of 2 runs" })).toBeInTheDocument()
+    const series = required(world.conversationRunSeries[0], "the series that started").series
+    expect(series.subsetId).toBe(plans.id)
+    expect(screen.getByText(/Pricing questions › Plans/)).toBeInTheDocument()
   })
 
   it("asks no more than 10 repetitions", async () => {

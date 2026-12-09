@@ -45,15 +45,14 @@ msgstr "{columnName}: {filterText}"
 msgid "{comparedCount, plural, one {Compare # run} other {Compare # runs}}"
 msgstr "{comparedCount, plural, one {Porównaj # uruchomienie} few {Porównaj # uruchomienia} many {Porównaj # uruchomień} other {Porównaj # uruchomienia}}"
 
-#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
-msgid "{count, plural, =0 {No record selected} one {# record selected} other {# records selected}}"
-msgstr "{count, plural, =0 {Nie zaznaczono żadnego rekordu} one {# zaznaczony rekord} few {# zaznaczone rekordy} many {# zaznaczonych rekordów} other {# zaznaczonego rekordu}}"
-
-#. How many runs of a series are over
 #. How many runs of a series are over, out of all its runs
 #: src/components/shared/RunSeriesFigures.tsx
 msgid "{completedRuns, plural, one {# of {runs} runs completed} other {# of {runs} runs completed}}"
 msgstr "{completedRuns, plural, one {Ukończone uruchomienia: # z {runs}} few {Ukończone uruchomienia: # z {runs}} many {Ukończone uruchomienia: # z {runs}} other {Ukończone uruchomienia: # z {runs}}}"
+
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "{count, plural, =0 {No record selected} one {# record selected} other {# records selected}}"
+msgstr "{count, plural, =0 {Nie zaznaczono żadnego rekordu} one {# zaznaczony rekord} few {# zaznaczone rekordy} many {# zaznaczonych rekordów} other {# zaznaczonego rekordu}}"
 
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
@@ -100,15 +99,20 @@ msgstr "{DATASET_NAME_MIN_LENGTH, plural, one {Nazwa podzbioru musi mieć co naj
 msgid "{datasetName} · {agentName}, version {revision}"
 msgstr "{datasetName} · {agentName}, wersja {revision}"
 
+#. Under the title of a series: the dataset it asked and the agent's version
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "{datasetName} · {agentName}, version {version}"
+msgstr "{datasetName} · {agentName}, wersja {version}"
+
 #. Under the title of a run: the dataset and the subset it asked, and the agent's version
 #: src/features/conversation-runs/components/ConversationRunPage.tsx
 msgid "{datasetName} › {subsetName} · {agentName}, version {revision}"
 msgstr "{datasetName} › {subsetName} · {agentName}, wersja {revision}"
 
-#. Under the title of a series: the dataset it asked and the agent's version
+#. Under the title of a series: the dataset and the subset it asked, and the agent's version
 #: src/components/shared/RunSeriesPageHeader.tsx
-msgid "{datasetName} · {agentName}, version {version}"
-msgstr "{datasetName} · {agentName}, wersja {version}"
+msgid "{datasetName} › {subsetName} · {agentName}, version {version}"
+msgstr "{datasetName} › {subsetName} · {agentName}, wersja {version}"
 
 #: src/features/campaigns/components/PendingInvitations.tsx
 msgid "{deletedEmail} will no longer be able to accept it."
@@ -918,8 +922,8 @@ msgstr "Odrzuć zaproszenie do: {name}"
 #. Deletes a record of a dataset
 #. Deletes a run
 #. Deletes a run
-#. Deletes a subset of a dataset
 #. Deletes a series
+#. Deletes a subset of a dataset
 #. Deletes the files checked in a list
 #: src/components/shared/DatasetDialogs.tsx
 #: src/components/shared/DatasetPageFrame.tsx
@@ -2055,14 +2059,14 @@ msgstr "Nie zebrano"
 msgid "Not compared"
 msgstr "Nieporównywane"
 
+#: src/components/shared/RunSeriesFigures.tsx
+msgid "Not enough completed runs to measure stability"
+msgstr "Za mało ukończonych uruchomień, by zmierzyć stabilność"
+
 #. The choice that shows the records of a dataset in no subset, with their number
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "Not in a subset ({formattedNoSubsetCount})"
 msgstr "Bez podzbioru ({formattedNoSubsetCount})"
-
-#: src/components/shared/RunSeriesFigures.tsx
-msgid "Not enough completed runs to measure stability"
-msgstr "Za mało ukończonych uruchomień, by zmierzyć stabilność"
 
 #. A model with no thinking level set
 #: src/features/conversation-runs/components/RunSettingsPanel.tsx
@@ -2619,13 +2623,12 @@ msgstr "W toku"
 msgid "Runs"
 msgstr "Uruchomienia"
 
-#: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
-#: src/features/conversation-datasets/components/SubsetsBar.tsx
 #: src/components/shared/RepetitionsField.tsx
 msgid "Runs the same evaluation several times to see how stable the agent is."
 msgstr "Uruchamia tę samą ewaluację kilka razy, aby sprawdzić, czy agent jest stabilny."
 
-#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
 #: src/features/conversation-runs/components/RunDescriptionForm.tsx
 msgid "Save"
 msgstr "Zapisz"
@@ -3272,7 +3275,6 @@ msgstr "Nie udało się dodać rekordów. Spróbuj ponownie."
 msgid "The records could not be moved. Try again."
 msgstr "Nie udało się przenieść rekordów. Spróbuj ponownie."
 
-
 #: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
 #: src/features/extraction-datasets/components/ExtractionRecordsSection.tsx
 #: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
@@ -3339,13 +3341,13 @@ msgstr "Anulowano uruchomienie."
 msgid "The run was deleted."
 msgstr "Usunięto uruchomienie."
 
-#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
-msgid "The runs that asked it are deleted too."
-msgstr "Uruchomienia, które go oceniały, też zostaną usunięte."
-
 #: src/components/shared/RunSeriesPageHeader.tsx
 msgid "The runs not over yet stop, and the records they have not asked stay without an answer. The answers already graded are kept."
 msgstr "Trwające uruchomienia zatrzymają się, a rekordy jeszcze niezadane zostaną bez odpowiedzi. Odpowiedzi już ocenione zostają zachowane."
+
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "The runs that asked it are deleted too."
+msgstr "Uruchomienia, które go oceniały, też zostaną usunięte."
 
 #: src/features/conversation-runs/components/ConversationComparisonRecords.tsx
 msgid "The score each run got on each record, the best one in green."

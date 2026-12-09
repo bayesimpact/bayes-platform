@@ -173,8 +173,8 @@ export function useRenameConversationDatasetSubset(dataset: ConversationDatasetP
 
 /**
  * Deletes a subset of a dataset, and its records, or keeps them in the dataset, or moves them to
- * another subset, as `query` says. The API deletes the runs that asked it, so the runs load again
- * too.
+ * another subset, as `query` says. The API deletes the runs and the series that asked it, so the
+ * runs and the series load again too.
  */
 export function useDeleteConversationDatasetSubset(dataset: ConversationDatasetParamsDto) {
   const queryClient = useQueryClient()
@@ -196,6 +196,7 @@ export function useDeleteConversationDatasetSubset(dataset: ConversationDatasetP
       Promise.all([
         invalidateRecords(queryClient, dataset),
         queryClient.invalidateQueries({ queryKey: CONVERSATION_RUNS_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: CONVERSATION_RUN_SERIES_QUERY_KEY }),
       ]),
   })
 }

@@ -1,5 +1,6 @@
 import {
   type AgentParamsDto,
+  type ConversationDatasetOutputDto,
   type ConversationRunSeriesParamsDto,
   type ConversationRunSeriesRowDto,
   EVALUATION_CONVERSATION_RUN_DELETE_PERMISSION,
@@ -17,6 +18,7 @@ import {
   hasProjectPermission,
 } from "@/features/agents"
 import { scoreOf } from "@/features/conversation-runs"
+import { subsetOf } from "@/lib/dataset-subsets"
 import type { RunSeriesSearch } from "@/lib/run-series-search"
 import { useCancelConversationRunSeries, useDeleteConversationRunSeries } from "../api/mutations"
 import {
@@ -32,8 +34,8 @@ const NO_ROWS: ConversationRunSeriesRowDto[] = []
 export type ConversationRunSeriesPageProps = {
   agent: EvaluationAgent
   agentParams: AgentParamsDto
-  /** The dataset the series asked, and its name, for the way back. */
-  dataset: { id: string; name: string }
+  /** The dataset the series asked, its name and its subsets, which name the records it asked. */
+  dataset: Pick<ConversationDatasetOutputDto, "id" | "name" | "subsets">
   seriesParams: ConversationRunSeriesParamsDto
   /** The page of its records and the record whose sheet is open, from the URL. */
   search: RunSeriesSearch
@@ -70,11 +72,16 @@ export function ConversationRunSeriesPage({
   const deleteSeries = useDeleteConversationRunSeries(seriesParams)
   const can = (permission: string) => hasProjectPermission(agent.project, permission)
   const judgeModel = series.judgeModel
+  // A series of one subset names it. A subset deleted takes its series with it, but the cached
+  // list may lack it a moment first: a dash then, never the whole dataset.
+  const subsetName =
+    series.subsetId === null ? null : (subsetOf(dataset.subsets, series.subsetId)?.name ?? "–")
   return (
     <PageContainer isWide>
       <RunSeriesPageHeader
         agentParams={agentParams}
         dataset={dataset}
+        subsetName={subsetName}
         series={series}
         agentName={agent.name}
         revision={series.agentSettings.revision}

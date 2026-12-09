@@ -68,6 +68,7 @@ export function conversationRunSeriesHandlers(world: EvalWorld) {
     mockRoute(EvalConversationRunSeriesRoutes.createOne, ({ params, payload }) => {
       const created = buildConversationRunSeries({
         evaluationConversationDatasetId: payload.datasetId,
+        subsetId: payload.subsetId ?? null,
         agentId: payload.agentId,
         repetitions: payload.repetitions,
         recordLimit: payload.recordLimit,

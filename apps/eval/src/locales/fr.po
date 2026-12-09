@@ -45,15 +45,14 @@ msgstr "{columnName} : {filterText}"
 msgid "{comparedCount, plural, one {Compare # run} other {Compare # runs}}"
 msgstr "{comparedCount, plural, one {Comparer # exécution} other {Comparer # exécutions}}"
 
-#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
-msgid "{count, plural, =0 {No record selected} one {# record selected} other {# records selected}}"
-msgstr "{count, plural, =0 {Aucun enregistrement sélectionné} one {# enregistrement sélectionné} other {# enregistrements sélectionnés}}"
-
-#. How many runs of a series are over
 #. How many runs of a series are over, out of all its runs
 #: src/components/shared/RunSeriesFigures.tsx
 msgid "{completedRuns, plural, one {# of {runs} runs completed} other {# of {runs} runs completed}}"
 msgstr "{completedRuns, plural, one {# run terminé sur {runs}} other {# runs terminés sur {runs}}}"
+
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "{count, plural, =0 {No record selected} one {# record selected} other {# records selected}}"
+msgstr "{count, plural, =0 {Aucun enregistrement sélectionné} one {# enregistrement sélectionné} other {# enregistrements sélectionnés}}"
 
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
@@ -100,15 +99,20 @@ msgstr "{DATASET_NAME_MIN_LENGTH, plural, one {Donnez au sous-ensemble un nom d'
 msgid "{datasetName} · {agentName}, version {revision}"
 msgstr "{datasetName} · {agentName}, version {revision}"
 
+#. Under the title of a series: the dataset it asked and the agent's version
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "{datasetName} · {agentName}, version {version}"
+msgstr "{datasetName} · {agentName}, version {version}"
+
 #. Under the title of a run: the dataset and the subset it asked, and the agent's version
 #: src/features/conversation-runs/components/ConversationRunPage.tsx
 msgid "{datasetName} › {subsetName} · {agentName}, version {revision}"
 msgstr "{datasetName} › {subsetName} · {agentName}, version {revision}"
 
-#. Under the title of a series: the dataset it asked and the agent's version
+#. Under the title of a series: the dataset and the subset it asked, and the agent's version
 #: src/components/shared/RunSeriesPageHeader.tsx
-msgid "{datasetName} · {agentName}, version {version}"
-msgstr "{datasetName} · {agentName}, version {version}"
+msgid "{datasetName} › {subsetName} · {agentName}, version {version}"
+msgstr "{datasetName} › {subsetName} · {agentName}, version {version}"
 
 #: src/features/campaigns/components/PendingInvitations.tsx
 msgid "{deletedEmail} will no longer be able to accept it."
@@ -918,8 +922,8 @@ msgstr "Refuser l’invitation à {name}"
 #. Deletes a record of a dataset
 #. Deletes a run
 #. Deletes a run
-#. Deletes a subset of a dataset
 #. Deletes a series
+#. Deletes a subset of a dataset
 #. Deletes the files checked in a list
 #: src/components/shared/DatasetDialogs.tsx
 #: src/components/shared/DatasetPageFrame.tsx
@@ -2055,14 +2059,14 @@ msgstr "Non collecté"
 msgid "Not compared"
 msgstr "Non comparé"
 
+#: src/components/shared/RunSeriesFigures.tsx
+msgid "Not enough completed runs to measure stability"
+msgstr "Pas assez de runs terminés pour mesurer la stabilité"
+
 #. The choice that shows the records of a dataset in no subset, with their number
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "Not in a subset ({formattedNoSubsetCount})"
 msgstr "Sans sous-ensemble ({formattedNoSubsetCount})"
-
-#: src/components/shared/RunSeriesFigures.tsx
-msgid "Not enough completed runs to measure stability"
-msgstr "Pas assez de runs terminés pour mesurer la stabilité"
 
 #. A model with no thinking level set
 #: src/features/conversation-runs/components/RunSettingsPanel.tsx
@@ -2619,13 +2623,12 @@ msgstr "En cours"
 msgid "Runs"
 msgstr "Exécutions"
 
-#: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
-#: src/features/conversation-datasets/components/SubsetsBar.tsx
 #: src/components/shared/RepetitionsField.tsx
 msgid "Runs the same evaluation several times to see how stable the agent is."
 msgstr "Lance la même évaluation plusieurs fois pour voir si l'agent est stable."
 
-#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
 #: src/features/conversation-runs/components/RunDescriptionForm.tsx
 msgid "Save"
 msgstr "Enregistrer"
@@ -3272,7 +3275,6 @@ msgstr "Les enregistrements n'ont pas pu être ajoutés. Réessayez."
 msgid "The records could not be moved. Try again."
 msgstr "Les enregistrements n'ont pas pu être déplacés. Réessayez."
 
-
 #: src/features/conversation-run-series/components/ConversationSeriesRows.tsx
 #: src/features/extraction-datasets/components/ExtractionRecordsSection.tsx
 #: src/features/extraction-run-series/components/ExtractionSeriesRows.tsx
@@ -3339,13 +3341,13 @@ msgstr "L'exécution a été annulée."
 msgid "The run was deleted."
 msgstr "L'exécution a été supprimée."
 
-#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
-msgid "The runs that asked it are deleted too."
-msgstr "Les exécutions qui l'ont évalué sont supprimées aussi."
-
 #: src/components/shared/RunSeriesPageHeader.tsx
 msgid "The runs not over yet stop, and the records they have not asked stay without an answer. The answers already graded are kept."
 msgstr "Les runs en cours s'arrêtent. Les enregistrements qu'ils n'ont pas encore demandés restent sans réponse. Les réponses déjà notées sont gardées."
+
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "The runs that asked it are deleted too."
+msgstr "Les exécutions qui l'ont évalué sont supprimées aussi."
 
 #: src/features/conversation-runs/components/ConversationComparisonRecords.tsx
 msgid "The score each run got on each record, the best one in green."
