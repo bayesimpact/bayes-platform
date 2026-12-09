@@ -2,6 +2,7 @@ import { ConversationView } from "@bayes-platform/chat"
 import type { ConversationParamsDto } from "@bayes-platform/studio-contracts"
 import { useQuery } from "@tanstack/react-query"
 import type { ReactNode } from "react"
+import { SidePanelButtons } from "@/components/shared/SidePanelButtons"
 import {
   MemoryButton,
   MemoryPanel,
@@ -33,8 +34,13 @@ export type ConversationPageProps = {
   projectPermissions?: string[]
   /** The name of an agent of the project, by its id, for the replies a sub-agent wrote itself. */
   agentNameOf?: (agentId: string) => string | undefined
-  /** What the page's owner shows at the end of the bar above the conversation. */
-  headerEnd?: ReactNode
+  /** What the page's owner shows in the bar above the conversation, before the panel's buttons. */
+  headerStart?: ReactNode
+  /**
+   * The owner's buttons that open a tab of the side panel, such as the settings': the bar joins
+   * them to the memory's and the forms' in one group, at its end.
+   */
+  panelButtons?: ReactNode
   /**
    * The owner's panel beside the conversation, such as the agent's settings: a tab of the side
    * panel, beside the memory and the chat's own.
@@ -55,7 +61,8 @@ export function ConversationPage({
   onShowVersion,
   projectPermissions = [],
   agentNameOf,
-  headerEnd,
+  headerStart,
+  panelButtons,
   sidePanel,
 }: ConversationPageProps) {
   const { versions, version: runningVersion } = usePlaygroundVersion(conversation)
@@ -77,10 +84,14 @@ export function ConversationPage({
       conversation={conversation}
       agentName={agentName}
       forms={forms}
-      headerStart={
-        <MemoryButton agent={conversation} isOpen={memory.isOpen} onToggle={memory.toggle} />
-      }
-      headerEnd={headerEnd}
+      headerStart={headerStart}
+      renderPanelButtons={(formsButton) => (
+        <SidePanelButtons>
+          <MemoryButton agent={conversation} isOpen={memory.isOpen} onToggle={memory.toggle} />
+          {formsButton}
+          {panelButtons}
+        </SidePanelButtons>
+      )}
       sidePanel={
         sidePanel || memory.isOpen ? (
           // One tree for both, so the owner's panel keeps its state as the memory opens and closes.

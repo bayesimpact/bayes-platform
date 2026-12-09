@@ -52,6 +52,12 @@ export type ConversationViewProps = {
   /** What the owner shows there after them. */
   headerEnd?: ReactNode
   /**
+   * Places the chat's own button, the forms', among the owner's buttons that open the side
+   * panel, between `headerStart` and `headerEnd`: it gets that button, `null` while the
+   * conversation has no form. Without it, the button stands there alone.
+   */
+  renderPanelButtons?: (formsButton: ReactNode) => ReactNode
+  /**
    * The owner's panel beside the conversation. A value React renders nothing for (`null`,
    * `undefined`, a boolean, an empty string) means it is closed.
    */
@@ -83,6 +89,7 @@ export function ConversationView({
   forms,
   headerStart,
   headerEnd,
+  renderPanelButtons,
   sidePanel = null,
   onSidePanelDismiss,
   composerToolbar,
@@ -129,21 +136,23 @@ export function ConversationView({
     setDraft((current) => withAppMessage(current, text))
     document.getElementById(composerId)?.focus()
   }
+  const formsButton =
+    forms.length > 0 ? (
+      <FormsButton
+        forms={forms}
+        isOpen={panel.isFormsOpen}
+        onToggle={() => {
+          if (!panel.isFormsOpen && !panel.hasHost) onSidePanelDismiss?.()
+          panel.toggleForms()
+        }}
+      />
+    ) : null
 
   return (
     <MessageScrollerProvider autoScroll>
       <HeaderActions>
         {headerStart}
-        {forms.length > 0 ? (
-          <FormsButton
-            forms={forms}
-            isOpen={panel.isFormsOpen}
-            onToggle={() => {
-              if (!panel.isFormsOpen && !panel.hasHost) onSidePanelDismiss?.()
-              panel.toggleForms()
-            }}
-          />
-        ) : null}
+        {renderPanelButtons ? renderPanelButtons(formsButton) : formsButton}
         {headerEnd}
       </HeaderActions>
       <div className="flex min-h-0 min-w-0 flex-1">

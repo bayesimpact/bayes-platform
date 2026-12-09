@@ -129,6 +129,19 @@ describe("the memory of an agent, in its playground", () => {
     )
   })
 
+  it("joins the memory and the settings in one group, after the More menu", async () => {
+    const world = buildMemoryWorld()
+    server.use(...worldHandlers(world))
+    renderApp(sessionUrlOf(world, CONVERSATION))
+
+    const memory = await screen.findByRole("button", { name: /^Memory \(\d+\)$/ })
+    const group = required(memory.closest('[role="group"]'), "the group of the panel's buttons")
+    expect(within(group as HTMLElement).getByRole("button", { name: "Settings" })).toBeVisible()
+    const more = screen.getByRole("button", { name: "More" })
+    expect(group.contains(more)).toBe(false)
+    expect(more.compareDocumentPosition(group) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it("shows no memory button while the agent remembers nothing", async () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
