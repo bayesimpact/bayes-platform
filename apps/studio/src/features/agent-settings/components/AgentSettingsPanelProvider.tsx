@@ -1,3 +1,4 @@
+import { useSidePanelTabState } from "@bayes-platform/app-ui/compositions/use-side-panel-tab"
 import { isApplePlatform, useStoredFlag } from "@bayes-platform/frontend-lib"
 import { Trans } from "@lingui/react/macro"
 import { useBlocker, useNavigate, useSearch } from "@tanstack/react-router"
@@ -8,12 +9,14 @@ import {
   type AgentSettingsPanelState,
   type AutosaveHandle,
   type LiveSettingsDrafts,
+  SETTINGS_PANEL_ID,
   type SettingsPanelOpening,
 } from "../agent-settings-panel-context"
 
 /**
  * The key that opens and closes the settings, with the system's command key: ⌘J on an Apple
- * system, Ctrl+J elsewhere, the key that toggles a panel in a code editor. It is a letter on
+ * system, Ctrl+J elsewhere, the key that toggles a panel in a code editor. Open behind another
+ * tab of the side panel, the settings come forward instead. It is a letter on
  * purpose: a sign such as the period sits behind Shift on some keyboards, AZERTY among them, and
  * a shortcut on it fails there.
  */
@@ -52,7 +55,8 @@ export type AgentSettingsPanelProviderProps = {
  * opened on a new conversation is still there once their first message opened the conversation.
  * This device keeps it as the person left it, for the next agents and visits: a link that asks
  * it open or closed wins, and a person who never chose finds it open on a wide window.
- * Its shortcut opens and closes it from anywhere on these pages, a field included.
+ * Its shortcut opens and closes it from anywhere on these pages, a field included, and brings
+ * its tab forward when another tab of the side panel is in front.
  *
  * It also keeps what the panel holds unsaved, and is the one place that is asked before any of
  * it could be lost, as the editor of apps/web's Studio does:
@@ -81,6 +85,8 @@ export function AgentSettingsPanelProvider({
   const [liveDrafts, setLiveDrafts] = useState<LiveSettingsDrafts>({})
   const [isAskingToClose, setIsAskingToClose] = useState(false)
   const autosaveRef = useRef<AutosaveHandle | null>(null)
+  // The settings' tab in the side panel, which the shell gives: none outside it.
+  const panelTab = useSidePanelTabState(SETTINGS_PANEL_ID)
   const hasLiveDrafts = Object.values(liveDrafts).some((draft) => draft !== undefined)
 
   /** Saves at once what the form of the draft waits to save: no form on screen has nothing to save. */
@@ -114,7 +120,12 @@ export function AgentSettingsPanelProvider({
     setOpening("byPerson")
     storeIsLeftOpen(true)
   }
-  const toggle = () => (isOpen ? close() : open())
+  const toggle = () => {
+    // Open behind another tab of the side panel, the settings come forward rather than close.
+    if (isOpen && panelTab?.isOpen && !panelTab.isActive) panelTab.activate()
+    else if (isOpen) close()
+    else open()
+  }
   const setLiveDraft: AgentSettingsPanelState["setLiveDraft"] = (key, draft) =>
     setLiveDrafts((drafts) => ({ ...drafts, [key]: draft }))
 

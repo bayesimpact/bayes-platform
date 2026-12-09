@@ -1,8 +1,14 @@
 import { ConversationView } from "@bayes-platform/chat"
 import type { ConversationParamsDto } from "@bayes-platform/studio-contracts"
 import { useQuery } from "@tanstack/react-query"
-import { type ReactNode, useState } from "react"
-import { MemoryButton, MemoryPanel, MemoryProposals, savedMemoryIdsOf } from "@/features/memory"
+import type { ReactNode } from "react"
+import {
+  MemoryButton,
+  MemoryPanel,
+  MemoryProposals,
+  savedMemoryIdsOf,
+  useMemoryPanel,
+} from "@/features/memory"
 import { SaveAsTestCase } from "@/features/test-cases"
 import { versionStatusOf } from "@/lib/version-status"
 import { messageRevisionsQueryOptions } from "../api/queries"
@@ -28,10 +34,11 @@ export type ConversationPageProps = {
   agentNameOf?: (agentId: string) => string | undefined
   /** What the page's owner shows at the end of the bar above the conversation. */
   headerEnd?: ReactNode
-  /** The owner's panel beside the conversation, such as the agent's settings. */
+  /**
+   * The owner's panel beside the conversation, such as the agent's settings: a tab of the side
+   * panel, beside the memory and the chat's own.
+   */
   sidePanel?: ReactNode
-  /** Called when the chat opens one of its own panels: the owner then closes its own. */
-  onSidePanelDismiss?: () => void
 }
 
 /**
@@ -49,7 +56,6 @@ export function ConversationPage({
   agentNameOf,
   headerEnd,
   sidePanel,
-  onSidePanelDismiss,
 }: ConversationPageProps) {
   const { versions, version: runningVersion } = usePlaygroundVersion(conversation)
   // The agent's own form reads its fields from the version the playground runs, so a draft
@@ -58,10 +64,8 @@ export function ConversationPage({
     agentName,
     schema: ownFormSchemaOf(runningVersion),
   })
-  const [isMemoryOpen, setIsMemoryOpen] = useState(false)
-  // One panel shows beside a conversation at a time: the owner's, such as the settings, takes
-  // the place of the memory, which then stays closed.
-  if (sidePanel && isMemoryOpen) setIsMemoryOpen(false)
+  // A tab of the side panel beside the owner's, such as the settings.
+  const memory = useMemoryPanel(conversation)
   // useQuery: optional data, shown under each reply once known, which must not hold the
   // conversation back.
   const { data: revisions } = useQuery(messageRevisionsQueryOptions(conversation))
@@ -71,28 +75,20 @@ export function ConversationPage({
       agentName={agentName}
       forms={forms}
       headerStart={
-        <MemoryButton
-          agent={conversation}
-          isOpen={isMemoryOpen}
-          onToggle={() => {
-            // The memory takes the place of the owner's panel.
-            if (!isMemoryOpen) onSidePanelDismiss?.()
-            setIsMemoryOpen(!isMemoryOpen)
-          }}
-        />
+        <MemoryButton agent={conversation} isOpen={memory.isOpen} onToggle={memory.toggle} />
       }
       headerEnd={headerEnd}
       sidePanel={
-        isMemoryOpen ? (
-          <MemoryPanel agent={conversation} onClose={() => setIsMemoryOpen(false)} />
-        ) : (
-          sidePanel
-        )
+        sidePanel || memory.isOpen ? (
+          // One tree for both, so the owner's panel keeps its state as the memory opens and closes.
+          <>
+            {sidePanel}
+            {memory.isOpen ? (
+              <MemoryPanel id={memory.id} agent={conversation} onClose={memory.close} />
+            ) : null}
+          </>
+        ) : null
       }
-      onSidePanelDismiss={() => {
-        setIsMemoryOpen(false)
-        onSidePanelDismiss?.()
-      }}
       composerToolbar={
         <PlaygroundVersionSelect
           agent={conversation}

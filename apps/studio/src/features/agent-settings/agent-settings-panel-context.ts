@@ -38,7 +38,10 @@ export type AgentSettingsPanelState = {
   isOpen: boolean
   /** How the panel came to show, while it shows. */
   opening: SettingsPanelOpening | null
-  /** Opens the panel, or closes it as `close` does. */
+  /**
+   * Opens the panel; brings its tab forward when another tab of the side panel is in front;
+   * else closes it as `close` does.
+   */
   toggle: () => void
   /**
    * Closes the panel once nothing is left to lose: it saves what the autosave waits to save,
@@ -70,6 +73,12 @@ export type AgentSettingsPanelState = {
 }
 
 export const AgentSettingsPanelContext = createContext<AgentSettingsPanelState | null>(null)
+
+/**
+ * The id of the settings' tab in the side panel: every page of the agent renders the panel with
+ * it, so its tab keeps its place and its active state from one page to the next.
+ */
+export const SETTINGS_PANEL_ID = "agent-settings"
 
 /**
  * How the panel's `SidePanel` opens. Opened by the page, at half the room it shares with the

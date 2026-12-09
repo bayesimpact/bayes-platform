@@ -68,8 +68,6 @@ function SessionRoute() {
           <AgentHeaderActions agent={agent} />
         </>
       }
-      // One panel shows beside a conversation at a time: the chat's own closes the settings.
-      onSidePanelDismiss={settingsPanel.close}
       sidePanel={
         settingsPanel.isOpen ? <AgentSettings agent={agent} agentParams={historyAgent} /> : null
       }

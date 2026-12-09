@@ -7,9 +7,10 @@ import { useAgentSettingsPanel } from "../agent-settings-panel-context"
 import { SETTINGS_SHORTCUT_KEY } from "./AgentSettingsPanelProvider"
 
 /**
- * The button that opens the agent's settings beside the playground, and closes them. It shows
- * the shortcut that does the same, which a screen reader gets as the button's shortcut rather
- * than as part of its name.
+ * The button that opens the agent's settings beside the playground, brings their tab forward when
+ * another tab of the side panel is in front, and closes them when they are. It stays pressed
+ * while the settings are open, in front or not. It shows the shortcut that does the same, which
+ * a screen reader gets as the button's shortcut rather than as part of its name.
  */
 export function AgentSettingsButton() {
   const panel = useAgentSettingsPanel()

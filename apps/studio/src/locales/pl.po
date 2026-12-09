@@ -2682,6 +2682,11 @@ msgstr "Szukaj bibliotek..."
 msgid "Search tags..."
 msgstr "Szukaj tagów..."
 
+#. The line of tabs of the agent's settings: General, Model, Tools…
+#: src/features/agent-settings/components/SettingsTabsNav.tsx
+msgid "Sections of the settings"
+msgstr "Sekcje ustawień"
+
 #: src/features/agent-members/components/MemberSelectCheckbox.tsx
 msgid "Select {name}"
 msgstr "Zaznacz: {name}"

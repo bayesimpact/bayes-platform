@@ -1,12 +1,19 @@
-import { StudioAgentSettingsRoutes, StudioAgentsRoutes } from "@bayes-platform/studio-contracts"
+import {
+  StudioAgentSettingsRoutes,
+  StudioAgentsRoutes,
+  StudioConversationsRoutes,
+} from "@bayes-platform/studio-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { delay } from "msw"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { buildMemory } from "@/test/factories/memories.factory"
 import {
   buildAgentSettingsWorld,
   buildPromptVariablesWorld,
   buildSeveralProjectsWorld,
   buildStudioWorld,
+  type StudioWorld,
 } from "@/test/factories/studio-world.factory"
 import { writeMessage } from "@/test/message-box"
 import { worldHandlers } from "@/test/msw/handlers"
@@ -434,7 +441,10 @@ describe("the settings of an agent, on a wide window", () => {
 
     const opened = await openSettings()
 
-    expect(within(opened).getByRole("heading", { name: "Agent Settings" })).toHaveFocus()
+    // Their tab in the side panel's row, which names them.
+    await waitFor(() =>
+      expect(within(opened).getByRole("tab", { name: "Agent Settings" })).toHaveFocus(),
+    )
   })
 
   it("stay closed on a narrower window, where they would crowd the playground", async () => {
@@ -654,5 +664,175 @@ describe("the changes of the settings, when their panel goes away", () => {
 
     expect(await screen.findByText(/It depends on your plan/)).toBeInTheDocument()
     expect(world.settingsUpdates).toEqual([])
+  })
+})
+
+const CONVERSATION = "Refund after a downgrade"
+const OTHER_CONVERSATION = "Discount for a large team"
+
+/** The main world, whose agent remembers a fact about the person: a conversation offers its memory. */
+function buildRememberingWorld(): StudioWorld {
+  const world = buildStudioWorld()
+  const agent = required(world.agents[0], "the agent")
+  world.memories[agent.id] = [buildMemory({ content: "Works in a team of five" })]
+  return world
+}
+
+/** The tab of the side panel with this name, in the panel's row. */
+const sidePanelTab = (name: string) => screen.getByRole("tab", { name })
+
+/** The button beside a tab of the side panel's row, which closes that tab alone. */
+const closeButtonOfTab = (name: string) =>
+  within(required(sidePanelTab(name).parentElement, "the tab's place in the row")).getByRole(
+    "button",
+    { name: "Close the tab" },
+  )
+
+/**
+ * Waits for the page of a conversation the person opened, whose first message is its title: the
+ * sidebar's history alone names it before.
+ */
+const conversationShown = (title: string) =>
+  waitFor(() => expect(screen.getAllByText(title).length).toBeGreaterThan(1), { timeout: 3000 })
+
+describe("the settings of an agent, as a tab of the side panel", () => {
+  it("opens the settings beside the memory, as two tabs", async () => {
+    const world = buildRememberingWorld()
+    server.use(...worldHandlers(world))
+    renderApp(sessionUrlOf(world, CONVERSATION))
+    await openSettings()
+
+    await userEvent.click(await screen.findByRole("button", { name: "Memory (1)" }))
+
+    const panel = await screen.findByRole("complementary", { name: "What the agent remembers" })
+    expect(within(panel).getAllByRole("button", { name: "Close the tab" })).toHaveLength(2)
+    expect(sidePanelTab("What the agent remembers")).toHaveAttribute("aria-selected", "true")
+    expect(sidePanelTab("Agent Settings")).toHaveAttribute("aria-selected", "false")
+    // Each button stays pressed while its tab is open, in front or not.
+    expect(screen.getByRole("button", { name: "Settings" })).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByRole("button", { name: "Memory (1)" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    )
+  })
+
+  it("brings the settings forward with ⌘J when another tab is in front, and closes them when they are", async () => {
+    const world = buildRememberingWorld()
+    server.use(...worldHandlers(world))
+    renderApp(sessionUrlOf(world, CONVERSATION))
+    await openSettings()
+    await userEvent.click(await screen.findByRole("button", { name: "Memory (1)" }))
+    await screen.findByRole("complementary", { name: "What the agent remembers" })
+
+    await userEvent.keyboard("{Meta>}{Control>}j{/Control}{/Meta}")
+    await waitFor(() =>
+      expect(sidePanelTab("Agent Settings")).toHaveAttribute("aria-selected", "true"),
+    )
+    expect(sidePanelTab("What the agent remembers")).toHaveAttribute("aria-selected", "false")
+
+    await userEvent.keyboard("{Meta>}{Control>}j{/Control}{/Meta}")
+    await waitFor(() =>
+      expect(screen.queryByRole("tab", { name: "Agent Settings" })).not.toBeInTheDocument(),
+    )
+    expect(sidePanelTab("What the agent remembers")).toHaveAttribute("aria-selected", "true")
+  })
+
+  it("keeps the settings' tab in its place and in front from one page of the agent to the next", async () => {
+    const world = buildRememberingWorld()
+    server.use(...worldHandlers(world))
+    renderApp(sessionUrlOf(world, CONVERSATION))
+    const panel = await openSettings()
+    await userEvent.click(await within(panel).findByRole("tab", { name: "Model" }))
+    await userEvent.click(screen.getByRole("button", { name: "Memory (1)" }))
+    await screen.findByRole("complementary", { name: "What the agent remembers" })
+    await userEvent.click(screen.getByRole("button", { name: "Settings" }))
+    await waitFor(() =>
+      expect(sidePanelTab("Agent Settings")).toHaveAttribute("aria-selected", "true"),
+    )
+
+    await userEvent.click(screen.getByRole("link", { name: OTHER_CONVERSATION }))
+    await conversationShown(OTHER_CONVERSATION)
+
+    // The memory was the other conversation's: the settings are the panel's one tab, in front,
+    // on the section the person was on.
+    const next = await screen.findByRole("complementary", { name: "Agent Settings" })
+    await waitFor(() =>
+      expect(within(next).getAllByRole("button", { name: "Close the tab" })).toHaveLength(1),
+    )
+    expect(sidePanelTab("Agent Settings")).toHaveAttribute("aria-selected", "true")
+    expect(await within(next).findByRole("tab", { name: "Model" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+  })
+
+  it("keeps the settings open while the next page of the agent loads", async () => {
+    const world = buildStudioWorld()
+    const agent = required(world.agents[0], "the agent")
+    const slowSession = required(
+      (world.conversationSessions[agent.id] ?? []).find(
+        (session) => session.title === OTHER_CONVERSATION,
+      ),
+      "the conversation that loads slowly",
+    )
+    server.use(
+      // The messages of the next conversation answer after the router shows its skeleton.
+      mockRoute(StudioConversationsRoutes.getMessages, async ({ params }) => {
+        if (params.agentSessionId === slowSession.id) await delay(500)
+        return world.messages[params.agentSessionId] ?? []
+      }),
+      ...worldHandlers(world),
+    )
+    renderApp(sessionUrlOf(world, CONVERSATION))
+    const panel = await openSettings()
+    await userEvent.click(await within(panel).findByRole("tab", { name: "Model" }))
+
+    await userEvent.click(screen.getByRole("link", { name: OTHER_CONVERSATION }))
+    // The router shows the skeleton of the next page while its messages load, which has no role.
+    await waitFor(() => expect(document.querySelector("[aria-busy='true']")).not.toBeNull())
+    await conversationShown(OTHER_CONVERSATION)
+
+    const next = await screen.findByRole("complementary", { name: "Agent Settings" })
+    expect(sidePanelTab("Agent Settings")).toHaveAttribute("aria-selected", "true")
+    expect(await within(next).findByRole("tab", { name: "Model" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+  })
+
+  it("leaves the settings' tab open and in front when the person keeps a change that cannot be saved", async () => {
+    const world = buildRememberingWorld()
+    server.use(...worldHandlers(world))
+    renderApp(sessionUrlOf(world, CONVERSATION))
+    await userEvent.click(await screen.findByRole("button", { name: "Memory (1)" }))
+    const panel = await openSettings()
+    await typeRefusedTemperature(panel)
+
+    await userEvent.click(closeButtonOfTab("Agent Settings"))
+    await userEvent.click(
+      within(await screen.findByRole("alertdialog", { name: "Unsaved changes" })).getByRole(
+        "button",
+        { name: "Cancel" },
+      ),
+    )
+    expect(sidePanelTab("Agent Settings")).toHaveAttribute("aria-selected", "true")
+    expect(within(panel).getByRole("spinbutton", { name: "Temperature" })).toHaveValue(9)
+
+    await userEvent.click(within(panel).getByRole("button", { name: "Close the panel" }))
+    await userEvent.click(
+      within(await screen.findByRole("alertdialog", { name: "Unsaved changes" })).getByRole(
+        "button",
+        { name: "Cancel" },
+      ),
+    )
+
+    // The memory, which asks nothing, closed; the settings stay in front, with the value.
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("tab", { name: "What the agent remembers" }),
+      ).not.toBeInTheDocument(),
+    )
+    expect(sidePanelTab("Agent Settings")).toHaveAttribute("aria-selected", "true")
+    expect(within(panel).getByRole("spinbutton", { name: "Temperature" })).toHaveValue(9)
   })
 })

@@ -7,13 +7,16 @@ import { memoriesQueryOptions } from "../api/queries"
 
 export type MemoryButtonProps = {
   agent: AgentParamsDto
+  /** Whether the memory's tab is open, in front or not. */
   isOpen: boolean
   onToggle: () => void
 }
 
 /**
- * The button that opens what the agent remembers, with how many facts. Hidden when the agent
- * remembers nothing, or the person cannot read its memory.
+ * The button that opens what the agent remembers, with how many facts, brings its tab forward
+ * when another tab of the side panel is in front, and closes it when it is. It stays pressed
+ * while the tab is open. Hidden when the agent remembers nothing, or the person cannot read its
+ * memory.
  */
 export function MemoryButton({ agent, isOpen, onToggle }: MemoryButtonProps) {
   // useQuery: optional data, shown as a button once known; a 403 hides it without an error page.

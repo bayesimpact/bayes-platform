@@ -1,11 +1,13 @@
 import {
   EVALUATION_UI_READ_PERMISSION,
+  TOOL_NAMES,
   TRACE_READ_PERMISSION,
 } from "@bayes-platform/studio-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { buildMe } from "@/test/factories/account.factory"
+import { buildConversationMessage, buildToolCall } from "@/test/factories/agent-sessions.factory"
 import {
   buildAgentSettingsWorld,
   buildStudioWorld,
@@ -191,6 +193,52 @@ describe("the form of a relay sub-agent", () => {
 
     await screen.findByText(/It depends on your plan/)
     expect(screen.queryByRole("button", { name: "Form in progress" })).not.toBeInTheDocument()
+  })
+})
+
+describe("the resources a reply points to", () => {
+  /** A video of the agent's libraries, which opens in the side panel. */
+  const VIDEO = {
+    id: "resource-video",
+    title: "How to change your plan",
+    description: "A two-minute video that walks through the Billing tab.",
+    link: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+  }
+
+  it("opens a video of a reply beside the settings, and the same video once", async () => {
+    const world = buildStudioWorld()
+    const messages = world.messages[sessionOf(world, CONVERSATION).id] ?? []
+    const reply = required(messages.at(-1), "the last reply")
+    messages[messages.length - 1] = buildConversationMessage({
+      ...reply,
+      toolCalls: [
+        buildToolCall({
+          name: TOOL_NAMES.surfaceResources,
+          arguments: { resources: [VIDEO] },
+        }),
+      ],
+    })
+    server.use(...worldHandlers(world))
+    renderApp(sessionUrlOf(world, CONVERSATION))
+    await userEvent.click(await screen.findByRole("button", { name: "Settings" }))
+    await screen.findByRole("complementary", { name: "Agent Settings" })
+
+    await userEvent.click(screen.getByRole("link", { name: /^How to change your plan/ }))
+
+    const panel = await screen.findByRole("complementary", { name: VIDEO.title })
+    expect(screen.getByRole("tab", { name: "Agent Settings" })).toHaveAttribute(
+      "aria-selected",
+      "false",
+    )
+
+    // Back to the settings, then the same video again: its tab comes forward, with no second one.
+    await userEvent.click(screen.getByRole("tab", { name: "Agent Settings" }))
+    await screen.findByRole("complementary", { name: "Agent Settings" })
+    await userEvent.click(screen.getByRole("link", { name: /^How to change your plan/ }))
+
+    await screen.findByRole("complementary", { name: VIDEO.title })
+    expect(screen.getAllByRole("tab", { name: VIDEO.title })).toHaveLength(1)
+    expect(within(panel).getAllByRole("button", { name: "Close the tab" })).toHaveLength(2)
   })
 })
 

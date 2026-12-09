@@ -85,27 +85,48 @@ describe("the memory of an agent, in its playground", () => {
     expect(Object.values(world.memories).flat()).toEqual([])
   })
 
-  it("shows one panel at a time beside the conversation: the memory, the settings", async () => {
+  it("brings the memory forward from its button when the settings are in front", async () => {
     const world = buildMemoryWorld()
     server.use(...worldHandlers(world))
     renderApp(sessionUrlOf(world, CONVERSATION))
-
-    await userEvent.click(await screen.findByRole("button", { name: "Settings" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Memory (2)" }))
+    await screen.findByRole("complementary", { name: "What the agent remembers" })
+    await userEvent.click(screen.getByRole("button", { name: "Settings" }))
     await screen.findByRole("complementary", { name: "Agent Settings" })
 
-    // The memory takes the place of the settings.
+    // The memory, open behind the settings, comes forward: the settings stay open.
     await userEvent.click(screen.getByRole("button", { name: "Memory (2)" }))
     await screen.findByRole("complementary", { name: "What the agent remembers" })
-    expect(screen.queryByRole("complementary", { name: "Agent Settings" })).not.toBeInTheDocument()
+    expect(screen.getByRole("tab", { name: "Agent Settings" })).toHaveAttribute(
+      "aria-selected",
+      "false",
+    )
 
-    // The settings take the place of the memory, which stays closed once they close.
-    await userEvent.click(screen.getByRole("button", { name: "Settings" }))
+    // In front, it closes, and the settings come forward.
+    await userEvent.click(screen.getByRole("button", { name: "Memory (2)" }))
     await screen.findByRole("complementary", { name: "Agent Settings" })
-    expect(
-      screen.queryByRole("complementary", { name: "What the agent remembers" }),
-    ).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole("button", { name: "Settings" }))
+    expect(screen.queryByRole("tab", { name: "What the agent remembers" })).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Memory (2)" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    )
+  })
+
+  it("closes the memory's tab when the person opens another conversation", async () => {
+    const world = buildMemoryWorld()
+    server.use(...worldHandlers(world))
+    renderApp(sessionUrlOf(world, CONVERSATION))
+    await userEvent.click(await screen.findByRole("button", { name: "Memory (2)" }))
+    await screen.findByRole("complementary", { name: "What the agent remembers" })
+
+    await userEvent.click(screen.getByRole("link", { name: "Discount for a large team" }))
+
+    // The memory was the conversation's the person left: the panel had no other tab.
     await waitFor(() => expect(screen.queryByRole("complementary")).not.toBeInTheDocument())
+    expect(await screen.findByRole("button", { name: "Memory (2)" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    )
   })
 
   it("shows no memory button while the agent remembers nothing", async () => {

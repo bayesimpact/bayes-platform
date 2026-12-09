@@ -25,9 +25,12 @@ function renderSettingsWorld(agentName = "Helpful Assistant") {
   return world
 }
 
-/** The names of the panel's tabs: those of its first list, before the sub-tabs of a tab. */
+/**
+ * The names of the settings' sections: those of their own list, apart from the side panel's
+ * tabs and the sub-tabs of a section.
+ */
 const tabNamesOf = (panel: HTMLElement) =>
-  within(required(within(panel).getAllByRole("tablist")[0], "the list of tabs"))
+  within(within(panel).getByRole("tablist", { name: "Sections of the settings" }))
     .getAllByRole("tab")
     .map((tab) => tab.textContent)
 
