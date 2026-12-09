@@ -47,10 +47,8 @@ function AuthenticatedLayout() {
   return (
     <TermsGate>
       <StudioAccessGate>
-        {/* ⌘J (Ctrl+J outside Apple systems) opens and closes the side panel, as it toggles a
-        panel in a code editor: a letter, since a sign such as the period sits behind Shift on
-        some keyboards, AZERTY among them. */}
-        <SidePanelHostProvider shortcutKey="J">
+        {/* ⌘J (Ctrl+J outside Apple systems) opens and closes the side panel. */}
+        <SidePanelHostProvider>
           <AgentCommandCenterProvider>
             <ChatProvider chat={chat}>
               <Outlet />

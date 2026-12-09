@@ -56,12 +56,19 @@ function isSameNode(first: ReactNode, second: ReactNode) {
   )
 }
 
+/**
+ * ⌘J (Ctrl+J outside Apple systems) opens and closes the side panel, as it toggles a panel in a
+ * code editor: a letter, since a sign such as the period sits behind Shift on some keyboards,
+ * AZERTY among them.
+ */
+const DEFAULT_SHORTCUT_KEY = "J"
+
 export type SidePanelHostProviderProps = {
   /**
-   * The key that opens and closes the panel with the system's command key (`J` for ⌘J on an
-   * Apple system, Ctrl+J elsewhere). Without it, the panel has no shortcut.
+   * The key that opens and closes the panel with the system's command key: `J` by default, for
+   * ⌘J on an Apple system and Ctrl+J elsewhere. With `null`, the panel has no shortcut.
    */
-  shortcutKey?: string
+  shortcutKey?: string | null
   children: ReactNode
 }
 
@@ -71,7 +78,11 @@ export type SidePanelHostProviderProps = {
  * again on the tab that was in front last, else on the page's default opener, else on the first
  * thing the page can open in it.
  */
-export function SidePanelHostProvider({ shortcutKey, children }: SidePanelHostProviderProps) {
+export function SidePanelHostProvider({
+  shortcutKey: givenShortcutKey = DEFAULT_SHORTCUT_KEY,
+  children,
+}: SidePanelHostProviderProps) {
+  const shortcutKey = givenShortcutKey ?? undefined
   const [state, setState] = useState<TabsState>({
     tabs: [],
     activeTabId: null,

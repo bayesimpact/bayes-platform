@@ -328,8 +328,19 @@ describe("SidePanelHostProvider's shortcut", () => {
     expect(event.defaultPrevented).toBe(false)
   })
 
-  it("has no shortcut unless the shell gives one", async () => {
+  it("opens with ⌘J unless the shell gives another key", async () => {
     render(withHost(<OpenableTab id="settings" />))
+    await pressShortcut()
+    await waitFor(() => expect(tabs()).toBe("settings"))
+  })
+
+  it("has no shortcut when the shell gives none", async () => {
+    render(
+      <SidePanelHostProvider shortcutKey={null}>
+        <Probe />
+        <OpenableTab id="settings" />
+      </SidePanelHostProvider>,
+    )
     await pressShortcut()
     expect(tabs()).toBe("")
   })
