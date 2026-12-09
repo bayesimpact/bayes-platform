@@ -194,10 +194,10 @@ describe("the form of a relay sub-agent", () => {
     renderApp(sessionUrlOf(world, CONVERSATION))
 
     await screen.findByText(/It depends on your plan/)
+    // The settings are all the panel offers: its « + » menu has nothing more to open.
     await userEvent.click(screen.getByRole("button", { name: "Show the side panel" }))
-    await userEvent.click(await screen.findByRole("button", { name: "Open in the panel" }))
-    await screen.findByRole("menuitem", { name: "Settings" })
-    expect(screen.queryByRole("menuitem", { name: /^Form in progress/ })).not.toBeInTheDocument()
+    await screen.findByRole("complementary", { name: "Settings" })
+    expect(screen.queryByRole("button", { name: "Open in the panel" })).not.toBeInTheDocument()
   })
 })
 

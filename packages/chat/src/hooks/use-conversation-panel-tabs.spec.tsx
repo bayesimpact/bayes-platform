@@ -1,7 +1,7 @@
 import { SidebarProvider } from "@bayes-platform/app-ui/components/sidebar"
 import { SidePanelHost } from "@bayes-platform/app-ui/compositions/SidePanelHost"
 import { SidePanelHostProvider } from "@bayes-platform/app-ui/compositions/SidePanelHostProvider"
-import { screen } from "@testing-library/react"
+import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { FormsPanel } from "../components/FormsPanel"
@@ -107,10 +107,9 @@ describe("the chat's panels as tabs", () => {
 
     expect(screen.getByRole("tab", { name: FORMS_TAB })).toHaveAttribute("aria-selected", "true")
     expect(screen.getByRole("tab", { name: CHART.title })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole("button", { name: "Open in the panel" }))
-    expect(await screen.findByRole("menuitem", { name: "Form in progress" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
+    // The forms were all the menu had to open: it leaves.
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Open in the panel" })).not.toBeInTheDocument(),
     )
   })
 })

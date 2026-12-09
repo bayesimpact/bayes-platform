@@ -104,11 +104,9 @@ describe("the memory of an agent, in its playground", () => {
     await waitFor(() => expect(memoryTab).toHaveFocus())
     expect(screen.getByRole("tab", { name: "Settings" })).toHaveAttribute("aria-selected", "false")
 
-    // Once open, the menu offers it no more.
-    await userEvent.click(screen.getByRole("button", { name: "Open in the panel" }))
-    expect(await screen.findByRole("menuitem", { name: /^Memory \(2\)/ })).toHaveAttribute(
-      "aria-disabled",
-      "true",
+    // Everything the page can open is open: the « + » menu leaves.
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Open in the panel" })).not.toBeInTheDocument(),
     )
   })
 
@@ -143,9 +141,9 @@ describe("the memory of an agent, in its playground", () => {
     server.use(...worldHandlers(world))
     renderApp(sessionUrlOf(world, CONVERSATION))
 
+    // The settings are all the panel offers: its « + » menu has nothing more to open.
     await userEvent.click(await screen.findByRole("button", { name: "Show the side panel" }))
-    await userEvent.click(await screen.findByRole("button", { name: "Open in the panel" }))
-    await screen.findByRole("menuitem", { name: "Settings" })
-    expect(screen.queryByRole("menuitem", { name: /^Memory/ })).not.toBeInTheDocument()
+    await screen.findByRole("complementary", { name: "Settings" })
+    expect(screen.queryByRole("button", { name: "Open in the panel" })).not.toBeInTheDocument()
   })
 })

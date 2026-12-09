@@ -6,9 +6,11 @@ import userEvent from "@testing-library/user-event"
  * settings, then its « + » menu opens the tab its item names.
  */
 export async function openInSidePanel(item: string | RegExp) {
-  // The button says what a click does: it shows the panel, or hides the panel that shows.
-  const toggle = await screen.findByRole("button", { name: /^(Show|Hide) the side panel$/ })
-  if (toggle.getAttribute("aria-label") === "Show the side panel") await userEvent.click(toggle)
+  // The bar's button shows the panel, and leaves while the panel shows.
+  const button = await screen.findByRole("button", {
+    name: /^(Show the side panel|Open in the panel)$/,
+  })
+  if (button.getAttribute("aria-label") === "Show the side panel") await userEvent.click(button)
   await userEvent.click(await screen.findByRole("button", { name: "Open in the panel" }))
   await userEvent.click(await screen.findByRole("menuitem", { name: item }))
 }

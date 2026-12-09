@@ -28,7 +28,7 @@ function TabOwner({ id, onClose }: { id: string; onClose: () => void }) {
 }
 
 describe("SidePanelHostToggle", () => {
-  it("shows the panel, then hides it, saying what a click does and naming the shortcut", async () => {
+  it("shows the panel, naming the shortcut, and leaves while the panel shows", async () => {
     renderWithI18n(
       <SidePanelHostProvider shortcutKey="J">
         <SidePanelHostToggle />
@@ -40,8 +40,11 @@ describe("SidePanelHostToggle", () => {
 
     await userEvent.click(show)
     expect(await screen.findByLabelText("Open tab")).toHaveTextContent("settings")
+    expect(screen.queryByRole("button", { name: "Show the side panel" })).not.toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole("button", { name: "Hide the side panel" }))
+    // The shortcut hides the panel, and the button comes back.
+    const modifier = show.getAttribute("aria-keyshortcuts")?.startsWith("Meta") ? "Meta" : "Control"
+    await userEvent.keyboard(`{${modifier}>}j{/${modifier}}`)
     expect(screen.queryByLabelText("Open tab")).not.toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Show the side panel" })).toBeInTheDocument()
   })

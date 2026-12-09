@@ -717,7 +717,7 @@ describe("the settings of an agent, as a tab of the side panel", () => {
     expect(screen.queryByRole("button", { name: "Memory (1)" })).not.toBeInTheDocument()
   })
 
-  it("hides and shows the whole panel with the bar's one button, on the tab in front last", async () => {
+  it("shows the whole panel with the bar's one button, which leaves while it shows, on the tab in front last", async () => {
     const world = buildRememberingWorld()
     server.use(...worldHandlers(world))
     renderApp(sessionUrlOf(world, CONVERSATION))
@@ -731,7 +731,9 @@ describe("the settings of an agent, as a tab of the side panel", () => {
     await openFromPanelMenu(/^Memory \(1\)/)
     await screen.findByRole("complementary", { name: "Memory" })
 
-    await userEvent.click(screen.getByRole("button", { name: "Hide the side panel" }))
+    // While the panel shows, the bar's button leaves: the panel's own row closes it.
+    expect(screen.queryByRole("button", { name: "Show the side panel" })).not.toBeInTheDocument()
+    await closeSidePanel()
     await waitFor(() => expect(screen.queryByRole("complementary")).not.toBeInTheDocument())
 
     await userEvent.click(screen.getByRole("button", { name: "Show the side panel" }))

@@ -12,14 +12,43 @@ import type {
 import type { SidePanelWidthControl } from "@bayes-platform/app-ui/compositions/use-side-panel-width"
 import { useLingui } from "@lingui/react/macro"
 import { XIcon } from "lucide-react"
-import { useEffect, useRef } from "react"
+import { type ReactNode, useEffect, useRef, useState } from "react"
 import { useTabOverflow } from "./use-tab-overflow"
+
+/**
+ * A tab's title, cut short past its width, and whole in a tooltip only when it is cut: a title
+ * that shows whole needs no tooltip. The tooltip is on the title, not the tab: a tab the person
+ * opens takes the focus, which would open a tooltip that Escape closes before the tab. The tab's
+ * name is the whole title already.
+ */
+function TabTitle({ title }: { title: ReactNode }) {
+  const [isOpen, setIsOpen] = useState(false)
+  const titleRef = useRef<HTMLSpanElement>(null)
+  return (
+    <Tooltip
+      open={isOpen}
+      onOpenChange={(next) => {
+        const element = titleRef.current
+        const isCut = element !== null && element.scrollWidth > element.clientWidth
+        setIsOpen(next && isCut)
+      }}
+    >
+      <TooltipTrigger render={<span ref={titleRef} className="max-w-48 truncate" />}>
+        {title}
+      </TooltipTrigger>
+      <TooltipContent side="bottom">{title}</TooltipContent>
+    </Tooltip>
+  )
+}
 
 export type SidePanelTabListProps = {
   tabs: SidePanelTab[]
   activeTabId: string | null
   onActivate: (id: string) => void
-  /** What the page can open in the panel, behind the « + » button: none hides the button. */
+  /**
+   * What the page can open in the panel, behind the « + » button: the button hides while every
+   * one of them is open, or there is none.
+   */
   openers: SidePanelOpener[]
   /** The panel's width and how to change it, `null` where the panel has one width. */
   widthControl: SidePanelWidthControl | null
@@ -31,7 +60,7 @@ export type SidePanelTabListProps = {
 
 /**
  * The row of tabs at the top of the side panel, at the height of the page's top bar: each tab
- * shows its title, cut short and whole in a tooltip, and its close button. The row never scrolls:
+ * shows its title, cut short and then whole in a tooltip, and its close button. The row never scrolls:
  * the tabs that fit show, the one in front always among them, and the « More tabs » button after
  * them lists the others, as in Claude Desktop. The « + » menu of what the page can open in the
  * panel follows the tabs. The row ends with one button, whose popover holds the panel's widths
@@ -51,6 +80,8 @@ export function SidePanelTabList({
   const closePanel = () => {
     for (const tab of tabs) tab.onClose()
   }
+  // The « + » menu shows while it has something left to open.
+  const hasMoreToOpen = openers.some((opener) => !tabs.some((tab) => tab.id === opener.id))
   const listRef = useRef<HTMLDivElement>(null)
   const { areaRef, visibleIds } = useTabOverflow(
     tabs.map((tab) => tab.id),
@@ -103,15 +134,7 @@ export function SidePanelTabList({
                   aria-controls={ids.panel}
                   className="flex-none after:hidden"
                 >
-                  {/* On the title, not the tab: a tab the person opens takes the focus, which
-                  would open a tooltip that Escape closes before the tab. The tab's name is the
-                  whole title already. */}
-                  <Tooltip>
-                    <TooltipTrigger render={<span className="max-w-48 truncate" />}>
-                      {tab.title}
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom">{tab.title}</TooltipContent>
-                  </Tooltip>
+                  <TabTitle title={tab.title} />
                 </TabsTrigger>
                 <Button
                   variant="ghost"
@@ -138,7 +161,7 @@ export function SidePanelTabList({
           />
         ) : null}
         {/* Right after the tabs, as in a browser: the room it takes is not the tabs'. */}
-        {openers.length > 0 ? (
+        {hasMoreToOpen ? (
           <div data-side-panel-reserved className="flex shrink-0">
             <SidePanelOpenMenu openers={openers} tabs={tabs} />
           </div>

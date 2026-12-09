@@ -220,8 +220,22 @@ describe("SidePanelHost", () => {
     expect(memoryButton).toHaveFocus()
   })
 
+  it("shows no tooltip on a title that shows whole", async () => {
+    mockMatchMedia(true)
+    renderWithHost(<Page panels={[MEMORY]} initiallyOpen={["Memory"]} />)
+
+    const tab = screen.getByRole("tab", { name: MEMORY.title })
+    await userEvent.hover(within(tab).getByText(MEMORY.title))
+    // Longer than the tooltip's delay: nothing comes.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 800)))
+    expect(screen.getAllByText(MEMORY.title)).toHaveLength(1)
+  })
+
   it("names a long title whole in a tooltip, and reaches each close button by the keyboard", async () => {
     mockMatchMedia(true)
+    // The tests' layout measures nothing: a title wider than its room says it is cut.
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(400)
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(192)
     const panels = Array.from({ length: 10 }, (_, index) => ({
       name: `Resource ${index + 1}`,
       title: `Resource ${index + 1}: ${"a video about the way the agent answers ".repeat(2)}`.slice(

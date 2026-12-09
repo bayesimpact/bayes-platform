@@ -42,10 +42,6 @@ msgstr "Ctrl"
 msgid "Custom"
 msgstr "Sur mesure"
 
-#: ../../packages/app-ui/src/compositions/SidePanelHostToggle.tsx
-msgid "Hide the side panel"
-msgstr "Masquer le panneau latéral"
-
 #. Something that happened less than a minute ago
 #: ../../packages/app-ui/src/compositions/RelativeTime.tsx
 msgid "just now"

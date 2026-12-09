@@ -256,6 +256,8 @@ describe("SidePanelOpenMenu", () => {
         icon: <span aria-hidden>M</span>,
         open: () => setIsOpen(true),
       })
+      // Something left to open, so the « + » button shows.
+      useSidePanelOpener({ id: PLAN.id, title: PLAN.title, open: () => {} })
       return isOpen ? (
         <SidePanel id={MEMORY.id} title={MEMORY.title} onClose={() => setIsOpen(false)}>
           <p>{MEMORY.title}</p>
@@ -269,6 +271,18 @@ describe("SidePanelOpenMenu", () => {
     expect(
       await screen.findByRole("menuitem", { name: /What the agent remembers/ }),
     ).toHaveAttribute("aria-disabled", "true")
+  })
+
+  it("hides the « + » button once everything the page can open is open", async () => {
+    renderWithHost(<Page panels={[MEMORY, PLAN]} initiallyOpen={[MEMORY.id]} />)
+    expect(screen.getByRole("button", { name: "Open in the panel" })).toBeInTheDocument()
+
+    await openMenu()
+    await userEvent.click(await screen.findByRole("menuitem", { name: /How to change your plan/ }))
+
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Open in the panel" })).not.toBeInTheDocument(),
+    )
   })
 
   it("gives the focus to a tab a shortcut brings forward while the focus is in the row", async () => {

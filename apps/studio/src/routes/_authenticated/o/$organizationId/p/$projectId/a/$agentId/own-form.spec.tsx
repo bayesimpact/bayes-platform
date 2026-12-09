@@ -15,7 +15,11 @@ const CONVERSATION = "Refund after a downgrade"
 /** Opens the forms of the conversation, beside it. */
 async function openForms() {
   // The first page of a spec loads the app's code too: it takes longer than a query's wait.
-  await screen.findByRole("button", { name: /side panel/ }, { timeout: 3000 })
+  await screen.findByRole(
+    "button",
+    { name: /^(Show the side panel|Open in the panel)$/ },
+    { timeout: 3000 },
+  )
   await openInSidePanel(/^Form in progress/)
   return screen.findByRole("complementary", { name: "Form in progress" })
 }
@@ -89,11 +93,10 @@ describe("the form of the agent of a playground conversation", () => {
       { name: /^Message to/ },
       { timeout: 3000 },
     )
+    // The settings are all the panel offers yet: its « + » menu has nothing more to open.
     await userEvent.click(screen.getByRole("button", { name: "Show the side panel" }))
-    await userEvent.click(await screen.findByRole("button", { name: "Open in the panel" }))
-    await screen.findByRole("menuitem", { name: "Settings" })
-    expect(screen.queryByRole("menuitem", { name: /^Form in progress/ })).not.toBeInTheDocument()
-    await userEvent.keyboard("{Escape}")
+    await screen.findByRole("complementary", { name: "Settings" })
+    expect(screen.queryByRole("button", { name: "Open in the panel" })).not.toBeInTheDocument()
 
     await writeMessage(messageBox, "Can we pay monthly?", { send: true })
 
