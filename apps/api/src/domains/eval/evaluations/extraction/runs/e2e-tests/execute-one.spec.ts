@@ -170,6 +170,16 @@ describe("Evaluation extraction runs - executeOne", () => {
     expectResponse(await subject(), 404)
   })
 
+  it("answers 409 for a run that is not pending and enqueues nothing", async () => {
+    await createContext()
+    await repositories.evaluationExtractionRunRepository.update(evaluationExtractionRunId, {
+      status: "completed",
+    })
+
+    expectResponse(await subject(), 409, "Only a pending run can be executed")
+    expect(mockEnqueueExecuteRun).not.toHaveBeenCalled()
+  })
+
   it("answers 409 for a run of a series and enqueues nothing", async () => {
     const { organization, project, agent, agentSettings } = await createContext()
     const { runs } = await createSeriesWithRuns({

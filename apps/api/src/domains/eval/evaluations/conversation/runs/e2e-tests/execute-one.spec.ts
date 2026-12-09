@@ -161,6 +161,16 @@ describe("Evaluation conversation runs - executeOne", () => {
     expect(mockEnqueueExecuteRun).not.toHaveBeenCalled()
   })
 
+  it("answers 409 for a run that is not pending and enqueues nothing", async () => {
+    await createContext()
+    await repositories.evaluationConversationRunRepository.update(evaluationConversationRunId, {
+      status: "completed",
+    })
+
+    expectResponse(await subject(null), 409, "Only a pending run can be executed")
+    expect(mockEnqueueExecuteRun).not.toHaveBeenCalled()
+  })
+
   it("answers 409 for a run of a series and enqueues nothing", async () => {
     const { organization, project, agent, agentSettings } = await createOrganizationWithAgent(
       repositories,

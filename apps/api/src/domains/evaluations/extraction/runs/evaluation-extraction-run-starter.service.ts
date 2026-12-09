@@ -16,7 +16,10 @@ import {
   EVALUATION_EXTRACTION_RUN_QUEUE_NAME,
   EVALUATION_EXTRACTION_RUN_RECORD_JOB_NAME,
 } from "./evaluation-extraction-run.constants"
-import { EvaluationExtractionRun } from "./evaluation-extraction-run.entity"
+import {
+  EvaluationExtractionRun,
+  type EvaluationExtractionRunStatus,
+} from "./evaluation-extraction-run.entity"
 import type {
   ExecuteEvaluationExtractionRunJobPayload,
   ProcessEvaluationExtractionRunRecordJobPayload,
@@ -110,28 +113,46 @@ export class EvaluationExtractionRunStarterService {
         this.loadRunInputs(connectScope, run, payload),
       )
 
-    const batches = batchArray(datasetRecords, BATCH_SIZE)
-
     const runRecords: EvaluationExtractionRunRecord[] = []
 
     try {
-      await Promise.all(
-        batches.map(async (batch) => {
-          const batchRunRecords = await this.runRecordConnectRepository.createAndSaveMany({
-            connectScope,
-            entities: batch.map((datasetRecord) => ({
-              evaluationExtractionRunId: run.id,
-              evaluationExtractionDatasetRecordId: datasetRecord.id,
-              status: "running" as const,
-              errorDetails: null,
-              traceId: null,
-            })),
-            chunkSize: BATCH_SIZE,
-          })
-          runRecords.push(...batchRunRecords)
+      // Create all run records and move the run to "running" with its summary BEFORE enqueueing
+      // any job: a fast worker recomputes the summary as soon as it picks a job up.
+      for (const batch of batchArray(datasetRecords, BATCH_SIZE)) {
+        const batchRunRecords = await this.runRecordConnectRepository.createAndSaveMany({
+          connectScope,
+          entities: batch.map((datasetRecord) => ({
+            evaluationExtractionRunId: run.id,
+            evaluationExtractionDatasetRecordId: datasetRecord.id,
+            status: "running" as const,
+            errorDetails: null,
+            traceId: null,
+          })),
+          chunkSize: BATCH_SIZE,
+        })
+        runRecords.push(...batchRunRecords)
+      }
 
-          await this.queue.addBulk(
-            batchRunRecords.map((runRecord) => ({
+      run.summary = {
+        total: runRecords.length,
+        perfectMatches: 0,
+        mismatches: 0,
+        errors: 0,
+        running: runRecords.length,
+      }
+      run.status = "running"
+      // Only from "pending": a cancel that landed since the run was loaded stays, and its records
+      // are cancelled as a cancel leaves them.
+      if (!(await this.writeRunProgress(connectScope, run, { from: ["pending"] }))) {
+        this.logger.log(`Evaluation run ${run.id} left "pending" while it started; not enqueued`)
+        await this.cancelRunningRecords(connectScope, run)
+        return
+      }
+
+      await Promise.all(
+        batchArray(runRecords, BATCH_SIZE).map((batch) =>
+          this.queue.addBulk(
+            batch.map((runRecord) => ({
               name: EVALUATION_EXTRACTION_RUN_RECORD_JOB_NAME,
               data: {
                 evaluationExtractionRun: run,
@@ -146,37 +167,30 @@ export class EvaluationExtractionRunStarterService {
               },
               opts: { jobId: runRecord.id },
             })),
-          )
-        }),
+          ),
+        ),
       )
     } catch (error) {
       this.logger.error(
         `Failed to start evaluation run ${run.id}: ${error instanceof Error ? error.message : String(error)}`,
       )
       run.status = "failed"
-      await this.runConnectRepository.saveOne(run)
-
-      await Promise.all(
-        runRecords.map((runRecord) => {
-          runRecord.status = "error"
-          return this.runRecordConnectRepository.saveOne(runRecord)
-        }),
-      )
+      if (await this.writeRunProgress(connectScope, run, { from: ["pending", "running"] })) {
+        await Promise.all(
+          runRecords.map((runRecord) => {
+            runRecord.status = "error"
+            return this.runRecordConnectRepository.saveOne(runRecord)
+          }),
+        )
+      } else {
+        // Cancelled meanwhile: it stays cancelled, and so do its records.
+        await this.cancelRunningRecords(connectScope, run)
+      }
 
       throw new UnprocessableEntityException(
         `Failed to start evaluation run ${run.id}. Error: ${error instanceof Error ? error.message : "No error message"}`,
       )
     }
-
-    run.summary = {
-      total: runRecords.length,
-      perfectMatches: 0,
-      mismatches: 0,
-      errors: 0,
-      running: runRecords.length,
-    }
-    run.status = "running"
-    await this.runConnectRepository.saveOne(run)
 
     // A dataset with no record gives no run record. A finished record job is what ends a run, so
     // this one would stay "running" for ever: end it now.
@@ -186,6 +200,37 @@ export class EvaluationExtractionRunStarterService {
         evaluationExtractionRunId: run.id,
       })
     }
+  }
+
+  /**
+   * Writes the status and the summary of a run, and nothing else, when the run is still in one of
+   * the given statuses. A full save of the run loaded at the start would write back what changed
+   * meanwhile, such as a cancel. Tells whether the run was written.
+   */
+  private async writeRunProgress(
+    connectScope: RequiredConnectScope,
+    run: EvaluationExtractionRun,
+    { from }: { from: EvaluationExtractionRunStatus[] },
+  ): Promise<boolean> {
+    const updatedCount = await this.runConnectRepository.updateManyBy({
+      connectScope,
+      where: { id: run.id, status: In(from) },
+      fields: { status: run.status, summary: run.summary },
+    })
+    run.updatedAt = new Date()
+    return updatedCount > 0
+  }
+
+  /** Cancels the running records of a run cancelled while it started, as a cancel does. */
+  private async cancelRunningRecords(
+    connectScope: RequiredConnectScope,
+    run: EvaluationExtractionRun,
+  ): Promise<void> {
+    await this.runRecordConnectRepository.updateManyBy({
+      connectScope,
+      where: { evaluationExtractionRunId: run.id, status: "running" },
+      fields: { status: "cancelled" },
+    })
   }
 
   /** What the run reads before its records exist: its dataset and records, agent and settings. */

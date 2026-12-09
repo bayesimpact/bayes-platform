@@ -167,6 +167,10 @@ export class EvalConversationRunsController {
     if (evaluationConversationRun.seriesId !== null) {
       throw new ConflictException("A run of a series is started with its series")
     }
+    // The starter skips a run that is not pending: executing it again would do nothing.
+    if (evaluationConversationRun.status !== "pending") {
+      throw new ConflictException("Only a pending run can be executed")
+    }
     await this.runsService.enqueueExecuteRun({
       evaluationConversationRun,
       connectScope: getRequiredConnectScope(request),

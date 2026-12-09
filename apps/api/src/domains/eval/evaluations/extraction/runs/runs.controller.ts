@@ -143,6 +143,10 @@ export class EvalExtractionRunsController {
     if (evaluationExtractionRun.seriesId !== null) {
       throw new ConflictException("A run of a series is started with its series")
     }
+    // The starter skips a run that is not pending: executing it again would do nothing.
+    if (evaluationExtractionRun.status !== "pending") {
+      throw new ConflictException("Only a pending run can be executed")
+    }
     await this.runsService.enqueueExecuteRun({
       evaluationExtractionRun,
       connectScope: getRequiredConnectScope(request),

@@ -183,6 +183,122 @@ describe("EvaluationExtractionRunStarterService", () => {
     expect(updatedRun.status).toBe("cancelled")
   })
 
+  it("startRun - keeps a run cancelled while its records were created", async () => {
+    const { organizationId, projectId, run } = await seedRunAndDatasetRecords(2)
+    const runRecordRepository = repositories.evaluationExtractionRunRecordRepository
+    const saveRecords = runRecordRepository.save.bind(runRecordRepository)
+    // A cancel lands after the run was loaded "pending", before it moves to "running".
+    jest
+      .spyOn(runRecordRepository, "save")
+      .mockImplementationOnce(async (...args: Parameters<typeof saveRecords>) => {
+        await repositories.evaluationExtractionRunRepository.update(run.id, {
+          status: "cancelled",
+        })
+        return saveRecords(...args)
+      })
+
+    await service.startRun({
+      evaluationExtractionRunId: run.id,
+      organizationId,
+      projectId,
+      recordLimit: null,
+    })
+
+    const updatedRun = await repositories.evaluationExtractionRunRepository.findOneByOrFail({
+      id: run.id,
+    })
+    expect(updatedRun.status).toBe("cancelled")
+    expect(mockQueue.addBulk).not.toHaveBeenCalled()
+    // Its records are cancelled, as a cancel leaves them.
+    const records = await runRecordRepository.find({
+      where: { evaluationExtractionRunId: run.id },
+    })
+    expect(records).toHaveLength(2)
+    expect(records.every((record) => record.status === "cancelled")).toBe(true)
+  })
+
+  it("startRun - keeps a run cancelled while it loaded an empty dataset", async () => {
+    const { organizationId, projectId, run } = await seedRunAndDatasetRecords(0)
+    const getLlmFeatures = ProjectRepository.prototype.getLlmFeatures
+    jest
+      .spyOn(ProjectRepository.prototype, "getLlmFeatures")
+      .mockImplementationOnce(async function (
+        this: ProjectRepository,
+        ...args: Parameters<typeof getLlmFeatures>
+      ) {
+        await repositories.evaluationExtractionRunRepository.update(run.id, {
+          status: "cancelled",
+        })
+        return getLlmFeatures.apply(this, args)
+      })
+
+    await service.startRun({
+      evaluationExtractionRunId: run.id,
+      organizationId,
+      projectId,
+      recordLimit: null,
+    })
+
+    const updatedRun = await repositories.evaluationExtractionRunRepository.findOneByOrFail({
+      id: run.id,
+    })
+    expect(updatedRun.status).toBe("cancelled")
+    expect(mockCsvExport.generateAndStoreDocument).not.toHaveBeenCalled()
+    expect(mockStatusNotifier.notifyRunStatusChanged).not.toHaveBeenCalled()
+  })
+
+  it("startRun - keeps a run cancelled when it fails to enqueue after the cancel", async () => {
+    const { organizationId, projectId, run } = await seedRunAndDatasetRecords(2)
+    mockQueue.addBulk.mockImplementationOnce(async () => {
+      await repositories.evaluationExtractionRunRepository.update(run.id, {
+        status: "cancelled",
+      })
+      throw new Error("The queue is down")
+    })
+
+    await expect(
+      service.startRun({
+        evaluationExtractionRunId: run.id,
+        organizationId,
+        projectId,
+        recordLimit: null,
+      }),
+    ).rejects.toThrow("Failed to start evaluation run")
+
+    const updatedRun = await repositories.evaluationExtractionRunRepository.findOneByOrFail({
+      id: run.id,
+    })
+    expect(updatedRun.status).toBe("cancelled")
+    const records = await repositories.evaluationExtractionRunRecordRepository.find({
+      where: { evaluationExtractionRunId: run.id },
+    })
+    expect(records.every((record) => record.status === "cancelled")).toBe(true)
+  })
+
+  it("startRun - marks the run failed and its records in error when it fails to enqueue", async () => {
+    const { organizationId, projectId, run } = await seedRunAndDatasetRecords(2)
+    mockQueue.addBulk.mockRejectedValueOnce(new Error("The queue is down"))
+
+    await expect(
+      service.startRun({
+        evaluationExtractionRunId: run.id,
+        organizationId,
+        projectId,
+        recordLimit: null,
+      }),
+    ).rejects.toThrow("Failed to start evaluation run")
+
+    const updatedRun = await repositories.evaluationExtractionRunRepository.findOneByOrFail({
+      id: run.id,
+    })
+    expect(updatedRun.status).toBe("failed")
+    const records = await repositories.evaluationExtractionRunRecordRepository.find({
+      where: { evaluationExtractionRunId: run.id },
+    })
+    expect(records).toHaveLength(2)
+    expect(records.every((record) => record.status === "error")).toBe(true)
+  })
+
   it("startRun - should only process recordLimit", async () => {
     const { organizationId, projectId, run } = await seedRunAndDatasetRecords(3)
 
