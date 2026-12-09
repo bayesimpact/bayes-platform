@@ -49,6 +49,8 @@ export const evaluationConversationRunFactory = EvaluationConversationRunFactory
       agent: transientParams.agent,
       agentSettingsId: transientParams.agentSettings.id,
       agentSettings: transientParams.agentSettings,
+      seriesId: params.seriesId ?? null,
+      seriesPosition: params.seriesPosition ?? null,
       status: params.status || "pending",
       judgeModel: params.judgeModel ?? AGENT_DEFAULT_MODELS.judge,
       judgeInstructions: params.judgeInstructions ?? null,

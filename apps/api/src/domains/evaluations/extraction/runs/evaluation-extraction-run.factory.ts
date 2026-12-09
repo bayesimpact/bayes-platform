@@ -49,6 +49,8 @@ export const evaluationExtractionRunFactory = EvaluationExtractionRunFactory.def
       agentSettingsId: transientParams.agentSettings.id,
       agentSettings: transientParams.agentSettings,
       keyMapping: (params.keyMapping || []) as EvaluationExtractionRunKeyMapping,
+      seriesId: params.seriesId ?? null,
+      seriesPosition: params.seriesPosition ?? null,
       status: params.status || "pending",
       summary: (params.summary as EvaluationExtractionRunSummary) || null,
       organizationId: transientParams.organization.id,

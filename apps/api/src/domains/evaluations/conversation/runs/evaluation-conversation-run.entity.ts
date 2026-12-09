@@ -6,6 +6,7 @@ import type { AgentSettings } from "@/domains/agents/settings/agent-settings.ent
 import { EvaluationConversationDataset } from "../datasets/evaluation-conversation-dataset.entity"
 import { EvaluationConversationDatasetSubset } from "../datasets/subsets/evaluation-conversation-dataset-subset.entity"
 import { EvaluationJudgeInstruction } from "../judge-instructions/evaluation-judge-instruction.entity"
+import type { EvaluationConversationRunSeries } from "../run-series/evaluation-conversation-run-series.entity"
 import { EvaluationConversationRunRecord } from "./records/evaluation-conversation-run-record.entity"
 
 export const EVALUATION_CONVERSATION_RUN_STATUSES = [
@@ -60,6 +61,23 @@ export class EvaluationConversationRun extends ConnectEntityBase {
   })
   @JoinColumn({ name: "agent_settings_id" })
   agentSettings!: AgentSettings
+
+  /** The series the run belongs to: none for a run started alone. */
+  @Column({ type: "uuid", name: "series_id", nullable: true })
+  seriesId!: string | null
+  @ManyToOne(
+    "EvaluationConversationRunSeries",
+    (series: EvaluationConversationRunSeries) => series.runs,
+    {
+      onDelete: "CASCADE",
+    },
+  )
+  @JoinColumn({ name: "series_id" })
+  series?: Relation<EvaluationConversationRunSeries> | null
+
+  /** Its place in the series, from 1. */
+  @Column({ type: "int", name: "series_position", nullable: true })
+  seriesPosition!: number | null
 
   @Column({ type: "varchar", default: "pending" })
   status!: EvaluationConversationRunStatus

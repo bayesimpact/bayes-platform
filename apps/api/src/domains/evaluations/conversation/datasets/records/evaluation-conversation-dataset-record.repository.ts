@@ -193,6 +193,24 @@ export class EvaluationConversationDatasetRecordRepository {
   }
 
   /**
+   * The ids of the records of one dataset, the oldest first: the first `limit` of them, or all
+   * when `limit` is null.
+   */
+  async listRecordIdsInOrder(
+    connectScope: RequiredConnectScope,
+    datasetId: string,
+    limit: number | null,
+  ): Promise<string[]> {
+    const records = await this.connectRepo().find(connectScope, {
+      where: { evaluationConversationDatasetId: datasetId },
+      select: { id: true },
+      order: { createdAt: "ASC", id: "ASC" },
+      ...(limit === null ? {} : { take: limit }),
+    })
+    return records.map((record) => record.id)
+  }
+
+  /**
    * Copies the records of one dataset of the project into another, with their comments. The
    * copies keep the order of the originals: each one is created a microsecond after the one before.
    * A record of a subset goes to the subset that `subsetIdMap` maps it to, in the other dataset.
