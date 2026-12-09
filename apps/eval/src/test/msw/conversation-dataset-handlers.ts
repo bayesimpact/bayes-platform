@@ -142,6 +142,7 @@ export function conversationDatasetHandlers(world: EvalWorld) {
     mockRoute(EvalConversationDatasetsRoutes.createSubset, ({ params, payload }) => {
       const entry = find(params.datasetId)
       if (!entry) return apiError(404)
+      if (isSubsetNameTaken(entry, payload.name)) return apiError(409)
       const subset = { id: crypto.randomUUID(), name: payload.name }
       entry.subsets.push(subset)
       touch(params.datasetId)
@@ -151,6 +152,7 @@ export function conversationDatasetHandlers(world: EvalWorld) {
       const entry = find(params.datasetId)
       const subset = entry?.subsets.find((candidate) => candidate.id === params.subsetId)
       if (!entry || !subset) return apiError(404)
+      if (isSubsetNameTaken(entry, payload.name, subset.id)) return apiError(409)
       subset.name = payload.name
       touch(params.datasetId)
       return subsetOutputOf(entry, subset.id)
@@ -180,4 +182,16 @@ export function conversationDatasetHandlers(world: EvalWorld) {
       return { success: true }
     }),
   ]
+}
+
+/** As the API: another subset of the dataset has the name, whatever its case. */
+function isSubsetNameTaken(
+  entry: { subsets: Array<{ id: string; name: string }> },
+  name: string,
+  exceptSubsetId?: string,
+): boolean {
+  const key = name.trim().toLowerCase()
+  return entry.subsets.some(
+    (subset) => subset.id !== exceptSubsetId && subset.name.trim().toLowerCase() === key,
+  )
 }

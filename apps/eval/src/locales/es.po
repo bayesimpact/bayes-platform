@@ -498,6 +498,11 @@ msgstr "Una evaluación usa los registros de un solo subconjunto, o todos."
 msgid "An evaluation sends the input to the agent, then grades its answer against the expected output."
 msgstr "Una evaluación envía la entrada al agente y luego califica su respuesta frente a la respuesta esperada."
 
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+msgid "Another subset of this dataset is already named {name}. Choose another name."
+msgstr "Otro subconjunto de este conjunto de datos ya se llama {name}. Elija otro nombre."
+
 #: src/components/shared/QuestionField.tsx
 msgid "Answer this question."
 msgstr "Responda a esta pregunta."

@@ -1,5 +1,10 @@
 import { EVALUATION_CONVERSATION_DATASET_RECORD_MAX_LENGTH } from "@bayes-platform/api-contracts"
-import { Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common"
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  UnprocessableEntityException,
+} from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import type { Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
@@ -176,19 +181,19 @@ export class EvaluationConversationDatasetsService {
       const sourceSubsets = await this.subsetRepository.findAll(connectScope, {
         datasetIds: [source.id],
       })
-      const copiedSubsets = await this.subsetRepository.createSubsets(connectScope, {
+      const copiedSubsetIds = await this.subsetRepository.createSubsets(connectScope, {
         datasetId: copy.id,
         names: sourceSubsets.map((subset) => subset.name),
       })
       const subsetIdMap = new Map<string, string>()
       for (const [index, subset] of sourceSubsets.entries()) {
-        const copiedSubset = copiedSubsets[index]
-        if (!copiedSubset) {
+        const copiedSubsetId = copiedSubsetIds[index]
+        if (!copiedSubsetId) {
           throw new Error(
-            `Duplicating dataset ${source.id} copied ${copiedSubsets.length} of its ${sourceSubsets.length} subsets`,
+            `Duplicating dataset ${source.id} copied ${copiedSubsetIds.length} of its ${sourceSubsets.length} subsets`,
           )
         }
-        subsetIdMap.set(subset.id, copiedSubset.id)
+        subsetIdMap.set(subset.id, copiedSubsetId)
       }
       await this.recordRepository.copyRecords(connectScope, {
         fromDatasetId: source.id,
@@ -420,7 +425,7 @@ export class EvaluationConversationDatasetsService {
   }): Promise<Record<string, EvaluationConversationDatasetSubsetWithCount[]>> {
     const [subsets, recordCountBySubsetId] = await Promise.all([
       this.subsetRepository.findAll(connectScope, { datasetIds }),
-      this.recordRepository.countBySubset(connectScope),
+      this.recordRepository.countBySubset(connectScope, { datasetIds }),
     ])
     const subsetsByDatasetId: Record<string, EvaluationConversationDatasetSubsetWithCount[]> = {}
     for (const subset of subsets) {
@@ -446,6 +451,7 @@ export class EvaluationConversationDatasetsService {
     if (!dataset) {
       throw new NotFoundException(`Evaluation dataset with id ${datasetId} not found`)
     }
+    await this.assertSubsetNameFree({ connectScope, datasetId, name: subsetName })
     return this.subsetRepository.createSubset(connectScope, { datasetId, name: subsetName })
   }
 
@@ -462,6 +468,12 @@ export class EvaluationConversationDatasetsService {
     name: string
   }): Promise<EvaluationConversationDatasetSubsetWithCount> {
     const subsetName = toSubsetName(name)
+    await this.assertSubsetNameFree({
+      connectScope,
+      datasetId,
+      name: subsetName,
+      exceptSubsetId: subsetId,
+    })
     const isRenamed = await this.subsetRepository.rename(connectScope, {
       datasetId,
       subsetId,
@@ -498,7 +510,7 @@ export class EvaluationConversationDatasetsService {
         "The records of a subset cannot move to the subset itself",
       )
     }
-    await this.transactionService.run(async () => {
+    const pendingJobsOfRuns = await this.transactionService.run(async () => {
       // Locked first, in one order: a record or a run created meanwhile for either subset waits,
       // then fails, and two deletions that move records into each other's subset do not deadlock.
       const lockedIds = [subsetId, ...(moveToSubsetId ? [moveToSubsetId] : [])].sort()
@@ -516,7 +528,8 @@ export class EvaluationConversationDatasetsService {
           toSubsetId: moveToSubsetId,
         })
       }
-      await this.evaluationConversationRunsService.removePendingJobsOfSubsetRuns({
+      // Read while the runs and their records exist: they go with the subset.
+      const pendingJobs = await this.evaluationConversationRunsService.findPendingJobsOfSubsetRuns({
         connectScope,
         subsetId,
       })
@@ -524,7 +537,33 @@ export class EvaluationConversationDatasetsService {
       // foreign keys.
       const isDeleted = await this.subsetRepository.delete(connectScope, { datasetId, subsetId })
       if (!isDeleted) throw subsetNotFound(subsetId)
+      return pendingJobs
     })
+    // Once the deletion is committed: one rolled back keeps the runs, which still need their jobs.
+    await this.evaluationConversationRunsService.removePendingJobsOfDeletedRuns(pendingJobsOfRuns)
+  }
+
+  /**
+   * Refuses, with a 409, a name another subset of the dataset already has, whatever its case: two
+   * subsets of one name could not be told apart in a list. Two requests at the same instant can
+   * still both pass: no constraint of the table holds the rule.
+   */
+  private async assertSubsetNameFree({
+    connectScope,
+    datasetId,
+    name,
+    exceptSubsetId,
+  }: {
+    connectScope: RequiredConnectScope
+    datasetId: string
+    name: string
+    exceptSubsetId?: string
+  }): Promise<void> {
+    if (
+      await this.subsetRepository.isNameTaken(connectScope, { datasetId, name, exceptSubsetId })
+    ) {
+      throw new ConflictException(`A subset of this dataset is already named ${name}`)
+    }
   }
 
   /** Refuses a subset that is not one of the dataset's, with a 404. `null` is no subset. */

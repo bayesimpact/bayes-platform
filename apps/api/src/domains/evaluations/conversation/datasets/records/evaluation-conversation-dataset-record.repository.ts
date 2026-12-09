@@ -171,22 +171,24 @@ export class EvaluationConversationDatasetRecordRepository {
   }
 
   /**
-   * Number of records of each subset of the project, in a single GROUP BY query. A subset without
-   * records is missing.
+   * Number of records of each subset of the project, or of the subsets of the datasets given, in a
+   * single GROUP BY query. A subset without records is missing.
    */
-  async countBySubset(connectScope: RequiredConnectScope): Promise<Record<string, number>> {
-    const rows = await this.connectRepo()
+  async countBySubset(
+    connectScope: RequiredConnectScope,
+    { datasetIds }: { datasetIds?: string[] } = {},
+  ): Promise<Record<string, number>> {
+    if (datasetIds !== undefined && datasetIds.length === 0) return {}
+    const query = this.connectRepo()
       .newQueryBuilderWithConnectScope(connectScope)
-      .select(
-        "evaluationConversationDatasetRecord.evaluation_conversation_dataset_subset_id",
-        "subsetId",
-      )
+      .select(`${ALIAS}.evaluation_conversation_dataset_subset_id`, "subsetId")
       .addSelect("COUNT(*)", "count")
-      .andWhere(
-        "evaluationConversationDatasetRecord.evaluation_conversation_dataset_subset_id IS NOT NULL",
-      )
-      .groupBy("evaluationConversationDatasetRecord.evaluation_conversation_dataset_subset_id")
-      .getRawMany<{ subsetId: string; count: string }>()
+      .andWhere(`${ALIAS}.evaluation_conversation_dataset_subset_id IS NOT NULL`)
+      .groupBy(`${ALIAS}.evaluation_conversation_dataset_subset_id`)
+    if (datasetIds !== undefined) {
+      query.andWhere(`${ALIAS}.evaluationConversationDatasetId IN (:...datasetIds)`, { datasetIds })
+    }
+    const rows = await query.getRawMany<{ subsetId: string; count: string }>()
     return Object.fromEntries(rows.map((row) => [row.subsetId, Number(row.count)]))
   }
 

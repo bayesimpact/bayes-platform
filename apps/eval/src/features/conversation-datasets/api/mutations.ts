@@ -10,7 +10,7 @@ import {
 } from "@bayes-platform/eval-contracts"
 import { type QueryClient, useMutation, useQueryClient } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
-import { CONVERSATION_RUNS_QUERY_KEY } from "@/lib/run-query-keys"
+import { CONVERSATION_RUNS_QUERY_KEY, removeConversationRunsOfSubset } from "@/lib/run-query-keys"
 import { conversationDatasetKeys } from "./keys"
 
 /** A dataset, and the name a rename or a copy gives it. */
@@ -185,6 +185,8 @@ export function useDeleteConversationDatasetSubset(dataset: ConversationDatasetP
         params: { ...dataset, subsetId },
         query,
       }),
+    // The runs that asked the subset went with it.
+    onSuccess: (_data, { subsetId }) => removeConversationRunsOfSubset(queryClient, subsetId),
     onSettled: () =>
       Promise.all([
         invalidateRecords(queryClient, dataset),

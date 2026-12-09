@@ -34,6 +34,12 @@ import { EvaluationConversationRunRecordRepository } from "./records/evaluation-
 
 const BATCH_SIZE = 500
 
+/** The queued jobs of one run: the job that starts it, and those of its records not done yet. */
+export type RunPendingJobs = {
+  evaluationConversationRunId: string
+  runRecordIds: string[]
+}
+
 @Injectable()
 export class EvaluationConversationRunsService {
   private readonly runConnectRepository: ConnectRepository<EvaluationConversationRun>
@@ -445,47 +451,78 @@ export class EvaluationConversationRunsService {
     evaluationConversationRunId: string
     connectScope: RequiredConnectScope
   }): Promise<void> {
+    await this.removePendingJobs(
+      await this.findPendingJobs({ connectScope, evaluationConversationRunId }),
+    )
+  }
+
+  /**
+   * The queued jobs of the runs that asked a subset, read before the subset and its runs are
+   * deleted: their run records go with them, and the jobs are found through these.
+   */
+  async findPendingJobsOfSubsetRuns({
+    connectScope,
+    subsetId,
+  }: {
+    connectScope: RequiredConnectScope
+    subsetId: string
+  }): Promise<RunPendingJobs[]> {
+    const runIds = await this.runRepository.findIdsOfSubset(connectScope, subsetId)
+    const pendingJobs: RunPendingJobs[] = []
+    for (const evaluationConversationRunId of runIds) {
+      pendingJobs.push(await this.findPendingJobs({ connectScope, evaluationConversationRunId }))
+    }
+    return pendingJobs
+  }
+
+  /**
+   * Removes the queued jobs of runs that were deleted, once their deletion is committed: a
+   * deletion rolled back keeps the runs with their jobs. Best-effort, as for one run.
+   */
+  async removePendingJobsOfDeletedRuns(pendingJobsOfRuns: RunPendingJobs[]): Promise<void> {
+    for (const pendingJobs of pendingJobsOfRuns) {
+      try {
+        await this.removePendingJobs(pendingJobs)
+      } catch {
+        // Best-effort: the runs are gone, and a worker finds nothing to run for a stale job
+      }
+    }
+  }
+
+  /** The job that starts a run, and those of its records not done yet. */
+  private async findPendingJobs({
+    connectScope,
+    evaluationConversationRunId,
+  }: {
+    connectScope: RequiredConnectScope
+    evaluationConversationRunId: string
+  }): Promise<RunPendingJobs> {
     const unfinishedRecords = await this.runRecordConnectRepository.find(connectScope, {
       where: { evaluationConversationRunId, status: "running" },
     })
+    return {
+      evaluationConversationRunId,
+      runRecordIds: unfinishedRecords.map((runRecord) => runRecord.id),
+    }
+  }
 
-    const batches = batchArray(unfinishedRecords, BATCH_SIZE)
+  private async removePendingJobs({
+    evaluationConversationRunId,
+    runRecordIds,
+  }: RunPendingJobs): Promise<void> {
+    const batches = batchArray(runRecordIds, BATCH_SIZE)
 
     try {
       // Remove the pending execute-run job first: a run cancelled or deleted
       // before the starter picks it up must not fan out records afterwards.
       await this.batchService.removePendingExecuteRun(evaluationConversationRunId)
       await Promise.all(
-        batches.map(
-          async (batch) =>
-            await this.batchService.removePendingRunRecords(batch.map((runRecord) => runRecord.id)),
-        ),
+        batches.map(async (batch) => await this.batchService.removePendingRunRecords(batch)),
       )
     } catch (error) {
       throw new UnprocessableEntityException(
         `Failed to remove pending jobs for the run ${evaluationConversationRunId}. Error: ${error instanceof Error ? error.message : "No error message"}`,
       )
-    }
-  }
-
-  /**
-   * Removes the pending jobs of the runs that asked a subset, before the subset and its runs are
-   * deleted. Best-effort, as for one run.
-   */
-  async removePendingJobsOfSubsetRuns({
-    connectScope,
-    subsetId,
-  }: {
-    connectScope: RequiredConnectScope
-    subsetId: string
-  }): Promise<void> {
-    const runIds = await this.runRepository.findIdsOfSubset(connectScope, subsetId)
-    for (const evaluationConversationRunId of runIds) {
-      try {
-        await this.removePendingJobsForRun({ connectScope, evaluationConversationRunId })
-      } catch {
-        // Best-effort: the runs go with their subset even if job cleanup fails
-      }
     }
   }
 

@@ -498,6 +498,11 @@ msgstr "Une évaluation porte sur les enregistrements d'un seul sous-ensemble, o
 msgid "An evaluation sends the input to the agent, then grades its answer against the expected output."
 msgstr "Une évaluation envoie l'entrée à l'agent, puis note sa réponse par rapport à la réponse attendue."
 
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+msgid "Another subset of this dataset is already named {name}. Choose another name."
+msgstr "Un autre sous-ensemble de ce jeu de données s'appelle déjà {name}. Choisissez un autre nom."
+
 #: src/components/shared/QuestionField.tsx
 msgid "Answer this question."
 msgstr "Répondez à cette question."

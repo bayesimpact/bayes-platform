@@ -40,22 +40,64 @@ export class EvaluationConversationDatasetSubsetRepository {
   }
 
   /**
-   * Creates several subsets of one dataset at once, in the order of the names: each one is created
-   * a millisecond after the one before, so they list in that order.
+   * Creates several subsets of one dataset at once, in the order of the names, and returns their
+   * ids in that order. Each one is created a millisecond after the one before, on the database's
+   * clock, which dates every other subset: they list in that order, before any subset created
+   * after them.
    */
-  createSubsets(
+  async createSubsets(
     connectScope: RequiredConnectScope,
     { datasetId, names }: { datasetId: string; names: string[] },
-  ): Promise<EvaluationConversationDatasetSubset[]> {
-    const now = Date.now()
-    return this.connectRepo().createAndSaveMany({
-      connectScope,
-      entities: names.map((name, index) => ({
-        evaluationConversationDatasetId: datasetId,
-        name,
-        createdAt: new Date(now + index),
-      })),
+  ): Promise<string[]> {
+    if (names.length === 0) return []
+    const result = await this.repo()
+      .createQueryBuilder()
+      .insert()
+      .into(EvaluationConversationDatasetSubset)
+      .values(
+        names.map((name, index) => ({
+          organizationId: connectScope.organizationId,
+          projectId: connectScope.projectId,
+          evaluationConversationDatasetId: datasetId,
+          name,
+          // `index` is a number the loop gives, never a value of the request.
+          createdAt: () => `now() + ${index} * interval '1 millisecond'`,
+        })),
+      )
+      .returning(["id"])
+      .execute()
+    return result.identifiers.map((identifier) => {
+      const id: unknown = identifier.id
+      if (typeof id !== "string") throw new Error("A created subset came back without its id")
+      return id
     })
+  }
+
+  /**
+   * Whether another subset of the dataset already has this name, whatever its case: none of its
+   * subsets shares a name with another.
+   */
+  async isNameTaken(
+    connectScope: RequiredConnectScope,
+    {
+      datasetId,
+      name,
+      exceptSubsetId,
+    }: {
+      datasetId: string
+      name: string
+      /** The subset being renamed, which may keep its name or change its case. */
+      exceptSubsetId?: string
+    },
+  ): Promise<boolean> {
+    const query = this.connectRepo()
+      .newQueryBuilderWithConnectScope(connectScope)
+      .andWhere(`${ALIAS}.evaluationConversationDatasetId = :datasetId`, { datasetId })
+      .andWhere(`LOWER(${ALIAS}.name) = LOWER(:name)`, { name })
+    if (exceptSubsetId !== undefined) {
+      query.andWhere(`${ALIAS}.id != :exceptSubsetId`, { exceptSubsetId })
+    }
+    return (await query.getCount()) > 0
   }
 
   /** A subset of one dataset of the project: none when it belongs to another dataset. */

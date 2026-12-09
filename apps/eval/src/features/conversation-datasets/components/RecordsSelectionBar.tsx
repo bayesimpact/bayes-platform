@@ -18,7 +18,7 @@ import { ChevronDownIcon, FolderInputIcon, FolderOutputIcon, PlusIcon, XIcon } f
 import { useState } from "react"
 import { toast } from "sonner"
 import { DatasetNameDialog } from "@/components/shared/DatasetNameDialog"
-import { subsetChoiceLabelOf } from "@/lib/dataset-subsets"
+import { isSubsetNameTaken, subsetChoiceLabelOf } from "@/lib/dataset-subsets"
 import {
   useCreateConversationDatasetSubset,
   useMoveConversationDatasetRecords,
@@ -175,7 +175,12 @@ export function RecordsSelectionBar({
                     t`The subset ${createdName} was created, but the records could not be moved to it. Move them to it again.`,
                   )
                 },
-                onError: () => toast.error(t`The subset could not be created. Try again.`),
+                onError: (error) =>
+                  toast.error(
+                    isSubsetNameTaken(error)
+                      ? t`Another subset of this dataset is already named ${name}. Choose another name.`
+                      : t`The subset could not be created. Try again.`,
+                  ),
               },
             )
           }

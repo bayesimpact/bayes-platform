@@ -1,4 +1,5 @@
 import type { ConversationDatasetSubsetOutputDto } from "@bayes-platform/eval-contracts"
+import { ApiError } from "./api-client"
 
 /** A subset of a dataset by its id: none for no id, or for a subset deleted since. */
 export function subsetOf<TSubset extends Pick<ConversationDatasetSubsetOutputDto, "id">>(
@@ -29,3 +30,11 @@ export function isSubsetDeleted(
  * can be it.
  */
 export const NO_SUBSET = "none"
+
+/**
+ * Whether the API refused a subset's name because another subset of the dataset has it, whatever
+ * its case.
+ */
+export function isSubsetNameTaken(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 409
+}

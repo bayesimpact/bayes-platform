@@ -16,7 +16,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { ChoiceMenu } from "@/components/shared/ChoiceMenu"
 import { DatasetNameDialog } from "@/components/shared/DatasetNameDialog"
-import { NO_SUBSET, subsetChoiceLabelOf } from "@/lib/dataset-subsets"
+import { isSubsetNameTaken, NO_SUBSET, subsetChoiceLabelOf } from "@/lib/dataset-subsets"
 import {
   useCreateConversationDatasetSubset,
   useRenameConversationDatasetSubset,
@@ -176,7 +176,12 @@ export function SubsetsBar({
                   // The new subset shows, ready for its records.
                   onSubsetChange(created.id)
                 },
-                onError: () => toast.error(t`The subset could not be created. Try again.`),
+                onError: (error) =>
+                  toast.error(
+                    isSubsetNameTaken(error)
+                      ? t`Another subset of this dataset is already named ${name}. Choose another name.`
+                      : t`The subset could not be created. Try again.`,
+                  ),
               },
             )
           }
@@ -199,7 +204,12 @@ export function SubsetsBar({
                   toast.success(t`The subset was renamed.`)
                   close()
                 },
-                onError: () => toast.error(t`The subset could not be renamed. Try again.`),
+                onError: (error) =>
+                  toast.error(
+                    isSubsetNameTaken(error)
+                      ? t`Another subset of this dataset is already named ${name}. Choose another name.`
+                      : t`The subset could not be renamed. Try again.`,
+                  ),
               },
             )
           }

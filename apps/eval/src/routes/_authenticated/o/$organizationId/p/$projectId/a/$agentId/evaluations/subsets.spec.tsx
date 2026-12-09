@@ -89,6 +89,26 @@ describe("the subsets of a conversation dataset", () => {
     expect(await screen.findByRole("button", { name: "Subset: Accounts (0)" })).toBeVisible()
   })
 
+  it("keeps the dialog open when another subset has the name", async () => {
+    const world = buildDatasetSubsetsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(conversationDatasetUrlOf(world, "Pricing questions"))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Subset: All records (12)" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "New subset" }))
+    const dialog = await screen.findByRole("dialog", { name: "New subset" })
+    await userEvent.type(within(dialog).getByRole("textbox", { name: "Name" }), "plans")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create" }))
+
+    expect(
+      await screen.findByText(
+        "Another subset of this dataset is already named plans. Choose another name.",
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("dialog", { name: "New subset" })).toBeVisible()
+    expect(pricingOf(world).subsets.filter((subset) => subset.name === "plans")).toHaveLength(0)
+  })
+
   it("shows the records of the subset chosen, and all of them again", async () => {
     const world = buildDatasetSubsetsWorld()
     const [firstRecord] = pricingOf(world).records

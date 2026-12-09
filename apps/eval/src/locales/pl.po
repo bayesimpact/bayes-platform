@@ -498,6 +498,11 @@ msgstr "Ocena obejmuje rekordy jednego podzbioru albo wszystkie."
 msgid "An evaluation sends the input to the agent, then grades its answer against the expected output."
 msgstr "Ewaluacja wysyła dane wejściowe do agenta, a następnie ocenia jego odpowiedź względem oczekiwanej odpowiedzi."
 
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+msgid "Another subset of this dataset is already named {name}. Choose another name."
+msgstr "Inny podzbiór tego zbioru danych ma już nazwę {name}. Wybierz inną nazwę."
+
 #: src/components/shared/QuestionField.tsx
 msgid "Answer this question."
 msgstr "Odpowiedz na to pytanie."

@@ -212,6 +212,24 @@ describe("Evaluation conversation datasets - subsets", () => {
 
       expectResponse(response, 400)
     })
+
+    it("answers 409 for a name another subset of the dataset has, whatever its case", async () => {
+      await createContext()
+
+      const response = await request({
+        route: EvalConversationDatasetsRoutes.createSubset,
+        pathParams: { organizationId, projectId, datasetId },
+        body: { payload: { name: " pricing " } },
+        token: "token",
+      })
+
+      expectResponse(response, 409, "A subset of this dataset is already named pricing")
+      expect(
+        await repositories.evaluationConversationDatasetSubsetRepository.countBy({
+          evaluationConversationDatasetId: datasetId,
+        }),
+      ).toBe(2)
+    })
   })
 
   describe("renameSubset", () => {
@@ -231,6 +249,33 @@ describe("Evaluation conversation datasets - subsets", () => {
         name: "Plans and prices",
         recordCount: 2,
       })
+    })
+
+    it("answers 409 for the name of another subset of the dataset", async () => {
+      const { pricing } = await createContext()
+
+      const response = await request({
+        route: EvalConversationDatasetsRoutes.renameSubset,
+        pathParams: { organizationId, projectId, datasetId, subsetId: pricing.id },
+        body: { payload: { name: "SUPPORT" } },
+        token: "token",
+      })
+
+      expectResponse(response, 409, "A subset of this dataset is already named SUPPORT")
+    })
+
+    it("lets a subset keep its name with another case", async () => {
+      const { pricing } = await createContext()
+
+      const response = await request({
+        route: EvalConversationDatasetsRoutes.renameSubset,
+        pathParams: { organizationId, projectId, datasetId, subsetId: pricing.id },
+        body: { payload: { name: "PRICING" } },
+        token: "token",
+      })
+
+      expectSchemaResponse(EvalConversationDatasetsRoutes.renameSubset, response, 200)
+      expect(response.body.data).toMatchObject({ name: "PRICING" })
     })
   })
 
@@ -573,6 +618,32 @@ describe("Evaluation conversation datasets - subsets", () => {
         ["How do I reset my password?", copiedSubsetIds[1]],
         ["What is the product?", null],
       ])
+    })
+
+    it("lists a subset created in the copy after the copied ones", async () => {
+      await createContext()
+      const duplicated = await request({
+        route: EvalConversationDatasetsRoutes.duplicateOne,
+        pathParams: { organizationId, projectId, datasetId },
+        body: { payload: { name: "Product questions (copy)" } },
+        token: "token",
+      })
+      const copyId: string = duplicated.body.data.id
+
+      await request({
+        route: EvalConversationDatasetsRoutes.createSubset,
+        pathParams: { organizationId, projectId, datasetId: copyId },
+        body: { payload: { name: "Billing" } },
+        token: "token",
+      })
+
+      const response = await request({
+        route: EvalConversationDatasetsRoutes.getAll,
+        pathParams: { organizationId, projectId },
+        token: "token",
+      })
+      const copy = response.body.data.find((dataset: { id: string }) => dataset.id === copyId)
+      expect(copy?.subsets.map((subset) => subset.name)).toEqual(["Pricing", "Support", "Billing"])
     })
   })
 })

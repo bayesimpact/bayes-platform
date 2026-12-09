@@ -498,6 +498,11 @@ msgstr "An evaluation asks the records of one subset alone, or all of them."
 msgid "An evaluation sends the input to the agent, then grades its answer against the expected output."
 msgstr "An evaluation sends the input to the agent, then grades its answer against the expected output."
 
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+msgid "Another subset of this dataset is already named {name}. Choose another name."
+msgstr "Another subset of this dataset is already named {name}. Choose another name."
+
 #: src/components/shared/QuestionField.tsx
 msgid "Answer this question."
 msgstr "Answer this question."

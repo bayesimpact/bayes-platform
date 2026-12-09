@@ -498,6 +498,11 @@ msgstr "Eine Auswertung prüft die Einträge einer einzigen Teilmenge oder alle.
 msgid "An evaluation sends the input to the agent, then grades its answer against the expected output."
 msgstr "Eine Evaluierung sendet die Eingabe an den Agenten und bewertet dann seine Antwort anhand der erwarteten Antwort."
 
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+msgid "Another subset of this dataset is already named {name}. Choose another name."
+msgstr "Eine andere Teilmenge dieses Datensatzes heißt bereits {name}. Wählen Sie einen anderen Namen."
+
 #: src/components/shared/QuestionField.tsx
 msgid "Answer this question."
 msgstr "Beantworten Sie diese Frage."
