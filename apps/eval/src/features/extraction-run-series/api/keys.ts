@@ -1,6 +1,6 @@
 import type { ExtractionRunSeriesParamsDto, ProjectParamsDto } from "@bayes-platform/eval-contracts"
 
-const EXTRACTION_RUN_SERIES_QUERY_KEY = ["extraction-run-series"] as const
+import { EXTRACTION_RUN_SERIES_QUERY_KEY } from "@/lib/run-query-keys"
 
 export const extractionRunSeriesKeys = {
   all: EXTRACTION_RUN_SERIES_QUERY_KEY,

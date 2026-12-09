@@ -10,7 +10,11 @@ import {
 } from "@bayes-platform/eval-contracts"
 import { type QueryClient, useMutation, useQueryClient } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
-import { CONVERSATION_RUNS_QUERY_KEY, removeConversationRunsOfSubset } from "@/lib/run-query-keys"
+import {
+  CONVERSATION_RUN_SERIES_QUERY_KEY,
+  CONVERSATION_RUNS_QUERY_KEY,
+  removeConversationRunsOfSubset,
+} from "@/lib/run-query-keys"
 import { conversationDatasetKeys } from "./keys"
 
 /** A dataset, and the name a rename or a copy gives it. */
@@ -67,7 +71,7 @@ export function useDuplicateConversationDataset(project: ProjectParamsDto) {
 
 /**
  * Deletes a dataset with its records: its own queries go, so a step back does not show it. The
- * API deletes its runs with it, so the runs load again too.
+ * API deletes its runs and series with it, so they load again too.
  */
 export function useDeleteConversationDataset(project: ProjectParamsDto) {
   const queryClient = useQueryClient()
@@ -82,6 +86,7 @@ export function useDeleteConversationDataset(project: ProjectParamsDto) {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: conversationDatasetKeys.ofProject(project) }),
         queryClient.invalidateQueries({ queryKey: CONVERSATION_RUNS_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: CONVERSATION_RUN_SERIES_QUERY_KEY }),
       ]),
   })
 }

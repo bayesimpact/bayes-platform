@@ -3,7 +3,7 @@ import type {
   ProjectParamsDto,
 } from "@bayes-platform/eval-contracts"
 
-const CONVERSATION_RUN_SERIES_QUERY_KEY = ["conversation-run-series"] as const
+import { CONVERSATION_RUN_SERIES_QUERY_KEY } from "@/lib/run-query-keys"
 
 export const conversationRunSeriesKeys = {
   all: CONVERSATION_RUN_SERIES_QUERY_KEY,

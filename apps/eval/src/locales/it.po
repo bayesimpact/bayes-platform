@@ -1393,6 +1393,10 @@ msgstr "Indica un numero di record, 1 o più."
 msgid "Give a rating from 1 to 5 stars."
 msgstr "Dai un voto da 1 a 5 stelle."
 
+#: src/components/shared/RepetitionsField.tsx
+msgid "Give a whole number of repetitions, from 1 to {RUN_SERIES_MAX_REPETITIONS}."
+msgstr "Indica un numero intero di ripetizioni, da 1 a {RUN_SERIES_MAX_REPETITIONS}."
+
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
 msgid "Give each compared field a column, or only show it."
 msgstr "Assegna una colonna a ogni campo confrontato, oppure mostralo soltanto."
@@ -2407,6 +2411,11 @@ msgstr "Rinomina il dataset"
 msgid "Rename the subset"
 msgstr "Rinomina il sottoinsieme"
 
+#. How many times an evaluation runs
+#: src/components/shared/RepetitionsField.tsx
+msgid "Repetitions"
+msgstr "Ripetizioni"
+
 #. The tab with the full report of a campaign
 #. The tab with the full report of a campaign
 #: src/features/campaign-context/components/ParticipantCampaignFrame.tsx
@@ -2600,6 +2609,11 @@ msgstr "Esecuzioni"
 
 #: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
+#: src/components/shared/RepetitionsField.tsx
+msgid "Runs the same evaluation several times to see how stable the agent is."
+msgstr "Esegue la stessa valutazione più volte per vedere se l'agente è stabile."
+
+#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
 #: src/features/conversation-runs/components/RunDescriptionForm.tsx
 msgid "Save"
 msgstr "Salva"
@@ -2710,6 +2724,13 @@ msgstr "Seleziona questa versione"
 #: src/components/shared/AgentVersionCompare.tsx
 msgid "Selected"
 msgstr "Selezionata"
+
+#. The header of the column of the place of a run in its series of repeated runs
+#. The header of the column of the place of a run in its series of repeated runs
+#: src/features/conversation-runs/components/conversation-run-columns.tsx
+#: src/features/extraction-runs/components/extraction-run-columns.tsx
+msgid "Series"
+msgstr "Serie"
 
 #: src/components/shared/RunSeriesPageHeader.tsx
 msgid "Series {seriesId}"
@@ -3325,6 +3346,16 @@ msgstr "Non è stato possibile annullare la serie. Riprova."
 #: src/components/shared/RunSeriesPageHeader.tsx
 msgid "The series could not be deleted. Try again."
 msgstr "Non è stato possibile eliminare la serie. Riprova."
+
+#: src/features/conversation-runs/components/RunEvaluationPanel.tsx
+#: src/features/extraction-runs/components/RunExtractionPanel.tsx
+msgid "The series could not start. Try again."
+msgstr "Non è stato possibile avviare la serie. Riprova."
+
+#: src/features/conversation-runs/components/RunEvaluationPanel.tsx
+#: src/features/extraction-runs/components/RunExtractionPanel.tsx
+msgid "The series started."
+msgstr "La serie è stata avviata."
 
 #: src/components/shared/RunSeriesPageHeader.tsx
 msgid "The series used this version"

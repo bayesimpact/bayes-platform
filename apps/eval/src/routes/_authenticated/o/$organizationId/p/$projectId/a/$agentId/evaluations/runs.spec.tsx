@@ -4,7 +4,11 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { conversationDatasetUrlOf, conversationRunUrlOf, evaluationsUrlOf } from "@/test/eval-urls"
 import { buildMe } from "@/test/factories/account.factory"
-import { buildEvalWorld, buildRunReaderWorld } from "@/test/factories/eval-world.factory"
+import {
+  buildConversationRunSeriesWorld,
+  buildEvalWorld,
+  buildRunReaderWorld,
+} from "@/test/factories/eval-world.factory"
 import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
@@ -262,5 +266,49 @@ describe("the runs of a conversation dataset", () => {
     expect(
       screen.getByText("Checks the answers on the yearly plans after the new pricing page."),
     ).toBeInTheDocument()
+  })
+})
+
+describe("the runs of a conversation dataset", () => {
+  it("shows the place of a run in its series, and none for a run alone", async () => {
+    const world = buildConversationRunSeriesWorld()
+    const { series } = required(world.conversationRunSeries[0], "a series")
+    series.repetitions = 5
+    const completed = world.conversationRuns.filter(
+      (candidate) => candidate.run.status === "completed",
+    )
+    const inSeries = required(completed[0], "a completed run").run
+    inSeries.seriesId = series.id
+    inSeries.seriesPosition = 2
+    server.use(...worldHandlers(world))
+    renderApp(
+      `${conversationRunUrlOf(world, "completed").replace(/\/runs\/.*$/, "")}?tab=runs&status=completed`,
+    )
+
+    const badge = await screen.findByRole("link", { name: "2/5" })
+    expect(badge).toHaveAttribute("href", expect.stringContaining(`/series/${series.id}`))
+    // Every other run of the table stands alone.
+    expect(screen.getAllByRole("link", { name: /^\d+\/\d+$/ })).toHaveLength(1)
+  })
+
+  it("shows the position alone while the series is not in the project's list", async () => {
+    const world = buildConversationRunSeriesWorld()
+    const { series } = required(world.conversationRunSeries[0], "a series")
+    const inSeries = required(
+      world.conversationRuns.find((candidate) => candidate.run.status === "completed"),
+      "a completed run",
+    ).run
+    inSeries.seriesId = series.id
+    inSeries.seriesPosition = 2
+    world.conversationRunSeries.length = 0
+    server.use(...worldHandlers(world))
+    renderApp(
+      `${conversationRunUrlOf(world, "completed").replace(/\/runs\/.*$/, "")}?tab=runs&status=completed`,
+    )
+
+    expect(await screen.findByRole("link", { name: "2" })).toHaveAttribute(
+      "href",
+      expect.stringContaining(`/series/${series.id}`),
+    )
   })
 })

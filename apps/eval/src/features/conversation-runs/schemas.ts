@@ -3,12 +3,12 @@ import {
   conversationRunUpdateInputSchema,
 } from "@bayes-platform/eval-contracts"
 import { z } from "zod"
-import { isRunScopeValid, runScopeShape } from "@/lib/run-scope"
+import { isRunScopeValid, runRepetitionsSchema, runScopeShape } from "@/lib/run-scope"
 
 /**
  * The form that starts an evaluation of a conversation agent: the version to evaluate, the judge,
- * with the rules of the route that creates the run, and which records of the dataset to ask: those
- * of one subset or all of them, and all of these or the first ones.
+ * with the rules of the route that creates the run, which records of the dataset to ask (those of
+ * one subset or all of them, and all of these or the first ones), and how many times to run it.
  */
 export const conversationRunFormSchema = z
   .object({
@@ -23,6 +23,7 @@ export const conversationRunFormSchema = z
     // The subset the run asks alone, none for the whole dataset.
     subsetId: conversationRunInputSchema.shape.subsetId.unwrap(),
     ...runScopeShape,
+    repetitions: runRepetitionsSchema,
   })
   .refine(isRunScopeValid, { path: ["limitedCount"] })
 

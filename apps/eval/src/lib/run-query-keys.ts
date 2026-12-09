@@ -8,6 +8,9 @@ import type { QueryClient } from "@tanstack/react-query"
  */
 export const CONVERSATION_RUNS_QUERY_KEY = ["conversation-runs"] as const
 export const EXTRACTION_RUNS_QUERY_KEY = ["extraction-runs"] as const
+/** The same for the run series: the API deletes a dataset's series with the dataset too. */
+export const CONVERSATION_RUN_SERIES_QUERY_KEY = ["conversation-run-series"] as const
+export const EXTRACTION_RUN_SERIES_QUERY_KEY = ["extraction-run-series"] as const
 
 /** The root of the queries of one conversation run: its detail and its records. */
 export const conversationRunQueryKeyOf = (runId: string) =>

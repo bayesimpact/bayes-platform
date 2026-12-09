@@ -27,6 +27,8 @@ export type ConversationRunsSectionProps = {
   subsets: ConversationDatasetSubsetOutputDto[]
   /** Whether the person deletes runs. */
   canDelete: boolean
+  /** How many runs each series of the project holds, by its id: the badge of a run shows it. */
+  seriesRepetitions: ReadonlyMap<string, number>
 }
 
 /**
@@ -39,6 +41,7 @@ export function ConversationRunsSection({
   dataset,
   subsets,
   canDelete,
+  seriesRepetitions,
 }: ConversationRunsSectionProps) {
   const { data: projectRuns } = useSuspenseQuery(projectConversationRunsQueryOptions(dataset))
   const { data: versions } = useSuspenseQuery(agentVersionsQueryOptions(agentParams))
@@ -63,6 +66,7 @@ export function ConversationRunsSection({
           agentParams={agentParams}
           datasetId={dataset.datasetId}
           subsets={subsets}
+          seriesRepetitions={seriesRepetitions}
         />
       )}
     />
@@ -73,6 +77,7 @@ type RunsTableProps = RunsTableSlot<ConversationRunOutputDto> & {
   agentParams: AgentParamsDto
   datasetId: string
   subsets: ConversationDatasetSubsetOutputDto[]
+  seriesRepetitions: ReadonlyMap<string, number>
 }
 
 /** The runs that stand at one status. */
@@ -81,6 +86,7 @@ function RunsTable({
   agentParams,
   datasetId,
   subsets,
+  seriesRepetitions,
   versions,
   pickedIds,
   onPickedChange,
@@ -102,6 +108,7 @@ function RunsTable({
         subsets.length > 0
           ? (run) => subsetOf(subsets, run.evaluationConversationDatasetSubsetId)?.name ?? null
           : null,
+      seriesRepetitions,
       renderVersion: (run) => (
         <RunVersionButton
           revision={run.agentSettings.revision}

@@ -27,6 +27,8 @@ export type ExtractionRunsSectionProps = {
   dataset: ExtractionDatasetParamsDto
   /** Whether the person deletes runs. */
   canDelete: boolean
+  /** How many runs each series of the project holds, by its id: the badge of a run shows it. */
+  seriesRepetitions: ReadonlyMap<string, number>
 }
 
 /**
@@ -38,6 +40,7 @@ export function ExtractionRunsSection({
   agentName,
   dataset,
   canDelete,
+  seriesRepetitions,
 }: ExtractionRunsSectionProps) {
   const { data: projectRuns } = useSuspenseQuery(projectExtractionRunsQueryOptions(dataset))
   const { data: versions } = useSuspenseQuery(agentVersionsQueryOptions(agentParams))
@@ -57,7 +60,12 @@ export function ExtractionRunsSection({
       versions={versions}
       deleteRun={canDelete ? deleteRun : null}
       renderTable={(slot) => (
-        <RunsTable {...slot} agentParams={agentParams} datasetId={dataset.datasetId} />
+        <RunsTable
+          {...slot}
+          agentParams={agentParams}
+          datasetId={dataset.datasetId}
+          seriesRepetitions={seriesRepetitions}
+        />
       )}
     />
   )
@@ -66,6 +74,7 @@ export function ExtractionRunsSection({
 type RunsTableProps = RunsTableSlot<ExtractionRunOutputDto> & {
   agentParams: AgentParamsDto
   datasetId: string
+  seriesRepetitions: ReadonlyMap<string, number>
 }
 
 /** The runs that stand at one status. */
@@ -73,6 +82,7 @@ function RunsTable({
   runs,
   agentParams,
   datasetId,
+  seriesRepetitions,
   versions,
   pickedIds,
   onPickedChange,
@@ -90,6 +100,7 @@ function RunsTable({
       agent: agentParams,
       locale: i18n.locale,
       translate: (descriptor) => i18n._(descriptor),
+      seriesRepetitions,
       renderVersion: (run) => (
         <RunVersionButton revision={run.agentRevision} versions={versions} onShow={onShowVersion} />
       ),
