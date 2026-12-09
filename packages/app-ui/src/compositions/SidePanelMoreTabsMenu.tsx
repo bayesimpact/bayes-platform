@@ -7,9 +7,9 @@ import {
 } from "@bayes-platform/app-ui/components/dropdown-menu"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
 import type { SidePanelTab } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
+import { useFocusAfterChoice } from "@bayes-platform/app-ui/compositions/use-focus-after-choice"
 import { useLingui } from "@lingui/react/macro"
 import { ChevronDownIcon } from "lucide-react"
-import { useFocusAfterChoice } from "./use-focus-after-choice"
 
 export type SidePanelMoreTabsMenuProps = {
   /** The tabs the row has no room for, in their order. */

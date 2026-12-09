@@ -18,6 +18,7 @@
     "./compositions/side-panel-host-context": "./src/compositions/side-panel-host-context.ts",
     "./compositions/side-panel-storage-key-context": "./src/compositions/side-panel-storage-key-context.ts",
     "./compositions/sidebar-fold-context": "./src/compositions/sidebar-fold-context.ts",
+    "./compositions/use-focus-after-choice": "./src/compositions/use-focus-after-choice.ts",
     "./compositions/use-side-panel-opener": "./src/compositions/use-side-panel-opener.ts",
     "./compositions/use-side-panel-width": "./src/compositions/use-side-panel-width.ts",
     "./compositions/use-stored-panel-opening": "./src/compositions/use-stored-panel-opening.ts",

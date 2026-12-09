@@ -10,10 +10,10 @@ import {
   type SidePanelOpener,
   type SidePanelTab,
 } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
+import { useFocusAfterChoice } from "@bayes-platform/app-ui/compositions/use-focus-after-choice"
 import { useLingui } from "@lingui/react/macro"
 import { PlusIcon } from "lucide-react"
 import { useState } from "react"
-import { useFocusAfterChoice } from "./use-focus-after-choice"
 
 export type SidePanelOpenMenuProps = {
   openers: SidePanelOpener[]
