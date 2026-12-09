@@ -31,7 +31,10 @@ import {
 } from "./conversation-run-series-stability"
 import type { EvaluationConversationRunSeries } from "./evaluation-conversation-run-series.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { EvaluationConversationRunSeriesRepository } from "./evaluation-conversation-run-series.repository"
+import {
+  EvaluationConversationRunSeriesRepository,
+  type ListedEvaluationConversationRunSeries,
+} from "./evaluation-conversation-run-series.repository"
 
 /** What starts a series of conversation runs. */
 export type ConversationRunSeriesFields = {
@@ -173,7 +176,7 @@ export class EvaluationConversationRunSeriesService {
   }
 
   /** The series of the scope, the newest first, each with its runs in position order. */
-  listSeries(connectScope: RequiredConnectScope): Promise<EvaluationConversationRunSeries[]> {
+  listSeries(connectScope: RequiredConnectScope): Promise<ListedEvaluationConversationRunSeries[]> {
     return this.seriesRepository.listWithRuns(connectScope)
   }
 
@@ -368,11 +371,11 @@ export class EvaluationConversationRunSeriesService {
     key: string,
   ): Promise<EvaluationConversationRunRecord[]> {
     if (key.startsWith("deleted:")) {
-      return this.runRecordRepository.listOfRuns(connectScope, runIds, { datasetRecordId: null })
+      return this.runRecordRepository.listOfRunsForDatasetRecord(connectScope, runIds, null)
     }
     // Not an id: no record holds it.
     if (!isUuid(key)) return Promise.resolve([])
-    return this.runRecordRepository.listOfRuns(connectScope, runIds, { datasetRecordId: key })
+    return this.runRecordRepository.listOfRunsForDatasetRecord(connectScope, runIds, key)
   }
 
   /** Removes the pending jobs of a run, at best, then cancels it and announces its new status. */

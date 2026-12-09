@@ -33,7 +33,7 @@ function positionOf(run: ConversationRunSeries["runs"][number]): number {
  * position order, as the context resolver and `listSeries` load them.
  */
 export function toConversationRunSeriesDto(
-  series: ConversationRunSeries,
+  series: Omit<ConversationRunSeries, "datasetRecordIds">,
 ): ConversationRunSeriesOutputDto {
   return {
     id: series.id,

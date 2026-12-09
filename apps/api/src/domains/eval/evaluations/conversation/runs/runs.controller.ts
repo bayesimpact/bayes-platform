@@ -163,6 +163,10 @@ export class EvalConversationRunsController {
     @RouteInput() { payload }: SchemaRouteInput<typeof EvalConversationRunsRoutes.executeOne>,
   ): Promise<SchemaRouteResponse<typeof EvalConversationRunsRoutes.executeOne>> {
     const { evaluationConversationRun } = request
+    // The runs of a series start together, on the records the series fixed.
+    if (evaluationConversationRun.seriesId !== null) {
+      throw new ConflictException("A run of a series is started with its series")
+    }
     await this.runsService.enqueueExecuteRun({
       evaluationConversationRun,
       connectScope: getRequiredConnectScope(request),

@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { IsNull, type Repository } from "typeorm"
+import { type FindOptionsSelect, IsNull, type Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -20,6 +20,31 @@ export type CreateEvaluationExtractionRunSeriesFields = Omit<
   | "evaluationExtractionDataset"
   | "createdBy"
 >
+
+/** A series as a list gives it: without the records it fixed, which may be many. */
+export type ListedEvaluationExtractionRunSeries = Omit<
+  EvaluationExtractionRunSeries,
+  "datasetRecordIds"
+>
+
+const LISTED_SERIES_COLUMNS = {
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  deletedAt: true,
+  organizationId: true,
+  projectId: true,
+  evaluationExtractionDatasetId: true,
+  agentId: true,
+  agentSettingsId: true,
+  keyMapping: true,
+  repetitions: true,
+  recordLimit: true,
+  description: true,
+  createdById: true,
+  agentSettings: true,
+  runs: true,
+} satisfies FindOptionsSelect<EvaluationExtractionRunSeries>
 
 @Injectable()
 export class EvaluationExtractionRunSeriesRepository {
@@ -50,9 +75,13 @@ export class EvaluationExtractionRunSeriesRepository {
       .then((seriesList) => seriesList[0] ?? null)
   }
 
-  /** Every series of the scope with its runs in position order, the newest series first. */
-  listWithRuns(connectScope: RequiredConnectScope): Promise<EvaluationExtractionRunSeries[]> {
+  /**
+   * Every series of the scope with its runs in position order, the newest series first, without
+   * the records each one fixed.
+   */
+  listWithRuns(connectScope: RequiredConnectScope): Promise<ListedEvaluationExtractionRunSeries[]> {
     return this.connectRepo().find(connectScope, {
+      select: LISTED_SERIES_COLUMNS,
       relations: { agentSettings: true, runs: true },
       order: { createdAt: "DESC", id: "DESC", runs: { seriesPosition: "ASC" } },
     })

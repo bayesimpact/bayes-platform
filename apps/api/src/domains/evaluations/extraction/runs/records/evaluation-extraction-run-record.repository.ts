@@ -6,6 +6,16 @@ import type { RequiredConnectScope } from "@/common/entities/connect-required-fi
 import { TransactionService } from "@/common/transaction/transaction.service"
 import { EvaluationExtractionRunRecord } from "./evaluation-extraction-run-record.entity"
 
+/** What the comparison of the runs of a series reads of a record. */
+export type ExtractionRunRecordForComparison = Pick<
+  EvaluationExtractionRunRecord,
+  | "id"
+  | "evaluationExtractionRunId"
+  | "evaluationExtractionDatasetRecordId"
+  | "status"
+  | "comparison"
+>
+
 /**
  * The run records' reads that go through a custom repository (ADR 0020). The rest of their
  * persistence is still in `EvaluationExtractionRunsService` and the run's workers.
@@ -14,13 +24,23 @@ import { EvaluationExtractionRunRecord } from "./evaluation-extraction-run-recor
 export class EvaluationExtractionRunRecordRepository {
   constructor(private readonly transactionService: TransactionService) {}
 
-  /** The records of some runs, without their dataset record. */
+  /**
+   * The records of some runs, without their dataset record, with only what their comparison
+   * reads: not the agent's raw output, which can be long.
+   */
   listOfRuns(
     connectScope: RequiredConnectScope,
     runIds: string[],
-  ): Promise<EvaluationExtractionRunRecord[]> {
+  ): Promise<ExtractionRunRecordForComparison[]> {
     if (runIds.length === 0) return Promise.resolve([])
     return this.connectRepo().find(connectScope, {
+      select: {
+        id: true,
+        evaluationExtractionRunId: true,
+        evaluationExtractionDatasetRecordId: true,
+        status: true,
+        comparison: true,
+      },
       where: { evaluationExtractionRunId: In(runIds) },
       order: { createdAt: "ASC", evaluationExtractionDatasetRecordId: "ASC" },
     })

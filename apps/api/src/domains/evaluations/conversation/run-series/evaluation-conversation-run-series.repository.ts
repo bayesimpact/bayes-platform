@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { IsNull, type Repository } from "typeorm"
+import { type FindOptionsSelect, IsNull, type Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -21,6 +21,33 @@ export type CreateEvaluationConversationRunSeriesFields = Omit<
   | "createdBy"
   | "judgeInstruction"
 >
+
+/** A series as a list gives it: without the records it fixed, which may be many. */
+export type ListedEvaluationConversationRunSeries = Omit<
+  EvaluationConversationRunSeries,
+  "datasetRecordIds"
+>
+
+const LISTED_SERIES_COLUMNS = {
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  deletedAt: true,
+  organizationId: true,
+  projectId: true,
+  evaluationConversationDatasetId: true,
+  agentId: true,
+  agentSettingsId: true,
+  repetitions: true,
+  recordLimit: true,
+  judgeModel: true,
+  judgeInstructions: true,
+  judgeInstructionId: true,
+  description: true,
+  createdById: true,
+  agentSettings: true,
+  runs: true,
+} satisfies FindOptionsSelect<EvaluationConversationRunSeries>
 
 @Injectable()
 export class EvaluationConversationRunSeriesRepository {
@@ -51,9 +78,15 @@ export class EvaluationConversationRunSeriesRepository {
       .then((seriesList) => seriesList[0] ?? null)
   }
 
-  /** Every series of the scope with its runs in position order, the newest series first. */
-  listWithRuns(connectScope: RequiredConnectScope): Promise<EvaluationConversationRunSeries[]> {
+  /**
+   * Every series of the scope with its runs in position order, the newest series first, without
+   * the records each one fixed.
+   */
+  listWithRuns(
+    connectScope: RequiredConnectScope,
+  ): Promise<ListedEvaluationConversationRunSeries[]> {
     return this.connectRepo().find(connectScope, {
+      select: LISTED_SERIES_COLUMNS,
       relations: { agentSettings: true, runs: true },
       order: { createdAt: "DESC", id: "DESC", runs: { seriesPosition: "ASC" } },
     })

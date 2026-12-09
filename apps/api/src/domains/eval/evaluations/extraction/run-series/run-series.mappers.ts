@@ -33,7 +33,7 @@ function positionOf(run: ExtractionRunSeries["runs"][number]): number {
  * position order, as the context resolver and `listSeries` load them.
  */
 export function toExtractionRunSeriesDto(
-  series: ExtractionRunSeries,
+  series: Omit<ExtractionRunSeries, "datasetRecordIds">,
 ): ExtractionRunSeriesOutputDto {
   return {
     id: series.id,

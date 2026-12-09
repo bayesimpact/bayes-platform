@@ -417,6 +417,9 @@ export class EvaluationExtractionRunsService {
     const batches = batchArray(unfinishedRecords, BATCH_SIZE)
 
     try {
+      // Remove the pending execute-run job first: a run cancelled or deleted
+      // before the starter picks it up must not fan out records afterwards.
+      await this.batchService.removePendingExecuteRun(evaluationExtractionRunId)
       await Promise.all(
         batches.map(
           async (batch) =>

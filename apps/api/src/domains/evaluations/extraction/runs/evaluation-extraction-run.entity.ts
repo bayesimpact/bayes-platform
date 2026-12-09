@@ -1,4 +1,4 @@
-import { Column, JoinColumn, ManyToOne, OneToMany, type Relation } from "typeorm"
+import { Column, Index, JoinColumn, ManyToOne, OneToMany, type Relation } from "typeorm"
 import { ConnectEntity, ConnectEntityBase } from "@/common/entities/connect-entity"
 import type { Agent } from "@/domains/agents/agent.entity"
 import type { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
@@ -60,6 +60,7 @@ export class EvaluationExtractionRun extends ConnectEntityBase {
   keyMapping!: EvaluationExtractionRunKeyMapping
 
   /** The series the run belongs to: none for a run started alone. */
+  @Index()
   @Column({ type: "uuid", name: "series_id", nullable: true })
   seriesId!: string | null
   @ManyToOne(

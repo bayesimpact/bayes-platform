@@ -87,6 +87,16 @@ export class EvaluationExtractionRunStarterService {
       )
     }
 
+    // Only pending runs may fan out. Without this guard, an execute job picked
+    // up after a cancel (or a re-enqueued job after queue cleanup) would
+    // resurrect the run: create records and flip it back to "running".
+    if (run.status !== "pending") {
+      this.logger.log(
+        `Evaluation run ${run.id} is "${run.status}" (expected "pending"); skipping fan-out`,
+      )
+      return
+    }
+
     const dataset = await this.datasetConnectRepository.getOneById(
       connectScope,
       run.evaluationExtractionDatasetId,

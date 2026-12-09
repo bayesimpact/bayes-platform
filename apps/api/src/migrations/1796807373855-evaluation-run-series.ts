@@ -23,6 +23,12 @@ export class EvaluationRunSeries1796807373855 implements MigrationInterface {
       `ALTER TABLE "evaluation_conversation_run" ADD "series_position" integer`,
     )
     await queryRunner.query(
+      `CREATE INDEX "IDX_72c6317e4c9b38990ab9516991" ON "evaluation_extraction_run" ("series_id") `,
+    )
+    await queryRunner.query(
+      `CREATE INDEX "IDX_ccc9f50ea4023fd58d066865b4" ON "evaluation_conversation_run" ("series_id") `,
+    )
+    await queryRunner.query(
       `ALTER TABLE "evaluation_extraction_run" ADD CONSTRAINT "FK_72c6317e4c9b38990ab95169915" FOREIGN KEY ("series_id") REFERENCES "evaluation_extraction_run_series"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
     )
     await queryRunner.query(
@@ -91,6 +97,8 @@ export class EvaluationRunSeries1796807373855 implements MigrationInterface {
     await queryRunner.query(
       `ALTER TABLE "evaluation_extraction_run" DROP CONSTRAINT "FK_72c6317e4c9b38990ab95169915"`,
     )
+    await queryRunner.query(`DROP INDEX "public"."IDX_ccc9f50ea4023fd58d066865b4"`)
+    await queryRunner.query(`DROP INDEX "public"."IDX_72c6317e4c9b38990ab9516991"`)
     await queryRunner.query(
       `ALTER TABLE "evaluation_conversation_run" DROP COLUMN "series_position"`,
     )

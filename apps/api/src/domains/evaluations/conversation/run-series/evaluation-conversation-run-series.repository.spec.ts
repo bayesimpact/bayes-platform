@@ -102,6 +102,12 @@ describe("EvaluationConversationRunSeriesRepository", () => {
       const listed = await seriesRepository.listWithRuns(connectScope)
       expect(listed).toHaveLength(1)
       expect(listed[0]?.runs.map((run) => run.seriesPosition)).toEqual([1, 2, 3])
+      expect(listed[0]?.agentSettings.id).toBe(agentSettings.id)
+      expect(listed[0]?.repetitions).toBe(series.repetitions)
+      // A list does not need the records each series fixed, which may be many.
+      expect(
+        (listed[0] as unknown as Record<string, unknown> | undefined)?.datasetRecordIds,
+      ).toBeUndefined()
     })
 
     it("does not return a series to another project", async () => {

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { median } from "../../run-series/run-series-stability"
 
 export type ConversationRunRecordLike = {
@@ -130,13 +131,18 @@ export function conversationRecordKeysOf(
   )
 }
 
-/** The key of a record whose dataset record was deleted: what it asked, and which time in its run. */
+/**
+ * The key of a record whose dataset record was deleted: which time in its run it asked the same,
+ * and a hash of what it asked, so that the key stays short enough for a URL.
+ */
 function deletedKeyOf(
   record: Pick<ConversationRunRecordLike, "input" | "expectedOutput">,
   deletedAsked: Map<string, number>,
 ): string {
-  const asked = JSON.stringify([record.input, record.expectedOutput])
-  const occurrence = deletedAsked.get(asked) ?? 0
-  deletedAsked.set(asked, occurrence + 1)
-  return `deleted:${occurrence}:${asked}`
+  const askedHash = createHash("sha256")
+    .update(JSON.stringify([record.input, record.expectedOutput]))
+    .digest("hex")
+  const occurrence = deletedAsked.get(askedHash) ?? 0
+  deletedAsked.set(askedHash, occurrence + 1)
+  return `deleted:${occurrence}:${askedHash}`
 }

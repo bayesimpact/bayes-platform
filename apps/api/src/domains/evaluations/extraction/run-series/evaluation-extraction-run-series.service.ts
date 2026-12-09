@@ -24,7 +24,10 @@ import type { EvaluationExtractionRunRecord } from "../runs/records/evaluation-e
 import { EvaluationExtractionRunRecordRepository } from "../runs/records/evaluation-extraction-run-record.repository"
 import type { EvaluationExtractionRunSeries } from "./evaluation-extraction-run-series.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { EvaluationExtractionRunSeriesRepository } from "./evaluation-extraction-run-series.repository"
+import {
+  EvaluationExtractionRunSeriesRepository,
+  type ListedEvaluationExtractionRunSeries,
+} from "./evaluation-extraction-run-series.repository"
 import {
   type ExtractionStability,
   type ExtractionStabilityRow,
@@ -161,7 +164,7 @@ export class EvaluationExtractionRunSeriesService {
   }
 
   /** The series of the scope, the newest first, each with its runs in position order. */
-  listSeries(connectScope: RequiredConnectScope): Promise<EvaluationExtractionRunSeries[]> {
+  listSeries(connectScope: RequiredConnectScope): Promise<ListedEvaluationExtractionRunSeries[]> {
     return this.seriesRepository.listWithRuns(connectScope)
   }
 

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import {
   type ConversationRunRecordLike,
   conversationStabilityOf,
@@ -78,6 +79,18 @@ describe("conversationStabilityOf", () => {
     expect(result.rows).toHaveLength(1)
     expect(result.rows[0]?.key).toMatch(/^deleted:0:/)
     expect(result.rows[0]?.isStable).toBe(true)
+  })
+
+  it("keys a deleted record by a hash of what it asked, whatever the length of its texts", () => {
+    const longInput = "A long question. ".repeat(500)
+    const result = conversationStabilityOf({
+      datasetRecordIds: [],
+      runs: [run(1, [record(null, 3, { input: longInput, expectedOutput: "An answer" })])],
+    })
+    const hash = createHash("sha256")
+      .update(JSON.stringify([longInput, "An answer"]))
+      .digest("hex")
+    expect(result.rows[0]?.key).toBe(`deleted:0:${hash}`)
   })
 
   it("keeps apart two deleted records asked the same in one run", () => {

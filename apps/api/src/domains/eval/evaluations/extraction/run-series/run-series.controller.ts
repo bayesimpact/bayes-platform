@@ -8,6 +8,7 @@ import type {
   EndpointRequestWithProject,
 } from "@/common/context/request.interface"
 import { getRequiredConnectScope } from "@/common/context/request-context.helpers"
+import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { RouteInput } from "@/common/schema-route/route-input.decorator"
 import { SchemaRoute } from "@/common/schema-route/schema-route.decorator"
 import type {
@@ -159,29 +160,27 @@ export class EvalExtractionRunSeriesController {
   async cancelOne(
     @Req() request: EndpointRequestWithEvaluationExtractionRunSeries,
   ): Promise<SchemaRouteResponse<typeof EvalExtractionRunSeriesRoutes.cancelOne>> {
+    const connectScope = getRequiredConnectScope(request)
+    const { evaluationExtractionRunSeries } = request
     const unfinishedRunIds = new Set(
-      request.evaluationExtractionRunSeries.runs
+      evaluationExtractionRunSeries.runs
         .filter((run) => run.status === "pending" || run.status === "running")
         .map((run) => run.id),
     )
-    const series = await this.seriesService.cancelSeries({
-      connectScope: getRequiredConnectScope(request),
-      series: request.evaluationExtractionRunSeries,
-    })
-    const cancelledRuns = series.runs.filter(
-      (run) => unfinishedRunIds.has(run.id) && run.status === "cancelled",
-    )
-    for (const run of cancelledRuns) {
-      try {
-        await this.csvExportService.generateAndStoreDocument(run)
-      } catch (error) {
-        this.logger.error(
-          `Failed to generate CSV export for cancelled run ${run.id}: ${error instanceof Error ? error.message : String(error)}`,
-          error instanceof Error ? error.stack : undefined,
-        )
-      }
+    let cancelledSeries: RunSeries | null = null
+    try {
+      cancelledSeries = await this.seriesService.cancelSeries({
+        connectScope,
+        series: evaluationExtractionRunSeries,
+      })
+    } finally {
+      // When a run fails to cancel, the runs cancelled before or after it get their export too.
+      const seriesNow =
+        cancelledSeries ??
+        (await this.reloadSeriesAtBest(connectScope, evaluationExtractionRunSeries.id))
+      await this.exportCancelledRuns(seriesNow?.runs ?? [], unfinishedRunIds)
     }
-    return { data: toExtractionRunSeriesDto(series) }
+    return { data: toExtractionRunSeriesDto(cancelledSeries) }
   }
 
   @SchemaRoute(EvalExtractionRunSeriesRoutes.deleteOne, {
@@ -216,4 +215,41 @@ export class EvalExtractionRunSeriesController {
     })
     return { data: toExtractionRunSeriesDto(series) }
   }
+
+  /** Builds the CSV export of each run the cancel ended. A failure is logged. */
+  private async exportCancelledRuns(
+    runs: RunSeries["runs"],
+    unfinishedRunIds: Set<string>,
+  ): Promise<void> {
+    const cancelledRuns = runs.filter(
+      (run) => unfinishedRunIds.has(run.id) && run.status === "cancelled",
+    )
+    for (const run of cancelledRuns) {
+      try {
+        await this.csvExportService.generateAndStoreDocument(run)
+      } catch (error) {
+        this.logger.error(
+          `Failed to generate CSV export for cancelled run ${run.id}: ${error instanceof Error ? error.message : String(error)}`,
+          error instanceof Error ? error.stack : undefined,
+        )
+      }
+    }
+  }
+
+  /** The series as it is now, or null when it cannot be read: the cancel's own error is thrown. */
+  private async reloadSeriesAtBest(
+    connectScope: RequiredConnectScope,
+    seriesId: string,
+  ): Promise<RunSeries | null> {
+    try {
+      return await this.seriesService.getSeries(connectScope, seriesId)
+    } catch (error) {
+      this.logger.error(
+        `Failed to reload series ${seriesId} after its cancel failed: ${error instanceof Error ? error.message : String(error)}`,
+      )
+      return null
+    }
+  }
 }
+
+type RunSeries = EndpointRequestWithEvaluationExtractionRunSeries["evaluationExtractionRunSeries"]

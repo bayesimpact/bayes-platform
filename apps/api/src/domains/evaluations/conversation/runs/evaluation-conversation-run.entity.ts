@@ -63,6 +63,7 @@ export class EvaluationConversationRun extends ConnectEntityBase {
   agentSettings!: AgentSettings
 
   /** The series the run belongs to: none for a run started alone. */
+  @Index()
   @Column({ type: "uuid", name: "series_id", nullable: true })
   seriesId!: string | null
   @ManyToOne(

@@ -12,6 +12,7 @@ import {
 import { createSeriesWithRuns } from "@/domains/evaluations/extraction/run-series/e2e-tests/extraction-run-series.helpers"
 import { EVALUATION_EXTRACTION_RUN_BATCH_SERVICE } from "@/domains/evaluations/extraction/runs/evaluation-extraction-run-batch.interface"
 import { EvaluationExtractionRunCsvExportService } from "@/domains/evaluations/extraction/runs/evaluation-extraction-run-csv-export.service"
+import { EvaluationExtractionRunStatusNotifierService } from "@/domains/evaluations/extraction/runs/evaluation-extraction-run-status-notifier.service"
 import {
   createOrganizationWithAgent,
   OWNER_EVALUATOR_PROJECT_MEMBERSHIP,
@@ -68,6 +69,7 @@ describe("Evaluation extraction run series - cancelOne", () => {
     authSubject = `oidc|${randomUUID()}`
     mockGenerateAndStoreDocument.mockReset()
     mockGenerateAndStoreDocument.mockResolvedValue(undefined)
+    jest.restoreAllMocks()
   })
 
   afterAll(async () => {
@@ -159,5 +161,23 @@ describe("Evaluation extraction run series - cancelOne", () => {
       "cancelled",
     ])
     expect(mockGenerateAndStoreDocument).toHaveBeenCalledTimes(2)
+  })
+
+  it("builds the CSV export of the runs it cancelled when another run fails to cancel", async () => {
+    const { runs } = await createContext()
+    // The running run is cancelled, then telling its new status fails: the series cancel throws.
+    jest
+      .spyOn(
+        setup.module.get(EvaluationExtractionRunStatusNotifierService, { strict: false }),
+        "notifyRunStatusChanged",
+      )
+      .mockRejectedValueOnce(new Error("The notifier is down"))
+
+    const response = await subject()
+
+    expect(response.status).toBe(500)
+    expect(mockGenerateAndStoreDocument.mock.calls.map(([run]) => run.id).sort()).toEqual(
+      [runs[1]?.id, runs[2]?.id].sort(),
+    )
   })
 })

@@ -149,6 +149,34 @@ describe("EvaluationExtractionRunStarterService", () => {
     })
   })
 
+  it("startRun - should skip fan-out when the run is no longer pending", async () => {
+    const { organizationId, projectId, run } = await seedRunAndDatasetRecords(2)
+
+    // A cancel that lands before the execute worker picks the job up.
+    await repositories.evaluationExtractionRunRepository.update(
+      { id: run.id },
+      { status: "cancelled" },
+    )
+
+    await service.startRun({
+      evaluationExtractionRunId: run.id,
+      organizationId,
+      projectId,
+      recordLimit: null,
+    })
+
+    const records = await repositories.evaluationExtractionRunRecordRepository.find({
+      where: { evaluationExtractionRunId: run.id },
+    })
+    expect(records).toHaveLength(0)
+    expect(mockQueue.addBulk).not.toHaveBeenCalled()
+
+    const updatedRun = await repositories.evaluationExtractionRunRepository.findOneByOrFail({
+      id: run.id,
+    })
+    expect(updatedRun.status).toBe("cancelled")
+  })
+
   it("startRun - should only process recordLimit", async () => {
     const { organizationId, projectId, run } = await seedRunAndDatasetRecords(3)
 

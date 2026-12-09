@@ -42,6 +42,7 @@ describe("EvaluationExtractionRunSeriesService", () => {
   let repositories: AllRepositories
 
   const mockEnqueueExecuteRun = jest.fn()
+  const mockRemovePendingExecuteRun = jest.fn()
   const mockRemovePendingRunRecords = jest.fn()
 
   beforeAll(async () => {
@@ -50,6 +51,7 @@ describe("EvaluationExtractionRunSeriesService", () => {
       applyOverrides: (moduleBuilder) =>
         moduleBuilder.overrideProvider(EVALUATION_EXTRACTION_RUN_BATCH_SERVICE).useValue({
           enqueueExecuteRun: mockEnqueueExecuteRun,
+          removePendingExecuteRun: mockRemovePendingExecuteRun,
           enqueueRunRecords: jest.fn().mockResolvedValue(undefined),
           retryRunRecords: jest.fn().mockResolvedValue(undefined),
           removePendingRunRecords: mockRemovePendingRunRecords,
@@ -80,6 +82,7 @@ describe("EvaluationExtractionRunSeriesService", () => {
   beforeEach(async () => {
     await clearTestDatabase(setup.dataSource)
     mockEnqueueExecuteRun.mockReset().mockResolvedValue(undefined)
+    mockRemovePendingExecuteRun.mockReset().mockResolvedValue(undefined)
     mockRemovePendingRunRecords.mockReset().mockResolvedValue(undefined)
     notifyRunStatusChanged.mockClear()
   })
@@ -445,6 +448,11 @@ describe("EvaluationExtractionRunSeriesService", () => {
       expect(notifyRunStatusChanged).toHaveBeenCalledWith(
         expect.objectContaining({ evaluationExtractionRunId: runs[2]?.id, status: "cancelled" }),
       )
+      // A run not started yet loses its execute job, or the starter would fan it out.
+      expect(mockRemovePendingExecuteRun.mock.calls.map(([runId]) => runId)).toEqual([
+        runs[1]?.id,
+        runs[2]?.id,
+      ])
     })
   })
 
