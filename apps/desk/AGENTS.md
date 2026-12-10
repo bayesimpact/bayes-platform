@@ -168,9 +168,10 @@ the conventions as they stand. When a rule changes, its reference file changes i
   systems), and `DeskShell` puts `SidePanelHost` beside the page's column, the whole height of the
   window, with the bar's one button (`SidePanelHostToggle`) after the page's actions. Each panel
   is a `SidePanel` (`compositions/SidePanel`), a tab of the host while the page renders it. The
-  panel that shows what the person picked is one tab, which the next pick fills again: the
+  panel that shows what the person picked is one tab, which the next pick fills again and
+  brings in front, with the focus (`useShowSidePanelTab`, called where the person picks): the
   document of an extraction (`DocumentPanel`, its tab `document`) and a CSV row (`CsvRecordPanel`,
-  `csv-row`). The host makes the page behind inert where it covers it, and folds the
+  `csv-row`), whose ids `features/extraction/side-panel-tabs.ts` holds. The host makes the page behind inert where it covers it, and folds the
   sidebar when it opens or stretches so wide that the page, its previous sibling, keeps less than
   480 px. `DeskShell` gives it the key of the width it saves, `desk.sidePanelWidth`, under which
   the panel also keeps whether the person asked for the whole window. `DeskShell` keeps the
@@ -190,8 +191,9 @@ the conventions as they stand. When a rule changes, its reference file changes i
   field texts (`fieldLabelOf`, `fieldTextOf`) that the extraction uses come from that package too.
   The compositions that know no feature (`SidePanel`, `SidePanelHostProvider`, `SidePanelHost`,
   `SidePanelHostToggle`, `ResizeHandle`, `HeaderActions`, `CopyButton`, `RelativeTime`,
-  `ExternalLink`) come from `@bayes-platform/app-ui/compositions/<Name>`, and the hooks
-  `useSidePanelOpener` and `useStoredPanelOpening` from `compositions/use-side-panel-opener` and
+  `ExternalLink`, `ShortcutKeys`) come from `@bayes-platform/app-ui/compositions/<Name>`, and the
+  hooks `useSidePanelOpener`, `useShowSidePanelTab` and `useStoredPanelOpening` from
+  `compositions/use-side-panel-opener`, `compositions/use-show-side-panel-tab` and
   `compositions/use-stored-panel-opening`. Shared hooks sit in `src/hooks/`
   (`useAbortOnUnmount`, `useIsNewReleaseOut`, `useReloadWhenSafe`), and shared logic in
   `src/lib/`: `not-found.ts`, `agent-params.ts`, `run-state.ts`, `is-record.ts`, `app-update.ts`.

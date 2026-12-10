@@ -232,8 +232,9 @@ non-goal above. Their pick, of the rule for each kind of panel:
   « Session review » and « Preview », each the default opener of its page, which still open by
   themselves on a wide window, as their stored choice says, without taking the focus.
 - A panel that shows what the person picked is one tab, which its row opens as today, and
-  which a new pick fills again rather than adding a tab: the Desk's document details and CSV
-  row. It is no opener: it has nothing to show before a pick.
+  which a new pick fills again rather than adding a tab, and brings in front with the focus
+  (`useShowSidePanelTab`), since another tab may be in front, as the playground's settings are:
+  the Desk's document details and CSV row. It is no opener: it has nothing to show before a pick.
 - A panel an action of the page starts is one tab, which its button opens as today, and no
   opener: Evaluation's « Run an evaluation » (the link and `?run=true`) and the tester's « How
   was this session? » (« End the session and give feedback »).

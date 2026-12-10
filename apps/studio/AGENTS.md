@@ -532,7 +532,9 @@ checks in the `studio-tests` job.
   project beside one with an agent (`buildEmptyProjectWorld`), a person with
   pending invitations, a person with terms to accept (`buildTermsToAcceptWorld`), a person no
   project opens its Studio to, the owner of an agent never saved (`buildNeverSavedAgentWorld`),
-  of an agent that fills a form (`buildFormAgentWorld`), and the owner of a project
+  of an agent that fills a form (`buildFormAgentWorld`), of a conversation whose reply points
+  to a video, a page and an image, with a fact the agent remembered
+  (`buildResourcesConversationWorld`), and the owner of a project
   with every feature the settings follow (`buildAgentSettingsWorld`). Its URLs come from
   `src/test/studio-urls.ts`.
 - The stories, in the `Studio/General` folder of Storybook (`src/stories/Studio.stories.tsx`),
@@ -541,5 +543,8 @@ checks in the `studio-tests` job.
   `recentAgents` of its `studio` parameter, as `RecentAgents` does: without it a story
   starts with none, and the command center shows no Recent tab. `Studio/Agent pages` (`AgentPages.stories.tsx`) opens each page
   about an agent on `buildAgentPagesWorld`, and `Studio/Extraction playground`
-  (`Extraction.stories.tsx`) the pages of an extraction agent. A feature adds its folder and its stories file beside them, as
+  (`Extraction.stories.tsx`) the pages of an extraction agent. `Studio/Side panel`
+  (`src/stories/SidePanel.stories.tsx`, rendered in the tests by `SidePanel.stories.spec.tsx`)
+  shows the side panel's tabs beside a conversation of `buildResourcesConversationWorld`: the
+  settings, the memory and the resources of its reply. A feature adds its folder and its stories file beside them, as
   `Studio/Agent settings` does (`src/stories/AgentSettings.stories.tsx`, one story per tab).
