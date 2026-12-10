@@ -90,6 +90,10 @@ export function DeskShell({ header, sidebar, footer, title, children }: DeskShel
               // The corners and insets ease with it, unless the person asks for less motion.
               "h-auto transition-[left,right,width,translate,top,bottom,margin] *:data-[slot=sidebar-inner]:rounded-[inherit] motion-reduce:transition-none",
               "data-[peek=true]:top-12 data-[peek=true]:bottom-2 data-[peek=true]:z-20 data-[peek=true]:ml-2 data-[peek=true]:translate-x-(--sidebar-width) data-[peek=true]:rounded-lg data-[peek=true]:border data-[peek=true]:shadow-lg",
+              // The card keeps the strip between it and the edge of the window, from top to bottom:
+              // the pointer that made it peek from that edge stays on it, else it would hide and
+              // peek again, in a loop.
+              "data-[peek=true]:before:absolute data-[peek=true]:before:-top-12 data-[peek=true]:before:-bottom-2 data-[peek=true]:before:-left-2 data-[peek=true]:before:w-2",
             )}
             {...sidebarPeek.peekHandlers}
           >
