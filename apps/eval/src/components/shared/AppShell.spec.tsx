@@ -94,4 +94,21 @@ describe("AppShell", () => {
     renderShellAround("Page")
     expect(screen.getByRole("button", { name: "Hide the sidebar" })).toBeInTheDocument()
   })
+
+  it("folds the sidebar for a side panel, even while the pointer rests on it", async () => {
+    const { container } = renderShellAround(<MakeRoomButton />)
+    const sidebar = () => container.querySelector('[data-slot="sidebar-container"]')
+    const openSidebar = sidebar()
+    expect(openSidebar).not.toBeNull()
+    if (!openSidebar) return
+    await userEvent.hover(openSidebar)
+    expect(openSidebar).toHaveAttribute("data-peek")
+
+    // From the keyboard, so the pointer stays on the sidebar as it folds.
+    screen.getByRole("button", { name: "Make room" }).focus()
+    await userEvent.keyboard("{Enter}")
+
+    expect(screen.getByRole("button", { name: "Show the sidebar" })).toBeInTheDocument()
+    expect(sidebar()).not.toHaveAttribute("data-peek")
+  })
 })

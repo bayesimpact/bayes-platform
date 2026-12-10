@@ -66,13 +66,20 @@ export function AppShell({ header, sidebar, footer, title, children }: AppShellP
   const [storedSidebarOpen, storeSidebarOpen] = useStoredFlag("studio.sidebarOpen")
   const [isSidebarFolded, setIsSidebarFolded] = useState(false)
   const isSidebarOpen = !isSidebarFolded && (storedSidebarOpen ?? true)
+  // A sidebar shown or hidden by its button or ⌘B, or folded by a side panel, stops any peek:
+  // else the pointer resting on it as it hides would leave it in view.
   const handleSidebarOpenChange = (isOpen: boolean) => {
+    sidebarPeek.stopPeeking()
     setIsSidebarFolded(false)
     storeSidebarOpen(isOpen)
   }
+  const foldSidebar = () => {
+    sidebarPeek.stopPeeking()
+    setIsSidebarFolded(true)
+  }
   return (
     <SidePanelStorageKeyContext value="studio.sidePanelWidth">
-      <SidebarFoldContext value={() => setIsSidebarFolded(true)}>
+      <SidebarFoldContext value={foldSidebar}>
         <SidebarProvider
           open={isSidebarOpen}
           onOpenChange={handleSidebarOpenChange}
