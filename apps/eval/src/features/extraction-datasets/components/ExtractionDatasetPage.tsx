@@ -79,8 +79,9 @@ export function ExtractionDatasetPage({
       }
       runPanel={
         isStartingRun && canRun
-          ? (onClose) => (
+          ? ({ id, onClose }) => (
               <RunExtractionPanel
+                id={id}
                 agent={agent}
                 agentParams={agentParams}
                 dataset={dataset}

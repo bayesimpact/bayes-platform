@@ -1,7 +1,7 @@
 import { closeSidePanel } from "@bayes-platform/app-ui/testing/side-panel"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it } from "vitest"
 import {
   agentUrlOf,
   campaignEditorUrlOf,
@@ -17,6 +17,7 @@ import {
   buildNoCampaignWorld,
   buildSeveralProjectsWorld,
 } from "@/test/factories/eval-world.factory"
+import { mockMatchMedia } from "@/test/match-media"
 import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
@@ -547,16 +548,7 @@ describe("a campaign's report", () => {
 describe("a campaign's actions at phone width", () => {
   it("gathers them in a menu of the top bar, whose confirmation outlives it", async () => {
     // A phone: only the query of the bar's breakpoint matches.
-    // Safe: the app reads only `matches` and the change listeners of the list.
-    const matchMedia = vi.spyOn(window, "matchMedia").mockImplementation(
-      (query) =>
-        ({
-          matches: query === "(max-width: 39.99rem)",
-          media: query,
-          addEventListener: () => {},
-          removeEventListener: () => {},
-        }) as unknown as MediaQueryList,
-    )
+    const matchMedia = mockMatchMedia((query) => query === "(max-width: 39.99rem)")
     const world = buildEvalWorld()
     server.use(...worldHandlers(world))
     renderApp(campaignEditorUrlOf(world, "Support assistant pilot"))

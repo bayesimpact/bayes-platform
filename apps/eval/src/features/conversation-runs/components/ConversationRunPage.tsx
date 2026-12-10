@@ -17,6 +17,7 @@ import { type EvaluationAgent, hasProjectPermission } from "@/features/agents"
 import { useDefaultPanel } from "@/hooks/use-default-panel"
 import { useRunEndToasts } from "@/hooks/use-run-end-toasts"
 import { subsetOf } from "@/lib/dataset-subsets"
+import { RUN_SETTINGS_TAB_ID } from "@/lib/run-panel-tabs"
 import { isRunActive } from "@/lib/run-status"
 import {
   useCancelConversationRun,
@@ -29,9 +30,6 @@ import { scoreOf } from "../score"
 import { RunDescription } from "./RunDescription"
 import { RunResultsSection } from "./RunResultsSection"
 import { RunSettingsPanel } from "./RunSettingsPanel"
-
-/** The tab of what the run used in the side panel. */
-const RUN_SETTINGS_TAB_ID = "run-settings"
 
 export type ConversationRunPageProps = {
   agent: EvaluationAgent

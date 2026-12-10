@@ -18,6 +18,7 @@ import { StatCard } from "@/components/shared/StatCard"
 import { type EvaluationAgent, hasProjectPermission } from "@/features/agents"
 import { useDefaultPanel } from "@/hooks/use-default-panel"
 import { useRunEndToasts } from "@/hooks/use-run-end-toasts"
+import { RUN_SETTINGS_TAB_ID } from "@/lib/run-panel-tabs"
 import type { RunSearch } from "@/lib/run-search"
 import { isRunActive } from "@/lib/run-status"
 import {
@@ -30,9 +31,6 @@ import { extractionRunQueryOptions } from "../api/queries"
 import { matchRateOf, percentOf } from "../match-rate"
 import { ExtractionResultsSection } from "./ExtractionResultsSection"
 import { ExtractionRunPanel } from "./ExtractionRunPanel"
-
-/** The tab of what the run used in the side panel. */
-const RUN_SETTINGS_TAB_ID = "run-settings"
 
 export type ExtractionRunPageProps = {
   agent: EvaluationAgent

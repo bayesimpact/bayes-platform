@@ -7,6 +7,7 @@ import { useSidePanelOpener } from "@bayes-platform/app-ui/compositions/use-side
 import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { mockMatchMedia } from "@/test/match-media"
 import { renderWithI18n } from "@/test/render-with-i18n"
 import { useDefaultPanel } from "./use-default-panel"
 
@@ -14,18 +15,7 @@ const STORAGE_KEY = "eval.testPanelOpen"
 const TITLE = "Agent and judge"
 
 /** A window with room for the panel beside the page, or without. */
-function mockRoom(hasRoom: boolean) {
-  // Safe: the hooks and the panel read only `matches` and the change listeners of the list.
-  vi.spyOn(window, "matchMedia").mockImplementation(
-    (query) =>
-      ({
-        matches: hasRoom,
-        media: query,
-        addEventListener: () => {},
-        removeEventListener: () => {},
-      }) as unknown as MediaQueryList,
-  )
-}
+const mockRoom = (hasRoom: boolean) => mockMatchMedia(() => hasRoom)
 
 /** Another thing the page can open, listed before its default panel, which opens nothing. */
 function OtherOpener() {

@@ -28,6 +28,8 @@ import { RunDescriptionField } from "./RunDescriptionField"
 import { RunRecordsFields } from "./RunRecordsFields"
 
 export type RunEvaluationPanelProps = {
+  /** The id of its tab in the side panel. */
+  id: string
   agent: EvaluationAgent
   agentParams: AgentParamsDto
   dataset: ConversationDatasetOutputDto
@@ -42,6 +44,7 @@ export type RunEvaluationPanelProps = {
  * answer. Once started, the run's page opens.
  */
 export function RunEvaluationPanel({
+  id,
   agent,
   agentParams,
   dataset,
@@ -117,7 +120,7 @@ export function RunEvaluationPanel({
   return (
     // A tab of the side panel, which the dataset page's Run evaluation opens.
     <SidePanel
-      id="run-evaluation"
+      id={id}
       title={<Trans>Run an evaluation</Trans>}
       description={
         <Trans>

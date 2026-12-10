@@ -1,19 +1,16 @@
+import type { SidePanelOpener } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
 import { useSidePanelOpener } from "@bayes-platform/app-ui/compositions/use-side-panel-opener"
-import { useStoredPanelOpening } from "@bayes-platform/app-ui/compositions/use-stored-panel-opening"
-import type { ReactNode } from "react"
+import {
+  type StoredPanelOpeningOptions,
+  useStoredPanelOpening,
+} from "@bayes-platform/app-ui/compositions/use-stored-panel-opening"
 
 /** Tailwind's `lg`, from which the side panel docks beside the page. */
 const DOCKED_QUERY = "(min-width: 64rem)"
 
-export type DefaultPanelOptions = {
-  /** The id of the panel's tab in the side panel. */
-  id: string
-  /** Where this device keeps whether the person left the panel open or closed. */
-  storageKey: string
-  /** What the side panel's menus name it, as its tab does. */
-  title: string
-  icon: ReactNode
-}
+/** The panel's tab and its line in the side panel's menus, and where the device keeps its choice. */
+export type DefaultPanelOptions = Pick<SidePanelOpener, "id" | "title" | "icon"> &
+  Pick<StoredPanelOpeningOptions, "storageKey">
 
 /**
  * The panel a page always offers, the page's default tab in the side panel: the bar's side panel
