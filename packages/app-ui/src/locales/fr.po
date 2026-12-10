@@ -11,17 +11,34 @@ msgstr ""
 msgid "(opens in a new tab)"
 msgstr "(s'ouvre dans un nouvel onglet)"
 
+#. A width of the side panel the person set by hand, beside the preset widths
+#: ../../packages/app-ui/src/compositions/SidePanelControlsMenu.tsx
+msgid "{shareLabel}, custom"
+msgstr "{shareLabel}, personnalisée"
+
 #: ../../packages/app-ui/src/compositions/SidePanel.tsx
+#: ../../packages/app-ui/src/compositions/SidePanelControlsMenu.tsx
+#: ../../packages/app-ui/src/compositions/SidePanelTabList.tsx
 msgid "Close the panel"
 msgstr "Fermer le panneau"
+
+#. The button on a tab of the side panel, which closes that tab alone
+#: ../../packages/app-ui/src/compositions/SidePanelTabList.tsx
+msgid "Close the tab"
+msgstr "Fermer l'onglet"
 
 #. The copy button, once it copied its text
 #: ../../packages/app-ui/src/compositions/CopyButton.tsx
 msgid "Copied"
 msgstr "Copié"
 
+#. The Control key of a keyboard
+#: ../../packages/app-ui/src/compositions/ShortcutKeys.tsx
+msgid "Ctrl"
+msgstr "Ctrl"
+
 #. A width of the side panel the person set by hand, beside the preset widths
-#: ../../packages/app-ui/src/compositions/SidePanel.tsx
+#: ../../packages/app-ui/src/compositions/SidePanelWidthMenu.tsx
 msgid "Custom"
 msgstr "Sur mesure"
 
@@ -30,10 +47,30 @@ msgstr "Sur mesure"
 msgid "just now"
 msgstr "à l'instant"
 
-#: ../../packages/app-ui/src/compositions/SidePanel.tsx
+#. The button after the side panel's tabs, whose menu lists the tabs the row has no room for
+#: ../../packages/app-ui/src/compositions/SidePanelMoreTabsMenu.tsx
+msgid "More tabs"
+msgstr "Plus d'onglets"
+
+#. The button at the end of the side panel's tabs, whose menu lists what the page can open in the panel
+#: ../../packages/app-ui/src/compositions/SidePanelOpenMenu.tsx
+msgid "Open in the panel"
+msgstr "Ouvrir dans le panneau"
+
+#. The button at the end of the side panel's row: its width, and its closing
+#: ../../packages/app-ui/src/compositions/SidePanelControlsMenu.tsx
+msgid "Panel options"
+msgstr "Options du panneau"
+
+#: ../../packages/app-ui/src/compositions/SidePanelControlsMenu.tsx
+#: ../../packages/app-ui/src/compositions/SidePanelWidthMenu.tsx
 msgid "Panel width"
 msgstr "Largeur du panneau"
 
-#: ../../packages/app-ui/src/compositions/SidePanel.tsx
+#: ../../packages/app-ui/src/compositions/SidePanelFrame.tsx
 msgid "Resize the panel"
 msgstr "Redimensionner le panneau"
+
+#: ../../packages/app-ui/src/compositions/SidePanelHostToggle.tsx
+msgid "Show the side panel"
+msgstr "Afficher le panneau latéral"

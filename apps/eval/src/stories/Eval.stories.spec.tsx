@@ -1,3 +1,4 @@
+import { tabTitles } from "@bayes-platform/app-ui/testing/side-panel"
 import { useLingui } from "@lingui/react"
 import { composeStories, composeStory, setProjectAnnotations } from "@storybook/react-vite"
 import { useQueryClient } from "@tanstack/react-query"
@@ -62,14 +63,38 @@ const {
 } = composeStories(conversationEvaluationStories)
 // The reviewer and the tester both have a story named after their campaign.
 const { ClosedCampaign: ReviewerClosedCampaign, ...reviewerPages } = composeStories(reviewerStories)
-const { Campaign: TesterCampaign, ...testerPages } = composeStories(testerStories)
-/** Opens the Judge tab of the run page on screen, whose side panel a narrow window starts closed. */
+const {
+  Campaign: TesterCampaign,
+  GiveFeedback,
+  FeedbackBesideForm,
+  ...testerPages
+} = composeStories(testerStories)
+
+/**
+ * Shows what the run on screen used, « Agent and judge », the default tab of its page: the bar's
+ * side panel button opens the panel on it, unless the window had room and it showed by itself.
+ */
+async function showRunSettings() {
+  await screen.findByRole("heading", { name: /^Run of / })
+  // The tab of the page before, such as the form that started the run, leaves a moment later.
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("complementary", { name: "Agent and judge" }) ??
+        screen.queryByRole("button", { name: "Show the side panel" }),
+    ).not.toBeNull(),
+  )
+  const button = screen.queryByRole("button", { name: "Show the side panel" })
+  if (button) await userEvent.click(button)
+  return screen.findByRole("complementary", { name: "Agent and judge" })
+}
+
+/** Opens the Judge tab of the run page on screen, through the side panel. */
 async function openRunJudgeTab() {
-  const toggle = await screen.findByRole("button", { name: "Agent and judge" })
-  if (toggle.getAttribute("aria-pressed") !== "true") await userEvent.click(toggle)
-  await userEvent.click(await screen.findByRole("tab", { name: "Judge" }))
+  const panel = await showRunSettings()
+  await userEvent.click(within(panel).getByRole("tab", { name: "Judge" }))
   return screen.getByRole("tabpanel", { name: "Judge" })
 }
+
 /** The stories of a page, from every folder of Storybook. */
 const pageStories = {
   ...generalPages,
@@ -386,7 +411,9 @@ describe("the stories of the app", () => {
     await RunEvaluation.load()
     render(<RunEvaluation />)
 
-    expect(await screen.findByRole("heading", { name: "Run an evaluation" })).toBeInTheDocument()
+    expect(
+      await screen.findByRole("complementary", { name: "Run an evaluation" }),
+    ).toBeInTheDocument()
     expect(screen.getByRole("group", { name: "Agent version" })).toHaveTextContent("Spring release")
     expect(screen.getByRole("combobox", { name: "Judge model" })).toHaveValue("model-large")
     expect(screen.getByRole("radio", { name: "All 12 records of the dataset" })).toBeChecked()
@@ -505,6 +532,41 @@ describe("the stories of the app", () => {
     ).toHaveLength(chats.length)
   })
 
+  it("GiveFeedback opens the tester's feedback in a tab of the side panel", async () => {
+    await GiveFeedback.load()
+    const { container } = render(<GiveFeedback />)
+    await act(() => GiveFeedback.play?.({ canvasElement: container }))
+
+    expect(
+      await screen.findByRole("complementary", { name: "How was this session?" }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("tab", { name: "How was this session?" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+    // The conversation stays in view beside it.
+    expect(screen.getByText(/For a team of five/)).toBeInTheDocument()
+  })
+
+  it("FeedbackBesideForm keeps the feedback written in part behind the form, both tabs", async () => {
+    await FeedbackBesideForm.load()
+    const { container } = render(<FeedbackBesideForm />)
+    await act(() => FeedbackBesideForm.play?.({ canvasElement: container }))
+
+    expect(await screen.findByRole("tab", { name: "Form in progress" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+    expect(tabTitles()).toEqual(["How was this session?", "Form in progress"])
+
+    // The feedback's tab shows it as the tester left it.
+    await userEvent.click(screen.getByRole("tab", { name: "How was this session?" }))
+    const feedback = await screen.findByRole("complementary", { name: "How was this session?" })
+    expect(within(feedback).getByRole("textbox", { name: "Comment" })).toHaveValue(
+      "Clear answers, a bit long.",
+    )
+  })
+
   it("RunUnderWay asks before it cancels the run", async () => {
     const { RunUnderWay } = pageStories
     await RunUnderWay.load()
@@ -553,10 +615,10 @@ describe("the stories of the app", () => {
     await CompletedRun.load()
     render(<CompletedRun />)
 
-    // The window of the tests is narrow: the panel starts closed.
-    const toggle = await screen.findByRole("button", { name: "Agent and judge" })
-    if (toggle.getAttribute("aria-pressed") !== "true") await userEvent.click(toggle)
-    const panel = await screen.findByRole("complementary", { name: "Agent and judge" })
+    const panel = await showRunSettings()
+    // The page offers one tab, its own: no button of its own in the page's bar.
+    expect(screen.getAllByRole("tab", { name: "Agent and judge" })).toHaveLength(1)
+    expect(screen.queryByRole("button", { name: "Agent and judge" })).not.toBeInTheDocument()
     expect(within(panel).getByText("Conversational agent")).toBeInTheDocument()
     // What the version set for its model, and which documents it searched.
     expect(within(panel).getByText("High")).toBeInTheDocument()

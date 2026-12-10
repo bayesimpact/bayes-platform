@@ -20,6 +20,8 @@ import { useForgetAllMemories, useForgetMemory } from "../api/mutations"
 import { memoriesQueryOptions } from "../api/queries"
 
 export type MemoryPanelProps = {
+  /** The id of its tab in the side panel, which names its conversation (`useMemoryPanel`). */
+  id: string
   agent: AgentParamsDto
   onClose: () => void
 }
@@ -28,9 +30,9 @@ export type MemoryPanelProps = {
  * What the agent remembers about the person, in the side panel: each fact can be forgotten, or
  * all of them at once, after a confirmation.
  */
-export function MemoryPanel({ agent, onClose }: MemoryPanelProps) {
+export function MemoryPanel({ id, agent, onClose }: MemoryPanelProps) {
   const { t } = useLingui()
-  // useQuery: the panel reads what the button already loaded; a 403 shows an empty panel.
+  // useQuery: the panel reads what the opener already loaded; a 403 shows an empty panel.
   const { data: memories = [] } = useQuery(memoriesQueryOptions(agent))
   const [isConfirming, setIsConfirming] = useState(false)
   const forgetMemory = useForgetMemory(agent)
@@ -47,7 +49,12 @@ export function MemoryPanel({ agent, onClose }: MemoryPanelProps) {
 
   return (
     <SidePanel
-      title={<Trans>What the agent remembers</Trans>}
+      id={id}
+      title={
+        <Trans comment="The panel of what the agent remembers, named as what opens it">
+          Memory
+        </Trans>
+      }
       description={
         <Trans>The agent uses these facts in your next conversations. Only you see them.</Trans>
       }

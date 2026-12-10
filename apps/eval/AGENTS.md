@@ -140,18 +140,24 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   of Evaluation's own. At phone width, the back link keeps its arrow only and the actions go
   in a menu (`HeaderActionsMenu`). A link styled as a button takes `cn(buttonVariants(...))`:
   without `cn`, the variant's border loses to the base's `border-transparent`.
-- A page in two parts is a `SplitPage` (`components/shared/`): the page on the left, a `SidePanel`
-  (`@bayes-platform/app-ui/compositions/SidePanel`, which `AppShell` gives the key of the width it
-  saves, `eval.sidePanelWidth`, through `SidePanelStorageKeyContext`) on the right, each scrolling
-  alone, with a `SidePanelToggle` in the bar above the page. `useSidePanel` shows the panel from
-  the start where the window has room for it, until the person opens or closes it: the device
-  keeps that choice under the key the page gives it (`eval.runPanelOpen`,
-  `eval.reviewPanelOpen`, `eval.extractionRunPanelOpen`), whatever the window's width. A panel
-  shown from the start or kept open leaves the focus on the page, unless it covers the page
-  (`SidePanel`); one the person opens takes it. Four pages use it: a run of an evaluation with what
-  it used, a campaign's setup with the preview of its forms (the `preview` search param), a
-  session with the reviewer's review, and a tester's conversation with the feedback that ends it
-  (`ConversationView`'s `sidePanel`). The blocks of a panel are `PanelSection`s.
+- A page in two parts is a `SplitPage` (`components/shared/`): the page in its own column, and
+  its panel, a `SidePanel` (`@bayes-platform/app-ui/compositions/SidePanel`), a tab of the side
+  panel. `SidePanelHostProvider`, in `src/routes/_authenticated.tsx`, holds the tabs and the
+  shortcut, ⌘J (Ctrl+J outside Apple systems). `AppShell` puts `SidePanelHost` beside the page's
+  column, the whole height of the window, and the bar's one button (`SidePanelHostToggle`) after
+  the page's actions, outside their menu at phone width; it gives the key of the panel's width,
+  `eval.sidePanelWidth`, through `SidePanelStorageKeyContext`. A panel a page always offers is its
+  default opener (`useDefaultPanel` in `hooks/`): it shows by itself from Tailwind's `lg` until the
+  person opens or closes its tab, and the device then keeps that choice under the page's key,
+  whatever the window's width: a run's « Agent and judge » (`eval.runPanelOpen`) or « Agent and
+  fields » (`eval.extractionRunPanelOpen`), a session's « Session review »
+  (`eval.reviewPanelOpen`). It leaves the focus on the page, unless it covers the page
+  (`SidePanel`); one the person opens takes it. A step of questions of a campaign's setup offers
+  « Preview », which the `preview` search param opens or closes, else Tailwind's `xl`. A panel an
+  action starts is a tab and no opener: Run evaluation and the tester's feedback. No panel closes
+  another. The tabs of a run's panels, the same for both types of agent, are named in
+  `lib/run-panel-tabs.ts` (`RUN_EVALUATION_TAB_ID`, `RUN_SETTINGS_TAB_ID`). The blocks of a panel
+  are `PanelSection`s.
 - The interface says workspace where the code says project: no text, label, placeholder or
   `aria-label` shows the word project to a person, in any language. Identifiers, comments and
   these docs keep project, as the API and the contracts do.
@@ -241,8 +247,8 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   `features/conversation-runs`).
 - The runs of a conversation dataset (`features/conversation-runs`), on the API's
   `evaluation-conversation-runs` routes (`EvalConversationRunsRoutes`). Run evaluation, on a
-  dataset's page, opens a side panel of the dataset's page, which the `run` search param shows
-  (`RunEvaluationPanel`): the version of the agent, picked with the shared
+  dataset's page, opens the side panel's tab « Run an evaluation », which the `run` search param
+  shows (`RunEvaluationPanel`, its tab `run-evaluation`): the version of the agent, picked with the shared
   `AgentVersionPicker` (the one in production first, never the draft), the judge model, among the
   project's available ones (`GET eval/.../agent-models`, on the shadcn `native-select`), optional
   instructions for the judge, new or picked among the project's saved ones
@@ -258,7 +264,7 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   names its subset next to its dataset. A run's version opens the
   history of the agent's versions on it, the shared `AgentVersionsSheet` without its choice, to
   compare it with the others. A run's page, `evaluations/$datasetId/runs/$runId`
-  (`ConversationRunPage`), shows its figures and all its records, with what it used in a side panel of two tabs (`RunSettingsPanel`): Agent, with its
+  (`ConversationRunPage`), shows its figures and all its records, with what it used in the side panel's tab « Agent and judge » (`RunSettingsPanel`), in two tabs of its own: Agent, with its
   type, the version asked, which opens the history of its versions, its model, its thinking level
   (`thinkingLevelOf`) and its instructions, and Judge, with its model, its instructions and who saved them, or a button that saves them (`RunJudgeInstructions`); its records are read as a dataset's, with
   Cancel while it is under way, after a confirmation, and a « ⋯ » menu that holds Retry, after a
@@ -323,8 +329,8 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   to the signed URL, confirm), then the dataset's name, and the name and the role of each of its columns: input, target,
   reference or ignore (`lib/extraction-columns.ts`). A dataset with records shows them a page at a time, with
   every column and its role, and a row opens its record whole in a sheet: the API pages, sorts and searches them, as a dataset may hold
-  thousands (`ExtractionRecordsSection`). A new run, in a side panel of the dataset's page
-  (`RunExtractionPanel`), picks a saved version, pairs each field of the version's output schema
+  thousands (`ExtractionRecordsSection`). A new run, in the side panel's tab « Run an evaluation »
+  (`RunExtractionPanel`, its tab `run-evaluation`), picks a saved version, pairs each field of the version's output schema
   with a target column or only shows it (`key-mapping.ts`), and asks all the records or the first
   ones. The Runs tab adds a box per run: two runs or more open in
   `evaluations/$datasetId/compare?runs=`, their figures then each record side by side. The box is
@@ -333,8 +339,8 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   its matches, mismatches and errors, then its results: for each field the value expected, when
   the field is compared, then what the agent returned with a mark, a column of the errors when
   a record of the page has one, filters by status, and a sheet with the whole record.
-  Its results come a page at a time too, as the comparison's records do. Its side
-  panel has two tabs, Agent and Fields. A run that is over offers its results as a CSV file
+  Its results come a page at a time too, as the comparison's records do. Its tab of the side
+  panel, « Agent and fields » (`ExtractionRunPanel`), has two tabs of its own, Agent and Fields. A run that is over offers its results as a CSV file
   (`useOpenRunCsv`), from a button beside the filters of its results, and from its row's menu in
   the Runs tab. A run under way is read again every 3 seconds.
 - Review campaigns, for who manages them (`features/campaigns`), under an agent's
@@ -342,7 +348,8 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   param: setup, participants, summary) and its `report`. The report is a tab too, at its own URL:
   both pages share the campaign's header and tabs (`CampaignPageFrame`), and the report's page
   shows `CampaignReportContent` of `features/campaign-report`. What acts on the open tab sits on
-  the right of the tabs (`tabActions`): the setup's Preview, the report's Download CSV. A campaign reviews one
+  the right of the tabs (`tabActions`): the report's Download CSV. The setup's preview is a tab
+  of the side panel, which its menus open. A campaign reviews one
   conversation agent. Only a draft's setup changes; `CampaignStatusActions` activates, closes or
   deletes after a confirmation. A draft's Activate is the page's primary action, grouped with a
   « ⋯ » menu (More actions) that holds Delete.
@@ -393,10 +400,14 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   sessions through `src/lib/tester-session-keys.ts`. `TesterSessionPage`
   (`src/features/campaign-test/components/`) is the owner of the conversation: it renders the
   package's `ConversationView` and gives it the session's forms (`forms`), the button that ends
-  the session (`headerStart`) and the feedback panel (`sidePanel`, closed by
-  `onSidePanelDismiss`). One panel shows beside a conversation at a time: when the feedback panel
-  opens, the chat's (the forms, or a resource) closes and does not come back when the feedback
-  panel closes, and when the chat opens one, the feedback panel closes.
+  the session (`headerStart`, « End the session and give feedback ») and the feedback panel
+  (`sidePanel`, `SessionFeedbackPanel`, « How was this session? »), a tab of the side panel
+  (`session-feedback`) beside the chat's forms and resources, which stay open with it. The button
+  opens the tab, brings it in front when another tab hides it, and closes it only from the front,
+  so what the tester wrote is never lost behind a tab; it stays pressed while the tab is in front.
+  `useFeedbackTab` (`features/campaign-test/hooks/`) holds that rule and what the tester wrote,
+  above the tab: closing it, from its button, its tab or the panel, only hides it, and it opens
+  again as they left it until the session changes.
   `src/routes/_authenticated.tsx` gives the chat object to `<ChatProvider>`, and
   `StoryProviders` does the same in the stories (the route specs render the route). The app loads
   the package's catalog next to its own (`SHARED_CATALOGS` in `src/app/i18n.ts`, and
@@ -435,7 +446,9 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   `src/test/factories/`, whose `eval-world.factory.ts` builds the worlds: the owner of a project
   with campaigns who evaluates it too (the main one), an owner who does not, a person who holds
   everything at once, a participant who only tests and reviews, and the edge cases.
-  Its URLs come from `src/test/eval-urls.ts`.
+  Its URLs come from `src/test/eval-urls.ts`. A spec that needs the window's media queries, such
+  as room for the side panel or a phone, takes them from `mockMatchMedia`
+  (`src/test/match-media.ts`).
 - The stories, in six folders of Storybook under `Evaluation`: `General`
   (`src/stories/Eval.stories.tsx`), `Conversation evaluations`
   (`ConversationEvaluations.stories.tsx`), `Extraction evaluations`

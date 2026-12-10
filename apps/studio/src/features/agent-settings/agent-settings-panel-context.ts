@@ -1,4 +1,5 @@
 import type { SubAgentInputDto } from "@bayes-platform/studio-contracts"
+import { msg } from "@lingui/core/macro"
 import { createContext, type RefObject, useContext } from "react"
 import type { SettingsTab } from "./settings-tabs"
 
@@ -38,8 +39,6 @@ export type AgentSettingsPanelState = {
   isOpen: boolean
   /** How the panel came to show, while it shows. */
   opening: SettingsPanelOpening | null
-  /** Opens the panel, or closes it as `close` does. */
-  toggle: () => void
   /**
    * Closes the panel once nothing is left to lose: it saves what the autosave waits to save,
    * and asks before it drops a change that cannot be saved, or that waits for its Save button.
@@ -70,6 +69,18 @@ export type AgentSettingsPanelState = {
 }
 
 export const AgentSettingsPanelContext = createContext<AgentSettingsPanelState | null>(null)
+
+/**
+ * The id of the settings' tab in the side panel: every page of the agent renders the panel with
+ * it, so its tab keeps its place and its active state from one page to the next.
+ */
+export const SETTINGS_PANEL_ID = "agent-settings"
+
+/** The name of the settings' panel: its tab's, and its line's in the side panel's menus. */
+export const SETTINGS_PANEL_TITLE = msg({
+  message: "Settings",
+  comment: "The panel of the agent's settings, and its tab and its line in the side panel's menus",
+})
 
 /**
  * How the panel's `SidePanel` opens. Opened by the page, at half the room it shares with the

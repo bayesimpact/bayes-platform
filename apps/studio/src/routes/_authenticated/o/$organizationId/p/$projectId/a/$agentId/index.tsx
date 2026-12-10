@@ -1,9 +1,8 @@
 import { HeaderActions } from "@bayes-platform/app-ui/compositions/HeaderActions"
 import { createFileRoute, redirect } from "@tanstack/react-router"
 import { useVersionHistory } from "@/features/agent-versions"
-import { hasPromptVariables, useCurrentAgent } from "@/features/agents"
+import { AgentMoreActions, hasPromptVariables, useCurrentAgent } from "@/features/agents"
 import { forgetChosenRevision, NewConversation } from "@/features/conversation"
-import { AgentHeaderActions } from "@/routes/-components/AgentHeaderActions"
 import { AgentSettings } from "@/routes/-components/AgentSettings"
 
 /**
@@ -38,7 +37,7 @@ function AgentRoute() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* In the top bar, at its end, as on an open conversation. */}
         <HeaderActions>
-          <AgentHeaderActions agent={agent} />
+          <AgentMoreActions agent={agent} />
         </HeaderActions>
         <NewConversation
           agent={historyAgent}

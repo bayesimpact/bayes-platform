@@ -238,11 +238,6 @@ msgstr "Ekstrakcja CSV"
 msgid "CSV file"
 msgstr "Plik CSV"
 
-#. The Control key of a keyboard
-#: src/components/shared/ShortcutHint.tsx
-msgid "Ctrl"
-msgstr "Ctrl"
-
 #. Marks the agent whose pages show, in the list that switches agent
 #: src/features/agents/components/CommandCenterItem.tsx
 msgid "Current"
@@ -478,8 +473,13 @@ msgstr "Zaktualizowano"
 msgid "member"
 msgstr "członek"
 
-#. The button that opens what the agent remembers, with the number of facts
-#: src/features/memory/components/MemoryButton.tsx
+#. The panel of what the agent remembers, named as what opens it
+#: src/features/memory/components/MemoryPanel.tsx
+msgid "Memory"
+msgstr "Pamięć"
+
+#. What opens what the agent remembers, with the number of facts
+#: src/features/memory/hooks/use-memory-opener.tsx
 msgid "Memory ({count})"
 msgstr "Pamięć ({count})"
 
@@ -1107,10 +1107,6 @@ msgstr "Co ma przeczytać {agentName}?"
 #: src/features/extraction/components/ColumnRoleRow.tsx
 msgid "What the agent does with {name}"
 msgstr "Co agent robi z kolumną {name}"
-
-#: src/features/memory/components/MemoryPanel.tsx
-msgid "What the agent remembers"
-msgstr "Co pamięta agent"
 
 #: src/features/agents/components/NoAgentState.tsx
 msgid "When someone gives you access to an agent, it appears here."

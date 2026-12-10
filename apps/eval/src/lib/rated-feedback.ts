@@ -14,6 +14,17 @@ export type RatedFeedbackValues = {
   answers: Record<string, string | number | null>
 }
 
+/**
+ * What a person wrote in a form they have not sent yet, which its owner keeps while the form is
+ * hidden, so the form shows it again as it comes back.
+ */
+export type RatedFeedbackDraft = {
+  /** What they wrote, or `null` before they wrote anything. */
+  values: RatedFeedbackValues | null
+  /** Keeps what they wrote, at each change. */
+  save: (values: RatedFeedbackValues) => void
+}
+
 /** A rating, a comment and answers someone already gave. */
 export type RatedFeedback = {
   overallRating: number

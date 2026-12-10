@@ -16,7 +16,12 @@ import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
 import { useImperativeHandle, useState } from "react"
-import { openingOf, useAgentSettingsPanel } from "../agent-settings-panel-context"
+import {
+  openingOf,
+  SETTINGS_PANEL_ID,
+  SETTINGS_PANEL_TITLE,
+  useAgentSettingsPanel,
+} from "../agent-settings-panel-context"
 import { mcpServersQueryOptions } from "../api/queries"
 import { useAutosavedSettings } from "../hooks/use-autosaved-settings"
 import { formValuesOf } from "../schemas"
@@ -173,7 +178,8 @@ export function AgentSettingsForm({
   return (
     <SidePanel
       {...openingOf(panel)}
-      title={<Trans>Agent Settings</Trans>}
+      id={SETTINGS_PANEL_ID}
+      title={i18n._(SETTINGS_PANEL_TITLE)}
       description={
         canEdit ? (
           <Trans>Each change is saved to the draft, which the playground runs first.</Trans>

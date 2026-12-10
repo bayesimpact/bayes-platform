@@ -212,13 +212,16 @@ checks in the `studio-tests` job.
   values go with the conversation. A variable with neither a value nor a default keeps the
   conversation from starting, since the API would refuse it: the message goes back in the box.
   apps/web asks them in a dialog; here they sit above the message box.
-- The agent's settings (`features/agent-settings`), in a side panel beside the playground:
-  the Settings button, at the end of the top bar of a new conversation and of an open one,
-  opens it (`AgentSettingsButton`, `AgentSettingsPanel`), and so does ⌘J (Ctrl+J outside
-  Apple systems, `SETTINGS_SHORTCUT_KEY`), which the button shows. A shortcut is a
-  letter: a sign such as the period sits behind Shift on an AZERTY keyboard. The agent's frame keeps it open or
-  closed across the agent's pages (`AgentSettingsPanelProvider`), and the chat's own panels
-  close it, one panel showing at a time. The device keeps it open or closed as the person left
+- The agent's settings (`features/agent-settings`), a tab of the side panel beside the
+  playground, « Settings » (`AgentSettingsPanel`, its tab `agent-settings`, `SETTINGS_PANEL_ID`).
+  `AgentSettingsPanelProvider` declares it to the side panel as the page's default opener
+  (`useSidePanelOpener`), on the playground's pages alone (`hasPanel`, `isPlayground` of the
+  agent's route): the bar's side panel button and ⌘J (Ctrl+J outside Apple systems, the
+  panel's own shortcut, from `SidePanelHostProvider` in `src/routes/_authenticated.tsx`) open it
+  first, and the menus of that button and of the panel's « + » list it while its tab is closed.
+  The agent's frame keeps it open or closed across the agent's pages
+  (`AgentSettingsPanelProvider`), and its tab keeps its place from one page to the next. The
+  chat's forms and resources open beside it, each a tab, and close none. The device keeps it open or closed as the person left
   it, for the next agents and visits (`studio.settingsPanelOpen`): it then opens at the width they
   gave it last, with the focus left on the page. A link that asks `settings=` wins over that
   choice. While the person never closed or opened it on this device, it opens by itself on the
@@ -226,9 +229,11 @@ checks in the `studio-tests` job.
   at half the room it shares with the page beside the sidebar (`initialPreset` of `SidePanel`,
   whose presets are shares of the panel's row), with the focus left on the page (`opening`,
   `openingOf`). Once the person gives it a width, the next pages of the agent keep it
-  (`onWidthChosen`, `keepWidth`). Closing the panel drops `settings=` from the URL, so a reload
-  finds it as the person left it. The memory's panel of a conversation keeps no state on the device: it shares its
-  place with the settings. It edits the draft, or starts one from the newest
+  (`onWidthChosen`, `keepWidth`). Closing its tab drops `settings=` from the URL, so a reload
+  finds it as the person left it. The memory of a conversation is a tab of its own beside the
+  settings (`MemoryPanel`, its tab `memory:` and the conversation's id), which the side panel's
+  menus offer while the agent remembers a fact or its tab is open (`useMemoryOpener`,
+  `isMemoryOffered`), and keeps no state on the device. The settings edit the draft, or start one from the newest
   saved version: the form opens on the first of the agent's versions, which come draft first.
   The form is React Hook Form on `agentSettingsFormSchema` (`schemas.ts`, built on the
   contracts' `agentSettingsFieldsSchema`), and saves itself (`useAutosavedSettings`): after a
@@ -263,7 +268,8 @@ checks in the `studio-tests` job.
   back. In a wide one (64rem, where eight names fit in every language) every tab shows its
   name beside its picture, and a name never wraps, by a container query on the panel's width,
   which the person
-  sets (the edge, or the width menu of the shared `SidePanel`: 33%, 50% or 100%). A menu of
+  sets (the edge, or the widths of « Panel options » at the end of the side panel's row,
+  `SidePanelControlsMenu`: 33%, 50% or 100%). A menu of
   one choice closes once the person chose (`ChoiceMenu`, the menu of the versions).
 - The interface says workspace where the code says project: no text, label, placeholder or
   `aria-label` shows the word project to a person, in any language. Identifiers, comments and
@@ -374,16 +380,18 @@ checks in the `studio-tests` job.
   deletes the agent, each in its dialog (`DuplicateAgentDialog`), for a person who may. A new
   agent starts from the command center (`CreateAgentDialog`, see below), or from the page of a
   workspace with none. A new agent, or a copy, opens with its settings (`settings` in the URL).
-  In the top bar of the playground pages the menu is joined to the Settings button in one
-  group (`AgentHeaderActions` in `routes/-components/`); at phone width, where the shell
-  lists the page's actions in a menu (`useIsPhone` in `hooks/`), they are two lines of it.
+  In the top bar of the playground pages the menu stands last among the page's actions, before
+  the side panel's button that `AppShell` adds (`SidePanelHostToggle`); at phone width, where
+  the shell lists the page's actions in a menu (`useIsPhone` in `hooks/`), it is a line of it,
+  and the side panel's button stays in the bar.
 - What a playground conversation adds to the chat (`ConversationPage`, in the slots of
   `ConversationView`): the version each reply ran with (`ReplyVersion`), the sub-agent that
   wrote it (`SubAgentReply`), the reply saved as a test case of Evaluation
   (`features/test-cases`, in three steps), these three at the start of the reply's actions,
   before the copy button (`renderReplyActions` of `ConversationView`), so out of the way as
   the chat's own actions are until the pointer is over the reply, what the agent remembers and proposes to remember
-  (`features/memory`, as in the Desk, on the `playground` routes), and, in the top bar, the
+  (`features/memory`, as in the Desk, on the `playground` routes, though its tab is not the
+  page's default and the device does not keep it open), and, in the top bar, the
   agent that answers, the link to the trace, when the conversation last changed and its deletion
   (`SessionHeaderActions`). The date and the deletion are in one menu at the start of the bar
   (`HeaderTitleEnd` in `components/shared/`, a slot of `AppShell`), whether the sidebar is open
@@ -524,7 +532,9 @@ checks in the `studio-tests` job.
   project beside one with an agent (`buildEmptyProjectWorld`), a person with
   pending invitations, a person with terms to accept (`buildTermsToAcceptWorld`), a person no
   project opens its Studio to, the owner of an agent never saved (`buildNeverSavedAgentWorld`),
-  of an agent that fills a form (`buildFormAgentWorld`), and the owner of a project
+  of an agent that fills a form (`buildFormAgentWorld`), of a conversation whose reply points
+  to a video, a page and an image, with a fact the agent remembered
+  (`buildResourcesConversationWorld`), and the owner of a project
   with every feature the settings follow (`buildAgentSettingsWorld`). Its URLs come from
   `src/test/studio-urls.ts`.
 - The stories, in the `Studio/General` folder of Storybook (`src/stories/Studio.stories.tsx`),
@@ -533,5 +543,8 @@ checks in the `studio-tests` job.
   `recentAgents` of its `studio` parameter, as `RecentAgents` does: without it a story
   starts with none, and the command center shows no Recent tab. `Studio/Agent pages` (`AgentPages.stories.tsx`) opens each page
   about an agent on `buildAgentPagesWorld`, and `Studio/Extraction playground`
-  (`Extraction.stories.tsx`) the pages of an extraction agent. A feature adds its folder and its stories file beside them, as
+  (`Extraction.stories.tsx`) the pages of an extraction agent. `Studio/Side panel`
+  (`src/stories/SidePanel.stories.tsx`, rendered in the tests by `SidePanel.stories.spec.tsx`)
+  shows the side panel's tabs beside a conversation of `buildResourcesConversationWorld`: the
+  settings, the memory and the resources of its reply. A feature adds its folder and its stories file beside them, as
   `Studio/Agent settings` does (`src/stories/AgentSettings.stories.tsx`, one story per tab).

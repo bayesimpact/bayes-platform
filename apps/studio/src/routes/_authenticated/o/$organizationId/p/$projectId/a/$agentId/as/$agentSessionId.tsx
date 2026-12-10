@@ -6,6 +6,7 @@ import { useMe } from "@/features/account"
 import { useAgentSettingsPanel } from "@/features/agent-settings"
 import { useVersionHistory } from "@/features/agent-versions"
 import {
+  AgentMoreActions,
   flattenStudioAgents,
   hasSourcesTool,
   requireAgentType,
@@ -15,7 +16,6 @@ import {
 import { ConversationPage, chat, loadConversation } from "@/features/conversation"
 import { SessionHeaderActions } from "@/features/history"
 import { uuidParams } from "@/lib/not-found"
-import { AgentHeaderActions } from "@/routes/-components/AgentHeaderActions"
 import { AgentSettings } from "@/routes/-components/AgentSettings"
 
 /**
@@ -57,7 +57,7 @@ function SessionRoute() {
       onShowVersion={versionHistory.show}
       agentNameOf={agentNameOf}
       projectPermissions={agent.project.permissions}
-      headerEnd={
+      headerStart={
         <>
           <SessionHeaderActions
             agent={historyAgent}
@@ -65,11 +65,9 @@ function SessionRoute() {
             canViewTraces={me.user.globalPermissions.includes(TRACE_READ_PERMISSION)}
             agentNameOf={agentNameOf}
           />
-          <AgentHeaderActions agent={agent} />
+          <AgentMoreActions agent={agent} />
         </>
       }
-      // One panel shows beside a conversation at a time: the chat's own closes the settings.
-      onSidePanelDismiss={settingsPanel.close}
       sidePanel={
         settingsPanel.isOpen ? <AgentSettings agent={agent} agentParams={historyAgent} /> : null
       }

@@ -379,11 +379,6 @@ msgstr "Agent duplicated as a draft"
 msgid "Agent duplication failed"
 msgstr "Agent duplication failed"
 
-#: src/features/agent-settings/components/AgentSettingsForm.tsx
-#: src/features/agent-settings/components/AgentSettingsPanel.tsx
-msgid "Agent Settings"
-msgstr "Agent Settings"
-
 #: src/features/agents/components/CreateAgentDialog.tsx
 msgid "Agent type"
 msgstr "Agent type"
@@ -871,8 +866,6 @@ msgid "CSV file"
 msgstr "CSV file"
 
 #. The Control key of a keyboard
-#. The Control key of a keyboard
-#: src/components/shared/ShortcutHint.tsx
 #: src/components/shared/SidebarToggle.tsx
 msgid "Ctrl"
 msgstr "Ctrl"
@@ -1754,12 +1747,14 @@ msgstr "Member"
 msgid "Members"
 msgstr "Members"
 
+#. The panel of what the agent remembers, named as what opens it
 #: src/features/agent-settings/components/ToolsSettingsFields.tsx
+#: src/features/memory/components/MemoryPanel.tsx
 msgid "Memory"
 msgstr "Memory"
 
-#. The button that opens what the agent remembers, with the number of facts
-#: src/features/memory/components/MemoryButton.tsx
+#. What opens what the agent remembers, with the number of facts
+#: src/features/memory/hooks/use-memory-opener.tsx
 msgid "Memory ({count})"
 msgstr "Memory ({count})"
 
@@ -2682,6 +2677,11 @@ msgstr "Search libraries..."
 msgid "Search tags..."
 msgstr "Search tags..."
 
+#. The line of tabs of the agent's settings: General, Model, Tools…
+#: src/features/agent-settings/components/SettingsTabsNav.tsx
+msgid "Sections of the settings"
+msgstr "Sections of the settings"
+
 #: src/features/agent-members/components/MemberSelectCheckbox.tsx
 msgid "Select {name}"
 msgstr "Select {name}"
@@ -2752,8 +2752,8 @@ msgstr "Set up the extraction"
 msgid "Set up the extraction of {name}"
 msgstr "Set up the extraction of {name}"
 
-#. The button that opens the settings of the agent beside the playground
-#: src/features/agent-settings/components/AgentSettingsButton.tsx
+#. The panel of the agent's settings, and its tab and its line in the side panel's menus
+#: src/features/agent-settings/agent-settings-panel-context.ts
 msgid "Settings"
 msgstr "Settings"
 
@@ -3776,10 +3776,6 @@ msgstr "What the agent got right and must keep doing"
 #: src/features/test-cases/components/TestCaseJudgeStep.tsx
 msgid "What the agent got wrong, left out, or should not have said"
 msgstr "What the agent got wrong, left out, or should not have said"
-
-#: src/features/memory/components/MemoryPanel.tsx
-msgid "What the agent remembers"
-msgstr "What the agent remembers"
 
 #: src/features/agents/components/DuplicateAgentDialog.tsx
 msgid "What the editor shows, not in production yet."

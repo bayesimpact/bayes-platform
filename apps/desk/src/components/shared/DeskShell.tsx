@@ -9,6 +9,8 @@ import {
 } from "@bayes-platform/app-ui/components/sidebar"
 import { HeaderActionsContext } from "@bayes-platform/app-ui/compositions/header-actions-context"
 import { ResizeHandle } from "@bayes-platform/app-ui/compositions/ResizeHandle"
+import { SidePanelHost } from "@bayes-platform/app-ui/compositions/SidePanelHost"
+import { SidePanelHostToggle } from "@bayes-platform/app-ui/compositions/SidePanelHostToggle"
 import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
 import { SidebarFoldContext } from "@bayes-platform/app-ui/compositions/sidebar-fold-context"
 import { useIsMobile } from "@bayes-platform/app-ui/hooks/use-mobile"
@@ -34,7 +36,8 @@ export type DeskShellProps = {
 }
 
 /**
- * The Desk's frame, as in the Claude app: a sidebar on the left, the page in the center. At phone
+ * The Desk's frame, as in the Claude app: a sidebar on the left, the page in the center, and the
+ * side panel's tabs on the right, the whole height of the window, once a page opens one. At phone
  * width, the sidebar opens over the page from a button in the bar. Hidden at a desktop width, it
  * peeks over the page, below the bar, while the pointer is on that button.
  */
@@ -91,19 +94,25 @@ export function DeskShell({ header, sidebar, footer, title, children }: DeskShel
               {...sidebarWidth.handleProps}
             />
           </Sidebar>
-          <SidebarInset className="h-svh min-h-0 min-w-0">
-            {/* The bar fades into the page below it, as in the Claude app, over what scrolls under it. */}
-            <header className="relative z-10 flex h-12 shrink-0 items-center gap-2 bg-background px-3 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-background after:to-transparent">
-              {/* Shows or hides the sidebar, as ⌘B or Ctrl+B does. */}
-              <SidebarToggle {...peek.toggleProps} />
-              <div className="min-w-0 flex-1 truncate text-sm font-medium">{title}</div>
-              <div ref={setActionsSlot} className="flex shrink-0 items-center gap-2" />
-            </header>
-            <NewReleaseBanner />
-            {/* The page scrolls inside this frame, so a conversation can keep its message box in view. */}
-            <HeaderActionsContext value={actionsSlot}>
-              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
-            </HeaderActionsContext>
+          <SidebarInset className="h-svh min-h-0 min-w-0 flex-row">
+            {/* The bar and the page share a column, which the side panel's host stands beside, the whole height of the window. The host must come right after it. */}
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              {/* The bar fades into the page below it, as in the Claude app, over what scrolls under it. */}
+              <header className="relative z-10 flex h-12 shrink-0 items-center gap-2 bg-background px-3 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-background after:to-transparent">
+                {/* Shows or hides the sidebar, as ⌘B or Ctrl+B does. */}
+                <SidebarToggle {...peek.toggleProps} />
+                <div className="min-w-0 flex-1 truncate text-sm font-medium">{title}</div>
+                <div ref={setActionsSlot} className="flex shrink-0 items-center gap-2" />
+                {/* The one button that opens and closes the side panel, after the page's actions. */}
+                <SidePanelHostToggle />
+              </header>
+              <NewReleaseBanner />
+              {/* The page scrolls inside this frame, so a conversation can keep its message box in view. */}
+              <HeaderActionsContext value={actionsSlot}>
+                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+              </HeaderActionsContext>
+            </div>
+            <SidePanelHost />
           </SidebarInset>
         </SidebarProvider>
       </SidebarFoldContext>
