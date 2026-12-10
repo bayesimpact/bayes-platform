@@ -1,44 +1,53 @@
-import { type PointerEvent, useEffect, useState } from "react"
+import { type PointerEvent, useEffect, useRef, useState } from "react"
 
-/** How long the sidebar stays once the pointer left it, so it can cross to it from the button. */
-const HIDE_DELAY_MS = 300
+/** How long the sidebar stays once the pointer left it, so it can cross from the button to it. */
+const HIDE_DELAY_IN_MILLISECONDS = 300
 
-type UseSidebarPeekOptions = {
-  /** Whether the sidebar may peek: it is hidden, at a desktop width. */
-  canPeek: boolean
+/** The pointer handlers of what keeps the peeking sidebar in view: its button and itself. */
+export type SidebarPeekHandlers = {
+  onPointerEnter: (event: PointerEvent) => void
+  onPointerLeave: (event: PointerEvent) => void
 }
 
 /**
- * A hidden sidebar that shows while the pointer is on the button that shows it, as in the Claude
- * app. It stays while the pointer is on the button or on the sidebar, and hides a moment after it
- * left both. A mouse only: focus or a touch never peeks, and a click opens the sidebar for good.
+ * The hidden sidebar shows over the page while the pointer rests on its button or on it, as in
+ * Claude Desktop, and hides a moment after the pointer leaves both. A touch never peeks: a tap
+ * opens the sidebar as a click does.
  */
-export function useSidebarPeek({ canPeek }: UseSidebarPeekOptions) {
-  const [isPeekStarted, setIsPeekStarted] = useState(false)
-  const [isPointerOver, setIsPointerOver] = useState(false)
-
-  // The timer that hides the sidebar once the pointer left both the button and the sidebar.
-  useEffect(() => {
-    if (isPointerOver || !isPeekStarted) return
-    const timer = window.setTimeout(() => setIsPeekStarted(false), HIDE_DELAY_MS)
-    return () => window.clearTimeout(timer)
-  }, [isPointerOver, isPeekStarted])
-
-  const handlePointerLeave = () => setIsPointerOver(false)
-  return {
-    isPeeking: canPeek && isPeekStarted,
-    toggleProps: {
-      onPointerEnter: (event: PointerEvent) => {
-        if (event.pointerType !== "mouse") return
-        setIsPointerOver(true)
-        if (canPeek) setIsPeekStarted(true)
-      },
-      onPointerLeave: handlePointerLeave,
-      onClick: () => setIsPeekStarted(false),
+export function useSidebarPeek(): {
+  isPeeking: boolean
+  stopPeeking: () => void
+  peekHandlers: SidebarPeekHandlers
+} {
+  const [isPeeking, setIsPeeking] = useState(false)
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const cancelHide = () => {
+    if (hideTimer.current) clearTimeout(hideTimer.current)
+    hideTimer.current = null
+  }
+  // The timer is outside React: it stops with the frame.
+  useEffect(
+    () => () => {
+      if (hideTimer.current) clearTimeout(hideTimer.current)
     },
-    sidebarProps: {
-      onPointerEnter: () => setIsPointerOver(true),
-      onPointerLeave: handlePointerLeave,
+    [],
+  )
+  return {
+    isPeeking,
+    stopPeeking: () => {
+      cancelHide()
+      setIsPeeking(false)
+    },
+    peekHandlers: {
+      onPointerEnter: (event) => {
+        if (event.pointerType === "touch") return
+        cancelHide()
+        setIsPeeking(true)
+      },
+      onPointerLeave: () => {
+        cancelHide()
+        hideTimer.current = setTimeout(() => setIsPeeking(false), HIDE_DELAY_IN_MILLISECONDS)
+      },
     },
   }
 }
