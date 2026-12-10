@@ -58,17 +58,24 @@ export function DeskShell({ header, sidebar, footer, title, children }: DeskShel
   const [storedSidebarOpen, storeSidebarOpen] = useStoredFlag("desk.sidebarOpen")
   const [isSidebarFolded, setIsSidebarFolded] = useState(false)
   const isSidebarOpen = !isSidebarFolded && (storedSidebarOpen ?? true)
+  const isMobile = useIsMobile()
+  const sidebarPeek = useSidebarPeek()
+  // A sidebar shown or hidden for good, by its button, ⌘B or a side panel, stops any peek: else
+  // the pointer resting on it as it hides would leave it in view.
   const handleSidebarOpenChange = (isOpen: boolean) => {
+    sidebarPeek.stopPeeking()
     setIsSidebarFolded(false)
     storeSidebarOpen(isOpen)
   }
-  const isMobile = useIsMobile()
-  const sidebarPeek = useSidebarPeek()
+  const foldSidebar = () => {
+    sidebarPeek.stopPeeking()
+    setIsSidebarFolded(true)
+  }
   // Only a hidden sidebar at a desktop width peeks: an open one is already in view.
   const isPeeking = sidebarPeek.isPeeking && !isSidebarOpen && !isMobile
   return (
     <SidePanelStorageKeyContext value="desk.sidePanelWidth">
-      <SidebarFoldContext value={() => setIsSidebarFolded(true)}>
+      <SidebarFoldContext value={foldSidebar}>
         <SidebarProvider
           open={isSidebarOpen}
           onOpenChange={handleSidebarOpenChange}

@@ -366,6 +366,25 @@ describe("the stories of the Desk", () => {
     ).not.toHaveAttribute("data-peek")
   })
 
+  it("SidebarClosed hides the sidebar on ⌘B even while the pointer rests on it", async () => {
+    await SidebarClosed.load()
+    render(<SidebarClosed />)
+    const sidebar = () =>
+      screen
+        .getByRole("link", { name: "Compare the plans" })
+        .closest("[data-slot=sidebar-container]")
+    await screen.findByRole("link", { name: "Compare the plans" })
+    const container = sidebar()
+    expect(container).not.toBeNull()
+    if (!container) return
+
+    await userEvent.hover(container)
+    await userEvent.keyboard("{Control>}b{/Control}")
+
+    expect(await screen.findByRole("button", { name: "Show the sidebar" })).toBeInTheDocument()
+    expect(sidebar()).not.toHaveAttribute("data-peek")
+  })
+
   it("NewReleaseOut shows a banner whose button reloads the page", async () => {
     await NewReleaseOut.load()
     const { container } = render(<NewReleaseOut />)
