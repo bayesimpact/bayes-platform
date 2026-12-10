@@ -1,3 +1,4 @@
+import { tabTitles } from "@bayes-platform/app-ui/testing/side-panel"
 import { useLingui } from "@lingui/react"
 import { composeStories, composeStory, setProjectAnnotations } from "@storybook/react-vite"
 import { useQueryClient } from "@tanstack/react-query"
@@ -62,7 +63,12 @@ const {
 } = composeStories(conversationEvaluationStories)
 // The reviewer and the tester both have a story named after their campaign.
 const { ClosedCampaign: ReviewerClosedCampaign, ...reviewerPages } = composeStories(reviewerStories)
-const { Campaign: TesterCampaign, GiveFeedback, ...testerPages } = composeStories(testerStories)
+const {
+  Campaign: TesterCampaign,
+  GiveFeedback,
+  FeedbackBesideForm,
+  ...testerPages
+} = composeStories(testerStories)
 
 /**
  * Shows what the run on screen used, « Agent and judge », the default tab of its page: the bar's
@@ -540,6 +546,25 @@ describe("the stories of the app", () => {
     )
     // The conversation stays in view beside it.
     expect(screen.getByText(/For a team of five/)).toBeInTheDocument()
+  })
+
+  it("FeedbackBesideForm keeps the feedback written in part behind the form, both tabs", async () => {
+    await FeedbackBesideForm.load()
+    const { container } = render(<FeedbackBesideForm />)
+    await act(() => FeedbackBesideForm.play?.({ canvasElement: container }))
+
+    expect(await screen.findByRole("tab", { name: "Form in progress" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+    expect(tabTitles()).toEqual(["How was this session?", "Form in progress"])
+
+    // The feedback's tab shows it as the tester left it.
+    await userEvent.click(screen.getByRole("tab", { name: "How was this session?" }))
+    const feedback = await screen.findByRole("complementary", { name: "How was this session?" })
+    expect(within(feedback).getByRole("textbox", { name: "Comment" })).toHaveValue(
+      "Clear answers, a bit long.",
+    )
   })
 
   it("RunUnderWay asks before it cancels the run", async () => {

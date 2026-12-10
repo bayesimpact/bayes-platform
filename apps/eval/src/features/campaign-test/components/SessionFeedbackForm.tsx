@@ -6,12 +6,15 @@ import type {
 import { Trans, useLingui } from "@lingui/react/macro"
 import { toast } from "sonner"
 import { RatedFeedbackForm } from "@/components/shared/RatedFeedbackForm"
+import type { RatedFeedbackDraft } from "@/lib/rated-feedback"
 import { useSubmitFeedback } from "../api/mutations"
 
 export type SessionFeedbackFormProps = {
   campaign: ReviewCampaignParamsDto
   context: CampaignContextOutputDto
   sessionId: string
+  /** What the tester wrote, kept by the page while the form is hidden. */
+  draft?: RatedFeedbackDraft
   onCancel: () => void
   /** Called once the feedback is saved. */
   onSubmitted: () => void
@@ -22,6 +25,7 @@ export function SessionFeedbackForm({
   campaign,
   context,
   sessionId,
+  draft,
   onCancel,
   onSubmitted,
 }: SessionFeedbackFormProps) {
@@ -31,6 +35,7 @@ export function SessionFeedbackForm({
     <RatedFeedbackForm
       questions={context.testerPerSessionQuestions}
       feedback={null}
+      draft={draft}
       ratingLabel={<Trans>Overall rating</Trans>}
       commentPlaceholder={t`Anything we should know about this session?`}
       submitLabel={<Trans>Submit feedback</Trans>}

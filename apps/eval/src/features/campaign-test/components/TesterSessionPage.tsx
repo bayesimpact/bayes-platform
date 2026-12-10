@@ -1,24 +1,20 @@
 import { Button } from "@bayes-platform/app-ui/components/button"
-import { SidePanelHostContext } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
 import { ConversationView } from "@bayes-platform/chat"
 import type { CampaignSessionParamsDto } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { CheckIcon, EyeIcon } from "lucide-react"
-import { useContext, useState } from "react"
 import { BackLink } from "@/components/shared/BackLink"
 import { HeaderBack } from "@/components/shared/HeaderBack"
 import { useCampaignContext } from "@/features/campaign-context"
 import { testerSessionsQueryOptions } from "../api/queries"
+import { useFeedbackTab } from "../hooks/use-feedback-tab"
 import { SessionFeedbackPanel } from "./SessionFeedbackPanel"
 
 export type TesterSessionPageProps = {
   sessionParams: CampaignSessionParamsDto
 }
-
-/** The tab of the feedback in the side panel. */
-const SESSION_FEEDBACK_TAB_ID = "session-feedback"
 
 /**
  * A tester's session: the conversation with the campaign's agent, and the way to end it with their
@@ -29,19 +25,9 @@ export function TesterSessionPage({ sessionParams }: TesterSessionPageProps) {
   const navigate = useNavigate()
   const context = useCampaignContext(sessionParams)
   const { data: sessions } = useSuspenseQuery(testerSessionsQueryOptions(sessionParams))
-  const host = useContext(SidePanelHostContext)
-  const [isGivingFeedback, setIsGivingFeedback] = useState(false)
+  const feedback = useFeedbackTab()
   const session = sessions.find((candidate) => candidate.id === sessionParams.sessionId)
   const canGiveFeedback = session?.feedbackStatus === "pending"
-  // Under the host, the feedback can be open behind the chat's tabs (the forms, a resource).
-  const isFeedbackInFront =
-    isGivingFeedback && (host === null || host.activeTabId === SESSION_FEEDBACK_TAB_ID)
-  // The session's button opens the feedback, brings it in front when another tab hides it, and
-  // closes it only from the front, so what the tester wrote is never lost from behind a tab.
-  const handleFeedbackButton = () => {
-    if (isGivingFeedback && !isFeedbackInFront) host?.activate(SESSION_FEEDBACK_TAB_ID)
-    else setIsGivingFeedback((current) => !current)
-  }
   const conversation = {
     organizationId: sessionParams.organizationId,
     projectId: sessionParams.projectId,
@@ -81,9 +67,9 @@ export function TesterSessionPage({ sessionParams }: TesterSessionPageProps) {
           canGiveFeedback ? (
             <Button
               size="sm"
-              variant={isFeedbackInFront ? "secondary" : "default"}
-              aria-pressed={isFeedbackInFront}
-              onClick={handleFeedbackButton}
+              variant={feedback.isInFront ? "secondary" : "default"}
+              aria-pressed={feedback.isInFront}
+              onClick={feedback.press}
             >
               <CheckIcon data-icon="inline-start" aria-hidden />
               <Trans>End the session and give feedback</Trans>
@@ -91,12 +77,13 @@ export function TesterSessionPage({ sessionParams }: TesterSessionPageProps) {
           ) : null
         }
         sidePanel={
-          canGiveFeedback && isGivingFeedback ? (
+          canGiveFeedback && feedback.isOpen ? (
             <SessionFeedbackPanel
-              id={SESSION_FEEDBACK_TAB_ID}
+              id={feedback.id}
               sessionParams={sessionParams}
               context={context}
-              onClose={() => setIsGivingFeedback(false)}
+              draft={feedback.draft}
+              onClose={feedback.close}
               onSubmitted={() =>
                 void navigate({
                   to: "/o/$organizationId/p/$projectId/review-campaigns/$reviewCampaignId/test",
