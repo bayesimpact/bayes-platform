@@ -82,7 +82,7 @@ export type McpAgent = {
 
 export type McpAgentSettingsFields = Pick<
   PartialUpdateAgentSettingsDto,
-  "instructions" | "model" | "greetingMessage"
+  "instructions" | "model" | "greetingMessage" | "greetingMessagesByLocale"
 >
 
 /** The draft revision the change went into: the published version does not change. */
@@ -106,6 +106,7 @@ export type McpAgentVersion = {
   model: string
   instructions: string
   greetingMessage: string | null
+  greetingMessagesByLocale: Record<string, string> | null
 }
 
 export type McpAgentRevision = {
@@ -599,6 +600,7 @@ function toAgentVersion(settings: AgentSettingsRecord): McpAgentVersion {
     model: settings.model,
     instructions: settings.instructions,
     greetingMessage: settings.greetingMessage ?? null,
+    greetingMessagesByLocale: settings.greetingMessagesByLocale ?? null,
   }
 }
 

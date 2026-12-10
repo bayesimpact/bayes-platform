@@ -39,6 +39,7 @@
         position: params.get("position") === "bottom-left" ? "bottom-left" : "bottom-right",
         color: params.get("color") ?? "#000000",
         hint: params.get("hint") ?? undefined,
+        locale: params.get("locale") ?? undefined,
         iframeSrc: `/index.html?${chatParams}`,
       })
     </script>

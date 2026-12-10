@@ -8,6 +8,7 @@ import { resolveSessionStartPromptVariables } from "@/common/utils/prompt-variab
 import { AgentSessionCategory } from "@/domains/agents/session-categories/agent-session-category.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentSessionCategoryRepository } from "@/domains/agents/session-categories/agent-session-category.repository"
+import { pickGreetingMessage } from "@/domains/agents/settings/agent.settings.functions"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentSettingsService } from "@/domains/agents/settings/agent-settings.service"
 import { AgentMessage } from "@/domains/agents/shared/agent-session-messages/agent-message.entity"
@@ -110,6 +111,7 @@ export class PublicAgentSessionsService {
     embedConfig: AgentEmbedConfig,
     externalVisitorId?: string,
     callerVariables?: Record<string, string>,
+    locale?: string,
   ): Promise<{ session: PublicAgentSession; sessionToken: string }> {
     const sessionToken = crypto.randomUUID()
     const sessionTokenHash = crypto.createHash("sha256").update(sessionToken).digest("hex")
@@ -137,7 +139,8 @@ export class PublicAgentSessionsService {
 
     const savedSession = await this.publicAgentSessionRepository.save(session)
 
-    if (agentSettings.greetingMessage?.trim()) {
+    const greetingMessage = pickGreetingMessage(agentSettings, locale)
+    if (greetingMessage) {
       const now = new Date()
       await this.agentMessageRepository.save(
         this.agentMessageRepository.create({
@@ -146,7 +149,7 @@ export class PublicAgentSessionsService {
           projectId: embedConfig.projectId,
           agentSettingsId: agentSettings.id,
           role: "assistant",
-          content: agentSettings.greetingMessage,
+          content: greetingMessage,
           status: "completed",
           startedAt: now,
           completedAt: now,

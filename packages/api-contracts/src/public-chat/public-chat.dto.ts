@@ -108,6 +108,11 @@ export type CreatePublicSessionRequestDto = {
    * body carries `code: "MISSING_PROMPT_VARIABLES"` and the `missing` list.
    */
   variables?: Record<string, string>
+  /**
+   * The page's language ("en", "fr", "fr-CG"…), since 1.8. The session opens with the agent's
+   * greeting for that locale when it has one ("fr-CG" falls back to "fr"), else with its greeting.
+   */
+  locale?: string
 }
 
 export type CreatePublicSessionResponseDto = {

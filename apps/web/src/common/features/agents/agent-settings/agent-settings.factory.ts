@@ -68,6 +68,8 @@ export const agentSettingsFactory = AgentSettingsFactory.define(({ params, trans
     fillFormEnabled: params.fillFormEnabled ?? false,
     priorityCallsEnabled: params.priorityCallsEnabled ?? false,
     greetingMessage: params.greetingMessage ?? undefined,
+    greetingMessagesByLocale:
+      (params.greetingMessagesByLocale as Record<string, string> | undefined) ?? null,
     id: params.id ?? faker.string.uuid(),
     revision: params.revision ?? 1,
     name: params.name ?? "",

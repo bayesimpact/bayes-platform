@@ -4,6 +4,7 @@ import type { AgentSettings } from "@/common/features/agents/agent-settings/agen
 export const agentSettingsDiffKeys = [
   "instructions",
   "greetingMessage",
+  "greetingMessagesByLocale",
   "model",
   "providerOptions",
   "documentsRagMode",
@@ -23,6 +24,7 @@ export type AgentSettingsDiffKey = (typeof agentSettingsDiffKeys)[number]
 export const agentSettingsDiffFileNames: Record<AgentSettingsDiffKey, string> = {
   instructions: "instructions.md",
   greetingMessage: "greeting-message.md",
+  greetingMessagesByLocale: "greeting-messages-by-locale.json",
   model: "model.txt",
   providerOptions: "model-options.json",
   documentsRagMode: "documents-rag-mode.txt",
@@ -39,6 +41,7 @@ export const agentSettingsDiffFileNames: Record<AgentSettingsDiffKey, string> = 
 export const agentSettingsDiffLabelKeys: Record<AgentSettingsDiffKey, string> = {
   instructions: "agentSettings:props.instructions",
   greetingMessage: "agentSettings:props.greeting",
+  greetingMessagesByLocale: "agentSettings:props.greetingByLocale",
   model: "agentSettings:props.model",
   providerOptions: "agentSettings:props.modelOptions",
   documentsRagMode: "agentSettings:props.documentsRagMode",
@@ -58,7 +61,12 @@ export function serializeAgentSettingsField(
 ): string {
   const value = agent[key]
   if (value === undefined || value === null) return ""
-  if (key === "outputJsonSchema" || key === "providerOptions" || key === "variables")
+  if (
+    key === "outputJsonSchema" ||
+    key === "providerOptions" ||
+    key === "variables" ||
+    key === "greetingMessagesByLocale"
+  )
     return JSON.stringify(value, null, 2)
   return String(value)
 }

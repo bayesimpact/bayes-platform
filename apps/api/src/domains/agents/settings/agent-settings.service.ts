@@ -9,6 +9,7 @@ import { TransactionService } from "@/common/transaction/transaction.service"
 import {
   extractAgentSettingsUpdateFields,
   hasSameAgentSettings,
+  normalizeGreetingMessagesByLocale,
   requiresUpdateAgentSettings,
 } from "@/domains/agents/settings/agent.settings.functions"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -553,6 +554,11 @@ export class AgentSettingsService {
       ...agentSettingsFieldsToUpdate,
       ...(agentSettingsFieldsToUpdate.greetingMessage !== undefined && {
         greetingMessage: this.normalizeGreetingMessage(agentSettingsFieldsToUpdate.greetingMessage),
+      }),
+      ...(agentSettingsFieldsToUpdate.greetingMessagesByLocale !== undefined && {
+        greetingMessagesByLocale: normalizeGreetingMessagesByLocale(
+          agentSettingsFieldsToUpdate.greetingMessagesByLocale,
+        ),
       }),
     }
 

@@ -14,6 +14,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - Evaluation run descriptions: evaluators and AI assistants describe why a run was made or what it showed.
 - MCP: AI assistants manage the resource libraries of a project and their links.
 - Backoffice agents: staff filter the list by publication, type, model, documents, MCP servers and integration, detailed on each agent's page.
+- Studio: a conversation agent can have a greeting for English pages and one for French pages. The embedded chat opens with the one for its `data-locale`, and with the agent's greeting otherwise. Public chat API 1.8: `payload.locale` when creating a session.
 - Gemini zones: managers choose where an agent's Gemini model runs, among the zones the workspace allows.
 - Dataset subsets: evaluators group conversation records into named subsets and evaluate one subset alone, in Evaluation and through MCP.
 - (beta) Evaluation run series: evaluators run one evaluation up to 10 times and compare the runs to see how stable the agent is.
@@ -27,6 +28,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Fixed
 
+- Embedded chat: the launcher's button, the dismiss cross of its message and the chat frame are labelled in French when the page sets `data-locale="fr"`, instead of always in English.
 - App installation: a long workspace name no longer overflows the authorization screen.
 - Extraction evaluation runs: a run cancelled before it started no longer starts.
 - Evaluation and Playground sidebar: a sidebar hidden under the pointer no longer stays in view.

@@ -61,6 +61,7 @@ export class PublicChatV1Controller extends PublicChatController {
       request.embedConfig,
       body.payload?.externalVisitorId,
       body.payload?.variables,
+      typeof body.payload?.locale === "string" ? body.payload.locale : undefined,
     )
     return { data: toCreatePublicSessionResponseDto(session, sessionToken) }
   }
