@@ -91,8 +91,8 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   (`InvitationsButton` in `features/invitations`, the Desk's, on `GET eval/me/invitations` every
   minute). An accepted invitation loads the workspace again, so a campaign joins the person's.
   Once hidden, the sidebar peeks over the page, below the bar, while the pointer rests on its
-  button or on it (`useSidebarPeek` in `hooks/`), as in Claude Desktop; a click pins it. The
-  device keeps the sidebar open or hidden as the person left it (`eval.sidebarOpen`,
+  button or on it (`useSidebarPeek` of `@bayes-platform/frontend-lib`), as in Claude Desktop; a
+  click pins it. The device keeps the sidebar open or hidden as the person left it (`eval.sidebarOpen`,
   `useStoredFlag` of `@bayes-platform/frontend-lib`), and its width (`eval.sidebarWidth`). A side panel that needs the room folds it for the visit alone, through
   `SidebarFoldContext`, which the device does not keep.
 - The workspace: `features/agents` reads `GET eval/projects/mine`, `GET eval/organizations/mine` and
