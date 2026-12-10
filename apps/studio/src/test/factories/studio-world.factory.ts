@@ -342,22 +342,22 @@ export function buildLongConversationWorld(): StudioWorld {
 /** The title of the conversation `buildResourcesConversationWorld` adds. */
 export const RESOURCES_CONVERSATION_TITLE = "Changing my plan"
 
-/** What the reply of that conversation points to: a video, a page and an image. */
-const RESOURCES_OF_REPLY = [
+/** What the reply of that conversation points to: a video, a page and an image, new ids each. */
+const resourcesOfReply = () => [
   {
-    id: "resource-video",
+    id: crypto.randomUUID(),
     title: "How to change your plan",
     description: "A two-minute video that walks through the Billing tab.",
     link: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
   },
   {
-    id: "resource-page",
+    id: crypto.randomUUID(),
     title: "Pricing page",
     description: "Every plan and what it includes.",
     link: "https://example.org/pricing",
   },
   {
-    id: "resource-image",
+    id: crypto.randomUUID(),
     title: "Plan comparison chart",
     description: "The plans side by side.",
     link: "https://placehold.co/800x450.png",
@@ -391,7 +391,7 @@ export function buildResourcesConversationWorld(): StudioWorld {
       toolCalls: [
         buildToolCall({
           name: TOOL_NAMES.surfaceResources,
-          arguments: { resources: RESOURCES_OF_REPLY },
+          arguments: { resources: resourcesOfReply() },
         }),
         buildToolCall({
           name: TOOL_NAMES.saveMemory,

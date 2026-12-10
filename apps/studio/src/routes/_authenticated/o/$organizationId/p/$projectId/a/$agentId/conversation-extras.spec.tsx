@@ -204,7 +204,7 @@ describe("the form of a relay sub-agent", () => {
 describe("the resources a reply points to", () => {
   /** A video of the agent's libraries, which opens in the side panel. */
   const VIDEO = {
-    id: "resource-video",
+    id: crypto.randomUUID(),
     title: "How to change your plan",
     description: "A two-minute video that walks through the Billing tab.",
     link: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",

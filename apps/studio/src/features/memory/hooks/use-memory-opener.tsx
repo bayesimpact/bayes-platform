@@ -5,8 +5,11 @@ import { useQuery } from "@tanstack/react-query"
 import { BrainIcon } from "lucide-react"
 import { memoriesQueryOptions } from "../api/queries"
 import { isMemoryOffered } from "../memory-offer"
+import type { useMemoryPanel } from "./use-memory-panel"
 
 /**
+ * The Desk has its twin (`apps/desk/src/features/memory/hooks/use-memory-opener.tsx`).
+ *
  * Declares the memory to the side panel, whose menus list it: the bar's side panel button while
  * the panel is closed, its « + » button while the memory's tab is. Its title says how many facts
  * the agent remembers. Nothing is declared while it remembers none and the tab is closed
@@ -15,18 +18,20 @@ import { isMemoryOffered } from "../memory-offer"
 export function useMemoryOpener(
   agent: AgentParamsDto,
   /** The memory's panel, as `useMemoryPanel` gives it. */
-  memory: { id: string; isOpen: boolean; open: () => void },
+  memory: Pick<ReturnType<typeof useMemoryPanel>, "id" | "isOpen" | "open">,
 ) {
   const { t } = useLingui()
-  // useQuery: optional data, as for the Memory button; a 403 declares nothing.
+  // useQuery: optional data, read by the memory's panel too; a 403 declares nothing.
   const { data: memories = [] } = useQuery(memoriesQueryOptions(agent))
   const count = memories.length
   useSidePanelOpener(
     isMemoryOffered(count, memory.isOpen)
       ? {
           id: memory.id,
-          // The Memory button's own text, which the catalog holds with its comment.
-          title: t`Memory (${count})`,
+          title: t({
+            message: `Memory (${count})`,
+            comment: "What opens what the agent remembers, with the number of facts",
+          }),
           icon: <BrainIcon aria-hidden />,
           open: memory.open,
         }

@@ -1,8 +1,8 @@
 import { SidebarTrigger, useSidebar } from "@bayes-platform/app-ui/components/sidebar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
+import { ShortcutKeys } from "@bayes-platform/app-ui/compositions/ShortcutKeys"
 import { useLingui } from "@lingui/react/macro"
 import type { ComponentProps } from "react"
-import { ShortcutHint } from "./ShortcutHint"
 
 /** The handlers that let the hidden sidebar peek. */
 type SidebarToggleProps = Pick<
@@ -24,7 +24,7 @@ export function SidebarToggle(props: SidebarToggleProps) {
       <TooltipTrigger render={<SidebarTrigger aria-label={action} {...props} />} />
       <TooltipContent side="bottom" align="start" className="flex items-center gap-2">
         {action}
-        <ShortcutHint letter="B" />
+        <ShortcutKeys letter="B" />
       </TooltipContent>
     </Tooltip>
   )

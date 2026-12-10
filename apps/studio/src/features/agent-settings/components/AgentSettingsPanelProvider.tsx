@@ -11,6 +11,7 @@ import {
   type AutosaveHandle,
   type LiveSettingsDrafts,
   SETTINGS_PANEL_ID,
+  SETTINGS_PANEL_TITLE,
   type SettingsPanelOpening,
 } from "../agent-settings-panel-context"
 
@@ -124,7 +125,7 @@ export function AgentSettingsPanelProvider({
     hasPanel
       ? {
           id: SETTINGS_PANEL_ID,
-          title: t`Settings`,
+          title: t(SETTINGS_PANEL_TITLE),
           icon: <SlidersHorizontalIcon aria-hidden />,
           isDefault: true,
           open,

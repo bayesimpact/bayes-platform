@@ -866,8 +866,6 @@ msgid "CSV file"
 msgstr "Plik CSV"
 
 #. The Control key of a keyboard
-#. The Control key of a keyboard
-#: src/components/shared/ShortcutHint.tsx
 #: src/components/shared/SidebarToggle.tsx
 msgid "Ctrl"
 msgstr "Ctrl"
@@ -1749,12 +1747,13 @@ msgstr "Członek"
 msgid "Members"
 msgstr "Członkowie"
 
-#. The panel of what the agent remembers, named as the button that opens it
+#. The panel of what the agent remembers, named as what opens it
 #: src/features/agent-settings/components/ToolsSettingsFields.tsx
 #: src/features/memory/components/MemoryPanel.tsx
 msgid "Memory"
 msgstr "Pamięć"
 
+#. What opens what the agent remembers, with the number of facts
 #: src/features/memory/hooks/use-memory-opener.tsx
 msgid "Memory ({count})"
 msgstr "Pamięć ({count})"
@@ -2753,9 +2752,8 @@ msgstr "Skonfiguruj ekstrakcję"
 msgid "Set up the extraction of {name}"
 msgstr "Skonfiguruj ekstrakcję pliku {name}"
 
-#: src/features/agent-settings/components/AgentSettingsForm.tsx
-#: src/features/agent-settings/components/AgentSettingsPanel.tsx
-#: src/features/agent-settings/components/AgentSettingsPanelProvider.tsx
+#. The panel of the agent's settings, and its tab and its line in the side panel's menus
+#: src/features/agent-settings/agent-settings-panel-context.ts
 msgid "Settings"
 msgstr "Ustawienia"
 

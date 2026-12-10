@@ -238,11 +238,6 @@ msgstr "CSV extraction"
 msgid "CSV file"
 msgstr "CSV file"
 
-#. The Control key of a keyboard
-#: src/components/shared/ShortcutHint.tsx
-msgid "Ctrl"
-msgstr "Ctrl"
-
 #. Marks the agent whose pages show, in the list that switches agent
 #: src/features/agents/components/CommandCenterItem.tsx
 msgid "Current"

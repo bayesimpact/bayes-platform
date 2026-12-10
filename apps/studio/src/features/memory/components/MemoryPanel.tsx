@@ -32,7 +32,7 @@ export type MemoryPanelProps = {
  */
 export function MemoryPanel({ id, agent, onClose }: MemoryPanelProps) {
   const { t } = useLingui()
-  // useQuery: the panel reads what the button already loaded; a 403 shows an empty panel.
+  // useQuery: the panel reads what the opener already loaded; a 403 shows an empty panel.
   const { data: memories = [] } = useQuery(memoriesQueryOptions(agent))
   const [isConfirming, setIsConfirming] = useState(false)
   const forgetMemory = useForgetMemory(agent)
@@ -51,7 +51,7 @@ export function MemoryPanel({ id, agent, onClose }: MemoryPanelProps) {
     <SidePanel
       id={id}
       title={
-        <Trans comment="The panel of what the agent remembers, named as the button that opens it">
+        <Trans comment="The panel of what the agent remembers, named as what opens it">
           Memory
         </Trans>
       }

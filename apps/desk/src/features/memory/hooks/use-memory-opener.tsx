@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query"
 import { BrainIcon } from "lucide-react"
 import { memoriesQueryOptions } from "../api/queries"
 import { isMemoryOffered } from "../memory-offer"
+import type { useMemoryPanel } from "./use-memory-panel"
 
 /**
  * The playground has its twin (`apps/studio/src/features/memory/hooks/use-memory-opener.tsx`).
@@ -18,7 +19,7 @@ import { isMemoryOffered } from "../memory-offer"
 export function useMemoryOpener(
   agent: AgentParamsDto,
   /** The memory's panel, as `useMemoryPanel` gives it. */
-  memory: { id: string; isOpen: boolean; open: () => void },
+  memory: Pick<ReturnType<typeof useMemoryPanel>, "id" | "isOpen" | "open">,
 ) {
   const { t } = useLingui()
   // useQuery: optional data, read by the memory's panel too; a 403 declares nothing.

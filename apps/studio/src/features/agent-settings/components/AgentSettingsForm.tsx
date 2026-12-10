@@ -19,6 +19,7 @@ import { useImperativeHandle, useState } from "react"
 import {
   openingOf,
   SETTINGS_PANEL_ID,
+  SETTINGS_PANEL_TITLE,
   useAgentSettingsPanel,
 } from "../agent-settings-panel-context"
 import { mcpServersQueryOptions } from "../api/queries"
@@ -178,7 +179,7 @@ export function AgentSettingsForm({
     <SidePanel
       {...openingOf(panel)}
       id={SETTINGS_PANEL_ID}
-      title={<Trans>Settings</Trans>}
+      title={i18n._(SETTINGS_PANEL_TITLE)}
       description={
         canEdit ? (
           <Trans>Each change is saved to the draft, which the playground runs first.</Trans>
