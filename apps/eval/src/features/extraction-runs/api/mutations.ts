@@ -7,6 +7,7 @@ import {
 import { openInTab } from "@bayes-platform/frontend-lib"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
+import { EXTRACTION_RUN_SERIES_QUERY_KEY } from "@/lib/run-query-keys"
 import { extractionRunKeys } from "./keys"
 import { extractionRunQueryOptions } from "./queries"
 
@@ -45,7 +46,10 @@ export function useStartExtractionRun(project: ProjectParamsDto) {
   })
 }
 
-/** A run changed: itself, its records and the project's list load again. */
+/**
+ * A run changed: itself, its records and the project's list load again, and its series, whose
+ * status and figures follow its runs.
+ */
 function useRunChange(
   project: ProjectParamsDto,
   route: typeof EvalExtractionRunsRoutes.cancelOne | typeof EvalExtractionRunsRoutes.retryOne,
@@ -60,13 +64,19 @@ function useRunChange(
         extractionRunQueryOptions({ ...project, evaluationExtractionRunId }).queryKey,
         run,
       ),
-    onSettled: (_run, _error, evaluationExtractionRunId) =>
-      Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: extractionRunKeys.ofRun({ ...project, evaluationExtractionRunId }),
-        }),
+    onSettled: (run, _error, evaluationExtractionRunId) => {
+      const params = { ...project, evaluationExtractionRunId }
+      // A failed call answers no run: the run the cache holds says whether it belongs to a series.
+      const seriesId = (run ?? queryClient.getQueryData(extractionRunQueryOptions(params).queryKey))
+        ?.seriesId
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: extractionRunKeys.ofRun(params) }),
         queryClient.invalidateQueries({ queryKey: extractionRunKeys.ofProject(project) }),
-      ]),
+        seriesId == null
+          ? undefined
+          : queryClient.invalidateQueries({ queryKey: EXTRACTION_RUN_SERIES_QUERY_KEY }),
+      ])
+    },
   })
 }
 

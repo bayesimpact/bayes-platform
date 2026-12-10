@@ -165,6 +165,69 @@ const PAGES = {
     Story: pageStories.CompareRuns,
     loaded: () => screen.findByRole("heading", { name: "Record by record" }),
   },
+  RunSeries: {
+    Story: pageStories.RunSeries,
+    loaded: async () => {
+      await screen.findByText("Checks the answers after the pricing change")
+      return screen.findByText("Stable records: 1 of 2")
+    },
+  },
+  RunSeriesRecord: {
+    Story: pageStories.RunSeriesRecord,
+    loaded: async () => {
+      const sheet = await screen.findByRole("dialog", { name: "Record" })
+      return within(sheet).findByText(/^Answer of run 3/)
+    },
+  },
+  RunSeriesUnderWay: {
+    Story: pageStories.RunSeriesUnderWay,
+    loaded: () => screen.findByText("Not enough completed runs to measure stability"),
+  },
+  RunOfSeries: {
+    Story: pageStories.RunOfSeries,
+    loaded: () => screen.findByRole("link", { name: "delete the series" }),
+  },
+  RunEvaluationWithRepetitions: {
+    Story: pageStories.RunEvaluationWithRepetitions,
+    loaded: () => screen.findByRole("spinbutton", { name: "Repetitions" }),
+  },
+  DatasetRunsWithSeries: {
+    Story: pageStories.DatasetRunsWithSeries,
+    loaded: () => screen.findByRole("link", { name: "Run 1 of 3 of its series" }),
+  },
+  RunSeriesRecordsFailToLoad: {
+    Story: pageStories.RunSeriesRecordsFailToLoad,
+    loaded: async () => {
+      await screen.findByText("The records could not load.")
+      return screen.findByRole("button", { name: "Try again" })
+    },
+  },
+  RunSeriesRecordFailsToLoad: {
+    Story: pageStories.RunSeriesRecordFailsToLoad,
+    loaded: async () => {
+      const sheet = await screen.findByRole("dialog", { name: "Record" })
+      return within(sheet).findByText("This record could not load.")
+    },
+  },
+  FailedRunSeries: {
+    Story: pageStories.FailedRunSeries,
+    loaded: async () => {
+      await screen.findByRole("heading", { name: "Series of 3 runs" })
+      // The series and its last run both failed.
+      expect((await screen.findAllByText("Failed")).length).toBeGreaterThanOrEqual(2)
+      return screen.getByText("2 of 3 runs completed")
+    },
+  },
+  CancelledRunSeries: {
+    Story: pageStories.CancelledRunSeries,
+    loaded: async () => {
+      await screen.findByRole("heading", { name: "Series of 3 runs" })
+      // The series and its last run were both cancelled, and nothing is left to cancel.
+      expect((await screen.findAllByText("Cancelled")).length).toBeGreaterThanOrEqual(2)
+      expect(screen.queryByRole("button", { name: "Cancel the series" })).not.toBeInTheDocument()
+      return screen.getByText("2 of 3 runs completed")
+    },
+  },
   CompletedRun: {
     Story: pageStories.CompletedRun,
     // Its figures, and how long it took.

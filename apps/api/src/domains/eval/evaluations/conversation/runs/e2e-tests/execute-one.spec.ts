@@ -10,6 +10,7 @@ import {
   setupE2eTestDatabase,
   teardownE2eTestDatabase,
 } from "@/common/test/test-database"
+import { createSeriesWithRuns } from "@/domains/evaluations/conversation/run-series/e2e-tests/conversation-run-series.helpers"
 import { createRunWithConversationDataset } from "@/domains/evaluations/conversation/runs/e2e-tests/conversation-dataset.helpers"
 import { EVALUATION_CONVERSATION_RUN_BATCH_SERVICE } from "@/domains/evaluations/conversation/runs/evaluation-conversation-run-batch.interface"
 import {
@@ -120,6 +121,7 @@ describe("Evaluation conversation runs - executeOne", () => {
       organizationId,
       projectId,
       recordLimit: null,
+      datasetRecordIds: null,
     })
     await expectActivityCreated("evaluationConversationRun.execute", { organizationId, projectId })
   })
@@ -133,6 +135,7 @@ describe("Evaluation conversation runs - executeOne", () => {
       organizationId,
       projectId,
       recordLimit: 2,
+      datasetRecordIds: null,
     })
   })
 
@@ -155,6 +158,41 @@ describe("Evaluation conversation runs - executeOne", () => {
     })
 
     expectResponse(response, 400)
+    expect(mockEnqueueExecuteRun).not.toHaveBeenCalled()
+  })
+
+  it("answers 409 for a run that is not pending and enqueues nothing", async () => {
+    await createContext()
+    await repositories.evaluationConversationRunRepository.update(evaluationConversationRunId, {
+      status: "completed",
+    })
+
+    expectResponse(await subject(null), 409, "Only a pending run can be executed")
+    expect(mockEnqueueExecuteRun).not.toHaveBeenCalled()
+  })
+
+  it("answers 409 for a run of a series and enqueues nothing", async () => {
+    const { organization, project, agent, agentSettings } = await createOrganizationWithAgent(
+      repositories,
+      {
+        user: { authSubject },
+        projectMembership: OWNER_EVALUATOR_PROJECT_MEMBERSHIP,
+        agent: { type: "conversation" },
+      },
+    )
+    const { runs } = await createSeriesWithRuns({
+      getRepository: setup.getRepository,
+      organization,
+      project,
+      agent,
+      agentSettings,
+      runs: [{ status: "pending" }, { status: "pending" }],
+    })
+    organizationId = organization.id
+    projectId = project.id
+    evaluationConversationRunId = runs[0]?.id ?? ""
+
+    expectResponse(await subject(null), 409, "A run of a series is started with its series")
     expect(mockEnqueueExecuteRun).not.toHaveBeenCalled()
   })
 })

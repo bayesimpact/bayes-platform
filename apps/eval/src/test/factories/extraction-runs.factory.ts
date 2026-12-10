@@ -68,6 +68,8 @@ export function buildExtractionRun(
     status: "completed",
     summary: summaryOf(records),
     csvExportDocumentId: null,
+    seriesId: null,
+    seriesPosition: null,
     createdAt: daysAgo(1),
     // A run takes a little time: two minutes and five seconds here.
     updatedAt: daysAgo(1) + 125_000,

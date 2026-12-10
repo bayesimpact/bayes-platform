@@ -14,6 +14,7 @@ import type {
 } from "@bayes-platform/eval-contracts"
 import {
   DESK_UI_READ_PERMISSION,
+  EVAL_REPEATED_RUNS_FEATURE_FLAG,
   EVALUATION_CONVERSATION_DATASET_CREATE_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_DELETE_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION,
@@ -77,6 +78,12 @@ import {
   daysAgo,
   type ReviewSessionRecord,
 } from "./review-campaigns.factory"
+import {
+  buildConversationRunSeriesEntry,
+  buildExtractionRunSeriesEntry,
+  type ConversationRunSeriesEntry,
+  type ExtractionRunSeriesEntry,
+} from "./run-series.factory"
 
 /** What a project's owner or admin holds for its review campaigns, beside evaluating its agents. */
 const MANAGER_PERMISSIONS = [
@@ -130,6 +137,10 @@ export type EvalWorld = {
   extractionDatasets: ExtractionDatasetEntry[]
   /** The extraction runs of the projects, each with its records, newest first. */
   extractionRuns: ExtractionRunEntry[]
+  /** The conversation run series of the projects, newest first. */
+  conversationRunSeries: ConversationRunSeriesEntry[]
+  /** The extraction run series of the projects, newest first. */
+  extractionRunSeries: ExtractionRunSeriesEntry[]
   /** The pending invitations of each campaign, by campaign id. */
   invitations: Record<string, CampaignInvitationOutputDto[]>
   /** The report of each campaign, by campaign id: an empty one when none is set. */
@@ -154,24 +165,31 @@ export type EvalWorld = {
   }[]
 }
 
-const emptyCampaignData = {
-  agentVersions: {},
-  campaigns: [],
-  conversationDatasets: [],
-  conversationRuns: [],
-  judgeInstructions: [],
-  extractionFiles: [],
-  extractionDatasets: [],
-  extractionRuns: [],
-  invitations: {},
-  reports: {},
-  myCampaignRoles: {},
-  testerSessions: {},
-  testerMessages: {},
-  testerSurveys: {},
-  reviewSessions: {},
-  myInvitations: [],
-} satisfies Partial<EvalWorld>
+/**
+ * What a world holds none of yet, made afresh for each world: a list a handler or a test changes,
+ * such as a series a test adds, stays in its own world.
+ */
+const emptyCampaignData = () =>
+  ({
+    agentVersions: {},
+    campaigns: [],
+    conversationDatasets: [],
+    conversationRuns: [],
+    judgeInstructions: [],
+    extractionFiles: [],
+    extractionDatasets: [],
+    extractionRuns: [],
+    conversationRunSeries: [],
+    extractionRunSeries: [],
+    invitations: {},
+    reports: {},
+    myCampaignRoles: {},
+    testerSessions: {},
+    testerMessages: {},
+    testerSurveys: {},
+    reviewSessions: {},
+    myInvitations: [],
+  }) satisfies Partial<EvalWorld>
 
 /**
  * The main case: the owner of one project who is its evaluator too, so its one agent opens both
@@ -210,7 +228,7 @@ export function buildEvalWorld(): EvalWorld {
   const conversationDatasets = buildPricingDatasets(project.id)
   const [pricingDataset] = conversationDatasets
   return {
-    ...emptyCampaignData,
+    ...emptyCampaignData(),
     organizations: [organization],
     projects: [project],
     agents: [agent],
@@ -256,7 +274,7 @@ export function buildExtractionWorld(): EvalWorld {
   const [supportDataset] = datasets
   const largeDataset = datasets.find((candidate) => candidate.dataset.name === "All messages")
   return {
-    ...emptyCampaignData,
+    ...emptyCampaignData(),
     organizations: [organization],
     projects: [project],
     agents: [agent],
@@ -506,7 +524,7 @@ export function buildSeveralProjectsWorld(): EvalWorld {
     permissions: [PROJECT_READ_PERMISSION, DESK_UI_READ_PERMISSION],
   })
   return {
-    ...emptyCampaignData,
+    ...emptyCampaignData(),
     organizations: [product, operations],
     projects: [pricing, onboarding, deskOnly],
     agents: [
@@ -578,7 +596,7 @@ function buildProjectsWorld(
     buildMyProject(organization, { name }),
   )
   return {
-    ...emptyCampaignData,
+    ...emptyCampaignData(),
     organizations,
     projects,
     agents: agentsByProject.flatMap(([, , agentNames], index) => {
@@ -650,7 +668,7 @@ export function withNewsletterPilot(world: EvalWorld): EvalWorld {
 export function buildNoAgentWorld(): EvalWorld {
   const organization = buildMyOrganization()
   return {
-    ...emptyCampaignData,
+    ...emptyCampaignData(),
     organizations: [organization],
     projects: [buildMyProject(organization)],
     agents: [],
@@ -665,7 +683,7 @@ export function buildNoEvaluationAccessWorld(): EvalWorld {
     permissions: [PROJECT_READ_PERMISSION, DESK_UI_READ_PERMISSION],
   })
   return {
-    ...emptyCampaignData,
+    ...emptyCampaignData(),
     organizations: [organization],
     projects: [project],
     agents: [buildProjectAgent(project)],
@@ -701,7 +719,7 @@ export function buildParticipantWorld(): EvalWorld {
     feedbackStatus: "submitted",
   })
   return {
-    ...emptyCampaignData,
+    ...emptyCampaignData(),
     organizations: [organization],
     projects: [project],
     agents: [agent],
@@ -860,5 +878,57 @@ export function buildRunReaderWorld(): EvalWorld {
 export function buildNoSavedJudgeInstructionWorld(): EvalWorld {
   const world = buildEvalWorld()
   world.judgeInstructions = []
+  return world
+}
+
+/** A world whose projects may repeat an evaluation: the form that starts one asks how many times. */
+export function withRepeatedRuns(world: EvalWorld): EvalWorld {
+  for (const project of world.projects) project.featureFlags.push(EVAL_REPEATED_RUNS_FEATURE_FLAG)
+  return world
+}
+
+/**
+ * The main case, whose project may repeat an evaluation, with a series of three runs over the
+ * first two records of its first dataset:
+ * `completedRuns` of them are over, all three by default, and the others run.
+ */
+export function buildConversationRunSeriesWorld({
+  completedRuns = 3,
+}: {
+  completedRuns?: number
+} = {}): EvalWorld {
+  const world = withRepeatedRuns(buildEvalWorld())
+  const [project] = world.projects
+  const [agent] = world.agents
+  const [dataset] = world.conversationDatasets
+  if (!project || !agent || !dataset) throw new Error("The main world has no dataset")
+  const { entry, runs } = buildConversationRunSeriesEntry(project.id, agent.id, dataset, {
+    completedRuns,
+  })
+  world.conversationRunSeries.push(entry)
+  world.conversationRuns.push(...runs)
+  return world
+}
+
+/**
+ * The extraction case, whose project may repeat an evaluation, with a series of three runs over
+ * the first records of its main dataset:
+ * `completedRuns` of them are over, all three by default, and the others run.
+ */
+export function buildExtractionRunSeriesWorld({
+  completedRuns = 3,
+}: {
+  completedRuns?: number
+} = {}): EvalWorld {
+  const world = withRepeatedRuns(buildExtractionWorld())
+  const [project] = world.projects
+  const [agent] = world.agents
+  const [dataset] = world.extractionDatasets
+  if (!project || !agent || !dataset) throw new Error("The extraction world has no dataset")
+  const { entry, runs } = buildExtractionRunSeriesEntry(project.id, agent.id, dataset, {
+    completedRuns,
+  })
+  world.extractionRunSeries.push(entry)
+  world.extractionRuns.push(...runs)
   return world
 }

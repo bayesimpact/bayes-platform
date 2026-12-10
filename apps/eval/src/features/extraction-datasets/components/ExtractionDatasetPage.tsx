@@ -1,5 +1,6 @@
 import {
   type AgentParamsDto,
+  EVAL_REPEATED_RUNS_FEATURE_FLAG,
   EVALUATION_EXTRACTION_DATASET_DELETE_PERMISSION,
   EVALUATION_EXTRACTION_DATASET_UPDATE_PERMISSION,
   EVALUATION_EXTRACTION_RUN_CREATE_PERMISSION,
@@ -7,12 +8,16 @@ import {
   type ExtractionDatasetParamsDto,
 } from "@bayes-platform/eval-contracts"
 import { useLingui } from "@lingui/react/macro"
-import { useSuspenseQuery } from "@tanstack/react-query"
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import type { DatasetAction } from "@/components/shared/DatasetDialogs"
 import { DatasetPageFrame, type DatasetTab } from "@/components/shared/DatasetPageFrame"
-import { type EvaluationAgent, hasProjectPermission } from "@/features/agents"
+import { type EvaluationAgent, hasProjectFeature, hasProjectPermission } from "@/features/agents"
+import {
+  projectExtractionRunSeriesQueryOptions,
+  useStartExtractionRunSeries,
+} from "@/features/extraction-run-series"
 import {
   ExtractionRunsSection,
   RunExtractionPanel,
@@ -57,12 +62,17 @@ export function ExtractionDatasetPage({
   const { data: datasets } = useSuspenseQuery(projectExtractionDatasetsQueryOptions(datasetParams))
   const [action, setAction] = useState<DatasetAction | null>(null)
   useExtractionRunEndToasts(agentParams, datasets)
+  const startSeries = useStartExtractionRunSeries(agentParams)
+  // useQuery: optional data, a badge shows without the count of its series while it loads or fails.
+  const { data: series } = useQuery(projectExtractionRunSeriesQueryOptions(agentParams))
+  const seriesRepetitions = new Map((series ?? []).map((entry) => [entry.id, entry.repetitions]))
   const dataset = datasets.find((candidate) => candidate.id === datasetParams.datasetId)
   // The loader found the dataset: it is missing only while its deletion leaves the page.
   if (!dataset) return null
   const can = (permission: string) => hasProjectPermission(agent.project, permission)
   const canUpdate = can(EVALUATION_EXTRACTION_DATASET_UPDATE_PERMISSION)
   const hasRecords = isSetUp(dataset)
+  const canRepeat = hasProjectFeature(agent.project, EVAL_REPEATED_RUNS_FEATURE_FLAG)
   const canRun = can(EVALUATION_EXTRACTION_RUN_CREATE_PERMISSION) && hasRecords
   return (
     <DatasetPageFrame
@@ -85,6 +95,7 @@ export function ExtractionDatasetPage({
                 agent={agent}
                 agentParams={agentParams}
                 dataset={dataset}
+                startSeries={canRepeat ? startSeries : null}
                 onClose={onClose}
               />
             )
@@ -111,6 +122,7 @@ export function ExtractionDatasetPage({
           agentName={agent.name}
           dataset={datasetParams}
           canDelete={can(EVALUATION_EXTRACTION_RUN_DELETE_PERMISSION)}
+          seriesRepetitions={seriesRepetitions}
         />
       ) : (
         <ExtractionRecordsSection

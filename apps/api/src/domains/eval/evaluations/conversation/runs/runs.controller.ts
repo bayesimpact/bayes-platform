@@ -1,18 +1,10 @@
-import { AgentModel } from "@bayes-platform/api-contracts"
 import { EvalConversationRunsRoutes } from "@bayes-platform/eval-contracts"
-import {
-  Controller,
-  Logger,
-  NotFoundException,
-  Req,
-  UnprocessableEntityException,
-} from "@nestjs/common"
+import { ConflictException, Controller, Logger, Req } from "@nestjs/common"
 import type {
   EndpointRequestWithEvaluationConversationRun,
   EndpointRequestWithProject,
 } from "@/common/context/request.interface"
 import { getRequiredConnectScope } from "@/common/context/request-context.helpers"
-import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { RouteInput } from "@/common/schema-route/route-input.decorator"
 import { SchemaRoute } from "@/common/schema-route/schema-route.decorator"
 import type {
@@ -34,15 +26,7 @@ import {
   EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION,
 } from "@/domains/rbac/rbac.constants"
 import { toConversationRunDto, toConversationRunRecordDto } from "./run.mappers"
-
-type AgentVersion = Awaited<ReturnType<AgentSettingsService["getProduction"]>>
-
-const AGENT_MODELS: readonly string[] = Object.values(AgentModel)
-
-/** Whether a judge model the app sent is one the API knows. */
-function isAgentModel(model: string): model is AgentModel {
-  return AGENT_MODELS.includes(model)
-}
+import { resolveConversationRunStart } from "./run-agent-version"
 
 /**
  * The conversation runs of a project and their records. No route streams the status of the runs:
@@ -135,26 +119,12 @@ export class EvalConversationRunsController {
     @RouteInput() { payload }: SchemaRouteInput<typeof EvalConversationRunsRoutes.createOne>,
   ): Promise<SchemaRouteResponse<typeof EvalConversationRunsRoutes.createOne>> {
     const connectScope = getRequiredConnectScope(request)
-    const { judgeModel } = payload
-    // A known judge model must be available to the project. An unknown one is refused with a 422
-    // after the version is resolved, where the service refused it before.
-    if (isAgentModel(judgeModel))
-      await this.agentSettingsService.assertModelAvailable({ connectScope, model: judgeModel })
-    const agentSettings = await this.resolveAgentSettings({
+    const { agentSettings, judgeModel, startedFrom } = await resolveConversationRunStart({
       connectScope,
-      agentId: payload.agentId,
-      agentSettingsRevision: payload.agentSettingsRevision,
+      payload,
+      agentSettingsService: this.agentSettingsService,
+      judgeInstructionsService: this.judgeInstructionsService,
     })
-    if (!isAgentModel(judgeModel))
-      throw new UnprocessableEntityException(`Invalid judge model: ${judgeModel}`)
-    // Saved instructions of another project, or that do not exist, are refused before the run.
-    const startedFrom =
-      payload.judgeInstructionId === null
-        ? null
-        : await this.judgeInstructionsService.getInstruction(
-            connectScope,
-            payload.judgeInstructionId,
-          )
     const run = await this.runsService.createRun({
       connectScope,
       fields: {
@@ -182,38 +152,6 @@ export class EvalConversationRunsController {
     return { data: toConversationRunDto(run) }
   }
 
-  /** The version a run pins: the requested one, or the one in production. */
-  private async resolveAgentSettings({
-    connectScope,
-    agentId,
-    agentSettingsRevision,
-  }: {
-    connectScope: RequiredConnectScope
-    agentId: string
-    agentSettingsRevision: number | null
-  }): Promise<AgentVersion> {
-    if (agentSettingsRevision === null) {
-      return this.agentSettingsService.getProduction({ connectScope, agentId })
-    }
-    const agentSettings = await this.agentSettingsService.get({
-      connectScope,
-      agentId,
-      revision: agentSettingsRevision,
-    })
-    if (!agentSettings) {
-      throw new NotFoundException(
-        `Revision ${agentSettingsRevision} not found for agent with id ${agentId}`,
-      )
-    }
-    // A run evaluates a saved version: a draft still changes under the run.
-    if (agentSettings.isDraft) {
-      throw new UnprocessableEntityException(
-        `Revision ${agentSettingsRevision} is a draft and cannot be evaluated`,
-      )
-    }
-    return agentSettings
-  }
-
   /** The schema refuses a record limit under 1, which the old handler refused with a 422. */
   @SchemaRoute(EvalConversationRunsRoutes.executeOne, {
     permission: { key: EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION, on: "project" },
@@ -225,6 +163,14 @@ export class EvalConversationRunsController {
     @RouteInput() { payload }: SchemaRouteInput<typeof EvalConversationRunsRoutes.executeOne>,
   ): Promise<SchemaRouteResponse<typeof EvalConversationRunsRoutes.executeOne>> {
     const { evaluationConversationRun } = request
+    // The runs of a series start together, on the records the series fixed.
+    if (evaluationConversationRun.seriesId !== null) {
+      throw new ConflictException("A run of a series is started with its series")
+    }
+    // The starter skips a run that is not pending: executing it again would do nothing.
+    if (evaluationConversationRun.status !== "pending") {
+      throw new ConflictException("Only a pending run can be executed")
+    }
     await this.runsService.enqueueExecuteRun({
       evaluationConversationRun,
       connectScope: getRequiredConnectScope(request),
@@ -296,6 +242,10 @@ export class EvalConversationRunsController {
   async deleteOne(
     @Req() request: EndpointRequestWithEvaluationConversationRun,
   ): Promise<SchemaRouteResponse<typeof EvalConversationRunsRoutes.deleteOne>> {
+    // A series is deleted whole, so that its figures always cover all its runs.
+    if (request.evaluationConversationRun.seriesId !== null) {
+      throw new ConflictException("A run of a series is deleted with its series")
+    }
     await this.runsService.deleteRun({
       connectScope: getRequiredConnectScope(request),
       evaluationConversationRunId: request.evaluationConversationRun.id,

@@ -1,6 +1,7 @@
 import {
   type AgentParamsDto,
   type ConversationDatasetParamsDto,
+  EVAL_REPEATED_RUNS_FEATURE_FLAG,
   EVALUATION_CONVERSATION_DATASET_CREATE_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_DELETE_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION,
@@ -8,12 +9,16 @@ import {
   EVALUATION_CONVERSATION_RUN_DELETE_PERMISSION,
 } from "@bayes-platform/eval-contracts"
 import { useLingui } from "@lingui/react/macro"
-import { useSuspenseQuery } from "@tanstack/react-query"
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import type { DatasetAction } from "@/components/shared/DatasetDialogs"
 import { DatasetPageFrame, type DatasetTab } from "@/components/shared/DatasetPageFrame"
-import { type EvaluationAgent, hasProjectPermission } from "@/features/agents"
+import { type EvaluationAgent, hasProjectFeature, hasProjectPermission } from "@/features/agents"
+import {
+  projectConversationRunSeriesQueryOptions,
+  useStartConversationRunSeries,
+} from "@/features/conversation-run-series"
 import {
   ConversationRunsSection,
   RunEvaluationPanel,
@@ -61,11 +66,16 @@ export function ConversationDatasetPage({
   )
   const [action, setAction] = useState<DatasetAction | null>(null)
   useConversationRunEndToasts(agentParams, datasets)
+  const startSeries = useStartConversationRunSeries(agentParams)
+  // useQuery: optional data, a badge shows without the count of its series while it loads or fails.
+  const { data: series } = useQuery(projectConversationRunSeriesQueryOptions(agentParams))
+  const seriesRepetitions = new Map((series ?? []).map((entry) => [entry.id, entry.repetitions]))
   const dataset = datasets.find((candidate) => candidate.id === datasetParams.datasetId)
   // The loader found the dataset: it is missing only while its deletion leaves the page.
   if (!dataset) return null
   const can = (permission: string) => hasProjectPermission(agent.project, permission)
   const canUpdate = can(EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION)
+  const canRepeat = hasProjectFeature(agent.project, EVAL_REPEATED_RUNS_FEATURE_FLAG)
   const canRun = can(EVALUATION_CONVERSATION_RUN_CREATE_PERMISSION) && dataset.recordCount > 0
   return (
     <DatasetPageFrame
@@ -92,6 +102,7 @@ export function ConversationDatasetPage({
                 dataset={dataset}
                 // A run asks the whole dataset or a subset: the records of no subset ask them all.
                 defaultSubsetId={subsetId === NO_SUBSET ? null : subsetId}
+                startSeries={canRepeat ? startSeries : null}
                 onClose={onClose}
               />
             )
@@ -116,6 +127,7 @@ export function ConversationDatasetPage({
           dataset={datasetParams}
           subsets={dataset.subsets}
           canDelete={can(EVALUATION_CONVERSATION_RUN_DELETE_PERMISSION)}
+          seriesRepetitions={seriesRepetitions}
         />
       ) : (
         <ConversationRecordsSection

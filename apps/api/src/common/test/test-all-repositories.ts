@@ -25,11 +25,13 @@ import { EvaluationConversationDataset } from "@/domains/evaluations/conversatio
 import { EvaluationConversationDatasetRecord } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.entity"
 import { EvaluationConversationDatasetSubset } from "@/domains/evaluations/conversation/datasets/subsets/evaluation-conversation-dataset-subset.entity"
 import { EvaluationJudgeInstruction } from "@/domains/evaluations/conversation/judge-instructions/evaluation-judge-instruction.entity"
+import { EvaluationConversationRunSeries } from "@/domains/evaluations/conversation/run-series/evaluation-conversation-run-series.entity"
 import { EvaluationConversationRun } from "@/domains/evaluations/conversation/runs/evaluation-conversation-run.entity"
 import { EvaluationConversationRunRecord } from "@/domains/evaluations/conversation/runs/records/evaluation-conversation-run-record.entity"
 import { EvaluationExtractionDataset } from "@/domains/evaluations/extraction/datasets/evaluation-extraction-dataset.entity"
 import { EvaluationExtractionDatasetDocument } from "@/domains/evaluations/extraction/datasets/evaluation-extraction-dataset-document.entity"
 import { EvaluationExtractionDatasetRecord } from "@/domains/evaluations/extraction/datasets/records/evaluation-extraction-dataset-record.entity"
+import { EvaluationExtractionRunSeries } from "@/domains/evaluations/extraction/run-series/evaluation-extraction-run-series.entity"
 import { EvaluationExtractionRun } from "@/domains/evaluations/extraction/runs/evaluation-extraction-run.entity"
 import { EvaluationExtractionRunRecord } from "@/domains/evaluations/extraction/runs/records/evaluation-extraction-run-record.entity"
 import { FeatureFlag } from "@/domains/feature-flags/feature-flag.entity"
@@ -85,12 +87,14 @@ export type AllRepositories = {
   evaluationConversationDatasetSubsetRepository: Repository<EvaluationConversationDatasetSubset>
   evaluationConversationRunRecordRepository: Repository<EvaluationConversationRunRecord>
   evaluationConversationRunRepository: Repository<EvaluationConversationRun>
+  evaluationConversationRunSeriesRepository: Repository<EvaluationConversationRunSeries>
   evaluationJudgeInstructionRepository: Repository<EvaluationJudgeInstruction>
   evaluationExtractionDatasetDocumentRepository: Repository<EvaluationExtractionDatasetDocument>
   evaluationExtractionDatasetRecordRepository: Repository<EvaluationExtractionDatasetRecord>
   evaluationExtractionDatasetRepository: Repository<EvaluationExtractionDataset>
   evaluationExtractionRunRecordRepository: Repository<EvaluationExtractionRunRecord>
   evaluationExtractionRunRepository: Repository<EvaluationExtractionRun>
+  evaluationExtractionRunSeriesRepository: Repository<EvaluationExtractionRunSeries>
   extractionAgentSessionRepository: Repository<ExtractionAgentSession>
   featureFlagRepository: Repository<FeatureFlag>
   oauthClientRepository: Repository<OAuthClient>
@@ -152,6 +156,7 @@ export function buildAllRepositories(
     ),
     evaluationConversationRunRecordRepository: getRepository(EvaluationConversationRunRecord),
     evaluationConversationRunRepository: getRepository(EvaluationConversationRun),
+    evaluationConversationRunSeriesRepository: getRepository(EvaluationConversationRunSeries),
     evaluationJudgeInstructionRepository: getRepository(EvaluationJudgeInstruction),
     evaluationExtractionDatasetDocumentRepository: getRepository(
       EvaluationExtractionDatasetDocument,
@@ -160,6 +165,7 @@ export function buildAllRepositories(
     evaluationExtractionDatasetRepository: getRepository(EvaluationExtractionDataset),
     evaluationExtractionRunRecordRepository: getRepository(EvaluationExtractionRunRecord),
     evaluationExtractionRunRepository: getRepository(EvaluationExtractionRun),
+    evaluationExtractionRunSeriesRepository: getRepository(EvaluationExtractionRunSeries),
     extractionAgentSessionRepository: getRepository(ExtractionAgentSession),
     featureFlagRepository: getRepository(FeatureFlag),
     oauthClientRepository: getRepository(OAuthClient),

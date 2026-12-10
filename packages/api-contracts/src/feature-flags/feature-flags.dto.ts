@@ -60,6 +60,11 @@ export const FeatureFlags = [
     description:
       "Browse the apps that can be connected to the project, from the Connected apps page.",
   }),
+  featureFlag({
+    key: "eval-repeated-runs",
+    description:
+      "Start the same evaluation run up to 10 times as a series, and see how stable the agent is.",
+  }),
 ] as const
 export type FeatureFlagKey = (typeof FeatureFlags)[number]["key"]
 export type FeatureFlagsDto = FeatureFlagKey[]

@@ -136,6 +136,38 @@ export function extractionCompareUrlOf(world: EvalWorld): string {
   return `${evaluationsUrlOf(world)}/${datasetId}/compare?runs=${ids}`
 }
 
+/** The URL of the first conversation run series of the world, on its dataset's page. */
+export function conversationRunSeriesUrlOf(world: EvalWorld): string {
+  const { series } = required(world.conversationRunSeries[0], "a conversation run series")
+  return `${evaluationsUrlOf(world)}/${series.evaluationConversationDatasetId}/series/${series.id}`
+}
+
+/** The URL of the first extraction run series of the world, on its dataset's page. */
+export function extractionRunSeriesUrlOf(world: EvalWorld): string {
+  const { series } = required(world.extractionRunSeries[0], "an extraction run series")
+  return `${evaluationsUrlOf(world)}/${series.evaluationExtractionDatasetId}/series/${series.id}`
+}
+
+/** The URL of a run of the first conversation run series of the world, by its place in it. */
+export function conversationSeriesRunUrlOf(world: EvalWorld, position = 1): string {
+  const { series } = required(world.conversationRunSeries[0], "a conversation run series")
+  const run = required(
+    series.runs.find((candidate) => candidate.position === position),
+    `run ${position} of the series`,
+  )
+  return `${evaluationsUrlOf(world)}/${series.evaluationConversationDatasetId}/runs/${run.id}`
+}
+
+/** The URL of a run of the first extraction run series of the world, by its place in it. */
+export function extractionSeriesRunUrlOf(world: EvalWorld, position = 1): string {
+  const { series } = required(world.extractionRunSeries[0], "an extraction run series")
+  const run = required(
+    series.runs.find((candidate) => candidate.position === position),
+    `run ${position} of the series`,
+  )
+  return `${evaluationsUrlOf(world)}/${series.evaluationExtractionDatasetId}/runs/${run.id}`
+}
+
 /** The router's path of a URL of the app: the URL without the base path. */
 export function routerPathOf(url: string): string {
   return url.replace(/^\/eval/, "")

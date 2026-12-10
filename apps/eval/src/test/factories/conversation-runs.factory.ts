@@ -88,6 +88,8 @@ export function buildConversationRun(
     judgeModel: "model-large",
     judgeInstructions: null,
     judgeInstructionId: null,
+    seriesId: null,
+    seriesPosition: null,
     description: null,
     summary: summaryOf(records),
     createdAt: daysAgo(1),

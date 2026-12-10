@@ -16,6 +16,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - Backoffice agents: staff filter the list by publication, type, model, documents, MCP servers and integration, detailed on each agent's page.
 - Gemini zones: managers choose where an agent's Gemini model runs, among the zones the workspace allows.
 - Dataset subsets: evaluators group conversation records into named subsets and evaluate one subset alone, in Evaluation and through MCP.
+- (beta) Evaluation run series: evaluators run one evaluation up to 10 times and compare the runs to see how stable the agent is.
 
 ### Changed
 
@@ -26,6 +27,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 ### Fixed
 
 - App installation: a long workspace name no longer overflows the authorization screen.
+- Extraction evaluation runs: a run cancelled before it started no longer starts.
 
 ### Security
 

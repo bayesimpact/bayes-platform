@@ -7,7 +7,11 @@ import {
 } from "@bayes-platform/app-ui/components/field"
 import { NativeSelect, NativeSelectOption } from "@bayes-platform/app-ui/components/native-select"
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
-import type { AgentParamsDto, ConversationDatasetOutputDto } from "@bayes-platform/eval-contracts"
+import type {
+  AgentParamsDto,
+  ConversationDatasetOutputDto,
+  ConversationRunSeriesInputDto,
+} from "@bayes-platform/eval-contracts"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
@@ -17,8 +21,11 @@ import { useId } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { AgentVersionPicker } from "@/components/shared/AgentVersionPicker"
+import type { MutationLike } from "@/components/shared/mutation-like"
+import { RepetitionsField } from "@/components/shared/RepetitionsField"
 import type { EvaluationAgent } from "@/features/agents"
 import { agentVersionsQueryOptions } from "@/features/agents"
+import { useStartRunSeries } from "@/hooks/use-start-run-series"
 import { isSubsetDeleted, subsetOf } from "@/lib/dataset-subsets"
 import { useStartConversationRun } from "../api/mutations"
 import { judgeInstructionsQueryOptions, judgeModelsQueryOptions } from "../api/queries"
@@ -35,6 +42,11 @@ export type RunEvaluationPanelProps = {
   dataset: ConversationDatasetOutputDto
   /** The subset of the dataset the form starts with, as the records the page shows: none for all. */
   defaultSubsetId: string | null
+  /**
+   * Starts a series of runs, for a project that may repeat an evaluation: none hides the
+   * repetitions. The page passes it, since the series' feature uses this one.
+   */
+  startSeries: MutationLike<ConversationRunSeriesInputDto, { id: string }> | null
   onClose: () => void
 }
 
@@ -49,10 +61,12 @@ export function RunEvaluationPanel({
   agentParams,
   dataset,
   defaultSubsetId,
+  startSeries,
   onClose,
 }: RunEvaluationPanelProps) {
   const { t } = useLingui()
   const navigate = useNavigate()
+  const startSeriesOf = useStartRunSeries(agentParams, dataset.id)
   const formId = useId()
   const judgeModelId = useId()
   const { data: versions } = useSuspenseQuery(agentVersionsQueryOptions(agentParams))
@@ -77,6 +91,7 @@ export function RunEvaluationPanel({
         : null,
       scope: "all" as const,
       limitedCount: 1,
+      repetitions: 1,
     },
   })
   const agentName = agent.name
@@ -90,21 +105,27 @@ export function RunEvaluationPanel({
   const isSubsetEmpty = subset?.recordCount === 0
   const hasJudgeModel = judge.models.length > 0
   const canStart = hasJudgeModel && !isSubsetEmpty && !hasDeletedSubset
+  const isStarting = startRun.isPending || (startSeries?.isPending ?? false)
   const handleSubmit = form.handleSubmit((values) => {
     const version = versions.find((candidate) => candidate.id === values.versionId)
     if (!version) return
+    const runInput = {
+      agentId: agentParams.agentId,
+      agentSettingsRevision: version.revision,
+      datasetId: dataset.id,
+      subsetId: values.subsetId,
+      judgeModel: values.judgeModel,
+      judgeInstructions: values.judgeInstructions.trim() || null,
+      judgeInstructionId: values.judgeInstructionId,
+      description: values.description || null,
+    }
+    const recordLimit = values.scope === "limited" ? values.limitedCount : null
+    if (startSeries && values.repetitions > 1) {
+      startSeriesOf(startSeries, { ...runInput, repetitions: values.repetitions, recordLimit })
+      return
+    }
     startRun.mutate(
-      {
-        agentId: agentParams.agentId,
-        agentSettingsRevision: version.revision,
-        datasetId: dataset.id,
-        subsetId: values.subsetId,
-        judgeModel: values.judgeModel,
-        judgeInstructions: values.judgeInstructions.trim() || null,
-        judgeInstructionId: values.judgeInstructionId,
-        description: values.description || null,
-        recordLimit: values.scope === "limited" ? values.limitedCount : null,
-      },
+      { ...runInput, recordLimit },
       {
         onSuccess: (run) => {
           toast.success(t`The evaluation started.`)
@@ -135,7 +156,7 @@ export function RunEvaluationPanel({
           <Button type="button" variant="outline" onClick={onClose}>
             <Trans>Cancel</Trans>
           </Button>
-          <Button type="submit" form={formId} disabled={!canStart || startRun.isPending}>
+          <Button type="submit" form={formId} disabled={!canStart || isStarting}>
             <PlayIcon data-icon="inline-start" aria-hidden />
             <Trans comment="Starts an evaluation">Run</Trans>
           </Button>
@@ -250,6 +271,20 @@ export function RunEvaluationPanel({
           subset={subset}
           isSubsetDeleted={hasDeletedSubset}
         />
+        {startSeries ? (
+          <Controller
+            control={form.control}
+            name="repetitions"
+            render={({ field, fieldState }) => (
+              <RepetitionsField
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                isInvalid={fieldState.invalid}
+              />
+            )}
+          />
+        ) : null}
       </form>
     </SidePanel>
   )

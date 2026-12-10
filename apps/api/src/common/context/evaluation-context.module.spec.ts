@@ -4,9 +4,11 @@ import { AgentSessionInCampaignContextResolver } from "./resolvers/agent-session
 import { AgentSessionReviewCampaignContextResolver } from "./resolvers/agent-session-review-campaign-context.resolver"
 import { EvaluationConversationDatasetContextResolver } from "./resolvers/evaluation-conversation-dataset-context.resolver"
 import { EvaluationConversationRunContextResolver } from "./resolvers/evaluation-conversation-run-context.resolver"
+import { EvaluationConversationRunSeriesContextResolver } from "./resolvers/evaluation-conversation-run-series-context.resolver"
 import { EvaluationExtractionDatasetContextResolver } from "./resolvers/evaluation-extraction-dataset-context.resolver"
 import { EvaluationExtractionDatasetDocumentContextResolver } from "./resolvers/evaluation-extraction-dataset-document-context.resolver"
 import { EvaluationExtractionRunContextResolver } from "./resolvers/evaluation-extraction-run-context.resolver"
+import { EvaluationExtractionRunSeriesContextResolver } from "./resolvers/evaluation-extraction-run-series-context.resolver"
 import { ReviewCampaignContextResolver } from "./resolvers/review-campaign-context.resolver"
 
 // `ResourceContextGuard` takes each resolver as optional: a resolver the module cannot build
@@ -28,9 +30,11 @@ describe("EvaluationContextModule", () => {
     AgentSessionReviewCampaignContextResolver,
     EvaluationConversationDatasetContextResolver,
     EvaluationConversationRunContextResolver,
+    EvaluationConversationRunSeriesContextResolver,
     EvaluationExtractionDatasetContextResolver,
     EvaluationExtractionDatasetDocumentContextResolver,
     EvaluationExtractionRunContextResolver,
+    EvaluationExtractionRunSeriesContextResolver,
   ])("provides %p", (resolverClass) => {
     const resolver = setup.module
       .select(EvaluationContextModule)

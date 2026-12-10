@@ -74,6 +74,36 @@ const PAGES = {
       return screen.findByRole("button", { name: "Try again" })
     },
   },
+  RunSeries: {
+    Story: pageStories.RunSeries,
+    loaded: () => screen.findByText("Stable records: 1 of 3"),
+  },
+  RunSeriesRecord: {
+    Story: pageStories.RunSeriesRecord,
+    loaded: async () => {
+      const sheet = await screen.findByRole("dialog", { name: "Record" })
+      return within(sheet).findByText("The model did not answer in time.")
+    },
+  },
+  RunEvaluationWithRepetitions: {
+    Story: pageStories.RunEvaluationWithRepetitions,
+    loaded: () => screen.findByRole("spinbutton", { name: "Repetitions" }),
+  },
+  DatasetRunsWithSeries: {
+    Story: pageStories.DatasetRunsWithSeries,
+    loaded: () => screen.findByRole("link", { name: "Run 1 of 3 of its series" }),
+  },
+  RunSeriesUnderWay: {
+    Story: pageStories.RunSeriesUnderWay,
+    loaded: async () => {
+      await screen.findByRole("button", { name: "Cancel the series" })
+      return screen.findByText("Not enough completed runs to measure stability")
+    },
+  },
+  RunOfSeries: {
+    Story: pageStories.RunOfSeries,
+    loaded: () => screen.findByRole("link", { name: "delete the series" }),
+  },
   CompareRuns: {
     Story: pageStories.CompareRuns,
     loaded: () => screen.findByRole("heading", { name: "Record by record" }),

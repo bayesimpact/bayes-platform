@@ -1,10 +1,14 @@
 import type { ConversationRunParamsDto, ProjectParamsDto } from "@bayes-platform/eval-contracts"
-import { CONVERSATION_RUNS_QUERY_KEY, conversationRunQueryKeyOf } from "@/lib/run-query-keys"
+import {
+  CONVERSATION_RUNS_QUERY_KEY,
+  conversationRunQueryKeyOf,
+  conversationRunsOfProjectKey,
+  judgeInstructionsQueryKeyOf,
+} from "@/lib/run-query-keys"
 
 export const conversationRunKeys = {
   all: CONVERSATION_RUNS_QUERY_KEY,
-  ofProject: (project: ProjectParamsDto) =>
-    [...conversationRunKeys.all, "project", project.organizationId, project.projectId] as const,
+  ofProject: conversationRunsOfProjectKey,
   /** A run and its records. */
   ofRun: (run: ConversationRunParamsDto) =>
     conversationRunQueryKeyOf(run.evaluationConversationRunId),
@@ -14,6 +18,5 @@ export const conversationRunKeys = {
   projectModels: (project: ProjectParamsDto) =>
     [...conversationRunKeys.all, "models", project.projectId] as const,
   /** The project's saved instructions for the judge. */
-  judgeInstructions: (project: ProjectParamsDto) =>
-    [...conversationRunKeys.all, "judge-instructions", project.projectId] as const,
+  judgeInstructions: judgeInstructionsQueryKeyOf,
 }

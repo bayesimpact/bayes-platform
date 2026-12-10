@@ -1,6 +1,10 @@
 import { Button } from "@bayes-platform/app-ui/components/button"
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
-import type { AgentParamsDto, ExtractionDatasetOutputDto } from "@bayes-platform/eval-contracts"
+import type {
+  AgentParamsDto,
+  ExtractionDatasetOutputDto,
+  ExtractionRunSeriesInputDto,
+} from "@bayes-platform/eval-contracts"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
@@ -10,9 +14,12 @@ import { useId } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { AgentVersionPicker } from "@/components/shared/AgentVersionPicker"
+import type { MutationLike } from "@/components/shared/mutation-like"
+import { RepetitionsField } from "@/components/shared/RepetitionsField"
 import { RunScopeField } from "@/components/shared/RunScopeField"
 import type { EvaluationAgent } from "@/features/agents"
 import { agentVersionsQueryOptions } from "@/features/agents"
+import { useStartRunSeries } from "@/hooks/use-start-run-series"
 import { columnsOfRole } from "@/lib/extraction-columns"
 import { useStartExtractionRun } from "../api/mutations"
 import { defaultKeyMappingOf } from "../key-mapping"
@@ -25,6 +32,11 @@ export type RunExtractionPanelProps = {
   agent: EvaluationAgent
   agentParams: AgentParamsDto
   dataset: ExtractionDatasetOutputDto
+  /**
+   * Starts a series of runs, for a project that may repeat an evaluation: none hides the
+   * repetitions. The page passes it, since the series' feature uses this one.
+   */
+  startSeries: MutationLike<ExtractionRunSeriesInputDto, { id: string }> | null
   onClose: () => void
 }
 
@@ -38,10 +50,12 @@ export function RunExtractionPanel({
   agent,
   agentParams,
   dataset,
+  startSeries,
   onClose,
 }: RunExtractionPanelProps) {
   const { t } = useLingui()
   const navigate = useNavigate()
+  const startSeriesOf = useStartRunSeries(agentParams, dataset.id)
   const formId = useId()
   const { data: versions } = useSuspenseQuery(agentVersionsQueryOptions(agentParams))
   const startRun = useStartExtractionRun(agentParams)
@@ -55,6 +69,7 @@ export function RunExtractionPanel({
       keyMapping: defaultVersion ? defaultKeyMappingOf(defaultVersion, targetColumns) : [],
       scope: "all" as const,
       limitedCount: 1,
+      repetitions: 1,
     },
   })
   const agentName = agent.name
@@ -62,14 +77,19 @@ export function RunExtractionPanel({
   const handleSubmit = form.handleSubmit((values) => {
     const version = versions.find((candidate) => candidate.id === values.versionId)
     if (!version) return
+    const runInput = {
+      agentId: agentParams.agentId,
+      agentSettingsRevision: version.revision,
+      evaluationExtractionDatasetId: dataset.id,
+      keyMapping: values.keyMapping,
+    }
+    const recordLimit = values.scope === "limited" ? values.limitedCount : null
+    if (startSeries && values.repetitions > 1) {
+      startSeriesOf(startSeries, { ...runInput, repetitions: values.repetitions, recordLimit })
+      return
+    }
     startRun.mutate(
-      {
-        agentId: agentParams.agentId,
-        agentSettingsRevision: version.revision,
-        evaluationExtractionDatasetId: dataset.id,
-        keyMapping: values.keyMapping,
-        recordLimit: values.scope === "limited" ? values.limitedCount : null,
-      },
+      { ...runInput, recordLimit },
       {
         onSuccess: (run) => {
           toast.success(t`The evaluation started.`)
@@ -100,7 +120,11 @@ export function RunExtractionPanel({
           <Button type="button" variant="outline" onClick={onClose}>
             <Trans>Cancel</Trans>
           </Button>
-          <Button type="submit" form={formId} disabled={startRun.isPending}>
+          <Button
+            type="submit"
+            form={formId}
+            disabled={startRun.isPending || (startSeries?.isPending ?? false)}
+          >
             <PlayIcon data-icon="inline-start" aria-hidden />
             <Trans comment="Starts an evaluation">Run</Trans>
           </Button>
@@ -178,6 +202,20 @@ export function RunExtractionPanel({
             />
           )}
         />
+        {startSeries ? (
+          <Controller
+            control={form.control}
+            name="repetitions"
+            render={({ field, fieldState }) => (
+              <RepetitionsField
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                isInvalid={fieldState.invalid}
+              />
+            )}
+          />
+        ) : null}
       </form>
     </SidePanel>
   )

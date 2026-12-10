@@ -1,6 +1,6 @@
 import { Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
-import type { Repository } from "typeorm"
+import { In, type Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type { LLMFeatures } from "@/common/interfaces/llm-provider.interface"
@@ -76,6 +76,29 @@ export class EvaluationExtractionRunsService {
       keyMapping: EvaluationExtractionRunKeyMapping
     }
   }): Promise<EvaluationExtractionRun> {
+    await this.validateRunFields({ connectScope, fields })
+
+    return this.runConnectRepository.createAndSave(connectScope, {
+      evaluationExtractionDatasetId: fields.evaluationExtractionDatasetId,
+      agentId: fields.agentId,
+      agentSettingsId: fields.agentSettingsId,
+      keyMapping: fields.keyMapping,
+      status: "pending",
+      summary: null,
+    })
+  }
+
+  /**
+   * Checks what starts a run, or a series of runs: the dataset of the scope and its extraction
+   * agent.
+   */
+  async validateRunFields({
+    connectScope,
+    fields,
+  }: {
+    connectScope: RequiredConnectScope
+    fields: { evaluationExtractionDatasetId: string; agentId: string }
+  }): Promise<void> {
     // Ensure dataset exists and belongs to the same project/organization before creating run to avoid orphaned runs and to validate access upfront
     await this.getDataset({ id: fields.evaluationExtractionDatasetId, connectScope })
 
@@ -89,15 +112,6 @@ export class EvaluationExtractionRunsService {
         "Only extraction agents can be used for evaluation runs",
       )
     }
-
-    return this.runConnectRepository.createAndSave(connectScope, {
-      evaluationExtractionDatasetId: fields.evaluationExtractionDatasetId,
-      agentId: fields.agentId,
-      agentSettingsId: fields.agentSettingsId,
-      keyMapping: fields.keyMapping,
-      status: "pending",
-      summary: null,
-    })
   }
 
   async getDataset({
@@ -144,7 +158,15 @@ export class EvaluationExtractionRunsService {
       )
     }
 
-    evaluationExtractionRun.status = "cancelled"
+    // Targeted update instead of saving the given entity, which may be stale (a series cancel
+    // passes the runs it loaded at the start of the request): a full save would write back its
+    // status and summary over those a worker committed since. The status filter keeps the
+    // transition atomic if a worker completes the run concurrently.
+    await this.runConnectRepository.updateManyBy({
+      connectScope,
+      where: { id: evaluationExtractionRun.id, status: In(["pending", "running"]) },
+      fields: { status: "cancelled" },
+    })
 
     await this.runRecordConnectRepository.updateManyBy({
       connectScope,
@@ -152,7 +174,18 @@ export class EvaluationExtractionRunsService {
       fields: { status: "cancelled" },
     })
 
-    return this.runConnectRepository.saveOne(evaluationExtractionRun)
+    const cancelledRun = await this.runConnectRepository.getOneById(
+      connectScope,
+      evaluationExtractionRun.id,
+      // The response DTO exposes the pinned agent-settings revision.
+      { relations: ["agentSettings"] },
+    )
+    if (!cancelledRun) {
+      throw new NotFoundException(
+        `Evaluation extraction run with id ${evaluationExtractionRun.id} not found`,
+      )
+    }
+    return cancelledRun
   }
 
   async listRuns({
@@ -287,16 +320,19 @@ export class EvaluationExtractionRunsService {
     evaluationExtractionRun,
     connectScope,
     recordLimit,
+    datasetRecordIds,
   }: {
     evaluationExtractionRun: EvaluationExtractionRun
     connectScope: RequiredConnectScope
     recordLimit?: number | null
+    datasetRecordIds?: string[] | null
   }): Promise<void> {
     await this.batchService.enqueueExecuteRun({
       evaluationExtractionRunId: evaluationExtractionRun.id,
       organizationId: connectScope.organizationId,
       projectId: connectScope.projectId,
       recordLimit: recordLimit ?? null,
+      datasetRecordIds: datasetRecordIds ?? null,
     })
   }
 
@@ -400,6 +436,9 @@ export class EvaluationExtractionRunsService {
     const batches = batchArray(unfinishedRecords, BATCH_SIZE)
 
     try {
+      // Remove the pending execute-run job first: a run cancelled or deleted
+      // before the starter picks it up must not fan out records afterwards.
+      await this.batchService.removePendingExecuteRun(evaluationExtractionRunId)
       await Promise.all(
         batches.map(
           async (batch) =>

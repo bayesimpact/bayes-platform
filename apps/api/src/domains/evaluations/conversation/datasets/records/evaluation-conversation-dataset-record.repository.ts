@@ -16,6 +16,12 @@ const ALIAS = "evaluationConversationDatasetRecord"
 
 @Injectable()
 export class EvaluationConversationDatasetRecordRepository {
+  /**
+   * The most record ids one query of `findByIdsInOrder` binds. Postgres binds at most 65 535
+   * parameters in a query, and a series may fix more records than that. Tests lower it.
+   */
+  static recordIdsPerQuery = 10_000
+
   constructor(private readonly transactionService: TransactionService) {}
 
   createRecord(
@@ -190,6 +196,57 @@ export class EvaluationConversationDatasetRecordRepository {
     }
     const rows = await query.getRawMany<{ subsetId: string; count: string }>()
     return Object.fromEntries(rows.map((row) => [row.subsetId, Number(row.count)]))
+  }
+
+  /**
+   * The ids of the records a run asks, in the order of `findForRun`: those of one dataset, or of
+   * one subset of it, the oldest first, and only the first `limit` of them when it is not null.
+   */
+  async listRecordIdsInOrder(
+    connectScope: RequiredConnectScope,
+    {
+      datasetId,
+      subsetId,
+      limit,
+    }: { datasetId: string; subsetId: string | null; limit: number | null },
+  ): Promise<string[]> {
+    const records = await this.connectRepo().find(connectScope, {
+      where: {
+        evaluationConversationDatasetId: datasetId,
+        ...(subsetId === null ? {} : { evaluationConversationDatasetSubsetId: subsetId }),
+      },
+      select: { id: true },
+      order: { createdAt: "ASC", id: "ASC" },
+      ...(limit === null ? {} : { take: limit }),
+    })
+    return records.map((record) => record.id)
+  }
+
+  /**
+   * The records of one dataset with the given ids, in the order of the ids. An id the dataset
+   * does not hold is skipped, and an id given twice gives one record. The ids are loaded in
+   * chunks of `recordIdsPerQuery`, each one query.
+   */
+  async findByIdsInOrder(
+    connectScope: RequiredConnectScope,
+    { datasetId, recordIds }: { datasetId: string; recordIds: string[] },
+  ): Promise<EvaluationConversationDatasetRecord[]> {
+    const uniqueIds = [...new Set(recordIds)]
+    const chunkSize = EvaluationConversationDatasetRecordRepository.recordIdsPerQuery
+    const foundRecords: EvaluationConversationDatasetRecord[] = []
+    for (let start = 0; start < uniqueIds.length; start += chunkSize) {
+      const chunkRecords = await this.connectRepo().find(connectScope, {
+        where: {
+          evaluationConversationDatasetId: datasetId,
+          id: In(uniqueIds.slice(start, start + chunkSize)),
+        },
+      })
+      foundRecords.push(...chunkRecords)
+    }
+    const positionById = new Map(uniqueIds.map((recordId, position) => [recordId, position]))
+    return foundRecords.sort(
+      (first, second) => (positionById.get(first.id) ?? 0) - (positionById.get(second.id) ?? 0),
+    )
   }
 
   /**

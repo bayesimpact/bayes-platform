@@ -18,11 +18,17 @@ export type RunsTableSlot<TRun> = {
   /** Takes the runs picked: those picked before, in their order, then the new ones. */
   onPickedChange: (pickedIds: string[]) => void
   onShowVersion: (revision: number) => void
-  /** Asks to delete a run, for who may; none hides the action. */
-  onDelete: ((run: TRun) => void) | null
+  /**
+   * What asks to delete a run, for who may and for a run started alone: a series is deleted
+   * whole, from its page. None hides the action.
+   */
+  deleteActionOf: (run: TRun) => (() => void) | null
 }
 
-export type RunsSectionProps<TRun extends RunSummary> = {
+/** A run of the section: one of a series has the id of its series. */
+type SectionRun = RunSummary & { seriesId: string | null }
+
+export type RunsSectionProps<TRun extends SectionRun> = {
   agentParams: AgentParamsDto
   /** The name of the agent, which titles the history of its versions. */
   agentName: string
@@ -39,10 +45,10 @@ export type RunsSectionProps<TRun extends RunSummary> = {
 /**
  * The runs of an agent on a dataset, for an agent of any type: one sub-tab per status, the newest
  * first in each. Two runs or more, picked by their boxes, open side by side in the comparison. A
- * run's version opens the history of the agent's versions, and a run is deleted after a
- * confirmation.
+ * run's version opens the history of the agent's versions, and a run started alone is deleted
+ * after a confirmation.
  */
-export function RunsSection<TRun extends RunSummary>({
+export function RunsSection<TRun extends SectionRun>({
   agentParams,
   agentName,
   datasetId,
@@ -83,7 +89,10 @@ export function RunsSection<TRun extends RunSummary>({
             pickedIds: compared,
             onPickedChange: setPickedIds,
             onShowVersion: (revision) => setDialog({ kind: "version", revision }),
-            onDelete: deleteRun ? (run) => setDialog({ kind: "delete", runId: run.id }) : null,
+            deleteActionOf: (run) =>
+              deleteRun && run.seriesId === null
+                ? () => setDialog({ kind: "delete", runId: run.id })
+                : null,
           })
         }
       />

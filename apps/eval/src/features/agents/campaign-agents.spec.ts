@@ -25,7 +25,13 @@ const workspaceOf = (
   projectAgentIds: string[] = [],
 ): EvaluationWorkspace => {
   const organization = { id: crypto.randomUUID(), name: "Product" }
-  const project = { id: crypto.randomUUID(), name: "Pricing", organization, permissions: [] }
+  const project = {
+    id: crypto.randomUUID(),
+    name: "Pricing",
+    organization,
+    permissions: [],
+    featureFlags: [],
+  }
   return {
     projects: [project],
     groups:

@@ -12,6 +12,7 @@ import {
 import { evaluationConversationDatasetFactory } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-dataset.factory"
 import { evaluationConversationDatasetRecordFactory } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.factory"
 import { evaluationConversationDatasetSubsetFactory } from "@/domains/evaluations/conversation/datasets/subsets/evaluation-conversation-dataset-subset.factory"
+import { evaluationConversationRunSeriesFactory } from "@/domains/evaluations/conversation/run-series/evaluation-conversation-run-series.factory"
 import { evaluationConversationRunFactory } from "@/domains/evaluations/conversation/runs/evaluation-conversation-run.factory"
 import {
   createOrganizationWithAgent,
@@ -125,7 +126,18 @@ describe("Evaluation conversation datasets - subsets", () => {
     organizationId = organization.id
     projectId = project.id
     datasetId = dataset.id
-    return { organization, project, dataset, pricing, support, records, wholeRun, pricingRun }
+    return {
+      organization,
+      project,
+      agent,
+      agentSettings,
+      dataset,
+      pricing,
+      support,
+      records,
+      wholeRun,
+      pricingRun,
+    }
   }
 
   const recordsOfDataset = (id: string) =>
@@ -321,6 +333,56 @@ describe("Evaluation conversation datasets - subsets", () => {
         organizationId,
         projectId,
       })
+    })
+
+    it("deletes the series that asked the subset with their runs, and keeps the others", async () => {
+      const context = await createContext()
+      /** A series of two completed runs, of the subset given or of the whole dataset. */
+      const saveSeriesOf = async (subsetId: string | null) => {
+        const series = await repositories.evaluationConversationRunSeriesRepository.save(
+          evaluationConversationRunSeriesFactory
+            .transient({
+              organization: context.organization,
+              project: context.project,
+              agent: context.agent,
+              agentSettings: context.agentSettings,
+              evaluationConversationDataset: context.dataset,
+            })
+            .build({ evaluationConversationDatasetSubsetId: subsetId, repetitions: 2 }),
+        )
+        const runs = await repositories.evaluationConversationRunRepository.save(
+          [1, 2].map((seriesPosition) =>
+            evaluationConversationRunFactory
+              .transient({
+                organization: context.organization,
+                project: context.project,
+                agent: context.agent,
+                agentSettings: context.agentSettings,
+                evaluationConversationDataset: context.dataset,
+              })
+              .build({
+                evaluationConversationDatasetSubsetId: subsetId,
+                status: "completed",
+                seriesId: series.id,
+                seriesPosition,
+              }),
+          ),
+        )
+        return { series, runs }
+      }
+      const pricingSeries = await saveSeriesOf(context.pricing.id)
+      const wholeSeries = await saveSeriesOf(null)
+
+      expectResponse(await deleteSubset(context.pricing.id, { records: "unassign" }), 200)
+
+      const remainingSeries = await repositories.evaluationConversationRunSeriesRepository.find()
+      expect(remainingSeries.map((series) => series.id)).toEqual([wholeSeries.series.id])
+      const remainingRunIds = await runIdsOfDataset()
+      expect(remainingRunIds).toHaveLength(3)
+      expect(remainingRunIds).toEqual(
+        expect.arrayContaining([context.wholeRun!.id, ...wholeSeries.runs.map((run) => run.id)]),
+      )
+      for (const run of pricingSeries.runs) expect(remainingRunIds).not.toContain(run.id)
     })
 
     it("keeps the subset's records in the dataset, out of any subset, and deletes its runs", async () => {

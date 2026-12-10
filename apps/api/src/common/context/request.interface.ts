@@ -6,9 +6,11 @@ import type { AgentMembershipModel } from "@/domains/agents/memberships/agent-me
 import type { Document } from "@/domains/documents/document.entity"
 import type { DocumentTag } from "@/domains/documents/tags/document-tag.entity"
 import type { EvaluationConversationDataset } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-dataset.entity"
+import type { EvaluationConversationRunSeries } from "@/domains/evaluations/conversation/run-series/evaluation-conversation-run-series.entity"
 import type { EvaluationConversationRun } from "@/domains/evaluations/conversation/runs/evaluation-conversation-run.entity"
 import type { EvaluationExtractionDataset } from "@/domains/evaluations/extraction/datasets/evaluation-extraction-dataset.entity"
 import type { EvaluationExtractionDatasetDocument } from "@/domains/evaluations/extraction/datasets/evaluation-extraction-dataset-document.entity"
+import type { EvaluationExtractionRunSeries } from "@/domains/evaluations/extraction/run-series/evaluation-extraction-run-series.entity"
 import type { EvaluationExtractionRun } from "@/domains/evaluations/extraction/runs/evaluation-extraction-run.entity"
 import type { McpServer } from "@/domains/mcp-servers/mcp-server.entity"
 import type { OrganizationMembershipContextModel } from "@/domains/organizations/memberships/organization-membership.model"
@@ -121,6 +123,18 @@ export interface EndpointRequestWithEvaluationConversationDataset
 
 export interface EndpointRequestWithEvaluationConversationRun extends EndpointRequestWithProject {
   evaluationConversationRun: EvaluationConversationRun
+}
+
+/** A conversation run series with its version and its runs in position order. */
+export interface EndpointRequestWithEvaluationConversationRunSeries
+  extends EndpointRequestWithProject {
+  evaluationConversationRunSeries: EvaluationConversationRunSeries
+}
+
+/** An extraction run series with its version and its runs in position order. */
+export interface EndpointRequestWithEvaluationExtractionRunSeries
+  extends EndpointRequestWithProject {
+  evaluationExtractionRunSeries: EvaluationExtractionRunSeries
 }
 
 export interface EndpointRequestWithEvaluationExtractionRun extends EndpointRequestWithProject {

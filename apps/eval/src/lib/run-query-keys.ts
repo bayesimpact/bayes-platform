@@ -1,3 +1,4 @@
+import type { ProjectParamsDto } from "@bayes-platform/eval-contracts"
 import type { QueryClient } from "@tanstack/react-query"
 
 /**
@@ -7,10 +8,25 @@ import type { QueryClient } from "@tanstack/react-query"
  */
 export const CONVERSATION_RUNS_QUERY_KEY = ["conversation-runs"] as const
 export const EXTRACTION_RUNS_QUERY_KEY = ["extraction-runs"] as const
+/** The same for the run series: the API deletes a dataset's series with the dataset too. */
+export const CONVERSATION_RUN_SERIES_QUERY_KEY = ["conversation-run-series"] as const
+export const EXTRACTION_RUN_SERIES_QUERY_KEY = ["extraction-run-series"] as const
 
-/** The root of the queries of one conversation run: its detail and its records. */
+/**
+ * The roots of the queries of one run: its detail and its records. A series deleted removes its
+ * runs' queries with them.
+ */
 export const conversationRunQueryKeyOf = (runId: string) =>
   [...CONVERSATION_RUNS_QUERY_KEY, "run", runId] as const
+export const extractionRunQueryKeyOf = (runId: string) =>
+  [...EXTRACTION_RUNS_QUERY_KEY, "run", runId] as const
+
+/**
+ * The project's saved instructions for the judge: a run, or a series, started from changed ones
+ * saves them as new ones.
+ */
+export const judgeInstructionsQueryKeyOf = (project: ProjectParamsDto) =>
+  [...CONVERSATION_RUNS_QUERY_KEY, "judge-instructions", project.projectId] as const
 
 /** The id of a cached value that is a conversation run of the subset, or none. */
 function runIdOfSubset(value: unknown, subsetId: string): string | null {
@@ -37,3 +53,9 @@ export function removeConversationRunsOfSubset(queryClient: QueryClient, subsetI
     queryClient.removeQueries({ queryKey: conversationRunQueryKeyOf(runId) })
   }
 }
+
+/** The key of the runs list of a project: what a series start, cancel or deletion reads again. */
+export const conversationRunsOfProjectKey = (project: ProjectParamsDto) =>
+  [...CONVERSATION_RUNS_QUERY_KEY, "project", project.organizationId, project.projectId] as const
+export const extractionRunsOfProjectKey = (project: ProjectParamsDto) =>
+  [...EXTRACTION_RUNS_QUERY_KEY, "project", project.organizationId, project.projectId] as const

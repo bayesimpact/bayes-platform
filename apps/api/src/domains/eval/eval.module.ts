@@ -21,8 +21,10 @@ import { EvalConversationReplyController } from "./conversations/conversation-re
 import { EvalDocumentsController } from "./documents/documents.controller"
 import { EvalConversationDatasetsController } from "./evaluations/conversation/datasets/datasets.controller"
 import { EvalJudgeInstructionsController } from "./evaluations/conversation/judge-instructions/judge-instructions.controller"
+import { EvalConversationRunSeriesController } from "./evaluations/conversation/run-series/run-series.controller"
 import { EvalConversationRunsController } from "./evaluations/conversation/runs/runs.controller"
 import { EvalExtractionDatasetsController } from "./evaluations/extraction/datasets/datasets.controller"
+import { EvalExtractionRunSeriesController } from "./evaluations/extraction/run-series/run-series.controller"
 import { EvalExtractionRunsController } from "./evaluations/extraction/runs/runs.controller"
 import { EvalInvitationsController } from "./invitations/invitations.controller"
 import { EvalOrganizationsController } from "./organizations/organizations.controller"
@@ -65,9 +67,11 @@ import { EvalTesterController } from "./review-campaigns/tester/tester.controlle
     EvalDocumentsController,
     EvalConversationDatasetsController,
     EvalConversationRunsController,
+    EvalConversationRunSeriesController,
     EvalJudgeInstructionsController,
     EvalExtractionDatasetsController,
     EvalExtractionRunsController,
+    EvalExtractionRunSeriesController,
     EvalReviewCampaignsController,
     EvalMyReviewCampaignsController,
     EvalCampaignInvitationsController,

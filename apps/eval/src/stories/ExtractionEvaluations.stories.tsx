@@ -6,9 +6,12 @@ import {
   extractionCompareUrlOf,
   extractionDatasetUrlOf,
   extractionRunOfDatasetUrlOf,
+  extractionRunSeriesUrlOf,
   extractionRunUrlOf,
+  extractionSeriesRunUrlOf,
 } from "@/test/eval-urls"
 import {
+  buildExtractionRunSeriesWorld,
   buildExtractionWorld,
   buildFileWithoutRowsWorld,
   buildSeveralProjectsWorld,
@@ -16,6 +19,7 @@ import {
 } from "@/test/factories/eval-world.factory"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { evaluation } from "@/test/msw/story-api"
+import { required } from "@/test/required"
 import { evalMeta } from "./eval-meta"
 
 /** The evaluations of an extraction agent, for who evaluates its project: its datasets and runs. */
@@ -163,4 +167,56 @@ export const ResultsFailToLoad: Story = {
 /** The two runs that are over, side by side: their figures, then each record in each run. */
 export const CompareRuns: Story = {
   parameters: evaluation({ world: buildExtractionWorld, url: extractionCompareUrlOf }),
+}
+
+/** A series of three runs: where each record stands in each run, and the fields that vary. */
+export const RunSeries: Story = {
+  parameters: evaluation({ world: buildExtractionRunSeriesWorld, url: extractionRunSeriesUrlOf }),
+}
+
+/** The sheet of a record of a series: each field each run returned, the mismatches marked. */
+export const RunSeriesRecord: Story = {
+  parameters: evaluation({
+    world: buildExtractionRunSeriesWorld,
+    url: (world) => {
+      const [row] = required(world.extractionRunSeries[0], "a series").rows ?? []
+      return `${extractionRunSeriesUrlOf(world)}?record=${required(row, "a row").key}`
+    },
+  }),
+}
+
+/**
+ * The side panel that starts an evaluation, in a project that may repeat one: how many times it
+ * runs, once by default.
+ */
+export const RunEvaluationWithRepetitions: Story = {
+  parameters: evaluation({
+    world: buildExtractionRunSeriesWorld,
+    url: (world) => `${extractionDatasetUrlOf(world, "Support messages")}?run=true`,
+  }),
+}
+
+/** The runs of a dataset with a series: each run of the series has its place, which opens it. */
+export const DatasetRunsWithSeries: Story = {
+  parameters: evaluation({
+    world: buildExtractionRunSeriesWorld,
+    url: (world) =>
+      `${extractionDatasetUrlOf(world, "Support messages")}?tab=runs&status=completed`,
+  }),
+}
+
+/** A series under way with one run over: too few to measure its stability, and the way to stop it. */
+export const RunSeriesUnderWay: Story = {
+  parameters: evaluation({
+    world: () => buildExtractionRunSeriesWorld({ completedRuns: 1 }),
+    url: extractionRunSeriesUrlOf,
+  }),
+}
+
+/** The page of a run of a series: no Delete of its own, but the way to its series. */
+export const RunOfSeries: Story = {
+  parameters: evaluation({
+    world: buildExtractionRunSeriesWorld,
+    url: (world) => extractionSeriesRunUrlOf(world, 1),
+  }),
 }

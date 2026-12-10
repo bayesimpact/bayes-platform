@@ -1,6 +1,5 @@
 import {
   AgentModel,
-  EVALUATION_CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH,
   EVALUATION_CONVERSATION_RUN_JUDGE_INSTRUCTIONS_MAX_LENGTH,
 } from "@bayes-platform/api-contracts"
 import { Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common"
@@ -9,6 +8,7 @@ import { In, type Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { Agent } from "@/domains/agents/agent.entity"
+import { toRunDescription } from "../../run-series/run-description"
 import { EvaluationConversationDataset } from "../datasets/evaluation-conversation-dataset.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationConversationDatasetRecordRepository } from "../datasets/records/evaluation-conversation-dataset-record.repository"
@@ -38,6 +38,19 @@ const BATCH_SIZE = 500
 export type RunPendingJobs = {
   evaluationConversationRunId: string
   runRecordIds: string[]
+}
+
+/** What starts a conversation run. */
+type ConversationRunFields = {
+  evaluationConversationDatasetId: string
+  /** A subset of the dataset, for a run that asks its records alone: none asks them all. */
+  evaluationConversationDatasetSubsetId?: string | null
+  agentId: string
+  agentSettingsId: string
+  judgeModel: AgentModel
+  judgeInstructions: string | null
+  /** What the person says about the run: blank is none. */
+  description?: string | null
 }
 
 @Injectable()
@@ -83,18 +96,48 @@ export class EvaluationConversationRunsService {
     fields,
   }: {
     connectScope: RequiredConnectScope
-    fields: {
-      evaluationConversationDatasetId: string
-      /** A subset of the dataset, for a run that asks its records alone: none asks them all. */
-      evaluationConversationDatasetSubsetId?: string | null
-      agentId: string
-      agentSettingsId: string
-      judgeModel: AgentModel
-      judgeInstructions: string | null
-      /** What the person says about the run: blank is none. */
-      description?: string | null
-    }
+    fields: ConversationRunFields
   }): Promise<EvaluationConversationRun> {
+    const { judgeInstructions, description, subsetId } = await this.validateRunFields({
+      connectScope,
+      fields,
+    })
+
+    try {
+      return await this.runConnectRepository.createAndSave(connectScope, {
+        evaluationConversationDatasetId: fields.evaluationConversationDatasetId,
+        evaluationConversationDatasetSubsetId: subsetId,
+        agentId: fields.agentId,
+        agentSettingsId: fields.agentSettingsId,
+        judgeModel: fields.judgeModel,
+        judgeInstructions,
+        description,
+        status: "pending",
+        summary: null,
+      })
+    } catch (error) {
+      // The subset was deleted since it was checked.
+      if (subsetId !== null && isSubsetForeignKeyViolation(error)) throw subsetNotFound(subsetId)
+      throw error
+    }
+  }
+
+  /**
+   * Checks what starts a run, or a series of runs: the judge, the description, the dataset of the
+   * scope, its subset and its conversation agent. Returns the judge instructions, the description
+   * and the subset as they are stored.
+   */
+  async validateRunFields({
+    connectScope,
+    fields,
+  }: {
+    connectScope: RequiredConnectScope
+    fields: Omit<ConversationRunFields, "agentSettingsId">
+  }): Promise<{
+    judgeInstructions: string | null
+    description: string | null
+    subsetId: string | null
+  }> {
     if (!Object.values(AgentModel).includes(fields.judgeModel)) {
       throw new UnprocessableEntityException(`Invalid judge model: ${fields.judgeModel}`)
     }
@@ -145,23 +188,7 @@ export class EvaluationConversationRunsService {
       )
     }
 
-    try {
-      return await this.runConnectRepository.createAndSave(connectScope, {
-        evaluationConversationDatasetId: fields.evaluationConversationDatasetId,
-        evaluationConversationDatasetSubsetId: subsetId,
-        agentId: fields.agentId,
-        agentSettingsId: fields.agentSettingsId,
-        judgeModel: fields.judgeModel,
-        judgeInstructions,
-        description,
-        status: "pending",
-        summary: null,
-      })
-    } catch (error) {
-      // The subset was deleted since it was checked.
-      if (subsetId !== null && isSubsetForeignKeyViolation(error)) throw subsetNotFound(subsetId)
-      throw error
-    }
+    return { judgeInstructions, description, subsetId }
   }
 
   async getDataset({
@@ -336,16 +363,19 @@ export class EvaluationConversationRunsService {
     evaluationConversationRun,
     connectScope,
     recordLimit,
+    datasetRecordIds,
   }: {
     evaluationConversationRun: EvaluationConversationRun
     connectScope: RequiredConnectScope
     recordLimit?: number | null
+    datasetRecordIds?: string[] | null
   }): Promise<void> {
     await this.batchService.enqueueExecuteRun({
       evaluationConversationRunId: evaluationConversationRun.id,
       organizationId: connectScope.organizationId,
       projectId: connectScope.projectId,
       recordLimit: recordLimit ?? null,
+      datasetRecordIds: datasetRecordIds ?? null,
     })
   }
 
@@ -557,17 +587,6 @@ export class EvaluationConversationRunsService {
       )
     }
   }
-}
-
-/** A run's description as it is stored: trimmed, and none when blank. Too long is refused. */
-function toRunDescription(description: string | null): string | null {
-  const trimmed = description?.trim() || null
-  if (trimmed !== null && trimmed.length > EVALUATION_CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH) {
-    throw new UnprocessableEntityException(
-      `description must be at most ${EVALUATION_CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH} characters`,
-    )
-  }
-  return trimmed
 }
 
 function subsetNotFound(subsetId: string): NotFoundException {

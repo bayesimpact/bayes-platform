@@ -75,6 +75,10 @@ export const conversationRunOutputSchema = z.object({
   description: z.string().nullable(),
   /** None until the run started. */
   summary: conversationRunSummarySchema.nullable(),
+  /** The series the run belongs to: none for a run started alone. */
+  seriesId: z.uuid().nullable(),
+  /** Its place in the series, from 1: none for a run started alone. */
+  seriesPosition: z.number().int().nullable(),
   createdAt: z.number(),
   updatedAt: z.number(),
 })

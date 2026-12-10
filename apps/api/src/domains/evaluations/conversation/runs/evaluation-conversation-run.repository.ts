@@ -6,6 +6,17 @@ import type { RequiredConnectScope } from "@/common/entities/connect-required-fi
 import { TransactionService } from "@/common/transaction/transaction.service"
 import { EvaluationConversationRun } from "./evaluation-conversation-run.entity"
 
+export type CreateEvaluationConversationRunOfSeriesFields = Pick<
+  EvaluationConversationRun,
+  | "evaluationConversationDatasetId"
+  | "evaluationConversationDatasetSubsetId"
+  | "agentId"
+  | "agentSettingsId"
+  | "judgeModel"
+  | "judgeInstructions"
+  | "judgeInstructionId"
+>
+
 /**
  * The runs' writes that go through a custom repository (ADR 0020). The rest of the runs'
  * persistence is still in `EvaluationConversationRunsService`.
@@ -13,6 +24,25 @@ import { EvaluationConversationRun } from "./evaluation-conversation-run.entity"
 @Injectable()
 export class EvaluationConversationRunRepository {
   constructor(private readonly transactionService: TransactionService) {}
+
+  /** Creates the pending runs of a series, at the positions 1 to `repetitions`. */
+  createRunsOfSeries(
+    connectScope: RequiredConnectScope,
+    fields: CreateEvaluationConversationRunOfSeriesFields,
+    seriesId: string,
+    repetitions: number,
+  ): Promise<EvaluationConversationRun[]> {
+    return this.connectRepo().createAndSaveMany({
+      connectScope,
+      entities: Array.from({ length: repetitions }, (_, index) => ({
+        ...fields,
+        status: "pending" as const,
+        summary: null,
+        seriesId,
+        seriesPosition: index + 1,
+      })),
+    })
+  }
 
   /** Points a run at the saved instructions its judge got. */
   async setJudgeInstruction(

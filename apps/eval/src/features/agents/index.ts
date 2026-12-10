@@ -12,7 +12,7 @@ export {
   type EvaluationAgent,
   flattenEvaluationAgents,
 } from "./evaluation-agents"
-export { hasProjectPermission } from "./evaluation-projects"
+export { hasProjectFeature, hasProjectPermission } from "./evaluation-projects"
 export { agentPathParams, findAgent, findProjectDefaultAgent } from "./find-agent"
 export { useEvaluationWorkspace } from "./hooks/use-evaluation-workspace"
 export {

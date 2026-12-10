@@ -1,3 +1,4 @@
+import { runSeriesRepetitionsSchema } from "@bayes-platform/eval-contracts"
 import { z } from "zod"
 
 /** How much of a dataset an evaluation asks: all its records, or the first ones only. */
@@ -24,3 +25,12 @@ export const isRunScopeValid = ({
   scope: RunScope
   limitedCount: number
 }) => scope === "all" || (Number.isInteger(limitedCount) && limitedCount >= 1)
+
+/** The fewest times an evaluation runs: once, a single run. */
+export const RUN_MIN_REPETITIONS = 1
+
+/** How many times an evaluation runs: once is a single run, more make a series, as the API caps it. */
+export const runRepetitionsSchema = z.union([
+  z.literal(RUN_MIN_REPETITIONS),
+  runSeriesRepetitionsSchema,
+])

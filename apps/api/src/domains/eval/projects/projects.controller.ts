@@ -29,5 +29,6 @@ function toMyProjectDto(project: Project): MyProjectOutputDto {
     name: project.name,
     organizationId: project.organizationId,
     permissions: project.permissions,
+    featureFlags: project.featureFlags,
   }
 }

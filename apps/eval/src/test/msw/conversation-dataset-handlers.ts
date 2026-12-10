@@ -175,8 +175,12 @@ export function conversationDatasetHandlers(world: EvalWorld) {
           if (record.subsetId === params.subsetId) record.subsetId = moveToSubsetId
         }
       }
+      // As the API: the runs and the series that asked the subset go with it.
       world.conversationRuns = world.conversationRuns.filter(
         (run) => run.run.evaluationConversationDatasetSubsetId !== params.subsetId,
+      )
+      world.conversationRunSeries = world.conversationRunSeries.filter(
+        (entry) => entry.series.subsetId !== params.subsetId,
       )
       touch(params.datasetId)
       return { success: true }
