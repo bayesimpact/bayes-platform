@@ -84,16 +84,12 @@ export function DeskShell({ header, sidebar, footer, title, children }: DeskShel
         >
           <CloseSidebarOnNavigation />
           <Sidebar
+            // A hidden sidebar peeks over the page, which keeps its width: only the sidebar moves.
             data-peek={isPeeking || undefined}
             className={cn(
-              // A full-height sidebar when open; a card below the bar, over the page, when it peeks.
-              // The corners and insets ease with it, unless the person asks for less motion.
-              "h-auto transition-[left,right,width,translate,top,bottom,margin] *:data-[slot=sidebar-inner]:rounded-[inherit] motion-reduce:transition-none",
-              "data-[peek=true]:top-12 data-[peek=true]:bottom-2 data-[peek=true]:z-20 data-[peek=true]:ml-2 data-[peek=true]:translate-x-(--sidebar-width) data-[peek=true]:rounded-lg data-[peek=true]:border data-[peek=true]:shadow-lg",
-              // The card keeps the strip between it and the edge of the window, from top to bottom:
-              // the pointer that made it peek from that edge stays on it, else it would hide and
-              // peek again, in a loop.
-              "data-[peek=true]:before:absolute data-[peek=true]:before:-top-12 data-[peek=true]:before:-bottom-2 data-[peek=true]:before:-left-2 data-[peek=true]:before:w-2",
+              "motion-reduce:transition-none",
+              // Below the bar, as in Claude Desktop: the button that pins the sidebar stays in reach.
+              "group-data-[collapsible=offcanvas]:data-peek:top-12 group-data-[collapsible=offcanvas]:data-peek:bottom-2 group-data-[collapsible=offcanvas]:data-peek:left-0! group-data-[collapsible=offcanvas]:data-peek:z-30 group-data-[collapsible=offcanvas]:data-peek:h-auto group-data-[collapsible=offcanvas]:data-peek:overflow-hidden group-data-[collapsible=offcanvas]:data-peek:rounded-r-lg group-data-[collapsible=offcanvas]:data-peek:border-y group-data-[collapsible=offcanvas]:data-peek:shadow-lg",
             )}
             {...sidebarPeek.peekHandlers}
           >
