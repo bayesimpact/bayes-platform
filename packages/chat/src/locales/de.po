@@ -66,9 +66,8 @@ msgstr "Anhang"
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: ../../packages/chat/src/components/FormsButton.tsx
-#: ../../packages/chat/src/components/FormsPanel.tsx
-#: ../../packages/chat/src/hooks/use-forms-opener.tsx
+#. The panel of the forms an agent fills in, once every one of them is complete
+#: ../../packages/chat/src/forms-title.ts
 msgid "Completed form"
 msgstr "Formular abgeschlossen"
 
@@ -123,9 +122,8 @@ msgstr "Ausfüllen des Formulars"
 msgid "Forgetting what you asked"
 msgstr "Vergessen auf Ihren Wunsch"
 
-#: ../../packages/chat/src/components/FormsButton.tsx
-#: ../../packages/chat/src/components/FormsPanel.tsx
-#: ../../packages/chat/src/hooks/use-forms-opener.tsx
+#. The panel of the forms an agent fills in, while one of them is still open
+#: ../../packages/chat/src/forms-title.ts
 msgid "Form in progress"
 msgstr "Formular in Bearbeitung"
 

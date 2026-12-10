@@ -10,41 +10,21 @@ export const resourceTabId = (url: string) => `resource:${url}`
 
 type OpenPanels = { isFormsOpen: boolean; resources: OpenedResource[] }
 
-const NO_PANEL: OpenPanels = { isFormsOpen: false, resources: [] }
-
 /**
- * The panels docked beside the conversation, as artifacts in the Claude app: the chat's (the forms,
- * and the resources a reply points to) and the owner's.
- *
- * Under a side panel host, the forms and each resource open together as tabs, and the owner's panel
- * closes none of them. Without one, there is room for a single panel: opening the owner's closes
- * the chat's (which does not come back when the owner's closes), and the forms and a resource
- * replace each other.
+ * The chat's panels beside the conversation, as artifacts in the Claude app: the forms, and the
+ * resources a reply points to. Each is a tab of the side panel host, beside the owner's, and none
+ * closes another.
  */
-export function useConversationPanel(isOwnerPanelOpen: boolean) {
+export function useConversationPanel() {
   const host = useContext(SidePanelHostContext)
-  const [open, setOpen] = useState<OpenPanels>(NO_PANEL)
-  const [wasOwnerPanelOpen, setWasOwnerPanelOpen] = useState(isOwnerPanelOpen)
-  // Adjusted while rendering, as React advises for a state that follows a prop.
-  if (isOwnerPanelOpen !== wasOwnerPanelOpen) {
-    setWasOwnerPanelOpen(isOwnerPanelOpen)
-    if (isOwnerPanelOpen && !host) setOpen(NO_PANEL)
-  }
+  const [open, setOpen] = useState<OpenPanels>({ isFormsOpen: false, resources: [] })
 
   const closeForms = () => setOpen((current) => ({ ...current, isFormsOpen: false }))
   // Opens the forms, as the side panel's menus ask: they list them only while their tab is closed.
-  const openForms = () => {
-    if (host) setOpen((current) => ({ ...current, isFormsOpen: true }))
-    else setOpen({ isFormsOpen: true, resources: [] })
-  }
-  // The Forms button's, which shows only without a host: the forms take the panel, or leave it.
-  const toggleForms = () =>
-    setOpen((current) => (current.isFormsOpen ? NO_PANEL : { isFormsOpen: true, resources: [] }))
+  const openForms = () => setOpen((current) => ({ ...current, isFormsOpen: true }))
   const openResource = (resource: OpenedResource) => {
-    if (!host) {
-      setOpen({ isFormsOpen: false, resources: [resource] })
-    } else if (open.resources.some(({ url }) => url === resource.url)) {
-      host.activate(resourceTabId(resource.url))
+    if (open.resources.some(({ url }) => url === resource.url)) {
+      host?.activate(resourceTabId(resource.url))
     } else {
       setOpen((current) => ({ ...current, resources: [...current.resources, resource] }))
     }
@@ -58,11 +38,9 @@ export function useConversationPanel(isOwnerPanelOpen: boolean) {
   return {
     isFormsOpen: open.isFormsOpen,
     openedResources: open.resources,
-    toggleForms,
     openForms,
     openResource,
     closeForms,
     closeResource,
-    hasHost: host !== null,
   }
 }

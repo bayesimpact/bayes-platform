@@ -2,24 +2,22 @@ import { useSidePanelOpener } from "@bayes-platform/app-ui/compositions/use-side
 import type { ConversationFormOutputDto } from "@bayes-platform/chat-contracts"
 import { useLingui } from "@lingui/react/macro"
 import { ClipboardListIcon } from "lucide-react"
+import { formsTitleOf } from "../forms-title"
 import { FORMS_TAB_ID } from "./use-conversation-panel"
 
 /**
- * Declares the conversation's forms to the side panel, whose menus list them in place of the
- * Forms button, which shows only without a host: with the button's icon and its text,
- * which says whether a form is still in progress. Nothing is declared while the conversation has
- * no form, as the button does not show then. Without a host, it does nothing.
+ * Declares the conversation's forms to the side panel, whose menus list them, with their panel's
+ * name, which says whether a form is still in progress. Nothing is declared while the
+ * conversation has no form.
  */
 export function useFormsOpener(forms: ConversationFormOutputDto[], openForms: () => void) {
   const { t } = useLingui()
-  const isInProgress = forms.some((form) => form.status === "in_progress")
   useSidePanelOpener(
     forms.length === 0
       ? null
       : {
           id: FORMS_TAB_ID,
-          // The Forms button's own texts.
-          title: isInProgress ? t`Form in progress` : t`Completed form`,
+          title: t(formsTitleOf(forms)),
           icon: <ClipboardListIcon aria-hidden />,
           open: openForms,
         },

@@ -1,6 +1,7 @@
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import type { ConversationFormOutputDto } from "@bayes-platform/chat-contracts"
-import { Trans } from "@lingui/react/macro"
+import { Trans, useLingui } from "@lingui/react/macro"
+import { formsTitleOf } from "../forms-title"
 import { FormFields } from "./FormFields"
 
 export type FormsPanelProps = {
@@ -15,12 +16,12 @@ export type FormsPanelProps = {
  * while the conversation goes on.
  */
 export function FormsPanel({ id, forms, onClose }: FormsPanelProps) {
-  const isInProgress = forms.some((form) => form.status === "in_progress")
+  const { t } = useLingui()
   return (
     <SidePanel
       id={id}
-      // Named as the Forms button that opens it, which is its tab's name under a host.
-      title={isInProgress ? <Trans>Form in progress</Trans> : <Trans>Completed form</Trans>}
+      // Named as the line of the side panel's menus that opens it.
+      title={t(formsTitleOf(forms))}
       description={
         <Trans>The answers the agent collected from the conversation, as it fills them in.</Trans>
       }

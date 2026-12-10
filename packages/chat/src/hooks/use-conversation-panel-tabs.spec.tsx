@@ -28,7 +28,7 @@ const FORMS = [buildForm()]
 
 /** The chat's panels as `ConversationView` wires them: a button per resource, then the panels. */
 function Chat() {
-  const panel = useConversationPanel(false)
+  const panel = useConversationPanel()
   useFormsOpener(FORMS, panel.openForms)
   return (
     <main>

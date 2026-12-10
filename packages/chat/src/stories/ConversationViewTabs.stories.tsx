@@ -1,14 +1,12 @@
-import { SidePanelHost } from "@bayes-platform/app-ui/compositions/SidePanelHost"
-import { SidePanelHostProvider } from "@bayes-platform/app-ui/compositions/SidePanelHostProvider"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, fn, userEvent, within } from "storybook/test"
+import { expect, userEvent, within } from "storybook/test"
 import { ConversationView } from "../components/ConversationView"
 import { ConversationFrame } from "./ConversationFrame"
 import { chatStory } from "./story-api"
 import { AGENT_NAME, buildForm, sampleConversation, storyConversation } from "./story-data"
 
 /**
- * The conversation under a side panel host, as the playground mounts it: the forms and each
+ * The conversation under a side panel host, as the apps mount it: the forms and each
  * resource a reply points to open together as tabs of one full-height panel, beside the
  * conversation. Opening a resource that is already open brings its tab forward.
  */
@@ -18,16 +16,9 @@ const meta = {
   parameters: { layout: "fullscreen", ...chatStory({ messages: sampleConversation }) },
   decorators: [
     (Story) => (
-      <SidePanelHostProvider>
-        <div className="flex h-svh w-full">
-          <div className="flex min-w-0 flex-1">
-            <ConversationFrame>
-              <Story />
-            </ConversationFrame>
-          </div>
-          <SidePanelHost />
-        </div>
-      </SidePanelHostProvider>
+      <ConversationFrame>
+        <Story />
+      </ConversationFrame>
     ),
   ],
   args: {
@@ -35,7 +26,6 @@ const meta = {
     agentName: AGENT_NAME,
     forms: [buildForm()],
     hasSourcesTool: true,
-    onSidePanelDismiss: fn(),
   },
 } satisfies Meta<typeof ConversationView>
 
@@ -44,10 +34,10 @@ type Story = StoryObj<typeof meta>
 
 /**
  * The video of a reply, then the forms, which the panel's « + » menu opens beside it: two tabs,
- * the forms in front. Under a host, the conversation has no Forms button of its own.
+ * the forms in front.
  */
 export const VideoAndForms: Story = {
-  play: async ({ canvasElement, args }) => {
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await userEvent.click(await canvas.findByRole("link", { name: /How to change your plan/ }))
     // The panel and its menu sit outside the conversation, the menu in a portal.
@@ -59,6 +49,5 @@ export const VideoAndForms: Story = {
       "aria-selected",
       "true",
     )
-    await expect(args.onSidePanelDismiss).not.toHaveBeenCalled()
   },
 }
