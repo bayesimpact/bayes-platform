@@ -98,6 +98,19 @@ describe("the chat's panels as tabs", () => {
     expect(screen.getByRole("tab", { name: CHART.title })).toHaveAttribute("aria-selected", "true")
   })
 
+  it("gives the focus to the tab of a resource opened again, as to a new one", async () => {
+    renderChatWithHost()
+
+    await userEvent.click(screen.getByRole("button", { name: "Open the chart (first reply)" }))
+    expect(screen.getByRole("tab", { name: CHART.title })).toHaveFocus()
+    await userEvent.click(screen.getByRole("button", { name: "Open the banner" }))
+    expect(screen.getByRole("tab", { name: BANNER.title })).toHaveFocus()
+
+    await userEvent.click(screen.getByRole("button", { name: "Open the chart (second reply)" }))
+
+    expect(screen.getByRole("tab", { name: CHART.title })).toHaveFocus()
+  })
+
   it("lists the forms behind the « + » button, once only", async () => {
     renderChatWithHost()
 

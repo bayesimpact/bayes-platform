@@ -1,5 +1,5 @@
-import { SidePanelHostContext } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
-import { useContext, useState } from "react"
+import { useShowSidePanelTab } from "@bayes-platform/app-ui/compositions/use-show-side-panel-tab"
+import { useState } from "react"
 import type { OpenedResource } from "../resource-media"
 
 /** The id of the forms' tab in the side panel host. */
@@ -16,7 +16,7 @@ type OpenPanels = { isFormsOpen: boolean; resources: OpenedResource[] }
  * closes another.
  */
 export function useConversationPanel() {
-  const host = useContext(SidePanelHostContext)
+  const showTab = useShowSidePanelTab()
   const [open, setOpen] = useState<OpenPanels>({ isFormsOpen: false, resources: [] })
 
   const closeForms = () => setOpen((current) => ({ ...current, isFormsOpen: false }))
@@ -24,7 +24,8 @@ export function useConversationPanel() {
   const openForms = () => setOpen((current) => ({ ...current, isFormsOpen: true }))
   const openResource = (resource: OpenedResource) => {
     if (open.resources.some(({ url }) => url === resource.url)) {
-      host?.activate(resourceTabId(resource.url))
+      // Opened again from another reply: its tab comes in front with the focus, as a new pick.
+      showTab(resourceTabId(resource.url))
     } else {
       setOpen((current) => ({ ...current, resources: [...current.resources, resource] }))
     }
