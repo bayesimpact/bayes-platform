@@ -1,5 +1,5 @@
+import { visibleTabIdsOf } from "@bayes-platform/app-ui/compositions/tab-overflow"
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react"
-import { visibleTabIdsOf } from "./tab-overflow"
 
 /** The width of the « More tabs » button, `icon-sm` of `Button`. */
 const MORE_BUTTON_SIZE_IN_PIXELS = 28

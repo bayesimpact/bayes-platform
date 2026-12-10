@@ -2,6 +2,7 @@ import { SidebarProvider } from "@bayes-platform/app-ui/components/sidebar"
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import { SidePanelHost } from "@bayes-platform/app-ui/compositions/SidePanelHost"
 import { SidePanelHostProvider } from "@bayes-platform/app-ui/compositions/SidePanelHostProvider"
+import { useShowSidePanelTab } from "@bayes-platform/app-ui/compositions/use-show-side-panel-tab"
 import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { type ReactElement, useState } from "react"
@@ -413,5 +414,91 @@ describe("SidePanelHost's row of tabs", () => {
 
     expect(tabNames()).toEqual(RESOURCES.map((resource) => resource.title))
     expect(screen.queryByRole("button", { name: "More tabs" })).not.toBeInTheDocument()
+  })
+})
+
+const PICKS = ["Invoice", "Receipt"]
+
+type PickingPageProps = {
+  /** Whether the panel mounts again for each pick, as one keyed by what it shows does. */
+  isKeyed: boolean
+}
+
+/**
+ * A page whose list fills one tab with what the person picks, beside a panel of its own: each
+ * pick brings the tab in front, as a list of documents does.
+ */
+function PickingPage({ isKeyed }: PickingPageProps) {
+  const [picked, setPicked] = useState<string | null>(null)
+  const [isMemoryOpen, setIsMemoryOpen] = useState(false)
+  const showTab = useShowSidePanelTab()
+  return (
+    <main>
+      {PICKS.map((pick) => (
+        <button
+          key={pick}
+          type="button"
+          onClick={() => {
+            setPicked(pick)
+            showTab("picked")
+          }}
+        >
+          {pick}
+        </button>
+      ))}
+      <button type="button" onClick={() => setIsMemoryOpen(true)}>
+        {MEMORY.name}
+      </button>
+      {picked ? (
+        <SidePanel
+          key={isKeyed ? picked : "picked"}
+          id="picked"
+          title={picked}
+          onClose={() => setPicked(null)}
+        >
+          {picked} in full
+        </SidePanel>
+      ) : null}
+      {isMemoryOpen ? (
+        <SidePanel id="memory" title={MEMORY.title} onClose={() => setIsMemoryOpen(false)}>
+          What the agent remembers
+        </SidePanel>
+      ) : null}
+    </main>
+  )
+}
+
+describe("SidePanelHost's picks", () => {
+  it.each([
+    { panel: "mounts again for each pick", isKeyed: true },
+    { panel: "stays mounted", isKeyed: false },
+  ])("brings a new pick in front, with the focus, when its panel $panel", async ({ isKeyed }) => {
+    mockMatchMedia(true)
+    renderWithHost(<PickingPage isKeyed={isKeyed} />)
+    await userEvent.click(screen.getByRole("button", { name: "Invoice" }))
+    await userEvent.click(screen.getByRole("button", { name: MEMORY.name }))
+    expect(screen.getByRole("tab", { name: MEMORY.title })).toHaveAttribute("aria-selected", "true")
+
+    await userEvent.click(screen.getByRole("button", { name: "Receipt" }))
+    await settle()
+
+    expect(tabNames()).toEqual(["Receipt", MEMORY.title])
+    const pickedTab = screen.getByRole("tab", { name: "Receipt" })
+    expect(pickedTab).toHaveAttribute("aria-selected", "true")
+    expect(screen.getByText("Receipt in full")).toBeVisible()
+    await waitFor(() => expect(pickedTab).toHaveFocus())
+  })
+
+  it("brings the same pick in front again, with the focus", async () => {
+    mockMatchMedia(true)
+    renderWithHost(<PickingPage isKeyed />)
+    await userEvent.click(screen.getByRole("button", { name: "Invoice" }))
+    await userEvent.click(screen.getByRole("button", { name: MEMORY.name }))
+
+    await userEvent.click(screen.getByRole("button", { name: "Invoice" }))
+
+    const pickedTab = screen.getByRole("tab", { name: "Invoice" })
+    expect(pickedTab).toHaveAttribute("aria-selected", "true")
+    await waitFor(() => expect(pickedTab).toHaveFocus())
   })
 })

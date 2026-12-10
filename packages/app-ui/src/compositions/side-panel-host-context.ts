@@ -1,6 +1,6 @@
+import type { WidthPreset } from "@bayes-platform/app-ui/compositions/use-side-panel-width"
 import type { ReactNode } from "react"
 import { createContext } from "react"
-import type { WidthPreset } from "./use-side-panel-width"
 
 /**
  * How long, in milliseconds, the pointer rests on a button of the side panel before its menu
@@ -45,6 +45,12 @@ export type SidePanelHostState = {
   /** Replaces the fields of the registered tab with the same id, keeping its place. */
   update: (tab: SidePanelTab) => void
   activate: (id: string) => void
+  /**
+   * Brings the open tab with that id in front and gives it the focus, as the person's pick of
+   * what it shows asks. A tab that is not open stays closed: its panel, as it mounts, takes the
+   * focus by itself.
+   */
+  show: (id: string) => void
   /** The element in which the owner of the tab renders its body. */
   bodyOf: (id: string) => HTMLElement | null
   setBody: (id: string, element: HTMLElement | null) => void

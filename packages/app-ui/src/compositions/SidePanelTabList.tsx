@@ -10,10 +10,10 @@ import type {
   SidePanelTab,
 } from "@bayes-platform/app-ui/compositions/side-panel-host-context"
 import type { SidePanelWidthControl } from "@bayes-platform/app-ui/compositions/use-side-panel-width"
+import { useTabOverflow } from "@bayes-platform/app-ui/compositions/use-tab-overflow"
 import { useLingui } from "@lingui/react/macro"
 import { XIcon } from "lucide-react"
 import { type ReactNode, useEffect, useRef, useState } from "react"
-import { useTabOverflow } from "./use-tab-overflow"
 
 /**
  * A tab's title, cut short past its width, and whole in a tooltip only when it is cut: a title

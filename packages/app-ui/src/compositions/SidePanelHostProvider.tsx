@@ -1,3 +1,9 @@
+import {
+  SidePanelHostContext,
+  type SidePanelHostState,
+  type SidePanelOpener,
+  type SidePanelTab,
+} from "@bayes-platform/app-ui/compositions/side-panel-host-context"
 import { isApplePlatform } from "@bayes-platform/frontend-lib"
 import {
   isValidElement,
@@ -8,12 +14,6 @@ import {
   useRef,
   useState,
 } from "react"
-import {
-  SidePanelHostContext,
-  type SidePanelHostState,
-  type SidePanelOpener,
-  type SidePanelTab,
-} from "./side-panel-host-context"
 
 type TabsState = {
   tabs: SidePanelTab[]
@@ -175,6 +175,20 @@ export function SidePanelHostProvider({
     )
   }, [])
 
+  // Stable, as `activate` is: an owner calls it where the person picks what its tab shows.
+  const show = useCallback((id: string) => {
+    setState((previous) =>
+      previous.tabs.some((tab) => tab.id === id)
+        ? {
+            ...previous,
+            activeTabId: id,
+            isClosingAll: false,
+            focusRequest: { id, count: (previous.focusRequest?.count ?? 0) + 1 },
+          }
+        : previous,
+    )
+  }, [])
+
   // Stable, as `register` is. An opener whose page mounts again in the same commit keeps its
   // place: it leaves in a microtask, unless the same id registers meanwhile.
   const registerOpener = useCallback((opener: SidePanelOpener) => {
@@ -265,6 +279,7 @@ export function SidePanelHostProvider({
     register,
     update,
     activate,
+    show,
     bodyOf: (id) => bodies.get(id) ?? null,
     setBody,
     focusRequest: state.focusRequest,

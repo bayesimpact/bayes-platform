@@ -142,6 +142,40 @@ describe("SidePanelHostProvider", () => {
     expect(active()).toBe("a")
   })
 
+  it("brings a picked tab in front with a focus request, and ignores one that is not open", () => {
+    function Picker() {
+      const host = useContext(SidePanelHostContext)
+      return (
+        <>
+          <button type="button" onClick={() => host?.show("a")}>
+            pick a
+          </button>
+          <button type="button" onClick={() => host?.show("z")}>
+            pick z
+          </button>
+        </>
+      )
+    }
+    render(
+      withHost(
+        <>
+          <TabOwner id="a" />
+          <TabOwner id="b" />
+          <Picker />
+        </>,
+      ),
+    )
+    expect(screen.getByLabelText("Focus")).toHaveTextContent("b:2")
+
+    fireEvent.click(screen.getByRole("button", { name: "pick a" }))
+    expect(active()).toBe("a")
+    expect(screen.getByLabelText("Focus")).toHaveTextContent("a:3")
+
+    fireEvent.click(screen.getByRole("button", { name: "pick z" }))
+    expect(active()).toBe("a")
+    expect(screen.getByLabelText("Focus")).toHaveTextContent("a:3")
+  })
+
   it("activates the tab on the left of the active tab that closes, else the next", async () => {
     const { rerender } = render(
       withHost(

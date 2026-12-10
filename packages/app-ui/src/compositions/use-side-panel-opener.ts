@@ -1,5 +1,8 @@
+import {
+  SidePanelHostContext,
+  type SidePanelOpener,
+} from "@bayes-platform/app-ui/compositions/side-panel-host-context"
 import { useContext, useEffectEvent, useLayoutEffect, useRef, useState } from "react"
-import { SidePanelHostContext, type SidePanelOpener } from "./side-panel-host-context"
 
 /**
  * Declares to the side panel what the page can open in it, for as long as the page is mounted:
