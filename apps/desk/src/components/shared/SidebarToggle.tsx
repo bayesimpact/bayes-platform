@@ -1,8 +1,8 @@
 import { SidebarTrigger, useSidebar } from "@bayes-platform/app-ui/components/sidebar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
 import { ShortcutKeys } from "@bayes-platform/app-ui/compositions/ShortcutKeys"
+import type { SidebarPeekHandlers } from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
-import type { SidebarPeekHandlers } from "@/hooks/use-sidebar-peek"
 
 export type SidebarToggleProps = {
   /** What a pointer on the button does while the sidebar is hidden: it shows it, for a moment. */

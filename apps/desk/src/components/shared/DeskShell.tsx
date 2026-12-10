@@ -14,12 +14,11 @@ import { SidePanelHostToggle } from "@bayes-platform/app-ui/compositions/SidePan
 import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
 import { SidebarFoldContext } from "@bayes-platform/app-ui/compositions/sidebar-fold-context"
 import { useIsMobile } from "@bayes-platform/app-ui/hooks/use-mobile"
-import { useResizableWidth, useStoredFlag } from "@bayes-platform/frontend-lib"
+import { useResizableWidth, useSidebarPeek, useStoredFlag } from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { useRouter } from "@tanstack/react-router"
 import { cn } from "cn"
 import { type ReactNode, useEffect, useState } from "react"
-import { useSidebarPeek } from "@/hooks/use-sidebar-peek"
 import { NewReleaseBanner } from "./NewReleaseBanner"
 import { SidebarToggle } from "./SidebarToggle"
 

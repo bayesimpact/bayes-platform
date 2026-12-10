@@ -13,12 +13,16 @@ import { SidePanelHost } from "@bayes-platform/app-ui/compositions/SidePanelHost
 import { SidePanelHostToggle } from "@bayes-platform/app-ui/compositions/SidePanelHostToggle"
 import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
 import { SidebarFoldContext } from "@bayes-platform/app-ui/compositions/sidebar-fold-context"
-import { useMediaQuery, useResizableWidth, useStoredFlag } from "@bayes-platform/frontend-lib"
+import {
+  useMediaQuery,
+  useResizableWidth,
+  useSidebarPeek,
+  useStoredFlag,
+} from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { useRouter } from "@tanstack/react-router"
 import { cn } from "cn"
 import { type ReactNode, useEffect, useState } from "react"
-import { useSidebarPeek } from "@/hooks/use-sidebar-peek"
 import { HeaderActionsMenu } from "./HeaderActionsMenu"
 import { HeaderBackContext } from "./header-back-context"
 import { NewReleaseBanner } from "./NewReleaseBanner"

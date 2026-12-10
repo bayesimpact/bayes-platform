@@ -174,7 +174,9 @@ the conventions as they stand. When a rule changes, its reference file changes i
   `csv-row`), whose ids `features/extraction/side-panel-tabs.ts` holds. The host makes the page behind inert where it covers it, and folds the
   sidebar when it opens or stretches so wide that the page, its previous sibling, keeps less than
   480 px. `DeskShell` gives it the key of the width it saves, `desk.sidePanelWidth`, under which
-  the panel also keeps whether the person asked for the whole window. `DeskShell` keeps the
+  the panel also keeps whether the person asked for the whole window. Once hidden, the sidebar
+  peeks over the page, below the bar, while the pointer rests on its button or on it
+  (`useSidebarPeek` of `@bayes-platform/frontend-lib`); a click pins it. `DeskShell` keeps the
   sidebar open or hidden as the person left it (`desk.sidebarOpen`, `useStoredFlag` of
   `@bayes-platform/frontend-lib`), and its width (`desk.sidebarWidth`). A side panel that needs the room folds it for the visit alone, through
   `SidebarFoldContext`, which the device does not keep.
@@ -197,7 +199,7 @@ the conventions as they stand. When a rule changes, its reference file changes i
   `compositions/use-stored-panel-opening`. Shared hooks sit in `src/hooks/`
   (`useAbortOnUnmount`, `useIsNewReleaseOut`, `useReloadWhenSafe`), and shared logic in
   `src/lib/`: `not-found.ts`, `agent-params.ts`, `run-state.ts`, `is-record.ts`, `app-update.ts`.
-  The hooks and helpers the Desk shares with Evaluation come from
+  The hooks and helpers the Desk shares with Evaluation and the Playground come from
   `@bayes-platform/frontend-lib` (`packages/frontend-lib`, whose `src/index.ts` lists them).
 - A conversation keys its messages by position: a message keeps its element when its id changes
   (the local id, then the server's), which the message scroller would read as a new message to

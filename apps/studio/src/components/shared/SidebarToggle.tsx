@@ -1,9 +1,8 @@
 import { Kbd, KbdGroup } from "@bayes-platform/app-ui/components/kbd"
 import { SidebarTrigger, useSidebar } from "@bayes-platform/app-ui/components/sidebar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/app-ui/components/tooltip"
-import { isApplePlatform } from "@bayes-platform/frontend-lib"
+import { isApplePlatform, type SidebarPeekHandlers } from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
-import type { SidebarPeekHandlers } from "@/hooks/use-sidebar-peek"
 
 /**
  * The button that shows or hides the sidebar, with a tooltip that names its shortcut: ⌘B on an

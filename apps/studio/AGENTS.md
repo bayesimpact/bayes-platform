@@ -117,7 +117,8 @@ checks in the `studio-tests` job.
   with the envelope of their pending invitations beside it (`InvitationsButton` in
   `features/invitations`, on `GET me/invitations` every minute). An accepted invitation loads the
   workspace again. Once hidden, the sidebar peeks over the page, below the bar, while the pointer
-  rests on its button or on it (`useSidebarPeek` in `hooks/`); a click pins it. The device keeps
+  rests on its button or on it (`useSidebarPeek` of `@bayes-platform/frontend-lib`); a click pins
+  it. The device keeps
   the sidebar open or hidden as the person left it (`studio.sidebarOpen`, `useStoredFlag` of
   `@bayes-platform/frontend-lib`), and its width (`studio.sidebarWidth`). A side panel that needs the room folds it for the visit alone, through
   `SidebarFoldContext`, which the device does not keep. The sidebar's
