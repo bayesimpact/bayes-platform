@@ -39,7 +39,8 @@ export type DeskShellProps = {
  * The Desk's frame, as in the Claude app: a sidebar on the left, the page in the center, and the
  * side panel's tabs on the right, the whole height of the window, once a page opens one. At phone
  * width, the sidebar opens over the page from a button in the bar. Hidden at a desktop width, it
- * peeks over the page, below the bar, while the pointer is on that button.
+ * peeks over the page, below the bar, while the pointer rests on that button or on the edge of the
+ * window, where its resize handle stays in reach.
  */
 export function DeskShell({ header, sidebar, footer, title, children }: DeskShellProps) {
   const { t } = useLingui()
@@ -62,7 +63,9 @@ export function DeskShell({ header, sidebar, footer, title, children }: DeskShel
     storeSidebarOpen(isOpen)
   }
   const isMobile = useIsMobile()
-  const peek = useSidebarPeek({ canPeek: !isSidebarOpen && !isMobile })
+  const sidebarPeek = useSidebarPeek()
+  // Only a hidden sidebar at a desktop width peeks: an open one is already in view.
+  const isPeeking = sidebarPeek.isPeeking && !isSidebarOpen && !isMobile
   return (
     <SidePanelStorageKeyContext value="desk.sidePanelWidth">
       <SidebarFoldContext value={() => setIsSidebarFolded(true)}>
@@ -75,14 +78,14 @@ export function DeskShell({ header, sidebar, footer, title, children }: DeskShel
         >
           <CloseSidebarOnNavigation />
           <Sidebar
-            {...peek.sidebarProps}
-            data-peek={peek.isPeeking ? "true" : undefined}
+            data-peek={isPeeking || undefined}
             className={cn(
               // A full-height sidebar when open; a card below the bar, over the page, when it peeks.
               // The corners and insets ease with it, unless the person asks for less motion.
               "h-auto transition-[left,right,width,translate,top,bottom,margin] *:data-[slot=sidebar-inner]:rounded-[inherit] motion-reduce:transition-none",
               "data-[peek=true]:top-12 data-[peek=true]:bottom-2 data-[peek=true]:z-20 data-[peek=true]:ml-2 data-[peek=true]:translate-x-(--sidebar-width) data-[peek=true]:rounded-lg data-[peek=true]:border data-[peek=true]:shadow-lg",
             )}
+            {...sidebarPeek.peekHandlers}
           >
             <SidebarHeader>{header}</SidebarHeader>
             <SidebarContent>{sidebar}</SidebarContent>
@@ -100,7 +103,10 @@ export function DeskShell({ header, sidebar, footer, title, children }: DeskShel
               {/* The bar fades into the page below it, as in the Claude app, over what scrolls under it. */}
               <header className="relative z-10 flex h-12 shrink-0 items-center gap-2 bg-background px-3 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-background after:to-transparent">
                 {/* Shows or hides the sidebar, as ⌘B or Ctrl+B does. */}
-                <SidebarToggle {...peek.toggleProps} />
+                <SidebarToggle
+                  peekHandlers={sidebarPeek.peekHandlers}
+                  onToggle={sidebarPeek.stopPeeking}
+                />
                 <div className="min-w-0 flex-1 truncate text-sm font-medium">{title}</div>
                 <div ref={setActionsSlot} className="flex shrink-0 items-center gap-2" />
                 {/* The one button that opens and closes the side panel, after the page's actions. */}

@@ -327,6 +327,26 @@ describe("the stories of the Desk", () => {
     expect(screen.getByRole("button", { name: "Show the sidebar" })).toBeInTheDocument()
   })
 
+  it("SidebarClosed peeks at the sidebar while the pointer is on the edge of the window", async () => {
+    await SidebarClosed.load()
+    const { container } = render(<SidebarClosed />)
+    expect(await screen.findByRole("link", { name: "Compare the plans" })).toBeInTheDocument()
+    await SidebarClosed.play?.({ canvasElement: container })
+    await screen.findByRole("button", { name: "Show the sidebar" })
+    // The resize handle of the hidden sidebar stays in the window, on its left edge.
+    const sidebar = () =>
+      screen
+        .getByRole("link", { name: "Compare the plans" })
+        .closest("[data-slot=sidebar-container]")
+    const handle = screen.getByRole("separator", { name: "Resize the sidebar" })
+
+    await userEvent.hover(handle)
+    expect(sidebar()).toHaveAttribute("data-peek", "true")
+
+    await userEvent.unhover(handle)
+    await waitFor(() => expect(sidebar()).not.toHaveAttribute("data-peek"))
+  })
+
   it("SidebarClosed opens the sidebar for good on a click of its button, even while it peeks", async () => {
     await SidebarClosed.load()
     const { container } = render(<SidebarClosed />)
