@@ -132,6 +132,26 @@ describe("a new extraction", () => {
     expect(screen.queryByRole("complementary", { name: "contract.pdf" })).not.toBeInTheDocument()
   })
 
+  it("shows the details of another document in the same tab", async () => {
+    const world = serveExtractionWorld()
+    renderApp(extractionUrlsOf(world).newExtractionUrl)
+    const documents = await screen.findByRole("region", { name: "Your documents" })
+    await userEvent.click(
+      within(documents).getByRole("button", { name: "Details of contract.pdf" }),
+    )
+    await screen.findByRole("complementary", { name: "contract.pdf" })
+
+    await userEvent.click(
+      within(documents).getByRole("button", { name: "Details of meeting-notes.md" }),
+    )
+
+    const panel = await screen.findByRole("complementary", { name: "meeting-notes.md" })
+    expect(within(panel).getByText("text/markdown")).toBeInTheDocument()
+    const tabNames = screen.getAllByRole("tab").map((tab) => tab.textContent)
+    expect(tabNames).toContain("meeting-notes.md")
+    expect(tabNames).not.toContain("contract.pdf")
+  })
+
   it("deletes a document uploaded before, after a confirmation", async () => {
     const world = serveExtractionWorld()
     renderApp(extractionUrlsOf(world).newExtractionUrl)

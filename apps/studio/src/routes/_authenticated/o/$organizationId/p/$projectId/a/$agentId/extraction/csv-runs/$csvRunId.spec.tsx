@@ -64,6 +64,19 @@ describe("an extraction of a CSV file", () => {
     expect(router.state.location.search).toEqual({ page: 1 })
   })
 
+  it("shows another row in the same tab", async () => {
+    const world = serveExtractionWorld()
+    renderApp(extractionUrlsOf(world).csvRunUrl("articles.csv"))
+    await userEvent.click(await screen.findByRole("button", { name: "Open row 2" }))
+    await screen.findByRole("complementary", { name: "Row 2" })
+
+    await userEvent.click(screen.getByRole("button", { name: "Open row 3" }))
+
+    expect(await screen.findByRole("complementary", { name: "Row 3" })).toBeInTheDocument()
+    const tabNames = screen.getAllByRole("tab").map((tab) => tab.textContent)
+    expect(tabNames.filter((name) => name?.startsWith("Row "))).toEqual(["Row 3"])
+  })
+
   it("keeps the rows whose column holds a text, from the field under its header", async () => {
     const world = serveExtractionWorld()
     const { router } = renderApp(`${extractionUrlsOf(world).csvRunUrl("articles.csv")}?page=1`)
