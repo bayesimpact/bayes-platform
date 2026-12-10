@@ -1,5 +1,6 @@
+import { sidePanelTabs } from "@bayes-platform/app-ui/testing/side-panel"
 import { composeStories, setProjectAnnotations } from "@storybook/react-vite"
-import { act, render, screen, waitFor, within } from "@testing-library/react"
+import { act, render, screen, waitFor } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import previewAnnotations from "../../.storybook/preview"
 import * as sidePanelStories from "./SidePanel.stories"
@@ -8,15 +9,12 @@ setProjectAnnotations(previewAnnotations)
 
 const stories = composeStories(sidePanelStories)
 
-/** The row of the panel's own tabs: the first of the page, before the tabs of the settings. */
-const panelTabs = () => within(screen.getAllByRole("tablist")[0] as HTMLElement).getAllByRole("tab")
-
 /** The names of the tabs the panel shows, in order. */
-const tabNames = () => panelTabs().map((tab) => tab.textContent?.trim())
+const tabNames = () => sidePanelTabs().map((tab) => tab.textContent?.trim())
 
 /** The tab in front. */
 const selectedTab = () =>
-  panelTabs()
+  sidePanelTabs()
     .find((tab) => tab.getAttribute("aria-selected") === "true")
     ?.textContent?.trim()
 

@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react"
+import { screen, waitForElementToBeRemoved, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
 /**
@@ -23,4 +23,36 @@ export async function openInSidePanel(item: string | RegExp) {
 export async function closeSidePanel() {
   const button = await screen.findByRole("button", { name: /^(Panel options|Close the panel)$/ })
   await userEvent.click(button)
+}
+
+/**
+ * The tabs of the side panel's row, in its order, and none of the tabs a tab shows, such as the
+ * sections of a form: the row is the tab list that holds the host's tabs. Empty while the panel
+ * is closed.
+ */
+export function sidePanelTabs(): HTMLElement[] {
+  const row = screen
+    .queryAllByRole("tablist")
+    .find((list) => list.querySelector("[data-side-panel-tab]") !== null)
+  return row ? within(row).getAllByRole("tab") : []
+}
+
+/** The titles of the side panel's tabs, in the order of its row. */
+export function tabTitles(): (string | null)[] {
+  return sidePanelTabs().map((tab) => tab.textContent)
+}
+
+/**
+ * What the bar's side panel button lists when the pointer rests on it: the line that shows the
+ * panel, then what the page can open in it. The menu closes before it returns, as Escape asks.
+ */
+export async function barMenuItems(): Promise<(string | null)[]> {
+  const button = await screen.findByRole("button", { name: "Show the side panel" })
+  await userEvent.hover(button)
+  const items = await screen.findAllByRole("menuitem")
+  const titles = items.map((item) => item.textContent)
+  await userEvent.keyboard("{Escape}")
+  // The menu leaves at once, or after its animation.
+  if (screen.queryByRole("menu")) await waitForElementToBeRemoved(() => screen.queryByRole("menu"))
+  return titles
 }

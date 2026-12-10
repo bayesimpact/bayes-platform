@@ -1,4 +1,9 @@
-import { closeSidePanel, openInSidePanel } from "@bayes-platform/app-ui/testing/side-panel"
+import {
+  barMenuItems,
+  closeSidePanel,
+  openInSidePanel,
+  tabTitles,
+} from "@bayes-platform/app-ui/testing/side-panel"
 import { DeskConversationsRoutes, TOOL_NAMES } from "@bayes-platform/desk-contracts"
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -37,23 +42,6 @@ function definitionsIn(container: HTMLElement): Record<string, string | undefine
   return Object.fromEntries(
     terms.map((term, index) => [term.textContent, definitions[index]?.textContent]),
   )
-}
-
-/** The titles of the side panel's tabs, in the order of its row. */
-const tabTitles = () => screen.queryAllByRole("tab").map((tab) => tab.textContent)
-
-/**
- * What the bar's side panel button lists when the pointer rests on it: the line that shows the
- * panel, then what the page can open in it. The menu closes as the pointer leaves.
- */
-async function barMenuItems() {
-  const button = await screen.findByRole("button", { name: "Show the side panel" })
-  await userEvent.hover(button)
-  const items = await screen.findAllByRole("menuitem")
-  const titles = items.map((item) => item.textContent)
-  await userEvent.keyboard("{Escape}")
-  await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument())
-  return titles
 }
 
 describe("a conversation", () => {
