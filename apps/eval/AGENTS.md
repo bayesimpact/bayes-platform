@@ -155,7 +155,9 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   (`SidePanel`); one the person opens takes it. A step of questions of a campaign's setup offers
   « Preview », which the `preview` search param opens or closes, else Tailwind's `xl`. A panel an
   action starts is a tab and no opener: Run evaluation and the tester's feedback. No panel closes
-  another. The blocks of a panel are `PanelSection`s.
+  another. The tabs of a run's panels, the same for both types of agent, are named in
+  `lib/run-panel-tabs.ts` (`RUN_EVALUATION_TAB_ID`, `RUN_SETTINGS_TAB_ID`). The blocks of a panel
+  are `PanelSection`s.
 - The interface says workspace where the code says project: no text, label, placeholder or
   `aria-label` shows the word project to a person, in any language. Identifiers, comments and
   these docs keep project, as the API and the contracts do.
@@ -403,6 +405,9 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   (`session-feedback`) beside the chat's forms and resources, which stay open with it. The button
   opens the tab, brings it in front when another tab hides it, and closes it only from the front,
   so what the tester wrote is never lost behind a tab; it stays pressed while the tab is in front.
+  `useFeedbackTab` (`features/campaign-test/hooks/`) holds that rule and what the tester wrote,
+  above the tab: closing it, from its button, its tab or the panel, only hides it, and it opens
+  again as they left it until the session changes.
   `src/routes/_authenticated.tsx` gives the chat object to `<ChatProvider>`, and
   `StoryProviders` does the same in the stories (the route specs render the route). The app loads
   the package's catalog next to its own (`SHARED_CATALOGS` in `src/app/i18n.ts`, and
@@ -441,7 +446,9 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   `src/test/factories/`, whose `eval-world.factory.ts` builds the worlds: the owner of a project
   with campaigns who evaluates it too (the main one), an owner who does not, a person who holds
   everything at once, a participant who only tests and reviews, and the edge cases.
-  Its URLs come from `src/test/eval-urls.ts`.
+  Its URLs come from `src/test/eval-urls.ts`. A spec that needs the window's media queries, such
+  as room for the side panel or a phone, takes them from `mockMatchMedia`
+  (`src/test/match-media.ts`).
 - The stories, in six folders of Storybook under `Evaluation`: `General`
   (`src/stories/Eval.stories.tsx`), `Conversation evaluations`
   (`ConversationEvaluations.stories.tsx`), `Extraction evaluations`
