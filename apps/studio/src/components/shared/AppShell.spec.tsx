@@ -1,5 +1,6 @@
 import { HeaderActions } from "@bayes-platform/app-ui/compositions/HeaderActions"
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
+import { SidePanelHostProvider } from "@bayes-platform/app-ui/compositions/SidePanelHostProvider"
 import { SidebarFoldContext } from "@bayes-platform/app-ui/compositions/sidebar-fold-context"
 import {
   createMemoryHistory,
@@ -23,9 +24,11 @@ function renderShellAround(page: ReactNode) {
   })
   return renderWithI18n(
     <RouterContextProvider router={router}>
-      <AppShell header="Logo" footer="User" title="Agent">
-        {page}
-      </AppShell>
+      <SidePanelHostProvider>
+        <AppShell header="Logo" footer="User" title="Agent">
+          {page}
+        </AppShell>
+      </SidePanelHostProvider>
     </RouterContextProvider>,
   )
 }
@@ -69,6 +72,22 @@ describe("AppShell", () => {
 
     expect(window.localStorage.getItem("studio.sidePanelWidth")).not.toBeNull()
     expect(window.localStorage.getItem("sidePanelWidth")).toBeNull()
+  })
+
+  it("shows the side panel beside the bar, the whole height of the window", async () => {
+    renderShellAround(
+      <SidePanel title="Details" onClose={() => {}}>
+        Body
+      </SidePanel>,
+    )
+
+    const panel = await screen.findByRole("complementary")
+    const bar = screen.getByRole("banner")
+    expect(bar).not.toContainElement(panel)
+    // The bar sits in the column of the page, which the panel stands beside.
+    const column = bar.parentElement
+    expect(column).not.toContainElement(panel)
+    expect(panel.parentElement).toBe(column?.parentElement)
   })
 
   it("keeps the sidebar hidden or open as the person left it on this device", async () => {

@@ -20,8 +20,8 @@ const AFTER_AUTOSAVE = { timeout: 3000 }
 async function openModelTab(world: StudioWorld, ...overrides: RequestHandler[]) {
   server.use(...overrides, ...worldHandlers(world))
   renderApp(agentUrlOf(world))
-  await userEvent.click(await screen.findByRole("button", { name: "Settings" }))
-  const panel = await screen.findByRole("complementary", { name: "Agent Settings" })
+  await userEvent.click(await screen.findByRole("button", { name: "Show the side panel" }))
+  const panel = await screen.findByRole("complementary", { name: "Settings" })
   await userEvent.click(await within(panel).findByRole("tab", { name: "Model" }))
   return panel
 }

@@ -194,7 +194,7 @@ describe("the feedback on an agent's replies", () => {
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world, "Document Reader"))
 
-    await screen.findByRole("button", { name: "Settings" })
+    await screen.findByRole("button", { name: "Show the side panel" })
     expect(screen.queryByRole("link", { name: "Feedback" })).not.toBeInTheDocument()
   })
 })

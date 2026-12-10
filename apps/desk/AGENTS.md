@@ -163,8 +163,15 @@ the conventions as they stand. When a rule changes, its reference file changes i
   Desk's own rules. `npx shadcn add`, run in
   `apps/desk`, writes into the package. The sidebar takes each install's color from its
   `theme.css` (`docs/frontend/conventions.md`, UI and styling).
-- `SidePanel` for every panel docked beside a page comes from `@bayes-platform/app-ui`
-  (`compositions/SidePanel`): it makes the page behind inert where it covers it, and folds the
+- The side panel comes from `@bayes-platform/app-ui`: `SidePanelHostProvider`, in
+  `src/routes/_authenticated.tsx`, holds its tabs and its shortcut, ⌘J (Ctrl+J outside Apple
+  systems), and `DeskShell` puts `SidePanelHost` beside the page's column, the whole height of the
+  window, with the bar's one button (`SidePanelHostToggle`) after the page's actions. Each panel
+  is a `SidePanel` (`compositions/SidePanel`), a tab of the host while the page renders it. The
+  panel that shows what the person picked is one tab, which the next pick fills again and
+  brings in front, with the focus (`useShowSidePanelTab`, called where the person picks): the
+  document of an extraction (`DocumentPanel`, its tab `document`) and a CSV row (`CsvRecordPanel`,
+  `csv-row`), whose ids `features/extraction/side-panel-tabs.ts` holds. The host makes the page behind inert where it covers it, and folds the
   sidebar when it opens or stretches so wide that the page, its previous sibling, keeps less than
   480 px. `DeskShell` gives it the key of the width it saves, `desk.sidePanelWidth`, under which
   the panel also keeps whether the person asked for the whole window. `DeskShell` keeps the
@@ -182,9 +189,12 @@ the conventions as they stand. When a rule changes, its reference file changes i
   `RunStateIcon` for where a run stands, `NewReleaseBanner` for a new release. Code and JSON show
   in the `HighlightedCodeBlock` of `@bayes-platform/chat`. The Markdown, the code block and the
   field texts (`fieldLabelOf`, `fieldTextOf`) that the extraction uses come from that package too.
-  The compositions that know no feature (`SidePanel`, `ResizeHandle`, `HeaderActions`,
-  `CopyButton`, `RelativeTime`, `ExternalLink`) come from
-  `@bayes-platform/app-ui/compositions/<Name>`. Shared hooks sit in `src/hooks/`
+  The compositions that know no feature (`SidePanel`, `SidePanelHostProvider`, `SidePanelHost`,
+  `SidePanelHostToggle`, `ResizeHandle`, `HeaderActions`, `CopyButton`, `RelativeTime`,
+  `ExternalLink`, `ShortcutKeys`) come from `@bayes-platform/app-ui/compositions/<Name>`, and the
+  hooks `useSidePanelOpener`, `useShowSidePanelTab` and `useStoredPanelOpening` from
+  `compositions/use-side-panel-opener`, `compositions/use-show-side-panel-tab` and
+  `compositions/use-stored-panel-opening`. Shared hooks sit in `src/hooks/`
   (`useAbortOnUnmount`, `useIsNewReleaseOut`, `useReloadWhenSafe`), and shared logic in
   `src/lib/`: `not-found.ts`, `agent-params.ts`, `run-state.ts`, `is-record.ts`, `app-update.ts`.
   The hooks and helpers the Desk shares with Evaluation come from
@@ -201,12 +211,14 @@ the conventions as they stand. When a rule changes, its reference file changes i
   runs (`onToolCalled`) and when a reply ends (`onReplySettled`). `ConversationPage`
   (`src/features/conversation/components/`) is the owner of a conversation: it renders the
   package's `ConversationView` and gives it its slots, the forms of the history (`forms`), the
-  memory's button (`headerStart`), the conversation's menu (`headerEnd`), the memory's panel
-  (`sidePanel`, closed by `onSidePanelDismiss`) and the memory's proposals under a reply
-  (`renderReplyExtras`). One panel shows beside a conversation at a time: when the memory's panel
-  opens, the chat's (the forms, or a resource) closes, and when the chat opens one, the memory's
-  closes. The device keeps the memory's panel open or closed as the person left it
-  (`useMemoryPanel`, `desk.memoryPanelOpen`): left open, it shows again, without the focus, beside
+  conversation's menu (`headerEnd`), the memory's panel (`sidePanel`) and the memory's proposals
+  under a reply (`renderReplyExtras`). The memory is a tab of the side panel (`MemoryPanel`, its
+  tab `memory`, the same from one conversation to the next), beside the chat's own, the forms and
+  each resource a reply opens: no panel closes another. `useMemoryOpener` makes it the page's
+  default opener, « Memory (N) », while the agent remembers a fact or its tab is open
+  (`isMemoryOffered`): the bar's side panel button and ⌘J open it first. The device keeps the
+  memory's panel open or closed as the person left it
+  (`useMemoryPanel`, on `useStoredPanelOpening` of `app-ui`, `desk.memoryPanelOpen`): left open, it shows again, without the focus, beside
   a conversation that opens on an agent that remembers something, decided once: a fact the agent
   saves later opens nothing (`hooks/use-memory-panel.ts`). `src/routes/_authenticated.tsx` gives the chat object to `<ChatProvider>`, and
   `StoryProviders` does the same in the stories (the route specs render the route): a hook of the

@@ -888,8 +888,6 @@ msgid "CSV file to upload"
 msgstr "Archivo CSV para subir"
 
 #. The Control key of a keyboard
-#. The Control key of a keyboard
-#: src/components/shared/ShortcutHint.tsx
 #: src/components/shared/SidebarToggle.tsx
 msgid "Ctrl"
 msgstr "Ctrl"

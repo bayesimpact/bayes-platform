@@ -1,6 +1,7 @@
+import { closeSidePanel } from "@bayes-platform/app-ui/testing/side-panel"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it } from "vitest"
 import {
   agentUrlOf,
   campaignEditorUrlOf,
@@ -16,6 +17,7 @@ import {
   buildNoCampaignWorld,
   buildSeveralProjectsWorld,
 } from "@/test/factories/eval-world.factory"
+import { mockMatchMedia } from "@/test/match-media"
 import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
@@ -287,7 +289,8 @@ describe("a draft's setup, step by step", () => {
     renderApp(`${campaignEditorUrlOf(world, "Onboarding answers")}?step=session`)
 
     const firstQuestion = await screen.findByRole("textbox", { name: "Question 1" })
-    await userEvent.click(screen.getByRole("button", { name: "Preview" }))
+    // The preview is the step's default tab: the bar's side panel button opens the panel on it.
+    await userEvent.click(await screen.findByRole("button", { name: "Show the side panel" }))
     const panel = await screen.findByRole("complementary", { name: "Preview" })
     expect(within(panel).getByRole("button", { name: /^After each session/ })).toHaveAttribute(
       "aria-expanded",
@@ -307,8 +310,32 @@ describe("a draft's setup, step by step", () => {
     await userEvent.type(firstQuestion, "Was the tone right?")
     expect(within(panel).getByText("Was the tone right?")).toBeInTheDocument()
 
-    await userEvent.click(within(panel).getByRole("button", { name: "Close the panel" }))
-    expect(screen.queryByRole("complementary", { name: "Preview" })).not.toBeInTheDocument()
+    await closeSidePanel()
+    await waitFor(() =>
+      expect(screen.queryByRole("complementary", { name: "Preview" })).not.toBeInTheDocument(),
+    )
+  })
+
+  it("opens the preview from the panel's menu on a question step", async () => {
+    const world = buildEvalWorld()
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(campaignEditorUrlOf(world, "Onboarding answers"))
+
+    // The first step asks no question: it offers nothing to open in the side panel.
+    await screen.findByRole("textbox", { name: "Name" })
+    expect(screen.queryByRole("button", { name: "Show the side panel" })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Next" }))
+    await screen.findByRole("heading", { name: "After each session" })
+
+    // The bar has one button for the whole panel, whose menu lists the preview.
+    expect(screen.queryByRole("button", { name: "Preview" })).not.toBeInTheDocument()
+    await userEvent.hover(await screen.findByRole("button", { name: "Show the side panel" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Preview" }))
+
+    // The URL keeps the preview open, in its tab.
+    expect(await screen.findByRole("complementary", { name: "Preview" })).toBeInTheDocument()
+    expect(screen.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true")
+    expect(router.state.location.search).toEqual({ step: "session", preview: true })
   })
 })
 
@@ -521,16 +548,7 @@ describe("a campaign's report", () => {
 describe("a campaign's actions at phone width", () => {
   it("gathers them in a menu of the top bar, whose confirmation outlives it", async () => {
     // A phone: only the query of the bar's breakpoint matches.
-    // Safe: the app reads only `matches` and the change listeners of the list.
-    const matchMedia = vi.spyOn(window, "matchMedia").mockImplementation(
-      (query) =>
-        ({
-          matches: query === "(max-width: 39.99rem)",
-          media: query,
-          addEventListener: () => {},
-          removeEventListener: () => {},
-        }) as unknown as MediaQueryList,
-    )
+    const matchMedia = mockMatchMedia((query) => query === "(max-width: 39.99rem)")
     const world = buildEvalWorld()
     server.use(...worldHandlers(world))
     renderApp(campaignEditorUrlOf(world, "Support assistant pilot"))

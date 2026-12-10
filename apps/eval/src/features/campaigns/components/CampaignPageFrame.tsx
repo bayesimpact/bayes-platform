@@ -27,7 +27,7 @@ export type CampaignPageFrameProps = {
   steps?: ReactNode
   /** Whether the setup has changes that are not saved: activating would leave them out. */
   hasUnsavedChanges: boolean
-  /** What acts on the open tab, on the right of the tabs: the setup's preview, the report's download. */
+  /** What acts on the open tab, on the right of the tabs: the report's download. */
   tabActions?: ReactNode
   /** The open tab's content, in `TabsContent`. */
   children: ReactNode

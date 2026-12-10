@@ -66,7 +66,8 @@ msgstr "Attachment"
 msgid "Cancel"
 msgstr "Cancel"
 
-#: ../../packages/chat/src/components/FormsButton.tsx
+#. The panel of the forms an agent fills in, once every one of them is complete
+#: ../../packages/chat/src/forms-title.ts
 msgid "Completed form"
 msgstr "Completed form"
 
@@ -121,7 +122,8 @@ msgstr "Filling in the form"
 msgid "Forgetting what you asked"
 msgstr "Forgetting what you asked"
 
-#: ../../packages/chat/src/components/FormsButton.tsx
+#. The panel of the forms an agent fills in, while one of them is still open
+#: ../../packages/chat/src/forms-title.ts
 msgid "Form in progress"
 msgstr "Form in progress"
 
@@ -376,10 +378,6 @@ msgstr "Untitled document"
 #: ../../packages/chat/src/components/ToolSteps.tsx
 msgid "Using a tool"
 msgstr "Using a tool"
-
-#: ../../packages/chat/src/components/FormsPanel.tsx
-msgid "What the agent noted"
-msgstr "What the agent noted"
 
 #: ../../packages/chat/src/components/FeedbackDialog.tsx
 msgid "What went wrong?"

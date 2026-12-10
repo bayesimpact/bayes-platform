@@ -99,7 +99,7 @@ describe("the sheet that renames an agent", () => {
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 
-    await screen.findByRole("button", { name: "Settings" })
+    await screen.findByRole("button", { name: "Show the side panel" })
     expect(screen.queryByRole("button", { name: "Rename agent" })).not.toBeInTheDocument()
   })
 })

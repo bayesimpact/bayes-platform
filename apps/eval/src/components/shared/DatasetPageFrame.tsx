@@ -12,6 +12,7 @@ import { Link, useNavigate } from "@tanstack/react-router"
 import { cn } from "cn"
 import { CopyIcon, EllipsisIcon, PencilIcon, PlayIcon, Trash2Icon } from "lucide-react"
 import type { ReactNode } from "react"
+import { RUN_EVALUATION_TAB_ID } from "@/lib/run-panel-tabs"
 import { BackLink } from "./BackLink"
 import { PageContainer } from "./PageContainer"
 import { PageHeader } from "./PageHeader"
@@ -20,6 +21,9 @@ import { TimeAgo } from "./TimeAgo"
 
 /** A tab of a dataset's page. */
 export type DatasetTab = "records" | "runs"
+
+/** What the frame gives the panel that starts an evaluation: its tab's id, and what closes it. */
+type RunPanelProps = { id: string; onClose: () => void }
 
 export type DatasetPageFrameProps = {
   agentParams: AgentParamsDto
@@ -44,9 +48,9 @@ export type DatasetPageFrameProps = {
   isWide?: boolean
   /**
    * The side panel that starts an evaluation on the dataset, which the `run` search param
-   * shows: the feature gives the form, and takes what closes the panel.
+   * shows: the feature gives the form, and takes the id of its tab and what closes the panel.
    */
-  runPanel?: ((onClose: () => void) => ReactNode) | null
+  runPanel?: ((panel: RunPanelProps) => ReactNode) | null
   /** The tab's content, then the page's dialogs. */
   children: ReactNode
 }
@@ -88,13 +92,14 @@ export function DatasetPageFrame({
     <SplitPage
       panel={
         runPanel
-          ? runPanel(
-              () =>
+          ? runPanel({
+              id: RUN_EVALUATION_TAB_ID,
+              onClose: () =>
                 void navigate({
                   ...datasetPage,
                   search: (previous) => ({ ...previous, run: undefined }),
                 }),
-            )
+            })
           : null
       }
     >

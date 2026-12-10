@@ -26,13 +26,13 @@ import {
   lastReplyFollowUpQuestions,
 } from "../chat-messages"
 import { useCitedPassages } from "../hooks/use-cited-passages"
-import { useConversationPanel } from "../hooks/use-conversation-panel"
+import { FORMS_TAB_ID, resourceTabId, useConversationPanel } from "../hooks/use-conversation-panel"
 import { useConversationSend } from "../hooks/use-conversation-send"
+import { useFormsOpener } from "../hooks/use-forms-opener"
 import { withAppMessage } from "../mcp-apps"
 import { ChatMessageView } from "./ChatMessageView"
 import { CitedPassageBadges } from "./CitedPassageBadges"
 import { Composer } from "./Composer"
-import { FormsButton } from "./FormsButton"
 import { FormsPanel } from "./FormsPanel"
 import { MessageNavigator } from "./MessageNavigator"
 import { QuoteReplyPopover } from "./QuoteReplyPopover"
@@ -51,12 +51,10 @@ export type ConversationViewProps = {
   /** What the owner shows there after them. */
   headerEnd?: ReactNode
   /**
-   * The owner's panel beside the conversation. A value React renders nothing for (`null`,
-   * `undefined`, a boolean, an empty string) means it is closed.
+   * The owner's panel beside the conversation, a tab of the side panel host beside the chat's
+   * forms and resources: nothing while it is closed.
    */
   sidePanel?: ReactNode
-  /** Called when the chat opens one of its own panels: the owner then closes its own. */
-  onSidePanelDismiss?: () => void
   /** What the owner adds to the bar of the message box, just before the button that sends. */
   composerToolbar?: ReactNode
   /** What the owner draws over the message box, such as an effect while a reply is on its way. */
@@ -83,7 +81,6 @@ export function ConversationView({
   headerStart,
   headerEnd,
   sidePanel = null,
-  onSidePanelDismiss,
   composerToolbar,
   composerDecoration,
   renderReplyExtras,
@@ -100,9 +97,9 @@ export function ConversationView({
   const lastPosition = messages.length - 1
   const [draft, setDraft] = useState("")
   const composerId = useId()
-  const panel = useConversationPanel(
-    sidePanel != null && typeof sidePanel !== "boolean" && sidePanel !== "",
-  )
+  const panel = useConversationPanel()
+  // The forms in the side panel's menus: the bar's side panel button and the panel's « + ».
+  useFormsOpener(forms, panel.openForms)
   // The element the messages render in, where the passages they quote are found.
   const [messageLayer, setMessageLayer] = useState<HTMLElement | null>(null)
   const citedPassages = useCitedPassages(messages, messageLayer)
@@ -126,21 +123,10 @@ export function ConversationView({
     setDraft((current) => withAppMessage(current, text))
     document.getElementById(composerId)?.focus()
   }
-
   return (
     <MessageScrollerProvider autoScroll>
       <HeaderActions>
         {headerStart}
-        {forms.length > 0 ? (
-          <FormsButton
-            forms={forms}
-            isOpen={panel.isFormsOpen}
-            onToggle={() => {
-              if (!panel.isFormsOpen) onSidePanelDismiss?.()
-              panel.toggleForms()
-            }}
-          />
-        ) : null}
         {headerEnd}
       </HeaderActions>
       <div className="flex min-h-0 min-w-0 flex-1">
@@ -196,10 +182,7 @@ export function ConversationView({
                               hasSourcesTool={hasSourcesTool}
                               appsHtml={appsHtml}
                               onAppMessage={handleAppMessage}
-                              onOpenResource={(resource) => {
-                                panel.openResource(resource)
-                                onSidePanelDismiss?.()
-                              }}
+                              onOpenResource={panel.openResource}
                               renderReplyExtras={renderReplyExtras}
                               renderReplyActions={renderReplyActions}
                               citedPassages={citedPassages}
@@ -252,15 +235,16 @@ export function ConversationView({
         </div>
         {sidePanel}
         {panel.isFormsOpen && forms.length > 0 ? (
-          <FormsPanel forms={forms} onClose={panel.close} />
+          <FormsPanel id={FORMS_TAB_ID} forms={forms} onClose={panel.closeForms} />
         ) : null}
-        {panel.openedResource ? (
+        {panel.openedResources.map((resource) => (
           <ResourcePanel
-            key={panel.openedResource.url}
-            resource={panel.openedResource}
-            onClose={panel.close}
+            key={resource.url}
+            id={resourceTabId(resource.url)}
+            resource={resource}
+            onClose={() => panel.closeResource(resource.url)}
           />
-        ) : null}
+        ))}
       </div>
     </MessageScrollerProvider>
   )

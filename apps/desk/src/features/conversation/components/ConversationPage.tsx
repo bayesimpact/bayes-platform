@@ -1,10 +1,10 @@
 import { ConversationView } from "@bayes-platform/chat"
 import type { ConversationParamsDto } from "@bayes-platform/desk-contracts"
 import {
-  MemoryButton,
   MemoryPanel,
   MemoryProposals,
   savedMemoryIdsOf,
+  useMemoryOpener,
   useMemoryPanel,
 } from "@/features/memory"
 import { useConversationForms } from "../hooks/use-conversation-forms"
@@ -18,8 +18,9 @@ export type ConversationPageProps = {
 }
 
 /**
- * A conversation of the Desk: the chat, with what the Desk adds to it. The memory has its button
- * and its panel beside the conversation, and a reply that saved a fact proposes it.
+ * A conversation of the Desk: the chat, with what the Desk adds to it. The memory is a tab of the
+ * side panel, beside the chat's own (the forms, the resources), which its menus open, and a reply
+ * that saved a fact proposes it.
  */
 export function ConversationPage({
   conversation,
@@ -27,31 +28,26 @@ export function ConversationPage({
   hasSourcesTool,
 }: ConversationPageProps) {
   const forms = useConversationForms(conversation)
-  const memoryPanel = useMemoryPanel(conversation)
+  const memory = useMemoryPanel(conversation)
+  // The memory in the side panel's menus, which open its tab.
+  useMemoryOpener(conversation, memory)
 
   return (
     <ConversationView
       conversation={conversation}
       agentName={agentName}
       forms={forms}
-      headerStart={
-        <MemoryButton
-          agent={conversation}
-          isOpen={memoryPanel.isOpen}
-          onToggle={memoryPanel.toggle}
-        />
-      }
       headerEnd={<ConversationMenu conversation={conversation} />}
       sidePanel={
-        memoryPanel.isOpen ? (
+        memory.isOpen ? (
           <MemoryPanel
+            id={memory.id}
             agent={conversation}
-            takesFocus={memoryPanel.takesFocus}
-            onClose={memoryPanel.close}
+            takesFocus={memory.takesFocus}
+            onClose={memory.close}
           />
         ) : null
       }
-      onSidePanelDismiss={memoryPanel.close}
       renderReplyExtras={(message) => {
         const memoryIds = savedMemoryIdsOf(message.toolResults)
         return memoryIds.length > 0 ? (

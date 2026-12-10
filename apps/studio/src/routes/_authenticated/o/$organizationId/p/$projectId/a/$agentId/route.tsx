@@ -92,6 +92,8 @@ function AgentLayout() {
       key={agent.id}
       isAsked={isSettingsAsked}
       isRoomy={isWideEnoughForSettings}
+      // The playground's pages show the settings panel; a page about the agent does not.
+      hasPanel={isPlayground}
     >
       {/* The history of the versions opens over any page of the agent. */}
       <VersionHistoryProvider

@@ -21,6 +21,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 ### Changed
 
 - Workspace models: the backoffice names the platform and custom models more clearly and shows each vendor's logo.
+- Side panels: the Desk, Evaluation and the Playground keep several panels open side by side, as tabs.
 - (beta) Playground: each agent links to its page in the Studio, where its analytics, feedback and members stay.
 
 ### Fixed

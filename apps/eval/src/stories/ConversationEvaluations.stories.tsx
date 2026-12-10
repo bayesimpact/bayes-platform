@@ -321,12 +321,18 @@ export const CompletedRun: Story = {
   parameters: evaluation({ url: (world) => conversationRunUrlOf(world, "completed") }),
 }
 
-/** Opens the Judge tab of a run's side panel, which a narrow window starts closed. */
+/**
+ * Opens the Judge tab of what a run used, « Agent and judge », the default tab of its page: the
+ * bar's side panel button opens the panel on it, unless the window had room and it showed by
+ * itself.
+ */
 async function openJudgeTab(canvasElement: HTMLElement) {
   const body = within(canvasElement.ownerDocument.body)
-  const toggle = await body.findByRole("button", { name: "Agent and judge" })
-  if (toggle.getAttribute("aria-pressed") !== "true") await userEvent.click(toggle)
-  await userEvent.click(await body.findByRole("tab", { name: "Judge" }))
+  await body.findByRole("heading", { name: /^Run of / })
+  const button = body.queryByRole("button", { name: "Show the side panel" })
+  if (button) await userEvent.click(button)
+  const panel = await body.findByRole("complementary", { name: "Agent and judge" })
+  await userEvent.click(within(panel).getByRole("tab", { name: "Judge" }))
 }
 
 /** The judge of a run that is over, whose instructions nobody saved yet: a button saves them. */

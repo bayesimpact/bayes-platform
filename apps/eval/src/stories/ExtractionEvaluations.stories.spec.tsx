@@ -279,7 +279,9 @@ describe("the stories of the extraction evaluations", () => {
     await RunEvaluation.load()
     render(<RunEvaluation />)
 
-    expect(await screen.findByRole("heading", { name: "Run an evaluation" })).toBeInTheDocument()
+    expect(
+      await screen.findByRole("complementary", { name: "Run an evaluation" }),
+    ).toBeInTheDocument()
     // A field takes the target column of its name; one with no such column waits for a choice.
     expect(
       screen.getByRole("combobox", { name: "Column the field title is compared with" }),
@@ -349,10 +351,14 @@ describe("the stories of the extraction evaluations", () => {
     await CompletedRun.load()
     render(<CompletedRun />)
 
-    // The window of the tests is narrow: the panel starts closed.
-    const toggle = await screen.findByRole("button", { name: "Agent and fields" })
-    if (toggle.getAttribute("aria-pressed") !== "true") await userEvent.click(toggle)
+    // What the run used is the page's default tab: the bar's side panel button opens the panel
+    // on it, unless the window had room and it showed by itself.
+    await screen.findByText("Took 2 min 5 sec")
+    const button = screen.queryByRole("button", { name: "Show the side panel" })
+    if (button) await userEvent.click(button)
     const panel = await screen.findByRole("complementary", { name: "Agent and fields" })
+    // The page's bar has no button of the panel's own.
+    expect(screen.queryByRole("button", { name: "Agent and fields" })).not.toBeInTheDocument()
     expect(within(panel).getByText("Document Reader")).toBeInTheDocument()
 
     // The agent's settings: which documents it searches, and what it returns.

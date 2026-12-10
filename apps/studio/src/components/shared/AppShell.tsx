@@ -9,6 +9,8 @@ import {
 } from "@bayes-platform/app-ui/components/sidebar"
 import { HeaderActionsContext } from "@bayes-platform/app-ui/compositions/header-actions-context"
 import { ResizeHandle } from "@bayes-platform/app-ui/compositions/ResizeHandle"
+import { SidePanelHost } from "@bayes-platform/app-ui/compositions/SidePanelHost"
+import { SidePanelHostToggle } from "@bayes-platform/app-ui/compositions/SidePanelHostToggle"
 import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
 import { SidebarFoldContext } from "@bayes-platform/app-ui/compositions/sidebar-fold-context"
 import { useResizableWidth, useStoredFlag } from "@bayes-platform/frontend-lib"
@@ -99,53 +101,59 @@ export function AppShell({ header, sidebar, footer, title, children }: AppShellP
               {...sidebarWidth.handleProps}
             />
           </Sidebar>
-          <SidebarInset className="h-svh min-h-0 min-w-0">
-            {/* The bar fades into the page below it, as in the Claude app, over what scrolls under it. */}
-            <header className="group/bar relative z-10 flex h-12 shrink-0 items-center gap-2 bg-background px-3 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-background after:to-transparent">
-              {/* Shows or hides the sidebar, as ⌘B or Ctrl+B does. */}
-              <SidebarToggle
-                peekHandlers={sidebarPeek.peekHandlers}
-                onToggle={sidebarPeek.stopPeeking}
-              />
-              {/* What names the page itself, such as the tag of the playground. */}
-              <div
-                ref={setStartSlot}
-                data-slot="header-start"
-                className="flex shrink-0 items-center empty:hidden"
-              />
-              {/* At phone width, a page's way back takes the place of the title. */}
-              <div className="min-w-0 shrink truncate text-sm font-medium empty:hidden max-sm:group-has-[[data-slot=header-back]:not(:empty)]/bar:hidden">
-                {title}
-              </div>
-              {/* What acts on what the title names, such as the deletion of a conversation. */}
-              <div
-                ref={setTitleEndSlot}
-                data-slot="header-title-end"
-                className="flex shrink-0 items-center empty:hidden"
-              />
-              <div
-                ref={setBackSlot}
-                data-slot="header-back"
-                className="flex min-w-0 shrink items-center text-sm empty:hidden"
-              />
-              <div className="flex-1" />
-              {isPhone ? (
-                <HeaderActionsMenu slotRef={setActionsSlot} />
-              ) : (
-                <div ref={setActionsSlot} className="flex shrink-0 items-center gap-2" />
-              )}
-            </header>
-            <NewReleaseBanner />
-            {/* The page scrolls inside this frame, so a conversation can keep its message box in view. */}
-            <HeaderStartContext value={startSlot}>
-              <HeaderBackContext value={backSlot}>
-                <HeaderTitleEndContext value={titleEndSlot}>
-                  <HeaderActionsContext value={actionsSlot}>
-                    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
-                  </HeaderActionsContext>
-                </HeaderTitleEndContext>
-              </HeaderBackContext>
-            </HeaderStartContext>
+          <SidebarInset className="h-svh min-h-0 min-w-0 flex-row">
+            {/* The bar and the page share a column, which the side panel's host stands beside, the whole height of the window. The host must come right after it. */}
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              {/* The bar fades into the page below it, as in the Claude app, over what scrolls under it. */}
+              <header className="group/bar relative z-10 flex h-12 shrink-0 items-center gap-2 bg-background px-3 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-background after:to-transparent">
+                {/* Shows or hides the sidebar, as ⌘B or Ctrl+B does. */}
+                <SidebarToggle
+                  peekHandlers={sidebarPeek.peekHandlers}
+                  onToggle={sidebarPeek.stopPeeking}
+                />
+                {/* What names the page itself, such as the tag of the playground. */}
+                <div
+                  ref={setStartSlot}
+                  data-slot="header-start"
+                  className="flex shrink-0 items-center empty:hidden"
+                />
+                {/* At phone width, a page's way back takes the place of the title. */}
+                <div className="min-w-0 shrink truncate text-sm font-medium empty:hidden max-sm:group-has-[[data-slot=header-back]:not(:empty)]/bar:hidden">
+                  {title}
+                </div>
+                {/* What acts on what the title names, such as the deletion of a conversation. */}
+                <div
+                  ref={setTitleEndSlot}
+                  data-slot="header-title-end"
+                  className="flex shrink-0 items-center empty:hidden"
+                />
+                <div
+                  ref={setBackSlot}
+                  data-slot="header-back"
+                  className="flex min-w-0 shrink items-center text-sm empty:hidden"
+                />
+                <div className="flex-1" />
+                {isPhone ? (
+                  <HeaderActionsMenu slotRef={setActionsSlot} />
+                ) : (
+                  <div ref={setActionsSlot} className="flex shrink-0 items-center gap-2" />
+                )}
+                {/* The one button that opens and closes the side panel, after the page's actions. */}
+                <SidePanelHostToggle />
+              </header>
+              <NewReleaseBanner />
+              {/* The page scrolls inside this frame, so a conversation can keep its message box in view. */}
+              <HeaderStartContext value={startSlot}>
+                <HeaderBackContext value={backSlot}>
+                  <HeaderTitleEndContext value={titleEndSlot}>
+                    <HeaderActionsContext value={actionsSlot}>
+                      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+                    </HeaderActionsContext>
+                  </HeaderTitleEndContext>
+                </HeaderBackContext>
+              </HeaderStartContext>
+            </div>
+            <SidePanelHost />
           </SidebarInset>
         </SidebarProvider>
       </SidebarFoldContext>

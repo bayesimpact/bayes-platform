@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { userEvent, within } from "storybook/test"
-import { campaignUrlOf, testerSessionUrlOf } from "@/test/eval-urls"
+import { campaignOf, campaignUrlOf, testerSessionUrlOf } from "@/test/eval-urls"
 import {
   buildParticipantWorld,
   buildSeveralCampaignAgentsWorld,
@@ -51,6 +51,68 @@ export const Session: Story = {
     world: buildParticipantWorld,
     url: (world) => testerSessionUrlOf(world, "Support assistant pilot", 0),
   }),
+}
+
+/**
+ * A session the tester ends: their feedback in a tab of the side panel, beside the conversation,
+ * which stays in view. The chat's forms and resources open beside it, as tabs.
+ */
+export const GiveFeedback: Story = {
+  parameters: Session.parameters,
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body)
+    await userEvent.click(
+      await body.findByRole("button", { name: "End the session and give feedback" }),
+    )
+  },
+}
+
+/** A participant whose open session has a form the agent is filling. */
+function buildFormInProgressWorld(): EvalWorld {
+  const world = buildParticipantWorld()
+  const campaignId = campaignOf(world, "Support assistant pilot").id
+  world.testerSessions[campaignId] = (world.testerSessions[campaignId] ?? []).map(
+    (session, index) =>
+      index === 0
+        ? {
+            ...session,
+            forms: [
+              {
+                agentId: session.agentId,
+                status: "in_progress",
+                state: { plan: "Pro" },
+                updatedAt: Date.now(),
+              },
+            ],
+          }
+        : session,
+  )
+  return world
+}
+
+/**
+ * A session the tester ends while the agent fills a form: their feedback, written in part, and
+ * the form, both tabs of the side panel. The form is in front; the feedback waits behind it, as
+ * the tester left it.
+ */
+export const FeedbackBesideForm: Story = {
+  parameters: evaluation({
+    world: buildFormInProgressWorld,
+    url: (world) => testerSessionUrlOf(world, "Support assistant pilot", 0),
+  }),
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body)
+    await userEvent.click(
+      await body.findByRole("button", { name: "End the session and give feedback" }),
+    )
+    const feedback = await body.findByRole("complementary", { name: "How was this session?" })
+    await userEvent.type(
+      within(feedback).getByRole("textbox", { name: "Comment" }),
+      "Clear answers, a bit long.",
+    )
+    await userEvent.click(await body.findByRole("button", { name: "Open in the panel" }))
+    await userEvent.click(await body.findByRole("menuitem", { name: "Form in progress" }))
+  },
 }
 
 /** A session whose feedback is given: it stays readable. */
