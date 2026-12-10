@@ -1,7 +1,7 @@
-import { closeSidePanel } from "@bayes-platform/app-ui/testing/side-panel"
+import { tabTitles } from "@bayes-platform/app-ui/testing/side-panel"
 import { EXTRACTION_MAX_BYTES } from "@bayes-platform/desk-contracts"
 import { fileSizeOf } from "@bayes-platform/frontend-lib"
-import { screen, within } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { extractionUrlsOf } from "@/test/desk-urls"
@@ -116,7 +116,7 @@ describe("a new extraction", () => {
     expect(
       within(panel).getByText("The agent reads the document's text in its first extraction."),
     ).toBeInTheDocument()
-    await closeSidePanel()
+    await userEvent.click(screen.getByRole("button", { name: "Close the tab contract.pdf" }))
     expect(screen.queryByRole("complementary", { name: "contract.pdf" })).not.toBeInTheDocument()
   })
 
@@ -135,7 +135,25 @@ describe("a new extraction", () => {
 
     const panel = await screen.findByRole("complementary", { name: "meeting-notes.md" })
     expect(within(panel).getByText("text/markdown")).toBeInTheDocument()
-    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["meeting-notes.md"])
+    expect(tabTitles()).toEqual(["meeting-notes.md"])
+  })
+
+  it("gives the focus to the tab of each document the person picks", async () => {
+    const world = serveExtractionWorld()
+    renderApp(extractionUrlsOf(world).newExtractionUrl)
+    const documents = await screen.findByRole("region", { name: "Your documents" })
+    await userEvent.click(
+      within(documents).getByRole("button", { name: "Details of contract.pdf" }),
+    )
+    await waitFor(() => expect(screen.getByRole("tab", { name: "contract.pdf" })).toHaveFocus())
+
+    await userEvent.click(
+      within(documents).getByRole("button", { name: "Details of meeting-notes.md" }),
+    )
+
+    const tab = await screen.findByRole("tab", { name: "meeting-notes.md" })
+    expect(tab).toHaveAttribute("aria-selected", "true")
+    await waitFor(() => expect(tab).toHaveFocus())
   })
 
   it("deletes a document uploaded before, after a confirmation", async () => {

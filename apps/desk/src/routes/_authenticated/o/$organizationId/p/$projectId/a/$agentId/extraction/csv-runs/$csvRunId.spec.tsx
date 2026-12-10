@@ -1,3 +1,4 @@
+import { tabTitles } from "@bayes-platform/app-ui/testing/side-panel"
 import { DeskAgentSessionsRoutes, DeskCsvExtractionsRoutes } from "@bayes-platform/desk-contracts"
 import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -70,7 +71,20 @@ describe("an extraction of a CSV file", () => {
     await userEvent.click(screen.getByRole("button", { name: "Open row 3" }))
 
     expect(await screen.findByRole("complementary", { name: "Row 3" })).toBeInTheDocument()
-    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Row 3"])
+    expect(tabTitles()).toEqual(["Row 3"])
+  })
+
+  it("gives the focus to the tab of each row the person opens", async () => {
+    const world = serveExtractionWorld()
+    renderApp(extractionUrlsOf(world).csvRunUrl("articles.csv"))
+    await userEvent.click(await screen.findByRole("button", { name: "Open row 2" }))
+    await waitFor(() => expect(screen.getByRole("tab", { name: "Row 2" })).toHaveFocus())
+
+    await userEvent.click(screen.getByRole("button", { name: "Open row 3" }))
+
+    const tab = await screen.findByRole("tab", { name: "Row 3" })
+    expect(tab).toHaveAttribute("aria-selected", "true")
+    await waitFor(() => expect(tab).toHaveFocus())
   })
 
   it("opens its first page when the page in the URL is not one", async () => {

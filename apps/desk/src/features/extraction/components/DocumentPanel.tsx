@@ -8,6 +8,7 @@ import { LoaderCircleIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import { fileKindOf } from "../extraction-files"
 import { FILE_KIND_LABELS } from "../file-kind-labels"
+import { DOCUMENT_TAB_ID } from "../side-panel-tabs"
 
 export type DocumentPanelProps = {
   document: ExtractionDocumentOutputDto
@@ -47,7 +48,7 @@ export function DocumentPanel({
   return (
     // One tab for the document in view, which the next document the person opens fills again.
     <SidePanel
-      id="document"
+      id={DOCUMENT_TAB_ID}
       title={name}
       onClose={onClose}
       footer={

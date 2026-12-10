@@ -1,7 +1,7 @@
-import { closeSidePanel } from "@bayes-platform/app-ui/testing/side-panel"
+import { openInSidePanel, tabTitles } from "@bayes-platform/app-ui/testing/side-panel"
 import { fileSizeOf } from "@bayes-platform/frontend-lib"
 import { EXTRACTION_MAX_BYTES } from "@bayes-platform/studio-contracts"
-import { screen, within } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { buildAgentVersion } from "@/test/factories/agents.factory"
@@ -128,8 +128,10 @@ describe("a new extraction", () => {
     expect(
       within(panel).getByText("The agent reads the document's text in its first extraction."),
     ).toBeInTheDocument()
-    await closeSidePanel()
-    expect(screen.queryByRole("complementary", { name: "contract.pdf" })).not.toBeInTheDocument()
+    await openInSidePanel(/^Settings/)
+    await userEvent.click(screen.getByRole("button", { name: "Close the tab contract.pdf" }))
+    expect(screen.queryByRole("tab", { name: "contract.pdf" })).not.toBeInTheDocument()
+    expect(tabTitles()).toEqual(["Settings"])
   })
 
   it("shows the details of another document in the same tab", async () => {
@@ -147,9 +149,27 @@ describe("a new extraction", () => {
 
     const panel = await screen.findByRole("complementary", { name: "meeting-notes.md" })
     expect(within(panel).getByText("text/markdown")).toBeInTheDocument()
-    const tabNames = screen.getAllByRole("tab").map((tab) => tab.textContent)
-    expect(tabNames).toContain("meeting-notes.md")
-    expect(tabNames).not.toContain("contract.pdf")
+    expect(tabTitles()).toEqual(["meeting-notes.md"])
+  })
+
+  it("brings each document the person picks in front of the settings, with the focus", async () => {
+    const world = serveExtractionWorld()
+    renderApp(extractionUrlsOf(world).newExtractionUrl)
+    const documents = await screen.findByRole("region", { name: "Your documents" })
+    await userEvent.click(
+      within(documents).getByRole("button", { name: "Details of contract.pdf" }),
+    )
+    await openInSidePanel(/^Settings/)
+    expect(screen.getByRole("tab", { name: "Settings" })).toHaveAttribute("aria-selected", "true")
+
+    await userEvent.click(
+      within(documents).getByRole("button", { name: "Details of meeting-notes.md" }),
+    )
+
+    const tab = await screen.findByRole("tab", { name: "meeting-notes.md" })
+    expect(tab).toHaveAttribute("aria-selected", "true")
+    expect(tabTitles()).toEqual(["meeting-notes.md", "Settings"])
+    await waitFor(() => expect(tab).toHaveFocus())
   })
 
   it("deletes a document uploaded before, after a confirmation", async () => {
