@@ -90,6 +90,7 @@
       "thinkingLevel": "Niveau de réflexion",
       "thinkingLevels": {
         "none": "Aucun",
+        "on": "Activé",
         "minimal": "Minimal",
         "low": "Faible",
         "medium": "Moyen",

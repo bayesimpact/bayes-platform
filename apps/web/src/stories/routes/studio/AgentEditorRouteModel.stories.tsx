@@ -45,3 +45,18 @@ export const WithEmbeddingModels: Story = {
     await openEditorSection(canvasElement, "model")
   },
 }
+
+/**
+ * The Model section on Gemma 4 26B, a model served on vLLM: a temperature and a thinking level
+ * with two values, None and On, as Gemma 4 has no levels in between. Thinking is on here.
+ */
+export const WithGemmaThinking: Story = {
+  args: {
+    featureFlags: [...studioStoryArgs.featureFlags, "agent-orchestration", "gemma"],
+    withGemmaThinking: true,
+  },
+  decorators: ConversationAgent.decorators,
+  play: async ({ canvasElement }) => {
+    await openEditorSection(canvasElement, "model")
+  },
+}

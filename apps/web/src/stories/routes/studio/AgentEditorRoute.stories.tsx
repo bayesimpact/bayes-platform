@@ -44,6 +44,8 @@ type StoryArgs = StudioStoryArgs & {
   withDeprecatedModel?: boolean
   /** Turns the priority tier on; pair it with the `llm-priority-calls` flag to see the toggle. */
   withPriorityCalls?: boolean
+  /** Puts the agent on Gemma 4 26B with thinking on; pair it with the `gemma` flag. */
+  withGemmaThinking?: boolean
   /** A fresh copy: its only revision is draft 1, never published. */
   unpublished?: boolean
   /** Gemini (default) and bge-m3 embedded the project; pair it with the `embedding-models` flag. */
@@ -89,6 +91,7 @@ const meta = {
     withDraft: { control: "boolean" },
     withDeprecatedModel: { control: "boolean" },
     withPriorityCalls: { control: "boolean" },
+    withGemmaThinking: { control: "boolean" },
     unpublished: { control: "boolean" },
     withEmbeddingModels: { control: "boolean" },
     withSources: { control: "boolean" },
@@ -104,6 +107,7 @@ const meta = {
     withDraft: true,
     withDeprecatedModel: false,
     withPriorityCalls: false,
+    withGemmaThinking: false,
     unpublished: false,
     withEmbeddingModels: false,
     withSources: false,
@@ -123,6 +127,7 @@ export const ConversationAgent: Story = {
         withDraft,
         withDeprecatedModel,
         withPriorityCalls,
+        withGemmaThinking,
         unpublished,
         withEmbeddingModels,
         withSources,
@@ -181,7 +186,19 @@ export const ConversationAgent: Story = {
             instructions: "You are a helpful assistant.",
             revision: 3,
             isDraft: !!withDraft,
-            model: withDeprecatedModel ? AgentModel.Gemini25Flash : defaultAgentModels.agent,
+            model: withGemmaThinking
+              ? AgentModel.Gemma4_26B
+              : withDeprecatedModel
+                ? AgentModel.Gemini25Flash
+                : defaultAgentModels.agent,
+            ...(withGemmaThinking
+              ? {
+                  providerOptions: {
+                    temperature: 1,
+                    providerOptions: { gemma: { thinkingLevel: "on" } },
+                  },
+                }
+              : {}),
             priorityCallsEnabled: !!withPriorityCalls,
             followUpSuggestionsEnabled: !!withFollowUpQuestions,
             followUpSuggestionsInstructions: withFollowUpQuestions

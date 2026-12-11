@@ -91,6 +91,7 @@
       "thinkingLevel": "Nivel de razonamiento",
       "thinkingLevels": {
         "none": "Ninguno",
+        "on": "Activado",
         "minimal": "Mínimo",
         "low": "Bajo",
         "medium": "Medio",

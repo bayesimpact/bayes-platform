@@ -177,6 +177,36 @@ const openAIOptions = {
   defaultOptions: { providerOptions: { openai: { reasoningEffort: "low" } } },
 }
 
+/**
+ * The options of a Gemma 4 model served on vLLM: a temperature, and a thinking switch. Gemma 4
+ * has no thinking levels, only on or off, so the levels are "none" and "on".
+ */
+const gemmaOptions = {
+  optionsSchema: {
+    $schema: JSON_SCHEMA_DRAFT,
+    type: "object",
+    properties: {
+      temperature: TEMPERATURE_SCHEMA,
+      providerOptions: {
+        type: "object",
+        properties: {
+          gemma: {
+            type: "object",
+            properties: { thinkingLevel: { type: "string", enum: ["none", "on"] } },
+            required: ["thinkingLevel"],
+            additionalProperties: false,
+          },
+        },
+        required: ["gemma"],
+        additionalProperties: false,
+      },
+    },
+    required: ["temperature", "providerOptions"],
+    additionalProperties: false,
+  },
+  defaultOptions: { temperature: 1, providerOptions: { gemma: { thinkingLevel: "none" } } },
+}
+
 /** The options of a Gemini 3.x or 4 model: a thinking level, and a temperature for the oldest ones. */
 function vertexOptions({
   temperature,
@@ -315,14 +345,14 @@ const CATALOG: Omit<AgentModelEntry, "isAvailable" | "selfHosted" | "locations">
     provider: AgentProvider.Gemma,
     deprecation: null,
     servedOutsideEu: false,
-    ...temperatureOnlyOptionsDefaultingTo(1),
+    ...gemmaOptions,
   },
   {
     model: AgentModel.Gemma4_31B,
     provider: AgentProvider.Gemma,
     deprecation: null,
     servedOutsideEu: false,
-    ...temperatureOnlyOptionsDefaultingTo(1),
+    ...gemmaOptions,
   },
   {
     model: AgentModel.MistralSmall31_24B,

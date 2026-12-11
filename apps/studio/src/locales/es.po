@@ -2050,6 +2050,11 @@ msgstr "Desactivada"
 msgid "Older"
 msgstr "Más antiguo"
 
+#. A thinking level of a model that thinks or does not, with no level between
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "On"
+msgstr "Activado"
+
 #: src/features/agent-settings/components/EmbedSitesSection.tsx
 msgid "One address per line, such as https://www.example.org, with no path."
 msgstr "Una dirección por línea, por ejemplo https://www.example.org, sin ruta."
