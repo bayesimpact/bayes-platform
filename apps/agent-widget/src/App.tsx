@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { I18nextProvider, useTranslation } from "react-i18next"
 import { isChatAllowedHere } from "./api/api-base"
 import { getEmbedConfig } from "./api/public-chat-api"
+import { parseAskMessage } from "./ask"
 import { shortConversation } from "./chat/chat.factory"
 import type { EmbedChatTheme } from "./chat/EmbedChat"
 import { EmbedChat } from "./chat/EmbedChat"
@@ -16,6 +17,7 @@ import { createEmbedI18n, type SupportedLocale } from "./i18n"
 import { readLinkTarget, sendLinksToParent } from "./open-link"
 import { latestReplyOf, previewOf } from "./preview"
 import { DEFAULT_PRIMARY_COLOR } from "./theme"
+import { decodeVariables } from "./variables"
 
 // ─── URL param helpers ─────────────────────────────────────────────────────
 
@@ -44,6 +46,18 @@ function isResetSessionMessage(data: unknown): boolean {
     data.type === "agent-studio:reset-session"
   )
 }
+
+// Questions from the host page (window.__agentStudioAsk). The listener starts when this module
+// loads, before React mounts the chat, so a question asked meanwhile waits in queuedHostAsk.
+let queuedHostAsk: string | null = null
+let onHostAsk: ((question: string) => void) | null = null
+window.addEventListener("message", (event) => {
+  if (event.source !== window.parent) return
+  const question = parseAskMessage(event.data)
+  if (!question) return
+  if (onHostAsk) onHostAsk(question)
+  else queuedHostAsk = question
+})
 
 // ─── Root ──────────────────────────────────────────────────────────────────
 
@@ -117,6 +131,8 @@ function LiveChat({
   onClose: () => void
 }) {
   const [remoteConfig, setRemoteConfig] = useState<EmbedPublicConfigDto | null>(null)
+  // The values of the agent's {{variables}} the host page gave the launcher (data-variables).
+  const variables = useMemo(() => decodeVariables(readParam("variables")), [])
 
   useEffect(() => {
     getEmbedConfig(embedToken)
@@ -141,7 +157,7 @@ function LiveChat({
     errorKey,
     send,
     reset,
-  } = usePublicChat(embedToken)
+  } = usePublicChat(embedToken, variables)
 
   useLauncherPreview(
     status === "ready",
@@ -189,6 +205,23 @@ function LiveChat({
     window.addEventListener("message", onMessage)
     return () => window.removeEventListener("message", onMessage)
   }, [reset])
+
+  // A question the host page asked (window.__agentStudioAsk). It waits until the session is ready
+  // and no reply is streaming, since send() drops a message sent before then.
+  const [pendingAsk, setPendingAsk] = useState<string | null>(null)
+  useEffect(() => {
+    onHostAsk = setPendingAsk
+    if (queuedHostAsk) setPendingAsk(queuedHostAsk)
+    queuedHostAsk = null
+    return () => {
+      onHostAsk = null
+    }
+  }, [])
+  useEffect(() => {
+    if (!pendingAsk || status !== "ready" || isStreaming) return
+    setPendingAsk(null)
+    send(pendingAsk)
+  }, [pendingAsk, status, isStreaming, send])
 
   if (status === "initializing") {
     return <ChatLoadingShell theme={theme} hideHeader={hideHeader} />
