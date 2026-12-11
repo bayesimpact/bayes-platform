@@ -17,6 +17,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - Gemini zones: managers choose where an agent's Gemini model runs, among the zones the workspace allows.
 - Dataset subsets: evaluators group conversation records into named subsets and evaluate one subset alone, in Evaluation and through MCP.
 - (beta) Evaluation run series: evaluators run one evaluation up to 10 times and compare the runs to see how stable the agent is.
+- (beta) Gemma 4 thinking: managers turn thinking on or off for agents on Gemma 4 models.
 
 ### Changed
 
