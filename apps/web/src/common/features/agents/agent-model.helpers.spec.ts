@@ -301,7 +301,10 @@ describe("describeModelOptionFields", () => {
   ])("offers a temperature and thinking on or off for %s", (model) => {
     expect(fieldsOf(model)).toEqual({
       temperature,
-      thinkingLevel: { path: ["providerOptions", "gemma", "thinkingLevel"], levels: ["none", "on"] },
+      thinkingLevel: {
+        path: ["providerOptions", "gemma", "thinkingLevel"],
+        levels: ["none", "on"],
+      },
     })
   })
 
