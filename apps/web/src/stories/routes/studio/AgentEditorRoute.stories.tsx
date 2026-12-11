@@ -7,7 +7,11 @@ import {
 } from "@bayes-platform/api-contracts"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, within } from "storybook/test"
-import { agentFactory, defaultAgentModels } from "@/common/features/agents/agent.factory"
+import {
+  agentFactory,
+  catalogDefaultOptions,
+  defaultAgentModels,
+} from "@/common/features/agents/agent.factory"
 import { agentSettingsFactory } from "@/common/features/agents/agent-settings/agent-settings.factory"
 import i18n from "@/i18n"
 import { buildDecorator, render } from "@/stories/decorators"
@@ -194,7 +198,7 @@ export const ConversationAgent: Story = {
             ...(withGemmaThinking
               ? {
                   providerOptions: {
-                    temperature: 1,
+                    ...catalogDefaultOptions(AgentModel.Gemma4_26B),
                     providerOptions: { gemma: { thinkingLevel: "on" } },
                   },
                 }
