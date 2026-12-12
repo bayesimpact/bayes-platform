@@ -289,12 +289,23 @@ describe("describeModelOptionFields", () => {
     AgentModel.Gemini25Flash,
     AgentModel.Gemini25Pro,
     AgentModel.MedGemma10_27B,
-    AgentModel.Gemma4_26B,
-    AgentModel.Gemma4_31B,
     AgentModel.MistralSmall32_24B,
     AgentModel.Qwen38_27B,
   ])("offers only a temperature for %s", (model) => {
     expect(fieldsOf(model)).toEqual({ temperature })
+  })
+
+  it.each([
+    AgentModel.Gemma4_26B,
+    AgentModel.Gemma4_31B,
+  ])("offers a temperature and thinking on or off for %s", (model) => {
+    expect(fieldsOf(model)).toEqual({
+      temperature,
+      thinkingLevel: {
+        path: ["providerOptions", "gemma", "thinkingLevel"],
+        levels: ["none", "on"],
+      },
+    })
   })
 
   it.each([

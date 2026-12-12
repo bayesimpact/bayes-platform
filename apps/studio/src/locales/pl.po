@@ -2050,6 +2050,11 @@ msgstr "Wyłączona"
 msgid "Older"
 msgstr "Starsze"
 
+#. A thinking level of a model that thinks or does not, with no level between
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "On"
+msgstr "Włączony"
+
 #: src/features/agent-settings/components/EmbedSitesSection.tsx
 msgid "One address per line, such as https://www.example.org, with no path."
 msgstr "Jeden adres w wierszu, na przykład https://www.example.org, bez ścieżki."

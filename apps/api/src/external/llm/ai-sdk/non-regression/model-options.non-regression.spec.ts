@@ -93,6 +93,13 @@ const OPENAI_LOCATIONS: OptionLocations = {
   temperature: (request) => request.body.temperature,
 }
 
+/** Gemma 4 on vLLM: thinking turned on through the chat template, left out when off. */
+const GEMMA_LOCATIONS: OptionLocations = {
+  ...OPENAI_LOCATIONS,
+  "providerOptions.gemma.thinkingLevel": (request) =>
+    readOption(request.body, ["chat_template_kwargs", "enable_thinking"]) === true ? "on" : "none",
+}
+
 /** The Anthropic Messages API (Claude on Vertex): the effort under `output_config`. */
 const ANTHROPIC_LOCATIONS: OptionLocations = {
   temperature: (request) => request.body.temperature,
@@ -150,7 +157,7 @@ const PROVIDERS: ProviderUnderTest[] = [
   {
     provider: AgentProvider.Gemma,
     instance: new AISDKGemmaProvider(),
-    locations: OPENAI_LOCATIONS,
+    locations: GEMMA_LOCATIONS,
     responseFor: {
       generateText: () => openAiChat.text("Hello"),
       streamChatResponse: () => openAiChat.streamedText(["Hel", "lo"]),

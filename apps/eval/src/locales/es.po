@@ -2089,6 +2089,12 @@ msgstr "Desactivado"
 msgid "On"
 msgstr "Activado"
 
+#. A thinking level of a model that thinks or does not, with no level between
+#: src/features/conversation-runs/thinking-level.ts
+msgctxt "thinking level"
+msgid "On"
+msgstr "Activado"
+
 #: src/features/campaigns/components/ActivateStep.tsx
 #: src/features/campaigns/components/CampaignStatusActions.tsx
 msgid "Once active, the campaign's questions can no longer change, and its testers and reviewers can see it. You can still invite more people."

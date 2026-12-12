@@ -85,12 +85,23 @@ export abstract class AISDKVllmProviderBase<
     endpoint?: ModelEndpointSettings,
   ): LanguageModelV3 {
     const { url, apiKey, modelName } = this.getModelSettings(config.model, endpoint)
+    const fetch = this.fetchForEndpoint(config, endpoint)
+    const extraBody = this.extraRequestBody(config)
     return createOpenAI({
       name: this.providerName,
       baseURL: url,
       apiKey,
-      fetch: this.fetchForEndpoint(config, endpoint),
+      fetch: extraBody ? withExtraJsonBody(fetch, extraBody) : fetch,
     }).chat(modelName)
+  }
+
+  /**
+   * Fields of vLLM's chat API that the AI SDK does not send, such as
+   * `chat_template_kwargs`, added to the top of each request body. None by
+   * default: a provider whose options need some overrides this.
+   */
+  protected extraRequestBody(_config: LLMConfig): Record<string, unknown> | undefined {
+    return undefined
   }
 
   /**
@@ -279,5 +290,17 @@ function isSameOrigin(firstUrl: string, secondUrl: string): boolean {
     return new URL(firstUrl).origin === new URL(secondUrl).origin
   } catch {
     return false
+  }
+}
+
+/** A fetch that adds `extraBody` to the top of each JSON request body. */
+export function withExtraJsonBody(
+  fetch: typeof globalThis.fetch,
+  extraBody: Record<string, unknown>,
+): typeof globalThis.fetch {
+  return (input, init) => {
+    if (typeof init?.body !== "string") return fetch(input, init)
+    const body = JSON.parse(init.body) as Record<string, unknown>
+    return fetch(input, { ...init, body: JSON.stringify({ ...body, ...extraBody }) })
   }
 }

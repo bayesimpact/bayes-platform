@@ -90,6 +90,7 @@
       "thinkingLevel": "Thinking level",
       "thinkingLevels": {
         "none": "None",
+        "on": "On",
         "minimal": "Minimal",
         "low": "Low",
         "medium": "Medium",

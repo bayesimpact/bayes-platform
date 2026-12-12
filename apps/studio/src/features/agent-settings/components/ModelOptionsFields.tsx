@@ -19,6 +19,10 @@ export type ModelOptionsFieldsProps = {
 /** The names of the thinking levels the providers use; another level shows as the API names it. */
 const THINKING_LEVEL_LABELS = {
   none: msg({ message: "None", comment: "A thinking level of a model" }),
+  on: msg({
+    message: "On",
+    comment: "A thinking level of a model that thinks or does not, with no level between",
+  }),
   minimal: msg({ message: "Minimal", comment: "A thinking level of a model" }),
   low: msg({ message: "Low", comment: "A thinking level of a model" }),
   medium: msg({ message: "Medium", comment: "A thinking level of a model" }),
