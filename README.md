@@ -1,14 +1,41 @@
-# Bayes Impact
-
-Bayes Impact is a technology nonprofit organization building AI recommendation systems for the public interest.
-As part of this work, we curate public and community resource datasets and make them usable by AI agents.
-
-# Bayes platform
+# Bayes Platform
 
 ![Security](https://github.com/bayesimpact/bayes-platform/actions/workflows/security.yml/badge.svg)
 [![DOI](https://zenodo.org/badge/1198631787.svg?v=1)](https://doi.org/10.5281/zenodo.21533360)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
-A SaaS platform for building multi-agent systems, built as a Turbo monorepo with a NestJS API and a React web frontend. Users sign in through any OpenID Connect provider (Keycloak, Auth0, Okta...).
+**The open-source AI agent platform for public services.**
+
+Bayes Platform lets a public or social organisation build, evaluate and run AI agents that follow
+its own protocols, methods and boundaries rather than the model's defaults. Agents answer from the
+organisation's own documents, cite their sources, and are reviewed by people before they go to
+production. The data stays with the organisation and is never used to train third-party models.
+
+It is developed by [Bayes Impact](https://www.bayesimpact.org), a technology nonprofit. The
+[MIT licence](LICENSE) means you can deploy it on your own infrastructure, change it and keep it
+if Bayes Impact disappears. There is no licence fee and no per-use cost, and development
+is pooled, so an improvement funded by one organisation is available to the next.
+
+## What it does
+
+- **Agents grounded in your documents**: conversation agents that cite the sources of each answer,
+  form agents that collect structured answers, extraction agents that turn documents and CSV files
+  into data, and sub-agents an agent can delegate to.
+- **Validation before production**: versions with a draft and a published state, evaluation
+  datasets with LLM-judged runs compared side by side, human reviews and user feedback.
+- **Analytics on what people ask**: activity per agent and per category of question, so a team
+  sees where people get stuck, with retention set per workspace.
+- **Plugs into what you already run**: the platform's own app, a widget or public page on any
+  website, a versioned public chat API, and MCP for the assistants an organisation already uses.
+  Agents can also call tools from external MCP servers.
+- **Your choice of model**: self-hosted open models (Gemma, MedGemma, Qwen) or Gemini, Mistral,
+  Anthropic and OpenAI.
+- **Self-hosted**: one Docker image or a [Helm chart](deploy/helm/bayes-platform/README.md), any
+  S3-compatible storage, and sign-in through any OpenID Connect provider (Keycloak, Auth0, Okta...).
+
+The user documentation is the help center in [`apps/help`](apps/help). The rest of this README is
+for developers: a Turbo monorepo with a NestJS API, React front ends, PostgreSQL with pgvector and
+Redis-backed workers.
 
 ## Prerequisites
 
@@ -658,16 +685,18 @@ npm run typecheck
 ```
 bayes-platform/
 ├── apps/
-│   ├── api/              # NestJS API
-│   ├── web/              # React web frontend
-│   └── mcp-server/       # MCP server for Claude Desktop
-├── packages/
-│   ├── api/              # Shared API types and DTOs
-│   ├── typescript-config/# Shared TypeScript configuration
-│   └── ui/               # Shared UI components
-├── infra/
-│   └── database/         # Docker Compose setup for PostgreSQL
-└── package.json          # Root package.json with workspace scripts
+│   ├── api/              # NestJS API and the BullMQ workers
+│   ├── web/              # React front end: the Studio, where agents are built
+│   ├── studio/           # The new Studio (the playground), being rebuilt on the ADR 0031 stack
+│   ├── desk/             # The Desk, where people use the agents
+│   ├── eval/             # Evaluation
+│   ├── agent-widget/     # The chat widget and public page partners embed
+│   ├── help/             # The bilingual help center (Astro)
+│   └── pdf-converter/    # Document conversion service
+├── packages/             # Shared contracts, UI and libraries (see docs/frontend/shared-packages.md)
+├── infra/                # Local stack: database, sign-in, worktree environments
+├── deploy/helm/          # Helm chart for Kubernetes
+└── docs/                 # Architecture, ADRs and API contracts
 ```
 
 ## Troubleshooting
