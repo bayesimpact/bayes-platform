@@ -90,6 +90,7 @@
       "thinkingLevel": "Denkstufe",
       "thinkingLevels": {
         "none": "Keine",
+        "on": "An",
         "minimal": "Minimal",
         "low": "Niedrig",
         "medium": "Mittel",

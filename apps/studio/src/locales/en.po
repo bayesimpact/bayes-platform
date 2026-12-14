@@ -2050,6 +2050,11 @@ msgstr "Off"
 msgid "Older"
 msgstr "Older"
 
+#. A thinking level of a model that thinks or does not, with no level between
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "On"
+msgstr "On"
+
 #: src/features/agent-settings/components/EmbedSitesSection.tsx
 msgid "One address per line, such as https://www.example.org, with no path."
 msgstr "One address per line, such as https://www.example.org, with no path."

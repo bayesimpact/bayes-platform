@@ -92,6 +92,7 @@
       "thinkingLevel": "Poziom rozumowania",
       "thinkingLevels": {
         "none": "Brak",
+        "on": "Włączony",
         "minimal": "Minimalny",
         "low": "Niski",
         "medium": "Średni",
