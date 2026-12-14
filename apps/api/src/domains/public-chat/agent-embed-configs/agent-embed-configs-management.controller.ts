@@ -2,7 +2,7 @@ import {
   AGENT_UPDATE_PERMISSION,
   type AgentEmbedConfigDto,
   AgentEmbedConfigsRoutes,
-} from "@caseai-connect/api-contracts"
+} from "@bayes-platform/api-contracts"
 import { Body, Controller, Get, Patch, Req, UseGuards } from "@nestjs/common"
 import type { EndpointRequestWithAgent } from "@/common/context/request.interface"
 import { getRequiredConnectScope } from "@/common/context/request-context.helpers"
@@ -44,10 +44,21 @@ export class AgentEmbedConfigsManagementController {
     @Req() request: EndpointRequestWithAgent,
     @Body() { payload }: typeof AgentEmbedConfigsRoutes.updateOne.request,
   ): Promise<typeof AgentEmbedConfigsRoutes.updateOne.response> {
-    const { isEnabled, allowedOrigins, title, logoUrl, primaryColor, bannerText } = payload ?? {}
+    const {
+      isEnabled,
+      integrationMode,
+      allowedOrigins,
+      isPublicPageEnabled,
+      title,
+      logoUrl,
+      primaryColor,
+      bannerText,
+    } = payload ?? {}
     await this.agentEmbedConfigsService.update(request.agent.id, {
       isEnabled,
+      integrationMode,
       allowedOrigins,
+      isPublicPageEnabled,
       title,
       logoUrl,
       primaryColor,
@@ -63,7 +74,9 @@ function toAgentEmbedConfigDto(entity: AgentEmbedConfig): AgentEmbedConfigDto {
     agentId: entity.agentId,
     embedToken: entity.embedToken,
     isEnabled: entity.isEnabled,
+    integrationMode: entity.integrationMode,
     allowedOrigins: entity.allowedOrigins,
+    isPublicPageEnabled: entity.isPublicPageEnabled,
     title: entity.title,
     logoUrl: entity.logoUrl,
     primaryColor: entity.primaryColor,

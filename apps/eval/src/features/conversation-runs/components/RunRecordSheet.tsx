@@ -1,18 +1,18 @@
-import type { ConversationRunRecordOutputDto } from "@caseai-connect/eval-contracts"
-import { Trans } from "@lingui/react/macro"
-import { useSuspenseQuery } from "@tanstack/react-query"
-import type { ReactNode } from "react"
-import { ExternalLink } from "@/components/shared/ExternalLink"
-import { Markdown } from "@/components/shared/Markdown"
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet"
+} from "@bayes-platform/app-ui/components/sheet"
+import { ExternalLink } from "@bayes-platform/app-ui/compositions/ExternalLink"
+import { Markdown } from "@bayes-platform/chat"
+import type { ConversationRunRecordOutputDto } from "@bayes-platform/eval-contracts"
+import { toHttpsUrl } from "@bayes-platform/frontend-lib"
+import { Trans } from "@lingui/react/macro"
+import { useSuspenseQuery } from "@tanstack/react-query"
+import type { ReactNode } from "react"
 import { canReadTracesQueryOptions } from "@/features/account"
-import { toHttpsUrl } from "@/lib/safe-url"
 import { FilledForm } from "./FilledForm"
 import { RunRecordScore } from "./RunRecordScore"
 import { RunRecordStatusBadge } from "./RunRecordStatusBadge"

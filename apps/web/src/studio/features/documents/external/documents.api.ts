@@ -2,7 +2,7 @@ import {
   type DocumentSourceType,
   DocumentsRoutes,
   type PresignFileRequestItemDto,
-} from "@caseai-connect/api-contracts"
+} from "@bayes-platform/api-contracts"
 import { getAxiosInstance } from "@/external/axios"
 import type { Document } from "../documents.models"
 import type { IDocumentsSpi } from "../documents.spi"
@@ -59,13 +59,6 @@ export default {
     const axios = getAxiosInstance()
     const response = await axios.get<typeof DocumentsRoutes.getTemporaryUrl.response>(
       DocumentsRoutes.getTemporaryUrl.getPath(params),
-    )
-    return response.data.data
-  },
-  getIsPublic: async (params) => {
-    const axios = getAxiosInstance()
-    const response = await axios.get<typeof DocumentsRoutes.getIsPublic.response>(
-      DocumentsRoutes.getIsPublic.getPath(params),
     )
     return response.data.data
   },

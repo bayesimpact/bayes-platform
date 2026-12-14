@@ -90,20 +90,22 @@
       "thinkingLevel": "Niveau de réflexion",
       "thinkingLevels": {
         "none": "Aucun",
+        "on": "Activé",
         "minimal": "Minimal",
         "low": "Faible",
         "medium": "Moyen",
         "high": "Élevé"
       },
+      "location": "Zone",
+      "locations": {
+        "eu": "Europe (UE)",
+        "us": "États-Unis",
+        "global": "Mondial (aucune garantie de localisation)"
+      },
       "modelOptions": "Options du modèle",
       "characterCount_one": "{{formattedCount}} caractère",
       "characterCount_other": "{{formattedCount}} caractères",
       "characterCountWithMax": "{{current}} / {{max}} caractères"
-    },
-    "defaultPromptDialog": {
-      "title": "Instructions",
-      "description": "Ces instructions définissent le comportement de l'agent.",
-      "button": "Voir les instructions"
     },
     "tabs": {
       "general": "Général",
@@ -171,10 +173,6 @@
       "loadError": "Échec du chargement de l'historique des versions",
       "revisionLabel": "Version {{revision}}",
       "revisionBadge": "v{{revision}}",
-      "revisionBadgeAria": "Version {{revision}} des paramètres de l'agent",
-      "messageRevisionTooltip": "Répondu avec la version {{revision}}",
-      "runRevisionTooltip": "Extrait avec la version {{revision}}",
-      "headerRevisionTooltip": "Les nouveaux messages utilisent la version {{revision}}",
       "compareWithPrevious": "Changements de cette version",
       "compareWithCurrent": "Comparer avec la production",
       "compareWithDraft": "Comparer avec le brouillon",
@@ -188,19 +186,25 @@
         "title": "Restaurer la version {{revision}} ?",
         "description": "Les paramètres de la version {{revision}} sont copiés dans le brouillon. Vous pouvez les modifier, puis les enregistrer comme nouvelle version. La version en production ne change pas."
       },
-      "draft": "Brouillon",
       "manage": "Gérer les versions",
       "changedFields_one": "{{count}} champ modifié :",
       "changedFields_other": "{{count}} champs modifiés :",
       "advancedMode": "Mode avancé",
-      "advancedModeHint": "Vous comparez le brouillon avec la v{{revision}}, la dernière version enregistrée. Vos modifications vont dans le brouillon."
-    },
-    "version": {
-      "ariaLabel": "Version des paramètres utilisée par les nouveaux messages",
-      "extractionAriaLabel": "Version des paramètres utilisée par les extractions",
-      "placeholder": "Sélectionner une version",
-      "item": "v{{revision}} — {{detail}}",
-      "current": "En production ({{date}})"
+      "advancedModeHint": "Vous comparez le brouillon avec la v{{revision}}, la dernière version enregistrée. Vos modifications vont dans le brouillon.",
+      "deleteBlocked": {
+        "production": "L'agent utilise cette version. Mettez d'abord une autre version en production.",
+        "latest": "C'est la version la plus récente : le prochain brouillon part d'elle. Enregistrez d'abord une version plus récente.",
+        "neverSaved": "Aucune version n'est encore enregistrée : le brouillon est les seuls paramètres de cet agent."
+      },
+      "deleteDialog": {
+        "title": "Supprimer la version {{revision}} ?",
+        "description": "La version {{revision}} quitte l'historique et ne peut plus être restaurée. Les conversations et extractions qui l'ont utilisée ne changent pas."
+      },
+      "discardDraft": "Abandonner le brouillon",
+      "discardDraftDialog": {
+        "title": "Abandonner le brouillon ?",
+        "description": "Toutes les modifications faites depuis la dernière version enregistrée sont perdues. L'éditeur revient à la dernière version enregistrée. La version en production ne change pas."
+      }
     },
     "orchestration": {
       "selectedTitle": "Sous-agents",
@@ -208,7 +212,6 @@
       "emptyTitle": "Aucun sous-agent",
       "emptyDescription": "Cet agent répond directement sans déléguer à un autre agent.",
       "noAvailableAgents": "Aucun autre agent conversationnel n'est disponible.",
-      "missingAgent": "Agent manquant",
       "add": "Ajouter",
       "remove": "Retirer",
       "removeConfirm": {
@@ -226,23 +229,22 @@
       "modeHandoff": "Prend la main",
       "modeRelayHint": "L'orchestrateur consulte cet agent pour un échange et répond lui-même à l'usager.",
       "modeHandoffHint": "Cet agent parle directement à l'usager jusqu'à la fin de sa partie, puis rend la conversation.",
-      "unpublishedHint": "Proposé à l'orchestrateur une fois publié.",
-      "talkingTo": "En conversation avec {{name}}"
+      "unpublishedHint": "Proposé à l'orchestrateur une fois publié."
     },
     "embed": {
       "loading": "Chargement de la configuration d'intégration…",
       "loadError": "Impossible de charger la configuration d'intégration.",
       "enabledLabel": "Activer l'intégration",
       "enabledDescription": "Rend {{name}} disponible hors de la plateforme : widget, page publique et API publique. Désactivée, les trois cessent de fonctionner.",
-      "snippetLabel": "Widget sur un site",
+      "snippetLabel": "Balise de script",
       "snippetDescription": "Collez cette balise <script> avant la balise </body> fermante sur chaque page où le widget de chat doit apparaître.",
       "snippetHint": "Attributs optionnels : data-color=\"#2563eb\" (couleur du bouton), data-locale=\"fr\" (langue du widget), data-display-mode=\"drawer\" (panneau latéral au lieu d'une bulle), data-hint=\"Besoin d'aide ?\" (infobulle affichée au chargement et au survol).",
       "publicPageLabel": "Page publique",
-      "publicPageDescription": "Partagez ce lien, ou un QR code de ce lien, pour rendre {{name}} accessible sans site hôte.",
-      "publicPageHint": "La page ne fonctionne que lorsque l'intégration est activée. Ajoutez &locale=fr pour forcer la langue.",
-      "allowedOriginsLabel": "Origines autorisées",
-      "allowedOriginsDescription": "Laissez vide pour l'instant. Le widget appelle la plateforme depuis {{embedOrigin}}, pas depuis votre site : une liste sans cette adresse bloque le widget. La vérification du site qui affiche le widget n'est pas encore disponible.",
-      "allowedOriginsPlaceholder": "https://app.example.com, https://staging.example.com",
+      "publicPageDescription": "Ouvre le chat avec {{name}} en pleine page, par un lien ou un QR code, sans site hôte.",
+      "publicPageHint": "Ajoutez &locale=fr pour forcer la langue.",
+      "allowedOriginsLabel": "Sites autorisés",
+      "allowedOriginsDescription": "Une adresse par ligne, par exemple https://www.exemple.org, sans chemin.",
+      "allowedOriginsPlaceholder": "https://www.exemple.org\nhttps://app.exemple.org",
       "titleLabel": "Titre du widget",
       "titleDescription": "Titre affiché dans l'en-tête du chat. Correspond au nom {{name}} si laissé vide.",
       "logoUrlLabel": "URL du logo",
@@ -257,14 +259,35 @@
         "title": "Apparence",
         "description": "Affichée dans l'en-tête du widget et de la page publique."
       },
-      "apiSection": {
-        "title": "API publique",
-        "description": "Pour construire votre propre interface de chat, appelez directement l'API à la place du widget."
-      },
       "apiBaseUrlLabel": "URL de base",
       "apiBaseUrlDescription": "Toutes les routes de l'API commencent par cette URL. Elle contient le token d'intégration de cet agent.",
       "apiReferenceLink": "Lire la référence de l'API",
-      "widgetGuideLink": "Lire le guide du widget"
+      "widgetGuideLink": "Lire le guide du widget",
+      "mode": {
+        "title": "Mode d'intégration",
+        "description": "Comment {{name}} rejoint ses utilisateurs. Le mode dit aussi qui vérifie les sites autorisés.",
+        "widget": {
+          "label": "Widget",
+          "description": "Notre chat, dans un cadre sur votre site ou sur une page publique. Sans développement."
+        },
+        "api": {
+          "label": "API",
+          "description": "Votre propre interface de chat, qui appelle l'API publique."
+        }
+      },
+      "allowedOriginsSection": {
+        "widget": "Les sites qui peuvent afficher le widget. Le navigateur du visiteur refuse de l'afficher ailleurs.",
+        "api": "Les sites dont les pages peuvent appeler l'API depuis un navigateur."
+      },
+      "allowedOriginsInvalid": "Ce n'est pas une adresse de site : {{entries}}. Écrivez chacune sous la forme https://www.exemple.org, sans chemin.",
+      "allowedOriginsEffect": {
+        "widgetEmpty": "Liste vide : tout site peut afficher le widget.",
+        "widgetFilled": "Seuls ces sites peuvent afficher le widget.",
+        "apiEmpty": "Liste vide : toute page peut appeler l'API.",
+        "apiFilled": "Seules les pages de ces sites peuvent appeler l'API. Pour une application mobile ou un serveur, laissez la liste vide : leurs appels ne portent pas d'adresse de site."
+      },
+      "publicPageWarning": "Le lien vaut accès : toute personne qui le reçoit peut parler à {{name}}, et aucune liste de sites ne le filtre. N'allumez la page que si un lien doit circuler.",
+      "allowedOriginsApiWarning": "Ce filtre est un premier niveau de sécurité. Il n'est pas infaillible : un script ou un serveur peut le contourner."
     },
     "promptVariables": {
       "title": "Variables de prompt",
@@ -323,7 +346,11 @@
       "subAgentsUpdated": "Sous-agents mis à jour avec succès",
       "subAgentsUpdateError": "La mise à jour des sous-agents a échoué",
       "productionSet": "La version {{revision}} est en production",
-      "productionSetError": "Impossible de changer la version en production"
+      "productionSetError": "Impossible de changer la version en production",
+      "versionDeleted": "Version de l'agent supprimée",
+      "versionDeleteError": "La version n'a pas pu être supprimée. Réessayez.",
+      "draftDiscarded": "Brouillon abandonné",
+      "draftDiscardError": "Le brouillon n'a pas pu être abandonné. Réessayez."
     },
     "sources": {
       "documents": {

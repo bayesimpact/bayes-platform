@@ -39,7 +39,10 @@ function registerListeners() {
   listenerMiddleware.startListening({
     actionCreator: backofficeActions.agentsPanelMount,
     effect: async (_, listenerApi) => {
-      listenerApi.dispatch(backofficeActions.listAgents({ page: 0, limit: 10 }))
+      // The search field and the filters start empty: drop those of the last visit.
+      listenerApi.dispatch(
+        backofficeActions.listAgents({ page: 0, limit: 10, search: "", filters: {} }),
+      )
     },
   })
 
@@ -98,6 +101,57 @@ function registerListeners() {
       if (!panelClosed) listenerApi.dispatch(backofficeActions.listMaintenanceJobs())
     },
   })
+
+  listenerMiddleware.startListening({
+    actionCreator: backofficeActions.workspaceModelsMount,
+    effect: async (_, listenerApi) => {
+      const projectId = listenerApi.getState().backoffice.projectDetail.value?.id
+      if (!projectId) return
+      listenerApi.dispatch(backofficeActions.listProjectModels(projectId))
+      listenerApi.dispatch(backofficeActions.listCustomModels(projectId))
+    },
+  })
+
+  listenerMiddleware.startListening({
+    matcher: isAnyOf(
+      backofficeActions.setProjectModel.fulfilled,
+      backofficeActions.resetProjectModel.fulfilled,
+      backofficeActions.createCustomModel.fulfilled,
+      backofficeActions.updateCustomModel.fulfilled,
+      backofficeActions.deleteCustomModel.fulfilled,
+    ),
+    effect: async (_, listenerApi) => {
+      listenerApi.dispatch(
+        notificationsActions.show({
+          titleKey: "backoffice:notifications.modelEndpointSaved",
+          type: "success",
+        }),
+      )
+    },
+  })
+
+  for (const rejected of [
+    backofficeActions.setProjectModel.rejected,
+    backofficeActions.resetProjectModel.rejected,
+    backofficeActions.createCustomModel.rejected,
+    backofficeActions.updateCustomModel.rejected,
+    backofficeActions.deleteCustomModel.rejected,
+  ]) {
+    listenerMiddleware.startListening({
+      actionCreator: rejected,
+      effect: async (action, listenerApi) => {
+        // A change of zones that agent versions use: the page asks for a confirmation instead.
+        if (isZoneConflictRejection(action.payload)) return
+        listenerApi.dispatch(
+          notificationsActions.show({
+            titleKey: "backoffice:notifications.modelEndpointSaveError",
+            description: action.error.message,
+            type: "error",
+          }),
+        )
+      },
+    })
+  }
 
   listenerMiddleware.startListening({
     actionCreator: backofficeActions.runMaintenanceJob.fulfilled,
@@ -343,3 +397,7 @@ function registerListeners() {
 }
 
 export const backofficeMiddleware = { listenerMiddleware, registerListeners }
+
+function isZoneConflictRejection(payload: unknown): boolean {
+  return typeof payload === "object" && payload !== null && "revisionsLosingZone" in payload
+}

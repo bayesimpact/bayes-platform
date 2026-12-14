@@ -26,7 +26,7 @@ on MacBooks with Docker Desktop. Windows comes later.
 machine on `http://<worktree>.connect.localhost:8800`.**
 
 * **Containers for every dev server.** `infra/worktree/docker-compose.yaml` runs the API, the
-  workers, the web app, web-embed, the help site, the pdf-converter, the three Storybooks, Grafana,
+  workers, the web app, the agent widget, the help site, the pdf-converter, the three Storybooks, Grafana,
   a Dex and a Redis (`bullmq`) per worktree, from `node:24.21.0-trixie-slim` like production. The
   worktree is bind-mounted at its own path; `node_modules` live in volumes of the project, so the
   same setup works on Linux and on a Mac, whose host binaries are darwin builds. Containers restart

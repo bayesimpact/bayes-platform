@@ -1,6 +1,6 @@
 import { de, enUS, es, fr, it as itLocale, pl } from "date-fns/locale"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { getLocale, getSpeechRecognitionLanguage, toUiLanguage, toUiLocale } from "./get-locale"
+import { getLocale, toUiLanguage, toUiLocale } from "./get-locale"
 
 describe("toUiLanguage", () => {
   it.each([
@@ -35,24 +35,6 @@ describe("toUiLocale", () => {
     undefined,
   ])("falls back to en for %s", (language) => {
     expect(toUiLocale(language)).toBe("en")
-  })
-})
-
-describe("getSpeechRecognitionLanguage", () => {
-  it.each([
-    ["fr", "fr-FR"],
-    ["fr-FR", "fr-FR"],
-    ["de", "de-DE"],
-    ["it", "it-IT"],
-    ["es", "es-ES"],
-    ["pl", "pl-PL"],
-  ])("returns a full BCP 47 tag for %s", (language, expected) => {
-    expect(getSpeechRecognitionLanguage(language)).toBe(expected)
-  })
-
-  it("defaults to en-US", () => {
-    expect(getSpeechRecognitionLanguage("en")).toBe("en-US")
-    expect(getSpeechRecognitionLanguage(undefined)).toBe("en-US")
   })
 })
 

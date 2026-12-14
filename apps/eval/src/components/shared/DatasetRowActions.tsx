@@ -1,16 +1,16 @@
-import type { AgentParamsDto } from "@caseai-connect/eval-contracts"
-import { Trans, useLingui } from "@lingui/react/macro"
-import { Link } from "@tanstack/react-router"
-import { cn } from "cn"
-import { EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react"
-import { Button, buttonVariants } from "@/components/ui/button"
-import { ButtonGroup } from "@/components/ui/button-group"
+import { Button, buttonVariants } from "@bayes-platform/app-ui/components/button"
+import { ButtonGroup } from "@bayes-platform/app-ui/components/button-group"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@bayes-platform/app-ui/components/dropdown-menu"
+import type { AgentParamsDto } from "@bayes-platform/eval-contracts"
+import { Trans, useLingui } from "@lingui/react/macro"
+import { Link } from "@tanstack/react-router"
+import { cn } from "cn"
+import { CopyIcon, EllipsisIcon, PencilIcon, Trash2Icon } from "lucide-react"
 
 export type DatasetRowActionsProps = {
   agent: AgentParamsDto
@@ -18,15 +18,23 @@ export type DatasetRowActionsProps = {
   dataset: { id: string; name: string }
   /** Renames the dataset, for who may; none hides the action. */
   onRename: (() => void) | null
+  /** Copies the dataset and its records, for who may; none hides the action. */
+  onDuplicate: (() => void) | null
   /** Deletes the dataset, for who may; none hides the action. */
   onDelete: (() => void) | null
 }
 
 /**
  * What a row of the datasets offers: Open, grouped with a « ⋯ » menu (More actions) that holds
- * Rename and Delete, for who may.
+ * Rename, Duplicate and Delete, for who may.
  */
-export function DatasetRowActions({ agent, dataset, onRename, onDelete }: DatasetRowActionsProps) {
+export function DatasetRowActions({
+  agent,
+  dataset,
+  onRename,
+  onDuplicate,
+  onDelete,
+}: DatasetRowActionsProps) {
   const { t } = useLingui()
   const name = dataset.name
   return (
@@ -41,7 +49,7 @@ export function DatasetRowActions({ agent, dataset, onRename, onDelete }: Datase
       >
         <Trans comment="Opens a dataset from the list of datasets">Open</Trans>
       </Link>
-      {onRename || onDelete ? (
+      {onRename || onDuplicate || onDelete ? (
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
@@ -55,6 +63,12 @@ export function DatasetRowActions({ agent, dataset, onRename, onDelete }: Datase
               <DropdownMenuItem onClick={onRename}>
                 <PencilIcon aria-hidden />
                 <Trans comment="Renames a dataset">Rename</Trans>
+              </DropdownMenuItem>
+            ) : null}
+            {onDuplicate ? (
+              <DropdownMenuItem onClick={onDuplicate}>
+                <CopyIcon aria-hidden />
+                <Trans comment="Creates a copy of a dataset">Duplicate</Trans>
               </DropdownMenuItem>
             ) : null}
             {onDelete ? (

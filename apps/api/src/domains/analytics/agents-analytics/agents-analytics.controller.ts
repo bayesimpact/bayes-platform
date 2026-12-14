@@ -1,10 +1,11 @@
-import { AgentAnalyticsRoutes as Routes } from "@caseai-connect/api-contracts"
+import { AgentAnalyticsRoutes as Routes } from "@bayes-platform/api-contracts"
 import { Controller, Get, ParseIntPipe, Query, Req, UseGuards } from "@nestjs/common"
 import type { EndpointRequestWithAgent } from "@/common/context/request.interface"
 import { getRequiredConnectScope } from "@/common/context/request-context.helpers"
 import { RequireContext } from "@/common/context/require-context.decorator"
 import { ResourceContextGuard } from "@/common/context/resource-context.guard"
 import {
+  toAnalyticsCategoryChangeDto,
   toAnalyticsCategoryDailyPointDto,
   toAnalyticsDailyPointDto,
 } from "@/domains/analytics/shared/analytics-dto.helpers"
@@ -96,5 +97,22 @@ export class AgentsAnalyticsController {
       })
 
     return { data: toAnalyticsCategoryDailyPointDto(conversationsByCategoryPerDay) }
+  }
+
+  @Get(Routes.getCategoryChanges.path)
+  @CheckPermission(AGENT_ANALYTICS_READ_PERMISSION, "agent")
+  async getCategoryChanges(
+    @Req() request: EndpointRequestWithAgent,
+    @Query("startAt", ParseIntPipe) startAt: number,
+    @Query("endAt", ParseIntPipe) endAt: number,
+  ): Promise<typeof Routes.getCategoryChanges.response> {
+    const categoryChanges = await this.agentsAnalyticsService.getCategoryChanges({
+      connectScope: getRequiredConnectScope(request),
+      agentId: request.agent.id,
+      startAt,
+      endAt,
+    })
+
+    return { data: toAnalyticsCategoryChangeDto(categoryChanges) }
   }
 }

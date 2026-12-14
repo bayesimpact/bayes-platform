@@ -17,6 +17,8 @@ import { isLoopbackHostname } from "../apps/loopback-redirect"
  *   `evaluation.conversation.run.create`). It also lets the client start the run
  *   and read its results (RBAC `...run.update` and `...run.read`). Each run calls
  *   language models for every record of the dataset.
+ * - resource_library.read / create / update / delete: the project (RBAC
+ *   `resource_library.*`). Update covers adding, editing and removing resources.
  */
 export const OAUTH_GRANTABLE_PERMISSIONS = [
   "project.read",
@@ -24,6 +26,10 @@ export const OAUTH_GRANTABLE_PERMISSIONS = [
   "agent.settings.draft.update",
   "evaluation.conversation.dataset.update",
   "evaluation.conversation.run.create",
+  "resource_library.read",
+  "resource_library.create",
+  "resource_library.update",
+  "resource_library.delete",
 ] as const
 export type OAuthGrantablePermission = (typeof OAUTH_GRANTABLE_PERMISSIONS)[number]
 

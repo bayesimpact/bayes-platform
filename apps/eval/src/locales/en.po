@@ -11,9 +11,10 @@ msgstr ""
 msgid "“{removedPrompt}” leaves this list, with its settings."
 msgstr "“{removedPrompt}” leaves this list, with its settings."
 
-#: src/components/shared/ExternalLink.tsx
-msgid "(opens in a new tab)"
-msgstr "(opens in a new tab)"
+#. How many agents a workspace holds, read after its name on its tab
+#: src/features/agents/components/CommandCenterProjectTabs.tsx
+msgid "{agentCount, plural, one {# agent} other {# agents}}"
+msgstr "{agentCount, plural, one {# agent} other {# agents}}"
 
 #: src/features/conversation-runs/components/RunEvaluationPanel.tsx
 msgid "{agentName} answers the records of {datasetName}, and a judge model grades each answer against the expected output."
@@ -22,10 +23,6 @@ msgstr "{agentName} answers the records of {datasetName}, and a judge model grad
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
 msgid "{agentName} reads the records of {datasetName}, and each field it returns is compared with the value expected."
 msgstr "{agentName} reads the records of {datasetName}, and each field it returns is compared with the value expected."
-
-#: src/features/conversation/components/Composer.tsx
-msgid "{annotationCount, plural, one {# annotation} other {# annotations}}"
-msgstr "{annotationCount, plural, one {# annotation} other {# annotations}}"
 
 #: src/features/extraction-datasets/components/ExtractionColumnsForm.tsx
 msgid "{checkedCount, plural, one {# column selected} other {# columns selected}}"
@@ -48,21 +45,39 @@ msgstr "{columnName}: {filterText}"
 msgid "{comparedCount, plural, one {Compare # run} other {Compare # runs}}"
 msgstr "{comparedCount, plural, one {Compare # run} other {Compare # runs}}"
 
+#. How many runs of a series are over, out of all its runs
+#: src/components/shared/RunSeriesFigures.tsx
+msgid "{completedRuns, plural, one {# of {runs} runs completed} other {# of {runs} runs completed}}"
+msgstr "{completedRuns, plural, one {# of {runs} runs completed} other {# of {runs} runs completed}}"
+
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "{count, plural, =0 {No record selected} one {# record selected} other {# records selected}}"
+msgstr "{count, plural, =0 {No record selected} one {# record selected} other {# records selected}}"
+
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
 msgstr "{count, plural, one {# pending invitation} other {# pending invitations}}"
+
+#. {name} is the subset the records moved to
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "{count, plural, one {# record was moved to {name}.} other {# records were moved to {name}.}}"
+msgstr "{count, plural, one {# record was moved to {name}.} other {# records were moved to {name}.}}"
+
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "{count, plural, one {# record was taken out of its subset.} other {# records were taken out of their subset.}}"
+msgstr "{count, plural, one {# record was taken out of its subset.} other {# records were taken out of their subset.}}"
 
 #: src/features/campaign-review/components/OtherReviews.tsx
 msgid "{count, plural, one {# review} other {# reviews}}"
 msgstr "{count, plural, one {# review} other {# reviews}}"
 
-#: src/features/conversation/components/SourcesList.tsx
-msgid "{count, plural, one {Used # source} other {Used # sources}}"
-msgstr "{count, plural, one {Used # source} other {Used # sources}}"
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "{count, plural, one {The # record selected moves to it.} other {The # records selected move to it.}}"
+msgstr "{count, plural, one {The # record selected moves to it.} other {The # records selected move to it.}}"
 
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "{count, plural, one {Used a tool} other {Used tools}}"
-msgstr "{count, plural, one {Used a tool} other {Used tools}}"
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "{count, plural, one {What becomes of its # record?} other {What becomes of its # records?}}"
+msgstr "{count, plural, one {What becomes of its # record?} other {What becomes of its # records?}}"
 
 #: src/features/campaign-report/components/QuestionDistribution.tsx
 msgid "{count} answers, {percent}"
@@ -73,12 +88,31 @@ msgstr "{count} answers, {percent}"
 msgid "{DATASET_NAME_MIN_LENGTH, plural, one {Give the dataset a name of # character or more.} other {Give the dataset a name of # characters or more.}}"
 msgstr "{DATASET_NAME_MIN_LENGTH, plural, one {Give the dataset a name of # character or more.} other {Give the dataset a name of # characters or more.}}"
 
+#: src/components/shared/DatasetNameDialog.tsx
+msgid "{DATASET_NAME_MIN_LENGTH, plural, one {Give the subset a name of # character or more.} other {Give the subset a name of # characters or more.}}"
+msgstr "{DATASET_NAME_MIN_LENGTH, plural, one {Give the subset a name of # character or more.} other {Give the subset a name of # characters or more.}}"
+
 #. Under the title of a run: the dataset it asked and the agent's version
 #. Under the title of a run: the dataset it asked and the agent's version
 #: src/features/conversation-runs/components/ConversationRunPage.tsx
 #: src/features/extraction-runs/components/ExtractionRunPage.tsx
 msgid "{datasetName} · {agentName}, version {revision}"
 msgstr "{datasetName} · {agentName}, version {revision}"
+
+#. Under the title of a series: the dataset it asked and the agent's version
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "{datasetName} · {agentName}, version {version}"
+msgstr "{datasetName} · {agentName}, version {version}"
+
+#. Under the title of a run: the dataset and the subset it asked, and the agent's version
+#: src/features/conversation-runs/components/ConversationRunPage.tsx
+msgid "{datasetName} › {subsetName} · {agentName}, version {revision}"
+msgstr "{datasetName} › {subsetName} · {agentName}, version {revision}"
+
+#. Under the title of a series: the dataset and the subset it asked, and the agent's version
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "{datasetName} › {subsetName} · {agentName}, version {version}"
+msgstr "{datasetName} › {subsetName} · {agentName}, version {version}"
 
 #: src/features/campaigns/components/PendingInvitations.tsx
 msgid "{deletedEmail} will no longer be able to accept it."
@@ -129,6 +163,16 @@ msgstr "{foundCount, plural, =0 {No record passes the filters} one {# record pas
 msgid "{invalidCount, plural, one {Line {invalidList} has no input or no expected output.} other {Lines {invalidList} have no input or no expected output.}}"
 msgstr "{invalidCount, plural, one {Line {invalidList} has no input or no expected output.} other {Lines {invalidList} have no input or no expected output.}}"
 
+#. The name of a menu button for screen readers: what it sets, then its value
+#: src/components/shared/ChoiceMenu.tsx
+msgid "{label}: {current}"
+msgstr "{label}: {current}"
+
+#. In how many completed runs of a series a record matched on every compared field, out of all
+#: src/features/extraction-run-series/components/extraction-series-row-columns.tsx
+msgid "{matched} / {runCount}"
+msgstr "{matched} / {runCount}"
+
 #. Beside a record in the comparison of runs: its compared fields that match, out of all of them, such as 1 / 2 fields
 #: src/features/extraction-runs/components/ExtractionComparisonRecords.tsx
 msgid "{matched} / {scored} fields"
@@ -159,18 +203,27 @@ msgstr "{otherCount, plural, one {# other reviewer reviewed this session.} other
 msgid "{pending, plural, one {# to review} other {# to review}}"
 msgstr "{pending, plural, one {# to review} other {# to review}}"
 
+#. How many records of a run of a series matched in every field, out of all
+#: src/features/extraction-run-series/components/ExtractionRunSeriesPage.tsx
+msgid "{perfectMatches} / {total} perfect matches"
+msgstr "{perfectMatches} / {total} perfect matches"
+
 #: src/components/shared/RunProgressNote.tsx
 msgid "{processed} of {total} records processed. This may take a few minutes."
 msgstr "{processed} of {total} records processed. This may take a few minutes."
 
 #. A project and its organization, above its agents in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/hooks/use-command-center-list.ts
 msgid "{projectName} · {organizationName}"
 msgstr "{projectName} · {organizationName}"
 
 #: src/features/campaigns/components/FeedbackFormPreview.tsx
 msgid "{questionCount, plural, one {# question} other {# questions}}"
 msgstr "{questionCount, plural, one {# question} other {# questions}}"
+
+#: src/components/shared/RunScopeField.tsx
+msgid "{recordCount, plural, =0 {No record in {subsetName}} one {The # record of {subsetName}} other {All # records of {subsetName}}}"
+msgstr "{recordCount, plural, =0 {No record in {subsetName}} one {The # record of {subsetName}} other {All # records of {subsetName}}}"
 
 #: src/features/conversation-runs/components/RunResultsSection.tsx
 #: src/features/extraction-datasets/components/ExtractionRecordsSection.tsx
@@ -243,10 +296,6 @@ msgstr "{star, plural, one {# star} other {# stars}}"
 msgid "{statusName} ({count})"
 msgstr "{statusName} ({count})"
 
-#: src/features/conversation/components/Composer.tsx
-msgid "{taskCount, plural, one {# changed task} other {# changed tasks}}"
-msgstr "{taskCount, plural, one {# changed task} other {# changed tasks}}"
-
 #: src/features/campaign-report/components/CampaignReportContent.tsx
 #: src/features/campaigns/components/ParticipantsPanel.tsx
 msgid "{testerCount, plural, one {# tester} other {# testers}}"
@@ -264,18 +313,10 @@ msgstr "{total, plural, =0 {No record yet} one {# record} other {# records}}"
 msgid "{total, plural, one {# session} other {# sessions}}"
 msgstr "{total, plural, one {# session} other {# sessions}}"
 
-#: src/features/conversation/components/Composer.tsx
-msgid "<0/> to send"
-msgstr "<0/> to send"
-
 #. A section of the list that switches agent: where its agents are, then their type
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "<0>{place}</0> · {typeName}"
 msgstr "<0>{place}</0> · {typeName}"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "<0><1/><2/></0> for a new line"
-msgstr "<0><1/><2/></0> for a new line"
 
 #. Before the comment a person wrote in the Studio when they saved an answer as a test case
 #: src/features/conversation-datasets/components/conversation-record-columns.tsx
@@ -294,7 +335,7 @@ msgstr "A dataset holds the rows an evaluation gives the agent. Its records come
 msgid "A new version of Evaluation is available"
 msgstr "A new version of Evaluation is available"
 
-#: src/features/conversation/components/ReplyError.tsx
+#: src/features/conversation/chat.ts
 msgid "A new version of Evaluation is available. Reload the page."
 msgstr "A new version of Evaluation is available. Reload the page."
 
@@ -306,6 +347,10 @@ msgstr "A new version of the app is available"
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
 msgid "A run evaluates a saved version, never the draft."
 msgstr "A run evaluates a saved version, never the draft."
+
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+msgid "A subset groups some records of the dataset, such as one topic, so an evaluation can ask them alone."
+msgstr "A subset groups some records of the dataset, such as one topic, so an evaluation can ask them alone."
 
 #. What the Target role of a dataset's column means
 #: src/lib/extraction-columns.ts
@@ -356,10 +401,15 @@ msgstr "Activate the campaign to invite testers and reviewers: they can accept a
 msgid "Active"
 msgstr "Active"
 
+#: src/features/conversation-runs/components/RunDescription.tsx
+msgid "Add a description"
+msgstr "Add a description"
+
 #: src/features/campaigns/components/QuestionListEditor.tsx
 msgid "Add a question"
 msgstr "Add a question"
 
+#: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
 #: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
 msgid "Add a record"
 msgstr "Add a record"
@@ -372,7 +422,7 @@ msgstr "Add a record first."
 msgid "Add records"
 msgstr "Add records"
 
-#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
 msgid "Add the record"
 msgstr "Add the record"
 
@@ -404,12 +454,6 @@ msgstr "agent"
 #: src/features/conversation-runs/components/RunSettingsPanel.tsx
 #: src/features/extraction-runs/components/ExtractionRunPanel.tsx
 #: src/features/invitations/components/InvitationItem.tsx
-msgid "Agent"
-msgstr "Agent"
-
-#. The agent that fills in a form, when it has no name
-#: src/features/conversation/components/FormsPanel.tsx
-msgctxt "form"
 msgid "Agent"
 msgstr "Agent"
 
@@ -449,6 +493,11 @@ msgstr "Agent's value"
 msgid "All"
 msgstr "All"
 
+#. The choice that shows every record of a dataset, with their number
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+msgid "All records ({formattedCount})"
+msgstr "All records ({formattedCount})"
+
 #. An agent searches every document
 #: src/lib/document-search-labels.ts
 msgid "All the documents"
@@ -466,18 +515,18 @@ msgstr "An account is waiting for your email address, but your identity provider
 msgid "An archived version"
 msgstr "An archived version"
 
+#: src/features/conversation-runs/components/RunRecordsFields.tsx
+msgid "An evaluation asks the records of one subset alone, or all of them."
+msgstr "An evaluation asks the records of one subset alone, or all of them."
+
 #: src/features/conversation-datasets/components/RecordDialog.tsx
 msgid "An evaluation sends the input to the agent, then grades its answer against the expected output."
 msgstr "An evaluation sends the input to the agent, then grades its answer against the expected output."
 
-#. Opens a note on the passage of a reply the person selected
-#: src/features/conversation/components/SelectionActions.tsx
-msgid "Annotate"
-msgstr "Annotate"
-
-#: src/features/conversation/components/QuoteReplyPopover.tsx
-msgid "Annotate and press Enter to keep it"
-msgstr "Annotate and press Enter to keep it"
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+msgid "Another subset of this dataset is already named {name}. Choose another name."
+msgstr "Another subset of this dataset is already named {name}. Choose another name."
 
 #: src/components/shared/QuestionField.tsx
 msgid "Answer this question."
@@ -511,21 +560,10 @@ msgstr "Asked once, when a tester finishes taking part."
 msgid "Asked to a reviewer for each session they review."
 msgstr "Asked to a reviewer for each session they review."
 
-#: src/features/conversation/components/Composer.tsx
-msgid "Attach a file"
-msgstr "Attach a file"
-
-#: src/features/conversation/hooks/use-attachment.ts
-msgid "Attach a file of {maxSize} at most."
-msgstr "Attach a file of {maxSize} at most."
-
-#: src/features/conversation/hooks/use-attachment.ts
-msgid "Attach a PDF, PNG or JPEG file."
-msgstr "Attach a PDF, PNG or JPEG file."
-
-#: src/features/conversation/components/AttachmentChip.tsx
-msgid "Attachment"
-msgstr "Attachment"
+#. The average of a figure over the runs of a series
+#: src/components/shared/RunSeriesFigures.tsx
+msgid "Average"
+msgstr "Average"
 
 #. The average score of a run
 #. The average score of a run
@@ -603,9 +641,10 @@ msgstr "Can we switch plan later?, Yes, at any time, from the billing page."
 #: src/components/shared/DatasetNameDialog.tsx
 #: src/features/campaign-test/components/SessionFeedbackForm.tsx
 #: src/features/conversation-datasets/components/BulkRecordsDialog.tsx
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
 #: src/features/conversation-datasets/components/RecordDialog.tsx
+#: src/features/conversation-runs/components/RunDescriptionForm.tsx
 #: src/features/conversation-runs/components/RunEvaluationPanel.tsx
-#: src/features/conversation/components/FeedbackDialog.tsx
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
 msgid "Cancel"
 msgstr "Cancel"
@@ -616,9 +655,19 @@ msgstr "Cancel"
 msgid "Cancel the run"
 msgstr "Cancel the run"
 
+#. Stops the runs of a series under way
+#. Stops the runs of a series under way
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "Cancel the series"
+msgstr "Cancel the series"
+
 #: src/components/shared/RunPageHeader.tsx
 msgid "Cancel this run?"
 msgstr "Cancel this run?"
+
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "Cancel this series?"
+msgstr "Cancel this series?"
 
 #. A run that a person stopped
 #: src/lib/run-status.ts
@@ -663,6 +712,10 @@ msgstr "Choose a column…"
 msgid "Choose a CSV file"
 msgstr "Choose a CSV file"
 
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "Choose a subset"
+msgstr "Choose a subset"
+
 #: src/components/shared/AgentVersionPicker.tsx
 msgid "Choose a version"
 msgstr "Choose a version"
@@ -681,6 +734,11 @@ msgstr "Choose the version the campaign runs on."
 msgid "Choose the version the evaluation uses."
 msgstr "Choose the version the evaluation uses."
 
+#. Unchecks every selected record
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "Clear selection"
+msgstr "Clear selection"
+
 #: src/features/campaigns/components/CampaignStatusActions.tsx
 msgid "Close “{name}”?"
 msgstr "Close “{name}”?"
@@ -690,10 +748,6 @@ msgstr "Close “{name}”?"
 #: src/features/campaigns/components/CampaignStatusActions.tsx
 msgid "Close the campaign"
 msgstr "Close the campaign"
-
-#: src/components/shared/SidePanel.tsx
-msgid "Close the panel"
-msgstr "Close the panel"
 
 #. A review campaign that is over
 #: src/lib/campaign-status.ts
@@ -751,6 +805,11 @@ msgstr "Compare with"
 msgid "Compare with production"
 msgstr "Compare with production"
 
+#. The fields of the agent the runs of a series compare with the dataset
+#: src/features/extraction-run-series/components/ExtractionRunSeriesPage.tsx
+msgid "Compared fields: {fields}"
+msgstr "Compared fields: {fields}"
+
 #. How a run reads a field of the agent: compared with a column, named next
 #: src/features/extraction-runs/components/KeyMappingField.tsx
 msgid "Compared with"
@@ -766,19 +825,11 @@ msgstr "Compared with {columnName}"
 msgid "Completed"
 msgstr "Completed"
 
-#: src/features/conversation/components/FormsButton.tsx
-msgid "Completed form"
-msgstr "Completed form"
-
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Completing the form"
-msgstr "Completing the form"
-
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Contact your administrator."
 msgstr "Contact your administrator."
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Conversation agents"
 msgstr "Conversation agents"
 
@@ -786,21 +837,10 @@ msgstr "Conversation agents"
 msgid "Conversational agent"
 msgstr "Conversational agent"
 
-#. The copy button, once it copied its text
-#. The copy button, once it copied its text
-#: src/components/shared/CopyButton.tsx
-#: src/features/conversation/components/SelectionActions.tsx
-msgid "Copied"
-msgstr "Copied"
-
-#. Copies the passage of a reply the person selected
-#: src/features/conversation/components/SelectionActions.tsx
-msgid "Copy"
-msgstr "Copy"
-
-#: src/components/shared/HighlightedCodeBlock.tsx
-msgid "Copy the code"
-msgstr "Copy the code"
+#. The name a copy of a dataset starts with
+#: src/components/shared/DatasetDialogs.tsx
+msgid "Copy of {duplicatedName}"
+msgstr "Copy of {duplicatedName}"
 
 #: src/features/campaigns/components/PendingInvitations.tsx
 msgid "Copy the invitation link"
@@ -810,13 +850,12 @@ msgstr "Copy the invitation link"
 msgid "Copy the invitation link of {email}"
 msgstr "Copy the invitation link of {email}"
 
-#: src/features/conversation/components/ChatMessageView.tsx
-msgid "Copy the message"
-msgstr "Copy the message"
-
-#: src/features/conversation/components/AssistantMessageView.tsx
-msgid "Copy the reply"
-msgstr "Copy the reply"
+#. Creates a subset of a dataset
+#. Creates a subset of a dataset
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+msgid "Create"
+msgstr "Create"
 
 #: src/features/campaigns/components/CampaignsEmptyState.tsx
 msgid "Create a campaign so testers and reviewers can evaluate this agent."
@@ -849,14 +888,12 @@ msgid "CSV file to upload"
 msgstr "CSV file to upload"
 
 #. The Control key of a keyboard
-#. The Control key of a keyboard
-#: src/components/shared/ShortcutHint.tsx
 #: src/components/shared/SidebarToggle.tsx
 msgid "Ctrl"
 msgstr "Ctrl"
 
 #. Marks the agent whose pages show, in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/CommandCenterItem.tsx
 msgid "Current"
 msgstr "Current"
 
@@ -888,6 +925,8 @@ msgstr "Decline the invitation to {name}"
 #. Deletes a record of a dataset
 #. Deletes a run
 #. Deletes a run
+#. Deletes a series
+#. Deletes a subset of a dataset
 #. Deletes the files checked in a list
 #: src/components/shared/DatasetDialogs.tsx
 #: src/components/shared/DatasetPageFrame.tsx
@@ -895,10 +934,13 @@ msgstr "Decline the invitation to {name}"
 #: src/components/shared/DeleteRunDialog.tsx
 #: src/components/shared/RunPageHeader.tsx
 #: src/components/shared/RunRowActions.tsx
+#: src/components/shared/RunSeriesPageHeader.tsx
 #: src/features/campaign-test/components/TesterCampaignPage.tsx
 #: src/features/campaigns/components/CampaignStatusActions.tsx
 #: src/features/campaigns/components/PendingInvitations.tsx
+#: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
 #: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
 #: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
 msgid "Delete"
 msgstr "Delete"
@@ -923,11 +965,24 @@ msgstr "Delete the invitation of {email}"
 msgid "Delete the session of {started}"
 msgstr "Delete the session of {started}"
 
+#. Confirms the deletion of a subset of a dataset
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "Delete the subset"
+msgstr "Delete the subset"
+
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "Delete the subset {name}?"
+msgstr "Delete the subset {name}?"
+
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "Delete them with the subset, for good"
+msgstr "Delete them with the subset, for good"
+
 #: src/features/campaigns/components/PendingInvitations.tsx
 msgid "Delete this invitation?"
 msgstr "Delete this invitation?"
 
-#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
 msgid "Delete this record?"
 msgstr "Delete this record?"
 
@@ -935,18 +990,31 @@ msgstr "Delete this record?"
 msgid "Delete this run?"
 msgstr "Delete this run?"
 
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "Delete this series?"
+msgstr "Delete this series?"
+
 #: src/features/campaign-test/components/TesterCampaignPage.tsx
 msgid "Delete this session?"
 msgstr "Delete this session?"
 
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "Describe the problem in a few words, up to {maxLength} characters."
-msgstr "Describe the problem in a few words, up to {maxLength} characters."
+#. A subset that was chosen in a form, then deleted
+#. A subset that was chosen in a form, then deleted
+#: src/features/conversation-datasets/components/RecordSubsetField.tsx
+#: src/features/conversation-runs/components/RunRecordsFields.tsx
+msgid "Deleted subset"
+msgstr "Deleted subset"
 
 #: src/features/campaigns/components/CampaignGeneralFields.tsx
 #: src/features/campaigns/components/CampaignSetupView.tsx
+#: src/features/conversation-runs/components/conversation-run-columns.tsx
 msgid "Description"
 msgstr "Description"
+
+#. What a person writes about a run of an evaluation
+#: src/features/conversation-runs/components/RunDescriptionField.tsx
+msgid "Description (optional)"
+msgstr "Description (optional)"
 
 #. Lets go of the files checked in a list
 #: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
@@ -956,10 +1024,6 @@ msgstr "Deselect"
 #: src/features/extraction-datasets/components/ExtractionFileDetails.tsx
 msgid "Details of {fileName}"
 msgstr "Details of {fileName}"
-
-#: src/features/conversation/components/DictationButton.tsx
-msgid "Dictate your message"
-msgstr "Dictate your message"
 
 #: src/features/campaigns/campaign-defaults.ts
 msgid "Did the agent address your question?"
@@ -995,7 +1059,29 @@ msgstr "Download CSV"
 msgid "Draft"
 msgstr "Draft"
 
-#: src/features/conversation-runs/components/RunEvaluationPanel.tsx
+#. Creates a copy of a dataset
+#. Creates a copy of a dataset
+#. Creates a copy of a dataset
+#: src/components/shared/DatasetDialogs.tsx
+#: src/components/shared/DatasetPageFrame.tsx
+#: src/components/shared/DatasetRowActions.tsx
+msgid "Duplicate"
+msgstr "Duplicate"
+
+#: src/components/shared/DatasetDialogs.tsx
+msgid "Duplicate {duplicatedName}"
+msgstr "Duplicate {duplicatedName}"
+
+#. An example of the name of a subset of a dataset
+#: src/components/shared/DatasetNameDialog.tsx
+msgid "e.g. Billing"
+msgstr "e.g. Billing"
+
+#: src/features/conversation-runs/components/RunDescriptionField.tsx
+msgid "e.g. Checks the answers after the new pricing page"
+msgstr "e.g. Checks the answers after the new pricing page"
+
+#: src/features/conversation-runs/components/JudgeInstructionsField.tsx
 msgid "e.g. Penalize answers that are not in the expected language"
 msgstr "e.g. Penalize answers that are not in the expected language"
 
@@ -1032,15 +1118,15 @@ msgstr "Each session's tester rating against its reviewers'. The spread is the h
 msgid "Edit"
 msgstr "Edit"
 
-#: src/features/conversation/components/QuoteReplyPopover.tsx
-msgid "Edit annotation {number}"
-msgstr "Edit annotation {number}"
-
 #: src/features/campaign-test/components/SurveyCard.tsx
 msgid "Edit my survey"
 msgstr "Edit my survey"
 
-#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-runs/components/RunDescription.tsx
+msgid "Edit the description"
+msgstr "Edit the description"
+
+#: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
 msgid "Edit the record"
 msgstr "Edit the record"
 
@@ -1065,11 +1151,6 @@ msgstr "Embedding model"
 #: src/features/campaign-test/components/TesterSessionPage.tsx
 msgid "End the session and give feedback"
 msgstr "End the session and give feedback"
-
-#. The keyboard key
-#: src/features/conversation/components/EnterKey.tsx
-msgid "Enter"
-msgstr "Enter"
 
 #. A record of a run an error stopped
 #. A record of a run an error stopped
@@ -1108,7 +1189,7 @@ msgid "Errors"
 msgstr "Errors"
 
 #. The Escape key of a keyboard
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Esc"
 msgstr "Esc"
 
@@ -1121,17 +1202,17 @@ msgstr "Evaluate the agent's answers and share your feedback."
 msgid "Evaluation"
 msgstr "Evaluation"
 
-#: src/features/conversation/components/ReplyError.tsx
+#: src/features/conversation/chat.ts
 msgid "Evaluation could not reach the agent. Check your connection."
 msgstr "Evaluation could not reach the agent. Check your connection."
 
-#: src/features/conversation/hooks/use-dictation.ts
+#: src/features/conversation/chat.ts
 msgid "Evaluation may not use your microphone. Allow it in your browser, then try again."
 msgstr "Evaluation may not use your microphone. Allow it in your browser, then try again."
 
 #: src/features/agents/components/NoEvaluationAccessPage.tsx
-msgid "Evaluation opens to the evaluators and the admins of a project, and to the testers and reviewers of a review campaign. Ask a project admin to give you access."
-msgstr "Evaluation opens to the evaluators and the admins of a project, and to the testers and reviewers of a review campaign. Ask a project admin to give you access."
+msgid "Evaluation opens to the evaluators and the admins of a workspace, and to the testers and reviewers of a review campaign. Ask a workspace admin to give you access."
+msgstr "Evaluation opens to the evaluators and the admins of a workspace, and to the testers and reviewers of a review campaign. Ask a workspace admin to give you access."
 
 #: src/components/shared/DatasetPageFrame.tsx
 #: src/components/shared/DatasetsListPage.tsx
@@ -1139,6 +1220,10 @@ msgstr "Evaluation opens to the evaluators and the admins of a project, and to t
 #: src/routes/-components/AgentSectionsNav.tsx
 msgid "Evaluations"
 msgstr "Evaluations"
+
+#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+msgid "Every record of this dataset is in a subset."
+msgstr "Every record of this dataset is in a subset."
 
 #. The value a field should have, with the name of its column
 #: src/features/extraction-runs/components/ExtractionRecordSheet.tsx
@@ -1150,19 +1235,26 @@ msgstr "Expected ({columnName})"
 #. The answer an evaluation expects from the agent
 #. The answer an evaluation expects from the agent
 #. The answer an evaluation expects from the agent
+#. The answer an evaluation expects from the agent
 #: src/features/conversation-datasets/components/conversation-record-columns.tsx
 #: src/features/conversation-datasets/components/RecordDialog.tsx
+#: src/features/conversation-run-series/components/ConversationSeriesRecordSheet.tsx
 #: src/features/conversation-runs/components/conversation-run-record-columns.tsx
 #: src/features/conversation-runs/components/ConversationComparisonRecords.tsx
 #: src/features/conversation-runs/components/RunRecordSheet.tsx
 msgid "Expected output"
 msgstr "Expected output"
 
+#. The values the fields of a record should have
+#: src/features/extraction-run-series/components/ExtractionSeriesRecordSheet.tsx
+msgid "Expected values"
+msgstr "Expected values"
+
 #: src/lib/agent-type-labels.ts
 msgid "Extraction agent"
 msgstr "Extraction agent"
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Extraction agents"
 msgstr "Extraction agents"
 
@@ -1224,10 +1316,6 @@ msgstr "Fill the final survey"
 msgid "Filled form"
 msgstr "Filled form"
 
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Filling in the form"
-msgstr "Filling in the form"
-
 #. The button that adds a filter to a table: a column and the text it holds
 #: src/components/shared/ColumnFilters.tsx
 msgid "Filter"
@@ -1281,10 +1369,6 @@ msgstr "Follow-up suggestions at most"
 msgid "Follow-up suggestions instructions"
 msgstr "Follow-up suggestions instructions"
 
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Forgetting what you asked"
-msgstr "Forgetting what you asked"
-
 #. The form an agent fills during a conversation
 #: src/lib/agent-version-diff.ts
 msgid "Form"
@@ -1294,10 +1378,6 @@ msgstr "Form"
 #: src/lib/agent-version-diff.ts
 msgid "Form filling"
 msgstr "Form filling"
-
-#: src/features/conversation/components/FormsButton.tsx
-msgid "Form in progress"
-msgstr "Form in progress"
 
 #. A question answered with a text
 #. A question answered with a text
@@ -1325,6 +1405,10 @@ msgstr "Give a number of records, 1 or more."
 msgid "Give a rating from 1 to 5 stars."
 msgstr "Give a rating from 1 to 5 stars."
 
+#: src/components/shared/RepetitionsField.tsx
+msgid "Give a whole number of repetitions, from {min} to {max}."
+msgstr "Give a whole number of repetitions, from {min} to {max}."
+
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
 msgid "Give each compared field a column, or only show it."
 msgstr "Give each compared field a column, or only show it."
@@ -1348,11 +1432,6 @@ msgstr "Give the selection a role…"
 #: src/features/extraction-datasets/components/ExtractionDatasetsPage.tsx
 msgid "Give this agent the rows of a dataset, and compare what it extracts with the values expected."
 msgstr "Give this agent the rows of a dataset, and compare what it extracts with the values expected."
-
-#. The thumbs-up button under a reply
-#: src/features/conversation/components/GoodReplyButton.tsx
-msgid "Good reply"
-msgstr "Good reply"
 
 #. How many records of a run are graded
 #. How many records of a run the judge graded
@@ -1379,10 +1458,6 @@ msgstr "Greeting"
 msgid "Greeting message:"
 msgstr "Greeting message:"
 
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Handing the conversation back"
-msgstr "Handing the conversation back"
-
 #: src/features/campaigns/components/CampaignsPage.tsx
 msgid "Have testers try this agent, and reviewers read their sessions."
 msgstr "Have testers try this agent, and reviewers read their sessions."
@@ -1400,14 +1475,15 @@ msgstr "Hide the sidebar"
 msgid "High"
 msgstr "High"
 
+#. The highest value of a figure over the runs of a series
+#: src/components/shared/RunSeriesFigures.tsx
+msgid "Highest"
+msgstr "Highest"
+
 #. Opens the platform's home, which lists the person's apps, outside this app
 #: src/features/account/components/UserMenu.tsx
 msgid "Home"
 msgstr "Home"
-
-#: src/features/conversation/components/ConversationView.tsx
-msgid "How can I help you today?"
-msgstr "How can I help you today?"
 
 #: src/components/shared/RunScopeField.tsx
 msgid "How many records"
@@ -1437,19 +1513,10 @@ msgstr "ID"
 msgid "If it keeps happening, contact your administrator with the message below."
 msgstr "If it keeps happening, contact your administrator with the message below."
 
-#: src/features/conversation/components/ResourcePanel.tsx
-msgid "If the page stays blank, its site does not allow being shown here: open it in a new tab."
-msgstr "If the page stays blank, its site does not allow being shown here: open it in a new tab."
-
 #. The role of a dataset's column that is left out
 #: src/lib/extraction-columns.ts
 msgid "Ignore"
 msgstr "Ignore"
-
-#. An image in a reply, which names none
-#: src/components/shared/Markdown.tsx
-msgid "Image"
-msgstr "Image"
 
 #. The version of an agent its live channels run with
 #: src/components/shared/ProductionBadge.tsx
@@ -1467,8 +1534,12 @@ msgstr "input"
 #. What an evaluation sends to the agent
 #. What an evaluation sends to the agent
 #. What an evaluation sends to the agent
+#. What an evaluation sends to the agent
+#. What an evaluation sends to the agent
 #: src/features/conversation-datasets/components/conversation-record-columns.tsx
 #: src/features/conversation-datasets/components/RecordDialog.tsx
+#: src/features/conversation-run-series/components/conversation-series-row-columns.tsx
+#: src/features/conversation-run-series/components/ConversationSeriesRecordSheet.tsx
 #: src/features/conversation-runs/components/conversation-run-record-columns.tsx
 #: src/features/conversation-runs/components/ConversationComparisonRecords.tsx
 #: src/features/conversation-runs/components/RunRecordSheet.tsx
@@ -1493,13 +1564,9 @@ msgstr "Instructions"
 msgid "Instructions for the judge"
 msgstr "Instructions for the judge"
 
-#: src/features/conversation-runs/components/RunEvaluationPanel.tsx
+#: src/features/conversation-runs/components/JudgeInstructionsField.tsx
 msgid "Instructions for the judge (optional)"
 msgstr "Instructions for the judge (optional)"
-
-#: src/features/conversation/components/McpAppCard.tsx
-msgid "Interactive card"
-msgstr "Interactive card"
 
 #: src/features/invitations/components/InvitationsButton.tsx
 msgid "Invitations"
@@ -1524,9 +1591,17 @@ msgstr "Invite people to try this agent, and others to review their conversation
 msgid "Invited <0/>"
 msgstr "Invited <0/>"
 
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "It holds no record. The runs that asked it are deleted too."
+msgstr "It holds no record. The runs that asked it are deleted too."
+
 #: src/components/shared/DatasetDialogs.tsx
 msgid "Its records and its runs keep their place."
 msgstr "Its records and its runs keep their place."
+
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+msgid "Its records and its runs stay as they are."
+msgstr "Its records and its runs stay as they are."
 
 #. The tab of what a run used about its judge
 #: src/features/conversation-runs/components/RunSettingsPanel.tsx
@@ -1542,15 +1617,21 @@ msgstr "Judge"
 msgid "Judge model"
 msgstr "Judge model"
 
-#. Something that happened less than a minute ago
-#: src/components/shared/RelativeTime.tsx
-msgid "just now"
-msgstr "just now"
+#. The model that graded the answers of a series
+#: src/features/conversation-run-series/components/ConversationRunSeriesPage.tsx
+msgid "Judge: {judgeModel}"
+msgstr "Judge: {judgeModel}"
 
 #. Gives up cancelling a run under way
+#. Gives up cancelling a series under way
 #: src/components/shared/RunPageHeader.tsx
+#: src/components/shared/RunSeriesPageHeader.tsx
 msgid "Keep it running"
 msgstr "Keep it running"
+
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "Keep them in the dataset, in no subset"
+msgstr "Keep them in the dataset, in no subset"
 
 #: src/features/account/components/UserMenu.tsx
 msgid "Language"
@@ -1581,10 +1662,7 @@ msgstr "List all"
 msgid "List all datasets"
 msgstr "List all datasets"
 
-#: src/features/conversation/components/McpAppPlaceholder.tsx
-msgid "Loading the interactive card…"
-msgstr "Loading the interactive card…"
-
+#: src/components/shared/RunSeriesRecordsTable.tsx
 #: src/features/extraction-datasets/components/ExtractionRecordsSection.tsx
 msgid "Loading the records…"
 msgstr "Loading the records…"
@@ -1603,6 +1681,11 @@ msgstr "Low"
 #: src/features/conversation-runs/result-filters.ts
 msgid "Low scores"
 msgstr "Low scores"
+
+#. The lowest value of a figure over the runs of a series
+#: src/components/shared/RunSeriesFigures.tsx
+msgid "Lowest"
+msgstr "Lowest"
 
 #. A field of a record that has the value expected
 #. A record of a run where every compared field has the value expected
@@ -1646,6 +1729,13 @@ msgstr "Mean reviewer rating"
 msgid "Mean tester rating"
 msgstr "Mean tester rating"
 
+#. The median of a figure over the runs of a series
+#. The median of the scores the runs of a series gave a record
+#: src/components/shared/RunSeriesFigures.tsx
+#: src/features/conversation-run-series/components/conversation-series-row-columns.tsx
+msgid "Median"
+msgstr "Median"
+
 #. A thinking level of a model
 #: src/features/conversation-runs/thinking-level.ts
 msgid "Medium"
@@ -1655,10 +1745,6 @@ msgstr "Medium"
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "member"
 msgstr "member"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "Message to {agentName}"
-msgstr "Message to {agentName}"
 
 #. How many messages a session holds
 #: src/features/campaign-review/components/reviewer-session-columns.tsx
@@ -1707,6 +1793,7 @@ msgstr "Model options"
 
 #: src/components/shared/DatasetPageFrame.tsx
 #: src/components/shared/RunPageHeader.tsx
+#: src/components/shared/RunSeriesPageHeader.tsx
 #: src/features/campaigns/components/CampaignStatusActions.tsx
 msgid "More actions"
 msgstr "More actions"
@@ -1723,6 +1810,10 @@ msgstr "More actions on the record"
 msgid "More actions on the run of {started}"
 msgstr "More actions on the run of {started}"
 
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+msgid "More actions on the subset"
+msgstr "More actions on the subset"
+
 #: src/features/campaigns/components/QuestionEditor.tsx
 msgid "Move question {position} down"
 msgstr "Move question {position} down"
@@ -1730,6 +1821,15 @@ msgstr "Move question {position} down"
 #: src/features/campaigns/components/QuestionEditor.tsx
 msgid "Move question {position} up"
 msgstr "Move question {position} up"
+
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "Move them to another subset"
+msgstr "Move them to another subset"
+
+#. Opens the list of the subsets the selected records can move to
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "Move to subset"
+msgstr "Move to subset"
 
 #: src/features/campaign-review/components/reviewer-session-columns.tsx
 msgid "My review"
@@ -1776,9 +1876,21 @@ msgstr "New campaign"
 msgid "New dataset"
 msgstr "New dataset"
 
+#: src/features/conversation-runs/components/JudgeInstructionPicker.tsx
+msgid "New instructions"
+msgstr "New instructions"
+
 #: src/features/campaigns/components/NewCampaignPage.tsx
 msgid "New review campaign"
 msgstr "New review campaign"
+
+#. Creates a subset of a dataset, then moves the selected records to it
+#. Opens the dialog that creates a subset of a dataset
+#. Opens the dialog that creates a subset of a dataset
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+msgid "New subset"
+msgstr "New subset"
 
 #. Goes to the step after, in a campaign's setup
 #: src/features/campaigns/components/SetupStepFooter.tsx
@@ -1789,14 +1901,12 @@ msgstr "Next"
 msgid "Next page"
 msgstr "Next page"
 
-#. A field an agent filled in with false
 #. An answer to: Did the agent address your question?
 #: src/features/campaigns/campaign-defaults.ts
-#: src/lib/field-text.ts
 msgid "No"
 msgstr "No"
 
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "No agent matches this search."
 msgstr "No agent matches this search."
 
@@ -1805,6 +1915,8 @@ msgid "No answer yet."
 msgstr "No answer yet."
 
 #. A record of a run with no answer from the agent
+#. A record of a run with no answer from the agent
+#: src/features/conversation-run-series/components/ConversationSeriesRecordSheet.tsx
 #: src/features/conversation-runs/components/RunRecordSheet.tsx
 msgid "No answer."
 msgstr "No answer."
@@ -1840,16 +1952,12 @@ msgid "No fields filled"
 msgstr "No fields filled"
 
 #: src/features/conversation-runs/components/RunEvaluationPanel.tsx
-msgid "No model of this project can judge an evaluation. Ask an admin of the project to make one available."
-msgstr "No model of this project can judge an evaluation. Ask an admin of the project to make one available."
+msgid "No model of this workspace can judge an evaluation. Ask an admin of the workspace to make one available."
+msgstr "No model of this workspace can judge an evaluation. Ask an admin of the workspace to make one available."
 
 #: src/features/campaigns/components/ParticipantsTable.tsx
 msgid "No participant yet."
 msgstr "No participant yet."
-
-#: src/features/conversation/components/SourceItem.tsx
-msgid "No passage to show."
-msgstr "No passage to show."
 
 #: src/features/campaigns/components/QuestionListEditor.tsx
 msgid "No question yet."
@@ -1876,6 +1984,10 @@ msgstr "No review campaign yet."
 msgid "No run yet."
 msgstr "No run yet."
 
+#: src/features/conversation-runs/components/JudgeInstructionPicker.tsx
+msgid "No saved instructions hold this text."
+msgstr "No saved instructions hold this text."
+
 #: src/features/campaign-review/components/ReviewerSessionLinks.tsx
 msgid "No session to review yet."
 msgstr "No session to review yet."
@@ -1897,7 +2009,7 @@ msgid "No version chosen yet."
 msgstr "No version chosen yet."
 
 #. A run whose judge got no instructions
-#: src/features/conversation-runs/components/RunSettingsPanel.tsx
+#: src/features/conversation-runs/components/RunJudgeInstructions.tsx
 msgid "None"
 msgstr "None"
 
@@ -1907,9 +2019,19 @@ msgctxt "thinking level"
 msgid "None"
 msgstr "None"
 
+#. The choice of no subset for a record of a dataset
+#: src/features/conversation-datasets/components/RecordSubsetField.tsx
+msgid "None: the dataset alone"
+msgstr "None: the dataset alone"
+
 #: src/components/shared/AnswerList.tsx
 msgid "Not answered"
 msgstr "Not answered"
+
+#. A run of a series, still under way, that has no answer for a record yet
+#: src/components/shared/SeriesRunNoRecord.tsx
+msgid "Not answered yet"
+msgstr "Not answered yet"
 
 #. A record of a run stopped before the agent answered it
 #. A record of a run stopped before the agent answered it
@@ -1924,6 +2046,11 @@ msgstr "Not answered"
 msgid "Not asked"
 msgstr "Not asked"
 
+#. A run of a series that has no record for a row
+#: src/components/shared/SeriesRunNoRecord.tsx
+msgid "Not asked in this run"
+msgstr "Not asked in this run"
+
 #: src/features/campaign-review/components/FormResultPanel.tsx
 msgid "Not collected"
 msgstr "Not collected"
@@ -1934,14 +2061,19 @@ msgstr "Not collected"
 msgid "Not compared"
 msgstr "Not compared"
 
+#: src/components/shared/RunSeriesFigures.tsx
+msgid "Not enough completed runs to measure stability"
+msgstr "Not enough completed runs to measure stability"
+
+#. The choice that shows the records of a dataset in no subset, with their number
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+msgid "Not in a subset ({formattedNoSubsetCount})"
+msgstr "Not in a subset ({formattedNoSubsetCount})"
+
 #. A model with no thinking level set
 #: src/features/conversation-runs/components/RunSettingsPanel.tsx
 msgid "Not set"
 msgstr "Not set"
-
-#: src/features/conversation/components/FormFields.tsx
-msgid "Nothing noted yet."
-msgstr "Nothing noted yet."
 
 #: src/routes/-components/AgentHubPage.tsx
 msgid "Nothing to open for this agent"
@@ -1954,6 +2086,12 @@ msgstr "Off"
 
 #. A setting of an agent that is turned on, in a diff
 #: src/lib/agent-version-diff.ts
+msgid "On"
+msgstr "On"
+
+#. A thinking level of a model that thinks or does not, with no level between
+#: src/features/conversation-runs/thinking-level.ts
+msgctxt "thinking level"
 msgid "On"
 msgstr "On"
 
@@ -2005,30 +2143,21 @@ msgid "Open"
 msgstr "Open"
 
 #: src/components/shared/DatasetRowActions.tsx
-#: src/features/conversation/components/AttachmentChip.tsx
 msgid "Open {name}"
 msgstr "Open {name}"
-
-#: src/features/conversation/components/SourceItem.tsx
-msgid "Open {title}"
-msgstr "Open {title}"
-
-#: src/features/conversation/components/ResourcePanel.tsx
-msgid "Open in a new tab"
-msgstr "Open in a new tab"
 
 #. A link to the page of the agent in the Studio, where it is set up
 #: src/components/shared/RunAgentFacts.tsx
 msgid "Open in Studio"
 msgstr "Open in Studio"
 
-#: src/features/conversation/components/ResourcePanel.tsx
-msgid "Open on YouTube"
-msgstr "Open on YouTube"
-
 #: src/features/extraction-datasets/components/ExtractionRecordsSection.tsx
 msgid "Open the record of row {rowNumber}"
 msgstr "Open the record of row {rowNumber}"
+
+#: src/components/shared/run-series-columns.tsx
+msgid "Open the record: {label}"
+msgstr "Open the record: {label}"
 
 #: src/features/conversation-runs/components/RunResultsSection.tsx
 #: src/features/extraction-runs/components/ExtractionResultsSection.tsx
@@ -2054,6 +2183,11 @@ msgstr "Open the verification email your identity provider sent you, and check y
 msgid "Options, separated by commas"
 msgstr "Options, separated by commas"
 
+#. The menu that chooses the organization whose workspaces the list that switches agent shows
+#: src/features/agents/components/CommandCenterOrganizationMenu.tsx
+msgid "Organization"
+msgstr "Organization"
+
 #: src/features/campaign-review/components/OtherReviews.tsx
 msgid "Other reviewers"
 msgstr "Other reviewers"
@@ -2062,6 +2196,14 @@ msgstr "Other reviewers"
 #: src/features/extraction-runs/components/ExtractionRunPanel.tsx
 msgid "Output schema"
 msgstr "Output schema"
+
+#: src/features/conversation-run-series/components/ConversationRunSeriesPage.tsx
+msgid "Over the average score of each completed run."
+msgstr "Over the average score of each completed run."
+
+#: src/features/extraction-run-series/components/ExtractionRunSeriesPage.tsx
+msgid "Over the match rate of each completed run."
+msgstr "Over the match rate of each completed run."
 
 #: src/features/campaign-review/components/TesterFeedbackPanel.tsx
 #: src/features/campaign-test/components/SessionFeedbackForm.tsx
@@ -2113,9 +2255,10 @@ msgstr "Pending invitations"
 msgid "People invited to this campaign who have not answered yet."
 msgstr "People invited to this campaign who have not answered yet."
 
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Picking useful resources"
-msgstr "Picking useful resources"
+#. In how many runs of a series a record matched on every compared field
+#: src/features/extraction-run-series/components/extraction-series-row-columns.tsx
+msgid "Perfect matches"
+msgstr "Perfect matches"
 
 #. The button that shows the forms testers and reviewers will fill
 #. The panel that shows the forms of a campaign
@@ -2132,11 +2275,6 @@ msgstr "Previous page"
 #: src/lib/agent-version-diff.ts
 msgid "Priority calls"
 msgstr "Priority calls"
-
-#. What an invitation gives access to
-#: src/features/invitations/components/InvitationItem.tsx
-msgid "Project"
-msgstr "Project"
 
 #. The default values of the variables of an agent's instructions
 #: src/lib/agent-version-diff.ts
@@ -2174,9 +2312,18 @@ msgstr "Reading the file…"
 msgid "Ready to open “{name}”?"
 msgstr "Ready to open “{name}”?"
 
+#. The agents the person opened last
+#: src/features/agents/hooks/use-command-center-tabs.ts
+msgid "Recent"
+msgstr "Recent"
+
 #. The header of the column of the records compared
+#. The header of the column of the records of a series
 #. The title of the sheet that shows one record of a dataset
+#. The title of the sheet that shows what each run of a series gave for one record
+#: src/components/shared/RunSeriesRecordSheet.tsx
 #: src/features/extraction-datasets/components/ExtractionDatasetRecordSheet.tsx
+#: src/features/extraction-run-series/components/extraction-series-row-columns.tsx
 #: src/features/extraction-runs/components/ExtractionComparisonRecords.tsx
 msgid "Record"
 msgstr "Record"
@@ -2195,13 +2342,21 @@ msgstr "Record by record"
 #. The tab with the records of a dataset
 #. The title of the records of a dataset
 #. The title of the records of a dataset
+#. The title of the records of a series
 #: src/components/shared/dataset-columns.tsx
 #: src/components/shared/DatasetPageFrame.tsx
+#: src/components/shared/RunSeriesRecordsTable.tsx
 #: src/features/conversation-datasets/components/BulkRecordsDialog.tsx
 #: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
 #: src/features/conversation-runs/components/ConversationRunsComparePage.tsx
 #: src/features/extraction-datasets/components/ExtractionRecordsSection.tsx
 #: src/features/extraction-runs/components/ExtractionRunsComparePage.tsx
+msgid "Records"
+msgstr "Records"
+
+#. The header of the column of the records a run asked: a subset, or the whole dataset
+#: src/features/conversation-runs/components/conversation-run-columns.tsx
+msgctxt "run scope"
 msgid "Records"
 msgstr "Records"
 
@@ -2228,18 +2383,15 @@ msgstr "Reload the page to keep going."
 msgid "Reloading the page clears what you have not sent or saved."
 msgstr "Reloading the page clears what you have not sent or saved."
 
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Remembering what matters"
-msgstr "Remembering what matters"
-
 #. Removes a question from a campaign's list
 #: src/features/campaigns/components/QuestionListEditor.tsx
 msgid "Remove"
 msgstr "Remove"
 
-#: src/features/conversation/components/Composer.tsx
-msgid "Remove {fileName}"
-msgstr "Remove {fileName}"
+#. Takes the selected records out of their subset: they stay in the dataset
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "Remove from subset"
+msgstr "Remove from subset"
 
 #: src/features/campaigns/components/QuestionEditor.tsx
 msgid "Remove question {position}"
@@ -2253,21 +2405,28 @@ msgstr "Remove question {removedPosition}?"
 msgid "Remove the filter on {columnName}"
 msgstr "Remove the filter on {columnName}"
 
-#: src/features/conversation/components/QuoteReplyPopover.tsx
-msgid "Remove this annotation"
-msgstr "Remove this annotation"
-
 #. Renames a dataset
 #. Renames a dataset
+#. Renames a subset of a dataset
 #: src/components/shared/DatasetDialogs.tsx
 #: src/components/shared/DatasetPageFrame.tsx
 #: src/components/shared/DatasetRowActions.tsx
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "Rename"
 msgstr "Rename"
 
 #: src/components/shared/DatasetDialogs.tsx
 msgid "Rename the dataset"
 msgstr "Rename the dataset"
+
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+msgid "Rename the subset"
+msgstr "Rename the subset"
+
+#. How many times an evaluation runs
+#: src/components/shared/RepetitionsField.tsx
+msgid "Repetitions"
+msgstr "Repetitions"
 
 #. The tab with the full report of a campaign
 #. The tab with the full report of a campaign
@@ -2276,22 +2435,10 @@ msgstr "Rename the dataset"
 msgid "Report"
 msgstr "Report"
 
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "Report a problem"
-msgstr "Report a problem"
-
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "Report a problem with this reply"
-msgstr "Report a problem with this reply"
-
 #. A question that must be answered
 #: src/features/campaigns/components/QuestionEditor.tsx
 msgid "Required"
 msgstr "Required"
-
-#: src/components/shared/SidePanel.tsx
-msgid "Resize the panel"
-msgstr "Resize the panel"
 
 #: src/components/shared/AppShell.tsx
 msgid "Resize the sidebar"
@@ -2315,7 +2462,6 @@ msgstr "Results"
 
 #. Asks again the records of a run that failed
 #: src/components/shared/RunPageHeader.tsx
-#: src/features/conversation/components/ConversationView.tsx
 msgid "Retry"
 msgstr "Retry"
 
@@ -2330,8 +2476,8 @@ msgid "Review campaign"
 msgstr "Review campaign"
 
 #: src/routes/-components/AgentHubPage.tsx
-msgid "Review campaigns run on conversation agents. To evaluate this agent, ask an owner of its project for the evaluator role."
-msgstr "Review campaigns run on conversation agents. To evaluate this agent, ask an owner of its project for the evaluator role."
+msgid "Review campaigns run on conversation agents. To evaluate this agent, ask an owner of its workspace for the evaluator role."
+msgstr "Review campaigns run on conversation agents. To evaluate this agent, ask an owner of its workspace for the evaluator role."
 
 #: src/features/campaign-review/components/ReviewerSessionsTable.tsx
 msgid "Review session {id}"
@@ -2417,6 +2563,29 @@ msgstr "Rows {first}–{last} of {count}"
 msgid "Run"
 msgstr "Run"
 
+#. The link from a run to its series, by its place in it and how many runs it holds
+#: src/components/shared/RunSeriesBadge.tsx
+msgid "Run {place} of {count} of its series"
+msgstr "Run {place} of {count} of its series"
+
+#. The link from a run to its series, by its place in it
+#: src/components/shared/RunSeriesBadge.tsx
+msgid "Run {place} of its series"
+msgstr "Run {place} of its series"
+
+#. A run of a series, by its place in it, such as Run 2
+#. The header of the column of one run of a series, by its place
+#. The header of the column of one run of a series, by its place
+#. The title of what one run of a series gave, by its place
+#. The title of what one run of a series gave, by its place
+#: src/components/shared/RunSeriesRuns.tsx
+#: src/features/conversation-run-series/components/conversation-series-row-columns.tsx
+#: src/features/conversation-run-series/components/ConversationSeriesRecordSheet.tsx
+#: src/features/extraction-run-series/components/extraction-series-row-columns.tsx
+#: src/features/extraction-run-series/components/ExtractionSeriesRecordSheet.tsx
+msgid "Run {position}"
+msgstr "Run {position}"
+
 #: src/components/shared/RunPageHeader.tsx
 msgid "Run {runId}"
 msgstr "Run {runId}"
@@ -2449,18 +2618,28 @@ msgstr "Run this agent on datasets of documents, and read what it extracted."
 msgid "Running"
 msgstr "Running"
 
+#. The heading of the list of the runs of a series
 #. The link back from a run to the runs of its dataset
 #. The link back from a run to the runs of its dataset
+#. The link back from a series to the runs of its dataset
 #. The tab with the runs of a dataset
 #. The title of the runs of a dataset
 #: src/components/shared/CompareRunsPageFrame.tsx
 #: src/components/shared/DatasetPageFrame.tsx
 #: src/components/shared/RunPageHeader.tsx
 #: src/components/shared/RunsByStatus.tsx
+#: src/components/shared/RunSeriesPageHeader.tsx
+#: src/components/shared/RunSeriesRuns.tsx
 msgid "Runs"
 msgstr "Runs"
 
-#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/components/shared/RepetitionsField.tsx
+msgid "Runs the same evaluation several times to see how stable the agent is."
+msgstr "Runs the same evaluation several times to see how stable the agent is."
+
+#: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+#: src/features/conversation-runs/components/RunDescriptionForm.tsx
 msgid "Save"
 msgstr "Save"
 
@@ -2468,6 +2647,10 @@ msgstr "Save"
 #: src/features/campaign-test/components/TesterSurveyPage.tsx
 msgid "Save changes"
 msgstr "Save changes"
+
+#: src/features/conversation-runs/components/RunJudgeInstructions.tsx
+msgid "Save these instructions"
+msgstr "Save these instructions"
 
 #: src/features/campaigns/components/CampaignStatusActions.tsx
 msgid "Save your changes first."
@@ -2479,6 +2662,22 @@ msgstr "Save your changes first."
 #: src/components/shared/AgentVersionPicker.tsx
 msgid "Saved <0/>"
 msgstr "Saved <0/>"
+
+#. Instructions for the judge saved by someone who left, such as: Saved 2 days ago
+#: src/features/conversation-runs/components/JudgeInstructionAuthor.tsx
+msgctxt "judge instructions"
+msgid "Saved <0/>"
+msgstr "Saved <0/>"
+
+#. Who saved instructions for the judge, such as: Saved by Sam, 2 days ago
+#: src/features/conversation-runs/components/JudgeInstructionAuthor.tsx
+msgctxt "judge instructions"
+msgid "Saved by {authorName}, <0/>"
+msgstr "Saved by {authorName}, <0/>"
+
+#: src/features/conversation-runs/components/JudgeInstructionPicker.tsx
+msgid "Saved instructions"
+msgstr "Saved instructions"
 
 #. The average score of a run
 #. The score the judge gave an answer
@@ -2493,29 +2692,21 @@ msgstr "Score"
 msgid "Scroll sideways to see every column."
 msgstr "Scroll sideways to see every column."
 
-#: src/features/conversation/components/ConversationView.tsx
-msgid "Scroll to the latest message"
-msgstr "Scroll to the latest message"
-
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/AgentCommandSearch.tsx
 msgid "Search an agent"
 msgstr "Search an agent"
 
 #: src/features/agents/components/AgentCommandCenter.tsx
-msgid "Search an agent by its name, its project or its organization."
-msgstr "Search an agent by its name, its project or its organization."
+msgid "Search an agent by its name, its workspace or its organization."
+msgstr "Search an agent by its name, its workspace or its organization."
 
-#: src/features/agents/components/AgentCommandCenter.tsx
-msgid "Search an agent or a project…"
-msgstr "Search an agent or a project…"
+#: src/features/agents/components/AgentCommandSearch.tsx
+msgid "Search an agent or a workspace…"
+msgstr "Search an agent or a workspace…"
 
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Searching the knowledge base"
-msgstr "Searching the knowledge base"
-
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Searching the resources"
-msgstr "Searching the resources"
+#: src/features/conversation-runs/components/JudgeInstructionPicker.tsx
+msgid "Search the saved instructions"
+msgstr "Search the saved instructions"
 
 #: src/routes/-components/AgentSectionsNav.tsx
 msgid "Sections of {agentName}"
@@ -2529,9 +2720,18 @@ msgstr "Select all the columns"
 msgid "Select all the files"
 msgstr "Select all the files"
 
+#: src/features/conversation-datasets/components/RecordsSelectAllCheckbox.tsx
+msgid "Select all the records shown"
+msgstr "Select all the records shown"
+
 #: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
 msgid "Select files to delete them together"
 msgstr "Select files to delete them together"
+
+#. A record's number in the table
+#: src/features/conversation-datasets/components/RecordSelectCheckbox.tsx
+msgid "Select record {rowNumber}"
+msgstr "Select record {rowNumber}"
 
 #: src/features/extraction-datasets/components/ExtractionColumnRow.tsx
 msgid "Select the column {originalName}"
@@ -2550,25 +2750,21 @@ msgstr "Select this version"
 msgid "Selected"
 msgstr "Selected"
 
-#: src/features/conversation/components/Composer.tsx
-msgid "Send"
-msgstr "Send"
+#. The header of the column of the place of a run in its series of repeated runs
+#. The header of the column of the place of a run in its series of repeated runs
+#: src/features/conversation-runs/components/conversation-run-columns.tsx
+#: src/features/extraction-runs/components/extraction-run-columns.tsx
+msgid "Series"
+msgstr "Series"
 
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "Send the report"
-msgstr "Send the report"
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "Series {seriesId}"
+msgstr "Series {seriesId}"
 
-#: src/features/conversation/components/Composer.tsx
-msgid "Send with {annotations}"
-msgstr "Send with {annotations}"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "Send with {annotations} and {tasks}"
-msgstr "Send with {annotations} and {tasks}"
-
-#: src/features/conversation/components/Composer.tsx
-msgid "Send with {tasks}"
-msgstr "Send with {tasks}"
+#. The title of a series' page
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "Series of {runCount} runs"
+msgstr "Series of {runCount} runs"
 
 #. A tester's session with the agent
 #. A tester's session with the agent
@@ -2620,33 +2816,6 @@ msgstr "Setup"
 msgid "Share your overall experience, so the team can evaluate this agent."
 msgstr "Share your overall experience, so the team can evaluate this agent."
 
-#. The keyboard key
-#: src/features/conversation/components/ShiftKey.tsx
-msgid "Shift"
-msgstr "Shift"
-
-#: src/features/conversation/components/CitedPassageBadges.tsx
-msgid "Show annotation {number} in its message"
-msgstr "Show annotation {number} in its message"
-
-#: src/features/conversation/components/CitedPassageChip.tsx
-msgid "Show in the reply"
-msgstr "Show in the reply"
-
-#: src/features/conversation/components/CitedPassageChip.tsx
-msgid "Show in the reply: {passage}"
-msgstr "Show in the reply: {passage}"
-
-#: src/components/shared/HighlightedCodeBlock.tsx
-#: src/features/conversation/components/UserMessageText.tsx
-msgid "Show less"
-msgstr "Show less"
-
-#: src/components/shared/HighlightedCodeBlock.tsx
-#: src/features/conversation/components/UserMessageText.tsx
-msgid "Show more"
-msgstr "Show more"
-
 #: src/components/shared/SidebarToggle.tsx
 msgid "Show the sidebar"
 msgstr "Show the sidebar"
@@ -2690,10 +2859,27 @@ msgstr "Size"
 msgid "Some files could not be deleted. Try again."
 msgstr "Some files could not be deleted. Try again."
 
+#. The best score the runs of a series gave a record, minus the worst
 #. The highest reviewer rating minus the lowest
 #: src/features/campaign-report/components/report-session-columns.tsx
+#: src/features/conversation-run-series/components/conversation-series-row-columns.tsx
 msgid "Spread"
 msgstr "Spread"
+
+#. Whether a record got the same result in every run of a series
+#: src/components/shared/run-series-columns.tsx
+msgid "Stability"
+msgstr "Stability"
+
+#. A record that got the same result in every run of a series
+#: src/components/shared/run-series-columns.tsx
+msgid "Stable"
+msgstr "Stable"
+
+#. How many records of a series gave the same result in every completed run
+#: src/components/shared/RunSeriesFigures.tsx
+msgid "Stable records: {stable} of {total}"
+msgstr "Stable records: {stable} of {total}"
 
 #: src/features/campaign-test/components/TesterCampaignPage.tsx
 msgid "Start a session"
@@ -2712,6 +2898,11 @@ msgstr "Start a session"
 msgid "Started"
 msgstr "Started"
 
+#. When a series started
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "Started {started}"
+msgstr "Started {started}"
+
 #. A row of the comparison of runs: where each run stands
 #. A row of the comparison of runs: where each run stands
 #. Where a record of a run stands
@@ -2726,10 +2917,6 @@ msgstr "Status"
 #: src/features/campaigns/components/SetupStepper.tsx
 msgid "Steps of the setup"
 msgstr "Steps of the setup"
-
-#: src/features/conversation/components/DictationButton.tsx
-msgid "Stop the dictation"
-msgstr "Stop the dictation"
 
 #: src/features/campaign-test/components/SessionFeedbackForm.tsx
 msgid "Submit feedback"
@@ -2748,9 +2935,16 @@ msgstr "Submit survey"
 msgid "Submitted"
 msgstr "Submitted"
 
-#: src/features/conversation/components/FollowUpQuestions.tsx
-msgid "Suggested questions"
-msgstr "Suggested questions"
+#. The subset of a dataset a record belongs to
+#. The subset of a dataset a record belongs to
+#. Which part of a dataset an evaluation asks
+#. Which subset of a dataset shows its records
+#: src/features/conversation-datasets/components/conversation-record-columns.tsx
+#: src/features/conversation-datasets/components/RecordSubsetField.tsx
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+#: src/features/conversation-runs/components/RunRecordsFields.tsx
+msgid "Subset"
+msgstr "Subset"
 
 #. The tab with the first figures of a closed campaign
 #: src/features/campaigns/components/CampaignPageFrame.tsx
@@ -2764,6 +2958,11 @@ msgstr "Switch agent"
 #: src/features/agents/components/AgentSwitcher.tsx
 msgid "Switch agent, current agent: {agentName}"
 msgstr "Switch agent, current agent: {agentName}"
+
+#. The Tab key of a keyboard
+#: src/features/agents/components/CommandCenterKeys.tsx
+msgid "Tab"
+msgstr "Tab"
 
 #. The badge of a column that holds the value expected, in lower case
 #: src/features/extraction-runs/components/extraction-run-record-columns.tsx
@@ -2807,38 +3006,17 @@ msgstr "Tester feedback"
 msgid "Testers chat with this version and reviewers read it, for the whole campaign."
 msgstr "Testers chat with this version and reviewers read it, for the whole campaign."
 
-#. The language of a code block that names none
-#: src/components/shared/HighlightedCodeBlock.tsx
-msgid "text"
-msgstr "text"
+#: src/features/conversation-runs/components/JudgeInstructionsField.tsx
+msgid "Text of the instructions for the judge"
+msgstr "Text of the instructions for the judge"
 
 #: src/components/shared/ColumnFilters.tsx
 msgid "Text the column holds"
 msgstr "Text the column holds"
 
-#: src/features/conversation/components/GoodReplyButton.tsx
-msgid "Thank you for your feedback."
-msgstr "Thank you for your feedback."
-
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "Thank you. Your report was sent."
-msgstr "Thank you. Your report was sent."
-
-#: src/features/conversation/components/ReplyError.tsx
-msgid "The agent could not answer."
-msgstr "The agent could not answer."
-
-#: src/features/conversation/components/Composer.tsx
-msgid "The agent is answering…"
-msgstr "The agent is answering…"
-
 #: src/features/campaign-review/components/FormResultPanel.tsx
 msgid "The agent's form has no field."
 msgstr "The agent's form has no field."
-
-#: src/features/conversation/components/FormsPanel.tsx
-msgid "The answers the agent collected from the conversation, as it fills them in."
-msgstr "The answers the agent collected from the conversation, as it fills them in."
 
 #: src/components/shared/SignInProblemPage.tsx
 msgid "The app needs it to find your invitations. Contact your administrator."
@@ -2894,6 +3072,10 @@ msgstr "The campaign was deleted."
 msgid "The changes to this step are not saved yet. They are lost if you leave."
 msgstr "The changes to this step are not saved yet. They are lost if you leave."
 
+#: src/components/shared/DatasetDialogs.tsx
+msgid "The copy gets a copy of each record. The runs stay with this dataset."
+msgstr "The copy gets a copy of each record. The runs stay with this dataset."
+
 #: src/features/extraction-runs/components/ExtractionRunPage.tsx
 #: src/features/extraction-runs/components/ExtractionRunsSection.tsx
 msgid "The CSV file could not be opened. Try again."
@@ -2912,6 +3094,10 @@ msgid "The dataset could not be deleted. Try again."
 msgstr "The dataset could not be deleted. Try again."
 
 #: src/components/shared/DatasetDialogs.tsx
+msgid "The dataset could not be duplicated. Try again."
+msgstr "The dataset could not be duplicated. Try again."
+
+#: src/components/shared/DatasetDialogs.tsx
 msgid "The dataset could not be renamed. Try again."
 msgstr "The dataset could not be renamed. Try again."
 
@@ -2928,6 +3114,10 @@ msgid "The dataset was deleted."
 msgstr "The dataset was deleted."
 
 #: src/components/shared/DatasetDialogs.tsx
+msgid "The dataset was duplicated."
+msgstr "The dataset was duplicated."
+
+#: src/components/shared/DatasetDialogs.tsx
 msgid "The dataset was renamed."
 msgstr "The dataset was renamed."
 
@@ -2935,13 +3125,17 @@ msgstr "The dataset was renamed."
 msgid "The dataset, its records and its runs are deleted for good."
 msgstr "The dataset, its records and its runs are deleted for good."
 
-#: src/features/conversation/hooks/use-dictation.ts
-msgid "The dictation stopped. Try again."
-msgstr "The dictation stopped. Try again."
+#: src/features/conversation-runs/components/RunDescriptionForm.tsx
+msgid "The description could not be saved. Try again."
+msgstr "The description could not be saved. Try again."
 
-#: src/features/conversation/components/SourceItem.tsx
-msgid "The document could not be opened. Try again."
-msgstr "The document could not be opened. Try again."
+#: src/features/conversation-runs/components/RunDescriptionField.tsx
+msgid "The description holds {maxLength} characters at most."
+msgstr "The description holds {maxLength} characters at most."
+
+#: src/features/conversation-runs/components/RunDescriptionForm.tsx
+msgid "The description is saved."
+msgstr "The description is saved."
 
 #. An agent searches the documents that carry its tags
 #: src/lib/document-search-labels.ts
@@ -2983,17 +3177,9 @@ msgstr "The evaluation started."
 msgid "The evaluation uses this version"
 msgstr "The evaluation uses this version"
 
-#: src/features/conversation/components/AttachmentChip.tsx
-msgid "The file could not be opened. Try again."
-msgstr "The file could not be opened. Try again."
-
 #: src/features/extraction-datasets/components/ExtractionDatasetSetup.tsx
 msgid "The file could not be read. Choose another file, or try again."
 msgstr "The file could not be read. Choose another file, or try again."
-
-#: src/features/conversation/components/ReplyError.tsx
-msgid "The file could not be uploaded. Try again."
-msgstr "The file could not be uploaded. Try again."
 
 #: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
 msgid "The files are deleted for good. The datasets already built from them keep their records."
@@ -3010,6 +3196,14 @@ msgstr "The first comma of a line ends the input: the expected output keeps its 
 #: src/features/campaigns/components/FeedbackPreview.tsx
 msgid "The forms testers and reviewers will fill, as the setup stands."
 msgstr "The forms testers and reviewers will fill, as the setup stands."
+
+#: src/features/conversation-runs/components/RunJudgeInstructions.tsx
+msgid "The instructions are saved for the next runs."
+msgstr "The instructions are saved for the next runs."
+
+#: src/features/conversation-runs/components/RunJudgeInstructions.tsx
+msgid "The instructions could not be saved. Try again."
+msgstr "The instructions could not be saved. Try again."
 
 #: src/features/invitations/api/mutations.ts
 msgid "The invitation could not be answered. Try again."
@@ -3051,46 +3245,43 @@ msgstr "The people could not be invited. Try again."
 msgid "The people were invited. Send them their invitation link."
 msgstr "The people were invited. Send them their invitation link."
 
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "The people who run this agent read every report to improve it."
-msgstr "The people who run this agent read every report to improve it."
-
-#: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
-msgid "The project has no CSV file yet. Upload one, or drop it here, to start."
-msgstr "The project has no CSV file yet. Upload one, or drop it here, to start."
-
-#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
 msgid "The record could not be added. Try again."
 msgstr "The record could not be added. Try again."
 
-#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
 msgid "The record could not be deleted. Try again."
 msgstr "The record could not be deleted. Try again."
 
-#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
 msgid "The record could not be saved. Try again."
 msgstr "The record could not be saved. Try again."
 
-#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
 msgid "The record leaves the dataset for good."
 msgstr "The record leaves the dataset for good."
 
-#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
 msgid "The record was added."
 msgstr "The record was added."
 
-#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
 msgid "The record was deleted."
 msgstr "The record was deleted."
 
-#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
 msgid "The record was saved."
 msgstr "The record was saved."
 
-#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
 msgid "The records could not be added. Try again."
 msgstr "The records could not be added. Try again."
 
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "The records could not be moved. Try again."
+msgstr "The records could not be moved. Try again."
+
+#: src/components/shared/RunSeriesRecordsTable.tsx
 #: src/features/extraction-datasets/components/ExtractionRecordsSection.tsx
 msgid "The records could not load."
 msgstr "The records could not load."
@@ -3100,20 +3291,12 @@ msgid "The records not asked yet stay without an answer. The answers already gra
 msgstr "The records not asked yet stay without an answer. The answers already graded are kept."
 
 #: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
-msgid "The records of the dataset come from the rows of a CSV file, whose first row names the columns. Choose a file of the project, or upload one, of {maxSize} at most."
-msgstr "The records of the dataset come from the rows of a CSV file, whose first row names the columns. Choose a file of the project, or upload one, of {maxSize} at most."
+msgid "The records of the dataset come from the rows of a CSV file, whose first row names the columns. Choose a file of the workspace, or upload one, of {maxSize} at most."
+msgstr "The records of the dataset come from the rows of a CSV file, whose first row names the columns. Choose a file of the workspace, or upload one, of {maxSize} at most."
 
-#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
 msgid "The records were added."
 msgstr "The records were added."
-
-#: src/features/conversation/components/ReplyError.tsx
-msgid "The reply stopped before it finished."
-msgstr "The reply stopped before it finished."
-
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "The report could not be sent. Try again."
-msgstr "The report could not be sent. Try again."
 
 #: src/features/extraction-runs/components/ExtractionComparisonRecords.tsx
 #: src/features/extraction-runs/components/ExtractionResultsSection.tsx
@@ -3140,6 +3323,10 @@ msgstr "The run could not be deleted. Try again."
 msgid "The run could not start again. Try again."
 msgstr "The run could not start again. Try again."
 
+#: src/features/conversation-runs/components/JudgeInstructionsNote.tsx
+msgid "The run gives the judge no instructions."
+msgstr "The run gives the judge no instructions."
+
 #: src/components/shared/RunPageHeader.tsx
 msgid "The run started again."
 msgstr "The run started again."
@@ -3159,9 +3346,49 @@ msgstr "The run was cancelled."
 msgid "The run was deleted."
 msgstr "The run was deleted."
 
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "The runs not over yet stop, and the records they have not asked stay without an answer. The answers already graded are kept."
+msgstr "The runs not over yet stop, and the records they have not asked stay without an answer. The answers already graded are kept."
+
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "The runs that asked it are deleted too."
+msgstr "The runs that asked it are deleted too."
+
 #: src/features/conversation-runs/components/ConversationComparisonRecords.tsx
 msgid "The score each run got on each record, the best one in green."
 msgstr "The score each run got on each record, the best one in green."
+
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "The series could not be cancelled. Try again."
+msgstr "The series could not be cancelled. Try again."
+
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "The series could not be deleted. Try again."
+msgstr "The series could not be deleted. Try again."
+
+#: src/hooks/use-start-run-series.ts
+msgid "The series could not start. Try again."
+msgstr "The series could not start. Try again."
+
+#: src/hooks/use-start-run-series.ts
+msgid "The series started."
+msgstr "The series started."
+
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "The series used this version"
+msgstr "The series used this version"
+
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "The series was cancelled."
+msgstr "The series was cancelled."
+
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "The series was deleted."
+msgstr "The series was deleted."
+
+#: src/components/shared/RunSeriesPageHeader.tsx
+msgid "The series, its runs and their results are deleted for good."
+msgstr "The series, its runs and their results are deleted for good."
 
 #: src/features/campaign-test/components/TesterCampaignPage.tsx
 msgid "The session and its messages are deleted for good."
@@ -3182,6 +3409,47 @@ msgstr "The sessions testers started."
 #: src/components/shared/SignInProblemPage.tsx
 msgid "The sign-in keeps failing"
 msgstr "The sign-in keeps failing"
+
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+msgid "The subset {createdName} was created, but the records could not be moved to it. Move them to it again."
+msgstr "The subset {createdName} was created, but the records could not be moved to it. Move them to it again."
+
+#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+msgid "The subset could not be created. Try again."
+msgstr "The subset could not be created. Try again."
+
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "The subset could not be deleted. Try again."
+msgstr "The subset could not be deleted. Try again."
+
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+msgid "The subset could not be renamed. Try again."
+msgstr "The subset could not be renamed. Try again."
+
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "The subset the records move to"
+msgstr "The subset the records move to"
+
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+msgid "The subset was created."
+msgstr "The subset was created."
+
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "The subset was deleted."
+msgstr "The subset was deleted."
+
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "The subset was deleted. Its records moved to {targetName}."
+msgstr "The subset was deleted. Its records moved to {targetName}."
+
+#: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
+msgid "The subset was deleted. Its records stay in the dataset."
+msgstr "The subset was deleted. Its records stay in the dataset."
+
+#: src/features/conversation-datasets/components/SubsetsBar.tsx
+msgid "The subset was renamed."
+msgstr "The subset was renamed."
 
 #: src/features/campaigns/components/CampaignSummary.tsx
 msgid "The summary shows once the campaign is closed."
@@ -3206,6 +3474,15 @@ msgstr "The testers who filled the final survey."
 #: src/features/extraction-datasets/components/ExtractionDatasetRecordSheet.tsx
 msgid "The value of each column of the dataset, for this row of its file."
 msgstr "The value of each column of the dataset, for this row of its file."
+
+#. The choice of an evaluation of every record of a dataset, with their number
+#: src/features/conversation-runs/components/RunRecordsFields.tsx
+msgid "The whole dataset ({formattedCount})"
+msgstr "The whole dataset ({formattedCount})"
+
+#: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
+msgid "The workspace has no CSV file yet. Upload one, or drop it here, to start."
+msgstr "The workspace has no CSV file yet. Upload one, or drop it here, to start."
 
 #: src/features/campaigns/components/InviteParticipantsForm.tsx
 msgid "These people already have access or an invitation."
@@ -3232,10 +3509,6 @@ msgstr "These two versions have the same settings."
 #: src/features/conversation-runs/components/RunSettingsPanel.tsx
 msgid "Thinking level"
 msgstr "Thinking level"
-
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Thinking…"
-msgstr "Thinking…"
 
 #: src/components/shared/AgentVersionCompare.tsx
 msgid "This agent has a single saved version: there is nothing to compare."
@@ -3274,10 +3547,6 @@ msgstr "This file has no column. Choose another file."
 msgid "This file has no data row. Choose another file."
 msgstr "This file has no data row. Choose another file."
 
-#: src/features/conversation/hooks/use-attachment.ts
-msgid "This file is empty."
-msgstr "This file is empty."
-
 #: src/features/campaign-report/components/CampaignReportContent.tsx
 msgid "This form asks no question."
 msgstr "This form asks no question."
@@ -3306,9 +3575,14 @@ msgstr "This person loses this role in the campaign. What they already submitted
 msgid "This question has no option yet."
 msgstr "This question has no option yet."
 
-#: src/features/conversation/components/AssistantMessageView.tsx
-msgid "This reply was interrupted before it finished."
-msgstr "This reply was interrupted before it finished."
+#: src/components/shared/RecordSheetBoundary.tsx
+msgid "This record could not load."
+msgstr "This record could not load."
+
+#. Instead of Delete on the page of a run of a series, which is deleted whole
+#: src/components/shared/RunPageHeader.tsx
+msgid "This run belongs to a series: <0>delete the series</0>."
+msgstr "This run belongs to a series: <0>delete the series</0>."
 
 #: src/features/conversation-runs/components/RunResultsSection.tsx
 #: src/features/extraction-runs/components/ExtractionResultsSection.tsx
@@ -3320,6 +3594,10 @@ msgstr "This run failed before it asked a record."
 msgid "This run has no record yet."
 msgstr "This run has no record yet."
 
+#: src/components/shared/RunSeriesRecordsTable.tsx
+msgid "This series has no record yet."
+msgstr "This series has no record yet."
+
 #: src/features/campaign-review/components/SessionTranscript.tsx
 msgid "This session has no message."
 msgstr "This session has no message."
@@ -3327,6 +3605,18 @@ msgstr "This session has no message."
 #: src/components/shared/SignInProblemPage.tsx
 msgid "This sign-in started too long ago, or another tab started a new one, and this tab can no longer complete it."
 msgstr "This sign-in started too long ago, or another tab started a new one, and this tab can no longer complete it."
+
+#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+msgid "This subset has no record yet."
+msgstr "This subset has no record yet."
+
+#: src/features/conversation-runs/components/RunRecordsFields.tsx
+msgid "This subset was deleted. Choose the records the evaluation asks again."
+msgstr "This subset was deleted. Choose the records the evaluation asks again."
+
+#: src/features/conversation-datasets/components/RecordSubsetField.tsx
+msgid "This subset was deleted. Choose where the record goes again."
+msgstr "This subset was deleted. Choose where the record goes again."
 
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
 msgid "This version has no output schema: it returns no field to compare."
@@ -3340,9 +3630,10 @@ msgstr "This version returns no field: it has no output schema."
 msgid "This version was archived: its settings no longer show."
 msgstr "This version was archived: its settings no longer show."
 
-#: src/features/conversation/components/TaskChecksList.tsx
-msgid "Ticked: {text}"
-msgstr "Ticked: {text}"
+#. What the Tab key and the digits do in the list that switches agent
+#: src/features/agents/components/CommandCenterKeys.tsx
+msgid "to change tab"
+msgstr "to change tab"
 
 #. The reviewer did not review a session yet
 #: src/features/campaign-review/components/reviewer-session-columns.tsx
@@ -3350,12 +3641,12 @@ msgid "To do"
 msgstr "To do"
 
 #. What the arrow keys do in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/CommandCenterKeys.tsx
 msgid "to move"
 msgstr "to move"
 
 #. What the Enter key does in the list that switches agent
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/components/CommandCenterKeys.tsx
 msgid "to open"
 msgstr "to open"
 
@@ -3369,6 +3660,7 @@ msgid "Took {took}"
 msgstr "Took {took}"
 
 #. Reads again a file whose columns could not be read
+#: src/components/shared/RecordSheetBoundary.tsx
 #: src/components/shared/RouteErrorState.tsx
 #: src/components/shared/SidebarSection.tsx
 #: src/components/shared/SignInProblemPage.tsx
@@ -3396,18 +3688,15 @@ msgstr "Type"
 msgid "Type of question {position}"
 msgstr "Type of question {position}"
 
-#: src/features/conversation/components/TaskChecksList.tsx
-msgid "Unticked: {text}"
-msgstr "Unticked: {text}"
+#. Puts back the text of saved instructions the person changed
+#: src/features/conversation-runs/components/JudgeInstructionsNote.tsx
+msgid "Undo the changes"
+msgstr "Undo the changes"
 
 #. A question whose text is still empty
 #: src/components/shared/QuestionField.tsx
 msgid "Untitled"
 msgstr "Untitled"
-
-#: src/features/conversation/components/SourceItem.tsx
-msgid "Untitled document"
-msgstr "Untitled document"
 
 #. When a dataset last changed
 #. When a file last changed
@@ -3447,9 +3736,10 @@ msgstr "Use the file {fileName}"
 msgid "Use this file"
 msgstr "Use this file"
 
-#: src/features/conversation/components/ToolSteps.tsx
-msgid "Using a tool"
-msgstr "Using a tool"
+#. The fields whose value differs from one run of a series to another
+#: src/features/extraction-run-series/components/extraction-series-row-columns.tsx
+msgid "Varying fields"
+msgstr "Varying fields"
 
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Verify your email"
@@ -3550,13 +3840,17 @@ msgstr "What a tester fills when they finish taking part."
 msgid "What should testers and reviewers evaluate?"
 msgstr "What should testers and reviewers evaluate?"
 
+#: src/features/conversation-run-series/components/ConversationSeriesRecordSheet.tsx
+msgid "What the agent got, what it should answer, and what each run answered."
+msgstr "What the agent got, what it should answer, and what each run answered."
+
 #: src/features/conversation-runs/components/RunRecordSheet.tsx
 msgid "What the agent got, what it should answer, and what it answered."
 msgstr "What the agent got, what it should answer, and what it answered."
 
-#: src/features/conversation/components/FormsPanel.tsx
-msgid "What the agent noted"
-msgstr "What the agent noted"
+#: src/features/extraction-run-series/components/ExtractionSeriesRecordSheet.tsx
+msgid "What the agent read, and each field each run returned."
+msgstr "What the agent read, and each field each run returned."
 
 #: src/features/extraction-runs/components/ExtractionRecordSheet.tsx
 msgid "What the agent read, and each field it returned beside the value expected."
@@ -3567,9 +3861,9 @@ msgstr "What the agent read, and each field it returned beside the value expecte
 msgid "What the agent reads"
 msgstr "What the agent reads"
 
-#: src/features/conversation-runs/components/RunEvaluationPanel.tsx
-msgid "What the judge is told, on top of the expected output."
-msgstr "What the judge is told, on top of the expected output."
+#: src/features/conversation-runs/components/JudgeInstructionsNote.tsx
+msgid "What the judge is told, on top of the expected output. Once the run starts, you can save these instructions for the next runs."
+msgstr "What the judge is told, on top of the expected output. Once the run starts, you can save these instructions for the next runs."
 
 #: src/features/campaign-review/components/TesterFeedbackPanel.tsx
 msgid "What the tester reported about what happened in this session."
@@ -3578,10 +3872,6 @@ msgstr "What the tester reported about what happened in this session."
 #: src/features/campaign-test/components/TesterSurveyPage.tsx
 msgid "What went well? What could be better?"
 msgstr "What went well? What could be better?"
-
-#: src/features/conversation/components/FeedbackDialog.tsx
-msgid "What went wrong?"
-msgstr "What went wrong?"
 
 #: src/features/campaign-review/components/ReviewPanel.tsx
 msgid "What worked, and what did not?"
@@ -3592,8 +3882,8 @@ msgid "What you can do with this agent."
 msgstr "What you can do with this agent."
 
 #: src/features/agents/components/NoAgentState.tsx
-msgid "When an agent is created in one of your projects, it appears here."
-msgstr "When an agent is created in one of your projects, it appears here."
+msgid "When an agent is created in one of your workspaces, it appears here."
+msgstr "When an agent is created in one of your workspaces, it appears here."
 
 #: src/features/campaign-test/components/SurveyCard.tsx
 msgid "When you are done testing, share an overall rating of the agent. It is optional: your feedback on each session already counts. You can still start sessions afterwards."
@@ -3603,9 +3893,24 @@ msgstr "When you are done testing, share an overall rating of the agent. It is o
 msgid "Where each record stands in each run, with how many of its compared fields match."
 msgstr "Where each record stands in each run, with how many of its compared fields match."
 
-#: src/components/shared/HighlightedCodeBlock.tsx
-msgid "Wrap long lines"
-msgstr "Wrap long lines"
+#. A run that asked every record of its dataset, rather than those of one subset
+#: src/features/conversation-runs/components/conversation-run-columns.tsx
+msgid "Whole dataset"
+msgstr "Whole dataset"
+
+#: src/features/conversation-runs/components/RunDescriptionField.tsx
+msgid "Why the run was made, or what it showed."
+msgstr "Why the run was made, or what it showed."
+
+#. What an invitation gives access to
+#: src/features/invitations/components/InvitationItem.tsx
+msgid "Workspace"
+msgstr "Workspace"
+
+#. The tabs of the list that switches agent, one per workspace
+#: src/features/agents/components/CommandCenterProjectTabs.tsx
+msgid "Workspaces"
+msgstr "Workspaces"
 
 #: src/features/campaigns/components/InviteParticipantsForm.tsx
 msgid "Write 1 to {maxEmails} valid email addresses."
@@ -3627,10 +3932,8 @@ msgstr "Write the question."
 msgid "Write two options at least."
 msgstr "Write two options at least."
 
-#. A field an agent filled in with true
 #. An answer to: Did the agent address your question?
 #: src/features/campaigns/campaign-defaults.ts
-#: src/lib/field-text.ts
 msgid "Yes"
 msgstr "Yes"
 
@@ -3641,6 +3944,10 @@ msgstr "Yes, No, Not sure"
 #: src/features/campaign-review/components/OtherReviews.tsx
 msgid "You are the only reviewer of this session so far."
 msgstr "You are the only reviewer of this session so far."
+
+#: src/features/conversation-runs/components/JudgeInstructionsNote.tsx
+msgid "You changed saved instructions: the run saves them as new instructions."
+msgstr "You changed saved instructions: the run saves them as new instructions."
 
 #: src/features/invitations/api/mutations.ts
 msgid "You declined the invitation to {targetName}."
@@ -3663,17 +3970,13 @@ msgid "You joined {targetName}."
 msgstr "You joined {targetName}."
 
 #. The section of the agents the person reaches through the campaigns they test or review
-#: src/features/agents/components/AgentCommandCenter.tsx
+#: src/features/agents/hooks/use-command-center-tabs.ts
 msgid "Your campaigns"
 msgstr "Your campaigns"
 
 #: src/features/campaign-test/components/SessionFeedbackForm.tsx
 msgid "Your feedback could not be saved. Try again."
 msgstr "Your feedback could not be saved. Try again."
-
-#: src/features/conversation/components/GoodReplyButton.tsx
-msgid "Your feedback could not be sent. Try again."
-msgstr "Your feedback could not be sent. Try again."
 
 #: src/features/campaign-test/components/SessionFeedbackDialog.tsx
 #: src/features/campaign-test/components/SessionFeedbackPanel.tsx
@@ -3691,14 +3994,6 @@ msgstr "Your identity provider did not share your email address with the app."
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Your identity provider refused the sign-in."
 msgstr "Your identity provider refused the sign-in."
-
-#: src/features/conversation/components/QuoteReplyPopover.tsx
-msgid "Your note on this passage"
-msgstr "Your note on this passage"
-
-#: src/features/agents/components/NoAgentState.tsx
-msgid "Your projects have no agent yet"
-msgstr "Your projects have no agent yet"
 
 #: src/features/campaign-review/components/ReviewPanel.tsx
 #: src/features/campaigns/components/CampaignSetupView.tsx
@@ -3734,3 +4029,7 @@ msgstr "Your survey could not be saved. Try again."
 #: src/features/campaign-test/components/TesterSurveyPage.tsx
 msgid "Your survey was saved."
 msgstr "Your survey was saved."
+
+#: src/features/agents/components/NoAgentState.tsx
+msgid "Your workspaces have no agent yet"
+msgstr "Your workspaces have no agent yet"

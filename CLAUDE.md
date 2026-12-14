@@ -10,12 +10,16 @@ This is a Turborepo monorepo with the following structure:
 - `apps/pdf-converter` - Go service rendering PDFs to PNG page images in the platform bucket (S3-compatible) for image-only LLMs (Gemma, MedGemma), runs on port 3002 and serves the PDF export MCP endpoint at `/mcp`; `npm run dev` starts it when Go is installed and `apps/pdf-converter/.env` exists
 - `apps/desk` - The Desk, rebuilt on the frontend stack of ADR 0031 (Vite, TanStack Router and Query, shadcn on Base UI, Lingui), runs on port 5177 at `/app/`; see `apps/desk/AGENTS.md`
 - `apps/eval` - Evaluation, rebuilt on the same frontend stack of ADR 0031, runs on port 5179 at `/eval/`; see `apps/eval/AGENTS.md`
+- `apps/studio` - The Studio, being rebuilt on the same frontend stack of ADR 0031 and called the playground, runs on port 5181 at `/playground/`, beside the Studio of `apps/web` at `/studio/`, which links each agent to it: the frame, the command center, an agent's playground, settings and versions, and the pages about an agent, while `apps/web` still holds the Studio people use and the pages of a project; see `apps/studio/AGENTS.md`
 - `apps/web` - Vite + React frontend application (runs on port 5173)
-- `packages/@caseai-connect/api-contracts` - Shared API contracts and DTOs
-- `packages/@caseai-connect/desk-contracts` - The Desk's contracts: its `desk/` routes and their Zod schemas. `apps/desk` reads its source and checks each response; `apps/api` requires its CommonJS build and checks each request and each JSON response with the same schemas
-- `packages/@caseai-connect/eval-contracts` - Evaluation's contracts: its `eval/` routes and their Zod schemas. `apps/eval` reads its source and checks each response; `apps/api` requires its CommonJS build and checks each request and each JSON response with the same schemas
+- `apps/agent-widget` - The chat widget partners embed: its page, and the launcher script their pages load
+- `packages/@bayes-platform/api-contracts` - Shared API contracts and DTOs
+- `packages/@bayes-platform/desk-contracts` - The Desk's contracts: its `desk/` routes and their Zod schemas. `apps/desk` reads its source and checks each response; `apps/api` requires its CommonJS build and checks each request and each JSON response with the same schemas
+- `packages/@bayes-platform/eval-contracts` - Evaluation's contracts: its `eval/` routes and their Zod schemas. `apps/eval` reads its source and checks each response; `apps/api` requires its CommonJS build and checks each request and each JSON response with the same schemas
+- `packages/@bayes-platform/studio-contracts` - The new Studio's contracts: the routes of the API it calls, at their existing paths, and the Zod schemas of what it reads. `apps/studio` reads its source; the API does not require it yet
+- `packages/@bayes-platform/{permissions,schema-route,chat-contracts,sign-in,api-client,frontend-lib,chat,app-ui,frontend-config,mcp-app-host}` - The shared packages: no app owns them, and the apps of the ADR 0031 stack (the Desk, Evaluation) import them, the API, `apps/web` and `apps/agent-widget` too for some. `docs/frontend/shared-packages.md` is the one list of them: what each one holds, who imports it, what it may depend on, what it must not hold and what to run after a change. Read a package's row before you change it, and follow its last section before you add one
 - `packages/@repo/typescript-config` - Shared TypeScript configurations
-- `packages/@caseai-connect/ui` - Shared React component library
+- `packages/@bayes-platform/ui` - Shared React component library
 
 ## Development Commands
 
@@ -54,23 +58,28 @@ All commands should be run from the root directory using Turbo (via npm scripts)
 - See `apps/api/CLAUDE.md` for detailed API rules
 
 ### Desk Application
-- The first app rebuilt on the stack of [ADR 0031](docs/adr/0031-frontend-stack-for-agent-built-apps.md): an app of its own that shares no code with `apps/web`. It calls only its own endpoints, under `desk/` (one exception, a library file link, is named in `apps/desk/AGENTS.md`), which `apps/api/src/domains/desk/` serves with `@SchemaRoute` (see `apps/api/CLAUDE.md`)
+- The first app rebuilt on the stack of [ADR 0031](docs/adr/0031-frontend-stack-for-agent-built-apps.md): an app of its own that shares no code with `apps/web` beyond the shared packages. It calls only its own endpoints, under `desk/` (one exception, a library file link, is named in `apps/desk/AGENTS.md`), which `apps/api/src/domains/desk/` serves with `@SchemaRoute` (see `apps/api/CLAUDE.md`)
 - Its rules: `docs/frontend/conventions.md`, shared by every app of that stack, and `apps/desk/AGENTS.md`
-- Its gate: `npm run check -w @caseai-connect/desk`, on top of the completion criteria below
+- Its gate: `npm run check -w @bayes-platform/desk`, on top of the completion criteria below
 
 ### Evaluation Application
-- The second app rebuilt on the stack of [ADR 0031](docs/adr/0031-frontend-stack-for-agent-built-apps.md): an app of its own that shares no code with `apps/web`. It calls only its own endpoints, under `eval/` (one exception, a library file link, is named in `apps/eval/AGENTS.md`), which `apps/api/src/domains/eval/` serves with `@SchemaRoute` (see `apps/api/CLAUDE.md`)
+- The second app rebuilt on the stack of [ADR 0031](docs/adr/0031-frontend-stack-for-agent-built-apps.md): an app of its own that shares no code with `apps/web` beyond the shared packages. It calls only its own endpoints, under `eval/` (one exception, a library file link, is named in `apps/eval/AGENTS.md`), which `apps/api/src/domains/eval/` serves with `@SchemaRoute` (see `apps/api/CLAUDE.md`)
 - Its rules: `docs/frontend/conventions.md`, shared by every app of that stack, and `apps/eval/AGENTS.md`
-- Its gate: `npm run check -w @caseai-connect/eval`, on top of the completion criteria below
+- Its gate: `npm run check -w @bayes-platform/eval`, on top of the completion criteria below
+
+### Studio Application (new)
+- The third app on the stack of [ADR 0031](docs/adr/0031-frontend-stack-for-agent-built-apps.md), set up to replace the Studio of `apps/web` feature by feature: an app of its own that shares no code with `apps/web` beyond the shared packages. It has no endpoints of its own yet: it calls the existing API routes its contracts declare (`docs/frontend/conventions.md`, "Endpoints")
+- Its rules: `docs/frontend/conventions.md`, shared by every app of that stack, and `apps/studio/AGENTS.md`
+- Its gate: `npm run check -w @bayes-platform/studio`, on top of the completion criteria below
 
 ### Web Application
 - Vite + React (SPA) with React Compiler enabled via `babel-plugin-react-compiler`
 - Redux for state management with feature-based slices/thunks/selectors
-- Integrates with shared UI component library from `@caseai-connect/ui`
+- Integrates with shared UI component library from `@bayes-platform/ui`
 - Entry point: `apps/web/src/main.tsx`
 - See `apps/web/CLAUDE.md` for detailed web rules
 
-### Shared Packages
+### API contracts
 - `api-contracts`: DTOs and route definitions shared between API and web
   - All DTOs consolidated per domain: `packages/api-contracts/src/{domain}/{domain}.dto.ts`
   - All routes defined with `defineRoute` in `*.routes.ts` files
@@ -86,7 +95,7 @@ The routes under `PUBLIC_PATH_PREFIX` (`/public/...`) are a frozen contract with
 
 Decisions live in `docs/adr/`. Two of them apply to every API change, and each has a skill that walks through the steps:
 
-- **Authorization** follows [ADR 0019](docs/adr/0019-rbac-permission-catalog.md). A permission is one string declared in `api-contracts`, granted on a role in the RBAC catalog, checked on the route with `@CheckPermission`, and used through `PermissionService` to list what the caller can see. Use the `rbac` skill, then `check-permission-matrix`. ADR 0004 and ADR 0013 are superseded: do not implement the three membership tables, role checks inside services, or an org-wide `project.read` grant.
+- **Authorization** follows [ADR 0019](docs/adr/0019-rbac-permission-catalog.md). A permission is one string declared in `packages/permissions` (`@bayes-platform/permissions`, which `api-contracts` re-exports), granted on a role in the RBAC catalog, checked on the route with `@CheckPermission`, and used through `PermissionService` to list what the caller can see. Use the `rbac` skill, then `check-permission-matrix`. ADR 0004 and ADR 0013 are superseded: do not implement the three membership tables, role checks inside services, or an org-wide `project.read` grant.
 - **Persistence** follows [ADR 0020](docs/adr/0020-custom-repositories.md). A service never imports TypeORM. It calls a named method on an `{Entity}Repository` provider, and transactions come from `transactionService.run()` in the service. Use the `custom-repository` skill. Many existing services still inject `Repository<T>`. Do not copy them.
 
 ## Package Management
@@ -108,6 +117,7 @@ Any edit to `CHANGELOG.md` follows `docs/changelog.md`, whether or not a skill i
 - Use semantic commit messages consistent with the repo history: `feat: ...`, `fix: ...`, `chore: ...`.
 - Use scoped variants only when they match existing history and add clarity.
 - This repository is **public**. Never mention private GitHub repos (especially `bayesimpact/internal-issues`) in commits, PR titles/bodies, comments, docs, or `Closes`/`Refs`/`Fixes` trailers. Link public `bayes-platform` issues only, or omit the reference.
+- An issue or an issue comment on this repository is public too: it names no client, partner or confidential project, and it holds no internal URL, secret or client identifier. Describe the case in generic terms.
 
 ## Working in a Worktree (Claude Code)
 
@@ -143,6 +153,8 @@ projects.map((project) => project.name)
 
 Mirror the user's language. When replying in French, use simplified technical French: short sentences, simple words, active voice, one idea per sentence — no nominal chains, no nested clauses. When replying in English, use Simplified Technical English (STE): the same plain, short, active style.
 
+This rule is for replies in the conversation. Write GitHub issues and their comments in English, whatever language the user writes in.
+
 ## Completion Criteria
 
 Before marking any work as completed, run and verify:
@@ -150,8 +162,10 @@ Before marking any work as completed, run and verify:
 1. `npm run biome:check` — formatting and linting must pass
 2. `npm run typecheck` — no TypeScript errors
 3. `npm run test` — all tests must pass (API work)
-4. `npm run check -w @caseai-connect/desk` — when the Desk or its contracts changed
-5. `npm run check -w @caseai-connect/eval`: when Evaluation or its contracts changed
+4. `npm run check -w @bayes-platform/desk` — when the Desk, its contracts or a shared package changed
+5. `npm run check -w @bayes-platform/eval`: when Evaluation, its contracts or a shared package changed
+6. `npm run check -w @bayes-platform/studio`: when the Studio, its contracts or a shared package changed (no CI job runs it yet)
+7. What `docs/frontend/shared-packages.md` (Build and checks) asks for a shared package, when one changed
 
 Work is NOT complete until all applicable commands pass with exit code 0.
 

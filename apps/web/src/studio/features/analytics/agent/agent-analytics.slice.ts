@@ -1,12 +1,17 @@
 import { createSlice } from "@reduxjs/toolkit"
 import { ADS, type AsyncData } from "@/common/store/async-data-status"
-import type { AnalyticsCategoryDailyPoint, AnalyticsDailyPoint } from "../project/analytics.models"
+import type {
+  AnalyticsCategoryChange,
+  AnalyticsCategoryDailyPoint,
+  AnalyticsDailyPoint,
+} from "../project/analytics.models"
 import { loadAgentAnalytics } from "./agent-analytics.thunks"
 
 interface State {
   conversationsPerDay: AsyncData<AnalyticsDailyPoint[]>
   avgUserQuestionsPerSessionPerDay: AsyncData<AnalyticsDailyPoint[]>
   conversationsByCategoryPerDay: AsyncData<AnalyticsCategoryDailyPoint[]>
+  categoryChanges: AsyncData<AnalyticsCategoryChange[]>
   emptySessionsPerDay: AsyncData<AnalyticsDailyPoint[]>
 }
 
@@ -20,6 +25,7 @@ const initialState: State = {
   conversationsPerDay: { ...emptySeries },
   avgUserQuestionsPerSessionPerDay: { ...emptySeries },
   conversationsByCategoryPerDay: { ...emptySeries },
+  categoryChanges: { status: ADS.Uninitialized, error: null, value: null },
   emptySessionsPerDay: { ...emptySeries },
 }
 
@@ -41,12 +47,16 @@ const slice = createSlice({
         if (!ADS.isFulfilled(state.conversationsByCategoryPerDay)) {
           state.conversationsByCategoryPerDay.status = ADS.Loading
         }
+        if (!ADS.isFulfilled(state.categoryChanges)) {
+          state.categoryChanges.status = ADS.Loading
+        }
         if (!ADS.isFulfilled(state.emptySessionsPerDay)) {
           state.emptySessionsPerDay.status = ADS.Loading
         }
         state.conversationsPerDay.error = null
         state.avgUserQuestionsPerSessionPerDay.error = null
         state.conversationsByCategoryPerDay.error = null
+        state.categoryChanges.error = null
         state.emptySessionsPerDay.error = null
       })
       .addCase(loadAgentAnalytics.fulfilled, (state, action) => {
@@ -64,6 +74,11 @@ const slice = createSlice({
           status: ADS.Fulfilled,
           error: null,
           value: action.payload.conversationsByCategoryPerDay,
+        }
+        state.categoryChanges = {
+          status: ADS.Fulfilled,
+          error: null,
+          value: action.payload.categoryChanges,
         }
         state.emptySessionsPerDay = {
           status: ADS.Fulfilled,
@@ -84,6 +99,11 @@ const slice = createSlice({
           value: null,
         }
         state.conversationsByCategoryPerDay = {
+          status: ADS.Error,
+          error: message,
+          value: null,
+        }
+        state.categoryChanges = {
           status: ADS.Error,
           error: message,
           value: null,

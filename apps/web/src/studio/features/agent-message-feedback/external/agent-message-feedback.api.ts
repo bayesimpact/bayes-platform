@@ -1,7 +1,7 @@
 import {
   type AgentMessageFeedbackDto,
   AgentMessageFeedbackRoutes,
-} from "@caseai-connect/api-contracts"
+} from "@bayes-platform/api-contracts"
 import { getAxiosInstance } from "@/external/axios"
 import type { AgentMessageFeedback } from "../agent-message-feedback.models"
 import type { IAgentMessageFeedbackSpi } from "../agent-message-feedback.spi"
@@ -13,20 +13,6 @@ export default {
       AgentMessageFeedbackRoutes.getAll.getPath(params),
     )
     return response.data.data.feedbacks.map(toFeedback)
-  },
-  createOne: async ({ organizationId, projectId, agentMessageId, rating, content }) => {
-    const axios = getAxiosInstance()
-    const response = await axios.post<typeof AgentMessageFeedbackRoutes.createOne.response>(
-      AgentMessageFeedbackRoutes.createOne.getPath({
-        organizationId,
-        projectId,
-        agentMessageId,
-      }),
-      {
-        payload: { rating, content },
-      } satisfies typeof AgentMessageFeedbackRoutes.createOne.request,
-    )
-    return response.data.data
   },
 } satisfies IAgentMessageFeedbackSpi
 

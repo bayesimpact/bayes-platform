@@ -1,3 +1,5 @@
+import { SidePanelHostProvider } from "@bayes-platform/app-ui/compositions/SidePanelHostProvider"
+import { ChatProvider } from "@bayes-platform/chat"
 import { createFileRoute, Outlet } from "@tanstack/react-router"
 import { AppShellSkeleton } from "@/components/shared/AppShellSkeleton"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
@@ -7,6 +9,7 @@ import {
   EvaluationAccessGate,
   loadEvaluationWorkspace,
 } from "@/features/agents"
+import { chat } from "@/features/conversation"
 import {
   claimAutomaticSignIn,
   hasSession,
@@ -18,8 +21,9 @@ import {
 /**
  * Every page of the app but the sign-in callback: a session, the signed-in person (`GET eval/me`), at
  * least one project they can evaluate, then the page. A sign-in the API refuses shows here, and so
- * does a person without the evaluator role, before any page. Every page gets the command center
- * that switches agent, for a person with several.
+ * does a person without the evaluator role, before any page. Every page gets the host of the side
+ * panel's tabs, the command center that switches agent, for a person with several, and the app's
+ * chat, which the hooks of `@bayes-platform/chat` read.
  */
 export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ location }) => {
@@ -42,9 +46,14 @@ export const Route = createFileRoute("/_authenticated")({
 function AuthenticatedLayout() {
   return (
     <EvaluationAccessGate>
-      <AgentCommandCenterProvider>
-        <Outlet />
-      </AgentCommandCenterProvider>
+      {/* ⌘J (Ctrl+J outside Apple systems) opens and closes the side panel. */}
+      <SidePanelHostProvider>
+        <AgentCommandCenterProvider>
+          <ChatProvider chat={chat}>
+            <Outlet />
+          </ChatProvider>
+        </AgentCommandCenterProvider>
+      </SidePanelHostProvider>
     </EvaluationAccessGate>
   )
 }

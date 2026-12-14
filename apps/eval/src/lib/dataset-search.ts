@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { NO_SUBSET } from "./dataset-subsets"
 import { type RecordsSearch, recordsSearchSchema } from "./records-search"
 import { RUN_STATUS_ORDER } from "./run-status"
 
@@ -14,6 +15,14 @@ export const datasetSearchSchema = recordsSearchSchema.extend({
   run: z.literal(true).optional().catch(undefined),
   /** The status whose runs show, in the runs tab: the first one that holds runs without it. */
   status: z.enum(RUN_STATUS_ORDER).optional().catch(undefined),
+  /**
+   * The subset of a conversation dataset whose records show, which a new evaluation asks by
+   * default, or `none` for the records of no subset: every record without it.
+   */
+  subset: z
+    .union([z.uuid(), z.literal(NO_SUBSET)])
+    .optional()
+    .catch(undefined),
 })
 
 /** Which records of a dataset show, of the search params of its page. */

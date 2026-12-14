@@ -46,6 +46,8 @@ describe("UserMenu", () => {
     await userEvent.click(
       screen.getByRole("button", { name: `${user.name}, menu of ${user.email}` }),
     )
+    // The languages are in a sub-menu of the person's menu.
+    await userEvent.click(await screen.findByRole("menuitem", { name: /^Language/ }))
     await userEvent.click(await screen.findByRole("menuitemradio", { name: "Français" }))
 
     expect(onLocaleChange).toHaveBeenCalledWith("fr")

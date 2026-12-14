@@ -3,10 +3,13 @@ import {
   type MyOrganizationOutputDto,
   type MyProjectOutputDto,
   PROJECT_REVIEW_CAMPAIGN_READ_PERMISSION,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 
 /** A project the app opens for the person, with its organization and what they hold on it. */
-export type EvaluationProject = Pick<MyProjectOutputDto, "id" | "name" | "permissions"> & {
+export type EvaluationProject = Pick<
+  MyProjectOutputDto,
+  "id" | "name" | "permissions" | "featureFlags"
+> & {
   organization: MyOrganizationOutputDto
 }
 
@@ -22,6 +25,11 @@ const PROJECT_ACCESS_PERMISSIONS: readonly string[] = [
 /** Whether the person holds a permission on a project. */
 export function hasProjectPermission(project: EvaluationProject, permission: string): boolean {
   return project.permissions.includes(permission)
+}
+
+/** Whether a feature flag is enabled on a project. */
+export function hasProjectFeature(project: EvaluationProject, flag: string): boolean {
+  return project.featureFlags.includes(flag)
 }
 
 /**
@@ -44,7 +52,13 @@ export function listEvaluationProjects(
       )
       if (!organization || !isOpen) return []
       return [
-        { id: project.id, name: project.name, permissions: project.permissions, organization },
+        {
+          id: project.id,
+          name: project.name,
+          permissions: project.permissions,
+          featureFlags: project.featureFlags,
+          organization,
+        },
       ]
     })
     .sort(

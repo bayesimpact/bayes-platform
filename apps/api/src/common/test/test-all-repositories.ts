@@ -10,6 +10,7 @@ import { ExtractionAgentSession } from "@/domains/agents/extraction-agent-sessio
 import { AgentMemory } from "@/domains/agents/memories/agent-memory.entity"
 import { AgentSessionCategory } from "@/domains/agents/session-categories/agent-session-category.entity"
 import { ProjectAgentSessionCategory } from "@/domains/agents/session-categories/project-agent-session-category.entity"
+import { ProjectAgentSessionCategoryRevision } from "@/domains/agents/session-categories/project-agent-session-category-revision.entity"
 import { AgentMessage } from "@/domains/agents/shared/agent-session-messages/agent-message.entity"
 import { AgentMessageAttachmentDocument } from "@/domains/agents/shared/agent-session-messages/agent-message-attachment-document.entity"
 import { AgentMessageFeedback } from "@/domains/agents/shared/agent-session-messages/feedback/agent-message-feedback.entity"
@@ -22,11 +23,15 @@ import { ProjectEmbeddingModel } from "@/domains/documents/embeddings/project-em
 import { DocumentSource } from "@/domains/documents/sources/document-source.entity"
 import { EvaluationConversationDataset } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-dataset.entity"
 import { EvaluationConversationDatasetRecord } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.entity"
+import { EvaluationConversationDatasetSubset } from "@/domains/evaluations/conversation/datasets/subsets/evaluation-conversation-dataset-subset.entity"
+import { EvaluationJudgeInstruction } from "@/domains/evaluations/conversation/judge-instructions/evaluation-judge-instruction.entity"
+import { EvaluationConversationRunSeries } from "@/domains/evaluations/conversation/run-series/evaluation-conversation-run-series.entity"
 import { EvaluationConversationRun } from "@/domains/evaluations/conversation/runs/evaluation-conversation-run.entity"
 import { EvaluationConversationRunRecord } from "@/domains/evaluations/conversation/runs/records/evaluation-conversation-run-record.entity"
 import { EvaluationExtractionDataset } from "@/domains/evaluations/extraction/datasets/evaluation-extraction-dataset.entity"
 import { EvaluationExtractionDatasetDocument } from "@/domains/evaluations/extraction/datasets/evaluation-extraction-dataset-document.entity"
 import { EvaluationExtractionDatasetRecord } from "@/domains/evaluations/extraction/datasets/records/evaluation-extraction-dataset-record.entity"
+import { EvaluationExtractionRunSeries } from "@/domains/evaluations/extraction/run-series/evaluation-extraction-run-series.entity"
 import { EvaluationExtractionRun } from "@/domains/evaluations/extraction/runs/evaluation-extraction-run.entity"
 import { EvaluationExtractionRunRecord } from "@/domains/evaluations/extraction/runs/records/evaluation-extraction-run-record.entity"
 import { FeatureFlag } from "@/domains/feature-flags/feature-flag.entity"
@@ -50,6 +55,8 @@ import { TesterSessionFeedback } from "@/domains/review-campaigns/tester-session
 import { TermsAcceptance } from "@/domains/terms-compliance/terms-acceptance.entity"
 import { TermsDocument } from "@/domains/terms-compliance/terms-document.entity"
 import { User } from "@/domains/users/user.entity"
+import { CustomModel } from "@/external/llm/workspace-models/custom-model.entity"
+import { ProjectModel } from "@/external/llm/workspace-models/project-model.entity"
 import { AgentSettings } from "../../domains/agents/settings/agent-settings.entity"
 
 export type AllRepositories = {
@@ -77,21 +84,28 @@ export type AllRepositories = {
   projectEmbeddingModelRepository: Repository<ProjectEmbeddingModel>
   evaluationConversationDatasetRecordRepository: Repository<EvaluationConversationDatasetRecord>
   evaluationConversationDatasetRepository: Repository<EvaluationConversationDataset>
+  evaluationConversationDatasetSubsetRepository: Repository<EvaluationConversationDatasetSubset>
   evaluationConversationRunRecordRepository: Repository<EvaluationConversationRunRecord>
   evaluationConversationRunRepository: Repository<EvaluationConversationRun>
+  evaluationConversationRunSeriesRepository: Repository<EvaluationConversationRunSeries>
+  evaluationJudgeInstructionRepository: Repository<EvaluationJudgeInstruction>
   evaluationExtractionDatasetDocumentRepository: Repository<EvaluationExtractionDatasetDocument>
   evaluationExtractionDatasetRecordRepository: Repository<EvaluationExtractionDatasetRecord>
   evaluationExtractionDatasetRepository: Repository<EvaluationExtractionDataset>
   evaluationExtractionRunRecordRepository: Repository<EvaluationExtractionRunRecord>
   evaluationExtractionRunRepository: Repository<EvaluationExtractionRun>
+  evaluationExtractionRunSeriesRepository: Repository<EvaluationExtractionRunSeries>
   extractionAgentSessionRepository: Repository<ExtractionAgentSession>
   featureFlagRepository: Repository<FeatureFlag>
   oauthClientRepository: Repository<OAuthClient>
   oauthGrantRepository: Repository<OAuthGrant>
   invitationRepository: Repository<Invitation>
   mcpServerRepository: Repository<McpServer>
+  customModelRepository: Repository<CustomModel>
+  projectModelRepository: Repository<ProjectModel>
   organizationRepository: Repository<Organization>
   projectAgentSessionCategoryRepository: Repository<ProjectAgentSessionCategory>
+  projectAgentSessionCategoryRevisionRepository: Repository<ProjectAgentSessionCategoryRevision>
   projectRepository: Repository<Project>
   roleRepository: Repository<Role>
   publicAgentSessionRepository: Repository<PublicAgentSession>
@@ -137,8 +151,13 @@ export function buildAllRepositories(
       EvaluationConversationDatasetRecord,
     ),
     evaluationConversationDatasetRepository: getRepository(EvaluationConversationDataset),
+    evaluationConversationDatasetSubsetRepository: getRepository(
+      EvaluationConversationDatasetSubset,
+    ),
     evaluationConversationRunRecordRepository: getRepository(EvaluationConversationRunRecord),
     evaluationConversationRunRepository: getRepository(EvaluationConversationRun),
+    evaluationConversationRunSeriesRepository: getRepository(EvaluationConversationRunSeries),
+    evaluationJudgeInstructionRepository: getRepository(EvaluationJudgeInstruction),
     evaluationExtractionDatasetDocumentRepository: getRepository(
       EvaluationExtractionDatasetDocument,
     ),
@@ -146,14 +165,20 @@ export function buildAllRepositories(
     evaluationExtractionDatasetRepository: getRepository(EvaluationExtractionDataset),
     evaluationExtractionRunRecordRepository: getRepository(EvaluationExtractionRunRecord),
     evaluationExtractionRunRepository: getRepository(EvaluationExtractionRun),
+    evaluationExtractionRunSeriesRepository: getRepository(EvaluationExtractionRunSeries),
     extractionAgentSessionRepository: getRepository(ExtractionAgentSession),
     featureFlagRepository: getRepository(FeatureFlag),
     oauthClientRepository: getRepository(OAuthClient),
     oauthGrantRepository: getRepository(OAuthGrant),
     invitationRepository: getRepository(Invitation),
     mcpServerRepository: getRepository(McpServer),
+    customModelRepository: getRepository(CustomModel),
+    projectModelRepository: getRepository(ProjectModel),
     organizationRepository: getRepository(Organization),
     projectAgentSessionCategoryRepository: getRepository(ProjectAgentSessionCategory),
+    projectAgentSessionCategoryRevisionRepository: getRepository(
+      ProjectAgentSessionCategoryRevision,
+    ),
     projectRepository: getRepository(Project),
     roleRepository: getRepository(Role),
     publicAgentSessionRepository: getRepository(PublicAgentSession),

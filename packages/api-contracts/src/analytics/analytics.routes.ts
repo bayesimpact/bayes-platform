@@ -1,6 +1,10 @@
 import type { ResponseData } from "../generic"
 import { defineRoute } from "../helpers"
-import type { AnalyticsCategoryDailyPointDto, AnalyticsDailyPointDto } from "./analytics.dto"
+import type {
+  AnalyticsCategoryChangeDto,
+  AnalyticsCategoryDailyPointDto,
+  AnalyticsDailyPointDto,
+} from "./analytics.dto"
 
 /** Query: `startAt`, `endAt`, optional `agentId` — Unix ms (see `ProjectAnalyticsRequestDto`). */
 export const AnalyticsRoutes = {
@@ -36,6 +40,12 @@ export const AgentAnalyticsRoutes = {
   getConversationsByCategoryPerDay: defineRoute<ResponseData<AnalyticsCategoryDailyPointDto[]>>({
     method: "get",
     path: "organizations/:organizationId/projects/:projectId/agents/:agentId/analytics/conversations-by-category-per-day",
+  }),
+
+  /** The changes of name or description of the categories of the agent during the period. */
+  getCategoryChanges: defineRoute<ResponseData<AnalyticsCategoryChangeDto[]>>({
+    method: "get",
+    path: "organizations/:organizationId/projects/:projectId/agents/:agentId/analytics/category-changes",
   }),
 
   /** Sessions opened without any user message, left out of the conversations. */

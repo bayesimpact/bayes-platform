@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { EvalConversationDatasetsRoutes } from "@caseai-connect/eval-contracts"
+import { EvalConversationDatasetsRoutes } from "@bayes-platform/eval-contracts"
 import type { INestApplication } from "@nestjs/common"
 import type { App } from "supertest/types"
 import {
@@ -115,6 +115,7 @@ describe("Evaluation conversation datasets - getRecords", () => {
         input: record.input,
         expectedOutput: record.expectedOutput,
         comment: record.comment,
+        subsetId: null,
       })),
       total: 5,
       page: 1,

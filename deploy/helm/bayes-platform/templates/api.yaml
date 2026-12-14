@@ -56,8 +56,22 @@ spec:
             - name: OTEL_SERVICE_NAME
               value: api
             # Web front served at /: its browser configuration.
-            - name: WEB_AGENT_EMBED_URL
-              value: {{ .Values.urls.webEmbed | quote }}
+            # Chat widget served on its own host (urls.agentWidget), and the API it calls.
+            {{- with include "bayes-platform.widgetUrl" . }}
+            - name: WEB_AGENT_WIDGET_URL
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with include "bayes-platform.widgetExtraUrls" . }}
+            - name: WEB_AGENT_WIDGET_EXTRA_URLS
+              value: {{ . | quote }}
+            {{- end }}
+            - name: AGENT_WIDGET_API_URL
+              value: {{ .Values.urls.api | quote }}
+            {{- if not (include "bayes-platform.agentWidgetEnabled" .) }}
+            # No widget: the API leaves the build of its image aside.
+            - name: AGENT_WIDGET_APP_DIST_DIR
+              value: ""
+            {{- end }}
             - name: WEB_HELP_CENTER_URL
               value: {{ .Values.urls.help | quote }}
             {{- with .Values.urls.mcpAppSandbox }}
@@ -108,6 +122,10 @@ spec:
             # So does the Evaluation app, served at /eval.
             - name: web-theme
               mountPath: {{ .Values.web.evalDistDir }}/theme
+              readOnly: true
+            # And the Studio, served at /playground.
+            - name: web-theme
+              mountPath: {{ .Values.web.studioDistDir }}/theme
               readOnly: true
             {{- end }}
           securityContext:

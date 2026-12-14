@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { ProjectAgentSessionCategoriesRoutes } from "@caseai-connect/api-contracts"
+import { ProjectAgentSessionCategoriesRoutes } from "@bayes-platform/api-contracts"
 import type { INestApplication } from "@nestjs/common"
 import type { App } from "supertest/types"
 import { AUTH_ERRORS } from "@/common/errors/auth-errors"
@@ -128,6 +128,106 @@ describe("ProjectAgentSessionCategories - Auth", () => {
         await subject({ payload: { name: "Support", assignToAllConversationalAgents: false } }),
         201,
       )
+    })
+  })
+
+  describe("ProjectAgentSessionCategoriesRoutes.updateOne", () => {
+    const subject = async () =>
+      request({
+        route: ProjectAgentSessionCategoriesRoutes.updateOne,
+        pathParams: removeNullish({ organizationId, projectId, categoryId }),
+        token: accessToken ?? undefined,
+        request: {
+          payload: { name: "Support", description: "The user asks for help with the product." },
+        },
+      })
+
+    const createCategory = async () => {
+      const category = await repositories.projectAgentSessionCategoryRepository.save({
+        projectId: projectId!,
+        name: "Support",
+      })
+      categoryId = category.id
+    }
+
+    it("requires an authentication token", async () => {
+      accessToken = null
+      expectResponse(await subject(), 401, AUTH_ERRORS.NO_ACCESS_TOKEN)
+    })
+
+    it("requires a valid organization ID", async () => {
+      organizationId = ":organizationId"
+      expectResponse(await subject(), 400, AUTH_ERRORS.NO_ORGANIZATION_ID)
+    })
+
+    it("requires a valid project ID", async () => {
+      await createContextForRole("project_owner")
+      projectId = randomUUID()
+      expectResponse(await subject(), 404)
+    })
+
+    it("requires the user to be a member of the organization", async () => {
+      await createContextForRole("project_owner")
+      authSubject = mockForeignAuthSubject()
+      expectResponse(await subject(), 401, AUTH_ERRORS.NOT_MEMBER_OF_ORG)
+    })
+
+    it("does not allow a simple member to update a category", async () => {
+      await createContextForRole("project_member")
+      await createCategory()
+      expectResponse(await subject(), 403, AUTH_ERRORS.UNAUTHORIZED_RESOURCE)
+    })
+
+    it("allows an admin to update a category", async () => {
+      await createContextForRole("project_admin")
+      await createCategory()
+      expectResponse(await subject(), 200)
+    })
+
+    it("allows an owner to update a category", async () => {
+      await createContextForRole("project_owner")
+      await createCategory()
+      expectResponse(await subject(), 200)
+    })
+  })
+
+  describe("ProjectAgentSessionCategoriesRoutes.getRevisions", () => {
+    const subject = async () =>
+      request({
+        route: ProjectAgentSessionCategoriesRoutes.getRevisions,
+        pathParams: removeNullish({ organizationId, projectId, categoryId }),
+        token: accessToken ?? undefined,
+      })
+
+    const createCategory = async () => {
+      const category = await repositories.projectAgentSessionCategoryRepository.save({
+        projectId: projectId!,
+        name: "Support",
+      })
+      categoryId = category.id
+    }
+
+    it("requires an authentication token", async () => {
+      accessToken = null
+      expectResponse(await subject(), 401, AUTH_ERRORS.NO_ACCESS_TOKEN)
+    })
+
+    it("requires the user to be a member of the organization", async () => {
+      await createContextForRole("project_owner")
+      authSubject = mockForeignAuthSubject()
+      expectResponse(await subject(), 401, AUTH_ERRORS.NOT_MEMBER_OF_ORG)
+    })
+
+    it("does not allow a simple member to read the revisions of a category", async () => {
+      await createContextForRole("project_member")
+      await createCategory()
+      expectResponse(await subject(), 403, AUTH_ERRORS.UNAUTHORIZED_RESOURCE)
+    })
+
+    it("allows an admin to read the revisions of a category", async () => {
+      await createContextForRole("project_admin")
+      await createCategory()
+      expectResponse(await subject(), 200)
     })
   })
 

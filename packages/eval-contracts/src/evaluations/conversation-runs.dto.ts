@@ -4,15 +4,17 @@ import { projectParamsSchema } from "../common/params.dto"
 import { queryNumberSchema } from "../common/query.dto"
 
 /** The permissions of a project's conversation runs, which only its evaluators hold. */
-export const EVALUATION_CONVERSATION_RUN_CREATE_PERMISSION =
-  "evaluation.conversation.run.create" as const
-export const EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION =
-  "evaluation.conversation.run.update" as const
-export const EVALUATION_CONVERSATION_RUN_DELETE_PERMISSION =
-  "evaluation.conversation.run.delete" as const
+export {
+  EVALUATION_CONVERSATION_RUN_CREATE_PERMISSION,
+  EVALUATION_CONVERSATION_RUN_DELETE_PERMISSION,
+  EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION,
+} from "@bayes-platform/permissions"
 
 /** The longest instructions a run gives its judge, in characters. */
 export const CONVERSATION_RUN_JUDGE_INSTRUCTIONS_MAX_LENGTH = 4000
+
+/** The longest description of a run, in characters. */
+export const CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH = 2000
 
 /** The best score the judge gives an answer: scores go from 0 to it. */
 export const CONVERSATION_RUN_MAX_SCORE = 5
@@ -51,6 +53,8 @@ export const conversationRunSummarySchema = z.object({
 export const conversationRunOutputSchema = z.object({
   id: z.uuid(),
   evaluationConversationDatasetId: z.uuid(),
+  /** The subset of the dataset the run asks alone: none when it asks the whole dataset. */
+  evaluationConversationDatasetSubsetId: z.uuid().nullable(),
   agentId: z.uuid(),
   /** The version of the agent the run asks, as it was when the run was created. */
   agentSettings: z.object({
@@ -65,8 +69,16 @@ export const conversationRunOutputSchema = z.object({
   status: conversationRunStatusSchema,
   judgeModel: z.string(),
   judgeInstructions: z.string().nullable(),
+  /** The saved instructions the run gave its judge: none when they were never saved. */
+  judgeInstructionId: z.uuid().nullable(),
+  /** What a person or an MCP client wrote about the run: why it was made, what it showed. */
+  description: z.string().nullable(),
   /** None until the run started. */
   summary: conversationRunSummarySchema.nullable(),
+  /** The series the run belongs to: none for a run started alone. */
+  seriesId: z.uuid().nullable(),
+  /** Its place in the series, from 1: none for a run started alone. */
+  seriesPosition: z.number().int().nullable(),
   createdAt: z.number(),
   updatedAt: z.number(),
 })
@@ -113,21 +125,50 @@ export const conversationRunRecordsOutputSchema = z.object({
   limit: z.number(),
 })
 
+/** What a person writes about a run, as a route takes it: `null`, or blank, is none. */
+const runDescriptionSchema = z
+  .string()
+  .trim()
+  .max(CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH)
+  .nullable()
+
 /** What creates a run: the agent and its saved version, the dataset, and the judge. */
 export const conversationRunInputSchema = z.strictObject({
   agentId: z.uuid(),
   /** A saved version of the agent; `null` takes the one in production. */
   agentSettingsRevision: z.number().int().nullable(),
   datasetId: z.uuid(),
+  /**
+   * A subset of the dataset, for a run that asks its records alone: `null`, or none, asks the
+   * whole dataset.
+   */
+  subsetId: z.uuid().nullable().optional(),
   judgeModel: z.string().min(1),
   judgeInstructions: z
     .string()
     .trim()
     .max(CONVERSATION_RUN_JUDGE_INSTRUCTIONS_MAX_LENGTH)
     .nullable(),
+  /**
+   * The saved instructions the person started from. When `judgeInstructions` differs from them,
+   * the API saves the new text as other instructions, which the run then points at.
+   */
+  judgeInstructionId: z.uuid().nullable(),
+  /**
+   * What the run is for: blank is none. Optional, so that a tab of an earlier release, which
+   * sends no description, still starts runs.
+   */
+  description: runDescriptionSchema.optional(),
 })
 
 export type ConversationRunInputDto = z.input<typeof conversationRunInputSchema>
+
+/** What changes on a run: its description, which blank or `null` clears. */
+export const conversationRunUpdateInputSchema = z.strictObject({
+  description: runDescriptionSchema,
+})
+
+export type ConversationRunUpdateInputDto = z.input<typeof conversationRunUpdateInputSchema>
 
 /** What starts a run: how many records of the dataset it asks, `null` for all of them. */
 export const conversationRunExecuteInputSchema = z.strictObject({

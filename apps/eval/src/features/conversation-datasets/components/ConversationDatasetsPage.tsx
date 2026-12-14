@@ -3,7 +3,7 @@ import {
   EVALUATION_CONVERSATION_DATASET_CREATE_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_DELETE_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { DatasetsListPage } from "@/components/shared/DatasetsListPage"
@@ -43,9 +43,12 @@ export function ConversationDatasetsPage({
       can={{
         create: can(EVALUATION_CONVERSATION_DATASET_CREATE_PERMISSION),
         rename: can(EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION),
+        duplicate: can(EVALUATION_CONVERSATION_DATASET_CREATE_PERMISSION),
         delete: can(EVALUATION_CONVERSATION_DATASET_DELETE_PERMISSION),
       }}
-      renderDialogs={(dialogs) => <ConversationDatasetDialogs project={agentParams} {...dialogs} />}
+      renderDialogs={(dialogs) => (
+        <ConversationDatasetDialogs agentParams={agentParams} {...dialogs} />
+      )}
     />
   )
 }

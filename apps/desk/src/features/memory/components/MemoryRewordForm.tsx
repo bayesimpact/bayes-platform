@@ -1,15 +1,15 @@
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { Field, FieldError, FieldLabel } from "@bayes-platform/app-ui/components/field"
+import { Textarea } from "@bayes-platform/app-ui/components/textarea"
 import {
   MEMORY_MAX_LENGTH,
   resolveMemoryProposalsInputSchema,
-} from "@caseai-connect/desk-contracts"
+} from "@bayes-platform/desk-contracts"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useId } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { z } from "zod"
-import { Button } from "@/components/ui/button"
-import { Field, FieldError, FieldLabel } from "@/components/ui/field"
-import { Textarea } from "@/components/ui/textarea"
 
 /** The reworded fact, with the rule of the resolve route's `content`. */
 const rewordSchema = z.object({

@@ -4,7 +4,7 @@ import { EvaluationPageSkeleton } from "@/components/shared/EvaluationPageSkelet
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { requireEvaluationAgent } from "@/features/agents"
 import {
-  conversationDatasetNameQueryOptions,
+  conversationDatasetOfProjectQueryOptions,
   loadConversationDatasets,
 } from "@/features/conversation-datasets"
 import {
@@ -77,14 +77,16 @@ function ConversationRunRoute() {
   const params = Route.useParams()
   const { result } = Route.useSearch()
   const navigate = Route.useNavigate()
-  const { data: datasetName } = useSuspenseQuery(
-    conversationDatasetNameQueryOptions(params, params.datasetId),
+  const { data: dataset } = useSuspenseQuery(
+    conversationDatasetOfProjectQueryOptions(params, params.datasetId),
   )
+  // The loader found the run's dataset: it is missing only while its deletion leaves the page.
+  if (!dataset) throw notFound()
   return (
     <ConversationRunPage
       agent={agent}
       agentParams={params}
-      dataset={{ id: params.datasetId, name: datasetName }}
+      dataset={dataset}
       runParams={runParamsOf(params, params.runId)}
       resultFilter={result}
       // Another filter replaces the one in the URL.

@@ -1,5 +1,5 @@
+import { HighlightedCodeBlock } from "@bayes-platform/chat"
 import { FileJsonIcon } from "lucide-react"
-import { HighlightedCodeBlock } from "@/components/shared/HighlightedCodeBlock"
 import { ResultFileActions } from "./ResultFileActions"
 
 export type ResultJsonProps = {

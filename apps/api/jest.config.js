@@ -7,6 +7,12 @@ const apiContractsPath = resolve(__dirname, "../../packages/api-contracts/src")
 const deskContractsPath = resolve(__dirname, "../../packages/desk-contracts/src")
 // Resolve path to eval-contracts package
 const evalContractsPath = resolve(__dirname, "../../packages/eval-contracts/src")
+// Resolve path to the permissions package, which every contracts package imports
+const permissionsPath = resolve(__dirname, "../../packages/permissions/src")
+// Resolve path to the schema routes package, which the API and the Desk and Evaluation contracts import
+const schemaRoutePath = resolve(__dirname, "../../packages/schema-route/src")
+// Resolve path to the chat's contracts package, which the Desk and Evaluation contracts re-export
+const chatContractsPath = resolve(__dirname, "../../packages/chat-contracts/src")
 
 const nestConfig = {
   collectCoverage: false,
@@ -49,12 +55,15 @@ const nestConfig = {
   setupFiles: ["<rootDir>/../jest.setup-early.ts"],
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/$1",
-    "^@caseai-connect/api-contracts$": `${apiContractsPath}/index.ts`,
-    "^@caseai-connect/api-contracts/(.*)$": `${apiContractsPath}/$1`,
-    "^@caseai-connect/desk-contracts$": `${deskContractsPath}/index.ts`,
-    "^@caseai-connect/desk-contracts/(.*)$": `${deskContractsPath}/$1`,
-    "^@caseai-connect/eval-contracts$": `${evalContractsPath}/index.ts`,
-    "^@caseai-connect/eval-contracts/(.*)$": `${evalContractsPath}/$1`,
+    "^@bayes-platform/api-contracts$": `${apiContractsPath}/index.ts`,
+    "^@bayes-platform/api-contracts/(.*)$": `${apiContractsPath}/$1`,
+    "^@bayes-platform/desk-contracts$": `${deskContractsPath}/index.ts`,
+    "^@bayes-platform/desk-contracts/(.*)$": `${deskContractsPath}/$1`,
+    "^@bayes-platform/eval-contracts$": `${evalContractsPath}/index.ts`,
+    "^@bayes-platform/eval-contracts/(.*)$": `${evalContractsPath}/$1`,
+    "^@bayes-platform/permissions$": `${permissionsPath}/index.ts`,
+    "^@bayes-platform/schema-route$": `${schemaRoutePath}/index.ts`,
+    "^@bayes-platform/chat-contracts$": `${chatContractsPath}/index.ts`,
   },
   setupFilesAfterEnv: ["<rootDir>/../jest.setup.ts"],
 }

@@ -1,4 +1,14 @@
-import { EvalReviewerRoutes } from "@caseai-connect/eval-contracts"
+import {
+  barMenuItems,
+  closeSidePanel,
+  openInSidePanel,
+  tabTitles,
+} from "@bayes-platform/app-ui/testing/side-panel"
+import {
+  EvalConversationsRoutes,
+  EvalReviewerRoutes,
+  TOOL_NAMES,
+} from "@bayes-platform/eval-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
@@ -9,12 +19,14 @@ import {
   routerPathOf,
   testerSessionUrlOf,
 } from "@/test/eval-urls"
+import { buildToolCall } from "@/test/factories/conversations.factory"
 import { buildEveryAccessWorld, buildParticipantWorld } from "@/test/factories/eval-world.factory"
 import { writeMessage } from "@/test/message-box"
 import { worldHandlers } from "@/test/msw/handlers"
-import { mockRoute } from "@/test/msw/mock-route"
+import { mockRoute, mockStreamRoute, openMockStream } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
+import { required } from "@/test/required"
 import { sidebarMenuEntries, sidebarMenuLink } from "@/test/sidebar-menus"
 
 describe("a person who only takes part in campaigns", () => {
@@ -397,6 +409,8 @@ describe("a tester's session with the agent", () => {
     ).toBeInTheDocument()
     // The documents the reply relied on show under it, as in the Desk.
     expect(screen.getByText("Used 1 source")).toBeInTheDocument()
+    // With two questions, the message box offers the way to jump to one.
+    expect(screen.getByRole("button", { name: "Jump to a message" })).toBeInTheDocument()
     // The way back leads to the campaign's sessions.
     expect(within(screen.getByRole("main")).getByRole("link", { name: "Back" })).toHaveAttribute(
       "href",
@@ -412,6 +426,148 @@ describe("a tester's session with the agent", () => {
       await screen.findByText(/Here is what I found about "Can we pay monthly\?"/),
     ).toBeInTheDocument()
     expect(screen.getByText("Can we pay monthly?")).toBeInTheDocument()
+  })
+
+  it("shows a form the agent fills in during the reply without a reload", async () => {
+    const world = buildParticipantWorld()
+    const campaignId = campaignOf(world, "Support assistant pilot").id
+    const session = required(world.testerSessions[campaignId]?.[0], "the open session")
+    server.use(
+      mockStreamRoute(EvalConversationsRoutes.streamReply, () => {
+        // The agent's tool saves the form on the server, then the stream says so.
+        world.testerSessions[campaignId] = [
+          {
+            ...session,
+            forms: [
+              {
+                agentId: session.agentId,
+                status: "in_progress",
+                state: { plan: "Pro" },
+                updatedAt: Date.now(),
+              },
+            ],
+          },
+        ]
+        const replyId = crypto.randomUUID()
+        return [
+          { event: { type: "start", messageId: replyId } },
+          { event: { type: "notify_client", toolName: TOOL_NAMES.fillForm } },
+          { event: { type: "chunk", messageId: replyId, content: "Noted." } },
+          { event: { type: "end", messageId: replyId, fullContent: "Noted." } },
+        ]
+      }),
+      ...worldHandlers(world),
+    )
+    renderApp(testerSessionUrlOf(world, "Support assistant pilot", 0))
+
+    expect(await screen.findByText(/For a team of five/)).toBeInTheDocument()
+    // No form yet: the page offers nothing to open in the side panel.
+    expect(screen.queryByRole("button", { name: "Show the side panel" })).not.toBeInTheDocument()
+    await writeMessage(
+      screen.getByRole("textbox", { name: "Message to Helpful Assistant" }),
+      "We pick Pro",
+      { send: true },
+    )
+
+    // The form is the page's one thing to open: the bar's button shows once it arrives.
+    expect(await barMenuItems()).toContain("Form in progress")
+  })
+
+  it("shows a form the agent fills in while the reply is still being written", async () => {
+    const world = buildParticipantWorld()
+    const campaignId = campaignOf(world, "Support assistant pilot").id
+    const session = required(world.testerSessions[campaignId]?.[0], "the open session")
+    const replyId = crypto.randomUUID()
+    const stream = openMockStream(EvalConversationsRoutes.streamReply)
+    server.use(
+      mockStreamRoute(EvalConversationsRoutes.streamReply, () => {
+        // The agent's tool saves the form, the stream says so, and the reply goes on.
+        world.testerSessions[campaignId] = [
+          {
+            ...session,
+            forms: [
+              {
+                agentId: session.agentId,
+                status: "in_progress",
+                state: { plan: "Pro" },
+                updatedAt: Date.now(),
+              },
+            ],
+          },
+        ]
+        stream.send({ type: "start", messageId: replyId })
+        stream.send({ type: "notify_client", toolName: TOOL_NAMES.fillForm })
+        return stream.response
+      }),
+      ...worldHandlers(world),
+    )
+    renderApp(testerSessionUrlOf(world, "Support assistant pilot", 0))
+
+    expect(await screen.findByText(/For a team of five/)).toBeInTheDocument()
+    await writeMessage(
+      screen.getByRole("textbox", { name: "Message to Helpful Assistant" }),
+      "We pick Pro",
+      { send: true },
+    )
+
+    try {
+      // The stream is still open: the reply has not ended.
+      // The form is the page's one thing to open: the bar's button shows once it arrives.
+      expect(await barMenuItems()).toContain("Form in progress")
+    } finally {
+      // Whatever happened above, the stream ends here: it never stays open for the next spec.
+      stream.send({ type: "end", messageId: replyId, fullContent: "Noted." })
+      stream.close()
+    }
+
+    // The reply is over once the person can write again.
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "Message to Helpful Assistant" })).toBeEnabled(),
+    )
+  })
+
+  it("shows a form the agent filled in the last tool call once the reply ends", async () => {
+    const world = buildParticipantWorld()
+    const campaignId = campaignOf(world, "Support assistant pilot").id
+    const session = required(world.testerSessions[campaignId]?.[0], "the open session")
+    server.use(
+      mockStreamRoute(EvalConversationsRoutes.streamReply, () => {
+        // The form changes on the server, and the stream carries no tool event to say so.
+        world.testerSessions[campaignId] = [
+          {
+            ...session,
+            forms: [
+              {
+                agentId: session.agentId,
+                status: "in_progress",
+                state: { plan: "Pro" },
+                updatedAt: Date.now(),
+              },
+            ],
+          },
+        ]
+        const replyId = crypto.randomUUID()
+        return [
+          { event: { type: "start", messageId: replyId } },
+          { event: { type: "chunk", messageId: replyId, content: "Noted." } },
+          { event: { type: "end", messageId: replyId, fullContent: "Noted." } },
+        ]
+      }),
+      ...worldHandlers(world),
+    )
+    renderApp(testerSessionUrlOf(world, "Support assistant pilot", 0))
+
+    expect(await screen.findByText(/For a team of five/)).toBeInTheDocument()
+    // No form yet: the page offers nothing to open in the side panel.
+    expect(screen.queryByRole("button", { name: "Show the side panel" })).not.toBeInTheDocument()
+    await writeMessage(
+      screen.getByRole("textbox", { name: "Message to Helpful Assistant" }),
+      "We pick Pro",
+      { send: true },
+    )
+
+    // The form is the page's one thing to open: the bar's button shows once it arrives.
+    expect(await barMenuItems()).toContain("Form in progress")
   })
 
   it("ends with the tester's feedback, then goes back to the campaign", async () => {
@@ -434,6 +590,156 @@ describe("a tester's session with the agent", () => {
 
     expect(await screen.findByRole("heading", { name: "Your sessions" })).toBeInTheDocument()
     await waitFor(() => expect(screen.getAllByText("Feedback given")).toHaveLength(2))
+  })
+
+  it("opens the forms of the session beside the feedback, as tabs", async () => {
+    const world = buildParticipantWorld()
+    const campaignId = campaignOf(world, "Support assistant pilot").id
+    const session = required(world.testerSessions[campaignId]?.[0], "the open session")
+    world.testerSessions[campaignId] = [
+      {
+        ...session,
+        forms: [
+          {
+            agentId: session.agentId,
+            status: "in_progress",
+            state: { plan: "Pro" },
+            updatedAt: Date.now(),
+          },
+        ],
+      },
+    ]
+    // A reply of the session points to a resource.
+    const reply = required(
+      world.testerMessages[session.id]?.find((message) => (message.toolCalls?.length ?? 0) > 0),
+      "a reply with tools",
+    )
+    reply.toolCalls?.push(
+      buildToolCall({
+        name: TOOL_NAMES.surfaceResources,
+        arguments: {
+          resources: [
+            {
+              id: crypto.randomUUID(),
+              title: "Plan comparison",
+              description: "Every plan, side by side.",
+              link: "https://example.org/plans",
+            },
+          ],
+        },
+      }),
+    )
+    server.use(...worldHandlers(world))
+    renderApp(testerSessionUrlOf(world, "Support assistant pilot", 0))
+
+    // The session's button opens the feedback, as a tab of the side panel.
+    await userEvent.click(
+      await screen.findByRole("button", { name: "End the session and give feedback" }),
+    )
+    await screen.findByRole("complementary", { name: "How was this session?" })
+
+    // The panel's « + » menu opens the forms beside it, in front: the feedback stays open.
+    await openInSidePanel("Form in progress")
+    expect(await screen.findByRole("complementary", { name: "Form in progress" })).toBeVisible()
+    expect(tabTitles()).toEqual(["How was this session?", "Form in progress"])
+
+    // A resource of a reply opens in a tab of its own, beside them.
+    await userEvent.click(screen.getByRole("link", { name: /Plan comparison/ }))
+    expect(await screen.findByRole("complementary", { name: "Plan comparison" })).toBeVisible()
+    expect(tabTitles()).toEqual(["How was this session?", "Form in progress", "Plan comparison"])
+
+    // Closing the feedback's tab leaves the others open.
+    await userEvent.click(
+      screen.getByRole("button", { name: "Close the tab How was this session?" }),
+    )
+    await waitFor(() => expect(tabTitles()).toEqual(["Form in progress", "Plan comparison"]))
+
+    // The session's button opens the feedback again, at the end of the row.
+    await userEvent.click(screen.getByRole("button", { name: "End the session and give feedback" }))
+    expect(
+      await screen.findByRole("complementary", { name: "How was this session?" }),
+    ).toBeVisible()
+    expect(tabTitles()).toEqual(["Form in progress", "Plan comparison", "How was this session?"])
+  })
+
+  it("brings the feedback in front from behind the forms, with what the tester wrote", async () => {
+    const world = buildParticipantWorld()
+    const campaignId = campaignOf(world, "Support assistant pilot").id
+    const session = required(world.testerSessions[campaignId]?.[0], "the open session")
+    world.testerSessions[campaignId] = [
+      {
+        ...session,
+        forms: [
+          {
+            agentId: session.agentId,
+            status: "in_progress",
+            state: { plan: "Pro" },
+            updatedAt: Date.now(),
+          },
+        ],
+      },
+    ]
+    server.use(...worldHandlers(world))
+    renderApp(testerSessionUrlOf(world, "Support assistant pilot", 0))
+
+    const button = await screen.findByRole("button", { name: "End the session and give feedback" })
+    await userEvent.click(button)
+    const feedback = await screen.findByRole("complementary", { name: "How was this session?" })
+    await userEvent.type(
+      within(feedback).getByRole("textbox", { name: "Comment" }),
+      "Clear answers",
+    )
+    expect(button).toHaveAttribute("aria-pressed", "true")
+
+    // The forms come in front: the feedback waits behind them.
+    await openInSidePanel("Form in progress")
+    expect(await screen.findByRole("complementary", { name: "Form in progress" })).toBeVisible()
+    expect(button).toHaveAttribute("aria-pressed", "false")
+
+    // The session's button brings the feedback back in front, as the tester left it.
+    await userEvent.click(button)
+    const back = await screen.findByRole("complementary", { name: "How was this session?" })
+    expect(within(back).getByRole("textbox", { name: "Comment" })).toHaveValue("Clear answers")
+    expect(tabTitles()).toEqual(["How was this session?", "Form in progress"])
+    expect(button).toHaveAttribute("aria-pressed", "true")
+
+    // From the front, the button closes it, as before.
+    await userEvent.click(button)
+    await waitFor(() => expect(tabTitles()).toEqual(["Form in progress"]))
+  })
+
+  it("keeps what the tester wrote when the panel closes, and shows it as the feedback opens again", async () => {
+    const world = buildParticipantWorld()
+    server.use(...worldHandlers(world))
+    renderApp(testerSessionUrlOf(world, "Support assistant pilot", 0))
+
+    const button = await screen.findByRole("button", { name: "End the session and give feedback" })
+    await userEvent.click(button)
+    const feedback = await screen.findByRole("complementary", { name: "How was this session?" })
+    const overall = within(feedback).getByRole("radiogroup", { name: /Overall rating/ })
+    await userEvent.click(within(overall).getByRole("radio", { name: "4 stars" }))
+    await userEvent.type(
+      within(feedback).getByRole("textbox", { name: "Comment" }),
+      "Clear answers",
+    )
+
+    // The panel's options close every tab, the feedback's with them.
+    await closeSidePanel()
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("complementary", { name: "How was this session?" }),
+      ).not.toBeInTheDocument(),
+    )
+
+    // The session's button opens the feedback again, as the tester left it.
+    await userEvent.click(button)
+    const back = await screen.findByRole("complementary", { name: "How was this session?" })
+    expect(within(back).getByRole("textbox", { name: "Comment" })).toHaveValue("Clear answers")
+    const rating = within(back).getByRole("radiogroup", { name: /Overall rating/ })
+    expect(within(rating).getByRole("radio", { name: "4 stars" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    )
   })
 
   it("keeps a session whose feedback is given readable, with no way to end it again", async () => {

@@ -1,7 +1,11 @@
 import { faker } from "@faker-js/faker"
 import { Factory } from "fishery"
 import type { Agent } from "@/common/features/agents/agents.models"
-import type { AnalyticsCategoryDailyPoint, AnalyticsDailyPoint } from "./analytics.models"
+import type {
+  AnalyticsCategoryChange,
+  AnalyticsCategoryDailyPoint,
+  AnalyticsDailyPoint,
+} from "./analytics.models"
 
 class AnalyticsDailyPointFactory extends Factory<AnalyticsDailyPoint> {}
 
@@ -36,6 +40,23 @@ export const analyticsCategoryDailyPointFactory = AnalyticsCategoryDailyPointFac
       categoryName: params.categoryName ?? faker.commerce.department(),
       value: params.value ?? faker.number.int({ min: 0, max: 50 }),
       isUncategorized,
+    }
+  },
+)
+
+class AnalyticsCategoryChangeFactory extends Factory<AnalyticsCategoryChange> {}
+
+/** A change of description by default. `changedAt` follows `date`. */
+export const analyticsCategoryChangeFactory = AnalyticsCategoryChangeFactory.define(
+  ({ params }) => {
+    const date = params.date ?? faker.date.recent().toISOString().slice(0, 10)
+    return {
+      categoryId: params.categoryId ?? faker.string.uuid(),
+      date,
+      changedAt: params.changedAt ?? new Date(`${date}T10:00:00Z`).getTime(),
+      revision: params.revision ?? 2,
+      nameChanged: params.nameChanged ?? false,
+      descriptionChanged: params.descriptionChanged ?? true,
     }
   },
 )

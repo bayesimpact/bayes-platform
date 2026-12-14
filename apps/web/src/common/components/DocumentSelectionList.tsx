@@ -1,6 +1,6 @@
-import type { TimeType } from "@caseai-connect/api-contracts"
-import { Button } from "@caseai-connect/ui/shad/button"
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@caseai-connect/ui/shad/sheet"
+import type { TimeType } from "@bayes-platform/api-contracts"
+import { Button } from "@bayes-platform/ui/shad/button"
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@bayes-platform/ui/shad/sheet"
 import {
   type ColumnDef,
   getCoreRowModel,
@@ -14,7 +14,7 @@ import { ConfirmDialog } from "@/common/components/ConfirmDialog"
 import { DataTable, type DataTableColumnMeta } from "@/common/components/data-table/DataTable"
 import { DataTableBulkBar } from "@/common/components/data-table/DataTableBulkBar"
 import { buildSelectionColumn } from "@/common/components/data-table/selection-column"
-import { MarkdownWrapper } from "@/common/features/agents/agent-sessions/shared/agent-session-messages/components/MarkdownWrapper"
+import { MarkdownWrapper } from "@/common/components/MarkdownWrapper"
 import { buildDate, buildSince } from "@/common/utils/build-date"
 import { formatBytes } from "@/common/utils/format-bytes"
 import { DocumentTagItem } from "@/studio/features/document-tags/components/DocumentTagItem"

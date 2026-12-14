@@ -1,7 +1,8 @@
+import { tabTitles } from "@bayes-platform/app-ui/testing/side-panel"
 import { useLingui } from "@lingui/react"
 import { composeStories, composeStory, setProjectAnnotations } from "@storybook/react-vite"
 import { useQueryClient } from "@tanstack/react-query"
-import { act, render, screen, waitFor, within } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { userEvent } from "storybook/test"
 import { describe, expect, it } from "vitest"
 import previewAnnotations from "../../.storybook/preview"
@@ -36,11 +37,64 @@ const {
   ChooseFirstVersionInProduction,
   ...campaignPages
 } = composeStories(campaignStories)
-const { NewDataset, AddRecord, AddSeveralRecords, RunEvaluation, ...conversationEvaluationPages } =
-  composeStories(conversationEvaluationStories)
+const {
+  NewDataset,
+  AddRecord,
+  AddSeveralRecords,
+  DuplicateDataset,
+  NewSubset,
+  DeleteSubset,
+  AddRecordToSubset,
+  MoveRecordsToSubset,
+  RunEvaluation,
+  PickJudgeInstructions,
+  SavedJudgeInstructions,
+  ChangedJudgeInstructions,
+  RunJudgeInstructionsToSave,
+  RunJudgeInstructionsSaved,
+  NoSavedJudgeInstructions,
+  SearchJudgeInstructionsNoMatch,
+  RunJudgeNoInstructions,
+  RunJudgeInstructionsSaveFails,
+  EditRunDescription,
+  RunDescriptionSaveFails,
+  RunDescriptionReadOnly,
+  ...conversationEvaluationPages
+} = composeStories(conversationEvaluationStories)
 // The reviewer and the tester both have a story named after their campaign.
 const { ClosedCampaign: ReviewerClosedCampaign, ...reviewerPages } = composeStories(reviewerStories)
-const { Campaign: TesterCampaign, ...testerPages } = composeStories(testerStories)
+const {
+  Campaign: TesterCampaign,
+  GiveFeedback,
+  FeedbackBesideForm,
+  ...testerPages
+} = composeStories(testerStories)
+
+/**
+ * Shows what the run on screen used, « Agent and judge », the default tab of its page: the bar's
+ * side panel button opens the panel on it, unless the window had room and it showed by itself.
+ */
+async function showRunSettings() {
+  await screen.findByRole("heading", { name: /^Run of / })
+  // The tab of the page before, such as the form that started the run, leaves a moment later.
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("complementary", { name: "Agent and judge" }) ??
+        screen.queryByRole("button", { name: "Show the side panel" }),
+    ).not.toBeNull(),
+  )
+  const button = screen.queryByRole("button", { name: "Show the side panel" })
+  if (button) await userEvent.click(button)
+  return screen.findByRole("complementary", { name: "Agent and judge" })
+}
+
+/** Opens the Judge tab of the run page on screen, through the side panel. */
+async function openRunJudgeTab() {
+  const panel = await showRunSettings()
+  await userEvent.click(within(panel).getByRole("tab", { name: "Judge" }))
+  return screen.getByRole("tabpanel", { name: "Judge" })
+}
+
 /** The stories of a page, from every folder of Storybook. */
 const pageStories = {
   ...generalPages,
@@ -66,6 +120,38 @@ const PAGES = {
     Story: pageStories.Dataset,
     loaded: () => screen.findByText("Do unused seats get refunded?"),
   },
+  DatasetWithSubsets: {
+    Story: pageStories.DatasetWithSubsets,
+    loaded: () => screen.findByRole("button", { name: "Subset: All records (12)" }),
+  },
+  DatasetSubset: {
+    Story: pageStories.DatasetSubset,
+    loaded: () => screen.findByRole("button", { name: "Subset: Billing (5)" }),
+  },
+  RecordsInNoSubset: {
+    Story: pageStories.RecordsInNoSubset,
+    loaded: () => screen.findByRole("button", { name: "Subset: Not in a subset (2)" }),
+  },
+  EmptySubset: {
+    Story: pageStories.EmptySubset,
+    loaded: () => screen.findByText("This subset has no record yet."),
+  },
+  RunEvaluationOnEmptySubset: {
+    Story: pageStories.RunEvaluationOnEmptySubset,
+    loaded: () => screen.findByText("No record in Refunds"),
+  },
+  RunEvaluationOnSubset: {
+    Story: pageStories.RunEvaluationOnSubset,
+    loaded: () => screen.findByText("All 5 records of Plans"),
+  },
+  DatasetRunsWithSubsets: {
+    Story: pageStories.DatasetRunsWithSubsets,
+    loaded: () => screen.findByRole("cell", { name: "Billing" }),
+  },
+  SubsetRun: {
+    Story: pageStories.SubsetRun,
+    loaded: () => screen.findByText(/Pricing questions › Billing/),
+  },
   DatasetRuns: {
     Story: pageStories.DatasetRuns,
     // Its runs, each by its short id and how long ago it started.
@@ -78,6 +164,69 @@ const PAGES = {
   CompareRuns: {
     Story: pageStories.CompareRuns,
     loaded: () => screen.findByRole("heading", { name: "Record by record" }),
+  },
+  RunSeries: {
+    Story: pageStories.RunSeries,
+    loaded: async () => {
+      await screen.findByText("Checks the answers after the pricing change")
+      return screen.findByText("Stable records: 1 of 2")
+    },
+  },
+  RunSeriesRecord: {
+    Story: pageStories.RunSeriesRecord,
+    loaded: async () => {
+      const sheet = await screen.findByRole("dialog", { name: "Record" })
+      return within(sheet).findByText(/^Answer of run 3/)
+    },
+  },
+  RunSeriesUnderWay: {
+    Story: pageStories.RunSeriesUnderWay,
+    loaded: () => screen.findByText("Not enough completed runs to measure stability"),
+  },
+  RunOfSeries: {
+    Story: pageStories.RunOfSeries,
+    loaded: () => screen.findByRole("link", { name: "delete the series" }),
+  },
+  RunEvaluationWithRepetitions: {
+    Story: pageStories.RunEvaluationWithRepetitions,
+    loaded: () => screen.findByRole("spinbutton", { name: "Repetitions" }),
+  },
+  DatasetRunsWithSeries: {
+    Story: pageStories.DatasetRunsWithSeries,
+    loaded: () => screen.findByRole("link", { name: "Run 1 of 3 of its series" }),
+  },
+  RunSeriesRecordsFailToLoad: {
+    Story: pageStories.RunSeriesRecordsFailToLoad,
+    loaded: async () => {
+      await screen.findByText("The records could not load.")
+      return screen.findByRole("button", { name: "Try again" })
+    },
+  },
+  RunSeriesRecordFailsToLoad: {
+    Story: pageStories.RunSeriesRecordFailsToLoad,
+    loaded: async () => {
+      const sheet = await screen.findByRole("dialog", { name: "Record" })
+      return within(sheet).findByText("This record could not load.")
+    },
+  },
+  FailedRunSeries: {
+    Story: pageStories.FailedRunSeries,
+    loaded: async () => {
+      await screen.findByRole("heading", { name: "Series of 3 runs" })
+      // The series and its last run both failed.
+      expect((await screen.findAllByText("Failed")).length).toBeGreaterThanOrEqual(2)
+      return screen.getByText("2 of 3 runs completed")
+    },
+  },
+  CancelledRunSeries: {
+    Story: pageStories.CancelledRunSeries,
+    loaded: async () => {
+      await screen.findByRole("heading", { name: "Series of 3 runs" })
+      // The series and its last run were both cancelled, and nothing is left to cancel.
+      expect((await screen.findAllByText("Cancelled")).length).toBeGreaterThanOrEqual(2)
+      expect(screen.queryByRole("button", { name: "Cancel the series" })).not.toBeInTheDocument()
+      return screen.getByText("2 of 3 runs completed")
+    },
   },
   CompletedRun: {
     Story: pageStories.CompletedRun,
@@ -107,7 +256,7 @@ const PAGES = {
     Story: pageStories.RunEvaluationWithNoJudge,
     // The form says why it cannot start a run.
     loaded: async () => {
-      await screen.findByText(/No model of this project can judge an evaluation/)
+      await screen.findByText(/No model of this workspace can judge an evaluation/)
       return screen.findByRole("button", { name: "Run" })
     },
   },
@@ -143,9 +292,37 @@ const PAGES = {
     Story: pageStories.ManyAgents,
     loaded: () => screen.findByRole("dialog", { name: "Switch agent" }),
   },
+  RecentAgents: {
+    Story: pageStories.RecentAgents,
+    loaded: async () => {
+      const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+      // The list opens on the agents opened last, the one on screen first.
+      await within(dialog).findByRole("tab", { name: "Recent", selected: true })
+      return within(dialog).findByRole("option", { name: /Writing Helper.*Current/ })
+    },
+  },
+  RecentAgentsOfOneProject: {
+    Story: pageStories.RecentAgentsOfOneProject,
+    // No tab: Recent heads the list, the agent on screen first.
+    loaded: async () => {
+      const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+      expect(within(dialog).queryAllByRole("tab")).toEqual([])
+      const recent = await within(dialog).findByRole("group", { name: "Recent" })
+      return within(recent).findByRole("option", { name: /Helpful Assistant.*Current/ })
+    },
+  },
+  TenProjects: {
+    Story: pageStories.TenProjects,
+    // Ten tabs of projects, then the tab of the campaigns' agents.
+    loaded: async () => {
+      const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+      expect(within(dialog).getAllByRole("tab")).toHaveLength(11)
+      return within(dialog).findByRole("tab", { name: /^Your campaigns/ })
+    },
+  },
   NoAgent: {
     Story: pageStories.NoAgent,
-    loaded: () => screen.findByText("Your projects have no agent yet"),
+    loaded: () => screen.findByText("Your workspaces have no agent yet"),
   },
   NoEvaluationAccess: {
     Story: pageStories.NoEvaluationAccess,
@@ -297,7 +474,9 @@ describe("the stories of the app", () => {
     await RunEvaluation.load()
     render(<RunEvaluation />)
 
-    expect(await screen.findByRole("heading", { name: "Run an evaluation" })).toBeInTheDocument()
+    expect(
+      await screen.findByRole("complementary", { name: "Run an evaluation" }),
+    ).toBeInTheDocument()
     expect(screen.getByRole("group", { name: "Agent version" })).toHaveTextContent("Spring release")
     expect(screen.getByRole("combobox", { name: "Judge model" })).toHaveValue("model-large")
     expect(screen.getByRole("radio", { name: "All 12 records of the dataset" })).toBeChecked()
@@ -306,6 +485,52 @@ describe("the stories of the app", () => {
     await userEvent.click(screen.getByRole("button", { name: "Run" }))
     expect(await screen.findByRole("button", { name: "Cancel the run" })).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: /^Run of / })).toBeInTheDocument()
+  })
+
+  it("RunEvaluation starts a run with its description, which the run's page shows", async () => {
+    await RunEvaluation.load()
+    render(<RunEvaluation />)
+
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "Description (optional)" }),
+      "Checks the shorter greeting",
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Run" }))
+
+    expect(await screen.findByRole("button", { name: "Cancel the run" })).toBeInTheDocument()
+    expect(screen.getByText("Checks the shorter greeting")).toBeInTheDocument()
+  })
+
+  it("EditRunDescription fills the field with the run's description", async () => {
+    await EditRunDescription.load()
+    const { container } = render(<EditRunDescription />)
+    await act(() => EditRunDescription.play?.({ canvasElement: container }))
+
+    expect(await screen.findByRole("textbox", { name: "Description (optional)" })).toHaveValue(
+      "Checks the answers on the yearly plans after the new pricing page.",
+    )
+  })
+
+  it("RunDescriptionSaveFails asks to try again, and keeps the field open", async () => {
+    await RunDescriptionSaveFails.load()
+    const { container } = render(<RunDescriptionSaveFails />)
+    await act(() => RunDescriptionSaveFails.play?.({ canvasElement: container }))
+
+    expect(
+      await screen.findByText("The description could not be saved. Try again."),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("textbox", { name: "Description (optional)" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Save" })).toBeEnabled()
+  })
+
+  it("RunDescriptionReadOnly shows the description, with nothing to edit it", async () => {
+    await RunDescriptionReadOnly.load()
+    render(<RunDescriptionReadOnly />)
+
+    expect(
+      await screen.findByText("Checks the answers on the yearly plans after the new pricing page."),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Edit the description" })).toBeNull()
   })
 
   it("CompletedRun lists the runs of its dataset in the sidebar, under the dataset", async () => {
@@ -370,6 +595,41 @@ describe("the stories of the app", () => {
     ).toHaveLength(chats.length)
   })
 
+  it("GiveFeedback opens the tester's feedback in a tab of the side panel", async () => {
+    await GiveFeedback.load()
+    const { container } = render(<GiveFeedback />)
+    await act(() => GiveFeedback.play?.({ canvasElement: container }))
+
+    expect(
+      await screen.findByRole("complementary", { name: "How was this session?" }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("tab", { name: "How was this session?" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+    // The conversation stays in view beside it.
+    expect(screen.getByText(/For a team of five/)).toBeInTheDocument()
+  })
+
+  it("FeedbackBesideForm keeps the feedback written in part behind the form, both tabs", async () => {
+    await FeedbackBesideForm.load()
+    const { container } = render(<FeedbackBesideForm />)
+    await act(() => FeedbackBesideForm.play?.({ canvasElement: container }))
+
+    expect(await screen.findByRole("tab", { name: "Form in progress" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+    expect(tabTitles()).toEqual(["How was this session?", "Form in progress"])
+
+    // The feedback's tab shows it as the tester left it.
+    await userEvent.click(screen.getByRole("tab", { name: "How was this session?" }))
+    const feedback = await screen.findByRole("complementary", { name: "How was this session?" })
+    expect(within(feedback).getByRole("textbox", { name: "Comment" })).toHaveValue(
+      "Clear answers, a bit long.",
+    )
+  })
+
   it("RunUnderWay asks before it cancels the run", async () => {
     const { RunUnderWay } = pageStories
     await RunUnderWay.load()
@@ -418,10 +678,10 @@ describe("the stories of the app", () => {
     await CompletedRun.load()
     render(<CompletedRun />)
 
-    // The window of the tests is narrow: the panel starts closed.
-    const toggle = await screen.findByRole("button", { name: "Agent and judge" })
-    if (toggle.getAttribute("aria-pressed") !== "true") await userEvent.click(toggle)
-    const panel = await screen.findByRole("complementary", { name: "Agent and judge" })
+    const panel = await showRunSettings()
+    // The page offers one tab, its own: no button of its own in the page's bar.
+    expect(screen.getAllByRole("tab", { name: "Agent and judge" })).toHaveLength(1)
+    expect(screen.queryByRole("button", { name: "Agent and judge" })).not.toBeInTheDocument()
     expect(within(panel).getByText("Conversational agent")).toBeInTheDocument()
     // What the version set for its model, and which documents it searched.
     expect(within(panel).getByText("High")).toBeInTheDocument()
@@ -479,6 +739,149 @@ describe("the stories of the app", () => {
     expect(within(sheet).getByRole("heading", { name: "Agent's answer" })).toBeInTheDocument()
   })
 
+  it("PickJudgeInstructions lists the saved instructions, newest first, with who saved them", async () => {
+    await PickJudgeInstructions.load()
+    const { container } = render(<PickJudgeInstructions />)
+    await act(() => PickJudgeInstructions.play?.({ canvasElement: container }))
+
+    const options = within(await screen.findByRole("listbox")).getAllByRole("option")
+    expect(options.map((option) => option.textContent)).toEqual([
+      "New instructions",
+      expect.stringMatching(/^Penalize an answer.*Saved by Sam Rivera, 2 days ago$/s),
+      expect.stringMatching(/^Only grade the facts.*Saved by Alex Example, 5 days ago$/s),
+      expect.stringMatching(/^An answer that sends.*Saved 1 month ago$/s),
+    ])
+  })
+
+  it("SavedJudgeInstructions fills the field with the saved text, under who saved it", async () => {
+    await SavedJudgeInstructions.load()
+    const { container } = render(<SavedJudgeInstructions />)
+    await act(() => SavedJudgeInstructions.play?.({ canvasElement: container }))
+
+    expect(
+      await screen.findByRole("textbox", { name: "Text of the instructions for the judge" }),
+    ).toHaveValue(
+      "Only grade the facts: ignore the tone, the length and the formatting of the answer.",
+    )
+    expect(screen.getByRole("complementary", { name: "Run an evaluation" })).toHaveTextContent(
+      "Saved by Alex Example, 5 days ago",
+    )
+
+    // The run points at the saved instructions: its Judge tab names who saved them.
+    await userEvent.click(screen.getByRole("button", { name: "Run" }))
+    const judge = await openRunJudgeTab()
+    expect(judge).toHaveTextContent("Saved by Alex Example, 5 days ago")
+    expect(within(judge).queryByRole("button", { name: "Save these instructions" })).toBeNull()
+  })
+
+  it("ChangedJudgeInstructions says the run saves new instructions, and undoes the changes", async () => {
+    await ChangedJudgeInstructions.load()
+    const { container } = render(<ChangedJudgeInstructions />)
+    await act(() => ChangedJudgeInstructions.play?.({ canvasElement: container }))
+
+    expect(
+      await screen.findByText(
+        "You changed saved instructions: the run saves them as new instructions.",
+      ),
+    ).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Undo the changes" }))
+    const text = screen.getByRole("textbox", { name: "Text of the instructions for the judge" })
+    expect(text).toHaveValue(
+      "Only grade the facts: ignore the tone, the length and the formatting of the answer.",
+    )
+
+    // An empty text gives the judge nothing, and saves nothing.
+    fireEvent.change(text, { target: { value: " " } })
+    expect(screen.getByText("The run gives the judge no instructions.")).toBeInTheDocument()
+  })
+
+  it("ChangedJudgeInstructions starts a run that saves the new text, by the person", async () => {
+    await ChangedJudgeInstructions.load()
+    const { container } = render(<ChangedJudgeInstructions />)
+    await act(() => ChangedJudgeInstructions.play?.({ canvasElement: container }))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Run" }))
+    const judge = await openRunJudgeTab()
+    expect(judge).toHaveTextContent("Accept a rounded price.")
+    expect(judge).toHaveTextContent(/Saved by Alex Example, /)
+    expect(judge).not.toHaveTextContent("5 days ago")
+  })
+
+  it("NoSavedJudgeInstructions offers new instructions only", async () => {
+    await NoSavedJudgeInstructions.load()
+    const { container } = render(<NoSavedJudgeInstructions />)
+    await act(() => NoSavedJudgeInstructions.play?.({ canvasElement: container }))
+
+    const list = await screen.findByRole("listbox")
+    expect(
+      within(list)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["New instructions"])
+    expect(within(list).queryByText("Saved instructions")).toBeNull()
+  })
+
+  it("SearchJudgeInstructionsNoMatch searches the texts and the authors, never the ids", async () => {
+    await SearchJudgeInstructionsNoMatch.load()
+    const { container } = render(<SearchJudgeInstructionsNoMatch />)
+    await act(() => SearchJudgeInstructionsNoMatch.play?.({ canvasElement: container }))
+
+    expect(await screen.findByText("No saved instructions hold this text.")).toBeInTheDocument()
+    const search = screen.getByPlaceholderText("Search the saved instructions")
+    // Every id holds a digit: a search on the ids would find every saved instruction.
+    fireEvent.change(search, { target: { value: "7" } })
+    expect(await screen.findByText("No saved instructions hold this text.")).toBeInTheDocument()
+    fireEvent.change(search, { target: { value: "sam" } })
+    const options = within(await screen.findByRole("listbox")).getAllByRole("option")
+    expect(options.map((option) => option.textContent)).toEqual([
+      expect.stringMatching(/^Penalize an answer.*Saved by Sam Rivera, 2 days ago$/s),
+    ])
+  })
+
+  it("RunJudgeInstructionsToSave saves the run's instructions, then names who saved them", async () => {
+    await RunJudgeInstructionsToSave.load()
+    const { container } = render(<RunJudgeInstructionsToSave />)
+    await act(() => RunJudgeInstructionsToSave.play?.({ canvasElement: container }))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Save these instructions" }))
+    const judge = screen.getByRole("tabpanel", { name: "Judge" })
+    await waitFor(() => expect(judge).toHaveTextContent(/Saved by Alex Example, /))
+    expect(
+      screen.queryByRole("button", { name: "Save these instructions" }),
+    ).not.toBeInTheDocument()
+  })
+
+  it("RunJudgeNoInstructions says the judge got none, with nothing to save", async () => {
+    await RunJudgeNoInstructions.load()
+    const { container } = render(<RunJudgeNoInstructions />)
+    await act(() => RunJudgeNoInstructions.play?.({ canvasElement: container }))
+
+    const judge = await screen.findByRole("tabpanel", { name: "Judge" })
+    expect(judge).toHaveTextContent("None")
+    expect(within(judge).queryByRole("button", { name: "Save these instructions" })).toBeNull()
+  })
+
+  it("RunJudgeInstructionsSaveFails asks to try again, and keeps the button", async () => {
+    await RunJudgeInstructionsSaveFails.load()
+    const { container } = render(<RunJudgeInstructionsSaveFails />)
+    await act(() => RunJudgeInstructionsSaveFails.play?.({ canvasElement: container }))
+
+    expect(
+      await screen.findByText("The instructions could not be saved. Try again."),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Save these instructions" })).toBeEnabled()
+  })
+
+  it("RunJudgeInstructionsSaved names who saved the run's instructions", async () => {
+    await RunJudgeInstructionsSaved.load()
+    const { container } = render(<RunJudgeInstructionsSaved />)
+    await act(() => RunJudgeInstructionsSaved.play?.({ canvasElement: container }))
+
+    expect(await screen.findByRole("tabpanel", { name: "Judge" })).toHaveTextContent(
+      "Saved by Sam Rivera, 1 day ago",
+    )
+  })
+
   it("AddRecord asks a record's input and expected output", async () => {
     await AddRecord.load()
     const { container } = render(<AddRecord />)
@@ -499,6 +902,61 @@ describe("the stories of the app", () => {
       await within(dialog).findByText("Line 2 has no input or no expected output."),
     ).toBeInTheDocument()
     expect(within(dialog).getByRole("button", { name: "Add 1 record" })).toBeDisabled()
+  })
+
+  it("DuplicateDataset names the copy after its dataset, ready to send", async () => {
+    await DuplicateDataset.load()
+    const { container } = render(<DuplicateDataset />)
+    await act(() => DuplicateDataset.play?.({ canvasElement: container }))
+
+    const dialog = await screen.findByRole("dialog", { name: "Duplicate Pricing questions" })
+    expect(within(dialog).getByRole("textbox", { name: "Name" })).toHaveValue(
+      "Copy of Pricing questions",
+    )
+    expect(within(dialog).getByRole("button", { name: "Duplicate" })).toBeEnabled()
+  })
+
+  it("NewSubset asks the name of the subset", async () => {
+    await NewSubset.load()
+    const { container } = render(<NewSubset />)
+    await act(() => NewSubset.play?.({ canvasElement: container }))
+
+    const dialog = await screen.findByRole("dialog", { name: "New subset" })
+    expect(within(dialog).getByRole("textbox", { name: "Name" })).toHaveValue("")
+  })
+
+  it("AddRecordToSubset adds the record to the subset that shows by default", async () => {
+    await AddRecordToSubset.load()
+    const { container } = render(<AddRecordToSubset />)
+    await act(() => AddRecordToSubset.play?.({ canvasElement: container }))
+
+    const dialog = await screen.findByRole("dialog", { name: "Add a record" })
+    const subset = within(dialog).getByRole("combobox", { name: "Subset" })
+    expect(within(subset).getByRole("option", { selected: true })).toHaveTextContent("Billing")
+  })
+
+  it("DeleteSubset asks what becomes of the records of the subset", async () => {
+    await DeleteSubset.load()
+    const { container } = render(<DeleteSubset />)
+    await act(() => DeleteSubset.play?.({ canvasElement: container }))
+
+    const dialog = await screen.findByRole("alertdialog", { name: "Delete the subset Billing?" })
+    expect(within(dialog).getByText("What becomes of its 5 records?")).toBeInTheDocument()
+    expect(within(dialog).getAllByRole("radio")).toHaveLength(3)
+  })
+
+  it("MoveRecordsToSubset offers the subsets to move the records picked to", async () => {
+    await MoveRecordsToSubset.load()
+    const { container } = render(<MoveRecordsToSubset />)
+    await act(() => MoveRecordsToSubset.play?.({ canvasElement: container }))
+
+    expect(await screen.findByText("3 records selected")).toBeInTheDocument()
+    expect((await screen.findAllByRole("menuitem")).map((item) => item.textContent)).toEqual([
+      "Plans (5)",
+      "Billing (5)",
+      "Refunds (0)",
+      "New subset",
+    ])
   })
 
   it("PageNotFound says so", async () => {
@@ -553,6 +1011,26 @@ describe("the stories of the app", () => {
     // so the next story does not start over that button.
     await userEvent.unhover(screen.getByRole("button", { name: "Show the sidebar" }))
     await waitFor(() => expect(sidebar()).not.toHaveAttribute("data-peek"))
+  })
+
+  it("Home hides the open sidebar on ⌘B, even while the pointer rests on it", async () => {
+    const Home = pageStories.Home
+    await Home.load()
+    const { container } = render(<Home />)
+    await screen.findByRole("button", { name: "Hide the sidebar" })
+    const sidebar = () => container.querySelector('[data-slot="sidebar-container"]')
+    const openSidebar = sidebar()
+    expect(openSidebar).not.toBeNull()
+    if (!openSidebar) return
+
+    await userEvent.hover(openSidebar)
+    await waitFor(() => expect(sidebar()).toHaveAttribute("data-peek"))
+    await userEvent.keyboard("{Control>}b{/Control}")
+
+    // Hidden for good: no peek card is left under the pointer.
+    expect(await screen.findByRole("button", { name: "Show the sidebar" })).toBeInTheDocument()
+    expect(sidebar()).not.toHaveAttribute("data-peek")
+    await userEvent.unhover(openSidebar)
   })
 
   it("RemoveQuestion asks before it removes a question with text", async () => {

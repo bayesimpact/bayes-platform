@@ -1,7 +1,7 @@
 import type {
   ConversationRunOutputDto,
   ConversationRunRecordOutputDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import type { EndpointRequestWithEvaluationConversationRun } from "@/common/context/request.interface"
 import type { EvaluationConversationRunsService } from "@/domains/evaluations/conversation/runs/evaluation-conversation-runs.service"
 import { telemetryTraceUrl } from "@/external/llm/telemetry"
@@ -20,6 +20,7 @@ export function toConversationRunDto(run: ConversationRun): ConversationRunOutpu
   return {
     id: run.id,
     evaluationConversationDatasetId: run.evaluationConversationDatasetId,
+    evaluationConversationDatasetSubsetId: run.evaluationConversationDatasetSubsetId,
     agentId: run.agentId,
     agentSettings: {
       instructions: run.agentSettings.instructions,
@@ -31,7 +32,11 @@ export function toConversationRunDto(run: ConversationRun): ConversationRunOutpu
     status: run.status,
     judgeModel: run.judgeModel,
     judgeInstructions: run.judgeInstructions,
+    judgeInstructionId: run.judgeInstructionId,
+    description: run.description,
     summary: run.summary,
+    seriesId: run.seriesId,
+    seriesPosition: run.seriesPosition,
     createdAt: run.createdAt.getTime(),
     updatedAt: run.updatedAt.getTime(),
   }

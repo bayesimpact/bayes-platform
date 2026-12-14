@@ -1,8 +1,10 @@
+import { DropdownMenuItem } from "@bayes-platform/app-ui/components/dropdown-menu"
 import type {
   AgentParamsDto,
   ExtractionDatasetParamsDto,
   ExtractionRunOutputDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
+import { openBlankTab } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { getCoreRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table"
@@ -12,10 +14,8 @@ import { DataTable } from "@/components/shared/DataTable"
 import { RunRowActions } from "@/components/shared/RunRowActions"
 import { RunsSection, type RunsTableSlot } from "@/components/shared/RunsSection"
 import { RunVersionButton } from "@/components/shared/RunVersionButton"
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { agentVersionsQueryOptions } from "@/features/agents"
 import { pickedAfterSelection, rowSelectionOf } from "@/lib/run-selection"
-import { openBlankTab } from "@/lib/safe-url"
 import { useDeleteExtractionRun, useOpenRunCsv } from "../api/mutations"
 import { projectExtractionRunsQueryOptions } from "../api/queries"
 import { extractionRunColumnsOf } from "./extraction-run-columns"
@@ -27,6 +27,8 @@ export type ExtractionRunsSectionProps = {
   dataset: ExtractionDatasetParamsDto
   /** Whether the person deletes runs. */
   canDelete: boolean
+  /** How many runs each series of the project holds, by its id: the badge of a run shows it. */
+  seriesRepetitions: ReadonlyMap<string, number>
 }
 
 /**
@@ -38,6 +40,7 @@ export function ExtractionRunsSection({
   agentName,
   dataset,
   canDelete,
+  seriesRepetitions,
 }: ExtractionRunsSectionProps) {
   const { data: projectRuns } = useSuspenseQuery(projectExtractionRunsQueryOptions(dataset))
   const { data: versions } = useSuspenseQuery(agentVersionsQueryOptions(agentParams))
@@ -57,7 +60,12 @@ export function ExtractionRunsSection({
       versions={versions}
       deleteRun={canDelete ? deleteRun : null}
       renderTable={(slot) => (
-        <RunsTable {...slot} agentParams={agentParams} datasetId={dataset.datasetId} />
+        <RunsTable
+          {...slot}
+          agentParams={agentParams}
+          datasetId={dataset.datasetId}
+          seriesRepetitions={seriesRepetitions}
+        />
       )}
     />
   )
@@ -66,6 +74,7 @@ export function ExtractionRunsSection({
 type RunsTableProps = RunsTableSlot<ExtractionRunOutputDto> & {
   agentParams: AgentParamsDto
   datasetId: string
+  seriesRepetitions: ReadonlyMap<string, number>
 }
 
 /** The runs that stand at one status. */
@@ -73,11 +82,12 @@ function RunsTable({
   runs,
   agentParams,
   datasetId,
+  seriesRepetitions,
   versions,
   pickedIds,
   onPickedChange,
   onShowVersion,
-  onDelete,
+  deleteActionOf,
 }: RunsTableProps) {
   // The table of TanStack Table v8 changes in place, which the React Compiler cannot memoize.
   "use no memo"
@@ -90,6 +100,7 @@ function RunsTable({
       agent: agentParams,
       locale: i18n.locale,
       translate: (descriptor) => i18n._(descriptor),
+      seriesRepetitions,
       renderVersion: (run) => (
         <RunVersionButton revision={run.agentRevision} versions={versions} onShow={onShowVersion} />
       ),
@@ -117,12 +128,16 @@ function RunsTable({
                 </DropdownMenuItem>
               ) : null
             }
-            onDelete={onDelete ? () => onDelete(run) : null}
+            onDelete={deleteActionOf(run)}
           />
         )
       },
     }),
-    state: { rowSelection },
+    // The column of the series shows only when a run of the table belongs to one.
+    state: {
+      rowSelection,
+      columnVisibility: { series: runs.some((run) => run.seriesId !== null) },
+    },
     onRowSelectionChange: (updater) =>
       onPickedChange(
         pickedAfterSelection(

@@ -6,7 +6,6 @@ import {
 } from "../../document-tags/document-tag.dto"
 import type { TimeType } from "../../generic"
 import { EmbeddingModel } from "../../project-embedding-models/project-embedding-models.dto"
-import type { AgentDto, AgentType } from "../agents.dto"
 
 export enum AgentModel {
   Gemini25Flash = "gemini-2.5-flash",
@@ -74,6 +73,48 @@ export const AgentModelToAgentProvider = {
   [AgentModel._Mock]: AgentProvider._Mock,
 } as const satisfies Record<AgentModel, AgentProvider>
 
+/** The vendor the apps group each provider's models under. */
+export const AgentProviderVendors = {
+  [AgentProvider.Vertex]: "Google",
+  [AgentProvider.Vertex3]: "Google",
+  [AgentProvider.Vertex4]: "Google",
+  [AgentProvider.Gemma]: "Google",
+  [AgentProvider.MedGemma]: "Google",
+  [AgentProvider.Mistral]: "Mistral",
+  [AgentProvider.Qwen]: "Qwen",
+  [AgentProvider.Anthropic]: "Anthropic",
+  [AgentProvider.OpenAI]: "OpenAI",
+  [AgentProvider._Mock]: "Test",
+} as const satisfies Record<AgentProvider, string>
+
+/** The name the apps show for each model; the id stays visible beside it. */
+export const AgentModelDisplayNames = {
+  [AgentModel.Gemini25Flash]: "Gemini 2.5 Flash",
+  [AgentModel.Gemini25Pro]: "Gemini 2.5 Pro",
+  [AgentModel.Gemini31FlashLite]: "Gemini 3.1 Flash Lite",
+  [AgentModel.Gemini35FlashLite]: "Gemini 3.5 Flash Lite",
+  [AgentModel.Gemini35Flash]: "Gemini 3.5 Flash",
+  [AgentModel.Gemini36Flash]: "Gemini 3.6 Flash",
+  [AgentModel.Gemini37Flash]: "Gemini 3.7 Flash",
+  [AgentModel.Gemini38Flash]: "Gemini 3.8 Flash",
+  [AgentModel.Gemini4Argon]: "Gemini 4 Argon",
+  [AgentModel.Gemini4Carbon]: "Gemini 4 Carbon",
+  [AgentModel.Gemini4Hydrogen]: "Gemini 4 Hydrogen",
+  [AgentModel.MedGemma10_27B]: "MedGemma 27B",
+  [AgentModel.Gemma4_26B]: "Gemma 4 26B",
+  [AgentModel.Gemma4_31B]: "Gemma 4 31B",
+  [AgentModel.MistralSmall31_24B]: "Mistral Small 3.1",
+  [AgentModel.MistralSmall32_24B]: "Mistral Small 3.2",
+  [AgentModel.Qwen38_27B]: "Qwen 3.8 27B",
+  [AgentModel.ClaudeSonnet55]: "Claude Sonnet 5.5",
+  [AgentModel.ClaudeHaiku55]: "Claude Haiku 5.5",
+  [AgentModel.ClaudeOpus5]: "Claude Opus 5",
+  [AgentModel.ClaudeOpus55]: "Claude Opus 5.5",
+  [AgentModel.Gpt54]: "GPT-5.4",
+  [AgentModel.Gpt54Mini]: "GPT-5.4 mini",
+  [AgentModel._Mock]: "Test model",
+} as const satisfies Record<AgentModel, string>
+
 /**
  * The providers whose models take a service tier, priority or flex: Gemini 3.x and 4 (Vertex
  * AI's shared request type) and OpenAI (the service tier of the Responses API). Priority needs the
@@ -108,6 +149,24 @@ export function supportsFlexTier(model: string | undefined): boolean {
   return supportsServiceTiers(model) && !MODELS_WITHOUT_FLEX.includes(model as AgentModel)
 }
 
+/**
+ * The Vertex AI endpoints a Gemini 3.x or 4 call can go to, from the most to the least protective:
+ * "eu" and "us" keep the processing in that region, "global" gives no guarantee of where it runs.
+ */
+export const VERTEX_LOCATIONS = ["eu", "us", "global"] as const
+export type VertexLocation = (typeof VERTEX_LOCATIONS)[number]
+
+const VERTEX_LOCATION_PROVIDERS: readonly AgentProvider[] = [
+  AgentProvider.Vertex3,
+  AgentProvider.Vertex4,
+]
+
+/** Whether `model` runs in a zone a workspace chooses (Gemini 3.x and 4). */
+export function supportsVertexLocations(model: string | undefined): boolean {
+  if (model === undefined || !(model in AgentModelToAgentProvider)) return false
+  return VERTEX_LOCATION_PROVIDERS.includes(AgentModelToAgentProvider[model as AgentModel])
+}
+
 export type AgentModelOf<Provider extends AgentProvider> = {
   [Model in AgentModel]: (typeof AgentModelToAgentProvider)[Model] extends Provider ? Model : never
 }[AgentModel]
@@ -122,10 +181,22 @@ export type AgentModelDto = {
   model: AgentModel
   provider: AgentProvider
   isAvailable: boolean
+  /** Runs on a vLLM server of the operator of the platform. */
+  selfHosted: boolean
   deprecation: AgentModelDeprecation | null
   servedOutsideEu: boolean
+  /** The zones the workspace allows for the model, in protection order. Null: it takes no zone. */
+  locations: VertexLocation[] | null
   optionsSchema: Record<string, unknown>
   defaultOptions: Record<string, unknown>
+}
+
+/** A model the workspace added on a server of its own. Its server is never sent to the apps. */
+export type AgentCustomModelDto = {
+  id: string
+  name: string
+  /** The model of the code it runs: its options apply. */
+  baseModel: AgentModel
 }
 
 export type AgentModelListDto = {
@@ -133,6 +204,10 @@ export type AgentModelListDto = {
   models: AgentModelDto[]
   /** The model a new agent starts on, and the one a new evaluation run is judged by. */
   defaults: { agent: AgentModel; judge: AgentModel }
+  /** The models the workspace added, offered as more lines of the list. */
+  customModels: AgentCustomModelDto[]
+  /** Who runs the self-hosted models, for their badge. Null when the platform does not say. */
+  selfHostedBy: string | null
 }
 
 /**
@@ -169,6 +244,8 @@ export type AgentSettingsDto = {
   embeddingModel: EmbeddingModel
   fillFormEnabled: boolean
   priorityCallsEnabled: boolean
+  /** Set when the agent runs a model its workspace added; `model` is then that model's type. */
+  customModelId: string | null
   greetingMessage?: string
   hasCategories?: boolean
   id: string
@@ -299,6 +376,8 @@ export const agentSettingsValidationSchema = z.object({
   fillFormEnabled: z.boolean(),
   priorityCallsEnabled: z.boolean(),
   model: z.enum(AgentModel),
+  /** Set when the agent runs a model its workspace added; `model` is then that model's type. */
+  customModelId: z.string().uuid().nullable().optional(),
   outputJsonSchema: outputJsonSchemaSchema.optional(),
   projectAgentSessionCategoryIds: z.array(z.string().uuid()),
   resourceLibraryIds: z.array(z.string().uuid()).optional(),
@@ -316,24 +395,6 @@ export const agentSettingsValidationSchema = z.object({
   // Optional on the update payloads: omitting it keeps the stored defaults, `null` clears.
   variables: z.record(z.string(), z.string()).nullable().optional(),
 })
-
-export const refineOutputJsonSchema = {
-  fn: (data: { type: AgentDto["type"]; outputJsonSchema?: AgentSettingsDto["outputJsonSchema"] }) =>
-    data.type === "conversation" || data.outputJsonSchema !== undefined,
-  message: {
-    message: "outputJsonSchema is required when type is not 'conversation'",
-    path: ["outputJsonSchema"],
-  },
-}
-
-export const refineResourceLibraries = {
-  fn: (data: { type?: AgentType; resourceLibraryIds?: string[] }) =>
-    (data.resourceLibraryIds?.length ?? 0) === 0 || data.type === "conversation",
-  message: {
-    message: "Resource libraries can only be attached to conversation agents",
-    path: ["resourceLibraryIds"],
-  },
-}
 
 export const refineFillFormOutputJsonSchema = {
   fn: (data: { fillFormEnabled?: boolean; outputJsonSchema?: Record<string, unknown> }) =>
@@ -396,6 +457,7 @@ export type UpdateAgentSettingsGeneralDto = z.infer<typeof updateAgentSettingsGe
 
 export const updateAgentSettingsModelSchema = agentSettingsValidationSchema.pick({
   model: true,
+  customModelId: true,
   providerOptions: true,
   priorityCallsEnabled: true,
   embeddingModel: true,

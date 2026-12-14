@@ -1,4 +1,4 @@
-import { type AgentEmbedConfigDto, AgentEmbedConfigsRoutes } from "@caseai-connect/api-contracts"
+import { type AgentEmbedConfigDto, AgentEmbedConfigsRoutes } from "@bayes-platform/api-contracts"
 import { getAxiosInstance } from "@/external/axios"
 import type { AgentEmbedConfig } from "../agent-embed-configs.models"
 import type { IAgentEmbedConfigsSpi } from "../agent-embed-configs.spi"
@@ -25,7 +25,9 @@ const fromDto = (dto: AgentEmbedConfigDto): AgentEmbedConfig => ({
   agentId: dto.agentId,
   embedToken: dto.embedToken,
   isEnabled: dto.isEnabled,
+  integrationMode: dto.integrationMode,
   allowedOrigins: dto.allowedOrigins,
+  isPublicPageEnabled: dto.isPublicPageEnabled,
   title: dto.title,
   logoUrl: dto.logoUrl,
   primaryColor: dto.primaryColor,

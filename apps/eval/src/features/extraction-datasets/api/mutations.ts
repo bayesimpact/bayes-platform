@@ -5,11 +5,11 @@ import {
   type ExtractionDatasetParamsDto,
   type ExtractionDatasetSetupInputDto,
   type ProjectParamsDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
+import { putFileToSignedUrl } from "@bayes-platform/frontend-lib"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
-import { EXTRACTION_RUNS_QUERY_KEY } from "@/lib/run-query-keys"
-import { putFileToSignedUrl } from "@/lib/upload-file"
+import { EXTRACTION_RUN_SERIES_QUERY_KEY, EXTRACTION_RUNS_QUERY_KEY } from "@/lib/run-query-keys"
 import { extractionDatasetKeys } from "./keys"
 
 /** Creates a dataset with no record, then loads the project's list again. */
@@ -39,7 +39,7 @@ export function useRenameExtractionDataset(project: ProjectParamsDto) {
 
 /**
  * Deletes a dataset with its records: its own queries go, so a step back does not show it. The
- * API deletes its runs with it, so the runs load again too.
+ * API deletes its runs and series with it, so they load again too.
  */
 export function useDeleteExtractionDataset(project: ProjectParamsDto) {
   const queryClient = useQueryClient()
@@ -54,6 +54,7 @@ export function useDeleteExtractionDataset(project: ProjectParamsDto) {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: extractionDatasetKeys.ofProject(project) }),
         queryClient.invalidateQueries({ queryKey: EXTRACTION_RUNS_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: EXTRACTION_RUN_SERIES_QUERY_KEY }),
       ]),
   })
 }

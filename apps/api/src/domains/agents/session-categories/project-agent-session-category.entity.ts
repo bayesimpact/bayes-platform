@@ -13,6 +13,17 @@ export class ProjectAgentSessionCategory extends Base4AllEntity {
   @Column({ type: "varchar" })
   name!: string
 
+  /**
+   * What the category covers. The classification of a conversation reads it next to the name, and
+   * the agents that use the category inherit it.
+   */
+  @Column({ type: "text", nullable: true })
+  description!: string | null
+
+  /** The number of the current revision: 1 at creation, plus one at each change of name or description. */
+  @Column({ type: "int", default: 1 })
+  revision!: number
+
   @ManyToOne(
     () => Project,
     (project) => project.projectAgentSessionCategories,

@@ -1,11 +1,13 @@
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import { Trans } from "@lingui/react/macro"
 import { type Control, useWatch } from "react-hook-form"
-import { SidePanel } from "@/components/shared/SidePanel"
 import { previewQuestionOf } from "../campaign-form"
 import type { CampaignFormValues, QuestionListName } from "../schemas"
 import { FeedbackFormPreview } from "./FeedbackFormPreview"
 
 export type FeedbackPreviewProps = {
+  /** The id of its tab in the side panel, which the setup's menus open. */
+  id: string
   control: Control<CampaignFormValues>
   onClose: () => void
   /** Whether the panel takes the focus: one the person opened does, one shown from the start not. */
@@ -20,6 +22,7 @@ export type FeedbackPreviewProps = {
  * folds to its title; in the setup's steps, only the current step's form opens at first.
  */
 export function FeedbackPreview({
+  id,
   control,
   onClose,
   takesFocus,
@@ -33,6 +36,7 @@ export function FeedbackPreview({
     currentList === undefined || currentList === list
   return (
     <SidePanel
+      id={id}
       title={<Trans comment="The panel that shows the forms of a campaign">Preview</Trans>}
       description={<Trans>The forms testers and reviewers will fill, as the setup stands.</Trans>}
       onClose={onClose}

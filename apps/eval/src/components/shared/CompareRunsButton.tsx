@@ -1,9 +1,9 @@
-import type { AgentParamsDto } from "@caseai-connect/eval-contracts"
+import { Button, buttonVariants } from "@bayes-platform/app-ui/components/button"
+import type { AgentParamsDto } from "@bayes-platform/eval-contracts"
 import { Plural, Trans } from "@lingui/react/macro"
 import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
 import { GitCompareArrowsIcon } from "lucide-react"
-import { Button, buttonVariants } from "@/components/ui/button"
 
 export type CompareRunsButtonProps = {
   agentParams: AgentParamsDto

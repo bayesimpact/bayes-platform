@@ -1,4 +1,4 @@
-import { EvalReviewerRoutes } from "@caseai-connect/eval-contracts"
+import { EvalReviewerRoutes } from "@bayes-platform/eval-contracts"
 import { Controller, Req } from "@nestjs/common"
 import type {
   EndpointRequestWithAgentSessionInCampaign,
@@ -92,6 +92,10 @@ export class EvalReviewerController {
     })
     const htmlByKey = await this.mcpAppHtmlService.readLiveHtml({
       agentId: request.reviewCampaign.agentId,
+      connectScope: {
+        organizationId: request.reviewCampaign.organizationId,
+        projectId: request.reviewCampaign.projectId,
+      },
       sessionId,
       messages: transcript,
     })

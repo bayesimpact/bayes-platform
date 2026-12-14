@@ -7,7 +7,7 @@ import {
   duplicateAgentSchema,
   replaceAgentSubAgentsSchema,
   updateAgentNameSchema,
-} from "@caseai-connect/api-contracts"
+} from "@bayes-platform/api-contracts"
 import {
   Body,
   Controller,
@@ -81,14 +81,7 @@ export class AgentsController {
     const connectScope = getRequiredConnectScope(request)
     const { agent, agentSettings } = await this.agentsService.createAgent({
       connectScope,
-      fields: {
-        ...payload,
-        providerOptions: await this.agentSettingsService.resolveNewAgentModelOptions({
-          connectScope,
-          model: payload.model,
-          providerOptions: payload.providerOptions,
-        }),
-      },
+      fields: payload,
       userId: request.user.id,
     })
 
@@ -96,7 +89,9 @@ export class AgentsController {
       userId: request.user.id,
       agentId: agent.id,
     })
-    return { data: toAgentDto({ agent, agentSettings, permissions }) }
+    return {
+      data: toAgentWithDraftDto({ agent, draftAgentSettings: agentSettings, permissions }),
+    }
   }
 
   /**
@@ -175,6 +170,8 @@ export class AgentsController {
       data: {
         models: availableModels.models.map((model) => toAgentModelDto(model)),
         defaults: availableModels.defaults,
+        customModels: availableModels.customModels,
+        selfHostedBy: availableModels.selfHostedBy,
       } satisfies AgentModelListDto,
     }
   }
@@ -292,8 +289,10 @@ function toAgentModelDto(model: AgentModelData): AgentModelDto {
     model: model.agentModel,
     provider: model.agentProvider,
     isAvailable: model.isAvailable,
+    selfHosted: model.selfHosted,
     deprecation: model.agentModelDeprecation,
     servedOutsideEu: model.servedOutsideEu,
+    locations: model.locations,
     optionsSchema: model.optionsSchema,
     defaultOptions: model.defaultOptions,
   }

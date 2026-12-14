@@ -1,6 +1,13 @@
-import { AppsRoutes, BackofficeRoutes } from "@caseai-connect/api-contracts"
+import {
+  AppsRoutes,
+  BACKOFFICE_ZONE_CONFLICT_CODE,
+  BackofficeRoutes,
+  type BackofficeZoneConflictDto,
+} from "@bayes-platform/api-contracts"
+import { isAxiosError } from "axios"
 import { getAxiosInstance } from "@/external/axios"
 import {
+  type CustomModels,
   toAppManifest,
   toBackofficeAgentDetail,
   toBackofficeOrganization,
@@ -8,11 +15,15 @@ import {
   toBackofficeProjectDetail,
   toBackofficeRbacCatalog,
   toBackofficeUserDetail,
+  toCustomModel,
+  toCustomModelType,
   toMaintenanceJob,
   toPaginatedBackofficeAgents,
   toPaginatedBackofficeOrganizations,
   toPaginatedBackofficeProjects,
   toPaginatedBackofficeUsers,
+  toProjectModel,
+  ZoneConflictError,
 } from "../backoffice.models"
 import type { IBackofficeSpi } from "../backoffice.spi"
 
@@ -45,12 +56,15 @@ export default {
     )
     return toBackofficeOrganization(response.data.data)
   },
-  listAgents: async ({ page, limit, search }) => {
+  listAgents: async ({ page, limit, search, filters }) => {
     const axios = getAxiosInstance()
     const queryParams: Record<string, string> = {}
     if (page !== undefined) queryParams.page = String(page)
     if (limit !== undefined) queryParams.limit = String(limit)
     if (search) queryParams.search = search
+    for (const [filterKey, filterValue] of Object.entries(filters ?? {})) {
+      if (filterValue) queryParams[filterKey] = filterValue
+    }
 
     const response = await axios.get<typeof BackofficeRoutes.listAgents.response>(
       BackofficeRoutes.listAgents.getPath(),
@@ -200,6 +214,70 @@ export default {
     )
     return toMaintenanceJob(response.data.data)
   },
+  listProjectModels: async (projectId) => {
+    const axios = getAxiosInstance()
+    const response = await axios.get<typeof BackofficeRoutes.listProjectModels.response>(
+      BackofficeRoutes.listProjectModels.getPath({ projectId }),
+    )
+    return response.data.data.models.map(toProjectModel)
+  },
+  setProjectModel: async ({ projectId, model, enabled, locations, confirm }) =>
+    withZoneConflict(async () => {
+      const axios = getAxiosInstance()
+      const response = await axios.put<typeof BackofficeRoutes.setProjectModel.response>(
+        BackofficeRoutes.setProjectModel.getPath({ projectId }),
+        {
+          payload: {
+            model,
+            enabled,
+            ...(locations ? { locations } : {}),
+            ...(confirm ? { confirm } : {}),
+          },
+        } satisfies typeof BackofficeRoutes.setProjectModel.request,
+      )
+      return response.data.data.models.map(toProjectModel)
+    }),
+  resetProjectModel: async ({ projectId, model, confirm }) =>
+    withZoneConflict(async () => {
+      const axios = getAxiosInstance()
+      const response = await axios.post<typeof BackofficeRoutes.resetProjectModel.response>(
+        BackofficeRoutes.resetProjectModel.getPath({ projectId }),
+        {
+          payload: { model, ...(confirm ? { confirm } : {}) },
+        } satisfies typeof BackofficeRoutes.resetProjectModel.request,
+      )
+      return response.data.data.models.map(toProjectModel)
+    }),
+  listCustomModels: async (projectId) => {
+    const axios = getAxiosInstance()
+    const response = await axios.get<typeof BackofficeRoutes.listCustomModels.response>(
+      BackofficeRoutes.listCustomModels.getPath({ projectId }),
+    )
+    return toCustomModels(response.data.data)
+  },
+  createCustomModel: async ({ projectId, input }) => {
+    const axios = getAxiosInstance()
+    const response = await axios.post<typeof BackofficeRoutes.createCustomModel.response>(
+      BackofficeRoutes.createCustomModel.getPath({ projectId }),
+      { payload: input } satisfies typeof BackofficeRoutes.createCustomModel.request,
+    )
+    return toCustomModels(response.data.data)
+  },
+  updateCustomModel: async ({ projectId, customModelId, input }) => {
+    const axios = getAxiosInstance()
+    const response = await axios.patch<typeof BackofficeRoutes.updateCustomModel.response>(
+      BackofficeRoutes.updateCustomModel.getPath({ projectId, customModelId }),
+      { payload: input } satisfies typeof BackofficeRoutes.updateCustomModel.request,
+    )
+    return toCustomModels(response.data.data)
+  },
+  deleteCustomModel: async ({ projectId, customModelId }) => {
+    const axios = getAxiosInstance()
+    const response = await axios.delete<typeof BackofficeRoutes.deleteCustomModel.response>(
+      BackofficeRoutes.deleteCustomModel.getPath({ projectId, customModelId }),
+    )
+    return toCustomModels(response.data.data)
+  },
   getAppOAuthClient: async (appManifestId) => {
     const axios = getAxiosInstance()
     const response = await axios.get<typeof AppsRoutes.getOAuthClient.response>(
@@ -224,3 +302,34 @@ export default {
     }
   },
 } satisfies IBackofficeSpi
+
+function toCustomModels(
+  data: (typeof BackofficeRoutes.listCustomModels.response)["data"],
+): CustomModels {
+  return {
+    customModels: data.customModels.map(toCustomModel),
+    types: data.types.map(toCustomModelType),
+  }
+}
+
+/** Turns the 409 of a change of zones that agent versions use into a `ZoneConflictError`. */
+async function withZoneConflict<Result>(call: () => Promise<Result>): Promise<Result> {
+  try {
+    return await call()
+  } catch (error) {
+    const data: unknown = isAxiosError(error) ? error.response?.data : undefined
+    if (isZoneConflict(data)) throw new ZoneConflictError(data.revisions)
+    throw error
+  }
+}
+
+function isZoneConflict(data: unknown): data is BackofficeZoneConflictDto {
+  return (
+    typeof data === "object" &&
+    data !== null &&
+    "code" in data &&
+    data.code === BACKOFFICE_ZONE_CONFLICT_CODE &&
+    "revisions" in data &&
+    Array.isArray(data.revisions)
+  )
+}

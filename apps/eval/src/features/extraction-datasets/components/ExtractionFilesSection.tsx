@@ -1,8 +1,11 @@
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { Checkbox } from "@bayes-platform/app-ui/components/checkbox"
 import {
   EXTRACTION_DATASET_FILE_MAX_SIZE,
   EXTRACTION_DATASET_FILE_MIME_TYPE,
   type ProjectParamsDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
+import { fileSizeOf } from "@bayes-platform/frontend-lib"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { cn } from "cn"
@@ -11,9 +14,6 @@ import { useRef, useState } from "react"
 import { toast } from "sonner"
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 import { SectionCard } from "@/components/shared/SectionCard"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import { fileSizeOf } from "@/lib/file-size"
 import { useDeleteExtractionFiles, useUploadExtractionFile } from "../api/mutations"
 import { extractionFilesQueryOptions } from "../api/queries"
 import { csvFileProblemOf } from "../csv-file"
@@ -80,7 +80,7 @@ export function ExtractionFilesSection({ project, onChoose }: ExtractionFilesSec
       description={
         <Trans>
           The records of the dataset come from the rows of a CSV file, whose first row names the
-          columns. Choose a file of the project, or upload one, of {maxSize} at most.
+          columns. Choose a file of the workspace, or upload one, of {maxSize} at most.
         </Trans>
       }
       aside={
@@ -136,7 +136,7 @@ export function ExtractionFilesSection({ project, onChoose }: ExtractionFilesSec
       >
         {files.length === 0 ? (
           <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-            <Trans>The project has no CSV file yet. Upload one, or drop it here, to start.</Trans>
+            <Trans>The workspace has no CSV file yet. Upload one, or drop it here, to start.</Trans>
           </p>
         ) : (
           <>

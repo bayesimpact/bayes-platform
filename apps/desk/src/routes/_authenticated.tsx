@@ -1,8 +1,12 @@
+import { SidePanelHostProvider } from "@bayes-platform/app-ui/compositions/SidePanelHostProvider"
+import { ChatProvider } from "@bayes-platform/chat"
+import { startQuery } from "@bayes-platform/frontend-lib"
 import { createFileRoute, Outlet } from "@tanstack/react-router"
 import { Suspense } from "react"
 import { DeskShellSkeleton } from "@/components/shared/DeskShellSkeleton"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { meQueryOptions, TermsGate } from "@/features/account"
+import { chat } from "@/features/conversation"
 import {
   claimAutomaticSignIn,
   hasSession,
@@ -10,11 +14,11 @@ import {
   SignInLoopError,
   signIn,
 } from "@/lib/auth/session"
-import { startQuery } from "@/lib/start-query"
 
 /**
  * Every page of the Desk but the sign-in callback: a session, the terms accepted, then the page in
- * its frame.
+ * its frame. Every page gets the host of the side panel's tabs, and the app's chat, which the
+ * hooks of `@bayes-platform/chat` read.
  */
 export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ location }) => {
@@ -39,7 +43,12 @@ function AuthenticatedLayout() {
   return (
     <Suspense fallback={<DeskShellSkeleton />}>
       <TermsGate>
-        <Outlet />
+        {/* ⌘J (Ctrl+J outside Apple systems) opens and closes the side panel. */}
+        <SidePanelHostProvider>
+          <ChatProvider chat={chat}>
+            <Outlet />
+          </ChatProvider>
+        </SidePanelHostProvider>
       </TermsGate>
     </Suspense>
   )

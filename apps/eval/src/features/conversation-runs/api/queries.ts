@@ -5,11 +5,12 @@ import {
   type ConversationRunRecordOutputDto,
   EvalAgentsRoutes,
   EvalConversationRunsRoutes,
+  EvalJudgeInstructionsRoutes,
   type ProjectParamsDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
+import { pollWhile } from "@bayes-platform/frontend-lib"
 import { queryOptions } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
-import { pollWhile } from "@/lib/polling"
 import { ACTIVE_RUN_REFETCH_INTERVAL_IN_MILLISECONDS, isRunActive } from "@/lib/run-status"
 import { conversationRunKeys } from "./keys"
 
@@ -157,5 +158,18 @@ export const judgeModelsQueryOptions = (project: ProjectParamsDto) =>
         models: models.filter((model) => model.isAvailable),
         defaultModel: defaults.judge,
       }
+    },
+  })
+
+/** The instructions for the judge that the project's evaluators saved, newest first. */
+export const judgeInstructionsQueryOptions = (project: ProjectParamsDto) =>
+  queryOptions({
+    queryKey: conversationRunKeys.judgeInstructions(project),
+    queryFn: async ({ signal }) => {
+      const instructions = await apiRequest(EvalJudgeInstructionsRoutes.getAll, {
+        params: project,
+        signal,
+      })
+      return instructions.sort((first, second) => second.createdAt - first.createdAt)
     },
   })

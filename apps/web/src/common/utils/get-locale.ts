@@ -17,19 +17,6 @@ type UiLocale = "fr" | "en"
 export const toUiLocale = (language: string | null | undefined): UiLocale =>
   toUiLanguage(language) === "fr" ? "fr" : "en"
 
-/** BCP 47 tags accepted by the Web Speech API for each UI language. */
-const SPEECH_RECOGNITION_LANGUAGES: Record<SupportedLanguage, string> = {
-  en: "en-US",
-  fr: "fr-FR",
-  de: "de-DE",
-  it: "it-IT",
-  es: "es-ES",
-  pl: "pl-PL",
-}
-
-export const getSpeechRecognitionLanguage = (language: string | null | undefined): string =>
-  SPEECH_RECOGNITION_LANGUAGES[toUiLanguage(language)]
-
 const DATE_FNS_LOCALES: Record<SupportedLanguage, Locale> = { en: enUS, fr, de, it, es, pl }
 
 export const getLocale = (): Locale =>

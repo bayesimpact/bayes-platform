@@ -1,7 +1,9 @@
+import { Badge } from "@bayes-platform/app-ui/components/badge"
+import { buttonVariants } from "@bayes-platform/app-ui/components/button"
 import type {
   ReviewCampaignParamsDto,
   ReviewerSessionListItemOutputDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Link } from "@tanstack/react-router"
@@ -9,8 +11,6 @@ import { type ColumnDef, createColumnHelper } from "@tanstack/react-table"
 import { cn } from "cn"
 import { CheckCircle2Icon, CircleDashedIcon } from "lucide-react"
 import { TimeAgo } from "@/components/shared/TimeAgo"
-import { Badge } from "@/components/ui/badge"
-import { buttonVariants } from "@/components/ui/button"
 import { shortIdOf } from "@/lib/short-id"
 
 const columnHelper = createColumnHelper<ReviewerSessionListItemOutputDto>()

@@ -9,12 +9,88 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Added
 
-- MCP: AI assistants save an agent's draft as a version to evaluate it, and never put it in production.
+- MCP: AI assistants list, save and reuse the judge instructions of a workspace in evaluation runs.
+- Dataset duplication: evaluators copy a conversation dataset with its records but not its runs, in Evaluation and through MCP.
+- Evaluation run descriptions: evaluators and AI assistants describe why a run was made or what it showed.
+- MCP: AI assistants manage the resource libraries of a project and their links.
+- Backoffice agents: staff filter the list by publication, type, model, documents, MCP servers and integration, detailed on each agent's page.
+- Gemini zones: managers choose where an agent's Gemini model runs, among the zones the workspace allows.
+- Dataset subsets: evaluators group conversation records into named subsets and evaluate one subset alone, in Evaluation and through MCP.
+- (beta) Evaluation run series: evaluators run one evaluation up to 10 times and compare the runs to see how stable the agent is.
+- (beta) Gemma 4 thinking: managers turn thinking on or off for agents on Gemma 4 models.
 
 ### Changed
 
+- Workspace models: the backoffice names the platform and custom models more clearly and shows each vendor's logo.
+- Side panels: the Desk, Evaluation and the Playground keep several panels open side by side, as tabs.
+- Desk sidebar: the hidden sidebar shows when the pointer reaches the left edge of the window, as in Evaluation.
+- (beta) Playground: each agent links to its page in the Studio, where its analytics, feedback and members stay.
+
+### Fixed
+
+- App installation: a long workspace name no longer overflows the authorization screen.
+- Extraction evaluation runs: a run cancelled before it started no longer starts.
+- Evaluation and Playground sidebar: a sidebar hidden under the pointer no longer stays in view.
+
+### Security
+
+## [26.12.0] - 2026-12-04
+
+### Added
+
+- Conversation categories: managers describe each category to guide the classification, and each change is kept as a version.
+- Judge instructions: evaluators save the instructions of a run's judge and reuse them in the next runs of the workspace.
+- (beta) Agent embed: managers choose between the platform's widget and their own chat on the public API.
+- (beta) Agent embed: only the allowed sites of a widget can show it.
+- (beta) Agent embed: managers turn the public page on or off, and it stays on for integrations in use.
+- (beta) Playground: a new app to try and set up agents, opened from each agent in the Studio.
+- (beta) Agent analytics: the category ranking marks the days when the name or the description of a category changed.
+
+### Changed
+
+- Agent model: a change of model keeps the thinking level when the new model accepts it.
+- Helm chart: the API serves the chat widget on the host of the new `urls.agentWidget`. `agentWidget.extraUrls` lists other addresses that show the same widget.
+- Agent switcher: the Desk and Evaluation group agents by workspace and organization, with keyboard shortcuts.
+- Desk and Evaluation: the interface says workspace instead of project.
+- (beta) Public chat API 1.7: in widget mode with allowed sites, the API accepts calls from the platform's widget only.
+
+### Deprecated
+
+- API configuration: `WEB_AGENT_EMBED_URL` and `WEB_AGENT_EMBED_EXTRA_URLS`. Use `WEB_AGENT_WIDGET_URL` and `WEB_AGENT_WIDGET_EXTRA_URLS`.
+
+### Removed
+
+- Helm chart: the `web-embed` deployment, its image and `urls.webEmbed`. Set `urls.agentWidget` and move the pages that load the widget.
+
+### Fixed
+
+- Agent model: a change to a model with other thinking levels no longer fails to save.
+- Backoffice: the feature flags of a project open from its page without freezing the browser.
+- CSV extraction runs: the column filters of a playground run keep only the matching rows.
+
+### Security
+
+## [26.11.5] - 2026-11-30
+
+### Added
+
+- Agent versions: managers discard the draft and delete old versions from the version history.
+- Backoffice languages: the backoffice notifications are available in German, Italian, Spanish and Polish.
+- Workspace models: superadmins add self-hosted models on a workspace's own servers for its agents to pick.
+- MCP: AI assistants save an agent's draft as a version to evaluate it, and never put it in production.
+- Desk languages: the Desk is available in German, Italian, Spanish and Polish.
+- Evaluation languages: Evaluation is available in German, Italian, Spanish and Polish.
+
+### Changed
+
+- Agent creation: a new agent starts as a draft, and nothing uses it until someone publishes a version.
+- MCP: AI assistants create agents as drafts, with the default instructions of their type when they give none.
+- Models: superadmins choose in the backoffice which models each workspace offers, replacing the model feature flags.
 - Review campaign report: the campaign's managers read the free-text answers, and the CSV file holds every answer.
+- Desk side panels: a panel that opens or grows too wide for the page folds the sidebar.
+- Evaluation side panels: a tester's session shows one side panel at a time, as the Desk does.
 - (beta) Embedded chat: the message box takes one line when empty and grows with the text.
+- (beta) Embedded chat: links in a reply take the color of the widget.
 
 ### Fixed
 
@@ -24,10 +100,14 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - CSV extraction and extraction evaluations: a file's columns are those of its header line, whatever its first row holds.
 - (beta) Embedded chat: a reply with an interactive card no longer blanks the chat on an http page.
 - CSV extraction: a CSV file with no data row or no header line no longer shows "Page not found".
+- (beta) Agent orchestration: the default tool name of a sub-agent keeps each accented letter, without its accent.
+- (beta) Agent orchestration: the interactive card of a sub-agent that takes over is displayed in the conversation.
 
 ### Security
 
 - Studio, Desk and Evaluation pages: another site cannot display them in a frame.
+- Conversation attachments: a file is attached only in the conversation it was uploaded for.
+- (beta) MCP servers: a workspace's server is called only at a public https address or at an internal host the platform allows.
 
 ## [26.11.4] - 2026-11-24
 

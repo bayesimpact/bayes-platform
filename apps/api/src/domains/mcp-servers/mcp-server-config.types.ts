@@ -1,4 +1,4 @@
-import type { McpServerAuthMethod } from "@caseai-connect/api-contracts"
+import type { McpServerAuthMethod } from "@bayes-platform/api-contracts"
 
 export type McpServerConfig = {
   url: string
@@ -26,6 +26,17 @@ export type EnabledMcpServer = McpServerConfig & {
    * mints an ID token for this audience instead of sending a static API key.
    */
   googleIamAudience?: string
+  /**
+   * Only for the servers of no project. A redirect from a server a project configured
+   * could lead to an internal address that its URL check never saw.
+   */
+  followRedirects?: boolean
+  /**
+   * For a server a project configured at a public address: each connection
+   * checks the address the host resolves to, so a DNS answer that changes
+   * after the URL check cannot lead the call into the platform's network.
+   */
+  publicAddressesOnly?: boolean
 }
 
 export type McpServerOauthTokens = {

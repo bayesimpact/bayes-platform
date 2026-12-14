@@ -2,7 +2,7 @@ import {
   AgentModel,
   EmbeddingModel,
   type UpdateAgentSettingsModelDto,
-} from "@caseai-connect/api-contracts"
+} from "@bayes-platform/api-contracts"
 import { describe, expect, it } from "vitest"
 import { agentFactory, agentModelsCatalogFactory } from "@/common/features/agents/agent.factory"
 import { agentSettingsFactory } from "@/common/features/agents/agent-settings/agent-settings.factory"
@@ -40,15 +40,58 @@ describe("modelOptionsForPickedModel", () => {
     providerOptions: { temperature: 0.2, ...thinkingOptions("low") },
   }
 
-  it("starts another model on its default options", () => {
+  it("starts another model on its default temperature and keeps the thinking level", () => {
     expect(
-      modelOptionsForPickedModel({ catalog, agentSettings, model: AgentModel.Gemini35Flash }),
+      modelOptionsForPickedModel({
+        catalog,
+        agentSettings,
+        model: AgentModel.Gemini35Flash,
+        currentOptions: agentSettings.providerOptions,
+      }),
+    ).toEqual({ temperature: 1, ...thinkingOptions("low") })
+  })
+
+  it("keeps the thinking level of the form, not the saved one", () => {
+    expect(
+      modelOptionsForPickedModel({
+        catalog,
+        agentSettings,
+        model: AgentModel.Gemini35FlashLite,
+        currentOptions: thinkingOptions("medium"),
+      }),
+    ).toEqual(thinkingOptions("medium"))
+  })
+
+  it("starts another model on its default thinking level when it does not accept the current one", () => {
+    expect(
+      modelOptionsForPickedModel({
+        catalog,
+        agentSettings,
+        model: AgentModel.Gemini38Flash,
+        currentOptions: thinkingOptions("minimal"),
+      }),
+    ).toEqual(thinkingOptions("medium"))
+  })
+
+  it("starts another model on its default options when the form holds no thinking level", () => {
+    expect(
+      modelOptionsForPickedModel({
+        catalog,
+        agentSettings,
+        model: AgentModel.Gemini35Flash,
+        currentOptions: { temperature: 0 },
+      }),
     ).toEqual({ temperature: 1, ...thinkingOptions("medium") })
   })
 
   it("gives back the agent's own options when it goes back to the agent's model", () => {
     expect(
-      modelOptionsForPickedModel({ catalog, agentSettings, model: AgentModel.Gemini31FlashLite }),
+      modelOptionsForPickedModel({
+        catalog,
+        agentSettings,
+        model: AgentModel.Gemini31FlashLite,
+        currentOptions: thinkingOptions("high"),
+      }),
     ).toEqual({ temperature: 0.2, ...thinkingOptions("low") })
   })
 })
@@ -67,6 +110,7 @@ describe("buildModelTabDefaultValues", () => {
 
     expect(buildModelTabDefaultValues(agentSettings)).toEqual({
       model: AgentModel.Gemini35Flash,
+      customModelId: null,
       providerOptions: { temperature: 0.4, ...thinkingOptions("low") },
       priorityCallsEnabled: true,
       embeddingModel: EmbeddingModel.GeminiEmbedding001,

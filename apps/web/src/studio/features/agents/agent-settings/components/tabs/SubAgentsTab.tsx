@@ -1,14 +1,14 @@
-import type { AgentSubAgentMode } from "@caseai-connect/api-contracts"
-import { Badge } from "@caseai-connect/ui/shad/badge"
-import { Button } from "@caseai-connect/ui/shad/button"
+import type { AgentSubAgentMode } from "@bayes-platform/api-contracts"
+import { Badge } from "@bayes-platform/ui/shad/badge"
+import { Button } from "@bayes-platform/ui/shad/button"
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@caseai-connect/ui/shad/empty"
-import { Field, FieldGroup, FieldLabel } from "@caseai-connect/ui/shad/field"
+} from "@bayes-platform/ui/shad/empty"
+import { Field, FieldGroup, FieldLabel } from "@bayes-platform/ui/shad/field"
 import {
   Item,
   ItemActions,
@@ -16,11 +16,12 @@ import {
   ItemGroup,
   ItemMedia,
   ItemTitle,
-} from "@caseai-connect/ui/shad/item"
+} from "@bayes-platform/ui/shad/item"
 import { BotIcon, PlusIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import type { Agent } from "@/common/features/agents/agents.models"
 import { getAgentIcon } from "@/common/features/agents/components/AgentIcon"
+import { buildDefaultToolName } from "@/studio/features/agent-sub-agents/agent-sub-agents.helpers"
 import { AgentInstructionsSheet } from "../AgentInstructionsSheet"
 import { SubAgentItem } from "../SubAgentItem"
 
@@ -160,13 +161,4 @@ function AgentItem({ agent, addSubAgent }: { agent: Agent; addSubAgent: (agent: 
       </ItemActions>
     </Item>
   )
-}
-
-function buildDefaultToolName(agentName: string): string {
-  const slug = agentName
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "")
-  return `ask_${slug || "sub_agent"}`
 }

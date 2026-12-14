@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
-import { AgentModel } from "@caseai-connect/api-contracts"
-import { EvalConversationRunsRoutes } from "@caseai-connect/eval-contracts"
+import { AgentModel } from "@bayes-platform/api-contracts"
+import { EvalConversationRunsRoutes } from "@bayes-platform/eval-contracts"
 import type { INestApplication } from "@nestjs/common"
 import type { App } from "supertest/types"
 import {
@@ -101,6 +101,7 @@ describe("Evaluation conversation runs - getOne", () => {
     expect(response.body.data).toStrictEqual({
       id: run.id,
       evaluationConversationDatasetId: dataset.id,
+      evaluationConversationDatasetSubsetId: null,
       agentId: agent.id,
       agentSettings: {
         instructions: agentSettings.instructions,
@@ -112,7 +113,11 @@ describe("Evaluation conversation runs - getOne", () => {
       status: "pending",
       judgeModel: run.judgeModel,
       judgeInstructions: run.judgeInstructions,
+      judgeInstructionId: null,
+      description: null,
       summary: null,
+      seriesId: null,
+      seriesPosition: null,
       createdAt: run.createdAt.getTime(),
       updatedAt: run.updatedAt.getTime(),
     })

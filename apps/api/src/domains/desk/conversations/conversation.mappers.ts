@@ -2,7 +2,7 @@ import {
   type ConversationFormOutputDto,
   type ConversationSessionOutputDto,
   formSchemaOutputSchema,
-} from "@caseai-connect/desk-contracts"
+} from "@bayes-platform/desk-contracts"
 import type { ConversationAgentSessionsService } from "@/domains/agents/conversation-agent-sessions/conversation-agent-sessions.service"
 import { toConversationFormDto } from "@/domains/agents/shared/conversation-forms/conversation-form.mapper"
 
@@ -26,6 +26,7 @@ export function toConversationSessionDto(
     id: session.id,
     ...(session.title ? { title: session.title } : {}),
     createdAt: session.createdAt.getTime(),
+    updatedAt: session.updatedAt.getTime(),
     // Loaded with the session where the list is built.
     forms: (session.forms ?? []).map((form) =>
       toDeskConversationFormDto(toConversationFormDto(form, formSchemas.get(form.agentId))),

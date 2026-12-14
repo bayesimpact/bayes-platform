@@ -17,18 +17,30 @@ module.exports = {
       severity: "error",
       comment:
         "The Desk imports nothing from another app or from a package another app owns. Its " +
-        "workspace dependencies are @caseai-connect/desk-contracts and the one package no app " +
-        "owns, @caseai-connect/mcp-app-host (ADR 0031, section 2.4).",
+        "workspace dependencies are @bayes-platform/desk-contracts and the packages no app " +
+        "owns: @bayes-platform/api-client, @bayes-platform/app-ui, @bayes-platform/chat, " +
+        "@bayes-platform/frontend-lib and @bayes-platform/sign-in (ADR 0031, section 2.4).",
       from: { path: "^src/" },
       to: {
         path: [
           // Another app: a sibling of apps/desk.
           "^\\.\\./(?!\\.\\./|desk/)[^/]+/",
-          "^\\.\\./\\.\\./packages/(?!(desk-contracts|mcp-app-host)/)",
-          "node_modules/@caseai-connect/(?!(desk-contracts|mcp-app-host)(/|$))",
+          "^\\.\\./\\.\\./packages/(?!(api-client|app-ui|chat|desk-contracts|frontend-lib|sign-in)/)",
+          "node_modules/@bayes-platform/(?!(api-client|app-ui|chat|desk-contracts|frontend-lib|sign-in)(/|$))",
           "node_modules/@repo/",
         ],
       },
+    },
+    {
+      name: "packages-by-their-name",
+      severity: "error",
+      comment:
+        "A shared package is imported by its name (@bayes-platform/chat), which reaches only " +
+        "what its package.json exports. A relative path into packages/ would reach any of its " +
+        "files, behind its index.",
+      from: { path: "^src/" },
+      // An import by name resolves to the same files, with another dependency type.
+      to: { path: "^\\.\\./\\.\\./packages/", dependencyTypes: ["local"] },
     },
     {
       name: "routes-import-feature-entries",
@@ -54,11 +66,24 @@ module.exports = {
       to: { path: "^src/(features|routes)/" },
     },
     {
-      name: "only-lib-auth-imports-oidc-client-ts",
+      name: "only-lib-auth-imports-sign-in",
       severity: "error",
-      comment: "The sign-in module, lib/auth/, is the only one that knows the OIDC client.",
+      comment:
+        "lib/auth/session.ts is the app's sign-in: the rest of the app reads it, never " +
+        "@bayes-platform/sign-in or the OIDC client that package wraps.",
       from: { path: "^src/", pathNot: "^src/lib/auth/" },
-      to: { path: "node_modules/oidc-client-ts/" },
+      to: {
+        path: ["node_modules/oidc-client-ts/", "(node_modules/@bayes-platform|packages)/sign-in/"],
+      },
+    },
+    {
+      name: "only-lib-api-client-imports-api-client",
+      severity: "error",
+      comment:
+        "lib/api-client.ts is the app's API client, on the app's session: the rest of the app " +
+        "reads it, never @bayes-platform/api-client.",
+      from: { path: "^src/", pathNot: "^src/lib/api-client\\.ts$" },
+      to: { path: "(node_modules/@bayes-platform|packages)/api-client/" },
     },
     {
       name: "test-code-stays-in-tests",

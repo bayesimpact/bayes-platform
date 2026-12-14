@@ -2,7 +2,7 @@
 
 Source of truth in code:
 
-- Permission strings: `packages/api-contracts/src/rbac/permissions.ts`. This is the only declaration. The API imports them.
+- Permission strings: `packages/permissions/src/index.ts`. This is the only declaration. The API imports them through `@bayes-platform/api-contracts`, and the contracts of the Desk and Evaluation import the ones they need.
 - Roles and grants: `apps/api/src/domains/rbac/rbac.constants.ts`. Role keys and which role receives which permission. It does not redeclare the strings.
 
 This document mirrors those files. Whenever a role or a role/permission grant changes, update the matching table here in the same PR (see `.cursor/rules/permission-matrix.mdc` and the `check-permission-matrix` Claude skill).
@@ -11,12 +11,13 @@ A person can hold several roles on one organization, project, agent or review ca
 
 ## Global roles
 
-Global roles are stored as `role_grant` rows with `resource_type = 'global'`. `platform_staff` is renamed from `org_creator` and seeded by email domain (`SeedPlatformStaffByEmailDomain` / `ORGANIZATION_CREATOR_EMAIL_DOMAIN`). `platform_superadmin` is seeded from `BACKOFFICE_AUTHORIZED_EMAILS` by `SeedPlatformSuperadminByEmails`. The app itself never reads those env vars for authorization. `platform_staff` holds global `backoffice.project.read`. It does not hold `backoffice.user.read`, so the backoffice project page lists only the members it can read as users through `listUserIds`, and counts the others. `backoffice.app.manage` is superadmin-only: it manages the app manifests and their OAuth clients. `backoffice.maintenance_job.run` is superadmin-only: it lists and runs the one-off maintenance jobs of the backoffice. `backoffice.conversation_reviewer.update` lets the backoffice grant or revoke `agent_conversation_reviewer` on an agent (see Agent roles). `platform_org_creator` only opens the backoffice and creates organizations, as their owner. `backoffice.global_role.update` is superadmin-only: it grants or revokes the global roles of a user from the backoffice user page, and the last superadmin cannot lose that role.
+Global roles are stored as `role_grant` rows with `resource_type = 'global'`. `platform_staff` is renamed from `org_creator` and seeded by email domain (`SeedPlatformStaffByEmailDomain` / `ORGANIZATION_CREATOR_EMAIL_DOMAIN`). `platform_superadmin` is seeded from `BACKOFFICE_AUTHORIZED_EMAILS` by `SeedPlatformSuperadminByEmails`. The app itself never reads those env vars for authorization. `platform_staff` holds global `backoffice.project.read`. It does not hold `backoffice.user.read`, so the backoffice project page lists only the members it can read as users through `listUserIds`, and counts the others. `backoffice.app.manage` is superadmin-only: it manages the app manifests and their OAuth clients. `backoffice.maintenance_job.run` is superadmin-only: it lists and runs the one-off maintenance jobs of the backoffice. `backoffice.project_model.update` is superadmin-only: it sets the models of the code each workspace offers, and the models it adds on servers of its own. `backoffice.conversation_reviewer.update` lets the backoffice grant or revoke `agent_conversation_reviewer` on an agent (see Agent roles). `platform_org_creator` only opens the backoffice and creates organizations, as their owner. `backoffice.global_role.update` is superadmin-only: it grants or revokes the global roles of a user from the backoffice user page, and the last superadmin cannot lose that role.
 
 | Permission | `platform_staff` | `platform_superadmin` | `platform_org_creator` |
 |---|---|---|---|
 | `backoffice.app.manage` — manage app definitions in the backoffice | — | ✅ | — |
 | `backoffice.maintenance_job.run` — see and run the one-off maintenance jobs of the backoffice | — | ✅ | — |
+| `backoffice.project_model.update` — set the models of each workspace and add models on its own servers in the backoffice | — | ✅ | — |
 | `backoffice.read` — access `/backoffice` routes | ✅ | ✅ | ✅ |
 | `trace.read` — see trace links | ✅ | ✅ | — |
 | `backoffice.terms.update` — manage terms documents | — | ✅ | — |
@@ -121,6 +122,8 @@ The `project.review_campaign.*` permissions are not inherited either: an organiz
 | `evaluation.conversation.run.create` — create an evaluation conversation run | — | — | — | ✅ |
 | `evaluation.conversation.run.update` — execute, retry or cancel an evaluation conversation run | — | — | — | ✅ |
 | `evaluation.conversation.run.delete` — delete an evaluation conversation run | — | — | — | ✅ |
+| `evaluation.judge_instruction.read` — see the instructions for the judge that the project's evaluators saved | — | — | — | ✅ |
+| `evaluation.judge_instruction.create` — save the instructions an evaluation conversation run gave its judge | — | — | — | ✅ |
 | `resource_library.read` — see the project's resource libraries | ✅ | ✅ | — | — |
 | `resource_library.create` — create a resource library, or upload a file for one of its resources | ✅ | ✅ | — | — |
 | `resource_library.update` — rename a resource library, or add, edit and remove its resources | ✅ | ✅ | — | — |
@@ -146,7 +149,9 @@ The `project.review_campaign.*` permissions are not inherited either: an organiz
 | `agent.extraction.session.playground.create` — upload a document and run a playground extraction with an agent | ✅ | ✅ | — | — |
 | `agent.extraction.session.playground.delete` — delete one of your playground extraction runs | ✅ | ✅ | — | — |
 | `project.agent_session_category.create` — create a conversation category in the project, optionally assigned to every conversational agent | ✅ | ✅ | — | — |
+| `project.agent_session_category.update` — change the name and the description of a conversation category of the project | ✅ | ✅ | — | — |
 | `project.agent_session_category.delete` — delete a conversation category from the project | ✅ | ✅ | — | — |
+| `project.agent_session_category.revision.read` — read the past names and descriptions of a conversation category of the project, with who changed them | ✅ | ✅ | — | — |
 | `project.agent_message_feedback.read` — see the feedback people left on an agent's messages | ✅ | ✅ | — | — |
 | `project.agent_message_feedback.create` — leave feedback on an agent's message | ✅ | ✅ | ✅ | — |
 | `project.mcp_server.read` — see the project's MCP servers | ✅ | ✅ | ✅ | — |

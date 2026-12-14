@@ -75,9 +75,17 @@ export {
 export type * from "./backoffice/backoffice.dto"
 export {
   BACKOFFICE_GLOBAL_ROLE_KEYS,
+  BACKOFFICE_ZONE_CONFLICT_CODE,
+  backofficeAgentListFiltersSchema,
+  backofficeAgentPresenceFilterSchema,
+  backofficeAgentPublicationFilterSchema,
+  createBackofficeCustomModelSchema,
   createBackofficeOrganizationSchema,
   grantBackofficeAgentConversationReviewerSchema,
   grantBackofficeUserGlobalRoleSchema,
+  resetBackofficeProjectModelSchema,
+  setBackofficeProjectModelSchema,
+  updateBackofficeCustomModelSchema,
 } from "./backoffice/backoffice.dto"
 export { BackofficeRoutes } from "./backoffice/backoffice.routes"
 // Document Tags
@@ -129,7 +137,7 @@ export { OAuthRoutes } from "./oauth/oauth.routes"
 export * from "./organizations/organizations.dto"
 export { OrganizationsRoutes } from "./organizations/organizations.routes"
 // Project Session Categories
-export type * from "./project-agent-session-categories/project-agent-session-categories.dto"
+export * from "./project-agent-session-categories/project-agent-session-categories.dto"
 export { ProjectAgentSessionCategoriesRoutes } from "./project-agent-session-categories/project-agent-session-categories.routes"
 // Project Embedding Models
 export * from "./project-embedding-models/project-embedding-models.dto"

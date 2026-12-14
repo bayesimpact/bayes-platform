@@ -165,7 +165,7 @@ Follow `.claude/skills/rbac/SKILL.md` and ADR 0019. There is no per-entity guard
 
 - Pick one permission key per route, named `{resource}.{action}` in snake case (e.g. `document_tag.create`): `create` for Create, `read` for GetAll and GetOne, `update` for Update, `delete` for Delete
 - Reuse an existing key from `apps/api/src/domains/rbac/rbac.constants.ts` when it already describes the capability
-- Otherwise the rbac skill adds the key in one change: the string in `packages/api-contracts/src/rbac/permissions.ts`, the role grants in `rbac.constants.ts`, the row in `docs/rbac-permission-matrix.md` and the data migration inserting the `role_permission` rows
+- Otherwise the rbac skill adds the key in one change: the string in `packages/permissions/src/index.ts`, the role grants in `rbac.constants.ts`, the row in `docs/rbac-permission-matrix.md` and the data migration inserting the `role_permission` rows
 - When unsure which role should hold a new key, ask the user before generating
 
 ### 4d. Backend — Controller
@@ -174,7 +174,7 @@ File: `apps/api/src/domains/{featureName}/{entityNamePlural}.controller.ts`
 
 Pattern: `apps/api/src/domains/agents/agents.controller.ts`
 
-- Import `{EntityName}sRoutes` from `"@caseai-connect/api-contracts"`
+- Import `{EntityName}sRoutes` from `"@bayes-platform/api-contracts"`
 - `@UseGuards(JwtAuthGuard, UserGuard, ResourceContextGuard, CheckPermissionGuard)` at class level
 - `@RequireContext("organization", "project")` at class level (adjust scopes based on entity's parent relations)
 - Only generate `@Post`, `@Get`, `@Patch`, `@Delete` methods for requested operations
@@ -406,7 +406,7 @@ File: `apps/web/src/features/{entityNameKebabPlural}/{entityNamePlural}.models.t
 
 Pattern: `apps/web/src/features/agents/agents.models.ts`
 
-- Export a `type {EntityName} = { ... }` mirroring the DTO fields, using frontend-friendly types (import shared types from `"@caseai-connect/api-contracts"` when needed, use `TimeType` for timestamps)
+- Export a `type {EntityName} = { ... }` mirroring the DTO fields, using frontend-friendly types (import shared types from `"@bayes-platform/api-contracts"` when needed, use `TimeType` for timestamps)
 - Export a `{entityNameCamel}Schema = z.object({ ... }).strict()` Zod schema for the core fields
 
 ### 4n. Frontend — SPI
@@ -429,7 +429,7 @@ File: `apps/web/src/features/{entityNameKebabPlural}/external/{entityNamePlural}
 
 Pattern: `apps/web/src/features/agents/external/agents.api.ts`
 
-- Import `{EntityName}sRoutes` from `"@caseai-connect/api-contracts"` and `getAxiosInstance` from `"@/external/axios"`
+- Import `{EntityName}sRoutes` from `"@bayes-platform/api-contracts"` and `getAxiosInstance` from `"@/external/axios"`
 - Export a default object `satisfies I{EntityName}sSpi` with only the methods matching requested operations
 - For each method:
   - Use `{EntityName}sRoutes.{method}.getPath(params)` where `{method}` is `getAll` / `getOne` / `createOne` / `updateOne` / `deleteOne`

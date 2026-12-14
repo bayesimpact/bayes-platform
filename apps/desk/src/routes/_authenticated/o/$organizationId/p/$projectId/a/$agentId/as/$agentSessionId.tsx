@@ -1,12 +1,8 @@
+import { ConversationSkeleton } from "@bayes-platform/chat"
 import { createFileRoute } from "@tanstack/react-router"
 import { RouteErrorState } from "@/components/shared/RouteErrorState"
 import { hasSourcesTool, requireAgentType } from "@/features/agents"
-import {
-  ConversationSkeleton,
-  ConversationView,
-  loadConversation,
-  stopReplyStream,
-} from "@/features/conversation"
+import { ConversationPage, chat, loadConversation } from "@/features/conversation"
 import { uuidParams } from "@/lib/not-found"
 
 /** A conversation with a conversation agent: its messages and the message box. */
@@ -17,7 +13,7 @@ export const Route = createFileRoute(
   beforeLoad: ({ context }) => requireAgentType(context.agent, "conversation"),
   loader: ({ context, params }) => loadConversation(context.queryClient, params),
   // Leaving the conversation stops reading its reply; the server finishes writing it.
-  onLeave: ({ params }) => stopReplyStream(params.agentSessionId),
+  onLeave: ({ params }) => chat.stopReplyStream(params.agentSessionId),
   pendingComponent: ConversationSkeleton,
   errorComponent: RouteErrorState,
   component: ConversationRoute,
@@ -27,7 +23,7 @@ function ConversationRoute() {
   const { agent } = Route.useRouteContext()
   const params = Route.useParams()
   return (
-    <ConversationView
+    <ConversationPage
       key={params.agentSessionId}
       conversation={params}
       agentName={agent.name}

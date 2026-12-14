@@ -92,21 +92,23 @@
       "thinkingLevel": "Poziom rozumowania",
       "thinkingLevels": {
         "none": "Brak",
+        "on": "Włączony",
         "minimal": "Minimalny",
         "low": "Niski",
         "medium": "Średni",
         "high": "Wysoki"
+      },
+      "location": "Strefa",
+      "locations": {
+        "eu": "Europa (UE)",
+        "us": "Stany Zjednoczone",
+        "global": "Globalna (brak gwarancji lokalizacji)"
       },
       "modelOptions": "Opcje modelu",
       "characterCount_one": "{{formattedCount}} znak",
       "characterCount_few": "{{formattedCount}} znaki",
       "characterCount_many": "{{formattedCount}} znaków",
       "characterCountWithMax": "{{current}} / {{max}} znaków"
-    },
-    "defaultPromptDialog": {
-      "title": "Instrukcje",
-      "description": "Te instrukcje określają zachowanie agenta.",
-      "button": "Pokaż instrukcje"
     },
     "tabs": {
       "general": "Ogólne",
@@ -174,10 +176,6 @@
       "loadError": "Nie udało się wczytać historii wersji",
       "revisionLabel": "Wersja {{revision}}",
       "revisionBadge": "v{{revision}}",
-      "revisionBadgeAria": "Wersja {{revision}} ustawień agenta",
-      "messageRevisionTooltip": "Odpowiedź udzielona w wersji {{revision}}",
-      "runRevisionTooltip": "Ekstrakcja wykonana w wersji {{revision}}",
-      "headerRevisionTooltip": "Nowe wiadomości korzystają z wersji {{revision}}",
       "compareWithPrevious": "Zmiany w tej wersji",
       "compareWithCurrent": "Porównaj z produkcyjną",
       "compareWithDraft": "Porównaj z wersją roboczą",
@@ -191,20 +189,26 @@
         "title": "Przywrócić wersję {{revision}}?",
         "description": "Ustawienia wersji {{revision}} zostaną skopiowane do wersji roboczej, aby można je było edytować i zapisać jako nową wersję. Wersja produkcyjna się nie zmienia."
       },
-      "draft": "Wersja robocza",
       "manage": "Zarządzaj wersjami",
       "changedFields_one": "{{count}} zmienione pole:",
       "changedFields_few": "{{count}} zmienione pola:",
       "changedFields_many": "{{count}} zmienionych pól:",
       "advancedMode": "Tryb zaawansowany",
-      "advancedModeHint": "Porównujesz wersję roboczą z v{{revision}}, ostatnią zapisaną wersją. Twoje zmiany trafiają do wersji roboczej."
-    },
-    "version": {
-      "ariaLabel": "Wersja ustawień dla nowych wiadomości",
-      "extractionAriaLabel": "Wersja ustawień dla ekstrakcji",
-      "placeholder": "Wybierz wersję",
-      "item": "v{{revision}} — {{detail}}",
-      "current": "Produkcyjna ({{date}})"
+      "advancedModeHint": "Porównujesz wersję roboczą z v{{revision}}, ostatnią zapisaną wersją. Twoje zmiany trafiają do wersji roboczej.",
+      "deleteBlocked": {
+        "production": "Agent działa na tej wersji. Najpierw wprowadź na produkcję inną wersję.",
+        "latest": "To najnowsza wersja: następna wersja robocza zaczyna się od niej. Najpierw zapisz nowszą wersję.",
+        "neverSaved": "Nie zapisano jeszcze żadnej wersji, więc wersja robocza to jedyne ustawienia tego agenta."
+      },
+      "deleteDialog": {
+        "title": "Usunąć wersję {{revision}}?",
+        "description": "Wersja {{revision}} zniknie z historii i nie będzie można jej przywrócić. Rozmowy i ekstrakcje, które jej używały, nie zmienią się."
+      },
+      "discardDraft": "Odrzuć wersję roboczą",
+      "discardDraftDialog": {
+        "title": "Odrzucić wersję roboczą?",
+        "description": "Wszystkie zmiany wprowadzone od ostatniej zapisanej wersji zostaną utracone. Edytor wróci do ostatniej zapisanej wersji. Wersja na produkcji się nie zmieni."
+      }
     },
     "orchestration": {
       "selectedTitle": "Subagenci",
@@ -212,7 +216,6 @@
       "emptyTitle": "Brak subagentów",
       "emptyDescription": "Ten agent odpowiada bezpośrednio, bez przekazywania zadań innemu agentowi.",
       "noAvailableAgents": "Brak innych dostępnych agentów konwersacyjnych.",
-      "missingAgent": "Brakujący agent",
       "add": "Dodaj",
       "remove": "Usuń",
       "removeConfirm": {
@@ -230,23 +233,22 @@
       "modeHandoff": "Przejmuje rozmowę",
       "modeRelayHint": "Orkiestrator wywołuje tego agenta na jedną wymianę i sam odpowiada użytkownikowi.",
       "modeHandoffHint": "Ten agent rozmawia z użytkownikiem bezpośrednio, aż wykona swoją część, a potem oddaje rozmowę.",
-      "unpublishedHint": "Niedostępny dla orkiestratora, dopóki nie zostanie opublikowany.",
-      "talkingTo": "Rozmowa z: {{name}}"
+      "unpublishedHint": "Niedostępny dla orkiestratora, dopóki nie zostanie opublikowany."
     },
     "embed": {
       "loading": "Wczytywanie konfiguracji osadzania…",
       "loadError": "Nie udało się wczytać konfiguracji osadzania.",
       "enabledLabel": "Włącz osadzanie",
       "enabledDescription": "Udostępnia agenta {{name}} poza platformą: widżet, stronę publiczną i publiczne API. Po wyłączeniu wszystkie trzy przestają działać.",
-      "snippetLabel": "Widżet na stronie internetowej",
+      "snippetLabel": "Znacznik skryptu",
       "snippetDescription": "Wklej ten tag <script> przed zamykającym tagiem </body> na każdej stronie, na której ma się pojawić widżet czatu.",
       "snippetHint": "Opcjonalne atrybuty: data-color=\"#2563eb\" (kolor przycisku), data-locale=\"fr\" (język widżetu), data-display-mode=\"drawer\" (panel boczny zamiast dymka), data-hint=\"Potrzebujesz pomocy?\" (podpowiedź wyświetlana po wczytaniu i najechaniu).",
       "publicPageLabel": "Strona publiczna",
-      "publicPageDescription": "Udostępnij ten link lub jego kod QR, aby agent {{name}} był dostępny bez strony hosta.",
-      "publicPageHint": "Strona działa tylko przy włączonym osadzaniu. Dodaj &locale=fr, aby wymusić język.",
-      "allowedOriginsLabel": "Dozwolone źródła",
-      "allowedOriginsDescription": "Na razie pozostaw puste. Widżet łączy się z platformą z adresu {{embedOrigin}}, a nie z Twojej strony: lista bez tego adresu blokuje widżet. Sprawdzanie strony, na której wyświetla się widżet, nie jest jeszcze dostępne.",
-      "allowedOriginsPlaceholder": "https://app.example.com, https://staging.example.com",
+      "publicPageDescription": "Otwiera czat z {{name}} jako osobną stronę, z linku lub kodu QR, bez witryny hosta.",
+      "publicPageHint": "Dodaj &locale=fr, aby wymusić język.",
+      "allowedOriginsLabel": "Dozwolone witryny",
+      "allowedOriginsDescription": "Jeden adres w wierszu, na przykład https://www.example.org, bez ścieżki.",
+      "allowedOriginsPlaceholder": "https://www.example.org\nhttps://app.example.org",
       "titleLabel": "Tytuł widżetu",
       "titleDescription": "Tytuł wyświetlany w nagłówku czatu. Domyślnie {{name}}, jeśli pole jest puste.",
       "logoUrlLabel": "URL logo",
@@ -261,14 +263,35 @@
         "title": "Wygląd",
         "description": "Wyświetlany w nagłówku widżetu i strony publicznej."
       },
-      "apiSection": {
-        "title": "Publiczne API",
-        "description": "Aby zbudować własny interfejs czatu, wywołuj API bezpośrednio zamiast korzystać z widżetu."
-      },
       "apiBaseUrlLabel": "Bazowy URL",
       "apiBaseUrlDescription": "Każda ścieżka API zaczyna się od tego adresu URL. Zawiera token osadzania tego agenta.",
       "apiReferenceLink": "Przeczytaj dokumentację API",
-      "widgetGuideLink": "Przeczytaj przewodnik po widżecie"
+      "widgetGuideLink": "Przeczytaj przewodnik po widżecie",
+      "mode": {
+        "title": "Tryb integracji",
+        "description": "Jak {{name}} dociera do użytkowników. Tryb określa też, kto sprawdza dozwolone witryny.",
+        "widget": {
+          "label": "Widżet",
+          "description": "Nasz czat, w ramce na Twojej witrynie lub na stronie publicznej. Bez programowania."
+        },
+        "api": {
+          "label": "API",
+          "description": "Twój własny interfejs czatu, który wywołuje publiczne API."
+        }
+      },
+      "allowedOriginsSection": {
+        "widget": "Witryny, które mogą wyświetlać widżet. Przeglądarka odwiedzającego nie wyświetli go nigdzie indziej.",
+        "api": "Witryny, których strony mogą wywoływać API z przeglądarki."
+      },
+      "allowedOriginsInvalid": "To nie jest adres witryny: {{entries}}. Zapisz każdy w postaci https://www.example.org, bez ścieżki.",
+      "allowedOriginsEffect": {
+        "widgetEmpty": "Pusta lista: każda witryna może wyświetlać widżet.",
+        "widgetFilled": "Tylko te witryny mogą wyświetlać widżet.",
+        "apiEmpty": "Pusta lista: każda strona może wywoływać API.",
+        "apiFilled": "Tylko strony tych witryn mogą wywoływać API. Dla aplikacji mobilnej lub serwera zostaw listę pustą: ich wywołania nie zawierają adresu witryny."
+      },
+      "publicPageWarning": "Link daje dostęp: każdy, kto go otrzyma, może rozmawiać z {{name}}, i żadna lista witryn go nie filtruje. Włącz stronę tylko wtedy, gdy link ma krążyć.",
+      "allowedOriginsApiWarning": "Ten filtr to pierwszy poziom zabezpieczeń. Nie jest niezawodny: skrypt lub serwer może go obejść."
     },
     "promptVariables": {
       "title": "Zmienne promptu",
@@ -329,7 +352,11 @@
       "subAgentsUpdated": "Zaktualizowano subagentów",
       "subAgentsUpdateError": "Nie udało się zaktualizować subagentów",
       "productionSet": "Wersja {{revision}} jest teraz produkcyjna",
-      "productionSetError": "Nie udało się zmienić wersji produkcyjnej"
+      "productionSetError": "Nie udało się zmienić wersji produkcyjnej",
+      "versionDeleted": "Wersja agenta usunięta",
+      "versionDeleteError": "Nie udało się usunąć wersji. Spróbuj ponownie.",
+      "draftDiscarded": "Wersja robocza odrzucona",
+      "draftDiscardError": "Nie udało się odrzucić wersji roboczej. Spróbuj ponownie."
     },
     "sources": {
       "documents": {

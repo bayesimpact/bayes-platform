@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
-import { AgentModel } from "@caseai-connect/api-contracts"
-import { EvalConversationRunsRoutes } from "@caseai-connect/eval-contracts"
+import { AgentModel } from "@bayes-platform/api-contracts"
+import { EvalConversationRunsRoutes } from "@bayes-platform/eval-contracts"
 import type { INestApplication } from "@nestjs/common"
 import type { App } from "supertest/types"
 import { AUTH_ERRORS } from "@/common/errors/auth-errors"
@@ -33,6 +33,7 @@ const ROUTE_STATUSES: Record<RouteName, number> = {
   getAll: 200,
   getOne: 200,
   getRecords: 200,
+  updateOne: 200,
   createOne: 201,
   executeOne: 201,
   retryOne: 201,
@@ -46,6 +47,7 @@ const ROUTE_NAMES = Object.keys(ROUTE_STATUSES) as RouteName[]
 const RUN_ROUTE_NAMES: RouteName[] = [
   "getOne",
   "getRecords",
+  "updateOne",
   "executeOne",
   "retryOne",
   "cancelOne",
@@ -168,6 +170,13 @@ describe("Evaluation conversation runs - Auth", () => {
         query: { page: "0", limit: "100" },
         token: accessToken,
       }),
+    updateOne: () =>
+      request({
+        route: EvalConversationRunsRoutes.updateOne,
+        pathParams: runParams(),
+        body: { payload: { description: "Checks the new greeting" } },
+        token: accessToken,
+      }),
     createOne: () =>
       request({
         route: EvalConversationRunsRoutes.createOne,
@@ -179,6 +188,8 @@ describe("Evaluation conversation runs - Auth", () => {
             datasetId,
             judgeModel: AgentModel.Gemini35Flash,
             judgeInstructions: null,
+            judgeInstructionId: null,
+            description: null,
           },
         },
         token: accessToken,

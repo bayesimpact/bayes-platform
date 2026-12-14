@@ -1,7 +1,3 @@
-import { useLingui } from "@lingui/react/macro"
-import { useRouter } from "@tanstack/react-router"
-import { cn } from "cn"
-import { type ReactNode, useEffect, useState } from "react"
 import {
   Sidebar,
   SidebarContent,
@@ -10,13 +6,20 @@ import {
   SidebarInset,
   SidebarProvider,
   useSidebar,
-} from "@/components/ui/sidebar"
-import { useIsMobile } from "@/hooks/use-mobile"
-import { useResizableWidth } from "@/hooks/use-resizable-width"
-import { useSidebarPeek } from "@/hooks/use-sidebar-peek"
-import { HeaderActionsContext } from "./header-actions-context"
+} from "@bayes-platform/app-ui/components/sidebar"
+import { HeaderActionsContext } from "@bayes-platform/app-ui/compositions/header-actions-context"
+import { ResizeHandle } from "@bayes-platform/app-ui/compositions/ResizeHandle"
+import { SidePanelHost } from "@bayes-platform/app-ui/compositions/SidePanelHost"
+import { SidePanelHostToggle } from "@bayes-platform/app-ui/compositions/SidePanelHostToggle"
+import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
+import { SidebarFoldContext } from "@bayes-platform/app-ui/compositions/sidebar-fold-context"
+import { useIsMobile } from "@bayes-platform/app-ui/hooks/use-mobile"
+import { useResizableWidth, useSidebarPeek, useStoredFlag } from "@bayes-platform/frontend-lib"
+import { useLingui } from "@lingui/react/macro"
+import { useRouter } from "@tanstack/react-router"
+import { cn } from "cn"
+import { type ReactNode, useEffect, useState } from "react"
 import { NewReleaseBanner } from "./NewReleaseBanner"
-import { ResizeHandle } from "./ResizeHandle"
 import { SidebarToggle } from "./SidebarToggle"
 
 export type DeskShellProps = {
@@ -32,9 +35,11 @@ export type DeskShellProps = {
 }
 
 /**
- * The Desk's frame, as in the Claude app: a sidebar on the left, the page in the center. At phone
+ * The Desk's frame, as in the Claude app: a sidebar on the left, the page in the center, and the
+ * side panel's tabs on the right, the whole height of the window, once a page opens one. At phone
  * width, the sidebar opens over the page from a button in the bar. Hidden at a desktop width, it
- * peeks over the page, below the bar, while the pointer is on that button.
+ * peeks over the page, below the bar, while the pointer rests on that button or on the edge of the
+ * window, where its resize handle stays in reach.
  */
 export function DeskShell({ header, sidebar, footer, title, children }: DeskShellProps) {
   const { t } = useLingui()
@@ -47,53 +52,83 @@ export function DeskShell({ header, sidebar, footer, title, children }: DeskShel
     maxWidth: 420,
     edge: "right",
   })
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true)
+  // Open or hidden as the person left it on this device, open at first. A side panel that
+  // needs the room folds it for the visit alone, which the device does not keep.
+  const [storedSidebarOpen, storeSidebarOpen] = useStoredFlag("desk.sidebarOpen")
+  const [isSidebarFolded, setIsSidebarFolded] = useState(false)
+  const isSidebarOpen = !isSidebarFolded && (storedSidebarOpen ?? true)
   const isMobile = useIsMobile()
-  const peek = useSidebarPeek({ canPeek: !isSidebarOpen && !isMobile })
+  const sidebarPeek = useSidebarPeek()
+  // A sidebar shown or hidden for good, by its button, ⌘B or a side panel, stops any peek: else
+  // the pointer resting on it as it hides would leave it in view.
+  const handleSidebarOpenChange = (isOpen: boolean) => {
+    sidebarPeek.stopPeeking()
+    setIsSidebarFolded(false)
+    storeSidebarOpen(isOpen)
+  }
+  const foldSidebar = () => {
+    sidebarPeek.stopPeeking()
+    setIsSidebarFolded(true)
+  }
+  // Only a hidden sidebar at a desktop width peeks: an open one is already in view.
+  const isPeeking = sidebarPeek.isPeeking && !isSidebarOpen && !isMobile
   return (
-    <SidebarProvider
-      open={isSidebarOpen}
-      onOpenChange={setIsSidebarOpen}
-      style={{ "--sidebar-width": `${sidebarWidth.width}px` }}
-      // The sidebar eases its width when it opens or closes, but follows a drag at once.
-      className={sidebarWidth.isResizing ? "**:transition-none" : undefined}
-    >
-      <CloseSidebarOnNavigation />
-      <Sidebar
-        {...peek.sidebarProps}
-        data-peek={peek.isPeeking ? "true" : undefined}
-        className={cn(
-          // A full-height sidebar when open; a card below the bar, over the page, when it peeks.
-          // The corners and insets ease with it, unless the person asks for less motion.
-          "h-auto transition-[left,right,width,translate,top,bottom,margin] *:data-[slot=sidebar-inner]:rounded-[inherit] motion-reduce:transition-none",
-          "data-[peek=true]:top-12 data-[peek=true]:bottom-2 data-[peek=true]:z-20 data-[peek=true]:ml-2 data-[peek=true]:translate-x-(--sidebar-width) data-[peek=true]:rounded-lg data-[peek=true]:border data-[peek=true]:shadow-lg",
-        )}
-      >
-        <SidebarHeader>{header}</SidebarHeader>
-        <SidebarContent>{sidebar}</SidebarContent>
-        <SidebarFooter>{footer}</SidebarFooter>
-        <ResizeHandle
-          edge="right"
-          aria-label={t`Resize the sidebar`}
-          className="hidden md:flex"
-          {...sidebarWidth.handleProps}
-        />
-      </Sidebar>
-      <SidebarInset className="h-svh min-h-0 min-w-0">
-        {/* The bar fades into the page below it, as in the Claude app, over what scrolls under it. */}
-        <header className="relative z-10 flex h-12 shrink-0 items-center gap-2 bg-background px-3 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-background after:to-transparent">
-          {/* Shows or hides the sidebar, as ⌘B or Ctrl+B does. */}
-          <SidebarToggle {...peek.toggleProps} />
-          <div className="min-w-0 flex-1 truncate text-sm font-medium">{title}</div>
-          <div ref={setActionsSlot} className="flex shrink-0 items-center gap-2" />
-        </header>
-        <NewReleaseBanner />
-        {/* The page scrolls inside this frame, so a conversation can keep its message box in view. */}
-        <HeaderActionsContext value={actionsSlot}>
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
-        </HeaderActionsContext>
-      </SidebarInset>
-    </SidebarProvider>
+    <SidePanelStorageKeyContext value="desk.sidePanelWidth">
+      <SidebarFoldContext value={foldSidebar}>
+        <SidebarProvider
+          open={isSidebarOpen}
+          onOpenChange={handleSidebarOpenChange}
+          style={{ "--sidebar-width": `${sidebarWidth.width}px` }}
+          // The sidebar eases its width when it opens or closes, but follows a drag at once.
+          className={sidebarWidth.isResizing ? "**:transition-none" : undefined}
+        >
+          <CloseSidebarOnNavigation />
+          <Sidebar
+            // A hidden sidebar peeks over the page, which keeps its width: only the sidebar moves.
+            data-peek={isPeeking || undefined}
+            className={cn(
+              "motion-reduce:transition-none",
+              // Below the bar, as in Claude Desktop: the button that pins the sidebar stays in reach.
+              "group-data-[collapsible=offcanvas]:data-peek:top-12 group-data-[collapsible=offcanvas]:data-peek:bottom-2 group-data-[collapsible=offcanvas]:data-peek:left-0! group-data-[collapsible=offcanvas]:data-peek:z-30 group-data-[collapsible=offcanvas]:data-peek:h-auto group-data-[collapsible=offcanvas]:data-peek:overflow-hidden group-data-[collapsible=offcanvas]:data-peek:rounded-r-lg group-data-[collapsible=offcanvas]:data-peek:border-y group-data-[collapsible=offcanvas]:data-peek:shadow-lg",
+            )}
+            {...sidebarPeek.peekHandlers}
+          >
+            <SidebarHeader>{header}</SidebarHeader>
+            <SidebarContent>{sidebar}</SidebarContent>
+            <SidebarFooter>{footer}</SidebarFooter>
+            <ResizeHandle
+              edge="right"
+              aria-label={t`Resize the sidebar`}
+              className="hidden md:flex"
+              {...sidebarWidth.handleProps}
+            />
+          </Sidebar>
+          <SidebarInset className="h-svh min-h-0 min-w-0 flex-row">
+            {/* The bar and the page share a column, which the side panel's host stands beside, the whole height of the window. The host must come right after it. */}
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              {/* The bar fades into the page below it, as in the Claude app, over what scrolls under it. */}
+              <header className="relative z-10 flex h-12 shrink-0 items-center gap-2 bg-background px-3 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-background after:to-transparent">
+                {/* Shows or hides the sidebar, as ⌘B or Ctrl+B does. */}
+                <SidebarToggle
+                  peekHandlers={sidebarPeek.peekHandlers}
+                  onToggle={sidebarPeek.stopPeeking}
+                />
+                <div className="min-w-0 flex-1 truncate text-sm font-medium">{title}</div>
+                <div ref={setActionsSlot} className="flex shrink-0 items-center gap-2" />
+                {/* The one button that opens and closes the side panel, after the page's actions. */}
+                <SidePanelHostToggle />
+              </header>
+              <NewReleaseBanner />
+              {/* The page scrolls inside this frame, so a conversation can keep its message box in view. */}
+              <HeaderActionsContext value={actionsSlot}>
+                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+              </HeaderActionsContext>
+            </div>
+            <SidePanelHost />
+          </SidebarInset>
+        </SidebarProvider>
+      </SidebarFoldContext>
+    </SidePanelStorageKeyContext>
   )
 }
 

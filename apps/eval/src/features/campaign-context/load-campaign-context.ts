@@ -1,10 +1,10 @@
 import type {
   CampaignContextOutputDto,
   ReviewCampaignParamsDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
+import { loaderStaleTime } from "@bayes-platform/frontend-lib"
 import type { QueryClient } from "@tanstack/react-query"
 import { orNotFound } from "@/lib/not-found"
-import { loaderStaleTime } from "@/lib/start-query"
 import { campaignContextQueryOptions } from "./api/queries"
 
 /** Loads a campaign for one of its participants: a campaign that is not theirs is not found. */

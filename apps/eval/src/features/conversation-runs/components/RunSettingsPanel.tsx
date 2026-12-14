@@ -1,19 +1,22 @@
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@bayes-platform/app-ui/components/tabs"
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import type {
   AgentParamsDto,
   AgentTypeDto,
   ConversationRunOutputDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { RunAgentFacts } from "@/components/shared/RunAgentFacts"
 import { RunFact } from "@/components/shared/RunFact"
-import { SidePanel } from "@/components/shared/SidePanel"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { agentVersionsQueryOptions } from "@/features/agents"
 import { DOCUMENT_SEARCH_LABELS } from "@/lib/document-search-labels"
 import { temperatureOf, thinkingLevelLabelOf, thinkingLevelOf } from "../thinking-level"
+import { RunJudgeInstructions } from "./RunJudgeInstructions"
 
 export type RunSettingsPanelProps = {
+  /** The id of its tab in the side panel, which the page's menus open. */
+  id: string
   run: ConversationRunOutputDto
   /** The agent the run asked: its name and its type. */
   agent: { name: string; type: AgentTypeDto }
@@ -27,9 +30,11 @@ export type RunSettingsPanelProps = {
 /**
  * The side panel of a run's page: what the run used, in two tabs. Agent: the agent, its type, the
  * version the run asked, which opens the history of its versions to compare it, its model, its
- * thinking level and its instructions. Judge: the model that graded, and what it was told.
+ * thinking level and its instructions. Judge: the model that graded, and what it was told, which
+ * a person saves for the next runs.
  */
 export function RunSettingsPanel({
+  id,
   run,
   agent,
   agentParams,
@@ -43,7 +48,12 @@ export function RunSettingsPanel({
   const thinkingLevelLabel = thinkingLevel ? thinkingLevelLabelOf(thinkingLevel) : null
   const temperature = temperatureOf(run.agentSettings.providerOptions)
   return (
-    <SidePanel title={<Trans>Agent and judge</Trans>} onClose={onClose} takesFocus={takesFocus}>
+    <SidePanel
+      id={id}
+      title={<Trans>Agent and judge</Trans>}
+      onClose={onClose}
+      takesFocus={takesFocus}
+    >
       <Tabs defaultValue="agent">
         <TabsList variant="line">
           <TabsTrigger value="agent">
@@ -115,11 +125,7 @@ export function RunSettingsPanel({
             <RunFact
               label={<Trans comment="The instructions of the judge of a run">Instructions</Trans>}
             >
-              <p className="whitespace-pre-wrap wrap-anywhere text-muted-foreground">
-                {run.judgeInstructions ?? (
-                  <Trans comment="A run whose judge got no instructions">None</Trans>
-                )}
-              </p>
+              <RunJudgeInstructions run={run} agentParams={agentParams} />
             </RunFact>
           </dl>
         </TabsContent>

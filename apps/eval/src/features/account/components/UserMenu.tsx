@@ -1,9 +1,4 @@
-import type { MeUserOutputDto } from "@caseai-connect/eval-contracts"
-import { Trans, useLingui } from "@lingui/react/macro"
-import { ChevronDownIcon, CircleHelpIcon, HouseIcon, LogOutIcon } from "lucide-react"
-import { isLocale, type Locale } from "@/app/i18n"
-import { ExternalLink } from "@/components/shared/ExternalLink"
-import { Button } from "@/components/ui/button"
+import { Button } from "@bayes-platform/app-ui/components/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,8 +8,16 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@bayes-platform/app-ui/components/dropdown-menu"
+import { ExternalLink } from "@bayes-platform/app-ui/compositions/ExternalLink"
+import type { MeUserOutputDto } from "@bayes-platform/eval-contracts"
+import { Trans, useLingui } from "@lingui/react/macro"
+import { ChevronDownIcon, CircleHelpIcon, HouseIcon, LanguagesIcon, LogOutIcon } from "lucide-react"
+import { isLocale, type Locale, languageNameOf } from "@/app/i18n"
 
 export type UserMenuProps = {
   user: MeUserOutputDto
@@ -28,12 +31,6 @@ export type UserMenuProps = {
   version: string | null
   onLocaleChange: (locale: Locale) => void
   onSignOut: () => void
-}
-
-/** Each language in its own name, from the browser, capitalized as a menu item: "English", "Français". */
-function languageName(locale: Locale): string {
-  const name = new Intl.DisplayNames([locale], { type: "language" }).of(locale) ?? locale
-  return `${name.charAt(0).toLocaleUpperCase(locale)}${name.slice(1)}`
 }
 
 export function UserMenu({
@@ -67,23 +64,30 @@ export function UserMenu({
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>
+        {/* One line that names the language on screen; the list opens beside it. */}
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className="[&>svg:last-child]:ml-0">
+            <LanguagesIcon aria-hidden />
             <Trans>Language</Trans>
-          </DropdownMenuLabel>
-          <DropdownMenuRadioGroup
-            value={locale}
-            onValueChange={(value) => {
-              if (isLocale(value)) onLocaleChange(value)
-            }}
-          >
-            {locales.map((code) => (
-              <DropdownMenuRadioItem key={code} value={code} lang={code}>
-                {languageName(code)}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuGroup>
+            <span lang={locale} className="ml-auto text-muted-foreground">
+              {languageNameOf(locale)}
+            </span>
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuRadioGroup
+              value={locale}
+              onValueChange={(value) => {
+                if (isLocale(value)) onLocaleChange(value)
+              }}
+            >
+              {locales.map((code) => (
+                <DropdownMenuRadioItem key={code} value={code} lang={code}>
+                  {languageNameOf(code)}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
         <DropdownMenuSeparator />
         {/* Another app of the platform: a plain link, which leaves the app's router. */}
         {/* biome-ignore lint/a11y/useAnchorContent: Base UI renders the item's icon and text inside the link. */}

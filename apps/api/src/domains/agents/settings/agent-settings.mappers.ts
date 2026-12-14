@@ -1,4 +1,4 @@
-import type { AgentSettingsDto } from "@caseai-connect/api-contracts"
+import type { AgentSettingsDto } from "@bayes-platform/api-contracts"
 import type { Agent } from "../agent.entity"
 import type { AgentSettings } from "./agent-settings.entity"
 
@@ -45,6 +45,7 @@ export function toAgentSettingsDto({
     embeddingModel: agentSettings.embeddingModel,
     fillFormEnabled: agentSettings.fillFormEnabled,
     priorityCallsEnabled: agentSettings.priorityCallsEnabled,
+    customModelId: agentSettings.customModelId ?? null,
     greetingMessage: agentSettings.greetingMessage ?? undefined,
     hasCategories,
     id: agentSettings.id,

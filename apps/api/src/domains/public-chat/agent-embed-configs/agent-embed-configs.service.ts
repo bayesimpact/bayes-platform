@@ -1,8 +1,9 @@
 import crypto from "node:crypto"
-import { Injectable, NotFoundException } from "@nestjs/common"
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import type { Repository } from "typeorm"
 import { AgentEmbedConfig } from "./agent-embed-config.entity"
+import { isEmbedIntegrationMode, parseAllowedOrigins } from "./allowed-origins"
 
 @Injectable()
 export class AgentEmbedConfigsService {
@@ -49,12 +50,35 @@ export class AgentEmbedConfigsService {
     fields: Partial<
       Pick<
         AgentEmbedConfig,
-        "isEnabled" | "allowedOrigins" | "title" | "logoUrl" | "primaryColor" | "bannerText"
+        | "isEnabled"
+        | "integrationMode"
+        | "allowedOrigins"
+        | "isPublicPageEnabled"
+        | "title"
+        | "logoUrl"
+        | "primaryColor"
+        | "bannerText"
       >
     >,
   ): Promise<AgentEmbedConfig> {
     const config = await this.findByAgentIdOrFail(agentId)
-    Object.assign(config, fields)
+    const { integrationMode, allowedOrigins, ...rest } = fields
+    if (integrationMode !== undefined) {
+      if (!isEmbedIntegrationMode(integrationMode)) {
+        throw new BadRequestException("integrationMode must be 'widget' or 'api'")
+      }
+      config.integrationMode = integrationMode
+    }
+    if (allowedOrigins !== undefined) {
+      const parsed = parseAllowedOrigins(allowedOrigins)
+      if (!parsed.ok) {
+        throw new BadRequestException(
+          `allowedOrigins holds entries that are not an origin (https://host, with no path): ${parsed.invalid.join(", ")}`,
+        )
+      }
+      config.allowedOrigins = parsed.origins
+    }
+    Object.assign(config, rest)
     return this.agentEmbedConfigRepository.save(config)
   }
 }

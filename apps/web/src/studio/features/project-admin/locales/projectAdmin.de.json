@@ -15,7 +15,7 @@
     },
     "agentSessionCategories": {
       "title": "Unterhaltungskategorien",
-      "description": "Kategorien verwalten, mit denen die Unterhaltungen dieses Arbeitsbereichs automatisch klassifiziert werden.",
+      "description": "Verwalten Sie die Kategorien, mit denen die Unterhaltungen dieses Arbeitsbereichs automatisch klassifiziert werden. Eine Beschreibung sagt der Klassifizierung, was eine Kategorie abdeckt. Eine Änderung des Namens oder der Beschreibung erzeugt eine neue Version der Kategorie.",
       "addCategory": "Kategorie hinzufügen",
       "addDialogTitle": "Unterhaltungskategorie hinzufügen",
       "categoryNamePlaceholder": "Name der Kategorie",
@@ -23,7 +23,31 @@
       "removeCategory": "{{name}} entfernen",
       "assignToAllConversationalAgents": "Auch für alle bestehenden Konversationsagenten aktivieren",
       "removeDialogTitle": "Unterhaltungskategorie entfernen?",
-      "removeDialogDescription": "„{{name}}“ wird aus der Kategorienliste des Arbeitsbereichs entfernt."
+      "removeDialogDescription": "„{{name}}“ wird aus der Kategorienliste des Arbeitsbereichs entfernt.",
+      "nameLabel": "Name",
+      "descriptionLabel": "Beschreibung",
+      "descriptionPlaceholder": "Was diese Kategorie abdeckt und was nicht",
+      "descriptionHelp": "Optional. Die automatische Klassifizierung liest sie, um zwischen Kategorien mit ähnlichen Namen zu wählen.",
+      "charactersUsed": "{{count}}/{{max}} Zeichen",
+      "noDescription": "Keine Beschreibung",
+      "editCategory": "{{name}} bearbeiten",
+      "editDialogTitle": "„{{name}}“ bearbeiten",
+      "nameRequired": "Geben Sie einen Namen ein.",
+      "nameTaken": "Eine andere Kategorie trägt diesen Namen oder trug ihn vor ihrer Entfernung.",
+      "changeAppliesToNext": "Unterhaltungen haben diese Kategorie bereits. Sie behalten sie. Die Änderung gilt für die nächsten Nachrichten, als neue Version der Kategorie.",
+      "revisionBadge": "v{{revision}}",
+      "renameHelp": "Beim Umbenennen bleiben die bereits klassifizierten Unterhaltungen in dieser Kategorie. Erstellen Sie für ein neues Thema eine neue Kategorie.",
+      "showHistory": "Versionen von {{name}}",
+      "history": {
+        "title": "Versionen von „{{name}}“",
+        "description": "Jede Änderung des Namens oder der Beschreibung hat eine Version erstellt. Wählen Sie eine aus, um zu sehen, was sie geändert hat.",
+        "revisionLabel": "Version {{revision}}",
+        "current": "Aktuell",
+        "byline": "{{since}}, von {{name}}",
+        "comparing": "Änderungen von Version {{before}} zu Version {{after}}.",
+        "firstRevision": "Die erste Version der Kategorie.",
+        "loadError": "Die Versionen der Kategorie konnten nicht geladen werden"
+      }
     },
     "retention": {
       "title": "Aufbewahrungsrichtlinie",

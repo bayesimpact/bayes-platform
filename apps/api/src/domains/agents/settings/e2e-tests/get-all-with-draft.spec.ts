@@ -4,7 +4,7 @@ import {
   AgentSettingsRoutes,
   DocumentsRagMode,
   EmbeddingModel,
-} from "@caseai-connect/api-contracts"
+} from "@bayes-platform/api-contracts"
 import { afterAll } from "@jest/globals"
 import type { INestApplication } from "@nestjs/common"
 import type { App } from "supertest/types"
@@ -187,6 +187,7 @@ describe("Agent Settings - getAllWithDraft", () => {
     expect(latest).toEqual({
       id: revision2.id,
       agentId: agent.id,
+      customModelId: null,
       revision: 2,
       name: "Second",
       description: "The second revision",

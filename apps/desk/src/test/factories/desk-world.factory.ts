@@ -1,3 +1,4 @@
+import { composeMessage, taskCheckLine } from "@bayes-platform/chat"
 import type {
   ConversationMessageOutputDto,
   ConversationSessionOutputDto,
@@ -15,10 +16,8 @@ import type {
   MyOrganizationOutputDto,
   MyProjectOutputDto,
   ProjectAgentOutputDto,
-} from "@caseai-connect/desk-contracts"
-import { TOOL_NAMES } from "@caseai-connect/desk-contracts"
-import { composeMessage } from "@/features/conversation/annotation"
-import { taskCheckLine } from "@/features/conversation/task-checks"
+} from "@bayes-platform/desk-contracts"
+import { PROJECT_READ_PERMISSION, TOOL_NAMES } from "@bayes-platform/desk-contracts"
 import { LONG_CONVERSATION_EXCHANGES, LONG_CONVERSATION_TITLE } from "../fixtures/long-conversation"
 import { RELEASE_NOTES_APP_HTML } from "../fixtures/mcp-app"
 import {
@@ -275,7 +274,10 @@ export function buildDeskWorld(): DeskWorld {
   const world = emptyWorld()
   const product = buildMyOrganization({ name: "Product" })
   const support = buildMyProject(product, { name: "Support" })
-  const billing = buildMyProject(product, { name: "Billing", permissions: ["project.read"] })
+  const billing = buildMyProject(product, {
+    name: "Billing",
+    permissions: [PROJECT_READ_PERMISSION],
+  })
   const assistant = buildProjectAgent(support, { name: "Helpful Assistant" })
   world.organizations = [product]
   world.projects = [support, billing]
@@ -365,6 +367,22 @@ export function buildSeveralAgentsWorld(): DeskWorld {
 }
 
 /**
+ * The several agents of one project, and three more conversation agents: more agents than the
+ * device remembers, so the command center heads its list with the ones opened last.
+ */
+export function buildSixAgentsWorld(): DeskWorld {
+  const world = buildSeveralAgentsWorld()
+  const [project] = world.projects
+  if (!project) throw new Error("The world has no project")
+  world.agents.push(
+    ...["Plan Advisor", "Feature Guide", "Welcome Assistant"].map((name) =>
+      buildProjectAgent(project, { name }),
+    ),
+  )
+  return world
+}
+
+/**
  * The several agents of one project, where the person may only read "Writing Helper", as a project
  * evaluator with no role on it does: the API lists it, with no key to open a session.
  */
@@ -406,6 +424,41 @@ export function buildSeveralProjectsWorld(): DeskWorld {
   addMessages(world, pricingAssistant.id)
   addMessages(world, supportAssistant.id)
   addExtractionHistory(world, reader)
+  return world
+}
+
+/**
+ * Ten projects of one organization, each with its agents: the case the tabs of the command
+ * center must hold, one tab per project.
+ */
+export function buildTenProjectsWorld(): DeskWorld {
+  const world = emptyWorld()
+  const product = buildMyOrganization({ name: "Product" })
+  const agentsByProject: [string, string[]][] = [
+    ["Pricing", ["Helpful Assistant", "Plan Advisor", "Quote Reader"]],
+    ["Product tour", ["Feature Guide", "Release Notes Writer"]],
+    ["Onboarding", ["Writing Helper", "Welcome Assistant", "Form Reader", "Checklist Guide"]],
+    ["Billing", ["Invoice Reader", "Billing Assistant"]],
+    ["Help center", ["Support Assistant", "Article Writer", "Ticket Reader"]],
+    ["Feedback", ["Survey Reader", "Summary Writer"]],
+    ["Partner portal", ["Partner Guide"]],
+    ["Internal knowledge base", ["Knowledge Assistant", "Policy Reader"]],
+    ["Events", ["Agenda Writer"]],
+    ["Research", ["Research Assistant"]],
+  ]
+  world.organizations = [product]
+  for (const [projectName, agentNames] of agentsByProject) {
+    const project = buildMyProject(product, { name: projectName })
+    world.projects.push(project)
+    world.agents.push(
+      ...agentNames.map((name) =>
+        buildProjectAgent(project, {
+          name,
+          type: name.endsWith("Reader") ? "extraction" : "conversation",
+        }),
+      ),
+    )
+  }
   return world
 }
 

@@ -1,7 +1,7 @@
 import {
   BACKOFFICE_PROJECT_READ_PERMISSION,
   BACKOFFICE_PROJECT_UPDATE_PERMISSION,
-} from "@caseai-connect/api-contracts"
+} from "@bayes-platform/api-contracts"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { backofficeRoutes } from "@/backoffice/routes/BackofficeRoutes"
 import { BackofficeProjectRoutes } from "@/backoffice/routes/helpers"
@@ -30,7 +30,7 @@ const decorator = buildDecorator<StoryArgs>(({ updatableProjects = "all", ...arg
     ...seededProjects,
     projects: seededProjects.projects.map((project, projectIndex) => ({
       ...project,
-      featureFlags: projectIndex % 3 === 0 ? ["gemma" as const] : project.featureFlags,
+      featureFlags: projectIndex % 3 === 0 ? ["agent-memory" as const] : project.featureFlags,
       permissions: canUpdate(updatableProjects, projectIndex)
         ? [BACKOFFICE_PROJECT_READ_PERMISSION, BACKOFFICE_PROJECT_UPDATE_PERMISSION]
         : [BACKOFFICE_PROJECT_READ_PERMISSION],

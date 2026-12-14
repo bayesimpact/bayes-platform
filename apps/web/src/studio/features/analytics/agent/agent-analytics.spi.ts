@@ -1,4 +1,8 @@
-import type { AnalyticsCategoryDailyPoint, AnalyticsDailyPoint } from "../project/analytics.models"
+import type {
+  AnalyticsCategoryChange,
+  AnalyticsCategoryDailyPoint,
+  AnalyticsDailyPoint,
+} from "../project/analytics.models"
 
 export type AgentAnalyticsParams = {
   organizationId: string
@@ -14,5 +18,6 @@ export interface IAgentAnalyticsSpi {
   getConversationsByCategoryPerDay(
     params: AgentAnalyticsParams,
   ): Promise<AnalyticsCategoryDailyPoint[]>
+  getCategoryChanges(params: AgentAnalyticsParams): Promise<AnalyticsCategoryChange[]>
   getEmptySessionsPerDay(params: AgentAnalyticsParams): Promise<AnalyticsDailyPoint[]>
 }

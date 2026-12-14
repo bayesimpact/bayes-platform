@@ -8,7 +8,7 @@ import {
   type ExtractionRunOutputDto,
   extractionRunOutputSchema,
   toolCallOutputSchema,
-} from "@caseai-connect/desk-contracts"
+} from "@bayes-platform/desk-contracts"
 import type { z } from "zod"
 
 type ToolCallOutputDto = z.output<typeof toolCallOutputSchema>
@@ -28,6 +28,7 @@ export function buildConversationSession(
     id: crypto.randomUUID(),
     title: "Compare the plans",
     createdAt: daysAgo(0),
+    updatedAt: overrides.createdAt ?? daysAgo(0),
     forms: [],
     ...overrides,
   })

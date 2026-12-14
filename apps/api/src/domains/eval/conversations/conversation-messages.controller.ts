@@ -1,4 +1,4 @@
-import { EvalConversationsRoutes } from "@caseai-connect/eval-contracts"
+import { EvalConversationsRoutes } from "@bayes-platform/eval-contracts"
 import {
   Controller,
   HttpStatus,
@@ -92,12 +92,14 @@ export class EvalConversationMessagesController {
     assertReviewCampaignIsActive(request.reviewCampaign)
     assertTesterSession(request)
     const agentSessionId = request.agentSession.id
+    const connectScope = getRequiredConnectScope(request)
     const messages = await this.conversationAgentSessionsService.listMessagesForSession({
       agentSessionId,
-      connectScope: getRequiredConnectScope(request),
+      connectScope,
     })
     const htmlByKey = await this.mcpAppHtmlService.readLiveHtml({
       agentId: request.agent.id,
+      connectScope,
       sessionId: agentSessionId,
       messages,
     })
@@ -141,6 +143,7 @@ export class EvalConversationMessagesController {
 
     await this.agentMessageAttachmentDocumentsService.createAttachmentDocument({
       attachmentDocumentId,
+      agentSessionId: request.agentSession.id,
       connectScope,
       fields: {
         fileName: normalizedFileName,

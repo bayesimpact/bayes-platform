@@ -1,5 +1,5 @@
-# The dev environment of one git worktree: web app, Desk, Evaluation, API, workers, web-embed, help
-# site, pdf-converter, the five Storybooks, Grafana, a sign-in (oidc-picker), a Redis and two
+# The dev environment of one git worktree: web app, Desk, Evaluation, API, workers, agent widget, help
+# site, pdf-converter, the seven Storybooks, Grafana, a sign-in (oidc-picker), a Redis and two
 # databases on the shared Postgres. The worktree tooling writes infra/worktree/.env
 # (COMPOSE_PROJECT_NAME=wt-<name> and the WT_* values below), then runs `docker compose up -d`
 # with this file.
@@ -49,11 +49,13 @@ x-node-volumes: &node-volumes
   - { type: volume, source: nm-api, target: "${WT_PATH}/apps/api/node_modules" }
   - { type: volume, source: nm-desk, target: "${WT_PATH}/apps/desk/node_modules" }
   - { type: volume, source: nm-eval, target: "${WT_PATH}/apps/eval/node_modules" }
+  - { type: volume, source: nm-studio, target: "${WT_PATH}/apps/studio/node_modules" }
   - { type: volume, source: nm-help, target: "${WT_PATH}/apps/help/node_modules" }
   - { type: volume, source: nm-web, target: "${WT_PATH}/apps/web/node_modules" }
-  - { type: volume, source: nm-web-embed, target: "${WT_PATH}/apps/web-embed/node_modules" }
+  - { type: volume, source: nm-agent-widget, target: "${WT_PATH}/apps/agent-widget/node_modules" }
   - { type: volume, source: nm-api-contracts, target: "${WT_PATH}/packages/api-contracts/node_modules" }
   - { type: volume, source: nm-ui, target: "${WT_PATH}/packages/ui/node_modules" }
+  - { type: volume, source: nm-chat, target: "${WT_PATH}/packages/chat/node_modules" }
 
 # Labels of every service. The services that Traefik routes write theirs as a list
 # (`- key=value`) instead: Compose interpolates label keys in that form only, and their router
@@ -90,7 +92,7 @@ x-node-env: &node-env
   # A new package-lock.json recreates the services once the init has installed it.
   WT_LOCK_HASH: ${WT_LOCK_HASH}
   STORYBOOK_DISABLE_TELEMETRY: "1"
-  # Vite (web, embed, help, Storybooks) answers *.localhost by itself: this allows WT_DOMAIN too.
+  # Vite (web, agent widget, help, Storybooks) answers *.localhost by itself: this allows WT_DOMAIN too.
   __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: .${WT_DOMAIN:?set by the worktree tooling in infra/worktree/.env}
   ASTRO_TELEMETRY_DISABLED: "1"
 
@@ -125,7 +127,7 @@ x-backend-env: &backend-env
   PDF_CONVERTER_URL: http://pdf-converter:3002
   GOOGLE_APPLICATION_CREDENTIALS: ${WT_GCP_CREDENTIALS_IN_CONTAINER}
   DOCUMENT_EXTRACTOR_DOCLING_ENABLED: "false"
-  FRONTEND_URL: ${WT_ORIGIN},${WT_EMBED_ORIGIN},${WT_LEGACY_ORIGIN},${WT_LEGACY_EMBED_ORIGIN}
+  FRONTEND_URL: ${WT_ORIGIN},${WT_AGENT_WIDGET_ORIGIN},${WT_LEGACY_ORIGIN}
   APP_PUBLIC_URL: ${WT_ORIGIN}
   # The origin the API announces in its OAuth and MCP documents: the environment's own, in https
   # when it has it, rather than the http that Traefik forwards to it.
@@ -176,11 +178,13 @@ services:
       - { type: volume, source: nm-api, target: "${WT_PATH}/apps/api/node_modules" }
       - { type: volume, source: nm-desk, target: "${WT_PATH}/apps/desk/node_modules" }
       - { type: volume, source: nm-eval, target: "${WT_PATH}/apps/eval/node_modules" }
+      - { type: volume, source: nm-studio, target: "${WT_PATH}/apps/studio/node_modules" }
       - { type: volume, source: nm-help, target: "${WT_PATH}/apps/help/node_modules" }
       - { type: volume, source: nm-web, target: "${WT_PATH}/apps/web/node_modules" }
-      - { type: volume, source: nm-web-embed, target: "${WT_PATH}/apps/web-embed/node_modules" }
+      - { type: volume, source: nm-agent-widget, target: "${WT_PATH}/apps/agent-widget/node_modules" }
       - { type: volume, source: nm-api-contracts, target: "${WT_PATH}/packages/api-contracts/node_modules" }
       - { type: volume, source: nm-ui, target: "${WT_PATH}/packages/ui/node_modules" }
+      - { type: volume, source: nm-chat, target: "${WT_PATH}/packages/chat/node_modules" }
     environment:
       <<: *node-env
       WT_PATH: ${WT_PATH}
@@ -296,6 +300,9 @@ services:
       - -b
       - --watch
       - --preserveWatchOutput
+      - packages/permissions/tsconfig.build.json
+      - packages/schema-route/tsconfig.build.json
+      - packages/chat-contracts/tsconfig.build.json
       - packages/api-contracts
       - packages/desk-contracts/tsconfig.build.json
       - packages/eval-contracts/tsconfig.build.json
@@ -375,7 +382,7 @@ services:
       FRONT_PORT: "5173"
       # Same origin as the API: Traefik routes /api, /public and the OAuth metadata of this host to it.
       VITE_API_URL: /api
-      VITE_AGENT_EMBED_URL: ${WT_EMBED_ORIGIN}
+      VITE_AGENT_WIDGET_URL: ${WT_AGENT_WIDGET_ORIGIN}
       # The sandbox of MCP App cards answers on a domain of its own, one label per MCP server,
       # as on the hosted platform: https://{label}.local.bayes-usercontent.org. The web service
       # serves it, for the sandbox page alone (its sandbox routers below). Empty when the
@@ -407,7 +414,7 @@ services:
       # Storybooks), so a branch that changes the sandbox page gets its own. The second takes a
       # request that names no page, and any environment may answer it: the page is the same
       # in every branch that did not change it. Without a sandbox domain, neither matches.
-      - traefik.http.routers.wt-${WT_SLUG}-sandbox.rule=HostRegexp(`^[a-z0-9]+\.${WT_SANDBOX_DOMAIN:-sandbox.invalid}$$`) && Path(`/mcp-app-sandbox.html`) && HeaderRegexp(`Referer`, `^https?://${WT_SLUG}(-embed|-storybook|-embed-storybook|-desk-storybook)?\.`)
+      - traefik.http.routers.wt-${WT_SLUG}-sandbox.rule=HostRegexp(`^[a-z0-9]+\.${WT_SANDBOX_DOMAIN:-sandbox.invalid}$$`) && Path(`/mcp-app-sandbox.html`) && HeaderRegexp(`Referer`, `^https?://${WT_SLUG}(-agent-widget|-storybook|-agent-widget-storybook|-desk-storybook|-chat-storybook)?\.`)
       - traefik.http.routers.wt-${WT_SLUG}-sandbox.priority=200
       - traefik.http.routers.wt-${WT_SLUG}-sandbox.service=wt-${WT_SLUG}-web
       - traefik.http.routers.wt-${WT_SLUG}-sandbox-any.rule=HostRegexp(`^[a-z0-9]+\.${WT_SANDBOX_DOMAIN:-sandbox.invalid}$$`) && Path(`/mcp-app-sandbox.html`)
@@ -482,10 +489,44 @@ services:
       - traefik.http.middlewares.wt-${WT_SLUG}-eval-slash.redirectregex.replacement=$${1}/eval/
       - traefik.http.services.wt-${WT_SLUG}-eval.loadbalancer.server.port=5179
 
-  embed:
+  # The new Studio (apps/studio), called the playground, on the environment's host under
+  # /playground, as the Desk is under /app, beside the web app's Studio at /studio. /playground
+  # redirects to /playground/, the Vite base.
+  studio:
     <<: *node
-    profiles: [embed]
-    working_dir: ${WT_PATH}/apps/web-embed
+    profiles: [studio]
+    working_dir: ${WT_PATH}/apps/studio
+    networks: [default, shared]
+    environment:
+      <<: *node-env
+      VITE_AGENT_WIDGET_URL: ${WT_AGENT_WIDGET_ORIGIN}
+      VITE_OIDC_AUTHORITY: ${WT_AUTH_ISSUER}
+      VITE_OIDC_CLIENT_ID: platform-web
+      VITE_OIDC_AUDIENCE: ""
+      VITE_OIDC_AUTHORIZATION_PARAMS: ""
+    depends_on: *after-init
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--strictPort"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5181/playground/').then((reply) => process.exit(reply.ok ? 0 : 1), () => process.exit(1))"]
+    labels:
+      - dev.worktree.slug=${WT_SLUG}
+      - dev.worktree.path=${WT_PATH}
+      - dev.worktree.repo=${WT_REPO}
+      - dev.worktree.service=studio
+      - dev.worktree.link.playground=${WT_ORIGIN}/playground/
+      - traefik.enable=true
+      - traefik.http.routers.wt-${WT_SLUG}-studio.rule=(Host(`${WT_SLUG}.${WT_DOMAIN}`) || Host(`${WT_SLUG}.connect.localhost`)) && PathRegexp(`^/playground(/|$$)`)
+      - traefik.http.routers.wt-${WT_SLUG}-studio.priority=50
+      - traefik.http.routers.wt-${WT_SLUG}-studio.middlewares=wt-${WT_SLUG}-studio-slash,dev-starting@docker
+      - traefik.http.middlewares.wt-${WT_SLUG}-studio-slash.redirectregex.regex=^(https?://[^/]+)/playground$$
+      - traefik.http.middlewares.wt-${WT_SLUG}-studio-slash.redirectregex.replacement=$${1}/playground/
+      - traefik.http.services.wt-${WT_SLUG}-studio.loadbalancer.server.port=5181
+
+  agent-widget:
+    <<: *node
+    profiles: [agent-widget]
+    working_dir: ${WT_PATH}/apps/agent-widget
     networks: [default, shared]
     environment:
       <<: *node-env
@@ -500,12 +541,12 @@ services:
       - dev.worktree.slug=${WT_SLUG}
       - dev.worktree.path=${WT_PATH}
       - dev.worktree.repo=${WT_REPO}
-      - dev.worktree.service=embed
-      - dev.worktree.link.embed=${WT_EMBED_ORIGIN}
+      - dev.worktree.service=agent-widget
+      - dev.worktree.link.agent-widget=${WT_AGENT_WIDGET_ORIGIN}
       - traefik.enable=true
-      - traefik.http.routers.wt-${WT_SLUG}-embed.rule=Host(`${WT_SLUG}-embed.${WT_DOMAIN}`) || Host(`${WT_SLUG}-embed.connect.localhost`)
-      - traefik.http.routers.wt-${WT_SLUG}-embed.middlewares=dev-starting@docker
-      - traefik.http.services.wt-${WT_SLUG}-embed.loadbalancer.server.port=5175
+      - traefik.http.routers.wt-${WT_SLUG}-agent-widget.rule=Host(`${WT_SLUG}-agent-widget.${WT_DOMAIN}`) || Host(`${WT_SLUG}-agent-widget.connect.localhost`)
+      - traefik.http.routers.wt-${WT_SLUG}-agent-widget.middlewares=dev-starting@docker
+      - traefik.http.services.wt-${WT_SLUG}-agent-widget.loadbalancer.server.port=5175
 
   help:
     <<: *node
@@ -586,10 +627,10 @@ services:
       - traefik.http.routers.wt-${WT_SLUG}-storybook-ui.middlewares=dev-starting@docker
       - traefik.http.services.wt-${WT_SLUG}-storybook-ui.loadbalancer.server.port=${WT_PUBLIC_PORT}
 
-  storybook-embed:
+  storybook-agent-widget:
     <<: *node
-    profiles: [storybook-embed]
-    working_dir: ${WT_PATH}/apps/web-embed
+    profiles: [storybook-agent-widget]
+    working_dir: ${WT_PATH}/apps/agent-widget
     networks: [default, shared]
     environment: *tools-env
     depends_on: *after-init
@@ -603,12 +644,12 @@ services:
       - dev.worktree.slug=${WT_SLUG}
       - dev.worktree.path=${WT_PATH}
       - dev.worktree.repo=${WT_REPO}
-      - dev.worktree.service=storybook-embed
-      - dev.worktree.link.embed-storybook=${WT_SCHEME}://${WT_SLUG}-embed-storybook.${WT_TOOLS_DOMAIN:-${WT_DOMAIN}}${WT_PORT_SUFFIX}
+      - dev.worktree.service=storybook-agent-widget
+      - dev.worktree.link.agent-widget-storybook=${WT_SCHEME}://${WT_SLUG}-agent-widget-storybook.${WT_TOOLS_DOMAIN:-${WT_DOMAIN}}${WT_PORT_SUFFIX}
       - traefik.enable=true
-      - traefik.http.routers.wt-${WT_SLUG}-storybook-embed.rule=Host(`${WT_SLUG}-embed-storybook.${WT_TOOLS_DOMAIN:-${WT_DOMAIN}}`) || Host(`${WT_SLUG}-embed-storybook.connect.localhost`)
-      - traefik.http.routers.wt-${WT_SLUG}-storybook-embed.middlewares=dev-starting@docker
-      - traefik.http.services.wt-${WT_SLUG}-storybook-embed.loadbalancer.server.port=${WT_PUBLIC_PORT}
+      - traefik.http.routers.wt-${WT_SLUG}-storybook-agent-widget.rule=Host(`${WT_SLUG}-agent-widget-storybook.${WT_TOOLS_DOMAIN:-${WT_DOMAIN}}`) || Host(`${WT_SLUG}-agent-widget-storybook.connect.localhost`)
+      - traefik.http.routers.wt-${WT_SLUG}-storybook-agent-widget.middlewares=dev-starting@docker
+      - traefik.http.services.wt-${WT_SLUG}-storybook-agent-widget.loadbalancer.server.port=${WT_PUBLIC_PORT}
 
   storybook-desk:
     <<: *node
@@ -634,6 +675,31 @@ services:
       - traefik.http.routers.wt-${WT_SLUG}-storybook-desk.middlewares=dev-starting@docker
       - traefik.http.services.wt-${WT_SLUG}-storybook-desk.loadbalancer.server.port=${WT_PUBLIC_PORT}
 
+  # The Storybook of the chat package (packages/chat): its components, with no app around them.
+  storybook-chat:
+    <<: *node
+    profiles: [storybook-chat]
+    working_dir: ${WT_PATH}/packages/chat
+    networks: [default, shared]
+    environment: *tools-env
+    depends_on: *after-init
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 0
+    command: ["npm", "run", "storybook", "--", "-p", "${WT_PUBLIC_PORT}", "--host", "0.0.0.0", "--ci", "--no-open"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:${WT_PUBLIC_PORT}/index.json').then((reply) => process.exit(reply.ok ? 0 : 1), () => process.exit(1))"]
+    labels:
+      - dev.worktree.slug=${WT_SLUG}
+      - dev.worktree.path=${WT_PATH}
+      - dev.worktree.repo=${WT_REPO}
+      - dev.worktree.service=storybook-chat
+      - dev.worktree.link.chat-storybook=${WT_SCHEME}://${WT_SLUG}-chat-storybook.${WT_TOOLS_DOMAIN:-${WT_DOMAIN}}${WT_PORT_SUFFIX}
+      - traefik.enable=true
+      - traefik.http.routers.wt-${WT_SLUG}-storybook-chat.rule=Host(`${WT_SLUG}-chat-storybook.${WT_TOOLS_DOMAIN:-${WT_DOMAIN}}`) || Host(`${WT_SLUG}-chat-storybook.connect.localhost`)
+      - traefik.http.routers.wt-${WT_SLUG}-storybook-chat.middlewares=dev-starting@docker
+      - traefik.http.services.wt-${WT_SLUG}-storybook-chat.loadbalancer.server.port=${WT_PUBLIC_PORT}
+
   storybook-eval:
     <<: *node
     profiles: [storybook-eval]
@@ -657,6 +723,30 @@ services:
       - traefik.http.routers.wt-${WT_SLUG}-storybook-eval.rule=Host(`${WT_SLUG}-eval-storybook.${WT_TOOLS_DOMAIN:-${WT_DOMAIN}}`) || Host(`${WT_SLUG}-eval-storybook.connect.localhost`)
       - traefik.http.routers.wt-${WT_SLUG}-storybook-eval.middlewares=dev-starting@docker
       - traefik.http.services.wt-${WT_SLUG}-storybook-eval.loadbalancer.server.port=${WT_PUBLIC_PORT}
+
+  storybook-studio:
+    <<: *node
+    profiles: [storybook-studio]
+    working_dir: ${WT_PATH}/apps/studio
+    networks: [default, shared]
+    environment: *tools-env
+    depends_on: *after-init
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 0
+    command: ["npm", "run", "storybook", "--", "-p", "${WT_PUBLIC_PORT}", "--host", "0.0.0.0", "--ci", "--no-open"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:${WT_PUBLIC_PORT}/index.json').then((reply) => process.exit(reply.ok ? 0 : 1), () => process.exit(1))"]
+    labels:
+      - dev.worktree.slug=${WT_SLUG}
+      - dev.worktree.path=${WT_PATH}
+      - dev.worktree.repo=${WT_REPO}
+      - dev.worktree.service=storybook-studio
+      - dev.worktree.link.studio-storybook=${WT_SCHEME}://${WT_SLUG}-studio-storybook.${WT_TOOLS_DOMAIN:-${WT_DOMAIN}}${WT_PORT_SUFFIX}
+      - traefik.enable=true
+      - traefik.http.routers.wt-${WT_SLUG}-storybook-studio.rule=Host(`${WT_SLUG}-studio-storybook.${WT_TOOLS_DOMAIN:-${WT_DOMAIN}}`) || Host(`${WT_SLUG}-studio-storybook.connect.localhost`)
+      - traefik.http.routers.wt-${WT_SLUG}-storybook-studio.middlewares=dev-starting@docker
+      - traefik.http.services.wt-${WT_SLUG}-storybook-studio.loadbalancer.server.port=${WT_PUBLIC_PORT}
 
   # Bull Board on this environment's Redis, no login (infra/bull-board/README.md).
   bull-board:
@@ -779,8 +869,10 @@ volumes:
   nm-api: {}
   nm-desk: {}
   nm-eval: {}
+  nm-studio: {}
   nm-help: {}
   nm-web: {}
-  nm-web-embed: {}
+  nm-agent-widget: {}
   nm-api-contracts: {}
   nm-ui: {}
+  nm-chat: {}

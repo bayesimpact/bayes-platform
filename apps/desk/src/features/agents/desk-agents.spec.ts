@@ -1,7 +1,8 @@
 import {
   AGENT_SESSION_CREATE_PERMISSIONS,
+  AGENT_UPDATE_PERMISSION,
   type ProjectAgentOutputDto,
-} from "@caseai-connect/desk-contracts"
+} from "@bayes-platform/desk-contracts"
 import { describe, expect, it } from "vitest"
 import { chooseDefaultAgent, flattenDeskAgents, groupDeskAgents } from "./desk-agents"
 import type { DeskProject } from "./desk-projects"
@@ -64,7 +65,7 @@ describe("groupDeskAgents", () => {
           {
             ...agent("Form Reader", support),
             type: "extraction",
-            permissions: ["agent.update", AGENT_SESSION_CREATE_PERMISSIONS.extraction],
+            permissions: [AGENT_UPDATE_PERMISSION, AGENT_SESSION_CREATE_PERMISSIONS.extraction],
           },
         ],
       ],

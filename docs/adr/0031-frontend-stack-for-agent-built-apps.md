@@ -4,7 +4,42 @@
 * **Date**: 2026-10-20
 * **Deciders**: Alexis
 * **Amended**: 2026-11-16, by Didier: the sandbox of MCP Apps is one package every app imports
-  (section 2.4, "The one shared package")
+  (section 2.4, "The shared sandbox of MCP Apps")
+* **Amended**: 2026-11-25, by Alexis: the permission catalog is a package of its own, which the
+  contracts packages import instead of copying its strings (section 2.12)
+* **Amended**: 2026-11-25, by Alexis: the sign-in module is a package every app of the stack
+  imports, the question section 7 left for the second app (sections 2.4 and 2.9)
+* **Amended**: 2026-11-25, by Alexis: the route helper and the error body are a package every
+  contracts package and the API import, instead of a copy in each (sections 2.12 and 2.13)
+* **Amended**: 2026-11-25, by Alexis: the API client is a package every app of the stack imports,
+  instead of a copy in each (sections 1, 2.4, 2.7, 2.11, 4, 6 and 7)
+* **Amended**: 2026-11-25, by Alexis: the Biome configuration, the GritQL plugins and the
+  component files check are a package every app of the stack uses, instead of a copy in each
+  (sections 2.3, 2.4, 2.11, 4 and 7)
+* **Amended**: 2026-11-26, by Alexis: the hooks and helpers the apps of the stack held in the same
+  copy are a package every app imports, instead of a copy in each (sections 2.4, 2.6, 2.8, 2.13,
+  4, 6 and 7)
+* **Amended**: 2026-11-26, by Alexis: the shadcn components, their stylesheet and the design
+  tokens are a package the Desk and Evaluation share, instead of a copy in each (sections 2.2,
+  2.4, 2.9, 4, 6 and 7)
+* **Amended**: 2026-11-26, by Alexis: the chat's schemas and routes are a package the Desk and
+  Evaluation contracts re-export, instead of a copy in each (sections 2.4, 2.12, 4 and 6)
+* **Amended**: 2026-11-26, by Alexis: the chat's logic and hooks are a package the Desk and
+  Evaluation import, instead of a copy in each (sections 2.3, 2.4, 2.11, 4 and 6)
+* **Amended**: 2026-11-26, by Alexis: the shared packages have one list,
+  `docs/frontend/shared-packages.md`, which the other documents point to instead of repeating it
+  (sections 2.3, 2.4, 2.11, 4 and 6)
+* **Amended**: 2026-11-26, by Alexis: the compositions that know no feature, and the texts they
+  show, are part of `packages/app-ui`, which has a catalog of its own (section 2.4)
+* **Amended**: 2026-11-27, by Alexis: the chat's calls to the API are part of `packages/chat`, which
+  each app gives its routes and its client through a chat object (sections 2.4, "The shared chat
+  logic", 2.6 and 2.7)
+* **Amended**: 2026-11-27, by Alexis: the chat's components, its Markdown, its texts and its
+  stylesheet are part of `packages/chat`, which has a catalog of its own, so the chat is shared
+  whole and Evaluation's parity check is gone (sections 2.4 ("The shared chat logic") and 7)
+* **Amended**: 2026-12-10, by Alexis: the hook that lets the hidden sidebar peek is part of
+  `packages/frontend-lib`, instead of a copy in the Desk, Evaluation and the Playground (section
+  2.4, "The shared hooks and helpers")
 * **Amends**: [ADR 0010](0010-factory-per-model-and-story-per-route.md),
   [ADR 0011](0011-frontend-architecture.md) and [ADR 0012](0012-form-architecture.md), which keep
   governing `apps/web` until each of its apps is rebuilt on this stack, and
@@ -15,7 +50,9 @@
   apps in `apps/api/src/common/web-app/`, `apps/api/Dockerfile` and the Helm chart (the Desk's
   theme mount), `apps/api/.dependency-cruiser.cjs`, the link of agent invitations
   (`apps/api/src/domains/invitations/` and Studio's copy button), `infra/worktree/`,
-  `infra/oidc-picker/`, `infra/keycloak/`, `.github/workflows/ci.yml`, and `apps/web/src/desk/`
+  `infra/oidc-picker/`, `infra/keycloak/`, `.github/workflows/ci.yml`, the `lib/auth/` of each
+  app, the shared packages that `docs/frontend/shared-packages.md` lists, and
+  `apps/web/src/desk/`
   (deleted at the cutover).
 
 ---
@@ -48,8 +85,10 @@ skill only starts empty folders, so it is not run here: this ADR carries its rul
 Three constraints frame the work:
 
 * The Desk is an app of its own. It shares no code with `apps/web` or Studio: its code, its
-  packages, its endpoints and its DTOs are its own. One package is the exception: the sandbox of
-  MCP Apps (section 2.4).
+  packages, its endpoints and its DTOs are its own. A few packages are the exception: the sandbox
+  of MCP Apps (section 2.4), the permission catalog and the route helper, which it reads through
+  its contracts (section 2.12), and the sign-in and the API client, which it shares with the other
+  apps of the stack (section 2.4).
 * The NestJS API and `packages/api-contracts` keep their conventions, routes and DTOs. The Desk's
   endpoints sit next to the existing ones and call the same domain services.
 * Every Desk endpoint has a Zod schema for what it receives and for what it returns.
@@ -68,7 +107,7 @@ kit.
 **Every frontend is rebuilt, one app at a time, as an app of its own, on the stack and the rules
 below, chosen for coding agents. The Desk comes first: it becomes `apps/desk`, a Vite SPA served by
 the API at `/app`, which shares no code with `apps/web` but the sandbox of MCP Apps (section
-2.4). Its contracts live in
+2.4) and the permission catalog its contracts re-export (section 2.12). Its contracts live in
 `packages/desk-contracts`, and it calls only Desk endpoints. Each endpoint has Zod schemas for its
 params, query, body, response and stream events, and both the API and the Desk enforce them at
 runtime.**
@@ -101,12 +140,12 @@ runtime.**
 | Routing | TanStack Router, file-based through its Vite plugin, base path `/app` |
 | Server state | TanStack Query |
 | API client | One `fetch` wrapper driven by the route objects and their schemas |
-| Validation | Zod 4, schemas shared with the API through `@caseai-connect/desk-contracts` |
+| Validation | Zod 4, schemas shared with the API through `@bayes-platform/desk-contracts` |
 | Forms | React Hook Form, `zodResolver`, shadcn `Field` components |
 | Tables | TanStack Table v8 (section 2.3), rendered with the shadcn `Table` |
 | Text | Lingui: English in the components, French in a PO catalog (section 2.10) |
-| UI | Tailwind CSS v4 and shadcn/ui components on Base UI, generated into the Desk, `cva`, `cn()`, lucide-react, sonner |
-| Sign-in | `oidc-client-ts`, in the Desk's own sign-in module (section 2.9) |
+| UI | Tailwind CSS v4 and shadcn/ui components on Base UI, generated into `packages/app-ui`, which the apps share (section 2.4), `cva`, `cn()`, lucide-react, sonner |
+| Sign-in | `oidc-client-ts`, in `@bayes-platform/sign-in`, which every app of the stack imports (sections 2.4 and 2.9) |
 | Tests | Vitest with Testing Library and happy-dom, MSW 2, Storybook 10 (section 2.11), Playwright |
 | Quality | Biome, dependency-cruiser, knip |
 
@@ -116,11 +155,11 @@ allowed, for real global client state and with a human's go.
 ### 2.3 Versions and monorepo tooling
 
 The kit installs the latest versions with pnpm and TypeScript 7. The Desk joins the npm workspaces
-instead, as `@caseai-connect/desk` (private, 0.0.0). The shared lockfile and the root tooling
+instead, as `@bayes-platform/desk` (private, 0.0.0). The shared lockfile and the root tooling
 (Biome, turbo, CI) are the only ties it keeps with the other workspaces:
 
 * npm is the only package manager, and the root `package-lock.json` the only lockfile. Commands are
-  npm ones (`npm run <script> -w @caseai-connect/desk`, `npx`). No git hook: CI is the gate, as for
+  npm ones (`npm run <script> -w @bayes-platform/desk`, `npx`). No git hook: CI is the gate, as for
   the rest of the repo.
 * Runtime libraries keep one copy in the lockfile. The Desk's ranges admit the versions the
   monorepo resolves (React `^19.2.0`, Tailwind, React Hook Form and its resolvers, Vite, Vitest,
@@ -156,11 +195,18 @@ instead, as `@caseai-connect/desk` (private, 0.0.0). The shared lockfile and the
   Lingui's macro plugin before the React Compiler in its Babel plugins, then `lingui()` and
   `tailwindcss()`. The contracts resolve through the `exports` of `packages/desk-contracts`, with no
   alias.
-* The root Biome configuration stays. `apps/desk/biome.json` extends it with
-  `"root": false, "extends": "//"`, adds the kit's stricter rules for Desk code (no enum, no
-  non-null assertion, no default export outside config files, no `console.log`) and ignores the
-  generated `routeTree.gen.ts`, as knip does. That file is committed, so CI can typecheck without
-  running Vite.
+* The root Biome configuration stays. `apps/desk/biome.json` extends it, adds the kit's stricter
+  rules for Desk code (no enum, no non-null assertion, no default export outside config files, no
+  `console.log`) and ignores the generated `routeTree.gen.ts`, as knip does. `routeTree.gen.ts` is
+  committed, so CI can typecheck without running Vite. Since 2026-11-25 those rules and the GritQL
+  plugins are in `packages/frontend-config/biome.app.json`, which every app of the stack shares,
+  and an app's `biome.json` extends the root configuration and that file, by path
+  (`"root": false`,
+  `"extends": ["../../biome.json", "../../packages/frontend-config/biome.app.json"]`).
+  The shared packages that hold React code extend them the same way
+  (`docs/frontend/shared-packages.md`).
+  Biome 2.3 accepts `"//"` only alone, and does not follow an `extends` inside an extended file.
+  The shared file is not named `biome.json`, so its folder keeps the root configuration.
 
 ### 2.4 Folders and boundaries
 
@@ -178,18 +224,18 @@ apps/desk/
       schemas.ts            schemas of the app only: a form with no endpoint, a .refine
       index.ts              what the rest of the app may import, and nothing more
       load-*.ts             the loaders of the feature's routes
-    components/ui/          shadcn components, generated by its CLI
-    components/shared/      DataTable, SidePanel, ExternalLink and other compositions
-    hooks/                  hooks shared by features, such as useNow
-    lib/                    api-client.ts, stream.ts, auth/, polling.ts, not-found.ts and other
-                            code shared by features
+    components/shared/      DataTable and other compositions
+    hooks/                  hooks shared by features, such as useReloadWhenSafe
+    lib/                    api-client.ts, auth/, not-found.ts and other code shared by
+                            features
     locales/                en.po (source), fr.po
     stories/                stories of the whole Desk, one per state of its mocked world
-    styles/                 global.css (Tailwind and the design tokens), shadcn.css
+    styles/                 global.css (Tailwind, the shared stylesheet, the chat's, the app's own
+                            rules)
     test/                   setup, MSW handlers, fixture factories, render helpers
   .storybook/               Storybook on the MSW handlers
 packages/desk-contracts/    the Desk's routes and Zod schemas
-packages/mcp-app-host/      the sandbox of MCP Apps, which every app imports
+packages/<shared>/          the packages no app owns (docs/frontend/shared-packages.md)
 ```
 
 dependency-cruiser enforces the direction of imports between the folders of `src/`:
@@ -200,22 +246,39 @@ dependency-cruiser enforces the direction of imports between the folders of `src
 * `components/`, `hooks/` and `lib/` import neither `features/` nor `routes/`.
 * The Desk imports nothing from another app or from a package another app owns: `apps/web`,
   `apps/api`, `packages/ui` and `packages/api-contracts` are out of bounds. Its workspace
-  dependencies are `@caseai-connect/desk-contracts` and `@caseai-connect/mcp-app-host`, the one
-  package no app owns (see below). Only `lib/auth/` imports `oidc-client-ts`.
+  dependencies are `@bayes-platform/desk-contracts` and the shared packages an app imports,
+  which no app owns (see below, and `docs/frontend/shared-packages.md`). It reaches the
+  permission catalog, the route helper and the chat's contracts through its contracts only.
+  Only `lib/auth/` imports `@bayes-platform/sign-in`, no code of the app imports
+  `oidc-client-ts`, and only `lib/api-client.ts` imports `@bayes-platform/api-client`.
 * No cycles.
 
 knip reports unused files, exports and dependencies. Both tools run in the Desk's
 `check:boundaries` script, which CI already runs through turbo. They only see imports, so these
 boundaries can still be bypassed (section 6).
 
-Apart from the package below, the Desk shares no code with the other apps: what it needs lives in
-it, even where `apps/web` has its own version. Whether the apps of the new stack share code with each other is decided when the
-second one starts (section 7).
+Apart from the packages below, and the packages its contracts re-export (section 2.12),
+the Desk shares no code with the other apps: what it needs lives in it, even where `apps/web` has
+its own version. Whether the apps of the new stack share code with each other was left for the
+second one (section 7). Evaluation answered it on 2026-11-25 for the sign-in ("The shared
+sign-in" below), the route helper of the contracts (section 2.12) and the API client ("The shared
+API client" below), and on 2026-11-26 for the hooks and helpers held in the same copy ("The shared
+hooks and helpers" below) and for the shadcn components with their tokens ("The shared shadcn
+components" below), and on 2026-11-27 for the chat's components and texts ("The shared chat
+logic" below). Each app keeps its other code.
 
-**The one shared package.** `packages/mcp-app-host` (`@caseai-connect/mcp-app-host`) runs an MCP
+`docs/frontend/shared-packages.md` is the one list of the shared packages: what each one holds,
+who imports it, what it may depend on and what it must not hold today, with the steps that add
+one. The other documents point to it for what a package holds and for its limits. The paragraphs
+below list the packages shared up to the shadcn components; the list holds every one shared
+since. They, and those of
+section 2.12, keep the reasons each package was shared, with its limits as of that day: where
+one differs from the list, the list wins.
+
+**The shared sandbox of MCP Apps.** `packages/mcp-app-host` (`@bayes-platform/mcp-app-host`) runs an MCP
 App in its sandbox: the page of the outer frame, the transport between the frames, the handshake,
 the Content Security Policy built from the domains an app declares, and the checks on the links
-and messages an app asks for. `apps/web`, `apps/web-embed` and the
+and messages an app asks for. `apps/web`, `apps/agent-widget` and the
 Desk all import it. It is the security boundary between an MCP server's HTML and the person's
 session, so it has one implementation: its three copies had already drifted (one checked
 the messages it received, two did not), and a fix made in one copy left the two others
@@ -240,7 +303,7 @@ written through `srcdoc` has an opaque origin that only a random id can stand fo
   apps of one server share an origin, which no other server has. The package computes it, so the
   three apps cannot disagree.
 * Each app reads the origin's template in its own configuration (`mcpAppSandboxOrigin` for
-  `apps/web` and the Desk, `VITE_MCP_APP_SANDBOX_ORIGIN` for `apps/web-embed`) and passes it to
+  `apps/web` and the Desk, `VITE_MCP_APP_SANDBOX_ORIGIN` for `apps/agent-widget`) and passes it to
   the package. The build of `apps/web` publishes the page of the outer frame at
   `/mcp-app-sandbox.html`, from the package's `sandbox-page` export, and the install lets the
   sandbox origin reach that one path.
@@ -252,7 +315,181 @@ written through `srcdoc` has an opaque origin that only a random id can stand fo
 * Without a template, or for an app whose server is unknown, the host writes the page itself, as
   before. Local development, the tests and Storybook run that way.
 
-No other package is shared on these grounds. A second one needs its own decision.
+**The shared sign-in.** `packages/sign-in` (`@bayes-platform/sign-in`) is the sign-in of the apps
+of the stack: the OIDC client on `oidc-client-ts` (section 2.9), the guards that keep an app from
+sending the person to the provider in a loop, the reading of the provider's refusals and of the
+API's (`SIGN_IN_REFUSALS`, a copy of `SIGN_IN_ERRORS` in `api-contracts`, which it cannot import),
+and the `login_hint` of an invitation's link. The Desk held it in `lib/auth/`, and Evaluation
+started from a copy of it, so the two copies had the same ten files, about 650 lines with their
+specs, and differed only in names. Three reasons make it one package:
+
+* The apps share one session on the origin. Their copies must agree on the key of the stored user,
+  the name of the refresh lock and the reading of another app's sign-out. A copy that drifts on
+  one of them breaks the session of every app, with no error in the one that changed.
+* It is security code: PKCE, the check of the path a sign-in returns to, the refresh under a lock,
+  the end of a session the provider refuses to renew. A fix made in one copy left the other
+  exposed, as the three copies of the MCP App host had shown.
+* Every app rebuilt on the stack after Evaluation (Studio, the review campaigns, the conversation
+  apps) would copy it once more.
+
+It stays within the limits of the MCP App host, which keep each app a closed world:
+
+* No app owns it, and it holds nothing of an app: no React, no component, no style, no text a
+  screen shows, no contract. Each app keeps its own `lib/auth/session.ts` around it, with its mock
+  mode, the callback route, the pages that explain a sign-in problem and their texts.
+* An app makes its client with `createOidcClient` and its guards with `createSignInGuards`, and
+  passes what is its own: its base path (`/app/`), its storage namespace (`desk`, which keeps its
+  sign-in states under `desk.oidc.`), and its configuration, read when the session is first used.
+  The Desk adds the move of the session it kept on its own before every app shared one
+  (`adoptDeskSession`), which only it needs.
+* It depends on `oidc-client-ts` and Zod alone, and imports no other workspace package.
+* It follows the TypeScript options of the new stack, resolves through its `exports` with no build,
+  and has its own specs, among them the two apps that refresh one session at once. CI runs them in
+  the Desk's job.
+
+**The shared API client.** `packages/api-client` (`@bayes-platform/api-client`) is the client of
+the apps' endpoints (section 2.7): `createApiClient`, which builds a request from the route's
+schemas, parses the response, refreshes the token once after a 401 and then starts a new sign-in,
+the reading of a server-sent event stream (`readServerSentEvents`), and the rule of the queries
+that retry (`shouldRetryQuery`). The Desk held it in `lib/api-client.ts`, `lib/stream.ts` and
+`app/query-client.ts`, and Evaluation started from a copy of it: about 360 lines and 380 of specs
+that differed only in names. It is one package for the reasons of the sign-in: it holds the steps
+that end a session and start a new sign-in, which must not drift between two apps on one session,
+and every app rebuilt after Evaluation would copy it once more. It keeps the same limits:
+
+* No app owns it, and it holds nothing of an app: no React, no component, no text a screen shows,
+  no route. Each app creates its client once, in its `lib/api-client.ts`, with the functions of its
+  own `lib/auth/session.ts`, so the app's mock mode and sign-in guards stay the app's. The rest of
+  the app imports that file, never the package, and `app/query-client.ts` keeps the app's
+  `QueryClient` and its options.
+* It depends on Zod, `@bayes-platform/schema-route` and `@bayes-platform/sign-in` alone: the
+  types of a route, the error body, and the sign-in errors it throws and the API's refusals it
+  reads.
+* It follows the TypeScript options of the new stack, resolves through its `exports` with no build,
+  and has its own specs, which CI runs in the Desk's job.
+
+**The shared hooks and helpers.** `packages/frontend-lib` (`@bayes-platform/frontend-lib`) holds
+the hooks and helpers that the Desk and Evaluation each held in `hooks/` and `lib/`, the same file
+in both apps: the loaders' `loaderStaleTime` and `startQuery`, `pollWhile`, `hasOwnKey`, the dates
+and durations of `Intl` (`relativeTimeOf`, `fullDateTimeOf`, `shortDateTimeOf`, `durationOf`), the
+size of a file, the URLs a reply may open and the tab a signed URL opens in, the upload to a
+signed URL, the tasks of a Markdown text, the highlights of quoted passages, `isApplePlatform`,
+`useNow`, `useMediaQuery`, `useCopyText`, `useInertPageBehind`, `useResizableWidth` and
+`useSpeechRecognition`, with the browser types of the speech recognition. Evaluation started from
+copies of them, so the two apps held about 700 lines twice, and the first changes had already
+landed in one copy only (`startQuery` in the Desk; `shortDateTimeOf` and the `onResize` of
+`useResizableWidth` in Evaluation): the package keeps them all. Among them is code a drift
+makes unsafe: the check that a reply's link is https or a library file of the API, before a tab
+opens it. `useSidebarPeek`, which lets the hidden sidebar peek over the page, joined them later.
+The Desk, Evaluation and the Playground held a copy each, and its behavior has one right answer in
+every app, yet the Desk's copy had already drifted: it peeked from the sidebar's button alone,
+until it took the copy of the other two. Its limits:
+
+* No app owns it, and it holds nothing of an app: no component, no style, no text a screen shows,
+  no contract and no configuration, and no route but the library file link `toResourceUrl` lets
+  a reply open, which both apps hold until a route of their own serves it. Its one network call
+  is the PUT of an upload's bytes to a signed URL (`putFileToSignedUrl`). A helper that reads the
+  app's configuration (`app-update.ts`) or follows the app's own pages stays in the app, and
+  one that shows a text goes with a package that has a catalog (the chat's `field-text.ts`); the
+  hook shadcn's CLI writes (`use-mobile.ts`) lives in `packages/app-ui`, with the components. The
+  highlights of quoted passages take names no app owns (`bayes-platform-quote`, `bayes-platform-cited`,
+  `bayes-platform-cited-jump`), which the chat's stylesheet styles: the prefix keeps them apart from any
+  library's highlights in the page's one registry.
+* It depends on React and TanStack Query alone, as peers, so the app keeps one copy of each, and
+  imports no other workspace package.
+* The apps import it directly: a file of `hooks/` or `lib/` that only re-exported it would be a
+  copy with a name.
+* It follows the TypeScript options of the new stack, resolves through its `exports` with no build,
+  and has its own specs, which CI runs in the Desk's job. Its hooks go through the React Compiler
+  of each app, whose Vite plugin compiles the package's source with the app's. Its `biome.json`
+  extends the apps' rules and GritQL plugins (`biome.app.json`, section 2.3), so a hook here meets
+  the checks it would meet in an app. knip does not run on it.
+
+**The shared chat logic.** `packages/chat` (`@bayes-platform/chat`) holds the logic and the
+hooks of the chat that the Desk and Evaluation each held in `features/conversation`: the
+messages of a conversation and the stream of a reply (`toChatMessages`, `startTurn`,
+`applyReplyEvent`), the annotations and quoted passages of a reply and the hooks that follow the
+person's selection, the task checks, the MCP Apps a reply shows, the media of its resources, the
+document of the message box, and the form that reports a problem with a reply. Since 2026-11-27 it
+also makes the chat's calls to the API: the queries of a conversation's messages, of its MCP Apps
+and of a document's public state, the hooks that send a message or a feedback and open a document
+or an attachment, the stream of a reply and the upload of an attachment. Each app creates one
+chat object in `features/conversation/chat.ts` with `createChat`, and gives it what it alone
+knows: its routes and the functions of its API client, its settings, the texts that name the app
+(messages of the app's own catalog) and two callbacks, for what the app refreshes when a tool runs
+and when a reply ends. The layout route of the signed-in pages gives the object to
+`<ChatProvider>`, and a hook of the package throws outside a provider.
+
+The same day the chat's components moved too: the view of a conversation (`ConversationView`),
+the message box, the view of a reply with its sources, resources, MCP App cards and feedback, the
+forms and resource panels, the Markdown and its highlighter, and the stylesheet of the chat. They
+had been the same in both apps but for their imports and comments, and the memory, which only the
+Desk has, and a parity check in Evaluation compared them file by file. That check, its baseline
+and its snapshot specs are deleted: a file that exists once cannot drift. The chat is shared
+whole. Each app writes the component that owns a conversation (`ConversationPage` in the Desk,
+`TesterSessionPage` in Evaluation), which gives `ConversationView` slots for what only that app
+shows: the forms, the ends of the header, a side panel and the extras of a reply. One panel shows
+beside a conversation at a time in both apps, which changed Evaluation: closing the feedback panel
+no longer brings the forms back. The package has a catalog of translations of its own, as
+`packages/app-ui` has, which each app declares in its `lingui.config.ts` and loads next to its
+own, and the chat's stylesheet (`@bayes-platform/chat/chat.css`) holds its tokens, its highlights
+and the Tailwind sources of its folder and of Streamdown. Its limits:
+
+* No app owns it, and it holds nothing only one app shows: a message keeps the results of its
+  tool calls, without their arguments, in which the Desk reads the facts its memory saved, so the
+  package knows no memory. It writes no route by hand, has no client of its own (it calls the API
+  through the routes and the client the app gives) and shows no text outside its catalog. A text
+  that names an app is a message of the app's own catalog, which the app gives the chat object.
+* It depends on React and TanStack Query as peers, on Zod, on `@bayes-platform/app-ui`, which it
+  shares its look with, and on `@bayes-platform/chat-contracts`, `@bayes-platform/frontend-lib`
+  and `@bayes-platform/mcp-app-host`, which no app owns either, and on the libraries of its
+  Markdown, its message box and its forms. It imports the types of `@bayes-platform/api-client`,
+  and nothing else of it.
+* The apps import it directly: the index, `./locales` and `./chat.css`. It follows the
+  TypeScript options of the new stack, resolves through its `exports` with no build, and has its
+  own specs, which render with a test kit of its own and which CI runs in the Desk's job, with its
+  component files check (`check:components`); the typecheck and Biome run for the whole
+  repository. Its Vitest runs the React Compiler, as the apps do, and its `biome.json` extends the apps' rules, as
+  `packages/frontend-lib` does. knip does not run on it, so its `index.ts` exports by
+  name only what the apps import: an export they stop using then shows as unused in the package.
+
+**The shared shadcn components.** `packages/app-ui` (`@bayes-platform/app-ui`) holds the shadcn
+components on Base UI, the `use-mobile` hook shadcn's sidebar reads, `shadcn.css` and the
+stylesheet of the design tokens (`globals.css`). The Desk and Evaluation each held them in
+`src/components/ui/`, `src/hooks/` and `src/styles/`: 33 components in both, 30 of them the same
+byte for byte and 3 apart in a comment only, and the same tokens. Each app's copy came from the
+same CLI, on the same `components.json`, so a second copy only waited to drift. The package is
+not `packages/ui`, the component library of `apps/web` on Radix, which stays out of bounds.
+The compositions that moved in later (`SidePanel`, `HeaderActions`, `CopyButton`,
+`RelativeTime`, `ExternalLink`) each existed in a copy in the Desk and a copy in Evaluation. A
+text the chat and other screens show must be translated once, so the package has a catalog of its
+own, which each app extracts and loads next to its own.
+
+* The CLI still generates the components, as section 2.9 says. Each app's `components.json`
+  points its `ui` alias at `@bayes-platform/app-ui/components` and its stylesheet at the
+  package's `globals.css`, and its `hooks` and `lib` aliases at the package too, so
+  `npx shadcn@latest add <name>`, run in an app, writes the component, its hooks and its
+  helpers into the package, and the variables it needs into that stylesheet. The package has
+  its own `components.json`, with the same style, base color and icon library, and its
+  components import each other by the package's name, as the CLI writes them.
+* An app imports a component by its path (`@bayes-platform/app-ui/components/button`), and
+  its `global.css` imports Tailwind, then the package's stylesheet
+  (`@bayes-platform/app-ui/globals.css`), then the chat's (`@bayes-platform/chat/chat.css`: its
+  tokens, the sizes of its text and the yellow of its annotations and quotes, and its highlights,
+  which no component of `app-ui` reads), then styles its own code. The package's stylesheet adds
+  its folders to Tailwind's sources (`@source`), which an app's own sources do not reach.
+* It holds shadcn's components, and the compositions that know no feature (`src/compositions/`,
+  written by hand, apart from `src/components/`, which the CLI writes). The other compositions
+  an app builds on them stay in its `components/shared/`, and a generated component changes only
+  as section 2.9 allows. It depends on Base UI, `cva`, `cn`, lucide-react, sonner, `cmdk`,
+  `@shadcn/react` and tw-animate-css, with React and Lingui as peers, and imports no other
+  workspace package but `frontend-lib`.
+* Its source goes through each app's Vite plugins, the React Compiler included. Its
+  `biome.json` extends the apps' rules, and its `check` script runs its typecheck, Biome and its specs.
+  knip does not run on it: its components export every part, used or not, as the CLI writes them.
+
+No other package is shared on these grounds. Another one needs its own decision: an amendment
+of this ADR that gives its reasons, and a row in the list.
 
 ### 2.5 Code conventions
 
@@ -297,9 +534,9 @@ No other package is shared on these grounds. A second one needs its own decision
   `"static"` returns even an invalidated query's data, so a mutation's invalidation of a query no
   component observes would never reach the next loader.
   A query a loader does not wait for starts the same way, its error swallowed for the section that
-  reads it (`startQuery` in `lib/start-query.ts`), since `prefetchQuery` is deprecated too. Each
-  feature's loaders sit in its `load-*.ts`, as `loadX(queryClient, params, deps?)`, and turn the
-  API's 403, 404 and 422 into the not-found page (`orNotFound`).
+  reads it (`startQuery` of `@bayes-platform/frontend-lib`), since `prefetchQuery` is deprecated
+  too. Each feature's loaders sit in its `load-*.ts`, as `loadX(queryClient, params, deps?)`, and
+  turn the API's 403, 404 and 422 into the not-found page (`orNotFound`).
 * Components read with `useSuspenseQuery` or `useSuspenseQueries`, so data is always defined: no
   `isLoading`, no `data?.`, no `if (!data)`. A component never chains `useSuspenseQuery` calls on
   queries its loader did not start, since each would wait for the one before.
@@ -309,7 +546,7 @@ No other package is shared on these grounds. A second one needs its own decision
   boundary.
 * `useQuery` is an exception, justified in a one-line comment: a conditional query, optional data
   such as a badge, or live search with `placeholderData: keepPreviousData`.
-* Each feature has a query key factory (`conversationKeys.messages(id)`), and each query is a
+* Each feature has a query key factory (`accountKeys.me()`), and each query is a
   `queryOptions` factory in `features/<feature>/api/queries.ts`, shared by loaders and components.
   The cache is read and written through `xxxQueryOptions(...).queryKey`, which carries the data's
   type, never through a bare key and a type argument.
@@ -318,8 +555,13 @@ No other package is shared on these grounds. A second one needs its own decision
 
 ### 2.7 Network code, mutations, forms and tables
 
-* Every network call, streams and signed-URL uploads included, lives in `features/<feature>/api`
-  on top of `lib/api-client.ts` and `lib/stream.ts`, and takes its types from the route's schemas.
+* The chat's calls live in `packages/chat`, on the routes and the client the app gives it (section
+  2.4). Every other network call, streams and signed-URL uploads included, lives in
+  `features/<feature>/api` on top of `lib/api-client.ts`, which wraps
+  `@bayes-platform/api-client` (section 2.4), and takes
+  its types from the route's schemas. The one call outside the API client is the PUT of an
+  upload's bytes to its signed URL (`putFileToSignedUrl` of `@bayes-platform/frontend-lib`),
+  which a feature's mutation calls.
   No component calls `fetch`. An upload is one mutation that presigns, sends the bytes and confirms.
 * Mutation hooks call the client and invalidate the affected keys on success, and on a 500 too,
   since a write may have committed before its response failed its schema. They never suspend: the
@@ -368,8 +610,8 @@ status stream with `fetch` and a reader that also accepts the `id:` lines Nest w
   hidden, until the status settles. After 3 failures in a row or 30 minutes, the reply shows as
   interrupted.
 * **Document and CSV run status, phase 1.** Until the Desk's status stream exists, the queries of
-  a run and of the history poll while a run goes on (`pollWhile` in `lib/polling.ts`): every 2 s
-  on a run's page, every 5 s in the history, while the tab is visible, and no more after 3 failures
+  a run and of the history poll while a run goes on (`pollWhile` of
+  `@bayes-platform/frontend-lib`): every 2 s on a run's page, every 5 s in the history, while the tab is visible, and no more after 3 failures
   in a row. A CSV run keeps polling for a minute after it ends, while its results file arrives.
 * **Document and CSV run status.** One status stream per agent stays open while runs are in
   progress and a mounted screen reads it, and reconnects with an exponential backoff from 1 s to
@@ -384,10 +626,11 @@ edits the conversation's query.
 ### 2.9 Sign-in, home, runtime configuration and UI
 
 * **Sign-in.** The Desk signs in with OpenID Connect (authorization code with PKCE) through
-  `oidc-client-ts`. Its sign-in module, `lib/auth/`, starts as a copy of the one in `apps/web`
+  `oidc-client-ts`. Its sign-in module started as a copy of the one in `apps/web`
   (`src/external/oidcClient.ts`, `src/config/oidc.config.ts`, the `login_hint` and return-path
-  helpers, and their specs), wired to the Desk's configuration. From then on it is Desk code, which
-  changes with the Desk and never in step with `apps/web`. It uses the identity provider and client
+  helpers, and their specs), wired to the Desk's configuration, and never changes in step with
+  `apps/web`. Since 2026-11-25 it is `@bayes-platform/sign-in`, which every app of the stack
+  imports (section 2.4), and the Desk's `lib/auth/session.ts` wraps it. It uses the identity provider and client
   of the install with redirect URIs of its own (`<origin>/app/auth/callback` after sign-in,
   `<origin>/app/` after sign-out). Every app of an origin shares one session: the stored user sits
   under the key `apps/web` uses (`oidc.user:<authority>:<client>`), so a person signed in to one
@@ -400,7 +643,7 @@ edits the conversation's query.
   that waited for it reads the token the other one stored. Sign-out clears the QueryClient and
   invalidates the router, and so does a failed refresh, or another app or tab that signs out or
   switches account (the `storage` event of the shared key, compared by `sub`). `apps/web` reloads
-  its page on the same event. The two copies of the sign-in module can drift in everything but the
+  its page on the same event. `apps/web`'s module and the package can drift in everything but the
   storage key and the lock name, which their specs pin.
 * **Home, invitations, access and terms.** `/app` shows the caller's pending agent invitations, to
   accept or decline, and the projects where they hold `desk.ui.read`. In phase 1, `/app` opens the
@@ -416,13 +659,14 @@ edits the conversation's query.
   to the build-time `VITE_*` values. It validates the result with Zod at startup, coerces the
   values, which arrive as strings, is the only file that reads `import.meta.env`, and holds nothing
   secret. The client calls `/api` on the page's origin and reads no API URL from the configuration.
-* **UI.** The shadcn CLI generates the Desk's components into `src/components/ui/`, from the Desk's
-  `components.json`, on Base UI. Base UI is the default shadcn starts new projects on, with its docs
-  and new components written for it first; it comes from the team that built Radix, and the Desk
-  has no Radix code to stay compatible with. Base UI composes with a `render` prop where Radix used
-  `asChild`, and TypeScript rejects an `asChild` an agent writes out of habit. The Desk holds its
-  own Tailwind v4 tokens in `src/styles/global.css`. They start from today's values, so the Desk
-  looks like the rest of the platform. Desk code
+* **UI.** The shadcn CLI generates the components into `packages/app-ui`, which the Desk and
+  Evaluation share (section 2.4), from an app's `components.json`, on Base UI. Base UI is the
+  default shadcn starts new projects on, with its docs and new components written for it first;
+  it comes from the team that built Radix, and the Desk has no Radix code to stay compatible with.
+  Base UI composes with a `render` prop where Radix used `asChild`, and TypeScript rejects an
+  `asChild` an agent writes out of habit. The Tailwind v4 tokens live in the package's
+  `globals.css`, which each app's `src/styles/global.css` imports. They start from today's values,
+  so the Desk looks like the rest of the platform. Desk code
   extends components with `cva` and changes a generated component only when composition falls
   short, minimally and with no business logic. The tenant theme (`theme.css`, logo, favicon) is
   read at runtime from `/app/theme/`, where each install mounts its files over the defaults of
@@ -459,7 +703,7 @@ export function ConversationListHeader({ count, onCreate }: ConversationListHead
 * `<Trans>` holds text in JSX, `t` from `useLingui()` text in attributes and toasts, `<Plural>` and
   `plural` counts, and `msg` text defined outside a component and translated where it renders.
   Variables and inline components go inside the message: `<Trans>Delete {title}?</Trans>`.
-* `npm run i18n:extract -w @caseai-connect/desk` (`lingui extract --clean`) writes every message to
+* `npm run i18n:extract -w @bayes-platform/desk` (`lingui extract --clean`) writes every message to
   `src/locales/fr.po`, with the file and line it comes from; `en.po` fills itself from the source.
   The agent that changes a text translates the new French entries in the same change.
 * `check` runs `lingui check sync` and `lingui check missing`, so a stale catalog or a missing
@@ -480,15 +724,18 @@ export function ConversationListHeader({ count, onCreate }: ConversationListHead
 
 ### 2.11 Tests and quality gate
 
-* Vitest runs two projects. Pure logic (the stream parser, the client, schemas) runs in node,
-  unlike the kit's single jsdom project. Components and hooks run in happy-dom with Testing Library
+* Vitest runs two projects. Pure logic (the app's sign-in wrapper, schemas) runs in node,
+  unlike the kit's single jsdom project, and the shared packages that hold logic are
+  tested in their own folders (the stream parser and the client in `packages/api-client`).
+  Components and
+  hooks run in happy-dom with Testing Library
   and user-event; a test checks what a person sees, queries by role and label (in English, the
   source text), and uses `data-testid` as a last resort. Test files sit next to the code.
 * The network is mocked with MSW only, never by mocking TanStack Query, `fetch` or the client.
   Handlers live in `src/test/msw/`. Their fixtures come from factories whose output goes through the
   Desk response schemas, so a mock cannot drift from the contract. Stream handlers return a
   `ReadableStream`, since MSW's `sse()` only intercepts `EventSource`.
-* Storybook (`npm run storybook -w @caseai-connect/desk`) serves the Desk on the same handlers, to
+* Storybook (`npm run storybook -w @bayes-platform/desk`) serves the Desk on the same handlers, to
   build or check a screen without the API. Each story of `src/stories/` builds its own world of
   the handlers and opens the whole Desk at a page, with a memory history: the person navigates
   from there as in the Desk, so a story is both a state and the start of a journey. It takes the
@@ -506,12 +753,12 @@ export function ConversationListHeader({ count, onCreate }: ConversationListHead
   what it was asked. A change without its tests and stories is not done.
 * Every bug fix comes with the test that would have caught it. Ids in tests come from
   `randomUUID()`, since `z.uuid()` rejects the hand-written ids some existing specs use.
-* `npm run check -w @caseai-connect/desk` runs the typecheck, Biome, dependency-cruiser, knip, the
+* `npm run check -w @bayes-platform/desk` runs the typecheck, Biome, dependency-cruiser, knip, the
   translation checks and Vitest. It passes after each significant change, on top of the repo's
   completion criteria.
 * A rule a tool can check is checked by a tool, since an agent forgets a written rule and never a
-  failing check. Biome's GritQL plugins (`apps/desk/biome-plugins/`) hold the rules a syntax
-  pattern shows, such as an unjustified `useQuery`, an effect that only sets a state, or a
+  failing check. Biome's GritQL plugins (`packages/frontend-config/biome-plugins/`, which every app
+  of the stack shares) hold the rules a syntax pattern shows, such as an unjustified `useQuery`, an effect that only sets a state, or a
   `useReactTable` without `"use no memo"`; a script checks that a component file exports one
   component, named like the file. The React Compiler fails the dev server, Storybook and the tests
   on any component it gives up on (`panicThreshold`): it leaves such a component unmemoized without
@@ -524,19 +771,61 @@ export function ConversationListHeader({ count, onCreate }: ConversationListHead
 ### 2.12 The Desk contract
 
 Desk contracts live in a package of their own, `packages/desk-contracts`
-(`@caseai-connect/desk-contracts`), written the way `packages/api-contracts` is: one folder per area
+(`@bayes-platform/desk-contracts`), written the way `packages/api-contracts` is: one folder per area
 (`account`, `agent-sessions`, `agents`, `conversations`, `documents`, `extractions`,
-`invitations`, `memories`, `organizations`, `projects`, and `common` for the error body and the
-params every area extends), each with an `{area}.dto.ts` that
-holds the Zod schemas and an `{area}.routes.ts`, the `{ payload }` and `{ data }` envelopes, the
-CRUD keys `getAll`, `getOne`, `createOne`, `updateOne` and `deleteOne`, and one `Desk{Area}Routes`
-object per area. It depends on Zod alone and imports nothing from `packages/api-contracts`. The
-Desk resolves it as source through its `exports`. The API requires its CommonJS build at runtime
+`invitations`, `memories`, `organizations`, `projects`, and `common` for the params every area
+extends), each with an `{area}.dto.ts` that holds the Zod schemas and an `{area}.routes.ts`, the
+`{ payload }` and `{ data }` envelopes, the CRUD keys `getAll`, `getOne`, `createOne`, `updateOne`
+and `deleteOne`, and one `Desk{Area}Routes` object per area. It depends on Zod,
+`@bayes-platform/permissions`, `@bayes-platform/schema-route` and
+`@bayes-platform/chat-contracts` alone, and imports nothing from `packages/api-contracts`. The Desk resolves it as source through its `exports`. The API requires its CommonJS build at runtime
 and maps it to its source in Jest, as it does for `api-contracts`. In phase 1 the API did not
 import it; it does since the Desk endpoints of 2026-11-23 (section 2.13).
 
-* A route is declared with `defineSchemaRoute`, a helper of the package. It takes the method, the
-  path and the schemas of the params, query, body and response, and infers the request and
+**The permission catalog.** The contracts first held copies of the permission strings the apps read
+(`desk.ui.read`, the session keys of an agent, the keys of Evaluation), and nothing checked that a
+copy still matched its source: a renamed key would have hidden a page or a button with no error.
+Since 2026-11-25 the catalog, `packages/permissions/src/index.ts`, is a package of its own,
+`@bayes-platform/permissions`, and its one declaration. `api-contracts` re-exports it, so the API and
+`apps/web` import it as before, and each contracts package re-exports the constants its app reads.
+Like the MCP App host, no app owns it, and it stays within limits that keep the apps closed worlds:
+no dependency and no import, strings, string unions and pure functions only, nothing a screen shows,
+and the TypeScript options of the new stack (`erasableSyntaxOnly`, `verbatimModuleSyntax`). The apps
+reach it through their contracts only. As the contracts do, it has a CommonJS build the API
+requires, which the API image and the `contracts` service of a worktree environment build first.
+
+**The route helper.** Each contracts package first held its own `defineSchemaRoute` and error body,
+and the API declared the shape of a route a third time, so that a route of either package fit. The
+three copies had to keep one shape, and only the typecheck of the API's handlers checked it. Since
+2026-11-25, `packages/schema-route` (`@bayes-platform/schema-route`) holds `defineSchemaRoute`,
+`defineStreamRoute`, the types of a route and the error body. Each contracts package re-exports it,
+so the apps import it from their contracts as before, and the layer of the API takes its route
+types from it. No app owns it, and it stays within limits that keep the apps closed worlds: Zod as
+its one dependency, no import of another workspace package, no route, no schema of an app, no
+React, nothing a screen shows, and the TypeScript options of the new stack. It has a CommonJS build the API requires, which the API image and the `contracts` service of a
+worktree environment build first.
+
+**The chat's contracts.** Evaluation's contracts first copied the Desk's chat: the schemas of a
+conversation, of its forms and of the documents its replies cite, and the routes that read and
+send its messages. The copies differed by their comments and by the file a schema lived in, and
+the routes by one segment of their path: the type of the session (`live` for the Desk,
+`review_campaign_tester` for Evaluation). Since 2026-11-26, `packages/chat-contracts`
+(`@bayes-platform/chat-contracts`) holds the schemas once, with `conversationRoutesAt(projectPath,
+sessionType)` and `documentsRoutesAt(projectPath)`, which return the routes under the project path
+an app's contracts declare (`PROJECT_PATH`), so the prefix of the app's routes is written once. The
+type of a path keeps its `:name` segments, so `defineSchemaRoute` still checks each route's
+params. Their names do not end in `Routes`, which the API's routes specs read as a routes object. Each contracts package re-exports the package and declares the chat's routes under its
+own path, beside the routes only its app has (the Desk creates and deletes a conversation), so
+the apps and the API import them from their contracts as before, and the chat code the apps
+will share reads one type of route (`ConversationRoutes`, `DocumentsRoutes`). No app owns it,
+and it stays within limits that keep the apps closed worlds: Zod and
+`@bayes-platform/schema-route` as its dependencies, no route or schema only one app reads, no
+React, nothing a screen shows, and the TypeScript options of the new stack. It has a CommonJS
+build the API requires through the contracts, which the API image and the `contracts` service
+of a worktree environment build after the route helper.
+
+* A route is declared with `defineSchemaRoute`, a helper of `@bayes-platform/schema-route` that the
+  package re-exports. It takes the method, the path and the schemas of the params, query, body and response, and infers the request and
   response types from them. A stream route is declared with `defineStreamRoute`, which takes an
   `event` schema in place of the response. `defineSchemaRoute` returns `path`, `getPath` and
   `method`, as `defineRoute` does, plus a `schemas` property, with no phantom
@@ -589,7 +878,8 @@ of them the reply stream) starts with `desk/` and has a handler in `apps/api/src
 `csv-extractions/`, and `csv-extractions/` serves the CSV routes of `extractions`. A folder may
 hold several controllers: `conversations/` has three. The Desk calls only these endpoints, with
 one exception: a resource card of a reply links to a library file at
-`organizations/.../resource-libraries/.../resources/.../file` (`apps/desk/src/lib/safe-url.ts`),
+`organizations/.../resource-libraries/.../resources/.../file` (`toResourceUrl` of
+`@bayes-platform/frontend-lib`),
 a route outside `desk/` and outside the contracts. The context
 resolvers come from `ResourceContextModule` in `apps/api/src/common/context/`, so the Desk module
 registers no entity of another domain. `apps/api/src/common/schema-route/` holds `@SchemaRoute`,
@@ -619,7 +909,7 @@ stays the target, and these parts wait for later changes:
   app's UI permission (`studio.ui.read`, `evaluation.ui.read` and so on).
 * Desk endpoints live in `apps/api/src/domains/desk/`, a cross-domain module in the read-model layer
   of ADR 0007 (still proposed), beside `me` and `analytics`, that also carries commands. It takes
-  its schemas from `@caseai-connect/desk-contracts`, maps domain records onto the Desk DTOs, and
+  its schemas from `@bayes-platform/desk-contracts`, maps domain records onto the Desk DTOs, and
   calls the exported services of the feature modules, never another domain's entities. Anything it
   persists itself goes through custom repositories (ADR 0020). The dependency-cruiser rules that
   list `me` and `analytics` list `desk` too. The context resolvers it needs come from a context
@@ -723,17 +1013,19 @@ its own, as faithful copies, the way the Desk got them. Every route of
 `EvalModule`, and `routes.spec.ts` of that folder proves it. The reply stream of a tester's
 conversation is one of these routes. Evaluation calls only these endpoints, with one exception: a
 resource card of a reply links to a library file at
-`organizations/.../resource-libraries/.../resources/.../file` (`apps/eval/src/lib/safe-url.ts`), a
+`organizations/.../resource-libraries/.../resources/.../file` (`toResourceUrl` of
+`@bayes-platform/frontend-lib`), a
 route outside `eval/` and outside the contracts. The folders follow the areas of the contracts, and
 the evaluations and the review campaigns have a folder for each feature. The context resolvers that the
 Desk does not use come from `EvaluationContextModule` in `apps/api/src/common/context/`, beside
 `ResourceContextModule`, so the module registers no entity of another domain. The code of the
 `evaluations` and `review-campaigns` domains stays where it is: only the controllers are new. The
 API requires the CommonJS build of `eval-contracts`, as it does for the Desk, and Jest maps the
-package to its source. The layer in `apps/api/src/common/schema-route/` now declares the shape of a
-route itself and imports no contracts package, so a route of either package fits. Each contracts
-package keeps its own `defineSchemaRoute`. Each Evaluation endpoint copies the endpoint the app
-called before: the same method, params, body and response, the same permission on the same
+package to its source. The layer in `apps/api/src/common/schema-route/` then declared the shape of
+a route itself and imported no contracts package, so a route of either package fit, and each
+contracts package kept its own `defineSchemaRoute`. Since 2026-11-25 both contracts packages
+re-export the helper from `@bayes-platform/schema-route`, and the layer takes its route types from
+it (section 2.12). Each Evaluation endpoint copies the endpoint the app called before: the same method, params, body and response, the same permission on the same
 resource, and the same status codes and tracked activities. Two things change: every schema refusal
 answers 400, and a response holds only the fields the contract declares. Two query schemas of the
 package changed so the API can check them: `page` and `limit` refuse an empty text, and a filter
@@ -910,10 +1202,11 @@ part of it invalidates.
 
 ## 4. Consequences
 
-* The Desk depends on no other app's code. Its sign-in, components, tokens, theme files,
-  contracts and translations are its own, and a change in Studio cannot break it. The sandbox of
-  MCP Apps is the exception (section 2.4): a change to `packages/mcp-app-host` reaches the Desk,
-  `apps/web` and `apps/web-embed` at once, on purpose.
+* The Desk depends on no other app's code. Its theme files, contracts and translations are its
+  own, and a change in Studio cannot break it. The shared packages are the exception (section
+  2.4, `docs/frontend/shared-packages.md`): a change to one of them reaches every app that imports
+  it at once, on purpose, and the API too for the permission catalog, the route helper and the
+  chat's contracts.
 * A person signs in once for the Desk and Studio, which share one session on the origin (section
   2.9), and every install registers the Desk's redirect URIs with its identity provider.
 * Some code exists twice while `apps/web` lives on, on purpose: components, sign-in, and the logic
@@ -953,14 +1246,14 @@ part of it invalidates.
   apps and nothing to register in each install, but the Desk would move with the code and the
   releases of `apps/web`.
 * **A sandbox of MCP Apps in each app.** It was the first state: the Desk, `apps/web` and
-  `apps/web-embed` each had their copy. It kept the Desk free of any shared code, but a security
+  `apps/agent-widget` each had their copy. It kept the Desk free of any shared code, but a security
   boundary in three copies is three boundaries to review and to fix.
 * **Desk contracts as a folder of `packages/api-contracts`.** One build less, but the Desk would
   import a package shared with Studio, with its TypeScript 5.5 build and the enums of its shared
   files.
 * **Radix, as in `packages/ui`.** shadcn still supports it, but its new projects, its docs and its
   new components start from Base UI, and the Desk has no Radix code to stay compatible with.
-* **A host of its own, as `apps/web-embed` has.** It needs a CORS origin, a new image, Helm
+* **A host of its own, as `apps/agent-widget` has.** It needs a CORS origin, a new image, Helm
   component and ingress, and links from Studio to another host.
 * **A GET reply stream after a POST that creates the message.** Nest would see the client leave
   with no extra code, but the generation service would have to hold a pending message between the
@@ -992,11 +1285,15 @@ part of it invalidates.
 
 ## 6. Open questions
 
+* No tool reports a component of `packages/app-ui` that no app uses any more. knip did, while
+  each app held its components; it does not run on the package, whose components export every
+  part. A small check that each file of `src/components/` is imported by an app or by another
+  component would close the gap.
 * The Desk's independence is not fully enforced yet. dependency-cruiser only sees imports: a copied
   file, a CSS import or an edit of its configuration can still bring code of `apps/web`,
   `packages/ui` or `packages/api-contracts` into the Desk. This will cause problems, and a solution
-  has to be found. The same holds for `packages/mcp-app-host`: no tool checks yet that it imports
-  no other workspace package.
+  has to be found. The same holds for the shared packages: no tool checks yet that they stay
+  within the limits of `docs/frontend/shared-packages.md`.
 * Project owners and admins see every agent of the project in the Desk, while the Studio list and
   the MCP `list_agents` tool keep reading agent memberships. Should those two lists move to
   `PermissionService` as well?
@@ -1014,7 +1311,13 @@ part of it invalidates.
 
 * The second app joins the stack: whether the apps of the new stack share code with each other (a
   design system, a sign-in module, the API client) is decided then, and the conventions get tested
-  on a second app.
+  on a second app. Decided on 2026-11-25, with Evaluation: the sign-in, the route helper of the
+  contracts, the API client and the Biome configuration with its checks are shared (sections 2.3,
+  2.4 and 2.12), and the design system stays in each app. Decided on 2026-11-26: the hooks and
+  helpers held in the same copy are shared too, and so are the shadcn components with their
+  tokens, which no app had changed (section 2.4). Decided on 2026-11-27: the chat is shared whole,
+  its components, its Markdown, its texts and its stylesheet included (section 2.4).
+  `docs/frontend/shared-packages.md` lists what is shared since. Ask again when a third app joins.
 * The API moves to NestJS 12, or TypeScript 7.1 ships a compiler API: a typecheck several times
   faster pays off with every agent run.
 * Parsing large transcripts shows in response times.

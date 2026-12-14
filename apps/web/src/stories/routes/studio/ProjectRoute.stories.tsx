@@ -69,6 +69,27 @@ export const WithAgents: Story = {
   ],
 }
 
+/**
+ * More agents than the sidebar shows: the list scrolls. Its heading stays in view with the
+ * number of agents and the button that creates one, and the last agents shown fade out while
+ * more are hidden below.
+ */
+export const ManyAgents: Story = {
+  args: { ...WithAgents.args },
+  decorators: [
+    buildDecorator<StoryArgs>((args) => {
+      const { baseSeeds, project, agents } = buildStudioData(args)
+      const moreAgents = agentFactory.transient({ project, role: "admin" }).buildList(17)
+      // Numbered, so the place in the list shows while it scrolls.
+      const numberedAgents = [...agents, ...moreAgents].map((agent, index) => ({
+        ...agent,
+        name: `${agent.name} ${index + 1}`,
+      }))
+      return { state: mergeSeeds(baseSeeds, seed.agents(numberedAgents)) }
+    }),
+  ],
+}
+
 export const WithUnpublishedCopy: Story = {
   args: { ...WithAgents.args, withUnpublishedCopy: true },
   decorators: WithAgents.decorators,

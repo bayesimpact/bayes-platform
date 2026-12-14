@@ -3,12 +3,13 @@ import {
   DESK_UI_READ_PERMISSION,
   REVIEWER_UI_READ_PERMISSION,
   TESTER_UI_READ_PERMISSION,
-} from "@caseai-connect/api-contracts"
+} from "@bayes-platform/api-contracts"
 import {
+  EVAL_REPEATED_RUNS_FEATURE_FLAG,
   EVALUATION_UI_READ_PERMISSION,
   EvalProjectsRoutes,
   STUDIO_UI_READ_PERMISSION,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import type { INestApplication } from "@nestjs/common"
 import type { App } from "supertest/types"
 import {
@@ -18,6 +19,7 @@ import {
   teardownE2eTestDatabase,
 } from "@/common/test/test-database"
 import {
+  addFeature,
   createOrganizationWithAgent,
   createOrganizationWithProject,
 } from "@/domains/organizations/organization.factory"
@@ -120,9 +122,26 @@ describe("Evaluation projects - getAllMine", () => {
         name: project.name,
         organizationId: organization.id,
         permissions: expect.arrayContaining([STUDIO_UI_READ_PERMISSION, PROJECT_READ_PERMISSION]),
+        featureFlags: [],
       },
     ])
     expect(response.body.data[0]?.permissions).not.toContain(EVALUATION_UI_READ_PERMISSION)
+  })
+
+  it("lists the flags enabled on each project", async () => {
+    const { project } = await createOrganizationWithProject(repositories, {
+      user: { authSubject },
+    })
+    await addFeature({
+      featureFlagRepository: repositories.featureFlagRepository,
+      projectId: project.id,
+      featureFlagKey: EVAL_REPEATED_RUNS_FEATURE_FLAG,
+    })
+
+    const response = await subject()
+
+    expectSchemaResponse(EvalProjectsRoutes.getAllMine, response, 200)
+    expect(response.body.data[0]?.featureFlags).toEqual([EVAL_REPEATED_RUNS_FEATURE_FLAG])
   })
 
   it("gives an evaluator of the project the permission to open its evaluations", async () => {
@@ -140,6 +159,7 @@ describe("Evaluation projects - getAllMine", () => {
         name: project.name,
         organizationId: organization.id,
         permissions: expect.arrayContaining([EVALUATION_UI_READ_PERMISSION]),
+        featureFlags: [],
       },
     ])
   })

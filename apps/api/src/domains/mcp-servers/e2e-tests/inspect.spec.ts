@@ -1,6 +1,7 @@
 import { createMCPClient } from "@ai-sdk/mcp"
-import { McpServersRoutes } from "@caseai-connect/api-contracts"
+import { McpServersRoutes } from "@bayes-platform/api-contracts"
 import { afterAll } from "@jest/globals"
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/client"
 import { type INestApplication, Logger } from "@nestjs/common"
 import type { App } from "supertest/types"
 import {
@@ -95,6 +96,24 @@ describe("McpServers - inspect", () => {
 
   const lastClientOptions = () => jest.mocked(createMCPClient).mock.calls.at(-1)?.[0]
 
+  /** The options of the last transport, whichever transport the client got. */
+  const lastTransport = () => {
+    const transport = lastClientOptions()?.transport
+    if (transport instanceof StreamableHTTPClientTransport) {
+      const { _url, _requestInit } = transport as unknown as {
+        _url: URL
+        _requestInit?: RequestInit
+      }
+      return {
+        checksEachConnection: true,
+        url: _url.href,
+        headers: _requestInit?.headers,
+        redirect: _requestInit?.redirect,
+      }
+    }
+    return { checksEachConnection: false, ...transport }
+  }
+
   const subject = async () =>
     request({
       route: McpServersRoutes.inspect,
@@ -126,7 +145,8 @@ describe("McpServers - inspect", () => {
       ],
     })
     expect(response.body.data.checkedAt).toEqual(expect.any(Number))
-    expect(lastClientOptions()?.transport).toMatchObject({
+    expect(lastTransport()).toMatchObject({
+      checksEachConnection: true,
       url: "https://mcp.example.com/mcp",
       headers: { Authorization: "Bearer stored-key", "X-Api-Version": "2" },
     })
@@ -188,23 +208,57 @@ describe("McpServers - inspect", () => {
 
     expectResponse(response, 200)
     expect(response.body.data).toMatchObject({ status: "connected", tools: [] })
-    expect(lastClientOptions()?.transport).toMatchObject({
+    expect(lastTransport()).toMatchObject({
       headers: { Authorization: "Bearer at-1" },
     })
   })
 
   it.each([
-    { authMethod: "none" as const },
-    { authMethod: "apiKey" as const, apiKey: "stored-key" },
-  ])("should call a local server that uses the $authMethod method", async (auth) => {
-    await createContext({ url: "http://localhost:3100/mcp", ...auth })
-    serverAnswersWithTools([{ name: "search_articles" }])
+    { url: "http://localhost:3100/mcp", authMethod: "none" as const },
+    { url: "http://169.254.169.254/computeMetadata/v1/", authMethod: "none" as const },
+    { url: "https://10.0.0.12/mcp", authMethod: "none" as const },
+    { url: "https://internal.example.com/mcp", authMethod: "none" as const },
+    { url: "https://internal.example.com/mcp", authMethod: "apiKey" as const, apiKey: "key" },
+  ])("should not call $url for a server with the $authMethod method", async (config) => {
+    await createContext(config)
 
     const response = await subject()
 
     expectResponse(response, 200)
-    expect(response.body.data).toMatchObject({ status: "connected", error: null })
-    expect(lastClientOptions()?.transport).toMatchObject({ url: "http://localhost:3100/mcp" })
+    expect(response.body.data).toMatchObject({
+      status: "failed",
+      tools: [],
+      error: { code: "urlNotAllowed", httpStatus: null },
+    })
+    expect(createMCPClient).not.toHaveBeenCalled()
+  })
+
+  it("should call a local server in development when the local flag is set", async () => {
+    process.env.MCP_OAUTH_ALLOW_INSECURE_LOCAL = "true"
+    try {
+      await createContext({ url: "http://localhost:3100/mcp", authMethod: "none" })
+      serverAnswersWithTools([{ name: "search_articles" }])
+
+      const response = await subject()
+
+      expectResponse(response, 200)
+      expect(response.body.data).toMatchObject({ status: "connected", error: null })
+      expect(lastTransport()).toMatchObject({
+        checksEachConnection: false,
+        url: "http://localhost:3100/mcp",
+      })
+    } finally {
+      delete process.env.MCP_OAUTH_ALLOW_INSECURE_LOCAL
+    }
+  })
+
+  it("should refuse the redirects of a server a project configured", async () => {
+    await createContext({ url: "https://mcp.example.com/mcp", authMethod: "none" })
+    serverAnswersWithTools([])
+
+    await subject()
+
+    expect(lastTransport()).toMatchObject({ redirect: "error" })
   })
 
   it("should refuse to send an OAuth token to a URL that resolves inside the network", async () => {

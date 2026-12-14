@@ -1,4 +1,5 @@
-import type { AgentParamsDto, ReviewCampaignParamsDto } from "@caseai-connect/eval-contracts"
+import { Tabs, TabsList, TabsTrigger } from "@bayes-platform/app-ui/components/tabs"
+import type { AgentParamsDto, ReviewCampaignParamsDto } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
@@ -8,7 +9,6 @@ import { CampaignDescription } from "@/components/shared/CampaignDescription"
 import { CampaignStatusBadge } from "@/components/shared/CampaignStatusBadge"
 import { PageContainer } from "@/components/shared/PageContainer"
 import { PageHeader } from "@/components/shared/PageHeader"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import type { EvaluationAgent } from "@/features/agents"
 import { campaignQueryOptions } from "../api/queries"
 import { CAMPAIGN_TABS, type CampaignTab } from "../schemas"
@@ -27,7 +27,7 @@ export type CampaignPageFrameProps = {
   steps?: ReactNode
   /** Whether the setup has changes that are not saved: activating would leave them out. */
   hasUnsavedChanges: boolean
-  /** What acts on the open tab, on the right of the tabs: the setup's preview, the report's download. */
+  /** What acts on the open tab, on the right of the tabs: the report's download. */
   tabActions?: ReactNode
   /** The open tab's content, in `TabsContent`. */
   children: ReactNode

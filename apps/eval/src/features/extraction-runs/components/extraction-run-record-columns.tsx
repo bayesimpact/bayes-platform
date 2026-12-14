@@ -1,8 +1,9 @@
+import { Badge } from "@bayes-platform/app-ui/components/badge"
 import type {
   ExtractionDatasetColumnDto,
   ExtractionRunKeyMappingEntryDto,
   ExtractionRunRecordOutputDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table"
@@ -10,7 +11,6 @@ import { cn } from "cn"
 import { CheckIcon, XIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import { rowNumberColumnOf } from "@/components/shared/row-number-column"
-import { Badge } from "@/components/ui/badge"
 import { CELL_TEXT_CLASSES } from "@/lib/cell-text"
 import { cellTextOf } from "@/lib/extraction-columns"
 import { SUCCESS_TEXT_CLASSES } from "@/lib/success-classes"

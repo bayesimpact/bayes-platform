@@ -21,6 +21,7 @@ import { AgentCsvExtractionRun } from "./agent-csv-extraction-run.entity"
 import { AgentCsvExtractionRunBatchModule } from "./agent-csv-extraction-run-batch.module"
 import { AgentCsvExtractionRunCsvExportService } from "./agent-csv-extraction-run-csv-export.service"
 import { AgentCsvExtractionRunRecord } from "./agent-csv-extraction-run-record.entity"
+import { AgentCsvExtractionRunRecordRepository } from "./agent-csv-extraction-run-record.repository"
 import { AgentCsvExtractionRunStatusNotifierService } from "./agent-csv-extraction-run-status-notifier.service"
 import { AgentCsvExtractionRunStatusStreamService } from "./agent-csv-extraction-run-status-stream.service"
 import { AgentCsvExtractionRunsService } from "./agent-csv-extraction-runs.service"
@@ -50,6 +51,7 @@ import { PlaygroundAgentCsvExtractionRunsController } from "./playground-agent-c
     AgentContextResolver,
     AgentCsvExtractionRunContextResolver,
     AgentCsvExtractionRunCsvExportService,
+    AgentCsvExtractionRunRecordRepository,
     AgentCsvExtractionRunStatusNotifierService,
     AgentCsvExtractionRunStatusStreamService,
     AgentCsvExtractionRunsService,

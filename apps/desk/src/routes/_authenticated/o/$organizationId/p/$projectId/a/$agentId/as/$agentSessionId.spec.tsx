@@ -1,8 +1,14 @@
-import { DeskConversationsRoutes } from "@caseai-connect/desk-contracts"
+import {
+  barMenuItems,
+  closeSidePanel,
+  openInSidePanel,
+  tabTitles,
+} from "@bayes-platform/app-ui/testing/side-panel"
+import { DeskConversationsRoutes, TOOL_NAMES } from "@bayes-platform/desk-contracts"
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
-import { agentUrlOf, conversationOf, conversationUrlOf } from "@/test/desk-urls"
+import { agentOf, agentUrlOf, conversationOf, conversationUrlOf } from "@/test/desk-urls"
 import { buildConversationMessage } from "@/test/factories/agent-sessions.factory"
 import {
   buildDeskWorld,
@@ -10,10 +16,11 @@ import {
   buildQuotedMessageWorld,
   type DeskWorld,
 } from "@/test/factories/desk-world.factory"
+import { buildMemory } from "@/test/factories/memories.factory"
 import { hiddenFileInput } from "@/test/file-input"
 import { writeMessage } from "@/test/message-box"
 import { worldHandlers } from "@/test/msw/handlers"
-import { apiError, mockRoute, mockStreamRoute } from "@/test/msw/mock-route"
+import { apiError, mockRoute, mockStreamRoute, openMockStream } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
@@ -108,7 +115,7 @@ describe("a conversation", () => {
       "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
     )
 
-    // Another resource takes the panel's place.
+    // Another resource opens in a tab of its own, in front, beside the video's.
     await userEvent.click(screen.getByRole("link", { name: /Plan comparison/ }))
     const page = await screen.findByRole("complementary", { name: "Plan comparison" })
     expect(within(page).getByTitle("Plan comparison")).toHaveAttribute(
@@ -119,7 +126,8 @@ describe("a conversation", () => {
       "href",
       "https://example.org/plans",
     )
-    await userEvent.click(within(page).getByRole("button", { name: "Close the panel" }))
+    expect(tabTitles()).toEqual(["Product tour", "Plan comparison"])
+    await closeSidePanel()
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
   })
 
@@ -502,8 +510,8 @@ describe("a conversation", () => {
     const world = serveDeskWorld()
     renderApp(conversationUrlOf(world))
 
-    await userEvent.click(await screen.findByRole("button", { name: "Form in progress" }))
-    const panel = await screen.findByRole("complementary", { name: "What the agent noted" })
+    await openInSidePanel(/^Form in progress/)
+    const panel = await screen.findByRole("complementary", { name: "Form in progress" })
 
     expect(definitionsIn(panel)).toEqual({ "Team size": "5", Plan: "Pro", "Start date": "—" })
   })
@@ -529,12 +537,92 @@ describe("a conversation", () => {
     expect(screen.queryByText("Should the agent remember this?")).not.toBeInTheDocument()
   })
 
+  it("shows a fact the agent saves in the memory while the reply goes on", async () => {
+    const world = serveDeskWorld()
+    const agentId = agentOf(world).id
+    const replyId = crypto.randomUUID()
+    server.use(
+      mockStreamRoute(DeskConversationsRoutes.streamReply, () => {
+        // The agent's tool saves the fact on the server, then the stream says so.
+        world.memories[agentId] = [
+          ...(world.memories[agentId] ?? []),
+          buildMemory({ content: "Prefers metric units", status: "saved" }),
+        ]
+        return [
+          { event: { type: "start", messageId: replyId } },
+          { event: { type: "notify_client", toolName: TOOL_NAMES.saveMemory } },
+          { event: { type: "end", messageId: replyId, fullContent: "Noted." } },
+        ]
+      }),
+    )
+    renderApp(conversationUrlOf(world))
+
+    // The side panel's menus name the memory with how many facts the agent remembers.
+    await screen.findByText(/Here is a short comparison/)
+    expect(await barMenuItems()).toContain("Memory (2)")
+    await writeMessage(
+      screen.getByRole("textbox", { name: "Message to Helpful Assistant" }),
+      "I use metric units",
+      { send: true },
+    )
+
+    await waitFor(async () => expect(await barMenuItems()).toContain("Memory (3)"))
+  })
+
+  it("shows a form the agent fills in while the reply is still being written", async () => {
+    const world = serveDeskWorld()
+    const conversation = conversationOf(world, { position: 1 })
+    const replyId = crypto.randomUUID()
+    const stream = openMockStream(DeskConversationsRoutes.streamReply)
+    server.use(
+      mockStreamRoute(DeskConversationsRoutes.streamReply, () => {
+        // The agent's tool saves the form, the stream says so, and the reply goes on.
+        conversation.forms = [
+          {
+            agentId: crypto.randomUUID(),
+            agentName: "Helpful Assistant",
+            status: "in_progress",
+            state: { plan: "Pro" },
+            updatedAt: Date.now(),
+          },
+        ]
+        stream.send({ type: "start", messageId: replyId })
+        stream.send({ type: "notify_client", toolName: TOOL_NAMES.fillForm })
+        return stream.response
+      }),
+    )
+    renderApp(conversationUrlOf(world, { position: 1 }))
+
+    await screen.findByRole("textbox", { name: "Message to Helpful Assistant" })
+    expect(await barMenuItems()).not.toContain("Form in progress")
+    await writeMessage(
+      screen.getByRole("textbox", { name: "Message to Helpful Assistant" }),
+      "We pick Pro",
+      { send: true },
+    )
+
+    try {
+      // The stream is still open: the reply has not ended.
+      await waitFor(async () => expect(await barMenuItems()).toContain("Form in progress"))
+    } finally {
+      // Whatever happened above, the stream ends here: it never stays open for the next spec.
+      stream.send({ type: "end", messageId: replyId, fullContent: "Noted." })
+      stream.close()
+    }
+
+    // The reply is over once the person can write again.
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "Message to Helpful Assistant" })).toBeEnabled(),
+    )
+  })
+
   it("forgets what the agent remembers, one fact or all of them", async () => {
     const world = serveDeskWorld()
     renderApp(conversationUrlOf(world))
 
-    await userEvent.click(await screen.findByRole("button", { name: "Memory (2)" }))
-    const panel = await screen.findByRole("complementary", { name: "What the agent remembers" })
+    // The memory is the conversation's default tab: the bar's button opens the panel on it.
+    await userEvent.click(await screen.findByRole("button", { name: "Show the side panel" }))
+    const panel = await screen.findByRole("complementary", { name: "Memory" })
     await userEvent.click(
       within(panel).getByRole("button", { name: 'Forget "Works in a team of five"' }),
     )
@@ -549,6 +637,141 @@ describe("a conversation", () => {
 
     expect(await screen.findByText("The agent forgot everything about you.")).toBeInTheDocument()
     expect(Object.values(world.memories).flat()).toEqual([])
+  })
+
+  it("opens the memory from the panel's menu, beside the forms, as two tabs", async () => {
+    const world = serveDeskWorld()
+    renderApp(conversationUrlOf(world))
+    await screen.findByText(/Here is a short comparison/)
+    // The bar has one button for the whole panel: no button of the memory's own.
+    expect(screen.queryByRole("button", { name: /^Memory/ })).not.toBeInTheDocument()
+
+    // The bar's menu opens the forms alone, then the panel's « + » menu opens the memory.
+    await userEvent.hover(screen.getByRole("button", { name: "Show the side panel" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Form in progress" }))
+    await screen.findByRole("complementary", { name: "Form in progress" })
+    await userEvent.click(screen.getByRole("button", { name: "Open in the panel" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Memory (2)" }))
+
+    // The memory comes in front, with the focus: the forms stay open behind it.
+    const memoryTab = await screen.findByRole("tab", { name: "Memory" })
+    expect(memoryTab).toHaveAttribute("aria-selected", "true")
+    await waitFor(() => expect(memoryTab).toHaveFocus())
+    expect(tabTitles()).toEqual(["Form in progress", "Memory"])
+    expect(window.localStorage.getItem("desk.memoryPanelOpen")).toBe("true")
+  })
+
+  it("opens the memory by itself when the device kept it open, without the focus", async () => {
+    window.localStorage.setItem("desk.memoryPanelOpen", "true")
+    const world = serveDeskWorld()
+    renderApp(conversationUrlOf(world))
+
+    const panel = await screen.findByRole("complementary", { name: "Memory" })
+    expect(within(panel).getByText("Works in a team of five")).toBeInTheDocument()
+    expect(panel.contains(document.activeElement)).toBe(false)
+    expect(tabTitles()).toEqual(["Memory"])
+  })
+
+  it("stores the memory closed once the person closes its tab", async () => {
+    window.localStorage.setItem("desk.memoryPanelOpen", "true")
+    const world = serveDeskWorld()
+    renderApp(conversationUrlOf(world))
+    await screen.findByRole("complementary", { name: "Memory" })
+
+    await userEvent.click(screen.getByRole("button", { name: "Close the tab Memory" }))
+
+    await waitFor(() => expect(screen.queryByRole("complementary")).not.toBeInTheDocument())
+    expect(window.localStorage.getItem("desk.memoryPanelOpen")).toBe("false")
+  })
+
+  it("keeps the memory open for the next conversations once the person opens it", async () => {
+    const world = serveDeskWorld()
+    renderApp(conversationUrlOf(world))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Show the side panel" }))
+    await screen.findByRole("complementary", { name: "Memory" })
+    expect(window.localStorage.getItem("desk.memoryPanelOpen")).toBe("true")
+  })
+
+  it("keeps a memory found open when the agent forgets everything", async () => {
+    window.localStorage.setItem("desk.memoryPanelOpen", "true")
+    const world = serveDeskWorld()
+    renderApp(conversationUrlOf(world))
+    const panel = await screen.findByRole("complementary", { name: "Memory" })
+
+    await userEvent.click(within(panel).getByRole("button", { name: "Forget everything" }))
+    const confirmation = await screen.findByRole("alertdialog")
+    await userEvent.click(within(confirmation).getByRole("button", { name: "Forget everything" }))
+
+    expect(await within(panel).findByText("The agent remembers nothing about you.")).toBeVisible()
+    expect(window.localStorage.getItem("desk.memoryPanelOpen")).toBe("true")
+  })
+
+  it("leaves a memory left open hidden beside an agent that remembers nothing", async () => {
+    window.localStorage.setItem("desk.memoryPanelOpen", "true")
+    const world = buildDeskWorld()
+    world.memories = {}
+    server.use(...worldHandlers(world))
+    renderApp(conversationUrlOf(world))
+
+    await screen.findByText(/Here is a short comparison/)
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
+    // The memory is not offered: the bar's button opens the forms, the one thing to open.
+    expect(await barMenuItems()).toEqual([
+      expect.stringMatching(/^Show the side panel/),
+      "Form in progress",
+    ])
+    await userEvent.click(screen.getByRole("button", { name: "Show the side panel" }))
+    expect(await screen.findByRole("complementary", { name: "Form in progress" })).toBeVisible()
+    // The forms opening say nothing of a memory the person did not see: it stays left open.
+    expect(window.localStorage.getItem("desk.memoryPanelOpen")).toBe("true")
+  })
+
+  it("opens the forms beside a memory found open, which stays open", async () => {
+    window.localStorage.setItem("desk.memoryPanelOpen", "true")
+    const world = serveDeskWorld()
+    renderApp(conversationUrlOf(world))
+    await screen.findByRole("complementary", { name: "Memory" })
+
+    await openInSidePanel("Form in progress")
+
+    expect(await screen.findByRole("complementary", { name: "Form in progress" })).toBeVisible()
+    expect(tabTitles()).toEqual(["Memory", "Form in progress"])
+    expect(window.localStorage.getItem("desk.memoryPanelOpen")).toBe("true")
+  })
+
+  it("opens a resource of a reply beside the memory", async () => {
+    const world = serveDeskWorld()
+    renderApp(conversationUrlOf(world))
+    await userEvent.click(await screen.findByRole("button", { name: "Show the side panel" }))
+    await screen.findByRole("complementary", { name: "Memory" })
+
+    await userEvent.click(screen.getByRole("link", { name: /Product tour/ }))
+
+    expect(await screen.findByRole("complementary", { name: "Product tour" })).toBeVisible()
+    expect(tabTitles()).toEqual(["Memory", "Product tour"])
+    expect(screen.getByRole("tab", { name: "Memory" })).toHaveAttribute("aria-selected", "false")
+
+    // Closing the panel closes every tab, the memory's for good.
+    await closeSidePanel()
+    await waitFor(() => expect(screen.queryByRole("complementary")).not.toBeInTheDocument())
+    expect(window.localStorage.getItem("desk.memoryPanelOpen")).toBe("false")
+  })
+
+  it("shows what the agent proposes to remember after the resources of a reply and before its sources", async () => {
+    const world = serveDeskWorld()
+    renderApp(conversationUrlOf(world))
+
+    const resource = await screen.findByRole("link", { name: /Plan comparison/ })
+    const proposal = await screen.findByText("Should the agent remember this?")
+    const sources = screen.getByRole("button", { name: "Used 2 sources" })
+
+    expect(
+      resource.compareDocumentPosition(proposal) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(
+      proposal.compareDocumentPosition(sources) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
   })
 
   it("shows the card of an MCP App while it loads, in a sandboxed frame", async () => {

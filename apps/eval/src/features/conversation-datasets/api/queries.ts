@@ -4,7 +4,7 @@ import {
   type ConversationDatasetRecordOutputDto,
   EvalConversationDatasetsRoutes,
   type ProjectParamsDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { queryOptions } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
 import { conversationDatasetKeys } from "./keys"
@@ -42,13 +42,6 @@ export const conversationDatasetRecordsQueryOptions = (dataset: ConversationData
         if (records.length >= answer.total || answer.records.length === 0) return records
       }
     },
-  })
-
-/** The name of a dataset of a project, from the project's list: empty when the list lacks it. */
-export const conversationDatasetNameQueryOptions = (project: ProjectParamsDto, datasetId: string) =>
-  queryOptions({
-    ...projectConversationDatasetsQueryOptions(project),
-    select: (datasets) => datasets.find((dataset) => dataset.id === datasetId)?.name ?? "",
   })
 
 /** A dataset of a project, from the project's list: none when the list lacks it. */

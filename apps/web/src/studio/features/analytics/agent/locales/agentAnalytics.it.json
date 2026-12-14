@@ -26,6 +26,21 @@
         "conversations": "Conversazioni",
         "share": "Quota",
         "trend": "Tendenza"
+      },
+      "changes": {
+        "summary_one": "{{count}} categoria modificata nel periodo. Una modifica sposta conversazioni tra le categorie: i conteggi prima e dopo non sono del tutto confrontabili.",
+        "summary_many": "{{count}} categorie modificate nel periodo. Una modifica sposta conversazioni tra le categorie: i conteggi prima e dopo non sono del tutto confrontabili.",
+        "summary_other": "{{count}} categorie modificate nel periodo. Una modifica sposta conversazioni tra le categorie: i conteggi prima e dopo non sono del tutto confrontabili.",
+        "versionsLink": "Vedi le versioni",
+        "rowHint": "Nuova versione il {{dates}}",
+        "legend": "Nuova versione della categoria",
+        "kind": {
+          "name": "rinominata",
+          "description": "descrizione modificata",
+          "both": "nome e descrizione modificati"
+        },
+        "version": "Versione {{revision}}",
+        "versionShort": "v{{revision}}"
       }
     }
   }

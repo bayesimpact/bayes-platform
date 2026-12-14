@@ -1,3 +1,4 @@
+import { AgentModel } from "@bayes-platform/api-contracts"
 import {
   appManifestFactory,
   backofficeAgentDetailFactory,
@@ -24,7 +25,9 @@ import {
 import type {
   AppManifest,
   BackofficeAgentDetail,
+  BackofficeAgentListFilters,
   BackofficeAgentListItem,
+  BackofficeAgentModelOption,
   BackofficeOrganization,
   BackofficeOrganizationDetail,
   BackofficeProjectDetail,
@@ -32,11 +35,13 @@ import type {
   BackofficeRbacCatalog,
   BackofficeUser,
   BackofficeUserDetail,
+  CustomModels,
   MaintenanceJob,
   PaginatedBackofficeAgents,
   PaginatedBackofficeOrganizations,
   PaginatedBackofficeProjects,
   PaginatedBackofficeUsers,
+  ProjectModel,
   TermsDocuments,
 } from "@/backoffice/features/backoffice/backoffice.models"
 import type { IBackofficeSpi } from "@/backoffice/features/backoffice/backoffice.spi"
@@ -50,6 +55,7 @@ export type BackofficeStoryArgs = {
   isTermsManagementAuthorized: boolean
   isAppManagementAuthorized: boolean
   isMaintenanceJobRunAuthorized: boolean
+  isWorkspaceModelManagementAuthorized: boolean
   canCreateOrganization: boolean
   canUpdateConversationReviewers: boolean
   canUpdateGlobalRoles: boolean
@@ -66,6 +72,7 @@ export const backofficeStoryArgs = {
   isTermsManagementAuthorized: false,
   isAppManagementAuthorized: false,
   isMaintenanceJobRunAuthorized: false,
+  isWorkspaceModelManagementAuthorized: false,
   canCreateOrganization: true,
   canUpdateConversationReviewers: true,
   canUpdateGlobalRoles: true,
@@ -82,6 +89,7 @@ export const backofficeStoryArgTypes = {
   isTermsManagementAuthorized: { control: "boolean" },
   isAppManagementAuthorized: { control: "boolean" },
   isMaintenanceJobRunAuthorized: { control: "boolean" },
+  isWorkspaceModelManagementAuthorized: { control: "boolean" },
   canCreateOrganization: { control: "boolean" },
   canUpdateConversationReviewers: { control: "boolean" },
   canUpdateGlobalRoles: { control: "boolean" },
@@ -109,6 +117,9 @@ export function buildBackofficeData(args: BackofficeStoryArgs): {
       ...(args.isTermsManagementAuthorized ? (["backoffice.terms.update"] as const) : []),
       ...(args.isAppManagementAuthorized ? (["backoffice.app.manage"] as const) : []),
       ...(args.isMaintenanceJobRunAuthorized ? (["backoffice.maintenance_job.run"] as const) : []),
+      ...(args.isWorkspaceModelManagementAuthorized
+        ? (["backoffice.project_model.update"] as const)
+        : []),
       ...(args.canCreateOrganization ? (["organization.create"] as const) : []),
       ...(args.canUpdateConversationReviewers
         ? (["backoffice.conversation_reviewer.update"] as const)
@@ -181,11 +192,105 @@ function buildOrganizationsPage(): PaginatedBackofficeOrganizations {
   })
 }
 
+/** Agents in every state the list shows: published or not, each model, search mode and channel. */
 function buildAgentsPage(): PaginatedBackofficeAgents {
-  const total = 12
-  const pageSize = 10
-  const agents: BackofficeAgentListItem[] = backofficeAgentListItemFactory.buildList(pageSize)
-  return paginatedBackofficeAgentsFactory.build({ agents, total, page: 0, limit: pageSize })
+  const workspaceModel = {
+    model: AgentModel.Gemma4_26B,
+    customModelId: "7b0f6a52-3c1d-4e8a-9f2b-5d6c7e8f9a01",
+    customModelName: "Team model",
+  }
+  const agents: BackofficeAgentListItem[] = [
+    backofficeAgentListItemFactory.build({
+      name: "Helpful Assistant",
+      projectName: "Support",
+      hasMcpServers: true,
+      hasIntegration: true,
+    }),
+    backofficeAgentListItemFactory.build({
+      name: "Pricing Guide",
+      projectName: "Product",
+      hasIntegration: true,
+    }),
+    backofficeAgentListItemFactory.build({
+      name: "Summary Writer",
+      projectName: "Product",
+      isPublished: false,
+      settings: { model: AgentModel.Gemma4_26B, hasDocumentSearch: false },
+    }),
+    backofficeAgentListItemFactory.build({
+      name: "Form Reader",
+      projectName: "Support",
+      type: "extraction",
+      settings: { ...workspaceModel, hasDocumentSearch: false },
+    }),
+    backofficeAgentListItemFactory.build({
+      name: "Onboarding Helper",
+      projectName: "Support",
+      settings: workspaceModel,
+      hasMcpServers: true,
+    }),
+    backofficeAgentListItemFactory.build({
+      name: "New Agent",
+      projectName: "Product",
+      isPublished: false,
+      settings: null,
+    }),
+  ]
+  return paginatedBackofficeAgentsFactory.build({
+    agents,
+    total: agents.length,
+    page: 0,
+    limit: 10,
+    modelOptions: countAgentModels(agents),
+  })
+}
+
+function countAgentModels(agents: BackofficeAgentListItem[]): BackofficeAgentModelOption[] {
+  const options = new Map<string, BackofficeAgentModelOption>()
+  for (const agent of agents) {
+    if (!agent.settings) continue
+    const { model, customModelId, customModelName } = agent.settings
+    const key = customModelId ?? model
+    const option = options.get(key) ?? { model, customModelId, customModelName, agentCount: 0 }
+    options.set(key, { ...option, agentCount: option.agentCount + 1 })
+  }
+  return [...options.values()].sort((left, right) => right.agentCount - left.agentCount)
+}
+
+/** What the API does with the search and the filters, so that the stories answer to them. */
+function filterAgents(
+  agents: BackofficeAgentListItem[],
+  search: string | undefined,
+  filters: BackofficeAgentListFilters,
+): BackofficeAgentListItem[] {
+  const pattern = search?.trim().toLowerCase() ?? ""
+  return agents.filter((agent) => {
+    if (
+      pattern &&
+      !`${agent.name} ${agent.projectName} ${agent.id}`.toLowerCase().includes(pattern)
+    )
+      return false
+    if (filters.type && agent.type !== filters.type) return false
+    if (filters.publication && agent.isPublished !== (filters.publication === "published"))
+      return false
+    if (filters.customModelId && agent.settings?.customModelId !== filters.customModelId)
+      return false
+    if (
+      filters.model &&
+      !filters.customModelId &&
+      (agent.settings?.model !== filters.model || agent.settings.customModelId !== null)
+    )
+      return false
+    if (
+      filters.documentSearch &&
+      (agent.settings?.hasDocumentSearch ?? false) !== (filters.documentSearch === "with")
+    )
+      return false
+    if (filters.mcp && agent.hasMcpServers !== (filters.mcp === "with")) return false
+    if (filters.integration && agent.hasIntegration !== (filters.integration === "with"))
+      return false
+    return true
+  })
 }
 
 function buildProjectsPage(): PaginatedBackofficeProjects {
@@ -223,6 +328,8 @@ export function buildMockBackofficeService(overrides: {
   termsDocuments?: TermsDocuments | null
   appManifests?: AppManifest[]
   maintenanceJobs?: MaintenanceJob[]
+  projectModels?: ProjectModel[]
+  customModels?: CustomModels
 }): IBackofficeSpi {
   const organizations =
     overrides.organizations ??
@@ -249,6 +356,8 @@ export function buildMockBackofficeService(overrides: {
   const termsDocuments = overrides.termsDocuments ?? null
   let appManifests = overrides.appManifests ?? []
   let maintenanceJobs = overrides.maintenanceJobs ?? []
+  const projectModels = overrides.projectModels ?? []
+  const customModels = overrides.customModels ?? { customModels: [], types: [] }
   const appClientIds = new Map<string, string>()
   return {
     async listOrganizations() {
@@ -264,8 +373,9 @@ export function buildMockBackofficeService(overrides: {
       }
       return detail
     },
-    async listAgents() {
-      return agents
+    async listAgents({ search, filters = {} }) {
+      const matching = filterAgents(agents.agents, search, filters)
+      return { ...agents, agents: matching, total: matching.length }
     },
     async getAgent(agentId) {
       const detail = agentDetails[agentId]
@@ -317,6 +427,27 @@ export function buildMockBackofficeService(overrides: {
     },
     async listMaintenanceJobs() {
       return maintenanceJobs
+    },
+    async listProjectModels() {
+      return projectModels
+    },
+    async setProjectModel() {
+      return projectModels
+    },
+    async resetProjectModel() {
+      return projectModels
+    },
+    async listCustomModels() {
+      return customModels
+    },
+    async createCustomModel() {
+      return customModels
+    },
+    async updateCustomModel() {
+      return customModels
+    },
+    async deleteCustomModel() {
+      return customModels
     },
     async runMaintenanceJob(jobKey) {
       const current = maintenanceJobs.find((job) => job.key === jobKey)

@@ -1,4 +1,8 @@
-import type { BackofficeGlobalRoleKey, FeatureFlagKey } from "@caseai-connect/api-contracts"
+import type {
+  BackofficeGlobalRoleKey,
+  FeatureFlagKey,
+  VertexLocation,
+} from "@bayes-platform/api-contracts"
 import { createAsyncThunk } from "@reduxjs/toolkit"
 import type { RootState, ThunkExtraArg } from "@/common/store"
 import { getApiErrorMessage } from "@/common/utils/api-error"
@@ -8,21 +12,27 @@ import type {
   AppOAuthClient,
   AppOAuthClientSecret,
   BackofficeAgentDetail,
+  BackofficeAgentListFilters,
   BackofficeOrganization,
   BackofficeOrganizationDetail,
   BackofficeProjectDetail,
   BackofficeRbacCatalog,
   BackofficeUserDetail,
   CreateAppManifestInput,
+  CreateCustomModelInput,
+  CustomModels,
   MaintenanceJob,
   PaginatedBackofficeAgents,
   PaginatedBackofficeOrganizations,
   PaginatedBackofficeProjects,
   PaginatedBackofficeUsers,
+  ProjectModel,
   TermsDocuments,
   UpdateAppManifestInput,
+  UpdateCustomModelInput,
   UpdateTermsDocumentsInput,
 } from "./backoffice.models"
+import { type AgentRevisionLosingZone, ZoneConflictError } from "./backoffice.models"
 
 type ThunkConfig = { state: RootState; extra: ThunkExtraArg }
 
@@ -55,7 +65,8 @@ const getOrganization = createAsyncThunk<BackofficeOrganizationDetail, string, T
 
 const listAgents = createAsyncThunk<
   PaginatedBackofficeAgents,
-  { page?: number; limit?: number; search?: string } | undefined,
+  | { page?: number; limit?: number; search?: string; filters?: BackofficeAgentListFilters }
+  | undefined,
   ThunkConfig
 >("backoffice/fetchAgents", async (params, { extra: { services } }) => {
   return services.backoffice.listAgents(params ?? {})
@@ -240,6 +251,91 @@ const runMaintenanceJob = createAsyncThunk<MaintenanceJob, string, ThunkConfig>(
   },
 )
 
+const withApiError = async <Result>(call: () => Promise<Result>): Promise<Result> => {
+  try {
+    return await call()
+  } catch (error) {
+    if (error instanceof ZoneConflictError) throw error
+    throw new Error(getApiErrorMessage(error, "Something went wrong, please try again."))
+  }
+}
+
+const listProjectModels = createAsyncThunk<ProjectModel[], string, ThunkConfig>(
+  "backoffice/listProjectModels",
+  async (projectId, { extra: { services } }) => services.backoffice.listProjectModels(projectId),
+)
+
+/**
+ * A change of zones that agent versions use is refused until confirmed: the thunk rejects with
+ * those versions, which the page shows before it sends the change again with `confirm`.
+ */
+type ZoneChangeThunkConfig = ThunkConfig & {
+  rejectValue: { revisionsLosingZone: AgentRevisionLosingZone[] }
+}
+
+const setProjectModel = createAsyncThunk<
+  ProjectModel[],
+  {
+    projectId: string
+    model: string
+    enabled: boolean
+    locations?: VertexLocation[]
+    confirm?: boolean
+  },
+  ZoneChangeThunkConfig
+>("backoffice/setProjectModel", async (params, { extra: { services }, rejectWithValue }) => {
+  try {
+    return await withApiError(() => services.backoffice.setProjectModel(params))
+  } catch (error) {
+    if (error instanceof ZoneConflictError)
+      return rejectWithValue({ revisionsLosingZone: error.revisions })
+    throw error
+  }
+})
+
+const resetProjectModel = createAsyncThunk<
+  ProjectModel[],
+  { projectId: string; model: string; confirm?: boolean },
+  ZoneChangeThunkConfig
+>("backoffice/resetProjectModel", async (params, { extra: { services }, rejectWithValue }) => {
+  try {
+    return await withApiError(() => services.backoffice.resetProjectModel(params))
+  } catch (error) {
+    if (error instanceof ZoneConflictError)
+      return rejectWithValue({ revisionsLosingZone: error.revisions })
+    throw error
+  }
+})
+
+const listCustomModels = createAsyncThunk<CustomModels, string, ThunkConfig>(
+  "backoffice/listCustomModels",
+  async (projectId, { extra: { services } }) => services.backoffice.listCustomModels(projectId),
+)
+
+const createCustomModel = createAsyncThunk<
+  CustomModels,
+  { projectId: string; input: CreateCustomModelInput },
+  ThunkConfig
+>("backoffice/createCustomModel", async (params, { extra: { services } }) =>
+  withApiError(() => services.backoffice.createCustomModel(params)),
+)
+
+const updateCustomModel = createAsyncThunk<
+  CustomModels,
+  { projectId: string; customModelId: string; input: UpdateCustomModelInput },
+  ThunkConfig
+>("backoffice/updateCustomModel", async (params, { extra: { services } }) =>
+  withApiError(() => services.backoffice.updateCustomModel(params)),
+)
+
+const deleteCustomModel = createAsyncThunk<
+  CustomModels,
+  { projectId: string; customModelId: string },
+  ThunkConfig
+>("backoffice/deleteCustomModel", async (params, { extra: { services } }) =>
+  withApiError(() => services.backoffice.deleteCustomModel(params)),
+)
+
 export const backofficeThunks = {
   listOrganizations,
   getOrganization,
@@ -267,4 +363,11 @@ export const backofficeThunks = {
   createAppOAuthClientSecret,
   listMaintenanceJobs,
   runMaintenanceJob,
+  listProjectModels,
+  setProjectModel,
+  resetProjectModel,
+  listCustomModels,
+  createCustomModel,
+  updateCustomModel,
+  deleteCustomModel,
 }

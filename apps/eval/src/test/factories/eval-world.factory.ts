@@ -11,8 +11,10 @@ import type {
   ReviewCampaignRoleDto,
   TesterSessionOutputDto,
   TesterSurveyOutputDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import {
+  DESK_UI_READ_PERMISSION,
+  EVAL_REPEATED_RUNS_FEATURE_FLAG,
   EVALUATION_CONVERSATION_DATASET_CREATE_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_DELETE_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION,
@@ -26,6 +28,7 @@ import {
   EVALUATION_EXTRACTION_RUN_DELETE_PERMISSION,
   EVALUATION_EXTRACTION_RUN_UPDATE_PERMISSION,
   EVALUATION_UI_READ_PERMISSION,
+  PROJECT_READ_PERMISSION,
   PROJECT_REVIEW_CAMPAIGN_CREATE_PERMISSION,
   PROJECT_REVIEW_CAMPAIGN_DELETE_PERMISSION,
   PROJECT_REVIEW_CAMPAIGN_MEMBER_DELETE_PERMISSION,
@@ -33,15 +36,22 @@ import {
   PROJECT_REVIEW_CAMPAIGN_READ_PERMISSION,
   PROJECT_REVIEW_CAMPAIGN_UPDATE_PERMISSION,
   REVIEW_CAMPAIGN_REPORT_READ_PERMISSION,
+  REVIEWER_UI_READ_PERMISSION,
   STUDIO_UI_READ_PERMISSION,
+  TESTER_UI_READ_PERMISSION,
   TOOL_NAMES,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { agentVersionIdOf, buildAgentVersions, buildProjectAgent } from "./agents.factory"
 import {
   buildPricingDatasets,
   type ConversationDatasetRecord,
 } from "./conversation-datasets.factory"
-import { buildPricingRuns, type ConversationRunRecord } from "./conversation-runs.factory"
+import {
+  buildConversationRun,
+  buildConversationRunRecord,
+  buildPricingRuns,
+  type ConversationRunRecord,
+} from "./conversation-runs.factory"
 import { buildConversationMessage, buildToolCall } from "./conversations.factory"
 import {
   buildExtractionFile,
@@ -51,6 +61,11 @@ import {
 } from "./extraction-datasets.factory"
 import { buildLargeRun, buildSupportRuns, type ExtractionRunEntry } from "./extraction-runs.factory"
 import { buildInvitation } from "./invitations.factory"
+import {
+  buildJudgeInstruction,
+  buildPricingJudgeInstructions,
+  type JudgeInstructionRecord,
+} from "./judge-instructions.factory"
 import { buildMyOrganization, buildMyProject } from "./projects.factory"
 import {
   buildCampaignInvitation,
@@ -63,10 +78,16 @@ import {
   daysAgo,
   type ReviewSessionRecord,
 } from "./review-campaigns.factory"
+import {
+  buildConversationRunSeriesEntry,
+  buildExtractionRunSeriesEntry,
+  type ConversationRunSeriesEntry,
+  type ExtractionRunSeriesEntry,
+} from "./run-series.factory"
 
 /** What a project's owner or admin holds for its review campaigns, beside evaluating its agents. */
 const MANAGER_PERMISSIONS = [
-  "project.read",
+  PROJECT_READ_PERMISSION,
   STUDIO_UI_READ_PERMISSION,
   EVALUATION_UI_READ_PERMISSION,
   PROJECT_REVIEW_CAMPAIGN_READ_PERMISSION,
@@ -108,12 +129,18 @@ export type EvalWorld = {
   conversationDatasets: ConversationDatasetRecord[]
   /** The conversation runs of the projects, each with its records, newest first. */
   conversationRuns: ConversationRunRecord[]
+  /** The instructions for the judge that the evaluators of the projects saved, newest first. */
+  judgeInstructions: JudgeInstructionRecord[]
   /** The CSV files of the projects, which extraction datasets are built from. */
   extractionFiles: ExtractionFileEntry[]
   /** The extraction datasets of the projects, each with its records. */
   extractionDatasets: ExtractionDatasetEntry[]
   /** The extraction runs of the projects, each with its records, newest first. */
   extractionRuns: ExtractionRunEntry[]
+  /** The conversation run series of the projects, newest first. */
+  conversationRunSeries: ConversationRunSeriesEntry[]
+  /** The extraction run series of the projects, newest first. */
+  extractionRunSeries: ExtractionRunSeriesEntry[]
   /** The pending invitations of each campaign, by campaign id. */
   invitations: Record<string, CampaignInvitationOutputDto[]>
   /** The report of each campaign, by campaign id: an empty one when none is set. */
@@ -138,23 +165,31 @@ export type EvalWorld = {
   }[]
 }
 
-const emptyCampaignData = {
-  agentVersions: {},
-  campaigns: [],
-  conversationDatasets: [],
-  conversationRuns: [],
-  extractionFiles: [],
-  extractionDatasets: [],
-  extractionRuns: [],
-  invitations: {},
-  reports: {},
-  myCampaignRoles: {},
-  testerSessions: {},
-  testerMessages: {},
-  testerSurveys: {},
-  reviewSessions: {},
-  myInvitations: [],
-} satisfies Partial<EvalWorld>
+/**
+ * What a world holds none of yet, made afresh for each world: a list a handler or a test changes,
+ * such as a series a test adds, stays in its own world.
+ */
+const emptyCampaignData = () =>
+  ({
+    agentVersions: {},
+    campaigns: [],
+    conversationDatasets: [],
+    conversationRuns: [],
+    judgeInstructions: [],
+    extractionFiles: [],
+    extractionDatasets: [],
+    extractionRuns: [],
+    conversationRunSeries: [],
+    extractionRunSeries: [],
+    invitations: {},
+    reports: {},
+    myCampaignRoles: {},
+    testerSessions: {},
+    testerMessages: {},
+    testerSurveys: {},
+    reviewSessions: {},
+    myInvitations: [],
+  }) satisfies Partial<EvalWorld>
 
 /**
  * The main case: the owner of one project who is its evaluator too, so its one agent opens both
@@ -193,7 +228,7 @@ export function buildEvalWorld(): EvalWorld {
   const conversationDatasets = buildPricingDatasets(project.id)
   const [pricingDataset] = conversationDatasets
   return {
-    ...emptyCampaignData,
+    ...emptyCampaignData(),
     organizations: [organization],
     projects: [project],
     agents: [agent],
@@ -212,6 +247,7 @@ export function buildEvalWorld(): EvalWorld {
     // Last, so the ids of what comes before stay the ones the stories and the tests know.
     conversationDatasets,
     conversationRuns: pricingDataset ? buildPricingRuns(project.id, agent.id, pricingDataset) : [],
+    judgeInstructions: buildPricingJudgeInstructions(project.id),
   }
 }
 
@@ -238,7 +274,7 @@ export function buildExtractionWorld(): EvalWorld {
   const [supportDataset] = datasets
   const largeDataset = datasets.find((candidate) => candidate.dataset.name === "All messages")
   return {
-    ...emptyCampaignData,
+    ...emptyCampaignData(),
     organizations: [organization],
     projects: [project],
     agents: [agent],
@@ -294,6 +330,71 @@ export function buildCancelledRunWorld(): EvalWorld {
       if (record.status === "running") record.status = "cancelled"
     }
   }
+  return world
+}
+
+/**
+ * The main case, whose main dataset has three subsets: Plans holds its first five records, Billing
+ * the five after, Refunds none yet, and the last two records belong to none. The main agent ran an
+ * evaluation on Billing alone.
+ */
+export function buildDatasetSubsetsWorld(): EvalWorld {
+  const world = buildEvalWorld()
+  const [project] = world.projects
+  const [agent] = world.agents
+  const pricing = world.conversationDatasets.find(
+    (entry) => entry.dataset.name === "Pricing questions",
+  )
+  if (!project || !agent || !pricing) throw new Error("The main world has no pricing dataset")
+  const plans = { id: crypto.randomUUID(), name: "Plans" }
+  const billing = { id: crypto.randomUUID(), name: "Billing" }
+  pricing.subsets = [plans, billing, { id: crypto.randomUUID(), name: "Refunds" }]
+  pricing.records.forEach((record, index) => {
+    if (index < 5) record.subsetId = plans.id
+    else if (index < 10) record.subsetId = billing.id
+  })
+  const billingRun = buildConversationRun(
+    project.id,
+    {
+      agentId: agent.id,
+      evaluationConversationDatasetId: pricing.dataset.id,
+      evaluationConversationDatasetSubsetId: billing.id,
+      createdAt: daysAgo(1) + 3_600_000,
+      updatedAt: daysAgo(1) + 3_700_000,
+    },
+    pricing.records
+      .filter((record) => record.subsetId === billing.id)
+      .map((record) =>
+        buildConversationRunRecord({
+          evaluationConversationDatasetRecordId: record.id,
+          input: record.input,
+          expectedOutput: record.expectedOutput,
+          output: record.expectedOutput,
+        }),
+      ),
+  )
+  world.conversationRuns = [billingRun, ...world.conversationRuns]
+  return world
+}
+
+/**
+ * The main case, whose run that is over gave its judge instructions an evaluator saved since: its
+ * panel names who saved them, and offers to save them no more.
+ */
+export function buildSavedJudgeInstructionWorld(): EvalWorld {
+  const world = buildEvalWorld()
+  const [project] = world.projects
+  const completed = world.conversationRuns.find((entry) => entry.run.status === "completed")
+  if (!project || !completed) throw new Error("The main world has no project or no run over")
+  const content = completed.run.judgeInstructions
+  if (content === null) throw new Error("The run over of the main world gave its judge nothing")
+  const saved = buildJudgeInstruction(project.id, {
+    content,
+    createdBy: { name: "Sam Rivera" },
+    createdAt: daysAgo(1),
+  })
+  completed.run.judgeInstructionId = saved.instruction.id
+  world.judgeInstructions = [saved, ...world.judgeInstructions]
   return world
 }
 
@@ -420,10 +521,10 @@ export function buildSeveralProjectsWorld(): EvalWorld {
   const onboarding = buildMyProject(operations, { name: "Onboarding" })
   const deskOnly = buildMyProject(operations, {
     name: "Help desk",
-    permissions: ["project.read", "desk.ui.read"],
+    permissions: [PROJECT_READ_PERMISSION, DESK_UI_READ_PERMISSION],
   })
   return {
-    ...emptyCampaignData,
+    ...emptyCampaignData(),
     organizations: [product, operations],
     projects: [pricing, onboarding, deskOnly],
     agents: [
@@ -455,12 +556,48 @@ export function buildManyAgentsWorld(): EvalWorld {
     [support, "Help center", ["Support Assistant", "Article Writer", "Ticket Reader"]],
     [support, "Feedback", ["Survey Reader", "Summary Writer"]],
   ]
+  return buildProjectsWorld([product, operations, support], agentsByProject)
+}
+
+/**
+ * The evaluator of one project with more than five agents: the command center has no tab, and
+ * the agents opened last head its list.
+ */
+export function buildOneProjectManyAgentsWorld(): EvalWorld {
+  const product = buildMyOrganization({ name: "Product" })
+  return buildProjectsWorld(
+    [product],
+    [
+      [
+        product,
+        "Pricing",
+        [
+          "Helpful Assistant",
+          "Plan Advisor",
+          "Feature Guide",
+          "Welcome Assistant",
+          "Checklist Guide",
+          "Billing Assistant",
+        ],
+      ],
+    ],
+  )
+}
+
+/**
+ * The evaluator of projects that manage no campaign, each with its agents by their names: a
+ * Reader is an extraction agent, any other a conversation agent.
+ */
+function buildProjectsWorld(
+  organizations: MyOrganizationOutputDto[],
+  agentsByProject: [MyOrganizationOutputDto, string, string[]][],
+): EvalWorld {
   const projects = agentsByProject.map(([organization, name]) =>
     buildMyProject(organization, { name }),
   )
   return {
-    ...emptyCampaignData,
-    organizations: [product, operations, support],
+    ...emptyCampaignData(),
+    organizations,
     projects,
     agents: agentsByProject.flatMap(([, , agentNames], index) => {
       const project = projects[index]
@@ -475,11 +612,63 @@ export function buildManyAgentsWorld(): EvalWorld {
   }
 }
 
+/**
+ * The evaluator of ten projects of one organization, who also tests a campaign on an agent of a
+ * project they hold no role in: the case the tabs of the command center must hold, one tab per
+ * project, then the tab of the agents of their campaigns.
+ */
+export function buildTenProjectsWorld(): EvalWorld {
+  const organization = buildMyOrganization({ name: "Product" })
+  const agentsByProject: [string, string[]][] = [
+    ["Pricing", ["Helpful Assistant", "Plan Advisor", "Quote Reader"]],
+    ["Product tour", ["Feature Guide", "Release Notes Writer"]],
+    ["Onboarding", ["Writing Helper", "Welcome Assistant", "Form Reader", "Checklist Guide"]],
+    ["Billing", ["Invoice Reader", "Billing Assistant"]],
+    ["Help center", ["Support Assistant", "Article Writer", "Ticket Reader"]],
+    ["Feedback", ["Survey Reader", "Summary Writer"]],
+    ["Partner portal", ["Partner Guide"]],
+    ["Internal knowledge base", ["Knowledge Assistant", "Policy Reader"]],
+    ["Events", ["Agenda Writer"]],
+    ["Research", ["Interview Reader"]],
+  ]
+  return withNewsletterPilot(
+    buildProjectsWorld(
+      [organization],
+      agentsByProject.map(([name, agentNames]) => [organization, name, agentNames]),
+    ),
+  )
+}
+
+/**
+ * A world whose person also tests a campaign, the Newsletter pilot, on an agent of a project they
+ * hold no role in, the Newsletter Writer: the command center lists it in the tab of Your campaigns.
+ */
+export function withNewsletterPilot(world: EvalWorld): EvalWorld {
+  const [organization] = world.organizations
+  if (!organization) throw new Error("The world has an organization")
+  // Not among the person's projects: its agent is theirs through the campaign alone.
+  const otherProject = buildMyProject(organization, { permissions: [PROJECT_READ_PERMISSION] })
+  const writer = buildProjectAgent(otherProject, { name: "Newsletter Writer" })
+  const newsletterPilot = buildReviewCampaign(writer, organization.id, {
+    name: "Newsletter pilot",
+    description: "Try the writer on the newsletter of next month.",
+    status: "active",
+  })
+  return {
+    ...world,
+    agents: [...world.agents, writer],
+    campaigns: [...world.campaigns, newsletterPilot],
+    myCampaignRoles: { ...world.myCampaignRoles, [newsletterPilot.id]: ["tester"] },
+    testerSessions: { ...world.testerSessions, [newsletterPilot.id]: [] },
+    testerSurveys: { ...world.testerSurveys, [newsletterPilot.id]: null },
+  }
+}
+
 /** The evaluator of a project that has no agent yet. */
 export function buildNoAgentWorld(): EvalWorld {
   const organization = buildMyOrganization()
   return {
-    ...emptyCampaignData,
+    ...emptyCampaignData(),
     organizations: [organization],
     projects: [buildMyProject(organization)],
     agents: [],
@@ -491,10 +680,10 @@ export function buildNoEvaluationAccessWorld(): EvalWorld {
   const organization = buildMyOrganization()
   const project = buildMyProject(organization, {
     name: "Support",
-    permissions: ["project.read", "desk.ui.read"],
+    permissions: [PROJECT_READ_PERMISSION, DESK_UI_READ_PERMISSION],
   })
   return {
-    ...emptyCampaignData,
+    ...emptyCampaignData(),
     organizations: [organization],
     projects: [project],
     agents: [buildProjectAgent(project)],
@@ -509,7 +698,7 @@ export function buildNoEvaluationAccessWorld(): EvalWorld {
 export function buildParticipantWorld(): EvalWorld {
   const organization = buildMyOrganization()
   const project = buildMyProject(organization, {
-    permissions: ["project.read", "tester.ui.read", "reviewer.ui.read"],
+    permissions: [PROJECT_READ_PERMISSION, TESTER_UI_READ_PERMISSION, REVIEWER_UI_READ_PERMISSION],
   })
   const agent = buildProjectAgent(project)
   const tested = buildReviewCampaign(agent, organization.id, { status: "active" })
@@ -530,7 +719,7 @@ export function buildParticipantWorld(): EvalWorld {
     feedbackStatus: "submitted",
   })
   return {
-    ...emptyCampaignData,
+    ...emptyCampaignData(),
     organizations: [organization],
     projects: [project],
     agents: [agent],
@@ -578,6 +767,11 @@ export function buildParticipantWorld(): EvalWorld {
               },
             }),
           ],
+        }),
+        // A second question, so the conversation offers its navigator, as from the second one on.
+        buildConversationMessage({ role: "user", content: "Can we add seats later?" }),
+        buildConversationMessage({
+          content: "Yes. Each seat added later is billed from the day it is added.",
         }),
       ],
       [ratedSession.id]: [
@@ -641,14 +835,15 @@ export function buildSeveralCampaignAgentsWorld(): EvalWorld {
 
 /**
  * The owner of the main world's project, who also tests a campaign on an agent of a project they
- * hold no role in: the command center lists both agents, the second under Your campaigns.
+ * hold no role in: the command center gives a tab to their project and one to Your campaigns,
+ * which holds the second agent.
  */
 export function buildProjectAndCampaignAgentWorld(): EvalWorld {
   const world = buildEvalWorld()
   const [organization] = world.organizations
   if (!organization) throw new Error("The main world has an organization")
   // Not among the person's projects: its agent is theirs through the campaign alone.
-  const otherProject = buildMyProject(organization, { permissions: ["project.read"] })
+  const otherProject = buildMyProject(organization, { permissions: [PROJECT_READ_PERMISSION] })
   const writer = buildProjectAgent(otherProject, { name: "Writing Helper" })
   const writingPilot = buildReviewCampaign(writer, organization.id, {
     name: "Writing pilot",
@@ -663,4 +858,77 @@ export function buildProjectAndCampaignAgentWorld(): EvalWorld {
     testerSessions: { ...world.testerSessions, [writingPilot.id]: [] },
     testerSurveys: { ...world.testerSurveys, [writingPilot.id]: null },
   }
+}
+
+/** The main world, for an evaluator who may read the runs of the project but not change them. */
+export function buildRunReaderWorld(): EvalWorld {
+  const world = buildEvalWorld()
+  return {
+    ...world,
+    projects: world.projects.map((project) => ({
+      ...project,
+      permissions: project.permissions.filter(
+        (permission) => permission !== EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION,
+      ),
+    })),
+  }
+}
+
+/** The main world, whose project's evaluators saved no instructions for the judge yet. */
+export function buildNoSavedJudgeInstructionWorld(): EvalWorld {
+  const world = buildEvalWorld()
+  world.judgeInstructions = []
+  return world
+}
+
+/** A world whose projects may repeat an evaluation: the form that starts one asks how many times. */
+export function withRepeatedRuns(world: EvalWorld): EvalWorld {
+  for (const project of world.projects) project.featureFlags.push(EVAL_REPEATED_RUNS_FEATURE_FLAG)
+  return world
+}
+
+/**
+ * The main case, whose project may repeat an evaluation, with a series of three runs over the
+ * first two records of its first dataset:
+ * `completedRuns` of them are over, all three by default, and the others run.
+ */
+export function buildConversationRunSeriesWorld({
+  completedRuns = 3,
+}: {
+  completedRuns?: number
+} = {}): EvalWorld {
+  const world = withRepeatedRuns(buildEvalWorld())
+  const [project] = world.projects
+  const [agent] = world.agents
+  const [dataset] = world.conversationDatasets
+  if (!project || !agent || !dataset) throw new Error("The main world has no dataset")
+  const { entry, runs } = buildConversationRunSeriesEntry(project.id, agent.id, dataset, {
+    completedRuns,
+  })
+  world.conversationRunSeries.push(entry)
+  world.conversationRuns.push(...runs)
+  return world
+}
+
+/**
+ * The extraction case, whose project may repeat an evaluation, with a series of three runs over
+ * the first records of its main dataset:
+ * `completedRuns` of them are over, all three by default, and the others run.
+ */
+export function buildExtractionRunSeriesWorld({
+  completedRuns = 3,
+}: {
+  completedRuns?: number
+} = {}): EvalWorld {
+  const world = withRepeatedRuns(buildExtractionWorld())
+  const [project] = world.projects
+  const [agent] = world.agents
+  const [dataset] = world.extractionDatasets
+  if (!project || !agent || !dataset) throw new Error("The extraction world has no dataset")
+  const { entry, runs } = buildExtractionRunSeriesEntry(project.id, agent.id, dataset, {
+    completedRuns,
+  })
+  world.extractionRunSeries.push(entry)
+  world.extractionRuns.push(...runs)
+  return world
 }

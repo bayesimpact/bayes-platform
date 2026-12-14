@@ -3,7 +3,7 @@ import {
   type RatedFeedbackInputDto,
   type ReviewCampaignAnswerDto,
   type ReviewCampaignQuestionDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { z } from "zod"
 
 /** What a person fills to rate a session or a campaign: a rating, a comment and their answers. */
@@ -12,6 +12,17 @@ export type RatedFeedbackValues = {
   comment: string
   /** The answer to each question, by question id: `null` until the person answers. */
   answers: Record<string, string | number | null>
+}
+
+/**
+ * What a person wrote in a form they have not sent yet, which its owner keeps while the form is
+ * hidden, so the form shows it again as it comes back.
+ */
+export type RatedFeedbackDraft = {
+  /** What they wrote, or `null` before they wrote anything. */
+  values: RatedFeedbackValues | null
+  /** Keeps what they wrote, at each change. */
+  save: (values: RatedFeedbackValues) => void
 }
 
 /** A rating, a comment and answers someone already gave. */

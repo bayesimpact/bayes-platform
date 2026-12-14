@@ -11,6 +11,10 @@
     "storybook-desk": {
       "type": "http",
       "url": "http://localhost:6009/mcp"
+    },
+    "storybook-chat": {
+      "type": "http",
+      "url": "http://localhost:6012/mcp"
     }
   }
 }

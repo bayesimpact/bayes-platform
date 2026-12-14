@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { AgentAnalyticsRoutes } from "@caseai-connect/api-contracts"
+import { AgentAnalyticsRoutes } from "@bayes-platform/api-contracts"
 import type { INestApplication } from "@nestjs/common"
 import type { App } from "supertest/types"
 import { AUTH_ERRORS } from "@/common/errors/auth-errors"
@@ -140,6 +140,14 @@ describe("Agents Analytics - Auth", () => {
       query: analyticsDateRangeQuery,
     })
 
+  const subjectCategoryChanges = async () =>
+    request({
+      route: AgentAnalyticsRoutes.getCategoryChanges,
+      pathParams: removeNullish({ organizationId, projectId, agentId }),
+      token: accessToken ?? undefined,
+      query: analyticsDateRangeQuery,
+    })
+
   const subjectEmptySessions = async () =>
     request({
       route: AgentAnalyticsRoutes.getEmptySessionsPerDay,
@@ -153,6 +161,7 @@ describe("Agents Analytics - Auth", () => {
     expectResponse(await subjectConversations(), 401, AUTH_ERRORS.NO_ACCESS_TOKEN)
     expectResponse(await subjectAvg(), 401, AUTH_ERRORS.NO_ACCESS_TOKEN)
     expectResponse(await subjectByCategoryPerDay(), 401, AUTH_ERRORS.NO_ACCESS_TOKEN)
+    expectResponse(await subjectCategoryChanges(), 401, AUTH_ERRORS.NO_ACCESS_TOKEN)
     expectResponse(await subjectEmptySessions(), 401, AUTH_ERRORS.NO_ACCESS_TOKEN)
   })
 
@@ -161,6 +170,7 @@ describe("Agents Analytics - Auth", () => {
     expectResponse(await subjectConversations(), 400, AUTH_ERRORS.NO_ORGANIZATION_ID)
     expectResponse(await subjectAvg(), 400, AUTH_ERRORS.NO_ORGANIZATION_ID)
     expectResponse(await subjectByCategoryPerDay(), 400, AUTH_ERRORS.NO_ORGANIZATION_ID)
+    expectResponse(await subjectCategoryChanges(), 400, AUTH_ERRORS.NO_ORGANIZATION_ID)
     expectResponse(await subjectEmptySessions(), 400, AUTH_ERRORS.NO_ORGANIZATION_ID)
   })
 
@@ -170,6 +180,7 @@ describe("Agents Analytics - Auth", () => {
     expectResponse(await subjectConversations(), 401, AUTH_ERRORS.NOT_MEMBER_OF_ORG)
     expectResponse(await subjectAvg(), 401, AUTH_ERRORS.NOT_MEMBER_OF_ORG)
     expectResponse(await subjectByCategoryPerDay(), 401, AUTH_ERRORS.NOT_MEMBER_OF_ORG)
+    expectResponse(await subjectCategoryChanges(), 401, AUTH_ERRORS.NOT_MEMBER_OF_ORG)
     expectResponse(await subjectEmptySessions(), 401, AUTH_ERRORS.NOT_MEMBER_OF_ORG)
   })
 
@@ -186,6 +197,7 @@ describe("Agents Analytics - Auth", () => {
     expectResponse(await subjectConversations(), 200)
     expectResponse(await subjectAvg(), 200)
     expectResponse(await subjectByCategoryPerDay(), 200)
+    expectResponse(await subjectCategoryChanges(), 200)
     expectResponse(await subjectEmptySessions(), 200)
   })
 
@@ -194,6 +206,7 @@ describe("Agents Analytics - Auth", () => {
     expectResponse(await subjectConversations(), 200)
     expectResponse(await subjectAvg(), 200)
     expectResponse(await subjectByCategoryPerDay(), 200)
+    expectResponse(await subjectCategoryChanges(), 200)
     expectResponse(await subjectEmptySessions(), 200)
   })
 
@@ -202,6 +215,7 @@ describe("Agents Analytics - Auth", () => {
     expectResponse(await subjectConversations(), 403, AUTH_ERRORS.UNAUTHORIZED_RESOURCE)
     expectResponse(await subjectAvg(), 403, AUTH_ERRORS.UNAUTHORIZED_RESOURCE)
     expectResponse(await subjectByCategoryPerDay(), 403, AUTH_ERRORS.UNAUTHORIZED_RESOURCE)
+    expectResponse(await subjectCategoryChanges(), 403, AUTH_ERRORS.UNAUTHORIZED_RESOURCE)
     expectResponse(await subjectEmptySessions(), 403, AUTH_ERRORS.UNAUTHORIZED_RESOURCE)
   })
 
@@ -210,6 +224,7 @@ describe("Agents Analytics - Auth", () => {
     expectResponse(await subjectConversations(), 200)
     expectResponse(await subjectAvg(), 200)
     expectResponse(await subjectByCategoryPerDay(), 200)
+    expectResponse(await subjectCategoryChanges(), 200)
     expectResponse(await subjectEmptySessions(), 200)
   })
 
@@ -218,6 +233,7 @@ describe("Agents Analytics - Auth", () => {
     expectResponse(await subjectConversations(), 403, AUTH_ERRORS.UNAUTHORIZED_RESOURCE)
     expectResponse(await subjectAvg(), 403, AUTH_ERRORS.UNAUTHORIZED_RESOURCE)
     expectResponse(await subjectByCategoryPerDay(), 403, AUTH_ERRORS.UNAUTHORIZED_RESOURCE)
+    expectResponse(await subjectCategoryChanges(), 403, AUTH_ERRORS.UNAUTHORIZED_RESOURCE)
     expectResponse(await subjectEmptySessions(), 403, AUTH_ERRORS.UNAUTHORIZED_RESOURCE)
   })
 
@@ -237,6 +253,7 @@ describe("Agents Analytics - Auth", () => {
     expectResponse(await subjectConversations(), 404)
     expectResponse(await subjectAvg(), 404)
     expectResponse(await subjectByCategoryPerDay(), 404)
+    expectResponse(await subjectCategoryChanges(), 404)
     expectResponse(await subjectEmptySessions(), 404)
   })
 
@@ -246,6 +263,7 @@ describe("Agents Analytics - Auth", () => {
     expectResponse(await subjectConversations(), 404)
     expectResponse(await subjectAvg(), 404)
     expectResponse(await subjectByCategoryPerDay(), 404)
+    expectResponse(await subjectCategoryChanges(), 404)
     expectResponse(await subjectEmptySessions(), 404)
   })
 })

@@ -1,19 +1,29 @@
 import {
   AgentModel,
   EVALUATION_CONVERSATION_RUN_JUDGE_INSTRUCTIONS_MAX_LENGTH,
-} from "@caseai-connect/api-contracts"
+} from "@bayes-platform/api-contracts"
 import { Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import { In, type Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { Agent } from "@/domains/agents/agent.entity"
+import { toRunDescription } from "../../run-series/run-description"
 import { EvaluationConversationDataset } from "../datasets/evaluation-conversation-dataset.entity"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { EvaluationConversationDatasetRecordRepository } from "../datasets/records/evaluation-conversation-dataset-record.repository"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import {
+  EvaluationConversationDatasetSubsetRepository,
+  isSubsetForeignKeyViolation,
+} from "../datasets/subsets/evaluation-conversation-dataset-subset.repository"
 import {
   EvaluationConversationRun,
   type EvaluationConversationRunSummary,
 } from "./evaluation-conversation-run.entity"
 import { batchArray } from "./evaluation-conversation-run.helpers"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { EvaluationConversationRunRepository } from "./evaluation-conversation-run.repository"
 import {
   EVALUATION_CONVERSATION_RUN_BATCH_SERVICE,
   type EvaluationConversationRunBatchService,
@@ -23,6 +33,25 @@ import { EvaluationConversationRunRecord } from "./records/evaluation-conversati
 import { EvaluationConversationRunRecordRepository } from "./records/evaluation-conversation-run-record.repository"
 
 const BATCH_SIZE = 500
+
+/** The queued jobs of one run: the job that starts it, and those of its records not done yet. */
+export type RunPendingJobs = {
+  evaluationConversationRunId: string
+  runRecordIds: string[]
+}
+
+/** What starts a conversation run. */
+type ConversationRunFields = {
+  evaluationConversationDatasetId: string
+  /** A subset of the dataset, for a run that asks its records alone: none asks them all. */
+  evaluationConversationDatasetSubsetId?: string | null
+  agentId: string
+  agentSettingsId: string
+  judgeModel: AgentModel
+  judgeInstructions: string | null
+  /** What the person says about the run: blank is none. */
+  description?: string | null
+}
 
 @Injectable()
 export class EvaluationConversationRunsService {
@@ -43,6 +72,9 @@ export class EvaluationConversationRunsService {
     @Inject(EVALUATION_CONVERSATION_RUN_BATCH_SERVICE)
     private readonly batchService: EvaluationConversationRunBatchService,
     private readonly runRecordRepository: EvaluationConversationRunRecordRepository,
+    private readonly runRepository: EvaluationConversationRunRepository,
+    private readonly subsetRepository: EvaluationConversationDatasetSubsetRepository,
+    private readonly datasetRecordRepository: EvaluationConversationDatasetRecordRepository,
   ) {
     this.runConnectRepository = new ConnectRepository(
       evaluationConversationRunRepository,
@@ -64,14 +96,48 @@ export class EvaluationConversationRunsService {
     fields,
   }: {
     connectScope: RequiredConnectScope
-    fields: {
-      evaluationConversationDatasetId: string
-      agentId: string
-      agentSettingsId: string
-      judgeModel: AgentModel
-      judgeInstructions: string | null
-    }
+    fields: ConversationRunFields
   }): Promise<EvaluationConversationRun> {
+    const { judgeInstructions, description, subsetId } = await this.validateRunFields({
+      connectScope,
+      fields,
+    })
+
+    try {
+      return await this.runConnectRepository.createAndSave(connectScope, {
+        evaluationConversationDatasetId: fields.evaluationConversationDatasetId,
+        evaluationConversationDatasetSubsetId: subsetId,
+        agentId: fields.agentId,
+        agentSettingsId: fields.agentSettingsId,
+        judgeModel: fields.judgeModel,
+        judgeInstructions,
+        description,
+        status: "pending",
+        summary: null,
+      })
+    } catch (error) {
+      // The subset was deleted since it was checked.
+      if (subsetId !== null && isSubsetForeignKeyViolation(error)) throw subsetNotFound(subsetId)
+      throw error
+    }
+  }
+
+  /**
+   * Checks what starts a run, or a series of runs: the judge, the description, the dataset of the
+   * scope, its subset and its conversation agent. Returns the judge instructions, the description
+   * and the subset as they are stored.
+   */
+  async validateRunFields({
+    connectScope,
+    fields,
+  }: {
+    connectScope: RequiredConnectScope
+    fields: Omit<ConversationRunFields, "agentSettingsId">
+  }): Promise<{
+    judgeInstructions: string | null
+    description: string | null
+    subsetId: string | null
+  }> {
     if (!Object.values(AgentModel).includes(fields.judgeModel)) {
       throw new UnprocessableEntityException(`Invalid judge model: ${fields.judgeModel}`)
     }
@@ -91,9 +157,25 @@ export class EvaluationConversationRunsService {
     }
     // Blank instructions are stored as null so the grader can skip them.
     const judgeInstructions = fields.judgeInstructions?.trim() || null
+    const description = toRunDescription(fields.description ?? null)
 
     // Ensure dataset exists and belongs to the same project/organization before creating run to avoid orphaned runs and to validate access upfront
     await this.getDataset({ id: fields.evaluationConversationDatasetId, connectScope })
+    // A subset of another dataset, or of another project, is not found either.
+    const subsetId = fields.evaluationConversationDatasetSubsetId ?? null
+    if (subsetId !== null) {
+      const subset = await this.subsetRepository.findOneOfDataset(connectScope, {
+        datasetId: fields.evaluationConversationDatasetId,
+        subsetId,
+      })
+      if (!subset) throw subsetNotFound(subsetId)
+      // A run of an empty subset would end at once, with no score.
+      if ((await this.datasetRecordRepository.countOfSubset(connectScope, subsetId)) === 0) {
+        throw new UnprocessableEntityException(
+          `Evaluation dataset subset with id ${subsetId} has no record to evaluate`,
+        )
+      }
+    }
 
     const agent = await this.agentConnectRepository.getOneById(connectScope, fields.agentId)
     if (!agent) {
@@ -106,15 +188,7 @@ export class EvaluationConversationRunsService {
       )
     }
 
-    return this.runConnectRepository.createAndSave(connectScope, {
-      evaluationConversationDatasetId: fields.evaluationConversationDatasetId,
-      agentId: fields.agentId,
-      agentSettingsId: fields.agentSettingsId,
-      judgeModel: fields.judgeModel,
-      judgeInstructions,
-      status: "pending",
-      summary: null,
-    })
+    return { judgeInstructions, description, subsetId }
   }
 
   async getDataset({
@@ -140,6 +214,35 @@ export class EvaluationConversationRunsService {
     runId: string
   }): Promise<EvaluationConversationRun | null> {
     return this.runConnectRepository.getOneById(connectScope, runId)
+  }
+
+  /**
+   * Writes what a person says about a run, whatever its status: blank clears it. Returns the run
+   * with its new description.
+   */
+  async setRunDescription({
+    connectScope,
+    evaluationConversationRun,
+    description,
+  }: {
+    connectScope: RequiredConnectScope
+    evaluationConversationRun: EvaluationConversationRun
+    description: string | null
+  }): Promise<EvaluationConversationRun> {
+    const runDescription = toRunDescription(description)
+    const isUpdated = await this.runRepository.setDescription(
+      connectScope,
+      evaluationConversationRun.id,
+      runDescription,
+    )
+    // The run was deleted since it was loaded.
+    if (!isUpdated) {
+      throw new NotFoundException(
+        `Evaluation conversation run with id ${evaluationConversationRun.id} not found`,
+      )
+    }
+    evaluationConversationRun.description = runDescription
+    return evaluationConversationRun
   }
 
   async markRunCancelled({
@@ -260,16 +363,19 @@ export class EvaluationConversationRunsService {
     evaluationConversationRun,
     connectScope,
     recordLimit,
+    datasetRecordIds,
   }: {
     evaluationConversationRun: EvaluationConversationRun
     connectScope: RequiredConnectScope
     recordLimit?: number | null
+    datasetRecordIds?: string[] | null
   }): Promise<void> {
     await this.batchService.enqueueExecuteRun({
       evaluationConversationRunId: evaluationConversationRun.id,
       organizationId: connectScope.organizationId,
       projectId: connectScope.projectId,
       recordLimit: recordLimit ?? null,
+      datasetRecordIds: datasetRecordIds ?? null,
     })
   }
 
@@ -375,21 +481,73 @@ export class EvaluationConversationRunsService {
     evaluationConversationRunId: string
     connectScope: RequiredConnectScope
   }): Promise<void> {
+    await this.removePendingJobs(
+      await this.findPendingJobs({ connectScope, evaluationConversationRunId }),
+    )
+  }
+
+  /**
+   * The queued jobs of the runs that asked a subset, read before the subset and its runs are
+   * deleted: their run records go with them, and the jobs are found through these.
+   */
+  async findPendingJobsOfSubsetRuns({
+    connectScope,
+    subsetId,
+  }: {
+    connectScope: RequiredConnectScope
+    subsetId: string
+  }): Promise<RunPendingJobs[]> {
+    const runIds = await this.runRepository.findIdsOfSubset(connectScope, subsetId)
+    const pendingJobs: RunPendingJobs[] = []
+    for (const evaluationConversationRunId of runIds) {
+      pendingJobs.push(await this.findPendingJobs({ connectScope, evaluationConversationRunId }))
+    }
+    return pendingJobs
+  }
+
+  /**
+   * Removes the queued jobs of runs that were deleted, once their deletion is committed: a
+   * deletion rolled back keeps the runs with their jobs. Best-effort, as for one run.
+   */
+  async removePendingJobsOfDeletedRuns(pendingJobsOfRuns: RunPendingJobs[]): Promise<void> {
+    for (const pendingJobs of pendingJobsOfRuns) {
+      try {
+        await this.removePendingJobs(pendingJobs)
+      } catch {
+        // Best-effort: the runs are gone, and a worker finds nothing to run for a stale job
+      }
+    }
+  }
+
+  /** The job that starts a run, and those of its records not done yet. */
+  private async findPendingJobs({
+    connectScope,
+    evaluationConversationRunId,
+  }: {
+    connectScope: RequiredConnectScope
+    evaluationConversationRunId: string
+  }): Promise<RunPendingJobs> {
     const unfinishedRecords = await this.runRecordConnectRepository.find(connectScope, {
       where: { evaluationConversationRunId, status: "running" },
     })
+    return {
+      evaluationConversationRunId,
+      runRecordIds: unfinishedRecords.map((runRecord) => runRecord.id),
+    }
+  }
 
-    const batches = batchArray(unfinishedRecords, BATCH_SIZE)
+  private async removePendingJobs({
+    evaluationConversationRunId,
+    runRecordIds,
+  }: RunPendingJobs): Promise<void> {
+    const batches = batchArray(runRecordIds, BATCH_SIZE)
 
     try {
       // Remove the pending execute-run job first: a run cancelled or deleted
       // before the starter picks it up must not fan out records afterwards.
       await this.batchService.removePendingExecuteRun(evaluationConversationRunId)
       await Promise.all(
-        batches.map(
-          async (batch) =>
-            await this.batchService.removePendingRunRecords(batch.map((runRecord) => runRecord.id)),
-        ),
+        batches.map(async (batch) => await this.batchService.removePendingRunRecords(batch)),
       )
     } catch (error) {
       throw new UnprocessableEntityException(
@@ -429,4 +587,8 @@ export class EvaluationConversationRunsService {
       )
     }
   }
+}
+
+function subsetNotFound(subsetId: string): NotFoundException {
+  return new NotFoundException(`Evaluation dataset subset with id ${subsetId} not found`)
 }

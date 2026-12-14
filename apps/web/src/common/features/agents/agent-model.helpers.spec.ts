@@ -1,4 +1,4 @@
-import { AgentModel, AgentProvider } from "@caseai-connect/api-contracts"
+import { AgentModel, AgentProvider } from "@bayes-platform/api-contracts"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { HasFeature } from "@/common/hooks/use-feature-flags"
 import { agentModelsCatalogFactory } from "./agent.factory"
@@ -259,21 +259,53 @@ describe("buildAgentModelOptions", () => {
 })
 
 describe("describeModelOptionFields", () => {
-  const fieldsOf = (model: AgentModel) =>
-    describeModelOptionFields(findAgentModelEntry(catalog, model))
+  // The zone has its own tests below: the other tests read the remaining fields.
+  const fieldsOf = (model: AgentModel) => {
+    const { location: _location, ...fields } = describeModelOptionFields(
+      findAgentModelEntry(catalog, model),
+    )
+    return fields
+  }
   const thinkingLevelPath = ["providerOptions", "vertex", "thinkingConfig", "thinkingLevel"]
   const temperature = { minimum: 0, maximum: 2 }
+
+  it("offers the zones the workspace allows for a Gemini model", () => {
+    const entry = findAgentModelEntry(catalog, AgentModel.Gemini35Flash)
+    if (!entry) throw new Error("missing gemini-3.5-flash in the catalog")
+
+    expect(describeModelOptionFields({ ...entry, locations: ["eu", "us"] }).location).toEqual({
+      path: ["providerOptions", "vertex", "location"],
+      locations: ["eu", "us"],
+    })
+  })
+
+  it("offers no zone for a model that takes none", () => {
+    expect(
+      describeModelOptionFields(findAgentModelEntry(catalog, AgentModel.ClaudeSonnet55)).location,
+    ).toBeUndefined()
+  })
 
   it.each([
     AgentModel.Gemini25Flash,
     AgentModel.Gemini25Pro,
     AgentModel.MedGemma10_27B,
-    AgentModel.Gemma4_26B,
-    AgentModel.Gemma4_31B,
     AgentModel.MistralSmall32_24B,
     AgentModel.Qwen38_27B,
   ])("offers only a temperature for %s", (model) => {
     expect(fieldsOf(model)).toEqual({ temperature })
+  })
+
+  it.each([
+    AgentModel.Gemma4_26B,
+    AgentModel.Gemma4_31B,
+  ])("offers a temperature and thinking on or off for %s", (model) => {
+    expect(fieldsOf(model)).toEqual({
+      temperature,
+      thinkingLevel: {
+        path: ["providerOptions", "gemma", "thinkingLevel"],
+        levels: ["none", "on"],
+      },
+    })
   })
 
   it.each([

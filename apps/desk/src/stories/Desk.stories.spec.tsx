@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { act, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
+import { shownTextOf } from "@/test/shown-text"
 import previewAnnotations from "../../.storybook/preview"
 import * as conversationStories from "./Conversation.stories"
 import * as generalStories from "./Desk.stories"
@@ -27,10 +28,14 @@ const {
   Loading,
   NewReleaseOut,
   PageFailsAfterNewRelease,
+  RecentAgents,
+  RecentAgentsInOneProject,
   SidebarClosed,
+  TenProjects,
   ...generalPages
 } = composeStories(generalStories)
-const { ReplyFails, PassageSelected, ...conversationPages } = composeStories(conversationStories)
+const { ReplyFails, PassageSelected, MemoryAndForm, ...conversationPages } =
+  composeStories(conversationStories)
 const { DocumentDetails, CsvRunStopConfirmation, ...extractionPages } =
   composeStories(extractionStories)
 /** The stories of a page, from the three folders of Storybook. */
@@ -49,6 +54,15 @@ const PAGES = {
   Conversation: {
     Story: pageStories.Conversation,
     loaded: () => screen.findByText(/Here is a short comparison/),
+  },
+  MemoryPanelLeftOpen: {
+    Story: pageStories.MemoryPanelLeftOpen,
+    loaded: () => screen.findByRole("complementary", { name: "Memory" }),
+  },
+  // The play widens the panel, which the tests do not run: the bar shows the panel's button.
+  FormPanelInFullWindow: {
+    Story: pageStories.FormPanelInFullWindow,
+    loaded: () => screen.findByRole("button", { name: "Show the side panel" }),
   },
   QuotedMessage: {
     Story: pageStories.QuotedMessage,
@@ -181,6 +195,19 @@ describe("the stories of the Desk", () => {
     expect(within(panel).getByRole("heading", { name: "Quarterly report" })).toBeInTheDocument()
   })
 
+  it("MemoryAndForm opens the form beside the memory, as two tabs", async () => {
+    await MemoryAndForm.load()
+    const { container } = render(<MemoryAndForm />)
+    await screen.findByRole("complementary", { name: "Memory" })
+    await act(() => MemoryAndForm.play?.({ canvasElement: container }))
+
+    expect(await screen.findByRole("complementary", { name: "Form in progress" })).toBeVisible()
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Memory",
+      "Form in progress",
+    ])
+  })
+
   it("CsvRunStopConfirmation asks before it stops a run that still goes on", async () => {
     await CsvRunStopConfirmation.load()
     const { container } = render(<CsvRunStopConfirmation />)
@@ -204,15 +231,81 @@ describe("the stories of the Desk", () => {
     ])
   })
 
-  it("AgentCommandCenterOpen opens the command center on the agents of every project", async () => {
+  it("AgentCommandCenterOpen opens the command center on the project of the agent on screen", async () => {
     await AgentCommandCenterOpen.load()
     const { container } = render(<AgentCommandCenterOpen />)
     await AgentCommandCenterOpen.play?.({ canvasElement: container })
 
     const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
     expect(within(dialog).getByRole("combobox", { name: "Search an agent" })).toHaveFocus()
-    expect(within(dialog).getAllByRole("group").length).toBeGreaterThan(1)
+    // The projects of the organization of the agent on screen, which the row names first.
+    expect(within(dialog).getByRole("button", { name: "Organization: Product" })).toBeVisible()
+    expect(within(dialog).getAllByRole("tab")).toHaveLength(2)
+    expect(
+      within(dialog).getByRole("tab", { name: "Support 2 agents", selected: true }),
+    ).toBeVisible()
     expect(within(dialog).getByText("Current")).toBeInTheDocument()
+  })
+
+  it("RecentAgents opens the command center on the agents opened last, the one on screen first", async () => {
+    await RecentAgents.load()
+    const { container } = render(<RecentAgents />)
+    await RecentAgents.play?.({ canvasElement: container })
+
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    expect(within(dialog).getByRole("tab", { name: "Recent", selected: true })).toBeVisible()
+    expect(
+      within(dialog)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual([
+      "Helpful AssistantSupport · ProductCurrent",
+      "Pricing AssistantPricing · Product",
+      "Document ReaderSupport · Product",
+      "Help Center GuideHelp center · Operations",
+    ])
+  })
+
+  it("RecentAgentsInOneProject heads the list with the agents opened last, with no tab", async () => {
+    await RecentAgentsInOneProject.load()
+    const { container } = render(<RecentAgentsInOneProject />)
+    await RecentAgentsInOneProject.play?.({ canvasElement: container })
+
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    expect(within(dialog).queryAllByRole("tab")).toEqual([])
+    const recent = within(dialog).getByRole("group", { name: "Recent" })
+    expect(recent).toBeVisible()
+    expect(
+      within(recent)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Helpful AssistantCurrent", "Writing Helper", "Welcome Assistant"])
+  })
+
+  it("TenProjects opens the command center with a tab per project, and its number of agents", async () => {
+    await TenProjects.load()
+    const { container } = render(<TenProjects />)
+    await TenProjects.play?.({ canvasElement: container })
+
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
+    expect(within(dialog).getAllByRole("tab").map(shownTextOf)).toEqual([
+      "Billing2",
+      "Events1",
+      "Feedback2",
+      "Help center3",
+      "Internal knowledge base2",
+      "Onboarding4",
+      "Partner portal1",
+      "Pricing3",
+      "Product tour2",
+      "Research1",
+    ])
+    // The list holds the agents of the project of the agent on screen, and no other.
+    expect(
+      within(dialog)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["Billing Assistant", "Invoice ReaderCurrent"])
   })
 
   it("SidebarClosed peeks at the sidebar while the pointer is on its button, and hides it after", async () => {
@@ -234,6 +327,26 @@ describe("the stories of the Desk", () => {
     expect(screen.getByRole("button", { name: "Show the sidebar" })).toBeInTheDocument()
   })
 
+  it("SidebarClosed peeks at the sidebar while the pointer is on the edge of the window", async () => {
+    await SidebarClosed.load()
+    const { container } = render(<SidebarClosed />)
+    expect(await screen.findByRole("link", { name: "Compare the plans" })).toBeInTheDocument()
+    await SidebarClosed.play?.({ canvasElement: container })
+    await screen.findByRole("button", { name: "Show the sidebar" })
+    // The resize handle of the hidden sidebar stays in the window, on its left edge.
+    const sidebar = () =>
+      screen
+        .getByRole("link", { name: "Compare the plans" })
+        .closest("[data-slot=sidebar-container]")
+    const handle = screen.getByRole("separator", { name: "Resize the sidebar" })
+
+    await userEvent.hover(handle)
+    expect(sidebar()).toHaveAttribute("data-peek", "true")
+
+    await userEvent.unhover(handle)
+    await waitFor(() => expect(sidebar()).not.toHaveAttribute("data-peek"))
+  })
+
   it("SidebarClosed opens the sidebar for good on a click of its button, even while it peeks", async () => {
     await SidebarClosed.load()
     const { container } = render(<SidebarClosed />)
@@ -251,6 +364,25 @@ describe("the stories of the Desk", () => {
         .getByRole("link", { name: "Compare the plans" })
         .closest("[data-slot=sidebar-container]"),
     ).not.toHaveAttribute("data-peek")
+  })
+
+  it("SidebarClosed hides the sidebar on ⌘B even while the pointer rests on it", async () => {
+    await SidebarClosed.load()
+    render(<SidebarClosed />)
+    const sidebar = () =>
+      screen
+        .getByRole("link", { name: "Compare the plans" })
+        .closest("[data-slot=sidebar-container]")
+    await screen.findByRole("link", { name: "Compare the plans" })
+    const container = sidebar()
+    expect(container).not.toBeNull()
+    if (!container) return
+
+    await userEvent.hover(container)
+    await userEvent.keyboard("{Control>}b{/Control}")
+
+    expect(await screen.findByRole("button", { name: "Show the sidebar" })).toBeInTheDocument()
+    expect(sidebar()).not.toHaveAttribute("data-peek")
   })
 
   it("NewReleaseOut shows a banner whose button reloads the page", async () => {

@@ -1,7 +1,13 @@
 import { ModelWithPermissions } from "@/common/models/model-with-permissions"
 import type { Project } from "./project.entity"
 
-type ProjectAgentSessionCategory = { id: string; name: string }
+type ProjectAgentSessionCategory = {
+  id: string
+  name: string
+  description: string | null
+  revision: number
+  isUsedInConversation: boolean
+}
 
 type ProjectModelProps = {
   id: string
@@ -38,7 +44,12 @@ export class ProjectModel extends ModelWithPermissions {
     this.agentSessionCategories = props.agentSessionCategories
   }
 
-  static fromEntity(project: Project, permissions: readonly string[]): ProjectModel {
+  /** `categoryIdsInUse`: the project categories a conversation carries. */
+  static fromEntity(
+    project: Project,
+    permissions: readonly string[],
+    categoryIdsInUse: ReadonlySet<string> = new Set(),
+  ): ProjectModel {
     return new ProjectModel(
       {
         id: project.id,
@@ -53,6 +64,9 @@ export class ProjectModel extends ModelWithPermissions {
         agentSessionCategories: (project.projectAgentSessionCategories ?? []).map((category) => ({
           id: category.id,
           name: category.name,
+          description: category.description,
+          revision: category.revision,
+          isUsedInConversation: categoryIdsInUse.has(category.id),
         })),
       },
       permissions,

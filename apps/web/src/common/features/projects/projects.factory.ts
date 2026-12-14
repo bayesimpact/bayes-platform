@@ -6,6 +6,7 @@ import type {
   MyProject,
   Project,
   ProjectAgentSessionCategory,
+  ProjectAgentSessionCategoryRevision,
   RetentionSweepRun,
 } from "./projects.models"
 
@@ -92,8 +93,24 @@ export const projectAgentSessionCategoryFactory = ProjectAgentSessionCategoryFac
   ({ params }) => ({
     id: params.id ?? faker.string.uuid(),
     name: params.name ?? faker.helpers.arrayElement(AGENT_SESSION_CATEGORY_NAMES),
+    description: params.description ?? null,
+    revision: params.revision ?? 1,
+    isUsedInConversation: params.isUsedInConversation ?? false,
   }),
 )
+
+class ProjectAgentSessionCategoryRevisionFactory extends Factory<ProjectAgentSessionCategoryRevision> {}
+
+export const projectAgentSessionCategoryRevisionFactory =
+  ProjectAgentSessionCategoryRevisionFactory.define(({ params, sequence }) => ({
+    id: params.id ?? faker.string.uuid(),
+    revision: params.revision ?? sequence,
+    name: params.name ?? faker.helpers.arrayElement(AGENT_SESSION_CATEGORY_NAMES),
+    description: params.description ?? null,
+    createdAt: params.createdAt ?? faker.date.recent().getTime(),
+    createdByName:
+      params.createdByName === undefined ? faker.person.fullName() : params.createdByName,
+  }))
 
 class RetentionSweepRunFactory extends Factory<RetentionSweepRun> {}
 

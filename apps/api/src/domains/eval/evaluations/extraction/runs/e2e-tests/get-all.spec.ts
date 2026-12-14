@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
-import { AgentModel } from "@caseai-connect/api-contracts"
-import { EvalExtractionRunsRoutes } from "@caseai-connect/eval-contracts"
+import { AgentModel } from "@bayes-platform/api-contracts"
+import { EvalExtractionRunsRoutes } from "@bayes-platform/eval-contracts"
 import type { INestApplication } from "@nestjs/common"
 import type { App } from "supertest/types"
 import {
@@ -133,6 +133,8 @@ describe("Evaluation extraction runs - getAll", () => {
       status: "pending",
       summary: null,
       csvExportDocumentId: null,
+      seriesId: null,
+      seriesPosition: null,
     })
   })
 })

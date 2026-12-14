@@ -90,20 +90,22 @@
       "thinkingLevel": "Thinking level",
       "thinkingLevels": {
         "none": "None",
+        "on": "On",
         "minimal": "Minimal",
         "low": "Low",
         "medium": "Medium",
         "high": "High"
       },
+      "location": "Zone",
+      "locations": {
+        "eu": "Europe (EU)",
+        "us": "United States",
+        "global": "Global (no guarantee of location)"
+      },
       "modelOptions": "Model options",
       "characterCount_one": "{{formattedCount}} character",
       "characterCount_other": "{{formattedCount}} characters",
       "characterCountWithMax": "{{current}} / {{max}} characters"
-    },
-    "defaultPromptDialog": {
-      "title": "Instructions",
-      "description": "These instructions define the behavior of the agent.",
-      "button": "View Instructions"
     },
     "tabs": {
       "general": "General",
@@ -171,10 +173,6 @@
       "loadError": "Failed to load version history",
       "revisionLabel": "Version {{revision}}",
       "revisionBadge": "v{{revision}}",
-      "revisionBadgeAria": "Version {{revision}} of the agent settings",
-      "messageRevisionTooltip": "Answered with version {{revision}}",
-      "runRevisionTooltip": "Extracted with version {{revision}}",
-      "headerRevisionTooltip": "New messages run with version {{revision}}",
       "compareWithPrevious": "Changes in this version",
       "compareWithCurrent": "Compare with production",
       "compareWithDraft": "Compare with draft",
@@ -188,19 +186,25 @@
         "title": "Restore version {{revision}}?",
         "description": "The settings of version {{revision}} are copied into the draft, so you can edit them and save them as a new version. The version in production does not change."
       },
-      "draft": "Draft",
       "manage": "Manage versions",
       "changedFields_one": "{{count}} changed field:",
       "changedFields_other": "{{count}} changed fields:",
       "advancedMode": "Advanced mode",
-      "advancedModeHint": "You compare the draft with v{{revision}}, the last saved version. Your changes go to the draft."
-    },
-    "version": {
-      "ariaLabel": "Settings version new messages run with",
-      "extractionAriaLabel": "Settings version extractions run with",
-      "placeholder": "Select a version",
-      "item": "v{{revision}} — {{detail}}",
-      "current": "In production ({{date}})"
+      "advancedModeHint": "You compare the draft with v{{revision}}, the last saved version. Your changes go to the draft.",
+      "deleteBlocked": {
+        "production": "The agent runs with this version. Put another version in production first.",
+        "latest": "This is the newest version: the next draft starts from it. Save a newer version first.",
+        "neverSaved": "No version was saved yet, so the draft is this agent's only settings."
+      },
+      "deleteDialog": {
+        "title": "Delete version {{revision}}?",
+        "description": "Version {{revision}} leaves the history and cannot be restored. Conversations and extractions that used it are not changed."
+      },
+      "discardDraft": "Discard draft",
+      "discardDraftDialog": {
+        "title": "Discard the draft?",
+        "description": "All changes made since the last saved version are lost. The editor goes back to the last saved version. The version in production does not change."
+      }
     },
     "orchestration": {
       "selectedTitle": "Sub-agents",
@@ -208,7 +212,6 @@
       "emptyTitle": "No sub-agents",
       "emptyDescription": "This agent answers directly without delegating to another agent.",
       "noAvailableAgents": "No other conversation agents are available.",
-      "missingAgent": "Missing agent",
       "add": "Add",
       "remove": "Remove",
       "removeConfirm": {
@@ -226,23 +229,22 @@
       "modeHandoff": "Takes over",
       "modeRelayHint": "The orchestrator calls this agent for one exchange and answers the user itself.",
       "modeHandoffHint": "This agent talks to the user directly until its part is done, then hands the conversation back.",
-      "unpublishedHint": "Not offered to the orchestrator until it is published.",
-      "talkingTo": "Talking to {{name}}"
+      "unpublishedHint": "Not offered to the orchestrator until it is published."
     },
     "embed": {
       "loading": "Loading embed configuration…",
       "loadError": "Failed to load embed configuration.",
       "enabledLabel": "Enable embed",
       "enabledDescription": "Makes {{name}} available outside the platform: the widget, the public page and the public API. When off, all three stop working.",
-      "snippetLabel": "Widget on a website",
+      "snippetLabel": "Script tag",
       "snippetDescription": "Paste this <script> tag before the closing </body> tag on each page where the chat widget must appear.",
       "snippetHint": "Optional attributes: data-color=\"#2563eb\" (button color), data-locale=\"fr\" (widget language), data-display-mode=\"drawer\" (side panel instead of bubble), data-hint=\"Need help?\" (tooltip shown on load and hover).",
       "publicPageLabel": "Public page",
-      "publicPageDescription": "Share this link, or a QR code of it, to make {{name}} available without a host website.",
-      "publicPageHint": "The page only works while embedding is enabled. Add &locale=fr to force the language.",
-      "allowedOriginsLabel": "Allowed origins",
-      "allowedOriginsDescription": "Leave empty for now. The widget calls the platform from {{embedOrigin}}, not from your website: a list without this address blocks the widget. The check of the website that shows the widget is not available yet.",
-      "allowedOriginsPlaceholder": "https://app.example.com, https://staging.example.com",
+      "publicPageDescription": "Opens the chat with {{name}} as a page of its own, from a link or a QR code, without a host site.",
+      "publicPageHint": "Add &locale=fr to force the language.",
+      "allowedOriginsLabel": "Allowed sites",
+      "allowedOriginsDescription": "One address per line, such as https://www.example.org, with no path.",
+      "allowedOriginsPlaceholder": "https://www.example.org\nhttps://app.example.org",
       "titleLabel": "Widget title",
       "titleDescription": "Title shown in the chat header. Defaults to {{name}} when left empty.",
       "logoUrlLabel": "Logo URL",
@@ -257,14 +259,35 @@
         "title": "Appearance",
         "description": "Shown in the header of the widget and of the public page."
       },
-      "apiSection": {
-        "title": "Public API",
-        "description": "To build your own chat interface, call the API directly instead of using the widget."
-      },
       "apiBaseUrlLabel": "Base URL",
       "apiBaseUrlDescription": "Every route of the API starts with this URL. It contains the embed token of this agent.",
       "apiReferenceLink": "Read the API reference",
-      "widgetGuideLink": "Read the widget guide"
+      "widgetGuideLink": "Read the widget guide",
+      "mode": {
+        "title": "Integration mode",
+        "description": "How {{name}} reaches its users. The mode also says who checks the allowed sites.",
+        "widget": {
+          "label": "Widget",
+          "description": "Our chat, in a frame on your site or on a public page. No development."
+        },
+        "api": {
+          "label": "API",
+          "description": "Your own chat interface, which calls the public API."
+        }
+      },
+      "allowedOriginsSection": {
+        "widget": "The sites that may show the widget. The visitor's browser refuses to show it anywhere else.",
+        "api": "The sites whose pages may call the API from a browser."
+      },
+      "allowedOriginsInvalid": "Not a site address: {{entries}}. Write each one as https://www.example.org, with no path.",
+      "allowedOriginsEffect": {
+        "widgetEmpty": "Empty list: any site can show the widget.",
+        "widgetFilled": "Only these sites can show the widget.",
+        "apiEmpty": "Empty list: any page can call the API.",
+        "apiFilled": "Only the pages of these sites can call the API. For a mobile app or a server, leave the list empty: their calls carry no site address."
+      },
+      "publicPageWarning": "The link gives access: anyone who gets it can talk to {{name}}, and no list of sites filters it. Turn the page on only if a link must circulate.",
+      "allowedOriginsApiWarning": "This filter is a first level of security. It is not infallible: a script or a server can get around it."
     },
     "promptVariables": {
       "title": "Prompt variables",
@@ -323,7 +346,11 @@
       "subAgentsUpdated": "Sub-agents updated successfully",
       "subAgentsUpdateError": "Failed to update sub-agents",
       "productionSet": "Version {{revision}} is now in production",
-      "productionSetError": "Could not change the version in production"
+      "productionSetError": "Could not change the version in production",
+      "versionDeleted": "Agent version deleted",
+      "versionDeleteError": "The version could not be deleted. Try again.",
+      "draftDiscarded": "Draft discarded",
+      "draftDiscardError": "The draft could not be discarded. Try again."
     },
     "sources": {
       "documents": {

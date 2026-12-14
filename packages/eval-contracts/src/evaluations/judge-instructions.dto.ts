@@ -1,0 +1,19 @@
+import { z } from "zod"
+
+/** Instructions for the judge that an evaluator of the project saved, to give them again to a run. */
+export const judgeInstructionOutputSchema = z.object({
+  id: z.uuid(),
+  content: z.string(),
+  /** Who saved them: none once that person left the platform. */
+  createdBy: z.object({ name: z.string() }).nullable(),
+  createdAt: z.number(),
+})
+
+export type JudgeInstructionOutputDto = z.output<typeof judgeInstructionOutputSchema>
+
+/** Saves the instructions a run gave its judge, so that another run can take them. */
+export const judgeInstructionInputSchema = z.strictObject({
+  evaluationConversationRunId: z.uuid(),
+})
+
+export type JudgeInstructionInputDto = z.input<typeof judgeInstructionInputSchema>

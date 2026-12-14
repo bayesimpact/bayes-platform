@@ -1,15 +1,20 @@
-import type { AgentParamsDto, CsvExtractionRecordOutputDto } from "@caseai-connect/desk-contracts"
+import { useShowSidePanelTab } from "@bayes-platform/app-ui/compositions/use-show-side-panel-tab"
+import type { AgentParamsDto, CsvExtractionRecordOutputDto } from "@bayes-platform/desk-contracts"
+import {
+  durationOf,
+  RELATIVE_TIME_INTERVAL_IN_MILLISECONDS,
+  useNow,
+} from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { DeleteEntryDialog, extractionDocumentsQueryOptions } from "@/features/history"
-import { RELATIVE_TIME_INTERVAL_IN_MILLISECONDS, useNow } from "@/hooks/use-now"
-import { durationOf } from "@/lib/format-time"
 import { csvRecordsQueryOptions, csvRunQueryOptions, isCsvRunLive } from "../api/queries"
 import { shownFileColumnsOf } from "../csv-records"
 import { CSV_RUN_STATES } from "../run-states"
 import type { CsvRecordsPage } from "../schemas"
+import { CSV_ROW_TAB_ID } from "../side-panel-tabs"
 import { CsvRecordPanel } from "./CsvRecordPanel"
 import { CsvRecordsError } from "./CsvRecordsError"
 import { CsvRecordsSkeleton } from "./CsvRecordsSkeleton"
@@ -37,6 +42,7 @@ export function CsvRunView({ agent, csvRunId, page, onPageChange }: CsvRunViewPr
   const { data: documents } = useSuspenseQuery(extractionDocumentsQueryOptions(agent))
   const isLive = isCsvRunLive(run.status)
   const now = useNow(RELATIVE_TIME_INTERVAL_IN_MILLISECONDS, true)
+  const showSidePanelTab = useShowSidePanelTab()
   // useQuery: another page or order keeps the rows shown until its rows arrive.
   const records = useQuery(csvRecordsQueryOptions(agent, csvRunId, page, isLive))
   // What shows beside or over the table: a row in full, and the confirmation of a deletion.
@@ -85,7 +91,11 @@ export function CsvRunView({ agent, csvRunId, page, onPageChange }: CsvRunViewPr
               isLive={isLive}
               openRecordId={openRecord?.id ?? null}
               onPageChange={onPageChange}
-              onOpenRecord={(record) => setOverlay((current) => ({ ...current, record }))}
+              onOpenRecord={(record) => {
+                setOverlay((current) => ({ ...current, record }))
+                // The tab comes in front, with the focus, though it shows another row.
+                showSidePanelTab(CSV_ROW_TAB_ID)
+              }}
             />
           ) : null}
         </div>

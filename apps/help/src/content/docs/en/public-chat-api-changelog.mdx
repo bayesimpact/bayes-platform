@@ -4,11 +4,11 @@ highlight: changelog
 description: Every version of the public chat API, with the date, the changes and the migration steps when a change is breaking.
 category: developers
 order: 3
-updated: 2026-11-17
-apiVersion: "1.6"
+updated: 2026-11-30
+apiVersion: "1.7"
 ---
 
-This page lists every version of the public chat API. The current version is **1.6**.
+This page lists every version of the public chat API. The current version is **1.7**.
 Minor versions add things and keep existing clients working. Major versions can break
 clients and come with a deprecation period. See the
 [versioning and deprecation policy](/en/public-chat-api-versioning).
@@ -33,6 +33,27 @@ clients and come with a deprecation period. See the
   ### Migration
   - ... (mandatory for a major version)
 */}
+
+## 1.7 (2026-11-30)
+
+### Changed
+
+- The Embed tab of an agent gets an **integration mode**, **Widget** or **API**, and its list
+  of **Allowed origins** becomes **Allowed sites**. The mode says what the API compares to the
+  list. See [CORS](/en/public-chat-api#cors).
+- In **Widget** mode with allowed sites, the API answers `403 Origin not allowed` to every
+  page but the platform's widget, the listed sites included: they show the widget in a
+  frame. Before, a filled list accepted the listed sites and refused the widget.
+- In **API** mode nothing changes: the API compares the browser `Origin` header to the list.
+  An empty list checks nothing, in both modes.
+
+### Migration
+
+- Nothing to do for an existing integration. One whose list was filled is now in **API**
+  mode and keeps its behavior. One whose list was empty is in **Widget** mode, where an
+  empty list checks nothing.
+- A new integration that calls the API from your own pages: choose **API** mode before you
+  fill the list.
 
 ## 1.6 (2026-11-17)
 

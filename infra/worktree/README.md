@@ -1,18 +1,28 @@
 # Worktree environments
 
 Each git worktree can run its own dev environment, side by side with the others: the web app, the
-Desk, the API, the workers, web-embed, the help site, the pdf-converter, the four Storybooks, Grafana, Bull
+Desk, the API, the workers, the agent widget, the help site, the pdf-converter, the seven Storybooks, Grafana, Bull
 Board, a sign-in page (oidc-picker), a Phoenix project for its traces, and its own databases copied
 from your local one, on URLs such as `http://fix-sidebar.connect.localhost:8800`.
 
 Only its core runs by default: the API, the web app, the sign-in, Redis and the contracts' watcher.
-The workers, the pdf-converter, the Desk, web-embed, the help site, the Storybooks, Grafana and
+The workers, the pdf-converter, the Desk, the agent widget, the help site, the Storybooks, Grafana and
 Bull Board each have a compose profile of their name, which the team's tooling turns on per
 environment.
 
 The Desk (`apps/desk`, profile `desk`) answers on the environment's own host under `/app/`, like
 the API under `/api`: its Traefik router sits between theirs, so the three share one origin as in
 production. While it runs, the `/app` pages of the web app are out of reach in that environment.
+
+The new Studio (`apps/studio`, profile `studio`), called the playground, answers the same way
+under `/playground/`, beside the web app's Studio at `/studio/`. The web app's Studio links each
+agent to it, a link that leads nowhere where the profile is off. Its
+Storybook has the profile `storybook-studio`.
+
+The Storybooks and their profiles: `storybook-web` (`apps/web`), `storybook-ui` (`packages/ui`),
+`storybook-agent-widget`, `storybook-desk`, `storybook-eval`, `storybook-studio`, and
+`storybook-chat` for the chat package (`packages/chat`), at `<name>-chat-storybook`. All but
+the agent widget's serve an MCP server at `/mcp`.
 
 The sandbox of MCP App cards answers on a domain of its own, as on the hosted platform:
 `<label>.local.bayes-usercontent.org`, one label per MCP server, where staging has

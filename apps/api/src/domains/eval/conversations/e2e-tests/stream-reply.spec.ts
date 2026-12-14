@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { EvalConversationsRoutes, type ReplyStreamEventDto } from "@caseai-connect/eval-contracts"
+import { EvalConversationsRoutes, type ReplyStreamEventDto } from "@bayes-platform/eval-contracts"
 import type { INestApplication } from "@nestjs/common"
 import supertest from "supertest"
 import type { App } from "supertest/types"
@@ -151,7 +151,9 @@ describe("Evaluation conversations - streamReply", () => {
   it("attaches the uploaded document to the message the tester typed", async () => {
     const { organization, project } = await createContext()
     const attachmentDocument = await repositories.agentMessageAttachmentDocumentRepository.save(
-      agentMessageAttachmentDocumentFactory.transient({ organization, project }).build(),
+      agentMessageAttachmentDocumentFactory.transient({ organization, project }).build({
+        agentSessionId,
+      }),
     )
 
     const response = await subject({

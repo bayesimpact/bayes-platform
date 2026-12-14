@@ -5,6 +5,7 @@ import {
   buildWebAppRuntimeConfig,
   getDeskAppSettings,
   getEvalAppSettings,
+  getStudioAppSettings,
   getWebAppSettings,
 } from "./web-app-config"
 
@@ -51,6 +52,19 @@ describe("getEvalAppSettings", () => {
       indexHtmlPath: join(distDir, "index.html"),
     })
     expect(getEvalAppSettings({ DESK_APP_DIST_DIR: distDir })).toBeNull()
+  })
+})
+
+describe("getStudioAppSettings", () => {
+  it("points to the Studio's index.html when STUDIO_APP_DIST_DIR holds its build", () => {
+    const distDir = mkdtempSync(join(tmpdir(), "studio-app-"))
+    expect(getStudioAppSettings({ STUDIO_APP_DIST_DIR: distDir })).toBeNull()
+    writeFileSync(join(distDir, "index.html"), "<html></html>")
+    expect(getStudioAppSettings({ STUDIO_APP_DIST_DIR: distDir })).toEqual({
+      distDir,
+      indexHtmlPath: join(distDir, "index.html"),
+    })
+    expect(getStudioAppSettings({ EVAL_APP_DIST_DIR: distDir })).toBeNull()
   })
 })
 

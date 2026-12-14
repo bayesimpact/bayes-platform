@@ -14,6 +14,9 @@ import {
   type AgentCsvExtractionRunBatchService,
 } from "./agent-csv-extraction-run-batch.interface"
 import { AgentCsvExtractionRunRecord } from "./agent-csv-extraction-run-record.entity"
+import type { RunRecordsPageQuery } from "./agent-csv-extraction-run-record.repository"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AgentCsvExtractionRunRecordRepository } from "./agent-csv-extraction-run-record.repository"
 
 const BATCH_SIZE = 500
 
@@ -30,6 +33,7 @@ export class AgentCsvExtractionRunsService {
     @Inject(AGENT_CSV_EXTRACTION_RUN_BATCH_SERVICE)
     private readonly batchService: AgentCsvExtractionRunBatchService,
     private readonly projectRepository: ProjectRepository,
+    private readonly runRecordPages: AgentCsvExtractionRunRecordRepository,
   ) {
     this.runConnectRepository = new ConnectRepository(runRepository, "agentCsvExtractionRun")
     this.runRecordConnectRepository = new ConnectRepository(
@@ -204,57 +208,14 @@ export class AgentCsvExtractionRunsService {
     }
   }
 
-  async getRunRecordsPaginated({
+  /** A page of a run's records, narrowed by the text of its columns and sorted (`RunRecordsPageQuery`). */
+  getRunRecordsPaginated({
     connectScope,
-    runId,
-    page,
-    limit,
-    sortBy,
-    sortOrder,
-  }: {
+    ...query
+  }: RunRecordsPageQuery & {
     connectScope: RequiredConnectScope
-    runId: string
-    page: number
-    limit: number
-    sortBy?: string
-    sortOrder?: "asc" | "desc"
   }): Promise<{ records: AgentCsvExtractionRunRecord[]; total: number }> {
-    const alias = "agentCsvExtractionRunRecord"
-    const safeKeyPattern = /^[\w-]{1,64}$/
-
-    const query = this.runRecordConnectRepository
-      .newQueryBuilderWithConnectScope(connectScope)
-      .andWhere(`${alias}.agentCsvExtractionRunId = :runId`, { runId })
-
-    const sortAlias = "__sort_val"
-    if (sortBy) {
-      const direction = sortOrder === "asc" ? "ASC" : "DESC"
-      if (sortBy === "status") {
-        query.orderBy(`${alias}.status`, direction)
-      } else if (sortBy === "errorDetails") {
-        query.orderBy(`${alias}.errorDetails`, direction)
-      } else if (sortBy === "rowIndex") {
-        query.orderBy(`${alias}.rowIndex`, direction)
-      } else if (sortBy.startsWith("input_") && safeKeyPattern.test(sortBy.slice(6))) {
-        const dataKey = sortBy.slice(6)
-        query.addSelect(`${alias}.input_data ->> '${dataKey}'`, sortAlias)
-        query.orderBy(sortAlias, direction)
-      } else if (sortBy.startsWith("agent_") && safeKeyPattern.test(sortBy.slice(6))) {
-        const agentKey = sortBy.slice(6)
-        query.addSelect(`${alias}.agent_raw_output ->> '${agentKey}'`, sortAlias)
-        query.orderBy(sortAlias, direction)
-      } else {
-        query.orderBy(`${alias}.rowIndex`, "ASC")
-      }
-    } else {
-      query.orderBy(`${alias}.rowIndex`, "ASC")
-    }
-
-    query.skip(page * limit).take(limit)
-
-    const [records, total] = await query.getManyAndCount()
-
-    return { records, total }
+    return this.runRecordPages.findPageOfRun(connectScope, query)
   }
 
   async removePendingJobsForRun({

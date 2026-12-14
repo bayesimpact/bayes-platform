@@ -1,7 +1,8 @@
+import { Button } from "@bayes-platform/app-ui/components/button"
 import type {
   ReviewCampaignParamsDto,
   TesterSessionOutputDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQueries } from "@tanstack/react-query"
 import { ArrowRightIcon } from "lucide-react"
@@ -9,7 +10,6 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 import { SectionCard } from "@/components/shared/SectionCard"
-import { Button } from "@/components/ui/button"
 import { ParticipantCampaignFrame, useCampaignContext } from "@/features/campaign-context"
 import { useDeleteSession } from "../api/mutations"
 import { testerSessionsQueryOptions, testerSurveyQueryOptions } from "../api/queries"

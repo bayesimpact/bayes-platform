@@ -311,3 +311,31 @@ Ingress host from a URL: strip the scheme and any path.
 {{- define "bayes-platform.host" -}}
 {{- . | trimPrefix "https://" | trimPrefix "http://" | splitList "/" | first -}}
 {{- end -}}
+
+{{/*
+Whether the API serves the chat widget: "true" or empty. It does on the host of
+urls.agentWidget, unless agentWidget.enabled is false.
+*/}}
+{{- define "bayes-platform.agentWidgetEnabled" -}}
+{{- if and .Values.agentWidget.enabled .Values.urls.agentWidget -}}true{{- end -}}
+{{- end }}
+
+{{/*
+The address of the chat widget that the web front writes in the embed snippets:
+urls.agentWidget where the API serves the widget, empty otherwise.
+*/}}
+{{- define "bayes-platform.widgetUrl" -}}
+{{- if include "bayes-platform.agentWidgetEnabled" . -}}{{ .Values.urls.agentWidget }}{{- end -}}
+{{- end }}
+
+{{/*
+The other addresses of the chat widget, comma-separated: agentWidget.extraUrls. The API
+accepts the calls of the widget from these origins too.
+*/}}
+{{- define "bayes-platform.widgetExtraUrls" -}}
+{{- $extra := list -}}
+{{- if include "bayes-platform.agentWidgetEnabled" . -}}
+{{- $extra = .Values.agentWidget.extraUrls | default list -}}
+{{- end -}}
+{{- join "," ($extra | uniq) -}}
+{{- end }}

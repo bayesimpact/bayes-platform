@@ -13,7 +13,7 @@ global:
 urls:
   api: https://staging.example.org
   web: https://staging.example.org
-  webEmbed: https://embed.staging.example.org
+  agentWidget: https://widget.staging.example.org
   help: https://help.staging.example.org
 
 serviceAccount:

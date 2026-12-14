@@ -1,6 +1,10 @@
 import type { RootState } from "@/common/store"
 import type { AsyncData } from "@/common/store/async-data-status"
-import type { AnalyticsCategoryDailyPoint, AnalyticsDailyPoint } from "../project/analytics.models"
+import type {
+  AnalyticsCategoryChange,
+  AnalyticsCategoryDailyPoint,
+  AnalyticsDailyPoint,
+} from "../project/analytics.models"
 
 export const selectAgentAnalyticsConversationsPerDay = (
   state: RootState,
@@ -17,3 +21,7 @@ export const selectAgentAnalyticsConversationsByCategoryPerDay = (
 export const selectAgentAnalyticsEmptySessionsPerDay = (
   state: RootState,
 ): AsyncData<AnalyticsDailyPoint[]> => state.agentAnalytics.emptySessionsPerDay
+
+export const selectAgentAnalyticsCategoryChanges = (
+  state: RootState,
+): AsyncData<AnalyticsCategoryChange[]> => state.agentAnalytics.categoryChanges

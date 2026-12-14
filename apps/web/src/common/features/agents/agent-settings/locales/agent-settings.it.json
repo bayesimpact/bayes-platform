@@ -91,20 +91,22 @@
       "thinkingLevel": "Livello di ragionamento",
       "thinkingLevels": {
         "none": "Nessuno",
+        "on": "Attivo",
         "minimal": "Minimo",
         "low": "Basso",
         "medium": "Medio",
         "high": "Alto"
       },
+      "location": "Zona",
+      "locations": {
+        "eu": "Europa (UE)",
+        "us": "Stati Uniti",
+        "global": "Globale (nessuna garanzia di posizione)"
+      },
       "modelOptions": "Opzioni del modello",
       "characterCount_one": "{{formattedCount}} carattere",
       "characterCount_other": "{{formattedCount}} caratteri",
       "characterCountWithMax": "{{current}} / {{max}} caratteri"
-    },
-    "defaultPromptDialog": {
-      "title": "Istruzioni",
-      "description": "Queste istruzioni definiscono il comportamento dell'agente.",
-      "button": "Visualizza istruzioni"
     },
     "tabs": {
       "general": "Generale",
@@ -172,10 +174,6 @@
       "loadError": "Impossibile caricare la cronologia delle versioni",
       "revisionLabel": "Versione {{revision}}",
       "revisionBadge": "v{{revision}}",
-      "revisionBadgeAria": "Versione {{revision}} delle impostazioni dell'agente",
-      "messageRevisionTooltip": "Risposta data con la versione {{revision}}",
-      "runRevisionTooltip": "Estratto con la versione {{revision}}",
-      "headerRevisionTooltip": "I nuovi messaggi usano la versione {{revision}}",
       "compareWithPrevious": "Modifiche in questa versione",
       "compareWithCurrent": "Confronta con la produzione",
       "compareWithDraft": "Confronta con la bozza",
@@ -189,19 +187,25 @@
         "title": "Ripristinare la versione {{revision}}?",
         "description": "Le impostazioni della versione {{revision}} vengono copiate nella bozza, così puoi modificarle e salvarle come nuova versione. La versione in produzione non cambia."
       },
-      "draft": "Bozza",
       "manage": "Gestisci le versioni",
       "changedFields_one": "{{count}} campo modificato:",
       "changedFields_other": "{{count}} campi modificati:",
       "advancedMode": "Modalità avanzata",
-      "advancedModeHint": "Confronti la bozza con la v{{revision}}, l'ultima versione salvata. Le tue modifiche vanno nella bozza."
-    },
-    "version": {
-      "ariaLabel": "Versione delle impostazioni usata per i nuovi messaggi",
-      "extractionAriaLabel": "Versione delle impostazioni usata per le estrazioni",
-      "placeholder": "Seleziona una versione",
-      "item": "v{{revision}} · {{detail}}",
-      "current": "In produzione ({{date}})"
+      "advancedModeHint": "Confronti la bozza con la v{{revision}}, l'ultima versione salvata. Le tue modifiche vanno nella bozza.",
+      "deleteBlocked": {
+        "production": "L'agente funziona con questa versione. Metti prima in produzione un'altra versione.",
+        "latest": "È la versione più recente: la prossima bozza parte da essa. Salva prima una versione più recente.",
+        "neverSaved": "Non è ancora stata salvata nessuna versione, quindi la bozza è l'unica configurazione di questo agente."
+      },
+      "deleteDialog": {
+        "title": "Eliminare la versione {{revision}}?",
+        "description": "La versione {{revision}} esce dalla cronologia e non può essere ripristinata. Le conversazioni e le estrazioni che l'hanno usata non cambiano."
+      },
+      "discardDraft": "Scarta la bozza",
+      "discardDraftDialog": {
+        "title": "Scartare la bozza?",
+        "description": "Tutte le modifiche fatte dall'ultima versione salvata vanno perse. L'editor torna all'ultima versione salvata. La versione in produzione non cambia."
+      }
     },
     "orchestration": {
       "selectedTitle": "Sotto-agenti",
@@ -209,7 +213,6 @@
       "emptyTitle": "Nessun sotto-agente",
       "emptyDescription": "Questo agente risponde direttamente senza delegare a un altro agente.",
       "noAvailableAgents": "Nessun altro agente conversazionale disponibile.",
-      "missingAgent": "Agente mancante",
       "add": "Aggiungi",
       "remove": "Rimuovi",
       "removeConfirm": {
@@ -227,23 +230,22 @@
       "modeHandoff": "Subentra",
       "modeRelayHint": "L'orchestratore chiama questo agente per un solo scambio e risponde lui stesso all'utente.",
       "modeHandoffHint": "Questo agente parla direttamente con l'utente finché non ha concluso la sua parte, poi restituisce la conversazione.",
-      "unpublishedHint": "Non proposto all'orchestratore finché non è pubblicato.",
-      "talkingTo": "In conversazione con {{name}}"
+      "unpublishedHint": "Non proposto all'orchestratore finché non è pubblicato."
     },
     "embed": {
       "loading": "Caricamento della configurazione di incorporamento…",
       "loadError": "Impossibile caricare la configurazione di incorporamento.",
       "enabledLabel": "Attiva incorporamento",
       "enabledDescription": "Rende {{name}} disponibile fuori dalla piattaforma: il widget, la pagina pubblica e l'API pubblica. Se disattivato, tutti e tre smettono di funzionare.",
-      "snippetLabel": "Widget su un sito web",
+      "snippetLabel": "Tag script",
       "snippetDescription": "Incolla questo tag <script> prima del tag di chiusura </body> in ogni pagina in cui deve comparire il widget di chat.",
       "snippetHint": "Attributi facoltativi: data-color=\"#2563eb\" (colore del pulsante), data-locale=\"fr\" (lingua del widget), data-display-mode=\"drawer\" (pannello laterale invece della bolla), data-hint=\"Need help?\" (suggerimento mostrato al caricamento e al passaggio del mouse).",
       "publicPageLabel": "Pagina pubblica",
-      "publicPageDescription": "Condividi questo link, o il suo codice QR, per rendere disponibile {{name}} senza un sito ospitante.",
-      "publicPageHint": "La pagina funziona solo mentre l'incorporamento è attivo. Aggiungi &locale=fr per forzare la lingua.",
-      "allowedOriginsLabel": "Origini consentite",
-      "allowedOriginsDescription": "Per ora lascia vuoto. Il widget chiama la piattaforma da {{embedOrigin}}, non dal tuo sito web: un elenco senza questo indirizzo blocca il widget. La verifica del sito web che mostra il widget non è ancora disponibile.",
-      "allowedOriginsPlaceholder": "https://app.example.com, https://staging.example.com",
+      "publicPageDescription": "Apre la chat con {{name}} come pagina a sé, tramite un link o un codice QR, senza sito ospitante.",
+      "publicPageHint": "Aggiungete &locale=fr per forzare la lingua.",
+      "allowedOriginsLabel": "Siti autorizzati",
+      "allowedOriginsDescription": "Un indirizzo per riga, ad esempio https://www.example.org, senza percorso.",
+      "allowedOriginsPlaceholder": "https://www.example.org\nhttps://app.example.org",
       "titleLabel": "Titolo del widget",
       "titleDescription": "Titolo mostrato nell'intestazione della chat. Se vuoto, viene usato {{name}}.",
       "logoUrlLabel": "URL del logo",
@@ -258,14 +260,35 @@
         "title": "Aspetto",
         "description": "Mostrato nell'intestazione del widget e della pagina pubblica."
       },
-      "apiSection": {
-        "title": "API pubblica",
-        "description": "Per creare la tua interfaccia di chat, chiama direttamente l'API invece di usare il widget."
-      },
       "apiBaseUrlLabel": "URL di base",
       "apiBaseUrlDescription": "Ogni route dell'API inizia con questo URL. Contiene il token di incorporamento di questo agente.",
       "apiReferenceLink": "Leggi la documentazione dell'API",
-      "widgetGuideLink": "Leggi la guida del widget"
+      "widgetGuideLink": "Leggi la guida del widget",
+      "mode": {
+        "title": "Modalità di integrazione",
+        "description": "Come {{name}} raggiunge i suoi utenti. La modalità indica anche chi verifica i siti autorizzati.",
+        "widget": {
+          "label": "Widget",
+          "description": "La nostra chat, in un riquadro sul vostro sito o su una pagina pubblica. Senza sviluppo."
+        },
+        "api": {
+          "label": "API",
+          "description": "La vostra interfaccia di chat, che chiama l'API pubblica."
+        }
+      },
+      "allowedOriginsSection": {
+        "widget": "I siti che possono mostrare il widget. Il browser del visitatore rifiuta di mostrarlo altrove.",
+        "api": "I siti le cui pagine possono chiamare l'API da un browser."
+      },
+      "allowedOriginsInvalid": "Non è un indirizzo di sito: {{entries}}. Scrivete ciascuno nella forma https://www.example.org, senza percorso.",
+      "allowedOriginsEffect": {
+        "widgetEmpty": "Elenco vuoto: qualsiasi sito può mostrare il widget.",
+        "widgetFilled": "Solo questi siti possono mostrare il widget.",
+        "apiEmpty": "Elenco vuoto: qualsiasi pagina può chiamare l'API.",
+        "apiFilled": "Solo le pagine di questi siti possono chiamare l'API. Per un'app mobile o un server, lasciate l'elenco vuoto: le loro chiamate non portano un indirizzo di sito."
+      },
+      "publicPageWarning": "Il link dà accesso: chiunque lo riceva può parlare con {{name}}, e nessun elenco di siti lo filtra. Attivate la pagina solo se un link deve circolare.",
+      "allowedOriginsApiWarning": "Questo filtro è un primo livello di sicurezza. Non è infallibile: uno script o un server può aggirarlo."
     },
     "promptVariables": {
       "title": "Variabili del prompt",
@@ -325,7 +348,11 @@
       "subAgentsUpdated": "Sotto-agenti aggiornati",
       "subAgentsUpdateError": "Impossibile aggiornare i sotto-agenti",
       "productionSet": "La versione {{revision}} è ora in produzione",
-      "productionSetError": "Impossibile cambiare la versione in produzione"
+      "productionSetError": "Impossibile cambiare la versione in produzione",
+      "versionDeleted": "Versione dell'agente eliminata",
+      "versionDeleteError": "Impossibile eliminare la versione. Riprova.",
+      "draftDiscarded": "Bozza scartata",
+      "draftDiscardError": "Impossibile scartare la bozza. Riprova."
     },
     "sources": {
       "documents": {

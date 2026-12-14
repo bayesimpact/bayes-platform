@@ -1,10 +1,5 @@
 import backoffice from "@/backoffice/features/backoffice/external/backoffice.api"
-import agentMemories from "@/common/features/agents/agent-memories/external/agent-memories.api"
-import conversationAgentSessions from "@/common/features/agents/agent-sessions/conversation/external/conversation-agent-sessions.api"
-import extractionAgentSessions from "@/common/features/agents/agent-sessions/extraction/external/extraction-agent-sessions.api"
-import agentSessionMessages from "@/common/features/agents/agent-sessions/shared/agent-session-messages/external/agent-session-messages.api"
 import agentSettings from "@/common/features/agents/agent-settings/external/agent-settings.api"
-import agentCsvExtractionRuns from "@/common/features/agents/csv-extraction-runs/external/agent-csv-extraction-runs.api"
 import agents from "@/common/features/agents/external/agents.api"
 import me from "@/common/features/me/external/me.api"
 import oauthConsent from "@/common/features/oauth-consent/external/oauth-consent.api"
@@ -33,23 +28,18 @@ import testCases from "@/studio/features/test-cases/external/test-cases.api"
 
 export const services = {
   agentAnalytics,
-  agentCsvExtractionRuns,
   agentEmbedConfigs,
   agentMemberships,
-  agentMemories,
   agentMessageFeedback,
   agentSubAgents,
   agents,
   agentSettings,
-  agentSessionMessages,
   backoffice,
-  conversationAgentSessions,
   conversationReview,
   documentSources,
   documents,
   documentTags,
   evaluationConversationDatasets,
-  extractionAgentSessions,
   mcpServers,
   appCatalog,
   appInstallations,

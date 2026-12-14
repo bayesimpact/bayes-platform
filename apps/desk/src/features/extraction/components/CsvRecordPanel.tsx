@@ -1,8 +1,9 @@
-import type { CsvColumnDto, CsvExtractionRecordOutputDto } from "@caseai-connect/desk-contracts"
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
+import type { CsvColumnDto, CsvExtractionRecordOutputDto } from "@bayes-platform/desk-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
-import { SidePanel } from "@/components/shared/SidePanel"
 import { fileValueOf } from "../csv-records"
 import { extractedFieldsOf } from "../extraction-fields"
+import { CSV_ROW_TAB_ID } from "../side-panel-tabs"
 import { FieldValue } from "./FieldValue"
 import { RecordStatusIcon } from "./RecordStatusIcon"
 import { ResultFields } from "./ResultFields"
@@ -19,7 +20,8 @@ export function CsvRecordPanel({ record, fileColumns, onClose }: CsvRecordPanelP
   const rowNumber = record.rowIndex + 1
   const fields = extractedFieldsOf(record.agentRawOutput ?? {})
   return (
-    <SidePanel title={t`Row ${rowNumber}`} onClose={onClose}>
+    // One tab for the row in view, which the next row the person opens fills again.
+    <SidePanel id={CSV_ROW_TAB_ID} title={t`Row ${rowNumber}`} onClose={onClose}>
       <div className="flex flex-col gap-5">
         <p className="flex items-center gap-2 text-muted-foreground">
           <RecordStatusIcon record={record} />

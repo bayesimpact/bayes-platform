@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { BackofficeRoutes } from "@caseai-connect/api-contracts"
+import { BackofficeRoutes } from "@bayes-platform/api-contracts"
 import type { INestApplication } from "@nestjs/common"
 import type { App } from "supertest/types"
 import {
@@ -66,7 +66,7 @@ describe("Backoffice - get organization", () => {
     await addFeature({
       featureFlagRepository: repositories.featureFlagRepository,
       projectId: project.id,
-      featureFlagKey: "gemma",
+      featureFlagKey: "agent-memory",
     })
 
     const response = await request({
@@ -90,7 +90,7 @@ describe("Backoffice - get organization", () => {
       {
         id: project.id,
         name: project.name,
-        featureFlags: ["gemma"],
+        featureFlags: ["agent-memory"],
       },
     ])
     expect(agent).toBeDefined()

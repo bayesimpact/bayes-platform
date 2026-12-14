@@ -9,3 +9,13 @@ export type AnalyticsCategoryDailyPoint = {
   value: number
   isUncategorized: boolean
 }
+
+/** A change of the name or of the description of a category of an agent. */
+export type AnalyticsCategoryChange = {
+  categoryId: string
+  date: string
+  changedAt: Date
+  revision: number
+  nameChanged: boolean
+  descriptionChanged: boolean
+}

@@ -1,4 +1,4 @@
-import { MeRoutes } from "@caseai-connect/api-contracts"
+import { MeRoutes } from "@bayes-platform/api-contracts"
 import type { INestApplication } from "@nestjs/common"
 import type { App } from "supertest/types"
 import { AUTH_ERRORS } from "@/common/errors/auth-errors"
@@ -184,6 +184,7 @@ describe("MeController (e2e)", () => {
         "backoffice.organization.read",
         "backoffice.project.read",
         "backoffice.project.update",
+        "backoffice.project_model.update",
         "backoffice.read",
         "backoffice.terms.update",
         "backoffice.user.read",

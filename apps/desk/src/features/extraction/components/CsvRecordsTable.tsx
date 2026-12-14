@@ -1,14 +1,14 @@
+import { Button } from "@bayes-platform/app-ui/components/button"
 import type {
   CsvColumnDto,
   CsvExtractionRecordOutputDto,
   CsvExtractionRecordsOutputDto,
-} from "@caseai-connect/desk-contracts"
+} from "@bayes-platform/desk-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { getCoreRowModel, type SortingState, useReactTable } from "@tanstack/react-table"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { useId } from "react"
 import { DataTable } from "@/components/shared/DataTable"
-import { Button } from "@/components/ui/button"
 import { CSV_RECORDS_PAGE_SIZE } from "../api/queries"
 import { fieldKeysOf } from "../extraction-fields"
 import type { CsvRecordsPage } from "../schemas"

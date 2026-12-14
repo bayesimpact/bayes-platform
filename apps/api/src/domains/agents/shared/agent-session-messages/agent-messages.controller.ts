@@ -1,7 +1,7 @@
 import {
   type AgentSessionMessagesRoutes,
   agentSessionMessageAttachmentAllowedMimeTypes,
-} from "@caseai-connect/api-contracts"
+} from "@bayes-platform/api-contracts"
 import { Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common"
 import { v4 } from "uuid"
 import type { EndpointRequestWithAgentSession } from "@/common/context/request.interface"
@@ -78,6 +78,7 @@ export abstract class AgentMessagesController {
     })
     const htmlByKey = await this.mcpAppHtmlService.readLiveHtml({
       agentId: request.agent.id,
+      connectScope,
       sessionId: agentSessionId,
       messages,
     })
@@ -138,6 +139,7 @@ export abstract class AgentMessagesController {
 
     await this.agentMessageAttachmentDocumentsService.createAttachmentDocument({
       attachmentDocumentId,
+      agentSessionId: request.agentSession.id,
       connectScope,
       fields: {
         fileName: normalizedFileName,

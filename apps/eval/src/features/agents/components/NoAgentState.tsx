@@ -7,9 +7,9 @@ export function NoAgentState() {
   return (
     <StatusPage
       icon={<BotIcon aria-hidden />}
-      title={<Trans>Your projects have no agent yet</Trans>}
+      title={<Trans>Your workspaces have no agent yet</Trans>}
       description={
-        <Trans>When an agent is created in one of your projects, it appears here.</Trans>
+        <Trans>When an agent is created in one of your workspaces, it appears here.</Trans>
       }
     />
   )

@@ -4,7 +4,7 @@ highlight: Embed
 description: Make a conversation agent available outside the platform — as a chat widget on your own website or as a standalone public page shared by link or QR code — with your branding and an optional banner.
 category: guides-agents
 order: 6
-updated: 2026-11-16
+updated: 2026-11-30
 ---
 
 import EmbedWalkthrough from "@/components/EmbedWalkthrough.astro"
@@ -114,22 +114,32 @@ The hint lists **optional attributes** you can add to the tag:
 - **`data-display-mode`**: set to `drawer` for a side panel instead of a bubble.
 - **`data-hint`**: a tooltip shown on load and on hover (e.g. `Need help?`).
 
-Below, **Allowed origins** reads *Leave empty for now.* The widget calls the platform
-from the platform's own address, not from your website, so a list without that
-address blocks the widget. The check of the website that shows the widget is not
-available yet. **Read the widget guide** opens this page.
+**Read the widget guide** opens this page.
+
+Above the tag, **Integration mode** offers two choices. **Widget** is the platform's chat,
+shown in a frame on your site or on the public page: this guide follows it. **API** is for a
+chat interface you build yourself, see step 8.
+
+Below, fill **Allowed sites** with the addresses of the sites that may show the widget, one
+per line, such as `https://www.example.org`, with no path. The visitor's browser then refuses
+to show the widget anywhere else. An empty list lets any site show it.
 
 ### 7. Share the public page
 
-Under **Public page**, copy the link with the **copy** button. Share it as a link or a
-QR code when you have no website to host the widget. The page only works while
-embedding is enabled. Append `&locale=fr` to force the language of the page.
+**Public page** is off by default. Turn it on only when a link must circulate: the link
+gives access, anyone who gets it can talk to the agent, and no list of sites filters it. Once
+it is on, copy the link with the **copy** button and share it as a link or a QR code when you
+have no website to host the widget. Append `&locale=fr` to force the language of the page.
+While it is off, the link shows that the chat is not available.
 
 ### 8. Use the public API
 
-Under **Public API**, copy the **Base URL**: every route of the API starts with it,
-and it contains the embed token of this agent. **Read the API reference** opens the
-[public chat API](/en/public-chat-api) reference.
+To build your own chat interface, set **Integration mode** to **API**. The tab then
+shows the **Base URL**: every route of the API starts with it, and it contains the embed token
+of this agent. **Read the API reference** opens the [public chat API](/en/public-chat-api)
+reference. In this mode the widget and the public page are not served, and **Allowed sites**
+lists the sites whose pages may call the API from a browser. That filter is a first level of
+security: a script or a server can get around it.
 
 ### 9. Save
 
@@ -143,15 +153,15 @@ changes opens the **Unsaved changes** dialog, which asks whether to **Discard** 
 The **Apply these settings now?** dialog reads *These settings do not go through the
 draft: they apply to the agent **in production** as soon as you save.* Click **Save**
 to apply them, or **Cancel** to go back to the page. Your changes (enabled state,
-allowed origins, title, logo, color and banner) then take effect for the widget, the
+integration mode, allowed sites, public page, title, logo, color and banner) then take effect for the widget, the
 public page and the public API.
 
 ## Tips
 
 - Keep **Enable embed** off until your appearance and banner are set, so the widget
   only goes live once it's ready.
-- Leave **Allowed origins** empty for now: a list without the platform's own address
-  blocks the widget.
+- Fill **Allowed sites** as soon as you know which sites show the widget, and turn
+  **Public page** on only when a link must circulate.
 - Use `data-display-mode="drawer"` when you want a side panel rather than a floating
   bubble, and `data-locale` to force the widget's language.
 - The **Widget title** falls back to the agent's name: set it explicitly if you want
@@ -169,13 +179,14 @@ public page and the public API.
   embedding enabled, and only if you can manage the agent. Extraction agents never
   show it.
 - **The widget doesn't appear on my site**: check that **Enable embed** is on and
-  saved, that the tag is pasted before `</body>`, and that **Allowed origins** is
+  saved, that the tag is pasted before `</body>`, that the integration mode is
+  **Widget**, and that the address of your site is in **Allowed sites** when the list is not
   empty.
 - **The header shows the agent's name, not my title**: **Widget title** is empty, so
   it defaults to the agent's name; enter a title, then **Save** and confirm.
-- **The public page shows "not available"**: **Enable embed** is off, or **Allowed
-  origins** is not empty. Turn embedding on, clear the origins list, then **Save** and
-  confirm.
+- **The public page shows "not available"**: **Enable embed** is off, **Public page**
+  is off, or the integration mode is **API**. Turn embedding and the public page on in
+  **Widget** mode, then **Save** and confirm.
 - **The banner doesn't show**: **Banner text** is empty, or you didn't save and
   confirm. The banner only appears when the text is set.
 - **Visitors don't see my latest changes to the agent**: the widget runs the

@@ -7,6 +7,8 @@ import type { RequiredConnectScope } from "@/common/entities/connect-required-fi
 import { resolveSessionStartPromptVariables } from "@/common/utils/prompt-variables"
 import { AgentSessionCategory } from "@/domains/agents/session-categories/agent-session-category.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AgentSessionCategoryRepository } from "@/domains/agents/session-categories/agent-session-category.repository"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentSettingsService } from "@/domains/agents/settings/agent-settings.service"
 import { AgentMessage } from "@/domains/agents/shared/agent-session-messages/agent-message.entity"
 import { recoverAbortedStreams } from "@/domains/agents/shared/agent-session-messages/stream-recovery"
@@ -28,6 +30,7 @@ export class PublicAgentSessionsService {
     @InjectRepository(AgentSessionCategory)
     private readonly agentSessionCategoryRepository: Repository<AgentSessionCategory>,
     private readonly agentSettingsService: AgentSettingsService,
+    private readonly agentSessionCategoryCustomRepository: AgentSessionCategoryRepository,
   ) {
     this.agentMessageConnectRepository = new ConnectRepository(
       agentMessageRepository,
@@ -76,11 +79,16 @@ export class PublicAgentSessionsService {
 
     await this.publicAgentSessionCategoryRepository.delete({ publicAgentSessionId: session.id })
     if (selectedCategories.length > 0) {
+      const revisionIdByCategoryId =
+        await this.agentSessionCategoryCustomRepository.findCurrentRevisionIds(
+          selectedCategories.map((category) => category.id),
+        )
       await this.publicAgentSessionCategoryRepository.save(
         selectedCategories.map((category) =>
           this.publicAgentSessionCategoryRepository.create({
             publicAgentSessionId: session.id,
             agentSessionCategoryId: category.id,
+            projectAgentSessionCategoryRevisionId: revisionIdByCategoryId.get(category.id) ?? null,
           }),
         ),
       )

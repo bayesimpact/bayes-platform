@@ -41,7 +41,10 @@
       "updateError": "Project update failed",
       "deleted": "Project deleted successfully",
       "deleteError": "Project deletion failed",
-      "conversationCategoriesUpdateError": "Failed to update conversation categories"
+      "conversationCategoriesUpdateError": "Failed to update conversation categories",
+      "conversationCategoryAdded": "Conversation category added",
+      "conversationCategoryUpdated": "Conversation category updated",
+      "conversationCategoryRemoved": "Conversation category removed"
     }
   }
 }

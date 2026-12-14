@@ -1,0 +1,76 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-11-26 19:45+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: pl\n"
+
+#: ../../packages/app-ui/src/compositions/ExternalLink.tsx
+msgid "(opens in a new tab)"
+msgstr "(otwiera się w nowej karcie)"
+
+#. A width of the side panel the person set by hand, beside the preset widths
+#: ../../packages/app-ui/src/compositions/SidePanelControlsMenu.tsx
+msgid "{shareLabel}, custom"
+msgstr "{shareLabel}, niestandardowa"
+
+#: ../../packages/app-ui/src/compositions/SidePanel.tsx
+#: ../../packages/app-ui/src/compositions/SidePanelControlsMenu.tsx
+#: ../../packages/app-ui/src/compositions/SidePanelTabList.tsx
+msgid "Close the panel"
+msgstr "Zamknij panel"
+
+#. The button on a tab of the side panel, which closes that tab alone
+#: ../../packages/app-ui/src/compositions/SidePanelTabList.tsx
+msgid "Close the tab"
+msgstr "Zamknij kartę"
+
+#. The copy button, once it copied its text
+#: ../../packages/app-ui/src/compositions/CopyButton.tsx
+msgid "Copied"
+msgstr "Skopiowano"
+
+#. The Control key of a keyboard
+#: ../../packages/app-ui/src/compositions/ShortcutKeys.tsx
+msgid "Ctrl"
+msgstr "Ctrl"
+
+#. A width of the side panel the person set by hand, beside the preset widths
+#: ../../packages/app-ui/src/compositions/SidePanelWidthMenu.tsx
+msgid "Custom"
+msgstr "Niestandardowa"
+
+#. Something that happened less than a minute ago
+#: ../../packages/app-ui/src/compositions/RelativeTime.tsx
+msgid "just now"
+msgstr "przed chwilą"
+
+#. The button after the side panel's tabs, whose menu lists the tabs the row has no room for
+#: ../../packages/app-ui/src/compositions/SidePanelMoreTabsMenu.tsx
+msgid "More tabs"
+msgstr "Więcej kart"
+
+#. The button at the end of the side panel's tabs, whose menu lists what the page can open in the panel
+#: ../../packages/app-ui/src/compositions/SidePanelOpenMenu.tsx
+msgid "Open in the panel"
+msgstr "Otwórz w panelu"
+
+#. The button at the end of the side panel's row: its width, and its closing
+#: ../../packages/app-ui/src/compositions/SidePanelControlsMenu.tsx
+msgid "Panel options"
+msgstr "Opcje panelu"
+
+#: ../../packages/app-ui/src/compositions/SidePanelControlsMenu.tsx
+#: ../../packages/app-ui/src/compositions/SidePanelWidthMenu.tsx
+msgid "Panel width"
+msgstr "Szerokość panelu"
+
+#: ../../packages/app-ui/src/compositions/SidePanelFrame.tsx
+msgid "Resize the panel"
+msgstr "Zmień rozmiar panelu"
+
+#: ../../packages/app-ui/src/compositions/SidePanelHostToggle.tsx
+msgid "Show the side panel"
+msgstr "Pokaż panel boczny"

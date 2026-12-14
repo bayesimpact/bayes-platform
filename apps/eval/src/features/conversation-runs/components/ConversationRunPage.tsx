@@ -1,19 +1,23 @@
 import {
   type AgentParamsDto,
+  type ConversationDatasetOutputDto,
   type ConversationRunParamsDto,
   EVALUATION_CONVERSATION_RUN_DELETE_PERMISSION,
   EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION,
   STUDIO_UI_READ_PERMISSION,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
+import { SlidersHorizontalIcon } from "lucide-react"
 import { PageContainer } from "@/components/shared/PageContainer"
 import { RunPageHeader } from "@/components/shared/RunPageHeader"
 import { SplitPage } from "@/components/shared/SplitPage"
 import { StatCard } from "@/components/shared/StatCard"
 import { type EvaluationAgent, hasProjectPermission } from "@/features/agents"
+import { useDefaultPanel } from "@/hooks/use-default-panel"
 import { useRunEndToasts } from "@/hooks/use-run-end-toasts"
-import { useSidePanel } from "@/hooks/use-side-panel"
+import { subsetOf } from "@/lib/dataset-subsets"
+import { RUN_SETTINGS_TAB_ID } from "@/lib/run-panel-tabs"
 import { isRunActive } from "@/lib/run-status"
 import {
   useCancelConversationRun,
@@ -23,14 +27,15 @@ import {
 import { conversationRunQueryOptions, conversationRunRecordsQueryOptions } from "../api/queries"
 import type { ResultFilter } from "../result-filters"
 import { scoreOf } from "../score"
+import { RunDescription } from "./RunDescription"
 import { RunResultsSection } from "./RunResultsSection"
 import { RunSettingsPanel } from "./RunSettingsPanel"
 
 export type ConversationRunPageProps = {
   agent: EvaluationAgent
   agentParams: AgentParamsDto
-  /** The dataset the run asked, and its name, for the way back. */
-  dataset: { id: string; name: string }
+  /** The dataset the run asked, its name and its subsets, which name the records it asked. */
+  dataset: Pick<ConversationDatasetOutputDto, "id" | "name" | "subsets">
   runParams: ConversationRunParamsDto
   /** The filter of the results the URL names. */
   resultFilter: string | undefined
@@ -48,13 +53,19 @@ export function ConversationRunPage({
   resultFilter,
   onResultFilterChange,
 }: ConversationRunPageProps) {
-  const { i18n } = useLingui()
+  const { t, i18n } = useLingui()
   const { data: run } = useSuspenseQuery(conversationRunQueryOptions(runParams))
   const isActive = isRunActive(run.status)
   const { data: results } = useSuspenseQuery(
     conversationRunRecordsQueryOptions(runParams, { isActive }),
   )
-  const panel = useSidePanel()
+  // What the run used, the page's tab of the side panel, which its menus open.
+  const panel = useDefaultPanel({
+    id: RUN_SETTINGS_TAB_ID,
+    storageKey: "eval.runPanelOpen",
+    title: t`Agent and judge`,
+    icon: <SlidersHorizontalIcon aria-hidden />,
+  })
   // The run itself: the loader found it among the agent's.
   useRunEndToasts([{ id: run.id, status: run.status, datasetName: dataset.name }])
   const cancelRun = useCancelConversationRun(runParams)
@@ -64,6 +75,10 @@ export function ConversationRunPage({
   const canUpdate = can(EVALUATION_CONVERSATION_RUN_UPDATE_PERMISSION)
   const canDelete = can(EVALUATION_CONVERSATION_RUN_DELETE_PERMISSION)
   const datasetName = dataset.name
+  // A run of one subset names it. A subset deleted takes its runs with it, but the cached list may
+  // lack it a moment first: a dash then, never the whole dataset.
+  const subsetId = run.evaluationConversationDatasetSubsetId
+  const subsetName = subsetId === null ? null : (subsetOf(dataset.subsets, subsetId)?.name ?? "–")
   const agentName = agent.name
   const revision = run.agentSettings.revision
   const summary = run.summary
@@ -74,6 +89,7 @@ export function ConversationRunPage({
       panel={
         panel.isOpen ? (
           <RunSettingsPanel
+            id={panel.id}
             run={run}
             agent={agent}
             canOpenStudio={can(STUDIO_UI_READ_PERMISSION)}
@@ -92,18 +108,26 @@ export function ConversationRunPage({
           run={run}
           remainingCount={summary?.running ?? 0}
           description={
-            <Trans comment="Under the title of a run: the dataset it asked and the agent's version">
-              {datasetName} · {agentName}, version {revision}
-            </Trans>
+            subsetName ? (
+              <Trans comment="Under the title of a run: the dataset and the subset it asked, and the agent's version">
+                {datasetName} › {subsetName} · {agentName}, version {revision}
+              </Trans>
+            ) : (
+              <Trans comment="Under the title of a run: the dataset it asked and the agent's version">
+                {datasetName} · {agentName}, version {revision}
+              </Trans>
+            )
           }
-          panel={{
-            isOpen: panel.isOpen,
-            onToggle: panel.toggle,
-            label: <Trans>Agent and judge</Trans>,
-          }}
           cancelRun={canUpdate ? cancelRun : null}
           retryRun={canRetry ? retryRun : null}
           deleteRun={canDelete ? deleteRun : null}
+        />
+        <RunDescription
+          // Another run's page starts from its own description, not from an edit left open.
+          key={run.id}
+          runParams={runParams}
+          description={run.description}
+          canUpdate={canUpdate}
         />
         <div className="grid gap-3 sm:grid-cols-3">
           <StatCard

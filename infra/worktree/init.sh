@@ -13,11 +13,13 @@ chown "$WT_UID:$WT_GID" /npm-cache /go-cache \
   apps/api/node_modules \
   apps/desk/node_modules \
   apps/eval/node_modules \
+  apps/studio/node_modules \
   apps/help/node_modules \
   apps/web/node_modules \
-  apps/web-embed/node_modules \
+  apps/agent-widget/node_modules \
   packages/api-contracts/node_modules \
-  packages/ui/node_modules
+  packages/ui/node_modules \
+  packages/chat/node_modules
 
 exec setpriv --reuid="$WT_UID" --regid="$WT_GID" --clear-groups -- sh -eu -c '
   stamp=node_modules/.wt-install-stamp
@@ -26,9 +28,12 @@ exec setpriv --reuid="$WT_UID" --regid="$WT_GID" --clear-groups -- sh -eu -c '
     npm ci --no-audit --no-fund
     echo "$wanted" > "$stamp"
   fi
-  # The API requires the compiled contracts (API, Desk and Evaluation); the web app loads the embed launcher script.
+  # The API requires the compiled contracts (API, Desk and Evaluation) and the permissions, schema routes and chat contracts they share; the web app loads the launcher script of the agent widget.
+  npm run build -w packages/permissions
+  npm run build -w packages/schema-route
+  npm run build -w packages/chat-contracts
   npm run build -w packages/api-contracts
   npm run build -w packages/desk-contracts
   npm run build -w packages/eval-contracts
-  npm run build:launcher -w apps/web-embed
+  npm run build:launcher -w apps/agent-widget
 '

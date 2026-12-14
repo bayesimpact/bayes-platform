@@ -1,10 +1,3 @@
-import type { AgentParamsDto } from "@caseai-connect/desk-contracts"
-import { Trans, useLingui } from "@lingui/react/macro"
-import { useQuery } from "@tanstack/react-query"
-import { Trash2Icon } from "lucide-react"
-import { useState } from "react"
-import { toast } from "sonner"
-import { SidePanel } from "@/components/shared/SidePanel"
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -13,14 +6,25 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+} from "@bayes-platform/app-ui/components/alert-dialog"
+import { Badge } from "@bayes-platform/app-ui/components/badge"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
+import type { AgentParamsDto } from "@bayes-platform/desk-contracts"
+import { Trans, useLingui } from "@lingui/react/macro"
+import { useQuery } from "@tanstack/react-query"
+import { Trash2Icon } from "lucide-react"
+import { useState } from "react"
+import { toast } from "sonner"
 import { useForgetAllMemories, useForgetMemory } from "../api/mutations"
 import { memoriesQueryOptions } from "../api/queries"
 
 export type MemoryPanelProps = {
+  /** The id of its tab in the side panel (`useMemoryPanel`). */
+  id: string
   agent: AgentParamsDto
+  /** Whether the panel takes the focus as it shows: one found open from before does not. */
+  takesFocus: boolean
   onClose: () => void
 }
 
@@ -28,9 +32,9 @@ export type MemoryPanelProps = {
  * What the agent remembers about the person, in the side panel: each fact can be forgotten, or
  * all of them at once, after a confirmation.
  */
-export function MemoryPanel({ agent, onClose }: MemoryPanelProps) {
+export function MemoryPanel({ id, agent, takesFocus, onClose }: MemoryPanelProps) {
   const { t } = useLingui()
-  // useQuery: the panel reads what the button already loaded; a 403 shows an empty panel.
+  // useQuery: the panel reads what the opener already loaded; a 403 shows an empty panel.
   const { data: memories = [] } = useQuery(memoriesQueryOptions(agent))
   const [isConfirming, setIsConfirming] = useState(false)
   const forgetMemory = useForgetMemory(agent)
@@ -47,10 +51,16 @@ export function MemoryPanel({ agent, onClose }: MemoryPanelProps) {
 
   return (
     <SidePanel
-      title={<Trans>What the agent remembers</Trans>}
+      id={id}
+      title={
+        <Trans comment="The panel of what the agent remembers, named as what opens it">
+          Memory
+        </Trans>
+      }
       description={
         <Trans>The agent uses these facts in your next conversations. Only you see them.</Trans>
       }
+      takesFocus={takesFocus}
       onClose={onClose}
       footer={
         memories.length > 0 ? (

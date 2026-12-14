@@ -1,16 +1,15 @@
-import { LayoutHeader } from "@caseai-connect/ui/components/layouts/header"
-import { NavUser } from "@caseai-connect/ui/components/layouts/sidebar/NavUser"
-import type { User } from "@caseai-connect/ui/components/layouts/sidebar/types"
+import { LayoutHeader } from "@bayes-platform/ui/components/layouts/header"
+import { NavUser } from "@bayes-platform/ui/components/layouts/sidebar/NavUser"
+import type { User } from "@bayes-platform/ui/components/layouts/sidebar/types"
 import {
   Sidebar,
-  SidebarContent,
   SidebarFooter,
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
   SidebarMenuItem,
   SidebarProvider,
-} from "@caseai-connect/ui/shad/sidebar"
+} from "@bayes-platform/ui/shad/sidebar"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import type { Organization } from "@/common/features/organizations/organizations.models"
@@ -19,6 +18,7 @@ import { publicAssetUrl } from "@/config/runtime-config"
 import { isStudioInterface, type StudioRoutes } from "@/studio/routes/helpers"
 import { NavUserMenuItems, type UserMenuDialog, UserMenuDialogs } from "./nav/NavUserMenuItems"
 import { SidebarBreadcrumb } from "./SidebarBreadcrumb"
+import { SidebarScrollContent } from "./SidebarScrollContent"
 
 export function SidebarLayout({
   user,
@@ -60,7 +60,7 @@ export function SidebarLayout({
           </SidebarMenu>
         </SidebarHeader>
 
-        <SidebarContent>{sidebarContentChildren}</SidebarContent>
+        <SidebarScrollContent>{sidebarContentChildren}</SidebarScrollContent>
 
         {sidebarFooterChildren}
 

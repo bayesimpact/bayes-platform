@@ -1,14 +1,14 @@
-import type { ExtractionDocumentOutputDto } from "@caseai-connect/desk-contracts"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
+import { Markdown } from "@bayes-platform/chat"
+import type { ExtractionDocumentOutputDto } from "@bayes-platform/desk-contracts"
+import { fileSizeOf, fullDateTimeOf } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { LoaderCircleIcon } from "lucide-react"
 import type { ReactNode } from "react"
-import { Markdown } from "@/components/shared/Markdown"
-import { SidePanel } from "@/components/shared/SidePanel"
-import { Button } from "@/components/ui/button"
-import { fileSizeOf } from "@/lib/file-size"
-import { fullDateTimeOf } from "@/lib/format-time"
 import { fileKindOf } from "../extraction-files"
 import { FILE_KIND_LABELS } from "../file-kind-labels"
+import { DOCUMENT_TAB_ID } from "../side-panel-tabs"
 
 export type DocumentPanelProps = {
   document: ExtractionDocumentOutputDto
@@ -46,7 +46,9 @@ export function DocumentPanel({
   ]
 
   return (
+    // One tab for the document in view, which the next document the person opens fills again.
     <SidePanel
+      id={DOCUMENT_TAB_ID}
       title={name}
       onClose={onClose}
       footer={

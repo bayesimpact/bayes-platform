@@ -12,14 +12,14 @@ export {
   type EvaluationAgent,
   flattenEvaluationAgents,
 } from "./evaluation-agents"
-export { hasProjectPermission } from "./evaluation-projects"
+export { hasProjectFeature, hasProjectPermission } from "./evaluation-projects"
 export { agentPathParams, findAgent, findProjectDefaultAgent } from "./find-agent"
 export { useEvaluationWorkspace } from "./hooks/use-evaluation-workspace"
-export { forgetLastAgent, readLastAgentId, rememberLastAgent } from "./last-agent"
 export {
   loadEvaluationWorkspace,
   refreshCampaignInWorkspace,
   refreshEvaluationWorkspace,
 } from "./load-evaluation-workspace"
 export { campaignPathParams } from "./my-campaigns"
+export { forgetRecentAgents, readLastAgentId, rememberLastAgent } from "./recent-agents"
 export { agentSearchSchema } from "./schemas"

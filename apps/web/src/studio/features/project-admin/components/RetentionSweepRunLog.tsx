@@ -1,12 +1,12 @@
-import { Badge } from "@caseai-connect/ui/shad/badge"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@caseai-connect/ui/shad/tooltip"
+import { Badge } from "@bayes-platform/ui/shad/badge"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@bayes-platform/ui/shad/tooltip"
 import { type ColumnDef, getCoreRowModel, useReactTable } from "@tanstack/react-table"
 import { format } from "date-fns"
 import { InfoIcon } from "lucide-react"
 import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import { DataTable } from "@/common/components/data-table/DataTable"
-import { MarkdownWrapper } from "@/common/features/agents/agent-sessions/shared/agent-session-messages/components/MarkdownWrapper"
+import { MarkdownWrapper } from "@/common/components/MarkdownWrapper"
 import type {
   RetentionSweepRun,
   RetentionSweepRunStatus,

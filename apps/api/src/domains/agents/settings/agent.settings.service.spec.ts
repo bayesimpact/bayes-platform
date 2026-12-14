@@ -1,4 +1,4 @@
-import { AgentModel, DocumentsRagMode } from "@caseai-connect/api-contracts"
+import { AgentModel, DocumentsRagMode } from "@bayes-platform/api-contracts"
 import { afterAll, expect } from "@jest/globals"
 import { NotFoundException } from "@nestjs/common"
 import {
@@ -275,23 +275,30 @@ describe("AgentSettings", () => {
         }),
       ).rejects.toThrow("The version in production cannot be archived")
     })
-    it("archive should NOT works - draft", async () => {
+    it("archive should work - draft - discards it, and the next change starts a new draft", async () => {
       const { organization, project, agent } = await createAgentWithSettings(setup, repositories)
-      const { success } = await service.archive({
-        connectScope: { organizationId: organization.id, projectId: project.id },
-        agentId: agent.id,
-        revision: 3,
-      })
-      expect(success).toBeFalsy()
+      const connectScope = { organizationId: organization.id, projectId: project.id }
+      const { success } = await service.archive({ connectScope, agentId: agent.id, revision: 3 })
+      expect(success).toBeTruthy()
+
       const settings = await service.getAll({
-        connectScope: { organizationId: organization.id, projectId: project.id },
+        connectScope,
         agentId: agent.id,
         includesDraft: true,
         includesArchived: true,
       })
       expect(settings.length).toBe(3)
       assertOnSettings(agentSettingsValuesRev3Draft, settings[0])
-      expect(settings[0]?.isArchived).toBeFalsy()
+      expect(settings[0]?.isArchived).toBeTruthy()
+
+      const newDraft = await service.updateSettings({
+        connectScope,
+        agentId: agent.id,
+        agentSettings: { instructions: "A new draft after the discard" },
+      })
+      expect(newDraft.isDraft).toBe(true)
+      expect(newDraft.revision).toBe(4)
+      expect(newDraft.instructions).toBe("A new draft after the discard")
     })
 
     it("publish should works - draft", async () => {
@@ -428,7 +435,16 @@ describe("AgentSettings", () => {
   })
 
   describe("Settings revisions", () => {
-    it("createAgent should also create published settings with revision = 1", async () => {
+    // A new agent runs on an available model, and the service gives it that model's options.
+    const newAgentValues = { ...agentSettingsValuesRev1, model: AgentModel.Gemini35Flash }
+    const newAgentFields = {
+      instructions: newAgentValues.instructions,
+      model: newAgentValues.model,
+      greetingMessage: newAgentValues.greetingMessage,
+      outputJsonSchema: newAgentValues.outputJsonSchema,
+    }
+
+    it("createAgent should also create draft settings with revision = 1", async () => {
       const { organization, project, user } = await createOrganizationWithProject(repositories)
       const { agent, agentSettings } = await agentService.createAgent({
         connectScope: {
@@ -436,15 +452,14 @@ describe("AgentSettings", () => {
           projectId: project.id,
         },
         fields: {
-          ...agentSettingsValuesRev1,
-          instructions: agentSettingsValuesRev1.instructions,
+          ...newAgentFields,
           type: "conversation",
           name: "My Template",
         },
         userId: user.id,
       })
 
-      assertOnSettings(agentSettingsValuesRev1, agentSettings)
+      assertOnSettings(newAgentValues, agentSettings)
 
       const savedSettings = await service.getLatest({
         connectScope: {
@@ -453,9 +468,10 @@ describe("AgentSettings", () => {
         },
         agentId: agent.id,
       })
-      assertOnSettings(agentSettingsValuesRev1, savedSettings)
-      // Creating an agent publishes its first revision right away.
-      expect(savedSettings?.isDraft).toBeFalsy()
+      assertOnSettings(newAgentValues, savedSettings)
+      // A new agent's first revision is a draft, as a copy's is: nothing runs it yet.
+      expect(savedSettings?.isDraft).toBe(true)
+      expect(savedSettings?.isProduction).toBe(false)
       expect(savedSettings?.revision).toBe(1)
     })
 
@@ -467,15 +483,14 @@ describe("AgentSettings", () => {
           projectId: project.id,
         },
         fields: {
-          ...agentSettingsValuesRev1,
-          instructions: agentSettingsValuesRev1.instructions,
+          ...newAgentFields,
           type: "conversation",
           name: "My Template",
         },
         userId: user.id,
       })
 
-      assertOnSettings(agentSettingsValuesRev1, agentSettings)
+      assertOnSettings(newAgentValues, agentSettings)
 
       const savedSettings = await service.getLatest({
         connectScope: {
@@ -484,7 +499,7 @@ describe("AgentSettings", () => {
         },
         agentId: agent.id,
       })
-      assertOnSettings(agentSettingsValuesRev1, savedSettings)
+      assertOnSettings(newAgentValues, savedSettings)
       expect(savedSettings?.revision).toBe(1)
     })
     it("updateAllSettings should create draft settings with revision = last revision +1 - no existing draft", async () => {

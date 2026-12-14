@@ -1,7 +1,7 @@
 import type {
   ExtractionRunOutputDto,
   ExtractionRunRecordOutputDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import type { EndpointRequestWithEvaluationExtractionRun } from "@/common/context/request.interface"
 import type { EvaluationExtractionRunsService } from "@/domains/evaluations/extraction/runs/evaluation-extraction-runs.service"
 import { telemetryTraceUrl } from "@/external/llm/telemetry"
@@ -26,6 +26,8 @@ export function toExtractionRunDto(run: ExtractionRun): ExtractionRunOutputDto {
     status: run.status,
     summary: run.summary,
     csvExportDocumentId: run.csvExportDocumentId,
+    seriesId: run.seriesId,
+    seriesPosition: run.seriesPosition,
     createdAt: run.createdAt.getTime(),
     updatedAt: run.updatedAt.getTime(),
   }

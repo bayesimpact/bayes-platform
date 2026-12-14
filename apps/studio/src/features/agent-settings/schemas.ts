@@ -1,0 +1,168 @@
+import {
+  type AgentModelsOutputDto,
+  type AgentVersionOutputDto,
+  agentSettingsFieldsSchema,
+  FOLLOW_UP_SUGGESTIONS_INSTRUCTIONS_MAX_LENGTH,
+  GREETING_MESSAGE_MAX_LENGTH,
+  type UpdateAgentSettingsInputDto,
+} from "@bayes-platform/studio-contracts"
+import { z } from "zod"
+import { readModelOption } from "@/lib/model-options"
+import { extractPromptVariables } from "@/lib/prompt-variables"
+import { isTemperatureValid } from "./model-choices"
+import { readOutputSchema } from "./output-schema"
+
+const fields = agentSettingsFieldsSchema.shape
+
+/**
+ * The settings the panel edits, as its fields hold them: a text field holds "" where the API
+ * takes `null`, a variable with no default holds "", and the form or the output is kept as it is
+ * stored. The rules are those of the contracts, with the two the API checks across fields.
+ */
+const agentSettingsFormSchema = z
+  .object({
+    instructions: fields.instructions,
+    greetingMessage: z.string().max(GREETING_MESSAGE_MAX_LENGTH),
+    variables: z.record(z.string(), z.string()),
+    memoryMode: fields.memoryMode,
+    model: fields.model,
+    customModelId: fields.customModelId,
+    providerOptions: fields.providerOptions,
+    priorityCallsEnabled: fields.priorityCallsEnabled,
+    embeddingModel: fields.embeddingModel,
+    documentsRagMode: fields.documentsRagMode,
+    documentTagIds: fields.documentTagIds,
+    resourceLibraryIds: z.array(z.string()),
+    fillFormEnabled: fields.fillFormEnabled,
+    outputJsonSchema: z.record(z.string(), z.unknown()).optional(),
+    followUpSuggestionsEnabled: fields.followUpSuggestionsEnabled,
+    followUpSuggestionsInstructions: z.string().max(FOLLOW_UP_SUGGESTIONS_INSTRUCTIONS_MAX_LENGTH),
+    followUpSuggestionsMax: fields.followUpSuggestionsMax,
+  })
+  .refine((values) => values.documentsRagMode !== "tags" || values.documentTagIds.length > 0, {
+    path: ["documentTagIds"],
+  })
+  .refine(
+    (values) => !values.fillFormEnabled || readOutputSchema(values.outputJsonSchema) !== null,
+    { path: ["outputJsonSchema"] },
+  )
+
+export type AgentSettingsFormValues = z.output<typeof agentSettingsFormSchema>
+
+/**
+ * The rules of the form with the one that needs the project's model catalog: the temperature is
+ * a number within the range of the model picked. Until the catalog is known, the form keeps its
+ * other rules.
+ */
+export function agentSettingsFormSchemaFor(catalog: AgentModelsOutputDto | undefined) {
+  if (!catalog) return agentSettingsFormSchema
+  return agentSettingsFormSchema.refine(
+    (values) =>
+      isTemperatureValid(
+        catalog,
+        values.model,
+        readModelOption(values.providerOptions, ["temperature"]),
+      ),
+    { path: ["providerOptions"] },
+  )
+}
+
+/** What the panel's fields hold for a version of the agent's settings. */
+export function formValuesOf(version: AgentVersionOutputDto): AgentSettingsFormValues {
+  return {
+    instructions: version.instructions,
+    greetingMessage: version.greetingMessage ?? "",
+    variables: version.variables ?? {},
+    memoryMode: version.memoryMode,
+    model: version.model,
+    customModelId: version.customModelId,
+    providerOptions: version.providerOptions,
+    priorityCallsEnabled: version.priorityCallsEnabled,
+    embeddingModel: version.embeddingModel,
+    documentsRagMode: version.documentsRagMode,
+    documentTagIds: version.documentTagIds,
+    resourceLibraryIds: version.resourceLibraryIds,
+    fillFormEnabled: version.fillFormEnabled,
+    outputJsonSchema: version.outputJsonSchema,
+    followUpSuggestionsEnabled: version.followUpSuggestionsEnabled,
+    followUpSuggestionsInstructions: version.followUpSuggestionsInstructions ?? "",
+    followUpSuggestionsMax: version.followUpSuggestionsMax,
+  }
+}
+
+/** The defaults to send: those of the variables the instructions declare, the blank ones left out. */
+function declaredDefaultsOf(values: AgentSettingsFormValues): Record<string, string> | null {
+  const defaults = new Map(Object.entries(values.variables))
+  const entries = extractPromptVariables(values.instructions).flatMap((name) => {
+    const value = defaults.get(name)?.trim()
+    return value ? [[name, value] as const] : []
+  })
+  return entries.length > 0 ? Object.fromEntries(entries) : null
+}
+
+/** Whether two values of the form hold the same, as their JSON says. */
+export const isSame = (first: unknown, second: unknown): boolean =>
+  JSON.stringify(first) === JSON.stringify(second)
+
+/**
+ * The change to send to the draft: the settings whose fields differ from what was last saved,
+ * and nothing else, so a save never writes over a setting the person did not touch.
+ */
+export function draftChangesOf(
+  values: AgentSettingsFormValues,
+  saved: AgentSettingsFormValues,
+): UpdateAgentSettingsInputDto {
+  const changes: UpdateAgentSettingsInputDto = {}
+  if (values.instructions !== saved.instructions) changes.instructions = values.instructions
+  if (values.greetingMessage !== saved.greetingMessage) {
+    changes.greetingMessage = values.greetingMessage.trim() ? values.greetingMessage : null
+  }
+  const defaults = declaredDefaultsOf(values)
+  if (!isSame(defaults, declaredDefaultsOf(saved))) changes.variables = defaults
+  if (values.memoryMode !== saved.memoryMode) changes.memoryMode = values.memoryMode
+  // A model goes with its added model, or with none: the API reads the two together.
+  if (values.model !== saved.model || values.customModelId !== saved.customModelId) {
+    changes.model = values.model
+    changes.customModelId = values.customModelId
+  }
+  if (!isSame(values.providerOptions, saved.providerOptions)) {
+    changes.providerOptions = values.providerOptions
+  }
+  if (values.priorityCallsEnabled !== saved.priorityCallsEnabled) {
+    changes.priorityCallsEnabled = values.priorityCallsEnabled
+  }
+  if (values.embeddingModel !== saved.embeddingModel) changes.embeddingModel = values.embeddingModel
+  // The documents an agent searches go together: their mode, their tags, and which tags join or
+  // leave, which the API asks for beside the list.
+  if (
+    values.documentsRagMode !== saved.documentsRagMode ||
+    !isSame(values.documentTagIds, saved.documentTagIds)
+  ) {
+    changes.documentsRagMode = values.documentsRagMode
+    changes.documentTagIds = values.documentTagIds
+    changes.tagsToAdd = values.documentTagIds.filter((id) => !saved.documentTagIds.includes(id))
+    changes.tagsToRemove = saved.documentTagIds.filter((id) => !values.documentTagIds.includes(id))
+  }
+  if (!isSame(values.resourceLibraryIds, saved.resourceLibraryIds)) {
+    changes.resourceLibraryIds = values.resourceLibraryIds
+  }
+  // The fillForm tool goes with its form: the API refuses the tool on without one.
+  const outputSchema = readOutputSchema(values.outputJsonSchema)
+  const hasNewSchema = !isSame(values.outputJsonSchema, saved.outputJsonSchema)
+  if (values.fillFormEnabled !== saved.fillFormEnabled) {
+    changes.fillFormEnabled = values.fillFormEnabled
+  }
+  if (outputSchema && (hasNewSchema || changes.fillFormEnabled === true)) {
+    changes.outputJsonSchema = outputSchema
+  }
+  if (values.followUpSuggestionsEnabled !== saved.followUpSuggestionsEnabled) {
+    changes.followUpSuggestionsEnabled = values.followUpSuggestionsEnabled
+  }
+  if (values.followUpSuggestionsInstructions !== saved.followUpSuggestionsInstructions) {
+    changes.followUpSuggestionsInstructions = values.followUpSuggestionsInstructions.trim() || null
+  }
+  if (values.followUpSuggestionsMax !== saved.followUpSuggestionsMax) {
+    changes.followUpSuggestionsMax = values.followUpSuggestionsMax
+  }
+  return changes
+}

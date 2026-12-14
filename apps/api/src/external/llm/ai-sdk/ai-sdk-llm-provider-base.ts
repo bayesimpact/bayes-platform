@@ -1,4 +1,4 @@
-import type { AgentProvider } from "@caseai-connect/api-contracts"
+import type { AgentProvider } from "@bayes-platform/api-contracts"
 import { Logger } from "@nestjs/common"
 import { trace } from "@opentelemetry/api"
 import { generateText, jsonSchema, Output, ToolLoopAgent } from "ai"
@@ -17,6 +17,7 @@ import { AISDKLLMErrorsMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-errors-mgmt
 import type { AISDKLLMFetchMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-fetch-mgmt"
 import type { AISDKLLMModelMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
 import type { LeakedToolCall } from "@/external/llm/ai-sdk/ai-sdk-llm-tools-mgmt"
+import type { ModelEndpointSettings } from "@/external/llm/workspace-models/model-endpoint.types"
 
 const logger = new Logger("AISDKLLMProviderBase")
 
@@ -41,6 +42,31 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     return { name: this.getAgentProvider() }
   }
 
+  /**
+   * The server the call goes to, when it is not the one the provider knows by itself. Only the
+   * self-hosted providers have one (see `AISDKVllmProviderBase`). Resolved once per call, before
+   * the model is built.
+   */
+  protected async resolveEndpoint(_args: {
+    config: LLMConfig
+    callContext: LLMCallContext
+  }): Promise<ModelEndpointSettings | undefined> {
+    return undefined
+  }
+
+  /**
+   * The config of the call once the provider settled what depends on the workspace (the zone of a
+   * Gemini model). Resolved first, so the telemetry and the model read the same config.
+   */
+  protected async resolveConfig({
+    config,
+  }: {
+    config: LLMConfig
+    callContext: LLMCallContext
+  }): Promise<LLMConfig> {
+    return config
+  }
+
   /** All the metadata of a call: the caller's, then the provider and model levels. */
   private getTelemetryMetadata(
     config: LLMConfig,
@@ -55,7 +81,7 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
 
   async *streamChatResponse({
     messages,
-    config,
+    config: requestedConfig,
     callContext,
     additionalMetadata,
   }: {
@@ -64,6 +90,7 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     callContext: LLMCallContext
     additionalMetadata: AdditionalMetadata
   }): AsyncGenerator<string, void, unknown> {
+    const config = await this.resolveConfig({ config: requestedConfig, callContext })
     const callOrigin = config.tools
       ? CallOrigin.streamChatResponse_withTools
       : CallOrigin.streamChatResponse
@@ -77,10 +104,12 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     // instead of emitting them. Collected by the raw-capture middleware and
     // recovered after the stream (see recoverLeakedToolCalls).
     const leakedToolCalls: LeakedToolCall[] = []
+    const endpoint = await this.resolveEndpoint({ config, callContext })
     const modelWithoutLeakedToolCalls = this.getLanguageModelWithRawCapture({
       config,
       callOrigin,
       callContext,
+      endpoint,
     })
 
     const systemPrompt = this.applySpecificToSystemPrompt({
@@ -94,6 +123,7 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
         config,
         callOrigin,
         callContext,
+        endpoint,
         leakedToolCalls,
       }),
       // Passed as instructions, not as a system message in `messages`: the AI SDK
@@ -190,7 +220,7 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
 
   private async generateTextOnce({
     prompt,
-    config,
+    config: requestedConfig,
     callContext,
     additionalMetadata,
   }: {
@@ -199,11 +229,13 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     callContext: LLMCallContext
     additionalMetadata: AdditionalMetadata
   }): Promise<string> {
+    const config = await this.resolveConfig({ config: requestedConfig, callContext })
     const callOrigin = CallOrigin.generateText
     this.checkConfigProviderAndModel(config)
     const telemetryMetadata = this.getTelemetryMetadata(config, additionalMetadata)
+    const endpoint = await this.resolveEndpoint({ config, callContext })
     const { text } = await generateText({
-      model: this.getLanguageModelWithRawCapture({ config, callOrigin, callContext }),
+      model: this.getLanguageModelWithRawCapture({ config, callOrigin, callContext, endpoint }),
       system: config.systemPrompt,
       prompt,
       maxRetries: this.getMaxRetries(config),
@@ -234,7 +266,7 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
   private async generateStructuredOutputOnce({
     message,
     schema,
-    config,
+    config: requestedConfig,
     callContext,
     additionalMetadata,
   }: {
@@ -244,14 +276,16 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     callContext: LLMCallContext
     additionalMetadata: AdditionalMetadata
   }): Promise<Record<string, unknown>> {
+    const config = await this.resolveConfig({ config: requestedConfig, callContext })
     const callOrigin = CallOrigin.generateStructuredOutput
     this.checkConfigProviderAndModel(config)
     message = this.applySpecificToStructuredOutputMessage({ message, config })
 
     const aiSDKMessages = this.toConversationMessages([message], "generate structured output")
     const telemetryMetadata = this.getTelemetryMetadata(config, additionalMetadata)
+    const endpoint = await this.resolveEndpoint({ config, callContext })
     const result = await generateText({
-      model: this.getLanguageModelWithRawCapture({ config, callOrigin, callContext }),
+      model: this.getLanguageModelWithRawCapture({ config, callOrigin, callContext, endpoint }),
       messages: aiSDKMessages,
       system: config.systemPrompt,
       maxRetries: this.getMaxRetries(config),

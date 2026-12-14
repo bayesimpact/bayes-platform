@@ -20,7 +20,7 @@ export type RuntimeConfig = {
   apiTimeoutMs?: string
   appTitle?: string
   /** Base URL of the agent embed bundle (`launcher.js`, `index.html`). */
-  agentEmbedUrl?: string
+  agentWidgetUrl?: string
   helpCenterUrl?: string
   helpAgentEmbedToken?: string
   helpAgentEmbedColor?: string
@@ -43,11 +43,6 @@ export type RuntimeConfig = {
    * `{"organization":"org_123"}` for an Auth0 organization.
    */
   oidcAuthorizationParams?: string
-  defaultConversationAgentPrompt?: string
-  defaultFormAgentPrompt?: string
-  defaultFormAgentSchema?: string
-  defaultExtractionAgentPrompt?: string
-  defaultExtractionAgentSchema?: string
   /** Deployed image tag (`26.10.7`, `main-1234-abc1234`), set by the deployment. */
   appVersion?: string
   /** Commit the image was built from. */
@@ -69,7 +64,8 @@ function readBuildTimeConfig(): RuntimeConfig {
     apiUrl: env.VITE_API_URL ?? DEFAULT_API_URL,
     apiTimeoutMs: env.VITE_API_TIMEOUT_MS,
     appTitle: env.VITE_APP_TITLE,
-    agentEmbedUrl: env.VITE_AGENT_EMBED_URL,
+    // VITE_AGENT_EMBED_URL is the former name, still read.
+    agentWidgetUrl: env.VITE_AGENT_WIDGET_URL ?? env.VITE_AGENT_EMBED_URL,
     helpCenterUrl: env.VITE_HELP_CENTER_URL,
     helpAgentEmbedToken: env.VITE_HELP_AGENT_EMBED_TOKEN,
     helpAgentEmbedColor: env.VITE_HELP_AGENT_EMBED_COLOR,
@@ -80,11 +76,6 @@ function readBuildTimeConfig(): RuntimeConfig {
     oidcAudience: env.VITE_OIDC_AUDIENCE,
     oidcScope: env.VITE_OIDC_SCOPE,
     oidcAuthorizationParams: env.VITE_OIDC_AUTHORIZATION_PARAMS,
-    defaultConversationAgentPrompt: env.VITE_DEFAULT_CONVERSATION_AGENT_PROMPT,
-    defaultFormAgentPrompt: env.VITE_DEFAULT_FORM_AGENT_PROMPT,
-    defaultFormAgentSchema: env.VITE_DEFAULT_FORM_AGENT_SCHEMA,
-    defaultExtractionAgentPrompt: env.VITE_DEFAULT_EXTRACTION_AGENT_PROMPT,
-    defaultExtractionAgentSchema: env.VITE_DEFAULT_EXTRACTION_AGENT_SCHEMA,
     appVersion: env.VITE_APP_VERSION,
     gitSha: env.VITE_GIT_SHA,
   }

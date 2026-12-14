@@ -1,9 +1,9 @@
-import type { AgentParamsDto } from "@caseai-connect/eval-contracts"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import type { AgentParamsDto } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { useNavigate } from "@tanstack/react-router"
 import { FlaskConicalIcon, PlusIcon } from "lucide-react"
 import { type ReactNode, useState } from "react"
-import { Button } from "@/components/ui/button"
 import type { DatasetAction } from "./DatasetDialogs"
 import { DatasetsTable } from "./DatasetsTable"
 import type { DatasetSummary } from "./dataset-columns"
@@ -22,7 +22,7 @@ export type DatasetsListPageProps = {
   /** What to do first, on a project with no dataset. */
   emptyDescription: ReactNode
   /** What the person may do to the project's datasets. */
-  can: { create: boolean; rename: boolean; delete: boolean }
+  can: { create: boolean; rename: boolean; duplicate: boolean; delete: boolean }
   /** The dialogs of the feature, for the action under way. */
   renderDialogs: (dialogs: { action: DatasetAction | null; onClose: () => void }) => ReactNode
 }
@@ -74,6 +74,9 @@ export function DatasetsListPage({
           agent={agentParams}
           datasets={datasets}
           onRename={can.rename ? (dataset) => setRowAction({ kind: "rename", dataset }) : null}
+          onDuplicate={
+            can.duplicate ? (dataset) => setRowAction({ kind: "duplicate", dataset }) : null
+          }
           onDelete={can.delete ? (dataset) => setRowAction({ kind: "delete", dataset }) : null}
         />
       )}

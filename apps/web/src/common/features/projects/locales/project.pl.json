@@ -41,7 +41,10 @@
       "updateError": "Nie udało się zaktualizować przestrzeni roboczej",
       "deleted": "Usunięto przestrzeń roboczą",
       "deleteError": "Nie udało się usunąć przestrzeni roboczej",
-      "conversationCategoriesUpdateError": "Nie udało się zaktualizować kategorii rozmów"
+      "conversationCategoriesUpdateError": "Nie udało się zaktualizować kategorii rozmów",
+      "conversationCategoryAdded": "Dodano kategorię rozmów",
+      "conversationCategoryUpdated": "Zaktualizowano kategorię rozmów",
+      "conversationCategoryRemoved": "Usunięto kategorię rozmów"
     }
   }
 }

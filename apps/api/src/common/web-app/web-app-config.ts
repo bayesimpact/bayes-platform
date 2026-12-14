@@ -41,6 +41,15 @@ export function getEvalAppSettings(env: NodeJS.ProcessEnv = process.env): WebApp
   return readDistSettings(env.EVAL_APP_DIST_DIR)
 }
 
+/**
+ * The Studio (apps/studio), called the playground, served by the API at `/playground`, ahead of
+ * the web front, from the `app-runtime` image. Enabled when STUDIO_APP_DIST_DIR points to a built
+ * `apps/studio/dist` folder, whose files Vite built for the `/playground/` base.
+ */
+export function getStudioAppSettings(env: NodeJS.ProcessEnv = process.env): WebAppSettings | null {
+  return readDistSettings(env.STUDIO_APP_DIST_DIR)
+}
+
 function readDistSettings(rawDistDir: string | undefined): WebAppSettings | null {
   const distDir = rawDistDir?.trim()
   if (!distDir) return null
@@ -51,9 +60,9 @@ function readDistSettings(rawDistDir: string | undefined): WebAppSettings | null
 
 /**
  * Runtime configuration handed to the browser as `window.__CONFIG__`.
- * Keys match `RuntimeConfig` in apps/web/src/config/runtime-config.ts. The Desk
- * and the Evaluation app get the same one and read their own keys (`src/app/config.ts`
- * of apps/desk and apps/eval).
+ * Keys match `RuntimeConfig` in apps/web/src/config/runtime-config.ts. The Desk,
+ * the Evaluation app and the Studio get the same one and read their own keys
+ * (`src/app/config.ts` of apps/desk, apps/eval and apps/studio).
  * Public by construction: never put a secret here.
  */
 export type WebAppRuntimeConfig = Record<string, string>
@@ -62,7 +71,9 @@ const ENV_TO_CONFIG_KEY: Record<string, string> = {
   WEB_API_URL: "apiUrl",
   WEB_API_TIMEOUT_MS: "apiTimeoutMs",
   WEB_APP_TITLE: "appTitle",
-  WEB_AGENT_EMBED_URL: "agentEmbedUrl",
+  // The former name of WEB_AGENT_WIDGET_URL, still read. The entry after it wins when both are set.
+  WEB_AGENT_EMBED_URL: "agentWidgetUrl",
+  WEB_AGENT_WIDGET_URL: "agentWidgetUrl",
   WEB_HELP_CENTER_URL: "helpCenterUrl",
   WEB_HELP_AGENT_EMBED_TOKEN: "helpAgentEmbedToken",
   WEB_HELP_AGENT_EMBED_COLOR: "helpAgentEmbedColor",
@@ -74,11 +85,6 @@ const ENV_TO_CONFIG_KEY: Record<string, string> = {
   WEB_OIDC_CLIENT_ID: "oidcClientId",
   WEB_OIDC_AUDIENCE: "oidcAudience",
   WEB_OIDC_SCOPE: "oidcScope",
-  WEB_DEFAULT_CONVERSATION_AGENT_PROMPT: "defaultConversationAgentPrompt",
-  WEB_DEFAULT_FORM_AGENT_PROMPT: "defaultFormAgentPrompt",
-  WEB_DEFAULT_FORM_AGENT_SCHEMA: "defaultFormAgentSchema",
-  WEB_DEFAULT_EXTRACTION_AGENT_PROMPT: "defaultExtractionAgentPrompt",
-  WEB_DEFAULT_EXTRACTION_AGENT_SCHEMA: "defaultExtractionAgentSchema",
   // Set for the whole process, not for the web front only: the deployed image
   // tag (Helm) and the commit it was built from (image build argument).
   APP_VERSION: "appVersion",

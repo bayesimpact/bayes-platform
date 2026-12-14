@@ -1,4 +1,4 @@
-import { type AgentSettingsDto, AgentSettingsRoutes } from "@caseai-connect/api-contracts"
+import { type AgentSettingsDto, AgentSettingsRoutes } from "@bayes-platform/api-contracts"
 import { getAxiosInstance } from "@/external/axios"
 import type { AgentSettings } from "../agent-settings.models"
 import type { IAgentSettingsSpi } from "../agent-settings.spi"
@@ -22,6 +22,13 @@ export default {
     const axios = getAxiosInstance()
     const response = await axios.post(
       AgentSettingsRoutes.restoreOne.getPath(sanitizeParams(params)),
+    )
+    return response.data.data
+  },
+  archiveOne: async (params) => {
+    const axios = getAxiosInstance()
+    const response = await axios.post<typeof AgentSettingsRoutes.archiveOne.response>(
+      AgentSettingsRoutes.archiveOne.getPath(sanitizeParams(params)),
     )
     return response.data.data
   },
@@ -58,6 +65,7 @@ function sanitizeParams(params: {
 
 const toAgentSettings = (dto: AgentSettingsDto): AgentSettings => ({
   agentId: dto.agentId,
+  customModelId: dto.customModelId,
   createdAt: dto.createdAt,
   description: dto.description,
   documentsRagMode: dto.documentsRagMode,

@@ -1,4 +1,8 @@
-import { type AgentModel, supportsServiceTiers } from "@caseai-connect/api-contracts"
+import {
+  type AgentModel,
+  supportsServiceTiers,
+  type VertexLocation,
+} from "@bayes-platform/api-contracts"
 import type { AgentModelEntry, AgentModelsCatalog } from "@/common/features/agents/agents.models"
 import type { HasFeature } from "@/common/hooks/use-feature-flags"
 import { buildDate } from "@/common/utils/build-date"
@@ -120,14 +124,25 @@ const THINKING_LEVEL_KEYS = ["thinkingLevel", "reasoningEffort", "effort"] as co
 export type ModelOptionFields = {
   temperature?: { minimum?: number; maximum?: number }
   thinkingLevel?: { path: string[]; levels: string[] }
+  /** The zone of a Gemini model, among the ones the workspace allows (the first is the default). */
+  location?: { path: string[]; locations: VertexLocation[] }
 }
+
+/** Where a Gemini model keeps its zone in its options. */
+const VERTEX_LOCATION_PATH = ["providerOptions", "vertex", "location"]
 
 export function describeModelOptionFields(entry: AgentModelEntry | undefined): ModelOptionFields {
   const schema = entry?.optionsSchema as OptionsJsonSchema | undefined
   if (!schema) return {}
   const temperature = schema.properties?.temperature
   const thinkingLevel = findThinkingLevel(schema, [])
+  const takesLocation =
+    schema.properties?.providerOptions?.properties?.vertex?.properties?.location !== undefined
+  const locations = entry?.locations ?? []
   return {
+    ...(takesLocation && locations.length > 0
+      ? { location: { path: VERTEX_LOCATION_PATH, locations } }
+      : {}),
     ...(temperature?.type === "number"
       ? { temperature: { minimum: temperature.minimum, maximum: temperature.maximum } }
       : {}),
@@ -151,6 +166,15 @@ function findThinkingLevel(
 
 function isThinkingLevelKey(key: string): boolean {
   return (THINKING_LEVEL_KEYS as readonly string[]).includes(key)
+}
+
+/** The thinking level in model options, under the name its provider gives it, if any. */
+export function readThinkingLevel(options: Record<string, unknown> | null): string | undefined {
+  for (const key of THINKING_LEVEL_KEYS) {
+    const level = findModelOptionValue(options, key)
+    if (typeof level === "string") return level
+  }
+  return undefined
 }
 
 /** The value at `path` in model options, if any. */

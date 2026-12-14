@@ -269,8 +269,6 @@ export const Default: Story = {
               conversationReviewAgentIds: canReviewConversations ? [currentAgent.id] : [],
             }),
             seed.agents([...restAgents, currentAgent], { currentId: currentAgent.id }),
-            seed.conversationAgentSessions({ [currentAgent.id]: [] }),
-            seed.extractionAgentSessions({ [currentAgent.id]: { csvSessions: [], others: [] } }),
             seed.studio.agentHistory({
               agentId: currentAgent.id,
               versions: [currentAgentSettings],

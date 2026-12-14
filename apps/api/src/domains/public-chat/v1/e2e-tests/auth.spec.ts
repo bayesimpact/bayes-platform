@@ -104,7 +104,11 @@ describe("PublicChat - Auth", () => {
       const { organization, project, agent } = await createOrganizationWithAgent(repositories)
       const restrictedConfig = agentEmbedConfigFactory
         .transient({ organization, project, agent })
-        .build({ isEnabled: true, allowedOrigins: ["https://allowed.example.com"] })
+        .build({
+          isEnabled: true,
+          integrationMode: "api",
+          allowedOrigins: ["https://allowed.example.com"],
+        })
       await repositories.agentEmbedConfigRepository.save(restrictedConfig)
 
       embedToken = restrictedConfig.embedToken
@@ -120,7 +124,11 @@ describe("PublicChat - Auth", () => {
       const { organization, project, agent } = await createOrganizationWithAgent(repositories)
       const restrictedConfig = agentEmbedConfigFactory
         .transient({ organization, project, agent })
-        .build({ isEnabled: true, allowedOrigins: ["https://allowed.example.com"] })
+        .build({
+          isEnabled: true,
+          integrationMode: "api",
+          allowedOrigins: ["https://allowed.example.com"],
+        })
       await repositories.agentEmbedConfigRepository.save(restrictedConfig)
 
       embedToken = restrictedConfig.embedToken
@@ -130,6 +138,47 @@ describe("PublicChat - Auth", () => {
         .set("Origin", "https://allowed.example.com")
         .send({ payload: {} })
       expect(response.status).toBe(201)
+    })
+
+    describe("in widget mode, with allowed sites", () => {
+      const previous = process.env.WEB_AGENT_EMBED_URL
+      const createSessionFrom = async (origin: string | null) => {
+        const { organization, project, agent } = await createOrganizationWithAgent(repositories)
+        const widgetConfig = agentEmbedConfigFactory
+          .transient({ organization, project, agent })
+          .build({
+            isEnabled: true,
+            integrationMode: "widget",
+            allowedOrigins: ["https://allowed.example.com"],
+          })
+        await repositories.agentEmbedConfigRepository.save(widgetConfig)
+        const call = request(app.getHttpServer())
+          .post(`/public/v1/agents/${widgetConfig.embedToken}/sessions`)
+          .set("Connection", "close")
+        if (origin) call.set("Origin", origin)
+        return call.send({ payload: {} })
+      }
+
+      afterEach(() => {
+        process.env.WEB_AGENT_EMBED_URL = previous
+      })
+
+      it("accepts the platform's widget and refuses every other page, an allowed site included", async () => {
+        process.env.WEB_AGENT_EMBED_URL = "https://widget.platform.example"
+        expect((await createSessionFrom("https://widget.platform.example")).status).toBe(201)
+        expect((await createSessionFrom("https://allowed.example.com")).status).toBe(403)
+        expect((await createSessionFrom("https://evil.example.com")).status).toBe(403)
+      })
+
+      it("lets a call without an Origin header through, as in API mode", async () => {
+        process.env.WEB_AGENT_EMBED_URL = "https://widget.platform.example"
+        expect((await createSessionFrom(null)).status).toBe(201)
+      })
+
+      it("checks nothing when the API does not know the widget's origin", async () => {
+        delete process.env.WEB_AGENT_EMBED_URL
+        expect((await createSessionFrom("https://anything.example.com")).status).toBe(201)
+      })
     })
   })
 

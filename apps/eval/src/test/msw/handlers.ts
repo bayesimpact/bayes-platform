@@ -4,7 +4,7 @@ import {
   EvalMyInvitationsRoutes,
   EvalOrganizationsRoutes,
   EvalProjectsRoutes,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { buildMe } from "../factories/account.factory"
 import { buildEvalWorld, type EvalWorld } from "../factories/eval-world.factory"
 import { agentVersionsOf, campaignHandlers } from "./campaign-handlers"
@@ -13,6 +13,7 @@ import { conversationRunHandlers } from "./conversation-run-handlers"
 import { extractionDatasetHandlers } from "./extraction-dataset-handlers"
 import { extractionRunHandlers } from "./extraction-run-handlers"
 import { apiError, mockRoute } from "./mock-route"
+import { conversationRunSeriesHandlers, extractionRunSeriesHandlers } from "./run-series-handlers"
 
 /** The routes that read a world, for the signed-in person: projects, agents and review campaigns. */
 export function worldHandlers(world: EvalWorld, me = buildMe()) {
@@ -26,9 +27,11 @@ export function worldHandlers(world: EvalWorld, me = buildMe()) {
     mockRoute(EvalAgentsRoutes.getVersions, ({ params }) => agentVersionsOf(world, params.agentId)),
     ...campaignHandlers(world, me),
     ...conversationDatasetHandlers(world),
-    ...conversationRunHandlers(world),
+    ...conversationRunHandlers(world, me),
     ...extractionDatasetHandlers(world),
     ...extractionRunHandlers(world),
+    ...conversationRunSeriesHandlers(world),
+    ...extractionRunSeriesHandlers(world),
     ...invitationHandlers(world),
   ]
 }

@@ -1,9 +1,9 @@
+import { Button, buttonVariants } from "@bayes-platform/app-ui/components/button"
 import { Trans } from "@lingui/react/macro"
 import { cn } from "cn"
 import { HouseIcon, LockIcon, LogOutIcon } from "lucide-react"
 import { platformHomePath } from "@/app/config"
 import { StatusPage } from "@/components/shared/StatusPage"
-import { Button, buttonVariants } from "@/components/ui/button"
 import { signOut } from "@/lib/auth/session"
 
 /** What a signed-in person sees when no project lets them evaluate its agents. */
@@ -14,8 +14,8 @@ export function NoEvaluationAccessPage() {
       title={<Trans>You have no access to Evaluation yet</Trans>}
       description={
         <Trans>
-          Evaluation opens to the evaluators and the admins of a project, and to the testers and
-          reviewers of a review campaign. Ask a project admin to give you access.
+          Evaluation opens to the evaluators and the admins of a workspace, and to the testers and
+          reviewers of a review campaign. Ask a workspace admin to give you access.
         </Trans>
       }
       action={

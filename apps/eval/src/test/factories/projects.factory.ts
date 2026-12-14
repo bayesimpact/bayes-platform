@@ -4,7 +4,8 @@ import {
   type MyProjectOutputDto,
   myOrganizationOutputSchema,
   myProjectOutputSchema,
-} from "@caseai-connect/eval-contracts"
+  PROJECT_READ_PERMISSION,
+} from "@bayes-platform/eval-contracts"
 
 /** An organization of `GET eval/organizations/mine`, checked against the contract. */
 export function buildMyOrganization(
@@ -26,7 +27,8 @@ export function buildMyProject(
     id: crypto.randomUUID(),
     name: "Pricing",
     organizationId: organization.id,
-    permissions: ["project.read", EVALUATION_UI_READ_PERMISSION],
+    permissions: [PROJECT_READ_PERMISSION, EVALUATION_UI_READ_PERMISSION],
+    featureFlags: [],
     ...overrides,
   })
 }

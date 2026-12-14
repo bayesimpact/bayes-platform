@@ -1,21 +1,28 @@
-import type { AgentParamsDto } from "@caseai-connect/desk-contracts"
-import { DeskAgentSessionsRoutes, DeskExtractionsRoutes } from "@caseai-connect/desk-contracts"
+import type { AgentParamsDto } from "@bayes-platform/desk-contracts"
+import { DeskAgentSessionsRoutes, DeskExtractionsRoutes } from "@bayes-platform/desk-contracts"
+import { pollWhile, startQuery } from "@bayes-platform/frontend-lib"
 import { type QueryClient, queryOptions } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
-import { pollWhile } from "@/lib/polling"
-import { startQuery } from "@/lib/start-query"
 import { type HistoryAgent, hasPendingCsvRun, hasPendingExtractionRun } from "../history-entries"
 import { historyKeys } from "./keys"
 
 /** While an extraction of the history goes on, its list asks how it goes this often. */
 const PENDING_INTERVAL_IN_MILLISECONDS = 5000
 
-/** The person's own conversations with a conversation agent, newest first. */
+/**
+ * The person's own conversations with a conversation agent, the one that changed last first: a
+ * conversation picked up again comes back to the top.
+ */
 export const conversationsQueryOptions = (agent: AgentParamsDto) =>
   queryOptions({
     queryKey: historyKeys.conversations(agent.agentId),
-    queryFn: ({ signal }) =>
-      apiRequest(DeskAgentSessionsRoutes.getConversations, { params: agent, signal }),
+    queryFn: async ({ signal }) => {
+      const conversations = await apiRequest(DeskAgentSessionsRoutes.getConversations, {
+        params: agent,
+        signal,
+      })
+      return [...conversations].sort((first, second) => second.updatedAt - first.updatedAt)
+    },
   })
 
 /**

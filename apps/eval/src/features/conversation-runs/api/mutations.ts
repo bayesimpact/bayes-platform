@@ -1,10 +1,14 @@
 import {
   type ConversationRunInputDto,
+  type ConversationRunParamsDto,
+  type ConversationRunUpdateInputDto,
   EvalConversationRunsRoutes,
+  EvalJudgeInstructionsRoutes,
   type ProjectParamsDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
+import { CONVERSATION_RUN_SERIES_QUERY_KEY } from "@/lib/run-query-keys"
 import { conversationRunKeys } from "./keys"
 import { conversationRunQueryOptions } from "./queries"
 
@@ -38,12 +42,60 @@ export function useStartConversationRun(project: ProjectParamsDto) {
         conversationRunQueryOptions({ ...project, evaluationConversationRunId: run.id }).queryKey,
         run,
       ),
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: conversationRunKeys.ofProject(project) }),
+    // Changed saved instructions are saved as new ones when the run is created: only a run that
+    // started from saved instructions may add some.
+    onSettled: (_run, _error, values) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: conversationRunKeys.ofProject(project) }),
+        values.judgeInstructionId === null
+          ? undefined
+          : queryClient.invalidateQueries({
+              queryKey: conversationRunKeys.judgeInstructions(project),
+            }),
+      ]),
   })
 }
 
-/** A run changed: itself, its records and the project's list load again. */
+/** Saves the instructions a run gave its judge: the run then points at them. */
+export function useSaveJudgeInstruction(project: ProjectParamsDto) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (evaluationConversationRunId: string) =>
+      apiRequest(EvalJudgeInstructionsRoutes.createOne, {
+        params: project,
+        body: { evaluationConversationRunId },
+      }),
+    onSettled: (_instruction, _error, evaluationConversationRunId) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: conversationRunKeys.judgeInstructions(project) }),
+        queryClient.invalidateQueries({
+          queryKey: conversationRunKeys.detail({ ...project, evaluationConversationRunId }),
+        }),
+        queryClient.invalidateQueries({ queryKey: conversationRunKeys.ofProject(project) }),
+      ]),
+  })
+}
+
+/** Changes the description of a run: the run shows it at once, and the project's list again. */
+export function useUpdateConversationRunDescription(run: ConversationRunParamsDto) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: ConversationRunUpdateInputDto) =>
+      apiRequest(EvalConversationRunsRoutes.updateOne, { params: run, body }),
+    onSuccess: (updated) =>
+      queryClient.setQueryData(conversationRunQueryOptions(run).queryKey, updated),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: conversationRunKeys.detail(run) }),
+        queryClient.invalidateQueries({ queryKey: conversationRunKeys.ofProject(run) }),
+      ]),
+  })
+}
+
+/**
+ * A run changed: itself, its records and the project's list load again, and its series, whose
+ * status and figures follow its runs.
+ */
 function useRunChange(
   project: ProjectParamsDto,
   route: typeof EvalConversationRunsRoutes.cancelOne | typeof EvalConversationRunsRoutes.retryOne,
@@ -58,13 +110,20 @@ function useRunChange(
         conversationRunQueryOptions({ ...project, evaluationConversationRunId }).queryKey,
         run,
       ),
-    onSettled: (_run, _error, evaluationConversationRunId) =>
-      Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: conversationRunKeys.ofRun({ ...project, evaluationConversationRunId }),
-        }),
+    onSettled: (run, _error, evaluationConversationRunId) => {
+      const params = { ...project, evaluationConversationRunId }
+      // A failed call answers no run: the run the cache holds says whether it belongs to a series.
+      const seriesId = (
+        run ?? queryClient.getQueryData(conversationRunQueryOptions(params).queryKey)
+      )?.seriesId
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: conversationRunKeys.ofRun(params) }),
         queryClient.invalidateQueries({ queryKey: conversationRunKeys.ofProject(project) }),
-      ]),
+        seriesId == null
+          ? undefined
+          : queryClient.invalidateQueries({ queryKey: CONVERSATION_RUN_SERIES_QUERY_KEY }),
+      ])
+    },
   })
 }
 

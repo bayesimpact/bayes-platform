@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { AgentEmbedConfigsRoutes } from "@caseai-connect/api-contracts"
+import { AgentEmbedConfigsRoutes } from "@bayes-platform/api-contracts"
 import { afterAll } from "@jest/globals"
 import type { INestApplication } from "@nestjs/common"
 import type { App } from "supertest/types"
@@ -102,6 +102,84 @@ describe("AgentEmbedConfigs Management - PATCH one", () => {
       .getRepository(AgentEmbedConfig)
       .findOneOrFail({ where: { agentId } })
     expect(updated.allowedOrigins).toEqual(origins)
+  })
+
+  it("stores allowedOrigins as origins, without a trailing slash or a duplicate", async () => {
+    const response = await request({
+      route: AgentEmbedConfigsRoutes.updateOne,
+      pathParams: { organizationId, projectId, agentId },
+      token: "token",
+      request: {
+        payload: { allowedOrigins: ["https://App.Example.com/", "https://app.example.com"] },
+      },
+    })
+
+    expectResponse(response, 200)
+    const updated = await setup
+      .getRepository(AgentEmbedConfig)
+      .findOneOrFail({ where: { agentId } })
+    expect(updated.allowedOrigins).toEqual(["https://app.example.com"])
+  })
+
+  it.each([
+    "app.example.com",
+    "https://app.example.com/chat",
+    "https://*.example.com",
+  ])("refuses %p as an allowed origin and changes nothing", async (entry) => {
+    const response = await request({
+      route: AgentEmbedConfigsRoutes.updateOne,
+      pathParams: { organizationId, projectId, agentId },
+      token: "token",
+      request: { payload: { isEnabled: true, allowedOrigins: ["https://ok.example.com", entry] } },
+    })
+
+    expectResponse(response, 400)
+    // The answer names the refused entry.
+    expect(JSON.stringify(response.body)).toContain(entry)
+    const unchanged = await setup
+      .getRepository(AgentEmbedConfig)
+      .findOneOrFail({ where: { agentId } })
+    expect(unchanged.allowedOrigins).toEqual([])
+    expect(unchanged.isEnabled).toBe(false)
+  })
+
+  it("updates integrationMode and isPublicPageEnabled, widget and off by default", async () => {
+    const before = await setup.getRepository(AgentEmbedConfig).findOneOrFail({ where: { agentId } })
+    expect(before.integrationMode).toBe("widget")
+    expect(before.isPublicPageEnabled).toBe(false)
+
+    const response = await request({
+      route: AgentEmbedConfigsRoutes.updateOne,
+      pathParams: { organizationId, projectId, agentId },
+      token: "token",
+      request: { payload: { integrationMode: "api", isPublicPageEnabled: true } },
+    })
+
+    expectResponse(response, 200)
+    const updated = await setup
+      .getRepository(AgentEmbedConfig)
+      .findOneOrFail({ where: { agentId } })
+    expect(updated.integrationMode).toBe("api")
+    expect(updated.isPublicPageEnabled).toBe(true)
+
+    const read = await request({
+      route: AgentEmbedConfigsRoutes.getOne,
+      pathParams: { organizationId, projectId, agentId },
+      token: "token",
+    })
+    expect(read.body.data).toMatchObject({ integrationMode: "api", isPublicPageEnabled: true })
+  })
+
+  it("refuses an unknown integrationMode", async () => {
+    const response = await request({
+      route: AgentEmbedConfigsRoutes.updateOne,
+      pathParams: { organizationId, projectId, agentId },
+      token: "token",
+      // biome-ignore lint/suspicious/noExplicitAny: a value the type forbids, sent on purpose
+      request: { payload: { integrationMode: "iframe" as any } },
+    })
+
+    expectResponse(response, 400)
   })
 
   it("updates bannerText and clears it with null", async () => {

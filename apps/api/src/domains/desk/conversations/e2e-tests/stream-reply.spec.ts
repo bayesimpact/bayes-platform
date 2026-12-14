@@ -1,4 +1,4 @@
-import { DeskConversationsRoutes, type ReplyStreamEventDto } from "@caseai-connect/desk-contracts"
+import { DeskConversationsRoutes, type ReplyStreamEventDto } from "@bayes-platform/desk-contracts"
 import type { INestApplication } from "@nestjs/common"
 import supertest from "supertest"
 import type { App } from "supertest/types"
@@ -113,7 +113,9 @@ describe("Desk conversations - streamReply", () => {
   it("attaches the uploaded document to the message the person typed", async () => {
     const { organization, project } = await createContext()
     const attachmentDocument = await repositories.agentMessageAttachmentDocumentRepository.save(
-      agentMessageAttachmentDocumentFactory.transient({ organization, project }).build(),
+      agentMessageAttachmentDocumentFactory.transient({ organization, project }).build({
+        agentSessionId,
+      }),
     )
 
     const response = await subject({

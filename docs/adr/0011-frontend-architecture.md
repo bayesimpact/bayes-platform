@@ -268,7 +268,7 @@ Reference: [studio/features/documents/](../../apps/web/src/studio/features/docum
 ### 5.1 `models.ts` — domain types, not DTOs
 
 ```ts
-import type { DocumentDto } from "@caseai-connect/api-contracts"
+import type { DocumentDto } from "@bayes-platform/api-contracts"
 export type Document = DocumentDto
 ```
 
@@ -314,7 +314,7 @@ const fromDto = (dto: DocumentDto): Document => ({ /* ... */ })
 
 **Rules**:
 - Default export, `satisfies IDocumentsSpi`. Don't annotate the object type directly — `satisfies` keeps each method's inference tight.
-- Route paths and DTO types come from `@caseai-connect/api-contracts`. Never hand-build a URL.
+- Route paths and DTO types come from `@bayes-platform/api-contracts`. Never hand-build a URL.
 - DTO ↔ model mapping (`fromDto` / `toCreateDto` / `toUpdateDto`) lives here. The slice / thunks / selectors never see a DTO.
 - Then wire the implementation in [external/axios.services.ts](../../apps/web/src/external/axios.services.ts) and add the SPI to the typed [di/services.ts](../../apps/web/src/di/services.ts) `Services` object. Forgetting either step is a typecheck error.
 
@@ -486,12 +486,12 @@ export const { injectSlices: injectStudioSlices, resetSlices: resetStudioSlices 
 
 ```ts
 interface State {
-  organizationId: string | null
-  projectId:      string | null
-  agentId:        string | null
-  agentSessionId: string | null
-  membershipId:   string | null
-  reviewCampaignId: string | null
+  organizationId:    string | null
+  projectId:         string | null
+  agentId:           string | null
+  memberUserId:      string | null
+  resourceLibraryId: string | null
+  resourceId:        string | null
 }
 
 const slice = createSlice({
@@ -499,12 +499,12 @@ const slice = createSlice({
   initialState: { /* all null */ },
   reducers: {
     reset: () => initialState,
-    setOrganizationId: setId("organizationId"),
-    setProjectId:      setId("projectId"),
-    setAgentId:        setId("agentId"),
-    setAgentSessionId: setId("agentSessionId"),
-    setMembershipId:   setId("membershipId"),
-    setReviewCampaignId: setId("reviewCampaignId"),
+    setOrganizationId:    setId("organizationId"),
+    setProjectId:         setId("projectId"),
+    setAgentId:           setId("agentId"),
+    setMemberUserId:      setId("memberUserId"),
+    setResourceLibraryId: setId("resourceLibraryId"),
+    setResourceId:        setId("resourceId"),
   },
 })
 
@@ -514,7 +514,7 @@ function setId(id: keyof State) {
 ```
 
 **Rules**:
-- The slice name is **always** `"currentIds"`. Each scope has its own version with the IDs it cares about — studio has `agentId` + `membershipId`, eval has `datasetId` + `runId` + `fileId`, etc.
+- The slice name is **always** `"currentIds"`. Each scope has its own version with the IDs it cares about — studio has `agentId` + `memberUserId`, eval has `datasetId` + `runId` + `fileId`, etc.
 - Field names match URL param names exactly (`organizationId` → `:organizationId`). This is what `useSetCurrentIds` relies on: it strips `set` and the `Id` suffix, lowercases the leading char, and matches the result against `useParams()`.
 - Read via the selectors in the feature files (`selectCurrentOrganizationId`, `selectCurrentProjectId`, …). Inside a thunk, use `getCurrentId({ state, name: "organizationId" })`.
 - All current-ID writes happen in **one place**: `useSetCurrentIds(currentIdsActions)` called inside the scope root after slice injection. Don't dispatch `setOrganizationId` from a component.
@@ -543,7 +543,7 @@ Forgetting steps 3 or 4 is a typecheck error; that's by design.
 | [useMount](../../apps/web/src/common/hooks/use-mount.ts) | Inside every sub-route that owns data. Dispatches `actions.mount` on mount, `actions.unmount` on unmount. | Pass `{ actions, condition?, refreshOn? }`. Use `condition` for dependent loads (e.g. only mount when `:reviewCampaignId` is set). Use `refreshOn` (a `(string \| null)[]`) to re-run the mount/unmount cycle — i.e. re-fetch — when a current ID changes without the component unmounting (e.g. `refreshOn: [agentSessionId]` to reload when switching sessions in place). |
 | [useValue](../../apps/web/src/common/hooks/use-value.ts) | Inside a `<WithData />` that has gated on `<AsyncRoute>`. Returns the unwrapped value. | Throws if the data isn't `Fulfilled`. The throw is the contract — it catches "I forgot to gate." |
 | `useCurrentId` (in [use-value.ts](../../apps/web/src/common/hooks/use-value.ts)) | When you need an ID known to be set (after the scope root populated it). | Throws on `null`. Use `useAppSelector` directly if you want to handle the `null` case. |
-| [useGetProjectRoute / useGetAgentRoute / useGetAgentSessionRoute](../../apps/web/src/common/hooks/use-get-path.ts) | Building navigation paths. | Reads `currentIds` + the scope's `RoutesBuilderProvider`. Components stay scope-agnostic. |
+| [useGetProjectRoute / useGetAgentRoute](../../apps/web/src/common/hooks/use-get-path.ts) | Building navigation paths. | Reads `currentIds` + the scope's `RoutesBuilderProvider`. Components stay scope-agnostic. |
 | [useAppDispatch / useAppSelector](../../apps/web/src/common/store/hooks.ts) | Default Redux hooks (typed). | Never use plain `useDispatch` / `useSelector`. |
 | [useAbility](../../apps/web/src/common/hooks/use-ability.ts) | Reading the current user's abilities. | `RestrictedAccess` already wraps this — only call it directly for in-page checks (e.g. show/hide a button). |
 | [useFeatureFlags](../../apps/web/src/common/hooks/use-feature-flags.ts) | Reading the project's feature flags. | `RestrictedFeature` already wraps this. `hasFeatureOrThrow({ state, feature })` is the thunk-side equivalent. |

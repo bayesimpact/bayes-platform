@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { BackofficeRoutes } from "@caseai-connect/api-contracts"
+import { BackofficeRoutes } from "@bayes-platform/api-contracts"
 import type { INestApplication } from "@nestjs/common"
 import type { App } from "supertest/types"
 import {
@@ -102,7 +102,7 @@ describe("Backoffice - list projects", () => {
     await repositories.featureFlagRepository.save(
       repositories.featureFlagRepository.create({
         projectId: project.id,
-        featureFlagKey: "gemma",
+        featureFlagKey: "agent-memory",
         enabled: true,
       }),
     )
@@ -114,7 +114,7 @@ describe("Backoffice - list projects", () => {
     const returned = response.body.data.projects.find(
       (listedProject: { id: string }) => listedProject.id === project.id,
     )
-    expect(returned?.featureFlags).toEqual(["gemma"])
+    expect(returned?.featureFlags).toEqual(["agent-memory"])
   })
 
   it("filters by project name", async () => {

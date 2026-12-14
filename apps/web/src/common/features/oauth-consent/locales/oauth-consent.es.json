@@ -51,12 +51,29 @@
       "evaluation_conversation_run_create": {
         "name": "Ejecutar evaluaciones",
         "description": "Evaluar agentes con un conjunto de datos y leer las respuestas y las puntuaciones. Cada ejecución llama a modelos de lenguaje para cada pregunta del conjunto de datos."
+      },
+      "resource_library_read": {
+        "name": "Ver las bibliotecas de recursos",
+        "description": "Leer las bibliotecas de recursos de los proyectos seleccionados y sus recursos."
+      },
+      "resource_library_create": {
+        "name": "Crear bibliotecas de recursos",
+        "description": "Añadir nuevas bibliotecas de recursos a los proyectos seleccionados."
+      },
+      "resource_library_update": {
+        "name": "Editar las bibliotecas de recursos",
+        "description": "Cambiar el nombre de las bibliotecas de recursos de los proyectos seleccionados, y añadir, editar y quitar sus recursos. Los agentes que usan una biblioteca ven los cambios al instante."
+      },
+      "resource_library_delete": {
+        "name": "Eliminar bibliotecas de recursos",
+        "description": "Quitar de forma definitiva bibliotecas de recursos de los proyectos seleccionados."
       }
     },
     "resource": {
       "project": "Proyectos",
       "agent": "Agentes",
-      "evaluation": "Evaluaciones"
+      "evaluation": "Evaluaciones",
+      "resource_library": "Bibliotecas de recursos"
     },
     "appPermission": {
       "document_read": {

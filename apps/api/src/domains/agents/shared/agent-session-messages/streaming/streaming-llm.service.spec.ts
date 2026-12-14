@@ -2,7 +2,7 @@ import {
   AgentModel,
   type StreamEvent,
   type StreamEventPayload,
-} from "@caseai-connect/api-contracts"
+} from "@bayes-platform/api-contracts"
 import { afterAll } from "@jest/globals"
 import type { ImagePart, TextPart } from "ai"
 import { v4 } from "uuid"
@@ -276,6 +276,7 @@ describe("StreamingLLMService", () => {
     const createdAttachmentDocument =
       await agentMessageAttachmentDocumentsService.createAttachmentDocument({
         attachmentDocumentId: "00000000-0000-4000-8000-000000000001",
+        agentSessionId: session.id,
         connectScope,
         fields: {
           fileName: "attachment.pdf",
@@ -311,6 +312,7 @@ describe("StreamingLLMService", () => {
     const createdAttachmentDocument =
       await agentMessageAttachmentDocumentsService.createAttachmentDocument({
         attachmentDocumentId: "00000000-0000-4000-8000-000000000001",
+        agentSessionId: session.id,
         connectScope,
         fields: {
           fileName: "attachment.jpg",
@@ -413,6 +415,7 @@ describe("StreamingLLMService", () => {
       const storageRelativePath = `${connectScope.organizationId}/${connectScope.projectId}/attachment.pdf`
       await agentMessageAttachmentDocumentsService.createAttachmentDocument({
         attachmentDocumentId,
+        agentSessionId: session.id,
         connectScope,
         fields: {
           fileName: "attachment.pdf",
@@ -460,6 +463,7 @@ describe("StreamingLLMService", () => {
       const attachmentDocumentId = "00000000-0000-4000-8000-000000000012"
       await agentMessageAttachmentDocumentsService.createAttachmentDocument({
         attachmentDocumentId,
+        agentSessionId: session.id,
         connectScope,
         fields: {
           fileName: "attachment.pdf",
@@ -490,6 +494,7 @@ describe("StreamingLLMService", () => {
       const storageRelativePath = `${connectScope.organizationId}/${connectScope.projectId}/attachment.pdf`
       await agentMessageAttachmentDocumentsService.createAttachmentDocument({
         attachmentDocumentId,
+        agentSessionId: session.id,
         connectScope,
         fields: {
           fileName: "attachment.pdf",

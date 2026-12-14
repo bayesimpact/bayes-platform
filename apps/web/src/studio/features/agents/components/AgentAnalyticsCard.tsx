@@ -1,5 +1,5 @@
-import { Item } from "@caseai-connect/ui/shad/item"
-import { cn } from "@caseai-connect/ui/utils"
+import { Item } from "@bayes-platform/ui/shad/item"
+import { cn } from "@bayes-platform/ui/utils"
 import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router-dom"
 import { GridCard } from "@/common/components/grid/Grid"
@@ -11,13 +11,11 @@ export function AgentAnalyticsCard({
   agentId,
   organizationId,
   projectId,
-  withBorderBottom,
   className,
 }: {
   agentId: string
   organizationId: string
   projectId: string
-  withBorderBottom?: boolean
   className?: string
 }) {
   const { t } = useTranslation("agentAnalytics")
@@ -27,7 +25,7 @@ export function AgentAnalyticsCard({
     navigate(path)
   }
   return (
-    <GridCard className={cn("bg-white", withBorderBottom && "border-b", className)}>
+    <GridCard className={cn("bg-white", className)}>
       <GridCard.Body>
         <GridCard.Title>{t("list.title")}</GridCard.Title>
         <GridCard.Description>{t("list.description")}</GridCard.Description>

@@ -1,7 +1,7 @@
+import { Skeleton } from "@bayes-platform/app-ui/components/skeleton"
+import { durationOf } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
-import { Skeleton } from "@/components/ui/skeleton"
-import { durationOf } from "@/lib/format-time"
 
 export type ExtractionPendingProps = {
   createdAt: number

@@ -1,4 +1,4 @@
-import type { MyReviewCampaignOutputDto } from "@caseai-connect/eval-contracts"
+import type { MyReviewCampaignOutputDto } from "@bayes-platform/eval-contracts"
 import { describe, expect, it } from "vitest"
 import { campaignAgentsOf, switchableAgentCountOf } from "./campaign-agents"
 import type { EvaluationWorkspace } from "./evaluation-agents"
@@ -25,7 +25,13 @@ const workspaceOf = (
   projectAgentIds: string[] = [],
 ): EvaluationWorkspace => {
   const organization = { id: crypto.randomUUID(), name: "Product" }
-  const project = { id: crypto.randomUUID(), name: "Pricing", organization, permissions: [] }
+  const project = {
+    id: crypto.randomUUID(),
+    name: "Pricing",
+    organization,
+    permissions: [],
+    featureFlags: [],
+  }
   return {
     projects: [project],
     groups:

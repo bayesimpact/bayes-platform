@@ -1,4 +1,4 @@
-import { DeskConversationsRoutes } from "@caseai-connect/desk-contracts"
+import { DeskConversationsRoutes } from "@bayes-platform/desk-contracts"
 import { Controller, HttpStatus, Inject, NotFoundException, Req } from "@nestjs/common"
 import { v4 } from "uuid"
 import type {
@@ -82,12 +82,14 @@ export class DeskConversationMessagesController {
   ): Promise<SchemaRouteResponse<typeof DeskConversationsRoutes.getMcpAppsHtml>> {
     assertLiveSession(request)
     const agentSessionId = request.agentSession.id
+    const connectScope = getRequiredConnectScope(request)
     const messages = await this.conversationAgentSessionsService.listMessagesForSession({
       agentSessionId,
-      connectScope: getRequiredConnectScope(request),
+      connectScope,
     })
     const htmlByKey = await this.mcpAppHtmlService.readLiveHtml({
       agentId: request.agent.id,
+      connectScope,
       sessionId: agentSessionId,
       messages,
     })
@@ -127,6 +129,7 @@ export class DeskConversationMessagesController {
 
     await this.agentMessageAttachmentDocumentsService.createAttachmentDocument({
       attachmentDocumentId,
+      agentSessionId: request.agentSession.id,
       connectScope,
       fields: {
         fileName: normalizedFileName,

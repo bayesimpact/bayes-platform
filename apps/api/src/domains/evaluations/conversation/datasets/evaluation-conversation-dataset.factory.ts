@@ -30,6 +30,7 @@ export const evaluationConversationDatasetFactory = EvaluationConversationDatase
       updatedAt: params.updatedAt || now,
       deletedAt: params.deletedAt || null,
       records: params.records || [],
+      subsets: params.subsets || [],
     } satisfies EvaluationConversationDataset
   },
 )

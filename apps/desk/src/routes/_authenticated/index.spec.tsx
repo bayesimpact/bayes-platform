@@ -1,11 +1,11 @@
-import { DeskAccountRoutes, DeskProjectsRoutes } from "@caseai-connect/desk-contracts"
+import { DeskAccountRoutes, DeskProjectsRoutes } from "@bayes-platform/desk-contracts"
+import { isApplePlatform } from "@bayes-platform/frontend-lib"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { HttpResponse } from "msw"
 import { describe, expect, it, vi } from "vitest"
 import { activateLocale, detectLocale } from "@/app/i18n"
 import { rememberLastAgent } from "@/features/agents"
-import { isApplePlatform } from "@/lib/platform"
 import { agentOf, agentUrlOf, routerPathOf } from "@/test/desk-urls"
 import {
   buildDeskWorld,
@@ -19,6 +19,7 @@ import { termsHandlers, worldHandlers } from "@/test/msw/handlers"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
+import { shownTextOf } from "@/test/shown-text"
 
 /**
  * Checks the groups of the command center's list, each named by its project, its organization and
@@ -72,6 +73,26 @@ describe("the Desk's home", () => {
     expect(screen.getByText("Yesterday")).toBeInTheDocument()
   })
 
+  it("puts a conversation picked up again at the top of the history", async () => {
+    const world = buildDeskWorld()
+    const pickedUp = Object.values(world.conversations)
+      .flat()
+      .find((conversation) => conversation.title === "Rewrite the welcome email")
+    if (!pickedUp) throw new Error("The world has the oldest conversation")
+    // A second after the newest conversation, which the world dates at its own build.
+    pickedUp.updatedAt = Date.now() + 1000
+    server.use(...worldHandlers(world))
+    renderApp("/app/")
+
+    // It left the older ones for today, before the conversations started today.
+    const link = await screen.findByRole("link", { name: "Rewrite the welcome email" })
+    const sessionLinks = screen
+      .getAllByRole("link")
+      .filter((candidate) => candidate.getAttribute("href")?.includes("/as/"))
+    expect(sessionLinks[0]).toBe(link)
+    expect(screen.queryByText("Older")).not.toBeInTheDocument()
+  })
+
   it("lets a person with several agents switch agent in the command center", async () => {
     server.use(...worldHandlers(buildSeveralAgentsWorld()))
     renderApp("/app/")
@@ -85,6 +106,8 @@ describe("the Desk's home", () => {
     await expectSwitcherOptions(["Helpful Assistant", "Writing Helper", "Document Reader Current"])
     await expectSwitcherGroups(["Conversation agents", "Extraction agents"])
     expect(within(dialog).getByRole("combobox", { name: "Search an agent" })).toHaveFocus()
+    // One project needs no tab.
+    expect(within(dialog).queryByRole("tab")).not.toBeInTheDocument()
 
     await userEvent.click(within(dialog).getByRole("option", { name: "Helpful Assistant" }))
 
@@ -128,18 +151,34 @@ describe("the Desk's home", () => {
     await expectSwitcherOptions(["Helpful Assistant", "Document Reader Current"])
   })
 
-  it("groups the agents by project, then by type, when the person has several projects", async () => {
-    server.use(...worldHandlers(buildSeveralProjectsWorld()))
+  it("gives each project its tab, and lists the agents of one project by type, when the person has several", async () => {
+    const world = buildSeveralProjectsWorld()
+    server.use(...worldHandlers(world))
+    rememberLastAgent(agentOf(world, "Pricing Assistant").id)
     renderApp("/app/")
 
     await userEvent.click(await screen.findByRole("button", { name: /Switch agent/ }))
+    const dialog = await screen.findByRole("dialog", { name: "Switch agent" })
 
-    await expectSwitcherGroups([
-      "Help center · Operations · Conversation agents",
-      "Pricing · Product · Conversation agents",
-      "Support · Product · Conversation agents",
-      "Support · Product · Extraction agents",
-    ])
+    // A tab per project of the organization of the agent on screen, by name, each with its
+    // number of agents.
+    expect(
+      within(within(dialog).getByRole("tablist", { name: "Workspaces" }))
+        .getAllByRole("tab")
+        .map(shownTextOf),
+    ).toEqual(["Pricing1", "Support2"])
+    // The list opens on the project of the agent on screen.
+    expect(within(dialog).getByRole("tab", { name: /^Pricing/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+    await expectSwitcherGroups(["Conversation agents"])
+    await expectSwitcherOptions(["Pricing Assistant Current"])
+
+    await userEvent.click(within(dialog).getByRole("tab", { name: /^Support/ }))
+
+    await expectSwitcherGroups(["Conversation agents", "Extraction agents"])
+    await expectSwitcherOptions(["Helpful Assistant", "Document Reader"])
   })
 
   it("finds an agent by every word of its names in the command center", async () => {
@@ -214,25 +253,60 @@ describe("the Desk's home", () => {
     expect(await screen.findByRole("button", { name: "Reload" })).toBeInTheDocument()
   })
 
-  it("shows in French", async () => {
-    await activateLocale("fr")
+  it.each([
+    ["fr", "Comment puis-je vous aider aujourd'hui ?"],
+    ["de", "Wie kann ich Ihnen heute helfen?"],
+    ["it", "Come posso aiutarti oggi?"],
+    ["es", "¿En qué puedo ayudarle hoy?"],
+    ["pl", "W czym mogę Ci dziś pomóc?"],
+  ] as const)("shows in its other languages (%s)", async (locale, heading) => {
+    await activateLocale(locale)
     renderApp("/app/")
 
-    expect(
-      await screen.findByRole("heading", { name: "Comment puis-je vous aider aujourd'hui ?" }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: heading })).toBeInTheDocument()
   })
 
   it("switches to the language the person chooses, and keeps it for the next visit", async () => {
     renderApp("/app/")
 
     await userEvent.click(await screen.findByRole("button", { name: /menu of alex@example\.org$/ }))
+    // The languages are in a sub-menu of the person's menu.
+    await userEvent.click(await screen.findByRole("menuitem", { name: /^Language/ }))
     await userEvent.click(await screen.findByRole("menuitemradio", { name: "Français" }))
 
     expect(
       await screen.findByRole("heading", { name: "Comment puis-je vous aider aujourd'hui ?" }),
     ).toBeInTheDocument()
     expect(detectLocale()).toBe("fr")
+  })
+
+  it("offers its languages in the user menu, each in its own name", async () => {
+    renderApp("/app/")
+
+    await userEvent.click(await screen.findByRole("button", { name: /menu of alex@example\.org$/ }))
+
+    // The languages are in a sub-menu of the person's menu.
+    await userEvent.click(await screen.findByRole("menuitem", { name: /^Language/ }))
+    const languages = await screen.findAllByRole("menuitemradio")
+    expect(languages.map((language) => language.textContent)).toEqual([
+      "English",
+      "Français",
+      "Deutsch",
+      "Italiano",
+      "Español",
+      "Polski",
+    ])
+  })
+
+  it("opens in the first of the browser's languages it speaks", () => {
+    const browserLanguages = vi.spyOn(navigator, "languages", "get")
+    browserLanguages.mockReturnValue(["nl-NL", "pl-PL", "en-US"])
+
+    try {
+      expect(detectLocale()).toBe("pl")
+    } finally {
+      browserLanguages.mockRestore()
+    }
   })
 
   it("is where an organization's URL leads", async () => {

@@ -1,14 +1,16 @@
+import {
+  type AppsHtml,
+  ChatMessageView,
+  toChatMessages,
+  useCitedPassages,
+  useTaskChecks,
+} from "@bayes-platform/chat"
 import type {
   ConversationMessageOutputDto,
   ConversationParamsDto,
-} from "@caseai-connect/eval-contracts"
+} from "@bayes-platform/eval-contracts"
+import { RELATIVE_TIME_INTERVAL_IN_MILLISECONDS, useNow } from "@bayes-platform/frontend-lib"
 import { useState } from "react"
-import { RELATIVE_TIME_INTERVAL_IN_MILLISECONDS, useNow } from "@/hooks/use-now"
-import { toChatMessages } from "../chat-messages"
-import { useCitedPassages } from "../hooks/use-cited-passages"
-import { useTaskChecks } from "../hooks/use-task-checks"
-import type { AppsHtml } from "../mcp-apps"
-import { ChatMessageView } from "./ChatMessageView"
 
 export type ReadOnlyConversationProps = {
   /** The conversation the messages belong to, which the documents of their sources belong to. */

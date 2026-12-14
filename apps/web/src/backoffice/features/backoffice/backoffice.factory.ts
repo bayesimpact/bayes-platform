@@ -1,20 +1,29 @@
 import {
+  AgentModel,
+  AgentModelDisplayNames,
+  AgentModelToAgentProvider,
+  AgentProviderVendors,
   BACKOFFICE_AGENT_READ_PERMISSION,
   BACKOFFICE_ORGANIZATION_READ_PERMISSION,
   BACKOFFICE_PROJECT_READ_PERMISSION,
   BACKOFFICE_PROJECT_UPDATE_PERMISSION,
+  DocumentsRagMode,
   type ReviewCampaignMembershipRole,
+  supportsVertexLocations,
   type TermsDocumentType,
   type TimeType,
-} from "@caseai-connect/api-contracts"
+  type VertexLocation,
+} from "@bayes-platform/api-contracts"
 import { faker } from "@faker-js/faker"
 import { Factory } from "fishery"
 import type {
+  AgentRevisionLosingZone,
   AppManifest,
   BackofficeAgentConversationReviewer,
   BackofficeAgentDetail,
   BackofficeAgentListItem,
   BackofficeAgentMember,
+  BackofficeAgentModelOption,
   BackofficeOrganization,
   BackofficeOrganizationDetail,
   BackofficeOrganizationMember,
@@ -32,12 +41,15 @@ import type {
   BackofficeUserOrganizationMembership,
   BackofficeUserProjectMembership,
   BackofficeUserReviewCampaignMembership,
+  CustomModel,
+  CustomModelType,
   MaintenanceJob,
   MaintenanceJobRun,
   PaginatedBackofficeAgents,
   PaginatedBackofficeOrganizations,
   PaginatedBackofficeProjects,
   PaginatedBackofficeUsers,
+  ProjectModel,
   TermsDocuments,
 } from "./backoffice.models"
 
@@ -75,9 +87,22 @@ export const backofficeAgentListItemFactory = BackofficeAgentListItemFactory.def
   ({ params }) => ({
     id: params.id ?? faker.string.uuid(),
     name: params.name ?? "Helpful Assistant",
+    type: params.type ?? "conversation",
     projectId: params.projectId ?? faker.string.uuid(),
     projectName: params.projectName ?? faker.commerce.productName(),
     createdAt: (params.createdAt ?? faker.date.past().getTime()) as TimeType,
+    isPublished: params.isPublished ?? true,
+    settings:
+      params.settings === null
+        ? null
+        : {
+            model: params.settings?.model ?? AgentModel.Gemini35Flash,
+            customModelId: params.settings?.customModelId ?? null,
+            customModelName: params.settings?.customModelName ?? null,
+            hasDocumentSearch: params.settings?.hasDocumentSearch ?? true,
+          },
+    hasMcpServers: params.hasMcpServers ?? false,
+    hasIntegration: params.hasIntegration ?? false,
   }),
 )
 
@@ -100,6 +125,24 @@ export const backofficeAgentDetailFactory = BackofficeAgentDetailFactory.define(
   organizationId: params.organizationId ?? faker.string.uuid(),
   organizationName: params.organizationName ?? faker.company.name(),
   createdAt: (params.createdAt ?? faker.date.past().getTime()) as TimeType,
+  configuration: {
+    type: params.configuration?.type ?? "conversation",
+    isPublished: params.configuration?.isPublished ?? true,
+    settings:
+      params.configuration?.settings === null
+        ? null
+        : {
+            model: params.configuration?.settings?.model ?? AgentModel.Gemini35Flash,
+            customModelId: params.configuration?.settings?.customModelId ?? null,
+            customModelName: params.configuration?.settings?.customModelName ?? null,
+            documentsRagMode:
+              params.configuration?.settings?.documentsRagMode ?? DocumentsRagMode.All,
+            documentTagNames: (params.configuration?.settings?.documentTagNames ?? []) as string[],
+          },
+    mcpServerNames: (params.configuration?.mcpServerNames ?? []) as string[],
+    integrationMode: params.configuration?.integrationMode ?? null,
+    isPublicPageEnabled: params.configuration?.isPublicPageEnabled ?? false,
+  },
   members: params.members ?? [],
   conversationReviewers: params.conversationReviewers ?? [],
 }))
@@ -122,12 +165,13 @@ class PaginatedBackofficeAgentsFactory extends Factory<PaginatedBackofficeAgents
 
 export const paginatedBackofficeAgentsFactory = PaginatedBackofficeAgentsFactory.define(
   ({ params }) => {
-    const agents = params.agents ?? []
+    const agents = (params.agents ?? []) as BackofficeAgentListItem[]
     return {
       agents,
       total: params.total ?? agents.length,
       page: params.page ?? 0,
       limit: params.limit ?? 10,
+      modelOptions: (params.modelOptions as BackofficeAgentModelOption[] | undefined) ?? [],
     }
   },
 )
@@ -707,3 +751,90 @@ export const maintenanceJobFactory = MaintenanceJobFactory.define(({ params, seq
   remainingSummary: params.remainingSummary ?? "8 records in 3 projects",
   lastRun: params.lastRun ? maintenanceJobRunFactory.build(params.lastRun) : null,
 }))
+
+const SELF_HOSTED_SAMPLE_MODELS: readonly string[] = [
+  AgentModel.Gemma4_26B,
+  AgentModel.Gemma4_31B,
+  AgentModel.MedGemma10_27B,
+  AgentModel.MistralSmall32_24B,
+  AgentModel.Qwen38_27B,
+]
+
+class ProjectModelFactory extends Factory<ProjectModel> {}
+
+/** A platform model in a workspace that follows the default: hosted on, self-hosted off. */
+export const projectModelFactory = ProjectModelFactory.define(({ params }) => {
+  const model = params.model ?? AgentModel.Gemini35Flash
+  const selfHosted = params.selfHosted ?? SELF_HOSTED_SAMPLE_MODELS.includes(model)
+  const provider = params.provider ?? AgentModelToAgentProvider[model as AgentModel] ?? "VERTEX-3"
+  return {
+    model,
+    name: params.name ?? AgentModelDisplayNames[model as AgentModel] ?? model,
+    vendor:
+      params.vendor ??
+      AgentProviderVendors[provider as keyof typeof AgentProviderVendors] ??
+      provider,
+    provider,
+    selfHosted,
+    enabled: params.enabled ?? !selfHosted,
+    customized: params.customized ?? false,
+    retirement:
+      params.retirement?.date && params.retirement.replacement
+        ? { date: params.retirement.date, replacement: params.retirement.replacement }
+        : null,
+    servedOutsideEu: params.servedOutsideEu ?? false,
+    locations:
+      params.locations !== undefined
+        ? ((params.locations as VertexLocation[] | null) ?? null)
+        : supportsVertexLocations(model)
+          ? ["eu" as const]
+          : null,
+  }
+})
+
+class AgentRevisionLosingZoneFactory extends Factory<AgentRevisionLosingZone> {}
+
+/** A saved version of an agent, run in the EU, that a change of zones would leave with none. */
+export const agentRevisionLosingZoneFactory = AgentRevisionLosingZoneFactory.define(
+  ({ params, sequence }) => ({
+    agentId: params.agentId ?? faker.string.uuid(),
+    agentName: params.agentName ?? `Helpful Assistant ${sequence}`,
+    revision: params.revision ?? sequence,
+    revisionName: params.revisionName ?? null,
+    isDraft: params.isDraft ?? false,
+    isProduction: params.isProduction ?? false,
+    isArchived: params.isArchived ?? false,
+    location: params.location ?? "eu",
+  }),
+)
+
+class CustomModelFactory extends Factory<CustomModel> {}
+
+export const customModelFactory = CustomModelFactory.define(({ params, sequence }) => {
+  const baseModel = params.baseModel ?? AgentModel.Gemma4_26B
+  return {
+    id: params.id ?? faker.string.uuid(),
+    name: params.name ?? `Sample model ${sequence}`,
+    baseModel,
+    provider: params.provider ?? AgentModelToAgentProvider[baseModel as AgentModel] ?? "GEMMA",
+    baseUrl: params.baseUrl ?? `https://vllm-${sequence}.example.org/v1`,
+    hasApiKey: params.hasApiKey ?? true,
+    servedModelName: params.servedModelName ?? null,
+    agentCount: params.agentCount ?? 0,
+    createdAt: (params.createdAt ?? faker.date.recent().getTime()) as TimeType,
+  }
+})
+
+class CustomModelTypeFactory extends Factory<CustomModelType> {}
+
+export const customModelTypeFactory = CustomModelTypeFactory.define(({ params }) => {
+  const model = params.model ?? AgentModel.Gemma4_26B
+  return {
+    model,
+    provider: params.provider ?? AgentModelToAgentProvider[model as AgentModel] ?? "GEMMA",
+  }
+})
+
+/** The self-hosted types of the code, as the backoffice offers them for a custom model. */
+export const buildCustomModelTypes = (): CustomModelType[] =>
+  SELF_HOSTED_SAMPLE_MODELS.map((model) => customModelTypeFactory.build({ model }))
