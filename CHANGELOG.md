@@ -31,6 +31,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - App installation: a long workspace name no longer overflows the authorization screen.
 - Extraction evaluation runs: a run cancelled before it started no longer starts.
 - Evaluation and Playground sidebar: a sidebar hidden under the pointer no longer stays in view.
+- Log out: users stay signed out and are no longer signed back in at once.
 
 ### Security
 

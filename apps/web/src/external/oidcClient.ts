@@ -119,12 +119,16 @@ function renewBeforeExpiry(): void {
   })
 }
 
+/** Until the page leaves: a sign-in started now would cancel the sign-out redirect. */
+let isSigningOut = false
+
 /**
  * `loginHint` pre-fills the email on the provider's screens (OIDC `login_hint`).
  * The provider always comes back to the app root: the current page travels in
  * the OIDC `state` so the home route can return to it.
  */
 export async function login({ loginHint }: { loginHint?: string } = {}): Promise<void> {
+  if (isSigningOut) return
   const returnTo = getCurrentAppPath()
   keepTabReturnTo(returnTo)
   await getUserManager().signinRedirect({
@@ -198,6 +202,7 @@ export function takeSigninReturnTo(): string | null {
  * (`end_session_endpoint`), otherwise only locally, then returns to the app.
  */
 export async function logout(): Promise<void> {
+  isSigningOut = true
   const userManager = getUserManager()
   const user = await userManager.getUser()
   try {
