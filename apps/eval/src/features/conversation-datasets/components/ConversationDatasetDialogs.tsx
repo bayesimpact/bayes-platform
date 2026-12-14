@@ -1,14 +1,17 @@
-import type { ProjectParamsDto } from "@bayes-platform/eval-contracts"
+import type { AgentParamsDto } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
+import { useNavigate } from "@tanstack/react-router"
 import { type DatasetAction, DatasetDialogs } from "@/components/shared/DatasetDialogs"
 import {
   useCreateConversationDataset,
   useDeleteConversationDataset,
+  useDuplicateConversationDataset,
   useRenameConversationDataset,
 } from "../api/mutations"
 
 export type ConversationDatasetDialogsProps = {
-  project: ProjectParamsDto
+  /** The agent whose pages show the datasets: its project holds them, and its page opens a copy. */
+  agentParams: AgentParamsDto
   /** The action under way, or `null` while no dialog shows. */
   action: DatasetAction | null
   onClose: () => void
@@ -16,22 +19,35 @@ export type ConversationDatasetDialogsProps = {
   onDeleted?: () => void
 }
 
-/** The dialogs that create, rename and delete a conversation dataset. */
+/**
+ * The dialogs that create, rename, duplicate and delete a conversation dataset. A copy opens once
+ * it exists.
+ */
 export function ConversationDatasetDialogs({
-  project,
+  agentParams,
   action,
   onClose,
   onDeleted,
 }: ConversationDatasetDialogsProps) {
+  const navigate = useNavigate()
+  const duplicateDataset = useDuplicateConversationDataset(agentParams)
   return (
     <DatasetDialogs
       action={action}
       onClose={onClose}
       onDeleted={onDeleted}
       createDescription={<Trans>A dataset holds the questions an evaluation asks the agent.</Trans>}
-      createDataset={useCreateConversationDataset(project)}
-      renameDataset={useRenameConversationDataset(project)}
-      deleteDataset={useDeleteConversationDataset(project)}
+      createDataset={useCreateConversationDataset(agentParams)}
+      renameDataset={useRenameConversationDataset(agentParams)}
+      duplicate={{
+        mutation: duplicateDataset,
+        onDuplicated: (datasetId) =>
+          void navigate({
+            to: "/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId",
+            params: { ...agentParams, datasetId },
+          }),
+      }}
+      deleteDataset={useDeleteConversationDataset(agentParams)}
     />
   )
 }

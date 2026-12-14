@@ -7,6 +7,7 @@ import type { ReactNode } from "react"
 import { Count } from "@/components/shared/Count"
 import { RunCompareAllCheckbox } from "@/components/shared/RunCompareAllCheckbox"
 import { RunCompareCheckbox } from "@/components/shared/RunCompareCheckbox"
+import { RunSeriesBadge } from "@/components/shared/RunSeriesBadge"
 import { TimeAgo } from "@/components/shared/TimeAgo"
 import { shortIdOf } from "@/lib/short-id"
 import { matchRateOf, percentOf } from "../match-rate"
@@ -16,6 +17,10 @@ const columnHelper = createColumnHelper<ExtractionRunOutputDto>()
 /** The texts of the headers, which the table translates. */
 const runColumnLabels = {
   id: msg({ message: "ID", comment: "The header of the column of the short ids of the runs" }),
+  series: msg({
+    message: "Series",
+    comment: "The header of the column of the place of a run in its series of repeated runs",
+  }),
   started: msg({ message: "Started", comment: "The header of the column of when a run started" }),
   version: msg({ message: "Version", comment: "The version of the agent a run evaluated" }),
   matchRate: msg({
@@ -34,12 +39,15 @@ export function extractionRunColumnsOf({
   agent,
   locale,
   translate,
+  seriesRepetitions,
   renderVersion,
   renderActions,
 }: {
   agent: AgentParamsDto
   locale: string
   translate: (descriptor: MessageDescriptor) => string
+  /** How many runs each series of the project holds, by its id. */
+  seriesRepetitions: ReadonlyMap<string, number>
   /** The version a run asked, which opens the history of the agent's versions on it. */
   renderVersion: (run: ExtractionRunOutputDto) => ReactNode
   /** What a row offers: the way to its run, and what the person can do with it. */
@@ -71,6 +79,24 @@ export function extractionRunColumnsOf({
           {context.getValue()}
         </Link>
       ),
+    }),
+    columnHelper.accessor((run) => run.seriesPosition, {
+      id: "series",
+      header: translate(runColumnLabels.series),
+      enableSorting: false,
+      cell: (context) => {
+        const run = context.row.original
+        if (run.seriesId === null || run.seriesPosition === null) return null
+        return (
+          <RunSeriesBadge
+            agentParams={agent}
+            datasetId={run.evaluationExtractionDatasetId}
+            seriesId={run.seriesId}
+            position={run.seriesPosition}
+            repetitions={seriesRepetitions.get(run.seriesId) ?? null}
+          />
+        )
+      },
     }),
     columnHelper.accessor("createdAt", {
       header: translate(runColumnLabels.started),

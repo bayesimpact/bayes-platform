@@ -33,6 +33,7 @@ import { Route as AuthenticatedOOrganizationIdPProjectIdAAgentIdReviewCampaignsR
 import { Route as AuthenticatedOOrganizationIdPProjectIdReviewCampaignsReviewCampaignIdReviewSessionsSessionIdRouteImport } from './routes/_authenticated/o/$organizationId/p/$projectId/review-campaigns/$reviewCampaignId/review/sessions/$sessionId'
 import { Route as AuthenticatedOOrganizationIdPProjectIdReviewCampaignsReviewCampaignIdTestSessionsSessionIdRouteImport } from './routes/_authenticated/o/$organizationId/p/$projectId/review-campaigns/$reviewCampaignId/test/sessions/$sessionId'
 import { Route as AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdRunsRunIdRouteImport } from './routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/runs/$runId'
+import { Route as AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdSeriesSeriesIdRouteImport } from './routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/series/$seriesId'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
@@ -219,6 +220,15 @@ const AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdRunsRunI
         AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRoute,
     } as any,
   )
+const AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdSeriesSeriesIdRoute =
+  AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdSeriesSeriesIdRouteImport.update(
+    {
+      id: '/evaluations/$datasetId/series/$seriesId',
+      path: '/evaluations/$datasetId/series/$seriesId',
+      getParentRoute: () =>
+        AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRoute,
+    } as any,
+  )
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -244,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdIndexRoute
   '/o/$organizationId/p/$projectId/a/$agentId/review-campaigns/$reviewCampaignId/': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdReviewCampaignsReviewCampaignIdIndexRoute
   '/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/runs/$runId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdRunsRunIdRoute
+  '/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/series/$seriesId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdSeriesSeriesIdRoute
 }
 export interface FileRoutesByTo {
   '/auth/callback': typeof AuthCallbackRoute
@@ -268,6 +279,7 @@ export interface FileRoutesByTo {
   '/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdIndexRoute
   '/o/$organizationId/p/$projectId/a/$agentId/review-campaigns/$reviewCampaignId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdReviewCampaignsReviewCampaignIdIndexRoute
   '/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/runs/$runId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdRunsRunIdRoute
+  '/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/series/$seriesId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdSeriesSeriesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -295,6 +307,7 @@ export interface FileRoutesById {
   '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdIndexRoute
   '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/review-campaigns/$reviewCampaignId/': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdReviewCampaignsReviewCampaignIdIndexRoute
   '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/runs/$runId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdRunsRunIdRoute
+  '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/series/$seriesId': typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdSeriesSeriesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -322,6 +335,7 @@ export interface FileRouteTypes {
     | '/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/'
     | '/o/$organizationId/p/$projectId/a/$agentId/review-campaigns/$reviewCampaignId/'
     | '/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/runs/$runId'
+    | '/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/series/$seriesId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth/callback'
@@ -346,6 +360,7 @@ export interface FileRouteTypes {
     | '/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId'
     | '/o/$organizationId/p/$projectId/a/$agentId/review-campaigns/$reviewCampaignId'
     | '/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/runs/$runId'
+    | '/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/series/$seriesId'
   id:
     | '__root__'
     | '/_authenticated'
@@ -372,6 +387,7 @@ export interface FileRouteTypes {
     | '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/'
     | '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/review-campaigns/$reviewCampaignId/'
     | '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/runs/$runId'
+    | '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/series/$seriesId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -549,6 +565,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdRunsRunIdRouteImport
       parentRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRoute
     }
+    '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/series/$seriesId': {
+      id: '/_authenticated/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/series/$seriesId'
+      path: '/evaluations/$datasetId/series/$seriesId'
+      fullPath: '/o/$organizationId/p/$projectId/a/$agentId/evaluations/$datasetId/series/$seriesId'
+      preLoaderRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdSeriesSeriesIdRouteImport
+      parentRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRoute
+    }
   }
 }
 
@@ -562,6 +585,7 @@ interface AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRouteChildren {
   AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdIndexRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdIndexRoute
   AuthenticatedOOrganizationIdPProjectIdAAgentIdReviewCampaignsReviewCampaignIdIndexRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdReviewCampaignsReviewCampaignIdIndexRoute
   AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdRunsRunIdRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdRunsRunIdRoute
+  AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdSeriesSeriesIdRoute: typeof AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdSeriesSeriesIdRoute
 }
 
 const AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRouteChildren: AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRouteChildren =
@@ -584,6 +608,8 @@ const AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRouteChildren: Authenti
       AuthenticatedOOrganizationIdPProjectIdAAgentIdReviewCampaignsReviewCampaignIdIndexRoute,
     AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdRunsRunIdRoute:
       AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdRunsRunIdRoute,
+    AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdSeriesSeriesIdRoute:
+      AuthenticatedOOrganizationIdPProjectIdAAgentIdEvaluationsDatasetIdSeriesSeriesIdRoute,
   }
 
 const AuthenticatedOOrganizationIdPProjectIdAAgentIdRouteRouteWithChildren =

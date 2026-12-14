@@ -22,7 +22,7 @@ export type DatasetsListPageProps = {
   /** What to do first, on a project with no dataset. */
   emptyDescription: ReactNode
   /** What the person may do to the project's datasets. */
-  can: { create: boolean; rename: boolean; delete: boolean }
+  can: { create: boolean; rename: boolean; duplicate: boolean; delete: boolean }
   /** The dialogs of the feature, for the action under way. */
   renderDialogs: (dialogs: { action: DatasetAction | null; onClose: () => void }) => ReactNode
 }
@@ -74,6 +74,9 @@ export function DatasetsListPage({
           agent={agentParams}
           datasets={datasets}
           onRename={can.rename ? (dataset) => setRowAction({ kind: "rename", dataset }) : null}
+          onDuplicate={
+            can.duplicate ? (dataset) => setRowAction({ kind: "duplicate", dataset }) : null
+          }
           onDelete={can.delete ? (dataset) => setRowAction({ kind: "delete", dataset }) : null}
         />
       )}

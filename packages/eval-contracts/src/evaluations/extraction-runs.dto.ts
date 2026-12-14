@@ -63,6 +63,10 @@ export const extractionRunOutputSchema = z.object({
   summary: extractionRunSummarySchema.nullable(),
   /** The results as a CSV file, once the run is over. */
   csvExportDocumentId: z.uuid().nullable(),
+  /** The series the run belongs to: none for a run started alone. */
+  seriesId: z.uuid().nullable(),
+  /** Its place in the series, from 1: none for a run started alone. */
+  seriesPosition: z.number().int().nullable(),
   createdAt: z.number(),
   updatedAt: z.number(),
 })

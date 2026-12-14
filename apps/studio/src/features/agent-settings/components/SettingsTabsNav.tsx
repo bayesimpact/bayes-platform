@@ -1,4 +1,5 @@
 import { TabsList, TabsTrigger } from "@bayes-platform/app-ui/components/tabs"
+import { useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
 import {
   BracesIcon,
@@ -46,9 +47,11 @@ export type SettingsTabsNavProps = {
  *   every language (64rem), where the line spans the panel and each tab takes the room of its
  *   own name, with no name after it.
  * It reads the panel's width with a container query. Each tab keeps its name in the page for
- * screen readers, so the name after the pictures is hidden from them.
+ * screen readers, so the name after the pictures is hidden from them. The line has a name of its
+ * own, apart from the row of tabs of the side panel it sits in.
  */
 export function SettingsTabsNav({ tabs, shownTab }: SettingsTabsNavProps) {
+  const { t } = useLingui()
   // The tab the pointer rests on or the keyboard reaches, whose name shows in place of the name
   // of the tab on screen.
   const [pointedTab, setPointedTab] = useState<SettingsTab | null>(null)
@@ -58,6 +61,10 @@ export function SettingsTabsNav({ tabs, shownTab }: SettingsTabsNavProps) {
     <div className="@container">
       <div className="flex items-center gap-2">
         <TabsList
+          aria-label={t({
+            message: "Sections of the settings",
+            comment: "The line of tabs of the agent's settings: General, Model, Tools…",
+          })}
           className="relative max-w-full flex-none @5xl:w-full @5xl:flex-auto"
           onPointerLeave={() => setPointedTab(null)}
         >

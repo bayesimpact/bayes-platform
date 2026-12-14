@@ -31,6 +31,21 @@ describe("describeModelOptionFields", () => {
     ).toEqual({ thinkingLevel: { path: ["effort"], levels: ["low", "medium"] } })
   })
 
+  it("offers a zone among the ones the workspace allows, for a model that takes one", () => {
+    const schema = {
+      properties: {
+        providerOptions: {
+          properties: { vertex: { properties: { location: { enum: ["eu", "us", "global"] } } } },
+        },
+      },
+    }
+    expect(describeModelOptionFields(schema, ["eu", "us"])).toEqual({
+      location: { path: ["providerOptions", "vertex", "location"], locations: ["eu", "us"] },
+    })
+    expect(describeModelOptionFields(schema, null)).toEqual({})
+    expect(describeModelOptionFields({}, ["eu"])).toEqual({})
+  })
+
   it("offers no field for a model whose options have none", () => {
     expect(describeModelOptionFields({})).toEqual({})
     expect(describeModelOptionFields({ properties: { constructor: { type: "number" } } })).toEqual(

@@ -1,27 +1,47 @@
+import { useShowSidePanelTab } from "@bayes-platform/app-ui/compositions/use-show-side-panel-tab"
 import { useState } from "react"
 import type { OpenedResource } from "../resource-media"
 
-/** The panel of the chat that shows: the forms, a resource a reply points to, or none. */
-type ChatPanel = "forms" | OpenedResource | null
+/** The id of the forms' tab in the side panel host. */
+export const FORMS_TAB_ID = "chat-forms"
+
+/** The id of the tab of a resource in the side panel host: one per URL. */
+export const resourceTabId = (url: string) => `resource:${url}`
+
+type OpenPanels = { isFormsOpen: boolean; resources: OpenedResource[] }
 
 /**
- * The panels docked beside the conversation, as artifacts in the Claude app: the chat's (the forms,
- * or a resource a reply points to) and the owner's, one at a time. Opening the owner's panel closes
- * the chat's, which does not come back when the owner's closes.
+ * The chat's panels beside the conversation, as artifacts in the Claude app: the forms, and the
+ * resources a reply points to. Each is a tab of the side panel host, beside the owner's, and none
+ * closes another.
  */
-export function useConversationPanel(isOwnerPanelOpen: boolean) {
-  const [openPanel, setOpenPanel] = useState<ChatPanel>(null)
-  const [wasOwnerPanelOpen, setWasOwnerPanelOpen] = useState(isOwnerPanelOpen)
-  // Adjusted while rendering, as React advises for a state that follows a prop.
-  if (isOwnerPanelOpen !== wasOwnerPanelOpen) {
-    setWasOwnerPanelOpen(isOwnerPanelOpen)
-    if (isOwnerPanelOpen) setOpenPanel(null)
+export function useConversationPanel() {
+  const showTab = useShowSidePanelTab()
+  const [open, setOpen] = useState<OpenPanels>({ isFormsOpen: false, resources: [] })
+
+  const closeForms = () => setOpen((current) => ({ ...current, isFormsOpen: false }))
+  // Opens the forms, as the side panel's menus ask: they list them only while their tab is closed.
+  const openForms = () => setOpen((current) => ({ ...current, isFormsOpen: true }))
+  const openResource = (resource: OpenedResource) => {
+    if (open.resources.some(({ url }) => url === resource.url)) {
+      // Opened again from another reply: its tab comes in front with the focus, as a new pick.
+      showTab(resourceTabId(resource.url))
+    } else {
+      setOpen((current) => ({ ...current, resources: [...current.resources, resource] }))
+    }
   }
+  const closeResource = (url: string) =>
+    setOpen((current) => ({
+      ...current,
+      resources: current.resources.filter((resource) => resource.url !== url),
+    }))
+
   return {
-    isFormsOpen: openPanel === "forms",
-    openedResource: typeof openPanel === "object" ? openPanel : null,
-    toggleForms: () => setOpenPanel((current) => (current === "forms" ? null : "forms")),
-    openResource: (resource: OpenedResource) => setOpenPanel(resource),
-    close: () => setOpenPanel(null),
+    isFormsOpen: open.isFormsOpen,
+    openedResources: open.resources,
+    openForms,
+    openResource,
+    closeForms,
+    closeResource,
   }
 }

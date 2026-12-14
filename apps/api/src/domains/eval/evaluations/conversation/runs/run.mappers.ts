@@ -20,6 +20,7 @@ export function toConversationRunDto(run: ConversationRun): ConversationRunOutpu
   return {
     id: run.id,
     evaluationConversationDatasetId: run.evaluationConversationDatasetId,
+    evaluationConversationDatasetSubsetId: run.evaluationConversationDatasetSubsetId,
     agentId: run.agentId,
     agentSettings: {
       instructions: run.agentSettings.instructions,
@@ -32,7 +33,10 @@ export function toConversationRunDto(run: ConversationRun): ConversationRunOutpu
     judgeModel: run.judgeModel,
     judgeInstructions: run.judgeInstructions,
     judgeInstructionId: run.judgeInstructionId,
+    description: run.description,
     summary: run.summary,
+    seriesId: run.seriesId,
+    seriesPosition: run.seriesPosition,
     createdAt: run.createdAt.getTime(),
     updatedAt: run.updatedAt.getTime(),
   }

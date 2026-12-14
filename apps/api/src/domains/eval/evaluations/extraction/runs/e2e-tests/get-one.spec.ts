@@ -112,6 +112,8 @@ describe("Evaluation extraction runs - getOne", () => {
       status: "pending",
       summary: null,
       csvExportDocumentId: null,
+      seriesId: null,
+      seriesPosition: null,
       createdAt: run.createdAt.getTime(),
       updatedAt: run.updatedAt.getTime(),
     })

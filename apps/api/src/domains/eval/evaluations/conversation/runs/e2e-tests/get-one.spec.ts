@@ -101,6 +101,7 @@ describe("Evaluation conversation runs - getOne", () => {
     expect(response.body.data).toStrictEqual({
       id: run.id,
       evaluationConversationDatasetId: dataset.id,
+      evaluationConversationDatasetSubsetId: null,
       agentId: agent.id,
       agentSettings: {
         instructions: agentSettings.instructions,
@@ -113,7 +114,10 @@ describe("Evaluation conversation runs - getOne", () => {
       judgeModel: run.judgeModel,
       judgeInstructions: run.judgeInstructions,
       judgeInstructionId: null,
+      description: null,
       summary: null,
+      seriesId: null,
+      seriesPosition: null,
       createdAt: run.createdAt.getTime(),
       updatedAt: run.updatedAt.getTime(),
     })

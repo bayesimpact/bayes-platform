@@ -51,12 +51,29 @@
       "evaluation_conversation_run_create": {
         "name": "Uruchamianie ewaluacji",
         "description": "Ewaluacja agentów na zbiorze danych oraz odczyt odpowiedzi i wyników. Każde uruchomienie wywołuje modele językowe dla każdego pytania ze zbioru danych."
+      },
+      "resource_library_read": {
+        "name": "Przeglądanie bibliotek zasobów",
+        "description": "Odczyt bibliotek zasobów wybranych projektów i ich zasobów."
+      },
+      "resource_library_create": {
+        "name": "Tworzenie bibliotek zasobów",
+        "description": "Dodawanie nowych bibliotek zasobów do wybranych projektów."
+      },
+      "resource_library_update": {
+        "name": "Edycja bibliotek zasobów",
+        "description": "Zmiana nazw bibliotek zasobów wybranych projektów oraz dodawanie, edycja i usuwanie ich zasobów. Agenci korzystający z biblioteki od razu widzą zmiany."
+      },
+      "resource_library_delete": {
+        "name": "Usuwanie bibliotek zasobów",
+        "description": "Trwałe usuwanie bibliotek zasobów z wybranych projektów."
       }
     },
     "resource": {
       "project": "Projekty",
       "agent": "Agenci",
-      "evaluation": "Ewaluacje"
+      "evaluation": "Ewaluacje",
+      "resource_library": "Biblioteki zasobów"
     },
     "appPermission": {
       "document_read": {

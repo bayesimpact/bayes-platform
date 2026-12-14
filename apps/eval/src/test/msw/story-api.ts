@@ -11,8 +11,11 @@ import { evalHandlers } from "./handlers"
 export type EvalStoryParameters = {
   /** The world the mocked API answers from: the main case by default. */
   world?: () => EvalWorld
-  /** Handlers that win over the world's, built on each load so the story starts afresh. */
-  handlers?: () => RequestHandler[]
+  /**
+   * Handlers that win over the world's, built on each load so the story starts afresh: they may
+   * answer from the world.
+   */
+  handlers?: (world: EvalWorld) => RequestHandler[]
   /** The page the story opens: the home by default. */
   url?: (world: EvalWorld) => string
   /**
@@ -89,6 +92,6 @@ export function serveStoryWorld(parameters: EvalStoryParameters = {}): string {
     )
     rememberLastAgent(agent.id)
   }
-  storyHandlers = [...(parameters.handlers?.() ?? []), ...evalHandlers(world)]
+  storyHandlers = [...(parameters.handlers?.(world) ?? []), ...evalHandlers(world)]
   return parameters.url?.(world) ?? appBasePath
 }

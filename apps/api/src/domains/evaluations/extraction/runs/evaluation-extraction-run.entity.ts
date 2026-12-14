@@ -1,9 +1,10 @@
-import { Column, JoinColumn, ManyToOne, OneToMany, type Relation } from "typeorm"
+import { Column, Index, JoinColumn, ManyToOne, OneToMany, type Relation } from "typeorm"
 import { ConnectEntity, ConnectEntityBase } from "@/common/entities/connect-entity"
 import type { Agent } from "@/domains/agents/agent.entity"
 import type { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
 import type { Document } from "@/domains/documents/document.entity"
 import { EvaluationExtractionDataset } from "../datasets/evaluation-extraction-dataset.entity"
+import type { EvaluationExtractionRunSeries } from "../run-series/evaluation-extraction-run-series.entity"
 import { EvaluationExtractionRunRecord } from "./records/evaluation-extraction-run-record.entity"
 
 export type EvaluationExtractionRunKeyMappingEntry = {
@@ -57,6 +58,24 @@ export class EvaluationExtractionRun extends ConnectEntityBase {
 
   @Column({ name: "key_mapping", type: "jsonb", nullable: false })
   keyMapping!: EvaluationExtractionRunKeyMapping
+
+  /** The series the run belongs to: none for a run started alone. */
+  @Index()
+  @Column({ type: "uuid", name: "series_id", nullable: true })
+  seriesId!: string | null
+  @ManyToOne(
+    "EvaluationExtractionRunSeries",
+    (series: EvaluationExtractionRunSeries) => series.runs,
+    {
+      onDelete: "CASCADE",
+    },
+  )
+  @JoinColumn({ name: "series_id" })
+  series?: Relation<EvaluationExtractionRunSeries> | null
+
+  /** Its place in the series, from 1. */
+  @Column({ type: "int", name: "series_position", nullable: true })
+  seriesPosition!: number | null
 
   @Column({ type: "varchar", default: "pending" })
   status!: EvaluationExtractionRunStatus

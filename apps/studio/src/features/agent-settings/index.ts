@@ -1,6 +1,5 @@
 export { useAgentSettingsPanel } from "./agent-settings-panel-context"
 export { AgentNameSheet } from "./components/AgentNameSheet"
-export { AgentSettingsButton } from "./components/AgentSettingsButton"
 export { AgentSettingsPanel } from "./components/AgentSettingsPanel"
 export { AgentSettingsPanelProvider } from "./components/AgentSettingsPanelProvider"
 export { CategoriesSheet } from "./components/CategoriesSheet"

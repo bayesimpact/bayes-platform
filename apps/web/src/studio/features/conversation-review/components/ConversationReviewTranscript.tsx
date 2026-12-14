@@ -1,7 +1,7 @@
 import { Badge } from "@bayes-platform/ui/shad/badge"
 import { cn } from "@bayes-platform/ui/utils"
 import { useTranslation } from "react-i18next"
-import { MarkdownWrapper } from "@/common/features/agents/agent-sessions/shared/agent-session-messages/components/MarkdownWrapper"
+import { MarkdownWrapper } from "@/common/components/MarkdownWrapper"
 import { buildDate } from "@/common/utils/build-date"
 import type { ConversationReview, ExtractionSessionReview } from "../conversation-review.models"
 

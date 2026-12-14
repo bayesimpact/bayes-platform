@@ -1,8 +1,39 @@
 import type {
   ConversationDatasetOutputDto,
   ConversationDatasetRecordOutputDto,
+  ConversationDatasetSubsetOutputDto,
+  EvalConversationDatasetsRoutes,
 } from "@bayes-platform/eval-contracts"
-import type { EvaluationConversationDatasetsService } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-datasets.service"
+import type { SchemaRouteInput } from "@/common/schema-route/schema-route.types"
+import type {
+  EvaluationConversationDatasetSubsetWithCount,
+  EvaluationConversationDatasetsService,
+  SubsetRecordsOnDelete,
+} from "@/domains/evaluations/conversation/datasets/evaluation-conversation-datasets.service"
+
+/**
+ * What the deletion of a subset does with its records, from the query of the route. The query's
+ * schema already pairs `moveToSubsetId` with `records=move`.
+ */
+export function subsetRecordsOnDeleteOf({
+  records,
+  moveToSubsetId,
+}: SchemaRouteInput<
+  typeof EvalConversationDatasetsRoutes.deleteSubset
+>["query"]): SubsetRecordsOnDelete {
+  switch (records) {
+    case "delete":
+    case "unassign":
+      return { kind: records }
+    case "move":
+      if (moveToSubsetId === undefined) {
+        throw new Error("The query schema lets records=move through without moveToSubsetId")
+      }
+      return { kind: "move", subsetId: moveToSubsetId }
+    default:
+      return records satisfies never
+  }
+}
 
 type ConversationDataset = Awaited<
   ReturnType<EvaluationConversationDatasetsService["listDatasets"]>
@@ -16,14 +47,18 @@ type ConversationDatasetRecord = Awaited<
 export function toConversationDatasetDto({
   dataset,
   recordCount,
+  subsets,
 }: {
   dataset: ConversationDataset
   recordCount: number
+  /** Its subsets, oldest first: none when it has none. */
+  subsets: EvaluationConversationDatasetSubsetWithCount[] | undefined
 }): ConversationDatasetOutputDto {
   return {
     id: dataset.id,
     name: dataset.name,
     recordCount,
+    subsets: (subsets ?? []).map(toConversationDatasetSubsetDto),
     updatedAt: dataset.updatedAt.getTime(),
   }
 }
@@ -37,5 +72,14 @@ export function toConversationDatasetRecordDto(
     input: record.input,
     expectedOutput: record.expectedOutput,
     comment: record.comment,
+    subsetId: record.evaluationConversationDatasetSubsetId,
   }
+}
+
+/** A subset of a dataset, and how many records it holds. */
+export function toConversationDatasetSubsetDto({
+  subset,
+  recordCount,
+}: EvaluationConversationDatasetSubsetWithCount): ConversationDatasetSubsetOutputDto {
+  return { id: subset.id, name: subset.name, recordCount }
 }

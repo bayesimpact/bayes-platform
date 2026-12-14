@@ -21,6 +21,7 @@ const project = (name: string): EvaluationProject => ({
   id: crypto.randomUUID(),
   name,
   permissions: [],
+  featureFlags: [],
   organization,
 })
 const onboarding = project("Onboarding")

@@ -153,6 +153,9 @@ WITH
   del_evaluation_extraction_run AS (
     DELETE FROM "evaluation_extraction_run"
   ),
+  del_evaluation_extraction_run_series AS (
+    DELETE FROM "evaluation_extraction_run_series"
+  ),
   del_evaluation_extraction_dataset_document AS (
     DELETE FROM "evaluation_extraction_dataset_document"
   ),
@@ -168,11 +171,17 @@ WITH
   del_evaluation_conversation_run AS (
     DELETE FROM "evaluation_conversation_run"
   ),
+  del_evaluation_conversation_run_series AS (
+    DELETE FROM "evaluation_conversation_run_series"
+  ),
   del_evaluation_judge_instruction AS (
     DELETE FROM "evaluation_judge_instruction"
   ),
   del_evaluation_conversation_dataset_record AS (
     DELETE FROM "evaluation_conversation_dataset_record"
+  ),
+  del_evaluation_conversation_dataset_subset AS (
+    DELETE FROM "evaluation_conversation_dataset_subset"
   ),
   del_evaluation_conversation_dataset AS (
     DELETE FROM "evaluation_conversation_dataset"

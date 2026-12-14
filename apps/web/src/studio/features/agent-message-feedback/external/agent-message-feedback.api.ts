@@ -14,20 +14,6 @@ export default {
     )
     return response.data.data.feedbacks.map(toFeedback)
   },
-  createOne: async ({ organizationId, projectId, agentMessageId, rating, content }) => {
-    const axios = getAxiosInstance()
-    const response = await axios.post<typeof AgentMessageFeedbackRoutes.createOne.response>(
-      AgentMessageFeedbackRoutes.createOne.getPath({
-        organizationId,
-        projectId,
-        agentMessageId,
-      }),
-      {
-        payload: { rating, content },
-      } satisfies typeof AgentMessageFeedbackRoutes.createOne.request,
-    )
-    return response.data.data
-  },
 } satisfies IAgentMessageFeedbackSpi
 
 function toFeedback(dto: AgentMessageFeedbackDto): AgentMessageFeedback {

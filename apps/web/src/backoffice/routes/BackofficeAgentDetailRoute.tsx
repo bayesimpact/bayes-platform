@@ -8,6 +8,7 @@ import { AsyncRoute } from "@/common/routes/AsyncRoute"
 import { useAppDispatch, useAppSelector } from "@/common/store/hooks"
 import { selectBackofficeAgentDetail } from "../features/backoffice/backoffice.selectors"
 import { backofficeActions } from "../features/backoffice/backoffice.slice"
+import { AgentConfigurationSection } from "../features/backoffice/components/AgentConfigurationSection"
 import { AgentConversationReviewersSection } from "../features/backoffice/components/AgentConversationReviewersSection"
 import { BackofficeAgentRoutes, BackofficeProjectRoutes, BackofficeUserRoutes } from "./helpers"
 
@@ -63,6 +64,8 @@ function WithData() {
           <ExternalLinkIcon className="size-3 opacity-60" />
         </Link>
       </div>
+
+      <AgentConfigurationSection configuration={agent.configuration} />
 
       <div className="grid gap-6 md:grid-cols-2">
         <MemberSection

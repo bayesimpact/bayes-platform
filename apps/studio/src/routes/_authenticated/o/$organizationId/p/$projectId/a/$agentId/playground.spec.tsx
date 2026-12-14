@@ -138,6 +138,6 @@ describe("the first page of an extraction agent", () => {
     expect(screen.getByRole("link", { name: "New extraction" })).toBeInTheDocument()
     expect(screen.queryByRole("link", { name: "New conversation" })).not.toBeInTheDocument()
     // The agent's settings open beside its playground, as a conversation agent's do.
-    expect(screen.getByRole("button", { name: /Settings/ })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Show the side panel" })).toBeInTheDocument()
   })
 })

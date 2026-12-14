@@ -7,8 +7,10 @@ import { useId } from "react"
 import type { RunScope } from "@/lib/run-scope"
 
 export type RunScopeFieldProps = {
-  /** How many records the dataset holds. */
+  /** How many records the dataset holds, or the subset of it the evaluation asks. */
   recordCount: number
+  /** The name of the subset of the dataset the evaluation asks, none for the whole dataset. */
+  subsetName?: string | null
   scope: RunScope
   onScopeChange: (scope: RunScope) => void
   /** How many records a limited evaluation asks: `NaN` while the field is empty. */
@@ -24,6 +26,7 @@ export type RunScopeFieldProps = {
  */
 export function RunScopeField({
   recordCount,
+  subsetName = null,
   scope,
   onScopeChange,
   limitedCount,
@@ -46,11 +49,20 @@ export function RunScopeField({
           <div className="flex items-center gap-2">
             <RadioGroupItem id={allRecordsId} value="all" />
             <Label htmlFor={allRecordsId} className="font-normal">
-              <Plural
-                value={recordCount}
-                one="The # record of the dataset"
-                other="All # records of the dataset"
-              />
+              {subsetName === null ? (
+                <Plural
+                  value={recordCount}
+                  one="The # record of the dataset"
+                  other="All # records of the dataset"
+                />
+              ) : (
+                <Plural
+                  value={recordCount}
+                  _0={`No record in ${subsetName}`}
+                  one={`The # record of ${subsetName}`}
+                  other={`All # records of ${subsetName}`}
+                />
+              )}
             </Label>
           </div>
           <div className="flex items-center gap-2">

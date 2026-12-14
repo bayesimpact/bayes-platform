@@ -51,12 +51,29 @@
       "evaluation_conversation_run_create": {
         "name": "Run evaluations",
         "description": "Evaluate agents against a dataset and read the answers and scores. Each run calls language models for every question of the dataset."
+      },
+      "resource_library_read": {
+        "name": "See resource libraries",
+        "description": "Read the resource libraries of the selected projects and their resources."
+      },
+      "resource_library_create": {
+        "name": "Create resource libraries",
+        "description": "Add new resource libraries to the selected projects."
+      },
+      "resource_library_update": {
+        "name": "Edit resource libraries",
+        "description": "Rename the resource libraries of the selected projects, and add, edit and remove their resources. Agents that use a library see the changes at once."
+      },
+      "resource_library_delete": {
+        "name": "Delete resource libraries",
+        "description": "Permanently remove resource libraries from the selected projects."
       }
     },
     "resource": {
       "project": "Projects",
       "agent": "Agents",
-      "evaluation": "Evaluations"
+      "evaluation": "Evaluations",
+      "resource_library": "Resource libraries"
     },
     "appPermission": {
       "document_read": {

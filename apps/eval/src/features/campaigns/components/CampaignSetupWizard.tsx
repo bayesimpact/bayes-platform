@@ -1,13 +1,13 @@
-import { HeaderActions } from "@bayes-platform/app-ui/compositions/HeaderActions"
+import { useSidePanelOpener } from "@bayes-platform/app-ui/compositions/use-side-panel-opener"
 import type { AgentParamsDto, ReviewCampaignParamsDto } from "@bayes-platform/eval-contracts"
 import { useMediaQuery } from "@bayes-platform/frontend-lib"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
+import { EyeIcon } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
-import { SidePanelToggle } from "@/components/shared/SidePanelToggle"
 import { SplitPage } from "@/components/shared/SplitPage"
 import type { EvaluationAgent } from "@/features/agents"
 import { agentVersionsQueryOptions } from "@/features/agents"
@@ -37,6 +37,9 @@ export type CampaignSetupWizardProps = {
 
 /** Tailwind's `xl`, from which a step and the preview panel both have room. */
 const ROOMY_QUERY = "(min-width: 80rem)"
+
+/** The tab of the preview in the side panel. */
+const PREVIEW_TAB_ID = "preview"
 
 /** The list of questions each step of questions edits. */
 const STEP_LISTS: Partial<Record<SetupStep, QuestionListName>> = {
@@ -76,6 +79,22 @@ export function CampaignSetupWizard({
   const hasRoom = useMediaQuery(ROOMY_QUERY)
   const isQuestionStep = QUESTION_STEPS.includes(step)
   const isPreviewOpen = isQuestionStep && (preview ?? hasRoom)
+  // The preview in the side panel's menus, the default tab of a step of questions, which the URL
+  // keeps open. The other steps offer nothing to open.
+  useSidePanelOpener(
+    isQuestionStep
+      ? {
+          id: PREVIEW_TAB_ID,
+          title: t({
+            message: "Preview",
+            comment: "The button that shows the forms testers and reviewers will fill",
+          }),
+          icon: <EyeIcon aria-hidden />,
+          isDefault: true,
+          open: () => void navigate({ to: ".", search: { step, preview: true } }),
+        }
+      : null,
+  )
 
   const goTo = (target: SetupStep) => void navigate({ to: ".", search: { step: target } })
   // What the form holds against the campaign as saved: a read of the campaign in the background
@@ -118,6 +137,7 @@ export function CampaignSetupWizard({
       panel={
         isPreviewOpen ? (
           <FeedbackPreview
+            id={PREVIEW_TAB_ID}
             control={form.control}
             onClose={() => void navigate({ to: ".", search: { step, preview: false } })}
             takesFocus={preview === true}
@@ -126,18 +146,6 @@ export function CampaignSetupWizard({
         ) : null
       }
     >
-      {isQuestionStep ? (
-        <HeaderActions>
-          <SidePanelToggle
-            isOpen={isPreviewOpen}
-            onToggle={() => void navigate({ to: ".", search: { step, preview: !isPreviewOpen } })}
-          >
-            <Trans comment="The button that shows the forms testers and reviewers will fill">
-              Preview
-            </Trans>
-          </SidePanelToggle>
-        </HeaderActions>
-      ) : null}
       <UnsavedChangesGuard hasUnsavedChanges={hasUnsavedChanges} />
       <CampaignPageFrame
         agent={agent}

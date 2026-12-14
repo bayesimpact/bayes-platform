@@ -1,9 +1,12 @@
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import type { ConversationFormOutputDto } from "@bayes-platform/chat-contracts"
-import { Trans } from "@lingui/react/macro"
+import { Trans, useLingui } from "@lingui/react/macro"
+import { formsTitleOf } from "../forms-title"
 import { FormFields } from "./FormFields"
 
 export type FormsPanelProps = {
+  /** The id of its tab, under a side panel host. */
+  id?: string
   forms: ConversationFormOutputDto[]
   onClose: () => void
 }
@@ -12,10 +15,13 @@ export type FormsPanelProps = {
  * The forms the agents fill in from what the person tells them, in the side panel. They update
  * while the conversation goes on.
  */
-export function FormsPanel({ forms, onClose }: FormsPanelProps) {
+export function FormsPanel({ id, forms, onClose }: FormsPanelProps) {
+  const { t } = useLingui()
   return (
     <SidePanel
-      title={<Trans>What the agent noted</Trans>}
+      id={id}
+      // Named as the line of the side panel's menus that opens it.
+      title={t(formsTitleOf(forms))}
       description={
         <Trans>The answers the agent collected from the conversation, as it fills them in.</Trans>
       }

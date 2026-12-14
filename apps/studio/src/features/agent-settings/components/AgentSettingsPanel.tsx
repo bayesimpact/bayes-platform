@@ -2,10 +2,15 @@ import { Button } from "@bayes-platform/app-ui/components/button"
 import { Skeleton } from "@bayes-platform/app-ui/components/skeleton"
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import type { AgentParamsDto, AgentTypeDto } from "@bayes-platform/studio-contracts"
-import { Trans } from "@lingui/react/macro"
+import { Trans, useLingui } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
 import { agentVersionsQueryOptions } from "@/features/conversation"
-import { openingOf, useAgentSettingsPanel } from "../agent-settings-panel-context"
+import {
+  openingOf,
+  SETTINGS_PANEL_ID,
+  SETTINGS_PANEL_TITLE,
+  useAgentSettingsPanel,
+} from "../agent-settings-panel-context"
 import type { SubAgentCandidate } from "../sub-agents"
 import { AgentSettingsForm } from "./AgentSettingsForm"
 
@@ -37,6 +42,7 @@ export function AgentSettingsPanel({
   otherAgents,
   onShowVersions,
 }: AgentSettingsPanelProps) {
+  const { t } = useLingui()
   const panel = useAgentSettingsPanel()
   // useQuery: the panel shows beside a page that must not wait for it, with its own skeleton and
   // its own failure.
@@ -44,7 +50,12 @@ export function AgentSettingsPanel({
   if (!panel.isOpen) return null
   if (!versions.data) {
     return (
-      <SidePanel title={<Trans>Agent Settings</Trans>} onClose={panel.close} {...openingOf(panel)}>
+      <SidePanel
+        id={SETTINGS_PANEL_ID}
+        title={t(SETTINGS_PANEL_TITLE)}
+        onClose={panel.close}
+        {...openingOf(panel)}
+      >
         {versions.isPending || versions.isFetching ? (
           <div aria-busy="true" className="flex flex-col gap-3">
             <Skeleton className="h-8 w-40" />
@@ -73,7 +84,12 @@ export function AgentSettingsPanel({
   if (!edited) {
     // An agent without a version has nothing to edit yet, which is no failure.
     return (
-      <SidePanel title={<Trans>Agent Settings</Trans>} onClose={panel.close} {...openingOf(panel)}>
+      <SidePanel
+        id={SETTINGS_PANEL_ID}
+        title={t(SETTINGS_PANEL_TITLE)}
+        onClose={panel.close}
+        {...openingOf(panel)}
+      >
         <p className="text-sm text-muted-foreground">
           <Trans>This agent has no settings yet.</Trans>
         </p>

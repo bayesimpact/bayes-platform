@@ -133,6 +133,8 @@ describe("Evaluation extraction runs - getAll", () => {
       status: "pending",
       summary: null,
       csvExportDocumentId: null,
+      seriesId: null,
+      seriesPosition: null,
     })
   })
 })

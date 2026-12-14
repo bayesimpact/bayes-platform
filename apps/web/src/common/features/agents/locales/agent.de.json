@@ -93,7 +93,6 @@
         "retiredOn": "Beendet am {{date}}"
       }
     },
-    "playground": "Playground",
     "openPlayground": "Playground öffnen",
     "notifications": {
       "updateError": "Agent konnte nicht aktualisiert werden",

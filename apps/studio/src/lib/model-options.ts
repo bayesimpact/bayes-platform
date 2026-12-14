@@ -14,7 +14,12 @@ const THINKING_LEVEL_KEYS: readonly string[] = ["thinkingLevel", "reasoningEffor
 export type ModelOptionFields = {
   temperature?: { minimum?: number; maximum?: number }
   thinkingLevel?: { path: string[]; levels: string[] }
+  /** The zone of a Gemini model, among the ones the workspace allows (the first is the default). */
+  location?: { path: string[]; locations: string[] }
 }
+
+/** Where a Gemini model keeps its zone in its options. */
+const LOCATION_PATH = ["providerOptions", "vertex", "location"]
 
 const numberOrUndefined = (value: unknown): number | undefined =>
   typeof value === "number" ? value : undefined
@@ -36,9 +41,24 @@ function findThinkingLevel(
   return undefined
 }
 
-/** The option fields of a model, from the JSON Schema of its options. */
+/** Whether the JSON Schema of a model's options holds a property at `path`. */
+function hasSchemaProperty(schema: Record<string, unknown>, path: string[]): boolean {
+  let current: unknown = schema
+  for (const key of path) {
+    const properties = isRecord(current) && isRecord(current.properties) ? current.properties : {}
+    if (!Object.hasOwn(properties, key)) return false
+    current = properties[key]
+  }
+  return true
+}
+
+/**
+ * The option fields of a model, from the JSON Schema of its options, and the zones the workspace
+ * allows it in when it takes one.
+ */
 export function describeModelOptionFields(
   optionsSchema: Record<string, unknown>,
+  locations: readonly string[] | null = null,
 ): ModelOptionFields {
   const properties = isRecord(optionsSchema.properties) ? optionsSchema.properties : {}
   const temperature = Object.hasOwn(properties, "temperature") ? properties.temperature : undefined
@@ -53,6 +73,9 @@ export function describeModelOptionFields(
         }
       : {}),
     ...(thinkingLevel ? { thinkingLevel } : {}),
+    ...(locations && locations.length > 0 && hasSchemaProperty(optionsSchema, LOCATION_PATH)
+      ? { location: { path: LOCATION_PATH, locations: [...locations] } }
+      : {}),
   }
 }
 

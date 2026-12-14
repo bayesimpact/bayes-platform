@@ -32,10 +32,12 @@ const columns: ColumnDef<Item>[] = [
 function ExampleTable({
   data,
   selectable,
+  frameless = false,
   onRowClick,
 }: {
   data: Item[]
   selectable: boolean
+  frameless?: boolean
   onRowClick?: (item: Item) => void
 }) {
   "use no memo"
@@ -67,6 +69,7 @@ function ExampleTable({
       <DataTable
         table={table}
         onRowClick={onRowClick}
+        frameless={frameless}
         empty={<p className="py-6 text-center text-sm text-muted-foreground">Nothing here yet.</p>}
       />
     </div>
@@ -117,4 +120,19 @@ export const ReadOnly: Story = {
 /** No rows: the empty state takes their place. */
 export const Empty: Story = {
   args: { data: [] },
+}
+
+/** Inside a bordered panel: the table has no border of its own and its rows reach the edges. */
+export const Frameless: Story = {
+  args: { selectable: false, frameless: true, onRowClick: undefined },
+  decorators: [
+    (Story) => (
+      <div className="max-w-3xl overflow-hidden rounded-lg border">
+        <div className="border-b bg-muted/50 px-4 py-2 text-sm font-medium text-muted-foreground">
+          A panel
+        </div>
+        <Story />
+      </div>
+    ),
+  ],
 }

@@ -10,12 +10,20 @@ export type DatasetsTableProps = {
   datasets: DatasetSummary[]
   /** Renames a dataset, for who may; none hides the action. */
   onRename: ((dataset: DatasetSummary) => void) | null
+  /** Copies a dataset and its records, for who may; none hides the action. */
+  onDuplicate: ((dataset: DatasetSummary) => void) | null
   /** Deletes a dataset, for who may; none hides the action. */
   onDelete: ((dataset: DatasetSummary) => void) | null
 }
 
 /** The datasets of a project, the last changed first: a name opens its dataset. */
-export function DatasetsTable({ agent, datasets, onRename, onDelete }: DatasetsTableProps) {
+export function DatasetsTable({
+  agent,
+  datasets,
+  onRename,
+  onDuplicate,
+  onDelete,
+}: DatasetsTableProps) {
   // The table of TanStack Table v8 changes in place, which the React Compiler cannot memoize.
   "use no memo"
   const { i18n } = useLingui()
@@ -29,6 +37,7 @@ export function DatasetsTable({ agent, datasets, onRename, onDelete }: DatasetsT
           agent={agent}
           dataset={dataset}
           onRename={onRename ? () => onRename(dataset) : null}
+          onDuplicate={onDuplicate ? () => onDuplicate(dataset) : null}
           onDelete={onDelete ? () => onDelete(dataset) : null}
         />
       ),

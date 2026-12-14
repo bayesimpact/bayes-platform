@@ -1,3 +1,4 @@
+import { closeSidePanel } from "@bayes-platform/app-ui/testing/side-panel"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
@@ -17,8 +18,8 @@ function renderSettingsWorld() {
 
 /** Opens the settings panel on one of its tabs, and returns the panel. */
 async function openSettingsTab(tabName: string) {
-  await userEvent.click(await screen.findByRole("button", { name: "Settings" }))
-  const panel = await screen.findByRole("complementary", { name: "Agent Settings" })
+  await userEvent.click(await screen.findByRole("button", { name: "Show the side panel" }))
+  const panel = await screen.findByRole("complementary", { name: "Settings" })
   await userEvent.click(await within(panel).findByRole("tab", { name: tabName }))
   return panel
 }
@@ -34,7 +35,7 @@ const findQuestion = () => screen.findByRole("alertdialog", { name: "Unsaved cha
 
 const expectSettingsClosed = () =>
   waitFor(() =>
-    expect(screen.queryByRole("complementary", { name: "Agent Settings" })).not.toBeInTheDocument(),
+    expect(screen.queryByRole("complementary", { name: "Settings" })).not.toBeInTheDocument(),
   )
 
 describe("the changes of a tab saved by its own button", () => {
@@ -56,7 +57,7 @@ describe("the changes of a tab saved by its own button", () => {
     const panel = await openSettingsTab("Orchestration")
     await addSubAgent(panel)
 
-    await userEvent.click(screen.getByRole("button", { name: "Settings" }))
+    await closeSidePanel()
     const question = await findQuestion()
     expect(question).toHaveTextContent(
       "You have unsaved changes that will be lost. Do you want to discard them?",
@@ -92,7 +93,7 @@ describe("the changes of a tab saved by its own button", () => {
     await userEvent.click(required(newConversation, "the link to a new conversation"))
 
     // The panel is still open, on its tab, with the sub-agent the person added.
-    const back = await screen.findByRole("complementary", { name: "Agent Settings" })
+    const back = await screen.findByRole("complementary", { name: "Settings" })
     expect(await within(back).findAllByRole("textbox", { name: "Tool name" })).toHaveLength(2)
   })
 

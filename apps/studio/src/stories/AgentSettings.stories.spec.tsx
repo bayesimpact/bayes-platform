@@ -43,13 +43,13 @@ describe("the stories of an agent's settings", () => {
     const Story = stories[name as keyof typeof stories]
     await Story.load()
     const { container } = render(<Story />)
-    await screen.findByRole("button", { name: "Settings" })
+    await screen.findByRole("button", { name: "Show the side panel" })
     await act(() => Story.play?.({ canvasElement: container }))
 
     // A panel its URL opens shows its skeleton first: the panel is read again until its tab shows.
     await waitFor(() =>
       expect(
-        within(screen.getByRole("complementary", { name: "Agent Settings" })).getByRole("tab", {
+        within(screen.getByRole("complementary", { name: "Settings" })).getByRole("tab", {
           name: tab,
         }),
       ).toHaveAttribute("aria-selected", "true"),
@@ -60,7 +60,7 @@ describe("the stories of an agent's settings", () => {
   it("UnsavedChanges asks before the panel closes on a change that is not saved", async () => {
     await UnsavedChanges.load()
     const { container } = render(<UnsavedChanges />)
-    await screen.findByRole("button", { name: "Settings" })
+    await screen.findByRole("button", { name: "Show the side panel" })
     await act(() => UnsavedChanges.play?.({ canvasElement: container }))
 
     const question = await screen.findByRole("alertdialog", { name: "Unsaved changes" })
@@ -70,20 +70,20 @@ describe("the stories of an agent's settings", () => {
   it("PanelLoading shows the panel's skeleton", async () => {
     await PanelLoading.load()
     const { container } = render(<PanelLoading />)
-    await screen.findByRole("button", { name: "Settings" })
+    await screen.findByRole("button", { name: "Show the side panel" })
     await act(() => PanelLoading.play?.({ canvasElement: container }))
 
-    const panel = await screen.findByRole("complementary", { name: "Agent Settings" })
+    const panel = await screen.findByRole("complementary", { name: "Settings" })
     expect(panel.querySelector('[aria-busy="true"]')).toBeInTheDocument()
   })
 
   it("PanelFailure says the settings could not load, with a retry", async () => {
     await PanelFailure.load()
     const { container } = render(<PanelFailure />)
-    await screen.findByRole("button", { name: "Settings" })
+    await screen.findByRole("button", { name: "Show the side panel" })
     await act(() => PanelFailure.play?.({ canvasElement: container }))
 
-    const panel = await screen.findByRole("complementary", { name: "Agent Settings" })
+    const panel = await screen.findByRole("complementary", { name: "Settings" })
     expect(
       await within(panel).findByText("The settings of this agent could not load."),
     ).toBeInTheDocument()
@@ -93,7 +93,7 @@ describe("the stories of an agent's settings", () => {
   it("TabFailure says the tab's list could not load, with a retry", async () => {
     await TabFailure.load()
     const { container } = render(<TabFailure />)
-    await screen.findByRole("button", { name: "Settings" })
+    await screen.findByRole("button", { name: "Show the side panel" })
     await act(() => TabFailure.play?.({ canvasElement: container }))
 
     expect(
@@ -121,7 +121,7 @@ describe("the stories of an agent's settings", () => {
     await Story.load()
     const { container } = render(<Story />)
     // A sheet the URL opens hides the page behind it from the start.
-    await screen.findByRole("button", { name: "Settings", hidden: true })
+    await screen.findByRole("button", { name: "Show the side panel", hidden: true })
     await act(() => Story.play?.({ canvasElement: container }))
 
     expect(await screen.findByRole("dialog", { name: "Embed" })).toBeInTheDocument()

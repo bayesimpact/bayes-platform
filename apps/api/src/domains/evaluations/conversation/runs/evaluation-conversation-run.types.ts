@@ -6,6 +6,8 @@ export type ExecuteEvaluationConversationRunJobPayload = {
   organizationId: string
   projectId: string
   recordLimit: number | null
+  /** The records a run of a series asks, in order. Absent on a job queued before series existed. */
+  datasetRecordIds?: string[] | null
 }
 
 // The run is an enqueue-time snapshot: the processor re-reads the run and the

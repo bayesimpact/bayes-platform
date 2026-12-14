@@ -1,4 +1,7 @@
-import { AGENT_CREATE_PERMISSION } from "@bayes-platform/studio-contracts"
+import {
+  AGENT_CREATE_PERMISSION,
+  EVALUATION_UI_READ_PERMISSION,
+} from "@bayes-platform/studio-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
@@ -35,17 +38,15 @@ async function openMoreAction(world: StudioWorld, action: string) {
 }
 
 describe("the actions on an agent, in its More menu", () => {
-  it("joins the More menu and the settings button in one group of the top bar", async () => {
+  it("puts the More menu alone, before the button of the side panel", async () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 
     const more = await screen.findByRole("button", { name: "More" })
-    const group = required(more.closest('[role="group"]'), "the group of the agent's actions")
-    // A group is a plain element of the page.
-    expect(within(group as HTMLElement).getByRole("button", { name: /Settings/ })).toBe(
-      screen.getByRole("button", { name: /Settings/ }),
-    )
+    const toggle = screen.getByRole("button", { name: "Show the side panel" })
+    expect(more.closest('[role="group"]')).toBeNull()
+    expect(more.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it("creates an agent of a type, and opens its page with its settings", async () => {
@@ -68,7 +69,7 @@ describe("the actions on an agent, in its More menu", () => {
     // A new agent is a draft to write: its settings come next. The panel shows a skeleton while
     // the versions load, then their form in a panel of its own: its first tab says it is there.
     await screen.findByRole("tab", { name: "General" })
-    const settings = screen.getByRole("complementary", { name: "Agent Settings" })
+    const settings = screen.getByRole("complementary", { name: "Settings" })
     expect(within(settings).getByRole("tab", { name: "General" })).toBeInTheDocument()
     expect(await screen.findByText("Agent created as a draft")).toBeInTheDocument()
   })
@@ -163,7 +164,7 @@ describe("the actions on an agent, in its More menu", () => {
     expect(screen.queryByRole("menuitem", { name: "New Agent" })).not.toBeInTheDocument()
   })
 
-  it("leads to the agent's workspace in the Studio, in a new tab", async () => {
+  it("leads to the agent's workspace in the Studio, in the same tab", async () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
@@ -177,7 +178,40 @@ describe("the actions on an agent, in its More menu", () => {
       "the agent's workspace",
     )
     expect(studio).toHaveAttribute("href", `/studio/o/${project.organizationId}/p/${project.id}`)
-    expect(studio).toHaveAttribute("target", "_blank")
+    expect(studio).not.toHaveAttribute("target")
+  })
+
+  it("leads an evaluator of the workspace to Evaluation, in a new tab", async () => {
+    const world = buildStudioWorld()
+    // Only the evaluator role of a workspace grants it, never the owner's or the admin's.
+    for (const project of world.projects) project.permissions.push(EVALUATION_UI_READ_PERMISSION)
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await userEvent.click(await screen.findByRole("button", { name: "More" }))
+
+    const evaluation = await screen.findByRole("menuitem", { name: /^Evaluation/ })
+    const agent = required(world.agents[0], "the world's agent")
+    const project = required(
+      world.projects.find((candidate) => candidate.id === agent.projectId),
+      "the agent's workspace",
+    )
+    expect(evaluation).toHaveAttribute(
+      "href",
+      `/eval/o/${project.organizationId}/p/${project.id}/${agent.type}`,
+    )
+    expect(evaluation).toHaveAttribute("target", "_blank")
+  })
+
+  it("leaves Evaluation out for a person who is no evaluator of the workspace, an owner too", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await userEvent.click(await screen.findByRole("button", { name: "More" }))
+
+    expect(await screen.findByRole("menuitem", { name: /^Studio/ })).toBeInTheDocument()
+    expect(screen.queryByRole("menuitem", { name: /^Evaluation/ })).not.toBeInTheDocument()
   })
 
   it("keeps the link to the Studio for a person with nothing else to do there", async () => {

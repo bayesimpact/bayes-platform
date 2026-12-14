@@ -2,7 +2,7 @@ import { Item, ItemContent, ItemFooter, ItemHeader, ItemTitle } from "@bayes-pla
 import { ThumbsDownIcon, ThumbsUpIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { MarkdownWrapper } from "@/common/features/agents/agent-sessions/shared/agent-session-messages/components/MarkdownWrapper"
+import { MarkdownWrapper } from "@/common/components/MarkdownWrapper"
 import { buildDate } from "@/common/utils/build-date"
 import { TraceUrlOpener } from "@/studio/components/TraceUrlOpener"
 import type { AgentMessageFeedback } from "@/studio/features/agent-message-feedback/agent-message-feedback.models"

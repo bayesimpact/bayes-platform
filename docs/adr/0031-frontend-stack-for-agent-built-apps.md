@@ -37,6 +37,9 @@
 * **Amended**: 2026-11-27, by Alexis: the chat's components, its Markdown, its texts and its
   stylesheet are part of `packages/chat`, which has a catalog of its own, so the chat is shared
   whole and Evaluation's parity check is gone (sections 2.4 ("The shared chat logic") and 7)
+* **Amended**: 2026-12-10, by Alexis: the hook that lets the hidden sidebar peek is part of
+  `packages/frontend-lib`, instead of a copy in the Desk, Evaluation and the Playground (section
+  2.4, "The shared hooks and helpers")
 * **Amends**: [ADR 0010](0010-factory-per-model-and-story-per-route.md),
   [ADR 0011](0011-frontend-architecture.md) and [ADR 0012](0012-form-architecture.md), which keep
   governing `apps/web` until each of its apps is rebuilt on this stack, and
@@ -377,7 +380,10 @@ copies of them, so the two apps held about 700 lines twice, and the first change
 landed in one copy only (`startQuery` in the Desk; `shortDateTimeOf` and the `onResize` of
 `useResizableWidth` in Evaluation): the package keeps them all. Among them is code a drift
 makes unsafe: the check that a reply's link is https or a library file of the API, before a tab
-opens it. Its limits:
+opens it. `useSidebarPeek`, which lets the hidden sidebar peek over the page, joined them later.
+The Desk, Evaluation and the Playground held a copy each, and its behavior has one right answer in
+every app, yet the Desk's copy had already drifted: it peeked from the sidebar's button alone,
+until it took the copy of the other two. Its limits:
 
 * No app owns it, and it holds nothing of an app: no component, no style, no text a screen shows,
   no contract and no configuration, and no route but the library file link `toResourceUrl` lets

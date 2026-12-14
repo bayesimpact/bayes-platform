@@ -4,6 +4,7 @@ import {
   AGENT_SCOPED_PERMISSIONS,
   AgentModel,
   AgentProvider,
+  supportsVertexLocations,
 } from "@bayes-platform/api-contracts"
 import { faker } from "@faker-js/faker"
 import { Factory } from "fishery"
@@ -176,6 +177,36 @@ const openAIOptions = {
   defaultOptions: { providerOptions: { openai: { reasoningEffort: "low" } } },
 }
 
+/**
+ * The options of a Gemma 4 model served on vLLM: a temperature, and a thinking switch. Gemma 4
+ * has no thinking levels, only on or off, so the levels are "none" and "on".
+ */
+const gemmaOptions = {
+  optionsSchema: {
+    $schema: JSON_SCHEMA_DRAFT,
+    type: "object",
+    properties: {
+      temperature: TEMPERATURE_SCHEMA,
+      providerOptions: {
+        type: "object",
+        properties: {
+          gemma: {
+            type: "object",
+            properties: { thinkingLevel: { type: "string", enum: ["none", "on"] } },
+            required: ["thinkingLevel"],
+            additionalProperties: false,
+          },
+        },
+        required: ["gemma"],
+        additionalProperties: false,
+      },
+    },
+    required: ["temperature", "providerOptions"],
+    additionalProperties: false,
+  },
+  defaultOptions: { temperature: 1, providerOptions: { gemma: { thinkingLevel: "none" } } },
+}
+
 /** The options of a Gemini 3.x or 4 model: a thinking level, and a temperature for the oldest ones. */
 function vertexOptions({
   temperature,
@@ -199,6 +230,7 @@ function vertexOptions({
         required: ["thinkingLevel", "includeThoughts"],
         additionalProperties: false,
       },
+      location: { type: "string", enum: ["eu", "us", "global"] },
     },
     required: ["thinkingConfig"],
     additionalProperties: false,
@@ -230,7 +262,7 @@ function vertexOptions({
 }
 
 /** The catalog of the API, model by model (the test model is never listed). */
-const CATALOG: Omit<AgentModelEntry, "isAvailable" | "selfHosted">[] = [
+const CATALOG: Omit<AgentModelEntry, "isAvailable" | "selfHosted" | "locations">[] = [
   {
     model: AgentModel.Gemini25Flash,
     provider: AgentProvider.Vertex,
@@ -313,14 +345,14 @@ const CATALOG: Omit<AgentModelEntry, "isAvailable" | "selfHosted">[] = [
     provider: AgentProvider.Gemma,
     deprecation: null,
     servedOutsideEu: false,
-    ...temperatureOnlyOptionsDefaultingTo(1),
+    ...gemmaOptions,
   },
   {
     model: AgentModel.Gemma4_31B,
     provider: AgentProvider.Gemma,
     deprecation: null,
     servedOutsideEu: false,
-    ...temperatureOnlyOptionsDefaultingTo(1),
+    ...gemmaOptions,
   },
   {
     model: AgentModel.MistralSmall31_24B,
@@ -411,6 +443,12 @@ export const agentModelsCatalogFactory = AgentModelsCatalogFactory.define(
           isAvailable:
             availableProviders.includes(entry.provider) && !RETIRED_MODELS.includes(entry.model),
           selfHosted: SELF_HOSTED_PROVIDERS.includes(entry.provider),
+          // The default of the API: the EU, or the global endpoint for a model not served there.
+          locations: supportsVertexLocations(entry.model)
+            ? entry.servedOutsideEu
+              ? ["global" as const]
+              : ["eu" as const]
+            : null,
         })),
       defaults: { ...defaultAgentModels, ...params.defaults },
       customModels: (params.customModels as AgentModelsCatalog["customModels"] | undefined) ?? [],

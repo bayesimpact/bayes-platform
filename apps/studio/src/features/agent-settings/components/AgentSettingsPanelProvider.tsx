@@ -1,23 +1,19 @@
-import { isApplePlatform, useStoredFlag } from "@bayes-platform/frontend-lib"
-import { Trans } from "@lingui/react/macro"
+import { useSidePanelOpener } from "@bayes-platform/app-ui/compositions/use-side-panel-opener"
+import { useStoredFlag } from "@bayes-platform/frontend-lib"
+import { Trans, useLingui } from "@lingui/react/macro"
 import { useBlocker, useNavigate, useSearch } from "@tanstack/react-router"
-import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react"
+import { SlidersHorizontalIcon } from "lucide-react"
+import { type ReactNode, useRef, useState } from "react"
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 import {
   AgentSettingsPanelContext,
   type AgentSettingsPanelState,
   type AutosaveHandle,
   type LiveSettingsDrafts,
+  SETTINGS_PANEL_ID,
+  SETTINGS_PANEL_TITLE,
   type SettingsPanelOpening,
 } from "../agent-settings-panel-context"
-
-/**
- * The key that opens and closes the settings, with the system's command key: ⌘J on an Apple
- * system, Ctrl+J elsewhere, the key that toggles a panel in a code editor. It is a letter on
- * purpose: a sign such as the period sits behind Shift on some keyboards, AZERTY among them, and
- * a shortcut on it fails there.
- */
-export const SETTINGS_SHORTCUT_KEY = "J"
 
 /** The agent a page belongs to, read from the params of its route: none outside an agent's pages. */
 const agentIdOf = (params: object) => ("agentId" in params ? params.agentId : undefined)
@@ -44,6 +40,11 @@ export type AgentSettingsPanelProviderProps = {
    * itself while the person never closed or opened it on this device.
    */
   isRoomy: boolean
+  /**
+   * Whether the page renders the settings panel, as the playground's pages do: only there does
+   * the side panel offer the settings, by its button, its menus and ⌘J.
+   */
+  hasPanel: boolean
   children: ReactNode
 }
 
@@ -52,7 +53,7 @@ export type AgentSettingsPanelProviderProps = {
  * opened on a new conversation is still there once their first message opened the conversation.
  * This device keeps it as the person left it, for the next agents and visits: a link that asks
  * it open or closed wins, and a person who never chose finds it open on a wide window.
- * Its shortcut opens and closes it from anywhere on these pages, a field included.
+ * The side panel's shortcut (⌘J) opens and closes the whole panel, the settings with it.
  *
  * It also keeps what the panel holds unsaved, and is the one place that is asked before any of
  * it could be lost, as the editor of apps/web's Studio does:
@@ -67,8 +68,10 @@ export type AgentSettingsPanelProviderProps = {
 export function AgentSettingsPanelProvider({
   isAsked,
   isRoomy,
+  hasPanel,
   children,
 }: AgentSettingsPanelProviderProps) {
+  const { t } = useLingui()
   const navigate = useNavigate()
   const tab = useSearch({ strict: false, select: (search) => search.tab })
   const isSettingsInUrl = useSearch({
@@ -114,23 +117,21 @@ export function AgentSettingsPanelProvider({
     setOpening("byPerson")
     storeIsLeftOpen(true)
   }
-  const toggle = () => (isOpen ? close() : open())
   const setLiveDraft: AgentSettingsPanelState["setLiveDraft"] = (key, draft) =>
     setLiveDrafts((drafts) => ({ ...drafts, [key]: draft }))
-
-  const toggleByShortcut = useEffectEvent(toggle)
-  // The shortcut is a key of the window, which an effect subscribes to.
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      const hasModifier = isApplePlatform() ? event.metaKey : event.ctrlKey
-      const isShortcutKey = event.key.toUpperCase() === SETTINGS_SHORTCUT_KEY
-      if (!hasModifier || event.altKey || event.shiftKey || !isShortcutKey) return
-      event.preventDefault()
-      toggleByShortcut()
-    }
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [])
+  // The settings open from the side panel's menus, and its button opens them first, on the pages
+  // that show them: elsewhere, the button would open nothing.
+  useSidePanelOpener(
+    hasPanel
+      ? {
+          id: SETTINGS_PANEL_ID,
+          title: t(SETTINGS_PANEL_TITLE),
+          icon: <SlidersHorizontalIcon aria-hidden />,
+          isDefault: true,
+          open,
+        }
+      : null,
+  )
 
   // A page that changes takes the form of the draft away, and what it could not save with it; a
   // tab that waits for its Save button keeps its changes until the person leaves the agent.
@@ -151,7 +152,6 @@ export function AgentSettingsPanelProvider({
       value={{
         isOpen,
         opening,
-        toggle,
         close,
         tab,
         showTab,

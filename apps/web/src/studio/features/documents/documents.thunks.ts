@@ -204,18 +204,6 @@ export const getDocumentTemporaryUrl = createAsyncThunk<
   return await services.documents.getTemporaryUrl({ organizationId, projectId, documentId })
 })
 
-export const getDocumentIsPublic = createAsyncThunk<
-  { isPublicDocument: boolean },
-  { documentId: string },
-  ThunkConfig
->("documents/getIsPublic", async ({ documentId }, { extra: { services }, getState }) => {
-  const state = getState()
-  const organizationId = getCurrentId({ state, name: "organizationId" })
-  const projectId = getCurrentId({ state, name: "projectId" })
-
-  return await services.documents.getIsPublic({ organizationId, projectId, documentId })
-})
-
 export const streamDocumentEmbeddingStatuses = createAsyncThunk<void, void, ThunkConfig>(
   "documents/streamEmbeddingStatus",
   async (_, { extra: { services }, getState, dispatch, signal }) => {

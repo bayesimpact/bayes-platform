@@ -1,14 +1,21 @@
-import { AgentModel, AgentModelToAgentProvider, AgentProvider } from "@bayes-platform/api-contracts"
+import {
+  AgentModel,
+  AgentModelToAgentProvider,
+  AgentProvider,
+  type VertexLocation,
+} from "@bayes-platform/api-contracts"
 import { afterAll, beforeAll } from "@jest/globals"
 import { BatchSpanProcessor, ConsoleSpanExporter } from "@opentelemetry/sdk-trace-base"
 import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node"
 import type { LLMConfig, LLMServiceTier } from "@/common/interfaces/llm-provider.interface"
 import { getAgentModelKey } from "@/external/llm/agent-provider"
 import type { ModelInfos } from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
+import { VertexLocationNotAllowedError } from "@/external/llm/ai-sdk/providers/ai-sdk-gemini-provider-base"
 import { AISDKVertex3Provider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex3.provider"
 import { ProviderSpecs } from "@/external/llm/ai-sdk/providers/provider-specs"
 import { gcpCredentialsCheck } from "@/external/llm/ai-sdk/providers/spec-gcp-tools"
 import { sdk } from "@/external/llm/open-telemetry-init"
+import { pickVertexLocation } from "@/external/llm/workspace-models/vertex-location"
 
 const testModels = Object.values(AgentModel)
   .filter(
@@ -66,6 +73,95 @@ describe("AISDKVertex3Provider location routing", () => {
 
     expect(provider.getModelMetadata(config).location).toBe("global")
     expect(provider.getModelInfos(AgentModel.Gemini36Flash).servedOutsideEu).toBe(true)
+  })
+})
+
+describe("pickVertexLocation", () => {
+  it("runs a call without a pick in the most protective zone allowed", () => {
+    expect(pickVertexLocation({ requested: undefined, allowed: ["global", "us"] })).toBe("us")
+    expect(pickVertexLocation({ requested: undefined, allowed: ["global"] })).toBe("global")
+  })
+
+  it("keeps a pick the workspace allows", () => {
+    expect(pickVertexLocation({ requested: "global", allowed: ["eu", "global"] })).toBe("global")
+  })
+
+  it("falls back from a pick no longer allowed to a zone at least as protective", () => {
+    expect(pickVertexLocation({ requested: "global", allowed: ["eu"] })).toBe("eu")
+    expect(pickVertexLocation({ requested: "us", allowed: ["eu", "global"] })).toBe("eu")
+  })
+
+  it("finds no zone when every allowed one is less protective than the pick", () => {
+    expect(pickVertexLocation({ requested: "eu", allowed: ["us", "global"] })).toBeUndefined()
+    expect(pickVertexLocation({ requested: "us", allowed: ["global"] })).toBeUndefined()
+  })
+})
+
+describe("AISDKVertex3Provider zone of the workspace", () => {
+  const callContext = {
+    traceId: "trace",
+    organizationId: "organization",
+    agentId: "agent",
+    revision: 1,
+    projectId: "project",
+    agentSessionId: "session",
+    currentTurn: 1,
+  }
+
+  class TestableProvider extends AISDKVertex3Provider {
+    public resolve(config: LLMConfig) {
+      return this.resolveConfig({ config, callContext })
+    }
+    public specificProviderOptionsFor(config: LLMConfig) {
+      return this.buildSpecificProviderOptions({ config })
+    }
+  }
+
+  const providerAllowing = (locations: VertexLocation[] | null) =>
+    new TestableProvider({ getVertexLocations: async () => locations })
+
+  const configPicking = (location?: VertexLocation): LLMConfig => ({
+    model: AgentModel.Gemini38Flash,
+    serviceTier: undefined,
+    modelOptions: {
+      providerOptions: {
+        vertex: {
+          thinkingConfig: { thinkingLevel: "low", includeThoughts: true },
+          ...(location ? { location } : {}),
+        },
+      },
+    },
+  })
+
+  it("runs a call in the zone the agent picked when the workspace allows it", async () => {
+    const provider = providerAllowing(["eu", "us"])
+    const config = await provider.resolve(configPicking("us"))
+
+    expect(provider.getModelMetadata(config).location).toBe("us")
+  })
+
+  it("runs a call without a pick in the EU when the workspace never chose", async () => {
+    const provider = providerAllowing(null)
+    const config = await provider.resolve(configPicking())
+
+    expect(provider.getModelMetadata(config).location).toBe("eu")
+  })
+
+  it("refuses a call whose pick only has less protective zones left", async () => {
+    const provider = providerAllowing(["global"])
+
+    await expect(provider.resolve(configPicking("eu"))).rejects.toBeInstanceOf(
+      VertexLocationNotAllowedError,
+    )
+  })
+
+  it("never sends the zone to Google", async () => {
+    const provider = providerAllowing(["eu", "us"])
+    const config = await provider.resolve(configPicking("us"))
+
+    expect(provider.specificProviderOptionsFor(config).providerOptions).toEqual({
+      vertex: { thinkingConfig: { thinkingLevel: "low", includeThoughts: true } },
+    })
   })
 })
 

@@ -1,3 +1,4 @@
+import { SidePanelHostProvider } from "@bayes-platform/app-ui/compositions/SidePanelHostProvider"
 import { ChatProvider } from "@bayes-platform/chat"
 import { startQuery } from "@bayes-platform/frontend-lib"
 import { createFileRoute, Outlet } from "@tanstack/react-router"
@@ -16,7 +17,8 @@ import {
 
 /**
  * Every page of the Desk but the sign-in callback: a session, the terms accepted, then the page in
- * its frame. Every page gets the app's chat, which the hooks of `@bayes-platform/chat` read.
+ * its frame. Every page gets the host of the side panel's tabs, and the app's chat, which the
+ * hooks of `@bayes-platform/chat` read.
  */
 export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ location }) => {
@@ -41,9 +43,12 @@ function AuthenticatedLayout() {
   return (
     <Suspense fallback={<DeskShellSkeleton />}>
       <TermsGate>
-        <ChatProvider chat={chat}>
-          <Outlet />
-        </ChatProvider>
+        {/* ⌘J (Ctrl+J outside Apple systems) opens and closes the side panel. */}
+        <SidePanelHostProvider>
+          <ChatProvider chat={chat}>
+            <Outlet />
+          </ChatProvider>
+        </SidePanelHostProvider>
       </TermsGate>
     </Suspense>
   )

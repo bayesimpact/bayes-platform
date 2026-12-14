@@ -13,16 +13,6 @@ import type {
   ProjectModel,
   TermsDocuments,
 } from "@/backoffice/features/backoffice/backoffice.models"
-import type { AgentMemory } from "@/common/features/agents/agent-memories/agent-memories.models"
-import type {
-  ConversationAgentSession,
-  ConversationSubSession,
-} from "@/common/features/agents/agent-sessions/conversation/conversation-agent-sessions.models"
-import type { ExtractionAgentSessions } from "@/common/features/agents/agent-sessions/extraction/extraction-agent-sessions.models"
-import type {
-  AgentSessionMcpAppHtml,
-  AgentSessionMessage,
-} from "@/common/features/agents/agent-sessions/shared/agent-session-messages/agent-session-messages.models"
 import type { AgentSettings } from "@/common/features/agents/agent-settings/agent-settings.models"
 import type { Agent, AgentModelsCatalog } from "@/common/features/agents/agents.models"
 import type { User } from "@/common/features/me/me.models"
@@ -156,11 +146,6 @@ export const seed = {
     return { oauthGrants: { grants: ads.errored<OAuthGrant[]>(error) } }
   },
 
-  /** What the current agent remembers about the signed-in user (Studio and Desk conversations). */
-  agentMemories(memories: AgentMemory[]): StoryPreloadedState {
-    return { agentMemories: { mounted: true, data: ads.fulfilled(memories) } }
-  },
-
   me(user: User): StoryPreloadedState {
     return { me: { data: ads.fulfilled(user) } }
   },
@@ -240,71 +225,6 @@ export const seed = {
 
   currentResourceId(id: string | null): StoryPreloadedState {
     return { currentIds: { resourceId: id } }
-  },
-
-  conversationAgentSessions(
-    sessionsByAgentId: Record<string, ConversationAgentSession[]>,
-  ): StoryPreloadedState {
-    const data = Object.fromEntries(
-      Object.entries(sessionsByAgentId).map(([agentId, sessions]) => [
-        agentId,
-        ads.fulfilled(sessions),
-      ]),
-    )
-    return { conversationAgentSessions: { data } }
-  },
-
-  conversationSubSessions(
-    subSessionsByParentSessionId: Record<string, ConversationSubSession[]>,
-  ): StoryPreloadedState {
-    const subSessions = Object.fromEntries(
-      Object.entries(subSessionsByParentSessionId).map(([parentSessionId, subSessionList]) => [
-        parentSessionId,
-        ads.fulfilled(subSessionList),
-      ]),
-    )
-    return { conversationAgentSessions: { subSessions } }
-  },
-
-  extractionAgentSessions(
-    sessionsByAgentId: Record<string, ExtractionAgentSessions>,
-  ): StoryPreloadedState {
-    const data = Object.fromEntries(
-      Object.entries(sessionsByAgentId).map(([agentId, sessions]) => [
-        agentId,
-        { isExtracting: false, sessions: ads.fulfilled(sessions) },
-      ]),
-    )
-    return { extractionAgentSessions: { data } }
-  },
-
-  /** Documents the extraction playground offers as extraction inputs. */
-  extractionAgentSessionDocuments(documents: Document[]): StoryPreloadedState {
-    return { extractionAgentSessions: { documents: ads.fulfilled(documents) } }
-  },
-
-  currentAgentSessionId(id: string | null): StoryPreloadedState {
-    return { currentIds: { agentSessionId: id } }
-  },
-
-  currentExtractionRunId(id: string | null): StoryPreloadedState {
-    return { currentIds: { extractionRunId: id } }
-  },
-
-  currentCsvRunId(id: string | null): StoryPreloadedState {
-    return { currentIds: { csvRunId: id } }
-  },
-
-  agentSessionMessages(messages: AgentSessionMessage[]): StoryPreloadedState {
-    return { agentSessionMessages: { data: ads.fulfilled(messages) } }
-  },
-
-  /** Loaded MCP App card HTML; pass `undefined` to show the cards still loading. */
-  agentSessionMcpAppHtml(entries: AgentSessionMcpAppHtml[] | undefined): StoryPreloadedState {
-    if (entries === undefined) {
-      return { agentSessionMessages: { mcpAppHtml: ads.loading<AgentSessionMcpAppHtml[]>() } }
-    }
-    return { agentSessionMessages: { mcpAppHtml: ads.fulfilled(entries) } }
   },
 
   studio: {
@@ -485,20 +405,6 @@ export const seed = {
           history: {
             [agentId]: ads.fulfilled(versions),
           },
-        },
-      }
-    },
-
-    playgroundRevision({
-      agentId,
-      revision,
-    }: {
-      agentId: string
-      revision: number
-    }): StoryPreloadedState {
-      return {
-        agentSettings: {
-          playgroundRevisionByAgentId: { [agentId]: revision },
         },
       }
     },

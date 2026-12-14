@@ -14,6 +14,7 @@ export const projectModelFactory = Factory.define<ProjectModel>(({ params }) => 
     project: undefined as unknown as Project,
     model: params.model || AgentModel.Gemma4_26B,
     enabled: params.enabled ?? true,
+    locations: params.locations ?? null,
     createdAt: params.createdAt || now,
     updatedAt: params.updatedAt || now,
     deletedAt: null,

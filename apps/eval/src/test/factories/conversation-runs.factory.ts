@@ -83,10 +83,14 @@ export function buildConversationRun(
       providerOptions: { google: { thinkingConfig: { thinkingLevel: "low" } } },
       documentsRagMode: "all",
     },
+    evaluationConversationDatasetSubsetId: null,
     status: "completed",
     judgeModel: "model-large",
     judgeInstructions: null,
     judgeInstructionId: null,
+    seriesId: null,
+    seriesPosition: null,
+    description: null,
     summary: summaryOf(records),
     createdAt: daysAgo(1),
     // A run takes a little time: two minutes and five seconds here.
@@ -157,6 +161,7 @@ export function buildPricingRuns(
       {
         ...ids,
         judgeInstructions: "Accept an answer that names the right plan, whatever its wording.",
+        description: "Checks the answers on the yearly plans after the new pricing page.",
         agentSettings: {
           instructions: "You answer questions about plans and billing, in a few sentences.",
           model: "model-large",

@@ -86,6 +86,7 @@ export function buildAgentModels(): AgentModelsOutputDto {
         selfHosted: false,
         deprecation: null,
         servedOutsideEu: false,
+        locations: ["eu", "us"],
         optionsSchema: {
           type: "object",
           properties: {
@@ -93,6 +94,15 @@ export function buildAgentModels(): AgentModelsOutputDto {
             thinkingConfig: {
               type: "object",
               properties: { thinkingLevel: { type: "string", enum: ["low", "high"] } },
+            },
+            providerOptions: {
+              type: "object",
+              properties: {
+                vertex: {
+                  type: "object",
+                  properties: { location: { type: "string", enum: ["eu", "us", "global"] } },
+                },
+              },
             },
           },
         },
@@ -105,6 +115,7 @@ export function buildAgentModels(): AgentModelsOutputDto {
         selfHosted: false,
         deprecation: null,
         servedOutsideEu: true,
+        locations: null,
         optionsSchema: {
           type: "object",
           properties: { effort: { type: "string", enum: ["low", "medium", "high"] } },
@@ -118,6 +129,7 @@ export function buildAgentModels(): AgentModelsOutputDto {
         selfHosted: false,
         deprecation: { deprecatedOn: "2026-01-31", recommendedReplacement: "model-small" },
         servedOutsideEu: false,
+        locations: null,
         optionsSchema: {},
         defaultOptions: {},
       },

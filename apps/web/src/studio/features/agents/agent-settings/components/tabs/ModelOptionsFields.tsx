@@ -15,7 +15,7 @@ import {
 } from "@/common/features/agents/agent-model.helpers"
 
 /**
- * The options of the selected model: a temperature, a thinking level, or both, as its options
+ * The options of the selected model: a temperature, a thinking level, a zone, as its options
  * schema calls for. Presentational: the model tab owns the value and its validation.
  */
 export function ModelOptionsFields({
@@ -32,6 +32,10 @@ export function ModelOptionsFields({
   const thinkingLevel = fields.thinkingLevel
     ? readModelOption(value, fields.thinkingLevel.path)
     : undefined
+  // Without a pick, the call runs in the first zone the workspace allows.
+  const storedLocation = fields.location ? readModelOption(value, fields.location.path) : undefined
+  const location =
+    typeof storedLocation === "string" ? storedLocation : fields.location?.locations[0]
 
   return (
     <>
@@ -76,6 +80,32 @@ export function ModelOptionsFields({
               {fields.thinkingLevel.levels.map((level) => (
                 <SelectItem key={level} value={level}>
                   {t(`agentSettings:props.thinkingLevels.${level}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+
+      {fields.location && (
+        <div className="grid content-start gap-2">
+          <Label htmlFor="model-option-location">{t("agentSettings:props.location")}</Label>
+          <Select
+            value={location}
+            disabled={fields.location.locations.length < 2}
+            onValueChange={(picked) =>
+              picked &&
+              fields.location &&
+              onChange(writeModelOption(value, fields.location.path, picked))
+            }
+          >
+            <SelectTrigger id="model-option-location">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {fields.location.locations.map((zone) => (
+                <SelectItem key={zone} value={zone}>
+                  {t(`agentSettings:props.locations.${zone}`)}
                 </SelectItem>
               ))}
             </SelectContent>

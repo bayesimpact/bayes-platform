@@ -37,7 +37,6 @@ function buildStore() {
     },
     agentSettings: {
       history: { [agent.id]: { status: ADS.Fulfilled, error: null, value: [agentSettings] } },
-      playgroundRevisionByAgentId: {},
     },
   }
   return configureStore({ reducer: () => state })

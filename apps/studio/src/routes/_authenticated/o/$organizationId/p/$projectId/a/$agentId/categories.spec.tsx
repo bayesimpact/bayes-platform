@@ -46,7 +46,7 @@ describe("the categories button of the sidebar", () => {
   it("does not show for an extraction agent", async () => {
     renderSettingsWorld("Document Reader")
 
-    expect(await screen.findByRole("button", { name: "Settings" })).toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: "Show the side panel" })).toBeInTheDocument()
     expect(screen.queryByRole("button", SHEET)).not.toBeInTheDocument()
   })
 

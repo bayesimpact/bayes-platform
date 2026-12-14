@@ -2,7 +2,6 @@ import { Breadcrumb, BreadcrumbList } from "@bayes-platform/ui/shad/breadcrumb"
 import { BreadcrumbAgent } from "@/common/components/breadcrumb/BreadcrumbAgent"
 import { BreadcrumbAgentAnalytics } from "@/common/components/breadcrumb/BreadcrumbAgentAnalytics"
 import { BreadcrumbAgentMembership } from "@/common/components/breadcrumb/BreadcrumbAgentMembership"
-import { BreadcrumbAgentSession } from "@/common/components/breadcrumb/BreadcrumbAgentSession"
 import { BreadcrumbDocuments } from "@/common/components/breadcrumb/BreadcrumbDocuments"
 import { BreadcrumbExternalSources } from "@/common/components/breadcrumb/BreadcrumbExternalSources"
 import { BreadcrumbFeedback } from "@/common/components/breadcrumb/BreadcrumbFeedback"
@@ -27,11 +26,6 @@ export function SidebarBreadcrumb({
         <BreadcrumbAgent organizationId={organization.id} buildPath={routes.agent.build} />
 
         <BreadcrumbAgentAnalytics />
-
-        <BreadcrumbAgentSession
-          organizationId={organization.id}
-          buildPath={routes.agentSession.build}
-        />
 
         <BreadcrumbDocuments />
 

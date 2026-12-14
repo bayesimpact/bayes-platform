@@ -1,3 +1,4 @@
+import { openInSidePanel } from "@bayes-platform/app-ui/testing/side-panel"
 import { DeskConversationsRoutes } from "@bayes-platform/desk-contracts"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { fireEvent, userEvent, within } from "storybook/test"
@@ -28,22 +29,24 @@ export const Conversation: Story = {
 
 /**
  * The form the agent fills in, in the side panel the person widened to the whole window from the
- * menu beside its close button: the panel then covers the page.
+ * panel's options: the panel then covers the page. The bar's button opens the panel on the
+ * memory, and its « + » menu opens the form beside it.
  */
 export const FormPanelInFullWindow: Story = {
   parameters: desk({ url: (world) => conversationUrlOf(world) }),
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement)
-    await userEvent.click(await canvas.findByRole("button", { name: "Form in progress" }))
-    await userEvent.click(await canvas.findByRole("button", { name: "Panel width" }))
-    // The menu opens in a portal, outside the story's frame.
+    await openInSidePanel(/^Form in progress/)
+    // The options open for the pointer that rests on their button, in a portal outside the
+    // story's frame.
     const page = within(canvasElement.ownerDocument.body)
-    await userEvent.click(await page.findByRole("menuitemradio", { name: "100%" }))
+    await userEvent.hover(await page.findByRole("button", { name: "Panel options" }))
+    const widths = await page.findByRole("group", { name: "Panel width" })
+    await userEvent.click(within(widths).getByRole("button", { name: "100%" }))
   },
 }
 
 /**
- * The memory's panel, which the person left open on this device: it shows again beside a
+ * The memory's tab, which the person left open on this device: it shows again beside a
  * conversation whose agent remembers something, without taking the focus.
  */
 export const MemoryPanelLeftOpen: Story = {
@@ -51,6 +54,20 @@ export const MemoryPanelLeftOpen: Story = {
     url: (world) => conversationUrlOf(world),
     storedFlags: { "desk.memoryPanelOpen": true },
   }),
+}
+
+/**
+ * The memory left open, then the form the agent fills in, opened from the panel's « + » menu: two
+ * tabs side by side, the form's in front.
+ */
+export const MemoryAndForm: Story = {
+  parameters: desk({
+    url: (world) => conversationUrlOf(world),
+    storedFlags: { "desk.memoryPanelOpen": true },
+  }),
+  play: async () => {
+    await openInSidePanel(/^Form in progress/)
+  },
 }
 
 /** The person quoted passages of a reply in their message: they show as chips. */

@@ -9,6 +9,7 @@ import {
   conversationRunParamsSchema,
   conversationRunRecordsOutputSchema,
   conversationRunRecordsQuerySchema,
+  conversationRunUpdateInputSchema,
 } from "./conversation-runs.dto"
 
 const RUNS_PATH = `${PROJECT_PATH}/evaluation-conversation-runs`
@@ -34,6 +35,14 @@ export const EvalConversationRunsRoutes = {
     params: conversationRunParamsSchema,
     query: conversationRunRecordsQuerySchema,
     response: conversationRunRecordsOutputSchema,
+  }),
+  /** Changes the description of a run, whatever its status. */
+  updateOne: defineSchemaRoute({
+    method: "patch",
+    path: RUN_PATH,
+    params: conversationRunParamsSchema,
+    body: conversationRunUpdateInputSchema,
+    response: conversationRunOutputSchema,
   }),
   /** Creates a run, which waits: `executeOne` starts it. */
   createOne: defineSchemaRoute({

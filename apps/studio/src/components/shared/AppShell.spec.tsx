@@ -1,5 +1,6 @@
 import { HeaderActions } from "@bayes-platform/app-ui/compositions/HeaderActions"
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
+import { SidePanelHostProvider } from "@bayes-platform/app-ui/compositions/SidePanelHostProvider"
 import { SidebarFoldContext } from "@bayes-platform/app-ui/compositions/sidebar-fold-context"
 import {
   createMemoryHistory,
@@ -23,9 +24,11 @@ function renderShellAround(page: ReactNode) {
   })
   return renderWithI18n(
     <RouterContextProvider router={router}>
-      <AppShell header="Logo" footer="User" title="Agent">
-        {page}
-      </AppShell>
+      <SidePanelHostProvider>
+        <AppShell header="Logo" footer="User" title="Agent">
+          {page}
+        </AppShell>
+      </SidePanelHostProvider>
     </RouterContextProvider>,
   )
 }
@@ -71,6 +74,22 @@ describe("AppShell", () => {
     expect(window.localStorage.getItem("sidePanelWidth")).toBeNull()
   })
 
+  it("shows the side panel beside the bar, the whole height of the window", async () => {
+    renderShellAround(
+      <SidePanel title="Details" onClose={() => {}}>
+        Body
+      </SidePanel>,
+    )
+
+    const panel = await screen.findByRole("complementary")
+    const bar = screen.getByRole("banner")
+    expect(bar).not.toContainElement(panel)
+    // The bar sits in the column of the page, which the panel stands beside.
+    const column = bar.parentElement
+    expect(column).not.toContainElement(panel)
+    expect(panel.parentElement).toBe(column?.parentElement)
+  })
+
   it("keeps the sidebar hidden or open as the person left it on this device", async () => {
     window.localStorage.setItem("studio.sidebarOpen", "false")
     const { unmount } = renderShellAround("Page")
@@ -93,5 +112,22 @@ describe("AppShell", () => {
     unmount()
     renderShellAround("Page")
     expect(screen.getByRole("button", { name: "Hide the sidebar" })).toBeInTheDocument()
+  })
+
+  it("folds the sidebar for a side panel, even while the pointer rests on it", async () => {
+    const { container } = renderShellAround(<MakeRoomButton />)
+    const sidebar = () => container.querySelector('[data-slot="sidebar-container"]')
+    const openSidebar = sidebar()
+    expect(openSidebar).not.toBeNull()
+    if (!openSidebar) return
+    await userEvent.hover(openSidebar)
+    expect(openSidebar).toHaveAttribute("data-peek")
+
+    // From the keyboard, so the pointer stays on the sidebar as it folds.
+    screen.getByRole("button", { name: "Make room" }).focus()
+    await userEvent.keyboard("{Enter}")
+
+    expect(screen.getByRole("button", { name: "Show the sidebar" })).toBeInTheDocument()
+    expect(sidebar()).not.toHaveAttribute("data-peek")
   })
 })

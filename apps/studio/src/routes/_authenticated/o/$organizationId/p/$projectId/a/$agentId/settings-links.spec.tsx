@@ -1,3 +1,4 @@
+import { closeSidePanel } from "@bayes-platform/app-ui/testing/side-panel"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
@@ -7,7 +8,7 @@ import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { agentUrlOf, routerPathOf } from "@/test/studio-urls"
 
-const findPanel = () => screen.findByRole("complementary", { name: "Agent Settings" })
+const findPanel = () => screen.findByRole("complementary", { name: "Settings" })
 
 /**
  * Waits for the panel to show a tab, and returns the panel: a panel opened by its URL shows its
@@ -16,7 +17,7 @@ const findPanel = () => screen.findByRole("complementary", { name: "Agent Settin
 async function findPanelOnTab(tabName: string) {
   await waitFor(() =>
     expect(
-      within(screen.getByRole("complementary", { name: "Agent Settings" })).getByRole("tab", {
+      within(screen.getByRole("complementary", { name: "Settings" })).getByRole("tab", {
         name: tabName,
       }),
     ).toHaveAttribute("aria-selected", "true"),
@@ -41,9 +42,9 @@ describe("a link to the settings of an agent", () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
     const { router } = renderApp(`${agentUrlOf(world)}?settings=true&tab=model`)
-    const panel = await findPanelOnTab("Model")
+    await findPanelOnTab("Model")
 
-    await userEvent.click(within(panel).getByRole("button", { name: "Close the panel" }))
+    await closeSidePanel()
 
     await waitFor(() => expect(router.state.location.search).toEqual({}))
   })
@@ -73,16 +74,16 @@ describe("the tab of the settings, in the URL", () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
     const { router } = renderApp(agentUrlOf(world))
-    await userEvent.click(await screen.findByRole("button", { name: "Settings" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Show the side panel" }))
     const panel = await findPanel()
 
     await userEvent.click(await within(panel).findByRole("tab", { name: "Tools" }))
     await waitFor(() => expect(router.state.location.search).toEqual({ tab: "tools" }))
 
-    await userEvent.click(screen.getByRole("button", { name: "Settings" }))
+    await closeSidePanel()
     await waitFor(() => expect(router.state.location.search).toEqual({}))
-    // The panel opens again on its first tab.
-    await userEvent.click(screen.getByRole("button", { name: "Settings" }))
+    // The panel opens again on its first tab, from the bar's button, back once the panel closed.
+    await userEvent.click(await screen.findByRole("button", { name: "Show the side panel" }))
     await findPanelOnTab("General")
   })
 
@@ -90,7 +91,7 @@ describe("the tab of the settings, in the URL", () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
     const { router } = renderApp(agentUrlOf(world))
-    await userEvent.click(await screen.findByRole("button", { name: "Settings" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Show the side panel" }))
     await userEvent.click(await within(await findPanel()).findByRole("tab", { name: "Tools" }))
 
     await userEvent.click(screen.getByRole("link", { name: "Refund after a downgrade" }))

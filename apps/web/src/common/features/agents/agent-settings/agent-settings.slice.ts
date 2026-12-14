@@ -1,4 +1,4 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit"
+import { createSlice } from "@reduxjs/toolkit"
 import { ADS, type AsyncData } from "@/common/store/async-data-status"
 import type { Agent } from "../agents.models"
 import type { AgentSettings } from "./agent-settings.models"
@@ -8,12 +8,6 @@ type DataType = Record<Agent["id"], AsyncData<AgentSettings[]>> // keyed by agen
 
 interface State {
   history: DataType
-  /**
-   * Version the user picked for the playground, per agent. It holds for the session open: a new
-   * chat or another session starts over from the newest version, the draft or else the newest
-   * saved one. Deliberately not persisted: a reload starts over from that default too.
-   */
-  playgroundRevisionByAgentId: Record<string, number>
   /**
    * Number of versions restored since the app started. The agent editor keys its forms on it:
    * a restore replaces the settings under the forms, so they must reload. The editor's own
@@ -29,7 +23,6 @@ interface State {
 
 const initialState: State = {
   history: {},
-  playgroundRevisionByAgentId: {},
   restoreCount: 0,
   latestHistoryRequestId: {},
 }
@@ -41,15 +34,6 @@ const slice = createSlice({
     mount: () => {},
     unmount: () => {},
     reset: () => initialState,
-    setPlaygroundRevision: (
-      state,
-      action: PayloadAction<{ agentId: string; revision: number }>,
-    ) => {
-      state.playgroundRevisionByAgentId[action.payload.agentId] = action.payload.revision
-    },
-    resetPlaygroundRevisions: (state) => {
-      state.playgroundRevisionByAgentId = {}
-    },
   },
   extraReducers: (builder) => {
     builder

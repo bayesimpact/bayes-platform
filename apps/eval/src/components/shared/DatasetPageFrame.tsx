@@ -10,8 +10,9 @@ import type { AgentParamsDto } from "@bayes-platform/eval-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { cn } from "cn"
-import { EllipsisIcon, PencilIcon, PlayIcon, Trash2Icon } from "lucide-react"
+import { CopyIcon, EllipsisIcon, PencilIcon, PlayIcon, Trash2Icon } from "lucide-react"
 import type { ReactNode } from "react"
+import { RUN_EVALUATION_TAB_ID } from "@/lib/run-panel-tabs"
 import { BackLink } from "./BackLink"
 import { PageContainer } from "./PageContainer"
 import { PageHeader } from "./PageHeader"
@@ -20,6 +21,9 @@ import { TimeAgo } from "./TimeAgo"
 
 /** A tab of a dataset's page. */
 export type DatasetTab = "records" | "runs"
+
+/** What the frame gives the panel that starts an evaluation: its tab's id, and what closes it. */
+type RunPanelProps = { id: string; onClose: () => void }
 
 export type DatasetPageFrameProps = {
   agentParams: AgentParamsDto
@@ -36,15 +40,17 @@ export type DatasetPageFrameProps = {
   run: { disabledReason: string | null } | null
   /** Renames the dataset, for who may; none hides the action. */
   onRename: (() => void) | null
+  /** Copies the dataset and its records, for who may; none hides the action. */
+  onDuplicate: (() => void) | null
   /** Deletes the dataset, for who may; none hides the action. */
   onDelete: (() => void) | null
   /** Whether the page takes all the width there is, for a table with a column per data column. */
   isWide?: boolean
   /**
    * The side panel that starts an evaluation on the dataset, which the `run` search param
-   * shows: the feature gives the form, and takes what closes the panel.
+   * shows: the feature gives the form, and takes the id of its tab and what closes the panel.
    */
-  runPanel?: ((onClose: () => void) => ReactNode) | null
+  runPanel?: ((panel: RunPanelProps) => ReactNode) | null
   /** The tab's content, then the page's dialogs. */
   children: ReactNode
 }
@@ -60,6 +66,7 @@ export function DatasetPageFrame({
   tab,
   run,
   onRename,
+  onDuplicate,
   onDelete,
   isWide = false,
   runPanel = null,
@@ -85,13 +92,14 @@ export function DatasetPageFrame({
     <SplitPage
       panel={
         runPanel
-          ? runPanel(
-              () =>
+          ? runPanel({
+              id: RUN_EVALUATION_TAB_ID,
+              onClose: () =>
                 void navigate({
                   ...datasetPage,
                   search: (previous) => ({ ...previous, run: undefined }),
                 }),
-            )
+            })
           : null
       }
     >
@@ -129,7 +137,7 @@ export function DatasetPageFrame({
                   {runLabel}
                 </Button>
               ) : null}
-              {onRename || onDelete ? (
+              {onRename || onDuplicate || onDelete ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger
                     render={<Button variant="outline" size="icon" aria-label={t`More actions`} />}
@@ -141,6 +149,12 @@ export function DatasetPageFrame({
                       <DropdownMenuItem onClick={onRename}>
                         <PencilIcon aria-hidden />
                         <Trans comment="Renames a dataset">Rename</Trans>
+                      </DropdownMenuItem>
+                    ) : null}
+                    {onDuplicate ? (
+                      <DropdownMenuItem onClick={onDuplicate}>
+                        <CopyIcon aria-hidden />
+                        <Trans comment="Creates a copy of a dataset">Duplicate</Trans>
                       </DropdownMenuItem>
                     ) : null}
                     {onDelete ? (

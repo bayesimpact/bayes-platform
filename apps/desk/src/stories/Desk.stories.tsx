@@ -43,8 +43,8 @@ export const AgentTheyOnlyRead: Story = {
 }
 
 /**
- * The sidebar, hidden: the pointer on the button that shows it makes it peek over the page, as in
- * the Claude app.
+ * The sidebar, hidden: the pointer on the button that shows it, or on the left edge of the window,
+ * makes it peek over the page, as in the Claude app.
  */
 export const SidebarClosed: Story = {
   play: async ({ canvasElement }) => {

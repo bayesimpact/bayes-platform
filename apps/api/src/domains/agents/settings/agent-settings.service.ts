@@ -820,7 +820,13 @@ export class AgentSettingsService {
     providerOptions: Record<string, unknown> | null | undefined
   }): Promise<Record<string, unknown>> {
     await this.assertModelAvailable({ connectScope, model })
-    return this.agentModelsService.resolveModelOptions({ model, providerOptions })
+    const resolved = this.agentModelsService.resolveModelOptions({ model, providerOptions })
+    await this.agentModelsService.assertLocationAllowed({
+      projectId: connectScope.projectId,
+      model,
+      providerOptions: resolved,
+    })
+    return resolved
   }
 
   /**
@@ -828,7 +834,8 @@ export class AgentSettingsService {
    * allowed, even when the project lost access to it. New options are checked against the model,
    * and a new model without options starts on its defaults, since the options of the previous one
    * may not fit it. A new model of the code without `customModelId` leaves the added model the
-   * agent ran: an added model only runs its own type.
+   * agent ran: an added model only runs its own type. A new zone must be one the workspace allows;
+   * keeping the current zone is allowed, as the call settles the zone again.
    */
   async checkModelUpdate<
     Fields extends {
@@ -865,14 +872,27 @@ export class AgentSettingsService {
     if (choiceChanges) await this.assertModelAvailable({ connectScope, model, customModelId })
     const checked = choiceChanges ? { ...fieldsToUpdate, customModelId } : fieldsToUpdate
     if (fieldsToUpdate.providerOptions === undefined && !modelChanges) return checked
-    return {
-      ...checked,
-      providerOptions: this.agentModelsService.resolveModelOptions({
+    const providerOptions = this.agentModelsService.resolveModelOptions({
+      model,
+      providerOptions: fieldsToUpdate.providerOptions,
+    })
+    if (
+      modelChanges ||
+      readVertexLocation(providerOptions) !== readVertexLocation(current.providerOptions)
+    )
+      await this.agentModelsService.assertLocationAllowed({
+        projectId: connectScope.projectId,
         model,
-        providerOptions: fieldsToUpdate.providerOptions,
-      }),
-    }
+        providerOptions,
+      })
+    return { ...checked, providerOptions }
   }
+}
+
+/** The zone stored in an agent's model options, if any. */
+function readVertexLocation(providerOptions: Record<string, unknown> | null | undefined) {
+  return (providerOptions?.providerOptions as { vertex?: { location?: string } } | undefined)
+    ?.vertex?.location
 }
 
 type AgentProjectCategoriesUpdateFields = {

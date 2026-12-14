@@ -1,16 +1,15 @@
-import { HeaderActions } from "@bayes-platform/app-ui/compositions/HeaderActions"
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import type { CampaignSessionParamsDto } from "@bayes-platform/eval-contracts"
 import { fullDateTimeOf } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
+import { ClipboardCheckIcon } from "lucide-react"
 import { BackLink } from "@/components/shared/BackLink"
 import { PageContainer } from "@/components/shared/PageContainer"
 import { PageHeader } from "@/components/shared/PageHeader"
-import { SidePanelToggle } from "@/components/shared/SidePanelToggle"
 import { SplitPage } from "@/components/shared/SplitPage"
 import { useCampaignContext } from "@/features/campaign-context"
-import { useSidePanel } from "@/hooks/use-side-panel"
+import { useDefaultPanel } from "@/hooks/use-default-panel"
 import { shortIdOf } from "@/lib/short-id"
 import { reviewerSessionQueryOptions } from "../api/queries"
 import { FormResultPanel } from "./FormResultPanel"
@@ -23,16 +22,25 @@ export type ReviewerSessionPageProps = {
   sessionParams: CampaignSessionParamsDto
 }
 
+/** The tab of the review in the side panel. */
+const SESSION_REVIEW_TAB_ID = "session-review"
+
 /**
  * A tester's session, for a reviewer, in two parts: what was said on the left, and on the right a
- * panel with the reviewer's own review and what the tester reported. The tester's opinion and the
- * other reviews show after they submit.
+ * tab of the side panel with the reviewer's own review and what the tester reported. The tester's
+ * opinion and the other reviews show after they submit.
  */
 export function ReviewerSessionPage({ sessionParams }: ReviewerSessionPageProps) {
-  const { i18n } = useLingui()
+  const { t, i18n } = useLingui()
   const context = useCampaignContext(sessionParams)
   const { data: session } = useSuspenseQuery(reviewerSessionQueryOptions(sessionParams))
-  const panel = useSidePanel("eval.reviewPanelOpen")
+  // The review, the page's task: the page's tab of the side panel, which its menus open.
+  const panel = useDefaultPanel({
+    id: SESSION_REVIEW_TAB_ID,
+    storageKey: "eval.reviewPanelOpen",
+    title: t`Session review`,
+    icon: <ClipboardCheckIcon aria-hidden />,
+  })
   const sessionId = shortIdOf(session.sessionId)
   const testerId = shortIdOf(session.testerUserId)
   const started = fullDateTimeOf(session.startedAt, i18n.locale)
@@ -41,6 +49,7 @@ export function ReviewerSessionPage({ sessionParams }: ReviewerSessionPageProps)
       panel={
         panel.isOpen ? (
           <SidePanel
+            id={panel.id}
             title={<Trans>Session review</Trans>}
             onClose={panel.close}
             takesFocus={panel.takesFocus}
@@ -65,12 +74,6 @@ export function ReviewerSessionPage({ sessionParams }: ReviewerSessionPageProps)
         ) : null
       }
     >
-      <HeaderActions>
-        {/* The review is the page's task: its panel's button takes the primary color. */}
-        <SidePanelToggle isOpen={panel.isOpen} onToggle={panel.toggle} isPrimary>
-          <Trans>Session review</Trans>
-        </SidePanelToggle>
-      </HeaderActions>
       <PageContainer isNarrow>
         <PageHeader
           back={

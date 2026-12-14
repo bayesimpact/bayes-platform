@@ -87,7 +87,7 @@ const PAGES = {
   },
   SessionWithForm: {
     Story: pageStories.SessionWithForm,
-    loaded: () => screen.findByRole("button", { name: "Form in progress" }),
+    loaded: () => screen.findByRole("button", { name: "Show the side panel" }),
   },
   VersionHistory: {
     Story: pageStories.VersionHistory,
@@ -226,6 +226,26 @@ describe("the stories of the app", () => {
     // so the next story does not start over that button.
     await userEvent.unhover(screen.getByRole("button", { name: "Show the sidebar" }))
     await waitFor(() => expect(sidebar()).not.toHaveAttribute("data-peek"))
+  })
+
+  it("Home hides the open sidebar on ⌘B, even while the pointer rests on it", async () => {
+    const Home = pageStories.Home
+    await Home.load()
+    const { container } = render(<Home />)
+    await screen.findByRole("button", { name: "Hide the sidebar" })
+    const sidebar = () => container.querySelector('[data-slot="sidebar-container"]')
+    const openSidebar = sidebar()
+    expect(openSidebar).not.toBeNull()
+    if (!openSidebar) return
+
+    await userEvent.hover(openSidebar)
+    await waitFor(() => expect(sidebar()).toHaveAttribute("data-peek"))
+    await userEvent.keyboard("{Control>}b{/Control}")
+
+    // Hidden for good: no peek card is left under the pointer.
+    expect(await screen.findByRole("button", { name: "Show the sidebar" })).toBeInTheDocument()
+    expect(sidebar()).not.toHaveAttribute("data-peek")
+    await userEvent.unhover(openSidebar)
   })
 
   it("Loading shows the frame of the app, and no page yet", async () => {

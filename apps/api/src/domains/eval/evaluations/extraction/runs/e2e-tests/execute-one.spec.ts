@@ -10,6 +10,7 @@ import {
   setupE2eTestDatabase,
   teardownE2eTestDatabase,
 } from "@/common/test/test-database"
+import { createSeriesWithRuns } from "@/domains/evaluations/extraction/run-series/e2e-tests/extraction-run-series.helpers"
 import { createRunWithCsvDataset } from "@/domains/evaluations/extraction/runs/e2e-tests/csv-dataset.helpers"
 import { EVALUATION_EXTRACTION_RUN_BATCH_SERVICE } from "@/domains/evaluations/extraction/runs/evaluation-extraction-run-batch.interface"
 import {
@@ -131,6 +132,7 @@ describe("Evaluation extraction runs - executeOne", () => {
       organizationId,
       projectId,
       recordLimit: null,
+      datasetRecordIds: null,
     })
     await expectActivityCreated("evaluationExtractionRun.execute", { organizationId, projectId })
   })
@@ -149,6 +151,7 @@ describe("Evaluation extraction runs - executeOne", () => {
       organizationId,
       projectId,
       recordLimit: 2,
+      datasetRecordIds: null,
     })
   })
 
@@ -165,5 +168,31 @@ describe("Evaluation extraction runs - executeOne", () => {
     await createContext()
     evaluationExtractionRunId = randomUUID()
     expectResponse(await subject(), 404)
+  })
+
+  it("answers 409 for a run that is not pending and enqueues nothing", async () => {
+    await createContext()
+    await repositories.evaluationExtractionRunRepository.update(evaluationExtractionRunId, {
+      status: "completed",
+    })
+
+    expectResponse(await subject(), 409, "Only a pending run can be executed")
+    expect(mockEnqueueExecuteRun).not.toHaveBeenCalled()
+  })
+
+  it("answers 409 for a run of a series and enqueues nothing", async () => {
+    const { organization, project, agent, agentSettings } = await createContext()
+    const { runs } = await createSeriesWithRuns({
+      getRepository: setup.getRepository,
+      organization,
+      project,
+      agent,
+      agentSettings,
+      runs: [{ status: "pending" }, { status: "pending" }],
+    })
+    evaluationExtractionRunId = runs[0]?.id ?? ""
+
+    expectResponse(await subject(), 409, "A run of a series is started with its series")
+    expect(mockEnqueueExecuteRun).not.toHaveBeenCalled()
   })
 })

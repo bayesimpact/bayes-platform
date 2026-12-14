@@ -66,7 +66,8 @@ msgstr "Pièce jointe"
 msgid "Cancel"
 msgstr "Annuler"
 
-#: ../../packages/chat/src/components/FormsButton.tsx
+#. The panel of the forms an agent fills in, once every one of them is complete
+#: ../../packages/chat/src/forms-title.ts
 msgid "Completed form"
 msgstr "Formulaire complété"
 
@@ -121,7 +122,8 @@ msgstr "Remplissage du formulaire"
 msgid "Forgetting what you asked"
 msgstr "Oubli de ce que vous avez demandé"
 
-#: ../../packages/chat/src/components/FormsButton.tsx
+#. The panel of the forms an agent fills in, while one of them is still open
+#: ../../packages/chat/src/forms-title.ts
 msgid "Form in progress"
 msgstr "Formulaire en cours"
 
@@ -376,10 +378,6 @@ msgstr "Document sans titre"
 #: ../../packages/chat/src/components/ToolSteps.tsx
 msgid "Using a tool"
 msgstr "Utilisation d'un outil"
-
-#: ../../packages/chat/src/components/FormsPanel.tsx
-msgid "What the agent noted"
-msgstr "Ce que l'agent a noté"
 
 #: ../../packages/chat/src/components/FeedbackDialog.tsx
 msgid "What went wrong?"

@@ -107,12 +107,14 @@ describe("Evaluation conversation datasets - getAll", () => {
         id: newerDataset.id,
         name: "Newer questions",
         recordCount: 2,
+        subsets: [],
         updatedAt: newerDataset.updatedAt.getTime(),
       },
       {
         id: olderDataset.id,
         name: "Older questions",
         recordCount: 0,
+        subsets: [],
         updatedAt: olderDataset.updatedAt.getTime(),
       },
     ])

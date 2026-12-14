@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto"
 import { AgentModel } from "@bayes-platform/api-contracts"
 import {
+  CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH,
   CONVERSATION_RUN_JUDGE_INSTRUCTIONS_MAX_LENGTH,
   type ConversationRunInputDto,
   EvalConversationRunsRoutes,
@@ -15,6 +16,8 @@ import {
 } from "@/common/test/test-database"
 import { agentSettingsFactory } from "@/domains/agents/settings/agent.settings.factory"
 import { evaluationConversationDatasetFactory } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-dataset.factory"
+import { evaluationConversationDatasetRecordFactory } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.factory"
+import { evaluationConversationDatasetSubsetFactory } from "@/domains/evaluations/conversation/datasets/subsets/evaluation-conversation-dataset-subset.factory"
 import { evaluationJudgeInstructionFactory } from "@/domains/evaluations/conversation/judge-instructions/evaluation-judge-instruction.factory"
 import {
   createOrganizationWithAgent,
@@ -85,6 +88,7 @@ describe("Evaluation conversation runs - createOne", () => {
       judgeModel: AgentModel.Gemini35Flash,
       judgeInstructions: null,
       judgeInstructionId: null,
+      description: null,
     }
     return { organization, project, agent, agentSettings, dataset, validPayload, user }
   }
@@ -120,6 +124,7 @@ describe("Evaluation conversation runs - createOne", () => {
     expect(response.body.data).toStrictEqual({
       id: runs[0]?.id,
       evaluationConversationDatasetId: dataset.id,
+      evaluationConversationDatasetSubsetId: null,
       agentId: agent.id,
       agentSettings: {
         instructions: agentSettings.instructions,
@@ -132,11 +137,62 @@ describe("Evaluation conversation runs - createOne", () => {
       judgeModel: AgentModel.Gemini35Flash,
       judgeInstructions: null,
       judgeInstructionId: null,
+      description: null,
       summary: null,
+      seriesId: null,
+      seriesPosition: null,
       createdAt: runs[0]?.createdAt.getTime(),
       updatedAt: runs[0]?.updatedAt.getTime(),
     })
     expect(runs[0]?.agentSettingsId).toBe(agentSettings.id)
+  })
+
+  it("creates a run of a subset of the dataset", async () => {
+    const { organization, project, dataset, validPayload } = await createContext()
+    const subset = await repositories.evaluationConversationDatasetSubsetRepository.save(
+      evaluationConversationDatasetSubsetFactory
+        .transient({ organization, project, evaluationConversationDataset: dataset })
+        .build(),
+    )
+    await repositories.evaluationConversationDatasetRecordRepository.save(
+      evaluationConversationDatasetRecordFactory
+        .transient({ organization, project, evaluationConversationDataset: dataset })
+        .build({ evaluationConversationDatasetSubsetId: subset.id }),
+    )
+
+    const response = await subject({ ...validPayload, subsetId: subset.id })
+
+    expectSchemaResponse(EvalConversationRunsRoutes.createOne, response, 201)
+    expect(response.body.data.evaluationConversationDatasetSubsetId).toBe(subset.id)
+    const [run] = await repositories.evaluationConversationRunRepository.find()
+    expect(run?.evaluationConversationDatasetSubsetId).toBe(subset.id)
+  })
+
+  it("answers 422 for a subset with no record, and creates no run", async () => {
+    const { organization, project, dataset, validPayload } = await createContext()
+    const subset = await repositories.evaluationConversationDatasetSubsetRepository.save(
+      evaluationConversationDatasetSubsetFactory
+        .transient({ organization, project, evaluationConversationDataset: dataset })
+        .build(),
+    )
+
+    expectResponse(await subject({ ...validPayload, subsetId: subset.id }), 422)
+    await expectNoRun()
+  })
+
+  it("answers 404 for a subset of another dataset, and creates no run", async () => {
+    const { organization, project, validPayload } = await createContext()
+    const otherDataset = await repositories.evaluationConversationDatasetRepository.save(
+      evaluationConversationDatasetFactory.transient({ organization, project }).build(),
+    )
+    const otherSubset = await repositories.evaluationConversationDatasetSubsetRepository.save(
+      evaluationConversationDatasetSubsetFactory
+        .transient({ organization, project, evaluationConversationDataset: otherDataset })
+        .build(),
+    )
+
+    expectResponse(await subject({ ...validPayload, subsetId: otherSubset.id }), 404)
+    await expectNoRun()
   })
 
   it("records evaluationConversationRun.create once", async () => {
@@ -306,6 +362,41 @@ describe("Evaluation conversation runs - createOne", () => {
       pathParams: { organizationId, projectId },
       body: { payload: { ...validPayload, judgeInstructions: 123 } },
       token: "token",
+    })
+
+    expectResponse(response, 400)
+    await expectNoRun()
+  })
+
+  it("stores the description of the run, trimmed", async () => {
+    const { validPayload } = await createContext()
+
+    const response = await subject({ ...validPayload, description: "  Checks the new greeting  " })
+
+    expectSchemaResponse(EvalConversationRunsRoutes.createOne, response, 201)
+    expect(response.body.data.description).toBe("Checks the new greeting")
+    const run = await repositories.evaluationConversationRunRepository.findOneByOrFail({
+      id: response.body.data.id,
+    })
+    expect(run.description).toBe("Checks the new greeting")
+  })
+
+  it("creates a run with no description from a payload without one, as an earlier release sends", async () => {
+    const { validPayload } = await createContext()
+    const { description: _description, ...earlierPayload } = validPayload
+
+    const response = await subject(earlierPayload)
+
+    expectSchemaResponse(EvalConversationRunsRoutes.createOne, response, 201)
+    expect(response.body.data.description).toBeNull()
+  })
+
+  it("answers 400 for a description that is too long", async () => {
+    const { validPayload } = await createContext()
+
+    const response = await subject({
+      ...validPayload,
+      description: "a".repeat(CONVERSATION_RUN_DESCRIPTION_MAX_LENGTH + 1),
     })
 
     expectResponse(response, 400)

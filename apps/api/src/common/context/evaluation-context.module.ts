@@ -11,9 +11,11 @@ import { AgentSessionInCampaignContextResolver } from "./resolvers/agent-session
 import { AgentSessionReviewCampaignContextResolver } from "./resolvers/agent-session-review-campaign-context.resolver"
 import { EvaluationConversationDatasetContextResolver } from "./resolvers/evaluation-conversation-dataset-context.resolver"
 import { EvaluationConversationRunContextResolver } from "./resolvers/evaluation-conversation-run-context.resolver"
+import { EvaluationConversationRunSeriesContextResolver } from "./resolvers/evaluation-conversation-run-series-context.resolver"
 import { EvaluationExtractionDatasetContextResolver } from "./resolvers/evaluation-extraction-dataset-context.resolver"
 import { EvaluationExtractionDatasetDocumentContextResolver } from "./resolvers/evaluation-extraction-dataset-document-context.resolver"
 import { EvaluationExtractionRunContextResolver } from "./resolvers/evaluation-extraction-run-context.resolver"
+import { EvaluationExtractionRunSeriesContextResolver } from "./resolvers/evaluation-extraction-run-series-context.resolver"
 import { ReviewCampaignContextResolver } from "./resolvers/review-campaign-context.resolver"
 
 export const EVALUATION_CONTEXT_RESOLVERS = [
@@ -22,18 +24,21 @@ export const EVALUATION_CONTEXT_RESOLVERS = [
   AgentSessionReviewCampaignContextResolver,
   EvaluationConversationDatasetContextResolver,
   EvaluationConversationRunContextResolver,
+  EvaluationConversationRunSeriesContextResolver,
   EvaluationExtractionDatasetContextResolver,
   EvaluationExtractionDatasetDocumentContextResolver,
   EvaluationExtractionRunContextResolver,
+  EvaluationExtractionRunSeriesContextResolver,
 ]
 
 /**
  * Gives a module the contexts of the evaluation app beyond those of `ResourceContextModule`:
  * `reviewCampaign`, `agentSessionInCampaign`, `agentSessionReviewCampaign`,
- * `evaluationConversationDataset`, `evaluationConversationRun`, `evaluationExtractionDataset`,
- * `evaluationExtractionDatasetDocument` and `evaluationExtractionRun`, with the repositories they
- * read. A module of another domain uses it so it does not import the entities of these domains. It
- * goes with `ResourceContextModule`, which gives the guard and the other resolvers.
+ * `evaluationConversationDataset`, `evaluationConversationRun`, `evaluationConversationRunSeries`,
+ * `evaluationExtractionDataset`, `evaluationExtractionDatasetDocument`, `evaluationExtractionRun`
+ * and `evaluationExtractionRunSeries`, with the repositories they read. A module of another
+ * domain uses it so it does not import the entities of these domains. It goes with
+ * `ResourceContextModule`, which gives the guard and the other resolvers.
  */
 @Module({
   imports: [
@@ -45,7 +50,7 @@ export const EVALUATION_CONTEXT_RESOLVERS = [
       EvaluationExtractionDataset,
       EvaluationExtractionRun,
     ]),
-    // The dataset document resolver reads the document through its custom repository.
+    // The dataset document and run series resolvers read through their custom repositories.
     EvaluationsModule,
   ],
   providers: [...EVALUATION_CONTEXT_RESOLVERS],

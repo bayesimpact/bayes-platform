@@ -3,9 +3,9 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@bayes-platform/app-ui/components/sidebar"
+import { ShortcutKeys } from "@bayes-platform/app-ui/compositions/ShortcutKeys"
 import { useLingui } from "@lingui/react/macro"
 import { ChevronsUpDownIcon } from "lucide-react"
-import { ShortcutHint } from "@/components/shared/ShortcutHint"
 import type { DeskAgent } from "../desk-agents"
 import { AgentIdentity } from "./AgentIdentity"
 
@@ -35,7 +35,7 @@ export function AgentSwitcher({ currentAgent, showProject, onOpen }: AgentSwitch
           onClick={onOpen}
         >
           <AgentIdentity agent={currentAgent} showProject={showProject} />
-          <ShortcutHint letter="K" />
+          <ShortcutKeys letter="K" />
           <ChevronsUpDownIcon aria-hidden className="text-muted-foreground" />
         </SidebarMenuButton>
       </SidebarMenuItem>

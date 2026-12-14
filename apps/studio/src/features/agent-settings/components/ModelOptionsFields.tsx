@@ -19,14 +19,25 @@ export type ModelOptionsFieldsProps = {
 /** The names of the thinking levels the providers use; another level shows as the API names it. */
 const THINKING_LEVEL_LABELS = {
   none: msg({ message: "None", comment: "A thinking level of a model" }),
+  on: msg({
+    message: "On",
+    comment: "A thinking level of a model that thinks or does not, with no level between",
+  }),
   minimal: msg({ message: "Minimal", comment: "A thinking level of a model" }),
   low: msg({ message: "Low", comment: "A thinking level of a model" }),
   medium: msg({ message: "Medium", comment: "A thinking level of a model" }),
   high: msg({ message: "High", comment: "A thinking level of a model" }),
 } as const
 
+/** The names of the zones a Gemini model runs in; another zone shows as the API names it. */
+const LOCATION_LABELS = {
+  eu: msg({ message: "Europe (EU)", comment: "A zone a model runs in" }),
+  us: msg({ message: "United States", comment: "A zone a model runs in" }),
+  global: msg({ message: "Global (no guarantee of location)", comment: "A zone a model runs in" }),
+} as const
+
 /**
- * The options of the agent's model: a temperature, a thinking level in a menu, or both, as the
+ * The options of the agent's model: a temperature, a thinking level and a zone in menus, as the
  * model's options schema calls for. The form owns the value.
  */
 export function ModelOptionsFields({
@@ -41,6 +52,11 @@ export function ModelOptionsFields({
   const temperature = readModelOption(value, ["temperature"])
   const thinkingPath = fields.thinkingLevel?.path
   const thinkingLevel = thinkingPath ? readModelOption(value, thinkingPath) : undefined
+  const locationPath = fields.location?.path
+  const storedLocation = locationPath ? readModelOption(value, locationPath) : undefined
+  // Without a pick, the call runs in the first zone the workspace allows.
+  const location =
+    typeof storedLocation === "string" ? storedLocation : (fields.location?.locations[0] ?? "")
   return (
     <>
       {fields.temperature ? (
@@ -81,6 +97,23 @@ export function ModelOptionsFields({
             }))}
             isDisabled={isDisabled}
             onChange={(level) => onChange(writeModelOption(value, thinkingPath, level))}
+          />
+        </Field>
+      ) : null}
+      {fields.location && locationPath ? (
+        <Field>
+          <FieldLabel>
+            <Trans comment="The zone a model runs in">Zone</Trans>
+          </FieldLabel>
+          <ChoiceMenu
+            label={t({ message: "Zone", comment: "The zone a model runs in" })}
+            value={location}
+            options={fields.location.locations.map((zone) => ({
+              value: zone,
+              label: hasOwnKey(LOCATION_LABELS, zone) ? i18n._(LOCATION_LABELS[zone]) : zone,
+            }))}
+            isDisabled={isDisabled || fields.location.locations.length < 2}
+            onChange={(zone) => onChange(writeModelOption(value, locationPath, zone))}
           />
         </Field>
       ) : null}

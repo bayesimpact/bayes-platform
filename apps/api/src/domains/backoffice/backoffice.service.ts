@@ -1,4 +1,9 @@
-import type { BackofficeGlobalRoleKey, FeatureFlagKey } from "@bayes-platform/api-contracts"
+import type {
+  BackofficeAgentConfigurationDto,
+  BackofficeAgentListFiltersDto,
+  BackofficeGlobalRoleKey,
+  FeatureFlagKey,
+} from "@bayes-platform/api-contracts"
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import { In, type Repository } from "typeorm"
@@ -38,6 +43,12 @@ import type { ReviewCampaignMembershipModel } from "../review-campaigns/membersh
 import { ReviewCampaignMembershipsService } from "../review-campaigns/memberships/review-campaign-memberships.service"
 import { isServiceUser } from "../users/service-user.helpers"
 import { User } from "../users/user.entity"
+import type {
+  BackofficeAgentListRecord,
+  BackofficeAgentModelOptionRecord,
+} from "./backoffice-agent.repository"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { BackofficeAgentRepository } from "./backoffice-agent.repository"
 
 function sortMembershipsByUserEmail<TMembership extends { user: { email: string } }>(
   memberships: TMembership[],
@@ -102,6 +113,7 @@ export class BackofficeService {
     private readonly permissionService: PermissionService,
     private readonly agentConversationReviewersService: AgentConversationReviewersService,
     private readonly platformRoleService: PlatformRoleService,
+    private readonly backofficeAgentRepository: BackofficeAgentRepository,
   ) {}
 
   async createOrganization({
@@ -199,45 +211,32 @@ export class BackofficeService {
     page,
     limit,
     search,
+    filters,
   }: {
     userId: string
     page: number
     limit: number
     search?: string
-  }): Promise<{ agents: Agent[]; total: number }> {
-    const qb = this.agentRepository
-      .createQueryBuilder("agent")
-      .leftJoin("agent.project", "project")
-      .addSelect(["project.id", "project.name"])
-      .orderBy("agent.name", "ASC")
-
+    filters: BackofficeAgentListFiltersDto
+  }): Promise<{
+    agents: BackofficeAgentListRecord[]
+    total: number
+    modelOptions: BackofficeAgentModelOptionRecord[]
+  }> {
     const agentIds = await this.permissionService.listResourceIds(
       userId,
       BACKOFFICE_AGENT_READ_PERMISSION,
     )
-    if (agentIds.length === 0) {
-      return { agents: [], total: 0 }
-    }
-    qb.andWhere("agent.id IN (:...agentIds)", { agentIds })
-
-    const trimmedSearch = search?.trim()
-    if (trimmedSearch) {
-      const searchPattern = `%${trimmedSearch.toLowerCase()}%`
-      qb.andWhere(
-        "(LOWER(agent.name) LIKE :searchPattern OR LOWER(project.name) LIKE :searchPattern OR CAST(agent.id AS TEXT) LIKE :searchPattern)",
-        { searchPattern },
-      )
-    }
-
-    const [agents, total] = await qb
-      .skip(page * limit)
-      .take(limit)
-      .getManyAndCount()
-    return { agents, total }
+    const [{ agents, total }, modelOptions] = await Promise.all([
+      this.backofficeAgentRepository.findPage({ agentIds, page, limit, search, filters }),
+      this.backofficeAgentRepository.countModels(agentIds),
+    ])
+    return { agents, total, modelOptions }
   }
 
   async getAgentDetail({ targetAgentId }: { targetAgentId: string }): Promise<{
     agent: Agent
+    configuration: BackofficeAgentConfigurationDto
     members: AgentMembershipModel[]
     conversationReviewers: AgentConversationReviewerRecord[]
   } | null> {
@@ -253,14 +252,17 @@ export class BackofficeService {
 
     if (!agent) return null
 
-    const [members, conversationReviewers] = await Promise.all([
+    const [configuration, members, conversationReviewers] = await Promise.all([
+      this.backofficeAgentRepository.findConfiguration(targetAgentId),
       this.agentMembershipsService
         .listAgentMemberships(targetAgentId)
         .then(sortMembershipsByUserEmail),
       this.agentConversationReviewersService.listReviewersOfAgent(targetAgentId),
     ])
 
-    return { agent, members, conversationReviewers }
+    if (!configuration) return null
+
+    return { agent, configuration, members, conversationReviewers }
   }
 
   /**

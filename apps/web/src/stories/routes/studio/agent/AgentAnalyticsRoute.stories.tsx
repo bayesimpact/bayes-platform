@@ -173,7 +173,6 @@ export const Default: Story = {
           state: mergeSeeds(
             baseSeeds,
             seed.agents([...restAgents, currentAgent], { currentId: currentAgent.id }),
-            seed.conversationAgentSessions({ [currentAgent.id]: [] }),
             seed.studio.agentHistory({
               agentId: currentAgent.id,
               versions: [currentAgentSettings],
@@ -243,9 +242,6 @@ export const WithData: Story = {
             baseSeeds,
             seed.agents([...restAgents, currentAgent], {
               currentId: currentAgent.id,
-            }),
-            seed.conversationAgentSessions({
-              [currentAgent.id]: [],
             }),
             seed.studio.agentHistory({
               agentId: currentAgent.id,

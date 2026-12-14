@@ -9,12 +9,28 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Added
 
+- MCP: AI assistants list, save and reuse the judge instructions of a workspace in evaluation runs.
+- Dataset duplication: evaluators copy a conversation dataset with its records but not its runs, in Evaluation and through MCP.
+- Evaluation run descriptions: evaluators and AI assistants describe why a run was made or what it showed.
+- MCP: AI assistants manage the resource libraries of a project and their links.
+- Backoffice agents: staff filter the list by publication, type, model, documents, MCP servers and integration, detailed on each agent's page.
+- Gemini zones: managers choose where an agent's Gemini model runs, among the zones the workspace allows.
+- Dataset subsets: evaluators group conversation records into named subsets and evaluate one subset alone, in Evaluation and through MCP.
+- (beta) Evaluation run series: evaluators run one evaluation up to 10 times and compare the runs to see how stable the agent is.
+- (beta) Gemma 4 thinking: managers turn thinking on or off for agents on Gemma 4 models.
+
 ### Changed
 
+- Workspace models: the backoffice names the platform and custom models more clearly and shows each vendor's logo.
+- Side panels: the Desk, Evaluation and the Playground keep several panels open side by side, as tabs.
+- Desk sidebar: the hidden sidebar shows when the pointer reaches the left edge of the window, as in Evaluation.
 - (beta) Playground: each agent links to its page in the Studio, where its analytics, feedback and members stay.
 
 ### Fixed
 
+- App installation: a long workspace name no longer overflows the authorization screen.
+- Extraction evaluation runs: a run cancelled before it started no longer starts.
+- Evaluation and Playground sidebar: a sidebar hidden under the pointer no longer stays in view.
 - Log out: users stay signed out and are no longer signed back in at once.
 
 ### Security

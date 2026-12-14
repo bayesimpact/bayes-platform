@@ -379,11 +379,6 @@ msgstr "Agent duplicated as a draft"
 msgid "Agent duplication failed"
 msgstr "Agent duplication failed"
 
-#: src/features/agent-settings/components/AgentSettingsForm.tsx
-#: src/features/agent-settings/components/AgentSettingsPanel.tsx
-msgid "Agent Settings"
-msgstr "Agent Settings"
-
 #: src/features/agents/components/CreateAgentDialog.tsx
 msgid "Agent type"
 msgstr "Agent type"
@@ -871,8 +866,6 @@ msgid "CSV file"
 msgstr "CSV file"
 
 #. The Control key of a keyboard
-#. The Control key of a keyboard
-#: src/components/shared/ShortcutHint.tsx
 #: src/components/shared/SidebarToggle.tsx
 msgid "Ctrl"
 msgstr "Ctrl"
@@ -1244,6 +1237,11 @@ msgstr "Error code: {code}"
 msgid "Esc"
 msgstr "Esc"
 
+#. A zone a model runs in
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "Europe (EU)"
+msgstr "Europe (EU)"
+
 #. The link to the app that evaluates an agent
 #: src/features/agents/components/AgentMoreActions.tsx
 msgid "Evaluation"
@@ -1469,6 +1467,11 @@ msgstr "Give a value to each variable that has no default."
 #: src/features/extraction/components/NewExtraction.tsx
 msgid "Give the agent one file at a time."
 msgstr "Give the agent one file at a time."
+
+#. A zone a model runs in
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "Global (no guarantee of location)"
+msgstr "Global (no guarantee of location)"
 
 #. A feedback that says a reply was good
 #: src/features/feedback/components/FeedbackRatingBadge.tsx
@@ -1744,12 +1747,14 @@ msgstr "Member"
 msgid "Members"
 msgstr "Members"
 
+#. The panel of what the agent remembers, named as what opens it
 #: src/features/agent-settings/components/ToolsSettingsFields.tsx
+#: src/features/memory/components/MemoryPanel.tsx
 msgid "Memory"
 msgstr "Memory"
 
-#. The button that opens what the agent remembers, with the number of facts
-#: src/features/memory/components/MemoryButton.tsx
+#. What opens what the agent remembers, with the number of facts
+#: src/features/memory/hooks/use-memory-opener.tsx
 msgid "Memory ({count})"
 msgstr "Memory ({count})"
 
@@ -2044,6 +2049,11 @@ msgstr "Off"
 #: src/features/history/components/HistoryList.tsx
 msgid "Older"
 msgstr "Older"
+
+#. A thinking level of a model that thinks or does not, with no level between
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "On"
+msgstr "On"
 
 #: src/features/agent-settings/components/EmbedSitesSection.tsx
 msgid "One address per line, such as https://www.example.org, with no path."
@@ -2672,6 +2682,11 @@ msgstr "Search libraries..."
 msgid "Search tags..."
 msgstr "Search tags..."
 
+#. The line of tabs of the agent's settings: General, Model, Tools…
+#: src/features/agent-settings/components/SettingsTabsNav.tsx
+msgid "Sections of the settings"
+msgstr "Sections of the settings"
+
 #: src/features/agent-members/components/MemberSelectCheckbox.tsx
 msgid "Select {name}"
 msgstr "Select {name}"
@@ -2742,8 +2757,8 @@ msgstr "Set up the extraction"
 msgid "Set up the extraction of {name}"
 msgstr "Set up the extraction of {name}"
 
-#. The button that opens the settings of the agent beside the playground
-#: src/features/agent-settings/components/AgentSettingsButton.tsx
+#. The panel of the agent's settings, and its tab and its line in the side panel's menus
+#: src/features/agent-settings/agent-settings-panel-context.ts
 msgid "Settings"
 msgstr "Settings"
 
@@ -3617,6 +3632,11 @@ msgstr "Type"
 msgid "Uncategorized"
 msgstr "Uncategorized"
 
+#. A zone a model runs in
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "United States"
+msgstr "United States"
+
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "Unknown library"
 msgstr "Unknown library"
@@ -3761,10 +3781,6 @@ msgstr "What the agent got right and must keep doing"
 #: src/features/test-cases/components/TestCaseJudgeStep.tsx
 msgid "What the agent got wrong, left out, or should not have said"
 msgstr "What the agent got wrong, left out, or should not have said"
-
-#: src/features/memory/components/MemoryPanel.tsx
-msgid "What the agent remembers"
-msgstr "What the agent remembers"
 
 #: src/features/agents/components/DuplicateAgentDialog.tsx
 msgid "What the editor shows, not in production yet."
@@ -3915,3 +3931,9 @@ msgstr "Your own chat interface, which calls the public API."
 #: src/features/agents/components/NoAgentState.tsx
 msgid "Your workspaces have no agent yet"
 msgstr "Your workspaces have no agent yet"
+
+#. The zone a model runs in
+#. The zone a model runs in
+#: src/features/agent-settings/components/ModelOptionsFields.tsx
+msgid "Zone"
+msgstr "Zone"

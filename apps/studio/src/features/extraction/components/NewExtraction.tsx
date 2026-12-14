@@ -1,3 +1,4 @@
+import { useShowSidePanelTab } from "@bayes-platform/app-ui/compositions/use-show-side-panel-tab"
 import {
   fileSizeOf,
   RELATIVE_TIME_INTERVAL_IN_MILLISECONDS,
@@ -22,6 +23,7 @@ import {
   useUploadAndExtract,
 } from "../api/mutations"
 import { fileKindOf, fileProblemOf } from "../extraction-files"
+import { DOCUMENT_TAB_ID } from "../side-panel-tabs"
 import { DeleteDocumentDialog } from "./DeleteDocumentDialog"
 import { DocumentPanel } from "./DocumentPanel"
 import { FileDropZone } from "./FileDropZone"
@@ -45,6 +47,7 @@ export function NewExtraction({ agent, agentName }: NewExtractionProps) {
   const uploadAndExtract = useUploadAndExtract(agent)
   const extractDocument = useExtractDocument(agent)
   const nextUploadSignal = useAbortOnUnmount()
+  const showSidePanelTab = useShowSidePanelTab()
   const [upload, setUpload] = useState<{ fileName: string; step: UploadStep } | null>(null)
   const [documentToDelete, setDocumentToDelete] = useState<ExtractionDocumentOutputDto | null>(null)
   const [openDocumentId, setOpenDocumentId] = useState<string | null>(null)
@@ -122,7 +125,11 @@ export function NewExtraction({ agent, agentName }: NewExtractionProps) {
             now={now}
             busyDocumentId={busyDocumentId}
             openDocumentId={openDocument?.id ?? null}
-            onOpen={(document) => setOpenDocumentId(document.id)}
+            onOpen={(document) => {
+              setOpenDocumentId(document.id)
+              // The tab comes in front, with the focus, though it shows another document.
+              showSidePanelTab(DOCUMENT_TAB_ID)
+            }}
             onExtract={handleExtract}
             onDelete={setDocumentToDelete}
           />

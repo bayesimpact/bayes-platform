@@ -9,14 +9,20 @@ import {
 } from "@bayes-platform/app-ui/components/sidebar"
 import { HeaderActionsContext } from "@bayes-platform/app-ui/compositions/header-actions-context"
 import { ResizeHandle } from "@bayes-platform/app-ui/compositions/ResizeHandle"
+import { SidePanelHost } from "@bayes-platform/app-ui/compositions/SidePanelHost"
+import { SidePanelHostToggle } from "@bayes-platform/app-ui/compositions/SidePanelHostToggle"
 import { SidePanelStorageKeyContext } from "@bayes-platform/app-ui/compositions/side-panel-storage-key-context"
 import { SidebarFoldContext } from "@bayes-platform/app-ui/compositions/sidebar-fold-context"
-import { useMediaQuery, useResizableWidth, useStoredFlag } from "@bayes-platform/frontend-lib"
+import {
+  useMediaQuery,
+  useResizableWidth,
+  useSidebarPeek,
+  useStoredFlag,
+} from "@bayes-platform/frontend-lib"
 import { useLingui } from "@lingui/react/macro"
 import { useRouter } from "@tanstack/react-router"
 import { cn } from "cn"
 import { type ReactNode, useEffect, useState } from "react"
-import { useSidebarPeek } from "@/hooks/use-sidebar-peek"
 import { HeaderActionsMenu } from "./HeaderActionsMenu"
 import { HeaderBackContext } from "./header-back-context"
 import { NewReleaseBanner } from "./NewReleaseBanner"
@@ -35,9 +41,10 @@ export type AppShellProps = {
 }
 
 /**
- * The app's frame, as in the app: a sidebar on the left, the page in the center. Once hidden, the
- * sidebar peeks over the page while the pointer rests on its button. At phone width, the sidebar
- * opens over the page from a button in the bar.
+ * The app's frame, as in the app: a sidebar on the left, the page in the center, and the side
+ * panel's tabs on the right, the whole height of the window, once a page opens one. Once hidden,
+ * the sidebar peeks over the page while the pointer rests on its button. At phone width, the
+ * sidebar opens over the page from a button in the bar.
  */
 export function AppShell({ header, sidebar, footer, title, children }: AppShellProps) {
   const { t } = useLingui()
@@ -59,13 +66,20 @@ export function AppShell({ header, sidebar, footer, title, children }: AppShellP
   const [storedSidebarOpen, storeSidebarOpen] = useStoredFlag("eval.sidebarOpen")
   const [isSidebarFolded, setIsSidebarFolded] = useState(false)
   const isSidebarOpen = !isSidebarFolded && (storedSidebarOpen ?? true)
+  // A sidebar shown or hidden by its button or ⌘B, or folded by a side panel, stops any peek:
+  // else the pointer resting on it as it hides would leave it in view.
   const handleSidebarOpenChange = (isOpen: boolean) => {
+    sidebarPeek.stopPeeking()
     setIsSidebarFolded(false)
     storeSidebarOpen(isOpen)
   }
+  const foldSidebar = () => {
+    sidebarPeek.stopPeeking()
+    setIsSidebarFolded(true)
+  }
   return (
     <SidePanelStorageKeyContext value="eval.sidePanelWidth">
-      <SidebarFoldContext value={() => setIsSidebarFolded(true)}>
+      <SidebarFoldContext value={foldSidebar}>
         <SidebarProvider
           open={isSidebarOpen}
           onOpenChange={handleSidebarOpenChange}
@@ -94,37 +108,44 @@ export function AppShell({ header, sidebar, footer, title, children }: AppShellP
               {...sidebarWidth.handleProps}
             />
           </Sidebar>
-          <SidebarInset className="h-svh min-h-0 min-w-0">
-            {/* The bar fades into the page below it, as in the Claude app, over what scrolls under it. */}
-            <header className="group/bar relative z-10 flex h-12 shrink-0 items-center gap-2 bg-background px-3 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-background after:to-transparent">
-              {/* Shows or hides the sidebar, as ⌘B or Ctrl+B does. */}
-              <SidebarToggle
-                peekHandlers={sidebarPeek.peekHandlers}
-                onToggle={sidebarPeek.stopPeeking}
-              />
-              {/* At phone width, a page's way back takes the place of the title. */}
-              <div className="min-w-0 shrink truncate text-sm font-medium empty:hidden max-sm:group-has-[[data-slot=header-back]:not(:empty)]/bar:hidden">
-                {title}
-              </div>
-              <div
-                ref={setBackSlot}
-                data-slot="header-back"
-                className="flex min-w-0 shrink items-center text-sm empty:hidden"
-              />
-              <div className="flex-1" />
-              {isPhone ? (
-                <HeaderActionsMenu slotRef={setActionsSlot} />
-              ) : (
-                <div ref={setActionsSlot} className="flex shrink-0 items-center gap-2" />
-              )}
-            </header>
-            <NewReleaseBanner />
-            {/* The page scrolls inside this frame, so a conversation can keep its message box in view. */}
-            <HeaderBackContext value={backSlot}>
-              <HeaderActionsContext value={actionsSlot}>
-                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
-              </HeaderActionsContext>
-            </HeaderBackContext>
+          <SidebarInset className="h-svh min-h-0 min-w-0 flex-row">
+            {/* The bar and the page share a column, which the side panel's host stands beside, the whole height of the window. The host must come right after it. */}
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              {/* The bar fades into the page below it, as in the Claude app, over what scrolls under it. */}
+              <header className="group/bar relative z-10 flex h-12 shrink-0 items-center gap-2 bg-background px-3 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-background after:to-transparent">
+                {/* Shows or hides the sidebar, as ⌘B or Ctrl+B does. */}
+                <SidebarToggle
+                  peekHandlers={sidebarPeek.peekHandlers}
+                  onToggle={sidebarPeek.stopPeeking}
+                />
+                {/* At phone width, a page's way back takes the place of the title. */}
+                <div className="min-w-0 shrink truncate text-sm font-medium empty:hidden max-sm:group-has-[[data-slot=header-back]:not(:empty)]/bar:hidden">
+                  {title}
+                </div>
+                <div
+                  ref={setBackSlot}
+                  data-slot="header-back"
+                  className="flex min-w-0 shrink items-center text-sm empty:hidden"
+                />
+                <div className="flex-1" />
+                {isPhone ? (
+                  <HeaderActionsMenu slotRef={setActionsSlot} />
+                ) : (
+                  <div ref={setActionsSlot} className="flex shrink-0 items-center gap-2" />
+                )}
+                {/* The one button that opens and closes the side panel, after the page's actions,
+                    outside their menu at phone width. */}
+                <SidePanelHostToggle />
+              </header>
+              <NewReleaseBanner />
+              {/* The page scrolls inside this frame, so a conversation can keep its message box in view. */}
+              <HeaderBackContext value={backSlot}>
+                <HeaderActionsContext value={actionsSlot}>
+                  <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+                </HeaderActionsContext>
+              </HeaderBackContext>
+            </div>
+            <SidePanelHost />
           </SidebarInset>
         </SidebarProvider>
       </SidebarFoldContext>

@@ -4,7 +4,7 @@ import { TOOL_NAMES } from "@bayes-platform/chat-contracts"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { BrainIcon, ChevronDownIcon, EllipsisIcon, PinIcon } from "lucide-react"
 import { useState } from "react"
-import { expect, fireEvent, fn, userEvent, within } from "storybook/test"
+import { expect, fireEvent, userEvent, within } from "storybook/test"
 import { ConversationView, type ConversationViewProps } from "../components/ConversationView"
 import { mockRoute, mockStreamRoute } from "../test/mock-route"
 import { testRoutes } from "../test/test-chat"
@@ -34,9 +34,11 @@ import {
 } from "./story-data"
 
 /**
- * The whole conversation, as an app mounts it: the messages in a scroller that follows the reply,
- * the message box under it, the forms button and panels in the bar above, and what the app adds
- * through the props. Each message sent gets the same short reply from the mocked agent.
+ * The whole conversation, as an app mounts it, under a side panel host: the messages in a
+ * scroller that follows the reply, the message box under it, the side panel's button in the bar
+ * above, whose menus open the forms, the chat's panels and the app's as tabs of the side panel,
+ * and what the app adds through the props. Each message sent gets the same short reply from the
+ * mocked agent.
  */
 const meta = {
   title: "Chat/Conversation/ConversationView",
@@ -54,7 +56,6 @@ const meta = {
     agentName: AGENT_NAME,
     forms: [],
     hasSourcesTool: true,
-    onSidePanelDismiss: fn(),
   },
 } satisfies Meta<typeof ConversationView>
 
@@ -242,12 +243,15 @@ export const McpAppWithoutHtml: Story = {
   }),
 }
 
-/** The agent fills in a form: the bar shows its button, which opens the panel of the answers. */
+/**
+ * The agent fills in a form: the side panel's menus offer the panel of the answers, named as the
+ * form stands.
+ */
 export const FormInProgress: Story = {
   args: { forms: [buildForm()] },
 }
 
-/** The form is concluded: the button says so. */
+/** The form is concluded: the side panel's menus say so. */
 export const FormConcluded: Story = {
   args: { forms: [buildForm({ status: "concluded" })] },
 }
@@ -267,12 +271,13 @@ export const FormsOfTwoAgents: Story = {
   },
 }
 
-/** The forms panel open beside the conversation. */
+/** The forms panel open beside the conversation, which the bar's side panel button opens. */
 export const FormsPanelOpen: Story = {
   args: { forms: [buildForm()] },
   play: async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body)
-    await userEvent.click(await page.findByRole("button", { name: "Form in progress" }))
+    await userEvent.click(await page.findByRole("button", { name: "Show the side panel" }))
+    await expect(await page.findByRole("tab", { name: "Form in progress" })).toBeVisible()
   },
 }
 
@@ -284,7 +289,7 @@ export const ResourcePanelOpen: Story = {
   },
 }
 
-/** What the app adds in the bar above the conversation, before and after the chat's buttons. */
+/** What the app adds in the bar above the conversation (`headerStart`, `headerEnd`). */
 export const HeaderStartAndEnd: Story = {
   args: {
     forms: [buildForm()],
@@ -303,8 +308,8 @@ export const HeaderStartAndEnd: Story = {
 }
 
 /**
- * The app's own panel beside the conversation (`sidePanel`). Opening one of the chat's panels
- * calls `onSidePanelDismiss`, and the app closes its own.
+ * The app's own panel beside the conversation (`sidePanel`), a tab of the side panel beside the
+ * chat's: the forms open beside it, and close none.
  */
 export const OwnerSidePanel: Story = {
   args: { forms: [buildForm()] },
@@ -324,12 +329,11 @@ function ConversationWithOwnerPanel(args: ConversationViewProps) {
       }
       sidePanel={
         isOpen ? (
-          <SidePanel title="Notes" onClose={() => setIsOpen(false)}>
-            <p className="text-sm">The app's own panel: the chat's panels close it.</p>
+          <SidePanel id="notes" title="Notes" onClose={() => setIsOpen(false)}>
+            <p className="text-sm">The app's own panel, a tab beside the chat's.</p>
           </SidePanel>
         ) : null
       }
-      onSidePanelDismiss={() => setIsOpen(false)}
     />
   )
 }

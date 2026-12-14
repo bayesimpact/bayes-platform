@@ -50,6 +50,7 @@ import {
   PROMPT_VARIABLES_FEATURE_FLAG,
   projectEmbeddingModelOutputSchema,
   STUDIO_UI_READ_PERMISSION,
+  TOOL_NAMES,
 } from "@bayes-platform/studio-contracts"
 import { buildMe } from "./account.factory"
 import { AGENT_ROLES, buildAgentInvitation, buildAgentMember } from "./agent-members.factory"
@@ -58,6 +59,7 @@ import {
   buildConversationSession,
   buildCsvExtractionRun,
   buildExtractionRun,
+  buildToolCall,
 } from "./agent-sessions.factory"
 import { buildAgentModels, buildAgentVersion, buildProjectAgent } from "./agents.factory"
 import {
@@ -70,6 +72,7 @@ import {
 } from "./extractions.factory"
 import { buildMessageFeedback } from "./feedback.factory"
 import { buildInvitation, daysAgo } from "./invitations.factory"
+import { buildMemory } from "./memories.factory"
 import { buildMyOrganization, buildMyProject } from "./projects.factory"
 
 /** What the analytics of an agent hold for one day, as `2026-11-03` (a UTC date). */
@@ -333,6 +336,70 @@ export function buildLongConversationWorld(): StudioWorld {
   ])
   world.conversationSessions[agent.id] = [session, ...(world.conversationSessions[agent.id] ?? [])]
   world.messages[session.id] = messages
+  return world
+}
+
+/** The title of the conversation `buildResourcesConversationWorld` adds. */
+export const RESOURCES_CONVERSATION_TITLE = "Changing my plan"
+
+/** What the reply of that conversation points to: a video, a page and an image, new ids each. */
+const resourcesOfReply = () => [
+  {
+    id: crypto.randomUUID(),
+    title: "How to change your plan",
+    description: "A two-minute video that walks through the Billing tab.",
+    link: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+  },
+  {
+    id: crypto.randomUUID(),
+    title: "Pricing page",
+    description: "Every plan and what it includes.",
+    link: "https://example.org/pricing",
+  },
+  {
+    id: crypto.randomUUID(),
+    title: "Plan comparison chart",
+    description: "The plans side by side.",
+    link: "https://placehold.co/800x450.png",
+  },
+]
+
+/**
+ * The main case with one more conversation, whose reply points to a YouTube video, a page and an
+ * image, and which the agent remembered a fact from: each opens in the side panel, a tab each.
+ */
+export function buildResourcesConversationWorld(): StudioWorld {
+  const world = buildStudioWorld()
+  const [agent] = world.agents
+  if (!agent) throw new Error("The main world has an agent")
+  const session = buildConversationSession({
+    title: RESOURCES_CONVERSATION_TITLE,
+    createdAt: daysAgo(0) - 2000,
+  })
+  const memory = buildMemory({ content: "Is on the Pro plan", status: "saved" })
+  world.memories[agent.id] = [memory]
+  world.conversationSessions[agent.id] = [session, ...(world.conversationSessions[agent.id] ?? [])]
+  world.messages[session.id] = [
+    buildConversationMessage({
+      role: "user",
+      content: "How do I change my plan?",
+      createdAt: session.createdAt,
+    }),
+    buildConversationMessage({
+      content: "Open the **Billing** tab, then pick the plan you want. The change applies at once.",
+      createdAt: session.createdAt + 1000,
+      toolCalls: [
+        buildToolCall({
+          name: TOOL_NAMES.surfaceResources,
+          arguments: { resources: resourcesOfReply() },
+        }),
+        buildToolCall({
+          name: TOOL_NAMES.saveMemory,
+          result: { memories: [{ id: memory.id, content: memory.content }] },
+        }),
+      ],
+    }),
+  ]
   return world
 }
 

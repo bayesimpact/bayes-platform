@@ -91,8 +91,8 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   (`InvitationsButton` in `features/invitations`, the Desk's, on `GET eval/me/invitations` every
   minute). An accepted invitation loads the workspace again, so a campaign joins the person's.
   Once hidden, the sidebar peeks over the page, below the bar, while the pointer rests on its
-  button or on it (`useSidebarPeek` in `hooks/`), as in Claude Desktop; a click pins it. The
-  device keeps the sidebar open or hidden as the person left it (`eval.sidebarOpen`,
+  button or on it (`useSidebarPeek` of `@bayes-platform/frontend-lib`), as in Claude Desktop; a
+  click pins it. The device keeps the sidebar open or hidden as the person left it (`eval.sidebarOpen`,
   `useStoredFlag` of `@bayes-platform/frontend-lib`), and its width (`eval.sidebarWidth`). A side panel that needs the room folds it for the visit alone, through
   `SidebarFoldContext`, which the device does not keep.
 - The workspace: `features/agents` reads `GET eval/projects/mine`, `GET eval/organizations/mine` and
@@ -140,18 +140,24 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   of Evaluation's own. At phone width, the back link keeps its arrow only and the actions go
   in a menu (`HeaderActionsMenu`). A link styled as a button takes `cn(buttonVariants(...))`:
   without `cn`, the variant's border loses to the base's `border-transparent`.
-- A page in two parts is a `SplitPage` (`components/shared/`): the page on the left, a `SidePanel`
-  (`@bayes-platform/app-ui/compositions/SidePanel`, which `AppShell` gives the key of the width it
-  saves, `eval.sidePanelWidth`, through `SidePanelStorageKeyContext`) on the right, each scrolling
-  alone, with a `SidePanelToggle` in the bar above the page. `useSidePanel` shows the panel from
-  the start where the window has room for it, until the person opens or closes it: the device
-  keeps that choice under the key the page gives it (`eval.runPanelOpen`,
-  `eval.reviewPanelOpen`, `eval.extractionRunPanelOpen`), whatever the window's width. A panel
-  shown from the start or kept open leaves the focus on the page, unless it covers the page
-  (`SidePanel`); one the person opens takes it. Four pages use it: a run of an evaluation with what
-  it used, a campaign's setup with the preview of its forms (the `preview` search param), a
-  session with the reviewer's review, and a tester's conversation with the feedback that ends it
-  (`ConversationView`'s `sidePanel`). The blocks of a panel are `PanelSection`s.
+- A page in two parts is a `SplitPage` (`components/shared/`): the page in its own column, and
+  its panel, a `SidePanel` (`@bayes-platform/app-ui/compositions/SidePanel`), a tab of the side
+  panel. `SidePanelHostProvider`, in `src/routes/_authenticated.tsx`, holds the tabs and the
+  shortcut, ⌘J (Ctrl+J outside Apple systems). `AppShell` puts `SidePanelHost` beside the page's
+  column, the whole height of the window, and the bar's one button (`SidePanelHostToggle`) after
+  the page's actions, outside their menu at phone width; it gives the key of the panel's width,
+  `eval.sidePanelWidth`, through `SidePanelStorageKeyContext`. A panel a page always offers is its
+  default opener (`useDefaultPanel` in `hooks/`): it shows by itself from Tailwind's `lg` until the
+  person opens or closes its tab, and the device then keeps that choice under the page's key,
+  whatever the window's width: a run's « Agent and judge » (`eval.runPanelOpen`) or « Agent and
+  fields » (`eval.extractionRunPanelOpen`), a session's « Session review »
+  (`eval.reviewPanelOpen`). It leaves the focus on the page, unless it covers the page
+  (`SidePanel`); one the person opens takes it. A step of questions of a campaign's setup offers
+  « Preview », which the `preview` search param opens or closes, else Tailwind's `xl`. A panel an
+  action starts is a tab and no opener: Run evaluation and the tester's feedback. No panel closes
+  another. The tabs of a run's panels, the same for both types of agent, are named in
+  `lib/run-panel-tabs.ts` (`RUN_EVALUATION_TAB_ID`, `RUN_SETTINGS_TAB_ID`). The blocks of a panel
+  are `PanelSection`s.
 - The interface says workspace where the code says project: no text, label, placeholder or
   `aria-label` shows the word project to a person, in any language. Identifiers, comments and
   these docs keep project, as the API and the contracts do.
@@ -202,11 +208,37 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   and `evaluations/$datasetId` shows one with all its records: the API pages them, 100 at most,
   and the app reads every page (`conversationDatasetRecordsQueryOptions`). Creating, renaming and deleting a
   dataset each check their own `evaluation.conversation.dataset.*` permission; a record is added,
-  changed and deleted with the update one, as the API does. A row's actions are Open grouped with
-  a « ⋯ » menu (`DatasetRowActions`); a record's and the dataset page's are a « ⋯ » menu alone.
+  changed and deleted with the update one, as the API does. Duplicating a dataset checks the
+  create one: the copy gets a copy of each record, in the same order, a copy of each subset,
+  and none of the runs. Its
+  dialog starts with "Copy of" and the dataset's name, ready to send, then the copy opens. A row's
+  actions are Open grouped with a « ⋯ » menu (`DatasetRowActions`); a record's and the dataset
+  page's are a « ⋯ » menu alone.
   Records are added one at a time (`RecordDialog`) or pasted, one per line, the input then the
   expected output after the first comma (`BulkRecordsDialog`, `parseBulkRecords`). A record's
-  comment comes from the Studio's "Save as test case" and is only read here. In the sidebar,
+  comment comes from the Studio's "Save as test case" and is only read here.
+  A dataset holds named subsets, several of them, each a group of its records that a run can ask
+  alone; a record belongs to one subset at most, and the dataset holds them all. Above the records,
+  `SubsetsBar` picks the subset that shows, all the records, or those of no subset (the `subset`
+  search param, `none` for no subset, `NO_SUBSET`, which a new run reads as the whole dataset; a
+  subset the dataset no longer holds shows them all), and creates, renames and deletes one: the
+  update permission creates and renames, the delete one deletes. Two subsets of a dataset never
+  share a name, whatever its case: the API answers 409, and the dialog stays open with a toast
+  (`isSubsetNameTaken`). New subset sits at the foot of
+  the menu of the subsets, below a separator (`footer` of `ChoiceMenu`), and is a button of its own
+  while the dataset has none. Deleting a subset deletes the
+  runs that asked it, and its dialog (`DeleteSubsetDialog`) asks what becomes of its records:
+  they stay in the dataset in no subset, the choice it starts on, move to another subset, or go
+  with it; the page then shows where they went. While all the records show, a column names each
+  one's subset. With the update permission and a subset at least, a box per record and a
+  select-all box (`RecordSelectCheckbox`, `RecordsSelectAllCheckbox`, on TanStack's row selection)
+  pick records, and the bar beside `SubsetsBar` (`RecordsSelectionBar`, always there so the table
+  does not move) moves them to another subset, to a new one, which its menu creates first, or out
+  of theirs; showing another subset lets the records picked go. The dialogs of a record (`ConversationRecordDialogs`) choose its subset,
+  the one that shows by default (`RecordSubsetField`, on `SubsetField` in `components/shared/`):
+  a subset another person deleted meanwhile adds nothing until the person chooses again.
+  `lib/dataset-subsets.ts` finds a subset by its id, tells one deleted since it was chosen, and
+  labels it with its number of records. In the sidebar,
   Evaluations is then a menu that folds, as Campaigns: List all, New dataset, which opens the
   list with its dialog (the `create` search param), then the datasets
   (`ConversationDatasetsSidebarEntries`). A dataset's page has two tabs, Records and Runs (the
@@ -215,19 +247,24 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   `features/conversation-runs`).
 - The runs of a conversation dataset (`features/conversation-runs`), on the API's
   `evaluation-conversation-runs` routes (`EvalConversationRunsRoutes`). Run evaluation, on a
-  dataset's page, opens a side panel of the dataset's page, which the `run` search param shows
-  (`RunEvaluationPanel`): the version of the agent, picked with the shared
+  dataset's page, opens the side panel's tab « Run an evaluation », which the `run` search param
+  shows (`RunEvaluationPanel`, its tab `run-evaluation`): the version of the agent, picked with the shared
   `AgentVersionPicker` (the one in production first, never the draft), the judge model, among the
   project's available ones (`GET eval/.../agent-models`, on the shadcn `native-select`), optional
   instructions for the judge, new or picked among the project's saved ones
   (`JudgeInstructionPicker`): a change to saved ones saves a new copy when the run is created,
-  and all the records or the first ones. It creates the run, starts it,
-  then opens its page. The Runs tab (`ConversationRunsSection`) lists the agent's runs of the dataset (a run
+  and the records it asks (`RunRecordsFields`): those of the whole dataset or of one subset, the
+  one that shows by default, and all of these or the first ones; another subset on the page
+  starts the panel again on it, a subset with no record runs nothing, and a subset another person
+  deleted meanwhile, the last one too, blocks the run until the person chooses again. It creates
+  the run, starts it, then opens its page. The Runs tab (`ConversationRunsSection`) lists the agent's runs of the dataset (a run
   of another agent of the project shows on that agent's pages), in one sub-tab per status that holds runs (`RUN_STATUS_ORDER`). Each run shows by its short id, which opens it, and how long ago it started, the
-  shared `TimeAgo`. A run's version opens the
+  shared `TimeAgo`, and, when the dataset has subsets, the records it asked: a subset's name or
+  the whole dataset (a dash for a subset the list lacks a moment after its deletion). A run's page
+  names its subset next to its dataset. A run's version opens the
   history of the agent's versions on it, the shared `AgentVersionsSheet` without its choice, to
   compare it with the others. A run's page, `evaluations/$datasetId/runs/$runId`
-  (`ConversationRunPage`), shows its figures and all its records, with what it used in a side panel of two tabs (`RunSettingsPanel`): Agent, with its
+  (`ConversationRunPage`), shows its figures and all its records, with what it used in the side panel's tab « Agent and judge » (`RunSettingsPanel`), in two tabs of its own: Agent, with its
   type, the version asked, which opens the history of its versions, its model, its thinking level
   (`thinkingLevelOf`) and its instructions, and Judge, with its model, its instructions and who saved them, or a button that saves them (`RunJudgeInstructions`); its records are read as a dataset's, with
   Cancel while it is under way, after a confirmation, and a « ⋯ » menu that holds Retry, after a
@@ -240,13 +277,32 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   The table also shows where each record stands and, once a record has one, the form the
   agent filled (`FilledForm`). Two runs or more, picked by their boxes, compare side by side
   (`ConversationRunsComparePage`): their figures, then the score of each record.
+- The run series (`features/conversation-run-series`, `features/extraction-run-series`), on the
+  API's `evaluation-conversation-run-series` and `evaluation-extraction-run-series` routes: the
+  same run started several times, to see how stable the agent is. A project with the
+  `eval-repeated-runs` flag (`EVAL_REPEATED_RUNS_FEATURE_FLAG`, `hasProjectFeature`) gets a
+  Repetitions field in the panel that starts a run (`RepetitionsField`, 1 to
+  `RUN_SERIES_MAX_REPETITIONS`): more than one starts a series in one call
+  (`useStartRunSeries`), then opens its page. Without the flag the field hides, and the series
+  already made stay readable. A series fixes the ids of the records it asks when it is created:
+  those of its subset when it has one, then the first ones when it is limited. Its page,
+  `evaluations/$datasetId/series/$seriesId`, shows where it stands, the version it asked, its
+  figures over its completed runs (`RunSeriesFigures`), its runs, each opening its own page
+  (`RunSeriesRuns`), and its records, the least stable first, a page at a time
+  (`RunSeriesRecordsTable`, the `page` and `record` search params of `lib/run-series-search.ts`),
+  a row opening what each run gave in a sheet (`RunSeriesRecordSheet`). It follows a series under
+  way by itself, and offers Cancel and Delete. The runs lists show a Series column when a run of
+  the table belongs to one: its place, such as 2/5, which opens the series (`RunSeriesBadge`). A
+  run of a series has no Delete and cannot be executed alone: its page leads to its series, which
+  is deleted whole. Deleting a dataset or a subset deletes its series with their runs.
 - In the sidebar, of Evaluations and Campaigns, only the menu that holds
   the current page opens at first, and both on a page neither holds (`useOpenSidebarTopMenu` in
   `src/routes/-components/`).
 - What the evaluations of both types of agent share lives in `components/shared/` and `lib/`, and
   each feature gives its own data, texts and calls: the list of datasets (`DatasetsListPage`,
-  `DatasetsTable`), the dialogs that create, rename and delete one (`DatasetDialogs`, which takes
-  the feature's mutations as `MutationLike`), the frame of a dataset's page (`DatasetPageFrame`),
+  `DatasetsTable`), the dialogs that create, rename, duplicate and delete one (`DatasetDialogs`,
+  which takes the feature's mutations as `MutationLike`, and its duplication or `null`: an
+  extraction dataset holds files and is not duplicated), the frame of a dataset's page (`DatasetPageFrame`),
   the sidebar's entries (`DatasetsSidebarEntries`, `DatasetSidebarLinks`, `RunSidebarLinks`), the
   runs of a dataset (`RunsSection`, which takes the feature's runs, its delete mutation and its
   table; `RunsByStatus`, whose sub-tab the `status` search param holds; `RunRowActions`,
@@ -291,8 +347,8 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   to the signed URL, confirm), then the dataset's name, and the name and the role of each of its columns: input, target,
   reference or ignore (`lib/extraction-columns.ts`). A dataset with records shows them a page at a time, with
   every column and its role, and a row opens its record whole in a sheet: the API pages, sorts and searches them, as a dataset may hold
-  thousands (`ExtractionRecordsSection`). A new run, in a side panel of the dataset's page
-  (`RunExtractionPanel`), picks a saved version, pairs each field of the version's output schema
+  thousands (`ExtractionRecordsSection`). A new run, in the side panel's tab « Run an evaluation »
+  (`RunExtractionPanel`, its tab `run-evaluation`), picks a saved version, pairs each field of the version's output schema
   with a target column or only shows it (`key-mapping.ts`), and asks all the records or the first
   ones. The Runs tab adds a box per run: two runs or more open in
   `evaluations/$datasetId/compare?runs=`, their figures then each record side by side. The box is
@@ -301,8 +357,8 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   its matches, mismatches and errors, then its results: for each field the value expected, when
   the field is compared, then what the agent returned with a mark, a column of the errors when
   a record of the page has one, filters by status, and a sheet with the whole record.
-  Its results come a page at a time too, as the comparison's records do. Its side
-  panel has two tabs, Agent and Fields. A run that is over offers its results as a CSV file
+  Its results come a page at a time too, as the comparison's records do. Its tab of the side
+  panel, « Agent and fields » (`ExtractionRunPanel`), has two tabs of its own, Agent and Fields. A run that is over offers its results as a CSV file
   (`useOpenRunCsv`), from a button beside the filters of its results, and from its row's menu in
   the Runs tab. A run under way is read again every 3 seconds.
 - Review campaigns, for who manages them (`features/campaigns`), under an agent's
@@ -310,7 +366,8 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   param: setup, participants, summary) and its `report`. The report is a tab too, at its own URL:
   both pages share the campaign's header and tabs (`CampaignPageFrame`), and the report's page
   shows `CampaignReportContent` of `features/campaign-report`. What acts on the open tab sits on
-  the right of the tabs (`tabActions`): the setup's Preview, the report's Download CSV. A campaign reviews one
+  the right of the tabs (`tabActions`): the report's Download CSV. The setup's preview is a tab
+  of the side panel, which its menus open. A campaign reviews one
   conversation agent. Only a draft's setup changes; `CampaignStatusActions` activates, closes or
   deletes after a confirmation. A draft's Activate is the page's primary action, grouped with a
   « ⋯ » menu (More actions) that holds Delete.
@@ -361,10 +418,14 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   sessions through `src/lib/tester-session-keys.ts`. `TesterSessionPage`
   (`src/features/campaign-test/components/`) is the owner of the conversation: it renders the
   package's `ConversationView` and gives it the session's forms (`forms`), the button that ends
-  the session (`headerStart`) and the feedback panel (`sidePanel`, closed by
-  `onSidePanelDismiss`). One panel shows beside a conversation at a time: when the feedback panel
-  opens, the chat's (the forms, or a resource) closes and does not come back when the feedback
-  panel closes, and when the chat opens one, the feedback panel closes.
+  the session (`headerStart`, « End the session and give feedback ») and the feedback panel
+  (`sidePanel`, `SessionFeedbackPanel`, « How was this session? »), a tab of the side panel
+  (`session-feedback`) beside the chat's forms and resources, which stay open with it. The button
+  opens the tab, brings it in front when another tab hides it, and closes it only from the front,
+  so what the tester wrote is never lost behind a tab; it stays pressed while the tab is in front.
+  `useFeedbackTab` (`features/campaign-test/hooks/`) holds that rule and what the tester wrote,
+  above the tab: closing it, from its button, its tab or the panel, only hides it, and it opens
+  again as they left it until the session changes.
   `src/routes/_authenticated.tsx` gives the chat object to `<ChatProvider>`, and
   `StoryProviders` does the same in the stories (the route specs render the route). The app loads
   the package's catalog next to its own (`SHARED_CATALOGS` in `src/app/i18n.ts`, and
@@ -403,7 +464,9 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   `src/test/factories/`, whose `eval-world.factory.ts` builds the worlds: the owner of a project
   with campaigns who evaluates it too (the main one), an owner who does not, a person who holds
   everything at once, a participant who only tests and reviews, and the edge cases.
-  Its URLs come from `src/test/eval-urls.ts`.
+  Its URLs come from `src/test/eval-urls.ts`. A spec that needs the window's media queries, such
+  as room for the side panel or a phone, takes them from `mockMatchMedia`
+  (`src/test/match-media.ts`).
 - The stories, in six folders of Storybook under `Evaluation`: `General`
   (`src/stories/Eval.stories.tsx`), `Conversation evaluations`
   (`ConversationEvaluations.stories.tsx`), `Extraction evaluations`

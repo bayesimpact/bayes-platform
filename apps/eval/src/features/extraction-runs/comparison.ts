@@ -1,5 +1,5 @@
 import type { ExtractionRunRecordOutputDto } from "@bayes-platform/eval-contracts"
-import { cellTextOf } from "@/lib/extraction-columns"
+import { recordLabelOf } from "@/lib/extraction-columns"
 
 /** A record of the dataset, in the comparison: what names it, and its record in each run. */
 export type ExtractionComparisonRow = {
@@ -22,10 +22,7 @@ export function comparisonRowsOf(
       const key = record.evaluationExtractionDatasetRecordId
       const row = rows.get(key) ?? {
         key,
-        label: inputColumnIds
-          .map((columnId) => cellTextOf(record.datasetRecordData?.[columnId]))
-          .filter(Boolean)
-          .join(" · "),
+        label: recordLabelOf(record.datasetRecordData, inputColumnIds),
         byRunId: {},
       }
       row.byRunId[runId] = record

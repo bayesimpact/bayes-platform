@@ -24,6 +24,11 @@ const THINKING_LEVEL_LABELS = {
     context: "thinking level",
     comment: "A thinking level of a model: it does not think",
   }),
+  on: msg({
+    message: "On",
+    context: "thinking level",
+    comment: "A thinking level of a model that thinks or does not, with no level between",
+  }),
   minimal: msg({ message: "Minimal", comment: "A thinking level of a model" }),
   low: msg({ message: "Low", comment: "A thinking level of a model" }),
   medium: msg({ message: "Medium", comment: "A thinking level of a model" }),

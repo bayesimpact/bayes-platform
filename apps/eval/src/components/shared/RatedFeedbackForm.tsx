@@ -11,6 +11,7 @@ import { type ReactNode, useId } from "react"
 import { Controller, useForm } from "react-hook-form"
 import {
   type RatedFeedback,
+  type RatedFeedbackDraft,
   ratedFeedbackFormSchema,
   ratedFeedbackInputOf,
   ratedFeedbackValuesOf,
@@ -22,6 +23,11 @@ export type RatedFeedbackFormProps = {
   questions: ReviewCampaignQuestionDto[]
   /** What the person gave before, to change it, or `null` for a first answer. */
   feedback: RatedFeedback | null
+  /**
+   * What the person wrote and has not sent, kept by the owner of a form it may hide: the form
+   * starts from it, over `feedback`, and keeps each change in it.
+   */
+  draft?: RatedFeedbackDraft
   /** The label of the rating, such as "Overall rating". */
   ratingLabel: ReactNode
   commentPlaceholder: string
@@ -42,6 +48,7 @@ export type RatedFeedbackFormProps = {
 export function RatedFeedbackForm({
   questions,
   feedback,
+  draft,
   ratingLabel,
   commentPlaceholder,
   submitLabel,
@@ -54,8 +61,10 @@ export function RatedFeedbackForm({
   const commentId = useId()
   const form = useForm({
     resolver: zodResolver(ratedFeedbackFormSchema(questions)),
-    defaultValues: ratedFeedbackValuesOf(questions, feedback),
+    defaultValues: draft?.values ?? ratedFeedbackValuesOf(questions, feedback),
   })
+  // A copy: the form changes its own values in place.
+  const keepDraft = () => draft?.save(structuredClone(form.getValues()))
 
   const handleSubmit = form.handleSubmit((values) => {
     const input = ratedFeedbackInputOf(questions, values)
@@ -78,7 +87,10 @@ export function RatedFeedbackForm({
             <StarRatingInput
               aria-labelledby={ratingLabelId}
               value={field.value}
-              onChange={field.onChange}
+              onChange={(rating) => {
+                field.onChange(rating)
+                keepDraft()
+              }}
               isInvalid={fieldState.invalid}
               disabled={disabled}
             />
@@ -100,6 +112,10 @@ export function RatedFeedbackForm({
             </FieldLabel>
             <Textarea
               {...field}
+              onChange={(event) => {
+                field.onChange(event)
+                keepDraft()
+              }}
               id={commentId}
               rows={3}
               placeholder={commentPlaceholder}
@@ -117,7 +133,10 @@ export function RatedFeedbackForm({
             <QuestionField
               question={question}
               value={field.value ?? null}
-              onChange={field.onChange}
+              onChange={(answer) => {
+                field.onChange(answer)
+                keepDraft()
+              }}
               isInvalid={fieldState.invalid}
               disabled={disabled}
             />

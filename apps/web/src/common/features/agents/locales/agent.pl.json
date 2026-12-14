@@ -93,7 +93,6 @@
         "retiredOn": "Wycofany {{date}}"
       }
     },
-    "playground": "Playground",
     "openPlayground": "Otwórz playground",
     "notifications": {
       "updateError": "Nie udało się zaktualizować agenta",

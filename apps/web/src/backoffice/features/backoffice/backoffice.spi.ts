@@ -1,9 +1,14 @@
-import type { BackofficeGlobalRoleKey, FeatureFlagKey } from "@bayes-platform/api-contracts"
+import type {
+  BackofficeGlobalRoleKey,
+  FeatureFlagKey,
+  VertexLocation,
+} from "@bayes-platform/api-contracts"
 import type {
   AppManifest,
   AppOAuthClient,
   AppOAuthClientSecret,
   BackofficeAgentDetail,
+  BackofficeAgentListFilters,
   BackofficeOrganization,
   BackofficeOrganizationDetail,
   BackofficeProjectDetail,
@@ -36,6 +41,7 @@ export interface IBackofficeSpi {
     page?: number
     limit?: number
     search?: string
+    filters?: BackofficeAgentListFilters
   }) => Promise<PaginatedBackofficeAgents>
   getAgent: (agentId: string) => Promise<BackofficeAgentDetail>
   grantAgentConversationReviewer: (params: { agentId: string; email: string }) => Promise<void>
@@ -83,8 +89,17 @@ export interface IBackofficeSpi {
     projectId: string
     model: string
     enabled: boolean
+    /** Left out keeps the zones the workspace allows. */
+    locations?: VertexLocation[]
+    /** Saves even when agent versions lose their zone. Without it, that throws a `ZoneConflictError`. */
+    confirm?: boolean
   }) => Promise<ProjectModel[]>
-  resetProjectModel: (params: { projectId: string; model: string }) => Promise<ProjectModel[]>
+  /** Throws a `ZoneConflictError` when the default zones leave agent versions with none, unless `confirm`. */
+  resetProjectModel: (params: {
+    projectId: string
+    model: string
+    confirm?: boolean
+  }) => Promise<ProjectModel[]>
   listCustomModels: (projectId: string) => Promise<CustomModels>
   createCustomModel: (params: {
     projectId: string

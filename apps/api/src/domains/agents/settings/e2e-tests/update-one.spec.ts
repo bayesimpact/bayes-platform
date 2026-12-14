@@ -123,6 +123,55 @@ describe("Agent Settings - updateOne", () => {
     })
   })
 
+  describe("the zone of a Gemini model", () => {
+    const zoneOptions = (location: string) => ({
+      payload: {
+        providerOptions: {
+          providerOptions: {
+            vertex: {
+              thinkingConfig: { thinkingLevel: "low", includeThoughts: true },
+              location,
+            },
+          },
+        },
+      },
+    })
+
+    const useGemini38 = async (agentSettingsId: string) =>
+      repositories.agentSettingsRepository.update(agentSettingsId, {
+        model: AgentModel.Gemini38Flash,
+      })
+
+    it("refuses a zone the workspace does not allow", async () => {
+      const { agentSettings } = await createContext()
+      await useGemini38(agentSettings.id)
+
+      expectResponse(
+        await subject(zoneOptions("us")),
+        400,
+        "Zone us is not allowed for gemini-3.8-flash in this workspace",
+      )
+    })
+
+    it("stores a zone the workspace allows", async () => {
+      const { agentSettings } = await createContext()
+      await useGemini38(agentSettings.id)
+      await repositories.projectModelRepository.save(
+        projectModelFactory.build({
+          projectId,
+          model: AgentModel.Gemini38Flash,
+          locations: ["eu", "us"],
+        }),
+      )
+
+      expectResponse(await subject(zoneOptions("us")), 200)
+
+      expect(await latestOptions()).toMatchObject({
+        providerOptions: { vertex: { location: "us" } },
+      })
+    })
+  })
+
   it("rejects options that do not fit the agent's model", async () => {
     const { agentSettings } = await createContext()
     await repositories.agentSettingsRepository.update(agentSettings.id, {

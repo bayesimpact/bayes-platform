@@ -1,3 +1,4 @@
+import { openInSidePanel, tabTitles } from "@bayes-platform/app-ui/testing/side-panel"
 import {
   StudioAgentSessionsRoutes,
   StudioCsvExtractionsRoutes,
@@ -62,6 +63,33 @@ describe("an extraction of a CSV file", () => {
     await userEvent.click(screen.getByRole("button", { name: "Next page" }))
     expect(await screen.findByText("Rows 21–24 of 24")).toBeInTheDocument()
     expect(router.state.location.search).toEqual({ page: 1 })
+  })
+
+  it("shows another row in the same tab", async () => {
+    const world = serveExtractionWorld()
+    renderApp(extractionUrlsOf(world).csvRunUrl("articles.csv"))
+    await userEvent.click(await screen.findByRole("button", { name: "Open row 2" }))
+    await screen.findByRole("complementary", { name: "Row 2" })
+
+    await userEvent.click(screen.getByRole("button", { name: "Open row 3" }))
+
+    expect(await screen.findByRole("complementary", { name: "Row 3" })).toBeInTheDocument()
+    expect(tabTitles()).toEqual(["Row 3"])
+  })
+
+  it("brings each row the person opens in front of the settings, with the focus", async () => {
+    const world = serveExtractionWorld()
+    renderApp(extractionUrlsOf(world).csvRunUrl("articles.csv"))
+    await userEvent.click(await screen.findByRole("button", { name: "Open row 2" }))
+    await openInSidePanel(/^Settings/)
+    expect(screen.getByRole("tab", { name: "Settings" })).toHaveAttribute("aria-selected", "true")
+
+    await userEvent.click(screen.getByRole("button", { name: "Open row 3" }))
+
+    const tab = await screen.findByRole("tab", { name: "Row 3" })
+    expect(tab).toHaveAttribute("aria-selected", "true")
+    expect(tabTitles()).toEqual(["Row 3", "Settings"])
+    await waitFor(() => expect(tab).toHaveFocus())
   })
 
   it("keeps the rows whose column holds a text, from the field under its header", async () => {

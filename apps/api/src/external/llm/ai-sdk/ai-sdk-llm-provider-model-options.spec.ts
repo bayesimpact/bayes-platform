@@ -148,13 +148,13 @@ const CATALOG: {
     model: AgentModel.Gemma4_26B,
     provider: AgentProvider.Gemma,
     isDefault: false,
-    defaultOptions: { temperature: 1 },
+    defaultOptions: { temperature: 1, providerOptions: { gemma: { thinkingLevel: "none" } } },
   },
   {
     model: AgentModel.Gemma4_31B,
     provider: AgentProvider.Gemma,
     isDefault: false,
-    defaultOptions: { temperature: 1 },
+    defaultOptions: { temperature: 1, providerOptions: { gemma: { thinkingLevel: "none" } } },
   },
   {
     model: AgentModel.MistralSmall31_24B,

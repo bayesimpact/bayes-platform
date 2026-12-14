@@ -1,3 +1,4 @@
+import { openInSidePanel } from "@bayes-platform/app-ui/testing/side-panel"
 import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
@@ -13,11 +14,14 @@ const CONVERSATION = "Refund after a downgrade"
 
 /** Opens the forms of the conversation, beside it. */
 async function openForms() {
-  await userEvent.click(
-    // The first page of a spec loads the app's code too: it takes longer than a query's wait.
-    await screen.findByRole("button", { name: "Form in progress" }, { timeout: 3000 }),
+  // The first page of a spec loads the app's code too: it takes longer than a query's wait.
+  await screen.findByRole(
+    "button",
+    { name: /^(Show the side panel|Open in the panel)$/ },
+    { timeout: 3000 },
   )
-  return screen.findByRole("complementary", { name: "What the agent noted" })
+  await openInSidePanel(/^Form in progress/)
+  return screen.findByRole("complementary", { name: "Form in progress" })
 }
 
 describe("the form of the agent of a playground conversation", () => {
@@ -89,7 +93,10 @@ describe("the form of the agent of a playground conversation", () => {
       { name: /^Message to/ },
       { timeout: 3000 },
     )
-    expect(screen.queryByRole("button", { name: "Form in progress" })).not.toBeInTheDocument()
+    // The settings are all the panel offers yet: its « + » menu has nothing more to open.
+    await userEvent.click(screen.getByRole("button", { name: "Show the side panel" }))
+    await screen.findByRole("complementary", { name: "Settings" })
+    expect(screen.queryByRole("button", { name: "Open in the panel" })).not.toBeInTheDocument()
 
     await writeMessage(messageBox, "Can we pay monthly?", { send: true })
 
