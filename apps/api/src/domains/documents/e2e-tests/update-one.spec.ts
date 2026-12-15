@@ -120,4 +120,15 @@ describe("Documents - updateOne", () => {
     expect(updated?.title).toBe(originalTitle)
     expect(updated?.tags).toHaveLength(2)
   })
+
+  it("should answer 404 for the file of a resource library and leave it in place", async () => {
+    await createContext()
+    await repositories.documentRepository.update(documentId, { sourceType: "resourceLibrary" })
+
+    const response = await subject({ payload: { title: "Updated Title" } })
+
+    expectResponse(response, 404)
+    const document = await repositories.documentRepository.findOne({ where: { id: documentId } })
+    expect(document?.sourceType).toBe("resourceLibrary")
+  })
 })

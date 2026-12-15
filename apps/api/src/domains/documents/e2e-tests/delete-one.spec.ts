@@ -91,4 +91,15 @@ describe("Documents - deleteOne", () => {
     expect(deletedDocument).toBeNull()
     await expectActivityCreated("document.delete")
   })
+
+  it("should answer 404 for the file of a resource library and leave it in place", async () => {
+    await createContext()
+    await repositories.documentRepository.update(documentId, { sourceType: "resourceLibrary" })
+
+    const response = await subject()
+
+    expectResponse(response, 404)
+    const document = await repositories.documentRepository.findOne({ where: { id: documentId } })
+    expect(document?.sourceType).toBe("resourceLibrary")
+  })
 })
