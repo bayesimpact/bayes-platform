@@ -18,7 +18,7 @@ what a workspace sees of itself, served by the API with its permissions.
 | `sessions` | session, without its id | `organization_id`, `project_id`, `agent_id`, `channel`, `created_at`, `last_activity_at`, `purged_at`, `status` |
 | `messages` | message, as an anonymous event | `organization_id`, `project_id`, `agent_id`, `channel`, `role`, `status`, `created_at`, `started_at`, `completed_at`, `response_seconds`, `tool_call_count`, `has_attachment` |
 | `feedback` | user feedback on an answer | `organization_id`, `project_id`, `agent_id`, `created_at` |
-| `llm_usage` | LLM call, without its id or message id | `organization_id`, `project_id`, `agent_id`, `project_name`, `organization_name`, `model`, `provider`, `call_kind`, `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_write_tokens`, `reasoning_tokens`, `created_at`, `cost` |
+| `llm_usage` | LLM call, without its id or message id | `organization_id`, `project_id`, `agent_id`, `project_name`, `organization_name`, `model`, `provider`, `call_kind`, `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_write_tokens`, `reasoning_tokens`, `created_at`, `cost`, `agent_name` |
 
 `cost` is not stored: the view computes it from the price in effect when the call
 was made, in `llm_model_price`, one row per model, token kind and price period (the
@@ -63,7 +63,8 @@ a member of `analytics_reader`:
 - No view has a column named in `ANALYTICS_FORBIDDEN_COLUMNS` or ending with a
   suffix of `ANALYTICS_FORBIDDEN_SUFFIXES` (`id`, `user_id`, `session_id`,
   `content`, `title`, `tool_calls`, `external_visitor_id`, `_token`, ...).
-  `agent_id` is allowed: an agent is a configuration of the workspace.
+  `agent_id` is allowed: an agent is a configuration of the workspace. For the
+  same reason, `llm_usage` gives `agent_name`, kept once the agent is deleted.
 - The views are not TypeORM entities (no `typeorm_metadata` row), and
   `analytics_reader` cannot log in and has nothing on `public`.
 

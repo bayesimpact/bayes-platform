@@ -51,8 +51,48 @@
           "type": "grafana-postgresql-datasource",
           "uid": "analytics"
         },
-        "definition": "SELECT project_name AS __text, project_id AS __value FROM analytics.llm_usage WHERE organization_id IN (${organization:sqlstring}) ORDER BY 1",
-        "query": "SELECT project_name AS __text, project_id AS __value FROM analytics.llm_usage WHERE organization_id IN (${organization:sqlstring}) ORDER BY 1",
+        "definition": "SELECT DISTINCT project_name AS __text, project_id AS __value FROM analytics.llm_usage WHERE organization_id IN (${organization:sqlstring}) ORDER BY 1",
+        "query": "SELECT DISTINCT project_name AS __text, project_id AS __value FROM analytics.llm_usage WHERE organization_id IN (${organization:sqlstring}) ORDER BY 1",
+        "sort": 1
+      },
+      {
+        "name": "agent",
+        "label": "Agent",
+        "includeAll": true,
+        "multi": true,
+        "refresh": 1,
+        "current": {
+          "selected": true,
+          "text": ["All"],
+          "value": ["$__all"]
+        },
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "analytics"
+        },
+        "definition": "SELECT DISTINCT coalesce(agent_name, agent_id::text) || ' (' || coalesce(project_name, '?') || ')' AS __text, agent_id AS __value FROM analytics.llm_usage WHERE organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) ORDER BY 1",
+        "query": "SELECT DISTINCT coalesce(agent_name, agent_id::text) || ' (' || coalesce(project_name, '?') || ')' AS __text, agent_id AS __value FROM analytics.llm_usage WHERE organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) ORDER BY 1",
+        "sort": 1
+      },
+      {
+        "name": "model",
+        "label": "Model",
+        "includeAll": true,
+        "multi": true,
+        "refresh": 1,
+        "current": {
+          "selected": true,
+          "text": ["All"],
+          "value": ["$__all"]
+        },
+        "type": "query",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "analytics"
+        },
+        "definition": "SELECT DISTINCT model AS __text, model AS __value FROM analytics.llm_usage WHERE organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) ORDER BY 1",
+        "query": "SELECT DISTINCT model AS __text, model AS __value FROM analytics.llm_usage WHERE organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) ORDER BY 1",
         "sort": 1
       }
     ]
@@ -99,7 +139,7 @@
           "format": "table",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT coalesce(sum(cost), 0) FROM analytics.llm_usage WHERE created_at > now() - interval '7 days' AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring})"
+          "rawSql": "SELECT coalesce(sum(cost), 0) FROM analytics.llm_usage WHERE created_at > now() - interval '7 days' AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) AND agent_id IN (${agent:sqlstring}) AND model IN (${model:sqlstring})"
         }
       ],
       "fieldConfig": {
@@ -158,7 +198,7 @@
           "format": "table",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT coalesce(sum(input_tokens), 0) AS \"input\", coalesce(sum(output_tokens), 0) AS \"output\" FROM analytics.llm_usage WHERE created_at > now() - interval '7 days' AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring})"
+          "rawSql": "SELECT coalesce(sum(input_tokens), 0) AS \"input\", coalesce(sum(output_tokens), 0) AS \"output\" FROM analytics.llm_usage WHERE created_at > now() - interval '7 days' AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) AND agent_id IN (${agent:sqlstring}) AND model IN (${model:sqlstring})"
         }
       ],
       "fieldConfig": {
@@ -217,7 +257,7 @@
           "format": "table",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT round(100.0 * coalesce(sum(cache_read_tokens), 0) / NULLIF(coalesce(sum(input_tokens), 0), 0), 1) FROM analytics.llm_usage WHERE created_at > now() - interval '7 days' AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring})"
+          "rawSql": "SELECT round(100.0 * coalesce(sum(cache_read_tokens), 0) / NULLIF(coalesce(sum(input_tokens), 0), 0), 1) FROM analytics.llm_usage WHERE created_at > now() - interval '7 days' AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) AND agent_id IN (${agent:sqlstring}) AND model IN (${model:sqlstring})"
         }
       ],
       "fieldConfig": {
@@ -284,7 +324,7 @@
           "format": "table",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT count(*) FROM analytics.llm_usage WHERE created_at > now() - interval '7 days' AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring})"
+          "rawSql": "SELECT count(*) FROM analytics.llm_usage WHERE created_at > now() - interval '7 days' AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) AND agent_id IN (${agent:sqlstring}) AND model IN (${model:sqlstring})"
         }
       ],
       "fieldConfig": {
@@ -356,7 +396,7 @@
           "format": "time_series",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT $__timeGroupAlias(created_at, '1d'), sum(cost) AS value FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) GROUP BY 1 ORDER BY 1"
+          "rawSql": "SELECT $__timeGroupAlias(created_at, '1d'), sum(cost) AS value FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) AND agent_id IN (${agent:sqlstring}) AND model IN (${model:sqlstring}) GROUP BY 1 ORDER BY 1"
         }
       ],
       "fieldConfig": {
@@ -414,7 +454,7 @@
           "format": "time_series",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT $__timeGroupAlias(created_at, '1d'), 'input' AS metric, sum(GREATEST(input_tokens - cache_read_tokens - cache_write_tokens, 0)) AS value FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) GROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(created_at, '1d'), 'cache_read', sum(cache_read_tokens) FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) GROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(created_at, '1d'), 'cache_write', sum(cache_write_tokens) FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) GROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(created_at, '1d'), 'output', sum(GREATEST(output_tokens - reasoning_tokens, 0)) FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) GROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(created_at, '1d'), 'reasoning', sum(reasoning_tokens) FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) GROUP BY 1\nORDER BY 1"
+          "rawSql": "SELECT $__timeGroupAlias(created_at, '1d'), 'input' AS metric, sum(GREATEST(input_tokens - cache_read_tokens - cache_write_tokens, 0)) AS value FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) AND agent_id IN (${agent:sqlstring}) AND model IN (${model:sqlstring}) GROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(created_at, '1d'), 'cache_read', sum(cache_read_tokens) FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) AND agent_id IN (${agent:sqlstring}) AND model IN (${model:sqlstring}) GROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(created_at, '1d'), 'cache_write', sum(cache_write_tokens) FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) AND agent_id IN (${agent:sqlstring}) AND model IN (${model:sqlstring}) GROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(created_at, '1d'), 'output', sum(GREATEST(output_tokens - reasoning_tokens, 0)) FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) AND agent_id IN (${agent:sqlstring}) AND model IN (${model:sqlstring}) GROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(created_at, '1d'), 'reasoning', sum(reasoning_tokens) FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) AND agent_id IN (${agent:sqlstring}) AND model IN (${model:sqlstring}) GROUP BY 1\nORDER BY 1"
         }
       ],
       "fieldConfig": {
@@ -472,7 +512,7 @@
           "format": "time_series",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT $__timeGroupAlias(created_at, '1d'), model AS metric, sum(cost) AS value FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) GROUP BY 1, 2 ORDER BY 1"
+          "rawSql": "SELECT $__timeGroupAlias(created_at, '1d'), model AS metric, sum(cost) AS value FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) AND agent_id IN (${agent:sqlstring}) AND model IN (${model:sqlstring}) GROUP BY 1, 2 ORDER BY 1"
         }
       ],
       "fieldConfig": {
@@ -530,7 +570,7 @@
           "format": "time_series",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT $__timeGroupAlias(created_at, '1d'), agent_id AS metric, sum(cost) AS value FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) GROUP BY 1, 2 ORDER BY 1"
+          "rawSql": "SELECT $__timeGroupAlias(created_at, '1d'), coalesce(agent_name, agent_id::text) AS metric, sum(cost) AS value FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) AND agent_id IN (${agent:sqlstring}) AND model IN (${model:sqlstring}) GROUP BY 1, 2 ORDER BY 1"
         }
       ],
       "fieldConfig": {
@@ -601,7 +641,7 @@
           "format": "table",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT organization_name AS organization,\n project_name AS workspace,\n round(coalesce(sum(cost), 0), 2) AS \"cost 7d\",\n coalesce(sum(input_tokens), 0) AS \"input tokens\",\n coalesce(sum(output_tokens), 0) AS \"output tokens\",\n coalesce(sum(cache_read_tokens), 0) AS \"cache read\",\n count(*) AS calls\n FROM analytics.llm_usage\n WHERE created_at > now() - interval '7 days' AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring})\n GROUP BY 1, 2, 3, 4, 5, 6\n ORDER BY \"cost 7d\" DESC"
+          "rawSql": "SELECT organization_name AS organization,\n project_name AS workspace,\n round(coalesce(sum(cost), 0), 2) AS \"cost 7d\",\n coalesce(sum(input_tokens), 0) AS \"input tokens\",\n coalesce(sum(output_tokens), 0) AS \"output tokens\",\n coalesce(sum(cache_read_tokens), 0) AS \"cache read\",\n count(*) AS calls\n FROM analytics.llm_usage\n WHERE created_at > now() - interval '7 days' AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) AND agent_id IN (${agent:sqlstring}) AND model IN (${model:sqlstring})\n GROUP BY 1, 2\n ORDER BY \"cost 7d\" DESC"
         }
       ],
       "fieldConfig": {
@@ -675,6 +715,219 @@
           "show": false
         }
       }
+    },
+    {
+      "id": 13,
+      "type": "row",
+      "title": "Per agent and model",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 14,
+      "type": "table",
+      "title": "Cost by agent, 7 days",
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 24,
+        "h": 12
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "analytics"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "analytics"
+          },
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT coalesce(agent_name, agent_id::text) AS agent,\n project_name AS workspace,\n organization_name AS organization,\n round(coalesce(sum(cost), 0), 2) AS \"cost 7d\",\n coalesce(sum(input_tokens), 0) AS \"input tokens\",\n coalesce(sum(output_tokens), 0) AS \"output tokens\",\n coalesce(sum(cache_read_tokens), 0) AS \"cache read\",\n count(*) AS calls\n FROM analytics.llm_usage\n WHERE created_at > now() - interval '7 days' AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) AND agent_id IN (${agent:sqlstring}) AND model IN (${model:sqlstring})\n GROUP BY agent_id, 1, 2, 3\n ORDER BY \"cost 7d\" DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cost 7d"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "input tokens"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "output tokens"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cache read"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "description": "One row per agent. Click a column header to sort."
+    },
+    {
+      "id": 15,
+      "type": "table",
+      "title": "Cost by model, 7 days",
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "analytics"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "analytics"
+          },
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT model,\n provider,\n round(coalesce(sum(cost), 0), 2) AS \"cost 7d\",\n coalesce(sum(input_tokens), 0) AS \"input tokens\",\n coalesce(sum(output_tokens), 0) AS \"output tokens\",\n coalesce(sum(cache_read_tokens), 0) AS \"cache read\",\n count(*) AS calls\n FROM analytics.llm_usage\n WHERE created_at > now() - interval '7 days' AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) AND agent_id IN (${agent:sqlstring}) AND model IN (${model:sqlstring})\n GROUP BY 1, 2\n ORDER BY \"cost 7d\" DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cost 7d"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "input tokens"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "output tokens"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cache read"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "description": "One row per model. Click a column header to sort."
     }
   ]
 }
