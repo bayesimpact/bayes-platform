@@ -31,12 +31,12 @@ function mediaOf({ link, fileMimeType }: ResourceThumbnailData): Media {
 }
 
 const sizes = {
-  sm: { frame: "w-16", icon: "size-4", play: "size-5", playIcon: "size-2.5" },
-  md: { frame: "w-28", icon: "size-5", play: "size-7", playIcon: "size-3.5" },
+  sm: { frame: "w-10", icon: "size-4", play: "size-5", playIcon: "size-2.5" },
+  md: { frame: "w-16", icon: "size-5", play: "size-7", playIcon: "size-3.5" },
 }
 
 /**
- * A small 16:9 picture of a resource for lists: the preview of a YouTube video, the picture of an
+ * A small square picture of a resource for lists: the preview of a YouTube video, the picture of an
  * image, and an icon in the same frame for a link or another file. A picture that fails to load
  * falls back to the icon, so a row never shows a broken image.
  */
@@ -60,7 +60,7 @@ export function ResourceThumbnail({
     <div
       aria-hidden
       className={cn(
-        "relative flex aspect-video shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted text-muted-foreground",
+        "relative flex aspect-square shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted text-muted-foreground",
         dimensions.frame,
         className,
       )}
