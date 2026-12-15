@@ -45,6 +45,9 @@
     "create": {
       "title": "Nouvelle bibliothèque de ressources"
     },
+    "rename": {
+      "title": "Renommer la bibliothèque"
+    },
     "delete": {
       "title": "Supprimer la bibliothèque de ressources",
       "description": "Supprimer « {{title}} » ? Les agents qui l'utilisent perdront l'accès à ses ressources."

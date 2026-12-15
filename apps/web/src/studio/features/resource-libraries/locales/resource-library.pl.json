@@ -47,6 +47,9 @@
     "create": {
       "title": "Nowa biblioteka zasobów"
     },
+    "rename": {
+      "title": "Zmień nazwę biblioteki"
+    },
     "delete": {
       "title": "Usuń bibliotekę zasobów",
       "description": "Usunąć „{{title}}”? Agenci, którzy z niej korzystają, stracą dostęp do jej zasobów."

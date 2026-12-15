@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { expect, userEvent, within } from "storybook/test"
+import i18n from "@/i18n"
 import { buildDecorator, render } from "@/stories/decorators"
 import {
   buildStudioData,
@@ -63,4 +65,17 @@ export const Edit: Story = {
       }
     }),
   ],
+}
+
+/** The menu of the header renames the library, in a dialog. */
+export const Rename: Story = {
+  ...Edit,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: i18n.t("actions:more") }))
+    const body = within(document.body)
+    await userEvent.click(await body.findByRole("menuitem", { name: i18n.t("actions:rename") }))
+    const dialog = await body.findByRole("dialog")
+    await expect(within(dialog).getByRole("textbox")).toHaveValue("Getting Started")
+  },
 }

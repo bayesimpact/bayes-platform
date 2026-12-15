@@ -45,6 +45,9 @@
     "create": {
       "title": "New resource library"
     },
+    "rename": {
+      "title": "Rename the library"
+    },
     "delete": {
       "title": "Delete resource library",
       "description": "Delete \"{{title}}\"? Agents using it will lose access to its resources."

@@ -45,6 +45,9 @@
     "create": {
       "title": "Neue Ressourcenbibliothek"
     },
+    "rename": {
+      "title": "Bibliothek umbenennen"
+    },
     "delete": {
       "title": "Ressourcenbibliothek löschen",
       "description": "„{{title}}“ löschen? Agenten, die sie nutzen, verlieren den Zugriff auf ihre Ressourcen."

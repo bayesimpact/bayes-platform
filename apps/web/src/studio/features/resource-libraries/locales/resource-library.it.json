@@ -46,6 +46,9 @@
     "create": {
       "title": "Nuova libreria di risorse"
     },
+    "rename": {
+      "title": "Rinomina la libreria"
+    },
     "delete": {
       "title": "Elimina libreria di risorse",
       "description": "Eliminare \"{{title}}\"? Gli agenti che la usano perderanno l'accesso alle sue risorse."
