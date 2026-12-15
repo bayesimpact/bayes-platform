@@ -16,7 +16,10 @@ import type { FeatureFlag } from "@/domains/feature-flags/feature-flag.entity"
 import type { Project } from "@/domains/projects/project.entity"
 import { projectFactory } from "@/domains/projects/project.factory"
 import type { ResourceLibrary } from "@/domains/resource-libraries/resource-library.entity"
-import { resourceLibraryFactory } from "@/domains/resource-libraries/resource-library.factory"
+import {
+  resourceLibraryFactory,
+  saveResourceLibrary,
+} from "@/domains/resource-libraries/resource-library.factory"
 import type { User } from "@/domains/users/user.entity"
 import { userFactory } from "@/domains/users/user.factory"
 import type { ExtractionAgentSession } from "../agents/extraction-agent-sessions/extraction-agent-session.entity"
@@ -149,7 +152,7 @@ export async function createOrganizationWithAgent(
   const { organization, user, project } = data
 
   const resourceLibrary = resourceLibraryFactory.transient({ organization, project }).build()
-  await repositories.resourceLibraryRepository.save(resourceLibrary)
+  await saveResourceLibrary(repositories, resourceLibrary)
 
   const agent = agentFactory
     .transient({ project, organization })

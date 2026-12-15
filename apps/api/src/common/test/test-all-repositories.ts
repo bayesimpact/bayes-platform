@@ -48,6 +48,7 @@ import { PublicAgentSessionCategory } from "@/domains/public-chat/public-agent-s
 import { Role } from "@/domains/rbac/role.entity"
 import { RoleGrant } from "@/domains/rbac/role-grant.entity"
 import { ResourceLibrary } from "@/domains/resource-libraries/resource-library.entity"
+import { ResourceLibraryResource } from "@/domains/resource-libraries/resource-library-resource.entity"
 import { ReviewCampaign } from "@/domains/review-campaigns/review-campaign.entity"
 import { ReviewerSessionReview } from "@/domains/review-campaigns/reviewer-session-reviews/reviewer-session-review.entity"
 import { TesterCampaignSurvey } from "@/domains/review-campaigns/tester-campaign-surveys/tester-campaign-survey.entity"
@@ -111,6 +112,7 @@ export type AllRepositories = {
   publicAgentSessionRepository: Repository<PublicAgentSession>
   publicAgentSessionCategoryRepository: Repository<PublicAgentSessionCategory>
   resourceLibraryRepository: Repository<ResourceLibrary>
+  resourceLibraryResourceRepository: Repository<ResourceLibraryResource>
   reviewCampaignRepository: Repository<ReviewCampaign>
   reviewerSessionReviewRepository: Repository<ReviewerSessionReview>
   termsAcceptanceRepository: Repository<TermsAcceptance>
@@ -184,6 +186,7 @@ export function buildAllRepositories(
     publicAgentSessionRepository: getRepository(PublicAgentSession),
     publicAgentSessionCategoryRepository: getRepository(PublicAgentSessionCategory),
     resourceLibraryRepository: getRepository(ResourceLibrary),
+    resourceLibraryResourceRepository: getRepository(ResourceLibraryResource),
     reviewCampaignRepository: getRepository(ReviewCampaign),
     reviewerSessionReviewRepository: getRepository(ReviewerSessionReview),
     termsAcceptanceRepository: getRepository(TermsAcceptance),

@@ -1,4 +1,4 @@
-import { ResourceLibrariesRoutes } from "@bayes-platform/api-contracts"
+import { RESOURCE_FILE_MAX_SIZE, ResourceLibrariesRoutes } from "@bayes-platform/api-contracts"
 import { afterAll } from "@jest/globals"
 import type { INestApplication } from "@nestjs/common"
 import supertest from "supertest"
@@ -15,7 +15,7 @@ import { setupUserGuardForTesting } from "../../../../test/e2e.helpers"
 import { ensureRbacCatalog } from "../../../../test/rbac-test.helpers"
 import { ResourceLibrariesModule } from "../resource-libraries.module"
 
-describe("ResourceLibraries - uploadResourceFile", () => {
+describe("ResourceLibraries - presignResourceFile", () => {
   let app: INestApplication<App>
   let setup: Awaited<ReturnType<typeof setupE2eTestDatabase>>
   let repositories: AllRepositories
@@ -55,31 +55,49 @@ describe("ResourceLibraries - uploadResourceFile", () => {
     return { organization, project }
   }
 
-  const uploadFile = (contentType = "application/pdf") => {
-    const path = ResourceLibrariesRoutes.uploadResourceFile.getPath({ organizationId, projectId })
-    return supertest(app.getHttpServer())
-      .post(path)
+  const presign = (payload: Record<string, unknown> = {}) =>
+    supertest(app.getHttpServer())
+      .post(ResourceLibrariesRoutes.presignResourceFile.getPath({ organizationId, projectId }))
       .set("Authorization", "Bearer token")
-      .attach("file", Buffer.from("%PDF-1.4 minimal"), {
-        filename: "handbook.pdf",
-        contentType,
+      .send({
+        payload: { fileName: "handbook.pdf", mimeType: "application/pdf", size: 1024, ...payload },
       })
-  }
 
-  it("stores the file under the project prefix and returns its metadata", async () => {
+  it("reserves a pending resource file and returns its id with an upload URL, not its path", async () => {
     await createContext()
 
-    const response = await uploadFile()
+    const response = await presign()
 
     expect(response.status).toBe(201)
-    expect(response.body.data.fileName).toBe("handbook.pdf")
-    expect(response.body.data.mimeType).toBe("application/pdf")
-    expect(response.body.data.storageRelativePath).toContain(`${organizationId}/${projectId}/`)
+    expect(Object.keys(response.body.data).sort()).toEqual(["fileId", "uploadUrl"])
+    const document = await repositories.documentRepository.findOneByOrFail({
+      id: response.body.data.fileId,
+    })
+    expect(document).toMatchObject({
+      organizationId,
+      projectId,
+      sourceType: "resourceLibrary",
+      uploadStatus: "pending",
+      fileName: "handbook.pdf",
+      storageRelativePath: `${organizationId}/${projectId}/${document.id}.pdf`,
+    })
   })
 
-  it("forbids a simple member from uploading", async () => {
+  it("refuses a file over the size limit", async () => {
+    await createContext()
+    const response = await presign({ size: RESOURCE_FILE_MAX_SIZE + 1 })
+    expect(response.status).toBe(400)
+  })
+
+  it("refuses a file type that is not allowed", async () => {
+    await createContext()
+    const response = await presign({ fileName: "run.exe", mimeType: "application/x-msdownload" })
+    expect(response.status).toBe(422)
+  })
+
+  it("forbids a simple member from reserving a file", async () => {
     await createContext("project_member")
-    const response = await uploadFile()
+    const response = await presign()
     expect(response.status).toBe(403)
   })
 })

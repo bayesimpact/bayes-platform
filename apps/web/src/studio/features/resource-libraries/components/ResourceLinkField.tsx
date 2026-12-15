@@ -1,4 +1,7 @@
-import { allowedDocumentUploadMimeTypesForFileUploader } from "@bayes-platform/api-contracts"
+import {
+  allowedDocumentUploadMimeTypesForFileUploader,
+  RESOURCE_FILE_MAX_SIZE,
+} from "@bayes-platform/api-contracts"
 import { Input } from "@bayes-platform/ui/shad/input"
 import { Label } from "@bayes-platform/ui/shad/label"
 import { RadioGroup, RadioGroupItem } from "@bayes-platform/ui/shad/radio-group"
@@ -6,15 +9,15 @@ import { FileIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { FileUploader } from "@/common/components/FileUploader"
 import { useAppDispatch } from "@/common/store/hooks"
-import type { Resource } from "../resource-libraries.models"
+import type { ResourceLinkDraft } from "../resource-libraries.models"
 import { uploadResourceFile } from "../resource-libraries.thunks"
 
 export function ResourceLinkField({
   resource,
   onChange,
 }: {
-  resource: Resource
-  onChange: (resource: Resource) => void
+  resource: ResourceLinkDraft
+  onChange: (resource: ResourceLinkDraft) => void
 }) {
   const { t } = useTranslation()
   const dispatch = useAppDispatch()
@@ -62,11 +65,11 @@ export function ResourceLinkField({
         <div className="flex items-center gap-3">
           <FileUploader
             allowedMimeTypes={allowedDocumentUploadMimeTypesForFileUploader}
-            maxSize={25 * 1024 * 1024} // 25MB
+            maxSize={RESOURCE_FILE_MAX_SIZE}
             maxFiles={1}
             onProcessFiles={handleUpload}
           />
-          {resource.file && (
+          {resource.file?.fileName && (
             <span className="flex items-center gap-1 text-sm text-muted-foreground">
               <FileIcon className="size-4" />
               {resource.file.fileName}

@@ -11,6 +11,8 @@ export type DocumentSourceType =
   /** Legacy web crawl, one document per site: migrated to document sources by a maintenance job. */
   | "webCrawl"
   | "app"
+  /** The file of a resource library resource: served by the public file link, never indexed. */
+  | "resourceLibrary"
 export type DocumentEmbeddingStatus = "pending" | "queued" | "processing" | "completed" | "failed"
 export type DocumentEmbeddingStatusChangedEventPayload = {
   type: typeof DOCUMENT_EMBEDDING_STATUS_CHANGED_CHANNEL_DTO

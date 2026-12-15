@@ -10,13 +10,18 @@ import {
 } from "@/common/test/test-database"
 import { removeNullish } from "@/common/utils/remove-nullish"
 import { agentFactory } from "@/domains/agents/agent.factory"
+import { createDocumentForProject } from "@/domains/documents/document.factory"
 import { createOrganizationWithProject } from "@/domains/organizations/organization.factory"
 import { setupUserGuardForTesting } from "../../../../test/e2e.helpers"
 import { ensureRbacCatalog } from "../../../../test/rbac-test.helpers"
 import { expectResponse, type Requester, testRequester } from "../../../../test/request"
 import { ResourceLibrariesModule } from "../resource-libraries.module"
 import { ResourceLibrary } from "../resource-library.entity"
-import { createResourceLibraryForProject } from "../resource-library.factory"
+import {
+  buildResource,
+  createResourceFileForProject,
+  createResourceLibraryForProject,
+} from "../resource-library.factory"
 
 describe("ResourceLibraries - deleteOne", () => {
   let app: INestApplication<App>
@@ -89,5 +94,31 @@ describe("ResourceLibraries - deleteOne", () => {
       [resourceLibraryId],
     )
     expect(joinRows).toHaveLength(0)
+  })
+
+  it("deletes the resources of the library and their files", async () => {
+    const { user, organization, project } = await createOrganizationWithProject(repositories)
+    organizationId = organization.id
+    projectId = project.id
+    authSubject = user.authSubject!
+    const file = await createResourceFileForProject({ repositories, organization, project })
+    const privateDocument = await createDocumentForProject({ repositories, organization, project })
+    const resourceLibrary = await createResourceLibraryForProject({
+      repositories,
+      organization,
+      project,
+      params: {
+        resourceLibrary: {
+          resources: [buildResource(), buildResource({ linkType: "file", document: file })],
+        },
+      },
+    })
+    resourceLibraryId = resourceLibrary.id
+
+    expectResponse(await subject(), 200)
+
+    expect(await repositories.resourceLibraryResourceRepository.count()).toBe(0)
+    const remaining = await repositories.documentRepository.find()
+    expect(remaining.map((document) => document.id)).toEqual([privateDocument.id])
   })
 })

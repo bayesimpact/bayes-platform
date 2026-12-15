@@ -1,13 +1,34 @@
 import { z } from "zod"
 import type { TimeType } from "../generic"
 
+/** Largest file a resource can hold. The signed upload URL refuses any other size than the one declared. */
+export const RESOURCE_FILE_MAX_SIZE = 25 * 1024 * 1024
+
+/**
+ * The file of a resource as the API returns it. Where the file is stored never leaves the server:
+ * `fileId` is the id `presignResourceFile` gave for the upload.
+ */
 export const resourceFileSchema = z.object({
-  storageRelativePath: z.string(),
+  fileId: z.string().uuid(),
   fileName: z.string(),
   mimeType: z.string(),
 })
 
 export type ResourceFileDto = z.infer<typeof resourceFileSchema>
+
+/** The file of a resource as a client sends it: only the id of an upload the server issued. */
+export const resourceFileInputSchema = z.object({ fileId: z.string().uuid() })
+
+export const presignResourceFileSchema = z.object({
+  fileName: z.string().trim().min(1).max(255),
+  mimeType: z.string().min(1),
+  size: z.number().int().positive().max(RESOURCE_FILE_MAX_SIZE),
+})
+
+export type PresignResourceFileRequestDto = z.infer<typeof presignResourceFileSchema>
+
+/** `uploadUrl` takes one PUT of the file, with the declared type and size. */
+export type PresignResourceFileResponseDto = { fileId: string; uploadUrl: string }
 
 // Character limits for the editable resource fields. Exported so the web form can surface them as
 // hints/inline errors and validate before submitting — keeping client and server in lockstep.
@@ -31,7 +52,7 @@ const resourceFieldsObject = z.object({
   matchingHints: z.string().trim().max(RESOURCE_FIELD_LIMITS.matchingHints.max).optional(),
   linkType: z.enum(["url", "file"]),
   url: z.url().optional(),
-  file: resourceFileSchema.optional(),
+  file: resourceFileInputSchema.optional(),
 })
 
 const hasMatchingLink = (resource: z.infer<typeof resourceFieldsObject>): boolean =>
@@ -46,7 +67,7 @@ const resourceLinkRefinementOptions = {
 }
 
 export const resourceSchema = resourceFieldsObject
-  .extend({ id: z.string().uuid() })
+  .extend({ id: z.string().uuid(), file: resourceFileSchema.optional() })
   .refine(hasMatchingLink, resourceLinkRefinementOptions)
 
 export type ResourceDto = z.infer<typeof resourceSchema>
@@ -84,6 +105,3 @@ export type ResourceLibraryDto = {
   createdAt: TimeType
   updatedAt: TimeType
 }
-
-export const uploadResourceFileResponseSchema = resourceFileSchema
-export type UploadResourceFileResponseDto = ResourceFileDto

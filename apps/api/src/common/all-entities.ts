@@ -58,6 +58,7 @@ import { Role } from "@/domains/rbac/role.entity"
 import { RoleGrant } from "@/domains/rbac/role-grant.entity"
 import { RolePermission } from "@/domains/rbac/role-permission.entity"
 import { ResourceLibrary } from "@/domains/resource-libraries/resource-library.entity"
+import { ResourceLibraryResource } from "@/domains/resource-libraries/resource-library-resource.entity"
 import { ReviewCampaign } from "@/domains/review-campaigns/review-campaign.entity"
 import { ReviewerSessionReview } from "@/domains/review-campaigns/reviewer-session-reviews/reviewer-session-review.entity"
 import { TesterCampaignSurvey } from "@/domains/review-campaigns/tester-campaign-surveys/tester-campaign-survey.entity"
@@ -128,6 +129,7 @@ export const ALL_ENTITIES = [
   PublicAgentSession,
   PublicAgentSessionCategory,
   ResourceLibrary,
+  ResourceLibraryResource,
   Role,
   RolePermission,
   ReviewCampaign,

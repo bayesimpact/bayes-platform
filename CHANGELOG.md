@@ -35,6 +35,8 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Security
 
+- Resource library files: a public file link opens only a file uploaded to a resource library.
+
 ## [26.12.0] - 2026-12-04
 
 ### Added

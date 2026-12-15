@@ -1,5 +1,6 @@
 import { ResourceLibrariesRoutes, type ResourceLibraryDto } from "@bayes-platform/api-contracts"
 import { getAxiosInstance } from "@/external/axios"
+import { putFileToSignedUrl } from "@/studio/features/documents/external/documents.mappers"
 import type { ResourceLibrary } from "../resource-libraries.models"
 import type { IResourceLibrariesSpi } from "../resource-libraries.spi"
 
@@ -64,17 +65,19 @@ export default {
       }),
     )
   },
+  // The server reserves the file and says where to send it; the browser sends the bytes straight
+  // to storage. Only the id of the upload goes back to the API, in the resource.
   uploadResourceFile: async ({ organizationId, projectId }, file) => {
     const axios = getAxiosInstance()
-    const formData = new FormData()
-    // Re-wrap so the multipart part carries `file.type` even when the dropzone
-    // normalized it from the extension (browsers report no MIME type for .md).
-    formData.append("file", new File([file], file.name, { type: file.type }))
-    const response = await axios.post<typeof ResourceLibrariesRoutes.uploadResourceFile.response>(
-      ResourceLibrariesRoutes.uploadResourceFile.getPath({ organizationId, projectId }),
-      formData,
+    const response = await axios.post<typeof ResourceLibrariesRoutes.presignResourceFile.response>(
+      ResourceLibrariesRoutes.presignResourceFile.getPath({ organizationId, projectId }),
+      {
+        payload: { fileName: file.name, mimeType: file.type, size: file.size },
+      } satisfies typeof ResourceLibrariesRoutes.presignResourceFile.request,
     )
-    return response.data.data
+    const { fileId, uploadUrl } = response.data.data
+    await putFileToSignedUrl({ uploadUrl, file })
+    return { fileId, fileName: file.name, mimeType: file.type }
   },
 } satisfies IResourceLibrariesSpi
 

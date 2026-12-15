@@ -10,10 +10,15 @@ import {
   setupE2eTestDatabase,
   teardownE2eTestDatabase,
 } from "@/common/test/test-database"
+import type { Document } from "@/domains/documents/document.entity"
 import { createOrganizationWithProject } from "@/domains/organizations/organization.factory"
 import { setupUserGuardForTesting } from "../../../../test/e2e.helpers"
 import { ResourceLibrariesModule } from "../resource-libraries.module"
-import { buildResource, createResourceLibraryForProject } from "../resource-library.factory"
+import {
+  buildResource,
+  createResourceFileForProject,
+  createResourceLibraryForProject,
+} from "../resource-library.factory"
 
 describe("ResourceLibraries - downloadResourceFile (public)", () => {
   let app: INestApplication<App>
@@ -41,73 +46,129 @@ describe("ResourceLibraries - downloadResourceFile (public)", () => {
     await app.close()
   })
 
-  const seedLibraryWithFile = async (
-    buildStoragePath: (ids: { orgId: string; projectId: string }) => string,
-  ) => {
+  const seedLibraryWithFile = async (document: Partial<Document> = {}) => {
     const { organization, project } = await createOrganizationWithProject(repositories)
-    const fileResource = buildResource({
-      linkType: "file",
-      file: {
-        storageRelativePath: buildStoragePath({ orgId: organization.id, projectId: project.id }),
-        fileName: "doc.pdf",
-        mimeType: "application/pdf",
-      },
+    const file = await createResourceFileForProject({
+      repositories,
+      organization,
+      project,
+      document,
     })
+    const fileResource = buildResource({ linkType: "file", document: file })
     const resourceLibrary = await createResourceLibraryForProject({
       repositories,
       organization,
       project,
       params: { resourceLibrary: { resources: [fileResource] } },
     })
-    return { organization, project, resourceLibrary, fileResource }
+    return { organization, project, resourceLibrary, fileResource, file }
   }
 
-  it("redirects to a signed url for a valid file resource without auth", async () => {
-    const { organization, project, resourceLibrary, fileResource } = await seedLibraryWithFile(
-      ({ orgId, projectId }) => `${orgId}/${projectId}/doc.pdf`,
-    )
+  const download = (ids: {
+    organizationId: string
+    projectId: string
+    resourceLibraryId: string
+    resourceId: string
+  }) =>
+    supertest(app.getHttpServer())
+      .get(ResourceLibrariesRoutes.downloadResourceFile.getPath(ids))
+      .redirects(0)
 
-    const path = ResourceLibrariesRoutes.downloadResourceFile.getPath({
-      organizationId: organization.id,
-      projectId: project.id,
-      resourceLibraryId: resourceLibrary.id,
-      resourceId: fileResource.id,
-    })
-
-    const response = await supertest(app.getHttpServer()).get(path).redirects(0)
-    expect(response.status).toBe(302)
-    expect(response.headers.location).toContain("doc.pdf")
+  const idsOf = ({
+    organization,
+    project,
+    resourceLibrary,
+    fileResource,
+  }: Awaited<ReturnType<typeof seedLibraryWithFile>>) => ({
+    organizationId: organization.id,
+    projectId: project.id,
+    resourceLibraryId: resourceLibrary.id,
+    resourceId: fileResource.id,
   })
 
-  it("returns 404 when the stored path is outside the project prefix", async () => {
-    const { organization, project, resourceLibrary, fileResource } = await seedLibraryWithFile(
-      () => "some-other-org/some-other-project/doc.pdf",
-    )
+  it("redirects to a signed url for a resource file without auth", async () => {
+    const seeded = await seedLibraryWithFile()
 
-    const path = ResourceLibrariesRoutes.downloadResourceFile.getPath({
+    const response = await download(idsOf(seeded))
+
+    expect(response.status).toBe(302)
+    expect(response.headers.location).toContain(seeded.file.storageRelativePath)
+  })
+
+  // The public link must never serve a file of another kind, whatever a resource row points at.
+  it.each([
+    "project",
+    "extraction",
+    "evaluationExtractionRun",
+    "agentCsvExtractionRun",
+    "app",
+  ] as const)("returns 404 when the resource points at a %s document", async (sourceType) => {
+    const seeded = await seedLibraryWithFile({ sourceType })
+
+    const response = await download(idsOf(seeded))
+
+    expect(response.status).toBe(404)
+  })
+
+  it("returns 404 while the file is not uploaded", async () => {
+    const seeded = await seedLibraryWithFile({ uploadStatus: "pending" })
+    const response = await download(idsOf(seeded))
+    expect(response.status).toBe(404)
+  })
+
+  it("returns 404 when the file belongs to another project", async () => {
+    const seeded = await seedLibraryWithFile()
+    const other = await createOrganizationWithProject(repositories)
+    await repositories.documentRepository.update(seeded.file.id, {
+      organizationId: other.organization.id,
+      projectId: other.project.id,
+    })
+
+    const response = await download(idsOf(seeded))
+
+    expect(response.status).toBe(404)
+  })
+
+  it("returns 404 when the resource is asked through another library", async () => {
+    const seeded = await seedLibraryWithFile()
+    const otherLibrary = await createResourceLibraryForProject({
+      repositories,
+      organization: seeded.organization,
+      project: seeded.project,
+    })
+
+    const response = await download({ ...idsOf(seeded), resourceLibraryId: otherLibrary.id })
+
+    expect(response.status).toBe(404)
+  })
+
+  it("returns 404 for a link resource", async () => {
+    const { organization, project } = await createOrganizationWithProject(repositories)
+    const resourceLibrary = await createResourceLibraryForProject({
+      repositories,
+      organization,
+      project,
+    })
+
+    const response = await download({
       organizationId: organization.id,
       projectId: project.id,
       resourceLibraryId: resourceLibrary.id,
-      resourceId: fileResource.id,
+      resourceId: resourceLibrary.resources[0]!.id,
     })
 
-    const response = await supertest(app.getHttpServer()).get(path).redirects(0)
     expect(response.status).toBe(404)
   })
 
   it("returns 404 for an unknown resource id", async () => {
-    const { organization, project, resourceLibrary } = await seedLibraryWithFile(
-      ({ orgId, projectId }) => `${orgId}/${projectId}/doc.pdf`,
-    )
+    const seeded = await seedLibraryWithFile()
+    const response = await download({ ...idsOf(seeded), resourceId: randomUUID() })
+    expect(response.status).toBe(404)
+  })
 
-    const path = ResourceLibrariesRoutes.downloadResourceFile.getPath({
-      organizationId: organization.id,
-      projectId: project.id,
-      resourceLibraryId: resourceLibrary.id,
-      resourceId: randomUUID(),
-    })
-
-    const response = await supertest(app.getHttpServer()).get(path).redirects(0)
+  it("returns 404 for an id that is not a uuid", async () => {
+    const seeded = await seedLibraryWithFile()
+    const response = await download({ ...idsOf(seeded), resourceId: "..%2F..%2Fother" })
     expect(response.status).toBe(404)
   })
 })

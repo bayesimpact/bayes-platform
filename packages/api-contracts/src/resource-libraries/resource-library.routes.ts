@@ -3,10 +3,11 @@ import { defineRoute } from "../helpers"
 import type {
   CreateResourceDto,
   CreateResourceLibraryDto,
+  PresignResourceFileRequestDto,
+  PresignResourceFileResponseDto,
   ResourceLibraryDto,
   UpdateResourceDto,
   UpdateResourceLibraryDto,
-  UploadResourceFileResponseDto,
 } from "./resource-library.dto"
 
 export const ResourceLibrariesRoutes = {
@@ -44,12 +45,14 @@ export const ResourceLibrariesRoutes = {
     method: "delete",
     path: "organizations/:organizationId/projects/:projectId/resource-libraries/:resourceLibraryId/resources/:resourceId",
   }),
-  uploadResourceFile: defineRoute<
-    ResponseData<UploadResourceFileResponseDto>,
-    RequestPayload<{ file: File }>
+  // Reserves a file for a browser upload: the browser PUTs the bytes to `uploadUrl`, then gives
+  // `fileId` to `addResource` or `updateResource`.
+  presignResourceFile: defineRoute<
+    ResponseData<PresignResourceFileResponseDto>,
+    RequestPayload<PresignResourceFileRequestDto>
   >({
     method: "post",
-    path: "organizations/:organizationId/projects/:projectId/resource-libraries/files/upload",
+    path: "organizations/:organizationId/projects/:projectId/resource-libraries/files/presign",
   }),
   // Redirects (302) to a freshly signed URL; not a JSON response.
   downloadResourceFile: defineRoute<ResponseData<unknown>>({

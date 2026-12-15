@@ -5908,5 +5908,33 @@
       "severity": "warn",
       "name": "no-cross-domain-service-reach"
     }
+  },
+  {
+    "type": "cycle",
+    "from": "src/domains/resource-libraries/resource-library-resource.entity.ts",
+    "to": "src/domains/resource-libraries/resource-library.entity.ts",
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "src/domains/resource-libraries/resource-library.entity.ts",
+        "dependencyTypes": ["local", "type-only", "import"]
+      },
+      {
+        "name": "src/domains/resource-libraries/resource-library-resource.entity.ts",
+        "dependencyTypes": ["local", "import"]
+      }
+    ]
+  },
+  {
+    "type": "dependency",
+    "from": "src/domains/resource-libraries/resource-libraries.service.ts",
+    "to": "src/domains/documents/resource-library-files/resource-library-files.service.ts",
+    "rule": {
+      "severity": "warn",
+      "name": "no-cross-domain-service-reach"
+    }
   }
 ]

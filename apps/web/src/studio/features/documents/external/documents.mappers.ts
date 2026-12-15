@@ -31,9 +31,13 @@ export async function putFileToSignedUrl({
   uploadUrl: string
   file: File
 }): Promise<void> {
-  await fetch(uploadUrl, {
+  const response = await fetch(uploadUrl, {
     method: "PUT",
     headers: { "Content-Type": file.type },
     body: file,
   })
+  // `fetch` resolves on a refusal too (expired URL, wrong size or type): fail the upload then.
+  if (!response.ok) {
+    throw new Error(`Upload failed with status ${response.status}`)
+  }
 }

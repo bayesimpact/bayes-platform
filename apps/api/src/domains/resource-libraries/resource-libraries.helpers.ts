@@ -1,12 +1,24 @@
-/** Returns the lowercased extension of a file name, or "bin" when none is present. */
-export function extractResourceFileExtension(fileName: string): string {
-  const parts = fileName.split(".")
-  if (parts.length < 2) return "bin"
-  return (parts.pop() ?? "bin").toLowerCase()
-}
+import type { ResourceDto } from "@bayes-platform/api-contracts"
+import type { ResourceLibraryResource } from "./resource-library-resource.entity"
 
-/** Trims and collapses whitespace in an uploaded file name, falling back to a default. */
-export function normalizeResourceFileName(originalFileName: string): string {
-  const normalized = originalFileName.trim().replace(/\s+/g, " ")
-  return normalized.length > 0 ? normalized : "file"
+/** A resource as the API returns it. A file shows its id, name and type, never where it is stored. */
+export function toResourceDto(resource: ResourceLibraryResource): ResourceDto {
+  const isFile = resource.linkType === "file" && resource.document
+  return {
+    id: resource.id,
+    title: resource.title,
+    description: resource.description,
+    ...(resource.matchingHints ? { matchingHints: resource.matchingHints } : {}),
+    linkType: resource.linkType,
+    ...(resource.linkType === "url" && resource.url ? { url: resource.url } : {}),
+    ...(isFile && resource.document
+      ? {
+          file: {
+            fileId: resource.document.id,
+            fileName: resource.document.fileName,
+            mimeType: resource.document.mimeType,
+          },
+        }
+      : {}),
+  }
 }
