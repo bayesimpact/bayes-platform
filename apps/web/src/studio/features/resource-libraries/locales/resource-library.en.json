@@ -12,7 +12,6 @@
     "table": {
       "title": "Title",
       "description": "Description",
-      "link": "Link",
       "actions": "Actions"
     },
     "preview": {

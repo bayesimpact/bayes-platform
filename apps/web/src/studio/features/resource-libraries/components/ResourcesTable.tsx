@@ -14,6 +14,7 @@ import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { DataTable, type DataTableColumnMeta } from "@/common/components/data-table/DataTable"
 import { ResourceCard } from "@/common/components/resources/ResourceCard"
+import { ResourceThumbnail } from "@/common/components/resources/ResourceThumbnail"
 import { buildResourceLink } from "../resource-libraries.helpers"
 import type { Resource } from "../resource-libraries.models"
 
@@ -43,12 +44,36 @@ export function ResourcesTable({
   const { t } = useTranslation()
   const [previewResource, setPreviewResource] = useState<Resource | null>(null)
 
-  const columns = useMemo<ColumnDef<Resource>[]>(
-    () => [
+  const columns = useMemo<ColumnDef<Resource>[]>(() => {
+    const thumbnailOf = (resource: Resource) => (
+      <ResourceThumbnail
+        resource={{
+          link: buildResourceLink({ resource, organizationId, projectId, resourceLibraryId }),
+          fileMimeType: resource.linkType === "file" ? (resource.file?.mimeType ?? "") : undefined,
+        }}
+      />
+    )
+    return [
       {
         accessorKey: "title",
         header: () => t("resourceLibrary:table.title"),
-        cell: ({ row }) => <span className="font-medium">{row.original.title}</span>,
+        cell: ({ row }) => {
+          const label = resourceLinkLabel(row.original, t("resourceLibrary:link.file"))
+          return (
+            <div className="flex items-center gap-3">
+              {thumbnailOf(row.original)}
+              <div className="flex min-w-0 flex-col">
+                <span className="truncate font-medium">{row.original.title}</span>
+                <span
+                  className="max-w-[18rem] truncate text-muted-foreground text-xs"
+                  title={label}
+                >
+                  {label}
+                </span>
+              </div>
+            </div>
+          )
+        },
       },
       {
         accessorKey: "description",
@@ -67,19 +92,6 @@ export function ResourcesTable({
                 {description}
               </PopoverContent>
             </Popover>
-          )
-        },
-      },
-      {
-        id: "link",
-        header: () => t("resourceLibrary:table.link"),
-        cell: ({ row }) => {
-          const label = resourceLinkLabel(row.original, t("resourceLibrary:link.file"))
-          if (!label) return <span className="text-muted-foreground">—</span>
-          return (
-            <span className="block max-w-[16rem] truncate text-muted-foreground" title={label}>
-              {label}
-            </span>
           )
         },
       },
@@ -120,9 +132,8 @@ export function ResourcesTable({
           </div>
         ),
       },
-    ],
-    [t, onEdit, onDelete],
-  )
+    ]
+  }, [t, onEdit, onDelete, organizationId, projectId, resourceLibraryId])
 
   const table = useReactTable({
     data: resources,

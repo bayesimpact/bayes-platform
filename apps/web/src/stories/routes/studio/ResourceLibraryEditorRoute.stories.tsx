@@ -45,8 +45,13 @@ export const Edit: Story = {
         id: EXISTING_LIBRARY_ID,
         title: "Getting Started",
         resources: [
-          buildResource({ linkType: "url", title: "Onboarding guide" }),
+          buildResource({
+            linkType: "url",
+            title: "Product tour",
+            url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+          }),
           buildResource({ linkType: "url", title: "Pricing overview" }),
+          buildResource({ linkType: "file", title: "Onboarding guide" }),
         ],
       })
       return {
