@@ -205,11 +205,14 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     // The usage is collected step by step, each step being one call to the
     // model: a turn that fails or that the client cuts is then metered for
     // the steps that ended. The usage of a step cut halfway is not known, the
-    // provider never sent it.
+    // provider never sent it. The SDK still ends such a step, with no token
+    // count: that step is not collected, so a turn that fails before the
+    // provider reports a usage is not metered.
     const stepUsages: LanguageModelUsage[] = []
     const streamOptions = {
       messages: aiSDKMessages,
       onStepFinish: ({ usage }: { usage: LanguageModelUsage }) => {
+        if (usage.inputTokens === undefined && usage.outputTokens === undefined) return
         stepUsages.push(usage)
       },
       onError: ({ error }: { error: unknown }) => {

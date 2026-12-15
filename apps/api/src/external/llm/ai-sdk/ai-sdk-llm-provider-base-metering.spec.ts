@@ -239,6 +239,33 @@ describe("AISDKLLMProviderBase metering", () => {
     expect(meter.recordUsage).not.toHaveBeenCalled()
   })
 
+  it("meters nothing for a step that ends with no token count", async () => {
+    const provider = new MeteringTestProvider(
+      stepsModel([
+        [
+          ...textParts("Hi"),
+          {
+            type: "finish",
+            finishReason: { unified: "stop", raw: undefined },
+            usage: {
+              inputTokens: {
+                total: undefined,
+                noCache: undefined,
+                cacheRead: undefined,
+                cacheWrite: undefined,
+              },
+              outputTokens: { total: undefined, text: undefined, reasoning: undefined },
+            },
+          },
+        ],
+      ]),
+    )
+
+    await consume(provider, config)
+
+    expect(meter.recordUsage).not.toHaveBeenCalled()
+  })
+
   it("meters the repair of a malformed tool call as an internal call", async () => {
     const execute = jest.fn().mockResolvedValue("ok")
     const provider = new MeteringTestProvider(
