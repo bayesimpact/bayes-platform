@@ -1,6 +1,6 @@
 import { createVertexAnthropic } from "@ai-sdk/google-vertex/anthropic"
 import { AgentModel, type AgentModelOf, AgentProvider } from "@bayes-platform/api-contracts"
-import { Injectable } from "@nestjs/common"
+import { Inject, Injectable, Optional } from "@nestjs/common"
 import type { LanguageModel } from "ai"
 import { z } from "zod"
 import type {
@@ -15,6 +15,7 @@ import {
   type ModelOptions,
 } from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
 import { AISDKLLMProviderBase } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
+import { LlmUsageMeter } from "@/external/llm/usage/llm-usage-meter"
 
 type AnthropicAgentModel = AgentModelOf<AgentProvider.Anthropic>
 
@@ -67,8 +68,8 @@ export class AISDKAnthropicProvider extends AISDKLLMProviderBase<AgentProvider.A
   private readonly anthropicProvider: ReturnType<typeof createVertexAnthropic>
   private readonly anthropicProviderWithExtendedTimeouts: ReturnType<typeof createVertexAnthropic>
 
-  constructor() {
-    super()
+  constructor(@Optional() @Inject(LlmUsageMeter) llmUsageMeter?: LlmUsageMeter) {
+    super(llmUsageMeter)
     this.vertexProject = process.env.GOOGLE_VERTEX_PROJECT || "caseai-connect"
 
     // Default provider: relies on the AI SDK / undici default fetch timeouts.

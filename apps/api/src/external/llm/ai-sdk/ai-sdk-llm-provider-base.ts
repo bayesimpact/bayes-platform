@@ -1,7 +1,7 @@
 import type { AgentProvider } from "@bayes-platform/api-contracts"
-import { Logger } from "@nestjs/common"
+import { Inject, Logger, Optional } from "@nestjs/common"
 import { trace } from "@opentelemetry/api"
-import { generateText, jsonSchema, Output, ToolLoopAgent } from "ai"
+import { generateText, jsonSchema, type LanguageModelUsage, Output, ToolLoopAgent } from "ai"
 import type {
   AdditionalMetadata,
   LLMCallContext,
@@ -17,6 +17,9 @@ import { AISDKLLMErrorsMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-errors-mgmt
 import type { AISDKLLMFetchMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-fetch-mgmt"
 import type { AISDKLLMModelMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
 import type { LeakedToolCall } from "@/external/llm/ai-sdk/ai-sdk-llm-tools-mgmt"
+import type { LlmUsageCallKind } from "@/external/llm/usage/llm-usage.entity"
+import { LlmUsageMeter } from "@/external/llm/usage/llm-usage-meter"
+import { sumLanguageModelUsage } from "@/external/llm/usage/sum-language-model-usage"
 import type { ModelEndpointSettings } from "@/external/llm/workspace-models/model-endpoint.types"
 
 const logger = new Logger("AISDKLLMProviderBase")
@@ -37,6 +40,19 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
   extends AISDKLLMErrorsMgmt<Provider>
   implements LLMProvider
 {
+  /**
+   * The token meter, when one is wired in (ADR 0033). It is optional so a
+   * provider built without it — the test providers, built with `new` — simply
+   * does not meter. Providers that have their own constructor forward it to
+   * {@link super}; the rest inherit this constructor and are injected directly.
+   */
+  private readonly llmUsageMeter?: LlmUsageMeter
+
+  constructor(@Optional() @Inject(LlmUsageMeter) llmUsageMeter?: LlmUsageMeter) {
+    super()
+    this.llmUsageMeter = llmUsageMeter
+  }
+
   /** What the provider says of itself, sent under `provider.*`. Providers add their own. */
   getProviderMetadata(): ProviderMetadata {
     return { name: this.getAgentProvider() }
@@ -65,6 +81,35 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     callContext: LLMCallContext
   }): Promise<LLMConfig> {
     return config
+  }
+
+  /**
+   * Best-effort: records the usage of a call in the meter, when one is wired
+   * in. A metering failure never breaks the LLM call — it is only logged.
+   */
+  protected override meterUsage({
+    callContext,
+    config,
+    callKind,
+    usage,
+  }: {
+    callContext: LLMCallContext
+    config: LLMConfig
+    callKind: LlmUsageCallKind
+    usage: LanguageModelUsage
+  }): void {
+    if (!this.llmUsageMeter) return
+    try {
+      this.llmUsageMeter.recordUsage({
+        callContext,
+        model: config.model,
+        provider: this.getAgentProvider(),
+        callKind,
+        usage,
+      })
+    } catch (error) {
+      logger.warn("Failed to meter an LLM call", error)
+    }
   }
 
   /** All the metadata of a call: the caller's, then the provider and model levels. */
@@ -156,8 +201,20 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     // console.error: ~37 unstructured lines per failure, which bypass the
     // Nest logger and inflate the error-log alerts. The agent forwards the
     // option to streamText, though its own stream parameters do not type it.
+    //
+    // The usage is collected step by step, each step being one call to the
+    // model: a turn that fails or that the client cuts is then metered for
+    // the steps that ended. The usage of a step cut halfway is not known, the
+    // provider never sent it. The SDK still ends such a step, with no token
+    // count: that step is not collected, so a turn that fails before the
+    // provider reports a usage is not metered.
+    const stepUsages: LanguageModelUsage[] = []
     const streamOptions = {
       messages: aiSDKMessages,
+      onStepFinish: ({ usage }: { usage: LanguageModelUsage }) => {
+        if (usage.inputTokens === undefined && usage.outputTokens === undefined) return
+        stepUsages.push(usage)
+      },
       onError: ({ error }: { error: unknown }) => {
         logger.error("Stream failed", {
           model: config.model,
@@ -177,32 +234,45 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     // back. The steps are stored as one reply, so the user would read it
     // twice: the filter drops a step's text when it repeats the previous
     // step's text word for word.
-    const repeatedStepTextFilter = this.createRepeatedStepTextFilter()
-    for await (const part of streamResult.fullStream) {
-      if (part.type === "error") throw part.error
-      const text = repeatedStepTextFilter.feed(part)
-      if (text.length > 0) yield text
-    }
-    const remainingText = repeatedStepTextFilter.flush()
-    if (remainingText.length > 0) yield remainingText
-    const droppedBlocks = repeatedStepTextFilter.dropped()
-    if (droppedBlocks.length > 0) {
-      logger.warn("Dropped text the model repeated after a tool result", {
-        model: config.model,
-        blocks: droppedBlocks.length,
-        characters: droppedBlocks.reduce((total, block) => total + block.length, 0),
+    try {
+      const repeatedStepTextFilter = this.createRepeatedStepTextFilter()
+      for await (const part of streamResult.fullStream) {
+        if (part.type === "error") throw part.error
+        const text = repeatedStepTextFilter.feed(part)
+        if (text.length > 0) yield text
+      }
+      const remainingText = repeatedStepTextFilter.flush()
+      if (remainingText.length > 0) yield remainingText
+      const droppedBlocks = repeatedStepTextFilter.dropped()
+      if (droppedBlocks.length > 0) {
+        logger.warn("Dropped text the model repeated after a tool result", {
+          model: config.model,
+          blocks: droppedBlocks.length,
+          characters: droppedBlocks.reduce((total, block) => total + block.length, 0),
+        })
+        trace.getActiveSpan()?.setAttribute("llm.repeated_step_text.blocks", droppedBlocks.length)
+      }
+      await this.recoverLeakedToolCalls({
+        model: modelWithoutLeakedToolCalls,
+        config,
+        callContext,
+        functionId,
+        leakedToolCalls,
+        streamResult,
+        telemetryMetadata,
       })
-      trace.getActiveSpan()?.setAttribute("llm.repeated_step_text.blocks", droppedBlocks.length)
+    } finally {
+      // Runs when the turn ends, fails, or stops because the client left.
+      // Best-effort: `meterUsage` never throws.
+      if (stepUsages.length > 0) {
+        this.meterUsage({
+          callContext,
+          config,
+          callKind: "answer",
+          usage: sumLanguageModelUsage(stepUsages),
+        })
+      }
     }
-    await this.recoverLeakedToolCalls({
-      model: modelWithoutLeakedToolCalls,
-      config,
-      callContext,
-      functionId,
-      leakedToolCalls,
-      streamResult,
-      telemetryMetadata,
-    })
   }
 
   async generateText(args: {
@@ -234,7 +304,7 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     this.checkConfigProviderAndModel(config)
     const telemetryMetadata = this.getTelemetryMetadata(config, additionalMetadata)
     const endpoint = await this.resolveEndpoint({ config, callContext })
-    const { text } = await generateText({
+    const result = await generateText({
       model: this.getLanguageModelWithRawCapture({ config, callOrigin, callContext, endpoint }),
       system: config.systemPrompt,
       prompt,
@@ -246,7 +316,8 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
       },
       ...this.buildSpecificProviderOptions({ config }),
     })
-    return text
+    this.meterUsage({ callContext, config, callKind: "internal", usage: result.totalUsage })
+    return result.text
   }
 
   async generateStructuredOutput(args: {
@@ -303,6 +374,12 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
         }),
       },
       ...this.buildSpecificProviderOptions({ config }),
+    })
+    this.meterUsage({
+      callContext,
+      config,
+      callKind: "internal",
+      usage: result.totalUsage,
     })
     return this.readStructuredOutput(result)
   }
