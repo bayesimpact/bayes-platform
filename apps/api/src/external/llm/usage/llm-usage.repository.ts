@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { TransactionService } from "@/common/transaction/transaction.service"
+import { InjectDataSource } from "@nestjs/typeorm"
+import type { DataSource } from "typeorm"
 import type { LlmUsageCallKind } from "./llm-usage.entity"
 
 /** The token numbers of one metered LLM call. */
@@ -23,13 +23,17 @@ export type LlmUsageRecord = {
 /**
  * Writes the token ledger rows (ADR 0033). The ledger is write-only for the API
  * — it is read back through the `analytics.llm_usage` view, never through this
- * repository. A row is one per LLM call; the insert is a plain SQL statement on
- * the ambient (or default) manager, so a metering write auto-commits on its own
- * and never needs a surrounding transaction.
+ * repository. A row is one per LLM call.
+ *
+ * The insert does not join the ambient transaction, which is an exception to
+ * ADR 0020: it goes through the data source, on a connection of its own, and
+ * commits by itself. The tokens are spent whatever the caller's transaction
+ * becomes, so a rollback must not remove the row, and a failed insert must not
+ * abort the caller's transaction.
  */
 @Injectable()
 export class LlmUsageRepository {
-  constructor(private readonly transactionService: TransactionService) {}
+  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
 
   /**
    * Inserts one ledger row. The caller (the meter) is responsible for keeping a
@@ -37,7 +41,7 @@ export class LlmUsageRepository {
    * error and the meter logs it.
    */
   async insert(record: LlmUsageRecord): Promise<void> {
-    await this.transactionService.getManager().query(
+    await this.dataSource.query(
       `INSERT INTO llm_usage
           (organization_id, project_id, agent_id, agent_message_id,
            model, provider, call_kind,

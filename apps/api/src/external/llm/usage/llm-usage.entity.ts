@@ -2,12 +2,12 @@ import { Column, Entity, Index } from "typeorm"
 import { Base4AllEntity } from "@/common/entities/base4all.entity"
 
 /**
- * What a metered call is: the answer of a turn, an internal call, an extraction
- * run, or an embedding. In this version the provider base meters `answer` (the
- * streamed turn) and `internal` (the non-streamed generations); `extraction`
- * and `embedding` are reserved values for wiring that routes through another
- * metering point (extraction runs today go through `generateStructuredOutput`,
- * embeddings bypass the LLM provider entirely).
+ * What a metered call is. The provider base meters `answer` (the streamed turn)
+ * and `internal` (the generations that are not streamed, the repair of a tool
+ * call and the recovery of a tool call written as text). `extraction` and
+ * `embedding` are reserved: extraction runs go through
+ * `generateStructuredOutput` and are `internal` today, and the embeddings are
+ * not metered, they do not go through the LLM providers.
  */
 export type LlmUsageCallKind = "answer" | "internal" | "extraction" | "embedding"
 
@@ -16,7 +16,11 @@ export type LlmUsageCallKind = "answer" | "internal" | "extraction" | "embedding
  * of its own, independent of the conversation — purging a conversation does not
  * touch it. Written through {@link LlmUsageRepository}; the API never reads it
  * back. The cost is not stored: it is computed by the `analytics.llm_usage` view
- * from the current prices, at read time.
+ * at read time, from the price in effect when the call was made.
+ *
+ * The counts are the ones the AI SDK reports: `inputTokens` is the whole input,
+ * cache reads and cache writes included, and `outputTokens` the whole output,
+ * reasoning included.
  */
 @Entity("llm_usage")
 @Index("ix_llm_usage_agent_message", ["agentMessageId"])
@@ -34,8 +38,7 @@ export class LlmUsage extends Base4AllEntity {
 
   /**
    * The assistant message the call belongs to, when there is one: the answer of
-   * a turn or a sub-agent's message. Null for a standalone extraction run or an
-   * embedding.
+   * a turn or a sub-agent's message. Null for a standalone extraction run.
    */
   @Column({ type: "uuid", name: "agent_message_id", nullable: true })
   agentMessageId!: string | null

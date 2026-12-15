@@ -2,7 +2,7 @@
   "uid": "llm-token-burn",
   "title": "LLM token burn",
   "tags": ["platform", "analytics", "llm", "metrics"],
-  "description": "The live token burn of the platform, from the Prometheus metric llm_tokens_total (emitted at the LLM call boundary, one counter per token kind). Token volume per day, the burn rate, the split by project, agent, model and organization, and the share of cached input. Not durable: Prometheus retention only. The datasource must be the cluster's Prometheus.",
+  "description": "The live token burn of the platform, from the Prometheus metric llm_tokens_total (emitted at the LLM call boundary, one counter per token kind, the kinds never overlapping). Token volume per day, the burn rate, the split by project, agent, model and organization, and the share of cached input. Not durable: Prometheus retention only. The datasource must be the cluster's Prometheus.",
   "timezone": "browser",
   "editable": false,
   "graphTooltip": 1,
@@ -136,8 +136,19 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "sum(increase(llm_tokens_total{organization_id=~\"$organization_id\",project_id=~\"$project_id\",model=~\"$model\",agent_id=~\"$agent_id\"}[24h]))",
-          "instant": true
+          "expr": "sum(increase(llm_tokens_total{token_kind=~\"input|cache_read|cache_write\",organization_id=~\"$organization_id\",project_id=~\"$project_id\",model=~\"$model\",agent_id=~\"$agent_id\"}[24h]))",
+          "instant": true,
+          "legendFormat": "input"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "sum(increase(llm_tokens_total{token_kind=~\"output|reasoning\",organization_id=~\"$organization_id\",project_id=~\"$project_id\",model=~\"$model\",agent_id=~\"$agent_id\"}[24h]))",
+          "instant": true,
+          "legendFormat": "output"
         }
       ],
       "fieldConfig": {
@@ -167,10 +178,10 @@
         },
         "colorMode": "background",
         "graphMode": "none",
-        "textMode": "value",
+        "textMode": "value_and_name",
         "justifyMode": "center"
       },
-      "description": "Total tokens consumed over the last 24 hours across the selected scope."
+      "description": "Input and output tokens consumed over the last 24 hours across the selected scope. The input includes the cached tokens and the output includes the reasoning tokens."
     },
     {
       "id": 3,
@@ -193,7 +204,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "100.0 * sum(increase(llm_tokens_total{token_kind=\"cache_read\",organization_id=~\"$organization_id\",project_id=~\"$project_id\"}[24h])) / sum(increase(llm_tokens_total{token_kind=\"input\",organization_id=~\"$organization_id\",project_id=~\"$project_id\"}[24h]))",
+          "expr": "100.0 * sum(increase(llm_tokens_total{token_kind=\"cache_read\",organization_id=~\"$organization_id\",project_id=~\"$project_id\"}[24h])) / sum(increase(llm_tokens_total{token_kind=~\"input|cache_read|cache_write\",organization_id=~\"$organization_id\",project_id=~\"$project_id\"}[24h]))",
           "instant": true
         }
       ],
@@ -235,7 +246,7 @@
         "textMode": "value",
         "justifyMode": "center"
       },
-      "description": "Cached input over all input tokens. Higher is cheaper."
+      "description": "Cached input over all input tokens, cached or not. Higher is cheaper."
     },
     {
       "id": 4,
@@ -258,8 +269,19 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "sum(rate(llm_tokens_total{organization_id=~\"$organization_id\",project_id=~\"$project_id\"}[5m])) * 60",
-          "instant": true
+          "expr": "sum(rate(llm_tokens_total{token_kind=~\"input|cache_read|cache_write\",organization_id=~\"$organization_id\",project_id=~\"$project_id\"}[5m])) * 60",
+          "instant": true,
+          "legendFormat": "input"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "sum(rate(llm_tokens_total{token_kind=~\"output|reasoning\",organization_id=~\"$organization_id\",project_id=~\"$project_id\"}[5m])) * 60",
+          "instant": true,
+          "legendFormat": "output"
         }
       ],
       "fieldConfig": {
@@ -289,10 +311,10 @@
         },
         "colorMode": "background",
         "graphMode": "none",
-        "textMode": "value",
+        "textMode": "value_and_name",
         "justifyMode": "center"
       },
-      "description": "Tokens per minute, over the last 5 minutes."
+      "description": "Input and output tokens per minute, over the last 5 minutes."
     },
     {
       "id": 5,
@@ -361,7 +383,8 @@
           "mode": "multi",
           "sort": "desc"
         }
-      }
+      },
+      "description": "Each token is counted once: input is the input that is not cached, and output is the output without the reasoning."
     },
     {
       "id": 7,

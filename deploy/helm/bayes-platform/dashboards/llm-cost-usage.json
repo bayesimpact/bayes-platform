@@ -2,7 +2,7 @@
   "uid": "llm-cost-usage",
   "title": "LLM cost and usage",
   "tags": ["platform", "analytics", "llm", "cost"],
-  "description": "What the LLM calls cost, per workspace, agent and model, and the token volume that backs it. The cost is computed live in the analytics.llm_usage view from the current prices, so a price change re-prices the history. This dashboard lives in a folder gated to a dedicated Grafana team: the per-workspace cost is commercially sensitive.",
+  "description": "What the LLM calls cost, per workspace, agent and model, and the token volume that backs it. The cost is computed live in the analytics.llm_usage view from the price in effect when each call was made, so a price change never re-prices the history. This dashboard lives in a folder gated to a dedicated Grafana team: the per-workspace cost is commercially sensitive.",
   "timezone": "browser",
   "editable": false,
   "graphTooltip": 1,
@@ -132,7 +132,7 @@
         "textMode": "value",
         "justifyMode": "center"
       },
-      "description": "Sum of the computed cost of every LLM call in the selected workspaces over the last 7 days, at the current prices."
+      "description": "Sum of the computed cost of every LLM call in the selected workspaces over the last 7 days, each at the price in effect when the call was made."
     },
     {
       "id": 3,
@@ -158,7 +158,7 @@
           "format": "table",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT coalesce(sum(input_tokens + output_tokens + cache_read_tokens + cache_write_tokens + reasoning_tokens), 0) FROM analytics.llm_usage WHERE created_at > now() - interval '7 days' AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring})"
+          "rawSql": "SELECT coalesce(sum(input_tokens), 0) AS \"input\", coalesce(sum(output_tokens), 0) AS \"output\" FROM analytics.llm_usage WHERE created_at > now() - interval '7 days' AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring})"
         }
       ],
       "fieldConfig": {
@@ -188,9 +188,10 @@
         },
         "colorMode": "background",
         "graphMode": "none",
-        "textMode": "value",
+        "textMode": "value_and_name",
         "justifyMode": "center"
-      }
+      },
+      "description": "Input and output tokens of every LLM call in the selected workspaces over the last 7 days. The input includes the cached tokens and the output includes the reasoning tokens. The two are not added: they do not have the same price."
     },
     {
       "id": 4,
@@ -316,7 +317,7 @@
         "textMode": "value",
         "justifyMode": "center"
       },
-      "description": "One row per LLM call: the answer of a turn, an internal call, an extraction, an embedding."
+      "description": "One row per LLM call: the answer of a turn, or an internal call."
     },
     {
       "id": 6,
@@ -413,7 +414,7 @@
           "format": "time_series",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT $__timeGroupAlias(created_at, '1d'), 'input' AS metric, sum(input_tokens) AS value FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) GROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(created_at, '1d'), 'output', sum(output_tokens) FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) GROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(created_at, '1d'), 'cache_read', sum(cache_read_tokens) FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) GROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(created_at, '1d'), 'cache_write', sum(cache_write_tokens) FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) GROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(created_at, '1d'), 'reasoning', sum(reasoning_tokens) FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) GROUP BY 1\nORDER BY 1"
+          "rawSql": "SELECT $__timeGroupAlias(created_at, '1d'), 'input' AS metric, sum(GREATEST(input_tokens - cache_read_tokens - cache_write_tokens, 0)) AS value FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) GROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(created_at, '1d'), 'cache_read', sum(cache_read_tokens) FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) GROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(created_at, '1d'), 'cache_write', sum(cache_write_tokens) FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) GROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(created_at, '1d'), 'output', sum(GREATEST(output_tokens - reasoning_tokens, 0)) FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) GROUP BY 1\nUNION ALL\nSELECT $__timeGroupAlias(created_at, '1d'), 'reasoning', sum(reasoning_tokens) FROM analytics.llm_usage WHERE $__timeFilter(created_at) AND organization_id IN (${organization:sqlstring}) AND project_id IN (${project:sqlstring}) GROUP BY 1\nORDER BY 1"
         }
       ],
       "fieldConfig": {
@@ -445,7 +446,7 @@
           "sort": "desc"
         }
       },
-      "description": "The breakdown of the token burn. cache_read is the part of the input the provider does not bill at the full input price."
+      "description": "The breakdown of the token burn, each token counted once: input is the input that is not cached, and output is the output without the reasoning. cache_read is the part of the input the provider does not bill at the full input price."
     },
     {
       "id": 9,

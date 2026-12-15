@@ -4,6 +4,7 @@ import {
   asSchema,
   generateText,
   InvalidToolInputError,
+  type LanguageModelUsage,
   Output,
   type StopCondition,
   stepCountIs,
@@ -16,6 +17,7 @@ import type {
   TelemetryMetadata,
 } from "@/common/interfaces/llm-provider.interface"
 import { AISDKLLMBuilders } from "@/external/llm/ai-sdk/ai-sdk-llm-builders"
+import type { LlmUsageCallKind } from "@/external/llm/usage/llm-usage.entity"
 
 // Hallucinated tool-call syntax that Gemini models (lite especially) leak
 // into the TEXT stream instead of emitting a real functionCall, e.g.
@@ -104,6 +106,20 @@ export abstract class AISDKLLMToolsMgmt extends AISDKLLMBuilders {
    */
   protected readonly leakedToolCallLogger = new Logger("LeakedToolCall")
   protected readonly malformedToolCallLogger = new Logger("MalformedToolCall")
+
+  /**
+   * Records the token usage of a call to the model (ADR 0033). The provider
+   * base overrides it with the token meter. It is declared here because the
+   * repair and the recovery of a tool call are calls to the model too.
+   */
+  protected meterUsage(_args: {
+    callContext: LLMCallContext
+    config: LLMConfig
+    callKind: LlmUsageCallKind
+    usage: LanguageModelUsage
+  }): void {
+    // No meter at this level.
+  }
 
   /**
    * Repairs a tool call whose arguments are not valid JSON (Gemma breaks a
@@ -204,6 +220,7 @@ ${malformed}`,
       },
       ...this.buildSpecificProviderOptions({ config }),
     })
+    this.meterUsage({ callContext, config, callKind: "internal", usage: regenerated.totalUsage })
     return regenerated.output
   }
 
@@ -342,6 +359,12 @@ ${leakedCall.raw}`,
         },
       },
       ...this.buildSpecificProviderOptions({ config }),
+    })
+    this.meterUsage({
+      callContext,
+      config,
+      callKind: "internal",
+      usage: recoveredInput.totalUsage,
     })
 
     await tool.execute(recoveredInput.output, {

@@ -45,9 +45,18 @@ organization, the project and the agent), the `config` (the model and the provid
 the message the call belongs to, when there is one. It reads the usage of the call from
 the AI SDK result. It is called from the three
 entries of the provider base — `streamChatResponse`, `generateText` and
-`generateStructuredOutput`. Nothing else in the app writes token numbers. A call is
-metered once, wherever it comes from: the answer of a turn, an internal call, an
-extraction run, a sub-agent, or an embedding.
+`generateStructuredOutput` — and from the two calls that fix a tool call: the repair of
+malformed arguments and the recovery of a call the model wrote as text. Nothing else in
+the app writes token numbers. A call is metered once, wherever it comes from: the answer
+of a turn, an internal call, an extraction run or a sub-agent.
+
+A streamed turn is metered step by step, a step being one call to the model, and
+written as one row when the turn ends. A turn that fails, or that the client cuts, is
+metered for the steps that ended: the usage of the step that was cut is not known,
+because the provider did not send it.
+
+The embeddings are not metered. They do not go through the LLM providers and they have
+no agent, which the ledger requires. Metering them is a separate change.
 
 ### The metric (the live burn)
 
@@ -56,6 +65,10 @@ the token counts and these labels:
 
 `organization_id`, `project_id`, `agent_id`, `model`, `provider`, and `token_kind`
 (`input`, `output`, `cache_read`, `cache_write`, `reasoning`).
+
+The token kinds of the metric do not overlap: `input` is the input that is not cached,
+and `output` is the output without the reasoning. A sum over `token_kind` counts each
+token once.
 
 It flows through the existing OTel gateway to the cluster Prometheus, with no change to
 the pipeline. The token burn dashboard reads it with the usual burn queries
@@ -70,15 +83,26 @@ A table in the product schema, `llm_usage`, one row per LLM call:
 
 * the keys: `organization_id`, `project_id`, `agent_id`, and `agent_message_id` (the
   message the call belongs to, indexed, null when there is none);
-* the model: `model`, `provider`, and `call_kind` (the answer of a turn, an internal
-  call, an extraction run, an embedding);
+* the model: `model`, `provider`, and `call_kind` (the answer of a turn or an internal
+  call);
 * the counts: `input_tokens`, `output_tokens`, `cache_read_tokens`,
   `cache_write_tokens`, `reasoning_tokens`;
 * `created_at`, the time of the call.
 
+The counts are the ones the AI SDK reports. `input_tokens` is the whole input:
+`cache_read_tokens` and `cache_write_tokens` are parts of it. `output_tokens` is the
+whole output: `reasoning_tokens` is a part of it. The five columns are never added
+together. The input and the output are not added either, because they do not have the
+same price.
+
 The table has a retention of its own, independent of the conversation. Purging a
 conversation does not touch it. It is a product entity written through its repository.
 The API never reads it back.
+
+The row is written outside the transaction of the caller, on a connection of its own.
+This is an exception to [ADR 0020](0020-custom-repositories.md), where raw SQL joins
+the ambient transaction. The tokens are spent whatever the transaction becomes: a
+rollback must not remove the row, and a failed write must not abort the transaction.
 
 The `analytics` schema gains a view over it, `analytics.llm_usage`, with
 `organization_id`, `project_id`, `agent_id`, the model, the counts, `created_at` and the
@@ -87,27 +111,38 @@ a message id) and adds no column the schema forbids. It joins the `projects` and
 `organizations` of the other views, so a dashboard shows the names, not only the ids.
 
 `agent_message_id` is set when the call belongs to a stored assistant message, the
-answer of a turn or a sub-agent's message, and null for an embedding or a standalone
-extraction run. A dashboard reads the cost per message by summing the rows of a message,
-and the total token burn by summing every row.
+answer of a turn or a sub-agent's message, and null for a standalone extraction run. A
+dashboard reads the cost per message by summing the rows of a message, and the token
+burn by summing every row.
 
 ### The cost (computed live from the price in effect when the call was made)
 
 A pricing table in the database, `llm_model_price`: one row per model, token kind and
 price period, from `valid_from` (inclusive) to `valid_to` (exclusive), with
-`price_per_million` and a `currency`. Exactly one row per model and token kind has
-`valid_to` null: the current price. The unique constraint on `(model, token_kind,
-valid_from)` keeps the periods from sharing a start; the table is maintained by a
-script or a backoffice permission, so the periods of a model and token kind never
-overlap. The table is the live reference of the prices, and the only thing that is
-maintained to keep the cost current.
+`price_per_million` and a `currency`. The token kinds of a price are `input`, `output`,
+`cache_read` and `cache_write`. One row at most per model and token kind has `valid_to`
+null: the current price. A partial unique index enforces it. The unique constraint on
+`(model, token_kind, valid_from)` keeps the periods from sharing a start. Nothing in
+the database forbids two closed periods that overlap, so the view does not rely on it:
+for a call and a token kind it takes one price at most, the latest period that contains
+the call. An overlap never duplicates a call. The table is the live reference of the
+prices, and the only thing that is maintained to keep the cost current.
 
 The cost is not stored on the usage row. The `analytics.llm_usage` view computes it
-when it is read: it joins each call to the price in effect at the call's `created_at`,
-and sums `tokens × price_per_million / 1e6`. Changing a price closes the current row
-(`valid_to`) and opens a new one; the history is never re-priced, and the cost of a call
-is the price it was made under, not the price of today. A call with no price in range
-costs zero, as a call whose model has no price at all.
+when it is read, with the prices in effect at the call's `created_at`. Each token is
+priced once:
+
+| Tokens | Price |
+| --- | --- |
+| `input_tokens - cache_read_tokens - cache_write_tokens` | `input` |
+| `cache_read_tokens` | `cache_read`, or `input` when the model has no such price |
+| `cache_write_tokens` | `cache_write`, or `input` when the model has no such price |
+| `output_tokens`, reasoning included | `output` |
+
+The cost is the sum of `tokens × price_per_million / 1e6`. Changing a price closes the
+current row (`valid_to`) and opens a new one; the history is never re-priced, and the
+cost of a call is the price it was made under, not the price of today. A call with no
+price in range costs zero, as a call whose model has no price at all.
 
 The table is maintained so it stays live: an update in the backoffice (a new permission
 on it) or a maintenance script — each change is a close-and-open, never an in-place
@@ -134,8 +169,8 @@ Two dashboards, provisioned as code (the ConfigMap sidecar, `grafana_dashboard=1
   schema spec checks the new view like the others. The migration that creates the two
   tables and the view is written by hand, as the views are.
 * A call is metered once, at the boundary, so the ledger and the metric count the same
-  tokens. The embedding models, separate from the chat models, are captured by the same
-  helper.
+  tokens. The embedding models, separate from the chat models, are not metered.
+* The step of a streamed turn that fails or is cut before its end is not metered.
 * The workspace ids in the metric labels and in the ledger are internal ids, not
   personal data, and they match what the traces already carry. The per-workspace cost is
   commercially sensitive: the cost dashboard is gated to a dedicated Grafana team, and

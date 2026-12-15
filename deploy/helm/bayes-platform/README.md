@@ -171,7 +171,7 @@ Two of them cover LLM token consumption (ADR 0033):
 - **LLM cost and usage** (`llm-cost-usage.json`), on the `analytics` datasource,
   in its own folder (`grafanaDashboards.folders.llm-cost-usage`, default `FinOps`):
   the per-workspace cost, computed live in the `analytics.llm_usage` view from the
-  current prices. Create that folder and gate it to the team that should read the
+  price in effect when each call was made. Create that folder and gate it to the team that should read the
   cost — the per-workspace cost is commercially sensitive.
 - **LLM token burn** (`llm-token-burn.json`), on the cluster's Prometheus datasource
   (uid `prometheus`; point the dashboard at yours if it differs): the live token

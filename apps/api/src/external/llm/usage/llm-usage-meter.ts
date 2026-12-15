@@ -6,7 +6,13 @@ import type { LlmUsageCallKind } from "./llm-usage.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { type LlmUsageRecord, LlmUsageRepository } from "./llm-usage.repository"
 
-/** The token kinds a call is metered in, one counter increment each. */
+/**
+ * The token kinds of the live metric, one counter increment each. The kinds do
+ * not overlap, so a sum over `token_kind` counts each token once: `input` is
+ * the input that is not cached and `output` the output without the reasoning.
+ * The ledger columns differ: there `input_tokens` and `output_tokens` are the
+ * totals the AI SDK reports, cache and reasoning included.
+ */
 type TokenKind = "input" | "output" | "cache_read" | "cache_write" | "reasoning"
 
 /**
@@ -14,8 +20,8 @@ type TokenKind = "input" | "output" | "cache_read" | "cache_write" | "reasoning"
  * metered once, wherever it comes from, at the LLM call boundary (the provider
  * base). It writes the usage in two forms, from the same numbers, so they always
  * agree: a live metric (the burn) and a durable ledger row (the history). The
- * cost is not written — it is computed from the ledger and the current prices
- * when the `analytics.llm_usage` view is read.
+ * cost is not written — the `analytics.llm_usage` view computes it when it is
+ * read, from the ledger and the price in effect when the call was made.
  *
  * Metering is best-effort: a failure here must never break the LLM call. The
  * metric is emitted synchronously; the ledger row is written fire-and-forget,
@@ -86,8 +92,8 @@ export class LlmUsageMeter {
       provider: record.provider,
     }
     const kinds: Record<TokenKind, number> = {
-      input: record.inputTokens,
-      output: record.outputTokens,
+      input: Math.max(record.inputTokens - record.cacheReadTokens - record.cacheWriteTokens, 0),
+      output: Math.max(record.outputTokens - record.reasoningTokens, 0),
       cache_read: record.cacheReadTokens,
       cache_write: record.cacheWriteTokens,
       reasoning: record.reasoningTokens,

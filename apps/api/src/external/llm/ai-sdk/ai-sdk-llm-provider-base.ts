@@ -19,6 +19,7 @@ import type { AISDKLLMModelMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-model-m
 import type { LeakedToolCall } from "@/external/llm/ai-sdk/ai-sdk-llm-tools-mgmt"
 import type { LlmUsageCallKind } from "@/external/llm/usage/llm-usage.entity"
 import { LlmUsageMeter } from "@/external/llm/usage/llm-usage-meter"
+import { sumLanguageModelUsage } from "@/external/llm/usage/sum-language-model-usage"
 import type { ModelEndpointSettings } from "@/external/llm/workspace-models/model-endpoint.types"
 
 const logger = new Logger("AISDKLLMProviderBase")
@@ -86,7 +87,7 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
    * Best-effort: records the usage of a call in the meter, when one is wired
    * in. A metering failure never breaks the LLM call — it is only logged.
    */
-  private meterUsage({
+  protected override meterUsage({
     callContext,
     config,
     callKind,
@@ -200,8 +201,17 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     // console.error: ~37 unstructured lines per failure, which bypass the
     // Nest logger and inflate the error-log alerts. The agent forwards the
     // option to streamText, though its own stream parameters do not type it.
+    //
+    // The usage is collected step by step, each step being one call to the
+    // model: a turn that fails or that the client cuts is then metered for
+    // the steps that ended. The usage of a step cut halfway is not known, the
+    // provider never sent it.
+    const stepUsages: LanguageModelUsage[] = []
     const streamOptions = {
       messages: aiSDKMessages,
+      onStepFinish: ({ usage }: { usage: LanguageModelUsage }) => {
+        stepUsages.push(usage)
+      },
       onError: ({ error }: { error: unknown }) => {
         logger.error("Stream failed", {
           model: config.model,
@@ -221,44 +231,44 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     // back. The steps are stored as one reply, so the user would read it
     // twice: the filter drops a step's text when it repeats the previous
     // step's text word for word.
-    const repeatedStepTextFilter = this.createRepeatedStepTextFilter()
-    for await (const part of streamResult.fullStream) {
-      if (part.type === "error") throw part.error
-      const text = repeatedStepTextFilter.feed(part)
-      if (text.length > 0) yield text
-    }
-    const remainingText = repeatedStepTextFilter.flush()
-    if (remainingText.length > 0) yield remainingText
-    const droppedBlocks = repeatedStepTextFilter.dropped()
-    if (droppedBlocks.length > 0) {
-      logger.warn("Dropped text the model repeated after a tool result", {
-        model: config.model,
-        blocks: droppedBlocks.length,
-        characters: droppedBlocks.reduce((total, block) => total + block.length, 0),
-      })
-      trace.getActiveSpan()?.setAttribute("llm.repeated_step_text.blocks", droppedBlocks.length)
-    }
-    await this.recoverLeakedToolCalls({
-      model: modelWithoutLeakedToolCalls,
-      config,
-      callContext,
-      functionId,
-      leakedToolCalls,
-      streamResult,
-      telemetryMetadata,
-    })
-    // Meter the call's usage once the stream is fully consumed. `totalUsage`
-    // resolves with the accumulated usage of the whole generation. Best-effort:
-    // a failure here never breaks the stream (the chunks are already yielded).
     try {
-      this.meterUsage({
-        callContext,
+      const repeatedStepTextFilter = this.createRepeatedStepTextFilter()
+      for await (const part of streamResult.fullStream) {
+        if (part.type === "error") throw part.error
+        const text = repeatedStepTextFilter.feed(part)
+        if (text.length > 0) yield text
+      }
+      const remainingText = repeatedStepTextFilter.flush()
+      if (remainingText.length > 0) yield remainingText
+      const droppedBlocks = repeatedStepTextFilter.dropped()
+      if (droppedBlocks.length > 0) {
+        logger.warn("Dropped text the model repeated after a tool result", {
+          model: config.model,
+          blocks: droppedBlocks.length,
+          characters: droppedBlocks.reduce((total, block) => total + block.length, 0),
+        })
+        trace.getActiveSpan()?.setAttribute("llm.repeated_step_text.blocks", droppedBlocks.length)
+      }
+      await this.recoverLeakedToolCalls({
+        model: modelWithoutLeakedToolCalls,
         config,
-        callKind: "answer",
-        usage: await streamResult.totalUsage,
+        callContext,
+        functionId,
+        leakedToolCalls,
+        streamResult,
+        telemetryMetadata,
       })
-    } catch (error) {
-      logger.warn("Failed to meter the streamed LLM call", error)
+    } finally {
+      // Runs when the turn ends, fails, or stops because the client left.
+      // Best-effort: `meterUsage` never throws.
+      if (stepUsages.length > 0) {
+        this.meterUsage({
+          callContext,
+          config,
+          callKind: "answer",
+          usage: sumLanguageModelUsage(stepUsages),
+        })
+      }
     }
   }
 

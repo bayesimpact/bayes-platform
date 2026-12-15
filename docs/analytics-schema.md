@@ -25,6 +25,11 @@ was made, in `llm_model_price`, one row per model, token kind and price period (
 current price being the row with a null `valid_to`). A call with no price in range
 costs zero.
 
+`input_tokens` is the whole input: `cache_read_tokens` and `cache_write_tokens` are
+parts of it. `output_tokens` is the whole output: `reasoning_tokens` is a part of it.
+Do not add the five columns together, and do not add the input to the output: they do
+not have the same price. `cost` prices each token once.
+
 `channel` is `public` (embed widget), `live` or `playground` (conversations in
 the app), `review_campaign_tester` (a tester's conversations in a review
 campaign), `extraction` (document extraction runs), or `unknown` when the session

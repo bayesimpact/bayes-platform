@@ -1,3 +1,4 @@
+import { type Meter, metrics } from "@opentelemetry/api"
 import type { LanguageModelUsage } from "ai"
 import type { LLMCallContext } from "@/common/interfaces/llm-provider.interface"
 import type { LlmUsageRepository } from "./llm-usage.repository"
@@ -17,7 +18,7 @@ const callContext: LLMCallContext = {
 function usage(overrides: Partial<LanguageModelUsage> = {}): LanguageModelUsage {
   return {
     inputTokens: 120,
-    inputTokenDetails: { noCacheTokens: 100, cacheReadTokens: 20, cacheWriteTokens: 5 },
+    inputTokenDetails: { noCacheTokens: 95, cacheReadTokens: 20, cacheWriteTokens: 5 },
     outputTokens: 80,
     outputTokenDetails: { textTokens: 60, reasoningTokens: 20 },
     totalTokens: 200,
@@ -59,6 +60,39 @@ describe("LlmUsageMeter.recordUsage", () => {
       cacheWriteTokens: 5,
       reasoningTokens: 20,
     })
+  })
+
+  it("counts each token once in the live metric", () => {
+    const add = jest.fn()
+    const getMeter = jest
+      .spyOn(metrics, "getMeter")
+      .mockReturnValue({ createCounter: () => ({ add }) } as unknown as Meter)
+    try {
+      const insert = jest.fn().mockResolvedValue(undefined)
+      const meter = new LlmUsageMeter({ insert } as unknown as LlmUsageRepository)
+
+      meter.recordUsage({
+        callContext,
+        model: "model-name",
+        provider: "provider-name",
+        callKind: "answer",
+        usage: usage(),
+      })
+
+      const tokensByKind = Object.fromEntries(
+        add.mock.calls.map(([tokens, attributes]) => [attributes.token_kind, tokens]),
+      )
+      // 120 input tokens and 80 output tokens: the kinds add up to 200.
+      expect(tokensByKind).toEqual({
+        input: 95,
+        cache_read: 20,
+        cache_write: 5,
+        output: 60,
+        reasoning: 20,
+      })
+    } finally {
+      getMeter.mockRestore()
+    }
   })
 
   it("stores a null agent_message_id when the call has no message", async () => {
