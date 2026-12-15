@@ -1,6 +1,7 @@
 import { AgentModel } from "@bayes-platform/api-contracts"
 import { Test } from "@nestjs/testing"
 import { LlmModule } from "@/external/llm/llm.module"
+import { LlmUsageRepository } from "@/external/llm/usage/llm-usage.repository"
 import { WorkspaceModelsService } from "@/external/llm/workspace-models/workspace-models.service"
 import { AgentModelsService } from "./agent-models.service"
 
@@ -12,7 +13,11 @@ describe("AgentModelsService", () => {
       imports: [LlmModule],
       // Only `isModelRetired` is tested here: it reads no model list.
       providers: [AgentModelsService, { provide: WorkspaceModelsService, useValue: {} }],
-    }).compile()
+    })
+      // The LLM module meters its calls in the database: no database here.
+      .overrideProvider(LlmUsageRepository)
+      .useValue({})
+      .compile()
     service = module.get(AgentModelsService)
   })
 

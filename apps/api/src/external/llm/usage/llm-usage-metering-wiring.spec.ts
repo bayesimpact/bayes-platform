@@ -1,5 +1,5 @@
 import type { LanguageModelV3, LanguageModelV3GenerateResult } from "@ai-sdk/provider"
-import { AgentModel, type AgentModelOf, AgentProvider } from "@caseai-connect/api-contracts"
+import { AgentModel, type AgentModelOf, AgentProvider } from "@bayes-platform/api-contracts"
 import { Injectable, Module } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
 import { MockLanguageModelV3 } from "ai/test"
@@ -11,7 +11,9 @@ import {
   type ModelOptions,
 } from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
 import { AISDKLLMProviderBase } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
+import { LLM_PROVIDERS, LlmModule, type LlmProviders } from "@/external/llm/llm.module"
 import { LlmUsageRepository } from "./llm-usage.repository"
+import { LlmUsageMeter } from "./llm-usage-meter"
 import { LlmUsageMeteringModule } from "./llm-usage-metering.module"
 
 /**
@@ -98,5 +100,23 @@ describe("LlmUsageMeteringModule wires the meter into the providers", () => {
         outputTokens: 80,
       }),
     )
+  })
+
+  // A provider, or a base between it and the provider base, that has its own
+  // constructor must forward the meter to `super`. Without it, the calls of
+  // that provider are not metered and nothing fails.
+  it("injects the meter into every provider of the LLM module", async () => {
+    const moduleRef = await Test.createTestingModule({ imports: [LlmModule] })
+      .overrideProvider(LlmUsageRepository)
+      .useValue({ insert: jest.fn() })
+      .compile()
+    const providers = moduleRef.get<LlmProviders>(LLM_PROVIDERS)
+    const meter = moduleRef.get(LlmUsageMeter, { strict: false })
+
+    const providersWithoutMeter = Object.entries(providers)
+      .filter(([, provider]) => Reflect.get(provider, "llmUsageMeter") !== meter)
+      .map(([agentProvider]) => agentProvider)
+
+    expect(providersWithoutMeter).toEqual([])
   })
 })
