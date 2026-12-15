@@ -45,13 +45,23 @@ export function ResourcesTable({
   const [previewResource, setPreviewResource] = useState<Resource | null>(null)
 
   const columns = useMemo<ColumnDef<Resource>[]>(() => {
+    // The picture opens the preview, as the row menu does.
     const thumbnailOf = (resource: Resource) => (
-      <ResourceThumbnail
-        resource={{
-          link: buildResourceLink({ resource, organizationId, projectId, resourceLibraryId }),
-          fileMimeType: resource.linkType === "file" ? (resource.file?.mimeType ?? "") : undefined,
-        }}
-      />
+      <button
+        type="button"
+        onClick={() => setPreviewResource(resource)}
+        aria-label={`${t("actions:preview")}: ${resource.title}`}
+        title={t("actions:preview")}
+        className="shrink-0 cursor-pointer rounded-md outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <ResourceThumbnail
+          resource={{
+            link: buildResourceLink({ resource, organizationId, projectId, resourceLibraryId }),
+            fileMimeType:
+              resource.linkType === "file" ? (resource.file?.mimeType ?? "") : undefined,
+          }}
+        />
+      </button>
     )
     return [
       {

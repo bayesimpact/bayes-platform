@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { fn } from "storybook/test"
+import { expect, fn, userEvent, within } from "storybook/test"
 import { ResourceThumbnail } from "@/common/components/resources/ResourceThumbnail"
+import i18n from "@/i18n"
 import { ResourcesTable } from "@/studio/features/resource-libraries/components/ResourcesTable"
 import { buildResource } from "@/studio/features/resource-libraries/resource-libraries.factory"
 
@@ -79,6 +80,21 @@ export const Table: Story = {
       <ResourcesTable {...tableProps} resources={resources()} />
     </div>
   ),
+}
+
+/** A click on a picture opens the preview of its resource. */
+export const PreviewFromThumbnail: Story = {
+  ...Table,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const [firstThumbnail] = await canvas.findAllByRole("button", {
+      name: new RegExp(`^${i18n.t("actions:preview")}`),
+    })
+    if (!firstThumbnail) throw new Error("No thumbnail button in the table")
+    await userEvent.click(firstThumbnail)
+    const dialog = await within(document.body).findByRole("dialog")
+    await expect(within(dialog).getByText("Product tour")).toBeVisible()
+  },
 }
 
 /** A library with no resource yet. */
