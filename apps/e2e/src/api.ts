@@ -97,12 +97,20 @@ async function fetchToken(request: APIRequestContext, target: Target): Promise<s
   return token
 }
 
+/** What a router answers in place of an app that does not run. */
+const NOT_RUNNING_STATUSES = [502, 503, 504]
+
 async function answerOf(call: Promise<APIResponse>, message: string): Promise<APIResponse> {
+  let response: APIResponse
   try {
-    return await call
+    response = await call
   } catch (error) {
     throw new Error(message, { cause: error })
   }
+  if (NOT_RUNNING_STATUSES.includes(response.status())) {
+    throw new Error(message, { cause: `${response.url()} answered ${response.status()}` })
+  }
+  return response
 }
 
 async function requireSuccess(response: APIResponse, what: string): Promise<void> {

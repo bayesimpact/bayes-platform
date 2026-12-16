@@ -5,8 +5,9 @@ name: End-to-end journeys
 # and publishes no image.
 #
 # - Without a tag, it builds the app image of the chosen branch, for this run.
-# - With one (`main`, a release such as 26.09.1), it tests that published image,
-#   with the journeys of the chosen branch.
+# - With one (`main`, a release such as 26.12.0), it tests that published image,
+#   with the journeys of the chosen branch. The API of a release before 26.11.5
+#   lacks what they call: they fail on it.
 
 run-name: End-to-end journeys on ${{ inputs.image_tag && format('image {0}', inputs.image_tag) || github.ref_name }}
 
@@ -14,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       image_tag:
-        description: Tag of a published app image (main, 26.09.1). Empty builds the branch.
+        description: "Tag of a published app image: main, or a release from 26.11.5 on (26.12.0). Empty builds the branch."
         required: false
         type: string
 

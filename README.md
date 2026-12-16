@@ -593,7 +593,8 @@ organization the first time: the journeys keep one, named "E2E". Each journey de
 it creates.
 
 To run them on GitHub, open the Actions tab, choose "End-to-end journeys", then "Run workflow". The
-run builds the app image of the branch you pick, or tests the published image whose tag you give.
+run builds the app image of the branch you pick, or tests the published image whose tag you
+give: `main`, or a release from 26.11.5 on, since the journeys call routes the older ones lack.
 The report of the run, with the trace of each failure, is kept 7 days. The same stack starts on your
 machine with [infra/e2e/docker-compose.yaml](infra/e2e/docker-compose.yaml).
 

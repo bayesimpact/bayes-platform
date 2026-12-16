@@ -52,7 +52,7 @@ button of the Actions tab. Starting it from a terminal or from another tool is o
 - The person picks a branch. The run builds the app image of that branch, for this run only, and
   never publishes it: a branch has no image of its own before it is merged.
 - An optional field takes the tag of a published image instead, such as `main` or a past release. It
-  skips the build.
+  skips the build. The first release the journeys pass on is 26.11.5.
 - A run started by hand publishes nothing and blocks nothing. It shows its result and, on a failure,
   its trace.
 
