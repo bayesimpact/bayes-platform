@@ -33,6 +33,7 @@ import { EvalCampaignInvitationsController } from "./review-campaigns/campaigns/
 import { EvalReviewCampaignsController } from "./review-campaigns/campaigns/campaigns.controller"
 import { EvalMyReviewCampaignsController } from "./review-campaigns/campaigns/my-campaigns.controller"
 import { EvalReviewerController } from "./review-campaigns/reviewer/reviewer.controller"
+import { EvalReviewerTestCasesController } from "./review-campaigns/reviewer/reviewer-test-cases.controller"
 import { EvalTesterController } from "./review-campaigns/tester/tester.controller"
 
 /**
@@ -76,6 +77,7 @@ import { EvalTesterController } from "./review-campaigns/tester/tester.controlle
     EvalMyReviewCampaignsController,
     EvalCampaignInvitationsController,
     EvalReviewerController,
+    EvalReviewerTestCasesController,
     EvalTesterController,
     EvalConversationMessagesController,
     EvalConversationReplyController,

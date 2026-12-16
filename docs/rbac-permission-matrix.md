@@ -240,6 +240,8 @@ A campaign role also gives the keys in `PROJECT_PERMISSIONS_FROM_REVIEW_CAMPAIGN
 
 The tester, reviewer and report routes check these keys with `@CheckPermission(..., "review_campaign")`, on the campaign of the URL or, for the routes under a session, on the session's campaign. No route reads the legacy `role` column any more. The campaign status stays out of these checks: `TesterService`, `ReviewerService` and the tester message and stream routes refuse with a 403 an action the status does not allow. Testing, reading or sending messages in a test conversation, giving feedback, the survey and reviewing need an active campaign. The tester context (shared with the reviewer landing page) and the reviewer's reading of sessions need it active or closed. The report has no status rule: participants only exist once a campaign is active, and project owners and admins see it on a draft too.
 
+Saving a reply of a tester's session as a test case takes two permissions: `review_campaign.reviewer_session.read` on the session's campaign and `evaluation.conversation.dataset.update` on its project, plus `evaluation.conversation.dataset.create` for a new dataset. No single role gives them: the person is a reviewer of the campaign and a `project_evaluator` of the project. Like reading the session, it needs the campaign active or closed.
+
 The last four rows apply to the campaign's project, and only while the campaign is in the status shown.
 
 | Permission | `review_campaign_tester` | `review_campaign_reviewer` |

@@ -30,6 +30,16 @@ import {
   reviewerSessionsOutputSchema,
 } from "./reviewer.dto"
 import {
+  anonymizedTestCaseTextOutputSchema,
+  anonymizeTestCaseTextInputSchema,
+  createdTestCaseOutputSchema,
+  createReviewerTestCaseInputSchema,
+  draftTestCaseExpectedOutputInputSchema,
+  draftTestCaseInputInputSchema,
+  testCaseExpectedOutputDraftOutputSchema,
+  testCaseInputDraftOutputSchema,
+} from "./reviewer-test-cases.dto"
+import {
   campaignContextOutputSchema,
   myTesterSurveyOutputSchema,
   startTesterSessionInputSchema,
@@ -162,6 +172,44 @@ export const EvalReviewerRoutes = {
     params: reviewerReviewParamsSchema,
     body: ratedFeedbackInputSchema,
     response: reviewerReviewOutputSchema,
+  }),
+}
+
+const REVIEWER_TEST_CASES_PATH = `${CAMPAIGN_PATH}/agent-sessions/:sessionId/test-cases`
+
+/**
+ * What saves a reply of a tester's session as a record of a conversation dataset, for a reviewer
+ * of the campaign who may also change the project's datasets. The datasets to pick from are those
+ * of `EvalConversationDatasetsRoutes.getAll`.
+ */
+export const EvalReviewerTestCasesRoutes = {
+  createOne: defineSchemaRoute({
+    method: "post",
+    path: REVIEWER_TEST_CASES_PATH,
+    params: campaignSessionParamsSchema,
+    body: createReviewerTestCaseInputSchema,
+    response: createdTestCaseOutputSchema,
+  }),
+  draftInput: defineSchemaRoute({
+    method: "post",
+    path: `${REVIEWER_TEST_CASES_PATH}/draft-input`,
+    params: campaignSessionParamsSchema,
+    body: draftTestCaseInputInputSchema,
+    response: testCaseInputDraftOutputSchema,
+  }),
+  draftExpectedOutput: defineSchemaRoute({
+    method: "post",
+    path: `${REVIEWER_TEST_CASES_PATH}/draft-expected-output`,
+    params: campaignSessionParamsSchema,
+    body: draftTestCaseExpectedOutputInputSchema,
+    response: testCaseExpectedOutputDraftOutputSchema,
+  }),
+  anonymize: defineSchemaRoute({
+    method: "post",
+    path: `${REVIEWER_TEST_CASES_PATH}/anonymize`,
+    params: campaignSessionParamsSchema,
+    body: anonymizeTestCaseTextInputSchema,
+    response: anonymizedTestCaseTextOutputSchema,
   }),
 }
 

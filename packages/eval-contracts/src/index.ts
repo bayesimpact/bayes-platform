@@ -50,7 +50,9 @@ export {
   EvalCampaignInvitationsRoutes,
   EvalReviewCampaignsRoutes,
   EvalReviewerRoutes,
+  EvalReviewerTestCasesRoutes,
   EvalTesterRoutes,
 } from "./review-campaigns/review-campaigns.routes"
 export * from "./review-campaigns/reviewer.dto"
+export * from "./review-campaigns/reviewer-test-cases.dto"
 export * from "./review-campaigns/tester.dto"
