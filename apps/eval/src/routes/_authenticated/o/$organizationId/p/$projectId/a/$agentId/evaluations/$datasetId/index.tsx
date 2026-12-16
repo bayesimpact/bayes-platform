@@ -45,7 +45,7 @@ function DatasetRoute() {
   const { agent } = Route.useRouteContext()
   const params = Route.useParams()
   const search = Route.useSearch()
-  const { tab, run, subset } = search
+  const { tab, run, subset, recordStatus } = search
   const navigate = Route.useNavigate()
   if (agent.type === "conversation") {
     return (
@@ -60,6 +60,13 @@ function DatasetRoute() {
         onSubsetChange={(next) =>
           void navigate({
             search: (previous) => ({ ...previous, subset: next ?? undefined }),
+            replace: true,
+          })
+        }
+        recordStatus={recordStatus ?? null}
+        onRecordStatusChange={(next) =>
+          void navigate({
+            search: (previous) => ({ ...previous, recordStatus: next ?? undefined }),
             replace: true,
           })
         }

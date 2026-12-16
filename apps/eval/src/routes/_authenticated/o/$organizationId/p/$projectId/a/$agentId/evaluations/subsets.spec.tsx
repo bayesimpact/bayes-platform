@@ -435,13 +435,15 @@ describe("the records of a dataset with subsets", () => {
     expect(screen.getByRole("checkbox", { name: "Select record 1" })).not.toBeChecked()
   })
 
-  it("offers no box to pick records while the dataset has no subset", async () => {
+  it("offers no move of the records picked while the dataset has no subset", async () => {
     const world = buildEvalWorld()
     server.use(...worldHandlers(world))
     renderApp(conversationDatasetUrlOf(world, "Pricing questions"))
 
-    expect(await screen.findByRole("button", { name: "New subset" })).toBeVisible()
-    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument()
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Select record 1" }))
+    expect(screen.getByText("1 record selected")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Move to subset" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Remove from subset" })).not.toBeInTheDocument()
   })
 
   it("adds no record to a subset another person deleted, until the person chooses again", async () => {

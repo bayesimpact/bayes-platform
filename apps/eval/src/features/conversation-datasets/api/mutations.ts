@@ -1,8 +1,10 @@
 import {
+  CONVERSATION_DATASET_RECORDS_STATUS_MAX,
   type ConversationDatasetParamsDto,
   type ConversationDatasetRecordInputDto,
   type ConversationDatasetRecordsInputDto,
   type ConversationDatasetRecordsMoveInputDto,
+  type ConversationDatasetRecordsStatusInputDto,
   type ConversationDatasetSubsetDeleteQueryDto,
   type DatasetNameInputDto,
   EvalConversationDatasetsRoutes,
@@ -130,6 +132,32 @@ export function useMoveConversationDatasetRecords(dataset: ConversationDatasetPa
   return useMutation({
     mutationFn: (body: ConversationDatasetRecordsMoveInputDto) =>
       apiRequest(EvalConversationDatasetsRoutes.moveRecords, { params: dataset, body }),
+    onSettled: () => invalidateRecords(queryClient, dataset),
+  })
+}
+
+/**
+ * Sets the status of records of a dataset, however many: one request after the other, each with as
+ * many records as the API takes. The first that fails stops there, and the records load again.
+ */
+export function useSetConversationDatasetRecordsStatus(dataset: ConversationDatasetParamsDto) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ recordIds, status }: ConversationDatasetRecordsStatusInputDto) => {
+      for (
+        let start = 0;
+        start < recordIds.length;
+        start += CONVERSATION_DATASET_RECORDS_STATUS_MAX
+      ) {
+        await apiRequest(EvalConversationDatasetsRoutes.setRecordsStatus, {
+          params: dataset,
+          body: {
+            recordIds: recordIds.slice(start, start + CONVERSATION_DATASET_RECORDS_STATUS_MAX),
+            status,
+          },
+        })
+      }
+    },
     onSettled: () => invalidateRecords(queryClient, dataset),
   })
 }

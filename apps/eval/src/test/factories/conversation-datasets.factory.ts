@@ -16,7 +16,7 @@ export type ConversationDatasetSubsetEntry = Omit<ConversationDatasetSubsetOutpu
  */
 export type ConversationDatasetRecord = {
   projectId: string
-  dataset: Omit<ConversationDatasetOutputDto, "recordCount" | "subsets">
+  dataset: Omit<ConversationDatasetOutputDto, "recordCount" | "validatedRecordCount" | "subsets">
   subsets: ConversationDatasetSubsetEntry[]
   records: ConversationDatasetRecordOutputDto[]
 }
@@ -31,6 +31,8 @@ export function buildConversationDatasetRecord(
     expectedOutput: "The Pro plan: it includes five seats and shared workspaces.",
     comment: null,
     subsetId: null,
+    status: "draft",
+    origin: "manual",
     ...overrides,
   })
 }
@@ -38,24 +40,27 @@ export function buildConversationDatasetRecord(
 /** A dataset of a project with its records and its subsets, checked against the contract. */
 export function buildConversationDataset(
   projectId: string,
-  overrides: Partial<Omit<ConversationDatasetOutputDto, "recordCount" | "subsets">> = {},
+  overrides: Partial<ConversationDatasetRecord["dataset"]> = {},
   records: ConversationDatasetRecordOutputDto[] = [],
   subsets: ConversationDatasetSubsetEntry[] = [],
 ): ConversationDatasetRecord {
-  const dataset = conversationDatasetOutputSchema.omit({ recordCount: true, subsets: true }).parse({
-    id: crypto.randomUUID(),
-    name: "Pricing questions",
-    updatedAt: daysAgo(1),
-    ...overrides,
-  })
+  const dataset = conversationDatasetOutputSchema
+    .omit({ recordCount: true, validatedRecordCount: true, subsets: true })
+    .parse({
+      id: crypto.randomUUID(),
+      name: "Pricing questions",
+      updatedAt: daysAgo(1),
+      ...overrides,
+    })
   return { projectId, dataset, subsets, records }
 }
 
-/** A dataset as the API lists it: its number of records, and its subsets with theirs. */
+/** A dataset as the API lists it: its numbers of records, all and validated, and its subsets with theirs. */
 export function conversationDatasetOutputOf(entry: ConversationDatasetRecord) {
   return conversationDatasetOutputSchema.parse({
     ...entry.dataset,
     recordCount: entry.records.length,
+    validatedRecordCount: entry.records.filter((record) => record.status === "validated").length,
     subsets: entry.subsets.map((subset) => ({
       ...subset,
       recordCount: entry.records.filter((record) => record.subsetId === subset.id).length,
@@ -87,14 +92,26 @@ const PRICING_QUESTIONS: [string, string, string | null][] = [
   ["Do unused seats get refunded?", "No: a seat removed frees at the next renewal.", null],
 ]
 
+/** Where the review of the first questions stands, and where they come from: the rest are drafts. */
+const PRICING_REVIEWS: Pick<ConversationDatasetRecordOutputDto, "status" | "origin">[] = [
+  { status: "validated", origin: "desk" },
+  { status: "validated", origin: null },
+  { status: "needs_changes", origin: "playground" },
+]
+
 /** The datasets of the main project: one with two pages of records, and an empty one. */
 export function buildPricingDatasets(projectId: string): ConversationDatasetRecord[] {
   return [
     buildConversationDataset(
       projectId,
       {},
-      PRICING_QUESTIONS.map(([input, expectedOutput, comment]) =>
-        buildConversationDatasetRecord({ input, expectedOutput, comment }),
+      PRICING_QUESTIONS.map(([input, expectedOutput, comment], index) =>
+        buildConversationDatasetRecord({
+          input,
+          expectedOutput,
+          comment,
+          ...PRICING_REVIEWS[index],
+        }),
       ),
     ),
     buildConversationDataset(projectId, {

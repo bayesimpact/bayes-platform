@@ -32,6 +32,7 @@ export function DatasetsTable({
     columns: datasetColumnsOf({
       agent,
       translate: (descriptor) => i18n._(descriptor),
+      hasRecordStatus: datasets.some((dataset) => dataset.validatedRecordCount !== undefined),
       renderActions: (dataset) => (
         <DatasetRowActions
           agent={agent}
