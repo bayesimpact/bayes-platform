@@ -1,0 +1,42 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import { resolveTarget } from "./target.ts"
+
+const worktreeEnv = {
+  WT_ORIGIN: "http://demo.connect.localhost:8800",
+  WT_AUTH_ISSUER: "http://demo-auth.connect.localhost:8800",
+}
+
+test("uses the main checkout by default", () => {
+  assert.deepEqual(resolveTarget({}, {}), {
+    baseUrl: "https://connect.localhost:5177",
+    issuerUrl: "http://localhost:5556",
+    userEmail: "admin@example.org",
+  })
+})
+
+test("uses the worktree's environment", () => {
+  assert.deepEqual(resolveTarget({}, worktreeEnv), {
+    baseUrl: "http://demo.connect.localhost:8800",
+    issuerUrl: "http://demo-auth.connect.localhost:8800",
+    userEmail: "admin@example.org",
+  })
+})
+
+test("lets a variable win", () => {
+  const env = {
+    E2E_BASE_URL: "http://localhost:3100",
+    E2E_OIDC_ISSUER_URL: "http://localhost:5656",
+    E2E_USER_EMAIL: "member@example.org",
+  }
+  assert.deepEqual(resolveTarget(env, worktreeEnv), {
+    baseUrl: "http://localhost:3100",
+    issuerUrl: "http://localhost:5656",
+    userEmail: "member@example.org",
+  })
+})
+
+test("drops a trailing slash", () => {
+  const target = resolveTarget({ E2E_BASE_URL: "http://localhost:3100/" }, {})
+  assert.equal(target.baseUrl, "http://localhost:3100")
+})
