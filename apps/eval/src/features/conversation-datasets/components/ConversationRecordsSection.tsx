@@ -192,7 +192,13 @@ export function ConversationRecordsSection({
             shownSubset={subset}
             selectedRecords={selectedRecords}
             isStatusPending={isStatusPending}
-            onSetStatus={(next) => changeStatus(selectedRecords, next, () => setSelectedIds([]))}
+            onSetStatus={(next) => {
+              const changedIds = new Set(selectedRecords.map((record) => record.id))
+              // A record picked while the API answered stays picked.
+              changeStatus(selectedRecords, next, () =>
+                setSelectedIds((ids) => ids.filter((id) => !changedIds.has(id))),
+              )
+            }}
             onClear={() => setSelectedIds([])}
             focusAfterStatus={recordFocus.filterButton}
           />
@@ -218,6 +224,10 @@ export function ConversationRecordsSection({
         subsetId={shownSubsetId}
         action={action}
         focusTarget={recordFocus.focusTarget}
+        onAdded={() => {
+          // The records added are drafts, which the choice of another status would hide.
+          if (status !== null && status !== "draft") showStatus(null)
+        }}
         onClose={() => setAction(null)}
       />
     </section>

@@ -30,6 +30,8 @@ export type ConversationRecordDialogsProps = {
   action: RecordAction | null
   /** Where the focus goes once the dialog of one record closes: the record may be gone. */
   focusTarget: () => HTMLElement | null
+  /** Once records are added, which are drafts. */
+  onAdded: () => void
   onClose: () => void
 }
 
@@ -40,6 +42,7 @@ export function ConversationRecordDialogs({
   subsetId,
   action,
   focusTarget,
+  onAdded,
   onClose,
 }: ConversationRecordDialogsProps) {
   const { t } = useLingui()
@@ -61,6 +64,7 @@ export function ConversationRecordDialogs({
             createRecord.mutate(record, {
               onSuccess: () => {
                 toast.success(t`The record was added.`)
+                onAdded()
                 onClose()
               },
               onError: () => toast.error(t`The record could not be added. Try again.`),
@@ -106,6 +110,7 @@ export function ConversationRecordDialogs({
             createRecords.mutate(body, {
               onSuccess: () => {
                 toast.success(t`The records were added.`)
+                onAdded()
                 onClose()
               },
               onError: () => toast.error(t`The records could not be added. Try again.`),
