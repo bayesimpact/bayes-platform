@@ -741,10 +741,10 @@ export function ConversationListHeader({ count, onCreate }: ConversationListHead
   from there as in the Desk, so a story is both a state and the start of a journey. It takes the
   place of the route stories of ADR 0010, and of the mock mode the first version had (section 5).
   The worktree environment serves it, which makes a state easy to share.
-* Playwright covers the critical journeys (sign-in, a conversation, a document run, a CSV run)
-  with the real API and database. The journeys live in `apps/e2e`, the one workspace that depends
+* Playwright covers the critical journeys (sign-in, a conversation, a document run, a CSV run, a
+  review campaign) with the real API and database. The journeys live in `apps/e2e`, the one workspace that depends
   on Playwright, and start by hand: on a local environment, or on the production image from GitHub.
-  The conversation, with its sign-in, is written. Until the others are, the route specs and the
+  The conversation, with its sign-in, and the review campaign are written. Until the others are, the route specs and the
   stories cover them on the mocked API.
 * Tests and stories are part of every change, never a follow-up: a new behaviour comes with the
   spec that checks it, a new state of a screen (empty, loading, error, a role, a long list) with

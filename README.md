@@ -595,9 +595,9 @@ Both people sign in through `oidc-picker`, without a password: in a worktree's e
 emails its sign-in page lists. The first one needs the right to create an organization the first
 time: the journeys keep one, named "E2E". Each journey deletes the workspace it creates.
 
-A journey in Evaluation needs every app on one address, as a worktree's environment and the app image
-have. The dev servers of the main checkout give each app its own port: only the Desk's journeys run
-there.
+A journey in Evaluation needs every app on one address, as the app image and a worktree's environment
+have, the latter with its `desk` and `eval` profiles on. The dev servers of the main checkout give
+each app its own port: only the Desk's journeys run there.
 
 To run them on GitHub, open the Actions tab, choose "End-to-end journeys", then "Run workflow". The
 run builds the app image of the branch you pick, or tests the published image whose tag you

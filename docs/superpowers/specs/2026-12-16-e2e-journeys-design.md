@@ -23,7 +23,8 @@ scenarios are written.
 - Blocking a release, a merge or a deployment (decided on 2026-12-16: by hand only for now).
   `release.yml` and `publish-images.yml` do not change.
 - Document and CSV journeys: they also need the workers and the file storage.
-- Journeys in the Studio of `apps/web`, the new Studio or Evaluation.
+- Journeys in the Studio of `apps/web`, the new Studio or Evaluation. (Added after the pilot: a
+  review campaign in Evaluation, with a second person, `E2E_TESTER_EMAIL`.)
 - Checking the quality of a model's answers, or the visual design.
 - Firefox and WebKit. The pilot runs Chromium only.
 

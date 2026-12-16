@@ -14,6 +14,8 @@ test("a tester tries an agent in a review campaign, then a reviewer reviews the 
   agent,
   target,
 }) => {
+  // Two people and a whole campaign: a busy machine needs more than the default 30 seconds.
+  test.slow()
   const campaignName = `Campaign ${randomUUID()}`
   let campaignUrl = ""
 
@@ -33,6 +35,9 @@ test("a tester tries an agent in a review campaign, then a reviewer reviews the 
       .getByRole("alertdialog")
       .getByRole("button", { name: "Activate", exact: true })
       .click()
+    // The setup should go to its Invite step and say that the campaign is active. Today the app
+    // shows the campaign's Participants tab in its place, with no message: once that is fixed,
+    // expect `step=invite` in the address here.
     await expect(reviewerPage.getByRole("heading", { name: "Invite participants" })).toBeVisible()
     campaignUrl = participantUrlOf(reviewerPage.url())
   })
@@ -80,7 +85,8 @@ test("a tester tries an agent in a review campaign, then a reviewer reviews the 
       .click()
     await expect(reviewerPage.getByText(MESSAGE)).toBeVisible()
     await expect(reviewerPage.getByText(REPLY)).toBeVisible()
-    // The reviewer judges on their own: the tester's opinion shows once they have submitted.
+    // The reviewer judges on their own: what happened shows, the tester's opinion once submitted.
+    await expect(reviewerPage.getByText("Partially")).toBeVisible()
     await expect(reviewerPage.getByText(TESTER_COMMENT)).toBeHidden()
 
     await rate(reviewerPage, "Your rating", 3)
@@ -97,7 +103,13 @@ test("a tester tries an agent in a review campaign, then a reviewer reviews the 
       REVIEWER_COMMENT,
     )
     await expect(starOf(reviewerPage, "Your rating", 3)).toBeChecked()
+    await expect(
+      starOf(reviewerPage, "Were the agent's answers factually correct?", 4),
+    ).toBeChecked()
     await expect(reviewerPage.getByText(TESTER_COMMENT)).toBeVisible()
+    await expect(reviewerPage.getByText("Partially")).toBeVisible()
+    await expect(reviewerPage.getByLabel("Rated 4 out of 5")).toBeVisible()
+    await expect(reviewerPage.getByLabel("Rated 5 out of 5")).toBeVisible()
   })
 })
 
