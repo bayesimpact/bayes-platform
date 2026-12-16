@@ -301,6 +301,7 @@ describe("Domain - actionName", () => {
 - `expectResponse(response, statusCode, errorMessage?)` — status + optional error assertion
 - Response data via `response.body.data`
 - DB side-effects via `repositories.{entity}Repository.findOne(...)`
+- A spec that needs the server's URL calls `listenOnLoopback(app)` (`test/e2e.helpers.ts`), never `app.listen(0)`: on macOS another local program can answer in place of a server that does not listen on 127.0.0.1. Jest already makes supertest listen there (`test/supertest.ts`)
 
 ### Service Tests
 

@@ -14,7 +14,7 @@ import {
   teardownE2eTestDatabase,
 } from "@/common/test/test-database"
 import { createOrganizationWithAgent } from "@/domains/organizations/organization.factory"
-import { setupUserGuardForTesting } from "../../../../../test/e2e.helpers"
+import { listenOnLoopback, setupUserGuardForTesting } from "../../../../../test/e2e.helpers"
 import { ensureRbacCatalog } from "../../../../../test/rbac-test.helpers"
 import { AgentsModule } from "../../agents.module"
 import { ExtractionAgentSessionStatusStreamService } from "../extraction-agent-session-status-stream.service"
@@ -44,11 +44,7 @@ describe("ExtractionAgentSessionsRoutes.streamSessionStatus", () => {
     repositories = setup.getAllRepositories()
     await ensureRbacCatalog(setup.module)
     app = setup.module.createNestApplication()
-    await app.init()
-    await app.listen(0)
-    const address = (app.getHttpServer() as http.Server).address()
-    const port = typeof address === "object" && address ? address.port : 0
-    baseUrl = `http://127.0.0.1:${port}`
+    baseUrl = await listenOnLoopback(app)
   })
 
   beforeEach(async () => {

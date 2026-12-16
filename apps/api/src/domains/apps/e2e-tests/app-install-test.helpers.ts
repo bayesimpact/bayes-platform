@@ -6,8 +6,8 @@ import { AppManifestRepository } from "../app-manifest.repository"
 import { AppsService } from "../apps.service"
 
 /**
- * The public origin the apps API checks its tokens against. supertest calls
- * the app on a new port each time, so the request's own origin would change.
+ * The public origin the apps API checks its tokens against. Each test server
+ * listens on a new port, so the request's own origin would change.
  */
 const APPS_TEST_ORIGIN = "http://apps-api.test"
 
