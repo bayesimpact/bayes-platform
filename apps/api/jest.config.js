@@ -54,6 +54,8 @@ const nestConfig = {
   testTimeout: 15_000,
   setupFiles: ["<rootDir>/../jest.setup-early.ts"],
   moduleNameMapper: {
+    // Test servers listen on 127.0.0.1 only, see test/loopback-server.ts.
+    "^supertest$": "<rootDir>/../test/supertest.ts",
     "^@/(.*)$": "<rootDir>/$1",
     "^@bayes-platform/api-contracts$": `${apiContractsPath}/index.ts`,
     "^@bayes-platform/api-contracts/(.*)$": `${apiContractsPath}/$1`,

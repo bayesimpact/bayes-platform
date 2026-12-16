@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto"
-import type { AddressInfo } from "node:net"
 import { type INestApplication, UnauthorizedException } from "@nestjs/common"
 import type { TestingModuleBuilder } from "@nestjs/testing"
 import { AUTH_ERRORS } from "@/common/errors/auth-errors"
 import { JwtAuthGuard } from "@/domains/auth/jwt-auth.guard"
 import { OidcUserInfoService } from "@/domains/auth/oidc-userinfo.service"
+import { startOnLoopback } from "./loopback-server"
 
 /** Email returned by the test OidcUserInfoService mock for a given `sub` (must match seeded user rows). */
 export function mockOidcEmailForSub(sub: string): string {
@@ -12,15 +12,12 @@ export function mockOidcEmailForSub(sub: string): string {
 }
 
 /**
- * Serves the app on a free port of every interface and returns its loopback URL, for the specs
- * that call it over a real socket. Listening on 127.0.0.1 alone let macOS give the same port to
- * a supertest server of another test worker, which listens on the IPv6 wildcard: that worker's
- * requests to 127.0.0.1 then reached this app and failed with a 404.
+ * Serves the app on a free port of 127.0.0.1 and returns its URL, for the specs that call it over
+ * a real socket.
  */
 export async function listenOnLoopback(app: INestApplication): Promise<string> {
-  await app.listen(0)
-  const { port } = app.getHttpServer().address() as AddressInfo
-  return `http://127.0.0.1:${port}`
+  await app.init()
+  return startOnLoopback(app.getHttpServer())
 }
 
 /** Distinct OIDC `sub` for "wrong user" e2e cases (avoids duplicate rows under parallel workers). */

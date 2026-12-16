@@ -14,6 +14,7 @@ import {
   teardownTestDatabase,
 } from "@/common/test/test-transaction-manager"
 import type { ProjectRoleKey } from "@/domains/projects/memberships/project-membership.types"
+import { listenOnLoopback } from "../../../../../test/e2e.helpers"
 import { ensureRbacCatalog } from "../../../../../test/rbac-test.helpers"
 import { AgentCsvExtractionRunStatusStreamService } from "../agent-csv-extraction-run-status-stream.service"
 import { AgentCsvExtractionRunsModule } from "../agent-csv-extraction-runs.module"
@@ -56,11 +57,7 @@ describe("AgentCsvExtractionRuns.streamRunStatus", () => {
     repositories = setup.getAllRepositories()
     await ensureRbacCatalog(setup.module)
     app = setup.module.createNestApplication()
-    await app.init()
-    await app.listen(0)
-    const address = (app.getHttpServer() as http.Server).address()
-    const port = typeof address === "object" && address ? address.port : 0
-    baseUrl = `http://127.0.0.1:${port}`
+    baseUrl = await listenOnLoopback(app)
   })
 
   beforeEach(async () => {
