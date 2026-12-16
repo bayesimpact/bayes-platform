@@ -1,6 +1,6 @@
 # End-to-end journeys, started by hand
 
-Status: approved (Alexis, 2026-12-16), with the manual start only.
+Status: approved (2026-12-16), with the manual start only.
 
 ## Intent
 
@@ -20,7 +20,7 @@ scenarios are written.
 
 ## Non-goals
 
-- Blocking a release, a merge or a deployment (decided by Alexis, 2026-12-16: by hand only for now).
+- Blocking a release, a merge or a deployment (decided on 2026-12-16: by hand only for now).
   `release.yml` and `publish-images.yml` do not change.
 - Document and CSV journeys: they also need the workers and the file storage.
 - Journeys in the Studio of `apps/web`, the new Studio or Evaluation.
@@ -35,7 +35,7 @@ scenarios are written.
 
 ## Approaches
 
-1. **Started by hand only (chosen by Alexis).** The simplest, and it delays nobody. Nothing stops a
+1. **Started by hand only (chosen).** The simplest, and it delays nobody. Nothing stops a
    release that nobody tested.
 2. **At the release tag.** A failed journey stops the release. `release.yml` starts on the tag and
    waits for nothing, so it would first have to wait for the journeys.
