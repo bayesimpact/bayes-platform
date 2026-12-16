@@ -10,7 +10,7 @@ import type {
   ConversationParamsDto,
 } from "@bayes-platform/eval-contracts"
 import { RELATIVE_TIME_INTERVAL_IN_MILLISECONDS, useNow } from "@bayes-platform/frontend-lib"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 
 export type ReadOnlyConversationProps = {
   /** The conversation the messages belong to, which the documents of their sources belong to. */
@@ -18,6 +18,8 @@ export type ReadOnlyConversationProps = {
   messages: ConversationMessageOutputDto[]
   /** The current HTML of the replies' MCP Apps, which their owner loads. */
   appsHtml: AppsHtml
+  /** What the page adds at the start of a reply's actions, before the copy button. */
+  renderReplyActions?: (reply: Pick<ConversationMessageOutputDto, "id" | "content">) => ReactNode
 }
 
 /**
@@ -30,6 +32,7 @@ export function ReadOnlyConversation({
   conversation,
   messages,
   appsHtml,
+  renderReplyActions,
 }: ReadOnlyConversationProps) {
   const chatMessages = toChatMessages(messages)
   const now = useNow(RELATIVE_TIME_INTERVAL_IN_MILLISECONDS, true)
@@ -53,6 +56,7 @@ export function ReadOnlyConversation({
             taskChecks={taskChecks}
             followUpQuestions={[]}
             onFollowUpQuestion={() => {}}
+            renderReplyActions={renderReplyActions}
             isReadOnly
           />
         </li>

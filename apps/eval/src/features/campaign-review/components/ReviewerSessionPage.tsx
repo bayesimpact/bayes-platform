@@ -20,6 +20,8 @@ import { TesterFeedbackPanel } from "./TesterFeedbackPanel"
 
 export type ReviewerSessionPageProps = {
   sessionParams: CampaignSessionParamsDto
+  /** What the reviewer may do on the campaign's project: nothing on its datasets by default. */
+  projectPermissions: string[]
 }
 
 /** The tab of the review in the side panel. */
@@ -30,7 +32,10 @@ const SESSION_REVIEW_TAB_ID = "session-review"
  * tab of the side panel with the reviewer's own review and what the tester reported. The tester's
  * opinion and the other reviews show after they submit.
  */
-export function ReviewerSessionPage({ sessionParams }: ReviewerSessionPageProps) {
+export function ReviewerSessionPage({
+  sessionParams,
+  projectPermissions,
+}: ReviewerSessionPageProps) {
   const { t, i18n } = useLingui()
   const context = useCampaignContext(sessionParams)
   const { data: session } = useSuspenseQuery(reviewerSessionQueryOptions(sessionParams))
@@ -98,6 +103,7 @@ export function ReviewerSessionPage({ sessionParams }: ReviewerSessionPageProps)
         <SessionTranscript
           messages={session.transcript}
           session={sessionParams}
+          projectPermissions={projectPermissions}
           conversation={{
             organizationId: sessionParams.organizationId,
             projectId: sessionParams.projectId,
