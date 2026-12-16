@@ -57,6 +57,7 @@ Each record gets two separate fields: a **status**, which says where its review 
 
 A change of status names the texts the person read (`contentHash`). When one of them changed
 meanwhile, the API answers 409 and no status changes, so nobody validates a text they did not see.
+The page sends more than 1,000 records in several requests, and says so when only some went through.
 
 ## Origin
 
