@@ -75,8 +75,9 @@ export function judgementOf(values: JudgeFormValues): TestCaseJudgement {
   }
 }
 
-/** The record the API saves, from what the person judged and reviewed. */
+/** The record the API saves, from the reply and what the person judged and reviewed. */
 export function testCaseInputOf(
+  source: TestCaseSource,
   judgement: TestCaseJudgement,
   reviewed: { input: string; expectedOutput: string },
 ): CreateTestCaseInputDto {
@@ -87,6 +88,7 @@ export function testCaseInputOf(
     input: reviewed.input,
     expectedOutput: reviewed.expectedOutput,
     comment: judgement.comment.trim() || null,
+    agentMessageId: source.agentMessageId,
   }
 }
 

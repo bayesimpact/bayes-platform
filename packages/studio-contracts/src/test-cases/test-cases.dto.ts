@@ -71,6 +71,8 @@ export const createTestCaseInputSchema = z.strictObject({
   expectedOutput: z.string(),
   /** What makes the answer good or bad, kept with the record. */
   comment: z.string().nullable(),
+  /** The reply being saved: its conversation gives the record its origin. */
+  agentMessageId: z.uuid(),
 })
 
 export type CreateTestCaseInputDto = z.input<typeof createTestCaseInputSchema>

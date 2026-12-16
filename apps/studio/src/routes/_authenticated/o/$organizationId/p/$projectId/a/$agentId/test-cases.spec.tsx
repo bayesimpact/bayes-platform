@@ -34,6 +34,20 @@ async function openDialog(world: StudioWorld) {
   return screen.findByRole("dialog", { name: "Save as test case" })
 }
 
+/** The first reply of the conversation that ended as it should, which the dialog saves. */
+function firstReplyOf(world: StudioWorld) {
+  const session = required(
+    Object.values(world.conversationSessions)
+      .flat()
+      .find((candidate) => candidate.title === CONVERSATION),
+    "the conversation",
+  )
+  return required(
+    world.messages[session.id]?.find((message) => message.role === "assistant"),
+    "its first reply",
+  )
+}
+
 describe("a reply saved as a test case", () => {
   it("keeps a good answer as the reference, in a dataset of the project", async () => {
     const world = buildTestCaseWorld()
@@ -64,6 +78,7 @@ describe("a reply saved as a test case", () => {
           input: "How is a refund counted after a downgrade to a smaller plan?",
           expectedOutput: expected,
           comment: null,
+          agentMessageId: firstReplyOf(world).id,
         },
       ]),
     )

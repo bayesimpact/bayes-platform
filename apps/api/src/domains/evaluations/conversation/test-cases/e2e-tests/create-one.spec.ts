@@ -13,10 +13,14 @@ import {
   teardownTestDatabase,
 } from "@/common/test/test-transaction-manager"
 import { removeNullish } from "@/common/utils/remove-nullish"
+import type { ConversationAgentSessionType } from "@/domains/agents/base-agent-sessions/base-agent-sessions.types"
+import { addUserToOrganization } from "@/domains/organizations/memberships/organization-membership.factory"
 import {
+  createOrganizationWithAgentMessage,
   createOrganizationWithProject,
   OWNER_EVALUATOR_PROJECT_MEMBERSHIP,
 } from "@/domains/organizations/organization.factory"
+import { addUserToProject } from "@/domains/projects/memberships/project-membership.factory"
 import { setupUserGuardForTesting } from "../../../../../../test/e2e.helpers"
 import { ensureRbacCatalog } from "../../../../../../test/rbac-test.helpers"
 import { expectResponse, type Requester, testRequester } from "../../../../../../test/request"
@@ -150,5 +154,87 @@ describe("EvaluationConversationTestCases - createOne", () => {
     expectResponse(await subject({ newDatasetName: " " }), 422)
     expect(await recordRepository.count()).toBe(0)
     expect(await datasetRepository.count()).toBe(1)
+  })
+
+  describe("the origin of the record", () => {
+    /** An answer of the caller's own conversation, and a dataset to save it in. */
+    const createAnswer = async ({
+      type,
+      content = "Yes, from Settings › Billing.",
+    }: {
+      type: ConversationAgentSessionType
+      content?: string
+    }) => {
+      const { user, organization, project, agentMessage } =
+        await createOrganizationWithAgentMessage({
+          repositories,
+          agentType: "conversation",
+          params: {
+            projectMembership: OWNER_EVALUATOR_PROJECT_MEMBERSHIP,
+            agentSession: { type },
+            agentMessage: { role: "assistant", status: "completed", content },
+          },
+        })
+      organizationId = organization.id
+      projectId = project.id
+      authSubject = user.authSubject!
+      const dataset = evaluationConversationDatasetFactory
+        .transient({ organization, project })
+        .build()
+      await datasetRepository.save(dataset)
+      return { organization, project, dataset, agentMessage }
+    }
+
+    it.each<[ConversationAgentSessionType, string]>([
+      ["live", "desk"],
+      ["playground", "playground"],
+      ["review_campaign_tester", "review_campaign"],
+    ])("of an answer of a %s conversation is %s, and the record is a draft", async (type, origin) => {
+      const { dataset, agentMessage } = await createAnswer({ type })
+
+      expectResponse(await subject({ datasetId: dataset.id, agentMessageId: agentMessage.id }), 201)
+
+      const [record] = await recordRepository.find()
+      expect(record).toMatchObject({ status: "draft", origin })
+    })
+
+    // A page opened before the API knew the origins sends no answer.
+    it("is unknown without the answer", async () => {
+      const { dataset } = await createAnswer({ type: "live" })
+
+      expectResponse(await subject({ datasetId: dataset.id }), 201)
+
+      const [record] = await recordRepository.find()
+      expect(record).toMatchObject({ status: "draft", origin: null })
+    })
+
+    it("is kept when the conversation was purged after the draft", async () => {
+      const { dataset, agentMessage } = await createAnswer({ type: "live", content: "" })
+
+      expectResponse(await subject({ datasetId: dataset.id, agentMessageId: agentMessage.id }), 201)
+
+      const [record] = await recordRepository.find()
+      expect(record?.origin).toBe("desk")
+    })
+
+    it("does not save an answer of a conversation the person may not read", async () => {
+      const { organization, project, agentMessage } = await createAnswer({ type: "live" })
+      const { user: colleague } = await addUserToOrganization({ repositories, organization })
+      await addUserToProject({
+        repositories,
+        project,
+        user: colleague,
+        membership: OWNER_EVALUATOR_PROJECT_MEMBERSHIP,
+      })
+      authSubject = colleague.authSubject!
+
+      expectResponse(
+        await subject({ newDatasetName: "Billing questions", agentMessageId: agentMessage.id }),
+        404,
+      )
+
+      expect(await recordRepository.count()).toBe(0)
+      expect(await datasetRepository.count()).toBe(1)
+    })
   })
 })
