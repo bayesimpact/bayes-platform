@@ -220,7 +220,8 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   A record has a status, Draft, Needs changes or Validated (`lib/record-status.ts`), which a person
   sets with the update permission, from the record's menu (`RecordActionsMenu`) or for the records
   picked (`SetRecordsStatusMenu`). It changes nothing in what a run asks. The API puts a record back
-  to draft once its input or expected output changes. `useChangeRecordsStatus` sends the change
+  to draft once its input or expected output changes, and refuses (409) the status of a record
+  whose texts are not those the person read (`contentHash`). `useChangeRecordsStatus` sends the change
   and says how it went from the section, since a row may leave the table with its old status. Above
   the records, `RecordsStatusSummary` counts them by status, those of the subset that shows, and
   `RecordsStatusFilter` shows one status (the `recordStatus` search param: `status` is the runs').

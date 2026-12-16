@@ -55,6 +55,9 @@ Each record gets two separate fields: a **status**, which says where its review 
   Moving it to another subset keeps its status.
 - The existing permission to update a dataset covers the status. There is no new permission.
 
+A change of status names the texts the person read (`contentHash`). When one of them changed
+meanwhile, the API answers 409 and no status changes, so nobody validates a text they did not see.
+
 ## Origin
 
 | Value | Label | Set when |

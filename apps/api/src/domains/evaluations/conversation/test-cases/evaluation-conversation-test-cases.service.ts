@@ -7,7 +7,6 @@ import { Injectable, NotFoundException, UnprocessableEntityException } from "@ne
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { TransactionService } from "@/common/transaction/transaction.service"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import type { ConversationAgentSessionType } from "@/domains/agents/base-agent-sessions/base-agent-sessions.types"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentMessageRepository } from "@/domains/agents/shared/agent-session-messages/agent-message.repository"

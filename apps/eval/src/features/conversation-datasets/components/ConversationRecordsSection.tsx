@@ -110,7 +110,7 @@ export function ConversationRecordsSection({
             <RecordActionsMenu
               status={record.status}
               isStatusPending={isStatusPending}
-              onSetStatus={(next) => changeStatus([record.id], next)}
+              onSetStatus={(next) => changeStatus([record], next)}
               onEdit={() => setAction({ kind: "edit", record })}
               onDelete={() => setAction({ kind: "delete", record })}
             />
@@ -180,13 +180,7 @@ export function ConversationRecordsSection({
             shownSubset={subset}
             selectedRecords={selectedRecords}
             isStatusPending={isStatusPending}
-            onSetStatus={(next) =>
-              changeStatus(
-                selectedRecords.map((record) => record.id),
-                next,
-                () => setSelectedIds([]),
-              )
-            }
+            onSetStatus={(next) => changeStatus(selectedRecords, next, () => setSelectedIds([]))}
             onClear={() => setSelectedIds([])}
           />
         ) : null}

@@ -4,6 +4,7 @@ import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { TransactionService } from "@/common/transaction/transaction.service"
+import { contentHashOf } from "./evaluation-conversation-dataset-record.content-hash"
 import { EvaluationConversationDatasetRecord } from "./evaluation-conversation-dataset-record.entity"
 import type {
   EvaluationConversationDatasetRecordOrigin,
@@ -66,9 +67,27 @@ export class EvaluationConversationDatasetRecordRepository {
   }
 
   /**
+   * The records of a dataset with those ids, locked until the transaction ends, always in the same
+   * order so two changes of the same records wait for each other. Call it inside
+   * `transactionService.run()`.
+   */
+  findForUpdate(
+    connectScope: RequiredConnectScope,
+    { datasetId, recordIds }: { datasetId: string; recordIds: string[] },
+  ): Promise<EvaluationConversationDatasetRecord[]> {
+    return this.connectRepo().find(connectScope, {
+      where: { id: In(recordIds), evaluationConversationDatasetId: datasetId },
+      order: { id: "ASC" },
+      lock: { mode: "pessimistic_write" },
+    })
+  }
+
+  /**
    * Changes the texts of a record of a dataset, and moves it to another subset when `subsetId` is
    * given (`null` takes it out of its subset). Other texts put the record back to draft: nobody
-   * reviewed them yet. The spaces around a text do not count. None when the dataset has no record with that id.
+   * reviewed them yet. The spaces around a text do not count. None when the dataset has no record
+   * with that id. The record is locked, so its status cannot change between the read and the save:
+   * call it inside `transactionService.run()`.
    */
   async updateRecord(
     connectScope: RequiredConnectScope,
@@ -86,14 +105,9 @@ export class EvaluationConversationDatasetRecordRepository {
       subsetId?: string | null
     },
   ): Promise<EvaluationConversationDatasetRecord | null> {
-    const [record] = await this.connectRepo().find(connectScope, {
-      where: { id: recordId, evaluationConversationDatasetId: datasetId },
-    })
+    const [record] = await this.findForUpdate(connectScope, { datasetId, recordIds: [recordId] })
     if (!record) return null
-    if (
-      record.input.trim() !== input.trim() ||
-      record.expectedOutput.trim() !== expectedOutput.trim()
-    ) {
+    if (contentHashOf(record) !== contentHashOf({ input, expectedOutput })) {
       record.status = "draft"
     }
     record.input = input
@@ -123,11 +137,8 @@ export class EvaluationConversationDatasetRecordRepository {
     })
   }
 
-  /**
-   * Sets the status of records of a dataset, and returns how many of them the dataset holds: an id
-   * of another dataset or project changes nothing.
-   */
-  setRecordsStatus(
+  /** Sets the status of records of a dataset: an id of another dataset or project changes nothing. */
+  async setRecordsStatus(
     connectScope: RequiredConnectScope,
     {
       datasetId,
@@ -138,8 +149,8 @@ export class EvaluationConversationDatasetRecordRepository {
       recordIds: string[]
       status: EvaluationConversationDatasetRecordStatus
     },
-  ): Promise<number> {
-    return this.connectRepo().updateManyBy({
+  ): Promise<void> {
+    await this.connectRepo().updateManyBy({
       connectScope,
       where: { id: In(recordIds), evaluationConversationDatasetId: datasetId },
       fields: { status },

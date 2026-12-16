@@ -2,9 +2,10 @@ import {
   CONVERSATION_DATASET_RECORDS_STATUS_MAX,
   type ConversationDatasetParamsDto,
   type ConversationDatasetRecordInputDto,
+  type ConversationDatasetRecordOutputDto,
+  type ConversationDatasetRecordStatusDto,
   type ConversationDatasetRecordsInputDto,
   type ConversationDatasetRecordsMoveInputDto,
-  type ConversationDatasetRecordsStatusInputDto,
   type ConversationDatasetSubsetDeleteQueryDto,
   type DatasetNameInputDto,
   EvalConversationDatasetsRoutes,
@@ -143,16 +144,25 @@ export function useMoveConversationDatasetRecords(dataset: ConversationDatasetPa
 export function useSetConversationDatasetRecordsStatus(dataset: ConversationDatasetParamsDto) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ recordIds, status }: ConversationDatasetRecordsStatusInputDto) => {
+    mutationFn: async ({
+      records,
+      status,
+    }: {
+      /** The records as the person reads them: the API refuses one whose texts changed since. */
+      records: ConversationDatasetRecordOutputDto[]
+      status: ConversationDatasetRecordStatusDto
+    }) => {
       for (
         let start = 0;
-        start < recordIds.length;
+        start < records.length;
         start += CONVERSATION_DATASET_RECORDS_STATUS_MAX
       ) {
         await apiRequest(EvalConversationDatasetsRoutes.setRecordsStatus, {
           params: dataset,
           body: {
-            recordIds: recordIds.slice(start, start + CONVERSATION_DATASET_RECORDS_STATUS_MAX),
+            records: records
+              .slice(start, start + CONVERSATION_DATASET_RECORDS_STATUS_MAX)
+              .map(({ id, contentHash }) => ({ id, contentHash })),
             status,
           },
         })

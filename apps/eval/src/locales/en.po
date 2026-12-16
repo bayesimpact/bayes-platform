@@ -365,6 +365,10 @@ msgstr "A new version of Evaluation is available. Reload the page."
 msgid "A new version of the app is available"
 msgstr "A new version of the app is available"
 
+#: src/features/conversation-datasets/use-change-records-status.ts
+msgid "A record changed since you read it, so no status changed. Read the records again, then set their status."
+msgstr "A record changed since you read it, so no status changed. Read the records again, then set their status."
+
 #: src/features/conversation-runs/components/RunEvaluationPanel.tsx
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
 msgid "A run evaluates a saved version, never the draft."

@@ -265,7 +265,10 @@ export class EvalConversationDatasetsController {
     return { data: { success: true } }
   }
 
-  /** A record of another dataset is not found, and no status changes. */
+  /**
+   * A record of another dataset is not found, a record whose texts changed since the person read
+   * them is a conflict, and no status changes.
+   */
   @SchemaRoute(EvalConversationDatasetsRoutes.setRecordsStatus, {
     permission: { key: EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION, on: "project" },
     context: ["organization", "project", "evaluationConversationDataset"],
@@ -281,7 +284,7 @@ export class EvalConversationDatasetsController {
     await this.datasetsService.setRecordsStatus({
       connectScope: getRequiredConnectScope(request),
       datasetId: request.evaluationConversationDataset.id,
-      recordIds: payload.recordIds,
+      records: payload.records,
       status: payload.status,
     })
     return { data: { success: true } }

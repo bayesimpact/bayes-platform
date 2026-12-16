@@ -6,6 +6,7 @@ import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { conversationDatasetUrlOf, evaluationsUrlOf } from "@/test/eval-urls"
+import { buildConversationDatasetRecord } from "@/test/factories/conversation-datasets.factory"
 import {
   buildDatasetSubsetsWorld,
   buildEvalWorld,
@@ -175,6 +176,48 @@ describe("the status of the records of a conversation dataset", () => {
       await screen.findByText("The status could not be changed. Try again."),
     ).toBeInTheDocument()
     expect(screen.getByText("1 record selected")).toBeInTheDocument()
+  })
+
+  it("does not validate a text a colleague changed meanwhile, and shows it", async () => {
+    const world = buildEvalWorld()
+    server.use(...worldHandlers(world))
+    renderApp(conversationDatasetUrlOf(world, "Pricing questions"))
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Select record 4" }))
+    const changed = required(pricingOf(world).records[3], "the record 4")
+    Object.assign(
+      changed,
+      buildConversationDatasetRecord({ ...changed, expectedOutput: "Another answer." }),
+    )
+
+    await userEvent.click(screen.getByRole("button", { name: "Set status" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Validated" }))
+
+    expect(
+      await screen.findByText(
+        "A record changed since you read it, so no status changed. Read the records again, then set their status.",
+      ),
+    ).toBeInTheDocument()
+    expect(await screen.findByText("Another answer.")).toBeInTheDocument()
+    expect(changed.status).toBe("draft")
+  })
+
+  it("lets a picked record go once its new status takes it out of the list", async () => {
+    const world = buildEvalWorld()
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?recordStatus=draft`)
+    for (const rowNumber of [1, 2]) {
+      await userEvent.click(
+        await screen.findByRole("checkbox", { name: `Select record ${rowNumber}` }),
+      )
+    }
+    expect(screen.getByText("2 records selected")).toBeInTheDocument()
+
+    await userEvent.click(
+      within(await rowOf(1)).getByRole("button", { name: "More actions on the record" }),
+    )
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Mark as validated" }))
+
+    expect(await screen.findByText("1 record selected")).toBeInTheDocument()
   })
 
   it("puts a validated record back to draft once its text changes", async () => {

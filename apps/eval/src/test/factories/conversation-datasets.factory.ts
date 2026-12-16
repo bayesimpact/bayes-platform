@@ -21,19 +21,33 @@ export type ConversationDatasetRecord = {
   records: ConversationDatasetRecordOutputDto[]
 }
 
+/** As the API's hash: a short text that changes with the texts of a record. */
+function contentHashOf(input: string, expectedOutput: string): string {
+  let hash = 0
+  for (const character of JSON.stringify([input.trim(), expectedOutput.trim()])) {
+    hash = (hash * 31 + character.charCodeAt(0)) % 1_000_000_007
+  }
+  return String(hash)
+}
+
 /** A record of a dataset, checked against the contract. */
 export function buildConversationDatasetRecord(
   overrides: Partial<ConversationDatasetRecordOutputDto> = {},
 ): ConversationDatasetRecordOutputDto {
+  const {
+    input = "Which plan should a team of five pick?",
+    expectedOutput = "The Pro plan: it includes five seats and shared workspaces.",
+  } = overrides
   return conversationDatasetRecordOutputSchema.parse({
     id: crypto.randomUUID(),
-    input: "Which plan should a team of five pick?",
-    expectedOutput: "The Pro plan: it includes five seats and shared workspaces.",
     comment: null,
     subsetId: null,
     status: "draft",
     origin: "manual",
     ...overrides,
+    input,
+    expectedOutput,
+    contentHash: contentHashOf(input, expectedOutput),
   })
 }
 

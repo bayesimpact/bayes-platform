@@ -124,9 +124,14 @@ export function conversationDatasetHandlers(world: EvalWorld) {
     mockRoute(EvalConversationDatasetsRoutes.setRecordsStatus, ({ params, payload }) => {
       const entry = find(params.datasetId)
       if (!entry) return apiError(404)
-      const changed = entry.records.filter((record) => payload.recordIds.includes(record.id))
-      // As the API: all the records or none, when one is not a record of the dataset.
-      if (changed.length !== new Set(payload.recordIds).size) return apiError(404)
+      const hashes = new Map(payload.records.map((record) => [record.id, record.contentHash]))
+      const changed = entry.records.filter((record) => hashes.has(record.id))
+      // As the API: all the records or none, when one is not a record of the dataset, or when its
+      // texts are not those the person read.
+      if (changed.length !== hashes.size) return apiError(404)
+      if (changed.some((record) => record.contentHash !== hashes.get(record.id))) {
+        return apiError(409)
+      }
       for (const record of changed) record.status = payload.status
       touch(params.datasetId)
       return { success: true }
@@ -141,7 +146,11 @@ export function conversationDatasetHandlers(world: EvalWorld) {
       if (fields.input !== record.input || fields.expectedOutput !== record.expectedOutput) {
         record.status = "draft"
       }
-      Object.assign(record, fields, subsetId === undefined ? {} : { subsetId })
+      Object.assign(
+        record,
+        buildConversationDatasetRecord({ ...record, ...fields }),
+        subsetId === undefined ? {} : { subsetId },
+      )
       touch(params.datasetId)
       return { success: true }
     }),

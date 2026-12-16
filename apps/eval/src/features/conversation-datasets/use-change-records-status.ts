@@ -1,7 +1,11 @@
-import type { ConversationDatasetParamsDto } from "@bayes-platform/eval-contracts"
+import type {
+  ConversationDatasetParamsDto,
+  ConversationDatasetRecordOutputDto,
+} from "@bayes-platform/eval-contracts"
 import { plural } from "@lingui/core/macro"
 import { useLingui } from "@lingui/react/macro"
 import { toast } from "sonner"
+import { ApiError } from "@/lib/api-client"
 import { RECORD_STATUS_LABELS, type RecordStatus } from "@/lib/record-status"
 import { useSetConversationDatasetRecordsStatus } from "./api/mutations"
 
@@ -12,12 +16,16 @@ import { useSetConversationDatasetRecordsStatus } from "./api/mutations"
 export function useChangeRecordsStatus(dataset: ConversationDatasetParamsDto) {
   const { t, i18n } = useLingui()
   const { mutate, isPending } = useSetConversationDatasetRecordsStatus(dataset)
-  const changeStatus = (recordIds: string[], status: RecordStatus, onChanged?: () => void) =>
+  const changeStatus = (
+    records: ConversationDatasetRecordOutputDto[],
+    status: RecordStatus,
+    onChanged?: () => void,
+  ) =>
     mutate(
-      { recordIds, status },
+      { records, status },
       {
         onSuccess: () => {
-          const count = recordIds.length
+          const count = records.length
           const statusLabel = i18n._(RECORD_STATUS_LABELS[status])
           toast.success(
             t({
@@ -30,7 +38,13 @@ export function useChangeRecordsStatus(dataset: ConversationDatasetParamsDto) {
           )
           onChanged?.()
         },
-        onError: () => toast.error(t`The status could not be changed. Try again.`),
+        onError: (error) =>
+          toast.error(
+            // A colleague changed a text meanwhile, which the table now shows.
+            error instanceof ApiError && error.status === 409
+              ? t`A record changed since you read it, so no status changed. Read the records again, then set their status.`
+              : t`The status could not be changed. Try again.`,
+          ),
       },
     )
   return { changeStatus, isPending }

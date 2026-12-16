@@ -13,6 +13,7 @@ import {
   teardownE2eTestDatabase,
 } from "@/common/test/test-database"
 import { evaluationConversationDatasetFactory } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-dataset.factory"
+import { contentHashOf } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.content-hash"
 import { evaluationConversationDatasetRecordFactory } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.factory"
 import {
   createOrganizationWithProject,
@@ -82,8 +83,14 @@ describe("Evaluation conversation datasets - setRecordsStatus", () => {
     organizationId = organization.id
     projectId = project.id
     datasetId = dataset.id
-    return { organization, project, recordIds: records.map((record) => record.id) }
+    return { organization, project, records }
   }
+
+  /** The record as a page that shows its current texts names it. */
+  const seen = (record: { id: string; input: string; expectedOutput: string }) => ({
+    id: record.id,
+    contentHash: contentHashOf(record),
+  })
 
   const subject = (payload: ConversationDatasetRecordsStatusInputDto) =>
     request({
@@ -102,11 +109,11 @@ describe("Evaluation conversation datasets - setRecordsStatus", () => {
     ).map((record) => record.status)
 
   it("sets the status of the records given, and records the activity", async () => {
-    const { recordIds } = await createContext()
-    const [first, , third] = recordIds
+    const { records } = await createContext()
+    const [first, , third] = records.map(seen)
 
-    // An id given twice is one record.
-    const response = await subject({ recordIds: [first!, third!, first!], status: "validated" })
+    // A record given twice is one record.
+    const response = await subject({ records: [first!, third!, first!], status: "validated" })
 
     expectSchemaResponse(EvalConversationDatasetsRoutes.setRecordsStatus, response)
     expect(response.body.data).toStrictEqual({ success: true })
@@ -118,7 +125,7 @@ describe("Evaluation conversation datasets - setRecordsStatus", () => {
   })
 
   it("changes nothing when one record is not a record of the dataset", async () => {
-    const { organization, project, recordIds } = await createContext()
+    const { organization, project, records } = await createContext()
     const otherDataset = await repositories.evaluationConversationDatasetRepository.save(
       evaluationConversationDatasetFactory.transient({ organization, project }).build(),
     )
@@ -129,7 +136,7 @@ describe("Evaluation conversation datasets - setRecordsStatus", () => {
     )
 
     expectResponse(
-      await subject({ recordIds: [...recordIds, otherRecord.id], status: "needs_changes" }),
+      await subject({ records: [...records, otherRecord].map(seen), status: "needs_changes" }),
       404,
     )
 
@@ -141,12 +148,38 @@ describe("Evaluation conversation datasets - setRecordsStatus", () => {
     expect(unchangedRecord.status).toBe("draft")
   })
 
-  it("answers 400 for an empty list of records and for an unknown status", async () => {
-    const { recordIds } = await createContext()
+  it("changes nothing when the text of one record changed since the person read it", async () => {
+    const { records } = await createContext()
+    const [first] = records
+    const read = records.map(seen)
+    await repositories.evaluationConversationDatasetRecordRepository.update(first!.id, {
+      expectedOutput: "Another answer, which nobody reviewed.",
+    })
 
-    expectResponse(await subject({ recordIds: [], status: "validated" }), 400)
+    expectResponse(await subject({ records: read, status: "validated" }), 409)
+
+    expect(await statusesOfDataset()).toEqual(["draft", "draft", "draft"])
+  })
+
+  it("takes a record whose texts changed by their surrounding spaces only", async () => {
+    const { records } = await createContext()
+    const [first] = records
+    const read = seen(first!)
+    await repositories.evaluationConversationDatasetRecordRepository.update(first!.id, {
+      expectedOutput: `${first!.expectedOutput}  `,
+    })
+
+    expectResponse(await subject({ records: [read], status: "validated" }), 200)
+
+    expect(await statusesOfDataset()).toEqual(["validated", "draft", "draft"])
+  })
+
+  it("answers 400 for an empty list of records and for an unknown status", async () => {
+    const { records } = await createContext()
+
+    expectResponse(await subject({ records: [], status: "validated" }), 400)
     // @ts-expect-error: a status the contract does not know.
-    expectResponse(await subject({ recordIds, status: "approved" }), 400)
+    expectResponse(await subject({ records: records.map(seen), status: "approved" }), 400)
     expect(await statusesOfDataset()).toEqual(["draft", "draft", "draft"])
   })
 })

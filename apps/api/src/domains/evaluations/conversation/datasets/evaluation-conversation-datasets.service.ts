@@ -16,6 +16,7 @@ import { EvaluationConversationRunsService } from "../runs/evaluation-conversati
 import { EvaluationConversationDataset } from "./evaluation-conversation-dataset.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationConversationDatasetRepository } from "./evaluation-conversation-dataset.repository"
+import { contentHashOf } from "./records/evaluation-conversation-dataset-record.content-hash"
 import { EvaluationConversationDatasetRecord } from "./records/evaluation-conversation-dataset-record.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationConversationDatasetRecordRepository } from "./records/evaluation-conversation-dataset-record.repository"
@@ -368,13 +369,15 @@ export class EvaluationConversationDatasetsService {
     }
 
     const record = await withSubsetNotFound(subsetId ?? null, () =>
-      this.recordRepository.updateRecord(connectScope, {
-        datasetId,
-        recordId,
-        input,
-        expectedOutput,
-        subsetId,
-      }),
+      this.transactionService.run(() =>
+        this.recordRepository.updateRecord(connectScope, {
+          datasetId,
+          recordId,
+          input,
+          expectedOutput,
+          subsetId,
+        }),
+      ),
     )
     if (!record) {
       throw new NotFoundException(`Evaluation dataset record with id ${recordId} not found`)
@@ -418,32 +421,41 @@ export class EvaluationConversationDatasetsService {
 
   /**
    * Sets the status of records of a dataset: of all of them or none, with a 404 when one is not a
-   * record of the dataset.
+   * record of the dataset, and a 409 when the texts of one are not those the person read, which its
+   * `contentHash` names: nobody validates a text they did not see.
    */
   async setRecordsStatus({
     connectScope,
     datasetId,
-    recordIds,
+    records,
     status,
   }: {
     connectScope: RequiredConnectScope
     datasetId: string
-    recordIds: string[]
+    records: { id: string; contentHash: string }[]
     status: EvaluationConversationDatasetRecordStatus
   }): Promise<void> {
-    const uniqueRecordIds = [...new Set(recordIds)]
+    const contentHashById = new Map(records.map((record) => [record.id, record.contentHash]))
+    const recordIds = [...contentHashById.keys()]
     await this.transactionService.run(async () => {
-      const changedCount = await this.recordRepository.setRecordsStatus(connectScope, {
+      const found = await this.recordRepository.findForUpdate(connectScope, {
         datasetId,
-        recordIds: uniqueRecordIds,
-        status,
+        recordIds,
       })
-      // Rolled back: a record of another dataset, or deleted meanwhile, changes nothing.
-      if (changedCount !== uniqueRecordIds.length) {
+      if (found.length !== recordIds.length) {
         throw new NotFoundException(
-          `${uniqueRecordIds.length - changedCount} of the records are not records of evaluation dataset ${datasetId}`,
+          `${recordIds.length - found.length} of the records are not records of evaluation dataset ${datasetId}`,
         )
       }
+      const changedRecords = found.filter(
+        (record) => contentHashOf(record) !== contentHashById.get(record.id),
+      )
+      if (changedRecords.length > 0) {
+        throw new ConflictException(
+          `${changedRecords.length} of the records changed since they were read`,
+        )
+      }
+      await this.recordRepository.setRecordsStatus(connectScope, { datasetId, recordIds, status })
     })
   }
 

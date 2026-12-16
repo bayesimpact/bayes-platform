@@ -123,6 +123,8 @@ export const conversationDatasetRecordOutputSchema = z.object({
   status: conversationDatasetRecordStatusSchema,
   /** None for a record older than the origins. */
   origin: conversationDatasetRecordOriginSchema.nullable(),
+  /** Names the two texts of the record: other texts have another one. */
+  contentHash: z.string(),
 })
 
 export type ConversationDatasetRecordOutputDto = z.output<
@@ -195,9 +197,15 @@ export type ConversationDatasetRecordsMoveInputDto = z.input<
 /** How many records one change of status takes at most. */
 export const CONVERSATION_DATASET_RECORDS_STATUS_MAX = 1_000
 
-/** Records of a dataset, and the status they all get. */
+/**
+ * Records of a dataset, each with the texts the person read, and the status they all get: the API
+ * answers 409 when one has other texts, so nobody validates a text they did not see.
+ */
 export const conversationDatasetRecordsStatusInputSchema = z.strictObject({
-  recordIds: z.array(z.uuid()).min(1).max(CONVERSATION_DATASET_RECORDS_STATUS_MAX),
+  records: z
+    .array(z.strictObject({ id: z.uuid(), contentHash: z.string().min(1).max(100) }))
+    .min(1)
+    .max(CONVERSATION_DATASET_RECORDS_STATUS_MAX),
   status: conversationDatasetRecordStatusSchema,
 })
 

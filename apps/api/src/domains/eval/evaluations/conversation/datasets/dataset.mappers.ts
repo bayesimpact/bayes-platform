@@ -10,6 +10,7 @@ import type {
   EvaluationConversationDatasetsService,
   SubsetRecordsOnDelete,
 } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-datasets.service"
+import { contentHashOf } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.content-hash"
 
 /**
  * What the deletion of a subset does with its records, from the query of the route. The query's
@@ -79,6 +80,7 @@ export function toConversationDatasetRecordDto(
     subsetId: record.evaluationConversationDatasetSubsetId,
     status: record.status,
     origin: record.origin,
+    contentHash: contentHashOf(record),
   }
 }
 

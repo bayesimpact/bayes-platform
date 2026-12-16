@@ -8,6 +8,7 @@ import type { ReactNode } from "react"
 import { describe, expect, it } from "vitest"
 import { createQueryClient } from "@/app/query-client"
 import { CONVERSATION_RUN_SERIES_QUERY_KEY } from "@/lib/run-query-keys"
+import { buildConversationDatasetRecord } from "@/test/factories/conversation-datasets.factory"
 import { mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import {
@@ -46,7 +47,7 @@ describe("useSetConversationDatasetRecordsStatus", () => {
     const sent: string[][] = []
     server.use(
       mockRoute(EvalConversationDatasetsRoutes.setRecordsStatus, ({ payload }) => {
-        sent.push(payload.recordIds)
+        sent.push(payload.records.map((record) => record.id))
         return { success: true }
       }),
     )
@@ -57,14 +58,14 @@ describe("useSetConversationDatasetRecordsStatus", () => {
     const { result } = renderHook(() => useSetConversationDatasetRecordsStatus(dataset), {
       wrapper,
     })
-    const recordIds = Array.from({ length: CONVERSATION_DATASET_RECORDS_STATUS_MAX + 1 }, () =>
-      crypto.randomUUID(),
+    const records = Array.from({ length: CONVERSATION_DATASET_RECORDS_STATUS_MAX + 1 }, () =>
+      buildConversationDatasetRecord(),
     )
 
-    act(() => result.current.mutate({ recordIds, status: "validated" }))
+    act(() => result.current.mutate({ records, status: "validated" }))
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(sent.map((ids) => ids.length)).toEqual([CONVERSATION_DATASET_RECORDS_STATUS_MAX, 1])
-    expect(sent.flat()).toEqual(recordIds)
+    expect(sent.flat()).toEqual(records.map((record) => record.id))
   })
 })

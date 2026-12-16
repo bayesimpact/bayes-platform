@@ -90,7 +90,7 @@ export const EvalConversationDatasetsRoutes = {
     body: conversationDatasetRecordsMoveInputSchema,
     response: successOutputSchema,
   }),
-  /** Sets the status of records of the dataset: of all of them, or none when one is not its own. */
+  /** Sets the status of records of the dataset: of all of them, or none when one is not its own or changed since it was read. */
   setRecordsStatus: defineSchemaRoute({
     method: "post",
     path: `${DATASET_PATH}/records/status`,
