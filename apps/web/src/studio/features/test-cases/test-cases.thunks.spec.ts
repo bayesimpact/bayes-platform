@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { RootState } from "@/common/store"
 import type { Services } from "@/di/services"
+import { testCaseFactory } from "./test-cases.factory"
 import { saveTestCase } from "./test-cases.thunks"
 
 const organizationId = "org-1"
@@ -19,12 +20,7 @@ beforeEach(() => {
 describe("saveTestCase", () => {
   it("names the answer it saves, which gives the record its origin", async () => {
     createOne.mockResolvedValue({ datasetId: "dataset-1", recordId: "record-1" })
-    const testCase = {
-      target: { kind: "existing" as const, datasetId: "dataset-1" },
-      input: "How do I invite a colleague?",
-      expectedOutput: "From Settings, then Team.",
-      comment: "",
-    }
+    const testCase = testCaseFactory.build()
 
     await saveTestCase({ agentMessageId: "message-1", testCase, datasetName: "Support" })(
       vi.fn(),
@@ -36,7 +32,10 @@ describe("saveTestCase", () => {
       organizationId,
       projectId,
       agentMessageId: "message-1",
-      ...testCase,
+      target: testCase.target,
+      input: testCase.input,
+      expectedOutput: testCase.expectedOutput,
+      comment: testCase.comment,
     })
   })
 })

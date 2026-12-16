@@ -16,6 +16,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - Backoffice agents: staff filter the list by publication, type, model, documents, MCP servers and integration, detailed on each agent's page.
 - Gemini zones: managers choose where an agent's Gemini model runs, among the zones the workspace allows.
 - Dataset subsets: evaluators group conversation records into named subsets and evaluate one subset alone, in Evaluation and through MCP.
+- Dataset record status: evaluators mark conversation records as draft, needing changes or validated, and see where each record comes from.
 - (beta) Evaluation run series: evaluators run one evaluation up to 10 times and compare the runs to see how stable the agent is.
 - (beta) Gemma 4 thinking: managers turn thinking on or off for agents on Gemma 4 models.
 - LLM token burn: dashboards show the tokens used and the cost of every LLM call, per agent and per model.
