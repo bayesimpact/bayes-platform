@@ -19,6 +19,7 @@ import {
   removeConversationRunsOfSubset,
 } from "@/lib/run-query-keys"
 import { conversationDatasetKeys } from "./keys"
+import { conversationDatasetRecordsQueryOptions } from "./queries"
 
 /** A dataset, and the name a rename or a copy gives it. */
 type DatasetAndName = DatasetNameInputDto & Pick<ConversationDatasetParamsDto, "datasetId">
@@ -143,7 +144,10 @@ export class SomeRecordsStatusChangedError extends Error {}
 /**
  * Sets the status of records of a dataset, however many: one request after the other, each with as
  * many records as the API takes, all of them or none. The first that fails stops there, with a
- * `SomeRecordsStatusChangedError` once others went through, and the records load again.
+ * `SomeRecordsStatusChangedError` once others went through.
+ *
+ * A success writes the status in the cached records, and they load again behind the page: a large
+ * dataset takes many requests, which the next change must not wait for.
  */
 export function useSetConversationDatasetRecordsStatus(dataset: ConversationDatasetParamsDto) {
   const queryClient = useQueryClient()
@@ -177,7 +181,21 @@ export function useSetConversationDatasetRecordsStatus(dataset: ConversationData
         }
       }
     },
-    onSettled: () => invalidateRecords(queryClient, dataset),
+    onSuccess: (_answer, { records, status }) => {
+      const changedIds = new Set(records.map((record) => record.id))
+      queryClient.setQueryData(
+        conversationDatasetRecordsQueryOptions(dataset).queryKey,
+        (cachedRecords) =>
+          cachedRecords?.map((record) =>
+            changedIds.has(record.id) ? { ...record, status } : record,
+          ),
+      )
+    },
+    onSettled: (_answer, error) => {
+      const refreshed = invalidateRecords(queryClient, dataset)
+      // After a failure, the message waits for the records as they are now.
+      return error ? refreshed : undefined
+    },
   })
 }
 

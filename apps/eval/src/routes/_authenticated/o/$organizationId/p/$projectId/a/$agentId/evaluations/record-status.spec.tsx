@@ -4,6 +4,7 @@ import {
 } from "@bayes-platform/eval-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { delay } from "msw"
 import { describe, expect, it } from "vitest"
 import { conversationDatasetUrlOf, evaluationsUrlOf } from "@/test/eval-urls"
 import { buildConversationDatasetRecord } from "@/test/factories/conversation-datasets.factory"
@@ -29,6 +30,14 @@ const pricingOf = (world: EvalWorld) =>
 const rowOf = async (rowNumber: number) => {
   const box = await screen.findByRole("checkbox", { name: `Select record ${rowNumber}` })
   return required(box.closest("tr"), `the row ${rowNumber}`)
+}
+
+/** Picks an action of the menu of a record, by the record's number in the table. */
+const openAction = async (rowNumber: number, name: string) => {
+  await userEvent.click(
+    within(await rowOf(rowNumber)).getByRole("button", { name: "More actions on the record" }),
+  )
+  await userEvent.click(await screen.findByRole("menuitem", { name }))
 }
 
 /** The inputs of the records the table shows. */
@@ -236,6 +245,145 @@ describe("the status of the records of a conversation dataset", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "Save" }))
 
     await waitFor(async () => expect(within(await rowOf(1)).getByText("Draft")).toBeInTheDocument())
+  })
+
+  it("shows the new status before the records load again, and takes the next change", async () => {
+    const world = buildEvalWorld()
+    server.use(...worldHandlers(world))
+    renderApp(conversationDatasetUrlOf(world, "Pricing questions"))
+    await rowOf(4)
+    // A large dataset: its records take a long time to load again.
+    server.use(
+      mockRoute(EvalConversationDatasetsRoutes.getRecords, async () => {
+        await delay("infinite")
+        return apiError(500)
+      }),
+    )
+
+    for (const rowNumber of [4, 5]) {
+      const row = await rowOf(rowNumber)
+      await userEvent.click(within(row).getByRole("button", { name: "More actions on the record" }))
+      const validate = await screen.findByRole("menuitem", { name: "Mark as validated" })
+      await waitFor(() => expect(validate).not.toHaveAttribute("aria-disabled", "true"))
+      await userEvent.click(validate)
+      expect(await within(row).findByText("Validated")).toBeInTheDocument()
+    }
+
+    expect(
+      pricingOf(world)
+        .records.slice(3, 5)
+        .map((record) => record.status),
+    ).toEqual(["validated", "validated"])
+  })
+
+  it("says before a validated record is changed that it goes back to draft", async () => {
+    const world = buildEvalWorld()
+    server.use(...worldHandlers(world))
+    renderApp(conversationDatasetUrlOf(world, "Pricing questions"))
+
+    await openAction(1, "Edit")
+    const dialog = await screen.findByRole("dialog")
+    expect(dialog).toHaveAccessibleDescription(
+      /This record is “Validated”\. If you change its input or its expected output, it goes back to “Draft”\.$/,
+    )
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }))
+
+    await openAction(4, "Edit")
+    expect(await screen.findByRole("dialog")).not.toHaveAccessibleDescription(/goes back to/)
+  })
+
+  describe("the focus, once a record leaves the list", () => {
+    it("goes to the next record, then to the filter after the last one", async () => {
+      const world = buildEvalWorld()
+      server.use(...worldHandlers(world))
+      renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?recordStatus=validated`)
+
+      await openAction(1, "Mark as draft")
+      await waitFor(() => expect(inputsShown(world)).toEqual(["Can we switch plan later?"]))
+      const next = within(await rowOf(1)).getByRole("button", {
+        name: "More actions on the record",
+      })
+      await waitFor(() => expect(next).toHaveFocus())
+
+      await openAction(1, "Mark as draft")
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Status: Validated (0)" })).toHaveFocus(),
+      )
+    })
+
+    it("goes to the record before when the last of the list leaves", async () => {
+      const world = buildEvalWorld()
+      server.use(...worldHandlers(world))
+      renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?recordStatus=validated`)
+
+      await openAction(2, "Mark as draft")
+      await waitFor(() =>
+        expect(inputsShown(world)).toEqual(["Which plan should a team of five pick?"]),
+      )
+      const before = within(await rowOf(1)).getByRole("button", {
+        name: "More actions on the record",
+      })
+      await waitFor(() => expect(before).toHaveFocus())
+    })
+
+    it.each(["Edit", "Delete"])("goes to the next record after the dialog of %s", async (name) => {
+      const world = buildEvalWorld()
+      server.use(...worldHandlers(world))
+      renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?recordStatus=validated`)
+
+      await openAction(1, name)
+      const dialog = await screen.findByRole(name === "Edit" ? "dialog" : "alertdialog")
+      if (name === "Edit") {
+        await userEvent.type(within(dialog).getByRole("textbox", { name: "Input" }), " Thanks.")
+      }
+      const confirm = within(dialog).getByRole("button", {
+        name: name === "Edit" ? "Save" : "Delete",
+      })
+      // A browser takes the focus off a button that turns off, as this one while the API answers.
+      const observer = new MutationObserver(() => confirm.blur())
+      observer.observe(confirm, { attributeFilter: ["disabled"] })
+      await userEvent.click(confirm)
+
+      await waitFor(() => {
+        expect(inputsShown(world)).toEqual(["Can we switch plan later?"])
+        expect(screen.getByRole("button", { name: "More actions on the record" })).toHaveFocus()
+      })
+    })
+
+    it("goes to the filter after the records picked change, and back to the menu's button without a choice", async () => {
+      const world = buildEvalWorld()
+      server.use(...worldHandlers(world))
+      renderApp(conversationDatasetUrlOf(world, "Pricing questions"))
+      await userEvent.click(await screen.findByRole("checkbox", { name: "Select record 4" }))
+      const setStatus = screen.getByRole("button", { name: "Set status" })
+
+      await userEvent.click(setStatus)
+      await screen.findByRole("menuitem", { name: "Validated" })
+      await userEvent.keyboard("{Escape}")
+      await waitFor(() => expect(setStatus).toHaveFocus())
+
+      await userEvent.click(setStatus)
+      await userEvent.click(await screen.findByRole("menuitem", { name: "Validated" }))
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Status: All statuses (12)" })).toHaveFocus(),
+      )
+    })
+
+    it("stays on the record whose dialog closes with no change", async () => {
+      const world = buildEvalWorld()
+      server.use(...worldHandlers(world))
+      renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?recordStatus=validated`)
+
+      await openAction(2, "Edit")
+      await userEvent.click(
+        within(await screen.findByRole("dialog")).getByRole("button", { name: "Cancel" }),
+      )
+
+      const own = within(await rowOf(2)).getByRole("button", {
+        name: "More actions on the record",
+      })
+      await waitFor(() => expect(own).toHaveFocus())
+    })
   })
 
   it("shows the statuses to who may not change the dataset, and nothing to change them", async () => {

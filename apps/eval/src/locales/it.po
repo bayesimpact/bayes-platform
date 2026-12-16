@@ -3684,6 +3684,11 @@ msgstr "Questa domanda non ha ancora opzioni."
 msgid "This record could not load."
 msgstr "Impossibile caricare questo record."
 
+#. {statusLabel} is the status of the record, such as Validated, and {draftLabel} is Draft
+#: src/features/conversation-datasets/components/RecordDialog.tsx
+msgid "This record is “{statusLabel}”. If you change its input or its expected output, it goes back to “{draftLabel}”."
+msgstr "Questo record ha lo stato «{statusLabel}». Se modifichi il suo input o la sua risposta attesa, torna allo stato «{draftLabel}»."
+
 #. Instead of Delete on the page of a run of a series, which is deleted whole
 #: src/components/shared/RunPageHeader.tsx
 msgid "This run belongs to a series: <0>delete the series</0>."

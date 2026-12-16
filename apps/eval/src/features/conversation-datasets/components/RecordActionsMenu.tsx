@@ -21,6 +21,8 @@ import {
 import { RECORD_STATUS_ORDER, type RecordStatus } from "@/lib/record-status"
 
 export type RecordActionsMenuProps = {
+  /** Names the button for `useRecordFocus`, which gives it the focus. */
+  recordId: string
   /** The status of the record, which the menu does not offer. */
   status: RecordStatus
   isStatusPending: boolean
@@ -52,6 +54,7 @@ const STATUS_ACTIONS = {
 
 /** What a person can do with one record: give it another status, change it or delete it. */
 export function RecordActionsMenu({
+  recordId,
   status,
   isStatusPending,
   onSetStatus,
@@ -63,7 +66,12 @@ export function RecordActionsMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="ghost" size="icon-sm" aria-label={t`More actions on the record`} />
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            data-record-actions={recordId}
+            aria-label={t`More actions on the record`}
+          />
         }
       >
         <EllipsisIcon aria-hidden />

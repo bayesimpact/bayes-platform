@@ -23,6 +23,8 @@ export type RecordsSelectionBarProps = {
   onSetStatus: (status: RecordStatus) => void
   /** Lets every record go, once they changed or when the person asks. */
   onClear: () => void
+  /** Where the focus goes once a status is chosen: the bar's own buttons turn off. */
+  focusAfterStatus: () => HTMLElement | null
 }
 
 /**
@@ -38,6 +40,7 @@ export function RecordsSelectionBar({
   isStatusPending,
   onSetStatus,
   onClear,
+  focusAfterStatus,
 }: RecordsSelectionBarProps) {
   const count = selectedRecords.length
   return (
@@ -55,7 +58,11 @@ export function RecordsSelectionBar({
         />
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <SetRecordsStatusMenu disabled={count === 0 || isStatusPending} onSetStatus={onSetStatus} />
+        <SetRecordsStatusMenu
+          disabled={count === 0 || isStatusPending}
+          onSetStatus={onSetStatus}
+          focusAfterStatus={focusAfterStatus}
+        />
         {subsets.length > 0 ? (
           <MoveRecordsActions
             dataset={dataset}

@@ -14,6 +14,7 @@ import { NO_SUBSET, subsetOf } from "@/lib/dataset-subsets"
 import type { RecordStatus } from "@/lib/record-status"
 import { conversationDatasetRecordsQueryOptions } from "../api/queries"
 import { useChangeRecordsStatus } from "../hooks/use-change-records-status"
+import { useRecordFocus } from "../hooks/use-record-focus"
 import { ConversationRecordDialogs, type RecordAction } from "./ConversationRecordDialogs"
 import { conversationRecordColumnsOf } from "./conversation-record-columns"
 import { RecordActionsMenu } from "./RecordActionsMenu"
@@ -82,6 +83,7 @@ export function ConversationRecordsSection({
       status === null ? subsetRecords : subsetRecords.filter((record) => record.status === status),
     [subsetRecords, status],
   )
+  const recordFocus = useRecordFocus(records)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   // Only the records shown stay picked: one that moved away or was deleted lets go by itself.
   const selectedRecords = records.filter((record) => selectedIds.includes(record.id))
@@ -108,11 +110,21 @@ export function ConversationRecordsSection({
       renderActions: canEdit
         ? (record) => (
             <RecordActionsMenu
+              recordId={record.id}
               status={record.status}
               isStatusPending={isStatusPending}
-              onSetStatus={(next) => changeStatus([record], next)}
-              onEdit={() => setAction({ kind: "edit", record })}
-              onDelete={() => setAction({ kind: "delete", record })}
+              onSetStatus={(next) => {
+                recordFocus.onStatusChange(record)
+                changeStatus([record], next)
+              }}
+              onEdit={() => {
+                recordFocus.onDialogOpen(record)
+                setAction({ kind: "edit", record })
+              }}
+              onDelete={() => {
+                recordFocus.onDialogOpen(record)
+                setAction({ kind: "delete", record })
+              }}
             />
           )
         : null,
@@ -129,7 +141,7 @@ export function ConversationRecordsSection({
   // Those of every status, which the choice of one does not change.
   const total = subsetRecords.length
   return (
-    <section className="flex flex-col gap-3">
+    <section ref={recordFocus.sectionRef} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="flex flex-col gap-1">
           <h2 className="text-lg font-semibold">
@@ -182,6 +194,7 @@ export function ConversationRecordsSection({
             isStatusPending={isStatusPending}
             onSetStatus={(next) => changeStatus(selectedRecords, next, () => setSelectedIds([]))}
             onClear={() => setSelectedIds([])}
+            focusAfterStatus={recordFocus.filterButton}
           />
         ) : null}
       </div>
@@ -204,6 +217,7 @@ export function ConversationRecordsSection({
         subsets={subsets}
         subsetId={shownSubsetId}
         action={action}
+        focusTarget={recordFocus.focusTarget}
         onClose={() => setAction(null)}
       />
     </section>

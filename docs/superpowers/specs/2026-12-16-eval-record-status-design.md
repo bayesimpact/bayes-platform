@@ -53,6 +53,7 @@ Each record gets two separate fields: a **status**, which says where its review 
 - Any status can change to any other.
 - Changing the input or the expected output puts the record back to Draft, whatever its status.
   Moving it to another subset keeps its status.
+  The dialog that edits a record with another status says so before it is saved.
 - The existing permission to update a dataset covers the status. There is no new permission.
 
 A change of status names the texts the person read (`contentHash`). When one of them changed

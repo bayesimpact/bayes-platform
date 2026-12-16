@@ -22,23 +22,26 @@ export function RecordsStatusFilter({ records, status, onChange }: RecordsStatus
   const counts = countRecordsByStatus(records)
   const totalCount = i18n.number(records.length)
   return (
-    <ChoiceMenu<RecordStatus | "all">
-      label={t({ message: "Status", comment: "The status of a dataset's records" })}
-      value={status ?? "all"}
-      options={[
-        {
-          value: "all",
-          label: t({
-            message: `All statuses (${totalCount})`,
-            comment: "The choice that shows the records of every status, and how many they are",
-          }),
-        },
-        ...RECORD_STATUS_ORDER.map((choice) => ({
-          value: choice,
-          label: `${i18n._(RECORD_STATUS_LABELS[choice])} (${i18n.number(counts[choice])})`,
-        })),
-      ]}
-      onChange={(next) => onChange(next === "all" ? null : next)}
-    />
+    // Named for `useRecordFocus`, which gives the button the focus after the last record.
+    <div data-records-status-filter>
+      <ChoiceMenu<RecordStatus | "all">
+        label={t({ message: "Status", comment: "The status of a dataset's records" })}
+        value={status ?? "all"}
+        options={[
+          {
+            value: "all",
+            label: t({
+              message: `All statuses (${totalCount})`,
+              comment: "The choice that shows the records of every status, and how many they are",
+            }),
+          },
+          ...RECORD_STATUS_ORDER.map((choice) => ({
+            value: choice,
+            label: `${i18n._(RECORD_STATUS_LABELS[choice])} (${i18n.number(counts[choice])})`,
+          })),
+        ]}
+        onChange={(next) => onChange(next === "all" ? null : next)}
+      />
+    </div>
   )
 }
