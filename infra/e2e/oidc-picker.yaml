@@ -1,0 +1,15 @@
+# The sign-in page of the end-to-end stack (docker-compose.yaml beside this file). Not for
+# production use: anyone who reaches it signs in without a password.
+issuer: http://localhost:5656
+port: 5656
+
+clients:
+  - id: platform-web
+    redirectUris:
+      - http://localhost:3100/app/auth/callback
+      - http://localhost:3100/app/
+
+profiles:
+  - sub: 5f0c7a0e-1d1e-4b8a-9c41-0a6f1f0d0001
+    email: admin@example.org
+    name: admin
