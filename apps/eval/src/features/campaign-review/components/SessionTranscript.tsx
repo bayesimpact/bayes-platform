@@ -6,6 +6,7 @@ import type {
 } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
+import type { EvaluationProject } from "@/features/agents"
 import { ReadOnlyConversation } from "@/features/conversation"
 import { SaveAsTestCase } from "@/features/test-cases"
 import { reviewerSessionMcpAppsHtmlQueryOptions } from "../api/queries"
@@ -16,8 +17,8 @@ export type SessionTranscriptProps = {
   conversation: ConversationParamsDto
   /** The session in its campaign, whose apps' HTML the reviewer reads. */
   session: CampaignSessionParamsDto
-  /** What the reviewer may do on the project: one who evaluates it saves a reply as a test case. */
-  projectPermissions: string[]
+  /** The project, for a reviewer who also evaluates it: they save a reply as a test case. */
+  project: EvaluationProject | undefined
 }
 
 /** A transcript message as the tester's chat holds it: a reply keeps the tools it called. */
@@ -42,7 +43,7 @@ export function SessionTranscript({
   messages,
   conversation,
   session,
-  projectPermissions,
+  project,
 }: SessionTranscriptProps) {
   const hasApps = messages.some((message) =>
     message.toolCalls.some((toolCall) => toolCall.mcpApp !== undefined),
@@ -60,6 +61,11 @@ export function SessionTranscript({
       </p>
     )
   }
+  // A greeting comes before any message of the tester: it answers no question to replay.
+  const firstQuestion = messages.findIndex((message) => message.role === "user")
+  const greetingIds = new Set(
+    messages.slice(0, firstQuestion === -1 ? undefined : firstQuestion).map(({ id }) => id),
+  )
   return (
     <ReadOnlyConversation
       conversation={conversation}
@@ -67,10 +73,10 @@ export function SessionTranscript({
       appsHtml={{ htmls: mcpAppsHtml.data ?? [], isPending: mcpAppsHtml.isPending }}
       renderReplyActions={(reply) =>
         // A reply that says nothing, such as one that only showed an app, has no answer to keep.
-        reply.content.trim() === "" ? null : (
+        greetingIds.has(reply.id) || reply.content.trim() === "" ? null : (
           <SaveAsTestCase
             session={session}
-            projectPermissions={projectPermissions}
+            project={project}
             reply={{ agentMessageId: reply.id, answer: reply.content }}
           />
         )

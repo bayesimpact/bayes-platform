@@ -585,6 +585,7 @@ msgstr "An LLM turns it into the answer the agent should have given. Kept with t
 msgid "Anonymize"
 msgstr "Anonymize"
 
+#. The input of a test case, once its personal data is removed
 #: src/features/test-cases/components/TestCaseInputField.tsx
 msgid "Anonymized"
 msgstr "Anonymized"
@@ -917,6 +918,7 @@ msgstr "Contact your administrator."
 msgid "Conversation agents"
 msgstr "Conversation agents"
 
+#. A way to build the input of a test case: from the whole conversation
 #: src/features/test-cases/components/TestCaseInputField.tsx
 msgid "Conversation context"
 msgstr "Conversation context"
@@ -1337,6 +1339,7 @@ msgstr "Evaluations"
 msgid "Every record of this dataset is in a subset."
 msgstr "Every record of this dataset is in a subset."
 
+#. A way to build the input of a test case: the user's last message as sent
 #: src/features/test-cases/components/TestCaseInputField.tsx
 msgid "Exact last message"
 msgstr "Exact last message"
@@ -2655,7 +2658,6 @@ msgstr "Results"
 
 #. Asks again the records of a run that failed
 #: src/components/shared/RunPageHeader.tsx
-#: src/features/test-cases/components/TestCaseDraftError.tsx
 msgid "Retry"
 msgstr "Retry"
 
@@ -3946,6 +3948,7 @@ msgstr "Took {took}"
 #: src/components/shared/SignInProblemPage.tsx
 #: src/components/shared/TableLoadError.tsx
 #: src/features/extraction-datasets/components/ExtractionDatasetSetup.tsx
+#: src/features/test-cases/components/TestCaseDraftError.tsx
 msgid "Try again"
 msgstr "Try again"
 

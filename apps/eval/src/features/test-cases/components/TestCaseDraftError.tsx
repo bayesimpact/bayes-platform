@@ -50,7 +50,7 @@ export function TestCaseDraftError({ error, onBack, onRetry, onClose }: TestCase
               <Trans comment="Goes back to the step before, in a dialog">Back</Trans>
             </Button>
             <Button type="button" onClick={onRetry}>
-              <Trans>Retry</Trans>
+              <Trans>Try again</Trans>
             </Button>
           </>
         )}

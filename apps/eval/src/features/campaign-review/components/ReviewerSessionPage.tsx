@@ -8,6 +8,7 @@ import { BackLink } from "@/components/shared/BackLink"
 import { PageContainer } from "@/components/shared/PageContainer"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { SplitPage } from "@/components/shared/SplitPage"
+import type { EvaluationProject } from "@/features/agents"
 import { useCampaignContext } from "@/features/campaign-context"
 import { useDefaultPanel } from "@/hooks/use-default-panel"
 import { shortIdOf } from "@/lib/short-id"
@@ -20,8 +21,8 @@ import { TesterFeedbackPanel } from "./TesterFeedbackPanel"
 
 export type ReviewerSessionPageProps = {
   sessionParams: CampaignSessionParamsDto
-  /** What the reviewer may do on the campaign's project: nothing on its datasets by default. */
-  projectPermissions: string[]
+  /** The campaign's project, for a reviewer who also evaluates it. */
+  project: EvaluationProject | undefined
 }
 
 /** The tab of the review in the side panel. */
@@ -32,10 +33,7 @@ const SESSION_REVIEW_TAB_ID = "session-review"
  * tab of the side panel with the reviewer's own review and what the tester reported. The tester's
  * opinion and the other reviews show after they submit.
  */
-export function ReviewerSessionPage({
-  sessionParams,
-  projectPermissions,
-}: ReviewerSessionPageProps) {
+export function ReviewerSessionPage({ sessionParams, project }: ReviewerSessionPageProps) {
   const { t, i18n } = useLingui()
   const context = useCampaignContext(sessionParams)
   const { data: session } = useSuspenseQuery(reviewerSessionQueryOptions(sessionParams))
@@ -103,7 +101,7 @@ export function ReviewerSessionPage({
         <SessionTranscript
           messages={session.transcript}
           session={sessionParams}
-          projectPermissions={projectPermissions}
+          project={project}
           conversation={{
             organizationId: sessionParams.organizationId,
             projectId: sessionParams.projectId,

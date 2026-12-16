@@ -9,6 +9,7 @@ import { Trans, useLingui } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
 import { FlaskConicalIcon } from "lucide-react"
 import { useState } from "react"
+import { type EvaluationProject, hasProjectPermission } from "@/features/agents"
 import { projectConversationDatasetsQueryOptions } from "@/features/conversation-datasets"
 import type { TestCaseReply } from "../test-cases"
 import { SaveAsTestCaseDialog } from "./SaveAsTestCaseDialog"
@@ -16,8 +17,8 @@ import { SaveAsTestCaseDialog } from "./SaveAsTestCaseDialog"
 export type SaveAsTestCaseProps = {
   /** The tester's session the reply belongs to, in its campaign. */
   session: CampaignSessionParamsDto
-  /** What the person may do on the project: a reviewer alone holds nothing on its datasets. */
-  projectPermissions: string[]
+  /** The project, for a person who evaluates it: a reviewer alone has none. */
+  project: EvaluationProject | undefined
   reply: TestCaseReply
 }
 
@@ -25,19 +26,21 @@ export type SaveAsTestCaseProps = {
  * Saves a reply of a tester's session as a test case. It shows only to a reviewer who may also
  * change the project's datasets, when there is a dataset to pick or the right to create one.
  */
-export function SaveAsTestCase({ session, projectPermissions, reply }: SaveAsTestCaseProps) {
+export function SaveAsTestCase({ session, project, reply }: SaveAsTestCaseProps) {
   const { t } = useLingui()
   const [isOpen, setIsOpen] = useState(false)
-  const canSave = projectPermissions.includes(EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION)
-  const canCreateDataset = projectPermissions.includes(
-    EVALUATION_CONVERSATION_DATASET_CREATE_PERMISSION,
-  )
+  const can = (permission: string) =>
+    project !== undefined && hasProjectPermission(project, permission)
+  const canSave = can(EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION)
+  const canCreateDataset = can(EVALUATION_CONVERSATION_DATASET_CREATE_PERMISSION)
   // useQuery: optional data, which turns the button on once known and never holds the transcript.
   const { data: datasets } = useQuery({
     ...projectConversationDatasetsQueryOptions(session),
     enabled: canSave,
   })
-  if (!canSave || (datasets?.length === 0 && !canCreateDataset)) return null
+  const isOffered = canSave && (datasets?.length !== 0 || canCreateDataset)
+  // A right or the last dataset can go while the dialog is open: it stays, with what was typed.
+  if (!isOffered && !isOpen) return null
   return (
     <>
       <Tooltip>

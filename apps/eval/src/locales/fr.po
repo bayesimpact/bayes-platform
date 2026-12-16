@@ -585,6 +585,7 @@ msgstr "Un LLM en tire la réponse que l'agent aurait dû donner. Conservé avec
 msgid "Anonymize"
 msgstr "Anonymiser"
 
+#. The input of a test case, once its personal data is removed
 #: src/features/test-cases/components/TestCaseInputField.tsx
 msgid "Anonymized"
 msgstr "Anonymisée"
@@ -917,6 +918,7 @@ msgstr "Contactez votre administrateur."
 msgid "Conversation agents"
 msgstr "Agents de conversation"
 
+#. A way to build the input of a test case: from the whole conversation
 #: src/features/test-cases/components/TestCaseInputField.tsx
 msgid "Conversation context"
 msgstr "Contexte de la conversation"
@@ -1337,6 +1339,7 @@ msgstr "Évaluations"
 msgid "Every record of this dataset is in a subset."
 msgstr "Chaque enregistrement de ce jeu de données est dans un sous-ensemble."
 
+#. A way to build the input of a test case: the user's last message as sent
 #: src/features/test-cases/components/TestCaseInputField.tsx
 msgid "Exact last message"
 msgstr "Dernier message exact"
@@ -2655,7 +2658,6 @@ msgstr "Résultats"
 
 #. Asks again the records of a run that failed
 #: src/components/shared/RunPageHeader.tsx
-#: src/features/test-cases/components/TestCaseDraftError.tsx
 msgid "Retry"
 msgstr "Réessayer"
 
@@ -3946,6 +3948,7 @@ msgstr "Durée : {took}"
 #: src/components/shared/SignInProblemPage.tsx
 #: src/components/shared/TableLoadError.tsx
 #: src/features/extraction-datasets/components/ExtractionDatasetSetup.tsx
+#: src/features/test-cases/components/TestCaseDraftError.tsx
 msgid "Try again"
 msgstr "Réessayer"
 

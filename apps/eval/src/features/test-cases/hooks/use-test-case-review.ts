@@ -41,15 +41,21 @@ export function useTestCaseReview({
   }
 
   const handleInputMode = (nextMode: TestCaseInputModeDto) => {
-    setInputMode(nextMode)
     anonymize.reset()
     // The draft came with the last message: no need to ask for it.
     if (nextMode === "lastMessage") {
       redraft.reset()
+      setInputMode(nextMode)
       replaceInput(inputDraft.lastUserMessage, false)
       return
     }
-    redraft.mutate(nextMode, { onSuccess: (drafted) => replaceInput(drafted.input, false) })
+    // The mode changes with the text: a draft that fails leaves both, and a new click tries again.
+    redraft.mutate(nextMode, {
+      onSuccess: (drafted) => {
+        setInputMode(nextMode)
+        replaceInput(drafted.input, false)
+      },
+    })
   }
 
   const handleAnonymize = () => {

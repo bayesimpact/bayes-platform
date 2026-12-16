@@ -44,7 +44,9 @@ export function TestCaseInputField({ review, earlierTurnCount, isBusy }: TestCas
               </FieldLabel>
               {review.isAnonymized ? (
                 <Badge variant="secondary">
-                  <Trans>Anonymized</Trans>
+                  <Trans comment="The input of a test case, once its personal data is removed">
+                    Anonymized
+                  </Trans>
                 </Badge>
               ) : null}
             </div>
@@ -83,10 +85,14 @@ export function TestCaseInputField({ review, earlierTurnCount, isBusy }: TestCas
               {isRedrafting ? (
                 <LoaderCircleIcon aria-hidden className="animate-spin motion-reduce:animate-none" />
               ) : null}
-              <Trans>Conversation context</Trans>
+              <Trans comment="A way to build the input of a test case: from the whole conversation">
+                Conversation context
+              </Trans>
             </ToggleGroupItem>
             <ToggleGroupItem value="lastMessage">
-              <Trans>Exact last message</Trans>
+              <Trans comment="A way to build the input of a test case: the user's last message as sent">
+                Exact last message
+              </Trans>
             </ToggleGroupItem>
           </ToggleGroup>
           <Textarea

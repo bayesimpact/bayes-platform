@@ -425,12 +425,15 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   managers and the reviewers read; its CSV is built in the browser from the report. Below its headline figures, one sub-tab per form
   shows how the answers spread, and a last one the sessions.
 - A reviewer who also evaluates the project saves a reply of a tester's session as a test case
-  (`features/test-cases`, the button of `SessionTranscript` under each reply that says something).
+  (`features/test-cases`, the button of `SessionTranscript` under each reply to the tester that says something).
   The button shows with the right to update the project's datasets, and the API checks both that
   right and the reviewer's access to the session, on the routes of `EvalReviewerTestCasesRoutes`.
   The dialog is the Studio's, written here again since no app imports another's code: a change to
-  one is made in the other by hand. One thing differs: its comment starts empty, since the
-  tester's opinion stays hidden until the reviewer submits their own review.
+  one is made in the other by hand. What differs here: the comment starts empty, since the
+  tester's opinion stays hidden until the reviewer submits their own review; a reply with no
+  content, which the API answers with a 422, offers no new try; the dialog stays open while it
+  saves, and when the right or the last dataset goes; a failed draft of the input keeps its mode;
+  and the save reads the dataset's records again.
 - The conversation of a tester's session: the chat of `@bayes-platform/chat` (`packages/chat`),
   which the app shares with the Desk, on the `review_campaign_tester` session routes, without the
   memory (the API gives a test session none) and the history. The package holds its logic, its

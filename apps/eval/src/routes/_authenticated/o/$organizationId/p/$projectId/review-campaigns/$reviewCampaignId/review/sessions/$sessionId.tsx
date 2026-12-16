@@ -25,11 +25,5 @@ function ReviewerSessionRoute() {
   const { projects } = useEvaluationWorkspace()
   const project = projects.find((candidate) => candidate.id === params.projectId)
   // Each session gets its own page: its form starts from that session's review.
-  return (
-    <ReviewerSessionPage
-      key={params.sessionId}
-      sessionParams={params}
-      projectPermissions={project?.permissions ?? []}
-    />
-  )
+  return <ReviewerSessionPage key={params.sessionId} sessionParams={params} project={project} />
 }

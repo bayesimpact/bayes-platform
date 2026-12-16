@@ -5,6 +5,7 @@ import {
 } from "@bayes-platform/eval-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { delay } from "msw"
 import { describe, expect, it } from "vitest"
 import { campaignOf, reviewSessionUrlOf } from "@/test/eval-urls"
 import {
@@ -34,7 +35,7 @@ const firstReplyOf = (world: EvalWorld) =>
 
 function openSession(world: EvalWorld, campaign = CAMPAIGN) {
   server.use(...worldHandlers(world))
-  renderApp(reviewSessionUrlOf(world, campaign, 0))
+  return renderApp(reviewSessionUrlOf(world, campaign, 0))
 }
 
 /** Waits for the transcript, whatever the buttons under its replies. */
@@ -151,6 +152,106 @@ describe("a reply of a tester's session saved as a test case", () => {
     expect(world.savedTestCases).toEqual([])
   })
 
+  it("keeps the dialog when the save fails on the project's only dataset, gone meanwhile", async () => {
+    // Without the right to create one, no dataset is left to save to.
+    const world = buildReviewerEvaluatorWorld([EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION])
+    const { queryClient } = openSession(world)
+    const dialog = await openDialog()
+    await userEvent.click(dialog.getByRole("button", { name: "Next" }))
+    const input = await dialog.findByRole("textbox", { name: "Input" })
+    world.conversationDatasets = []
+    await userEvent.click(dialog.getByRole("button", { name: "Save test case" }))
+
+    expect(await dialog.findByRole("alert")).toHaveTextContent(
+      "The test case could not be saved. Try again.",
+    )
+    // The list of datasets, read again, is empty.
+    await queryClient.refetchQueries({ type: "active" })
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+    expect(screen.getByRole("dialog", SAVE_BUTTON)).toBeInTheDocument()
+    expect(input).toBeInTheDocument()
+    expect(input).toHaveValue(DRAFTED_INPUT)
+  })
+
+  it("stays open while the test case is saved", async () => {
+    openSession(buildReviewerEvaluatorWorld())
+    server.use(
+      mockRoute(EvalReviewerTestCasesRoutes.createOne, async () => {
+        await delay("infinite")
+        return apiError(500)
+      }),
+    )
+    const dialog = await openDialog()
+    await userEvent.click(dialog.getByRole("button", { name: "Next" }))
+    await userEvent.click(await dialog.findByRole("button", { name: "Save test case" }))
+    await userEvent.keyboard("{Escape}")
+
+    expect(screen.getByRole("dialog", SAVE_BUTTON)).toBeInTheDocument()
+    expect(dialog.getByRole("button", { name: "Save test case" })).toBeDisabled()
+  })
+
+  it("saves to the dataset picked, deleted while the first step is open, rather than a new one", async () => {
+    const world = buildReviewerEvaluatorWorld()
+    const { queryClient } = openSession(world)
+    const dialog = await openDialog()
+    world.conversationDatasets = []
+    await queryClient.refetchQueries({ type: "active" })
+    await userEvent.click(dialog.getByRole("button", { name: "Next" }))
+
+    expect(await dialog.findByText("Regression set")).toBeInTheDocument()
+    expect(dialog.queryByText(/\(new\)/)).not.toBeInTheDocument()
+  })
+
+  it("comes back to what was settled, from the review", async () => {
+    openSession(buildReviewerEvaluatorWorld())
+    const dialog = await openDialog()
+    await userEvent.type(
+      dialog.getByRole("textbox", { name: "What is good about this answer?" }),
+      "It names the plan",
+    )
+    await userEvent.click(dialog.getByRole("button", { name: "Next" }))
+    await userEvent.click(await dialog.findByRole("button", { name: "Back" }))
+
+    expect(
+      await dialog.findByRole("textbox", { name: "What is good about this answer?" }),
+    ).toHaveValue("It names the plan")
+  })
+
+  it("lets the person ask again for the context of the conversation when its draft fails", async () => {
+    openSession(buildReviewerEvaluatorWorld())
+    const dialog = await openDialog()
+    await userEvent.click(dialog.getByRole("button", { name: "Next" }))
+    const input = await dialog.findByRole("textbox", { name: "Input" })
+    await userEvent.click(dialog.getByRole("button", { name: "Exact last message" }))
+    server.use(
+      mockRoute(EvalReviewerTestCasesRoutes.draftInput, () => apiError(502), { once: true }),
+    )
+    await userEvent.click(dialog.getByRole("button", { name: "Conversation context" }))
+
+    expect(await dialog.findByText(/^The question could not be drafted/)).toBeInTheDocument()
+    // The text is still the last message, and so is the mode.
+    expect(input).toHaveValue("Which plan should a team of five pick?")
+    expect(dialog.getByRole("button", { name: "Exact last message" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    )
+    await userEvent.click(dialog.getByRole("button", { name: "Conversation context" }))
+    await waitFor(() => expect(input).toHaveValue(DRAFTED_INPUT))
+  })
+
+  it("keeps the input when it could not be anonymized", async () => {
+    openSession(buildReviewerEvaluatorWorld())
+    server.use(mockRoute(EvalReviewerTestCasesRoutes.anonymize, () => apiError(502)))
+    const dialog = await openDialog()
+    await userEvent.click(dialog.getByRole("button", { name: "Next" }))
+    await userEvent.click(await dialog.findByRole("button", { name: "Anonymize" }))
+
+    expect(
+      await dialog.findByText("The input could not be anonymized. Try again."),
+    ).toBeInTheDocument()
+    expect(dialog.getByRole("textbox", { name: "Input" })).toHaveValue(DRAFTED_INPUT)
+  })
+
   it("offers to draft again when the LLM fails", async () => {
     openSession(buildReviewerEvaluatorWorld())
     server.use(
@@ -160,7 +261,7 @@ describe("a reply of a tester's session saved as a test case", () => {
     await userEvent.click(dialog.getByRole("button", { name: "Next" }))
 
     expect(await dialog.findByText("The test case could not be drafted")).toBeInTheDocument()
-    await userEvent.click(dialog.getByRole("button", { name: "Retry" }))
+    await userEvent.click(dialog.getByRole("button", { name: "Try again" }))
     expect(await dialog.findByRole("textbox", { name: "Input" })).toHaveValue(DRAFTED_INPUT)
   })
 
@@ -173,7 +274,7 @@ describe("a reply of a tester's session saved as a test case", () => {
     expect(
       await dialog.findByText("This answer has no content to save as a test case."),
     ).toBeInTheDocument()
-    expect(dialog.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument()
+    expect(dialog.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument()
   })
 
   it("tells nothing of the tester's opinion before the review", async () => {
@@ -206,6 +307,22 @@ describe("the button that saves a reply as a test case", () => {
       (message) => message.role === "assistant" && message.content !== "",
     )
     expect(await screen.findAllByRole("button", SAVE_BUTTON)).toHaveLength(replies.length)
+  })
+
+  it("does not show under the agent's greeting, which answers nobody", async () => {
+    const world = buildReviewerEvaluatorWorld()
+    const { transcript } = sessionOf(world)
+    const replyCount = transcript.filter((message) => message.role === "assistant").length
+    transcript.unshift({
+      ...firstReplyOf(world),
+      id: crypto.randomUUID(),
+      content: "Hello, how can I help you?",
+      toolCalls: [],
+    })
+    openSession(world)
+
+    await screen.findByText("Hello, how can I help you?")
+    expect(await screen.findAllByRole("button", SAVE_BUTTON)).toHaveLength(replyCount)
   })
 
   it("does not show to a reviewer who does not evaluate the project", async () => {

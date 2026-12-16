@@ -1,5 +1,5 @@
 import { AgentModel, AgentProvider } from "@bayes-platform/api-contracts"
-import { UnprocessableEntityException } from "@nestjs/common"
+import { BadGatewayException } from "@nestjs/common"
 import type { LLMProvider } from "@/common/interfaces/llm-provider.interface"
 import { agentFactory } from "@/domains/agents/agent.factory"
 import { agentSettingsFactory } from "@/domains/agents/settings/agent.settings.factory"
@@ -110,11 +110,11 @@ describe("EvaluationConversationTestCaseLlmService", () => {
     )
   })
 
-  it("rejects an empty draft", async () => {
+  it("rejects an empty draft as a failure of the model, which another try can fix", async () => {
     mockProvider.generateText.mockResolvedValue(" \n")
 
     await expect(
       service.draftStandaloneQuestion(scopeFor(AgentModel._Mock), context),
-    ).rejects.toBeInstanceOf(UnprocessableEntityException)
+    ).rejects.toBeInstanceOf(BadGatewayException)
   })
 })

@@ -13,7 +13,7 @@ import { DATASET_NAME_MIN_LENGTH } from "@bayes-platform/eval-contracts"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { plural } from "@lingui/core/macro"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
-import { useId } from "react"
+import { useId, useState } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { ChoiceMenu } from "@/components/shared/ChoiceMenu"
 import { judgeFormSchema, NEW_DATASET } from "../schemas"
@@ -44,7 +44,7 @@ export type TestCaseJudgeStepProps = {
  */
 export function TestCaseJudgeStep({
   answer,
-  datasets,
+  datasets: currentDatasets,
   canCreateDataset,
   judgement,
   onCancel,
@@ -52,6 +52,9 @@ export function TestCaseJudgeStep({
 }: TestCaseJudgeStepProps) {
   const { t } = useLingui()
   const id = useId()
+  // The list as the step opened: a dataset deleted meanwhile stays the one picked, and the save
+  // says it failed, rather than create another dataset in its place.
+  const [datasets] = useState(currentDatasets)
   const form = useForm({
     resolver: zodResolver(judgeFormSchema),
     defaultValues: judgeFormValuesOf(datasets, judgement),

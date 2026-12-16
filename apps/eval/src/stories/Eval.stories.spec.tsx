@@ -66,6 +66,9 @@ const {
 const {
   ClosedCampaign: ReviewerClosedCampaign,
   SaveAsTestCase,
+  ReviewTestCase,
+  TestCaseDraftFails,
+  TestCaseSaveFails,
   ...reviewerPages
 } = composeStories(reviewerStories)
 const {
@@ -621,6 +624,28 @@ describe("the stories of the app", () => {
     expect(
       within(dialog).getByText("Is this the answer the agent should give?"),
     ).toBeInTheDocument()
+    expectNoErrorPage()
+  })
+
+  it.each([
+    { name: "ReviewTestCase", Story: ReviewTestCase, text: "Expected answer" },
+    {
+      name: "TestCaseDraftFails",
+      Story: TestCaseDraftFails,
+      text: "The test case could not be drafted",
+    },
+    {
+      name: "TestCaseSaveFails",
+      Story: TestCaseSaveFails,
+      text: "The test case could not be saved. Try again.",
+    },
+  ])("$name shows its state in the dialog", async ({ Story, text }) => {
+    await Story.load()
+    const { container } = render(<Story />)
+    await act(() => Story.play?.({ canvasElement: container }))
+
+    const dialog = await screen.findByRole("dialog", { name: "Save as test case" })
+    expect(await within(dialog).findByText(text)).toBeInTheDocument()
     expectNoErrorPage()
   })
 
