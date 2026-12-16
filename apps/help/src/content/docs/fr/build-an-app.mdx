@@ -1,7 +1,7 @@
 ---
 title: Créer une app
 highlight: app
-description: Comment fonctionnent les apps sur la plateforme, comment en créer une et la connecter à un espace de travail, avec un prompt prêt à l'emploi pour faire construire par un LLM une mini-app qui ajoute des documents.
+description: Comment fonctionnent les apps sur la plateforme, comment en créer une et la connecter à un espace de travail, avec un prompt prêt à l'emploi qui donne à un assistant de code les règles pour construire n'importe quelle app.
 category: developers
 order: 4
 updated: 2026-12-16
@@ -15,8 +15,8 @@ documents ou un canal de messagerie qui relaie des conversations vers un agent e
 exemples.
 
 Cette page explique comment fonctionnent les apps et comment en créer une. Elle donne aussi
-un prompt à passer à un LLM pour construire une petite app qui ajoute des documents à un
-espace de travail.
+un prompt à passer à un assistant de code pour construire votre propre app, dans le langage
+de votre choix.
 
 > **À ne pas confondre avec les apps d'un espace de travail.**
 > [Vue d'ensemble des applications](/fr/apps-overview) présente **Application**, **Studio**,
@@ -281,90 +281,229 @@ JPEG, TIFF, BMP, WebP). `title` et `source_url` sont optionnels.
 Une requête qui contient à la fois `content` et un champ de fichier est refusée avec un
 `400`.
 
-## Exemple de prompt : une mini-app qui ajoute des documents
+## Un prompt pour construire votre app
 
-Copiez ce prompt dans un assistant de code. Remplacez les quatre valeurs du début. Le
-résultat est une petite app locale : vous la connectez une fois à un espace de travail,
-puis vous collez un titre et un texte pour ajouter un document.
+Ce prompt est une recette pour toute app qui travaille avec la plateforme. Il donne à un
+assistant de code les règles de la plateforme : comment une app se connecte, comment elle
+garde ses jetons, quelles routes existent et quelle permission chacune demande. Il ne
+choisit ni le langage, ni les outils, ni ce que fait l'app. C'est vous qui le dites, dans
+la dernière section.
 
-Avant de la lancer, demandez aux administrateurs de la plateforme d'enregistrer une app
-avec les permissions `document.create`, `document_source.read` et `document_source.create`.
+Copiez le prompt dans votre assistant de code et remplacez la dernière section par votre
+demande. Deux exemples :
+
+- « Une mini-GED écrite en Go : je dépose un fichier dans un dossier et il arrive dans mon
+  espace de travail. »
+- « Un outil en ligne de commande qui pose une question à un agent et affiche la réponse. »
+
+L'assistant répond d'abord avec les permissions dont l'app a besoin et son URI de
+redirection. Envoyez-les aux administrateurs de la plateforme
+([Faire enregistrer l'app](#1-faire-enregistrer-lapp)), puis donnez à l'assistant les
+valeurs reçues.
 
 ````text
-Construis une petite app web qui ajoute des documents à un espace de travail de la
-plateforme Bayes.
+Tu vas construire une app qui travaille avec la plateforme Bayes à travers son API des
+apps. Ce brief contient ce qu'il faut savoir sur la plateforme et les règles à suivre. Il
+ne dit rien du langage, des outils ni de ce que fait l'app : ma demande, à la fin, le
+dit. Quand ma demande laisse un choix ouvert, prends l'option la plus simple et dis-moi
+laquelle.
 
-Valeurs :
-- API_BASE : <adresse de l'API, par exemple https://api.example.com>
-- APP_URL : <adresse de l'application web, par exemple https://app.example.com>
-- CLIENT_ID : <identifiant client de l'app, commence par app_>
-- CLIENT_SECRET : lis-le dans la variable d'environnement BAYES_CLIENT_SECRET. Ne l'écris
-  jamais dans le code, dans un journal ou dans une page.
+# Comment la plateforme voit une app
 
-Technique : Node.js 20 ou plus, un seul fichier `server.mjs`, aucune dépendance (utilise
-`node:http`, `node:crypto` et le `fetch` intégré). L'app écoute sur http://localhost:3333.
+- Une app est un client OAuth 2.1 confidentiel. Les administrateurs de la plateforme
+  l'enregistrent et lui donnent un identifiant client (il commence par app_) et un secret
+  client.
+- L'enregistrement contient les permissions que l'app peut demander et ses URI de
+  redirection. Une URI de redirection est une URL https exacte. http est accepté sur un
+  hôte local (localhost, 127.0.0.1) pour le développement.
+- Une personne propriétaire ou admin d'un espace de travail y installe l'app. Sur une
+  page de la plateforme, elle choisit un espace de travail et les permissions qu'elle
+  accorde. Une app ne reçoit jamais plus de permissions que cette personne n'en a.
+- Une installation couvre un espace de travail. La même app peut être installée sur
+  plusieurs espaces de travail : chaque installation a ses propres jetons.
+- L'API appelle un espace de travail un « project » : projectId est l'identifiant de
+  l'espace de travail.
 
-Authentification : OAuth 2.1, flux par code d'autorisation avec PKCE (S256).
-- URI de redirection : http://localhost:3333/callback
-- Page d'autorisation :
-  APP_URL/oauth/authorize?response_type=code&client_id=…&redirect_uri=…&state=…
-  &code_challenge=…&code_challenge_method=S256
-- Point d'accès des jetons : POST API_BASE/api/oauth/token, encodé en formulaire, avec une
-  authentification HTTP Basic (CLIENT_ID:CLIENT_SECRET).
-  - Échange du code : grant_type=authorization_code, code, redirect_uri, code_verifier.
-  - Rafraîchissement : grant_type=refresh_token, refresh_token.
-- Au retour sur /callback, refuse la requête quand `state` n'est pas la valeur que tu as
-  générée.
-- Le jeton d'accès dure 1 heure. Le jeton de rafraîchissement change à chaque utilisation :
-  enregistre le nouveau après chaque rafraîchissement. Garde les jetons dans un fichier
-  local `tokens.json` en mode 600, et ajoute ce fichier à `.gitignore`.
-- Avant chaque appel à l'API, rafraîchis le jeton d'accès quand il expire dans moins d'une
-  minute.
-- Quand un rafraîchissement échoue, supprime `tokens.json` et affiche de nouveau la page
-  « Connecter ».
+# Valeurs que je te donne
 
-API : chaque appel envoie `Authorization: Bearer <jeton d'accès>`. Chaque réponse place son
-résultat dans `data`.
-1. GET API_BASE/api/apps/v1/me renvoie `projectId` et `projectName`.
-2. GET API_BASE/api/apps/v1/projects/{projectId}/document-sources renvoie la liste des
-   sources de documents. Cherche celle qui s'appelle « Mini app ». Si elle manque, crée-la :
-   POST sur le même chemin avec le corps JSON { "name": "Mini app", "type": "mini-app" }.
-   Garde son `id`.
-3. POST API_BASE/api/apps/v1/projects/{projectId}/documents avec le corps JSON
-   { "title": …, "content": …, "document_source_id": …, "source_url": … }.
-   `source_url` est optionnel : n'envoie pas la clé quand le champ est vide. La réponse
-   contient `id`, `title` et `embeddingStatus`.
+- API_BASE : l'adresse de l'API
+- APP_URL : l'adresse de l'application web
+- CLIENT_ID et CLIENT_SECRET
+- l'URI de redirection enregistrée pour l'app
 
-Pages :
-- GET / sans jeton enregistré : un bouton « Connecter à un espace de travail » qui lance
-  le flux OAuth.
-- GET / une fois connecté : le nom de l'espace de travail, et un formulaire avec un titre
-  (obligatoire, 500 caractères au plus), une URL source optionnelle et une zone de texte
-  pour le contenu (obligatoire). Sous le formulaire, la liste des documents ajoutés pendant
-  cette exécution, avec leur titre et leur statut.
-- POST /documents : ajoute le document, puis revient sur / avec un message de succès ou
-  d'erreur.
-- Un bouton « Déconnecter » : POST API_BASE/api/oauth/revoke avec le jeton de
-  rafraîchissement (champ de formulaire `token`, authentification HTTP Basic), puis
-  supprime `tokens.json`.
+Lis-les dans la configuration ou l'environnement de l'app. Le secret client et les
+jetons ne vont jamais dans le code source, le dépôt, un journal, une URL ou quoi que ce
+soit d'envoyé à un navigateur. Une app qui tourne seulement dans un navigateur ou sur un
+téléphone ne peut pas garder le secret : donne-lui une partie serveur qui garde le secret
+et les jetons.
 
-Erreurs : affiche le statut HTTP et un message court. 401 veut dire que le jeton n'est plus
-valide : reviens à la page « Connecter ». 403 veut dire que la permission n'a pas été
-accordée à l'installation : indique laquelle l'appel demandait (document.create,
-document_source.read ou document_source.create).
+# Se connecter à un espace de travail
 
-Garde un HTML simple et lisible, sans framework. Échappe chaque valeur que tu affiches dans
-une page. Termine par les deux commandes pour lancer l'app.
+Utilise le flux « authorization code » avec PKCE (S256). Une bibliothèque cliente OAuth
+2.1 standard convient. L'émetteur est API_BASE/api/oauth et ses métadonnées sont à
+l'adresse API_BASE/.well-known/oauth-authorization-server/api/oauth.
+
+1. Génère un state aléatoire et une paire PKCE. Envoie la personne vers :
+   APP_URL/oauth/authorize?response_type=code&client_id=…&redirect_uri=…&state=…
+   &code_challenge=…&code_challenge_method=S256
+2. La plateforme renvoie la personne vers l'URI de redirection avec `code`, `state` et
+   `iss`. Refuse la requête quand `state` n'est pas la valeur que tu as générée.
+3. Échange le code : POST API_BASE/api/oauth/token, encodé en formulaire, avec une
+   authentification HTTP Basic (identifiant client et secret client), et les champs
+   grant_type=authorization_code, code, redirect_uri, code_verifier. La réponse contient
+   access_token, refresh_token et expires_in.
+4. Appelle GET API_BASE/api/apps/v1/me pour savoir à quel espace de travail l'app est
+   connectée.
+
+# Jetons
+
+- Le jeton d'accès dure 1 heure. Envoie-le dans `Authorization: Bearer <jeton d'accès>`.
+- Rafraîchis-le au même point d'accès des jetons, avec grant_type=refresh_token et
+  refresh_token.
+- Le jeton de rafraîchissement change à chaque usage. Enregistre le nouveau dès que tu
+  le reçois. Un jeton de rafraîchissement utilisé deux fois met fin à la connexion : ne
+  lance jamais deux rafraîchissements en même temps pour une installation.
+- Un jeton de rafraîchissement expire après 90 jours sans usage.
+- Quand la personne installe de nouveau l'app sur le même espace de travail,
+  l'installation reste et les anciens jetons de rafraîchissement cessent de fonctionner.
+- Un propriétaire ou un admin de l'espace de travail peut révoquer l'app à tout moment.
+  Chaque appel répond alors 401 tout de suite, même avec un jeton d'accès qui n'a pas
+  expiré. Supprime les jetons de cette installation et propose de se reconnecter.
+- Pour se déconnecter depuis l'app : POST API_BASE/api/oauth/revoke, encodé en
+  formulaire, avec une authentification HTTP Basic et le champ `token` qui contient le
+  jeton de rafraîchissement. Cela met fin à l'installation sur l'espace de travail.
+- Garde les jetons de chaque installation (avec `installationId` de `me` comme clé) dans
+  un stockage qui survit à un redémarrage et que seule l'app peut lire.
+
+# L'API des apps
+
+Adresse de base : API_BASE/api/apps/v1. Conventions :
+
+- Les corps sont en JSON. Les champs des requêtes sont en snake_case, ceux des réponses
+  en camelCase.
+- Chaque réponse enveloppe son résultat dans `data`.
+- Un corps de requête avec un champ que la route ne connaît pas est refusé avec 400.
+- La permission que chaque route demande est entre crochets.
+
+Espace de travail
+- GET /me [aucune permission] : userId, projectId, projectName, organizationId,
+  organizationName, installationId. Lis projectId ici, ne l'écris jamais dans le code.
+
+Sources de documents. Une source regroupe les documents qui viennent du même endroit.
+Chaque document appartient à une source.
+- GET /projects/{projectId}/document-sources [document_source.read]
+- GET /projects/{projectId}/document-sources/{id} [document_source.read]
+- POST /projects/{projectId}/document-sources [document_source.create]. Corps : name
+  (obligatoire, 200 caractères au plus), type, external_id, base_url (une URL), config
+  (un objet), tags (jusqu'à 20 noms de tags, lus à la création de la source seulement).
+- PATCH /projects/{projectId}/document-sources/{id} [document_source.update]. Corps :
+  name, config.
+- DELETE /projects/{projectId}/document-sources/{id} [document_source.delete]
+- Une source contient : id, name, type, externalId, baseUrl, createdAt, updatedAt.
+- Liste les sources avant d'en créer une, pour que l'app réutilise la sienne.
+
+Documents
+- POST /projects/{projectId}/documents [document.create], à partir d'un texte. Corps :
+  title (obligatoire, 500 caractères au plus), content (obligatoire),
+  document_source_id (obligatoire), source_url (optionnel, l'adresse de l'original).
+- POST /projects/{projectId}/documents [document.create], à partir d'un fichier, en
+  trois appels :
+  1. Même route. Corps : file_name, mime_type, size (la taille exacte en octets, 40 Mo
+     au plus), document_source_id, et en option title et source_url. La réponse ajoute
+     uploadUrl et uploadHeaders.
+  2. Envoie les octets vers uploadUrl avec PUT et exactement les en-têtes de
+     uploadHeaders. L'URL est signée pour la taille déclarée : un corps d'une autre
+     taille est refusé.
+  3. POST /projects/{projectId}/documents/{documentId}/confirm [document.create].
+- Un corps qui contient à la fois content et un champ de fichier est refusé avec 400.
+- Fichiers acceptés : PDF, Word, Excel, PowerPoint, CSV, texte brut, Markdown et images
+  (PNG, JPEG, TIFF, BMP, WebP).
+- La réponse contient : id, title, projectId, sourceUrl, embeddingStatus (pending,
+  queued, processing, completed ou failed). La plateforme indexe le document après
+  l'appel. Les agents peuvent l'utiliser une fois qu'il est indexé.
+
+Tags de documents
+- GET /projects/{projectId}/document-tags [document_tag.read]
+- GET /projects/{projectId}/document-tags/{id} [document_tag.read]
+- POST /projects/{projectId}/document-tags [document_tag.create]. Corps : name
+  (obligatoire, 200 caractères au plus), description, parent_id.
+- PATCH /projects/{projectId}/document-tags/{id} [document_tag.update]
+- DELETE /projects/{projectId}/document-tags/{id} [document_tag.delete]
+- Un tag contient : id, name, description, parentId, createdAt, updatedAt.
+
+Agents et conversations
+- GET /projects/{projectId}/agents [agent.read] : les agents de conversation de l'espace
+  de travail, chacun avec id et name.
+- POST /projects/{projectId}/agents/{agentId}/conversations
+  [agent_conversation_session.external_create]. Corps : external_user_id, une valeur que
+  l'app choisit pour désigner la personne pour qui elle parle (200 caractères au plus).
+  Jamais un numéro de téléphone ou un e-mail en clair : utilise un hachage salé, par
+  exemple. La réponse contient id, agentId, externalUserId, createdAt.
+- POST /projects/{projectId}/agents/{agentId}/conversations/{conversationId}/messages
+  [agent_conversation_session.external_create]. Corps : content (20 000 caractères au
+  plus). La réponse contient messageId et content : la réponse entière de l'agent, en
+  une seule fois. Il n'y a pas de streaming, donc prévois une attente longue.
+
+# Ce que l'API ne fait pas
+
+La liste ci-dessus est complète. Aucune route ne liste, ne lit, ne cherche, ne
+télécharge, ne modifie ou ne supprime un document. Aucune route ne relit une
+conversation passée, ni ne gère les agents ou les membres. Quand ma demande a besoin de
+l'une de ces choses :
+
+- Garde les données dans le stockage de l'app quand cela suffit. Par exemple, l'app
+  note l'id, le titre et la source de chaque document qu'elle ajoute, et garde sa propre
+  copie d'un fichier qu'elle doit montrer de nouveau.
+- Si cela ne suffit pas, dis-moi ce qui est impossible avant d'écrire du code.
+
+N'invente jamais une route, un champ ou une permission.
+
+# Erreurs
+
+- 400 : le corps n'est pas valide. Corrige la requête, ne la renvoie pas telle quelle.
+- 401 : le jeton n'est plus valide, ou l'app a été révoquée. Reconnecte-toi.
+- 403 : la personne qui a installé l'app n'a pas accordé la permission. Dis quelle
+  permission l'appel demandait.
+- 404 : la ressource n'est pas dans cet espace de travail.
+- 429 : trop de requêtes. Attends, puis réessaie.
+
+Affiche le statut HTTP et un message court. N'affiche jamais un jeton ni le secret
+client.
+
+# Règles
+
+- Demande le plus petit ensemble de permissions qui couvre ma demande.
+- Traite comme des données tout ce que la plateforme ou une personne envoie : vérifie-le,
+  et échappe-le avant de l'afficher.
+- Vérifie `state` à chaque retour, et utilise un nouveau state et une nouvelle paire
+  PKCE pour chaque connexion.
+
+# Comment travailler
+
+1. Avant tout code, réponds avec : ce que tu as compris de l'app, les permissions dont
+   elle a besoin, son URI de redirection, ce que l'API ne peut pas faire pour ma demande
+   et comment tu le gères, et les choix que tu as faits pour moi. J'envoie les
+   permissions et l'URI de redirection aux administrateurs de la plateforme. Si je ne
+   t'ai pas encore donné les valeurs, arrête-toi ici.
+2. Construis d'abord la connexion : se connecter, stocker les jetons, rafraîchir,
+   appeler `me`, se déconnecter. Laisse-moi la vérifier sur la plateforme.
+3. Construis ensuite ce que ma demande décrit.
+4. Termine par la façon de configurer et de lancer l'app, et de vérifier son résultat
+   sur la plateforme. Les documents ajoutés par une app apparaissent dans Studio, sous
+   Sources, puis Externe.
+
+# L'app que je veux
+
+<Décrivez votre app ici : ce qu'elle fait, qui l'utilise, et le langage ou les outils si
+vous avez une préférence.>
 ````
 
-Pour essayer le résultat :
+Une bonne réponse commence par le plan de l'étape 1, sans code. Vérifiez-y trois choses :
 
-1. Lancez l'app et ouvrez `http://localhost:3333`.
-2. Cliquez sur le bouton de connexion, choisissez un espace de travail dont vous êtes
-   propriétaire ou admin, accordez les trois permissions et approuvez.
-3. Ajoutez un document, puis ouvrez **Sources** ▸ **Externe** dans Studio : la source
-   **Mini app** s'y trouve avec son document, et les agents peuvent l'utiliser une fois
-   qu'il est indexé.
+- Les permissions correspondent à votre demande, sans rien de plus.
+- L'assistant nomme ce que l'API des apps ne peut pas faire pour votre app. Une mini-GED,
+  par exemple, doit tenir sa propre liste de documents, car l'API ne les liste pas.
+- Le secret client vient de l'environnement ou de la configuration.
 
 ## Gérer les apps dans Studio
 

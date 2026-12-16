@@ -1,7 +1,7 @@
 ---
 title: Build an app
 highlight: app
-description: How apps work on the platform, how to create one and connect it to a workspace, and a ready-to-use prompt that makes an LLM build a mini-app that adds documents.
+description: How apps work on the platform, how to create one and connect it to a workspace, and a ready-to-use prompt that gives a coding assistant the rules to build any app on it.
 category: developers
 order: 4
 updated: 2026-12-16
@@ -13,8 +13,8 @@ An **app** is a program of your own that works on a workspace through the platfo
 **apps API**. A crawler that keeps web pages up to date in the documents and a messaging
 channel that relays conversations to an agent are two examples.
 
-This page explains how apps work, how to create one, and gives a prompt you can hand to an
-LLM to build a small app that adds documents to a workspace.
+This page explains how apps work and how to create one. It also gives a prompt you can hand
+to a coding assistant to build an app of your own, in the language you choose.
 
 > **Not the apps of a workspace.** [Apps overview](/en/apps-overview) covers **App**,
 > **Studio**, **Evaluation**, **Test** and **Review**, the screens you open from a workspace
@@ -268,84 +268,214 @@ TIFF, BMP, WebP). `title` and `source_url` are optional.
 
 A request that holds both `content` and a file field is rejected with `400`.
 
-## Example prompt: a mini-app that adds documents
+## A prompt to build your app
 
-Copy this prompt into a coding assistant. Replace the four values at the top. The result
-is a small local app: you connect it to a workspace once, then paste a title and a text to
-add a document.
+This prompt is a recipe for any app that works with the platform. It gives a coding
+assistant the rules of the platform: how an app connects, how it keeps its tokens, which
+routes exist and which permission each one needs. It does not choose the language, the
+tools or what the app does. You do, in the last section.
 
-Before you run it, ask the platform administrators to register an app with the permissions
-`document.create`, `document_source.read` and `document_source.create`.
+Copy the prompt into your coding assistant and replace the last section with your request.
+Two examples:
+
+- "A small document manager, written in Go: I drop a file in a folder and it lands in my
+  workspace."
+- "A command-line tool that asks an agent a question and prints the reply."
+
+The assistant first answers with the permissions the app needs and its redirect URI. Send
+them to the platform administrators ([Register the app](#1-register-the-app)), then give
+the assistant the values you get back.
 
 ````text
-Build a small web app that adds documents to a workspace of the Bayes platform.
+You are going to build an app that works with the Bayes platform through its apps API.
+This brief holds what you need to know about the platform and the rules to follow. It
+says nothing about the language, the tools or what the app does: my request at the end
+does. When my request leaves a choice open, take the simplest option and tell me which.
 
-Values:
-- API_BASE: <address of the API, for example https://api.example.com>
-- APP_URL: <address of the web application, for example https://app.example.com>
-- CLIENT_ID: <client id of the app, starts with app_>
-- CLIENT_SECRET: read it from the environment variable BAYES_CLIENT_SECRET. Never write
-  it in the code, in a log or in a page.
+# How the platform sees an app
 
-Stack: Node.js 20 or later, one file `server.mjs`, no dependency (use `node:http`,
-`node:crypto` and the built-in `fetch`). The app listens on http://localhost:3333.
+- An app is a confidential OAuth 2.1 client. The platform administrators register it and
+  give it a client id (it starts with app_) and a client secret.
+- The registration holds the permissions the app may ask for and its redirect URIs. A
+  redirect URI is an exact https URL. http is accepted on a loopback host (localhost,
+  127.0.0.1) for local development.
+- A person who owns or administers a workspace installs the app on it. On a page of the
+  platform, they pick one workspace and the permissions they grant. An app never gets
+  more permissions than this person has.
+- One installation covers one workspace. The same app can be installed on several
+  workspaces: each installation has its own tokens.
+- The API calls a workspace a "project": projectId is the id of the workspace.
 
-Authentication: OAuth 2.1 authorization code flow with PKCE (S256).
-- Redirect URI: http://localhost:3333/callback
-- Authorization page:
-  APP_URL/oauth/authorize?response_type=code&client_id=…&redirect_uri=…&state=…
-  &code_challenge=…&code_challenge_method=S256
-- Token endpoint: POST API_BASE/api/oauth/token, form-encoded, with HTTP Basic
-  authentication (CLIENT_ID:CLIENT_SECRET).
-  - Code exchange: grant_type=authorization_code, code, redirect_uri, code_verifier.
-  - Refresh: grant_type=refresh_token, refresh_token.
-- On the callback, reject the request when `state` is not the value you generated.
-- The access token lasts 1 hour. The refresh token changes at each use: save the new one
-  after every refresh. Keep the tokens in a local file `tokens.json` with mode 600, and
-  add this file to `.gitignore`.
-- Before each API call, refresh the access token when it expires in less than one minute.
-- When a refresh fails, delete `tokens.json` and show the "Connect" page again.
+# Values I give you
 
-API: every call sends `Authorization: Bearer <access token>`. Every response wraps its
-result in `data`.
-1. GET API_BASE/api/apps/v1/me returns `projectId` and `projectName`.
-2. GET API_BASE/api/apps/v1/projects/{projectId}/document-sources returns the list of
-   document sources. Look for the one named "Mini app". When it is missing, create it:
-   POST the same path with the JSON body { "name": "Mini app", "type": "mini-app" }.
-   Keep its `id`.
-3. POST API_BASE/api/apps/v1/projects/{projectId}/documents with the JSON body
-   { "title": …, "content": …, "document_source_id": …, "source_url": … }.
-   `source_url` is optional: leave the key out when the field is empty. The response
-   holds `id`, `title` and `embeddingStatus`.
+- API_BASE: the address of the API
+- APP_URL: the address of the web application
+- CLIENT_ID and CLIENT_SECRET
+- the redirect URI registered for the app
 
-Pages:
-- GET / when no token is stored: a "Connect to a workspace" button that starts the OAuth
-  flow.
-- GET / when connected: the name of the workspace, and a form with a title (required,
-  500 characters at most), an optional source URL and a text area for the content
-  (required). Under the form, the list of the documents added during this run, with their
-  title and status.
-- POST /documents: adds the document, then goes back to / with a success or an error
-  message.
-- A "Disconnect" button: POST API_BASE/api/oauth/revoke with the refresh token
-  (form field `token`, HTTP Basic authentication), then delete `tokens.json`.
+Read them from the configuration or the environment of the app. The client secret and
+the tokens never go in the source code, the repository, a log, a URL or anything sent to
+a browser. An app that runs only in a browser or on a phone cannot keep the secret: give
+it a server side that holds the secret and the tokens.
 
-Errors: show the HTTP status and a short message. 401 means the token is not valid any
-more: go back to the "Connect" page. 403 means the installer did not grant the permission:
-say which one the call needed (document.create, document_source.read or
-document_source.create).
+# Connect to a workspace
 
-Keep the HTML plain and readable, with no framework. Escape every value you print in a
-page. Finish with the two commands to run the app.
+Use the authorization code flow with PKCE (S256). A standard OAuth 2.1 client library
+works. The issuer is API_BASE/api/oauth and its metadata is at
+API_BASE/.well-known/oauth-authorization-server/api/oauth.
+
+1. Generate a random state and a PKCE pair. Send the person to:
+   APP_URL/oauth/authorize?response_type=code&client_id=…&redirect_uri=…&state=…
+   &code_challenge=…&code_challenge_method=S256
+2. The platform sends the person back to the redirect URI with `code`, `state` and
+   `iss`. Reject the request when `state` is not the value you generated.
+3. Exchange the code: POST API_BASE/api/oauth/token, form-encoded, with HTTP Basic
+   authentication (client id and client secret), and the fields
+   grant_type=authorization_code, code, redirect_uri, code_verifier. The response holds
+   access_token, refresh_token and expires_in.
+4. Call GET API_BASE/api/apps/v1/me to learn which workspace the app is connected to.
+
+# Tokens
+
+- The access token lasts 1 hour. Send it as `Authorization: Bearer <access token>`.
+- Refresh it at the same token endpoint with grant_type=refresh_token and refresh_token.
+- The refresh token changes at each use. Save the new one as soon as you get it. A
+  refresh token used twice ends the connection: never run two refreshes at the same time
+  for one installation.
+- A refresh token expires after 90 days without use.
+- When the person installs the app again on the same workspace, the installation stays
+  and the earlier refresh tokens stop working.
+- A workspace owner or admin can revoke the app at any time. Every call then answers 401
+  at once, even with an access token that has not expired. Delete the tokens of that
+  installation and offer to connect again.
+- To disconnect from the app's side: POST API_BASE/api/oauth/revoke, form-encoded, with
+  HTTP Basic authentication and the field `token` set to the refresh token. This ends
+  the installation on the workspace.
+- Keep the tokens of each installation (use `installationId` from `me` as the key) in a
+  storage that survives a restart and that only the app can read.
+
+# The apps API
+
+Base address: API_BASE/api/apps/v1. Conventions:
+
+- Bodies are JSON. Request fields are in snake_case, response fields in camelCase.
+- Every response wraps its result in `data`.
+- A request body with a field the route does not know is rejected with 400.
+- The permission each route needs is in square brackets.
+
+Workspace
+- GET /me [no permission]: userId, projectId, projectName, organizationId,
+  organizationName, installationId. Read projectId here, never write it in the code.
+
+Document sources. A source groups the documents that come from the same place. Every
+document belongs to one source.
+- GET /projects/{projectId}/document-sources [document_source.read]
+- GET /projects/{projectId}/document-sources/{id} [document_source.read]
+- POST /projects/{projectId}/document-sources [document_source.create]. Body: name
+  (required, 200 characters at most), type, external_id, base_url (a URL), config (an
+  object), tags (up to 20 tag names, read when the source is created only).
+- PATCH /projects/{projectId}/document-sources/{id} [document_source.update]. Body:
+  name, config.
+- DELETE /projects/{projectId}/document-sources/{id} [document_source.delete]
+- A source holds: id, name, type, externalId, baseUrl, createdAt, updatedAt.
+- List the sources before you create one, so that the app reuses its source.
+
+Documents
+- POST /projects/{projectId}/documents [document.create], from a text. Body: title
+  (required, 500 characters at most), content (required), document_source_id
+  (required), source_url (optional, the address of the original).
+- POST /projects/{projectId}/documents [document.create], from a file, in three calls:
+  1. Same route. Body: file_name, mime_type, size (the exact size in bytes, 40 MB at
+     most), document_source_id, and optionally title and source_url. The response adds
+     uploadUrl and uploadHeaders.
+  2. PUT the bytes to uploadUrl with exactly the headers of uploadHeaders. The URL is
+     signed for the declared size: a body of another size is rejected.
+  3. POST /projects/{projectId}/documents/{documentId}/confirm [document.create].
+- A body that holds both content and a file field is rejected with 400.
+- Accepted files: PDF, Word, Excel, PowerPoint, CSV, plain text, Markdown and images
+  (PNG, JPEG, TIFF, BMP, WebP).
+- The response holds: id, title, projectId, sourceUrl, embeddingStatus (pending, queued,
+  processing, completed or failed). The platform indexes the document after the call.
+  Agents can use it once it is indexed.
+
+Document tags
+- GET /projects/{projectId}/document-tags [document_tag.read]
+- GET /projects/{projectId}/document-tags/{id} [document_tag.read]
+- POST /projects/{projectId}/document-tags [document_tag.create]. Body: name (required,
+  200 characters at most), description, parent_id.
+- PATCH /projects/{projectId}/document-tags/{id} [document_tag.update]
+- DELETE /projects/{projectId}/document-tags/{id} [document_tag.delete]
+- A tag holds: id, name, description, parentId, createdAt, updatedAt.
+
+Agents and conversations
+- GET /projects/{projectId}/agents [agent.read]: the conversation agents of the
+  workspace, each with id and name.
+- POST /projects/{projectId}/agents/{agentId}/conversations
+  [agent_conversation_session.external_create]. Body: external_user_id, a value the app
+  chooses to name the person it talks for (200 characters at most). Never a phone number
+  or an email in clear: use a salted hash, for example. The response holds id, agentId,
+  externalUserId, createdAt.
+- POST /projects/{projectId}/agents/{agentId}/conversations/{conversationId}/messages
+  [agent_conversation_session.external_create]. Body: content (20,000 characters at
+  most). The response holds messageId and content: the whole reply of the agent, in one
+  response. There is no streaming, so allow a long wait.
+
+# What the API does not do
+
+The list above is complete. No route lists, reads, searches, downloads, changes or
+deletes a document. No route reads a past conversation, or manages agents or members.
+When my request needs one of these:
+
+- Keep the data in the app's own storage when that is enough. For example, the app
+  records the id, the title and the source of each document it adds, and keeps its own
+  copy of a file it must show again.
+- If that is not enough, tell me what cannot be done before you write code.
+
+Never invent a route, a field or a permission.
+
+# Errors
+
+- 400: the body is not valid. Fix the request, do not send it again as it is.
+- 401: the token is not valid any more, or the app was revoked. Connect again.
+- 403: the installer did not grant the permission. Say which permission the call needed.
+- 404: the resource is not in this workspace.
+- 429: too many requests. Wait, then try again.
+
+Show the HTTP status and a short message. Never show a token or the client secret.
+
+# Rules
+
+- Ask for the smallest set of permissions that covers my request.
+- Treat everything the platform or a person sends as data: check it, and escape it
+  before you show it.
+- Check `state` on every callback, and use a new state and a new PKCE pair for each
+  connection.
+
+# How to work
+
+1. Before any code, answer with: what you understood of the app, the permissions it
+   needs, its redirect URI, what the API cannot do for my request and how you handle
+   it, and the choices you made for me. I send the permissions and the redirect URI to
+   the platform administrators. If I have not given you the values yet, stop here.
+2. Build the connection first: connect, store the tokens, refresh, call `me`,
+   disconnect. Let me check it against the platform.
+3. Then build what my request asks for.
+4. Finish with how to configure and run the app, and how to check its result on the
+   platform. Documents an app adds show in Studio under Sources, then
+   External.
+
+# The app I want
+
+<Describe your app here: what it does, who uses it, and the language or the tools when
+you have a preference.>
 ````
 
-To try the result:
+A good answer starts with the plan of step 1 and no code. Check three things in it:
 
-1. Start the app and open `http://localhost:3333`.
-2. Click the connect button, pick a workspace you own or administer, grant the three
-   permissions and approve.
-3. Add a document, then open **Sources** ▸ **External** in Studio: the source **Mini app**
-   is there with its document, and agents can use it once it is indexed.
+- The permissions match your request and nothing more.
+- The assistant names what the apps API cannot do for your app. A document manager, for
+  example, must keep its own list of documents, because the API does not list them.
+- The client secret comes from the environment or the configuration.
 
 ## Manage apps in Studio
 
