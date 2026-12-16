@@ -150,6 +150,8 @@ import { EvaluationExtractionRunRecordRepository } from "./extraction/runs/recor
     EvaluationExtractionRunsService,
     // Evaluation's runs save the instructions of their judge, and list those saved.
     EvaluationJudgeInstructionsService,
+    // A campaign's reviewer saves a reply of a tester's session as a test case through this.
+    EvaluationConversationTestCasesService,
     // The Evaluation module's cancel handler exports the results of a cancelled run, and
     // announces its new status.
     EvaluationExtractionRunCsvExportService,

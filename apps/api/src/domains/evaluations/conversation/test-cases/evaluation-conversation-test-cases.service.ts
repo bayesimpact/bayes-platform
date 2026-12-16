@@ -39,6 +39,11 @@ type AnswerReference = {
   connectScope: RequiredConnectScope
   userId: string
   agentMessageId: string
+  /**
+   * The session the caller already checked the person may read, as a campaign's reviewer reads a
+   * tester's: the answer must be one of its messages, and no other right is looked at.
+   */
+  authorizedSessionId?: string
 }
 
 /** The origin of a record saved from an answer, by the type of the answer's conversation. */
@@ -57,6 +62,7 @@ type DraftFromConversation<T> = { draft: T; agentSessionId: string }
  *
  * Drafting reads the conversation behind the answer. The caller's own conversations are open to
  * them; anyone else's only to a safety reviewer of the agent, as on the conversation review page.
+ * A route that checked the right to a session itself names it (`authorizedSessionId`).
  * Each draft names the session it read, so the route can log it as the review page does.
  */
 @Injectable()
@@ -131,12 +137,14 @@ export class EvaluationConversationTestCasesService {
   /**
    * Writes the record, in a new dataset when `datasetId` is null. Its origin comes from the
    * conversation of the answer it was saved from: none without `agentMessageId`, which a page
-   * opened before the origins does not send, or when the answer is gone or not theirs to read.
+   * opened before the origins does not send, or when the answer is gone or not theirs to read. A
+   * caller who knows the origin gives it instead, and no message is read.
    */
   async createTestCase({
     connectScope,
     userId,
     agentMessageId,
+    origin: givenOrigin,
     datasetId,
     newDatasetName,
     input,
@@ -146,6 +154,7 @@ export class EvaluationConversationTestCasesService {
     connectScope: RequiredConnectScope
     userId: string
     agentMessageId: string | null
+    origin?: EvaluationConversationDatasetRecordOrigin
     datasetId: string | null
     newDatasetName: string | null
     input: string
@@ -163,7 +172,10 @@ export class EvaluationConversationTestCasesService {
     }
 
     const origin =
-      agentMessageId === null ? null : await this.originOf({ connectScope, userId, agentMessageId })
+      givenOrigin ??
+      (agentMessageId === null
+        ? null
+        : await this.originOf({ connectScope, userId, agentMessageId }))
 
     return this.transactionService.run(async () => {
       const dataset =
@@ -199,15 +211,23 @@ export class EvaluationConversationTestCasesService {
    * An agent answer of a conversation the caller may read. Someone else's conversation answers like
    * a missing one, so its existence does not leak.
    */
-  private async findReadableAnswer({ connectScope, userId, agentMessageId }: AnswerReference) {
+  private async findReadableAnswer({
+    connectScope,
+    userId,
+    agentMessageId,
+    authorizedSessionId,
+  }: AnswerReference) {
     const message = await this.agentMessageRepository.findWithSession(connectScope, agentMessageId)
     const session = message?.conversationAgentSession
     if (!message || !session || message.role !== "assistant") return null
-    const canRead = await this.canReadConversation({
-      userId,
-      ownerId: session.userId,
-      agentId: session.agentId,
-    })
+    const canRead =
+      authorizedSessionId === undefined
+        ? await this.canReadConversation({
+            userId,
+            ownerId: session.userId,
+            agentId: session.agentId,
+          })
+        : session.id === authorizedSessionId
     return canRead ? { message, session } : null
   }
 
