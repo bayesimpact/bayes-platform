@@ -87,18 +87,28 @@ export class ResourceLibraryFilesService {
     return file.id
   }
 
-  /** Removes a resource file from the database, then from storage. Other documents are left alone. */
-  async delete(connectScope: RequiredConnectScope, fileId: string): Promise<void> {
+  /**
+   * Removes the row of a resource file and returns where its bytes are stored, or null when the
+   * project has no such file. Other documents are left alone. The caller frees the storage with
+   * `deleteStoredFiles` once its transaction has committed.
+   */
+  async deleteRow(connectScope: RequiredConnectScope, fileId: string): Promise<string | null> {
     const file = await this.fileRepository.findOne(connectScope, fileId)
-    if (!file) return
+    if (!file) return null
     await this.fileRepository.deleteOne(connectScope, file.id)
-    // Storage cleanup happens after the row is gone: a storage hiccup must not bring the file back.
-    try {
-      await this.fileStorageService.deleteFile(file.storageRelativePath)
-    } catch (error) {
-      this.logger.warn(
-        `Could not delete the stored file of resource file ${file.id}: ${(error as Error).message}`,
-      )
+    return file.storageRelativePath
+  }
+
+  /** Frees storage after the rows are gone. A failure is logged: it must not bring a file back. */
+  async deleteStoredFiles(storageRelativePaths: string[]): Promise<void> {
+    for (const storageRelativePath of storageRelativePaths) {
+      try {
+        await this.fileStorageService.deleteFile(storageRelativePath)
+      } catch (error) {
+        this.logger.warn(
+          `Could not delete the stored resource file ${storageRelativePath}: ${(error as Error).message}`,
+        )
+      }
     }
   }
 }

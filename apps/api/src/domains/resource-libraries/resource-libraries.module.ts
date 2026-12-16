@@ -15,6 +15,7 @@ import { UsersModule } from "@/domains/users/users.module"
 import { ResourceLibrariesController } from "./resource-libraries.controller"
 import { ResourceLibrariesService } from "./resource-libraries.service"
 import { ResourceLibrary } from "./resource-library.entity"
+import { ResourceLibraryRepository } from "./resource-library.repository"
 import { ResourceLibraryFilesController } from "./resource-library-files.controller"
 import { ResourceLibraryResource } from "./resource-library-resource.entity"
 import { ResourceLibraryResourceRepository } from "./resource-library-resource.repository"
@@ -32,6 +33,7 @@ import { ResourceLibraryResourceRepository } from "./resource-library-resource.r
   ],
   providers: [
     ResourceLibrariesService,
+    ResourceLibraryRepository,
     ResourceLibraryResourceRepository,
     ResourceContextGuard,
     OrganizationContextResolver,

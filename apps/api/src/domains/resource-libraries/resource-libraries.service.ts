@@ -5,13 +5,14 @@ import type {
   UpdateResourceDto,
 } from "@bayes-platform/api-contracts"
 import { Injectable, NotFoundException } from "@nestjs/common"
-import { InjectRepository } from "@nestjs/typeorm"
-import { In, type Repository } from "typeorm"
-import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { TransactionService } from "@/common/transaction/transaction.service"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { ResourceLibraryFilesService } from "@/domains/documents/resource-library-files/resource-library-files.service"
-import { ResourceLibrary } from "./resource-library.entity"
+import type { ResourceLibrary } from "./resource-library.entity"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { ResourceLibraryRepository } from "./resource-library.repository"
 import { byPosition } from "./resource-library-link.helper"
 import type { ResourceLibraryResource } from "./resource-library-resource.entity"
 import type {
@@ -24,18 +25,11 @@ import { ResourceLibraryResourceRepository } from "./resource-library-resource.r
 @Injectable()
 export class ResourceLibrariesService {
   constructor(
-    @InjectRepository(ResourceLibrary)
-    private readonly resourceLibraryRepository: Repository<ResourceLibrary>,
+    private readonly resourceLibraryRepository: ResourceLibraryRepository,
     private readonly resourceRepository: ResourceLibraryResourceRepository,
     private readonly resourceLibraryFilesService: ResourceLibraryFilesService,
-  ) {
-    this.resourceLibraryConnectRepository = new ConnectRepository(
-      resourceLibraryRepository,
-      "resource-libraries",
-    )
-  }
-
-  private readonly resourceLibraryConnectRepository: ConnectRepository<ResourceLibrary>
+    private readonly transactionService: TransactionService,
+  ) {}
 
   async createResourceLibrary({
     connectScope,
@@ -44,16 +38,13 @@ export class ResourceLibrariesService {
     connectScope: RequiredConnectScope
     fields: { title: string }
   }): Promise<ResourceLibrary> {
-    const created = await this.resourceLibraryConnectRepository.createAndSave(connectScope, {
-      title: fields.title,
-    })
+    const created = await this.resourceLibraryRepository.createLibrary(connectScope, fields.title)
     created.resources = []
     return created
   }
 
   async listResourceLibraries(connectScope: RequiredConnectScope): Promise<ResourceLibrary[]> {
-    // `find`, not a query builder: it is what loads each library's resources.
-    const libraries = await this.resourceLibraryConnectRepository.find(connectScope, {})
+    const libraries = await this.resourceLibraryRepository.listByProject(connectScope)
     return libraries
       .map(withSortedResources)
       .sort((first, second) => first.title.localeCompare(second.title))
@@ -66,9 +57,10 @@ export class ResourceLibrariesService {
     connectScope: RequiredConnectScope
     resourceLibraryId: string
   }): Promise<ResourceLibrary | null> {
-    const [library] = await this.resourceLibraryConnectRepository.find(connectScope, {
-      where: { id: resourceLibraryId },
-    })
+    const library = await this.resourceLibraryRepository.findOneById(
+      connectScope,
+      resourceLibraryId,
+    )
     return library ? withSortedResources(library) : null
   }
 
@@ -79,12 +71,7 @@ export class ResourceLibrariesService {
     connectScope: RequiredConnectScope
     ids: string[]
   }): Promise<ResourceLibrary[]> {
-    if (ids.length === 0) return []
-    const libraries = await this.resourceLibraryRepository.findBy({
-      id: In(ids),
-      organizationId: connectScope.organizationId,
-      projectId: connectScope.projectId,
-    })
+    const libraries = await this.resourceLibraryRepository.findByIds(connectScope, ids)
     return libraries.map(withSortedResources)
   }
 
@@ -97,12 +84,12 @@ export class ResourceLibrariesService {
     resourceLibraryId: string
     fieldsToUpdate: { title: string }
   }): Promise<ResourceLibrary> {
-    const updated = await this.resourceLibraryConnectRepository.updateManyBy({
+    const isUpdated = await this.resourceLibraryRepository.updateTitle(
       connectScope,
-      where: { id: resourceLibraryId },
-      fields: { title: fieldsToUpdate.title },
-    })
-    if (updated === 0) {
+      resourceLibraryId,
+      fieldsToUpdate.title,
+    )
+    if (!isUpdated) {
       throw new NotFoundException(`ResourceLibrary with id ${resourceLibraryId} not found`)
     }
     return this.getResourceLibraryOrThrow(connectScope, resourceLibraryId)
@@ -148,11 +135,16 @@ export class ResourceLibrariesService {
   }): Promise<ResourceLibrary> {
     const current = await this.getResourceOrThrow(connectScope, resourceLibraryId, resourceId)
     const resourceFields = await this.toResourceFields(connectScope, fields)
-    await this.resourceRepository.updateFields(connectScope, resourceId, resourceFields)
+    const replacedFileId =
+      current.documentId && current.documentId !== resourceFields.documentId
+        ? current.documentId
+        : null
 
-    if (current.documentId && current.documentId !== resourceFields.documentId) {
-      await this.deleteFileIfUnused(connectScope, current.documentId)
-    }
+    const freedPaths = await this.transactionService.run(async () => {
+      await this.resourceRepository.updateFields(connectScope, resourceId, resourceFields)
+      return this.removeUnusedFiles(connectScope, replacedFileId ? [replacedFileId] : [])
+    })
+    await this.resourceLibraryFilesService.deleteStoredFiles(freedPaths)
     return this.getResourceLibraryOrThrow(connectScope, resourceLibraryId)
   }
 
@@ -166,8 +158,11 @@ export class ResourceLibrariesService {
     resourceId: string
   }): Promise<ResourceLibrary> {
     const current = await this.getResourceOrThrow(connectScope, resourceLibraryId, resourceId)
-    await this.resourceRepository.deleteOne(connectScope, resourceId)
-    if (current.documentId) await this.deleteFileIfUnused(connectScope, current.documentId)
+    const freedPaths = await this.transactionService.run(async () => {
+      await this.resourceRepository.deleteOne(connectScope, resourceId)
+      return this.removeUnusedFiles(connectScope, current.documentId ? [current.documentId] : [])
+    })
+    await this.resourceLibraryFilesService.deleteStoredFiles(freedPaths)
     return this.getResourceLibraryOrThrow(connectScope, resourceLibraryId)
   }
 
@@ -187,20 +182,14 @@ export class ResourceLibrariesService {
       ),
     ]
 
-    await this.resourceRepository.deleteByLibrary(connectScope, resourceLibrary.id)
-    // Manually delete join-table rows before deleting the library to avoid foreign key errors.
-    await this.resourceLibraryRepository.manager.query(
-      "DELETE FROM agent_resource_library WHERE resource_library_id = $1",
-      [resourceLibrary.id],
-    )
-    await this.resourceLibraryConnectRepository.deleteOneById({
-      connectScope,
-      id: resourceLibrary.id,
+    // One transaction: the library, its resources and the rows of its files go together or not
+    // at all. Storage is freed after the commit, since a stored file cannot be rolled back.
+    const freedPaths = await this.transactionService.run(async () => {
+      await this.resourceRepository.deleteByLibrary(connectScope, resourceLibrary.id)
+      await this.resourceLibraryRepository.deleteOne(connectScope, resourceLibrary.id)
+      return this.removeUnusedFiles(connectScope, documentIds)
     })
-
-    for (const documentId of documentIds) {
-      await this.deleteFileIfUnused(connectScope, documentId)
-    }
+    await this.resourceLibraryFilesService.deleteStoredFiles(freedPaths)
   }
 
   /** The stored file behind the public, unauthenticated file link, or null when there is none. */
@@ -233,13 +222,21 @@ export class ResourceLibrariesService {
     return { ...common, linkType: "file", url: null, documentId: fileId }
   }
 
-  /** Removes a resource file from the database and from storage once no resource points at it. */
-  private async deleteFileIfUnused(
+  /**
+   * Removes the rows of the files no resource points at any more, and returns where their bytes
+   * are stored, for the caller to free once its transaction has committed.
+   */
+  private async removeUnusedFiles(
     connectScope: RequiredConnectScope,
-    documentId: string,
-  ): Promise<void> {
-    if ((await this.resourceRepository.countByDocument(connectScope, documentId)) > 0) return
-    await this.resourceLibraryFilesService.delete(connectScope, documentId)
+    documentIds: string[],
+  ): Promise<string[]> {
+    const freedPaths: string[] = []
+    for (const documentId of documentIds) {
+      if ((await this.resourceRepository.countByDocument(connectScope, documentId)) > 0) continue
+      const path = await this.resourceLibraryFilesService.deleteRow(connectScope, documentId)
+      if (path) freedPaths.push(path)
+    }
+    return freedPaths
   }
 
   private async getResourceOrThrow(
