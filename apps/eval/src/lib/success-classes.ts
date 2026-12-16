@@ -7,3 +7,7 @@ export const SUCCESS_BADGE_CLASSES =
 
 /** A value that stands out as the best one, or as right. */
 export const SUCCESS_TEXT_CLASSES = "text-green-700 dark:text-green-400"
+
+/** A progress bar (app-ui's `Progress`) that measures what is right. */
+export const SUCCESS_PROGRESS_CLASSES =
+  "[&_[data-slot=progress-indicator]]:bg-green-600 dark:[&_[data-slot=progress-indicator]]:bg-green-500"

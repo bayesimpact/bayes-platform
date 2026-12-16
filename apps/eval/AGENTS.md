@@ -324,8 +324,9 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   run's statuses (`lib/run-status.ts`), the search params of the datasets' pages
   (`lib/dataset-search.ts`) and of a run's page (`lib/run-search.ts`), the roots of the runs'
   query keys, which a dataset's deletion invalidates (`lib/run-query-keys.ts`), the skeleton of
-  the evaluation pages (`EvaluationPageSkeleton`), a number in a cell (`Count`) and the greens of
-  what goes well (`lib/success-classes.ts`).
+  the evaluation pages (`EvaluationPageSkeleton`), a number in a cell (`Count`), the greens of
+  what goes well (`lib/success-classes.ts`) and the ambers of what waits for a correction
+  (`lib/warning-classes.ts`).
   The routes under `evaluations/` are the same for both types: each picks its feature from
   `agent.type`.
 - `DataTable` calls the function of a cell or of a header, where `flexRender` would mount it as a

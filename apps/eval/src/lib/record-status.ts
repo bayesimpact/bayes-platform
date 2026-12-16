@@ -1,7 +1,8 @@
-import type {
-  ConversationDatasetRecordOriginDto,
-  ConversationDatasetRecordOutputDto,
-  ConversationDatasetRecordStatusDto,
+import {
+  type ConversationDatasetRecordOriginDto,
+  type ConversationDatasetRecordOutputDto,
+  type ConversationDatasetRecordStatusDto,
+  conversationDatasetRecordStatusSchema,
 } from "@bayes-platform/eval-contracts"
 import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
@@ -10,11 +11,7 @@ import { msg } from "@lingui/core/macro"
 export type RecordStatus = ConversationDatasetRecordStatusDto
 
 /** The order of the choices of a status: from what nobody reviewed to what is right. */
-export const RECORD_STATUS_ORDER = [
-  "draft",
-  "needs_changes",
-  "validated",
-] as const satisfies RecordStatus[]
+export const RECORD_STATUS_ORDER = conversationDatasetRecordStatusSchema.options
 
 /** The status of a record, as the app says it. */
 export const RECORD_STATUS_LABELS = {

@@ -137,9 +137,13 @@ export function useMoveConversationDatasetRecords(dataset: ConversationDatasetPa
   })
 }
 
+/** A change of status that stopped on the way: the records of the first requests changed. */
+export class SomeRecordsStatusChangedError extends Error {}
+
 /**
  * Sets the status of records of a dataset, however many: one request after the other, each with as
- * many records as the API takes. The first that fails stops there, and the records load again.
+ * many records as the API takes, all of them or none. The first that fails stops there, with a
+ * `SomeRecordsStatusChangedError` once others went through, and the records load again.
  */
 export function useSetConversationDatasetRecordsStatus(dataset: ConversationDatasetParamsDto) {
   const queryClient = useQueryClient()
@@ -157,15 +161,20 @@ export function useSetConversationDatasetRecordsStatus(dataset: ConversationData
         start < records.length;
         start += CONVERSATION_DATASET_RECORDS_STATUS_MAX
       ) {
-        await apiRequest(EvalConversationDatasetsRoutes.setRecordsStatus, {
-          params: dataset,
-          body: {
-            records: records
-              .slice(start, start + CONVERSATION_DATASET_RECORDS_STATUS_MAX)
-              .map(({ id, contentHash }) => ({ id, contentHash })),
-            status,
-          },
-        })
+        try {
+          await apiRequest(EvalConversationDatasetsRoutes.setRecordsStatus, {
+            params: dataset,
+            body: {
+              records: records
+                .slice(start, start + CONVERSATION_DATASET_RECORDS_STATUS_MAX)
+                .map(({ id, contentHash }) => ({ id, contentHash })),
+              status,
+            },
+          })
+        } catch (error) {
+          if (start === 0) throw error
+          throw new SomeRecordsStatusChangedError("Some of the records changed", { cause: error })
+        }
       }
     },
     onSettled: () => invalidateRecords(queryClient, dataset),

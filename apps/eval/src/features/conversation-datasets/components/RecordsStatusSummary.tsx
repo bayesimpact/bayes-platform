@@ -1,7 +1,9 @@
 import { Progress } from "@bayes-platform/app-ui/components/progress"
 import type { ConversationDatasetRecordOutputDto } from "@bayes-platform/eval-contracts"
 import { Plural, useLingui } from "@lingui/react/macro"
+import { cn } from "cn"
 import { countRecordsByStatus } from "@/lib/record-status"
+import { SUCCESS_PROGRESS_CLASSES } from "@/lib/success-classes"
 
 export type RecordsStatusSummaryProps = {
   /** The records counted: those of the dataset, or of the subset that shows. One at least. */
@@ -30,8 +32,7 @@ export function RecordsStatusSummary({ records }: RecordsStatusSummaryProps) {
             comment: "For screen readers: the validated records among all the records",
           })
         }
-        // The bar grows in the green of the badge of a validated record.
-        className="[&_[data-slot=progress-indicator]]:bg-green-600 dark:[&_[data-slot=progress-indicator]]:bg-green-500 [&_[data-slot=progress-track]]:h-1.5"
+        className={cn("[&_[data-slot=progress-track]]:h-1.5", SUCCESS_PROGRESS_CLASSES)}
       />
       <ul
         aria-label={t`Records by status`}

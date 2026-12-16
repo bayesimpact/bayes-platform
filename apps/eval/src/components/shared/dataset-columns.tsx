@@ -28,6 +28,7 @@ const datasetColumnLabels = {
   records: msg({ message: "Records", comment: "How many records a dataset holds" }),
   validated: msg({
     message: "Validated",
+    context: "dataset records",
     comment: "How many of the records of a dataset a person validated: 2 / 12",
   }),
   updated: msg({ message: "Updated", comment: "When a dataset last changed" }),

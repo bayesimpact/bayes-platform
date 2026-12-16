@@ -1,4 +1,5 @@
 import {
+  EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION,
   EvalAgentsRoutes,
   EvalConversationRunSeriesRoutes,
   EvalConversationRunsRoutes,
@@ -18,6 +19,7 @@ import {
   buildCancelledRunWorld,
   buildConversationRunSeriesWorld,
   buildDatasetSubsetsWorld,
+  buildEvalWorld,
   buildNoSavedJudgeInstructionWorld,
   buildRunReaderWorld,
   buildSavedJudgeInstructionWorld,
@@ -199,6 +201,59 @@ export const MoveRecordsToSubset: Story = {
     }
     await userEvent.click(canvas.getByRole("button", { name: "Move to subset" }))
   },
+}
+
+/** The records of one status alone: the summary above them still counts them all. */
+export const RecordsOfOneStatus: Story = {
+  parameters: evaluation({
+    url: (world) =>
+      `${conversationDatasetUrlOf(world, "Pricing questions")}?recordStatus=validated`,
+  }),
+}
+
+/** A status no record of the dataset has. */
+export const NoRecordOfStatus: Story = {
+  parameters: evaluation({
+    world: () => {
+      const world = buildEvalWorld()
+      for (const { records } of world.conversationDatasets) {
+        for (const record of records) record.status = "draft"
+      }
+      return world
+    },
+    url: (world) =>
+      `${conversationDatasetUrlOf(world, "Pricing questions")}?recordStatus=validated`,
+  }),
+}
+
+/** Records picked, and the statuses they can all get. */
+export const SetRecordsStatus: Story = {
+  parameters: Dataset.parameters,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    for (const rowNumber of [4, 5]) {
+      await userEvent.click(
+        await canvas.findByRole("checkbox", { name: `Select record ${rowNumber}` }),
+      )
+    }
+    await userEvent.click(canvas.getByRole("button", { name: "Set status" }))
+  },
+}
+
+/** A dataset for who may not change it: the statuses show, with nothing to change them. */
+export const ReadOnlyDataset: Story = {
+  parameters: evaluation({
+    world: () => {
+      const world = buildEvalWorld()
+      for (const project of world.projects) {
+        project.permissions = project.permissions.filter(
+          (permission) => permission !== EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION,
+        )
+      }
+      return world
+    },
+    url: (world) => conversationDatasetUrlOf(world, "Pricing questions"),
+  }),
 }
 
 /** The side panel that starts an evaluation, on the subset that shows: it asks its records alone. */

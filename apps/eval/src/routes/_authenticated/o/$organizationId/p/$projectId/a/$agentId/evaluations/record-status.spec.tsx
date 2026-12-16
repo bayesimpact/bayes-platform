@@ -198,6 +198,8 @@ describe("the status of the records of a conversation dataset", () => {
       ),
     ).toBeInTheDocument()
     expect(await screen.findByText("Another answer.")).toBeInTheDocument()
+    // Picked again once read: a second click would validate the new text unread.
+    expect(screen.getByText("No record selected")).toBeInTheDocument()
     expect(changed.status).toBe("draft")
   })
 

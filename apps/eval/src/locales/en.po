@@ -59,7 +59,7 @@ msgid "{count, plural, one {# pending invitation} other {# pending invitations}}
 msgstr "{count, plural, one {# pending invitation} other {# pending invitations}}"
 
 #. {statusLabel} is the new status of the records, such as Validated
-#: src/features/conversation-datasets/use-change-records-status.ts
+#: src/features/conversation-datasets/hooks/use-change-records-status.ts
 msgid "{count, plural, one {# record is now “{statusLabel}”.} other {# records are now “{statusLabel}”.}}"
 msgstr "{count, plural, one {# record is now “{statusLabel}”.} other {# records are now “{statusLabel}”.}}"
 
@@ -365,7 +365,7 @@ msgstr "A new version of Evaluation is available. Reload the page."
 msgid "A new version of the app is available"
 msgstr "A new version of the app is available"
 
-#: src/features/conversation-datasets/use-change-records-status.ts
+#: src/features/conversation-datasets/hooks/use-change-records-status.ts
 msgid "A record changed since you read it, so no status changed. Read the records again, then set their status."
 msgstr "A record changed since you read it, so no status changed. Read the records again, then set their status."
 
@@ -2199,6 +2199,10 @@ msgstr "Only one version"
 msgid "Only shown"
 msgstr "Only shown"
 
+#: src/features/conversation-datasets/hooks/use-change-records-status.ts
+msgid "Only some of the statuses changed. Read the records again, then set the status of the others."
+msgstr "Only some of the statuses changed. Read the records again, then set the status of the others."
+
 #: src/features/campaign-report/components/QuestionDistribution.tsx
 msgid "Only the campaign's managers read the free-text answers."
 msgstr "Only the campaign's managers read the free-text answers."
@@ -3507,7 +3511,7 @@ msgstr "The sessions testers started."
 msgid "The sign-in keeps failing"
 msgstr "The sign-in keeps failing"
 
-#: src/features/conversation-datasets/use-change-records-status.ts
+#: src/features/conversation-datasets/hooks/use-change-records-status.ts
 msgid "The status could not be changed. Try again."
 msgstr "The status could not be changed. Try again."
 
@@ -3837,10 +3841,14 @@ msgstr "Use the file {fileName}"
 msgid "Use this file"
 msgstr "Use this file"
 
-#. How many of the records of a dataset a person validated: 2 / 12
 #. The status of a record a person reviewed and found right
-#: src/components/shared/dataset-columns.tsx
 #: src/lib/record-status.ts
+msgid "Validated"
+msgstr "Validated"
+
+#. How many of the records of a dataset a person validated: 2 / 12
+#: src/components/shared/dataset-columns.tsx
+msgctxt "dataset records"
 msgid "Validated"
 msgstr "Validated"
 
