@@ -76,7 +76,7 @@ export function SaveAsTestCaseDialog({
       }}
     >
       <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 p-0 sm:max-w-2xl">
-        <DialogHeader className="shrink-0 p-6 pb-4">
+        <DialogHeader className="shrink-0 p-4">
           <DialogTitle>
             <Trans>Save as test case</Trans>
           </DialogTitle>
@@ -93,7 +93,7 @@ export function SaveAsTestCaseDialog({
             )}
           </DialogDescription>
         </DialogHeader>
-        <div className="overflow-y-auto px-6 pb-6">
+        <div className="overflow-y-auto px-4 pb-4">
           {isJudging || judgement === null ? (
             <TestCaseJudgeStep
               answer={reply.answer}

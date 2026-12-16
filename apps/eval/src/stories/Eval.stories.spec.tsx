@@ -63,7 +63,11 @@ const {
   ...conversationEvaluationPages
 } = composeStories(conversationEvaluationStories)
 // The reviewer and the tester both have a story named after their campaign.
-const { ClosedCampaign: ReviewerClosedCampaign, ...reviewerPages } = composeStories(reviewerStories)
+const {
+  ClosedCampaign: ReviewerClosedCampaign,
+  SaveAsTestCase,
+  ...reviewerPages
+} = composeStories(reviewerStories)
 const {
   Campaign: TesterCampaign,
   GiveFeedback,
@@ -606,6 +610,18 @@ describe("the stories of the app", () => {
     expect(
       screen.getAllByRole("button", { name: /^Give feedback on the session of/ }),
     ).toHaveLength(chats.length)
+  })
+
+  it("SaveAsTestCase opens the dialog of the first reply", async () => {
+    await SaveAsTestCase.load()
+    const { container } = render(<SaveAsTestCase />)
+    await act(() => SaveAsTestCase.play?.({ canvasElement: container }))
+
+    const dialog = await screen.findByRole("dialog", { name: "Save as test case" })
+    expect(
+      within(dialog).getByText("Is this the answer the agent should give?"),
+    ).toBeInTheDocument()
+    expectNoErrorPage()
   })
 
   it("GiveFeedback opens the tester's feedback in a tab of the side panel", async () => {
