@@ -340,7 +340,14 @@ FROM node:24.21.0-trixie-slim AS runtime-base
 WORKDIR /app
 # `apt-get upgrade` takes the Debian security fixes released after the Node
 # image was built (zlib1g, apt), so trivy does not flag them.
-RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+#
+# OS_PATCH_DATE: the publish workflow passes the date of the day, so the
+# registry cache serves this layer for one day at most. Without it the layer
+# stays cached for as long as the Node image tag above, and the published
+# images miss every fix released since. Empty in a local build: cached as usual.
+ARG OS_PATCH_DATE=""
+RUN echo "OS patches as of ${OS_PATCH_DATE:-the first build of this layer}" \
+  && apt-get update && apt-get upgrade -y --no-install-recommends \
   && apt-get install -y --no-install-recommends libc6 && rm -rf /var/lib/apt/lists/*
 
 # The runtime only calls `node`. The package managers bundled in the Node image
@@ -478,6 +485,14 @@ RUN chmod +x /app/apps/api/bin/document_chunker || true \
     --force-full-page-ocr \
   && chown -R node:node /opt/docling-cache \
     "$(/opt/docling-venv/bin/python -c 'import pathlib, rapidocr; print(pathlib.Path(rapidocr.__file__).parent / "models")')"
+
+# Same as runtime-base: the Debian security fixes of the day (OS_PATCH_DATE).
+# Last in this stage, not in the first `apt-get upgrade` above: a new date
+# rebuilds this small layer only, and the Torch and model layers stay cached.
+ARG OS_PATCH_DATE=""
+RUN echo "OS patches as of ${OS_PATCH_DATE:-the first build of this layer}" \
+  && apt-get update && apt-get upgrade -y --no-install-recommends \
+  && rm -rf /var/lib/apt/lists/*
 
 #
 # 🚀 GPU Workers Runtime (Docling enabled)

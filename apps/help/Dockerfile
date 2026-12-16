@@ -36,6 +36,15 @@ RUN npx turbo run build --filter=@bayes-platform/help
 # Runtime: nginx, non root, port 8080.
 #
 FROM nginxinc/nginx-unprivileged:1.27-alpine
+USER root
+# `apk upgrade` takes the Alpine security fixes released after the nginx image
+# was built. OS_PATCH_DATE: the date of the day in the publish workflow, so
+# the registry cache serves this layer for one day at most (see the API
+# Dockerfile). Before the copy of the site, which changes more often.
+ARG OS_PATCH_DATE=""
+RUN echo "OS patches as of ${OS_PATCH_DATE:-the first build of this layer}" \
+    && apk upgrade --no-cache
+USER nginx
 
 COPY apps/help/docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY apps/help/docker/40-runtime-config.sh /docker-entrypoint.d/40-runtime-config.sh
