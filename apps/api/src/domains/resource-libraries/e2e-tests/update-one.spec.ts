@@ -76,11 +76,6 @@ describe("ResourceLibraries - updateOne", () => {
 
   it("updates the title and leaves the resources untouched", async () => {
     const { project } = await createContext()
-    const existingResource = buildResource({ title: "Existing resource" })
-    await repositories.resourceLibraryRepository.update(resourceLibraryId, {
-      resources: [existingResource],
-    })
-
     const response = await subject({ payload: { title: "Renamed Library" } })
 
     expectResponse(response, 200)
@@ -89,7 +84,7 @@ describe("ResourceLibraries - updateOne", () => {
     })
     expect(stored?.title).toBe("Renamed Library")
     expect(stored?.resources).toHaveLength(1)
-    expect(stored?.resources[0]?.title).toBe("Existing resource")
+    expect(stored?.resources[0]?.title).toBe(buildResource().title)
     expect(stored?.projectId).toBe(project.id)
   })
 

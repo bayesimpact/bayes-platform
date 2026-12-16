@@ -10,13 +10,19 @@ import {
 } from "@/common/test/test-database"
 import { removeNullish } from "@/common/utils/remove-nullish"
 import { agentFactory } from "@/domains/agents/agent.factory"
+import { createDocumentForProject } from "@/domains/documents/document.factory"
+import { ResourceLibraryFilesService } from "@/domains/documents/resource-library-files/resource-library-files.service"
 import { createOrganizationWithProject } from "@/domains/organizations/organization.factory"
 import { setupUserGuardForTesting } from "../../../../test/e2e.helpers"
 import { ensureRbacCatalog } from "../../../../test/rbac-test.helpers"
 import { expectResponse, type Requester, testRequester } from "../../../../test/request"
 import { ResourceLibrariesModule } from "../resource-libraries.module"
 import { ResourceLibrary } from "../resource-library.entity"
-import { createResourceLibraryForProject } from "../resource-library.factory"
+import {
+  buildResource,
+  createResourceFileForProject,
+  createResourceLibraryForProject,
+} from "../resource-library.factory"
 
 describe("ResourceLibraries - deleteOne", () => {
   let app: INestApplication<App>
@@ -89,5 +95,63 @@ describe("ResourceLibraries - deleteOne", () => {
       [resourceLibraryId],
     )
     expect(joinRows).toHaveLength(0)
+  })
+
+  it("deletes the resources of the library and their files", async () => {
+    const { user, organization, project } = await createOrganizationWithProject(repositories)
+    organizationId = organization.id
+    projectId = project.id
+    authSubject = user.authSubject!
+    const file = await createResourceFileForProject({ repositories, organization, project })
+    const privateDocument = await createDocumentForProject({ repositories, organization, project })
+    const resourceLibrary = await createResourceLibraryForProject({
+      repositories,
+      organization,
+      project,
+      params: {
+        resourceLibrary: {
+          resources: [buildResource(), buildResource({ linkType: "file", document: file })],
+        },
+      },
+    })
+    resourceLibraryId = resourceLibrary.id
+
+    expectResponse(await subject(), 200)
+
+    expect(await repositories.resourceLibraryResourceRepository.count()).toBe(0)
+    const remaining = await repositories.documentRepository.find()
+    expect(remaining.map((document) => document.id)).toEqual([privateDocument.id])
+  })
+
+  it("keeps the library, its resources and its files when one step fails", async () => {
+    const { user, organization, project } = await createOrganizationWithProject(repositories)
+    organizationId = organization.id
+    projectId = project.id
+    authSubject = user.authSubject!
+    const file = await createResourceFileForProject({ repositories, organization, project })
+    const resourceLibrary = await createResourceLibraryForProject({
+      repositories,
+      organization,
+      project,
+      params: {
+        resourceLibrary: {
+          resources: [buildResource(), buildResource({ linkType: "file", document: file })],
+        },
+      },
+    })
+    resourceLibraryId = resourceLibrary.id
+    // The last write of the deletion fails, after the resources and the library were removed.
+    const lastStep = jest
+      .spyOn(setup.module.get(ResourceLibraryFilesService), "deleteRow")
+      .mockRejectedValueOnce(new Error("database is gone"))
+
+    expectResponse(await subject(), 500)
+    lastStep.mockRestore()
+
+    const stored = await setup
+      .getRepository(ResourceLibrary)
+      .findOne({ where: { id: resourceLibraryId } })
+    expect(stored?.resources).toHaveLength(2)
+    expect(await repositories.documentRepository.countBy({ id: file.id })).toBe(1)
   })
 })

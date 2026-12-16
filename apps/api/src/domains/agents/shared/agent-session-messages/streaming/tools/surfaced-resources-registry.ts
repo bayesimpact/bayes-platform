@@ -1,5 +1,8 @@
-import type { ResourceDto } from "@bayes-platform/api-contracts"
-import { buildResourceLink } from "@/domains/resource-libraries/resource-library-link.helper"
+import {
+  buildResourceLink,
+  byPosition,
+  type SurfaceableResource,
+} from "@/domains/resource-libraries/resource-library-link.helper"
 
 /**
  * Structural subset of ResourceLibrary — everything the registry needs,
@@ -10,7 +13,7 @@ export type SurfaceableLibrary = {
   organizationId: string
   projectId: string
   title: string
-  resources: ResourceDto[]
+  resources: SurfaceableResource[]
 }
 
 /**
@@ -34,7 +37,7 @@ export type SurfaceableLibrary = {
 export type SurfacedResourceEntry = {
   alias: string
   library: SurfaceableLibrary
-  resource: ResourceDto
+  resource: SurfaceableResource
   link: string
 }
 
@@ -52,7 +55,7 @@ export type SurfacedResourcesRegistry = {
 export function enumerateAgentResources(libraries: SurfaceableLibrary[]): SurfacedResourceEntry[] {
   const entries: SurfacedResourceEntry[] = []
   for (const library of libraries) {
-    for (const resource of library.resources ?? []) {
+    for (const resource of [...(library.resources ?? [])].sort(byPosition)) {
       entries.push({
         alias: `r${entries.length + 1}`,
         library,

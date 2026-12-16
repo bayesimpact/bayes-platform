@@ -1,6 +1,12 @@
 import { ExternalLinkIcon, PlayIcon } from "lucide-react"
 import { useState } from "react"
 import { runtimeConfig } from "@/config/runtime-config"
+import {
+  getYouTubeId,
+  hasImageExtension,
+  isResourceFileEndpoint,
+  youTubeThumbnailUrl,
+} from "./resource-media"
 
 export type ResourceCardData = {
   title: string
@@ -13,29 +19,6 @@ export function resolveLink(link: string): string {
   if (/^https?:\/\//.test(link)) return link
   const baseUrl = runtimeConfig.apiUrl
   return `${baseUrl}${link}`
-}
-
-/** Extracts a YouTube video id from common URL shapes, or null. */
-function getYouTubeId(link: string): string | null {
-  const patterns = [
-    /(?:youtube\.com\/watch\?(?:.*&)?v=)([\w-]{11})/,
-    /(?:youtu\.be\/)([\w-]{11})/,
-    /(?:youtube\.com\/embed\/)([\w-]{11})/,
-  ]
-  for (const pattern of patterns) {
-    const match = link.match(pattern)
-    if (match?.[1]) return match[1]
-  }
-  return null
-}
-
-function hasImageExtension(link: string): boolean {
-  return /\.(png|jpe?g|gif|webp|avif|bmp|svg)(\?.*)?$/i.test(link)
-}
-
-/** Our own public download endpoint — the target may be an image (rendered) or not (fallback). */
-function isResourceFileEndpoint(link: string): boolean {
-  return /\/resource-libraries\/[^/]+\/resources\/[^/]+\/file$/.test(link)
 }
 
 /**
@@ -62,7 +45,7 @@ export function ResourceCard({ resource }: { resource: ResourceCardData }) {
         (youTubeId ? (
           <div className="relative aspect-video w-full overflow-hidden bg-muted">
             <img
-              src={`https://img.youtube.com/vi/${youTubeId}/hqdefault.jpg`}
+              src={youTubeThumbnailUrl(youTubeId, "hq")}
               alt={resource.title}
               className="size-full object-cover"
               onError={() => setMediaFailed(true)}

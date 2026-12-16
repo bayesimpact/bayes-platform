@@ -9,13 +9,18 @@ import {
   teardownE2eTestDatabase,
 } from "@/common/test/test-database"
 import { removeNullish } from "@/common/utils/remove-nullish"
+import { createDocumentForProject } from "@/domains/documents/document.factory"
 import { createOrganizationWithProject } from "@/domains/organizations/organization.factory"
 import { setupUserGuardForTesting } from "../../../../test/e2e.helpers"
 import { ensureRbacCatalog } from "../../../../test/rbac-test.helpers"
 import { expectResponse, type Requester, testRequester } from "../../../../test/request"
 import { ResourceLibrariesModule } from "../resource-libraries.module"
 import { ResourceLibrary } from "../resource-library.entity"
-import { buildResource, createResourceLibraryForProject } from "../resource-library.factory"
+import {
+  buildResource,
+  createResourceFileForProject,
+  createResourceLibraryForProject,
+} from "../resource-library.factory"
 
 describe("ResourceLibraries - addResource", () => {
   let app: INestApplication<App>
@@ -100,7 +105,33 @@ describe("ResourceLibraries - addResource", () => {
     expect(stored?.resources[0]?.id).toBe(created?.id)
   })
 
-  it("adds a file resource", async () => {
+  it("adds a file resource from the id of an uploaded file", async () => {
+    const { organization, project } = await createContext()
+    const file = await createResourceFileForProject({
+      repositories,
+      organization,
+      project,
+      document: { fileName: "handbook.pdf" },
+    })
+
+    const response = await subject({
+      payload: {
+        title: "Handbook",
+        description: "The handbook",
+        linkType: "file",
+        file: { fileId: file.id },
+      },
+    })
+
+    expectResponse(response, 201)
+    expect(response.body.data.resources[0]?.file).toEqual({
+      fileId: file.id,
+      fileName: "handbook.pdf",
+      mimeType: file.mimeType,
+    })
+  })
+
+  it("refuses a storage path in place of a file id", async () => {
     await createContext()
 
     const response = await subject({
@@ -110,14 +141,70 @@ describe("ResourceLibraries - addResource", () => {
         linkType: "file",
         file: {
           storageRelativePath: `${organizationId}/${projectId}/handbook.pdf`,
-          fileName: "handbook.pdf",
-          mimeType: "application/pdf",
-        },
+        } as unknown as { fileId: string },
       },
     })
 
-    expectResponse(response, 201)
-    expect(response.body.data.resources[0]?.file?.fileName).toBe("handbook.pdf")
+    expectResponse(response, 400)
+  })
+
+  it("refuses the id of a document that is not a resource file", async () => {
+    const { organization, project } = await createContext()
+    const privateDocument = await createDocumentForProject({ repositories, organization, project })
+
+    const response = await subject({
+      payload: {
+        title: "Handbook",
+        description: "The handbook",
+        linkType: "file",
+        file: { fileId: privateDocument.id },
+      },
+    })
+
+    expectResponse(response, 404)
+    expect(await repositories.resourceLibraryResourceRepository.count()).toBe(0)
+  })
+
+  it("refuses a resource file of another project", async () => {
+    await createContext()
+    const other = await createOrganizationWithProject(repositories)
+    const otherFile = await createResourceFileForProject({
+      repositories,
+      organization: other.organization,
+      project: other.project,
+    })
+
+    const response = await subject({
+      payload: {
+        title: "Handbook",
+        description: "The handbook",
+        linkType: "file",
+        file: { fileId: otherFile.id },
+      },
+    })
+
+    expectResponse(response, 404)
+  })
+
+  it("refuses a file whose upload never reached storage", async () => {
+    const { organization, project } = await createContext()
+    const pendingFile = await createResourceFileForProject({
+      repositories,
+      organization,
+      project,
+      document: { uploadStatus: "pending" },
+    })
+
+    const response = await subject({
+      payload: {
+        title: "Handbook",
+        description: "The handbook",
+        linkType: "file",
+        file: { fileId: pendingFile.id },
+      },
+    })
+
+    expectResponse(response, 400)
   })
 
   it("appends to existing resources without dropping them", async () => {

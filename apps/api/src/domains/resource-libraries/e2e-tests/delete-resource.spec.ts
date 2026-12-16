@@ -16,7 +16,11 @@ import { ensureRbacCatalog } from "../../../../test/rbac-test.helpers"
 import { expectResponse, type Requester, testRequester } from "../../../../test/request"
 import { ResourceLibrariesModule } from "../resource-libraries.module"
 import { ResourceLibrary } from "../resource-library.entity"
-import { buildResource, createResourceLibraryForProject } from "../resource-library.factory"
+import {
+  buildResource,
+  createResourceFileForProject,
+  createResourceLibraryForProject,
+} from "../resource-library.factory"
 
 describe("ResourceLibraries - deleteResource", () => {
   let app: INestApplication<App>
@@ -90,6 +94,45 @@ describe("ResourceLibraries - deleteResource", () => {
     expect(stored?.resources).toHaveLength(1)
     expect(stored?.resources[0]?.title).toBe("Keep me")
     expect(stored?.resources.some((resource) => resource.id === resourceId)).toBe(false)
+  })
+
+  it("deletes the file of the resource once no resource points at it", async () => {
+    const { organization, project } = await createOrganizationWithProject(repositories)
+    const file = await createResourceFileForProject({ repositories, organization, project })
+    const otherFile = await createResourceFileForProject({ repositories, organization, project })
+    const shared = await createResourceFileForProject({ repositories, organization, project })
+    const resources = [
+      buildResource({ linkType: "file", document: otherFile }),
+      buildResource({ linkType: "file", document: file }),
+      buildResource({ linkType: "file", document: shared }),
+      buildResource({ linkType: "file", document: shared }),
+    ]
+    const resourceLibrary = await createResourceLibraryForProject({
+      repositories,
+      organization,
+      project,
+      params: { resourceLibrary: { resources } },
+    })
+    const user = await repositories.userRepository.findOneByOrFail({})
+    organizationId = organization.id
+    projectId = project.id
+    authSubject = user.authSubject!
+    resourceLibraryId = resourceLibrary.id
+    const remainingFileIds = async () =>
+      (await repositories.documentRepository.find()).map((document) => document.id).sort()
+
+    resourceId = resources[1]!.id
+    expectResponse(await subject(), 200)
+    expect(await remainingFileIds()).toEqual([otherFile.id, shared.id].sort())
+
+    // A file two resources share stays until the last one goes.
+    resourceId = resources[2]!.id
+    expectResponse(await subject(), 200)
+    expect(await remainingFileIds()).toEqual([otherFile.id, shared.id].sort())
+
+    resourceId = resources[3]!.id
+    expectResponse(await subject(), 200)
+    expect(await remainingFileIds()).toEqual([otherFile.id])
   })
 
   it("returns 404 when the resource does not exist in the library", async () => {

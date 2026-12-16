@@ -9,9 +9,10 @@ import {
 import { ResourceLibrariesService } from "./resource-libraries.service"
 
 /**
- * Public, unauthenticated capability endpoint. The link is keyed by the library + resource UUIDs and
- * only ever signs a storage path that lives under the matching project's own prefix, so it is safe
- * to surface to anonymous / embedded chat users. It 302-redirects to a freshly signed storage URL.
+ * Public, unauthenticated capability endpoint, so that anonymous and embedded chat users can open
+ * a resource file. The link is keyed by the library and resource ids. It only ever signs the path
+ * of the file the server stored for that resource: no client gives or changes a storage path.
+ * It 302-redirects to a freshly signed storage URL.
  */
 @Controller()
 export class ResourceLibraryFilesController {
@@ -29,27 +30,25 @@ export class ResourceLibraryFilesController {
     @Param("resourceId") resourceId: string,
     @Res() response: Response,
   ): Promise<void> {
-    const resourceLibrary = await this.resourceLibrariesService.findLibraryForDownload({
+    const ids = [organizationId, projectId, resourceLibraryId, resourceId]
+    if (!ids.every(isUuid)) throw new NotFoundException()
+
+    const file = await this.resourceLibrariesService.findPublicResourceFile({
       organizationId,
       projectId,
       resourceLibraryId,
+      resourceId,
     })
-    if (!resourceLibrary) throw new NotFoundException()
+    if (!file) throw new NotFoundException()
 
-    const resource = (resourceLibrary.resources ?? []).find((item) => item.id === resourceId)
-    if (!resource || resource.linkType !== "file" || !resource.file) {
-      throw new NotFoundException()
-    }
-
-    // Defense in depth: only sign paths that belong to this library's own project prefix.
-    const expectedPrefix = `${organizationId}/${projectId}/`
-    if (!resource.file.storageRelativePath.startsWith(expectedPrefix)) {
-      throw new NotFoundException()
-    }
-
-    const signedUrl = await this.fileStorageService.getTemporaryUrl(
-      resource.file.storageRelativePath,
-    )
+    const signedUrl = await this.fileStorageService.getTemporaryUrl(file.storageRelativePath)
     response.redirect(302, signedUrl)
   }
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** An id that is not a UUID would make the database refuse the query instead of finding nothing. */
+function isUuid(value: string): boolean {
+  return UUID_PATTERN.test(value)
 }

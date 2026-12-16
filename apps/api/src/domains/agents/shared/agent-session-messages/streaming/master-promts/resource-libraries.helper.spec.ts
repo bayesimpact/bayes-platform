@@ -1,20 +1,16 @@
 import { randomUUID } from "node:crypto"
 import { ToolName } from "@bayes-platform/api-contracts"
-import type { ResourceLibrary } from "@/domains/resource-libraries/resource-library.entity"
+import type { SurfaceableLibrary } from "../tools/surfaced-resources-registry"
 import { promptHelpers } from "./helpers"
 
-function buildLibrary(overrides: Partial<ResourceLibrary> = {}): ResourceLibrary {
+function buildLibrary(overrides: Partial<SurfaceableLibrary> = {}): SurfaceableLibrary {
   return {
     id: overrides.id ?? "lib-1",
     organizationId: overrides.organizationId ?? "org-1",
     projectId: overrides.projectId ?? "proj-1",
     title: overrides.title ?? "Getting Started",
     resources: overrides.resources ?? [],
-    agents: [],
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    deletedAt: null,
-  } as ResourceLibrary
+  }
 }
 
 describe("promptHelpers.resourceLibraries", () => {
@@ -131,11 +127,6 @@ describe("promptHelpers.resourceLibraries", () => {
             title: "Handbook",
             description: "The handbook",
             linkType: "file",
-            file: {
-              storageRelativePath: "org-9/proj-9/handbook.pdf",
-              fileName: "handbook.pdf",
-              mimeType: "application/pdf",
-            },
           },
         ],
       }),

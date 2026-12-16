@@ -21,11 +21,6 @@ function buildLibrary(overrides: Partial<ResourceLibrary> = {}): ResourceLibrary
         title: "Charge sample",
         description: "Charge explanation.",
         linkType: "file",
-        file: {
-          storageRelativePath: "org-1/proj-1/charge.png",
-          fileName: "charge.png",
-          mimeType: "image/png",
-        },
       },
     ],
     agents: [],

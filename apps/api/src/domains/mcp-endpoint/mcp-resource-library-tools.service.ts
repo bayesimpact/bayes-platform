@@ -22,6 +22,8 @@ import {
   RESOURCE_LIBRARY_UPDATE_PERMISSION,
 } from "@/domains/rbac/rbac.constants"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { toResourceDto } from "@/domains/resource-libraries/resource-libraries.helpers"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { ResourceLibrariesService } from "@/domains/resource-libraries/resource-libraries.service"
 import type { McpCaller, McpResult } from "./mcp-agent-tools.service"
 
@@ -31,7 +33,7 @@ type ResourceLibrary = {
   title: string
   organizationId: string
   projectId: string
-  resources: ResourceDto[]
+  resources: Parameters<typeof toResourceDto>[0][]
 }
 
 /** A resource as MCP clients see it: a file resource names its file, not where it is stored. */
@@ -232,7 +234,7 @@ export class McpResourceLibraryToolsService {
 
   /**
    * Changes only the given fields of a resource. A new url turns a file resource into a link:
-   * its file stays in storage, the resource no longer points to it.
+   * the resource no longer points to its file, which is then removed from storage.
    */
   async updateResource(
     caller: McpCaller,
@@ -248,8 +250,9 @@ export class McpResourceLibraryToolsService {
       input,
       "resourceLibrary.updateResource",
       async (connectScope, library) => {
-        const current = library.resources.find((resource) => resource.id === resourceId)
-        if (!current) return { ok: false, error: RESOURCE_NOT_FOUND_ERROR }
+        const currentRow = library.resources.find((resource) => resource.id === resourceId)
+        if (!currentRow) return { ok: false, error: RESOURCE_NOT_FOUND_ERROR }
+        const current = toResourceDto(currentRow)
 
         const { id: _id, ...currentFields } = current
         const parsed = updateResourceSchema.safeParse({
@@ -389,7 +392,7 @@ function toMcpResourceLibrary(
   return {
     id: library.id,
     title: library.title,
-    resources: (library.resources ?? []).map(toMcpResource),
+    resources: (library.resources ?? []).map((resource) => toMcpResource(toResourceDto(resource))),
     ...rights,
     studioUrl: buildStudioResourceLibraryUrl(library),
   }

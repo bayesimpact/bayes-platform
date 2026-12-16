@@ -18,7 +18,7 @@ import { useTranslation } from "react-i18next"
 import type { z } from "zod"
 import { GridHeader } from "@/common/components/grid/Grid"
 import { isValidHttpsUrl } from "../resource-libraries.helpers"
-import type { Resource, ResourceFields } from "../resource-libraries.models"
+import type { Resource, ResourceFields, ResourceLinkDraft } from "../resource-libraries.models"
 import { ResourceLinkField } from "./ResourceLinkField"
 
 type FormValues = z.infer<typeof createResourceSchema>
@@ -82,8 +82,8 @@ export function ResourceForm({
   // form fields rather than binding a single FormField to it. They are validated together once all
   // three are set: validating linkType alone would flag a file not uploaded yet. Like the other
   // fields, they are revalidated on change only after a first submit.
-  const linkResource: Resource = { ...initialResource, ...watch() }
-  const handleLinkChange = (next: Resource) => {
+  const linkResource: ResourceLinkDraft = { ...initialResource, ...watch() }
+  const handleLinkChange = (next: ResourceLinkDraft) => {
     setValue("linkType", next.linkType, { shouldDirty: true })
     setValue("url", next.url, { shouldDirty: true })
     setValue("file", next.file, { shouldDirty: true })

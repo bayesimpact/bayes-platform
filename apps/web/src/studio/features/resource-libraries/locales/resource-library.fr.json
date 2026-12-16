@@ -12,7 +12,6 @@
     "table": {
       "title": "Titre",
       "description": "Description",
-      "link": "Lien",
       "actions": "Actions"
     },
     "preview": {
@@ -45,6 +44,9 @@
     },
     "create": {
       "title": "Nouvelle bibliothèque de ressources"
+    },
+    "rename": {
+      "title": "Renommer la bibliothèque"
     },
     "delete": {
       "title": "Supprimer la bibliothèque de ressources",

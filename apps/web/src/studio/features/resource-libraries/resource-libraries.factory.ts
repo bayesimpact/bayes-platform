@@ -18,7 +18,7 @@ export function buildResource(overrides: Partial<Resource> = {}): Resource {
     file:
       linkType === "file"
         ? (overrides.file ?? {
-            storageRelativePath: faker.system.filePath(),
+            fileId: faker.string.uuid(),
             fileName: faker.system.commonFileName("pdf"),
             mimeType: "application/pdf",
           })

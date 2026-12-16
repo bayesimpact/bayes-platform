@@ -84,6 +84,10 @@ export class DocumentsController {
     if (!sourceType) {
       throw new UnprocessableEntityException("Source type is required.")
     }
+    // A resource library reserves its own files, with its own permission and size limit.
+    if (sourceType === "resourceLibrary") {
+      throw new UnprocessableEntityException("Invalid source type.")
+    }
     if (!payload.files || payload.files.length === 0) {
       throw new UnprocessableEntityException("At least one file is required.")
     }
@@ -207,6 +211,7 @@ export class DocumentsController {
     @Request() req: EndpointRequestWithDocument,
     @Body() { payload }: typeof DocumentsRoutes.updateOne.request,
   ): Promise<typeof DocumentsRoutes.updateOne.response> {
+    assertNotResourceLibraryFile(req.document)
     await this.documentsService.updateDocument({
       connectScope: getRequiredConnectScope(req),
       documentId: req.document.id,
@@ -223,6 +228,7 @@ export class DocumentsController {
   async deleteOne(
     @Request() req: EndpointRequestWithDocument,
   ): Promise<typeof DocumentsRoutes.deleteOne.response> {
+    assertNotResourceLibraryFile(req.document)
     const documentId = req.document.id
 
     await this.documentsService.deleteDocument({
@@ -294,4 +300,12 @@ export class DocumentsController {
       throw new ForbiddenException(AUTH_ERRORS.UNAUTHORIZED_RESOURCE)
     }
   }
+}
+
+/**
+ * The file of a resource library changes and goes away with its resource only. Through the
+ * document routes it answers like a missing document, so a resource never loses its file here.
+ */
+function assertNotResourceLibraryFile(document: Document): void {
+  if (document.sourceType === "resourceLibrary") throw new NotFoundException()
 }

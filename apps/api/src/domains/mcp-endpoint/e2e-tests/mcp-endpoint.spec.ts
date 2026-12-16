@@ -25,6 +25,7 @@ import { addUserToProject } from "@/domains/projects/memberships/project-members
 import type { ProjectRoleKey } from "@/domains/projects/memberships/project-membership.types"
 import {
   buildResource,
+  createResourceFileForProject,
   createResourceLibraryForProject,
 } from "@/domains/resource-libraries/resource-library.factory"
 import { listenOnLoopback, setupUserGuardForTesting } from "../../../../test/e2e.helpers"
@@ -865,7 +866,7 @@ describe("MCP endpoint", () => {
         },
       })
       expect(updated.isError).toBeFalsy()
-      expect((await findLibrary(resourceLibraryId))?.resources).toEqual([
+      expect((await findLibrary(resourceLibraryId))?.resources).toMatchObject([
         {
           id: resource!.id,
           title: "Pricing",
@@ -892,11 +893,12 @@ describe("MCP endpoint", () => {
       const fileResource = buildResource({
         title: "Handbook",
         linkType: "file",
-        file: {
-          storageRelativePath: "organizations/handbook.pdf",
-          fileName: "handbook.pdf",
-          mimeType: "application/pdf",
-        },
+        document: await createResourceFileForProject({
+          repositories,
+          organization,
+          project,
+          document: { fileName: "handbook.pdf" },
+        }),
       })
       const library = await createResourceLibraryForProject({
         repositories,
@@ -940,7 +942,7 @@ describe("MCP endpoint", () => {
       const { organization, project } = await createContext()
       const fileResource = buildResource({
         linkType: "file",
-        file: { storageRelativePath: "a/b.pdf", fileName: "b.pdf", mimeType: "application/pdf" },
+        document: await createResourceFileForProject({ repositories, organization, project }),
       })
       const library = await createResourceLibraryForProject({
         repositories,
@@ -961,13 +963,14 @@ describe("MCP endpoint", () => {
       })
 
       expect(result.isError).toBeFalsy()
-      expect((await findLibrary(library.id))?.resources).toEqual([
+      expect((await findLibrary(library.id))?.resources).toMatchObject([
         {
           id: fileResource.id,
           title: fileResource.title,
           description: fileResource.description,
           linkType: "url",
           url: "https://example.com/b",
+          documentId: null,
         },
       ])
       await client.close()

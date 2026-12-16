@@ -210,6 +210,9 @@ WITH
   del_agent_resource_library AS (
     DELETE FROM "agent_resource_library"
   ),
+  del_resource_library_resource AS (
+    DELETE FROM "resource_library_resource"
+  ),
   del_resource_library AS (
     DELETE FROM "resource_library"
   ),

@@ -1,8 +1,7 @@
 import {
   createResourceLibrarySchema,
   createResourceSchema,
-  documentUploadAllowedMimeTypePattern,
-  isAllowedMimeType,
+  presignResourceFileSchema,
   ResourceLibrariesRoutes,
   type ResourceLibraryDto,
   updateResourceLibrarySchema,
@@ -12,24 +11,16 @@ import {
   Body,
   Controller,
   Delete,
-  FileTypeValidator,
   Get,
   HttpCode,
   HttpStatus,
-  Inject,
-  MaxFileSizeValidator,
   Param,
-  ParseFilePipe,
   Patch,
   Post,
   Req,
-  UnprocessableEntityException,
-  UploadedFile,
   UseGuards,
-  UseInterceptors,
   UsePipes,
 } from "@nestjs/common"
-import { FileInterceptor } from "@nestjs/platform-express/multer"
 import type {
   EndpointRequestWithProject,
   EndpointRequestWithResourceLibrary,
@@ -37,14 +28,9 @@ import type {
 import { getRequiredConnectScope } from "@/common/context/request-context.helpers"
 import { AddContext, RequireContext } from "@/common/context/require-context.decorator"
 import { ResourceContextGuard } from "@/common/context/resource-context.guard"
-import type { MulterFile } from "@/common/types"
 import { ZodValidationPipe } from "@/common/zod-validation-pipe"
 import { TrackActivity } from "@/domains/activities/track-activity.decorator"
 import { JwtAuthGuard } from "@/domains/auth/jwt-auth.guard"
-import {
-  FILE_STORAGE_SERVICE,
-  type IFileStorage,
-} from "@/domains/documents/storage/file-storage.interface"
 import { CheckPermission } from "@/domains/rbac/check-permission.decorator"
 import { CheckPermissionGuard } from "@/domains/rbac/check-permission.guard"
 import {
@@ -54,26 +40,16 @@ import {
   RESOURCE_LIBRARY_UPDATE_PERMISSION,
 } from "@/domains/rbac/rbac.constants"
 import { UserGuard } from "@/domains/users/user.guard"
-import {
-  extractResourceFileExtension,
-  normalizeResourceFileName,
-} from "./resource-libraries.helpers"
+import { toResourceDto } from "./resource-libraries.helpers"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { ResourceLibrariesService } from "./resource-libraries.service"
 import type { ResourceLibrary } from "./resource-library.entity"
-
-const MEGABYTE = 1024 * 1024
-const MAX_RESOURCE_FILE_SIZE = 25 * MEGABYTE
 
 @UseGuards(JwtAuthGuard, UserGuard, ResourceContextGuard, CheckPermissionGuard)
 @RequireContext("organization", "project")
 @Controller()
 export class ResourceLibrariesController {
-  constructor(
-    private readonly resourceLibrariesService: ResourceLibrariesService,
-    @Inject(FILE_STORAGE_SERVICE)
-    private readonly fileStorageService: IFileStorage,
-  ) {}
+  constructor(private readonly resourceLibrariesService: ResourceLibrariesService) {}
 
   @Post(ResourceLibrariesRoutes.createOne.path)
   @CheckPermission(RESOURCE_LIBRARY_CREATE_PERMISSION, "project")
@@ -186,45 +162,20 @@ export class ResourceLibrariesController {
     return { data: { success: true } }
   }
 
-  @Post(ResourceLibrariesRoutes.uploadResourceFile.path)
+  @Post(ResourceLibrariesRoutes.presignResourceFile.path)
   @CheckPermission(RESOURCE_LIBRARY_CREATE_PERMISSION, "project")
   @HttpCode(HttpStatus.CREATED)
-  @UseInterceptors(FileInterceptor("file"))
-  async uploadResourceFile(
-    @UploadedFile(
-      new ParseFilePipe({
-        validators: [
-          new MaxFileSizeValidator({ maxSize: MAX_RESOURCE_FILE_SIZE }),
-          new FileTypeValidator({
-            fileType: documentUploadAllowedMimeTypePattern,
-            skipMagicNumbersValidation: true,
-          }),
-        ],
-        errorHttpStatusCode: HttpStatus.UNPROCESSABLE_ENTITY,
-      }),
-    )
-    file: MulterFile,
+  async presignResourceFile(
     @Req() request: EndpointRequestWithProject,
-  ): Promise<typeof ResourceLibrariesRoutes.uploadResourceFile.response> {
-    if (!file?.mimetype) {
-      throw new UnprocessableEntityException("File MIME type is required.")
-    }
-    if (!isAllowedMimeType(file.mimetype)) {
-      throw new UnprocessableEntityException(`Invalid file type: ${file.mimetype}.`)
-    }
-
-    const fileName = normalizeResourceFileName(file.originalname)
-    const extension = extractResourceFileExtension(fileName)
-    const connectScope = getRequiredConnectScope(request)
-    const fileInfo = await this.fileStorageService.save({ file, connectScope, extension })
-
-    return {
-      data: {
-        storageRelativePath: fileInfo.storageRelativePath,
-        fileName,
-        mimeType: file.mimetype,
-      },
-    }
+    @Body(new ZodValidationPipe(presignResourceFileSchema))
+    { payload }: typeof ResourceLibrariesRoutes.presignResourceFile.request,
+  ): Promise<typeof ResourceLibrariesRoutes.presignResourceFile.response> {
+    const data = await this.resourceLibrariesService.presignResourceFile({
+      connectScope: getRequiredConnectScope(request),
+      file: payload,
+      userId: request.user.id,
+    })
+    return { data }
   }
 }
 
@@ -232,7 +183,7 @@ export function toResourceLibraryDto(entity: ResourceLibrary): ResourceLibraryDt
   return {
     id: entity.id,
     title: entity.title,
-    resources: entity.resources ?? [],
+    resources: (entity.resources ?? []).map(toResourceDto),
     organizationId: entity.organizationId,
     projectId: entity.projectId,
     createdAt: entity.createdAt.getTime(),

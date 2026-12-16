@@ -12,8 +12,8 @@ import { useCurrentId } from "@/common/hooks/use-value"
 import { useAppDispatch } from "@/common/store/hooks"
 import { StudioRoutes } from "@/studio/routes/helpers"
 import type { Resource, ResourceLibrary } from "../resource-libraries.models"
-import { deleteResource, updateResourceLibrary } from "../resource-libraries.thunks"
-import { ResourceLibraryTitleForm } from "./ResourceLibraryTitleForm"
+import { deleteResource } from "../resource-libraries.thunks"
+import { ResourceLibraryActions } from "./ResourceLibraryActions"
 import { ResourcesTable } from "./ResourcesTable"
 
 export function EditResourceLibrary({ resourceLibrary }: { resourceLibrary: ResourceLibrary }) {
@@ -27,16 +27,6 @@ export function EditResourceLibrary({ resourceLibrary }: { resourceLibrary: Reso
   const [deletingResource, setDeletingResource] = useState<Resource | null>(null)
 
   const { resources, title } = resourceLibrary
-
-  const saveTitle = (nextTitle: string) => {
-    dispatch(
-      updateResourceLibrary({
-        resourceLibraryId: resourceLibrary.id,
-        fields: { title: nextTitle },
-        onSuccess: () => {},
-      }),
-    )
-  }
 
   const removeResource = (resourceId: string) => {
     dispatch(
@@ -56,33 +46,31 @@ export function EditResourceLibrary({ resourceLibrary }: { resourceLibrary: Reso
         title={title}
         description={t("resourceLibrary:description")}
         action={
-          <Button
-            type="button"
-            variant="default"
-            onClick={() =>
-              navigate(
-                StudioRoutes.resourceNew.build({
-                  organizationId,
-                  projectId,
-                  resourceLibraryId: resourceLibrary.id,
-                }),
-              )
-            }
-          >
-            <PlusIcon className="size-4" /> {t("actions:add")}
-          </Button>
+          <div className="flex items-center gap-2">
+            <ResourceLibraryActions
+              resourceLibrary={resourceLibrary}
+              onDeleted={() => navigate(managerPath)}
+            />
+            <Button
+              type="button"
+              variant="default"
+              onClick={() =>
+                navigate(
+                  StudioRoutes.resourceNew.build({
+                    organizationId,
+                    projectId,
+                    resourceLibraryId: resourceLibrary.id,
+                  }),
+                )
+              }
+            >
+              <PlusIcon className="size-4" /> {t("actions:add")}
+            </Button>
+          </div>
         }
       />
 
       <div className="flex flex-col gap-6 bg-white p-6">
-        <ResourceLibraryTitleForm
-          key={title}
-          defaultTitle={title}
-          isLoading={false}
-          submitLabel={t("actions:save")}
-          onSubmit={saveTitle}
-        />
-
         <Field>
           <FieldLabel>{t("resourceLibrary:form.resources")}</FieldLabel>
           {resources.length === 0 ? (

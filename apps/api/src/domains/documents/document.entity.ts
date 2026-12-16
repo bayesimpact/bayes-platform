@@ -45,6 +45,7 @@ export class Document extends ConnectEntityBase {
     | "agentCsvExtractionRun" // is the output an extraction run produces (usually a CSV file).
     | "webCrawl" // legacy: one document per crawled site, pages as JSON in content; migrated to document sources by a maintenance job
     | "app" // created through the apps documents API; retrieved with project documents, hidden from the studio library
+    | "resourceLibrary" // the file of a resource library resource: the only documents the public file link serves
 
   @Column({ type: "uuid", name: "user_id", nullable: true })
   userId!: string | null

@@ -12,7 +12,6 @@
     "table": {
       "title": "Titel",
       "description": "Beschreibung",
-      "link": "Link",
       "actions": "Aktionen"
     },
     "preview": {
@@ -45,6 +44,9 @@
     },
     "create": {
       "title": "Neue Ressourcenbibliothek"
+    },
+    "rename": {
+      "title": "Bibliothek umbenennen"
     },
     "delete": {
       "title": "Ressourcenbibliothek löschen",
