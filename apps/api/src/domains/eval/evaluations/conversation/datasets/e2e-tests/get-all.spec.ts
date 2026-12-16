@@ -81,7 +81,7 @@ describe("Evaluation conversation datasets - getAll", () => {
     expect(response.body.data).toEqual([])
   })
 
-  it("returns the datasets, newest first, with their record count", async () => {
+  it("returns the datasets, newest first, with how many records they hold and how many are validated", async () => {
     const { organization, project } = await createContext()
     const olderDataset = await repositories.evaluationConversationDatasetRepository.save(
       evaluationConversationDatasetFactory
@@ -98,6 +98,13 @@ describe("Evaluation conversation datasets - getAll", () => {
         .transient({ organization, project, evaluationConversationDataset: newerDataset })
         .buildList(2),
     )
+    await repositories.evaluationConversationDatasetRecordRepository.save(
+      (["validated", "needs_changes"] as const).map((status) =>
+        evaluationConversationDatasetRecordFactory
+          .transient({ organization, project, evaluationConversationDataset: newerDataset })
+          .build({ status }),
+      ),
+    )
 
     const response = await subject()
 
@@ -106,7 +113,8 @@ describe("Evaluation conversation datasets - getAll", () => {
       {
         id: newerDataset.id,
         name: "Newer questions",
-        recordCount: 2,
+        recordCount: 4,
+        validatedRecordCount: 1,
         subsets: [],
         updatedAt: newerDataset.updatedAt.getTime(),
       },
@@ -114,6 +122,7 @@ describe("Evaluation conversation datasets - getAll", () => {
         id: olderDataset.id,
         name: "Older questions",
         recordCount: 0,
+        validatedRecordCount: 0,
         subsets: [],
         updatedAt: olderDataset.updatedAt.getTime(),
       },

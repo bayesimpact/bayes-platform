@@ -36,6 +36,8 @@ export const evaluationConversationDatasetRecordFactory =
       input: params.input || `Sample question ${sequence}`,
       expectedOutput: params.expectedOutput || `Sample expected answer ${sequence}`,
       comment: params.comment ?? null,
+      status: params.status ?? "draft",
+      origin: params.origin ?? null,
       createdAt: params.createdAt || now,
       updatedAt: params.updatedAt || now,
       deletedAt: params.deletedAt || null,

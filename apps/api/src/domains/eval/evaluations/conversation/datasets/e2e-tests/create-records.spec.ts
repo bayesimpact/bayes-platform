@@ -106,6 +106,8 @@ describe("Evaluation conversation datasets - createRecords", () => {
         evaluationConversationDatasetId: datasetId,
         organizationId,
         projectId,
+        status: "draft",
+        origin: "manual",
       })
     }
     await expectActivityCreated("evaluationConversationDataset.createRecords", {

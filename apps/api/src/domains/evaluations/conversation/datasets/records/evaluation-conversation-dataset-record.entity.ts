@@ -2,6 +2,10 @@ import { Column, Index, JoinColumn, ManyToOne, type Relation } from "typeorm"
 import { ConnectEntity, ConnectEntityBase } from "@/common/entities/connect-entity"
 import { EvaluationConversationDataset } from "../evaluation-conversation-dataset.entity"
 import { EvaluationConversationDatasetSubset } from "../subsets/evaluation-conversation-dataset-subset.entity"
+import type {
+  EvaluationConversationDatasetRecordOrigin,
+  EvaluationConversationDatasetRecordStatus,
+} from "./evaluation-conversation-dataset-record.types"
 
 @ConnectEntity("evaluation_conversation_dataset_record")
 export class EvaluationConversationDatasetRecord extends ConnectEntityBase {
@@ -38,4 +42,12 @@ export class EvaluationConversationDatasetRecord extends ConnectEntityBase {
   // Why the expected output is the reference, when the record was saved from an agent answer.
   @Column({ name: "comment", nullable: true, type: "text" })
   comment!: string | null
+
+  /** Where the review of the record stands: a run asks the record whatever its status. */
+  @Column({ name: "status", nullable: false, type: "varchar", default: "draft" })
+  status!: EvaluationConversationDatasetRecordStatus
+
+  /** Where the record comes from: none for a record older than this column. */
+  @Column({ name: "origin", nullable: true, type: "varchar" })
+  origin!: EvaluationConversationDatasetRecordOrigin | null
 }

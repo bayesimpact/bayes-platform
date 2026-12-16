@@ -158,6 +158,7 @@ export class EvaluationConversationTestCasesService {
         input,
         expectedOutput,
         comment: comment?.trim() || null,
+        origin: null,
       })
       return { datasetId: dataset.id, recordId: record.id }
     })

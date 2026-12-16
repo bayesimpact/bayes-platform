@@ -58,6 +58,7 @@ describe("EvaluationConversationDatasetSubsetRepository", () => {
         .createRecords(connectScope, {
           datasetId: dataset.id,
           subsetId: randomUUID(),
+          origin: "manual",
           records: [{ input: "Hello?", expectedOutput: "Hi." }],
         })
         .then(

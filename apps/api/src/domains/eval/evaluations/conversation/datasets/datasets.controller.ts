@@ -44,15 +44,18 @@ export class EvalConversationDatasetsController {
   ): Promise<SchemaRouteResponse<typeof EvalConversationDatasetsRoutes.getAll>> {
     const connectScope = getRequiredConnectScope(request)
     const datasets = await this.datasetsService.listDatasets({ connectScope })
-    const [recordCountByDatasetId, subsetsByDatasetId] = await Promise.all([
-      this.datasetsService.countRecordsByDatasetId({ connectScope }),
-      this.datasetsService.listSubsetsByDatasetId({ connectScope }),
-    ])
+    const [recordCountByDatasetId, validatedCountByDatasetId, subsetsByDatasetId] =
+      await Promise.all([
+        this.datasetsService.countRecordsByDatasetId({ connectScope }),
+        this.datasetsService.countValidatedRecordsByDatasetId({ connectScope }),
+        this.datasetsService.listSubsetsByDatasetId({ connectScope }),
+      ])
     return {
       data: datasets.map((dataset) =>
         toConversationDatasetDto({
           dataset,
           recordCount: recordCountByDatasetId[dataset.id] ?? 0,
+          validatedRecordCount: validatedCountByDatasetId[dataset.id],
           subsets: subsetsByDatasetId[dataset.id],
         }),
       ),
@@ -140,14 +143,19 @@ export class EvalConversationDatasetsController {
       datasetId: request.evaluationConversationDataset.id,
       name: payload.name,
     })
-    const [recordCount, subsetsByDatasetId] = await Promise.all([
+    const [recordCount, validatedCountByDatasetId, subsetsByDatasetId] = await Promise.all([
       this.datasetsService.countRecords({ connectScope, datasetId: dataset.id }),
+      this.datasetsService.countValidatedRecordsByDatasetId({
+        connectScope,
+        datasetIds: [dataset.id],
+      }),
       this.datasetsService.listSubsetsByDatasetId({ connectScope, datasetIds: [dataset.id] }),
     ])
     return {
       data: toConversationDatasetDto({
         dataset,
         recordCount,
+        validatedRecordCount: validatedCountByDatasetId[dataset.id],
         subsets: subsetsByDatasetId[dataset.id],
       }),
     }
@@ -180,6 +188,7 @@ export class EvalConversationDatasetsController {
     await this.datasetsService.createRecord({
       connectScope: getRequiredConnectScope(request),
       datasetId: request.evaluationConversationDataset.id,
+      origin: "manual",
       fields: {
         input: payload.input,
         expectedOutput: payload.expectedOutput,
@@ -203,6 +212,7 @@ export class EvalConversationDatasetsController {
     await this.datasetsService.createRecords({
       connectScope: getRequiredConnectScope(request),
       datasetId: request.evaluationConversationDataset.id,
+      origin: "manual",
       records: payload.records,
       subsetId: payload.subsetId ?? null,
     })
@@ -251,6 +261,28 @@ export class EvalConversationDatasetsController {
       datasetId: request.evaluationConversationDataset.id,
       recordIds: payload.recordIds,
       subsetId: payload.subsetId,
+    })
+    return { data: { success: true } }
+  }
+
+  /** A record of another dataset is not found, and no status changes. */
+  @SchemaRoute(EvalConversationDatasetsRoutes.setRecordsStatus, {
+    permission: { key: EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION, on: "project" },
+    context: ["organization", "project", "evaluationConversationDataset"],
+    activity: { action: "evaluationConversationDataset.setRecordsStatus" },
+    status: 200,
+  })
+  async setRecordsStatus(
+    @Req() request: EndpointRequestWithEvaluationConversationDataset,
+    @RouteInput() {
+      payload,
+    }: SchemaRouteInput<typeof EvalConversationDatasetsRoutes.setRecordsStatus>,
+  ): Promise<SchemaRouteResponse<typeof EvalConversationDatasetsRoutes.setRecordsStatus>> {
+    await this.datasetsService.setRecordsStatus({
+      connectScope: getRequiredConnectScope(request),
+      datasetId: request.evaluationConversationDataset.id,
+      recordIds: payload.recordIds,
+      status: payload.status,
     })
     return { data: { success: true } }
   }

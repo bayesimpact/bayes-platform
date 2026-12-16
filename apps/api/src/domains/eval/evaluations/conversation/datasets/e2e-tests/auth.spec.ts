@@ -60,6 +60,7 @@ const ROUTE_CASES: Record<RouteName, RouteCase> = {
     hasSubset: true,
     unknownDatasetStatus: 404,
   },
+  setRecordsStatus: { status: 200, hasDataset: true, hasRecord: true, unknownDatasetStatus: 404 },
   updateRecord: { status: 200, hasDataset: true, hasRecord: true, unknownDatasetStatus: 404 },
   deleteRecord: { status: 200, hasDataset: true, hasRecord: true, unknownDatasetStatus: 404 },
   createSubset: { status: 201, hasDataset: true, hasRecord: false, unknownDatasetStatus: 404 },
@@ -238,6 +239,13 @@ describe("Evaluation conversation datasets - Auth", () => {
         route: EvalConversationDatasetsRoutes.moveRecords,
         pathParams: { organizationId, projectId, datasetId },
         body: { payload: { recordIds: [recordId], subsetId } },
+        token: accessToken,
+      }),
+    setRecordsStatus: () =>
+      request({
+        route: EvalConversationDatasetsRoutes.setRecordsStatus,
+        pathParams: { organizationId, projectId, datasetId },
+        body: { payload: { recordIds: [recordId], status: "validated" } },
         token: accessToken,
       }),
     updateRecord: () =>

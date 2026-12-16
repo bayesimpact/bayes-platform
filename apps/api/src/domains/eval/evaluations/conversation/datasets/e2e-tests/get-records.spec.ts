@@ -116,6 +116,8 @@ describe("Evaluation conversation datasets - getRecords", () => {
         expectedOutput: record.expectedOutput,
         comment: record.comment,
         subsetId: null,
+        status: "draft",
+        origin: null,
       })),
       total: 5,
       page: 1,

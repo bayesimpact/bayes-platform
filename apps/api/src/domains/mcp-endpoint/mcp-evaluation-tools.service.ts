@@ -261,6 +261,7 @@ export class McpEvaluationToolsService {
       await this.datasetsService.createRecords({
         connectScope,
         datasetId: dataset.id,
+        origin: "mcp",
         records: input.records,
         subsetId,
       })
