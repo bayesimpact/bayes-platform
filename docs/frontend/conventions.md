@@ -360,7 +360,8 @@ or editing the boundaries' configuration.
   Worker, which the browser of Claude Desktop cannot register. `src/stories/Desk.stories.spec.tsx`
   renders every story in the tests, so `check` covers them. Nothing of the mock mode reaches the
   production build.
-- Playwright covers the critical journeys against a worktree environment, once they exist.
+- Playwright covers the critical journeys, in `apps/e2e`. They start by hand, on a local environment
+  or on the production image from GitHub (the root `README.md`, Run the Browser Journeys).
 - Every bug fix comes with the test that would have caught it. Ids in tests come from
   `crypto.randomUUID()`.
 
