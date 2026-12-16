@@ -84,10 +84,12 @@ Erreurs du point d'accès des jetons et de révocation. Le corps est
 - 400 invalid_grant : le code ou le jeton de rafraîchissement est inconnu, expiré, déjà
   utilisé ou révoqué, ou bien redirect_uri ou code_verifier ne correspond pas.
 - 401 invalid_client : l'identifiant client ou le secret est faux.
-- 400 invalid_request : un champ manque, ou deux méthodes d'authentification sont
-  envoyées.
+- 400 invalid_request : un champ manque ou est mal formé, ou deux méthodes
+  d'authentification sont envoyées.
+- 400 unsupported_grant_type : grant_type manque ou n'est pas l'un des deux ci-dessus.
 - 429 slow_down : trop d'appels (60 par minute par client, 300 par heure par adresse
-  IP). Attends une minute avant de réessayer.
+  IP). Attends une minute avant de réessayer. Si la réponse est encore 429, la limite
+  par heure est atteinte : arrête-toi et dis-le-moi.
 
 # Jetons
 
@@ -127,7 +129,8 @@ Adresse de base : API_BASE/api/apps/v1. Conventions :
   directement dans `data`, entier, sans pagination.
 - Les identifiants sont des UUID, en chaînes. Les dates sont des nombres : des
   millisecondes depuis 1970.
-- Une création répond 201. Les autres appels répondent 200. Un DELETE répond
+- Une création répond 201, la confirmation d'un fichier aussi. Les autres appels
+  répondent 200. Un DELETE répond
   {"data": {"success": true}}.
 - Un corps de requête avec un champ que la route ne connaît pas est refusé avec 400.
 - Un corps JSON pèse 500 ko au plus.
@@ -176,7 +179,7 @@ Documents
   2. Envoie les octets vers uploadUrl avec PUT, dans les 15 minutes. uploadHeaders est
      un objet nom vers valeur, avec Content-Type et Content-Length : envoie exactement
      ces en-têtes, et pas l'en-tête Authorization. L'URL est signée pour la taille
-     déclarée : un corps d'une autre taille est refusé. Tout statut 2xx est un succès.
+     déclarée : un corps d'une autre taille est refusé.
   3. POST /projects/{projectId}/documents/{documentId}/confirm [document.create], sans
      corps. La réponse contient le document. Un deuxième appel répond 400. Un appel
      sans fichier envoyé répond 400.
@@ -191,8 +194,9 @@ Documents
   application/vnd.ms-excel,
   application/vnd.openxmlformats-officedocument.presentationml.presentation,
   application/vnd.ms-powerpoint, text/csv, text/plain, text/markdown, image/png,
-  image/jpeg, image/tiff, image/bmp, image/webp. La plateforme lit mime_type et ne
-  regarde pas l'extension du nom.
+  image/jpeg, image/tiff, image/bmp, image/webp. La plateforme lit le fichier
+  d'après mime_type, pas d'après l'extension de file_name. Un file_name qui finit par
+  un point est refusé avec 400.
 - Un document contient : id, title, projectId, sourceUrl, embeddingStatus (pending,
   queued, processing, completed ou failed). La plateforme indexe le document après
   l'appel. Les agents peuvent l'utiliser une fois qu'il est indexé. L'app ne peut pas
@@ -209,7 +213,8 @@ Tags de documents
 
 Agents et conversations
 - GET /projects/{projectId}/agents [agent.read] : les agents de conversation de l'espace
-  de travail, chacun avec id et name.
+  de travail qui ont une version publiée, chacun avec id et name. Seuls ces agents
+  acceptent une conversation.
 - POST /projects/{projectId}/agents/{agentId}/conversations
   [agent.conversation.session.external.create]. Corps : external_user_id, une valeur
   que l'app choisit pour désigner la personne pour qui elle parle (200 caractères au
@@ -243,7 +248,7 @@ est un texte court en anglais, sans détail par champ.
 - 401 : le jeton n'est plus valide, ou l'app a été révoquée. Suis la règle de la
   section Jetons.
 - 403 : la permission n'a pas été accordée, ou projectId n'est pas l'espace de travail
-  du jeton. La réponse ne nomme pas la permission : dis toi-même laquelle la route
+  du jeton, ou agentId n'est pas un agent de cet espace de travail. La réponse ne nomme pas la permission : dis toi-même laquelle la route
   demandait, d'après les crochets ci-dessus.
 - 404 : la ressource n'est pas dans cet espace de travail.
 - 409 : conflit, sur un external_id déjà pris ou une source qui a encore des documents.

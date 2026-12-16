@@ -6,6 +6,7 @@
  * The text lives in src/prompts/build-an-app.{en,fr}.txt.
  */
 import { Code } from "astro:components"
+import Copyable from "@/components/Copyable.astro"
 import promptEn from "@/prompts/build-an-app.en.txt?raw"
 import promptFr from "@/prompts/build-an-app.fr.txt?raw"
 
@@ -23,4 +24,6 @@ const prompt = { en: promptEn, fr: promptFr }[lang]
   .trimEnd()
 ---
 
-<Code code={prompt} lang="text" theme="github-light" />
+<Copyable lang={lang}>
+  <Code code={prompt} lang="text" theme="github-light" />
+</Copyable>
