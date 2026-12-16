@@ -23,7 +23,7 @@ import {
 } from "./resource-library-mcp-tools"
 
 export const MCP_SERVER_NAME = "agents"
-export const MCP_SERVER_VERSION = "1.7.0"
+export const MCP_SERVER_VERSION = "1.8.0"
 
 const MCP_SERVER_INSTRUCTIONS = [
   "Creates, updates, duplicates and evaluates agents on the platform for the signed-in user, and manages the resource libraries of their projects.",
@@ -175,6 +175,8 @@ const datasetRecordSchema = z.looseObject({
   input: z.string(),
   expectedOutput: z.string(),
   subsetId: z.string().nullable(),
+  status: z.string(),
+  origin: z.string().nullable(),
 })
 
 const runSchema = z.looseObject({
@@ -546,7 +548,7 @@ export function buildAgentCreationMcpServer({
     {
       title: "Add dataset records",
       description:
-        "Adds records to a conversation evaluation dataset: each one is a user message and the answer expected from the agent. Existing records do not change.",
+        "Adds records to a conversation evaluation dataset: each one is a user message and the answer expected from the agent. Existing records do not change. The new ones are drafts until a person validates them in Evaluation: a run asks them all the same.",
       inputSchema: z.object({
         projectId: projectIdInput,
         datasetId: z.uuid().describe("Id of the dataset, from list_evaluation_datasets."),
@@ -608,7 +610,7 @@ export function buildAgentCreationMcpServer({
     {
       title: "List dataset records",
       description:
-        "Lists the records of a conversation evaluation dataset, page by page: each user message, its expected answer, and the subset it belongs to.",
+        "Lists the records of a conversation evaluation dataset, page by page: each user message, its expected answer, the subset it belongs to, the status of its review (draft, needs_changes or validated) and where it comes from. Only a person changes a status, in Evaluation.",
       inputSchema: z.object({
         projectId: projectIdInput,
         datasetId: z.uuid().describe("Id of the dataset, from list_evaluation_datasets."),

@@ -283,7 +283,12 @@ describe("MCP endpoint - evaluation tools", () => {
       expect(read.output).toMatchObject({ total: 2, page: 0, limit: 50 })
       // Records added together share their creation date, so their order is not part of the contract.
       expect(read.output.items).toEqual(
-        expect.arrayContaining(RECORDS.map((record) => expect.objectContaining(record))),
+        // A client's records wait for a person's review, and say where they come from.
+        expect.arrayContaining(
+          RECORDS.map((record) =>
+            expect.objectContaining({ ...record, status: "draft", origin: "mcp" }),
+          ),
+        ),
       )
       await expectActivityCreated("evaluationConversationDataset.create", {
         userId: user.id,
