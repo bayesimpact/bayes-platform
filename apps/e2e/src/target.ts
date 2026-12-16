@@ -1,5 +1,12 @@
-/** The app under test, its sign-in page and the person who signs in. */
-export type Target = { baseUrl: string; issuerUrl: string; userEmail: string }
+/** The app under test, its sign-in page and the people who sign in. */
+export type Target = {
+  baseUrl: string
+  issuerUrl: string
+  /** Who signs in, and owns what a journey prepares. */
+  userEmail: string
+  /** A second person, for the journeys that need someone to invite. */
+  testerEmail: string
+}
 
 /**
  * Where the journeys run: the `E2E_*` variables first, then the environment of the worktree
@@ -17,6 +24,7 @@ export function resolveTarget(
       env.E2E_OIDC_ISSUER_URL || worktreeEnv.WT_AUTH_ISSUER || "http://localhost:5556",
     ),
     userEmail: env.E2E_USER_EMAIL || "admin@example.org",
+    testerEmail: env.E2E_TESTER_EMAIL || "member@example.org",
   }
 }
 

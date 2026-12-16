@@ -12,6 +12,7 @@ test("uses the main checkout by default", () => {
     baseUrl: "https://connect.localhost:5177",
     issuerUrl: "http://localhost:5556",
     userEmail: "admin@example.org",
+    testerEmail: "member@example.org",
   })
 })
 
@@ -20,6 +21,7 @@ test("uses the worktree's environment", () => {
     baseUrl: "http://demo.connect.localhost:8800",
     issuerUrl: "http://demo-auth.connect.localhost:8800",
     userEmail: "admin@example.org",
+    testerEmail: "member@example.org",
   })
 })
 
@@ -27,12 +29,14 @@ test("lets a variable win", () => {
   const env = {
     E2E_BASE_URL: "http://localhost:3100",
     E2E_OIDC_ISSUER_URL: "http://localhost:5656",
-    E2E_USER_EMAIL: "member@example.org",
+    E2E_USER_EMAIL: "owner@example.org",
+    E2E_TESTER_EMAIL: "tester@example.org",
   }
   assert.deepEqual(resolveTarget(env, worktreeEnv), {
     baseUrl: "http://localhost:3100",
     issuerUrl: "http://localhost:5656",
-    userEmail: "member@example.org",
+    userEmail: "owner@example.org",
+    testerEmail: "tester@example.org",
   })
 })
 

@@ -587,12 +587,17 @@ The app must run first. The first time, install the browser with `npx playwright
 | Variable | Default |
 |---|---|
 | `E2E_USER_EMAIL`: who signs in | `admin@example.org` |
+| `E2E_TESTER_EMAIL`: the second person, whom a review campaign invites | `member@example.org` |
 | `E2E_BASE_URL`: the app | The worktree's environment, else `https://connect.localhost:5177` |
 | `E2E_OIDC_ISSUER_URL`: its sign-in page | The worktree's environment, else `http://localhost:5556` |
 
-The person signs in through `oidc-picker`, without a password. They need the right to create an
-organization the first time: the journeys keep one, named "E2E". Each journey deletes the workspace
-it creates.
+Both people sign in through `oidc-picker`, without a password: in a worktree's environment, give two
+emails its sign-in page lists. The first one needs the right to create an organization the first
+time: the journeys keep one, named "E2E". Each journey deletes the workspace it creates.
+
+A journey in Evaluation needs every app on one address, as a worktree's environment and the app image
+have. The dev servers of the main checkout give each app its own port: only the Desk's journeys run
+there.
 
 To run them on GitHub, open the Actions tab, choose "End-to-end journeys", then "Run workflow". The
 run builds the app image of the branch you pick, or tests the published image whose tag you

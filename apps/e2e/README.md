@@ -38,8 +38,9 @@ file says how to write one.
 | Name | What it is |
 |---|---|
 | `page` | The browser's page, signed out, in English |
-| `agent` | A published conversation agent in a workspace of its own: its `url` and its `name`. The workspace is deleted at the end, after a failure too |
-| `target` | Where the journey runs: the app, its sign-in page, and `userEmail`, the person who signs in |
+| `agent` | A published conversation agent in a workspace of its own: its `url` in the Desk, its `evaluationUrl` and its `name`. The workspace is deleted at the end, after a failure too |
+| `testerPage` | The page of a second person, `target.testerEmail`, in a browser session of its own, signed out |
+| `target` | Where the journey runs: the app, its sign-in page, and the two people, `userEmail` and `testerEmail` |
 
 `src/fixtures.ts` prepares them through the API's existing routes (`src/api.ts`), never in the
 database. The agent runs on the API's test model, which always replies "Hello, I'm the stream
@@ -53,6 +54,7 @@ fixture prepares yet.
   Replace any CSS class or generated id the recorder wrote.
 - Wait for what a person sees, never for a fixed delay. The "Good reply" button says that a reply is
   complete and saved.
+- A journey with several people or stages names each one with `test.step`: the report says which failed.
 - Use `agent.name` and `target.userEmail` in place of the values the recorder wrote: they change from
   one environment to another.
 - Leave no `page.pause()` or `test.only` behind.

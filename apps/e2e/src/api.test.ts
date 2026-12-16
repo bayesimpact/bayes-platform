@@ -34,6 +34,7 @@ test("says how to change the app's address when its environment is stopped", asy
     baseUrl: stoppedUrl,
     issuerUrl: signInUrl,
     userEmail: "admin@example.org",
+    testerEmail: "member@example.org",
   })
   await assert.rejects(api.acceptTerms(), {
     message: `No answer from ${stoppedUrl}. Start the app, or set E2E_BASE_URL.`,
@@ -41,7 +42,12 @@ test("says how to change the app's address when its environment is stopped", asy
 })
 
 test("says how to change the sign-in page's address when its environment is stopped", async () => {
-  const target = { baseUrl: stoppedUrl, issuerUrl: stoppedUrl, userEmail: "admin@example.org" }
+  const target = {
+    baseUrl: stoppedUrl,
+    issuerUrl: stoppedUrl,
+    userEmail: "admin@example.org",
+    testerEmail: "member@example.org",
+  }
   await assert.rejects(openApi(client, target), {
     message: `No answer from ${stoppedUrl}. Start the sign-in page, or set E2E_OIDC_ISSUER_URL.`,
   })
