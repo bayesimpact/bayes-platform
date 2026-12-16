@@ -574,6 +574,8 @@ The API e2e tests live next to each domain, in `src/**/e2e-tests/`, and run with
 [apps/e2e](apps/e2e) replays in a real browser what a person does in the apps, on the real API and
 database, with the test model. They run by hand: no merge and no release waits for them.
 
+[apps/e2e/README.md](apps/e2e/README.md) says how to write one, by recording your clicks for example.
+
 The app must run first. The first time, install the browser with `npx playwright install chromium`.
 
 | Command | Use |
