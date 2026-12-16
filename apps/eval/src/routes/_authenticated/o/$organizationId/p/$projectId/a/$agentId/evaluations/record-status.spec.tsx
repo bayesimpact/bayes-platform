@@ -187,6 +187,75 @@ describe("the status of the records of a conversation dataset", () => {
     expect(screen.getByText("1 record selected")).toBeInTheDocument()
   })
 
+  it("keeps the record picked while the status of others was changing", async () => {
+    const world = buildEvalWorld()
+    let answer = () => {}
+    const answered = new Promise<void>((resolve) => {
+      answer = resolve
+    })
+    server.use(
+      mockRoute(EvalConversationDatasetsRoutes.setRecordsStatus, async () => {
+        await answered
+        return { success: true }
+      }),
+      ...worldHandlers(world),
+    )
+    renderApp(conversationDatasetUrlOf(world, "Pricing questions"))
+
+    await userEvent.click(await screen.findByRole("checkbox", { name: "Select record 4" }))
+    await userEvent.click(screen.getByRole("button", { name: "Set status" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Validated" }))
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select record 5" }))
+    expect(screen.getByText("2 records selected")).toBeInTheDocument()
+    answer()
+
+    expect(await screen.findByText("1 record selected")).toBeInTheDocument()
+    expect(screen.getByRole("checkbox", { name: "Select record 5" })).toBeChecked()
+  })
+
+  it.each([
+    ["Add a record", "Add the record"],
+    ["Bulk add", "Add 1 record"],
+  ])("shows every status after %s, when the filter would hide the new drafts", async (open, submit) => {
+    const world = buildEvalWorld()
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?recordStatus=validated`)
+
+    await userEvent.click(await screen.findByRole("button", { name: open }))
+    const dialog = await screen.findByRole("dialog")
+    if (open === "Bulk add") {
+      await userEvent.type(within(dialog).getByRole("textbox"), "Is there a free plan?,Yes.")
+    } else {
+      await userEvent.type(
+        within(dialog).getByRole("textbox", { name: "Input" }),
+        "Is there a free plan?",
+      )
+      await userEvent.type(within(dialog).getByRole("textbox", { name: "Expected output" }), "Yes.")
+    }
+    await userEvent.click(within(dialog).getByRole("button", { name: submit }))
+
+    expect(await screen.findByText("Is there a free plan?")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Status: All statuses (13)" })).toBeVisible()
+  })
+
+  it("keeps the filter of the drafts after a record is added", async () => {
+    const world = buildEvalWorld()
+    server.use(...worldHandlers(world))
+    renderApp(`${conversationDatasetUrlOf(world, "Pricing questions")}?recordStatus=draft`)
+
+    await userEvent.click(await screen.findByRole("button", { name: "Add a record" }))
+    const dialog = await screen.findByRole("dialog")
+    await userEvent.type(
+      within(dialog).getByRole("textbox", { name: "Input" }),
+      "Is there a free plan?",
+    )
+    await userEvent.type(within(dialog).getByRole("textbox", { name: "Expected output" }), "Yes.")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Add the record" }))
+
+    expect(await screen.findByText("Is there a free plan?")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Status: Draft (10)" })).toBeVisible()
+  })
+
   it("does not validate a text a colleague changed meanwhile, and shows it", async () => {
     const world = buildEvalWorld()
     server.use(...worldHandlers(world))

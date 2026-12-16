@@ -217,8 +217,19 @@ describe("EvaluationConversationTestCases - createOne", () => {
       expect(record?.origin).toBe("desk")
     })
 
-    it("does not save an answer of a conversation the person may not read", async () => {
-      const { organization, project, agentMessage } = await createAnswer({ type: "live" })
+    it("is unknown when the conversation was deleted after the draft, and the record is saved", async () => {
+      const { dataset, agentMessage } = await createAnswer({ type: "live" })
+      await repositories.agentMessageRepository.delete({ id: agentMessage.id })
+
+      expectResponse(await subject({ datasetId: dataset.id, agentMessageId: agentMessage.id }), 201)
+
+      const [record] = await recordRepository.find()
+      expect(record).toMatchObject({ status: "draft", origin: null })
+    })
+
+    // As for a missing answer, so the response does not tell that the conversation exists.
+    it("is unknown for an answer of a conversation the person may not read", async () => {
+      const { organization, project, dataset, agentMessage } = await createAnswer({ type: "live" })
       const { user: colleague } = await addUserToOrganization({ repositories, organization })
       await addUserToProject({
         repositories,
@@ -228,13 +239,10 @@ describe("EvaluationConversationTestCases - createOne", () => {
       })
       authSubject = colleague.authSubject!
 
-      expectResponse(
-        await subject({ newDatasetName: "Billing questions", agentMessageId: agentMessage.id }),
-        404,
-      )
+      expectResponse(await subject({ datasetId: dataset.id, agentMessageId: agentMessage.id }), 201)
 
-      expect(await recordRepository.count()).toBe(0)
-      expect(await datasetRepository.count()).toBe(1)
+      const [record] = await recordRepository.find()
+      expect(record).toMatchObject({ status: "draft", origin: null })
     })
   })
 })

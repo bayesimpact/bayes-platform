@@ -222,9 +222,13 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   picked (`SetRecordsStatusMenu`). It changes nothing in what a run asks. The API puts a record back
   to draft once its input or expected output changes, and refuses (409) the status of a record
   whose texts are not those the person read (`contentHash`). `useChangeRecordsStatus` sends the change
-  and says how it went from the section, since a row may leave the table with its old status. Above
-  the records, `RecordsStatusSummary` counts them by status, those of the subset that shows, and
-  `RecordsStatusFilter` shows one status (the `recordStatus` search param: `status` is the runs').
+  and says how it went from the section, since a row may leave the table with its old status. Its
+  mutation writes the status in the cached records and, after a success, starts their reload without
+  returning it, the one exception to the shared rule on `onSettled`: a large dataset takes many
+  requests, which the next change must not wait for. Above the records, `RecordsStatusSummary`
+  counts them by status, those of the subset that shows, and `RecordsStatusFilter` shows one status
+  (the `recordStatus` search param: `status` is the runs'). Adding records under a choice that
+  hides drafts shows every status again, since a new record is a draft.
   The list of datasets counts the validated records of each, a column the extraction datasets do not
   have. A record's origin (the Desk, the playground, a review campaign, by hand, an MCP client) is
   set by the API and only read here, a dash for a record older than the origins.

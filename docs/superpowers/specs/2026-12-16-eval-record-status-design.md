@@ -74,7 +74,8 @@ The page sends more than 1,000 records in several requests, and says so when onl
 An answer from the Desk reaches a dataset through the Feedback page, as today. The API reads the
 origin from the type of the conversation. The save request therefore also sends `agentMessageId`,
 and the API applies the access check the drafting routes already use. The field is optional, so a
-page opened before the deployment still saves, with no origin.
+page opened before the deployment still saves, with no origin. So does a save whose answer is gone,
+because its conversation was deleted after the draft, or that the person may not read.
 
 ## Existing records and copies
 

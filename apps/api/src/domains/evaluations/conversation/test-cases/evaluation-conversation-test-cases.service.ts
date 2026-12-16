@@ -131,7 +131,7 @@ export class EvaluationConversationTestCasesService {
   /**
    * Writes the record, in a new dataset when `datasetId` is null. Its origin comes from the
    * conversation of the answer it was saved from: none without `agentMessageId`, which a page
-   * opened before the origins does not send.
+   * opened before the origins does not send, or when the answer is gone or not theirs to read.
    */
   async createTestCase({
     connectScope,
@@ -184,42 +184,50 @@ export class EvaluationConversationTestCasesService {
     })
   }
 
-  /** The conversation may be purged since the draft: its type stays, which is all this reads. */
+  /**
+   * The conversation may be purged since the draft: its type stays, which is all this reads. It may
+   * be deleted too, which takes nothing from the texts the person reviewed: the origin is unknown.
+   */
   private async originOf(
     answerReference: AnswerReference,
-  ): Promise<EvaluationConversationDatasetRecordOrigin> {
-    const { session } = await this.findReadableAnswer(answerReference)
-    return ORIGIN_BY_SESSION_TYPE[session.type]
+  ): Promise<EvaluationConversationDatasetRecordOrigin | null> {
+    const answer = await this.findReadableAnswer(answerReference)
+    return answer && ORIGIN_BY_SESSION_TYPE[answer.session.type]
   }
 
-  /** An agent answer of a conversation the caller may read, with what came before it. */
+  /**
+   * An agent answer of a conversation the caller may read. Someone else's conversation answers like
+   * a missing one, so its existence does not leak.
+   */
   private async findReadableAnswer({ connectScope, userId, agentMessageId }: AnswerReference) {
-    const found = await this.agentMessageRepository.findWithHistory(connectScope, agentMessageId)
-    const session = found?.message.conversationAgentSession
-    // Someone else's conversation answers like a missing one, so its existence does not leak.
-    if (
-      !found ||
-      !session ||
-      found.message.role !== "assistant" ||
-      !(await this.canReadConversation({
-        userId,
-        ownerId: session.userId,
-        agentId: session.agentId,
-      }))
-    ) {
-      throw new NotFoundException(`Agent answer with id ${agentMessageId} not found`)
-    }
-    return { ...found, session }
+    const message = await this.agentMessageRepository.findWithSession(connectScope, agentMessageId)
+    const session = message?.conversationAgentSession
+    if (!message || !session || message.role !== "assistant") return null
+    const canRead = await this.canReadConversation({
+      userId,
+      ownerId: session.userId,
+      agentId: session.agentId,
+    })
+    return canRead ? { message, session } : null
   }
 
   private async loadSavedAnswer(answerReference: AnswerReference): Promise<SavedAnswer> {
-    const found = await this.findReadableAnswer(answerReference)
+    const { connectScope, agentMessageId } = answerReference
+    const readableAnswer = await this.findReadableAnswer(answerReference)
+    if (!readableAnswer) {
+      throw new NotFoundException(`Agent answer with id ${agentMessageId} not found`)
+    }
+    const { message } = readableAnswer
     // A failed, interrupted or purged answer has nothing to keep.
-    if (!isLLMVisibleMessage(found.message)) {
+    if (!isLLMVisibleMessage(message)) {
       throw new UnprocessableEntityException("This answer has no content to save as a test case")
     }
 
-    const conversation = found.earlierMessages
+    const earlierMessages = await this.agentMessageRepository.findEarlierMessages(
+      connectScope,
+      message,
+    )
+    const conversation = earlierMessages
       .filter(isLLMVisibleMessage)
       .map(({ role, content }) => ({ role, content }))
     const userTurns = conversation.filter((turn) => turn.role === "user")
@@ -230,13 +238,13 @@ export class EvaluationConversationTestCasesService {
     return {
       conversation,
       lastUserMessage: lastUserTurn.content,
-      answer: found.message.content,
+      answer: message.content,
       agentSettings: {
-        agentId: found.message.agentSettings.agentId,
-        revision: found.message.agentSettings.revision,
-        model: found.message.agentSettings.model,
+        agentId: message.agentSettings.agentId,
+        revision: message.agentSettings.revision,
+        model: message.agentSettings.model,
       },
-      agentSessionId: found.message.sessionId,
+      agentSessionId: message.sessionId,
       earlierTurnCount: userTurns.length - 1,
     }
   }

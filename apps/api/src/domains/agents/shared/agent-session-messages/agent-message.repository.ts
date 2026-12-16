@@ -6,38 +6,33 @@ import type { RequiredConnectScope } from "@/common/entities/connect-required-fi
 import { TransactionService } from "@/common/transaction/transaction.service"
 import { AgentMessage } from "./agent-message.entity"
 
-export type AgentMessageWithHistory = {
-  /** The message, with its session and the agent settings of the revision that wrote it. */
-  message: AgentMessage
-  /** The messages of its session written before it, oldest first. */
-  earlierMessages: AgentMessage[]
-}
-
 @Injectable()
 export class AgentMessageRepository {
   constructor(private readonly transactionService: TransactionService) {}
 
   /**
-   * A message of the caller's project and what came before it in its session, whoever wrote the
-   * session. Null when the project has no message with that id.
+   * A message of the caller's project, with its session, whoever wrote it, and the agent settings
+   * of the revision that wrote the message. Null when the project has no message with that id.
    */
-  async findWithHistory(
+  findWithSession(
     connectScope: RequiredConnectScope,
     agentMessageId: string,
-  ): Promise<AgentMessageWithHistory | null> {
-    const message = await this.connectRepo().getOneById(connectScope, agentMessageId, {
+  ): Promise<AgentMessage | null> {
+    return this.connectRepo().getOneById(connectScope, agentMessageId, {
       relations: ["agentSettings", "conversationAgentSession"],
     })
-    if (!message) return null
+  }
 
+  /** The messages of the session of a message written before it, oldest first. */
+  async findEarlierMessages(
+    connectScope: RequiredConnectScope,
+    message: AgentMessage,
+  ): Promise<AgentMessage[]> {
     const sessionMessages = await this.connectRepo().find(connectScope, {
       where: { sessionId: message.sessionId, createdAt: LessThanOrEqual(message.createdAt) },
       order: { createdAt: "ASC" },
     })
-    return {
-      message,
-      earlierMessages: sessionMessages.filter((sessionMessage) => sessionMessage.id !== message.id),
-    }
+    return sessionMessages.filter((sessionMessage) => sessionMessage.id !== message.id)
   }
 
   private connectRepo(): ConnectRepository<AgentMessage> {
