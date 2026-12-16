@@ -11,6 +11,7 @@ import {
   conversationDatasetRecordsMoveInputSchema,
   conversationDatasetRecordsOutputSchema,
   conversationDatasetRecordsQuerySchema,
+  conversationDatasetRecordsStatusInputSchema,
   conversationDatasetSubsetDeleteQuerySchema,
   conversationDatasetSubsetOutputSchema,
   conversationDatasetSubsetParamsSchema,
@@ -89,6 +90,15 @@ export const EvalConversationDatasetsRoutes = {
     body: conversationDatasetRecordsMoveInputSchema,
     response: successOutputSchema,
   }),
+  /** Sets the status of records of the dataset: of all of them, or none when one is not its own or changed since it was read. */
+  setRecordsStatus: defineSchemaRoute({
+    method: "post",
+    path: `${DATASET_PATH}/records/status`,
+    params: conversationDatasetParamsSchema,
+    body: conversationDatasetRecordsStatusInputSchema,
+    response: successOutputSchema,
+  }),
+  /** Changes a record. Other texts put it back to draft: nobody reviewed them yet. */
   updateRecord: defineSchemaRoute({
     method: "patch",
     path: `${DATASET_PATH}/records/:recordId`,

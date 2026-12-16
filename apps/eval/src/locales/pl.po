@@ -58,12 +58,17 @@ msgstr "{count, plural, =0 {Nie zaznaczono żadnego rekordu} one {# zaznaczony r
 msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
 msgstr "{count, plural, one {# oczekujące zaproszenie} few {# oczekujące zaproszenia} many {# oczekujących zaproszeń} other {# oczekującego zaproszenia}}"
 
+#. {statusLabel} is the new status of the records, such as Validated
+#: src/features/conversation-datasets/hooks/use-change-records-status.ts
+msgid "{count, plural, one {# record is now “{statusLabel}”.} other {# records are now “{statusLabel}”.}}"
+msgstr "{count, plural, one {# rekord ma teraz status „{statusLabel}”.} few {# rekordy mają teraz status „{statusLabel}”.} many {# rekordów ma teraz status „{statusLabel}”.} other {# rekordu ma teraz status „{statusLabel}”.}}"
+
 #. {name} is the subset the records moved to
-#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/components/MoveRecordsActions.tsx
 msgid "{count, plural, one {# record was moved to {name}.} other {# records were moved to {name}.}}"
 msgstr "{count, plural, one {# rekord przeniesiono do {name}.} few {# rekordy przeniesiono do {name}.} many {# rekordów przeniesiono do {name}.} other {# rekordu przeniesiono do {name}.}}"
 
-#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/components/MoveRecordsActions.tsx
 msgid "{count, plural, one {# record was taken out of its subset.} other {# records were taken out of their subset.}}"
 msgstr "{count, plural, one {# rekord usunięto z podzbioru.} few {# rekordy usunięto z podzbioru.} many {# rekordów usunięto z podzbioru.} other {# rekordu usunięto z podzbioru.}}"
 
@@ -71,7 +76,7 @@ msgstr "{count, plural, one {# rekord usunięto z podzbioru.} few {# rekordy usu
 msgid "{count, plural, one {# review} other {# reviews}}"
 msgstr "{count, plural, one {# recenzja} few {# recenzje} many {# recenzji} other {# recenzji}}"
 
-#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/components/MoveRecordsActions.tsx
 msgid "{count, plural, one {The # record selected moves to it.} other {The # records selected move to it.}}"
 msgstr "{count, plural, one {# zaznaczony rekord zostanie do niego przeniesiony.} few {# zaznaczone rekordy zostaną do niego przeniesione.} many {# zaznaczonych rekordów zostanie do niego przeniesionych.} other {# zaznaczonego rekordu zostanie do niego przeniesione.}}"
 
@@ -117,6 +122,10 @@ msgstr "{datasetName} › {subsetName} · {agentName}, wersja {version}"
 #: src/features/campaigns/components/PendingInvitations.tsx
 msgid "{deletedEmail} will no longer be able to accept it."
 msgstr "Osoba {deletedEmail} nie będzie już mogła go zaakceptować."
+
+#: src/features/conversation-datasets/components/RecordsStatusSummary.tsx
+msgid "{draftCount, plural, one {# draft} other {# drafts}}"
+msgstr "{draftCount, plural, one {# wersja robocza} few {# wersje robocze} many {# wersji roboczych} other {# wersji roboczej}}"
 
 #: src/features/campaign-report/components/CampaignReportContent.tsx
 msgid "{feedbackCount, plural, one {# session feedback} other {# session feedbacks}}"
@@ -194,6 +203,10 @@ msgstr "{name} (spoza UE)"
 #: src/features/account/components/UserMenu.tsx
 msgid "{name}, menu of {email}"
 msgstr "{name}, menu konta {email}"
+
+#: src/features/conversation-datasets/components/RecordsStatusSummary.tsx
+msgid "{needsChangesCount, plural, one {# needs changes} other {# need changes}}"
+msgstr "{needsChangesCount, plural, one {# do poprawy} few {# do poprawy} many {# do poprawy} other {# do poprawy}}"
 
 #: src/features/campaign-review/components/ReviewPanel.tsx
 msgid "{otherCount, plural, one {# other reviewer reviewed this session.} other {# other reviewers reviewed this session.}}"
@@ -313,6 +326,15 @@ msgstr "{total, plural, =0 {Nie ma jeszcze rekordów} one {# rekord} few {# reko
 msgid "{total, plural, one {# session} other {# sessions}}"
 msgstr "{total, plural, one {# sesja} few {# sesje} many {# sesji} other {# sesji}}"
 
+#. For screen readers: the validated records among all the records
+#: src/features/conversation-datasets/components/RecordsStatusSummary.tsx
+msgid "{validatedCount} of {totalCount}"
+msgstr "{validatedCount} z {totalCount}"
+
+#: src/features/conversation-datasets/components/RecordsStatusSummary.tsx
+msgid "{validatedRecordCount, plural, one {# validated} other {# validated}}"
+msgstr "{validatedRecordCount, plural, one {# zatwierdzony} few {# zatwierdzone} many {# zatwierdzonych} other {# zatwierdzonego}}"
+
 #. A section of the list that switches agent: where its agents are, then their type
 #: src/features/agents/components/AgentCommandSearch.tsx
 msgid "<0>{place}</0> · {typeName}"
@@ -342,6 +364,10 @@ msgstr "Dostępna jest nowa wersja aplikacji Ewaluacja. Odśwież stronę."
 #: src/components/shared/RouteErrorState.tsx
 msgid "A new version of the app is available"
 msgstr "Dostępna jest nowa wersja aplikacji"
+
+#: src/features/conversation-datasets/hooks/use-change-records-status.ts
+msgid "A record changed since you read it, so no status changed. Read the records again, then set their status."
+msgstr "Rekord zmienił się od czasu, gdy go przeczytano. Żaden status nie został zmieniony. Przeczytaj rekordy ponownie, a potem zmień ich status."
 
 #: src/features/conversation-runs/components/RunEvaluationPanel.tsx
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
@@ -426,6 +452,11 @@ msgstr "Dodaj rekordy"
 msgid "Add the record"
 msgstr "Dodaj rekord"
 
+#. The origin of a record a person wrote or pasted in Evaluation
+#: src/lib/record-status.ts
+msgid "Added by hand"
+msgstr "Dodany ręcznie"
+
 #. The role an invitation grants
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "admin"
@@ -498,6 +529,11 @@ msgstr "Wszystkie"
 msgid "All records ({formattedCount})"
 msgstr "Wszystkie rekordy ({formattedCount})"
 
+#. The choice that shows the records of every status, and how many they are
+#: src/features/conversation-datasets/components/RecordsStatusFilter.tsx
+msgid "All statuses ({totalCount})"
+msgstr "Wszystkie statusy ({totalCount})"
+
 #. An agent searches every document
 #: src/lib/document-search-labels.ts
 msgid "All the documents"
@@ -523,7 +559,7 @@ msgstr "Ocena obejmuje rekordy jednego podzbioru albo wszystkie."
 msgid "An evaluation sends the input to the agent, then grades its answer against the expected output."
 msgstr "Ewaluacja wysyła dane wejściowe do agenta, a następnie ocenia jego odpowiedź względem oczekiwanej odpowiedzi."
 
-#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/components/MoveRecordsActions.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "Another subset of this dataset is already named {name}. Choose another name."
 msgstr "Inny podzbiór tego zbioru danych ma już nazwę {name}. Wybierz inną nazwę."
@@ -852,7 +888,7 @@ msgstr "Skopiuj link z zaproszeniem dla {email}"
 
 #. Creates a subset of a dataset
 #. Creates a subset of a dataset
-#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/components/MoveRecordsActions.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "Create"
 msgstr "Utwórz"
@@ -939,7 +975,7 @@ msgstr "Odrzuć zaproszenie do: {name}"
 #: src/features/campaigns/components/CampaignStatusActions.tsx
 #: src/features/campaigns/components/PendingInvitations.tsx
 #: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
-#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-datasets/components/RecordActionsMenu.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 #: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
 msgid "Delete"
@@ -1021,6 +1057,11 @@ msgstr "Opis (opcjonalny)"
 msgid "Deselect"
 msgstr "Odznacz"
 
+#. The origin of a record saved from a conversation of the Desk, the app's name
+#: src/lib/record-status.ts
+msgid "Desk"
+msgstr "Desk"
+
 #: src/features/extraction-datasets/components/ExtractionFileDetails.tsx
 msgid "Details of {fileName}"
 msgstr "Szczegóły pliku {fileName}"
@@ -1055,7 +1096,9 @@ msgid "Download CSV"
 msgstr "Pobierz CSV"
 
 #. A review campaign being prepared
+#. The status of a record nobody reviewed yet
 #: src/lib/campaign-status.ts
+#: src/lib/record-status.ts
 msgid "Draft"
 msgstr "Wersja robocza"
 
@@ -1114,7 +1157,7 @@ msgid "Each session's tester rating against its reviewers'. The spread is the hi
 msgstr "Ocena testera dla każdej sesji zestawiona z ocenami recenzentów. Rozpiętość to najwyższa ocena recenzenta minus najniższa: duża rozpiętość oznacza, że recenzenci się nie zgadzają."
 
 #. Changes a record of a dataset
-#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-datasets/components/RecordActionsMenu.tsx
 msgid "Edit"
 msgstr "Edytuj"
 
@@ -1687,6 +1730,21 @@ msgstr "Niskie oceny"
 msgid "Lowest"
 msgstr "Najniższa"
 
+#. Sets the status of a record of a dataset
+#: src/features/conversation-datasets/components/RecordActionsMenu.tsx
+msgid "Mark as draft"
+msgstr "Oznacz jako wersję roboczą"
+
+#. Sets the status of a record of a dataset
+#: src/features/conversation-datasets/components/RecordActionsMenu.tsx
+msgid "Mark as needing changes"
+msgstr "Oznacz jako do poprawy"
+
+#. Sets the status of a record of a dataset
+#: src/features/conversation-datasets/components/RecordActionsMenu.tsx
+msgid "Mark as validated"
+msgstr "Oznacz jako zatwierdzony"
+
 #. A field of a record that has the value expected
 #. A record of a run where every compared field has the value expected
 #: src/features/extraction-runs/components/extraction-run-record-columns.tsx
@@ -1711,6 +1769,11 @@ msgstr "Wskaźnik zgodności"
 #: src/features/extraction-runs/components/ExtractionRunsComparePage.tsx
 msgid "Matches"
 msgstr "Zgodne"
+
+#. The origin of a record an MCP client added: the protocol's name
+#: src/lib/record-status.ts
+msgid "MCP"
+msgstr "MCP"
 
 #: src/features/campaign-report/components/CampaignReportContent.tsx
 msgid "Mean final rating"
@@ -1802,7 +1865,7 @@ msgstr "Więcej akcji"
 msgid "More actions on {name}"
 msgstr "Więcej akcji dla zbioru danych {name}"
 
-#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+#: src/features/conversation-datasets/components/RecordActionsMenu.tsx
 msgid "More actions on the record"
 msgstr "Więcej akcji dla rekordu"
 
@@ -1827,7 +1890,7 @@ msgid "Move them to another subset"
 msgstr "Przenieść je do innego podzbioru"
 
 #. Opens the list of the subsets the selected records can move to
-#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/components/MoveRecordsActions.tsx
 msgid "Move to subset"
 msgstr "Przenieś do podzbioru"
 
@@ -1860,6 +1923,11 @@ msgstr "Nazwa zbioru danych"
 msgid "Name the campaign, choose what testers and reviewers answer, then activate it and invite them."
 msgstr "Nazwij kampanię, wybierz, na co odpowiadają testerzy i recenzenci, a następnie ją aktywuj i ich zaproś."
 
+#. The status of a record a person reviewed, whose texts have to be corrected
+#: src/lib/record-status.ts
+msgid "Needs changes"
+msgstr "Do poprawy"
+
 #. A person who was invited and never came
 #: src/features/campaigns/components/participant-columns.tsx
 msgid "Never signed in"
@@ -1887,7 +1955,7 @@ msgstr "Nowa kampania recenzji"
 #. Creates a subset of a dataset, then moves the selected records to it
 #. Opens the dialog that creates a subset of a dataset
 #. Opens the dialog that creates a subset of a dataset
-#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/components/MoveRecordsActions.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "New subset"
 msgstr "Nowy podzbiór"
@@ -1962,6 +2030,10 @@ msgstr "Nie ma jeszcze uczestników."
 #: src/features/campaigns/components/QuestionListEditor.tsx
 msgid "No question yet."
 msgstr "Nie ma jeszcze pytań."
+
+#: src/features/conversation-datasets/components/ConversationRecordsSection.tsx
+msgid "No record has this status."
+msgstr "Żaden rekord nie ma tego statusu."
 
 #: src/features/extraction-datasets/components/ExtractionRecordsSection.tsx
 msgid "No record passes these filters."
@@ -2127,6 +2199,10 @@ msgstr "Tylko jedna wersja"
 msgid "Only shown"
 msgstr "Tylko wyświetlane"
 
+#: src/features/conversation-datasets/hooks/use-change-records-status.ts
+msgid "Only some of the statuses changed. Read the records again, then set the status of the others."
+msgstr "Zmieniła się tylko część statusów. Przeczytaj rekordy ponownie, a potem zmień status pozostałych."
+
 #: src/features/campaign-report/components/QuestionDistribution.tsx
 msgid "Only the campaign's managers read the free-text answers."
 msgstr "Odpowiedzi w formie tekstu dowolnego czytają tylko osoby zarządzające kampanią."
@@ -2187,6 +2263,11 @@ msgstr "Opcje oddzielone przecinkami"
 #: src/features/agents/components/CommandCenterOrganizationMenu.tsx
 msgid "Organization"
 msgstr "Organizacja"
+
+#. Where a record of a dataset comes from
+#: src/features/conversation-datasets/components/conversation-record-columns.tsx
+msgid "Origin"
+msgstr "Pochodzenie"
 
 #: src/features/campaign-review/components/OtherReviews.tsx
 msgid "Other reviewers"
@@ -2259,6 +2340,11 @@ msgstr "Osoby zaproszone do tej kampanii, które jeszcze nie odpowiedziały."
 #: src/features/extraction-run-series/components/extraction-series-row-columns.tsx
 msgid "Perfect matches"
 msgstr "Pełne zgodności"
+
+#. The origin of a record saved from a conversation of the playground
+#: src/lib/record-status.ts
+msgid "Playground"
+msgstr "Playground"
 
 #. The button that shows the forms testers and reviewers will fill
 #. The panel that shows the forms of a campaign
@@ -2360,6 +2446,10 @@ msgctxt "run scope"
 msgid "Records"
 msgstr "Zakres"
 
+#: src/features/conversation-datasets/components/RecordsStatusSummary.tsx
+msgid "Records by status"
+msgstr "Rekordy według statusu"
+
 #. How much of a dataset an evaluation asks
 #: src/components/shared/RunScopeField.tsx
 msgid "Records to ask"
@@ -2389,7 +2479,7 @@ msgid "Remove"
 msgstr "Usuń"
 
 #. Takes the selected records out of their subset: they stay in the dataset
-#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/components/MoveRecordsActions.tsx
 msgid "Remove from subset"
 msgstr "Usuń z podzbioru"
 
@@ -2470,8 +2560,10 @@ msgstr "Ponów"
 msgid "Review"
 msgstr "Recenzuj"
 
+#. The origin of a record saved from a conversation of a review campaign's tester
 #. What an invitation gives access to
 #: src/features/invitations/components/InvitationItem.tsx
+#: src/lib/record-status.ts
 msgid "Review campaign"
 msgstr "Kampania recenzji"
 
@@ -2807,6 +2899,11 @@ msgstr "Sesje"
 msgid "Sessions to review"
 msgstr "Sesje do recenzji"
 
+#. Opens the list of the statuses the selected records can get
+#: src/features/conversation-datasets/components/SetRecordsStatusMenu.tsx
+msgid "Set status"
+msgstr "Zmień status"
+
 #. The tab with a campaign's name and questions
 #: src/features/campaigns/components/CampaignPageFrame.tsx
 msgid "Setup"
@@ -2905,9 +3002,13 @@ msgstr "Rozpoczęta {started}"
 
 #. A row of the comparison of runs: where each run stands
 #. A row of the comparison of runs: where each run stands
+#. The status of a dataset's records
+#. The status of a dataset's records
 #. Where a record of a run stands
 #. Where a review campaign stands
 #: src/features/campaigns/components/campaign-columns.tsx
+#: src/features/conversation-datasets/components/conversation-record-columns.tsx
+#: src/features/conversation-datasets/components/RecordsStatusFilter.tsx
 #: src/features/conversation-runs/components/conversation-run-record-columns.tsx
 #: src/features/conversation-runs/components/ConversationRunsComparePage.tsx
 #: src/features/extraction-runs/components/ExtractionRunsComparePage.tsx
@@ -3277,7 +3378,7 @@ msgstr "Zapisano rekord."
 msgid "The records could not be added. Try again."
 msgstr "Nie udało się dodać rekordów. Spróbuj ponownie."
 
-#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/components/MoveRecordsActions.tsx
 msgid "The records could not be moved. Try again."
 msgstr "Nie udało się przenieść rekordów. Spróbuj ponownie."
 
@@ -3410,11 +3511,15 @@ msgstr "Sesje rozpoczęte przez testerów."
 msgid "The sign-in keeps failing"
 msgstr "Logowanie wciąż się nie udaje"
 
-#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/hooks/use-change-records-status.ts
+msgid "The status could not be changed. Try again."
+msgstr "Nie udało się zmienić statusu. Spróbuj ponownie."
+
+#: src/features/conversation-datasets/components/MoveRecordsActions.tsx
 msgid "The subset {createdName} was created, but the records could not be moved to it. Move them to it again."
 msgstr "Podzbiór {createdName} został utworzony, ale nie udało się przenieść do niego rekordów. Przenieś je do niego ponownie."
 
-#: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
+#: src/features/conversation-datasets/components/MoveRecordsActions.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "The subset could not be created. Try again."
 msgstr "Nie udało się utworzyć podzbioru. Spróbuj ponownie."
@@ -3579,6 +3684,11 @@ msgstr "To pytanie nie ma jeszcze opcji."
 msgid "This record could not load."
 msgstr "Nie udało się wczytać tego rekordu."
 
+#. {statusLabel} is the status of the record, such as Validated, and {draftLabel} is Draft
+#: src/features/conversation-datasets/components/RecordDialog.tsx
+msgid "This record is “{statusLabel}”. If you change its input or its expected output, it goes back to “{draftLabel}”."
+msgstr "Ten rekord ma status „{statusLabel}”. Jeśli zmienisz jego dane wejściowe lub oczekiwaną odpowiedź, wróci do statusu „{draftLabel}”."
+
 #. Instead of Delete on the page of a run of a series, which is deleted whole
 #: src/components/shared/RunPageHeader.tsx
 msgid "This run belongs to a series: <0>delete the series</0>."
@@ -3735,6 +3845,21 @@ msgstr "Użyj pliku {fileName}"
 #: src/features/extraction-datasets/components/ExtractionFileRow.tsx
 msgid "Use this file"
 msgstr "Użyj tego pliku"
+
+#. The status of a record a person reviewed and found right
+#: src/lib/record-status.ts
+msgid "Validated"
+msgstr "Zatwierdzony"
+
+#. How many of the records of a dataset a person validated: 2 / 12
+#: src/components/shared/dataset-columns.tsx
+msgctxt "dataset records"
+msgid "Validated"
+msgstr "Zatwierdzone"
+
+#: src/features/conversation-datasets/components/RecordsStatusSummary.tsx
+msgid "Validated records"
+msgstr "Zatwierdzone rekordy"
 
 #. The fields whose value differs from one run of a series to another
 #: src/features/extraction-run-series/components/extraction-series-row-columns.tsx

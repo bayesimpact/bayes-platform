@@ -46,6 +46,7 @@ const {
   DeleteSubset,
   AddRecordToSubset,
   MoveRecordsToSubset,
+  SetRecordsStatus,
   RunEvaluation,
   PickJudgeInstructions,
   SavedJudgeInstructions,
@@ -118,6 +119,18 @@ const PAGES = {
   },
   Dataset: {
     Story: pageStories.Dataset,
+    loaded: () => screen.findByText("Do unused seats get refunded?"),
+  },
+  RecordsOfOneStatus: {
+    Story: pageStories.RecordsOfOneStatus,
+    loaded: () => screen.findByRole("button", { name: /^Status: Validated \(/ }),
+  },
+  NoRecordOfStatus: {
+    Story: pageStories.NoRecordOfStatus,
+    loaded: () => screen.findByText("No record has this status."),
+  },
+  ReadOnlyDataset: {
+    Story: pageStories.ReadOnlyDataset,
     loaded: () => screen.findByText("Do unused seats get refunded?"),
   },
   DatasetWithSubsets: {
@@ -956,6 +969,19 @@ describe("the stories of the app", () => {
       "Billing (5)",
       "Refunds (0)",
       "New subset",
+    ])
+  })
+
+  it("SetRecordsStatus offers the statuses the records picked can get", async () => {
+    await SetRecordsStatus.load()
+    const { container } = render(<SetRecordsStatus />)
+    await act(() => SetRecordsStatus.play?.({ canvasElement: container }))
+
+    expect(await screen.findByText("2 records selected")).toBeInTheDocument()
+    expect((await screen.findAllByRole("menuitem")).map((item) => item.textContent)).toEqual([
+      "Draft",
+      "Needs changes",
+      "Validated",
     ])
   })
 

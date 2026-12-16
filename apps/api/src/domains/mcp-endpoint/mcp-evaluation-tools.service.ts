@@ -14,6 +14,10 @@ import { AgentSettingsService } from "@/domains/agents/settings/agent-settings.s
 import type { EvaluationConversationDatasetSubsetWithCount } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-datasets.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationConversationDatasetsService } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-datasets.service"
+import type {
+  EvaluationConversationDatasetRecordOrigin,
+  EvaluationConversationDatasetRecordStatus,
+} from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.types"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationJudgeInstructionsService } from "@/domains/evaluations/conversation/judge-instructions/evaluation-judge-instructions.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -106,6 +110,10 @@ export type McpEvaluationDatasetRecord = {
   expectedOutput: string
   /** The subset of the dataset the record belongs to: none for a record of the dataset alone. */
   subsetId: string | null
+  /** Where its review stands: only a person changes it, in Evaluation. */
+  status: EvaluationConversationDatasetRecordStatus
+  /** Where it comes from: none for a record older than the origins. */
+  origin: EvaluationConversationDatasetRecordOrigin | null
 }
 
 export type McpEvaluationRun = {
@@ -261,6 +269,7 @@ export class McpEvaluationToolsService {
       await this.datasetsService.createRecords({
         connectScope,
         datasetId: dataset.id,
+        origin: "mcp",
         records: input.records,
         subsetId,
       })
@@ -318,6 +327,8 @@ export class McpEvaluationToolsService {
           input: record.input,
           expectedOutput: record.expectedOutput,
           subsetId: record.evaluationConversationDatasetSubsetId,
+          status: record.status,
+          origin: record.origin,
         })),
         total,
         page: input.page,

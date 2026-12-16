@@ -25,6 +25,7 @@ import {
   useConversationRunEndToasts,
 } from "@/features/conversation-runs"
 import { NO_SUBSET } from "@/lib/dataset-subsets"
+import type { RecordStatus } from "@/lib/record-status"
 import { projectConversationDatasetsQueryOptions } from "../api/queries"
 import { ConversationDatasetDialogs } from "./ConversationDatasetDialogs"
 import { ConversationRecordsSection } from "./ConversationRecordsSection"
@@ -43,6 +44,9 @@ export type ConversationDatasetPageProps = {
    */
   subsetId: string | null
   onSubsetChange: (subsetId: string | null) => void
+  /** The status whose records show, none for all of them: the `recordStatus` search param. */
+  recordStatus: RecordStatus | null
+  onRecordStatusChange: (status: RecordStatus | null) => void
 }
 
 /**
@@ -58,6 +62,8 @@ export function ConversationDatasetPage({
   isStartingRun,
   subsetId,
   onSubsetChange,
+  recordStatus,
+  onRecordStatusChange,
 }: ConversationDatasetPageProps) {
   const { t } = useLingui()
   const navigate = useNavigate()
@@ -135,6 +141,8 @@ export function ConversationDatasetPage({
           subsets={dataset.subsets}
           subsetId={subsetId}
           onSubsetChange={onSubsetChange}
+          status={recordStatus}
+          onStatusChange={onRecordStatusChange}
           canEdit={canUpdate}
           canDeleteSubsets={can(EVALUATION_CONVERSATION_DATASET_DELETE_PERMISSION)}
         />

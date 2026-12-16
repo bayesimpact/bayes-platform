@@ -12,6 +12,8 @@ export type DatasetSummary = {
   id: string
   name: string
   recordCount: number
+  /** How many of its records are validated: none for an extraction dataset, whose have no status. */
+  validatedRecordCount?: number
   updatedAt: number
 }
 
@@ -24,16 +26,27 @@ const datasetColumnLabels = {
     comment: "The header of the column of the names, in the list of datasets",
   }),
   records: msg({ message: "Records", comment: "How many records a dataset holds" }),
+  validated: msg({
+    message: "Validated",
+    context: "dataset records",
+    comment: "How many of the records of a dataset a person validated: 2 / 12",
+  }),
   updated: msg({ message: "Updated", comment: "When a dataset last changed" }),
 } satisfies Record<string, MessageDescriptor>
 
-/** The columns of a project's datasets: a name opens its dataset. */
+/**
+ * The columns of a project's datasets: a name opens its dataset, and the validated records show
+ * when the records of the datasets have a status.
+ */
 export function datasetColumnsOf({
   agent,
   translate,
+  hasRecordStatus,
   renderActions,
 }: {
   agent: AgentParamsDto
+  /** Whether the records of these datasets have a status, which the list then counts. */
+  hasRecordStatus: boolean
   translate: (descriptor: MessageDescriptor) => string
   /** What a row offers: the way to its dataset, and what the person can do with it. */
   renderActions: (dataset: DatasetSummary) => ReactNode
@@ -63,6 +76,23 @@ export function datasetColumnsOf({
       cell: (context) => <TimeAgo moment={context.getValue()} />,
     }),
   ] as ColumnDef<DatasetSummary, unknown>[]
+  if (hasRecordStatus) {
+    columns.splice(
+      2,
+      0,
+      columnHelper.accessor((dataset) => dataset.validatedRecordCount ?? 0, {
+        id: "validatedRecordCount",
+        header: translate(datasetColumnLabels.validated),
+        cell: (context) => (
+          <>
+            <Count value={context.getValue()} /> /{" "}
+            <Count value={context.row.original.recordCount} />
+          </>
+        ),
+        meta: { headerClassName: "text-right", cellClassName: "text-right tabular-nums" },
+      }) as ColumnDef<DatasetSummary, unknown>,
+    )
+  }
   columns.push(
     columnHelper.display({
       id: "actions",

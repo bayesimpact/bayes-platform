@@ -146,6 +146,32 @@ describe("Evaluation conversation datasets - duplicateOne", () => {
     })
   })
 
+  it("copies the status and the origin of each record", async () => {
+    await createContext()
+    const recordRepository = repositories.evaluationConversationDatasetRecordRepository
+    await recordRepository.update(
+      { input: "How do I reset my password?" },
+      { status: "validated", origin: "desk" },
+    )
+    await recordRepository.update(
+      { input: "Can I change my plan?" },
+      { status: "needs_changes", origin: null },
+    )
+
+    const response = await subject("Product questions (copy)")
+
+    expectSchemaResponse(EvalConversationDatasetsRoutes.duplicateOne, response, 201)
+    expect(response.body.data.validatedRecordCount).toBe(1)
+    const copiedRecords = await recordRepository.find({
+      where: { evaluationConversationDatasetId: response.body.data.id },
+      order: { createdAt: "ASC" },
+    })
+    expect(copiedRecords.map(({ status, origin }) => ({ status, origin }))).toEqual([
+      { status: "validated", origin: "desk" },
+      { status: "needs_changes", origin: null },
+    ])
+  })
+
   it("answers 400 for a name too short and creates nothing", async () => {
     await createContext()
 

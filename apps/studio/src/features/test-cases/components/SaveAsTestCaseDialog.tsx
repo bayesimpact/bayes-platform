@@ -131,7 +131,7 @@ export function SaveAsTestCaseDialog({
               hasSaveFailed={save.isError}
               onBack={() => setIsJudging(true)}
               onSave={(reviewed) =>
-                save.mutate(testCaseInputOf(judgement, reviewed), {
+                save.mutate(testCaseInputOf(source, judgement, reviewed), {
                   onSuccess: () => {
                     const name = datasetNameOf(judgement)
                     toast.success(t`Test case saved to ${name}`)

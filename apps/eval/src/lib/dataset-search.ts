@@ -1,3 +1,4 @@
+import { conversationDatasetRecordStatusSchema } from "@bayes-platform/eval-contracts"
 import { z } from "zod"
 import { NO_SUBSET } from "./dataset-subsets"
 import { type RecordsSearch, recordsSearchSchema } from "./records-search"
@@ -23,6 +24,8 @@ export const datasetSearchSchema = recordsSearchSchema.extend({
     .union([z.uuid(), z.literal(NO_SUBSET)])
     .optional()
     .catch(undefined),
+  /** The status whose records of a conversation dataset show: every record without it. */
+  recordStatus: conversationDatasetRecordStatusSchema.optional().catch(undefined),
 })
 
 /** Which records of a dataset show, of the search params of its page. */

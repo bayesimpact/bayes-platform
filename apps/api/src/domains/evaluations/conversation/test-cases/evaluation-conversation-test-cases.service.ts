@@ -7,6 +7,7 @@ import { Injectable, NotFoundException, UnprocessableEntityException } from "@ne
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { TransactionService } from "@/common/transaction/transaction.service"
+import type { ConversationAgentSessionType } from "@/domains/agents/base-agent-sessions/base-agent-sessions.types"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentMessageRepository } from "@/domains/agents/shared/agent-session-messages/agent-message.repository"
 import { isLLMVisibleMessage } from "@/domains/agents/shared/agent-session-messages/streaming/llm-visible-message.helper"
@@ -17,6 +18,7 @@ import { AGENT_CONVERSATION_REVIEW_PERMISSION } from "@/domains/rbac/rbac.consta
 import { EvaluationConversationDatasetRepository } from "../datasets/evaluation-conversation-dataset.repository"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationConversationDatasetRecordRepository } from "../datasets/records/evaluation-conversation-dataset-record.repository"
+import type { EvaluationConversationDatasetRecordOrigin } from "../datasets/records/evaluation-conversation-dataset-record.types"
 import type {
   TestCaseAnswerContext,
   TestCaseAnsweringRevision,
@@ -38,6 +40,13 @@ type AnswerReference = {
   userId: string
   agentMessageId: string
 }
+
+/** The origin of a record saved from an answer, by the type of the answer's conversation. */
+const ORIGIN_BY_SESSION_TYPE = {
+  live: "desk",
+  playground: "playground",
+  review_campaign_tester: "review_campaign",
+} as const satisfies Record<ConversationAgentSessionType, EvaluationConversationDatasetRecordOrigin>
 
 /** A draft, with the session whose conversation it read, for the activity journal. */
 type DraftFromConversation<T> = { draft: T; agentSessionId: string }
@@ -119,9 +128,15 @@ export class EvaluationConversationTestCasesService {
     return { draft, agentSessionId: savedAnswer.agentSessionId }
   }
 
-  /** Writes the record, in a new dataset when `datasetId` is null. */
+  /**
+   * Writes the record, in a new dataset when `datasetId` is null. Its origin comes from the
+   * conversation of the answer it was saved from: none without `agentMessageId`, which a page
+   * opened before the origins does not send.
+   */
   async createTestCase({
     connectScope,
+    userId,
+    agentMessageId,
     datasetId,
     newDatasetName,
     input,
@@ -129,6 +144,8 @@ export class EvaluationConversationTestCasesService {
     comment,
   }: {
     connectScope: RequiredConnectScope
+    userId: string
+    agentMessageId: string | null
     datasetId: string | null
     newDatasetName: string | null
     input: string
@@ -145,6 +162,9 @@ export class EvaluationConversationTestCasesService {
       throw new UnprocessableEntityException("Dataset name is required")
     }
 
+    const origin =
+      agentMessageId === null ? null : await this.originOf({ connectScope, userId, agentMessageId })
+
     return this.transactionService.run(async () => {
       const dataset =
         datasetId === null
@@ -158,16 +178,22 @@ export class EvaluationConversationTestCasesService {
         input,
         expectedOutput,
         comment: comment?.trim() || null,
+        origin,
       })
       return { datasetId: dataset.id, recordId: record.id }
     })
   }
 
-  private async loadSavedAnswer({
-    connectScope,
-    userId,
-    agentMessageId,
-  }: AnswerReference): Promise<SavedAnswer> {
+  /** The conversation may be purged since the draft: its type stays, which is all this reads. */
+  private async originOf(
+    answerReference: AnswerReference,
+  ): Promise<EvaluationConversationDatasetRecordOrigin> {
+    const { session } = await this.findReadableAnswer(answerReference)
+    return ORIGIN_BY_SESSION_TYPE[session.type]
+  }
+
+  /** An agent answer of a conversation the caller may read, with what came before it. */
+  private async findReadableAnswer({ connectScope, userId, agentMessageId }: AnswerReference) {
     const found = await this.agentMessageRepository.findWithHistory(connectScope, agentMessageId)
     const session = found?.message.conversationAgentSession
     // Someone else's conversation answers like a missing one, so its existence does not leak.
@@ -183,6 +209,11 @@ export class EvaluationConversationTestCasesService {
     ) {
       throw new NotFoundException(`Agent answer with id ${agentMessageId} not found`)
     }
+    return { ...found, session }
+  }
+
+  private async loadSavedAnswer(answerReference: AnswerReference): Promise<SavedAnswer> {
+    const found = await this.findReadableAnswer(answerReference)
     // A failed, interrupted or purged answer has nothing to keep.
     if (!isLLMVisibleMessage(found.message)) {
       throw new UnprocessableEntityException("This answer has no content to save as a test case")

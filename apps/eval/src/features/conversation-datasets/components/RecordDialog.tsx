@@ -21,15 +21,20 @@ import {
   conversationDatasetRecordInputSchema,
 } from "@bayes-platform/eval-contracts"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Trans } from "@lingui/react/macro"
+import { Trans, useLingui } from "@lingui/react/macro"
 import { type ReactNode, useId } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { isSubsetDeleted } from "@/lib/dataset-subsets"
+import { RECORD_STATUS_LABELS, type RecordStatus } from "@/lib/record-status"
 import { RecordSubsetField } from "./RecordSubsetField"
 
 export type RecordDialogProps = {
   title: ReactNode
   submitLabel: ReactNode
+  /** The status of the record to change, which a new text takes away: none for a new record. */
+  status?: RecordStatus
+  /** Where the focus goes once the dialog closes: where it was, unless told otherwise. */
+  finalFocus?: () => HTMLElement | null
   /** What the fields start with: the record's texts and subset, or none for a new one. */
   defaultValues: ConversationDatasetRecordInputDto
   /** The subsets of the dataset, which the record may go to: none hides the choice. */
@@ -46,12 +51,17 @@ export type RecordDialogProps = {
 export function RecordDialog({
   title,
   submitLabel,
+  status = "draft",
+  finalFocus,
   defaultValues,
   subsets,
   isPending,
   onSubmit,
   onClose,
 }: RecordDialogProps) {
+  const { i18n } = useLingui()
+  const statusLabel = i18n._(RECORD_STATUS_LABELS[status])
+  const draftLabel = i18n._(RECORD_STATUS_LABELS.draft)
   const inputId = useId()
   const expectedOutputId = useId()
   const form = useForm({
@@ -71,7 +81,7 @@ export function RecordDialog({
         if (!isOpen) onClose()
       }}
     >
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl" finalFocus={finalFocus}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
@@ -79,6 +89,14 @@ export function RecordDialog({
               An evaluation sends the input to the agent, then grades its answer against the
               expected output.
             </Trans>
+            {status === "draft" ? null : (
+              <span className="mt-2 block text-foreground">
+                <Trans comment="{statusLabel} is the status of the record, such as Validated, and {draftLabel} is Draft">
+                  This record is “{statusLabel}”. If you change its input or its expected output, it
+                  goes back to “{draftLabel}”.
+                </Trans>
+              </span>
+            )}
           </DialogDescription>
         </DialogHeader>
         <form

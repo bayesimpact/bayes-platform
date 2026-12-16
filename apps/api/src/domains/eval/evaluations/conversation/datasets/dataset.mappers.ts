@@ -10,6 +10,7 @@ import type {
   EvaluationConversationDatasetsService,
   SubsetRecordsOnDelete,
 } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-datasets.service"
+import { contentHashOf } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.content-hash"
 
 /**
  * What the deletion of a subset does with its records, from the query of the route. The query's
@@ -47,10 +48,13 @@ type ConversationDatasetRecord = Awaited<
 export function toConversationDatasetDto({
   dataset,
   recordCount,
+  validatedRecordCount,
   subsets,
 }: {
   dataset: ConversationDataset
   recordCount: number
+  /** How many of its records a person validated: none when none is. */
+  validatedRecordCount: number | undefined
   /** Its subsets, oldest first: none when it has none. */
   subsets: EvaluationConversationDatasetSubsetWithCount[] | undefined
 }): ConversationDatasetOutputDto {
@@ -58,6 +62,7 @@ export function toConversationDatasetDto({
     id: dataset.id,
     name: dataset.name,
     recordCount,
+    validatedRecordCount: validatedRecordCount ?? 0,
     subsets: (subsets ?? []).map(toConversationDatasetSubsetDto),
     updatedAt: dataset.updatedAt.getTime(),
   }
@@ -73,6 +78,9 @@ export function toConversationDatasetRecordDto(
     expectedOutput: record.expectedOutput,
     comment: record.comment,
     subsetId: record.evaluationConversationDatasetSubsetId,
+    status: record.status,
+    origin: record.origin,
+    contentHash: contentHashOf(record),
   }
 }
 

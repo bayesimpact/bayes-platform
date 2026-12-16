@@ -24,6 +24,8 @@ export type ConfirmDialogProps = {
   isDestructive?: boolean
   /** While the action runs, the button waits. */
   isPending: boolean
+  /** Where the focus goes once the dialog closes: where it was, unless told otherwise. */
+  finalFocus?: () => HTMLElement | null
   onConfirm: () => void
 }
 
@@ -37,11 +39,12 @@ export function ConfirmDialog({
   dismissLabel,
   isDestructive = false,
   isPending,
+  finalFocus,
   onConfirm,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent finalFocus={finalFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>

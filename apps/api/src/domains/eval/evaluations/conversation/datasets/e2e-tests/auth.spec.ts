@@ -10,6 +10,7 @@ import {
   teardownE2eTestDatabase,
 } from "@/common/test/test-database"
 import { evaluationConversationDatasetFactory } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-dataset.factory"
+import { contentHashOf } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.content-hash"
 import { evaluationConversationDatasetRecordFactory } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.factory"
 import { evaluationConversationDatasetSubsetFactory } from "@/domains/evaluations/conversation/datasets/subsets/evaluation-conversation-dataset-subset.factory"
 import { addUserToOrganization } from "@/domains/organizations/memberships/organization-membership.factory"
@@ -60,6 +61,7 @@ const ROUTE_CASES: Record<RouteName, RouteCase> = {
     hasSubset: true,
     unknownDatasetStatus: 404,
   },
+  setRecordsStatus: { status: 200, hasDataset: true, hasRecord: true, unknownDatasetStatus: 404 },
   updateRecord: { status: 200, hasDataset: true, hasRecord: true, unknownDatasetStatus: 404 },
   deleteRecord: { status: 200, hasDataset: true, hasRecord: true, unknownDatasetStatus: 404 },
   createSubset: { status: 201, hasDataset: true, hasRecord: false, unknownDatasetStatus: 404 },
@@ -97,6 +99,7 @@ describe("Evaluation conversation datasets - Auth", () => {
   let projectId: string = randomUUID()
   let datasetId: string = randomUUID()
   let recordId: string = randomUUID()
+  let contentHash = "unknown"
   let subsetId: string = randomUUID()
   let accessToken: string | undefined = "token"
   let authSubject = `oidc|${randomUUID()}`
@@ -155,6 +158,7 @@ describe("Evaluation conversation datasets - Auth", () => {
     projectId = project.id
     datasetId = dataset.id
     recordId = record.id
+    contentHash = contentHashOf(record)
     subsetId = subset.id
     return { organization, project, dataset }
   }
@@ -238,6 +242,13 @@ describe("Evaluation conversation datasets - Auth", () => {
         route: EvalConversationDatasetsRoutes.moveRecords,
         pathParams: { organizationId, projectId, datasetId },
         body: { payload: { recordIds: [recordId], subsetId } },
+        token: accessToken,
+      }),
+    setRecordsStatus: () =>
+      request({
+        route: EvalConversationDatasetsRoutes.setRecordsStatus,
+        pathParams: { organizationId, projectId, datasetId },
+        body: { payload: { records: [{ id: recordId, contentHash }], status: "validated" } },
         token: accessToken,
       }),
     updateRecord: () =>

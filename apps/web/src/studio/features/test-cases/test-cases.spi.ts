@@ -10,6 +10,7 @@ type ProjectScope = { organizationId: string; projectId: string }
 export interface ITestCasesSpi {
   createOne(
     params: ProjectScope & {
+      agentMessageId: string
       target: TestCaseDatasetTarget
       input: string
       expectedOutput: string

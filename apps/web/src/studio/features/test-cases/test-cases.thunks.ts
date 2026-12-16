@@ -41,11 +41,12 @@ export const anonymizeTestCaseText = createAsyncThunk<
 
 export const saveTestCase = createAsyncThunk<
   SavedTestCase,
-  { testCase: TestCase; datasetName: string },
+  { agentMessageId: string; testCase: TestCase; datasetName: string },
   ThunkConfig
->("testCases/save", async ({ testCase }, { extra: { services }, getState }) =>
+>("testCases/save", async ({ agentMessageId, testCase }, { extra: { services }, getState }) =>
   services.testCases.createOne({
     ...getProjectScope(getState()),
+    agentMessageId,
     target: testCase.target,
     input: testCase.input,
     expectedOutput: testCase.expectedOutput,

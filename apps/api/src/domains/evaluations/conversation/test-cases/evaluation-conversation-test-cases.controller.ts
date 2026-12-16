@@ -49,6 +49,8 @@ export class EvaluationConversationTestCasesController {
     }
     const testCase = await this.testCasesService.createTestCase({
       connectScope: getRequiredConnectScope(request),
+      userId: request.user.id,
+      agentMessageId: payload.agentMessageId ?? null,
       datasetId: payload.datasetId,
       newDatasetName: payload.newDatasetName,
       input: payload.input,

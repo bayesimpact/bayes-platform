@@ -38,6 +38,8 @@ export type CreateEvaluationConversationTestCaseRequestDto = {
   input: string
   expectedOutput: string
   comment: string | null
+  /** The answer being saved, which gives the record its origin: none leaves the origin unknown. */
+  agentMessageId?: string
 }
 
 // Response DTOs

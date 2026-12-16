@@ -16,9 +16,14 @@ import { EvaluationConversationRunsService } from "../runs/evaluation-conversati
 import { EvaluationConversationDataset } from "./evaluation-conversation-dataset.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationConversationDatasetRepository } from "./evaluation-conversation-dataset.repository"
+import { contentHashOf } from "./records/evaluation-conversation-dataset-record.content-hash"
 import { EvaluationConversationDatasetRecord } from "./records/evaluation-conversation-dataset-record.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationConversationDatasetRecordRepository } from "./records/evaluation-conversation-dataset-record.repository"
+import type {
+  EvaluationConversationDatasetRecordOrigin,
+  EvaluationConversationDatasetRecordStatus,
+} from "./records/evaluation-conversation-dataset-record.types"
 import type { EvaluationConversationDatasetSubset } from "./subsets/evaluation-conversation-dataset-subset.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import {
@@ -96,6 +101,20 @@ export class EvaluationConversationDatasetsService {
       .getRawMany<{ datasetId: string; count: string }>()
 
     return Object.fromEntries(rows.map((row) => [row.datasetId, Number(row.count)]))
+  }
+
+  /**
+   * Counts the validated records of every dataset of the project, or of the datasets given. A
+   * dataset without validated records is missing.
+   */
+  countValidatedRecordsByDatasetId({
+    connectScope,
+    datasetIds,
+  }: {
+    connectScope: RequiredConnectScope
+    datasetIds?: string[]
+  }): Promise<Record<string, number>> {
+    return this.recordRepository.countValidatedByDataset(connectScope, { datasetIds })
   }
 
   /** Counts the records of one dataset. */
@@ -262,10 +281,12 @@ export class EvaluationConversationDatasetsService {
   async createRecord({
     connectScope,
     datasetId,
+    origin,
     fields: { input, expectedOutput, subsetId = null },
   }: {
     connectScope: RequiredConnectScope
     datasetId: string
+    origin: EvaluationConversationDatasetRecordOrigin
     /** `subsetId`: the subset of the dataset the record goes to; none leaves it in the dataset alone. */
     fields: { input: string; expectedOutput: string; subsetId?: string | null }
   }): Promise<EvaluationConversationDatasetRecord> {
@@ -284,6 +305,7 @@ export class EvaluationConversationDatasetsService {
         input,
         expectedOutput,
         comment: null,
+        origin,
       }),
     )
   }
@@ -291,11 +313,14 @@ export class EvaluationConversationDatasetsService {
   async createRecords({
     connectScope,
     datasetId,
+    origin,
     records,
     subsetId = null,
   }: {
     connectScope: RequiredConnectScope
     datasetId: string
+    /** Where all the records come from. */
+    origin: EvaluationConversationDatasetRecordOrigin
     records: Array<{ input: string; expectedOutput: string }>
     /** The subset of the dataset all the records go to; none leaves them in the dataset alone. */
     subsetId?: string | null
@@ -317,6 +342,7 @@ export class EvaluationConversationDatasetsService {
       this.recordRepository.createRecords(connectScope, {
         datasetId,
         subsetId,
+        origin,
         records: records.map(({ input, expectedOutput }) => ({ input, expectedOutput })),
       }),
     )
@@ -343,13 +369,15 @@ export class EvaluationConversationDatasetsService {
     }
 
     const record = await withSubsetNotFound(subsetId ?? null, () =>
-      this.recordRepository.updateRecord(connectScope, {
-        datasetId,
-        recordId,
-        input,
-        expectedOutput,
-        subsetId,
-      }),
+      this.transactionService.run(() =>
+        this.recordRepository.updateRecord(connectScope, {
+          datasetId,
+          recordId,
+          input,
+          expectedOutput,
+          subsetId,
+        }),
+      ),
     )
     if (!record) {
       throw new NotFoundException(`Evaluation dataset record with id ${recordId} not found`)
@@ -388,6 +416,46 @@ export class EvaluationConversationDatasetsService {
           `${uniqueRecordIds.length - movedCount} of the records are not records of evaluation dataset ${datasetId}`,
         )
       }
+    })
+  }
+
+  /**
+   * Sets the status of records of a dataset: of all of them or none, with a 404 when one is not a
+   * record of the dataset, and a 409 when the texts of one are not those the person read, which its
+   * `contentHash` names: nobody validates a text they did not see.
+   */
+  async setRecordsStatus({
+    connectScope,
+    datasetId,
+    records,
+    status,
+  }: {
+    connectScope: RequiredConnectScope
+    datasetId: string
+    records: { id: string; contentHash: string }[]
+    status: EvaluationConversationDatasetRecordStatus
+  }): Promise<void> {
+    const contentHashById = new Map(records.map((record) => [record.id, record.contentHash]))
+    const recordIds = [...contentHashById.keys()]
+    await this.transactionService.run(async () => {
+      const found = await this.recordRepository.findForUpdate(connectScope, {
+        datasetId,
+        recordIds,
+      })
+      if (found.length !== recordIds.length) {
+        throw new NotFoundException(
+          `${recordIds.length - found.length} of the records are not records of evaluation dataset ${datasetId}`,
+        )
+      }
+      const changedRecords = found.filter(
+        (record) => contentHashOf(record) !== contentHashById.get(record.id),
+      )
+      if (changedRecords.length > 0) {
+        throw new ConflictException(
+          `${changedRecords.length} of the records changed since they were read`,
+        )
+      }
+      await this.recordRepository.setRecordsStatus(connectScope, { datasetId, recordIds, status })
     })
   }
 

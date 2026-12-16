@@ -4,11 +4,16 @@ import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { TransactionService } from "@/common/transaction/transaction.service"
+import { contentHashOf } from "./evaluation-conversation-dataset-record.content-hash"
 import { EvaluationConversationDatasetRecord } from "./evaluation-conversation-dataset-record.entity"
+import type {
+  EvaluationConversationDatasetRecordOrigin,
+  EvaluationConversationDatasetRecordStatus,
+} from "./evaluation-conversation-dataset-record.types"
 
 export type CreateEvaluationConversationDatasetRecordFields = Pick<
   EvaluationConversationDatasetRecord,
-  "evaluationConversationDatasetId" | "input" | "expectedOutput" | "comment"
+  "evaluationConversationDatasetId" | "input" | "expectedOutput" | "comment" | "origin"
 > &
   Partial<Pick<EvaluationConversationDatasetRecord, "evaluationConversationDatasetSubsetId">>
 
@@ -40,10 +45,12 @@ export class EvaluationConversationDatasetRecordRepository {
     {
       datasetId,
       subsetId,
+      origin,
       records,
     }: {
       datasetId: string
       subsetId: string | null
+      origin: EvaluationConversationDatasetRecordOrigin
       records: Array<{ input: string; expectedOutput: string }>
     },
   ): Promise<EvaluationConversationDatasetRecord[]> {
@@ -54,13 +61,33 @@ export class EvaluationConversationDatasetRecordRepository {
         evaluationConversationDatasetSubsetId: subsetId,
         input: record.input,
         expectedOutput: record.expectedOutput,
+        origin,
       })),
     })
   }
 
   /**
+   * The records of a dataset with those ids, locked until the transaction ends, always in the same
+   * order so two changes of the same records wait for each other. Call it inside
+   * `transactionService.run()`.
+   */
+  findForUpdate(
+    connectScope: RequiredConnectScope,
+    { datasetId, recordIds }: { datasetId: string; recordIds: string[] },
+  ): Promise<EvaluationConversationDatasetRecord[]> {
+    return this.connectRepo().find(connectScope, {
+      where: { id: In(recordIds), evaluationConversationDatasetId: datasetId },
+      order: { id: "ASC" },
+      lock: { mode: "pessimistic_write" },
+    })
+  }
+
+  /**
    * Changes the texts of a record of a dataset, and moves it to another subset when `subsetId` is
-   * given (`null` takes it out of its subset). None when the dataset has no record with that id.
+   * given (`null` takes it out of its subset). Other texts put the record back to draft: nobody
+   * reviewed them yet. The spaces around a text do not count. None when the dataset has no record
+   * with that id. The record is locked, so its status cannot change between the read and the save:
+   * call it inside `transactionService.run()`.
    */
   async updateRecord(
     connectScope: RequiredConnectScope,
@@ -78,10 +105,11 @@ export class EvaluationConversationDatasetRecordRepository {
       subsetId?: string | null
     },
   ): Promise<EvaluationConversationDatasetRecord | null> {
-    const [record] = await this.connectRepo().find(connectScope, {
-      where: { id: recordId, evaluationConversationDatasetId: datasetId },
-    })
+    const [record] = await this.findForUpdate(connectScope, { datasetId, recordIds: [recordId] })
     if (!record) return null
+    if (contentHashOf(record) !== contentHashOf({ input, expectedOutput })) {
+      record.status = "draft"
+    }
     record.input = input
     record.expectedOutput = expectedOutput
     if (subsetId !== undefined) record.evaluationConversationDatasetSubsetId = subsetId
@@ -106,6 +134,26 @@ export class EvaluationConversationDatasetRecordRepository {
       connectScope,
       where: { id: In(recordIds), evaluationConversationDatasetId: datasetId },
       fields: { evaluationConversationDatasetSubsetId: subsetId },
+    })
+  }
+
+  /** Sets the status of records of a dataset: an id of another dataset or project changes nothing. */
+  async setRecordsStatus(
+    connectScope: RequiredConnectScope,
+    {
+      datasetId,
+      recordIds,
+      status,
+    }: {
+      datasetId: string
+      recordIds: string[]
+      status: EvaluationConversationDatasetRecordStatus
+    },
+  ): Promise<void> {
+    await this.connectRepo().updateManyBy({
+      connectScope,
+      where: { id: In(recordIds), evaluationConversationDatasetId: datasetId },
+      fields: { status },
     })
   }
 
@@ -174,6 +222,28 @@ export class EvaluationConversationDatasetRecordRepository {
         },
       )
       .getCount()
+  }
+
+  /**
+   * Number of validated records of each dataset of the project, or of the datasets given, in a
+   * single GROUP BY query. A dataset without validated records is missing.
+   */
+  async countValidatedByDataset(
+    connectScope: RequiredConnectScope,
+    { datasetIds }: { datasetIds?: string[] } = {},
+  ): Promise<Record<string, number>> {
+    if (datasetIds !== undefined && datasetIds.length === 0) return {}
+    const query = this.connectRepo()
+      .newQueryBuilderWithConnectScope(connectScope)
+      .select(`${ALIAS}.evaluation_conversation_dataset_id`, "datasetId")
+      .addSelect("COUNT(*)", "count")
+      .andWhere(`${ALIAS}.status = :status`, { status: "validated" })
+      .groupBy(`${ALIAS}.evaluation_conversation_dataset_id`)
+    if (datasetIds !== undefined) {
+      query.andWhere(`${ALIAS}.evaluationConversationDatasetId IN (:...datasetIds)`, { datasetIds })
+    }
+    const rows = await query.getRawMany<{ datasetId: string; count: string }>()
+    return Object.fromEntries(rows.map((row) => [row.datasetId, Number(row.count)]))
   }
 
   /**
@@ -250,8 +320,8 @@ export class EvaluationConversationDatasetRecordRepository {
   }
 
   /**
-   * Copies the records of one dataset of the project into another, with their comments. The
-   * copies keep the order of the originals: each one is created a microsecond after the one before.
+   * Copies the records of one dataset of the project into another, with their comments,
+   * their statuses and their origins. The copies keep the order of the originals: each one is created a microsecond after the one before.
    * A record of a subset goes to the subset that `subsetIdMap` maps it to, in the other dataset.
    */
   async copyRecords(
@@ -266,9 +336,10 @@ export class EvaluationConversationDatasetRecordRepository {
       `INSERT INTO "evaluation_conversation_dataset_record"
         ("organization_id", "project_id", "evaluation_conversation_dataset_id",
          "evaluation_conversation_dataset_subset_id", "input", "expected_output", "comment",
-         "created_at", "updated_at")
+         "status", "origin", "created_at", "updated_at")
       SELECT "record"."organization_id", "record"."project_id", $4, "subset_map"."to_id",
         "record"."input", "record"."expected_output", "record"."comment",
+        "record"."status", "record"."origin",
         now() + (row_number() OVER (ORDER BY "record"."created_at", "record"."id"))
           * interval '1 microsecond',
         now()

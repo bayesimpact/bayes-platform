@@ -3,7 +3,15 @@ import { getAxiosInstance } from "@/external/axios"
 import type { ITestCasesSpi } from "../test-cases.spi"
 
 export default {
-  createOne: async ({ organizationId, projectId, target, input, expectedOutput, comment }) => {
+  createOne: async ({
+    organizationId,
+    projectId,
+    agentMessageId,
+    target,
+    input,
+    expectedOutput,
+    comment,
+  }) => {
     const axios = getAxiosInstance()
     const response = await axios.post<
       typeof EvaluationConversationTestCasesRoutes.createOne.response
@@ -14,6 +22,7 @@ export default {
         input,
         expectedOutput,
         comment: comment.trim() || null,
+        agentMessageId,
       },
     } satisfies typeof EvaluationConversationTestCasesRoutes.createOne.request)
     return response.data.data

@@ -9,6 +9,7 @@ import {
   teardownE2eTestDatabase,
 } from "@/common/test/test-database"
 import { evaluationConversationDatasetFactory } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-dataset.factory"
+import { contentHashOf } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.content-hash"
 import { evaluationConversationDatasetRecordFactory } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.factory"
 import {
   createOrganizationWithProject,
@@ -116,6 +117,9 @@ describe("Evaluation conversation datasets - getRecords", () => {
         expectedOutput: record.expectedOutput,
         comment: record.comment,
         subsetId: null,
+        status: "draft",
+        origin: null,
+        contentHash: contentHashOf(record),
       })),
       total: 5,
       page: 1,

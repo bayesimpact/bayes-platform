@@ -14,6 +14,7 @@ import {
 } from "@/common/test/test-database"
 import { evaluationConversationDatasetFactory } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-dataset.factory"
 import { evaluationConversationDatasetRecordFactory } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.factory"
+import { evaluationConversationDatasetSubsetFactory } from "@/domains/evaluations/conversation/datasets/subsets/evaluation-conversation-dataset-subset.factory"
 import {
   createOrganizationWithProject,
   OWNER_EVALUATOR_PROJECT_MEMBERSHIP,
@@ -81,7 +82,7 @@ describe("Evaluation conversation datasets - updateRecord", () => {
     projectId = project.id
     datasetId = dataset.id
     recordId = record.id
-    return { organization, project }
+    return { organization, project, dataset }
   }
 
   const subject = (payload: ConversationDatasetRecordInputDto) =>
@@ -106,6 +107,68 @@ describe("Evaluation conversation datasets - updateRecord", () => {
     await expectActivityCreated("evaluationConversationDataset.updateRecord", {
       organizationId,
       projectId,
+    })
+  })
+
+  describe("the status of a validated record", () => {
+    /** Validates the record, whose texts are stored as given, as a test case saves them. */
+    const validateRecord = async (texts: { input?: string } = {}) => {
+      await repositories.evaluationConversationDatasetRecordRepository.update(
+        { id: recordId },
+        { ...texts, status: "validated" },
+      )
+    }
+    const statusOfRecord = async () =>
+      (
+        await repositories.evaluationConversationDatasetRecordRepository.findOneByOrFail({
+          id: recordId,
+        })
+      ).status
+
+    it.each<[string, ConversationDatasetRecordInputDto]>([
+      ["its input", { input: "New question", expectedOutput: "Original answer" }],
+      ["its expected output", { input: "Original question", expectedOutput: "New answer" }],
+    ])("goes back to draft when %s changes", async (_field, payload) => {
+      await createContext()
+      await validateRecord()
+
+      expectResponse(await subject(payload), 200)
+
+      expect(await statusOfRecord()).toBe("draft")
+    })
+
+    it("stays when only the subset changes", async () => {
+      const { organization, project, dataset } = await createContext()
+      const subset = await repositories.evaluationConversationDatasetSubsetRepository.save(
+        evaluationConversationDatasetSubsetFactory
+          .transient({ organization, project, evaluationConversationDataset: dataset })
+          .build(),
+      )
+      await validateRecord()
+
+      expectResponse(
+        await subject({
+          input: "Original question",
+          expectedOutput: "Original answer",
+          subsetId: subset.id,
+        }),
+        200,
+      )
+
+      expect(await statusOfRecord()).toBe("validated")
+    })
+
+    // A saved test case keeps the spaces around its text, which this route's schema trims.
+    it("stays when the text only loses the spaces around it", async () => {
+      await createContext()
+      await validateRecord({ input: "  Original question  " })
+
+      expectResponse(
+        await subject({ input: "Original question", expectedOutput: "Original answer" }),
+        200,
+      )
+
+      expect(await statusOfRecord()).toBe("validated")
     })
   })
 

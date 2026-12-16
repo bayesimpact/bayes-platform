@@ -217,6 +217,17 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   Records are added one at a time (`RecordDialog`) or pasted, one per line, the input then the
   expected output after the first comma (`BulkRecordsDialog`, `parseBulkRecords`). A record's
   comment comes from the Studio's "Save as test case" and is only read here.
+  A record has a status, Draft, Needs changes or Validated (`lib/record-status.ts`), which a person
+  sets with the update permission, from the record's menu (`RecordActionsMenu`) or for the records
+  picked (`SetRecordsStatusMenu`). It changes nothing in what a run asks. The API puts a record back
+  to draft once its input or expected output changes, and refuses (409) the status of a record
+  whose texts are not those the person read (`contentHash`). `useChangeRecordsStatus` sends the change
+  and says how it went from the section, since a row may leave the table with its old status. Above
+  the records, `RecordsStatusSummary` counts them by status, those of the subset that shows, and
+  `RecordsStatusFilter` shows one status (the `recordStatus` search param: `status` is the runs').
+  The list of datasets counts the validated records of each, a column the extraction datasets do not
+  have. A record's origin (the Desk, the playground, a review campaign, by hand, an MCP client) is
+  set by the API and only read here, a dash for a record older than the origins.
   A dataset holds named subsets, several of them, each a group of its records that a run can ask
   alone; a record belongs to one subset at most, and the dataset holds them all. Above the records,
   `SubsetsBar` picks the subset that shows, all the records, or those of no subset (the `subset`
@@ -230,11 +241,12 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   runs that asked it, and its dialog (`DeleteSubsetDialog`) asks what becomes of its records:
   they stay in the dataset in no subset, the choice it starts on, move to another subset, or go
   with it; the page then shows where they went. While all the records show, a column names each
-  one's subset. With the update permission and a subset at least, a box per record and a
+  one's subset. With the update permission, a box per record and a
   select-all box (`RecordSelectCheckbox`, `RecordsSelectAllCheckbox`, on TanStack's row selection)
   pick records, and the bar beside `SubsetsBar` (`RecordsSelectionBar`, always there so the table
-  does not move) moves them to another subset, to a new one, which its menu creates first, or out
-  of theirs; showing another subset lets the records picked go. The dialogs of a record (`ConversationRecordDialogs`) choose its subset,
+  does not move) sets their status and, in a dataset with a subset at least, moves them
+  (`MoveRecordsActions`) to another subset, to a new one, which its menu creates first, or out
+  of theirs; showing another subset or status lets the records picked go. The dialogs of a record (`ConversationRecordDialogs`) choose its subset,
   the one that shows by default (`RecordSubsetField`, on `SubsetField` in `components/shared/`):
   a subset another person deleted meanwhile adds nothing until the person chooses again.
   `lib/dataset-subsets.ts` finds a subset by its id, tells one deleted since it was chosen, and
@@ -312,8 +324,9 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   run's statuses (`lib/run-status.ts`), the search params of the datasets' pages
   (`lib/dataset-search.ts`) and of a run's page (`lib/run-search.ts`), the roots of the runs'
   query keys, which a dataset's deletion invalidates (`lib/run-query-keys.ts`), the skeleton of
-  the evaluation pages (`EvaluationPageSkeleton`), a number in a cell (`Count`) and the greens of
-  what goes well (`lib/success-classes.ts`).
+  the evaluation pages (`EvaluationPageSkeleton`), a number in a cell (`Count`), the greens of
+  what goes well (`lib/success-classes.ts`) and the ambers of what waits for a correction
+  (`lib/warning-classes.ts`).
   The routes under `evaluations/` are the same for both types: each picks its feature from
   `agent.type`.
 - `DataTable` calls the function of a cell or of a header, where `flexRender` would mount it as a

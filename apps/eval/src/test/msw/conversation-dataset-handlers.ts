@@ -121,13 +121,36 @@ export function conversationDatasetHandlers(world: EvalWorld) {
       touch(params.datasetId)
       return { success: true }
     }),
+    mockRoute(EvalConversationDatasetsRoutes.setRecordsStatus, ({ params, payload }) => {
+      const entry = find(params.datasetId)
+      if (!entry) return apiError(404)
+      const hashes = new Map(payload.records.map((record) => [record.id, record.contentHash]))
+      const changed = entry.records.filter((record) => hashes.has(record.id))
+      // As the API: all the records or none, when one is not a record of the dataset, or when its
+      // texts are not those the person read.
+      if (changed.length !== hashes.size) return apiError(404)
+      if (changed.some((record) => record.contentHash !== hashes.get(record.id))) {
+        return apiError(409)
+      }
+      for (const record of changed) record.status = payload.status
+      touch(params.datasetId)
+      return { success: true }
+    }),
     mockRoute(EvalConversationDatasetsRoutes.updateRecord, ({ params, payload }) => {
       const entry = find(params.datasetId)
       const record = entry?.records.find((candidate) => candidate.id === params.recordId)
       if (!entry || !record || isSubsetMissing(entry, payload.subsetId)) return apiError(404)
       // As the API: a subset left out keeps the record's.
       const { subsetId, ...fields } = payload
-      Object.assign(record, fields, subsetId === undefined ? {} : { subsetId })
+      // As the API: other texts put the record back to draft.
+      if (fields.input !== record.input || fields.expectedOutput !== record.expectedOutput) {
+        record.status = "draft"
+      }
+      Object.assign(
+        record,
+        buildConversationDatasetRecord({ ...record, ...fields }),
+        subsetId === undefined ? {} : { subsetId },
+      )
       touch(params.datasetId)
       return { success: true }
     }),

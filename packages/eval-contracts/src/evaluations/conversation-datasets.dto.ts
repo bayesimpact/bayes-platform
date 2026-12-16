@@ -75,12 +75,41 @@ export const conversationDatasetOutputSchema = z.object({
   name: z.string(),
   /** All its records, those of its subsets included. */
   recordCount: z.number(),
+  /** How many of its records a person validated. */
+  validatedRecordCount: z.number(),
   /** Its subsets, in the order they were created. */
   subsets: z.array(conversationDatasetSubsetOutputSchema),
   updatedAt: z.number(),
 })
 
 export type ConversationDatasetOutputDto = z.output<typeof conversationDatasetOutputSchema>
+
+/**
+ * Where the review of a record stands: `draft` until a person reviews its texts, `validated` once
+ * one confirmed them, `needs_changes` when something in them has to be corrected. An evaluation
+ * asks a record whatever its status.
+ */
+export const conversationDatasetRecordStatusSchema = z.enum(["draft", "needs_changes", "validated"])
+
+export type ConversationDatasetRecordStatusDto = z.output<
+  typeof conversationDatasetRecordStatusSchema
+>
+
+/**
+ * Where a record comes from: an answer saved from a conversation of the Desk, of the playground or
+ * of a review campaign, a person who wrote it here, or an MCP client. The API sets it.
+ */
+export const conversationDatasetRecordOriginSchema = z.enum([
+  "desk",
+  "playground",
+  "review_campaign",
+  "manual",
+  "mcp",
+])
+
+export type ConversationDatasetRecordOriginDto = z.output<
+  typeof conversationDatasetRecordOriginSchema
+>
 
 /** A record of a dataset: what to ask the agent, and the answer expected of it. */
 export const conversationDatasetRecordOutputSchema = z.object({
@@ -91,6 +120,11 @@ export const conversationDatasetRecordOutputSchema = z.object({
   comment: z.string().nullable(),
   /** The subset of the dataset it belongs to: none for a record of the dataset alone. */
   subsetId: z.uuid().nullable(),
+  status: conversationDatasetRecordStatusSchema,
+  /** None for a record older than the origins. */
+  origin: conversationDatasetRecordOriginSchema.nullable(),
+  /** Names the two texts of the record: other texts have another one. */
+  contentHash: z.string(),
 })
 
 export type ConversationDatasetRecordOutputDto = z.output<
@@ -158,4 +192,23 @@ export const conversationDatasetRecordsMoveInputSchema = z.strictObject({
 
 export type ConversationDatasetRecordsMoveInputDto = z.input<
   typeof conversationDatasetRecordsMoveInputSchema
+>
+
+/** How many records one change of status takes at most. */
+export const CONVERSATION_DATASET_RECORDS_STATUS_MAX = 1_000
+
+/**
+ * Records of a dataset, each with the texts the person read, and the status they all get: the API
+ * answers 409 when one has other texts, so nobody validates a text they did not see.
+ */
+export const conversationDatasetRecordsStatusInputSchema = z.strictObject({
+  records: z
+    .array(z.strictObject({ id: z.uuid(), contentHash: z.string().min(1).max(100) }))
+    .min(1)
+    .max(CONVERSATION_DATASET_RECORDS_STATUS_MAX),
+  status: conversationDatasetRecordStatusSchema,
+})
+
+export type ConversationDatasetRecordsStatusInputDto = z.input<
+  typeof conversationDatasetRecordsStatusInputSchema
 >

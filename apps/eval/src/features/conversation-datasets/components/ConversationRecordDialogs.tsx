@@ -28,6 +28,8 @@ export type ConversationRecordDialogsProps = {
   /** The subset whose records show, which a new record goes to by default: none for the dataset. */
   subsetId: string | null
   action: RecordAction | null
+  /** Where the focus goes once the dialog of one record closes: the record may be gone. */
+  focusTarget: () => HTMLElement | null
   onClose: () => void
 }
 
@@ -37,6 +39,7 @@ export function ConversationRecordDialogs({
   subsets,
   subsetId,
   action,
+  focusTarget,
   onClose,
 }: ConversationRecordDialogsProps) {
   const { t } = useLingui()
@@ -68,6 +71,8 @@ export function ConversationRecordDialogs({
       {action?.kind === "edit" ? (
         <RecordDialog
           title={<Trans>Edit the record</Trans>}
+          status={action.record.status}
+          finalFocus={focusTarget}
           submitLabel={<Trans>Save</Trans>}
           defaultValues={{
             input: action.record.input,
@@ -117,6 +122,7 @@ export function ConversationRecordDialogs({
         description={<Trans>The record leaves the dataset for good.</Trans>}
         confirmLabel={<Trans>Delete</Trans>}
         isDestructive
+        finalFocus={focusTarget}
         isPending={deleteRecord.isPending}
         onConfirm={() => {
           if (action?.kind !== "delete") return

@@ -60,7 +60,7 @@ export function SaveAsTestCase({
           }
           onAnonymize={(text) => dispatch(anonymizeTestCaseText({ agentMessageId, text })).unwrap()}
           onSave={async (testCase, datasetName) => {
-            await dispatch(saveTestCase({ testCase, datasetName })).unwrap()
+            await dispatch(saveTestCase({ agentMessageId, testCase, datasetName })).unwrap()
           }}
         />
       )}

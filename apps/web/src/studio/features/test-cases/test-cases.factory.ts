@@ -1,6 +1,6 @@
 import { faker } from "@faker-js/faker"
 import { Factory } from "fishery"
-import type { TestCaseInputDraft, TestCaseSource } from "./test-cases.models"
+import type { TestCase, TestCaseInputDraft, TestCaseSource } from "./test-cases.models"
 
 class TestCaseSourceFactory extends Factory<TestCaseSource> {}
 
@@ -17,4 +17,19 @@ export const testCaseInputDraftFactory = TestCaseInputDraftFactory.define(({ par
   input: params.input ?? faker.lorem.sentence(),
   lastUserMessage: params.lastUserMessage ?? faker.lorem.sentence(),
   earlierTurnCount: params.earlierTurnCount ?? faker.number.int({ min: 1, max: 4 }),
+}))
+
+class TestCaseFactory extends Factory<TestCase> {}
+
+export const testCaseFactory = TestCaseFactory.define(({ params }) => ({
+  verdict: params.verdict ?? "good",
+  comment: params.comment ?? "",
+  target: (params.target as TestCase["target"] | undefined) ?? {
+    kind: "existing",
+    datasetId: faker.string.uuid(),
+  },
+  inputMode: params.inputMode ?? "conversation",
+  input: params.input ?? faker.lorem.sentence(),
+  expectedOutput: params.expectedOutput ?? faker.lorem.paragraph(),
+  anonymized: params.anonymized ?? false,
 }))

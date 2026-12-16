@@ -1,6 +1,9 @@
 import {
+  CONVERSATION_DATASET_RECORDS_STATUS_MAX,
   type ConversationDatasetParamsDto,
   type ConversationDatasetRecordInputDto,
+  type ConversationDatasetRecordOutputDto,
+  type ConversationDatasetRecordStatusDto,
   type ConversationDatasetRecordsInputDto,
   type ConversationDatasetRecordsMoveInputDto,
   type ConversationDatasetSubsetDeleteQueryDto,
@@ -16,6 +19,7 @@ import {
   removeConversationRunsOfSubset,
 } from "@/lib/run-query-keys"
 import { conversationDatasetKeys } from "./keys"
+import { conversationDatasetRecordsQueryOptions } from "./queries"
 
 /** A dataset, and the name a rename or a copy gives it. */
 type DatasetAndName = DatasetNameInputDto & Pick<ConversationDatasetParamsDto, "datasetId">
@@ -131,6 +135,67 @@ export function useMoveConversationDatasetRecords(dataset: ConversationDatasetPa
     mutationFn: (body: ConversationDatasetRecordsMoveInputDto) =>
       apiRequest(EvalConversationDatasetsRoutes.moveRecords, { params: dataset, body }),
     onSettled: () => invalidateRecords(queryClient, dataset),
+  })
+}
+
+/** A change of status that stopped on the way: the records of the first requests changed. */
+export class SomeRecordsStatusChangedError extends Error {}
+
+/**
+ * Sets the status of records of a dataset, however many: one request after the other, each with as
+ * many records as the API takes, all of them or none. The first that fails stops there, with a
+ * `SomeRecordsStatusChangedError` once others went through.
+ *
+ * A success writes the status in the cached records, and they load again behind the page: a large
+ * dataset takes many requests, which the next change must not wait for.
+ */
+export function useSetConversationDatasetRecordsStatus(dataset: ConversationDatasetParamsDto) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({
+      records,
+      status,
+    }: {
+      /** The records as the person reads them: the API refuses one whose texts changed since. */
+      records: ConversationDatasetRecordOutputDto[]
+      status: ConversationDatasetRecordStatusDto
+    }) => {
+      for (
+        let start = 0;
+        start < records.length;
+        start += CONVERSATION_DATASET_RECORDS_STATUS_MAX
+      ) {
+        try {
+          await apiRequest(EvalConversationDatasetsRoutes.setRecordsStatus, {
+            params: dataset,
+            body: {
+              records: records
+                .slice(start, start + CONVERSATION_DATASET_RECORDS_STATUS_MAX)
+                .map(({ id, contentHash }) => ({ id, contentHash })),
+              status,
+            },
+          })
+        } catch (error) {
+          if (start === 0) throw error
+          throw new SomeRecordsStatusChangedError("Some of the records changed", { cause: error })
+        }
+      }
+    },
+    onSuccess: (_answer, { records, status }) => {
+      const changedIds = new Set(records.map((record) => record.id))
+      queryClient.setQueryData(
+        conversationDatasetRecordsQueryOptions(dataset).queryKey,
+        (cachedRecords) =>
+          cachedRecords?.map((record) =>
+            changedIds.has(record.id) ? { ...record, status } : record,
+          ),
+      )
+    },
+    onSettled: (_answer, error) => {
+      const refreshed = invalidateRecords(queryClient, dataset)
+      // After a failure, the message waits for the records as they are now.
+      return error ? refreshed : undefined
+    },
   })
 }
 

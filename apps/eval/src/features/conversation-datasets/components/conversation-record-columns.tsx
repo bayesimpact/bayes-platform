@@ -5,7 +5,9 @@ import { Trans } from "@lingui/react/macro"
 import { type ColumnDef, createColumnHelper } from "@tanstack/react-table"
 import type { ReactNode } from "react"
 import { rowNumberColumnOf } from "@/components/shared/row-number-column"
+import { RECORD_ORIGIN_LABELS } from "@/lib/record-status"
 import { RecordSelectCheckbox } from "./RecordSelectCheckbox"
+import { RecordStatusBadge } from "./RecordStatusBadge"
 import { RecordsSelectAllCheckbox } from "./RecordsSelectAllCheckbox"
 
 const columnHelper = createColumnHelper<ConversationDatasetRecordOutputDto>()
@@ -17,6 +19,8 @@ const recordColumnLabels = {
     message: "Expected output",
     comment: "The answer an evaluation expects from the agent",
   }),
+  status: msg({ message: "Status", comment: "The status of a dataset's records" }),
+  origin: msg({ message: "Origin", comment: "Where a record of a dataset comes from" }),
   subset: msg({ message: "Subset", comment: "The subset of a dataset a record belongs to" }),
 } satisfies Record<string, MessageDescriptor>
 
@@ -27,7 +31,8 @@ function RecordText({ children }: { children: string }) {
 
 /**
  * The columns of a dataset's records: the box that picks a record, when asked, then what the agent
- * gets, what it should answer, and the subset it belongs to, when asked.
+ * gets, what it should answer, where its review stands, where it comes from, and the subset it
+ * belongs to, when asked.
  */
 export function conversationRecordColumnsOf({
   translate,
@@ -36,7 +41,7 @@ export function conversationRecordColumnsOf({
   renderActions,
 }: {
   translate: (descriptor: MessageDescriptor) => string
-  /** Whether a box in front of each record picks it, to move it with others. */
+  /** Whether a box in front of each record picks it, to change it with others. */
   isSelectable: boolean
   /** The name of a record's subset, none for a record of the dataset alone; `null` hides the column. */
   subsetNameOf: ((record: ConversationDatasetRecordOutputDto) => string | null) | null
@@ -67,6 +72,23 @@ export function conversationRecordColumnsOf({
               </p>
             ) : null}
           </div>
+        )
+      },
+    }),
+    columnHelper.accessor("status", {
+      header: translate(recordColumnLabels.status),
+      enableSorting: false,
+      cell: (context) => <RecordStatusBadge status={context.getValue()} />,
+    }),
+    columnHelper.accessor("origin", {
+      header: translate(recordColumnLabels.origin),
+      enableSorting: false,
+      cell: (context) => {
+        const origin = context.getValue()
+        return (
+          <span className="whitespace-nowrap text-muted-foreground">
+            {origin === null ? "–" : translate(RECORD_ORIGIN_LABELS[origin])}
+          </span>
         )
       },
     }),
