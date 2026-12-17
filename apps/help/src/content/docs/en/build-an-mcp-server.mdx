@@ -1,0 +1,360 @@
+---
+title: Build an MCP server
+highlight: MCP server
+description: The rules an MCP server must follow to work well with the agents of the platform (address, authentication, tools, results, interactive cards), and a ready-to-use prompt that gives them to a coding assistant.
+category: developers
+order: 5
+updated: 2026-12-17
+---
+
+import McpServerPrompt from "@/components/McpServerPrompt.astro"
+
+An **MCP server** gives **tools** to the agents of a workspace: look something up in
+another system, start an action, show an interactive card in the chat. The platform is
+the MCP client. Your server follows the Model Context Protocol and a few rules of the
+platform.
+
+This page gives these rules. It also gives a prompt you can hand to a coding assistant to
+build a server of your own, in the language you choose.
+
+> **Connecting a server is another page.** [MCP Servers](/en/mcp-servers) shows how a
+> workspace owner or admin connects a server in **Studio** and turns it on for an agent.
+> This page is for the people who write the server.
+
+## How the platform uses your server
+
+A workspace owner or admin connects your server in Studio with a name, a URL and an
+authentication method, then turns it on agent by agent. From there:
+
+- **At each reply of an agent, the platform opens a new connection.** It initializes,
+  lists your tools, calls the ones the model chose, then closes. Nothing stays open
+  between two replies, so keep no state in memory that a later connection needs.
+- **The platform uses your tools, and the `ui://` resources of your cards.** It reads no
+  prompt and no other resource.
+- **A failed connection is silent.** When your server does not answer during a reply, the
+  agent answers without your tools and the person sees no error.
+
+The platform names itself `bayes-platform` and sends the protocol version `2025-11-25`.
+
+## Address and transport
+
+| Rule | Detail |
+| --- | --- |
+| **Streamable HTTP** | Serve MCP over HTTP at one URL, for example `https://mcp.example.com/mcp`. The platform starts no local process (stdio) and does not use the older HTTP+SSE transport. |
+| **Public https** | The URL is `https`, on a host name that resolves only to public addresses. Plain `http`, a private address and a local address are refused, and no request is sent. |
+| **No redirect** | The platform does not follow a redirect: the call fails. Give the final URL, with or without its trailing slash, exactly as your server serves it. |
+| **A fast start** | The check in Studio gives up after 10 seconds. Answer `initialize` and `tools/list` well before that. |
+
+Two settings exist for the people who host the platform themselves:
+
+- `MCP_ALLOWED_INTERNAL_HOSTS` lists the host names of MCP services deployed beside the
+  platform, for example a service of the same cluster. A server on one of these hosts is
+  accepted over `http` and on a private address. A workspace cannot change this list.
+- `MCP_OAUTH_ALLOW_INSECURE_LOCAL=true` accepts a server at `localhost`, `127.0.0.1` or
+  `::1`, over `http` or `https`. It is for local development only.
+
+On a platform that someone else hosts, test with a server deployed at a public https
+address.
+
+## Authentication
+
+The person who connects your server picks one **Authentication** method in Studio.
+
+| Method | What your server receives |
+| --- | --- |
+| **None** | No credentials. |
+| **API key** | `Authorization: Bearer <key>` on every request. |
+| **OAuth** | `Authorization: Bearer <access token>` on every request, once someone authorized the server in Studio. |
+
+Answer `401` to missing or wrong credentials and `403` to credentials that may not use
+the endpoint. Studio shows a different message for each.
+
+The person can also add **Headers**: fixed names and values, sent on every request in
+addition to the authentication. Use them for what your server needs beyond a key, such as
+an API version or a tenant.
+
+### OAuth
+
+The platform follows the MCP Authorization specification. Your server and its
+authorization server must provide all of this:
+
+- **A way to find the metadata.** Answer `401` to a request with no token, with a
+  `WWW-Authenticate` header that holds `resource_metadata="…"`. This URL must be on the
+  same origin as the MCP URL. Without the header, the platform reads
+  `/.well-known/oauth-protected-resource` followed by the path of the MCP URL, on the
+  same origin.
+- **Protected resource metadata** (RFC 9728) with `authorization_servers`. The platform
+  uses the first one. `resource` and `scopes_supported` are optional. The platform asks
+  for every scope of `scopes_supported`.
+- **Authorization server metadata** (RFC 8414, or OpenID Connect discovery) with
+  `authorization_endpoint`, `token_endpoint` and `registration_endpoint`.
+- **Dynamic client registration** (RFC 7591). The platform registers a public client:
+  `token_endpoint_auth_method` is `none`, the grant types are `authorization_code` and
+  `refresh_token`. Without a registration endpoint, the authorization cannot start.
+- **The authorization code flow with PKCE** (`S256`). The platform sends the `resource`
+  parameter (RFC 8707) on the authorization and token requests.
+- **A refresh token.** Without one, someone must authorize again in Studio each time the
+  access token expires. A refresh token that changes at each use is supported.
+
+Every one of these URLs must be public https and answer without a redirect.
+
+> **One authorization for the whole workspace.** One person authorizes your server once
+> in Studio. Every agent of the workspace then calls it with that authorization. The token
+> names that person, never the person who talks to the agent.
+
+## What the platform sends with each call
+
+Every tool call and every `resources/read` carries the context of the conversation as
+HTTP headers. The model never writes them, so your server can rely on them.
+
+| Header | Value |
+| --- | --- |
+| `X-Bayes-Agent-Id` | The agent the call runs for. |
+| `X-Bayes-Session-Id` | The conversation. Use it to link the calls of one conversation. |
+| `X-Bayes-External-Visitor-Id` | The identifier the page that embeds the chat gave for its visitor. Present only on a public or embedded conversation, and only when that page set one. |
+
+The platform sends no name, no email, no message text and no workspace identifier. The
+visitor identifier is a value the embedding page chose: use it to attribute a call, never
+as a proof of identity.
+
+These three headers always win over the **Headers** of the Studio form: a workspace
+cannot replace them.
+
+## Tools: names and descriptions
+
+The model chooses a tool from its **name**, its **description** and its **input schema**.
+The description is also copied into the instructions of the agent, and Studio lists the
+name and the description of each tool.
+
+- **Write the description for a model.** Say what the tool does, when to call it and what
+  it returns. Keep it short: it is part of every reply's instructions.
+- **Describe every field of the input schema.** The model fills the arguments from it.
+- **Pick names no other server is likely to use**, for example with a prefix:
+  `catalog_search` is safer than `search`. An agent has one list of tools, shared by the
+  platform's own tools and by every server turned on for it. A tool whose name is already
+  taken is left out.
+- **Do not write that a tool shows a card.** The platform adds this to the description of
+  a tool that declares one.
+
+## Tool results
+
+A result has two parts, and each has its reader.
+
+| Part | Who reads it |
+| --- | --- |
+| `content` | The **model**: its text blocks and its images. The **person** too, when a card cannot render: they then read the text blocks in place of the card. |
+| `structuredContent` | The **card** only. The model does not read it. |
+
+Three rules follow:
+
+- **Write the text for a person.** Short sentences that hold the facts the agent needs to
+  answer. For a tool that shows a card, write what the card shows, in words.
+- **Never put JSON in the text.** Depending on the chat, a person reads it raw or the
+  block is left out. In both cases it helps nobody. The data a card needs goes in
+  `structuredContent`.
+- **Put no secret in the result of a tool that shows a card.** The platform stores this
+  result with the conversation and sends it to the browser.
+
+A result that respects these rules:
+
+```json
+{
+  "content": [
+    { "type": "text", "text": "3 articles match \"getting started\". The most recent is \"Create your first workspace\", updated on 12 March." }
+  ],
+  "structuredContent": {
+    "articles": [
+      { "id": "a-102", "title": "Create your first workspace", "updatedAt": "2026-03-12" }
+    ]
+  }
+}
+```
+
+### Errors
+
+When a tool fails, return `isError: true` with a text that says what went wrong and what
+to change:
+
+```json
+{
+  "isError": true,
+  "content": [{ "type": "text", "text": "No article has the id \"a-999\". Call catalog_search to find the id." }]
+}
+```
+
+The model reads this text and often calls the tool again with better arguments. The
+platform shows no card for a failed call.
+
+## Interactive cards (MCP Apps)
+
+A tool can show a **card** in the chat: an HTML page of your server, run in an isolated
+frame under the reply. Cards follow the MCP Apps extension.
+
+### Declare a card
+
+- On the tool, `_meta.ui.resourceUri` holds a `ui://` URI, for example
+  `ui://catalog/articles.html`.
+- `resources/read` of this URI returns one content with the same `uri`, the `mimeType`
+  `text/html;profile=mcp-app` and the HTML in `text` (or in `blob`, base64-encoded).
+
+After the first successful call of the tool, the platform reads the resource to check it.
+When the read fails or the MIME type is another one, the tool still works and no card
+shows.
+
+### The HTML is read again each time
+
+The platform stores the URI of the card, never its HTML. It reads the HTML from your
+server each time someone opens the conversation, and gives it the result it stored at the
+time of the call.
+
+- Keep the resource available as long as conversations that use it exist.
+- Keep the card able to show a result that an older version of the tool returned.
+- When your server is off, or turned off for the agent, the cards of past conversations
+  do not show.
+
+### What a card can do
+
+A card runs in a frame with no origin of its own. It has no cookie, no `localStorage` and
+no access to the page around it. A Content Security Policy blocks everything the card does
+not declare:
+
+| Allowed without declaring | Blocked unless declared | Always blocked |
+| --- | --- | --- |
+| Inline scripts and styles, `data:` images and media | Scripts, styles, images, fonts and media from another domain, network calls, frames | Form submission, plugins |
+
+Declare the domains in `_meta.ui.csp`, on the content that `resources/read` returns:
+
+```json
+{
+  "uri": "ui://catalog/articles.html",
+  "mimeType": "text/html;profile=mcp-app",
+  "text": "<!doctype html>…",
+  "_meta": {
+    "ui": {
+      "csp": {
+        "resourceDomains": ["https://cdn.example.com"],
+        "connectDomains": ["https://api.example.com"]
+      }
+    }
+  }
+}
+```
+
+| Key | What it opens |
+| --- | --- |
+| `resourceDomains` | Scripts, styles, images, fonts and media. |
+| `connectDomains` | `fetch`, XHR and WebSocket. |
+| `frameDomains` | Frames inside the card. |
+| `baseUriDomains` | The target of a `<base>` element. |
+
+Each value is an origin with no path: a scheme (`https`, `http`, `wss` or `ws`), a host
+whose first label may be `*`, and an optional port. Any other value is ignored. A list
+holds 32 values at most. A card that holds its scripts and styles inline needs no domain:
+it is the most robust choice.
+
+### What the host gives a card
+
+- **The input and the result of the tool.** The host may send them more than once:
+  showing them again must not duplicate anything.
+- **A context**: `displayMode` is `inline`, `platform` is `web`, `theme` is `light`, and
+  `locale` is the language of the person. The host tells the card when the person picks
+  another language.
+- **Its height.** The card reports its height and the frame follows it.
+- **Links.** The card can ask the host to open an `http` or `https` link in a new tab,
+  after a click of the person.
+- **A text for the message box.** After a click, the card can propose a text. The person
+  reads it and sends it, or not. Some chats refuse it, the embedded widget for example.
+
+A card cannot call a tool of your server through the host.
+
+### A card is not always shown
+
+The card has 10 seconds to load its frame and 15 seconds to finish its initialization.
+After that, the platform gives up on it. A card does not show either when:
+
+- the tool call failed;
+- the network of the person blocks the domain the frame is served from, which is a domain
+  apart from the platform's own;
+- the chat the person uses renders no card.
+
+In every one of these cases the person still reads the reply of the agent, or the text of
+your result when the agent wrote nothing. **Your server must stay useful with no card.**
+
+## Test your server in Studio
+
+The **MCP Servers** page of Studio connects to your server and shows what it found. It
+checks each server when the page opens, after a server is created or edited, and when you
+click **Test the connection** (the refresh icon on the server card).
+
+| Status | Meaning |
+| --- | --- |
+| **Checking…** | The check is running. It lasts 10 seconds at most. |
+| **Connected** | Your server answered and listed its tools. |
+| **Authorization required** | The server uses OAuth and nobody authorized it yet. Click **Authorize**. |
+| **Authorization expired** | The authorization can no longer be refreshed. Click **Authorize again**. |
+| **Connection failed** | The check failed. A message under the status says why. |
+| **Not checked** | Studio could not run the check. Click **Test the connection**. |
+
+Once the server is **Connected**, the card shows its number of tools. Click it to open
+**Tools of …**: the name and the description of each tool, as the model reads them.
+**Refresh** lists them again after a change on your server.
+
+Then turn the server on for an agent ([MCP Servers](/en/mcp-servers)) and ask the agent a
+question that needs a tool.
+
+## A prompt to build your server
+
+This prompt gives a coding assistant the rules of this page. It does not choose the
+language, the SDK or what the tools do. You do, in the last section.
+
+Copy the prompt into your coding assistant and replace the last section with your
+request. Two examples:
+
+- "A server with one tool that searches our public help articles by keyword, written in
+  TypeScript, with an API key."
+- "A server with a tool that lists the opening hours of a place and shows them in a card."
+
+<McpServerPrompt lang="en" />
+
+A good answer starts with the plan of step 1 and no code. Check three things in it:
+
+- Each tool has a name of its own and a description that says when to call it.
+- The text of each result makes sense with no card.
+- The key or the tokens come from the environment or the configuration.
+
+## Troubleshooting
+
+Each message below shows under **Connection failed** on the server card.
+
+- **This URL is not allowed. Use a public https address.** The URL is `http`, or its host
+  resolves to a private or local address. Deploy the server at a public https address.
+- **The server refused the credentials (401). Check the API key or the headers.** The
+  key is wrong, or your server expects a header that the form does not send.
+- **The server refused access (403).** The credentials are valid but may not use this
+  endpoint.
+- **No MCP server answers at this URL.** The path is wrong (`404` or `405`). Check that
+  the URL ends with the path of your MCP endpoint.
+- **The server cannot be reached.** The name does not resolve, the connection is refused
+  or the certificate is not valid.
+- **The server did not answer in time.** `initialize` and `tools/list` took more than 10
+  seconds.
+- **This URL answers, but not with the MCP protocol.** The URL serves a web page or
+  another API.
+
+Other cases:
+
+- **The tools dialog says "This server answers, but exposes no tools."** `tools/list`
+  returns an empty list.
+- **A tool is missing for an agent.** Its name is already taken by a tool of the platform
+  or of another server turned on for this agent. Rename it.
+- **The agent never calls a tool.** Its description does not say when to call it. Rewrite
+  it for the model.
+- **The agent answers as if the data was missing.** The data is only in
+  `structuredContent`. Put the facts the agent needs in the text.
+- **No card shows.** Check that `resources/read` returns the MIME type
+  `text/html;profile=mcp-app`, that the result has no `isError`, and that the card
+  finishes its initialization within 15 seconds.
+- **The card shows with no style or no data.** It loads a domain it did not declare.
+  Declare it in `_meta.ui.csp`, or put the script and the style inline.
+- **The person reads raw JSON.** The text of the result holds JSON. Write a sentence and
+  move the data to `structuredContent`.
