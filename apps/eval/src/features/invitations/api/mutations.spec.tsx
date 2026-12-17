@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { QueryClientProvider, useQuery } from "@tanstack/react-query"
 import {
   createMemoryHistory,
   createRootRoute,
@@ -8,10 +8,15 @@ import {
 import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
-import { buildInvitedParticipantWorld } from "@/test/factories/eval-world.factory"
+import { createQueryClient } from "@/app/query-client"
+import { loadEvaluationWorkspace } from "@/features/agents"
+import {
+  buildInvitedParticipantWorld,
+  buildPendingInvitationsWorld,
+} from "@/test/factories/eval-world.factory"
 import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
-import { renderWithQueryClient } from "@/test/render-with-query-client"
+import { renderWithI18n } from "@/test/render-with-i18n"
 import { useAnswerInvitation } from "./mutations"
 import { myInvitationsQueryOptions } from "./queries"
 
@@ -43,15 +48,20 @@ function InvitationsList() {
   )
 }
 
-function renderInvitationsList() {
+/** The list, once the workspace is loaded, as the layout's loader loads it before any page. */
+async function renderInvitationsList() {
+  const queryClient = createQueryClient({ isRetrying: false })
+  await loadEvaluationWorkspace(queryClient)
   const router = createRouter({
     routeTree: createRootRoute(),
     history: createMemoryHistory({ initialEntries: ["/"] }),
   })
-  return renderWithQueryClient(
-    <RouterContextProvider router={router}>
-      <InvitationsList />
-    </RouterContextProvider>,
+  return renderWithI18n(
+    <QueryClientProvider client={queryClient}>
+      <RouterContextProvider router={router}>
+        <InvitationsList />
+      </RouterContextProvider>
+    </QueryClientProvider>,
   )
 }
 
@@ -62,12 +72,23 @@ describe("useAnswerInvitation", () => {
     const world = buildInvitedParticipantWorld()
     world.myInvitations = world.myInvitations.slice(0, 1)
     server.use(...worldHandlers(world))
-    renderInvitationsList()
+    await renderInvitationsList()
 
     await userEvent.click(await screen.findByRole("button", { name: "Accept" }))
 
     expect(await screen.findByText("Answered")).toBeInTheDocument()
     expect(screen.getByText("1 listed")).toBeInTheDocument()
+  })
+
+  it("reloads the list once a person who already had access accepts an invitation", async () => {
+    const world = buildPendingInvitationsWorld()
+    server.use(...worldHandlers(world))
+    await renderInvitationsList()
+    expect(await screen.findByText("2 listed")).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole("button", { name: "Accept" }))
+
+    await waitFor(() => expect(screen.getByText("1 listed")).toBeInTheDocument())
   })
 
   it("reloads the list once an accepted invitation leaves the person without access", async () => {
@@ -76,7 +97,7 @@ describe("useAnswerInvitation", () => {
       .slice(0, 1)
       .map((entry) => ({ ...entry, grantsCampaignRole: null }))
     server.use(...worldHandlers(world))
-    renderInvitationsList()
+    await renderInvitationsList()
 
     await userEvent.click(await screen.findByRole("button", { name: "Accept" }))
 

@@ -45,12 +45,14 @@ export function useAnswerInvitation() {
         await queryClient.invalidateQueries(invitations)
         return
       }
+      const hadAccess = hasEvaluationAccess(await loadEvaluationWorkspace(queryClient))
       await refreshEvaluationWorkspace(queryClient)
       // The page of a person without access may still show for a moment after the workspace
       // opens the app: an emptied list there would tell the person who just joined that they
       // have no access. The list is only marked stale then, and the envelope of the app's frame
       // loads it when it shows.
-      const opensTheApp = hasEvaluationAccess(await loadEvaluationWorkspace(queryClient))
+      const opensTheApp =
+        !hadAccess && hasEvaluationAccess(await loadEvaluationWorkspace(queryClient))
       await queryClient.invalidateQueries({
         ...invitations,
         refetchType: opensTheApp ? "none" : "active",
