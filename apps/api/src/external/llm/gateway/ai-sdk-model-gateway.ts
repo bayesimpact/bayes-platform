@@ -10,6 +10,7 @@ import {
   type ModelGateway,
   type ModelOutputPart,
   type ModelRequest,
+  type ModelResponseInfo,
   type ModelResult,
   type ModelStreamEvent,
   type ObjectResult,
@@ -102,6 +103,7 @@ export class AiSdkModelGateway implements ModelGateway {
     const rawChunks: unknown[] = []
     const tracker = new UnfinishedToolCallTracker()
     const streamReader = stream.getReader()
+    let streamDone = false
     try {
       for (;;) {
         const { done, value: chunk } = await streamReader.read()
@@ -109,8 +111,12 @@ export class AiSdkModelGateway implements ModelGateway {
         rawChunks.push(chunk)
         for (const part of [...tracker.before(chunk), chunk]) yield* reader.read(part)
       }
+      streamDone = true
       yield* reader.end()
     } finally {
+      // Stopped before the end (the client left, or the stream failed): the
+      // request to the model is cancelled.
+      if (!streamDone) await streamReader.cancel().catch(() => {})
       streamReader.releaseLock()
     }
     const originalText = extractTextFromStreamChunks(rawChunks)
@@ -127,6 +133,7 @@ export class AiSdkModelGateway implements ModelGateway {
         }),
         leakedToolCalls: this.leakedToolCallDetector.find(originalText),
         recoveredUnfinishedToolCalls: tracker.emitted(),
+        response: reader.response,
       },
     }
   }
@@ -152,7 +159,13 @@ export class AiSdkModelGateway implements ModelGateway {
     const parsed = request.schema.parse(value)
     if (!parsed.success)
       throw new StructuredOutputError("schema_mismatch", text, { cause: parsed.error })
-    return { object: parsed.value, usage: result.usage, raw: result.raw }
+    return {
+      object: parsed.value,
+      text,
+      usage: result.usage,
+      raw: result.raw,
+      response: result.response,
+    }
   }
 
   private async generateWith(
@@ -178,6 +191,11 @@ export class AiSdkModelGateway implements ModelGateway {
       }),
       leakedToolCalls: this.leakedToolCallDetector.find(originalText),
       recoveredUnfinishedToolCalls: [],
+      response: {
+        id: result.response?.id,
+        modelId: result.response?.modelId,
+        timestamp: result.response?.timestamp,
+      },
     }
   }
 
@@ -262,6 +280,7 @@ class StepStreamReader {
   readonly parts: ModelOutputPart[] = []
   usage: TokenUsage = NO_USAGE
   finishReason: FinishReason = "other"
+  response: ModelResponseInfo = {}
 
   private readonly openBlocks = new Map<string, TextBlock>()
   private textSanitizer: { id: string; sanitizer: StreamingOutputSanitizer } | null = null;
@@ -315,6 +334,9 @@ class StepStreamReader {
           toolName: part.toolName,
           rawInput: part.input,
         }
+        return
+      case "response-metadata":
+        this.response = { id: part.id, modelId: part.modelId, timestamp: part.timestamp }
         return
       case "finish":
         this.usage = toTokenUsage(part.usage)

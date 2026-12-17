@@ -1,17 +1,17 @@
 /**
- * A file sent to the model with a user message, by URL. The gateway downloads
- * it when the model does not read that URL itself.
+ * A file sent to the model with a user message: its URL, or its bytes. The
+ * gateway downloads a URL the model does not read itself.
  */
 export type Attachment =
   | {
       type: "image"
-      url: URL
-      /** Read from the URL when absent. */
+      data: URL | Uint8Array
+      /** Read from the file when absent. */
       mediaType?: string
     }
   | {
       type: "file"
-      url: URL
+      data: URL | Uint8Array
       mediaType: string
       filename?: string
     }
@@ -23,13 +23,31 @@ export type ToolCall = {
   input: unknown
 }
 
+/** One part of a tool's output that the model reads as content. */
+export type ToolContentPart =
+  | { type: "text"; text: string }
+  | { type: "image-data"; data: string; mediaType: string }
+  | { type: "file-data"; data: string; mediaType: string; filename?: string }
+
+/**
+ * A tool's output as the model reads it, when the tool shapes it itself (an
+ * MCP tool sends its content parts). Otherwise the output is sent as its text,
+ * or as JSON.
+ */
+export type ToolModelOutput =
+  | { type: "text"; value: string }
+  | { type: "json"; value: unknown }
+  | { type: "content"; value: ToolContentPart[] }
+
 /** What a tool returned, or the error it failed with, sent back to the model. */
 export type ToolResult = {
   callId: string
   toolName: string
   output: unknown
-  /** True when `output` is an error message rather than the tool's result. */
+  /** True when `output` is the error the call failed with rather than the tool's result. */
   isError: boolean
+  /** The output as the tool shaped it for the model. Absent for an error. */
+  modelOutput?: ToolModelOutput
 }
 
 export type SystemMessage = {

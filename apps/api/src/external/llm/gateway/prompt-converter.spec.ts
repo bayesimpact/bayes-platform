@@ -36,7 +36,9 @@ describe("PromptConverter", () => {
     const url = new URL("https://storage.test/chart.png")
 
     const prompt = await converter.convert({
-      messages: [{ role: "user", text: "Describe it", attachments: [{ type: "image", url }] }],
+      messages: [
+        { role: "user", text: "Describe it", attachments: [{ type: "image", data: url }] },
+      ],
       model: modelReadingOwnUrls,
     })
 
@@ -52,7 +54,7 @@ describe("PromptConverter", () => {
     const message = {
       role: "user" as const,
       text: "",
-      attachments: [{ type: "image" as const, url: imageUrl }],
+      attachments: [{ type: "image" as const, data: imageUrl }],
     }
 
     const prompt = await converter.convert({
@@ -142,6 +144,46 @@ describe("PromptConverter", () => {
         toolName: "c",
         output: { type: "error-text", value: "Timed out" },
       },
+    ])
+  })
+})
+
+describe("PromptConverter with bytes", () => {
+  it("sends the bytes of an attachment as they are, with the type read from them", async () => {
+    const { converter, download } = converterWith()
+
+    const prompt = await converter.convert({
+      messages: [
+        { role: "user", text: "Read it", attachments: [{ type: "image", data: PNG_BYTES }] },
+      ],
+      model: modelReadingOwnUrls,
+    })
+
+    expect(download).not.toHaveBeenCalled()
+    expect(prompt[0]?.content).toEqual([
+      { type: "text", text: "Read it" },
+      { type: "file", mediaType: "image/png", filename: undefined, data: PNG_BYTES },
+    ])
+  })
+
+  it("sends the output a tool shaped for the model", async () => {
+    const { converter } = converterWith()
+    const modelOutput = { type: "content" as const, value: [{ type: "text" as const, text: "42" }] }
+
+    const prompt = await converter.convert({
+      messages: [
+        {
+          role: "tool",
+          results: [
+            { callId: "1", toolName: "a", output: { raw: true }, isError: false, modelOutput },
+          ],
+        },
+      ],
+      model: modelReadingOwnUrls,
+    })
+
+    expect(prompt[0]?.content).toEqual([
+      { type: "tool-result", toolCallId: "1", toolName: "a", output: modelOutput },
     ])
   })
 })

@@ -32,7 +32,6 @@ import { groupStreamChunksForReadability } from "@/external/llm/gateway/raw-stre
 import {
   type LeakedToolCall,
   OutputSanitizer,
-  RepeatedStepTextFilter,
   type StreamingOutputSanitizer,
 } from "@/external/llm/harness"
 import type { ModelEndpointSettings } from "@/external/llm/workspace-models/model-endpoint.types"
@@ -83,13 +82,6 @@ function mergeModelOptions(
   }
   return merged
 }
-
-/** The parts of an AI SDK stream the {@link RepeatedStepTextFilter} reads. */
-export type StreamPartLike =
-  | { type: "start-step" }
-  | { type: "finish-step" }
-  | { type: "text-delta"; text: string }
-  | { type: string }
 
 /**
  * Everything about the model a provider calls: which model and options it
@@ -203,34 +195,6 @@ export abstract class AISDKLLMModelMgmt<
   /** See {@link groupStreamChunksForReadability}. */
   protected groupStreamChunksForReadability(chunks: unknown[]): unknown[] {
     return groupStreamChunksForReadability(chunks)
-  }
-
-  /**
-   * A {@link RepeatedStepTextFilter} fed with the parts of an AI SDK stream.
-   * One filter per stream.
-   */
-  protected createRepeatedStepTextFilter(): {
-    feed(part: StreamPartLike): string
-    flush(): string
-    dropped(): string[]
-  } {
-    const filter = new RepeatedStepTextFilter()
-    return {
-      feed(part) {
-        switch (part.type) {
-          case "start-step":
-            return filter.startStep()
-          case "finish-step":
-            return filter.endStep()
-          case "text-delta":
-            return filter.text((part as { text: string }).text)
-          default:
-            return ""
-        }
-      },
-      flush: () => filter.flush(),
-      dropped: () => filter.dropped(),
-    }
   }
 
   /**

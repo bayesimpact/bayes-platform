@@ -1,3 +1,4 @@
+import type { ToolModelOutput } from "./message"
 import type { ObjectSchema } from "./object-schema"
 
 /**
@@ -17,7 +18,14 @@ export type Tool<Input = unknown, Output = unknown> = {
   readonly role: ToolRole
   readonly description: string
   readonly inputSchema: ObjectSchema<Input>
-  execute(input: Input): Promise<Output>
+  execute(input: Input, context: ToolCallContext): Promise<Output>
+  /** Shapes the output for the model. Without it, the model reads the output as text or JSON. */
+  toModelOutput?(output: Output): ToolModelOutput | Promise<ToolModelOutput>
+}
+
+/** What a tool knows of the call it serves. */
+export type ToolCallContext = {
+  callId: string
 }
 
 /** What the model is told of a tool. */

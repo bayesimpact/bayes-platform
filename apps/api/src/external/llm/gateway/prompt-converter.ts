@@ -136,16 +136,23 @@ export class PromptConverter {
   ): Promise<LanguageModelV3FilePart> {
     const requestedMediaType =
       attachment.type === "image" ? (attachment.mediaType ?? ANY_IMAGE) : attachment.mediaType
+    const filename = attachment.type === "file" ? attachment.filename : undefined
+    if (attachment.data instanceof Uint8Array) {
+      const mediaType =
+        attachment.type === "image"
+          ? (attachment.mediaType ?? detectImageMediaType(attachment.data) ?? ANY_IMAGE)
+          : attachment.mediaType
+      return { type: "file", mediaType, filename, data: attachment.data }
+    }
     const modelReadsUrl = isUrlSupported({
-      url: attachment.url.toString(),
+      url: attachment.data.toString(),
       mediaType: requestedMediaType,
       supportedUrls,
     })
-    const filename = attachment.type === "file" ? attachment.filename : undefined
     if (modelReadsUrl) {
-      return { type: "file", mediaType: requestedMediaType, filename, data: attachment.url }
+      return { type: "file", mediaType: requestedMediaType, filename, data: attachment.data }
     }
-    const downloaded = await this.download(attachment.url)
+    const downloaded = await this.download(attachment.data)
     let mediaType = attachment.mediaType ?? downloaded.mediaType
     if (attachment.type === "image") {
       mediaType = detectImageMediaType(downloaded.data) ?? mediaType ?? ANY_IMAGE
@@ -174,6 +181,7 @@ function toModelOutput(result: ToolResult): LanguageModelV3ToolResultOutput {
   if (result.isError) {
     return { type: "error-text", value: getErrorMessage(result.output) }
   }
+  if (result.modelOutput) return result.modelOutput as LanguageModelV3ToolResultOutput
   if (typeof result.output === "string") return { type: "text", value: result.output }
   return {
     type: "json",

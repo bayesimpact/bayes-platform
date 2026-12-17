@@ -1,3 +1,4 @@
+export { AgentTurn, type TurnOutcome } from "./agent-turn"
 export {
   type LeakedToolCall,
   LeakedToolCallDetector,
@@ -13,6 +14,8 @@ export type {
   ProviderMetadata,
   SystemMessage,
   ToolCall,
+  ToolContentPart,
+  ToolModelOutput,
   ToolResult,
   ToolResultsMessage,
   UserMessage,
@@ -22,6 +25,7 @@ export type {
   ModelGateway,
   ModelOutputPart,
   ModelRequest,
+  ModelResponseInfo,
   ModelResult,
   ModelStreamEvent,
   ObjectResult,
@@ -30,6 +34,7 @@ export type {
 export { type JsonSchema, ObjectSchema, type ObjectSchemaParseResult } from "./object-schema"
 export { OutputSanitizer, StreamingOutputSanitizer } from "./output-sanitizer"
 export { RepeatedStepTextFilter } from "./repeated-step-text-filter"
+export { ScriptedModelGateway, type ScriptedStep } from "./scripted-model-gateway"
 export {
   AnyOf,
   type CompletedStep,
@@ -42,6 +47,19 @@ export {
 } from "./stop-policy"
 export { StructuredOutputError, type StructuredOutputErrorReason } from "./structured-output-error"
 export { hasTokenCounts, sumTokenUsage, type TokenUsage } from "./token-usage"
-export type { Tool, ToolDefinition, ToolRole } from "./tool"
+export type { Tool, ToolCallContext, ToolDefinition, ToolRole } from "./tool"
 export { ToolBox } from "./tool-box"
+export {
+  type HarnessLog,
+  LeakedToolCallRecovery,
+  MalformedArgumentsRepair,
+  type ToolInputRepair,
+} from "./tool-call-recovery"
 export type { TurnEvent } from "./turn-event"
+export {
+  NoopTurnTracer,
+  type StepTrace,
+  type TurnSummary,
+  type TurnTrace,
+  type TurnTracer,
+} from "./turn-tracer"

@@ -57,6 +57,15 @@ export type ModelResult = {
    * never became valid JSON, and that the gateway emitted anyway.
    */
   recoveredUnfinishedToolCalls: string[]
+  /** What the provider says of its response, when it says it. */
+  response: ModelResponseInfo
+}
+
+export type ModelResponseInfo = {
+  id?: string
+  /** The model that answered, which can be more precise than the one asked for. */
+  modelId?: string
+  timestamp?: Date
 }
 
 /** What a streamed call gives, as it comes. The last event is always `finish`. */
@@ -68,6 +77,9 @@ export type ModelStreamEvent =
 
 /** A structured output: the object the model wrote, checked against the schema. */
 export type ObjectResult<Value> = {
+  /** What the model wrote, before it was parsed. */
+  text: string
+  response: ModelResponseInfo
   object: Value
   usage: TokenUsage
   raw: RawExchange

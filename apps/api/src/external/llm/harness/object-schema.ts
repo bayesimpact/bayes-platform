@@ -26,6 +26,20 @@ export class ObjectSchema<Value = unknown> {
     return new ObjectSchema<unknown>({ kind: "json", schema })
   }
 
+  /** True for an object with no property: a tool that takes no argument. */
+  get hasNoProperties(): boolean {
+    if (this.source.kind === "json") {
+      const properties = this.source.schema.properties
+      return (
+        typeof properties !== "object" ||
+        properties === null ||
+        Object.keys(properties).length === 0
+      )
+    }
+    const shape = (this.source.schema as { shape?: unknown }).shape
+    return typeof shape === "object" && shape !== null && Object.keys(shape).length === 0
+  }
+
   parse(value: unknown): ObjectSchemaParseResult<Value> {
     if (this.source.kind === "json") return { success: true, value: value as Value }
     const parsed = this.source.schema.safeParse(value)
