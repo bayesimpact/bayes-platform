@@ -12,6 +12,7 @@ import {
   NoAgentState,
   readLastAgentId,
   switchableAgentCountOf,
+  useEvaluationWorkspace,
 } from "@/features/agents"
 import { AppSidebarFooter } from "@/routes/-components/AppSidebarFooter"
 
@@ -53,6 +54,9 @@ export const Route = createFileRoute("/_authenticated/")({
 })
 
 function NoAgentRoute() {
+  // An invitation the person just accepted gave them an agent or a campaign, which the loader is
+  // about to open.
+  if (switchableAgentCountOf(useEvaluationWorkspace()) > 0) return <AppShellSkeleton />
   return (
     <AppShell header={<AppLogo />} footer={<AppSidebarFooter />}>
       <NoAgentState />

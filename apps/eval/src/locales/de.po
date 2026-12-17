@@ -55,6 +55,7 @@ msgid "{count, plural, =0 {No record selected} one {# record selected} other {# 
 msgstr "{count, plural, =0 {Kein Eintrag ausgewählt} one {# Eintrag ausgewählt} other {# Einträge ausgewählt}}"
 
 #: src/features/invitations/components/InvitationsButton.tsx
+#: src/features/invitations/components/NoEvaluationAccessPage.tsx
 msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
 msgstr "{count, plural, one {# offene Einladung} other {# offene Einladungen}}"
 
@@ -405,6 +406,10 @@ msgstr "Ein Wert, den der Agent finden muss"
 msgid "Accept"
 msgstr "Annehmen"
 
+#: src/features/invitations/components/NoEvaluationAccessPage.tsx
+msgid "Accept an invitation to get access."
+msgstr "Nehmen Sie eine Einladung an, um Zugriff zu erhalten."
+
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "Accept the invitation to {name}"
 msgstr "Einladung zu {name} annehmen"
@@ -652,7 +657,7 @@ msgstr "Zurück"
 
 #. Opens the platform's home, which lists the person's apps
 #: src/components/shared/AppLogo.tsx
-#: src/features/agents/components/NoEvaluationAccessPage.tsx
+#: src/features/invitations/components/NoEvaluationAccessPage.tsx
 msgid "Back to home"
 msgstr "Zurück zur Startseite"
 
@@ -1324,7 +1329,7 @@ msgstr "Evaluierung konnte den Agenten nicht erreichen. Prüfen Sie Ihre Verbind
 msgid "Evaluation may not use your microphone. Allow it in your browser, then try again."
 msgstr "Evaluierung darf Ihr Mikrofon nicht verwenden. Erlauben Sie den Zugriff in Ihrem Browser und versuchen Sie es dann erneut."
 
-#: src/features/agents/components/NoEvaluationAccessPage.tsx
+#: src/features/invitations/components/NoEvaluationAccessPage.tsx
 msgid "Evaluation opens to the evaluators and the admins of a workspace, and to the testers and reviewers of a review campaign. Ask a workspace admin to give you access."
 msgstr "Evaluierung steht den Evaluatoren und Admins eines Arbeitsbereichs sowie den Testern und Reviewern einer Review-Kampagne offen. Bitten Sie einen Admin des Arbeitsbereichs, Ihnen Zugriff zu geben."
 
@@ -3051,7 +3056,7 @@ msgstr "Wird neben den Ergebnissen angezeigt und nicht verglichen"
 
 #: src/components/shared/SignInProblemPage.tsx
 #: src/features/account/components/UserMenu.tsx
-#: src/features/agents/components/NoEvaluationAccessPage.tsx
+#: src/features/invitations/components/NoEvaluationAccessPage.tsx
 msgid "Sign out"
 msgstr "Abmelden"
 
@@ -4279,7 +4284,7 @@ msgstr "Sie haben die Einladung zu {targetName} abgelehnt."
 msgid "You filled the survey. Thank you for your feedback."
 msgstr "Sie haben die Umfrage ausgefüllt. Vielen Dank für Ihr Feedback."
 
-#: src/features/agents/components/NoEvaluationAccessPage.tsx
+#: src/features/invitations/components/NoEvaluationAccessPage.tsx
 msgid "You have no access to Evaluation yet"
 msgstr "Sie haben noch keinen Zugriff auf Evaluierung"
 
