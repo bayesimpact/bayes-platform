@@ -1,8 +1,14 @@
+import { AppConfig } from "@/config/app-config"
+
+// Read when the file loads, for the decorators: Nest is not up yet.
+const appConfig = AppConfig.fromEnvironment()
+
 const DEFAULT_CONVERSATION_RETENTION_SWEEP_QUEUE_NAME = "conversation-retention-sweep"
 
-export const CONVERSATION_RETENTION_SWEEP_QUEUE_NAME =
-  process.env.CONVERSATION_RETENTION_SWEEP_QUEUE_NAME ??
-  DEFAULT_CONVERSATION_RETENTION_SWEEP_QUEUE_NAME
+export const CONVERSATION_RETENTION_SWEEP_QUEUE_NAME = appConfig.getString(
+  "CONVERSATION_RETENTION_SWEEP_QUEUE_NAME",
+  DEFAULT_CONVERSATION_RETENTION_SWEEP_QUEUE_NAME,
+)
 
 export const CONVERSATION_RETENTION_SWEEP_JOB_NAME = "sweep-expired-conversations"
 

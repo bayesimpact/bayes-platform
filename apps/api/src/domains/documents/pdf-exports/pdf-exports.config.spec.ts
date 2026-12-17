@@ -1,3 +1,4 @@
+import { AppConfig } from "@/config/app-config"
 import {
   getPdfExportSweepIntervalSeconds,
   getPdfExportTmpPrefix,
@@ -33,29 +34,29 @@ describe("pdf-exports.config", () => {
   afterAll(restore)
 
   it("defaults the sweep interval to 300 seconds", () => {
-    expect(getPdfExportSweepIntervalSeconds()).toBe(300)
+    expect(getPdfExportSweepIntervalSeconds(AppConfig.fromEnvironment())).toBe(300)
   })
 
   it("reads the sweep interval override", () => {
     process.env[intervalKey] = "60"
-    expect(getPdfExportSweepIntervalSeconds()).toBe(60)
+    expect(getPdfExportSweepIntervalSeconds(AppConfig.fromEnvironment())).toBe(60)
   })
 
   it("throws when the sweep interval is not a positive integer", () => {
     process.env[intervalKey] = "0"
-    expect(() => getPdfExportSweepIntervalSeconds()).toThrow(
+    expect(() => getPdfExportSweepIntervalSeconds(AppConfig.fromEnvironment())).toThrow(
       /PDF_EXPORT_SWEEP_INTERVAL_SECONDS must be a positive integer/,
     )
   })
 
   // The TTL is only the fallback for legacy objects without a stamped expiry.
   it("defaults the legacy TTL to 15 minutes", () => {
-    expect(getPdfExportTtlMinutes()).toBe(15)
+    expect(getPdfExportTtlMinutes(AppConfig.fromEnvironment())).toBe(15)
   })
 
   it("reads the legacy TTL override", () => {
     process.env[ttlKey] = "30"
-    expect(getPdfExportTtlMinutes()).toBe(30)
+    expect(getPdfExportTtlMinutes(AppConfig.fromEnvironment())).toBe(30)
   })
 
   it.each([
@@ -65,38 +66,40 @@ describe("pdf-exports.config", () => {
     ["zero", "0"],
   ])("throws when the TTL is %s", (_description, rawValue) => {
     process.env[ttlKey] = rawValue
-    expect(() => getPdfExportTtlMinutes()).toThrow(
+    expect(() => getPdfExportTtlMinutes(AppConfig.fromEnvironment())).toThrow(
       /PDF_EXPORT_TTL_MINUTES must be a positive integer/,
     )
   })
 
   it("falls back to the default TTL when the variable is empty", () => {
     process.env[ttlKey] = ""
-    expect(getPdfExportTtlMinutes()).toBe(15)
+    expect(getPdfExportTtlMinutes(AppConfig.fromEnvironment())).toBe(15)
   })
 
   it("reads the TTL at the seven-day cap", () => {
     process.env[ttlKey] = "10080"
-    expect(getPdfExportTtlMinutes()).toBe(10080)
+    expect(getPdfExportTtlMinutes(AppConfig.fromEnvironment())).toBe(10080)
   })
 
   it("throws when the TTL is above the seven-day signing limit", () => {
     process.env[ttlKey] = "10081"
-    expect(() => getPdfExportTtlMinutes()).toThrow(/PDF_EXPORT_TTL_MINUTES must be at most 10080/)
+    expect(() => getPdfExportTtlMinutes(AppConfig.fromEnvironment())).toThrow(
+      /PDF_EXPORT_TTL_MINUTES must be at most 10080/,
+    )
   })
 
   it("defaults the tmp prefix", () => {
-    expect(getPdfExportTmpPrefix()).toBe("tmp/pdf-exports/")
+    expect(getPdfExportTmpPrefix(AppConfig.fromEnvironment())).toBe("tmp/pdf-exports/")
   })
 
   it("reads the tmp prefix override", () => {
     process.env[prefixKey] = "scratch/exports/"
-    expect(getPdfExportTmpPrefix()).toBe("scratch/exports/")
+    expect(getPdfExportTmpPrefix(AppConfig.fromEnvironment())).toBe("scratch/exports/")
   })
 
   it("falls back to the default tmp prefix when the variable is empty, like the converter", () => {
     process.env[prefixKey] = ""
-    expect(getPdfExportTmpPrefix()).toBe("tmp/pdf-exports/")
+    expect(getPdfExportTmpPrefix(AppConfig.fromEnvironment())).toBe("tmp/pdf-exports/")
   })
 
   it.each([
@@ -106,6 +109,8 @@ describe("pdf-exports.config", () => {
     ["not a folder", "tmp/pdf-exports"],
   ])("rejects a prefix that is %s", (_description, prefix) => {
     process.env[prefixKey] = prefix
-    expect(() => getPdfExportTmpPrefix()).toThrow(/PDF_EXPORT_TMP_PREFIX/)
+    expect(() => getPdfExportTmpPrefix(AppConfig.fromEnvironment())).toThrow(
+      /PDF_EXPORT_TMP_PREFIX/,
+    )
   })
 })

@@ -5,6 +5,7 @@ import { Test } from "@nestjs/testing"
 import { MockLanguageModelV3 } from "ai/test"
 import { z } from "zod"
 import type { LLMCallContext, LLMConfig } from "@/common/interfaces/llm-provider.interface"
+import { AppConfigModule } from "@/config/app-config.module"
 import {
   defineModelOptions,
   type ModelInfos,
@@ -52,7 +53,7 @@ class WireTestProvider extends AISDKLLMProviderBase<AgentProvider._Mock> {
 }
 
 @Module({
-  imports: [LlmUsageMeteringModule],
+  imports: [AppConfigModule, LlmUsageMeteringModule],
   providers: [WireTestProvider],
 })
 class WireTestModule {}

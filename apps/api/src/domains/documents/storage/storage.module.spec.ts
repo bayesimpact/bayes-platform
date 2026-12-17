@@ -1,8 +1,7 @@
-import type { ConfigService } from "@nestjs/config"
+import { AppConfig } from "@/config/app-config"
 import { resolveStorageBackend } from "./storage.module"
 
-const configWith = (settings: Record<string, string>) =>
-  ({ get: (key: string) => settings[key] }) as unknown as ConfigService
+const configWith = (settings: Record<string, string>) => AppConfig.fromValues(settings)
 
 describe("resolveStorageBackend", () => {
   it("uses STORAGE_BACKEND when it is set", () => {

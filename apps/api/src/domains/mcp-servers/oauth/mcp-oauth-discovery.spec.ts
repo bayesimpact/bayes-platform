@@ -1,4 +1,5 @@
 import { lookup } from "node:dns/promises"
+import { AppConfig } from "@/config/app-config"
 import { discoverOauthConfiguration, registerOauthClient } from "./mcp-oauth-discovery"
 import { DisallowedOutboundUrlError } from "./outbound-url-guard"
 
@@ -59,7 +60,7 @@ describe("discoverOauthConfiguration", () => {
       .mockResolvedValueOnce(json(resourceMetadata))
       .mockResolvedValueOnce(json(authServerMetadata))
 
-    const discovery = await discoverOauthConfiguration(MCP_URL)
+    const discovery = await discoverOauthConfiguration(AppConfig.fromEnvironment(), MCP_URL)
 
     expect(discovery).toEqual({
       authorizationEndpoint: "https://auth.example.com/oauth2/authorize",
@@ -79,7 +80,7 @@ describe("discoverOauthConfiguration", () => {
       .mockResolvedValueOnce(json(resourceMetadata))
       .mockResolvedValueOnce(json(authServerMetadata))
 
-    const discovery = await discoverOauthConfiguration(MCP_URL)
+    const discovery = await discoverOauthConfiguration(AppConfig.fromEnvironment(), MCP_URL)
 
     expect(discovery?.tokenEndpoint).toBe("https://auth.example.com/oauth2/token")
     expect(fetchMock.mock.calls[1][0]).toBe(
@@ -93,7 +94,7 @@ describe("discoverOauthConfiguration", () => {
       .mockResolvedValueOnce(new Response(null, { status: 404 }))
       .mockResolvedValueOnce(new Response(null, { status: 404 }))
 
-    expect(await discoverOauthConfiguration(MCP_URL)).toBeNull()
+    expect(await discoverOauthConfiguration(AppConfig.fromEnvironment(), MCP_URL)).toBeNull()
   })
 
   it("tries openid-configuration when oauth-authorization-server metadata is missing", async () => {
@@ -103,7 +104,7 @@ describe("discoverOauthConfiguration", () => {
       .mockResolvedValueOnce(new Response(null, { status: 404 }))
       .mockResolvedValueOnce(json(authServerMetadata))
 
-    const discovery = await discoverOauthConfiguration(MCP_URL)
+    const discovery = await discoverOauthConfiguration(AppConfig.fromEnvironment(), MCP_URL)
 
     expect(discovery?.authorizationEndpoint).toBe("https://auth.example.com/oauth2/authorize")
     expect(fetchMock.mock.calls[3][0]).toBe(
@@ -121,7 +122,7 @@ describe("discoverOauthConfiguration", () => {
       .mockResolvedValueOnce(json(pathIssuerMetadata))
       .mockResolvedValueOnce(json(authServerMetadata))
 
-    const discovery = await discoverOauthConfiguration(MCP_URL)
+    const discovery = await discoverOauthConfiguration(AppConfig.fromEnvironment(), MCP_URL)
 
     expect(discovery?.authorizationEndpoint).toBe("https://auth.example.com/oauth2/authorize")
     expect(fetchMock).toHaveBeenCalledTimes(3)
@@ -143,7 +144,7 @@ describe("discoverOauthConfiguration", () => {
       .mockResolvedValueOnce(new Response(null, { status: 404 }))
       .mockResolvedValueOnce(json(authServerMetadata))
 
-    const discovery = await discoverOauthConfiguration(MCP_URL)
+    const discovery = await discoverOauthConfiguration(AppConfig.fromEnvironment(), MCP_URL)
 
     expect(discovery?.tokenEndpoint).toBe("https://auth.example.com/oauth2/token")
     const metadataUrls = fetchMock.mock.calls.slice(2).map(([url]) => url)
@@ -168,7 +169,7 @@ describe("discoverOauthConfiguration", () => {
         }),
       )
 
-    const discovery = await discoverOauthConfiguration(MCP_URL)
+    const discovery = await discoverOauthConfiguration(AppConfig.fromEnvironment(), MCP_URL)
 
     expect(discovery?.authorizationEndpoint).toBe("http://localhost:4000/oauth2/authorize")
     expect(discovery?.tokenEndpoint).toBe("http://localhost:4000/oauth2/token")
@@ -186,7 +187,7 @@ describe("discoverOauthConfiguration", () => {
         }),
       )
 
-    expect(await discoverOauthConfiguration(MCP_URL)).toBeNull()
+    expect(await discoverOauthConfiguration(AppConfig.fromEnvironment(), MCP_URL)).toBeNull()
   })
 
   it("returns null when authorization_endpoint is a javascript: URL", async () => {
@@ -200,7 +201,7 @@ describe("discoverOauthConfiguration", () => {
         }),
       )
 
-    expect(await discoverOauthConfiguration(MCP_URL)).toBeNull()
+    expect(await discoverOauthConfiguration(AppConfig.fromEnvironment(), MCP_URL)).toBeNull()
   })
 
   it("returns null when token_endpoint is a data: URL", async () => {
@@ -211,7 +212,7 @@ describe("discoverOauthConfiguration", () => {
         json({ ...authServerMetadata, token_endpoint: "data:text/html,<script>evil()</script>" }),
       )
 
-    expect(await discoverOauthConfiguration(MCP_URL)).toBeNull()
+    expect(await discoverOauthConfiguration(AppConfig.fromEnvironment(), MCP_URL)).toBeNull()
   })
 
   it("omits registration_endpoint when it is an unsafe URL but keeps the rest of discovery", async () => {
@@ -222,7 +223,7 @@ describe("discoverOauthConfiguration", () => {
         json({ ...authServerMetadata, registration_endpoint: "javascript:alert(1)//" }),
       )
 
-    const discovery = await discoverOauthConfiguration(MCP_URL)
+    const discovery = await discoverOauthConfiguration(AppConfig.fromEnvironment(), MCP_URL)
 
     expect(discovery?.authorizationEndpoint).toBe("https://auth.example.com/oauth2/authorize")
     expect(discovery?.registrationEndpoint).toBeUndefined()
@@ -242,7 +243,7 @@ describe("discoverOauthConfiguration", () => {
       .mockResolvedValueOnce(json(resourceMetadata))
       .mockResolvedValueOnce(json(authServerMetadata))
 
-    const discovery = await discoverOauthConfiguration(MCP_URL)
+    const discovery = await discoverOauthConfiguration(AppConfig.fromEnvironment(), MCP_URL)
 
     expect(discovery?.tokenEndpoint).toBe("https://auth.example.com/oauth2/token")
     expect(fetchMock.mock.calls[1][0]).toBe(
@@ -252,7 +253,10 @@ describe("discoverOauthConfiguration", () => {
 
   it("rejects a private-host MCP URL before making any request", async () => {
     await expect(
-      discoverOauthConfiguration("https://169.254.169.254/latest/meta-data/"),
+      discoverOauthConfiguration(
+        AppConfig.fromEnvironment(),
+        "https://169.254.169.254/latest/meta-data/",
+      ),
     ).rejects.toBeInstanceOf(DisallowedOutboundUrlError)
 
     expect(fetchMock).not.toHaveBeenCalled()
@@ -261,16 +265,16 @@ describe("discoverOauthConfiguration", () => {
   it("rejects an MCP URL whose hostname resolves to a private address before making any request", async () => {
     lookupMock.mockResolvedValue([{ address: "10.0.0.5", family: 4 }])
 
-    await expect(discoverOauthConfiguration(MCP_URL)).rejects.toBeInstanceOf(
-      DisallowedOutboundUrlError,
-    )
+    await expect(
+      discoverOauthConfiguration(AppConfig.fromEnvironment(), MCP_URL),
+    ).rejects.toBeInstanceOf(DisallowedOutboundUrlError)
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it("rejects a plain http MCP URL", async () => {
-    await expect(discoverOauthConfiguration("http://mcp.example.com/mcp")).rejects.toBeInstanceOf(
-      DisallowedOutboundUrlError,
-    )
+    await expect(
+      discoverOauthConfiguration(AppConfig.fromEnvironment(), "http://mcp.example.com/mcp"),
+    ).rejects.toBeInstanceOf(DisallowedOutboundUrlError)
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
@@ -281,7 +285,7 @@ describe("discoverOauthConfiguration", () => {
         json({ ...resourceMetadata, authorization_servers: ["https://10.0.0.5"] }),
       )
 
-    expect(await discoverOauthConfiguration(MCP_URL)).toBeNull()
+    expect(await discoverOauthConfiguration(AppConfig.fromEnvironment(), MCP_URL)).toBeNull()
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
@@ -293,7 +297,7 @@ describe("discoverOauthConfiguration", () => {
       .mockResolvedValueOnce(new Response(null, { status: 401 }))
       .mockResolvedValueOnce(json(resourceMetadata))
 
-    expect(await discoverOauthConfiguration(MCP_URL)).toBeNull()
+    expect(await discoverOauthConfiguration(AppConfig.fromEnvironment(), MCP_URL)).toBeNull()
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
@@ -305,7 +309,7 @@ describe("discoverOauthConfiguration", () => {
         json({ ...authServerMetadata, token_endpoint: "https://127.0.0.1/oauth2/token" }),
       )
 
-    expect(await discoverOauthConfiguration(MCP_URL)).toBeNull()
+    expect(await discoverOauthConfiguration(AppConfig.fromEnvironment(), MCP_URL)).toBeNull()
   })
 })
 

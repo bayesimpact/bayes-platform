@@ -4,6 +4,7 @@ import { Logger } from "@nestjs/common"
 import type { NestExpressApplication } from "@nestjs/platform-express"
 import type { NextFunction, Request, Response } from "express"
 import { isReservedPath } from "@/config/api-prefix"
+import type { AppConfig } from "@/config/app-config"
 import {
   buildWebAppRuntimeConfig,
   getDeskAppSettings,
@@ -34,20 +35,21 @@ const logger = new Logger("WebApp")
  */
 export function registerWebApp(
   app: NestExpressApplication,
-  settings: WebAppSettings | null = getWebAppSettings(),
-  deskSettings: WebAppSettings | null = getDeskAppSettings(),
-  evalSettings: WebAppSettings | null = getEvalAppSettings(),
-  studioSettings: WebAppSettings | null = getStudioAppSettings(),
+  appConfig: AppConfig,
+  settings: WebAppSettings | null = getWebAppSettings(appConfig),
+  deskSettings: WebAppSettings | null = getDeskAppSettings(appConfig),
+  evalSettings: WebAppSettings | null = getEvalAppSettings(appConfig),
+  studioSettings: WebAppSettings | null = getStudioAppSettings(appConfig),
 ): void {
   // The Desk, the Evaluation app and the Studio first: their paths under /app, /eval and
   // /playground would otherwise reach the web front's fallback.
-  if (deskSettings) registerAppAtPath(app, deskSettings, DESK_APP)
-  if (evalSettings) registerAppAtPath(app, evalSettings, EVAL_APP)
-  if (studioSettings) registerAppAtPath(app, studioSettings, STUDIO_APP)
+  if (deskSettings) registerAppAtPath(app, appConfig, deskSettings, DESK_APP)
+  if (evalSettings) registerAppAtPath(app, appConfig, evalSettings, EVAL_APP)
+  if (studioSettings) registerAppAtPath(app, appConfig, studioSettings, STUDIO_APP)
   if (!settings) return
   logger.log(`Serving the web front from ${settings.distDir} at /`)
-  app.useStaticAssets(settings.distDir, staticOptions(settings))
-  app.use(buildSpaFallback(settings))
+  app.useStaticAssets(settings.distDir, staticOptions(appConfig, settings))
+  app.use(buildSpaFallback(appConfig, settings))
 }
 
 /** An app served under a path of its own, ahead of the web front. */
@@ -72,14 +74,18 @@ const STUDIO_APP: AppAtPath = { name: "the Studio", path: "/playground" }
  */
 function registerAppAtPath(
   app: NestExpressApplication,
+  appConfig: AppConfig,
   settings: WebAppSettings,
   { name, path: appPath }: AppAtPath,
 ): void {
   logger.log(`Serving ${name} from ${settings.distDir} at ${appPath}/`)
-  app.useStaticAssets(settings.distDir, { ...staticOptions(settings), prefix: appPath })
+  app.useStaticAssets(settings.distDir, {
+    ...staticOptions(appConfig, settings),
+    prefix: appPath,
+  })
   const html = renderIndexHtml(
     readFileSync(settings.indexHtmlPath, "utf8"),
-    buildWebAppRuntimeConfig(),
+    buildWebAppRuntimeConfig(appConfig),
   )
 
   app.use((request: Request, response: Response, next: NextFunction): void => {
@@ -127,9 +133,9 @@ const ENTRY_PAGE_HEADERS = {
 /** The file in which a build of the Desk, the Evaluation app or the Studio publishes its id (their vite.config.ts). */
 const BUILD_MANIFEST_PATH = "version.json"
 
-function staticOptions(settings: WebAppSettings) {
+function staticOptions(appConfig: AppConfig, settings: WebAppSettings) {
   // `path.relative` uses the platform separator: set HASHED_ASSETS_PREFIX to `assets\` on Windows.
-  const hashedAssetsPrefix = process.env.HASHED_ASSETS_PREFIX ?? "assets/"
+  const hashedAssetsPrefix = appConfig.getString("HASHED_ASSETS_PREFIX", "assets/")
   return {
     index: false,
     redirect: false,
@@ -145,9 +151,9 @@ function staticOptions(settings: WebAppSettings) {
   } as const
 }
 
-function buildSpaFallback(settings: WebAppSettings) {
+function buildSpaFallback(appConfig: AppConfig, settings: WebAppSettings) {
   const template = readFileSync(settings.indexHtmlPath, "utf8")
-  const html = renderIndexHtml(template, buildWebAppRuntimeConfig())
+  const html = renderIndexHtml(template, buildWebAppRuntimeConfig(appConfig))
 
   return (request: Request, response: Response, next: NextFunction): void => {
     const isNavigation = request.method === "GET" || request.method === "HEAD"

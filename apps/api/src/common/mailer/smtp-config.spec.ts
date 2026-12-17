@@ -1,4 +1,8 @@
-import { getSmtpConfig } from "./smtp-config"
+import { AppConfig } from "@/config/app-config"
+import { getSmtpConfig as getSmtpConfigFrom } from "./smtp-config"
+
+const getSmtpConfig = (env: Record<string, string | undefined>) =>
+  getSmtpConfigFrom(AppConfig.fromValues(env))
 
 describe("getSmtpConfig", () => {
   it("is off without SMTP_HOST", () => {

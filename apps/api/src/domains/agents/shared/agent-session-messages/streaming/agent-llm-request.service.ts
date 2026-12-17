@@ -11,6 +11,8 @@ import type {
   LLMProvider,
 } from "@/common/interfaces/llm-provider.interface"
 import { resolveSessionPromptVariables } from "@/common/utils/prompt-variables"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import type { Agent } from "@/domains/agents/agent.entity"
 import type { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -75,6 +77,7 @@ export class AgentLlmRequestService {
   private readonly logger = new Logger(AgentLlmRequestService.name)
 
   constructor(
+    private readonly appConfig: AppConfig,
     @Inject(FILE_STORAGE_SERVICE)
     private readonly fileStorageService: IFileStorage,
     private readonly agentMessageAttachmentDocumentsService: AgentMessageAttachmentDocumentsService,
@@ -251,7 +254,7 @@ export class AgentLlmRequestService {
     spanLabel?: string
   }): LLMCallContext {
     this.logger.log(
-      `Agent "${agent.name}" (${agent.id}) trace: ${telemetryTraceUrl(session.traceId) ?? session.traceId} (session ${session.id})`,
+      `Agent "${agent.name}" (${agent.id}) trace: ${telemetryTraceUrl(this.appConfig, session.traceId) ?? session.traceId} (session ${session.id})`,
     )
     return {
       traceId: session.traceId,

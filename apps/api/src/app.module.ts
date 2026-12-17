@@ -1,14 +1,15 @@
 import { BullModule } from "@nestjs/bullmq"
 import { type MiddlewareConsumer, Module, type NestModule } from "@nestjs/common"
-import { ConfigModule, ConfigService } from "@nestjs/config"
 import { TypeOrmModule } from "@nestjs/typeorm"
+import { AppConfig } from "@/config/app-config"
+import { AppConfigModule } from "@/config/app-config.module"
 import { WorkspaceModelsModule } from "@/external/llm/workspace-models/workspace-models.module"
 import { getBullMqConnection } from "./bullmq.config"
 import { DiagnosticsModule } from "./common/diagnostics/diagnostics.module"
 import { HealthModule } from "./common/health/health.module"
 import { RequestLoggerMiddleware } from "./common/middleware/request-logger.middleware"
 import { TransactionModule } from "./common/transaction/transaction.module"
-import typeorm from "./config/typeorm"
+import { config as typeormConfig } from "./config/typeorm"
 import { AgentsModule } from "./domains/agents/agents.module"
 import { ConversationAgentSessionsModule } from "./domains/agents/conversation-agent-sessions/conversation-agent-sessions.module"
 import { AgentCsvExtractionRunsModule } from "./domains/agents/csv-extraction-runs/agent-csv-extraction-runs.module"
@@ -44,18 +45,15 @@ import { UsersModule } from "./domains/users/users.module"
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      load: [typeorm],
-    }),
+    AppConfigModule.forRoot(),
     BullModule.forRootAsync({
-      useFactory: () => ({ connection: getBullMqConnection() }),
+      imports: [AppConfigModule],
+      inject: [AppConfig],
+      useFactory: (appConfig: AppConfig) => ({
+        connection: getBullMqConnection(appConfig),
+      }),
     }),
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: async (configService: ConfigService) => configService.get("typeorm")(),
-    }),
+    TypeOrmModule.forRootAsync({ useFactory: typeormConfig }),
     TransactionModule,
     WorkspaceModelsModule,
     AgentEmbedConfigsManagementModule,

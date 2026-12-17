@@ -2,6 +2,7 @@ import { AgentModel, AgentModelToAgentProvider, AgentProvider } from "@bayes-pla
 import { afterAll, beforeAll } from "@jest/globals"
 import { BatchSpanProcessor, ConsoleSpanExporter } from "@opentelemetry/sdk-trace-base"
 import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node"
+import { AppConfig } from "@/config/app-config"
 import { getAgentModelKey } from "@/external/llm/agent-provider"
 import { AISDKVertexProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex.provider"
 import { ProviderSpecs } from "@/external/llm/ai-sdk/providers/provider-specs"
@@ -28,7 +29,7 @@ if (process.env.IS_TEST === "true" && process.env.VERTEX_TEST === "true") {
     beforeAll(async () => {
       const conf = process.env.GOOGLE_APPLICATION_CREDENTIALS
       if (!conf) return
-      provider = new AISDKVertexProvider()
+      provider = new AISDKVertexProvider(AppConfig.fromEnvironment())
       traceProvider.register()
     })
     afterAll(async () => {

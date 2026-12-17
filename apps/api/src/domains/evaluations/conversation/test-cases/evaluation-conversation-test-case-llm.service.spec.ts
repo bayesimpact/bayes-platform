@@ -1,6 +1,7 @@
 import { AgentModel, AgentProvider } from "@bayes-platform/api-contracts"
 import { BadGatewayException } from "@nestjs/common"
 import type { LLMProvider } from "@/common/interfaces/llm-provider.interface"
+import { AppConfig } from "@/config/app-config"
 import { agentFactory } from "@/domains/agents/agent.factory"
 import { agentSettingsFactory } from "@/domains/agents/settings/agent.settings.factory"
 import { organizationFactory } from "@/domains/organizations/organization.factory"
@@ -40,7 +41,7 @@ describe("EvaluationConversationTestCaseLlmService", () => {
     mockProvider = fakeProvider()
     vertexProvider = fakeProvider()
     mistralProvider = fakeProvider()
-    service = new EvaluationConversationTestCaseLlmService({
+    service = new EvaluationConversationTestCaseLlmService(AppConfig.fromEnvironment(), {
       [AgentProvider._Mock]: mockProvider as unknown as LLMProvider,
       [AgentProvider.Vertex]: vertexProvider as unknown as LLMProvider,
       [AgentProvider.Vertex3]: vertexProvider as unknown as LLMProvider,

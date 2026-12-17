@@ -1,10 +1,10 @@
 import { Injectable, Logger } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import { InjectRepository } from "@nestjs/typeorm"
 import type { Repository } from "typeorm"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EncryptionService } from "@/common/encryption/encryption.service"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { McpServer } from "../mcp-server.entity"
 import type { McpServerConfig } from "../mcp-servers.service"
 import { PDF_EXPORT_BUILT_IN_NAME, PDF_EXPORT_PRESET_SLUG } from "./built-in-mcp-servers"
@@ -22,7 +22,7 @@ export class BuiltInMcpServersService {
     @InjectRepository(McpServer)
     private readonly mcpServerRepository: Repository<McpServer>,
     private readonly encryptionService: EncryptionService,
-    private readonly configService: ConfigService,
+    private readonly appConfig: AppConfig,
   ) {}
 
   /**
@@ -76,7 +76,7 @@ export class BuiltInMcpServersService {
    * converter also removes the server from every workspace.
    */
   async syncFromEnvironment(): Promise<{ synced: string[]; skipped: string[] }> {
-    const converterUrl = this.configService.get<string>("PDF_CONVERTER_URL")
+    const converterUrl = this.appConfig.getRawString("PDF_CONVERTER_URL")
     if (!converterUrl) {
       const retired = await this.retireBuiltInServer(PDF_EXPORT_PRESET_SLUG)
       this.logger.log(

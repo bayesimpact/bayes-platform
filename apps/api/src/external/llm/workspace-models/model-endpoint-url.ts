@@ -5,6 +5,7 @@ import {
   isPrivateAddress,
   toBareHostname,
 } from "@/common/network/public-address"
+import type { AppConfig } from "@/config/app-config"
 
 /**
  * Set to "true" to accept http and private addresses, for a vLLM server on the developer's
@@ -24,13 +25,14 @@ const resolveWithDns: ResolveHost = async (hostname) =>
  * Checks that a model server URL is safe to call from the API: https, no credentials, and a host
  * that resolves only to public addresses, so the URL cannot reach the cluster or the cloud
  * metadata server. Returns the URL as `URL` writes it. The check runs before the call: the
- * connection checks the address again ({@link modelEndpointLookup}).
+ * connection checks the address again ({@link createModelEndpointLookup}).
  */
 export async function assertSafeModelEndpointUrl(
+  appConfig: AppConfig,
   rawUrl: string,
   options: { allowPrivate?: boolean; resolveHost?: ResolveHost } = {},
 ): Promise<string> {
-  const allowPrivate = options.allowPrivate ?? isPrivateModelEndpointAllowed()
+  const allowPrivate = options.allowPrivate ?? isPrivateModelEndpointAllowed(appConfig)
   let url: URL
   try {
     url = new URL(rawUrl)
@@ -59,14 +61,15 @@ export async function assertSafeModelEndpointUrl(
 
 /**
  * Throws unless the host of a request to a model server is a name or a public address. A name is
- * checked when the connection resolves it ({@link modelEndpointLookup}), but Node does not resolve
+ * checked when the connection resolves it ({@link createModelEndpointLookup}), but Node does not resolve
  * an address, so an address is checked here.
  */
 export function assertModelEndpointRequestHost(
+  appConfig: AppConfig,
   requestUrl: string,
   options: { allowPrivate?: boolean } = {},
 ): void {
-  if (options.allowPrivate ?? isPrivateModelEndpointAllowed()) return
+  if (options.allowPrivate ?? isPrivateModelEndpointAllowed(appConfig)) return
   const hostname = toBareHostname(new URL(requestUrl))
   if (isIP(hostname) && isPrivateAddress(hostname)) {
     throw new InvalidModelEndpointUrlError(`The host ${hostname} is not a public address`)
@@ -78,11 +81,13 @@ export function assertModelEndpointRequestHost(
  * address and hands the connection the addresses it checked, so a DNS answer that changed after
  * {@link assertSafeModelEndpointUrl} cannot lead the call into the cluster.
  */
-export const modelEndpointLookup: LookupFunction = createPublicAddressLookup({
-  allowPrivate: () => isPrivateModelEndpointAllowed(),
-  refusal: (message) => new InvalidModelEndpointUrlError(message),
-})
+export function createModelEndpointLookup(appConfig: AppConfig): LookupFunction {
+  return createPublicAddressLookup({
+    allowPrivate: () => isPrivateModelEndpointAllowed(appConfig),
+    refusal: (message) => new InvalidModelEndpointUrlError(message),
+  })
+}
 
-function isPrivateModelEndpointAllowed(): boolean {
-  return process.env[ALLOW_INSECURE_LOCAL_MODEL_ENDPOINTS_ENV] === "true"
+function isPrivateModelEndpointAllowed(appConfig: AppConfig): boolean {
+  return appConfig.getBoolean(ALLOW_INSECURE_LOCAL_MODEL_ENDPOINTS_ENV, false)
 }

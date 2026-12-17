@@ -11,6 +11,7 @@ import {
 } from "@bayes-platform/api-contracts"
 import { McpServer } from "@modelcontextprotocol/server"
 import { z } from "zod"
+import type { AppConfig } from "@/config/app-config"
 import { getMcpServerTitle } from "@/config/mcp-server-title"
 import { AGENT_DEFAULT_MODELS } from "@/domains/agents/settings/agent-models.service"
 import type { McpAgentToolsService, McpCaller } from "./mcp-agent-tools.service"
@@ -303,18 +304,20 @@ const runEvaluationInputSchema = z.object({
  * endpoint is stateless, so nothing outlives the HTTP exchange.
  */
 export function buildAgentCreationMcpServer({
+  appConfig,
   caller,
   toolsService,
   evaluationToolsService,
   resourceLibraryToolsService,
 }: {
+  appConfig: AppConfig
   caller: McpCaller
   toolsService: McpAgentToolsService
   evaluationToolsService: McpEvaluationToolsService
   resourceLibraryToolsService: McpResourceLibraryToolsService
 }): McpServer {
   const server = new McpServer(
-    { name: MCP_SERVER_NAME, title: getMcpServerTitle(), version: MCP_SERVER_VERSION },
+    { name: MCP_SERVER_NAME, title: getMcpServerTitle(appConfig), version: MCP_SERVER_VERSION },
     { instructions: MCP_SERVER_INSTRUCTIONS },
   )
 

@@ -1,6 +1,8 @@
 import { Injectable, Logger } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import { Brackets, type Repository } from "typeorm"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { Document } from "../document.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { DocumentsService } from "../documents.service"
@@ -18,13 +20,14 @@ export class DocumentEmbeddingsStuckSweepService {
   private readonly logger = new Logger(DocumentEmbeddingsStuckSweepService.name)
 
   constructor(
+    private readonly appConfig: AppConfig,
     @InjectRepository(Document) private readonly documentRepository: Repository<Document>,
     private readonly documentsService: DocumentsService,
     private readonly embeddingStatusNotifierService: DocumentEmbeddingStatusNotifierService,
   ) {}
 
   async sweepStuckDocuments(): Promise<{ timedOutCount: number }> {
-    const thresholdSeconds = getDocumentEmbeddingStuckThresholdSeconds()
+    const thresholdSeconds = getDocumentEmbeddingStuckThresholdSeconds(this.appConfig)
     const cutoff = new Date(Date.now() - thresholdSeconds * 1000)
 
     // `pending` + uploaded project documents are those whose enqueue never happened

@@ -1,4 +1,5 @@
 import { EmbeddingModel } from "@bayes-platform/api-contracts"
+import { AppConfig } from "@/config/app-config"
 import type { EmbedderService } from "../embedders/embedder.service"
 import type { DocumentChunkEmbeddingRepository } from "./document-chunk-embedding.repository"
 import type { ProjectEmbeddingModelsService } from "./project-embedding-models.service"
@@ -39,6 +40,7 @@ function buildService() {
     embedDocuments: jest.fn(),
   }
   const service = new ProjectEmbeddingReembedService(
+    AppConfig.fromEnvironment(),
     modelsService as unknown as ProjectEmbeddingModelsService,
     chunkRepository as unknown as DocumentChunkEmbeddingRepository,
     embedder as unknown as EmbedderService,

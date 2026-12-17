@@ -8,6 +8,7 @@ import type {
   LLMFeatures,
   LLMProvider,
 } from "@/common/interfaces/llm-provider.interface"
+import type { AppConfig } from "@/config/app-config"
 import type { Agent } from "@/domains/agents/agent.entity"
 import type { ConversationAgentSessionsService } from "@/domains/agents/conversation-agent-sessions/conversation-agent-sessions.service"
 import type { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
@@ -74,6 +75,7 @@ type BuildTools = (params: {
 }) => Promise<BuiltTools>
 
 export async function buildSubAgentTools({
+  appConfig,
   agentSubAgentsService,
   buildLLMConfig,
   buildTools,
@@ -87,6 +89,7 @@ export async function buildSubAgentTools({
   activeAgentController,
   formReader,
 }: {
+  appConfig: AppConfig
   agentSessionScope: AgentSessionScope
   agentSubAgentsService: AgentSubAgentsService
   buildLLMConfig: BuildLLMConfig
@@ -190,6 +193,7 @@ export async function buildSubAgentTools({
       onExecute,
       execute: (input) =>
         runSubAgentTool({
+          appConfig,
           agentSessionScope,
           buildLLMConfig,
           buildTools,
@@ -217,6 +221,7 @@ export async function buildSubAgentTools({
 }
 
 async function runSubAgentTool({
+  appConfig,
   agentSessionScope,
   buildLLMConfig,
   buildTools,
@@ -229,6 +234,7 @@ async function runSubAgentTool({
   subAgent,
   llmFeatures,
 }: {
+  appConfig: AppConfig
   agentSessionScope: AgentSessionScope
   buildLLMConfig: BuildLLMConfig
   buildTools: BuildTools
@@ -278,7 +284,7 @@ async function runSubAgentTool({
   // copyable pointer from the parent trace to the child's.
   const activeSpan = trace.getActiveSpan()
   activeSpan?.setAttribute("ai.telemetry.metadata.subAgentTraceId", subAgentTraceId)
-  const subAgentTraceUrl = telemetryTraceUrl(subAgentTraceId)
+  const subAgentTraceUrl = telemetryTraceUrl(appConfig, subAgentTraceId)
   if (subAgentTraceUrl) {
     activeSpan?.setAttribute("ai.telemetry.metadata.subAgentTraceUrl", subAgentTraceUrl)
   }
@@ -337,8 +343,8 @@ async function runSubAgentTool({
     })
 
     logger.log(
-      `Sub-agent "${childAgent.name}" (${childAgent.id}) trace: ${telemetryTraceUrl(subAgentTraceId) ?? subAgentTraceId} ` +
-        `(parent "${agentSessionScope.agent.name}" trace: ${telemetryTraceUrl(agentSessionScope.session.traceId) ?? agentSessionScope.session.traceId})`,
+      `Sub-agent "${childAgent.name}" (${childAgent.id}) trace: ${telemetryTraceUrl(appConfig, subAgentTraceId) ?? subAgentTraceId} ` +
+        `(parent "${agentSessionScope.agent.name}" trace: ${telemetryTraceUrl(appConfig, agentSessionScope.session.traceId) ?? agentSessionScope.session.traceId})`,
     )
 
     // Run the sub-agent's LLM call inside a fresh OTEL root span so its spans get

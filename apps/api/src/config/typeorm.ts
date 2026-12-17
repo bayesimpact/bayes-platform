@@ -1,38 +1,42 @@
-import * as process from "node:process"
-import { registerAs } from "@nestjs/config"
 import type { TypeOrmModuleOptions } from "@nestjs/typeorm"
 import { config as dotenvConfig } from "dotenv"
 import { DataSource, type DataSourceOptions } from "typeorm"
+import { AppConfig } from "./app-config"
 import { databaseSslOptions } from "./database-ssl"
 
 dotenvConfig({ path: ".env" })
 
+// The TypeORM CLI loads this file outside Nest: this AppConfig reads the environment.
+const appConfig = AppConfig.fromEnvironment()
+const databaseHost = appConfig.getRawString("DATABASE_HOST")
+const databasePort = appConfig.getRawString("DATABASE_PORT")
+
 let extra = {}
-if (process.env.DATABASE_HOST?.startsWith("/cloudsql")) {
+if (databaseHost?.startsWith("/cloudsql")) {
   extra = {
-    socketPath: process.env.DATABASE_HOST,
+    socketPath: databaseHost,
   }
 }
 
-const databaseUrl = process.env.DATABASE_URL
+const databaseUrl = appConfig.getRawString("DATABASE_URL")
 
 export const config: () => TypeOrmModuleOptions = () => ({
   type: "postgres",
   ...(databaseUrl
     ? { url: databaseUrl }
     : {
-        host: process.env.DATABASE_HOST,
-        port: process.env.DATABASE_PORT ? Number(process.env.DATABASE_PORT) : undefined,
-        username: process.env.DATABASE_USERNAME,
-        password: process.env.DATABASE_PASSWORD,
-        database: process.env.DATABASE_NAME,
+        host: databaseHost,
+        port: databasePort ? Number(databasePort) : undefined,
+        username: appConfig.getRawString("DATABASE_USERNAME"),
+        password: appConfig.getRawString("DATABASE_PASSWORD"),
+        database: appConfig.getRawString("DATABASE_NAME"),
       }),
-  ...databaseSslOptions(),
+  ...databaseSslOptions(appConfig),
   entities: [`${__dirname}/../**/*.entity.{js,ts}`],
   migrations: [`${__dirname}/../**/migrations/*.{js,ts}`],
   autoLoadEntities: true,
   synchronize: false,
-  logging: process.env.DATABASE_LOGGING === "true",
+  logging: appConfig.getBoolean("DATABASE_LOGGING", false),
   extra,
 })
 
@@ -49,5 +53,3 @@ export const connectionSource = new DataSource({
   entities: [`${__dirname}/../**/*.entity.{js,ts}`],
   migrations: [`${__dirname}/../**/migrations/*.{js,ts}`],
 } as DataSourceOptions)
-
-export default registerAs("typeorm", () => config)

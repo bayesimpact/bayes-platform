@@ -1,5 +1,5 @@
 import { InternalServerErrorException } from "@nestjs/common"
-import { readPositiveIntEnv } from "@/config/positive-int-env"
+import type { AppConfig } from "@/config/app-config"
 
 const toNonEmptyValue = (value: string | undefined): string | undefined => {
   const trimmedValue = value?.trim()
@@ -19,10 +19,12 @@ const DEFAULT_MAX_VERTEX_EMBEDDING_BATCH_SIZE = 250
 const MIN_VERTEX_EMBEDDING_BATCH_SIZE = 1
 const MAX_ALLOWED_VERTEX_EMBEDDING_BATCH_SIZE = 250
 
-export const resolveVertexConfig = (): { project: string; location: string } => {
-  const project = toNonEmptyValue(process.env.GOOGLE_VERTEX_PROJECT)
+export const resolveVertexConfig = (
+  appConfig: AppConfig,
+): { project: string; location: string } => {
+  const project = toNonEmptyValue(appConfig.getRawString("GOOGLE_VERTEX_PROJECT"))
 
-  const rawLocation = toNonEmptyValue(process.env.GOOGLE_VERTEX_LOCATION)
+  const rawLocation = toNonEmptyValue(appConfig.getRawString("GOOGLE_VERTEX_LOCATION"))
 
   if (!project) {
     throw new InternalServerErrorException(
@@ -39,8 +41,8 @@ export const resolveVertexConfig = (): { project: string; location: string } => 
   return { project, location }
 }
 
-export const resolveEmbeddingModelNames = (): string[] => {
-  const configuredModelNames = toNonEmptyValue(process.env.DOCUMENT_EMBEDDING_MODELS)
+export const resolveEmbeddingModelNames = (appConfig: AppConfig): string[] => {
+  const configuredModelNames = toNonEmptyValue(appConfig.getRawString("DOCUMENT_EMBEDDING_MODELS"))
   if (!configuredModelNames) {
     throw new InternalServerErrorException(
       "Missing embedding model configuration. Set DOCUMENT_EMBEDDING_MODELS.",
@@ -61,8 +63,10 @@ export const resolveEmbeddingModelNames = (): string[] => {
   return [...new Set(modelNames)]
 }
 
-export const resolveMaxVertexEmbeddingBatchSize = (): number => {
-  const configuredBatchSize = toNonEmptyValue(process.env.MAX_VERTEX_EMBEDDING_BATCH_SIZE)
+export const resolveMaxVertexEmbeddingBatchSize = (appConfig: AppConfig): number => {
+  const configuredBatchSize = toNonEmptyValue(
+    appConfig.getRawString("MAX_VERTEX_EMBEDDING_BATCH_SIZE"),
+  )
   if (!configuredBatchSize) {
     return DEFAULT_MAX_VERTEX_EMBEDDING_BATCH_SIZE
   }
@@ -87,8 +91,8 @@ const DEFAULT_MAX_RETRIEVED_CHUNK_CHARACTERS = 8000
  * The most text one knowledge base hit gives the model. A section above it is replaced by the
  * matching passage and its neighbours, so one long section cannot fill the lookup.
  */
-export const resolveMaxRetrievedChunkCharacters = (): number =>
-  readPositiveIntEnv("DOCUMENT_RETRIEVAL_MAX_CHUNK_CHARS", {
-    defaultValue: DEFAULT_MAX_RETRIEVED_CHUNK_CHARACTERS,
-    unitWord: "characters",
-  })
+export const resolveMaxRetrievedChunkCharacters = (appConfig: AppConfig): number =>
+  appConfig.getPositiveInt(
+    "DOCUMENT_RETRIEVAL_MAX_CHUNK_CHARS",
+    DEFAULT_MAX_RETRIEVED_CHUNK_CHARACTERS,
+  )

@@ -16,6 +16,8 @@ import type {
   ModelMetadata,
   ProviderMetadata,
 } from "@/common/interfaces/llm-provider.interface"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import type { SpecificProviderOptions } from "@/external/llm/ai-sdk/ai-sdk-llm-builders"
 import type { CallOrigin } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
 import { defineModelOptions, type ModelOptions } from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
@@ -109,13 +111,14 @@ export abstract class AISDKGeminiProviderBase<
    * `WorkspaceModelsModule`, runs each model in the zones of the code's default.
    */
   constructor(
+    appConfig: AppConfig,
     @Optional()
     @Inject(VERTEX_LOCATION_RESOLVER)
     private readonly vertexLocationResolver?: VertexLocationResolver,
     @Optional() @Inject(LlmUsageMeter) llmUsageMeter?: LlmUsageMeter,
   ) {
-    super(llmUsageMeter)
-    this.vertexProject = process.env.GOOGLE_VERTEX_PROJECT || "caseai-connect"
+    super(appConfig, llmUsageMeter)
+    this.vertexProject = appConfig.getString("GOOGLE_VERTEX_PROJECT", "caseai-connect")
 
     // One provider per location: models run in the zone the call resolved
     // (see `resolveConfig`), "eu" by default.

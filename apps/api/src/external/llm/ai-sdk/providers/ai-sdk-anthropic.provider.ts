@@ -8,6 +8,8 @@ import type {
   ModelMetadata,
   ProviderMetadata,
 } from "@/common/interfaces/llm-provider.interface"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import type { CallOrigin } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
 import {
   defineModelOptions,
@@ -68,9 +70,12 @@ export class AISDKAnthropicProvider extends AISDKLLMProviderBase<AgentProvider.A
   private readonly anthropicProvider: ReturnType<typeof createVertexAnthropic>
   private readonly anthropicProviderWithExtendedTimeouts: ReturnType<typeof createVertexAnthropic>
 
-  constructor(@Optional() @Inject(LlmUsageMeter) llmUsageMeter?: LlmUsageMeter) {
-    super(llmUsageMeter)
-    this.vertexProject = process.env.GOOGLE_VERTEX_PROJECT || "caseai-connect"
+  constructor(
+    appConfig: AppConfig,
+    @Optional() @Inject(LlmUsageMeter) llmUsageMeter?: LlmUsageMeter,
+  ) {
+    super(appConfig, llmUsageMeter)
+    this.vertexProject = appConfig.getString("GOOGLE_VERTEX_PROJECT", "caseai-connect")
 
     // Default provider: relies on the AI SDK / undici default fetch timeouts.
     this.anthropicProvider = createVertexAnthropic({

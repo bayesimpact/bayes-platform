@@ -1,5 +1,6 @@
 import { Logger } from "@nestjs/common"
 import type { Queue } from "bullmq"
+import { AppConfig } from "@/config/app-config"
 import { PDF_EXPORTS_SWEEP_JOB_NAME, PDF_EXPORTS_SWEEP_SCHEDULER_ID } from "./pdf-exports.constants"
 import { PdfExportsSweepSchedulerService } from "./pdf-exports-sweep-scheduler.service"
 
@@ -30,7 +31,10 @@ describe("PdfExportsSweepSchedulerService", () => {
     const upsertJobScheduler = jest.fn().mockResolvedValue(undefined)
     const pdfExportsSweepQueue = { upsertJobScheduler } as unknown as Queue
 
-    const scheduler = new PdfExportsSweepSchedulerService(pdfExportsSweepQueue)
+    const scheduler = new PdfExportsSweepSchedulerService(
+      AppConfig.fromEnvironment(),
+      pdfExportsSweepQueue,
+    )
     await scheduler.onModuleInit()
 
     expect(upsertJobScheduler).toHaveBeenCalledWith(
@@ -47,7 +51,10 @@ describe("PdfExportsSweepSchedulerService", () => {
     const upsertJobScheduler = jest.fn().mockResolvedValue(undefined)
     const pdfExportsSweepQueue = { upsertJobScheduler } as unknown as Queue
 
-    await new PdfExportsSweepSchedulerService(pdfExportsSweepQueue).onModuleInit()
+    await new PdfExportsSweepSchedulerService(
+      AppConfig.fromEnvironment(),
+      pdfExportsSweepQueue,
+    ).onModuleInit()
 
     expect(upsertJobScheduler).toHaveBeenCalledWith(
       PDF_EXPORTS_SWEEP_SCHEDULER_ID,

@@ -6,6 +6,7 @@ import { DocumentContextResolver } from "@/common/context/resolvers/document-con
 import { OrganizationContextResolver } from "@/common/context/resolvers/organization-context.resolver"
 import { ProjectContextResolver } from "@/common/context/resolvers/project-context.resolver"
 import { ResourceContextGuard } from "@/common/context/resource-context.guard"
+import { AppConfig } from "@/config/app-config"
 import { AuthModule } from "@/domains/auth/auth.module"
 import { Organization } from "@/domains/organizations/organization.entity"
 import { OrganizationsModule } from "@/domains/organizations/organizations.module"
@@ -32,12 +33,15 @@ import { LocalPresignUploadController } from "./storage/local-presign-upload.con
 import { StorageModule } from "./storage/storage.module"
 import { DocumentTagsModule } from "./tags/document-tags.module"
 
+// Read when the file loads, for the decorator: Nest is not up yet.
+const isProduction = AppConfig.fromEnvironment().getRawString("NODE_ENV") === "production"
+
 @Module({
   imports: [
     TypeOrmModule.forFeature([Document, DocumentSource, Project, Organization]),
     forwardRef(() => DocumentTagsModule),
     // Only serve static files in development/local environment
-    ...(process.env.NODE_ENV !== "production"
+    ...(!isProduction
       ? [
           ServeStaticModule.forRoot({
             // Expose files (e.g., 'http://localhost:PORT/documents/orgId/projectId/documentId.pdf')
@@ -77,7 +81,7 @@ import { DocumentTagsModule } from "./tags/document-tags.module"
     DocumentsController,
     DocumentSourcesController,
     ProjectEmbeddingModelsController,
-    ...(process.env.NODE_ENV !== "production" ? [LocalPresignUploadController] : []),
+    ...(!isProduction ? [LocalPresignUploadController] : []),
   ],
   exports: [DocumentsService, DocumentSourcesService, DocumentChunkRetrievalService],
 })

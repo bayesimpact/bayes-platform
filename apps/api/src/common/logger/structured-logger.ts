@@ -1,5 +1,6 @@
 import type { LoggerService, LogLevel } from "@nestjs/common"
 import { context, trace } from "@opentelemetry/api"
+import { AppConfig } from "@/config/app-config"
 
 type GcpSeverity = "DEBUG" | "INFO" | "WARNING" | "ERROR"
 
@@ -36,7 +37,7 @@ const LOG_LEVEL_PRIORITY: Record<LogLevel, number> = {
  * Defaults to "log" (error, warn, log). Set to "debug" or "verbose" for more output.
  */
 export function getLogLevels(): LogLevel[] {
-  const envLevel = (process.env.LOG_LEVEL ?? "log") as LogLevel
+  const envLevel = AppConfig.fromEnvironment().getString("LOG_LEVEL", "log") as LogLevel
   const threshold = LOG_LEVEL_PRIORITY[envLevel] ?? LOG_LEVEL_PRIORITY.log
   return Object.entries(LOG_LEVEL_PRIORITY)
     .filter(([, priority]) => priority <= threshold)
@@ -48,8 +49,10 @@ function isStackTrace(value: unknown): value is string {
 }
 
 export class StructuredLogger implements LoggerService {
-  private readonly isTest = process.env.NODE_ENV === "test"
-  private readonly gcpProject = process.env.GOOGLE_CLOUD_PROJECT ?? ""
+  // The logger is built before the app: Nest cannot inject this.
+  private readonly appConfig = AppConfig.fromEnvironment()
+  private readonly isTest = this.appConfig.getRawString("NODE_ENV") === "test"
+  private readonly gcpProject = this.appConfig.getString("GOOGLE_CLOUD_PROJECT", "")
   private readonly enabledLevels: Set<LogLevel>
 
   constructor(logLevels?: LogLevel[]) {

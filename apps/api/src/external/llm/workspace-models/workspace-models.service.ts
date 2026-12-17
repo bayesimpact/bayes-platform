@@ -13,10 +13,10 @@ import {
   Logger,
   NotFoundException,
 } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import { EncryptionService } from "@/common/encryption/encryption.service"
 import type { LLMCallContext } from "@/common/interfaces/llm-provider.interface"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import type { CustomModelRecord } from "./custom-model.repository"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { CustomModelRepository } from "./custom-model.repository"
@@ -122,12 +122,12 @@ export class WorkspaceModelsService implements ModelEndpointResolver, VertexLoca
   constructor(
     private readonly projectModelRepository: ProjectModelRepository,
     private readonly customModelRepository: CustomModelRepository,
-    private readonly configService: ConfigService,
+    private readonly appConfig: AppConfig,
   ) {}
 
   /** Who runs the self-hosted models, for the badge of the apps. Null when not configured. */
   getSelfHostedOperator(): string | null {
-    return this.configService.get<string>(SELF_HOSTED_OPERATOR_ENV)?.trim() || null
+    return this.appConfig.getRawString(SELF_HOSTED_OPERATOR_ENV)?.trim() || null
   }
 
   projectExists(projectId: string): Promise<boolean> {
@@ -364,7 +364,7 @@ export class WorkspaceModelsService implements ModelEndpointResolver, VertexLoca
     if (!customModel || customModel.baseModel !== params.model) return null
     try {
       return {
-        url: await assertSafeModelEndpointUrl(customModel.baseUrl),
+        url: await assertSafeModelEndpointUrl(this.appConfig, customModel.baseUrl),
         apiKey: customModel.apiKeyEncrypted
           ? this.getEncryptionService().decrypt(customModel.apiKeyEncrypted)
           : null,
@@ -398,7 +398,7 @@ export class WorkspaceModelsService implements ModelEndpointResolver, VertexLoca
   }) {
     return {
       name: input.name.trim(),
-      baseUrl: await toSafeUrl(input.baseUrl),
+      baseUrl: await toSafeUrl(this.appConfig, input.baseUrl),
       apiKeyEncrypted:
         input.apiKey === undefined
           ? storedKey
@@ -411,7 +411,7 @@ export class WorkspaceModelsService implements ModelEndpointResolver, VertexLoca
 
   /** Built on first use, so an environment without stored keys needs no encryption key. */
   private getEncryptionService(): EncryptionService {
-    this.encryptionService ??= new EncryptionService(this.configService)
+    this.encryptionService ??= new EncryptionService(this.appConfig)
     return this.encryptionService
   }
 }
@@ -438,9 +438,9 @@ function toAgentModel(value: string): AgentModel {
   return model
 }
 
-async function toSafeUrl(baseUrl: string): Promise<string> {
+async function toSafeUrl(appConfig: AppConfig, baseUrl: string): Promise<string> {
   try {
-    return await assertSafeModelEndpointUrl(baseUrl.trim())
+    return await assertSafeModelEndpointUrl(appConfig, baseUrl.trim())
   } catch (error) {
     if (error instanceof InvalidModelEndpointUrlError) throw new BadRequestException(error.message)
     throw error

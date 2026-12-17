@@ -12,6 +12,8 @@ import type {
   SchemaRouteResponse,
 } from "@/common/schema-route/schema-route.types"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentSettingsService } from "@/domains/agents/settings/agent-settings.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EvaluationJudgeInstructionsService } from "@/domains/evaluations/conversation/judge-instructions/evaluation-judge-instructions.service"
@@ -37,6 +39,7 @@ export class EvalConversationRunsController {
   private readonly logger = new Logger(EvalConversationRunsController.name)
 
   constructor(
+    private readonly appConfig: AppConfig,
     private readonly runsService: EvaluationConversationRunsService,
     private readonly statusNotifierService: EvaluationConversationRunStatusNotifierService,
     private readonly agentSettingsService: AgentSettingsService,
@@ -83,7 +86,7 @@ export class EvalConversationRunsController {
     })
     return {
       data: {
-        records: records.map(toConversationRunRecordDto),
+        records: records.map((record) => toConversationRunRecordDto(this.appConfig, record)),
         total,
         page: query.page,
         limit: query.limit,

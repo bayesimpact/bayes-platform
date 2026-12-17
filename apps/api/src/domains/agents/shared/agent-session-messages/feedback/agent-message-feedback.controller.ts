@@ -14,6 +14,8 @@ import { getRequiredConnectScope } from "@/common/context/request-context.helper
 import { AddContext, RequireContext } from "@/common/context/require-context.decorator"
 import { ResourceContextGuard } from "@/common/context/resource-context.guard"
 import { ZodValidationPipe } from "@/common/zod-validation-pipe"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import type { Agent } from "@/domains/agents/agent.entity"
 import { JwtAuthGuard } from "@/domains/auth/jwt-auth.guard"
 import { CheckPermission } from "@/domains/rbac/check-permission.decorator"
@@ -33,7 +35,10 @@ import { AgentMessageFeedbackService } from "./agent-message-feedback.service"
 @RequireContext("organization", "project")
 @Controller()
 export class AgentMessageFeedbackController {
-  constructor(private readonly feedbackService: AgentMessageFeedbackService) {}
+  constructor(
+    private readonly appConfig: AppConfig,
+    private readonly feedbackService: AgentMessageFeedbackService,
+  ) {}
 
   @Post(AgentMessageFeedbackRoutes.createOne.path)
   @CheckPermission(PROJECT_AGENT_MESSAGE_FEEDBACK_CREATE_PERMISSION, "project")
@@ -72,7 +77,7 @@ export class AgentMessageFeedbackController {
 
     return {
       data: {
-        feedbacks: toDto({
+        feedbacks: toDto(this.appConfig, {
           agentMessageEntities: data.agentMessages,
           agentMessageFeedbackEntities: data.agentMessageFeedbacks,
           agentId: request.agent.id,
@@ -83,22 +88,25 @@ export class AgentMessageFeedbackController {
   }
 }
 
-function toDto({
-  agentMessageEntities,
-  agentMessageFeedbackEntities,
-  agentId,
-  agentType,
-}: {
-  agentMessageEntities: AgentMessage[]
-  agentMessageFeedbackEntities: AgentMessageFeedback[]
-  agentId: string
-  agentType: Agent["type"]
-}): AgentMessageFeedbackDto[] {
+function toDto(
+  appConfig: AppConfig,
+  {
+    agentMessageEntities,
+    agentMessageFeedbackEntities,
+    agentId,
+    agentType,
+  }: {
+    agentMessageEntities: AgentMessage[]
+    agentMessageFeedbackEntities: AgentMessageFeedback[]
+    agentId: string
+    agentType: Agent["type"]
+  },
+): AgentMessageFeedbackDto[] {
   return agentMessageFeedbackEntities
     .map((f) => {
       const agentMessage = agentMessageEntities.find((m) => m.id === f.agentMessageId)
       const traceUrl = agentMessage?.session(agentType)?.traceId
-        ? telemetryTraceUrl(agentMessage.session(agentType)!.traceId)
+        ? telemetryTraceUrl(appConfig, agentMessage.session(agentType)!.traceId)
         : undefined
       if (!agentMessage) return null
       return {

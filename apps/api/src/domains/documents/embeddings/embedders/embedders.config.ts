@@ -3,7 +3,7 @@ import {
   EmbeddingProvider,
   getEmbeddingModelMetadata,
 } from "@bayes-platform/api-contracts"
-import { readPositiveIntEnv } from "@/config/positive-int-env"
+import type { AppConfig } from "@/config/app-config"
 
 /** Models served by an OpenAI embeddings server; every other model name goes to Vertex. */
 export function isOpenAiCompatibleModel(modelName: string): modelName is EmbeddingModel {
@@ -30,16 +30,19 @@ export type HttpEmbedderConfig = {
   servedModelName: string
 }
 
-export function resolveHttpEmbedderConfig(modelName: string): HttpEmbedderConfig | undefined {
+export function resolveHttpEmbedderConfig(
+  appConfig: AppConfig,
+  modelName: string,
+): HttpEmbedderConfig | undefined {
   if (!isOpenAiCompatibleModel(modelName)) return undefined
   const envKey = HTTP_EMBEDDER_ENV_KEYS[modelName]
   if (!envKey) return undefined
-  const url = process.env[`EMBEDDER_${envKey}_URL`]?.trim()
+  const url = appConfig.getString(`EMBEDDER_${envKey}_URL`)
   if (!url) return undefined
   return {
     url: url.replace(/\/+$/, ""),
-    apiKey: process.env[`EMBEDDER_${envKey}_API_KEY`]?.trim() || undefined,
-    servedModelName: process.env[`EMBEDDER_${envKey}_MODEL`]?.trim() || modelName,
+    apiKey: appConfig.getString(`EMBEDDER_${envKey}_API_KEY`),
+    servedModelName: appConfig.getString(`EMBEDDER_${envKey}_MODEL`, modelName),
   }
 }
 
@@ -50,22 +53,19 @@ export function getHttpEmbedderUrlVariable(modelName: string): string {
 }
 
 /** Chunks sent to an OpenAI-compatible embedder per request. */
-export function getEmbedderBatchSize(): number {
-  return readPositiveIntEnv("EMBEDDER_BATCH_SIZE", { defaultValue: DEFAULT_EMBEDDER_BATCH_SIZE })
+export function getEmbedderBatchSize(appConfig: AppConfig): number {
+  return appConfig.getPositiveInt("EMBEDDER_BATCH_SIZE", DEFAULT_EMBEDDER_BATCH_SIZE)
 }
 
 /** How long one batch of chunks may take before the request fails. */
-export function getEmbedderRequestTimeoutMs(): number {
-  return readPositiveIntEnv("EMBEDDER_REQUEST_TIMEOUT_MS", {
-    defaultValue: DEFAULT_EMBEDDER_REQUEST_TIMEOUT_MS,
-    unitWord: "milliseconds",
-  })
+export function getEmbedderRequestTimeoutMs(appConfig: AppConfig): number {
+  return appConfig.getPositiveInt(
+    "EMBEDDER_REQUEST_TIMEOUT_MS",
+    DEFAULT_EMBEDDER_REQUEST_TIMEOUT_MS,
+  )
 }
 
 /** How long a chat turn waits for the query vector before falling back to the default model. */
-export function getEmbedderQueryTimeoutMs(): number {
-  return readPositiveIntEnv("EMBEDDER_QUERY_TIMEOUT_MS", {
-    defaultValue: DEFAULT_EMBEDDER_QUERY_TIMEOUT_MS,
-    unitWord: "milliseconds",
-  })
+export function getEmbedderQueryTimeoutMs(appConfig: AppConfig): number {
+  return appConfig.getPositiveInt("EMBEDDER_QUERY_TIMEOUT_MS", DEFAULT_EMBEDDER_QUERY_TIMEOUT_MS)
 }

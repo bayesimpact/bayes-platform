@@ -1,6 +1,7 @@
 import { Logger, type OnModuleDestroy, type OnModuleInit } from "@nestjs/common"
 import { Client } from "pg"
 import { type Observable, Subject } from "rxjs"
+import type { AppConfig } from "@/config/app-config"
 import { databaseSslOptions } from "@/config/database-ssl"
 
 let dbListenersEnabled = false
@@ -28,7 +29,10 @@ export abstract class PostgresStatusStreamService<TEventDto>
   private reconnectTimeout: NodeJS.Timeout | null = null
   private isShuttingDown = false
 
-  constructor(config: PostgresStatusStreamConfig<TEventDto>) {
+  constructor(
+    private readonly appConfig: AppConfig,
+    config: PostgresStatusStreamConfig<TEventDto>,
+  ) {
     this.logger = new Logger(config.serviceName)
     this.eventsSubject = new Subject<TEventDto>()
     this.channel = config.channel
@@ -41,7 +45,7 @@ export abstract class PostgresStatusStreamService<TEventDto>
   }
 
   async onModuleInit(): Promise<void> {
-    if (process.env.NODE_ENV === "test") return
+    if (this.appConfig.getRawString("NODE_ENV") === "test") return
     if (!dbListenersEnabled) return
     await this.connectAndListen()
   }
@@ -60,15 +64,16 @@ export abstract class PostgresStatusStreamService<TEventDto>
   }
 
   private async connectAndListen(): Promise<void> {
-    const databasePort = process.env.DATABASE_PORT ? Number(process.env.DATABASE_PORT) : undefined
+    const rawDatabasePort = this.appConfig.getRawString("DATABASE_PORT")
+    const databasePort = rawDatabasePort ? Number(rawDatabasePort) : undefined
     const listenerClient = new Client({
-      host: process.env.DATABASE_HOST,
+      host: this.appConfig.getRawString("DATABASE_HOST"),
       port: databasePort,
-      user: process.env.DATABASE_USERNAME,
-      password: process.env.DATABASE_PASSWORD,
-      database: process.env.DATABASE_NAME,
+      user: this.appConfig.getRawString("DATABASE_USERNAME"),
+      password: this.appConfig.getRawString("DATABASE_PASSWORD"),
+      database: this.appConfig.getRawString("DATABASE_NAME"),
       // Same TLS setting as the TypeORM data source (DATABASE_SSL).
-      ...databaseSslOptions(),
+      ...databaseSslOptions(this.appConfig),
     })
 
     listenerClient.on("notification", (notification) => {

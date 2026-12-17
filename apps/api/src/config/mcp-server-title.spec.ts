@@ -1,4 +1,8 @@
-import { getMcpServerTitle } from "./mcp-server-title"
+import { AppConfig } from "@/config/app-config"
+import { getMcpServerTitle as getMcpServerTitleFrom } from "./mcp-server-title"
+
+const getMcpServerTitle = (env: Record<string, string | undefined>) =>
+  getMcpServerTitleFrom(AppConfig.fromValues(env))
 
 describe("getMcpServerTitle", () => {
   it("uses MCP_SERVER_TITLE", () => {

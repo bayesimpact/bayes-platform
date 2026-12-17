@@ -1,3 +1,5 @@
+import { AppConfig } from "@/config/app-config"
+
 /**
  * Comma-separated category labels for the `set-agent-session-categories` CLI when the user opts in
  * to “default” categories. Falls back to {@link FALLBACK_DEFAULT_AGENT_SESSION_CATEGORY_NAMES} when unset.
@@ -34,8 +36,8 @@ export function parseUniqueCommaSeparatedCategoryNames(raw: string): string[] {
  * and used; otherwise the code fallback list applies.
  */
 export function resolveConfiguredDefaultAgentSessionCategoryNames(): string[] {
-  if (Object.hasOwn(process.env, AGENT_DEFAULT_CATEGORIES_ENV)) {
-    const raw = process.env[AGENT_DEFAULT_CATEGORIES_ENV] ?? ""
+  const raw = AppConfig.fromEnvironment().getRawString(AGENT_DEFAULT_CATEGORIES_ENV)
+  if (raw !== undefined) {
     return parseUniqueCommaSeparatedCategoryNames(raw)
   }
   return [...FALLBACK_DEFAULT_AGENT_SESSION_CATEGORY_NAMES]

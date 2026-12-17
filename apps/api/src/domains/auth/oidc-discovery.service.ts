@@ -1,4 +1,6 @@
 import { Injectable } from "@nestjs/common"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { buildDiscoveryUrl, getOidcIssuerUrl } from "./oidc-config"
 
 /** The subset of the OpenID Provider Metadata the API relies on. */
@@ -16,6 +18,8 @@ export type OidcProviderMetadata = {
 export class OidcDiscoveryService {
   private metadataPromise: Promise<OidcProviderMetadata> | null = null
 
+  constructor(private readonly appConfig: AppConfig) {}
+
   getMetadata(): Promise<OidcProviderMetadata> {
     if (!this.metadataPromise) {
       this.metadataPromise = this.fetchMetadata().catch((error: unknown) => {
@@ -27,7 +31,7 @@ export class OidcDiscoveryService {
   }
 
   private async fetchMetadata(): Promise<OidcProviderMetadata> {
-    const discoveryUrl = buildDiscoveryUrl(getOidcIssuerUrl())
+    const discoveryUrl = buildDiscoveryUrl(getOidcIssuerUrl(this.appConfig))
     const response = await fetch(discoveryUrl, { headers: { Accept: "application/json" } })
     if (!response.ok) {
       throw new Error(

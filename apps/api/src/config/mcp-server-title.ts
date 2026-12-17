@@ -1,3 +1,5 @@
+import type { AppConfig } from "@/config/app-config"
+
 const DEFAULT_MCP_SERVER_TITLE = "Agent platform"
 
 /**
@@ -5,6 +7,6 @@ const DEFAULT_MCP_SERVER_TITLE = "Agent platform"
  * protected resource metadata. Each deployment sets its own with
  * `MCP_SERVER_TITLE`.
  */
-export function getMcpServerTitle(env: NodeJS.ProcessEnv = process.env): string {
-  return env.MCP_SERVER_TITLE?.trim() || DEFAULT_MCP_SERVER_TITLE
+export function getMcpServerTitle(appConfig: AppConfig): string {
+  return appConfig.getString("MCP_SERVER_TITLE", DEFAULT_MCP_SERVER_TITLE)
 }

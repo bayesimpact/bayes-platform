@@ -1,3 +1,5 @@
+import type { AppConfig } from "@/config/app-config"
+
 /**
  * Settings of the OpenID Connect provider that authenticates platform users.
  *
@@ -10,8 +12,8 @@
  */
 
 /** Must equal the `iss` claim of the access tokens, trailing slash included. */
-export function getOidcIssuerUrl(env: NodeJS.ProcessEnv = process.env): string {
-  const issuerUrl = env.OIDC_ISSUER_URL?.trim()
+export function getOidcIssuerUrl(appConfig: AppConfig): string {
+  const issuerUrl = appConfig.getString("OIDC_ISSUER_URL")
   if (!issuerUrl) {
     throw new Error("OIDC_ISSUER_URL is not configured")
   }
@@ -19,8 +21,8 @@ export function getOidcIssuerUrl(env: NodeJS.ProcessEnv = process.env): string {
 }
 
 /** Checked against the `aud` claim when set. Some providers (Keycloak by default) set none. */
-export function getOidcAudience(env: NodeJS.ProcessEnv = process.env): string | undefined {
-  return env.OIDC_AUDIENCE?.trim() || undefined
+export function getOidcAudience(appConfig: AppConfig): string | undefined {
+  return appConfig.getString("OIDC_AUDIENCE")
 }
 
 /**
@@ -29,10 +31,8 @@ export function getOidcAudience(env: NodeJS.ProcessEnv = process.env): string | 
  * one organization, or `{"kc_idp_hint":"corporate"}` for Keycloak.
  * The web app sends them.
  */
-export function getOidcAuthorizationParams(
-  env: NodeJS.ProcessEnv = process.env,
-): Record<string, string> {
-  return parseOidcAuthorizationParams(env.OIDC_AUTHORIZATION_PARAMS)
+export function getOidcAuthorizationParams(appConfig: AppConfig): Record<string, string> {
+  return parseOidcAuthorizationParams(appConfig.getRawString("OIDC_AUTHORIZATION_PARAMS"))
 }
 
 export function parseOidcAuthorizationParams(raw: string | undefined): Record<string, string> {
@@ -70,21 +70,14 @@ export type OidcEmailLinkingPolicy = {
   trustUnverifiedEmail: boolean
 }
 
-export function getOidcEmailLinkingPolicy(
-  env: NodeJS.ProcessEnv = process.env,
-): OidcEmailLinkingPolicy {
+export function getOidcEmailLinkingPolicy(appConfig: AppConfig): OidcEmailLinkingPolicy {
   return {
-    allowEmailLinking: parseBoolean(env.OIDC_ALLOW_EMAIL_LINKING, true),
-    trustUnverifiedEmail: parseBoolean(env.OIDC_TRUST_UNVERIFIED_EMAIL, false),
+    allowEmailLinking: appConfig.getBoolean("OIDC_ALLOW_EMAIL_LINKING", true),
+    trustUnverifiedEmail: appConfig.getBoolean("OIDC_TRUST_UNVERIFIED_EMAIL", false),
   }
 }
 
 /** `https://idp.example.com/realms/acme/` → `https://idp.example.com/realms/acme/.well-known/openid-configuration` */
 export function buildDiscoveryUrl(issuerUrl: string): string {
   return `${issuerUrl.replace(/\/+$/u, "")}/.well-known/openid-configuration`
-}
-
-function parseBoolean(value: string | undefined, defaultValue: boolean): boolean {
-  if (value === undefined || value.trim() === "") return defaultValue
-  return value.trim().toLowerCase() === "true"
 }

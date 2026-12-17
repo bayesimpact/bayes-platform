@@ -2,6 +2,8 @@ import { Injectable } from "@nestjs/common"
 import { PassportStrategy } from "@nestjs/passport"
 import { passportJwtSecret } from "jwks-rsa"
 import { ExtractJwt, type SecretOrKeyProvider, Strategy } from "passport-jwt"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { getOidcAudience, getOidcIssuerUrl } from "./oidc-config"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { OidcDiscoveryService } from "./oidc-discovery.service"
@@ -12,12 +14,12 @@ import { OidcDiscoveryService } from "./oidc-discovery.service"
  */
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(oidcDiscoveryService: OidcDiscoveryService) {
+  constructor(appConfig: AppConfig, oidcDiscoveryService: OidcDiscoveryService) {
     super({
-      secretOrKeyProvider: buildJwksKeyProvider(oidcDiscoveryService),
+      secretOrKeyProvider: buildJwksKeyProvider(appConfig, oidcDiscoveryService),
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-      audience: getOidcAudience(),
-      issuer: process.env.OIDC_ISSUER_URL?.trim() || undefined,
+      audience: getOidcAudience(appConfig),
+      issuer: appConfig.getString("OIDC_ISSUER_URL"),
       algorithms: ["RS256"],
     })
   }
@@ -32,7 +34,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
  * first request rather than at boot so that the API starts even when the
  * provider is briefly unreachable.
  */
-function buildJwksKeyProvider(oidcDiscoveryService: OidcDiscoveryService): SecretOrKeyProvider {
+function buildJwksKeyProvider(
+  appConfig: AppConfig,
+  oidcDiscoveryService: OidcDiscoveryService,
+): SecretOrKeyProvider {
   let keyProvider: SecretOrKeyProvider | null = null
   return (request, rawJwtToken, done) => {
     if (keyProvider) {
@@ -40,7 +45,7 @@ function buildJwksKeyProvider(oidcDiscoveryService: OidcDiscoveryService): Secre
       return
     }
     try {
-      getOidcIssuerUrl()
+      getOidcIssuerUrl(appConfig)
     } catch (error) {
       done(error as Error)
       return

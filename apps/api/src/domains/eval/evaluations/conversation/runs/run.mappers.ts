@@ -3,6 +3,7 @@ import type {
   ConversationRunRecordOutputDto,
 } from "@bayes-platform/eval-contracts"
 import type { EndpointRequestWithEvaluationConversationRun } from "@/common/context/request.interface"
+import type { AppConfig } from "@/config/app-config"
 import type { EvaluationConversationRunsService } from "@/domains/evaluations/conversation/runs/evaluation-conversation-runs.service"
 import { telemetryTraceUrl } from "@/external/llm/telemetry"
 
@@ -44,6 +45,7 @@ export function toConversationRunDto(run: ConversationRun): ConversationRunOutpu
 
 /** A record of a run, with the fields Evaluation reads. */
 export function toConversationRunRecordDto(
+  appConfig: AppConfig,
   record: ConversationRunRecord,
 ): ConversationRunRecordOutputDto {
   return {
@@ -56,6 +58,6 @@ export function toConversationRunRecordDto(
     formState: record.formState,
     score: record.score,
     errorDetails: record.errorDetails,
-    traceUrl: record.traceId ? (telemetryTraceUrl(record.traceId) ?? null) : null,
+    traceUrl: record.traceId ? (telemetryTraceUrl(appConfig, record.traceId) ?? null) : null,
   }
 }

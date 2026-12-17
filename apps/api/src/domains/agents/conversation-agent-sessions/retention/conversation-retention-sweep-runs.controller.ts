@@ -10,6 +10,8 @@ import type { Repository } from "typeorm"
 import type { EndpointRequestWithProject } from "@/common/context/request.interface"
 import { AddContext, RequireContext } from "@/common/context/require-context.decorator"
 import { ResourceContextGuard } from "@/common/context/resource-context.guard"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { JwtAuthGuard } from "@/domains/auth/jwt-auth.guard"
 import { CheckPermission } from "@/domains/rbac/check-permission.decorator"
 import { CheckPermissionGuard } from "@/domains/rbac/check-permission.guard"
@@ -23,6 +25,7 @@ const SWEEP_RUNS_PAGE_SIZE = 30
 @Controller()
 export class ConversationRetentionSweepRunsController {
   constructor(
+    private readonly appConfig: AppConfig,
     @InjectRepository(ConversationRetentionSweepRun)
     private readonly sweepRunRepository: Repository<ConversationRetentionSweepRun>,
   ) {}
@@ -41,7 +44,7 @@ export class ConversationRetentionSweepRunsController {
       take: SWEEP_RUNS_PAGE_SIZE,
     })
 
-    const nextRunAt = parseExpression(getConversationRetentionSweepCronPattern())
+    const nextRunAt = parseExpression(getConversationRetentionSweepCronPattern(this.appConfig))
       .next()
       .getTime() as TimeType
 

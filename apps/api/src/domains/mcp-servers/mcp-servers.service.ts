@@ -11,14 +11,14 @@ import {
   Logger,
   NotFoundException,
 } from "@nestjs/common"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { ConfigService } from "@nestjs/config"
 import { InjectRepository } from "@nestjs/typeorm"
 import { In, IsNull, type Repository } from "typeorm"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EncryptionService } from "@/common/encryption/encryption.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { TransactionService } from "@/common/transaction/transaction.service"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { McpClientService } from "@/external/mcp"
 import { AgentMcpServer } from "./agent-mcp-server.entity"
@@ -60,7 +60,7 @@ export class McpServersService {
     private readonly agentMcpServerRepository: Repository<AgentMcpServer>,
     private readonly encryptionService: EncryptionService,
     private readonly mcpOauthService: McpOauthService,
-    private readonly configService: ConfigService,
+    private readonly appConfig: AppConfig,
     private readonly mcpServerCustomRepository: McpServerRepository,
     private readonly transactionService: TransactionService,
     private readonly mcpClientService: McpClientService,
@@ -342,7 +342,7 @@ export class McpServersService {
     if (isConfiguredByPlatform(mcpServer)) return null
     if (this.isAllowedInternalHost(url)) return null
     try {
-      await assertAllowedOutboundUrl(url)
+      await assertAllowedOutboundUrl(this.appConfig, url)
       return null
     } catch (error) {
       if (!(error instanceof DisallowedOutboundUrlError)) throw error
@@ -359,7 +359,7 @@ export class McpServersService {
     return (
       !isConfiguredByPlatform(mcpServer) &&
       !this.isAllowedInternalHost(url) &&
-      !isInsecureLocalUrl(url)
+      !isInsecureLocalUrl(this.appConfig, url)
     )
   }
 
@@ -376,7 +376,7 @@ export class McpServersService {
       return false
     }
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false
-    const allowedHosts = (this.configService.get<string>("MCP_ALLOWED_INTERNAL_HOSTS") ?? "")
+    const allowedHosts = (this.appConfig.getRawString("MCP_ALLOWED_INTERNAL_HOSTS") ?? "")
       .split(",")
       .map((host) => host.trim().toLowerCase())
       .filter((host) => host.length > 0)

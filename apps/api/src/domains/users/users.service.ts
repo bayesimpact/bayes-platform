@@ -1,5 +1,7 @@
 import { BadRequestException, Injectable, UnauthorizedException } from "@nestjs/common"
 import { AUTH_ERRORS } from "@/common/errors/auth-errors"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { getOidcEmailLinkingPolicy, type OidcEmailLinkingPolicy } from "@/domains/auth/oidc-config"
 import { normalizeOidcName, type OidcUserInfo } from "@/domains/auth/oidc-userinfo.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -19,6 +21,7 @@ import { USER_TYPE_HUMAN, USER_TYPE_SERVICE } from "./user.types"
 @Injectable()
 export class UsersService {
   constructor(
+    private readonly appConfig: AppConfig,
     private readonly userRepository: UserRepository,
     private readonly roleGrantRepository: RoleGrantRepository,
   ) {}
@@ -99,7 +102,7 @@ export class UsersService {
   async findOrCreate({
     sub,
     getUserInfo,
-    emailLinkingPolicy = getOidcEmailLinkingPolicy(),
+    emailLinkingPolicy = getOidcEmailLinkingPolicy(this.appConfig),
   }: {
     sub: OidcUserInfo["sub"]
     getUserInfo: () => Promise<OidcUserInfo>

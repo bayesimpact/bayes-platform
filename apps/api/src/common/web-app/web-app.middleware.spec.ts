@@ -6,6 +6,7 @@ import type { NestExpressApplication } from "@nestjs/platform-express"
 import { Test } from "@nestjs/testing"
 import request from "supertest"
 import { configureGlobalPrefix } from "@/config/api-prefix"
+import { AppConfig } from "@/config/app-config"
 import { registerWebApp } from "./web-app.middleware"
 import {
   getDeskAppSettings,
@@ -91,18 +92,32 @@ async function createApp(
   evalDistDir: string | null = null,
   studioDistDir: string | null = null,
 ): Promise<NestExpressApplication> {
-  const settings = distDir ? getWebAppSettings({ WEB_APP_DIST_DIR: distDir }) : null
-  const deskSettings = deskDistDir ? getDeskAppSettings({ DESK_APP_DIST_DIR: deskDistDir }) : null
-  const evalSettings = evalDistDir ? getEvalAppSettings({ EVAL_APP_DIST_DIR: evalDistDir }) : null
+  const settings = distDir
+    ? getWebAppSettings(AppConfig.fromValues({ WEB_APP_DIST_DIR: distDir }))
+    : null
+  const deskSettings = deskDistDir
+    ? getDeskAppSettings(AppConfig.fromValues({ DESK_APP_DIST_DIR: deskDistDir }))
+    : null
+  const evalSettings = evalDistDir
+    ? getEvalAppSettings(AppConfig.fromValues({ EVAL_APP_DIST_DIR: evalDistDir }))
+    : null
   const studioSettings = studioDistDir
-    ? getStudioAppSettings({ STUDIO_APP_DIST_DIR: studioDistDir })
+    ? getStudioAppSettings(AppConfig.fromValues({ STUDIO_APP_DIST_DIR: studioDistDir }))
     : null
   const module = await Test.createTestingModule({
     controllers: [PrivatePingController, PublicPingController],
   }).compile()
   const app = module.createNestApplication<NestExpressApplication>()
   configureGlobalPrefix(app)
-  registerWebApp(app, settings, deskSettings, evalSettings, studioSettings)
+  // A real AppConfig: the runtime configuration reads the process.env these tests set.
+  registerWebApp(
+    app,
+    AppConfig.fromEnvironment(),
+    settings,
+    deskSettings,
+    evalSettings,
+    studioSettings,
+  )
   await app.init()
   return app
 }

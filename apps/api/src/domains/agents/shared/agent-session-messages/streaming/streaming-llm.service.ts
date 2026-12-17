@@ -11,6 +11,8 @@ import type { Repository } from "typeorm/repository/Repository"
 import { v4 } from "uuid"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import type { Agent } from "@/domains/agents/agent.entity"
 import { ConversationAgentSession } from "@/domains/agents/conversation-agent-sessions/conversation-agent-session.entity"
 import type { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
@@ -53,10 +55,11 @@ export class StreamingLlmService extends LlmServiceBase {
     @InjectRepository(AgentMessage)
     agentMessageRepository: Repository<AgentMessage>,
 
+    appConfig: AppConfig,
     @Inject(LLM_PROVIDERS)
     llmProviders: LlmProviders,
   ) {
-    super(llmProviders)
+    super(appConfig, llmProviders)
 
     this.conversationAgentSessionRepository = conversationAgentSessionRepository
 

@@ -10,6 +10,7 @@
  */
 
 import { isAllowedOauthEndpointUrl } from "@bayes-platform/api-contracts"
+import type { AppConfig } from "@/config/app-config"
 import { assertAllowedOutboundUrl, isAllowedOutboundUrl } from "./outbound-url-guard"
 
 export type McpOauthDiscovery = {
@@ -34,8 +35,8 @@ const OAUTH_FETCH_TIMEOUT_MS = 10_000
  * local hosts and only exists server-side because it resolves DNS. `http:` is
  * allowed only for localhost behind MCP_OAUTH_ALLOW_INSECURE_LOCAL.
  */
-async function isValidEndpointUrl(candidate: string): Promise<boolean> {
-  return isAllowedOauthEndpointUrl(candidate) && (await isAllowedOutboundUrl(candidate))
+async function isValidEndpointUrl(appConfig: AppConfig, candidate: string): Promise<boolean> {
+  return isAllowedOauthEndpointUrl(candidate) && (await isAllowedOutboundUrl(appConfig, candidate))
 }
 
 type ProtectedResourceMetadata = {
@@ -56,27 +57,28 @@ type AuthorizationServerMetadata = {
  * URL; callers surface that to the user since it is their input.
  */
 export async function discoverOauthConfiguration(
+  appConfig: AppConfig,
   mcpUrl: string,
 ): Promise<McpOauthDiscovery | null> {
-  await assertAllowedOutboundUrl(mcpUrl)
+  await assertAllowedOutboundUrl(appConfig, mcpUrl)
   const resourceMetadataUrl = await probeForResourceMetadataUrl(mcpUrl)
-  if (!(await isAllowedOutboundUrl(resourceMetadataUrl))) return null
+  if (!(await isAllowedOutboundUrl(appConfig, resourceMetadataUrl))) return null
   const resourceMetadata = await fetchJson<ProtectedResourceMetadata>(resourceMetadataUrl)
   if (!resourceMetadata?.authorization_servers?.length) return null
 
   const issuer = (resourceMetadata.authorization_servers as string[])[0]!
-  if (!(await isAllowedOutboundUrl(issuer))) return null
+  if (!(await isAllowedOutboundUrl(appConfig, issuer))) return null
   const serverMetadata = await fetchAuthorizationServerMetadata(issuer)
   if (!serverMetadata?.authorization_endpoint || !serverMetadata.token_endpoint) return null
   if (
-    !(await isValidEndpointUrl(serverMetadata.authorization_endpoint)) ||
-    !(await isValidEndpointUrl(serverMetadata.token_endpoint))
+    !(await isValidEndpointUrl(appConfig, serverMetadata.authorization_endpoint)) ||
+    !(await isValidEndpointUrl(appConfig, serverMetadata.token_endpoint))
   ) {
     return null
   }
   const registrationEndpoint =
     serverMetadata.registration_endpoint &&
-    (await isValidEndpointUrl(serverMetadata.registration_endpoint))
+    (await isValidEndpointUrl(appConfig, serverMetadata.registration_endpoint))
       ? serverMetadata.registration_endpoint
       : undefined
 

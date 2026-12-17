@@ -1,3 +1,4 @@
+import type { AppConfig } from "@/config/app-config"
 /** SMTP settings of the optional email delivery. Any standard SMTP server works. */
 export type SmtpConfig = {
   host: string
@@ -20,27 +21,27 @@ export type SmtpConfig = {
  * platform then sends no email. Throws on a half-done configuration so a typo
  * stops the API at start instead of silently dropping emails.
  */
-export function getSmtpConfig(env: NodeJS.ProcessEnv = process.env): SmtpConfig | null {
-  const host = env.SMTP_HOST?.trim()
+export function getSmtpConfig(appConfig: AppConfig): SmtpConfig | null {
+  const host = appConfig.getString("SMTP_HOST")
   if (!host) return null
 
-  const from = env.SMTP_FROM?.trim()
+  const from = appConfig.getString("SMTP_FROM")
   if (!from) throw new Error("SMTP_FROM is required when SMTP_HOST is set")
 
-  const rawPort = env.SMTP_PORT?.trim() || "587"
+  const rawPort = appConfig.getString("SMTP_PORT", "587")
   const port = Number(rawPort)
   if (!Number.isInteger(port) || port <= 0) {
     throw new Error(`SMTP_PORT must be a port number, got "${rawPort}"`)
   }
 
-  const user = env.SMTP_USER?.trim()
-  const pass = env.SMTP_PASSWORD ?? ""
+  const user = appConfig.getString("SMTP_USER")
+  const pass = appConfig.getRawString("SMTP_PASSWORD") ?? ""
   if (!user && pass) throw new Error("SMTP_USER is required when SMTP_PASSWORD is set")
 
-  const rawSecure = env.SMTP_SECURE?.trim().toLowerCase()
+  const rawSecure = appConfig.getString("SMTP_SECURE")?.toLowerCase()
   const secure = rawSecure ? rawSecure === "true" : port === 465
 
-  const heloName = env.SMTP_HELO_NAME?.trim()
+  const heloName = appConfig.getString("SMTP_HELO_NAME")
 
   return {
     host,

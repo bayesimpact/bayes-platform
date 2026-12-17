@@ -8,13 +8,18 @@ import type { Request } from "express"
 import type { EndpointRequest } from "@/common/context/request.interface"
 import { AUTH_ERRORS } from "@/common/errors/auth-errors"
 import { getAccessToken } from "@/common/utils/get-access-token"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { getAppsResourceUrl, getOAuthIssuer } from "@/config/public-urls"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AppsService } from "./apps.service"
 
 @Injectable()
 export class AppGuard implements CanActivate {
-  constructor(private readonly appsService: AppsService) {}
+  constructor(
+    private readonly appConfig: AppConfig,
+    private readonly appsService: AppsService,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest() as Request &
@@ -26,8 +31,8 @@ export class AppGuard implements CanActivate {
 
     try {
       const principal = await this.appsService.resolveAppPrincipal(accessToken, {
-        issuer: getOAuthIssuer(request),
-        appsResource: getAppsResourceUrl(request),
+        issuer: getOAuthIssuer(this.appConfig, request),
+        appsResource: getAppsResourceUrl(this.appConfig, request),
       })
       request.user = principal.user
       request.appInstallationId = principal.installationId

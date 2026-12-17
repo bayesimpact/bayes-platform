@@ -10,6 +10,8 @@ import type {
 import { getRequiredConnectScope } from "@/common/context/request-context.helpers"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentSettingsService } from "@/domains/agents/settings/agent-settings.service"
 import { toConversationFormDto } from "@/domains/agents/shared/conversation-forms/conversation-form.mapper"
 import { telemetryTraceUrl } from "@/external/llm/telemetry"
@@ -39,6 +41,7 @@ export abstract class ConversationAgentSessionsController {
   protected abstract readonly type: BaseAgentSessionType
 
   constructor(
+    private readonly appConfig: AppConfig,
     private readonly conversationAgentSessionsService: ConversationAgentSessionsService,
     private readonly agentSettingsService: AgentSettingsService,
     private readonly baseAgentSessionsService: BaseAgentSessionsService,
@@ -58,7 +61,7 @@ export abstract class ConversationAgentSessionsController {
       connectScope: getRequiredConnectScope(request),
       sessions,
     })
-    return { data: sessions.map(toDto(this.type, formSchemas)) }
+    return { data: sessions.map(toDto(this.appConfig, this.type, formSchemas)) }
   }
 
   /** The body is optional: a session created without one greets with the default revision. */
@@ -91,7 +94,7 @@ export abstract class ConversationAgentSessionsController {
       type: this.type,
       variables: body?.payload?.variables,
     })
-    return { data: toDto(this.type, new Map())(session) }
+    return { data: toDto(this.appConfig, this.type, new Map())(session) }
   }
 
   protected async handleDeleteOne(
@@ -144,7 +147,7 @@ export abstract class ConversationAgentSessionsController {
             agentId: subAgent.childAgentId,
             agentName: subAgent.childAgent.name,
             outputJsonSchema: settings.outputJsonSchema ?? undefined,
-            session: toDto(this.type, formSchemas)(session),
+            session: toDto(this.appConfig, this.type, formSchemas)(session),
           },
         ]
       }),
@@ -196,6 +199,7 @@ export abstract class ConversationAgentSessionsController {
 }
 
 function toDto(
+  appConfig: AppConfig,
   agentSessionType: BaseAgentSessionType,
   /** The current form schema of each agent that has forms in these sessions. */
   formSchemas: Map<string, Record<string, unknown> | null>,
@@ -203,7 +207,7 @@ function toDto(
   return (entity: ConversationAgentSession): ConversationAgentSessionDto => {
     // FIXME: should use this.permissionService.listGlobalPermissions(user.id) to determine if the user can view the trace
     const traceUrl =
-      agentSessionType === "playground" ? telemetryTraceUrl(entity.traceId) : undefined
+      agentSessionType === "playground" ? telemetryTraceUrl(appConfig, entity.traceId) : undefined
     return {
       id: entity.id,
       agentId: entity.agentId,

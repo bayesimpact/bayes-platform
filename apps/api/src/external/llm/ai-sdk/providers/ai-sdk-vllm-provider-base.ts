@@ -6,6 +6,8 @@ import { Inject, Injectable, NotImplementedException, Optional } from "@nestjs/c
 import { asSchema, type ToolSet } from "ai"
 import { Agent, fetch as undiciFetch } from "undici"
 import type { LLMCallContext, LLMConfig } from "@/common/interfaces/llm-provider.interface"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { getAgentModelKey } from "@/external/llm/agent-provider"
 import type { CallOrigin } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
 import { AISDKLLMProviderBase } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
@@ -17,7 +19,7 @@ import {
 } from "@/external/llm/workspace-models/model-endpoint.types"
 import {
   assertModelEndpointRequestHost,
-  modelEndpointLookup,
+  createModelEndpointLookup,
 } from "@/external/llm/workspace-models/model-endpoint-url"
 
 /**
@@ -42,12 +44,13 @@ export abstract class AISDKVllmProviderBase<
    * without `ModelEndpointsModule`, always uses the environment variables.
    */
   constructor(
+    appConfig: AppConfig,
     @Optional()
     @Inject(MODEL_ENDPOINT_RESOLVER)
     private readonly modelEndpointResolver?: ModelEndpointResolver,
     @Optional() @Inject(LlmUsageMeter) llmUsageMeter?: LlmUsageMeter,
   ) {
-    super(llmUsageMeter)
+    super(appConfig, llmUsageMeter)
   }
 
   protected override async resolveEndpoint({
@@ -123,6 +126,7 @@ export abstract class AISDKVllmProviderBase<
     )
     return async (input, init) => {
       assertModelEndpointRequestHost(
+        this.appConfig,
         typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
       )
       return (await undiciFetch(input as Parameters<typeof undiciFetch>[0], {
@@ -138,7 +142,7 @@ export abstract class AISDKVllmProviderBase<
     if (!dispatcher) {
       dispatcher = new Agent({
         ...(timeouts === "extended" ? this.extendedTimeoutsOptions() : {}),
-        connect: { lookup: modelEndpointLookup },
+        connect: { lookup: createModelEndpointLookup(this.appConfig) },
       })
       this.endpointDispatchers.set(timeouts, dispatcher)
     }
@@ -169,19 +173,19 @@ export abstract class AISDKVllmProviderBase<
   private getEnvApiKeyFor(model: string, url: string): string | undefined {
     const agentModelKey = getAgentModelKey(model)?.toUpperCase()
     if (!agentModelKey) return undefined
-    const envUrl = process.env[`VLLM_${agentModelKey}_URL`]
+    const envUrl = this.appConfig.getRawString(`VLLM_${agentModelKey}_URL`)
     if (!envUrl || !isSameOrigin(envUrl, url)) return undefined
-    return process.env[`VLLM_${agentModelKey}_APIKEY`]
+    return this.appConfig.getRawString(`VLLM_${agentModelKey}_APIKEY`)
   }
 
   protected getModelEnvSettings(model: string): { url: string; apiKey: string } {
     const agentModelKey = getAgentModelKey(model)
     if (!agentModelKey) throw new NotImplementedException(`DEV - Unknown model: ${model}`)
     const envKeyUrl = `VLLM_${agentModelKey.toUpperCase()}_URL`
-    const url = process.env[envKeyUrl]
+    const url = this.appConfig.getRawString(envKeyUrl)
     if (!url) throw new NotImplementedException(`DEV - Missing environment variable: ${envKeyUrl}`)
     const envKeyApiKey = `VLLM_${agentModelKey.toUpperCase()}_APIKEY`
-    const apiKey = process.env[envKeyApiKey]
+    const apiKey = this.appConfig.getRawString(envKeyApiKey)
     if (!apiKey)
       throw new NotImplementedException(`DEV - Missing environment variable: ${envKeyApiKey}`)
     return { url, apiKey }

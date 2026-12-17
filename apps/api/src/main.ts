@@ -5,6 +5,7 @@ import { Logger, ValidationPipe } from "@nestjs/common"
 import { NestFactory } from "@nestjs/core"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS
 import { NestExpressApplication } from "@nestjs/platform-express"
+import { AppConfig } from "@/config/app-config"
 import { AppModule } from "./app.module"
 import { StackTraceLoggingExceptionFilter } from "./common/filters/stack-trace-logging-exception.filter"
 import { registerGracefulShutdown } from "./common/lifecycle/graceful-shutdown"
@@ -23,18 +24,20 @@ import {
   registerAgentWidgetApp,
 } from "./domains/public-chat/widget-app/widget-app.middleware"
 
-const isProduction = process.env.NODE_ENV === "production"
+// Nest is not up yet: this AppConfig reads the environment, as the app's will.
+const isProduction = AppConfig.fromEnvironment().getRawString("NODE_ENV") === "production"
 const logger = new Logger("Bootstrap")
 
 async function bootstrap() {
   enableDbListeners()
-  const frontendUrls = parseFrontendUrls(process.env.FRONTEND_URL, isProduction)
   const httpsOptions = loadHttpsCertificates()
   const logLevels = getLogLevels()
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: isProduction ? new StructuredLogger(logLevels) : logLevels,
     ...(httpsOptions && { httpsOptions }),
   })
+  const appConfig = app.get(AppConfig)
+  const frontendUrls = parseFrontendUrls(appConfig.getRawString("FRONTEND_URL"), isProduction)
   if (isProduction) {
     // Behind Cloud Run/reverse proxies, trust X-Forwarded-* so OIDC/cookies see HTTPS correctly.
     app.set("trust proxy", true)
@@ -47,7 +50,7 @@ async function bootstrap() {
     app.get(AgentEmbedConfigsService, { strict: false }).findByEmbedToken(embedToken),
   )
   // Web front served at / from this process in the app-runtime image (no-op otherwise).
-  registerWebApp(app)
+  registerWebApp(app, appConfig)
   app.useBodyParser("json", { limit: "500kb" })
   app.useGlobalPipes(
     new ValidationPipe({
@@ -80,7 +83,7 @@ async function bootstrap() {
   const streamingLlmService = app.get(StreamingLlmService, { strict: false })
   registerGracefulShutdown({
     close: () => app.close(),
-    timeoutMs: getApiShutdownTimeoutMs(),
+    timeoutMs: getApiShutdownTimeoutMs(appConfig),
     context: "Bootstrap",
     workLabel: "the requests in flight",
     onTimeout: async () => {
@@ -88,7 +91,7 @@ async function bootstrap() {
       logger.warn(`Settled ${aborted} streaming replies as aborted`)
     },
   })
-  const port = Number(process.env.PORT) || 3000
+  const port = appConfig.getInt("PORT", 3000)
   await app.listen(port)
 }
 

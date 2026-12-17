@@ -1,11 +1,14 @@
 import dns, { type LookupAddress } from "node:dns"
+import { AppConfig } from "@/config/app-config"
 import {
   ALLOW_INSECURE_LOCAL_MODEL_ENDPOINTS_ENV,
   assertModelEndpointRequestHost,
   assertSafeModelEndpointUrl,
+  createModelEndpointLookup,
   InvalidModelEndpointUrlError,
-  modelEndpointLookup,
 } from "./model-endpoint-url"
+
+const noConfig = AppConfig.fromValues({})
 
 const resolveTo =
   (...addresses: string[]) =>
@@ -15,7 +18,7 @@ const resolveTo =
 describe("assertSafeModelEndpointUrl", () => {
   it("accepts an https URL whose host resolves to public addresses", async () => {
     await expect(
-      assertSafeModelEndpointUrl("https://vllm.example.org/base/", {
+      assertSafeModelEndpointUrl(noConfig, "https://vllm.example.org/base/", {
         allowPrivate: false,
         resolveHost: resolveTo("203.0.113.10", "2001:db8::1"),
       }),
@@ -29,7 +32,7 @@ describe("assertSafeModelEndpointUrl", () => {
     ["https://user:secret@vllm.example.org/", "credentials"],
   ])("refuses %s", async (url, message) => {
     await expect(
-      assertSafeModelEndpointUrl(url, {
+      assertSafeModelEndpointUrl(noConfig, url, {
         allowPrivate: false,
         resolveHost: resolveTo("203.0.113.10"),
       }),
@@ -38,7 +41,7 @@ describe("assertSafeModelEndpointUrl", () => {
 
   it("refuses a host that resolves to one private address among public ones", async () => {
     await expect(
-      assertSafeModelEndpointUrl("https://vllm.example.org/", {
+      assertSafeModelEndpointUrl(noConfig, "https://vllm.example.org/", {
         allowPrivate: false,
         resolveHost: resolveTo("203.0.113.10", "10.1.2.3"),
       }),
@@ -47,7 +50,7 @@ describe("assertSafeModelEndpointUrl", () => {
 
   it("refuses a host that does not resolve", async () => {
     await expect(
-      assertSafeModelEndpointUrl("https://nowhere.example.org/", {
+      assertSafeModelEndpointUrl(noConfig, "https://nowhere.example.org/", {
         allowPrivate: false,
         resolveHost: async () => {
           throw new Error("ENOTFOUND")
@@ -64,14 +67,14 @@ describe("assertSafeModelEndpointUrl", () => {
     "https://[fec0::1]/",
     "https://2130706433/",
   ])("refuses the private address of %s", async (url) => {
-    await expect(assertSafeModelEndpointUrl(url, { allowPrivate: false })).rejects.toThrow(
-      "not a public address",
-    )
+    await expect(
+      assertSafeModelEndpointUrl(noConfig, url, { allowPrivate: false }),
+    ).rejects.toThrow("not a public address")
   })
 
   it("accepts http and private hosts when private servers are allowed", async () => {
     await expect(
-      assertSafeModelEndpointUrl("http://localhost:8000/", {
+      assertSafeModelEndpointUrl(noConfig, "http://localhost:8000/", {
         allowPrivate: true,
         resolveHost: resolveTo("127.0.0.1"),
       }),
@@ -82,7 +85,7 @@ describe("assertSafeModelEndpointUrl", () => {
 describe("assertModelEndpointRequestHost", () => {
   it("refuses a request to a private address", () => {
     expect(() =>
-      assertModelEndpointRequestHost("https://[::ffff:a9fe:a9fe]/v1/chat/completions", {
+      assertModelEndpointRequestHost(noConfig, "https://[::ffff:a9fe:a9fe]/v1/chat/completions", {
         allowPrivate: false,
       }),
     ).toThrow(InvalidModelEndpointUrlError)
@@ -90,7 +93,7 @@ describe("assertModelEndpointRequestHost", () => {
 
   it("leaves a name to the lookup of the connection", () => {
     expect(() =>
-      assertModelEndpointRequestHost("https://vllm.example.org/v1/chat/completions", {
+      assertModelEndpointRequestHost(noConfig, "https://vllm.example.org/v1/chat/completions", {
         allowPrivate: false,
       }),
     ).not.toThrow()
@@ -98,14 +101,12 @@ describe("assertModelEndpointRequestHost", () => {
 
   it("accepts a private address when private servers are allowed", () => {
     expect(() =>
-      assertModelEndpointRequestHost("http://127.0.0.1:8000/v1", { allowPrivate: true }),
+      assertModelEndpointRequestHost(noConfig, "http://127.0.0.1:8000/v1", { allowPrivate: true }),
     ).not.toThrow()
   })
 })
 
-describe("modelEndpointLookup", () => {
-  const savedAllowPrivate = process.env[ALLOW_INSECURE_LOCAL_MODEL_ENDPOINTS_ENV]
-
+describe("createModelEndpointLookup", () => {
   const answerWith = (...addresses: LookupAddress[]) =>
     jest
       .spyOn(dns, "lookup")
@@ -115,24 +116,17 @@ describe("modelEndpointLookup", () => {
         callback: (error: Error | null, addresses: LookupAddress[]) => void,
       ) => callback(null, addresses)) as unknown as typeof dns.lookup)
 
-  const lookUp = (options: { all?: boolean }) =>
+  const lookUp = (options: { all?: boolean }, appConfig = noConfig) =>
     new Promise<{ error: Error | null; address: unknown; family?: number }>((resolve) =>
-      modelEndpointLookup(
+      createModelEndpointLookup(appConfig)(
         "vllm.example.org",
         options as dns.LookupAllOptions,
         (error, address, family?: number) => resolve({ error, address, family }),
       ),
     )
 
-  beforeEach(() => {
-    delete process.env[ALLOW_INSECURE_LOCAL_MODEL_ENDPOINTS_ENV]
-  })
-
   afterEach(() => {
     jest.restoreAllMocks()
-    if (savedAllowPrivate === undefined)
-      delete process.env[ALLOW_INSECURE_LOCAL_MODEL_ENDPOINTS_ENV]
-    else process.env[ALLOW_INSECURE_LOCAL_MODEL_ENDPOINTS_ENV] = savedAllowPrivate
   })
 
   it("hands the connection the public addresses it checked", async () => {
@@ -158,9 +152,9 @@ describe("modelEndpointLookup", () => {
   })
 
   it("lets a private address through when private servers are allowed", async () => {
-    process.env[ALLOW_INSECURE_LOCAL_MODEL_ENDPOINTS_ENV] = "true"
+    const appConfig = AppConfig.fromValues({ [ALLOW_INSECURE_LOCAL_MODEL_ENDPOINTS_ENV]: "true" })
     answerWith({ address: "127.0.0.1", family: 4 })
 
-    expect(await lookUp({})).toEqual({ error: null, address: "127.0.0.1", family: 4 })
+    expect(await lookUp({}, appConfig)).toEqual({ error: null, address: "127.0.0.1", family: 4 })
   })
 })

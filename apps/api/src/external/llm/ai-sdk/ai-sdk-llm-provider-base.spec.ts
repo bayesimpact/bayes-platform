@@ -13,6 +13,7 @@ import type {
   LLMConfig,
   LLMProvider,
 } from "@/common/interfaces/llm-provider.interface"
+import { AppConfig } from "@/config/app-config"
 import { CallOrigin } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
 import {
   defineModelOptions,
@@ -37,7 +38,7 @@ class TestProvider<
     private readonly agentProvider: Provider,
     private readonly model: LanguageModelV3,
   ) {
-    super()
+    super(AppConfig.fromEnvironment())
   }
 
   getAgentProvider(): Provider {

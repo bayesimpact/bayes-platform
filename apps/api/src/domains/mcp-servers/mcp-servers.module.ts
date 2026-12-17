@@ -1,5 +1,4 @@
 import { Module } from "@nestjs/common"
-import { ConfigModule } from "@nestjs/config"
 import { TypeOrmModule } from "@nestjs/typeorm"
 import { AgentContextResolver } from "@/common/context/resolvers/agent-context.resolver"
 import { McpServerContextResolver } from "@/common/context/resolvers/mcp-server-context.resolver"
@@ -7,6 +6,7 @@ import { OrganizationContextResolver } from "@/common/context/resolvers/organiza
 import { ProjectContextResolver } from "@/common/context/resolvers/project-context.resolver"
 import { ResourceContextGuard } from "@/common/context/resource-context.guard"
 import { EncryptionService } from "@/common/encryption/encryption.service"
+import { AppConfigModule } from "@/config/app-config.module"
 import { Agent } from "@/domains/agents/agent.entity"
 import { AuthModule } from "@/domains/auth/auth.module"
 import { OrganizationsModule } from "@/domains/organizations/organizations.module"
@@ -26,7 +26,7 @@ import { McpOauthService } from "./oauth/mcp-oauth.service"
 @Module({
   imports: [
     TypeOrmModule.forFeature([McpServer, AgentMcpServer, Project, Agent]),
-    ConfigModule,
+    AppConfigModule,
 
     OrganizationsModule,
     UsersModule,

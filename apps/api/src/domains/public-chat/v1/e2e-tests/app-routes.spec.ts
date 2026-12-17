@@ -6,7 +6,6 @@ import {
   type Type,
   ValidationPipe,
 } from "@nestjs/common"
-import { ConfigModule } from "@nestjs/config"
 import { TypeOrmModule } from "@nestjs/typeorm"
 import request from "supertest"
 import type { App } from "supertest/types"
@@ -20,6 +19,7 @@ import {
 } from "@/common/test/test-database"
 import { TransactionModule } from "@/common/transaction/transaction.module"
 import { configureGlobalPrefix } from "@/config/api-prefix"
+import { AppConfigModule } from "@/config/app-config.module"
 import { createEmbedConfigWithSession } from "../../public-chat.factory"
 
 /**
@@ -28,7 +28,7 @@ import { createEmbedConfigWithSession } from "../../public-chat.factory"
  */
 function appModuleImports(): Array<Type<unknown> | DynamicModule> {
   const imports: Array<Type<unknown> | DynamicModule> = Reflect.getMetadata("imports", AppModule)
-  const replacedBySetup: unknown[] = [ConfigModule, TypeOrmModule, TransactionModule]
+  const replacedBySetup: unknown[] = [AppConfigModule, TypeOrmModule, TransactionModule]
   return imports.filter((imported) => {
     const moduleClass = "module" in imported ? imported.module : imported
     return !replacedBySetup.includes(moduleClass)

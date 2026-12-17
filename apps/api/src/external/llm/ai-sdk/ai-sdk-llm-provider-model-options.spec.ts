@@ -1,4 +1,5 @@
 import { AgentModel, AgentModelToAgentProvider, AgentProvider } from "@bayes-platform/api-contracts"
+import { AppConfig } from "@/config/app-config"
 import { AGENT_DEFAULT_MODELS } from "@/domains/agents/settings/agent-models.service"
 import type { AISDKLLMProviderBase } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
 import { AISDKAnthropicProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-anthropic.provider"
@@ -13,16 +14,16 @@ import { AISDKVertex3Provider } from "@/external/llm/ai-sdk/providers/ai-sdk-ver
 import { AISDKVertex4Provider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex4.provider"
 
 const providers: { [Provider in AgentProvider]: AISDKLLMProviderBase<Provider> } = {
-  [AgentProvider.Gemma]: new AISDKGemmaProvider(),
-  [AgentProvider.MedGemma]: new AISDKMedGemmaProvider(),
-  [AgentProvider.Mistral]: new AISDKMistralProvider(),
-  [AgentProvider.Qwen]: new AISDKQwenProvider(),
-  [AgentProvider.Anthropic]: new AISDKAnthropicProvider(),
-  [AgentProvider.OpenAI]: new AISDKOpenAIProvider(),
-  [AgentProvider.Vertex]: new AISDKVertexProvider(),
-  [AgentProvider.Vertex3]: new AISDKVertex3Provider(),
-  [AgentProvider.Vertex4]: new AISDKVertex4Provider(),
-  [AgentProvider._Mock]: new AISDKMockProvider(),
+  [AgentProvider.Gemma]: new AISDKGemmaProvider(AppConfig.fromEnvironment()),
+  [AgentProvider.MedGemma]: new AISDKMedGemmaProvider(AppConfig.fromEnvironment()),
+  [AgentProvider.Mistral]: new AISDKMistralProvider(AppConfig.fromEnvironment()),
+  [AgentProvider.Qwen]: new AISDKQwenProvider(AppConfig.fromEnvironment()),
+  [AgentProvider.Anthropic]: new AISDKAnthropicProvider(AppConfig.fromEnvironment()),
+  [AgentProvider.OpenAI]: new AISDKOpenAIProvider(AppConfig.fromEnvironment()),
+  [AgentProvider.Vertex]: new AISDKVertexProvider(AppConfig.fromEnvironment()),
+  [AgentProvider.Vertex3]: new AISDKVertex3Provider(AppConfig.fromEnvironment()),
+  [AgentProvider.Vertex4]: new AISDKVertex4Provider(AppConfig.fromEnvironment()),
+  [AgentProvider._Mock]: new AISDKMockProvider(AppConfig.fromEnvironment()),
 }
 
 const ALL_THINKING_LEVELS = ["minimal", "low", "medium", "high"]

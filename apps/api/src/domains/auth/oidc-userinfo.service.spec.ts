@@ -1,3 +1,4 @@
+import { AppConfig } from "@/config/app-config"
 import { OidcDiscoveryService } from "./oidc-discovery.service"
 import { normalizeOidcName, OidcUserInfoService } from "./oidc-userinfo.service"
 
@@ -23,7 +24,7 @@ describe("OidcUserInfoService", () => {
     process.env.OIDC_ISSUER_URL = `${ISSUER_URL}/`
     fetchMock = jest.fn()
     global.fetch = fetchMock
-    service = new OidcUserInfoService(new OidcDiscoveryService())
+    service = new OidcUserInfoService(new OidcDiscoveryService(AppConfig.fromEnvironment()))
   })
 
   afterEach(() => {

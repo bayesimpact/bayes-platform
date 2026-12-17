@@ -1,7 +1,14 @@
+import { AppConfig } from "@/config/app-config"
+
+// Read when the file loads, for the decorators: Nest is not up yet.
+const appConfig = AppConfig.fromEnvironment()
+
 const DEFAULT_PROJECT_EMBEDDING_REEMBED_QUEUE_NAME = "project-embedding-reembed"
 
-export const PROJECT_EMBEDDING_REEMBED_QUEUE_NAME =
-  process.env.PROJECT_EMBEDDING_REEMBED_QUEUE_NAME ?? DEFAULT_PROJECT_EMBEDDING_REEMBED_QUEUE_NAME
+export const PROJECT_EMBEDDING_REEMBED_QUEUE_NAME = appConfig.getString(
+  "PROJECT_EMBEDDING_REEMBED_QUEUE_NAME",
+  DEFAULT_PROJECT_EMBEDDING_REEMBED_QUEUE_NAME,
+)
 export const PROJECT_EMBEDDING_REEMBED_JOB_NAME = "reembed-project-chunks"
 
 /** Max time to wait for BullMQ to accept the job before the request fails. */

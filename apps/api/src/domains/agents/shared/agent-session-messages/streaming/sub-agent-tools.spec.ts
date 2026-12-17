@@ -2,6 +2,7 @@ import { DocumentsRagMode } from "@bayes-platform/api-contracts"
 import { tool } from "ai"
 import { z } from "zod"
 import type { AdditionalMetadata } from "@/common/interfaces/llm-provider.interface"
+import { AppConfig } from "@/config/app-config"
 import { buildSubAgentTools } from "./sub-agent-tools"
 import type { ToolExecutionLog } from "./tools/tool-execution-log"
 
@@ -34,6 +35,7 @@ describe("buildSubAgentTools", () => {
     const childConfigs: unknown[] = []
 
     const { tools } = await buildSubAgentTools({
+      appConfig: AppConfig.fromEnvironment(),
       activeAgentController: {
         setActiveAgent: async () => undefined,
         clearActiveAgentIfCurrent: async () => undefined,
@@ -126,6 +128,7 @@ describe("buildSubAgentTools", () => {
     }
 
     const { tools } = await buildSubAgentTools({
+      appConfig: AppConfig.fromEnvironment(),
       activeAgentController: {
         setActiveAgent: async () => undefined,
         clearActiveAgentIfCurrent: async () => undefined,
@@ -273,6 +276,7 @@ describe("buildSubAgentTools", () => {
     let capturedMetadata: AdditionalMetadata | undefined
 
     const { tools } = await buildSubAgentTools({
+      appConfig: AppConfig.fromEnvironment(),
       activeAgentController: {
         setActiveAgent: async () => undefined,
         clearActiveAgentIfCurrent: async () => undefined,
@@ -408,6 +412,7 @@ describe("buildSubAgentTools", () => {
     let capturedMetadata: AdditionalMetadata | undefined
 
     const { tools } = await buildSubAgentTools({
+      appConfig: AppConfig.fromEnvironment(),
       activeAgentController: {
         setActiveAgent: async () => undefined,
         clearActiveAgentIfCurrent: async () => undefined,
@@ -507,6 +512,7 @@ describe("buildSubAgentTools", () => {
     const getProduction = jest.fn()
 
     const { tools, hasSubAgentTools, handoffCandidates } = await buildSubAgentTools({
+      appConfig: AppConfig.fromEnvironment(),
       activeAgentController: {
         setActiveAgent: async () => undefined,
         clearActiveAgentIfCurrent: async () => undefined,

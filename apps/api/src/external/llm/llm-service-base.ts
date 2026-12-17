@@ -10,11 +10,14 @@ import type {
   LLMProvider,
   LLMServiceTier,
 } from "@/common/interfaces/llm-provider.interface"
-import { readIntEnv } from "@/common/utils/read-int-env"
+import type { AppConfig } from "@/config/app-config"
 import type { LlmProviders } from "@/external/llm/llm.module"
 
 export abstract class LlmServiceBase {
-  constructor(private readonly llmProviders: LlmProviders) {}
+  constructor(
+    private readonly appConfig: AppConfig,
+    private readonly llmProviders: LlmProviders,
+  ) {}
 
   // An arrow function: services pass it on as a callback.
   protected getProviderForModel: (model: string) => LLMProvider = (model) => {
@@ -49,9 +52,11 @@ export abstract class LlmServiceBase {
         ...base,
         serviceTier: "flex",
         useExtendedTimeouts: true,
-        nbRetriesOnSpecificErrors: readIntEnv("LLM_WORKERS_NB_RETRIES", 0),
-        fallbackToStandardTier:
-          process.env.LLM_WORKERS_ENABLE_FALLBACK_NORMAL_AFTER_RETRIES === "true",
+        nbRetriesOnSpecificErrors: this.appConfig.getInt("LLM_WORKERS_NB_RETRIES", 0),
+        fallbackToStandardTier: this.appConfig.getBoolean(
+          "LLM_WORKERS_ENABLE_FALLBACK_NORMAL_AFTER_RETRIES",
+          false,
+        ),
       }
     }
     let serviceTier: LLMServiceTier

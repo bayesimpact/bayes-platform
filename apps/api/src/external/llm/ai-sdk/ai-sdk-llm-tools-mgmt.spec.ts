@@ -22,6 +22,7 @@ import type {
   LLMConfig,
   TelemetryMetadata,
 } from "@/common/interfaces/llm-provider.interface"
+import { AppConfigModule } from "@/config/app-config.module"
 import type { SpecificProviderOptions } from "@/external/llm/ai-sdk/ai-sdk-llm-builders"
 import {
   AISDKLLMToolsMgmt,
@@ -312,6 +313,7 @@ describe("AISDKLLMToolsMgmt", () => {
 
       beforeEach(async () => {
         const moduleRef = await Test.createTestingModule({
+          imports: [AppConfigModule],
           providers: [AISDKMockProvider],
         }).compile()
         provider = moduleRef.get(AISDKMockProvider)
@@ -610,6 +612,7 @@ describe("AISDKLLMToolsMgmt", () => {
 
       beforeEach(async () => {
         const moduleRef = await Test.createTestingModule({
+          imports: [AppConfigModule],
           providers: [AISDKMockProvider],
         }).compile()
         provider = moduleRef.get(AISDKMockProvider)

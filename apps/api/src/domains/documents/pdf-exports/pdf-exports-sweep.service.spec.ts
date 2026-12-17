@@ -1,4 +1,5 @@
 import { Logger } from "@nestjs/common"
+import { AppConfig } from "@/config/app-config"
 import { PDF_EXPORTS_SWEEP_MAX_PAGES_PER_RUN } from "./pdf-exports.constants"
 import type { PdfExportsBucket, PdfExportsObject } from "./pdf-exports-bucket"
 import { PdfExportsSweepService, parseExpiryFromName } from "./pdf-exports-sweep.service"
@@ -79,7 +80,10 @@ describe("PdfExportsSweepService", () => {
       [expiredOnSecondPage],
     ])
 
-    const result = await new PdfExportsSweepService(bucket).sweepExpiredExports(now)
+    const result = await new PdfExportsSweepService(
+      AppConfig.fromEnvironment(),
+      bucket,
+    ).sweepExpiredExports(now)
 
     expect(result).toEqual({ scanned: 3, deleted: 2, failed: 0, skipped: false })
     expect(deleteObject.mock.calls.map(([name]) => name)).toEqual([
@@ -109,7 +113,10 @@ describe("PdfExportsSweepService", () => {
     }
     const { bucket, deleteObject } = buildBucket([[stillDownloadable, alreadyExpired]])
 
-    const result = await new PdfExportsSweepService(bucket).sweepExpiredExports(now)
+    const result = await new PdfExportsSweepService(
+      AppConfig.fromEnvironment(),
+      bucket,
+    ).sweepExpiredExports(now)
 
     expect(result).toEqual({ scanned: 2, deleted: 1, failed: 0, skipped: false })
     expect(deleteObject).toHaveBeenCalledWith(alreadyExpired.name)
@@ -121,7 +128,10 @@ describe("PdfExportsSweepService", () => {
     const freshLegacy = buildLegacyExport("bbb", "2026-05-04T11:44:00.000Z")
     const { bucket, deleteObject } = buildBucket([[expiredLegacy, freshLegacy]])
 
-    const result = await new PdfExportsSweepService(bucket).sweepExpiredExports(now)
+    const result = await new PdfExportsSweepService(
+      AppConfig.fromEnvironment(),
+      bucket,
+    ).sweepExpiredExports(now)
 
     expect(result).toEqual({ scanned: 2, deleted: 1, failed: 0, skipped: false })
     expect(deleteObject.mock.calls.map(([name]) => name)).toEqual([expiredLegacy.name])
@@ -131,7 +141,10 @@ describe("PdfExportsSweepService", () => {
     const withoutDate = buildLegacyExport("aaa")
     const { bucket, deleteObject } = buildBucket([[withoutDate]])
 
-    const result = await new PdfExportsSweepService(bucket).sweepExpiredExports(now)
+    const result = await new PdfExportsSweepService(
+      AppConfig.fromEnvironment(),
+      bucket,
+    ).sweepExpiredExports(now)
 
     expect(result).toEqual({ scanned: 1, deleted: 0, failed: 0, skipped: false })
     expect(deleteObject).not.toHaveBeenCalled()
@@ -145,7 +158,10 @@ describe("PdfExportsSweepService", () => {
       if (name === undeletable.name) throw new Error("permission denied")
     })
 
-    const result = await new PdfExportsSweepService(bucket).sweepExpiredExports(now)
+    const result = await new PdfExportsSweepService(
+      AppConfig.fromEnvironment(),
+      bucket,
+    ).sweepExpiredExports(now)
 
     expect(result).toEqual({ scanned: 2, deleted: 1, failed: 1, skipped: false })
   })
@@ -157,14 +173,20 @@ describe("PdfExportsSweepService", () => {
     const withinLongerTtl = buildLegacyExport("aaa", "2026-05-04T11:30:00.000Z", "scratch/exports/")
     const { bucket, listPage } = buildBucket([[withinLongerTtl]])
 
-    const result = await new PdfExportsSweepService(bucket).sweepExpiredExports(now)
+    const result = await new PdfExportsSweepService(
+      AppConfig.fromEnvironment(),
+      bucket,
+    ).sweepExpiredExports(now)
 
     expect(result).toEqual({ scanned: 1, deleted: 0, failed: 0, skipped: false })
     expect(listPage).toHaveBeenCalledWith(expect.objectContaining({ prefix: "scratch/exports/" }))
   })
 
   it("skips the sweep when no bucket is configured", async () => {
-    const result = await new PdfExportsSweepService(null).sweepExpiredExports(now)
+    const result = await new PdfExportsSweepService(
+      AppConfig.fromEnvironment(),
+      null,
+    ).sweepExpiredExports(now)
 
     expect(result).toEqual({ scanned: 0, deleted: 0, failed: 0, skipped: true })
   })
@@ -176,7 +198,10 @@ describe("PdfExportsSweepService", () => {
     )
     const { bucket, listPage } = buildBucket(pages)
 
-    const result = await new PdfExportsSweepService(bucket).sweepExpiredExports(now)
+    const result = await new PdfExportsSweepService(
+      AppConfig.fromEnvironment(),
+      bucket,
+    ).sweepExpiredExports(now)
 
     expect(listPage).toHaveBeenCalledTimes(PDF_EXPORTS_SWEEP_MAX_PAGES_PER_RUN)
     expect(result).toEqual({

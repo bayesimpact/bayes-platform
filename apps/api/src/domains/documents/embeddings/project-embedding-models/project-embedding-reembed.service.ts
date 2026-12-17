@@ -1,5 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EmbedderService } from "../embedders/embedder.service"
 import { getEmbedderBatchSize } from "../embedders/embedders.config"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -18,6 +20,7 @@ export class ProjectEmbeddingReembedService {
   private readonly logger = new Logger(ProjectEmbeddingReembedService.name)
 
   constructor(
+    private readonly appConfig: AppConfig,
     private readonly projectEmbeddingModelsService: ProjectEmbeddingModelsService,
     private readonly chunkEmbeddingRepository: DocumentChunkEmbeddingRepository,
     private readonly embedderService: EmbedderService,
@@ -45,7 +48,7 @@ export class ProjectEmbeddingReembedService {
         `Re-embedding project ${projectId} with ${modelName}: ${processedChunks}/${totalChunks} chunks already done`,
       )
 
-      const batchSize = getEmbedderBatchSize()
+      const batchSize = getEmbedderBatchSize(this.appConfig)
       while (true) {
         const chunks = await this.chunkEmbeddingRepository.findChunksMissingEmbedding({
           projectId,

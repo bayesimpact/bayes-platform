@@ -4,6 +4,7 @@ import type {
   LLMConfig,
   LLMProvider,
 } from "@/common/interfaces/llm-provider.interface"
+import { AppConfig } from "@/config/app-config"
 import type { LlmProviders } from "@/external/llm/llm.module"
 import { LlmServiceBase } from "./llm-service-base"
 
@@ -24,7 +25,8 @@ const llmProviders: LlmProviders = {
 
 class TestLlmService extends LlmServiceBase {
   constructor() {
-    super(llmProviders)
+    // A real AppConfig reads process.env on every call, which the tests below set.
+    super(AppConfig.fromEnvironment(), llmProviders)
   }
 
   build(params: BuildLLMConfigParams): LLMConfig {

@@ -15,6 +15,8 @@ import {
   UseGuards,
 } from "@nestjs/common"
 import type { Response } from "express"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import { getMcpResourceUrl } from "@/config/public-urls"
 import {
   OAuthAccessTokenGuard,
@@ -48,6 +50,7 @@ export class McpEndpointController implements OnModuleDestroy {
   private readonly nodeHandler
 
   constructor(
+    private readonly appConfig: AppConfig,
     private readonly toolsService: McpAgentToolsService,
     private readonly evaluationToolsService: McpEvaluationToolsService,
     private readonly resourceLibraryToolsService: McpResourceLibraryToolsService,
@@ -64,7 +67,7 @@ export class McpEndpointController implements OnModuleDestroy {
       token: request.headers.authorization?.replace(/^Bearer /i, "") ?? "",
       clientId: grant.client.clientId,
       scopes: grant.permissions,
-      resource: new URL(getMcpResourceUrl(request)),
+      resource: new URL(getMcpResourceUrl(this.appConfig, request)),
       extra: {
         caller: {
           userId: request.user.id,
@@ -87,6 +90,7 @@ export class McpEndpointController implements OnModuleDestroy {
       throw new Error("MCP request reached the server without a grant")
     }
     return buildAgentCreationMcpServer({
+      appConfig: this.appConfig,
       caller,
       toolsService: this.toolsService,
       evaluationToolsService: this.evaluationToolsService,

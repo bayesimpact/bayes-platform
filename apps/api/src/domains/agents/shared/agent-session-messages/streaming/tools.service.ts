@@ -14,6 +14,8 @@ import type {
   LLMConfig,
   LLMProvider,
 } from "@/common/interfaces/llm-provider.interface"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AppConfig } from "@/config/app-config"
 import type { Agent } from "@/domains/agents/agent.entity"
 import { ConversationAgentSessionsService } from "@/domains/agents/conversation-agent-sessions/conversation-agent-sessions.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -113,6 +115,7 @@ export class ToolsService {
   private readonly logger = new Logger(ToolsService.name)
 
   constructor(
+    private readonly appConfig: AppConfig,
     @Inject(ConversationAgentSessionsService)
     private readonly conversationAgentSessionsService: ConversationAgentSessionsService,
     @Inject(ConversationFormsService)
@@ -452,6 +455,7 @@ export class ToolsService {
       // Build sub-agent tools if requested
       includeSubAgentTools
         ? buildSubAgentTools({
+            appConfig: this.appConfig,
             agentSessionScope,
             agentSubAgentsService: this.agentSubAgentsService,
             buildLLMConfig,

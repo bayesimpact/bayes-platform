@@ -1,4 +1,5 @@
 import type { Queue } from "bullmq"
+import { AppConfig } from "@/config/app-config"
 import {
   DOCUMENT_EMBEDDINGS_STUCK_SWEEP_JOB_NAME,
   DOCUMENT_EMBEDDINGS_STUCK_SWEEP_SCHEDULER_ID,
@@ -34,7 +35,10 @@ describe("DocumentEmbeddingsStuckSweepSchedulerService", () => {
     const upsertJobScheduler = jest.fn().mockResolvedValue(undefined)
     const stuckSweepQueue = { upsertJobScheduler } as unknown as Queue
 
-    const scheduler = new DocumentEmbeddingsStuckSweepSchedulerService(stuckSweepQueue)
+    const scheduler = new DocumentEmbeddingsStuckSweepSchedulerService(
+      AppConfig.fromEnvironment(),
+      stuckSweepQueue,
+    )
     await scheduler.onModuleInit()
 
     expect(upsertJobScheduler).toHaveBeenCalledWith(

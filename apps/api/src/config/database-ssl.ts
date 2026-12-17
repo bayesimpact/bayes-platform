@@ -1,3 +1,4 @@
+import type { AppConfig } from "@/config/app-config"
 /**
  * TLS towards the database, for every Postgres client of the API: the TypeORM
  * data source and the raw `pg` clients (LISTEN/NOTIFY listeners). Managed
@@ -13,11 +14,11 @@
  */
 export type DatabaseSslOptions = { ssl?: { rejectUnauthorized: boolean; ca?: string } }
 
-export function databaseSslOptions(env: NodeJS.ProcessEnv = process.env): DatabaseSslOptions {
-  const mode = env.DATABASE_SSL?.trim().toLowerCase()
+export function databaseSslOptions(appConfig: AppConfig): DatabaseSslOptions {
+  const mode = appConfig.getString("DATABASE_SSL")?.toLowerCase()
   if (!mode || mode === "false" || mode === "disable") return {}
   if (mode === "verify-full") {
-    const ca = env.DATABASE_SSL_CA
+    const ca = appConfig.getRawString("DATABASE_SSL_CA")
     if (!ca) throw new Error("DATABASE_SSL=verify-full requires DATABASE_SSL_CA (PEM certificate)")
     return { ssl: { rejectUnauthorized: true, ca } }
   }
