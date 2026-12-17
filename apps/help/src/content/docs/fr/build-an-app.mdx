@@ -1,0 +1,348 @@
+---
+title: Créer une app
+highlight: app
+description: Comment fonctionnent les apps sur la plateforme, comment en créer une et la connecter à un espace de travail, avec un prompt prêt à l'emploi qui donne à un assistant de code les règles pour construire n'importe quelle app.
+category: developers
+order: 4
+updated: 2026-12-17
+---
+
+import AppPrompt from "@/components/AppPrompt.astro"
+import PlatformUrls from "@/components/PlatformUrls.astro"
+
+Une **app** est un programme à vous, qui travaille sur un espace de travail à travers
+l'**API des apps** de la plateforme. Un crawler qui tient des pages web à jour dans les
+documents ou un canal de messagerie qui relaie des conversations vers un agent en sont deux
+exemples.
+
+Cette page explique comment fonctionnent les apps et comment en créer une. Elle donne aussi
+un prompt à passer à un assistant de code pour construire votre propre app, dans le langage
+de votre choix.
+
+> **À ne pas confondre avec les apps d'un espace de travail.**
+> [Vue d'ensemble des applications](/fr/apps-overview) présente **Application**, **Studio**,
+> **Évaluation**, **Test** et **Révision**, les écrans que vous ouvrez depuis la carte d'un espace de travail.
+> Cette page traite des apps que vous construisez vous-même et que vous connectez à un
+> espace de travail.
+
+## Comment fonctionnent les apps
+
+Une app ne se connecte jamais comme une personne. Un propriétaire ou un admin de l'espace
+de travail l'**installe** sur un espace et choisit ce qu'elle peut y faire. L'app appelle
+ensuite l'API des apps en son propre nom.
+
+| Terme | Ce que c'est |
+| --- | --- |
+| **Enregistrement de l'app** | L'entrée qui déclare votre app sur la plateforme : un nom, un slug, les permissions qu'elle peut demander et ses URI de redirection. |
+| **Identifiants du client** | Un `client_id` (il commence par `app_`) et un `client_secret`. Une seule paire pour l'app, quel que soit le nombre d'espaces de travail. |
+| **Installation** | Votre app sur un espace de travail, avec les permissions accordées sur cet espace. Chaque espace a sa propre installation. |
+| **Jetons** | Un jeton d'accès valable 1 heure et un jeton de rafraîchissement, par installation. |
+
+Trois règles découlent de ce modèle :
+
+- **Une installation, un espace de travail.** La même app s'installe sur plusieurs espaces.
+  Chaque installation a ses propres jetons et ne voit que son espace.
+- **Une app n'a jamais plus de droits que la personne qui l'installe.** Cette personne
+  accorde des permissions parmi celles que votre app a déclarées, et seulement celles
+  qu'elle détient sur l'espace de travail.
+- **L'accès s'arrête tout de suite.** Quand un propriétaire ou un admin révoque l'app, son
+  appel suivant échoue, même avec un jeton d'accès qui n'a pas expiré.
+
+L'API appelle un espace de travail un **project** : les chemins et les champs utilisent
+`projectId`.
+
+## Créer une app
+
+### 1. Faire enregistrer l'app
+
+Les apps sont enregistrées par les **administrateurs de la plateforme**. Sur la plateforme
+hébergée par Bayes Impact, contactez l'équipe Bayes. Envoyez-leur :
+
+- le **nom** de l'app et un **slug** en minuscules, avec des tirets (`docs-importer`) ;
+- les **permissions** dont elle a besoin, parmi la [liste ci-dessous](#permissions) ;
+- ses **URI de redirection** : les URL `https` exactes vers lesquelles la plateforme peut
+  renvoyer les personnes après leur accord. Une URL `http` ou `https` sur un hôte local
+  (`127.0.0.1`, `[::1]`, `localhost` ou un nom en `.localhost`) marche toujours, sans
+  être déclarée, avec n'importe quel port : c'est le cas du développement local et des
+  apps de bureau ;
+- en option, l'**URL de l'app** (là où commence l'installation) et de courtes
+  **instructions d'installation**, pour faire figurer l'app dans le catalogue de Studio.
+
+Vous recevez un `client_id` et un `client_secret`. Le secret n'est affiché qu'une fois, et
+la plateforme n'en garde qu'une empreinte. Conservez-le sur votre serveur. Un nouveau secret
+peut être généré : l'ancien cesse alors de marcher tout de suite.
+
+### 2. Configurer un client OAuth
+
+Les apps utilisent **OAuth 2.1** standard, avec le flux par code d'autorisation et **PKCE**
+(S256). N'importe quelle bibliothèque cliente OAuth convient, sans code propre à la
+plateforme.
+
+<PlatformUrls lang="fr" />
+
+| Réglage | Valeur |
+| --- | --- |
+| Émetteur (issuer) | `$API_BASE/api/oauth` |
+| Métadonnées | `$API_BASE/.well-known/oauth-authorization-server/api/oauth` |
+| Page d'autorisation | `$APP_URL/oauth/authorize` |
+| Point d'accès des jetons | `$API_BASE/api/oauth/token` |
+| Point d'accès de révocation | `$API_BASE/api/oauth/revoke` |
+| Authentification du client | `client_secret_basic` ou `client_secret_post` |
+| Ressource (optionnelle) | `$API_BASE/api/apps/v1` |
+
+### 3. Envoyer la personne vers la page d'autorisation
+
+L'installation commence toujours depuis votre app. Générez une valeur `state` et une paire
+PKCE, puis redirigez la personne vers :
+
+```text
+$APP_URL/oauth/authorize
+  ?response_type=code
+  &client_id=app_…
+  &redirect_uri=https://votre-app.example.com/callback
+  &state=<valeur opaque>
+  &code_challenge=<challenge S256>
+  &code_challenge_method=S256
+```
+
+La personne se connecte à la plateforme si besoin. La page affiche votre app, les espaces
+de travail où elle peut l'installer et les permissions qu'elle peut accorder. Elle choisit
+**un** espace de travail et les permissions, puis elle approuve.
+
+Seul un **propriétaire** ou un **admin** de l'espace de travail peut installer une app. Un
+rôle sur l'organisation ne suffit pas.
+
+### 4. Échanger le code contre des jetons
+
+La plateforme redirige vers votre `redirect_uri` avec `code`, `state` et `iss`. Vérifiez
+que `state` est bien la valeur que vous avez envoyée, puis échangez le code :
+
+```bash
+curl -X POST "$API_BASE/api/oauth/token" \
+  -u "$CLIENT_ID:$CLIENT_SECRET" \
+  -d grant_type=authorization_code \
+  -d code="$CODE" \
+  -d redirect_uri="https://votre-app.example.com/callback" \
+  -d code_verifier="$CODE_VERIFIER"
+```
+
+La réponse contient un `access_token`, un `refresh_token`, `expires_in` et `scope` : les
+permissions accordées, séparées par des espaces.
+
+- Le **jeton d'accès** est valable 1 heure.
+- Le **jeton de rafraîchissement** change à chaque utilisation : enregistrez le nouveau à
+  chaque fois. Il expire après 90 jours sans utilisation.
+- Un jeton de rafraîchissement utilisé deux fois met fin à l'autorisation. L'app repasse
+  alors par la page d'autorisation. Elle garde son installation, avec ses conversations et
+  ses sources de documents.
+
+Pour obtenir un nouveau jeton d'accès :
+
+```bash
+curl -X POST "$API_BASE/api/oauth/token" \
+  -u "$CLIENT_ID:$CLIENT_SECRET" \
+  -d grant_type=refresh_token \
+  -d refresh_token="$REFRESH_TOKEN"
+```
+
+### 5. Appeler l'API des apps
+
+Envoyez le jeton d'accès dans l'en-tête `Authorization`. Commencez par `me`, qui indique à
+quel espace de travail le jeton appartient :
+
+```bash
+curl "$API_BASE/api/apps/v1/me" -H "Authorization: Bearer $ACCESS_TOKEN"
+```
+
+```json
+{
+  "data": {
+    "userId": "…",
+    "projectId": "…",
+    "projectName": "Demo",
+    "organizationId": "…",
+    "organizationName": "Bayes Impact Demo",
+    "installationId": "…"
+  }
+}
+```
+
+Chaque réponse place son résultat dans `data`. Utilisez `projectId` dans les chemins des
+autres routes. Un appel avec le `projectId` d'un autre espace de travail reçoit un `403`.
+
+## Permissions
+
+Votre app déclare les permissions qu'elle peut demander. La personne qui l'installe en
+accorde tout ou partie.
+
+| Permission | Ce qu'elle permet |
+| --- | --- |
+| `document.read`, `document.create`, `document.update`, `document.delete` | Travailler sur les documents de l'espace de travail. |
+| `document_source.read`, `document_source.create`, `document_source.update`, `document_source.delete` | Travailler sur les sources de documents, les groupes dans lesquels votre app range ses documents. |
+| `document_tag.read`, `document_tag.create`, `document_tag.update`, `document_tag.delete` | Travailler sur les tags de documents. |
+| `project.read`, `project.update`, `project.delete` | Lire ou modifier l'espace de travail. |
+| `agent.read` | Lister les agents de l'espace de travail. |
+| `agent.conversation.session.external.create` | Ouvrir des conversations avec un agent et envoyer des messages. |
+
+Demandez le plus petit ensemble possible. Une app qui ne fait qu'ajouter des documents a
+besoin de `document.create`, `document_source.read` et `document_source.create`.
+
+## Ajouter des documents
+
+Chaque document ajouté par une app appartient à une **source de documents**. Une source
+regroupe les documents qui viennent du même endroit : un site, un dossier partagé, un
+import.
+
+### Créer une source de documents
+
+```bash
+curl -X POST "$API_BASE/api/apps/v1/projects/$PROJECT_ID/document-sources" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Import du guide", "type": "docs-importer", "tags": ["Guide"] }'
+```
+
+`name` est obligatoire. `type`, `external_id`, `base_url`, `config` et `tags` sont
+optionnels. `tags` contient jusqu'à 20 noms de tags que la source reçoit à sa création : un
+tag de ce nom est réutilisé, ou créé. La réponse contient l'`id` de la source.
+
+`GET /api/apps/v1/projects/{projectId}/document-sources` liste toutes les sources de
+l'espace de travail, celles des autres apps comprises. Pour que votre app retrouve sa
+source au lieu d'en créer une à chaque exécution, donnez-lui un `external_id` stable,
+unique dans l'espace de travail, et cherchez-la avec `?external_id=…`. Une création
+avec un `external_id` déjà pris est refusée avec un `409`.
+
+### Ajouter un document à partir d'un texte
+
+```bash
+curl -X POST "$API_BASE/api/apps/v1/projects/$PROJECT_ID/documents" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Premiers pas",
+    "content": "Le texte complet du document.",
+    "source_url": "https://example.com/premiers-pas",
+    "document_source_id": "'"$SOURCE_ID"'"
+  }'
+```
+
+`title` (500 caractères au plus), `content` et `document_source_id` sont obligatoires.
+`source_url` est optionnel : c'est l'adresse de la page d'origine.
+
+```json
+{
+  "data": {
+    "id": "…",
+    "title": "Premiers pas",
+    "projectId": "…",
+    "sourceUrl": "https://example.com/premiers-pas",
+    "embeddingStatus": "queued"
+  }
+}
+```
+
+La plateforme indexe ensuite le document. `embeddingStatus` vaut `pending`, `queued`,
+`processing`, `completed` ou `failed`. Les agents peuvent utiliser le document une fois
+qu'il est indexé. Dans Studio, la source apparaît sous **Sources** ▸ **Externe**, avec
+l'app dont elle vient et son nombre de documents. Voir aussi [Documents](/fr/documents).
+
+### Ajouter un document à partir d'un fichier
+
+Un fichier s'ajoute en trois appels.
+
+1. **Déclarer le fichier.** Envoyez son nom, son type MIME et sa taille exacte en octets,
+   sans `content` :
+
+   ```bash
+   curl -X POST "$API_BASE/api/apps/v1/projects/$PROJECT_ID/documents" \
+     -H "Authorization: Bearer $ACCESS_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "file_name": "handbook.pdf",
+       "mime_type": "application/pdf",
+       "size": 482133,
+       "document_source_id": "'"$SOURCE_ID"'"
+     }'
+   ```
+
+   La réponse ajoute `uploadUrl` et `uploadHeaders` au document.
+
+2. **Envoyer le fichier.** Envoyez les octets à `uploadUrl` avec `PUT` et les en-têtes
+   exacts de `uploadHeaders`. L'URL est signée pour la taille déclarée : un corps d'une
+   autre taille est refusé.
+
+3. **Confirmer.** La plateforme vérifie que le fichier est arrivé et lance son indexation :
+
+   ```text
+   POST /api/apps/v1/projects/{projectId}/documents/{documentId}/confirm
+   ```
+
+Un fichier pèse de 1 octet à 40 Mo (41 943 040 octets). Formats acceptés : PDF, Word
+(`.docx`, `.doc`), Excel (`.xlsx`, `.xls`), PowerPoint (`.pptx`, `.ppt`), CSV, texte
+brut, Markdown et images (PNG, JPEG, TIFF, BMP, WebP). `title` et `source_url` sont optionnels.
+
+Une requête qui contient à la fois `content` et un champ de fichier est refusée avec un
+`400`.
+
+## Un prompt pour construire votre app
+
+Ce prompt est une recette pour toute app qui travaille avec la plateforme. Il donne à un
+assistant de code les règles de la plateforme : comment une app se connecte, comment elle
+garde ses jetons, quelles routes existent et quelle permission chacune demande. Il ne
+choisit ni le langage, ni les outils, ni ce que fait l'app. C'est vous qui le dites, dans
+la dernière section.
+
+Copiez le prompt dans votre assistant de code et remplacez la dernière section par votre
+demande. Deux exemples :
+
+- « Une mini-GED écrite en Go : je dépose un fichier dans un dossier et il arrive dans mon
+  espace de travail. »
+- « Un outil en ligne de commande qui pose une question à un agent et affiche la réponse. »
+
+L'assistant répond d'abord avec les permissions dont l'app a besoin et son URI de
+redirection. Envoyez-les aux administrateurs de la plateforme
+([Faire enregistrer l'app](#1-faire-enregistrer-lapp)), puis donnez à l'assistant le
+`client_id` et le `client_secret` reçus. Le prompt contient déjà l'adresse de l'API et
+celle de l'application web de cette plateforme.
+
+<AppPrompt lang="fr" />
+
+Une bonne réponse commence par le plan de l'étape 1, sans code. Vérifiez-y trois choses :
+
+- Les permissions correspondent à votre demande, sans rien de plus.
+- L'assistant nomme ce que l'API des apps ne peut pas faire pour votre app. Une mini-GED,
+  par exemple, doit tenir sa propre liste de documents, car l'API ne les liste pas.
+- Le secret client vient de l'environnement ou de la configuration.
+
+## Gérer les apps dans Studio
+
+- **Apps connectées** liste les apps installées sur l'espace de travail, pour ses
+  propriétaires et ses admins : qui a connecté chaque app, quand, et ce à quoi elle a
+  accès. **Révoquer** coupe l'app tout de suite. Ses conversations restent liées à
+  l'installation révoquée : la réinstaller repart sans elles.
+- **Catalogue d'apps** liste les apps que vous pouvez connecter, avec leurs instructions
+  d'installation et un lien **Ouvrir l'app**. Les propriétaires et les admins l'ouvrent
+  avec **Parcourir les apps**. Le catalogue s'active espace de travail par espace de
+  travail : contactez l'équipe Bayes pour en faire la demande.
+- Pour changer les permissions d'une app installée, la personne qui l'a connectée
+  l'installe de nouveau depuis l'app et accorde le nouvel ensemble. L'installation et ce
+  qui lui appartient restent en place.
+
+## Dépannage
+
+- **La page d'autorisation ne liste aucun espace de travail.** La personne n'est
+  propriétaire ou admin d'aucun espace. Demandez à un propriétaire ou à un admin de faire
+  l'installation.
+- **La page indique qui a installé l'app et ne propose pas d'approuver.** L'app est déjà
+  installée sur cet espace de travail par quelqu'un d'autre. Demandez à cette personne de
+  la reconnecter, ou demandez à un propriétaire ou à un admin de la révoquer dans **Apps
+  connectées** puis de l'installer de nouveau.
+- **`401` sur tous les appels.** Le jeton d'accès a expiré, ou l'app a été révoquée.
+  Rafraîchissez le jeton. Si le rafraîchissement échoue aussi, renvoyez la personne vers la
+  page d'autorisation.
+- **`403` sur un appel.** L'installation n'a pas la permission que la route demande, ou le
+  `projectId` du chemin n'est pas l'espace de travail du jeton.
+- **`400` à l'ajout d'un document.** Un champ obligatoire manque, un champ inconnu est
+  présent, ou la requête mélange `content` et des champs de fichier.
+- **L'envoi du fichier est refusé.** Le corps n'a pas la taille déclarée, ou un en-tête de
+  `uploadHeaders` manque.

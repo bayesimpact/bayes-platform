@@ -1,0 +1,328 @@
+---
+title: Build an app
+highlight: app
+description: How apps work on the platform, how to create one and connect it to a workspace, and a ready-to-use prompt that gives a coding assistant the rules to build any app on it.
+category: developers
+order: 4
+updated: 2026-12-17
+---
+
+import AppPrompt from "@/components/AppPrompt.astro"
+import PlatformUrls from "@/components/PlatformUrls.astro"
+
+An **app** is a program of your own that works on a workspace through the platform's
+**apps API**. A crawler that keeps web pages up to date in the documents and a messaging
+channel that relays conversations to an agent are two examples.
+
+This page explains how apps work and how to create one. It also gives a prompt you can hand
+to a coding assistant to build an app of your own, in the language you choose.
+
+> **Not the apps of a workspace.** [Apps overview](/en/apps-overview) covers **App**,
+> **Studio**, **Evaluation**, **Test** and **Review**, the screens you open from a workspace
+> card. This page covers the apps you build yourself and connect to a workspace.
+
+## How apps work
+
+An app never signs in as a person. A workspace owner or admin **installs** it on one
+workspace and chooses what it may do there. The app then calls the apps API in its own name.
+
+| Term | What it is |
+| --- | --- |
+| **App registration** | The entry that declares your app on the platform: a name, a slug, the permissions it may ask for and its redirect URIs. |
+| **Client credentials** | A `client_id` (it starts with `app_`) and a `client_secret`. One pair for the app, whatever the number of workspaces. |
+| **Installation** | Your app on one workspace, with the permissions granted there. Each workspace has its own installation. |
+| **Tokens** | An access token valid 1 hour and a refresh token, per installation. |
+
+Three rules follow from this model:
+
+- **One installation, one workspace.** The same app can be installed on several workspaces.
+  Each installation has its own tokens and sees only its workspace.
+- **An app never gets more than its installer has.** The installer grants permissions among
+  those your app declared, and only those they hold on the workspace.
+- **Access stops at once.** When an owner or admin revokes the app, its next call fails,
+  even with an access token that has not expired.
+
+The API calls a workspace a **project**: paths and fields use `projectId`.
+
+## Create an app
+
+### 1. Register the app
+
+Apps are registered by the **platform administrators**. On the platform Bayes Impact hosts,
+contact the Bayes team. Send them:
+
+- the **name** of the app and a **slug** in lowercase kebab-case (`docs-importer`);
+- the **permissions** it needs, from the [list below](#permissions);
+- its **redirect URIs**: the exact `https` URLs the platform may send people back to after
+  they approve the install. An `http` or `https` URL on a loopback host (`127.0.0.1`,
+  `[::1]`, `localhost` or a name ending in `.localhost`) always works and does not need to
+  be declared, with any port: this covers local development and desktop apps;
+- optionally the **app URL** (where people start the install) and short **install
+  instructions**, to list the app in the Studio catalog.
+
+You receive a `client_id` and a `client_secret`. The secret is shown once and the platform
+keeps only a hash of it. Store it on your server. A new secret can be generated, and the
+previous one then stops working at once.
+
+### 2. Configure an OAuth client
+
+Apps use standard **OAuth 2.1** with the authorization code flow and **PKCE** (S256). Any
+OAuth client library works, with no code specific to the platform.
+
+<PlatformUrls lang="en" />
+
+| Setting | Value |
+| --- | --- |
+| Issuer | `$API_BASE/api/oauth` |
+| Metadata | `$API_BASE/.well-known/oauth-authorization-server/api/oauth` |
+| Authorization page | `$APP_URL/oauth/authorize` |
+| Token endpoint | `$API_BASE/api/oauth/token` |
+| Revocation endpoint | `$API_BASE/api/oauth/revoke` |
+| Client authentication | `client_secret_basic` or `client_secret_post` |
+| Resource (optional) | `$API_BASE/api/apps/v1` |
+
+### 3. Send the installer to the authorization page
+
+The install always starts from your app. Generate a `state` value and a PKCE pair, then
+redirect the person to:
+
+```text
+$APP_URL/oauth/authorize
+  ?response_type=code
+  &client_id=app_…
+  &redirect_uri=https://your-app.example.com/callback
+  &state=<opaque value>
+  &code_challenge=<S256 challenge>
+  &code_challenge_method=S256
+```
+
+The person signs in to the platform if needed. The page shows your app, the workspaces
+they can install it on and the permissions they can grant. They pick **one** workspace,
+choose the permissions and approve.
+
+Only a workspace **owner** or **admin** can install an app. A role on the organization is
+not enough.
+
+### 4. Exchange the code for tokens
+
+The platform redirects to your `redirect_uri` with `code`, `state` and `iss`. Check that
+`state` is the value you sent, then exchange the code:
+
+```bash
+curl -X POST "$API_BASE/api/oauth/token" \
+  -u "$CLIENT_ID:$CLIENT_SECRET" \
+  -d grant_type=authorization_code \
+  -d code="$CODE" \
+  -d redirect_uri="https://your-app.example.com/callback" \
+  -d code_verifier="$CODE_VERIFIER"
+```
+
+The response holds an `access_token`, a `refresh_token`, `expires_in` and `scope`: the
+granted permissions, separated by spaces.
+
+- The **access token** is valid 1 hour.
+- The **refresh token** changes at each use: store the new one each time. It expires after
+  90 days without use.
+- A refresh token used twice ends the grant. The app then goes through the authorization
+  page again. It keeps its installation, with its conversations and its document sources.
+
+To get a new access token:
+
+```bash
+curl -X POST "$API_BASE/api/oauth/token" \
+  -u "$CLIENT_ID:$CLIENT_SECRET" \
+  -d grant_type=refresh_token \
+  -d refresh_token="$REFRESH_TOKEN"
+```
+
+### 5. Call the apps API
+
+Send the access token in the `Authorization` header. Start with `me`, which tells you
+which workspace the token belongs to:
+
+```bash
+curl "$API_BASE/api/apps/v1/me" -H "Authorization: Bearer $ACCESS_TOKEN"
+```
+
+```json
+{
+  "data": {
+    "userId": "…",
+    "projectId": "…",
+    "projectName": "Demo",
+    "organizationId": "…",
+    "organizationName": "Bayes Impact Demo",
+    "installationId": "…"
+  }
+}
+```
+
+Every response wraps its result in `data`. Use `projectId` in the paths of the other
+routes. A call with the `projectId` of another workspace is answered `403`.
+
+## Permissions
+
+Your app declares the permissions it may ask for. The installer grants all or part of them.
+
+| Permission | What it allows |
+| --- | --- |
+| `document.read`, `document.create`, `document.update`, `document.delete` | Work on the documents of the workspace. |
+| `document_source.read`, `document_source.create`, `document_source.update`, `document_source.delete` | Work on document sources, the groups your app files its documents under. |
+| `document_tag.read`, `document_tag.create`, `document_tag.update`, `document_tag.delete` | Work on document tags. |
+| `project.read`, `project.update`, `project.delete` | Read or change the workspace. |
+| `agent.read` | List the agents of the workspace. |
+| `agent.conversation.session.external.create` | Open conversations with an agent and send messages. |
+
+Ask for the smallest set. An app that only adds documents needs `document.create`,
+`document_source.read` and `document_source.create`.
+
+## Add documents
+
+Every document an app adds belongs to a **document source**. A source groups the documents
+that come from the same place: one site, one shared folder, one import.
+
+### Create a document source
+
+```bash
+curl -X POST "$API_BASE/api/apps/v1/projects/$PROJECT_ID/document-sources" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Handbook import", "type": "docs-importer", "tags": ["Handbook"] }'
+```
+
+`name` is required. `type`, `external_id`, `base_url`, `config` and `tags` are optional.
+`tags` holds up to 20 tag names the source starts with: a tag of that name is reused or
+created. The response holds the `id` of the source.
+
+`GET /api/apps/v1/projects/{projectId}/document-sources` lists every source of the
+workspace, those of other apps included. So that your app finds its source and does not
+create one per run, give the source a stable `external_id`, unique in the workspace, and
+search for it with `?external_id=…`. A creation with an `external_id` already taken is
+rejected with a `409`.
+
+### Add a document from text
+
+```bash
+curl -X POST "$API_BASE/api/apps/v1/projects/$PROJECT_ID/documents" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Getting started",
+    "content": "The full text of the document.",
+    "source_url": "https://example.com/getting-started",
+    "document_source_id": "'"$SOURCE_ID"'"
+  }'
+```
+
+`title` (500 characters at most), `content` and `document_source_id` are required.
+`source_url` is optional: it is the address of the original page.
+
+```json
+{
+  "data": {
+    "id": "…",
+    "title": "Getting started",
+    "projectId": "…",
+    "sourceUrl": "https://example.com/getting-started",
+    "embeddingStatus": "queued"
+  }
+}
+```
+
+The platform then indexes the document. `embeddingStatus` is one of `pending`, `queued`,
+`processing`, `completed` or `failed`. Agents can use the document once it is indexed. In
+Studio, the source appears under **Sources** ▸ **External**, with the app it comes from and
+its number of documents. See also [Documents](/en/documents).
+
+### Add a document from a file
+
+A file is added in three calls.
+
+1. **Declare the file.** Send its name, MIME type and exact size in bytes, without
+   `content`:
+
+   ```bash
+   curl -X POST "$API_BASE/api/apps/v1/projects/$PROJECT_ID/documents" \
+     -H "Authorization: Bearer $ACCESS_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "file_name": "handbook.pdf",
+       "mime_type": "application/pdf",
+       "size": 482133,
+       "document_source_id": "'"$SOURCE_ID"'"
+     }'
+   ```
+
+   The response adds `uploadUrl` and `uploadHeaders` to the document.
+
+2. **Upload the file.** Send the bytes to `uploadUrl` with `PUT` and the exact headers of
+   `uploadHeaders`. The URL is signed for the size you declared: a body of another size is
+   rejected.
+
+3. **Confirm.** The platform checks that the file arrived and starts indexing it:
+
+   ```text
+   POST /api/apps/v1/projects/{projectId}/documents/{documentId}/confirm
+   ```
+
+A file weighs from 1 byte to 40 MB (41,943,040 bytes). Accepted formats: PDF, Word
+(`.docx`, `.doc`), Excel (`.xlsx`, `.xls`), PowerPoint (`.pptx`, `.ppt`), CSV, plain
+text, Markdown, and images (PNG, JPEG, TIFF, BMP, WebP). `title` and `source_url` are optional.
+
+A request that holds both `content` and a file field is rejected with `400`.
+
+## A prompt to build your app
+
+This prompt is a recipe for any app that works with the platform. It gives a coding
+assistant the rules of the platform: how an app connects, how it keeps its tokens, which
+routes exist and which permission each one needs. It does not choose the language, the
+tools or what the app does. You do, in the last section.
+
+Copy the prompt into your coding assistant and replace the last section with your request.
+Two examples:
+
+- "A small document manager, written in Go: I drop a file in a folder and it lands in my
+  workspace."
+- "A command-line tool that asks an agent a question and prints the reply."
+
+The assistant first answers with the permissions the app needs and its redirect URI. Send
+them to the platform administrators ([Register the app](#1-register-the-app)), then give
+the assistant the `client_id` and the `client_secret` you get back. The prompt already
+holds the address of the API and of the web application of this platform.
+
+<AppPrompt lang="en" />
+
+A good answer starts with the plan of step 1 and no code. Check three things in it:
+
+- The permissions match your request and nothing more.
+- The assistant names what the apps API cannot do for your app. A document manager, for
+  example, must keep its own list of documents, because the API does not list them.
+- The client secret comes from the environment or the configuration.
+
+## Manage apps in Studio
+
+- **Connected apps** lists the apps installed on the workspace, for its owners and admins:
+  who connected each app, when, and what it can access. **Revoke** cuts the app off at
+  once. Its conversations stay with the revoked installation: installing it again starts
+  without them.
+- **Apps catalog** lists the apps you can connect, with their install instructions and an
+  **Open the app** link. Owners and admins open it with **Browse apps**. The catalog is
+  turned on per workspace: contact the Bayes team to request it.
+- To change the permissions of an installed app, the person who connected it installs it
+  again from the app and grants the new set. The installation and what belongs to it stay.
+
+## Troubleshooting
+
+- **The authorization page lists no workspace.** The person owns or administers none.
+  Ask a workspace owner or admin to do the install.
+- **The page says who installed the app and offers no approval.** The app is already
+  installed on that workspace by someone else. Ask that person to reconnect it, or ask an
+  owner or admin to revoke it in **Connected apps** and install it again.
+- **`401` on every call.** The access token expired, or the app was revoked. Refresh the
+  token. When the refresh fails too, send the installer through the authorization page.
+- **`403` on a call.** The installation lacks the permission the route needs, or the
+  `projectId` in the path is not the workspace of the token.
+- **`400` when adding a document.** A required field is missing, an unknown field is
+  present, or the request mixes `content` with file fields.
+- **The upload is rejected.** The body does not have the size you declared, or a header of
+  `uploadHeaders` is missing.

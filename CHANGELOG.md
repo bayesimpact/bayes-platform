@@ -9,6 +9,16 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Added
 
+### Changed
+
+### Fixed
+
+### Security
+
+## [26.12.1] - 2026-12-17
+
+### Added
+
 - MCP: AI assistants list, save and reuse the judge instructions of a workspace in evaluation runs.
 - Dataset duplication: evaluators copy a conversation dataset with its records but not its runs, in Evaluation and through MCP.
 - Evaluation run descriptions: evaluators and AI assistants describe why a run was made or what it showed.
@@ -40,6 +50,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 - Resource library files: a public file link opens only a file uploaded to a resource library.
 - PDF conversion: a dependency update patches known vulnerabilities in the PDF converter.
+- Container images: each published image includes the operating system security updates of its build day.
 
 ## [26.12.0] - 2026-12-04
 

@@ -1,13 +1,40 @@
 name: Security
 
+# gitleaks on every pull request.
+#
+# Trivy on the images that get deployed, never on a build of its own: once a
+# Publish images run succeeded (a push to main, which goes to staging, or a
+# release tag, which goes to production), it scans the five images that run
+# pushed, from the registry. A pull request does not run Trivy: building the
+# images there took ten minutes and scanned a fresh build that no deployment
+# uses, where the published images come out of the registry cache.
+#
+# Manual run: scans any published tag, for example the version in production.
+#   gh workflow run security.yml -f tag=26.12.0
+
+run-name: >-
+  ${{ github.event.workflow_run.head_branch && format('Trivy on {0}', github.event.workflow_run.head_branch)
+  || inputs.tag && format('Trivy on {0}', inputs.tag)
+  || github.event.pull_request.title }}
+
 on:
   pull_request:
     branches:
       - main
+  workflow_run:
+    workflows: ["Publish images"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag to scan: main, a release version (26.12.0) or sha-<short sha>"
+        required: true
+        default: main
 
 jobs:
   gitleaks:
     name: gitleaks
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,85 +46,71 @@ jobs:
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
 
   trivy:
+    # No matrix value in the name: a pull request skips this job before the
+    # matrix is read, and its checks would show the raw expression. GitHub adds
+    # the image by itself, as in "trivy (app)".
     name: trivy
-    runs-on:
-      labels: ubuntu-latest-m
+    # After Publish images: only its runs on a push (main or a release tag)
+    # that succeeded. A manual run of that workflow from a branch publishes
+    # nothing that a deployment follows.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [app, cpu-workers, gpu-workers, pdf-converter, help]
     steps:
+      # The ignore list and the report script of the commit that was built.
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
-      - name: Build images
-        run: make docker-build
+      # After Publish images: the sha- tag its build pushed, the same on main
+      # and on a release tag.
+      - name: Image to scan
+        id: image
+        env:
+          BUILT_SHA: ${{ github.event.workflow_run.head_sha }}
+          INPUT_TAG: ${{ inputs.tag }}
+          IMAGE: ${{ matrix.image }}
+        run: |
+          if [ -n "$BUILT_SHA" ]; then
+            tag="sha-${BUILT_SHA::7}"
+          else
+            tag="$INPUT_TAG"
+          fi
+          echo "ref=ghcr.io/${GITHUB_REPOSITORY}/${IMAGE}:${tag}" >> "$GITHUB_OUTPUT"
 
-      - name: Build PDF Converter image
-        run: make docker-build-pdf-converter
-
-      - name: Run Trivy vulnerability scanner on API
+      - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@0.35.0
         with:
-          image-ref: 'bayes-platform/api:local'
+          image-ref: ${{ steps.image.outputs.ref }}
           format: 'json'
           exit-code: '1'
           ignore-unfixed: true
           pkg-types: 'os,library'
           severity: 'CRITICAL,HIGH'
           trivyignores: '.trivyignore.yaml'
-          output: 'trivy-api-results.json'
-
-      - name: Run Trivy vulnerability scanner on CPU Workers
-        if: always()
-        uses: aquasecurity/trivy-action@0.35.0
-        with:
-          image-ref: 'bayes-platform/cpu-workers:local'
-          format: 'json'
-          exit-code: '1'
-          ignore-unfixed: true
-          pkg-types: 'os,library'
-          severity: 'CRITICAL,HIGH'
-          trivyignores: '.trivyignore.yaml'
-          output: 'trivy-cpu-workers-results.json'
-
-      - name: Run Trivy vulnerability scanner on GPU Workers
-        if: always()
-        uses: aquasecurity/trivy-action@0.35.0
-        with:
-          image-ref: 'bayes-platform/gpu-workers:local'
-          format: 'json'
-          exit-code: '1'
-          ignore-unfixed: true
-          pkg-types: 'os,library'
-          severity: 'CRITICAL,HIGH'
-          trivyignores: '.trivyignore.yaml'
-          output: 'trivy-gpu-workers-results.json'
-
-      - name: Run Trivy vulnerability scanner on PDF Converter
-        if: always()
-        uses: aquasecurity/trivy-action@0.35.0
-        with:
-          image-ref: 'bayes-platform/pdf-converter:local'
-          format: 'json'
-          exit-code: '1'
-          ignore-unfixed: true
-          pkg-types: 'os,library'
-          severity: 'CRITICAL,HIGH'
-          trivyignores: '.trivyignore.yaml'
-          output: 'trivy-pdf-converter-results.json'
+          output: 'trivy-${{ matrix.image }}-results.json'
 
       - name: Trivy scan summary
         if: always()
         run: |
           .github/scripts/trivy-report.sh "$GITHUB_STEP_SUMMARY" \
-            "API image=trivy-api-results.json" \
-            "CPU workers image=trivy-cpu-workers-results.json" \
-            "GPU workers image=trivy-gpu-workers-results.json" \
-            "PDF converter image=trivy-pdf-converter-results.json"
+            "${{ steps.image.outputs.ref }}=trivy-${{ matrix.image }}-results.json"
 
-      - name: Upload Trivy reports
+      - name: Upload Trivy report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: trivy-reports
+          name: trivy-report-${{ matrix.image }}
           path: trivy-*-results.json
           if-no-files-found: ignore

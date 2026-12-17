@@ -1,6 +1,5 @@
 import dns, { type LookupAddress } from "node:dns"
 import { Logger } from "@nestjs/common"
-import type { GoogleIdTokenService } from "@/external/google-iam"
 import { McpClientService } from "./mcp-client.service"
 
 /**
@@ -8,7 +7,7 @@ import { McpClientService } from "./mcp-client.service"
  * faked: the connection itself must refuse a private address.
  */
 describe("McpClientService - server on a public address", () => {
-  const service = new McpClientService({} as GoogleIdTokenService)
+  const service = new McpClientService()
 
   const answerWith = (...addresses: LookupAddress[]) =>
     jest

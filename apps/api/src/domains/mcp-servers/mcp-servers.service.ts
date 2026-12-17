@@ -19,15 +19,10 @@ import { In, IsNull, type Repository } from "typeorm"
 import { EncryptionService } from "@/common/encryption/encryption.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { TransactionService } from "@/common/transaction/transaction.service"
-import { isGoogleIamAuthEnabled } from "@/external/google-iam"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { McpClientService } from "@/external/mcp"
 import { AgentMcpServer } from "./agent-mcp-server.entity"
-import {
-  BUILT_IN_PRESET_SLUGS,
-  isBuiltInMcpServer,
-  PDF_EXPORT_PRESET_SLUG,
-} from "./built-in/built-in-mcp-servers"
+import { BUILT_IN_PRESET_SLUGS, isBuiltInMcpServer } from "./built-in/built-in-mcp-servers"
 import { McpServer } from "./mcp-server.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { McpServerRepository } from "./mcp-server.repository"
@@ -325,20 +320,16 @@ export class McpServersService {
   }
 
   /**
-   * The built-in PDF export server runs on Cloud Run behind invoker IAM in
-   * production: its audience is the service root URL, and the MCP client mints
-   * an ID token for it. Custom servers keep their own configured auth.
+   * The stored config, plus how the MCP client may reach the server: the
+   * servers the platform configured follow redirects, and the servers of a
+   * project at a public address have each connection checked again.
    */
   private toEnabledServer(mcpServer: McpServer, config: McpServerConfig): EnabledMcpServer {
-    const usesGoogleIam =
-      mcpServer.presetSlug === PDF_EXPORT_PRESET_SLUG &&
-      isGoogleIamAuthEnabled(this.configService.get<string>("PDF_CONVERTER_AUTH"))
     return {
       id: mcpServer.id,
       ...config,
       ...(isConfiguredByPlatform(mcpServer) ? { followRedirects: true } : {}),
       ...(this.isOnPublicAddress(mcpServer, config.url) ? { publicAddressesOnly: true } : {}),
-      ...(usesGoogleIam ? { googleIamAudience: new URL(config.url).origin } : {}),
     }
   }
 

@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from "astro"
 import { getCollection, render } from "astro:content"
 import { isLocale, type Locale } from "@/consts"
+import CodeBlock from "@/components/CodeBlock.astro"
 import DocsLayout from "@/layouts/DocsLayout.astro"
 import { flattenDocsInOrder, getDocsForLocale, groupByCategory, parseDocId } from "@/lib/docs"
 
@@ -65,5 +66,5 @@ const readingMinutes = Math.max(1, Math.round(wordCount / 200))
   related={related}
   readingMinutes={readingMinutes}
 >
-  <Content />
+  <Content components={{ pre: CodeBlock }} />
 </DocsLayout>
