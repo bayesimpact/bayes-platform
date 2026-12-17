@@ -26,7 +26,11 @@ export type McpAppFailureSignals = {
  * - `app_failure`: the sandbox ran and the app did not finish its handshake, so the app or its
  *   MCP server is at fault;
  * - `configuration`: the install's sandbox origin cannot be used;
- * - `unknown`: the sandbox page did not run in its frame, and the signals do not say why.
+ * - `frame_not_loaded`: the sandbox origin serves its page to the browser, and the page did not
+ *   run in its frame. The network lets the origin through: something stops the page in a frame
+ *   (a proxy or an extension that forbids framing), or it took too long to load;
+ * - `unknown`: the sandbox page did not run in its frame, and the browser asked no origin, so
+ *   nothing says why.
  *
  * It is a guess, and reads as one: the signals are logged beside it.
  */
@@ -36,6 +40,7 @@ export type McpAppFailureCause =
   | "offline"
   | "app_failure"
   | "configuration"
+  | "frame_not_loaded"
   | "unknown"
 
 export function mcpAppFailureCauseOf(
@@ -46,6 +51,7 @@ export function mcpAppFailureCauseOf(
   if (!signals.isOnline) return "offline"
   if (signals.probe === "other_answer") return "unexpected_answer"
   if (signals.probe === "no_answer") return "domain_unreachable"
+  if (signals.probe === "sandbox_page") return "frame_not_loaded"
   return "unknown"
 }
 

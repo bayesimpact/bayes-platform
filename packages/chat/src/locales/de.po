@@ -324,8 +324,8 @@ msgid "The answers the agent collected from the conversation, as it fills them i
 msgstr "Die Antworten, die der Agent in der Unterhaltung sammelt, während er das Formular ausfüllt."
 
 #: ../../packages/chat/src/components/McpAppNotice.tsx
-msgid "The card loads from <0>{sandboxHost}</0>, an address your browser could not reach."
-msgstr "Die Karte wird von <0>{sandboxHost}</0> geladen, einer Adresse, die Ihr Browser nicht erreichen konnte."
+msgid "The card loads from <0>{sandboxHost}</0> and could not be displayed."
+msgstr "Die Karte wird von <0>{sandboxHost}</0> geladen und konnte nicht angezeigt werden."
 
 #: ../../packages/chat/src/hooks/use-dictation.ts
 msgid "The dictation stopped. Try again."

@@ -260,6 +260,21 @@ describe("a reply whose MCP App cannot render", () => {
     expect(reports).toHaveLength(1)
   })
 
+  it("reports once the setting of the install that fails every card", async () => {
+    const reports = recordReports()
+    const chat = createTestChat()
+    renderReply(appReply("call-1"), { isReadOnly: false, chat })
+    act(() => lastMount().onFailed(mountError("configuration")))
+    await waitFor(() => expect(reports).toHaveLength(1))
+
+    renderReply(appReply("call-2"), { isReadOnly: false, chat })
+    act(() => lastMount().onFailed(mountError("configuration")))
+
+    await waitFor(() => expect(screen.getAllByText(TOOL_TEXT)).toHaveLength(2))
+    expect(reports).toHaveLength(1)
+    expect(reports[0]).toMatchObject({ toolCallId: "call-1", step: "configuration" })
+  })
+
   it("sends with the next card the report that could not leave", async () => {
     const chat = createTestChat()
     let answers = 0

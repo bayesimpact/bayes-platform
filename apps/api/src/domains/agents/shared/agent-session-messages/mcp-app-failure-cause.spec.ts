@@ -9,7 +9,7 @@ describe("mcpAppFailureCauseOf", () => {
     [{ step: "sandbox", isOnline: false, probe: "no_answer" }, "offline"],
     [{ step: "sandbox", isOnline: true, probe: "other_answer" }, "unexpected_answer"],
     [{ step: "sandbox", isOnline: true, probe: "no_answer" }, "domain_unreachable"],
-    [{ step: "sandbox", isOnline: true, probe: "sandbox_page" }, "unknown"],
+    [{ step: "sandbox", isOnline: true, probe: "sandbox_page" }, "frame_not_loaded"],
     [{ step: "sandbox", isOnline: true }, "unknown"],
   ] as const)("reads %j as %s", (signals, cause) => {
     expect(mcpAppFailureCauseOf(signals)).toBe(cause)

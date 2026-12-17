@@ -53,7 +53,9 @@ export function useReportMcpAppFailure(conversation: ConversationParamsDto) {
       isOnline: boolean
     }) => {
       const { step, sandboxOrigin } = error
-      const key = step === "sandbox" ? `sandbox:${sandboxOrigin ?? ""}` : `${step}:${toolCallId}`
+      // A blocked origin and a wrong setting of the install fail every card the same way, so
+      // one report says it. An app that fails is its own case.
+      const key = step === "app" ? `app:${toolCallId}` : `${step}:${sandboxOrigin ?? ""}`
       if (!chat.mcpAppSandbox.claimReport(key)) return
       const probe =
         step === "sandbox" && sandboxOrigin !== undefined

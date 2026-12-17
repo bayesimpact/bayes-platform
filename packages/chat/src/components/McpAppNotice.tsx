@@ -65,8 +65,8 @@ export function McpAppNotice({ sandboxOrigin }: McpAppNoticeProps) {
         <TraceCollapsibleContent>
           <p className="text-sm text-muted-foreground">
             <Trans>
-              The card loads from <code className="font-mono text-xs">{sandboxHost}</code>, an
-              address your browser could not reach.
+              The card loads from <code className="font-mono text-xs">{sandboxHost}</code> and could
+              not be displayed.
             </Trans>
           </p>
         </TraceCollapsibleContent>
