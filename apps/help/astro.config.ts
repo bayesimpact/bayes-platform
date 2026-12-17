@@ -5,6 +5,7 @@ import type { AstroUserConfig } from "astro"
 import { defineConfig } from "astro/config"
 
 import { DEFAULT_LOCALE, LOCALES, SITE_URL } from "./src/consts"
+import { remarkPlatformUrls } from "./src/remark-platform-urls"
 
 // `@tailwindcss/vite` is typed against Vite 7 (hoisted for apps/web) while Astro
 // bundles Vite 6. The plugin is runtime-compatible with both; this bridges the
@@ -39,6 +40,14 @@ export default defineConfig({
   integrations: [mdx(), sitemap()],
   // The site is light-only; Astro's default Shiki theme paints code blocks dark.
   markdown: {
+    // The apps guide shows the URLs of this install in its examples.
+    remarkPlugins: [
+      remarkPlatformUrls({
+        pages: ["build-an-app"],
+        apiBaseUrl: process.env.PUBLIC_API_BASE_URL,
+        appUrl: process.env.PUBLIC_APP_URL,
+      }),
+    ],
     shikiConfig: { theme: "github-light" },
   },
   vite: {

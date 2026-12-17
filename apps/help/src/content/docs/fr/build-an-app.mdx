@@ -4,11 +4,11 @@ highlight: app
 description: Comment fonctionnent les apps sur la plateforme, comment en créer une et la connecter à un espace de travail, avec un prompt prêt à l'emploi qui donne à un assistant de code les règles pour construire n'importe quelle app.
 category: developers
 order: 4
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 import AppPrompt from "@/components/AppPrompt.astro"
-import PublicApiBaseUrl from "@/components/PublicApiBaseUrl.astro"
+import PlatformUrls from "@/components/PlatformUrls.astro"
 
 Une **app** est un programme à vous, qui travaille sur un espace de travail à travers
 l'**API des apps** de la plateforme. Un crawler qui tient des pages web à jour dans les
@@ -78,10 +78,7 @@ Les apps utilisent **OAuth 2.1** standard, avec le flux par code d'autorisation 
 (S256). N'importe quelle bibliothèque cliente OAuth convient, sans code propre à la
 plateforme.
 
-<PublicApiBaseUrl lang="fr" />
-
-Les exemples appellent `$APP_URL` l'adresse de l'application web. C'est l'adresse à
-laquelle vous ouvrez la plateforme dans votre navigateur.
+<PlatformUrls lang="fr" />
 
 | Réglage | Valeur |
 | --- | --- |

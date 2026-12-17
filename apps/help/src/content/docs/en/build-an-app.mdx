@@ -4,11 +4,11 @@ highlight: app
 description: How apps work on the platform, how to create one and connect it to a workspace, and a ready-to-use prompt that gives a coding assistant the rules to build any app on it.
 category: developers
 order: 4
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 import AppPrompt from "@/components/AppPrompt.astro"
-import PublicApiBaseUrl from "@/components/PublicApiBaseUrl.astro"
+import PlatformUrls from "@/components/PlatformUrls.astro"
 
 An **app** is a program of your own that works on a workspace through the platform's
 **apps API**. A crawler that keeps web pages up to date in the documents and a messaging
@@ -69,10 +69,7 @@ previous one then stops working at once.
 Apps use standard **OAuth 2.1** with the authorization code flow and **PKCE** (S256). Any
 OAuth client library works, with no code specific to the platform.
 
-<PublicApiBaseUrl lang="en" />
-
-The examples call the address of the web application `$APP_URL`. It is the address you
-open the platform at in your browser.
+<PlatformUrls lang="en" />
 
 | Setting | Value |
 | --- | --- |
