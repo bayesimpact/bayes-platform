@@ -36,7 +36,7 @@ async function bootstrap() {
     ...(httpsOptions && { httpsOptions }),
   })
   if (isProduction) {
-    // Behind Cloud Run/reverse proxies, trust X-Forwarded-* so OIDC/cookies see HTTPS correctly.
+    // Behind the ingress and reverse proxies, trust X-Forwarded-* so OIDC/cookies see HTTPS correctly.
     app.set("trust proxy", true)
   }
   // Private API under /api, public chat API at /public (see config/api-prefix).

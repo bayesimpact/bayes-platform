@@ -1,10 +1,10 @@
 import { readPositiveIntEnv } from "./positive-int-env"
 
-// Below the termination grace of the Helm chart (30 s). Cloud Run gives 10 s:
-// set API_SHUTDOWN_TIMEOUT_MS lower there.
+// Below the termination grace of the Helm chart (30 s). A platform with a shorter
+// grace needs a lower API_SHUTDOWN_TIMEOUT_MS.
 const DEFAULT_API_SHUTDOWN_TIMEOUT_MS = 25_000
-// Below the 120 s the Helm chart gives a workers pod to terminate. Cloud Run
-// gives 10 s: set WORKER_SHUTDOWN_TIMEOUT_MS lower there.
+// Below the 120 s the Helm chart gives a workers pod to terminate. A platform
+// with a shorter grace needs a lower WORKER_SHUTDOWN_TIMEOUT_MS.
 const DEFAULT_WORKER_SHUTDOWN_TIMEOUT_MS = 100_000
 
 /** How long the API waits for the requests in flight before it exits. */

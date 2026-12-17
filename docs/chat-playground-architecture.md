@@ -63,7 +63,7 @@ The chat playground is built on top of several core entities:
   - Handles errors and completion
 - **`AISDKLLMProvider`**: AI SDK integration layer
   - Adapts our normalized `ChatMessage[]` format to AI SDK calls
-  - Uses Google Vertex AI (Gemini) via `@ai-sdk/google-vertex`
+  - One provider per model family: OpenAI-compatible endpoints (vLLM) for the self-hosted models, Vertex AI for Gemini
 
 ### Session Creation
 
@@ -266,7 +266,7 @@ catch (error) {
 
 The LLM provider bridges our normalized message format with the AI SDK:
 
-- **Setup**: Uses `@ai-sdk/google-vertex` with project/location from environment variables
+- **Setup**: The provider of the agent model is picked from the model; vLLM models read `VLLM_<MODEL>_URL` and `VLLM_<MODEL>_APIKEY`, Vertex models read `GOOGLE_VERTEX_PROJECT` and `GOOGLE_VERTEX_LOCATION`
 - **Streaming** (`streamChatResponse`):
   - Filters out:
     - System messages (handled separately via `system` parameter)

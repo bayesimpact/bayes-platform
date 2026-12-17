@@ -63,7 +63,7 @@ At a high level, the system has two flows:
 When a file is uploaded through `DocumentsController.uploadOne`:
 
 - file type and size are validated (max 10 MB)
-- file is saved via configured file storage (`local` or `GCS`, depending on runtime config)
+- file is saved via configured file storage (`local` or `s3`, from `STORAGE_BACKEND`)
 - a `document` row is created with:
   - `sourceType` (`"project" | "extraction" | "evaluationExtractionRun" | "agentCsvExtractionRun" | "app"`, plus the legacy `"webCrawl"` until the maintenance job migrates it)
   - file metadata (`mimeType`, `fileName`, `storageRelativePath`, etc.)
@@ -96,7 +96,7 @@ For each job, `DocumentEmbeddingsProcessorService.processDocument(...)`:
 5. chunks text with LlamaIndex `SentenceSplitter`:
    - `chunkSize = 512`
    - `chunkOverlap = 50`
-6. creates embeddings with Vertex AI for each configured model in `DOCUMENT_EMBEDDING_MODELS`
+6. creates embeddings for each model of the project, through `EmbedderService`: an OpenAI-compatible embeddings server (`EMBEDDER_*_URL`) or Vertex AI
 7. deletes prior chunks for the document and reinserts fresh chunks + vectors
 8. sets `embeddingStatus = "completed"` on success, `"failed"` on error
 
@@ -206,8 +206,6 @@ Tool executions are also persisted in message history as `"tool"` messages with 
 
 ### Required Environment Variables (RAG-related)
 
-- `GOOGLE_VERTEX_PROJECT`
-- `GOOGLE_VERTEX_LOCATION`
 - `DOCUMENT_EMBEDDING_MODELS` (comma-separated; the models a new project starts with, the first as its default)
 - `DOCUMENT_RETRIEVAL_MAX_CHUNK_CHARS` (optional, default 8000; the most characters one hit gives the model)
 - `BULLMQ_REDIS_URL` (defaults to `redis://localhost:6379` if unset)
@@ -217,6 +215,7 @@ Tool executions are also persisted in message history as `"tool"` messages with 
 - `DOCUMENT_EXTRACTOR_DOCLING_TIMEOUT_MS` (optional, extraction timeout and worker health-check timeout source)
 - `EMBEDDER_BGE_M3_URL`, `EMBEDDER_BGE_M3_API_KEY` (API and workers, optional): the OpenAI embeddings server (`POST {url}/v1/embeddings`) serving bge-m3 for projects with the `embedding-models` feature flag. Unset, the model cannot be enabled.
 - `EMBEDDER_BATCH_SIZE`, `EMBEDDER_REQUEST_TIMEOUT_MS`, `EMBEDDER_QUERY_TIMEOUT_MS` (optional embedder tuning)
+- `GOOGLE_VERTEX_PROJECT`, `GOOGLE_VERTEX_LOCATION` (only for Vertex models such as `gemini-embedding-001`)
 
 ### Storage/Infra Variables Used in the Flow
 
@@ -225,10 +224,10 @@ Tool executions are also persisted in message history as `"tool"` messages with 
 
 ### External Services
 
-- Google Vertex AI (embeddings + chat models)
+- An embedding model: an OpenAI-compatible embeddings server (vLLM, text-embeddings-inference, Ollama...) or Vertex AI
 - PostgreSQL with `pgvector`
 - Redis (BullMQ queue)
-- Google Cloud Storage (optional file storage backend)
+- An S3-compatible bucket (optional file storage backend, local files otherwise)
 - Docling runtime available through the `document_chunker` wrapper script in worker container/host
 
 ---

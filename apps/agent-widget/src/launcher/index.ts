@@ -69,7 +69,7 @@ function init() {
   // works correctly regardless of environment (dev, staging, production).
   // Derive the embed app base URL from this script's own src, stripping the
   // filename so we get the directory. This works for both CDN paths
-  // (https://storage.googleapis.com/my-bucket/launcher.js → …/my-bucket)
+  // (https://cdn.example.org/embed/launcher.js → …/embed)
   // and local dev (https://connect.localhost:5175/launcher.js → …:5175).
   const scriptSrc = _currentScript?.src ?? ""
   const base = scriptSrc.slice(0, scriptSrc.lastIndexOf("/"))

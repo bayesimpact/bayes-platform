@@ -1,6 +1,6 @@
 # ADR 0004: Split-Repo Open Source SaaS Architecture
 
-* **Status**: Proposed
+* **Status**: Superseded. The platform no longer runs on Google Cloud. Images and the Helm chart are published on GitHub Container Registry, and nothing in this repository deploys: see [docs/architecture.md](../architecture.md) and [the chart README](../../deploy/helm/bayes-platform/README.md). The public/private split and the `repository_dispatch` bridge remain; the Artifact Registry, Cloud Run and Terraform parts below are history.
 * **Date**: 2026-03-20
 * **Deciders**: Jérémie
 

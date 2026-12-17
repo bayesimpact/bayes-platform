@@ -5,13 +5,6 @@ import { DataSource, type DataSourceOptions } from "typeorm"
 
 dotenvConfig({ path: ".env.test", override: true, quiet: true })
 
-let extra = {}
-if (process.env.DATABASE_HOST?.startsWith("/cloudsql")) {
-  extra = {
-    socketPath: process.env.DATABASE_HOST,
-  }
-}
-
 // DataSource for test database migrations
 export const connectionSource = new DataSource({
   type: "postgres",
@@ -19,5 +12,4 @@ export const connectionSource = new DataSource({
   entities: ["src/**/*.entity.ts"],
   migrations: ["src/migrations/*.ts"],
   logging: true,
-  extra,
 } as DataSourceOptions)

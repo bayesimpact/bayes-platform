@@ -15,7 +15,7 @@ This chart installs the full platform on a Kubernetes cluster:
 Two ways to run it:
 
 - **Self-contained**: bundled Postgres and Redis, documents on a volume. The default `values.yaml`. Good for a test cluster or a small install.
-- **Managed services**: external Postgres, external Redis, a Cloud Storage bucket through its S3 API, a GPU node pool. See `values-managed.example.yaml`.
+- **Managed services**: external Postgres, external Redis, an S3-compatible bucket, a GPU node pool. See `values-managed.example.yaml`.
 
 ## Requirements
 
@@ -23,8 +23,9 @@ Two ways to run it:
 - An ingress controller (the chart writes Ingress resources for the `nginx` class) and, for TLS, cert-manager with a ClusterIssuer.
 - A StorageClass. The bundled Postgres and Redis use `ReadWriteOnce` volumes. The local document storage needs `ReadWriteMany` when the API and the workers run on different nodes.
 - An OpenID Connect provider (Keycloak, Dex, Auth0, Okta...) with a public client for the web app (authorization code + PKCE). Accounts must have a verified email. The web app asks for `openid profile email offline_access`: the provider must allow `offline_access` for its users, or set `web.env.WEB_OIDC_SCOPE` to `openid profile email`. Coming from Auth0: [docs/upgrading/auth0-to-oidc.md](../../../docs/upgrading/auth0-to-oidc.md).
-- For embeddings: a Google Cloud project with Vertex AI (`gemini-embedding-001`). Self-hosted embedding models are not supported yet.
-- For the GPU workers: a node pool with NVIDIA GPUs and the device plugin installed (GKE does this for you).
+- For LLMs: one OpenAI-compatible endpoint per self-hosted model (vLLM...), in the `VLLM_<MODEL>_*` secrets. Vertex AI is optional, for the Gemini models.
+- For embeddings: the models of `config.DOCUMENT_EMBEDDING_MODELS`. The default, `gemini-embedding-001`, runs on Vertex AI (`GOOGLE_VERTEX_*`). A self-hosted model runs on an OpenAI-compatible embeddings server (see "Self-hosted embedding models").
+- For the GPU workers: a node pool with NVIDIA GPUs and the device plugin installed.
 
 Minimum cluster size for the self-contained install without GPU: 4 vCPU and 8 GiB of RAM free, 80 GiB of storage.
 
@@ -112,7 +113,6 @@ config:
   BACKOFFICE_AUTHORIZED_DOMAIN: "@example.org"
   BACKOFFICE_AUTHORIZED_EMAILS: "admin@example.org"
   MCP_SERVER_TITLE: My platform
-  GOOGLE_VERTEX_PROJECT: my-gcp-project
 
 web:
   env:
@@ -203,11 +203,10 @@ The `project-embedding-reembed` queue, listed in `cpuWorkers.queues`, embeds a p
 
 See `values-managed.example.yaml`. The differences with the default:
 
-- `postgresql.enabled: false` and `externalDatabase.*`. `externalDatabase.ssl` is `require` by default (Cloud SQL refuses plain connections when its `ssl_mode` is `ENCRYPTED_ONLY`); set `verify-full` and `sslCaSecretKey` to check the server certificate. The `vector` extension is created by the first migration when the database user is allowed to; otherwise run `CREATE EXTENSION IF NOT EXISTS vector;` once as an administrator. The database user also needs the `CREATEROLE` attribute: the analytics migration creates the `analytics_reader` role (see "Analytics readers"). A Cloud SQL user created through the Cloud SQL API or console has it; a user created with `CREATE USER` in SQL does not, and the migration Job fails with `Only roles with the CREATEROLE attribute may create roles`. Grant it once as an administrator: `ALTER ROLE <user> CREATEROLE;`.
-- `redis.enabled: false` and `BULLMQ_REDIS_URL` in the Secret (`redis://` or `rediss://`, password in the URL). When the instance signs its certificate with its own CA (Memorystore with in-transit encryption), put the CA certificate (PEM) in the Secret and name its key in `externalRedis.sslCaSecretKey`.
+- `postgresql.enabled: false` and `externalDatabase.*`. `externalDatabase.ssl` is `require` by default (managed databases often refuse plain connections); set `verify-full` and `sslCaSecretKey` to check the server certificate. The `vector` extension is created by the first migration when the database user is allowed to; otherwise run `CREATE EXTENSION IF NOT EXISTS vector;` once as an administrator. The database user also needs the `CREATEROLE` attribute: the analytics migration creates the `analytics_reader` role (see "Analytics readers"). A user created through the console or API of a managed database often has it; a user created with `CREATE USER` in SQL does not, and the migration Job fails with `Only roles with the CREATEROLE attribute may create roles`. Grant it once as an administrator: `ALTER ROLE <user> CREATEROLE;`.
+- `redis.enabled: false` and `BULLMQ_REDIS_URL` in the Secret (`redis://` or `rediss://`, password in the URL). When the instance signs its certificate with its own CA (common on managed Redis with in-transit encryption), put the CA certificate (PEM) in the Secret and name its key in `externalRedis.sslCaSecretKey`.
 - `storage.mode: s3` with `storage.s3.bucket` and, for a self-hosted store such as SeaweedFS, `storage.s3.endpoint` (reached by the pods) and `storage.s3.publicEndpoint` (reached by the browsers, which upload and download with signed URLs: the host is part of the signature). The access key pair goes in the Secret under `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`; leave `storage.s3.accessKeyIdKey` and `storage.s3.secretAccessKeyKey` empty to use an IAM role instead. The bucket must accept cross-origin `PUT` and `GET` from the web front. This mode also enables the `pdf-converter`.
-- A Cloud Storage bucket uses `storage.mode: s3` too, through its S3 API: `storage.s3.endpoint: https://storage.googleapis.com`, `forcePathStyle: true`, and the HMAC key pair of a service account with `roles/storage.objectAdmin` on the bucket in the Secret. The CORS configuration of the bucket allows `PUT` and `GET` from the web front.
-- `gpuWorkers.enabled: true` with `gpuWorkers.gpu.nodeSelector` set to the label of your GPU node pool. The pods request `nvidia.com/gpu: 1` and tolerate the `nvidia.com/gpu` taint. On GKE also set `gpuWorkers.gpu.driverLibraryPath: /usr/local/nvidia/lib64`: GKE mounts the NVIDIA driver libraries there without putting them on the loader path, and without it Torch silently runs on the CPU (Docling then hits its timeout on large documents). Clusters with the NVIDIA container toolkit or GPU Operator need nothing.
+- `gpuWorkers.enabled: true` with `gpuWorkers.gpu.nodeSelector` set to the label of your GPU node pool. The pods request `nvidia.com/gpu: 1` and tolerate the `nvidia.com/gpu` taint. When the cluster mounts the NVIDIA driver libraries without putting them on the loader path, set `gpuWorkers.gpu.driverLibraryPath` to that folder: without it Torch silently runs on the CPU (Docling then hits its timeout on large documents). Clusters with the NVIDIA container toolkit or GPU Operator need nothing.
 
 ## Title and theme
 
@@ -271,5 +270,5 @@ See `values.yaml`. Every key is documented in place. The main sections:
 ## Limits of this version
 
 - One OpenID Connect provider per install. People are invited by email in the members screens and accept in the app. The customer creates their accounts in the identity provider. Invitation emails are optional: set `config.SMTP_HOST`, `config.SMTP_FROM` and the `SMTP_USER` / `SMTP_PASSWORD` secret keys, otherwise admins copy each invitation link.
-- Embeddings need Vertex AI. LLM calls can go to any OpenAI-compatible endpoint (`VLLM_*` secrets).
+- New projects start with the models of `DOCUMENT_EMBEDDING_MODELS`, `gemini-embedding-001` on Vertex AI by default. LLM calls can go to any OpenAI-compatible endpoint (`VLLM_*` secrets).
 - The API has no health route yet, so its probes check the TCP port.
