@@ -20,7 +20,12 @@ import {
   testerSessionUrlOf,
 } from "@/test/eval-urls"
 import { buildToolCall } from "@/test/factories/conversations.factory"
-import { buildEveryAccessWorld, buildParticipantWorld } from "@/test/factories/eval-world.factory"
+import {
+  buildClosedTesterCampaignWorld,
+  buildEveryAccessWorld,
+  buildParticipantWorld,
+  type EvalWorld,
+} from "@/test/factories/eval-world.factory"
 import { writeMessage } from "@/test/message-box"
 import { worldHandlers } from "@/test/msw/handlers"
 import { mockRoute, mockStreamRoute, openMockStream } from "@/test/msw/mock-route"
@@ -391,6 +396,69 @@ describe("a tester's campaign", () => {
         { questionId: "improve", value: "Shorter answers." },
       ],
     })
+  })
+})
+
+describe("a tester's closed campaign", () => {
+  it("says the campaign is closed, lists the tester's sessions, and offers nothing to do", async () => {
+    const world = buildClosedTesterCampaignWorld()
+    server.use(...worldHandlers(world))
+    renderApp(`${campaignUrlOf(world, "Support assistant pilot")}/test`)
+
+    expect(
+      await screen.findByText(
+        "The campaign is closed: you can no longer start sessions or give feedback.",
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByText("2 sessions")).toBeInTheDocument()
+    expect(screen.getByText("Feedback given")).toBeInTheDocument()
+    expect(screen.getByText("No feedback")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Start a session" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /^Give feedback on/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /^Delete the session of/ })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("link", { name: /^(Chat in|View) the session of/ }),
+    ).not.toBeInTheDocument()
+    // The survey stays as the tester left it, with no way to change it.
+    expect(
+      screen.getByText("You filled the survey. Thank you for your feedback."),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Edit my survey" })).not.toBeInTheDocument()
+    expect(screen.getByRole("tab", { name: "Final survey" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    )
+  })
+
+  it("lists the campaign under Closed in the Tester menu, without its sessions", async () => {
+    const world = buildClosedTesterCampaignWorld()
+    server.use(...worldHandlers(world))
+    renderApp(`${campaignUrlOf(world, "Support assistant pilot")}/test`)
+
+    expect(await screen.findByText("2 sessions")).toBeInTheDocument()
+    expect(sidebarMenuEntries("Tester")).toEqual(["Closed", "Support assistant pilot"])
+    expect(screen.queryByRole("img", { name: "Feedback to give" })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    [
+      "the final survey",
+      (world: EvalWorld) => `${campaignUrlOf(world, "Support assistant pilot")}/test/survey`,
+    ],
+    ["a session", (world: EvalWorld) => testerSessionUrlOf(world, "Support assistant pilot", 0)],
+  ])("sends the tester from %s back to the campaign's sessions", async (_page, urlOf) => {
+    const world = buildClosedTesterCampaignWorld()
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(urlOf(world))
+
+    expect(
+      await screen.findByText(
+        "The campaign is closed: you can no longer start sessions or give feedback.",
+      ),
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(
+      routerPathOf(`${campaignUrlOf(world, "Support assistant pilot")}/test`),
+    )
   })
 })
 

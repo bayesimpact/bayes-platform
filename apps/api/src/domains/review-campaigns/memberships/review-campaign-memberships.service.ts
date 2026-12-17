@@ -56,13 +56,13 @@ export class ReviewCampaignMembershipsService {
       userId,
       role,
     })
-    return memberships
-      .map((membership) => membership.campaign)
-      .filter((campaign): campaign is ReviewCampaign => {
-        if (!campaign) return false
-        if (role === "reviewer") return campaign.status !== "draft"
-        return campaign.status === "active"
-      })
+    return (
+      memberships
+        .map((membership) => membership.campaign)
+        // A draft is nobody's yet. A closed campaign stays, so its testers and reviewers read what
+        // they did there.
+        .filter((campaign): campaign is ReviewCampaign => !!campaign && campaign.status !== "draft")
+    )
   }
 
   async acceptCampaignMembership({

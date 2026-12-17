@@ -36,7 +36,10 @@ export const Route = createFileRoute("/_authenticated/")({
         replace: true,
       })
     }
-    const campaign = workspace.myCampaigns[0]
+    // A campaign under way comes first: a closed one only says it is closed.
+    const campaign =
+      workspace.myCampaigns.find((candidate) => candidate.status === "active") ??
+      workspace.myCampaigns[0]
     if (campaign) {
       throw redirect({
         to: campaign.roles.includes("tester")

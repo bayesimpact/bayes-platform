@@ -42,6 +42,7 @@ import {
   TESTER_UI_READ_PERMISSION,
   TOOL_NAMES,
 } from "@bayes-platform/eval-contracts"
+import { required } from "../required"
 import { agentVersionIdOf, buildAgentVersions, buildProjectAgent } from "./agents.factory"
 import {
   buildConversationDataset,
@@ -851,6 +852,26 @@ export function buildParticipantWorld(): EvalWorld {
       [closed.id]: [buildReviewSession({ startedAt: daysAgo(20), myReview })],
     },
   }
+}
+
+/**
+ * The participant's world, where the campaign they test was closed after they filled its survey:
+ * one of their two sessions has their feedback, the other none.
+ */
+export function buildClosedTesterCampaignWorld(): EvalWorld {
+  const world = buildParticipantWorld()
+  const campaign = required(
+    world.campaigns.find((candidate) => candidate.name === "Support assistant pilot"),
+    "the tested campaign",
+  )
+  campaign.status = "closed"
+  world.testerSurveys[campaign.id] = {
+    id: crypto.randomUUID(),
+    overallRating: 4,
+    comment: "Clear answers.",
+    answers: [],
+  }
+  return world
 }
 
 /**

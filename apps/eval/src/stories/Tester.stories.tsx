@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { userEvent, within } from "storybook/test"
 import { campaignOf, campaignUrlOf, testerSessionUrlOf } from "@/test/eval-urls"
 import {
+  buildClosedTesterCampaignWorld,
   buildParticipantWorld,
   buildSeveralCampaignAgentsWorld,
   type EvalWorld,
@@ -39,6 +40,11 @@ export const SeveralAgents: Story = {
     const canvas = within(canvasElement)
     await userEvent.click(await canvas.findByRole("button", { name: /^Switch agent/ }))
   },
+}
+
+/** A closed campaign: it says so, and lists the tester's sessions with nothing left to do. */
+export const ClosedTesterCampaign: Story = {
+  parameters: evaluation({ world: buildClosedTesterCampaignWorld, url: testUrlOf }),
 }
 
 export const NoSession: Story = {

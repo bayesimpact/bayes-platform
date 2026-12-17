@@ -156,6 +156,34 @@ describe("Evaluation review campaigns - getAllMine", () => {
     )
   })
 
+  it("keeps a closed campaign I test, so its page tells me it is closed, and never a draft", async () => {
+    const { organization, project, user, saveCampaign, activeCampaign } = await createContext()
+    const closedCampaign = await saveCampaign(reviewCampaignFactory.closed(), "Tested, closed")
+    const draftCampaign = await saveCampaign(reviewCampaignFactory, "Tested, draft")
+    for (const campaign of [closedCampaign, draftCampaign]) {
+      await saveReviewCampaignMembership({
+        repositories,
+        membership: reviewCampaignMembershipFactory
+          .withRoles("review_campaign_tester")
+          .transient({ organization, project, campaign, user })
+          .build(),
+      })
+    }
+
+    const testerResponse = await subject({ role: "tester" })
+
+    expectSchemaResponse(EvalReviewCampaignsRoutes.getAllMine, testerResponse)
+    expect(
+      testerResponse.body.data.reviewCampaigns.map((campaign) => [campaign.id, campaign.status]),
+    ).toEqual(
+      expect.arrayContaining([
+        [activeCampaign.id, "active"],
+        [closedCampaign.id, "closed"],
+      ]),
+    )
+    expect(testerResponse.body.data.reviewCampaigns).toHaveLength(2)
+  })
+
   it("answers 400 for an unknown role", async () => {
     await createContext()
     expectResponse(await subject({ role: "admin" }), 400)

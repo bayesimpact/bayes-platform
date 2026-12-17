@@ -110,8 +110,9 @@ function CampaignLinks({ campaigns, side }: CampaignLinksProps) {
           >
             <span className="truncate">{campaign.name}</span>
           </SidebarMenuSubButton>
-          {/* The open campaign lists its sessions under it, on the side its page shows. */}
-          {campaign.id === openCampaignId ? (
+          {/* The open campaign lists its sessions under it, on the side its page shows. A tester's
+              closed campaign opens none of them: its page lists them. */}
+          {campaign.id === openCampaignId && !(side === "test" && campaign.status === "closed") ? (
             <SidebarSection resetKey={`${side}-${campaign.id}`}>
               {side === "test" ? (
                 <TesterSessionLinks campaign={campaignPathParams(campaign)} />

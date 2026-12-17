@@ -2121,6 +2121,11 @@ msgstr "Aucun document"
 msgid "No evaluation ran on this dataset yet."
 msgstr "Aucune évaluation n'a encore été lancée sur ce jeu de données."
 
+#. A session of a closed campaign, which the tester ended without giving feedback
+#: src/features/campaign-test/components/tester-session-columns.tsx
+msgid "No feedback"
+msgstr "Aucun retour"
+
 #. A record of a run whose agent filled no field of its form
 #: src/features/conversation-runs/components/FilledForm.tsx
 msgid "No fields filled"
@@ -3292,6 +3297,10 @@ msgstr "La campagne n'a pas pu être enregistrée. Réessayez."
 #: src/features/campaigns/components/CampaignStatusActions.tsx
 msgid "The campaign is active. You can invite its participants."
 msgstr "La campagne est active. Vous pouvez inviter ses participants."
+
+#: src/features/campaign-test/components/TesterCampaignPage.tsx
+msgid "The campaign is closed: you can no longer start sessions or give feedback."
+msgstr "La campagne est clôturée : vous ne pouvez plus démarrer de session ni donner de retour."
 
 #: src/features/campaign-review/components/ReviewerCampaignPage.tsx
 msgid "The campaign is closed: you can read the sessions and the reviews."

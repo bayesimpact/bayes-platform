@@ -9,10 +9,14 @@ import { SectionCard } from "@/components/shared/SectionCard"
 export type SurveyCardProps = {
   campaign: ReviewCampaignParamsDto
   hasSurvey: boolean
+  /** Whether the campaign is closed: the survey stays as it is, with no way to fill or change it. */
+  isClosed: boolean
 }
 
 /** The way to the final survey, which a tester fills once and can change while the campaign runs. */
-export function SurveyCard({ campaign, hasSurvey }: SurveyCardProps) {
+export function SurveyCard({ campaign, hasSurvey, isClosed }: SurveyCardProps) {
+  // A closed campaign takes no survey: one the tester never filled has nothing left to show.
+  if (isClosed && !hasSurvey) return null
   return (
     <SectionCard
       title={<Trans>Final survey</Trans>}
@@ -30,13 +34,15 @@ export function SurveyCard({ campaign, hasSurvey }: SurveyCardProps) {
         )
       }
     >
-      <Link
-        to="/o/$organizationId/p/$projectId/review-campaigns/$reviewCampaignId/test/survey"
-        params={campaign}
-        className={cn(buttonVariants({ variant: "outline", className: "w-fit" }))}
-      >
-        {hasSurvey ? <Trans>Edit my survey</Trans> : <Trans>Fill the final survey</Trans>}
-      </Link>
+      {isClosed ? null : (
+        <Link
+          to="/o/$organizationId/p/$projectId/review-campaigns/$reviewCampaignId/test/survey"
+          params={campaign}
+          className={cn(buttonVariants({ variant: "outline", className: "w-fit" }))}
+        >
+          {hasSurvey ? <Trans>Edit my survey</Trans> : <Trans>Fill the final survey</Trans>}
+        </Link>
+      )}
     </SectionCard>
   )
 }

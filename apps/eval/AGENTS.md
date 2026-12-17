@@ -122,7 +122,7 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
     then Closed, each a link to that side of the campaign. The campaign whose page shows lists
     its sessions under it, on the side its page shows (`ReviewerSessionLinks` in
     `features/campaign-review`, those to review first; `TesterSessionLinks` in
-    `features/campaign-test`), each by a short date with where it stands. A sub-menu with no campaign does not show. Each campaign of
+    `features/campaign-test`, but not for a closed campaign), each by a short date with where it stands. A sub-menu with no campaign does not show. Each campaign of
     `GET eval/me/review-campaigns` names its agent. Only the sub-menu that holds the current page opens
     at first, and both on a page neither holds (`useOpenSidebarMenu` in `src/routes/-components/`).
 - A campaign's pages for its participants keep the sidebar of its agent, as on the agent's own
@@ -132,7 +132,9 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   its own URL (`ParticipantCampaignFrame` in `features/campaign-context`): below the agent's card:
   Sessions and Report for a reviewer, under `review/`; Sessions and Final survey for a tester,
   under `test/`. A tester's Sessions starts a session and lists theirs; a reviewer's lists the
-  sessions to review.
+  sessions to review. Once the campaign is closed, a tester's Sessions says so and lists theirs
+  with no action and no link, its survey and its sessions' pages lead back to it, and the
+  campaign stays in their Tester menu, under Closed.
 - The top bar of the page holds its way back and its actions: `PageHeader`'s `back` and `actions`
   go there (`HeaderBack`, and `HeaderActions` of `@bayes-platform/app-ui/compositions/HeaderActions`), so they
   stay in view as the page scrolls, and the title stays in the page. `AppShell` gives the

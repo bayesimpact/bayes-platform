@@ -24,7 +24,7 @@ import { worldHandlers } from "@/test/msw/handlers"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
-import { sidebarMenuLink } from "@/test/sidebar-menus"
+import { sidebarMenuEntries, sidebarMenuLink } from "@/test/sidebar-menus"
 
 /** The page, without the sidebar, which names the campaigns and their statuses too. */
 const page = () => within(screen.getByRole("main"))
@@ -458,19 +458,20 @@ describe("a campaign's editor", () => {
     expect(await screen.findByText("An archived version")).toBeInTheDocument()
   })
 
-  it("takes a campaign the manager tests out of their Tester menu once they close it", async () => {
+  it("moves a campaign the manager tests under Closed in their Tester menu once they close it", async () => {
     const world = buildEveryAccessWorld()
     server.use(...worldHandlers(world))
     renderApp(campaignEditorUrlOf(world, "Support assistant pilot"))
-    expect(await screen.findByRole("button", { name: "Tester" })).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole("button", { name: "Tester" }))
+    expect(sidebarMenuEntries("Tester")).toEqual(["Active", "Support assistant pilot"])
 
     await userEvent.click(await screen.findByRole("button", { name: "Close the campaign" }))
     const dialog = await screen.findByRole("alertdialog")
     await userEvent.click(within(dialog).getByRole("button", { name: "Close the campaign" }))
 
-    // A tester's campaign leaves their list once closed, and the menu goes with its last one.
+    // A tester keeps their closed campaign, whose page tells them it is closed.
     await waitFor(() =>
-      expect(screen.queryByRole("button", { name: "Tester" })).not.toBeInTheDocument(),
+      expect(sidebarMenuEntries("Tester")).toEqual(["Closed", "Support assistant pilot"]),
     )
   })
 
