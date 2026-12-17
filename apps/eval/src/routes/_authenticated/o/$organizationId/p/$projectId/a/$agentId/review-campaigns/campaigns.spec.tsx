@@ -1,6 +1,8 @@
 import { closeSidePanel } from "@bayes-platform/app-ui/testing/side-panel"
+import { EvalReviewCampaignsRoutes } from "@bayes-platform/eval-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { delay } from "msw"
 import { describe, expect, it } from "vitest"
 import {
   agentUrlOf,
@@ -19,6 +21,7 @@ import {
 } from "@/test/factories/eval-world.factory"
 import { mockMatchMedia } from "@/test/match-media"
 import { worldHandlers } from "@/test/msw/handlers"
+import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { sidebarMenuLink } from "@/test/sidebar-menus"
@@ -204,6 +207,56 @@ describe("a draft's setup, step by step", () => {
       "aria-selected",
       "true",
     )
+  })
+
+  it("opens the invitations once activated, however long the campaign takes to load again", async () => {
+    const world = buildEvalWorld()
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(
+      `${campaignEditorUrlOf(world, "Onboarding answers")}?step=reviewers`,
+    )
+    await userEvent.click(await screen.findByRole("button", { name: "Next" }))
+    await screen.findByRole("button", { name: "Activate the campaign" })
+    // A slow API: the campaign, active as the answer of the activation says, loads again late.
+    server.use(
+      mockRoute(EvalReviewCampaignsRoutes.getOne, async ({ params }) => {
+        await delay(300)
+        return (
+          world.campaigns.find((campaign) => campaign.id === params.reviewCampaignId) ??
+          apiError(404)
+        )
+      }),
+    )
+
+    await userEvent.click(screen.getByRole("button", { name: "Activate the campaign" }))
+    const dialog = await screen.findByRole("alertdialog", {
+      name: "Activate “Onboarding answers”?",
+    })
+    await userEvent.click(within(dialog).getByRole("button", { name: "Activate" }))
+
+    expect(await screen.findByRole("heading", { name: "Invite participants" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Done" })).toBeInTheDocument()
+    expect(
+      screen.getByText("The campaign is active. You can invite its participants."),
+    ).toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ step: "invite" })
+
+    // The invitations took the place of the Activate step: Back leaves it behind.
+    router.history.back()
+    await waitFor(() => expect(router.state.location.search).toEqual({ step: "reviewers" }))
+  })
+
+  it("opens the invitations of an active campaign reached on its Activate step", async () => {
+    const world = buildEvalWorld()
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(
+      `${campaignEditorUrlOf(world, "Support assistant pilot")}?step=activate`,
+    )
+
+    expect(await screen.findByRole("button", { name: "Done" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Invite participants" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Activate the campaign" })).not.toBeInTheDocument()
+    await waitFor(() => expect(router.state.location.search).toEqual({ step: "invite" }))
   })
 
   it("saves a step left by Back or by the stepper, not only by Next", async () => {

@@ -4,7 +4,7 @@ import { useMediaQuery } from "@bayes-platform/frontend-lib"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { Navigate, useNavigate } from "@tanstack/react-router"
 import { EyeIcon } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
@@ -54,7 +54,8 @@ const QUESTION_STEPS: SetupStep[] = ["session", "final", "reviewers"]
  * A draft's setup, one step at a time: its name, its three lists of questions, its activation,
  * then its invitations. Leaving a step, by Next, Back or the stepper, checks it and saves what
  * changed; leaving the page with changes not saved asks first. The URL names the step, so a reload
- * stays on it.
+ * stays on it. An active campaign has nothing left to activate: its Activate step gives way to the
+ * invitations, in place of its entry in the history, once its activation ends or on a reload.
  */
 export function CampaignSetupWizard({
   agent,
@@ -123,14 +124,18 @@ export function CampaignSetupWizard({
       updateCampaign.mutate(
         { status: "active" },
         {
+          // The Activate step then opens the invitations by itself.
           onSuccess: () => {
             toast.success(t`The campaign is active. You can invite its participants.`)
-            goTo("invite")
           },
           onError: () => toast.error(t`The campaign could not be activated. Try again.`),
         },
       ),
     )
+  // The activation writes the status before it ends: the step stays, pending, until it does.
+  if (step === "activate" && !isDraft && !updateCampaign.isPending) {
+    return <Navigate to="." search={{ step: "invite" }} replace />
+  }
 
   return (
     <SplitPage

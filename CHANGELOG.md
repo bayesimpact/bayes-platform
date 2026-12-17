@@ -13,6 +13,8 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Fixed
 
+- Review campaigns: an activated campaign opens its invitations step and confirms its activation.
+
 ### Security
 
 ## [26.12.1] - 2026-12-17
