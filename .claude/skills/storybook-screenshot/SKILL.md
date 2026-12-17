@@ -98,4 +98,4 @@ Factories use random sample data, so names and counts change between runs. Compa
 | Blank or "No Preview" screenshot | Wrong story id, or the story throws: read the problems printed by the script. |
 | Judging a phone layout from the PNG alone | Clipped content does not show in the picture. Read the "horizontal overflow" line. |
 | `Chromium is missing` | Run the `npx --prefix ... playwright install chromium` command the script prints. |
-| Adding Playwright to a `package.json` | Never. The script installs it outside the repo. |
+| Adding Playwright to a `package.json` | Never, `apps/e2e` aside, which holds the browser journeys. The script installs it outside the repo. |

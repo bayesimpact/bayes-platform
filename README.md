@@ -567,6 +567,44 @@ npm run test:watch
 
 The API e2e tests live next to each domain, in `src/**/e2e-tests/`, and run with the other API tests (`npm run test` or `npm run test:parallel`).
 
+### Run the Browser Journeys
+
+[apps/e2e](apps/e2e) replays in a real browser what a person does in the apps, on the real API and
+database, with the test model. They run by hand: no merge and no release waits for them.
+
+[apps/e2e/README.md](apps/e2e/README.md) says how to write one, by recording your clicks for example.
+
+The app must run first. The first time, install the browser with `npx playwright install chromium`.
+
+| Command | Use |
+|---|---|
+| `npm run e2e` | All the journeys |
+| `npm run e2e -- conversation` | The journeys whose file name matches |
+| `npm run e2e:ui` | Watch each step and go back in time |
+
+| Variable | Default |
+|---|---|
+| `E2E_USER_EMAIL`: who signs in | `admin@example.org` |
+| `E2E_TESTER_EMAIL`: the second person, whom a review campaign invites | `member@example.org` |
+| `E2E_SECOND_REVIEWER_EMAIL`: a third person, who reviews the same session | `reviewer@example.org` |
+| `E2E_BASE_URL`: the app | The worktree's environment, else `https://connect.localhost:5177` |
+| `E2E_OIDC_ISSUER_URL`: its sign-in page | The worktree's environment, else `http://localhost:5556` |
+
+The three people sign in through `oidc-picker`, without a password: in a worktree's environment,
+give emails its sign-in page lists. It lists the users of the environment's database, so the third
+person must be one of them. The first one needs the right to create an organization the first
+time: the journeys keep one, named "E2E". Each journey deletes the workspace it creates.
+
+A journey in Evaluation needs every app on one address, as the app image and a worktree's environment
+have, the latter with its `desk` and `eval` profiles on. The dev servers of the main checkout give
+each app its own port: only the Desk's journeys run there.
+
+To run them on GitHub, open the Actions tab, choose "End-to-end journeys", then "Run workflow". The
+run builds the app image of the branch you pick, or tests the published image whose tag you
+give: `main`, or a release from 26.11.5 on, since the journeys call routes the older ones lack.
+The report of the run, with the trace of each failure, is kept 7 days. The same stack starts on your
+machine with [infra/e2e/docker-compose.yaml](infra/e2e/docker-compose.yaml).
+
 ### Test Database Setup
 
 The test database (`caseai_connect_test`) is automatically created when you start the Docker Compose service. Before running tests, make sure migrations are applied to the test database:
@@ -690,6 +728,7 @@ bayes-platform/
 │   ├── eval/             # Evaluation
 │   ├── agent-widget/     # The chat widget and public page partners embed
 │   ├── help/             # The bilingual help center (Astro)
+│   ├── e2e/              # The browser journeys (Playwright)
 │   └── pdf-converter/    # Document conversion service
 ├── packages/             # Shared contracts, UI and libraries (see docs/frontend/shared-packages.md)
 ├── infra/                # Local stack: database, sign-in, worktree environments

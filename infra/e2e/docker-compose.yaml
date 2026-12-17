@@ -1,0 +1,142 @@
+# The production image with its database and a local sign-in page, for the end-to-end journeys
+# (apps/e2e). Throwaway: nothing is kept after `down`.
+#
+#   docker build -f apps/api/Dockerfile --target app-runtime -t bayes-platform-app:e2e .
+#   E2E_APP_IMAGE=bayes-platform-app:e2e docker compose -f infra/e2e/docker-compose.yaml up -d --wait app
+#   E2E_BASE_URL=http://localhost:3100 E2E_OIDC_ISSUER_URL=http://localhost:5656 npm run e2e
+#   docker compose -p bayes-e2e down -v
+#
+# A published image (ghcr.io/bayesimpact/bayes-platform/app:<tag>) works too. They are built for
+# linux/amd64 only: on an Apple Silicon Mac, build the image as above.
+name: bayes-e2e
+
+x-app-image: &app-image ${E2E_APP_IMAGE:?set E2E_APP_IMAGE to the app image to test}
+
+x-app-environment: &app-environment
+  NODE_ENV: production
+  # One by one, as the Helm chart does: the API's listeners do not read DATABASE_URL.
+  DATABASE_HOST: postgres
+  DATABASE_PORT: 5432
+  DATABASE_NAME: connect
+  DATABASE_USERNAME: connect_admin
+  DATABASE_PASSWORD: passpass
+  BULLMQ_REDIS_URL: redis://redis:6379
+  OIDC_ISSUER_URL: http://localhost:5656
+  WEB_OIDC_CLIENT_ID: platform-web
+  FRONTEND_URL: http://localhost:3100
+  APP_PUBLIC_URL: http://localhost:3100
+  # No provider is called: the journeys use the test model.
+  GOOGLE_VERTEX_PROJECT: example-project
+  GOOGLE_VERTEX_LOCATION: europe-west1
+  DOCUMENT_EMBEDDING_MODELS: gemini-embedding-001
+  DOCUMENT_EMBEDDING_STUCK_THRESHOLD_SECONDS: 3600
+  DOCUMENT_EMBEDDING_STUCK_SWEEP_INTERVAL_SECONDS: 60
+  DOCUMENT_EXTRACTOR_DOCLING_ENABLED: "false"
+  LOCAL_STORAGE_SERVER_BASE_URL: http://localhost:3100
+  MCP_ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+  # Required to start. No journey uses the OAuth server, and the API logs that it cannot sign.
+  OAUTH_SIGNING_PRIVATE_KEY: unused
+  OAUTH_SIGNING_PUBLIC_KEY: unused
+  # Two migrations give platform roles to existing people: the database has none yet.
+  ORGANIZATION_CREATOR_EMAIL_DOMAIN: example.org
+  BACKOFFICE_AUTHORIZED_EMAILS: admin@example.org
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: passpass
+    volumes:
+      # Long syntax: a missing file fails `up` instead of Docker creating a root-owned folder.
+      - type: bind
+        source: ../database/sql/common.sql
+        target: /docker-entrypoint-initdb.d/common.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      # Over TCP: the server that runs the init scripts only listens on its socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U admin -d postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # The sign-in page. `app` shares its network, so the browser and the API both reach the page at
+  # http://localhost:5656: this container publishes the ports of the two.
+  auth:
+    image: ghcr.io/bayesimpact/oidc-picker:0.1.0
+    command: ["/config/oidc-picker.yaml"]
+    ports:
+      - "127.0.0.1:5656:5656"
+      - "127.0.0.1:3100:3100"
+    volumes:
+      - type: bind
+        source: ./oidc-picker.yaml
+        target: /config/oidc-picker.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+
+  # As the migrate job of the Helm chart (deploy/helm/bayes-platform/templates/migrate-job.yaml).
+  migrate:
+    image: *app-image
+    working_dir: /app/apps/api
+    command:
+      - node
+      - /app/node_modules/typeorm/cli.js
+      - migration:run
+      - -d
+      - /app/apps/api/dist/config/typeorm.js
+    environment: *app-environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # The journeys create their organization: the person who signs in needs the right to.
+  superadmin:
+    image: *app-image
+    working_dir: /app/apps/api
+    command:
+      - node
+      - /app/apps/api/dist/scripts/platform-role.js
+      - grant
+      - --email
+      - admin@example.org
+      - --role
+      - platform_superadmin
+    environment: *app-environment
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  app:
+    image: *app-image
+    network_mode: service:auth
+    environment:
+      <<: *app-environment
+      PORT: 3100
+    depends_on:
+      redis:
+        condition: service_healthy
+      auth:
+        condition: service_started
+      superadmin:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - 'fetch("http://localhost:3100/api/healthz").then((answer) => process.exit(answer.ok ? 0 : 1), () => process.exit(1))'
+      interval: 2s
+      timeout: 5s
+      retries: 60

@@ -741,9 +741,11 @@ export function ConversationListHeader({ count, onCreate }: ConversationListHead
   from there as in the Desk, so a story is both a state and the start of a journey. It takes the
   place of the route stories of ADR 0010, and of the mock mode the first version had (section 5).
   The worktree environment serves it, which makes a state easy to share.
-* Playwright covers the critical journeys (sign-in, a conversation, a document run, a CSV run)
-  against a worktree environment, with the real API and database. It joins once the journeys are
-  written; until then the route specs and the stories cover them on the mocked API.
+* Playwright covers the critical journeys (sign-in, a conversation, a document run, a CSV run, a
+  review campaign) with the real API and database. The journeys live in `apps/e2e`, the one workspace that depends
+  on Playwright, and start by hand: on a local environment, or on the production image from GitHub.
+  The conversation, with its sign-in, and the review campaign are written. Until the others are, the route specs and the
+  stories cover them on the mocked API.
 * Tests and stories are part of every change, never a follow-up: a new behaviour comes with the
   spec that checks it, a new state of a screen (empty, loading, error, a role, a long list) with
   its story, and a changed screen updates its specs and stories in the same change. They are how a
@@ -1096,7 +1098,8 @@ client no longer has a campaign target, since Evaluation manages the invitations
   URIs.
 * **CI.** The PR workflow runs the Desk's tests and its `vite build`, since no PR job builds a web
   app today. The typecheck, the build of `packages/desk-contracts` and `check:boundaries` already
-  run through turbo and need no change. Playwright joins once the journeys exist.
+  run through turbo and need no change. The Playwright journeys have a workflow of
+  their own, `e2e.yml`, started by hand: no PR waits for them.
 
 ### 2.15 Way of working
 
