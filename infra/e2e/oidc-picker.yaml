@@ -21,3 +21,6 @@ profiles:
   - sub: 5f0c7a0e-1d1e-4b8a-9c41-0a6f1f0d0002
     email: member@example.org
     name: member
+  - sub: 5f0c7a0e-1d1e-4b8a-9c41-0a6f1f0d0003
+    email: reviewer@example.org
+    name: reviewer

@@ -6,6 +6,8 @@ export type Target = {
   userEmail: string
   /** A second person, for the journeys that need someone to invite. */
   testerEmail: string
+  /** A third person, for the journeys where two people review the same session. */
+  secondReviewerEmail: string
 }
 
 /**
@@ -25,6 +27,7 @@ export function resolveTarget(
     ),
     userEmail: env.E2E_USER_EMAIL || "admin@example.org",
     testerEmail: env.E2E_TESTER_EMAIL || "member@example.org",
+    secondReviewerEmail: env.E2E_SECOND_REVIEWER_EMAIL || "reviewer@example.org",
   }
 }
 

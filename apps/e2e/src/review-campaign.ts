@@ -71,29 +71,49 @@ export async function acceptFromSidebar(page: Page, campaignName: string) {
  */
 export async function acceptAsNewcomer(
   page: Page,
-  {
-    email,
-    campaignName,
-    participantPath,
-  }: {
-    email: string
-    campaignName: string
-    participantPath: string
-  },
+  { email, ...invitation }: { email: string } & Invitation,
 ) {
   await page.goto("/eval/")
   await signIn(page, email)
-  await acceptOnNoAccessPage(page, { campaignName, participantPath })
+  await acceptOnNoAccessPage(page, invitation)
+}
+
+type Invitation = {
+  campaignName: string
+  participantPath: string
+  /** The campaign's page the accepted invitation opens: a tester's, or a reviewer's. */
+  opens?: "test" | "review"
 }
 
 /** Accepts an invitation from the list Evaluation shows to a person who takes part in nothing. */
 export async function acceptOnNoAccessPage(
   page: Page,
-  { campaignName, participantPath }: { campaignName: string; participantPath: string },
+  { campaignName, participantPath, opens = "test" }: Invitation,
 ) {
   await page.getByRole("button", { name: `Accept the invitation to ${campaignName}` }).click()
   await expect(page.getByText(`You joined ${campaignName}.`)).toBeVisible()
-  await expect(page).toHaveURL((url) => url.pathname === `${participantPath}/test`)
+  await expect(page).toHaveURL((url) => url.pathname === `${participantPath}/${opens}`)
+}
+
+/** Opens the one session of the campaign from the reviewer's page. */
+export async function openSessionToReview(page: Page, participantPath: string) {
+  await page.goto(`${participantPath}/review`)
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /^Review session/u })
+    .click()
+}
+
+/** Submits a review with the session review's questions a new campaign starts with. */
+export async function submitReview(
+  page: Page,
+  { rating, comment }: { rating: number; comment: string },
+) {
+  await rate(page, "Your rating", rating)
+  await page.getByRole("textbox", { name: "Comment" }).fill(comment)
+  await rate(page, "Were the agent's answers factually correct?", 4)
+  await page.getByRole("button", { name: "Submit review" }).click()
+  await expect(page.getByText("Your review was saved.")).toBeVisible()
 }
 
 /** Starts a session from the tester's page of the campaign and sends one message. */

@@ -588,11 +588,13 @@ The app must run first. The first time, install the browser with `npx playwright
 |---|---|
 | `E2E_USER_EMAIL`: who signs in | `admin@example.org` |
 | `E2E_TESTER_EMAIL`: the second person, whom a review campaign invites | `member@example.org` |
+| `E2E_SECOND_REVIEWER_EMAIL`: a third person, who reviews the same session | `reviewer@example.org` |
 | `E2E_BASE_URL`: the app | The worktree's environment, else `https://connect.localhost:5177` |
 | `E2E_OIDC_ISSUER_URL`: its sign-in page | The worktree's environment, else `http://localhost:5556` |
 
-Both people sign in through `oidc-picker`, without a password: in a worktree's environment, give two
-emails its sign-in page lists. The first one needs the right to create an organization the first
+The three people sign in through `oidc-picker`, without a password: in a worktree's environment,
+give emails its sign-in page lists. It lists the users of the environment's database, so the third
+person must be one of them. The first one needs the right to create an organization the first
 time: the journeys keep one, named "E2E". Each journey deletes the workspace it creates.
 
 A journey in Evaluation needs every app on one address, as the app image and a worktree's environment

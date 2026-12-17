@@ -6,6 +6,7 @@ import {
   createActiveCampaign,
   giveSessionFeedback,
   invite,
+  openSessionToReview,
   REPLY,
   rate,
   starOf,
@@ -54,11 +55,7 @@ test("a tester tries an agent in a review campaign, then a reviewer reviews the 
   })
 
   await test.step("the reviewer reads the session and reviews it", async () => {
-    await reviewerPage.goto(`${participantPath}/review`)
-    await reviewerPage
-      .getByRole("main")
-      .getByRole("link", { name: /^Review session/u })
-      .click()
+    await openSessionToReview(reviewerPage, participantPath)
     await expect(reviewerPage.getByText(MESSAGE)).toBeVisible()
     await expect(reviewerPage.getByText(REPLY)).toBeVisible()
     // The reviewer judges on their own: what happened shows, the tester's opinion once submitted.
