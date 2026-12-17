@@ -83,9 +83,12 @@ test("a manager closes a campaign and reads its report, and its people can only 
 
   await test.step("the tester can no longer start a session", async () => {
     await testerPage.goto(`${paths.participantPath}/test`)
-    // The page itself is gone for the tester today ("Page not found"): the API reads a tester's
-    // sessions on an active campaign only. What must hold either way: no new session.
-    await expect(testerPage.getByText(/Page not found|Your sessions/u)).toBeVisible()
+    await expect(
+      testerPage.getByText(
+        "The campaign is closed: you can no longer start sessions or give feedback.",
+      ),
+    ).toBeVisible()
+    await expect(testerPage.getByText("You started no session in this campaign.")).toBeHidden()
     await expect(testerPage.getByRole("button", { name: "Start a session" })).toBeHidden()
   })
 
