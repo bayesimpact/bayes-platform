@@ -12,6 +12,7 @@ import {
   streamReply,
 } from "../api/public-chat-api"
 import { hasMcpAppPointer } from "../chat/components/mcp-app-view"
+import type { WidgetVariables } from "../variables"
 
 // ─── Session persistence ───────────────────────────────────────────────────
 
@@ -127,7 +128,11 @@ export type UsePublicChatResult = {
   reset: () => void
 }
 
-export function usePublicChat(embedToken: string): UsePublicChatResult {
+/** `variables`: the values of the agent's {{variables}} the host page gave, sent when a session opens. */
+export function usePublicChat(
+  embedToken: string,
+  variables?: WidgetVariables,
+): UsePublicChatResult {
   const [status, setStatus] = useState<PublicChatStatus>("initializing")
   const [messages, setMessages] = useState<AgentSessionMessageDto[]>([])
   const [mcpAppHtml, setMcpAppHtml] = useState<McpAppHtmlState>(NO_MCP_APP_HTML)
@@ -171,7 +176,7 @@ export function usePublicChat(embedToken: string): UsePublicChatResult {
       setIsStreaming(false)
       setStatus("initializing")
 
-      const newSession = await createSession(embedToken)
+      const newSession = await createSession(embedToken, undefined, variables)
       if (resetNonceRef.current !== nonce) return
       sessionRef.current = newSession
       saveSession(embedToken, newSession)
@@ -184,7 +189,7 @@ export function usePublicChat(embedToken: string): UsePublicChatResult {
       setMessages(sessionData.messages.map(toDisplayMessage))
       setStatus("ready")
     },
-    [embedToken],
+    [embedToken, variables],
   )
 
   const failInit = useCallback((err: unknown, nonce: number) => {
