@@ -5,7 +5,8 @@ import { ToolSteps } from "../components/ToolSteps"
 
 /**
  * The steps of a reply: "Thinking…" before anything comes, then each tool as the agent calls it,
- * the current one shimmering; once the reply is written, one line that opens on the steps.
+ * the current one shimmering beside the Bayes Impact loader; once the reply is written, one line
+ * that opens on the steps.
  */
 const meta = {
   title: "Chat/Reply/ToolSteps",
