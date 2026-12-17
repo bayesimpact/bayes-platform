@@ -19,8 +19,8 @@ import { AppSidebarFooter } from "@/routes/-components/AppSidebarFooter"
 /**
  * The app's home has no page of its own while the person has an agent: it opens the one they
  * used last, else the first one. With several, the command center opens over it, so they can go
- * elsewhere at once. With no agent, a person who tests or reviews opens on their first campaign,
- * and anyone else reads that there is nothing yet.
+ * elsewhere at once. With no agent, a person who tests or reviews opens on their first active
+ * campaign, else their first one, and anyone else reads that there is nothing yet.
  */
 export const Route = createFileRoute("/_authenticated/")({
   loader: async ({ context }) => {

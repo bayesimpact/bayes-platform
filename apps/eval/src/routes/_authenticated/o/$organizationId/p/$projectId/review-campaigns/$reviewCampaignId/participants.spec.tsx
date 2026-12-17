@@ -430,6 +430,27 @@ describe("a tester's closed campaign", () => {
     )
   })
 
+  it("shows no final survey the tester never filled, and no way to start one", async () => {
+    const world = buildClosedTesterCampaignWorld()
+    world.testerSurveys[campaignOf(world, "Support assistant pilot").id] = null
+    server.use(...worldHandlers(world))
+    renderApp(`${campaignUrlOf(world, "Support assistant pilot")}/test`)
+
+    expect(await screen.findByText("2 sessions")).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "Final survey" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Fill the final survey" })).not.toBeInTheDocument()
+  })
+
+  it("says the tester started no session in a closed campaign where they had none", async () => {
+    const world = buildClosedTesterCampaignWorld()
+    world.testerSessions[campaignOf(world, "Support assistant pilot").id] = []
+    server.use(...worldHandlers(world))
+    renderApp(`${campaignUrlOf(world, "Support assistant pilot")}/test`)
+
+    expect(await screen.findByText("You started no session in this campaign.")).toBeInTheDocument()
+    expect(screen.queryByText(/You have not started a session yet/)).not.toBeInTheDocument()
+  })
+
   it("lists the campaign under Closed in the Tester menu, without its sessions", async () => {
     const world = buildClosedTesterCampaignWorld()
     server.use(...worldHandlers(world))

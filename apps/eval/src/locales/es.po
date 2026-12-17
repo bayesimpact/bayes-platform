@@ -4305,6 +4305,10 @@ msgstr "Aún no ha comenzado ninguna sesión. Sus sesiones se muestran aquí, co
 msgid "You joined {targetName}."
 msgstr "Se ha unido a {targetName}."
 
+#: src/features/campaign-test/components/TesterSessionsTable.tsx
+msgid "You started no session in this campaign."
+msgstr "No comenzó ninguna sesión en esta campaña."
+
 #. The section of the agents the person reaches through the campaigns they test or review
 #: src/features/agents/hooks/use-command-center-tabs.ts
 msgid "Your campaigns"

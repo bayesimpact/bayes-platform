@@ -51,10 +51,14 @@ export function TesterSessionsTable({
     <DataTable
       table={table}
       empty={
-        <Trans>
-          You have not started a session yet. Your sessions show here, with the feedback you gave on
-          each.
-        </Trans>
+        isClosed ? (
+          <Trans>You started no session in this campaign.</Trans>
+        ) : (
+          <Trans>
+            You have not started a session yet. Your sessions show here, with the feedback you gave
+            on each.
+          </Trans>
+        )
       }
     />
   )

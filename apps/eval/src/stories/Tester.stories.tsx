@@ -47,6 +47,14 @@ export const ClosedTesterCampaign: Story = {
   parameters: evaluation({ world: buildClosedTesterCampaignWorld, url: testUrlOf }),
 }
 
+/** A closed campaign where the tester started no session. */
+export const ClosedTesterCampaignNoSession: Story = {
+  parameters: evaluation({
+    world: () => ({ ...buildClosedTesterCampaignWorld(), testerSessions: {} }),
+    url: testUrlOf,
+  }),
+}
+
 export const NoSession: Story = {
   parameters: evaluation({ world: buildNoSessionWorld, url: testUrlOf }),
 }
