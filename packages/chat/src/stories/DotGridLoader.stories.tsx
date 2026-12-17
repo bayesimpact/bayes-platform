@@ -2,9 +2,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { DotGridLoader } from "../components/DotGridLoader"
 
 /**
- * The Bayes Impact loader, the one of the chat widget partners embed: the star of the logo draws
- * itself in a random order, a sheen crosses it, and its dots swap places before the next draw. It
- * shows while the agent thinks or calls a tool, and while an MCP App card loads.
+ * The Bayes Impact loader, the same as the chat widget's: the star of the logo draws itself in a
+ * random order, a sheen crosses it, and its dots swap places before the next draw. It shows while
+ * the agent thinks or calls a tool, and while an MCP App card loads.
  */
 const meta = {
   title: "Chat/Reply/DotGridLoader",

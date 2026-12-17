@@ -61,20 +61,3 @@
 ::highlight(bayes-platform-cited-jump) {
   background-color: var(--quote-jump);
 }
-
-/* The Bayes Impact loader (DotGridLoader): its script animates it. Without the script, or for
-   people who ask for reduced motion, the star shows still and faint. */
-.chat-star-dot {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.chat-star-link {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  opacity: 0.3;
-}
-
-.chat-star--js .chat-star-link {
-  opacity: 0;
-}
