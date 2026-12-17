@@ -1,12 +1,14 @@
 import {
   EVALUATION_CONVERSATION_DATASET_CREATE_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION,
+  StudioTestCasesRoutes,
 } from "@bayes-platform/studio-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { buildStudioWorld, type StudioWorld } from "@/test/factories/studio-world.factory"
 import { worldHandlers } from "@/test/msw/handlers"
+import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
@@ -25,14 +27,17 @@ function buildTestCaseWorld(
 }
 
 /** Opens the conversation and the dialog of its first reply. */
-async function openDialog(world: StudioWorld) {
+async function openDialogInApp(world: StudioWorld) {
   server.use(...worldHandlers(world))
-  renderApp(sessionUrlOf(world, CONVERSATION))
+  const { queryClient } = renderApp(sessionUrlOf(world, CONVERSATION))
   const [save] = await screen.findAllByRole("button", { name: "Save as test case" })
   await waitFor(() => expect(save).toBeEnabled())
   await userEvent.click(required(save, "the button of the first reply"))
-  return screen.findByRole("dialog", { name: "Save as test case" })
+  const dialog = await screen.findByRole("dialog", { name: "Save as test case" })
+  return { dialog, queryClient }
 }
+
+const openDialog = async (world: StudioWorld) => (await openDialogInApp(world)).dialog
 
 /** The first reply of the conversation that ended as it should, which the dialog saves. */
 function firstReplyOf(world: StudioWorld) {
@@ -122,6 +127,48 @@ describe("a reply saved as a test case", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "Exact last message" }))
     expect(input).toHaveValue("And after a downgrade?")
     expect(within(dialog).queryByText("Anonymized")).not.toBeInTheDocument()
+  })
+
+  it("lets the person ask again for the context of the conversation when its draft fails", async () => {
+    const dialog = await openDialog(buildTestCaseWorld())
+    await userEvent.click(within(dialog).getByRole("button", { name: "Next" }))
+    const input = await within(dialog).findByRole("textbox", { name: "Input" })
+    await userEvent.click(within(dialog).getByRole("button", { name: "Exact last message" }))
+    server.use(mockRoute(StudioTestCasesRoutes.draftInput, () => apiError(502), { once: true }))
+    await userEvent.click(within(dialog).getByRole("button", { name: "Conversation context" }))
+
+    expect(
+      await within(dialog).findByText(/^The question could not be drafted/),
+    ).toBeInTheDocument()
+    // The text is still the last message, and so is the mode.
+    expect(input).toHaveValue("And after a downgrade?")
+    expect(within(dialog).getByRole("button", { name: "Exact last message" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    )
+    await userEvent.click(within(dialog).getByRole("button", { name: "Conversation context" }))
+    await waitFor(() =>
+      expect(input).toHaveValue("How is a refund counted after a downgrade to a smaller plan?"),
+    )
+  })
+
+  it("keeps the dialog when the save fails on the project's only dataset, gone meanwhile", async () => {
+    // Without the right to create one, no dataset is left to save to.
+    const world = buildTestCaseWorld()
+    const { dialog, queryClient } = await openDialogInApp(world)
+    await userEvent.click(within(dialog).getByRole("button", { name: "Next" }))
+    const input = await within(dialog).findByRole("textbox", { name: "Input" })
+    world.testCaseDatasets = []
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save test case" }))
+
+    expect(await within(dialog).findByRole("alert")).toBeInTheDocument()
+    // The list of datasets, read again, is empty.
+    await queryClient.refetchQueries({ type: "active" })
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+    expect(screen.getByRole("dialog", { name: "Save as test case" })).toBeInTheDocument()
+    expect(within(dialog).getByText("Regression set")).toBeInTheDocument()
+    expect(input).toBeInTheDocument()
+    expect(input).toHaveValue("How is a refund counted after a downgrade to a smaller plan?")
   })
 
   it("creates a dataset with the record, for a person who may", async () => {

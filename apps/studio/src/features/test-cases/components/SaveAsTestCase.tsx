@@ -44,8 +44,9 @@ export function SaveAsTestCase({
     ...testCaseDatasetsQueryOptions(project),
     enabled: canSave,
   })
-  if (!canSave) return null
-  if (datasets?.length === 0 && !canCreateDataset) return null
+  const isOffered = canSave && (datasets?.length !== 0 || canCreateDataset)
+  // A right or the last dataset can go while the dialog is open: it stays, with what was typed.
+  if (!isOffered && !isOpen) return null
   return (
     <>
       {hasLabel ? (
