@@ -13,6 +13,8 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Changed
 
+- Chat loader: the Desk, Evaluation and the Playground show the Bayes Impact star while the agent works.
+
 ### Fixed
 
 - Test cases: a failed draft of the input can be tried again.
