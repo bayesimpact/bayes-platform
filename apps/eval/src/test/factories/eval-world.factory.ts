@@ -3,6 +3,7 @@ import type {
   CampaignInvitationOutputDto,
   CampaignReportOutputDto,
   ConversationMessageOutputDto,
+  CreateReviewerTestCaseInputDto,
   InvitationOutputDto,
   MyOrganizationOutputDto,
   MyProjectOutputDto,
@@ -43,6 +44,8 @@ import {
 } from "@bayes-platform/eval-contracts"
 import { agentVersionIdOf, buildAgentVersions, buildProjectAgent } from "./agents.factory"
 import {
+  buildConversationDataset,
+  buildConversationDatasetRecord,
   buildPricingDatasets,
   type ConversationDatasetRecord,
 } from "./conversation-datasets.factory"
@@ -155,6 +158,8 @@ export type EvalWorld = {
   testerSurveys: Record<string, TesterSurveyOutputDto | null>
   /** The testers' sessions the signed-in person can review, by campaign id, newest first. */
   reviewSessions: Record<string, ReviewSessionRecord[]>
+  /** The test cases the person saved from a tester's session, as the app sent them. */
+  savedTestCases: CreateReviewerTestCaseInputDto[]
   /**
    * The signed-in person's pending invitations, with the campaign role each one grants once
    * accepted, when it is one.
@@ -188,6 +193,7 @@ const emptyCampaignData = () =>
     testerMessages: {},
     testerSurveys: {},
     reviewSessions: {},
+    savedTestCases: [],
     myInvitations: [],
   }) satisfies Partial<EvalWorld>
 
@@ -897,6 +903,29 @@ export function buildProjectAndCampaignAgentWorld(): EvalWorld {
     testerSessions: { ...world.testerSessions, [writingPilot.id]: [] },
     testerSurveys: { ...world.testerSurveys, [writingPilot.id]: null },
   }
+}
+
+/**
+ * A reviewer of campaigns who also evaluates their project, which has one dataset: they save a
+ * reply of a tester's session as a test case.
+ */
+export function buildReviewerEvaluatorWorld(
+  datasetPermissions: string[] = [
+    EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION,
+    EVALUATION_CONVERSATION_DATASET_CREATE_PERMISSION,
+  ],
+): EvalWorld {
+  const world = buildParticipantWorld()
+  for (const project of world.projects) {
+    project.permissions.push(EVALUATION_UI_READ_PERMISSION, ...datasetPermissions)
+    world.conversationDatasets.push(
+      buildConversationDataset(project.id, { name: "Regression set" }, [
+        buildConversationDatasetRecord(),
+        buildConversationDatasetRecord({ input: "Can we add seats later?" }),
+      ]),
+    )
+  }
+  return world
 }
 
 /** The main world, for an evaluator who may read the runs of the project but not change them. */
