@@ -21,6 +21,32 @@ describe("the texts of tools and apps", () => {
     expect(toolResultText({ content: [{ type: "text", text: "   " }] })).toBe("")
     expect(appMessageText([])).toBe("")
   })
+
+  it("leaves out of a tool's text the blocks that hold JSON", () => {
+    const data = JSON.stringify({ title: "Report", items: [{ name: "First" }] })
+    expect(toolResultText({ content: [{ type: "text", text: data }] })).toBe("")
+    expect(
+      toolResultText({ content: [{ type: "text", text: ` ${JSON.stringify(["a"])} ` }] }),
+    ).toBe("")
+    expect(
+      toolResultText({
+        content: [
+          { type: "text", text: "Three results." },
+          { type: "text", text: data },
+        ],
+      }),
+    ).toBe("Three results.")
+  })
+
+  it("keeps a text that only looks like JSON, and the JSON an app proposes", () => {
+    expect(toolResultText({ content: [{ type: "text", text: "[draft] not sent {yet}" }] })).toBe(
+      "[draft] not sent {yet}",
+    )
+    expect(toolResultText({ content: [{ type: "text", text: "42" }] })).toBe("42")
+    expect(appMessageText([{ type: "text", text: '{"title":"Report"}' }])).toBe(
+      '{"title":"Report"}',
+    )
+  })
 })
 
 describe("isToolError", () => {

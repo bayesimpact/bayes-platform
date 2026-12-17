@@ -45,9 +45,28 @@ export function isToolError(result: unknown): boolean {
   return isRecord(result) && result.isError === true
 }
 
-/** The text of a tool result, which a host shows instead of an app that could not render. */
+/**
+ * Whether a text block is data for the model, not words for a person: a JSON object or list.
+ * Many tools that show an app put their structured content there as JSON.
+ */
+function isJsonData(text: string): boolean {
+  if (!text.startsWith("{") && !text.startsWith("[")) return false
+  try {
+    JSON.parse(text)
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The text of a tool result, which a host shows instead of an app that could not render. A block
+ * that holds JSON is left out: a person cannot read it, so the host shows its notice alone.
+ */
 export function toolResultText(result: unknown): string {
-  return textsOf(parseCallToolResult(result)?.content ?? []).join("\n")
+  return textsOf(parseCallToolResult(result)?.content ?? [])
+    .filter((text) => !isJsonData(text))
+    .join("\n")
 }
 
 /** The text an app asks to put in the message box: its text blocks, one paragraph each. */

@@ -199,6 +199,27 @@ describe("a reply whose MCP App cannot render", () => {
     expect(await screen.findByText("3f2a9c.usercontent.example")).toBeVisible()
   })
 
+  it("shows the notice alone when the tool's text is JSON", () => {
+    recordReports()
+    const toolData = JSON.stringify({ title: "Plans", items: [{ name: "Starter" }] })
+    const message = appReply()
+    renderReply(
+      {
+        ...message,
+        mcpApps: message.mcpApps.map((app) => ({
+          ...app,
+          toolResult: { content: [{ type: "text", text: toolData }] },
+        })),
+      },
+      { isReadOnly: false },
+    )
+
+    act(() => lastMount().onFailed(mountError("sandbox", SANDBOX_ORIGIN)))
+
+    expect(screen.getByText(NOTICE)).toBeInTheDocument()
+    expect(screen.queryByText(/Starter/)).not.toBeInTheDocument()
+  })
+
   it("tells the API what the browser saw, with what answers at the sandbox origin", async () => {
     const reports = recordReports()
     renderReply(appReply(), { isReadOnly: false })
