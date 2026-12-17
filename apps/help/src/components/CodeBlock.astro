@@ -1,0 +1,10 @@
+---
+/**
+ * A code block of a doc page, with its Copy button. The doc page maps `pre` to it, so
+ * every fenced code block of an MDX page gets the button (plain `.md` pages do not go
+ * through this mapping).
+ */
+import Copyable from "@/components/Copyable.astro"
+---
+
+<Copyable><pre {...Astro.props}><slot /></pre></Copyable>

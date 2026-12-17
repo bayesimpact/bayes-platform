@@ -1,0 +1,29 @@
+---
+/**
+ * The prompt of "Build an app", with the addresses of this platform written in it.
+ * The deploy job sets PUBLIC_API_BASE_URL and PUBLIC_APP_URL per tenant, so each
+ * help center gives its own addresses; without them the prompt asks for them.
+ * The text lives in src/prompts/build-an-app.{en,fr}.txt.
+ */
+import { Code } from "astro:components"
+import Copyable from "@/components/Copyable.astro"
+import promptEn from "@/prompts/build-an-app.en.txt?raw"
+import promptFr from "@/prompts/build-an-app.fr.txt?raw"
+
+interface Props {
+  lang: "en" | "fr"
+}
+
+const { lang } = Astro.props
+const apiBase = (import.meta.env.PUBLIC_API_BASE_URL as string | undefined) || undefined
+const appUrl = (import.meta.env.PUBLIC_APP_URL as string | undefined) || undefined
+const unknown = { en: "I give it to you", fr: "je te la donne" }[lang]
+const prompt = { en: promptEn, fr: promptFr }[lang]
+  .replace("{{API_BASE}}", apiBase ?? unknown)
+  .replace("{{APP_URL}}", appUrl ?? unknown)
+  .trimEnd()
+---
+
+<Copyable lang={lang}>
+  <Code code={prompt} lang="text" theme="github-light" />
+</Copyable>

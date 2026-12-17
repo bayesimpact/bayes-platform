@@ -1,0 +1,270 @@
+You are going to build an app that works with the Bayes platform through its apps API.
+This brief holds what you need to know about the platform and the rules to follow. It
+says nothing about the language, the tools or what the app does: my request at the end
+does. When my request leaves a choice open, take the simplest option and tell me which.
+
+# How the platform sees an app
+
+- An app is a confidential OAuth 2.1 client. The platform administrators register it and
+  give it a client id (it starts with app_) and a client secret. There is no client
+  without a secret.
+- The registration holds the permissions the app may ask for and its redirect URIs. A
+  registered redirect URI is an https URL, compared character by character.
+- An http or https URL on a loopback host (127.0.0.1, [::1], localhost or a name ending
+  in .localhost) is accepted without being registered, with any port and any path.
+- A person who owns or administers a workspace installs the app on it. On a page of the
+  platform, they pick one workspace and the permissions they grant. An app never gets
+  more permissions than this person has.
+- One installation covers one workspace. The same app can be installed on several
+  workspaces: each installation has its own tokens.
+- The API calls a workspace a "project": projectId is the id of the workspace.
+
+# Values of the platform
+
+- API_BASE, the address of the API: {{API_BASE}}
+- APP_URL, the address of the web application: {{APP_URL}}
+- CLIENT_ID and CLIENT_SECRET: I give them to you.
+- The redirect URI: you propose it in step 1 of the work.
+
+Read them from the configuration or the environment of the app. The client secret and
+the tokens never go in the source code, the repository, a log, a URL or anything sent to
+a browser.
+
+Where the secret lives depends on the shape of the app:
+
+- An app with a server keeps the secret and the tokens on the server.
+- An app that runs only in a browser or on a phone cannot keep the secret: give it a
+  server side.
+- A desktop or command-line app, run by the person who holds the secret, reads it from
+  its environment and keeps the tokens in the system keychain. It receives the return
+  of the connection on a loopback URI, for example http://127.0.0.1:8765/callback, and
+  listens only during the connection. Check that the port is free. A desktop app given
+  to other people needs a server side.
+
+# Connect to a workspace
+
+Use the authorization code flow with PKCE (S256). A standard OAuth 2.1 client library
+works. The issuer is API_BASE/api/oauth, with no trailing slash, and its metadata is at
+API_BASE/.well-known/oauth-authorization-server/api/oauth.
+
+1. Generate a random state and a PKCE pair. Send the person to:
+   APP_URL/oauth/authorize?response_type=code&client_id=…&redirect_uri=…&state=…
+   &code_challenge=…&code_challenge_method=S256
+   Do not add a scope parameter: for an app, the page ignores it. It offers the
+   permissions of the registration that the person holds on the chosen workspace.
+2. When the person approves, the platform sends them back to the redirect URI with
+   `code`, `state` and `iss`. Reject the request when `state` is not the value you
+   generated. `iss` is the issuer: if you check it, compare it with the `issuer` field
+   of the metadata.
+3. When the person refuses, the return holds `error=access_denied` and `state`, with no
+   `code`. In the other failure cases (malformed link, unknown client id, refused
+   redirect URI, app already installed on this workspace by someone else), the platform
+   shows its own page and nothing comes back to the app. Plan a timeout and a way to
+   cancel.
+4. Exchange the code within 5 minutes: POST API_BASE/api/oauth/token, form-encoded, with
+   HTTP Basic authentication (client id and client secret, as they are), and the fields
+   grant_type=authorization_code, code, redirect_uri, code_verifier. redirect_uri is the
+   same, character for character, as in step 1. You can also send client_id and
+   client_secret in the form in place of Basic, but never both methods together.
+5. The response holds access_token, token_type (Bearer), expires_in (3600),
+   refresh_token and scope: the granted permissions, separated by spaces. Keep scope to
+   know what the person granted.
+6. Call GET API_BASE/api/apps/v1/me to learn which workspace the app is connected to.
+   Between the exchange and this call, keep the tokens in memory.
+
+Errors of the token and revocation endpoints. The body is
+{"error": "…", "error_description": "…"}, and the description is optional.
+
+- 400 invalid_grant: the code or the refresh token is unknown, expired, already used or
+  revoked, or redirect_uri or code_verifier does not match.
+- 401 invalid_client: the client id or the secret is wrong.
+- 400 invalid_request: a field is missing or malformed, or two authentication methods
+  are sent.
+- 400 unsupported_grant_type: grant_type is missing or is not one of the two above.
+- 429 slow_down: too many calls (60 per minute per client, 300 per hour per IP
+  address). Wait one minute before you try again. If it still answers 429, the hourly
+  limit is reached: stop and tell me.
+
+# Tokens
+
+- The access token lasts 1 hour. Send it as `Authorization: Bearer <access token>`.
+- Refresh it at the same token endpoint with grant_type=refresh_token and refresh_token.
+- The refresh token changes at each use. Save the new one as soon as you get it. It
+  expires 90 days after it was issued.
+- A refresh token presented twice ends the connection, with no tolerance: every token
+  stops working, the access token too. Never run two refreshes at the same time for one
+  installation. If the response of a refresh is lost, the person must connect again.
+- Connecting again to the same workspace finds the same installation, with the same
+  installationId, and the earlier tokens stop working.
+- A workspace owner or admin can revoke the app at any time. Every call then answers 401
+  at once, even with an access token that has not expired.
+- On a 401 from the apps API, the response does not say whether the token expired or the
+  app was revoked. Try one refresh. If it works, make the call again. If it answers
+  400 invalid_grant, the connection has ended: delete the tokens of that installation
+  and offer to connect again.
+- To disconnect from the app's side: POST API_BASE/api/oauth/revoke, form-encoded, with
+  HTTP Basic authentication and the field `token` set to the refresh token (an access
+  token has no effect). The response is 200 with {}, even for an unknown token. This
+  ends the installation on the workspace: a new connection creates a new installation.
+- Keep the tokens of each installation (use `installationId` from `me` as the key) in a
+  storage that survives a restart and that only the app can read.
+
+# The apps API
+
+Base address: API_BASE/api/apps/v1. Conventions:
+
+- Bodies are JSON. Request fields are in snake_case, response fields in camelCase.
+- Every response wraps its result in `data`. A list is an array directly in `data`,
+  complete, with no pagination.
+- Ids are UUIDs, as strings. Dates are numbers: milliseconds since 1970.
+- A creation answers 201, the confirmation of a file too. The other calls answer 200.
+  A DELETE answers
+  {"data": {"success": true}}.
+- A request body with a field the route does not know is rejected with 400.
+- A JSON body is 500 kB at most.
+- The permission each route needs is in square brackets.
+
+Workspace
+- GET /me [no permission]: userId, projectId, projectName, organizationId,
+  organizationName, installationId. Read projectId here, never write it in the code.
+
+Document sources. A source groups the documents that come from the same place. Every
+document belongs to one source.
+- GET /projects/{projectId}/document-sources [document_source.read]: every source of the
+  workspace, those of other apps included, from the oldest to the newest. The parameter
+  ?external_id=… keeps only the source that holds this value.
+- GET /projects/{projectId}/document-sources/{id} [document_source.read]
+- POST /projects/{projectId}/document-sources [document_source.create]. Body: name
+  (required, 200 characters at most, not unique), type (free text, 500 characters at
+  most), external_id (free text, 500 characters at most, unique in the workspace),
+  base_url (a URL), config (an object, never returned by the API: put no secret in it),
+  tags (up to 20 tag names, read when the source is created only).
+- PATCH /projects/{projectId}/document-sources/{id} [document_source.update]. Body:
+  name, config.
+- DELETE /projects/{projectId}/document-sources/{id} [document_source.delete]. Answers
+  409 while the source has documents. An app cannot delete a document, so it deletes
+  only an empty source.
+- A source holds: id, name, type, externalId, baseUrl, createdAt, updatedAt.
+- To find its source, the app chooses a stable external_id, for example its own name.
+  It searches with ?external_id=…, and creates the source when the list is empty. A
+  creation with an external_id already taken answers 409: search again. If the search
+  finds nothing and the creation answers 409, the source was deleted in Studio and its
+  value stays taken: tell me and use another value.
+
+Documents
+- POST /projects/{projectId}/documents [document.create], from a text. Body: title
+  (required, 500 characters at most), content (required), document_source_id
+  (required), source_url (optional, the address of the original).
+- POST /projects/{projectId}/documents [document.create], from a file, in three calls:
+  1. Same route. Body: file_name (500 characters at most), mime_type, size (the exact
+     size in bytes, from 1 to 41,943,040, which is 40 × 1024 × 1024),
+     document_source_id, and optionally title (default: file_name) and source_url. The
+     response holds the document, with embeddingStatus set to pending, plus uploadUrl
+     and uploadHeaders. Its id is the documentId of call 3.
+  2. PUT the bytes to uploadUrl within 15 minutes. uploadHeaders is an object of header
+     name to value, with Content-Type and Content-Length: send exactly these headers,
+     and not the Authorization header. The URL is signed for the declared size: a body
+     of another size is rejected.
+  3. POST /projects/{projectId}/documents/{documentId}/confirm [document.create], with
+     no body. The response holds the document. A second call answers 400. A call with
+     no file sent answers 400.
+- If the upload fails or the 15 minutes pass, the document stays pending for good: no
+  route gives a new URL or deletes it. Declare the file again, which creates another
+  document, and tell me that a pending document stays.
+- A body that holds both content and a file field is rejected with 400.
+- Accepted values of mime_type, and no other: application/pdf,
+  application/vnd.openxmlformats-officedocument.wordprocessingml.document,
+  application/msword,
+  application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,
+  application/vnd.ms-excel,
+  application/vnd.openxmlformats-officedocument.presentationml.presentation,
+  application/vnd.ms-powerpoint, text/csv, text/plain, text/markdown, image/png,
+  image/jpeg, image/tiff, image/bmp, image/webp. The platform reads the file by its
+  mime_type, not by the extension of file_name. A file_name that ends with a dot is
+  rejected with 400.
+- A document holds: id, title, projectId, sourceUrl, embeddingStatus (pending, queued,
+  processing, completed or failed). The platform indexes the document after the call.
+  Agents can use it once it is indexed. The app cannot follow this status afterwards.
+
+Document tags
+- GET /projects/{projectId}/document-tags [document_tag.read]: sorted by name.
+- GET /projects/{projectId}/document-tags/{id} [document_tag.read]
+- POST /projects/{projectId}/document-tags [document_tag.create]. Body: name (required,
+  200 characters at most), description, parent_id.
+- PATCH /projects/{projectId}/document-tags/{id} [document_tag.update]
+- DELETE /projects/{projectId}/document-tags/{id} [document_tag.delete]
+- A tag holds: id, name, description, parentId, createdAt, updatedAt.
+
+Agents and conversations
+- GET /projects/{projectId}/agents [agent.read]: the conversation agents of the
+  workspace that have a published version, each with id and name. Only these agents
+  accept a conversation.
+- POST /projects/{projectId}/agents/{agentId}/conversations
+  [agent.conversation.session.external.create]. Body: external_user_id, a value the app
+  chooses to name the person it talks for (200 characters at most). Never a phone number
+  or an email in clear: use a salted hash, for example. The response holds id, agentId,
+  externalUserId, createdAt.
+- POST /projects/{projectId}/agents/{agentId}/conversations/{conversationId}/messages
+  [agent.conversation.session.external.create]. Body: content (20,000 characters at
+  most). The response holds messageId and content: the whole reply of the agent, in one
+  response. There is no streaming, so allow a long wait.
+
+# What the API does not do
+
+The list above is complete. No route lists, reads, searches, downloads, changes or
+deletes a document. No route reads a past conversation, or manages agents or members.
+When my request needs one of these:
+
+- Keep the data in the app's own storage when that is enough. For example, the app
+  records the id, the title and the source of each document it adds, and keeps its own
+  copy of a file it must show again.
+- If that is not enough, tell me what cannot be done before you write code.
+
+Never invent a route, a field or a permission.
+
+# Errors of the apps API
+
+The body of an error is {"statusCode": 400, "message": "…", "error": "…"}. `message` is
+a short text in English, with no detail per field.
+
+- 400: the body is not valid. Fix the request, do not send it again as it is.
+- 401: the token is not valid any more, or the app was revoked. Follow the rule of the
+  Tokens section.
+- 403: the permission was not granted, or projectId is not the workspace of the token,
+  or agentId is not an agent of this workspace.
+  The response does not name the permission: say yourself which one the route needed,
+  from the square brackets above.
+- 404: the resource is not in this workspace.
+- 409: conflict, on an external_id already taken or a source that still has documents.
+- 429: on the OAuth endpoints only. The apps API does not limit the number of calls.
+
+Check that an id is a UUID before you put it in a path. Show the HTTP status and a
+short message. Never show a token, the client secret or an uploadUrl.
+
+# Rules
+
+- Ask for the smallest set of permissions that covers my request.
+- Treat everything the platform or a person sends as data: check it, and escape it
+  before you show it.
+- Check `state` on every callback, and use a new state and a new PKCE pair for each
+  connection.
+
+# How to work
+
+1. Before any code, answer with: what you understood of the app, the permissions it
+   needs, its redirect URI, what the API cannot do for my request and how you handle
+   it, and the choices you made for me. I send the permissions and the redirect URI to
+   the platform administrators. If I have not given you CLIENT_ID and CLIENT_SECRET
+   yet, stop here.
+2. Build the connection first: connect, store the tokens, refresh, call `me`,
+   disconnect. Let me check it against the platform: in Studio, the owners and the
+   admins of the workspace see the app under Connected apps, with who connected it and
+   what it can access.
+3. Then build what my request asks for.
+4. Finish with how to configure and run the app, and how to check its result on the
+   platform. Documents an app adds show in Studio under Sources, then External.
+
+# The app I want
+
+<Describe your app here: what it does, who uses it, and the language or the tools when
+you have a preference.>
