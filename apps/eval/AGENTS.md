@@ -465,7 +465,10 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
 - MCP Apps: a card runs in the sandbox of `@bayes-platform/mcp-app-host`
   (`packages/mcp-app-host`). The `useMcpApp` hook, `McpAppCard`, the placeholder and the lookup of
   an app's HTML (`findMcpAppHtml`) live in `packages/chat`, which exports none of them: the view of a reply
-  uses them.
+  uses them. A card that cannot render gives way to a notice (`McpAppNotice`) and the tool's text,
+  and the chat reports it once to `eval/.../messages/mcp-app-failures`, a temporary route that only logs
+  until the apps have an error tracker. Only the tester's chat reports: a reviewer reads the
+  conversation (`isReadOnly`) and calls none of its routes.
 - A rating, a comment and the answers to a campaign's questions go through one form,
   `components/shared/RatedFeedbackForm.tsx` (`lib/rated-feedback.ts`), for the tester's feedback
   and survey and the reviewer's review. The API checks the rating only: the form holds the

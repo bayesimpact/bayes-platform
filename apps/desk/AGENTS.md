@@ -41,7 +41,10 @@ holds what is specific to the Desk.
 - MCP Apps: a card runs in the sandbox of `@bayes-platform/mcp-app-host`
   (`packages/mcp-app-host`). The `useMcpApp` hook, `McpAppCard`, the placeholder and the lookup of
   an app's HTML (`findMcpAppHtml`) live in `packages/chat`, which exports none of them: the view of a reply
-  uses them.
+  uses them. A card that cannot render gives way to a notice (`McpAppNotice`) and the tool's text,
+  and the chat reports it once to `desk/.../messages/mcp-app-failures`, a temporary route that only logs
+  until the apps have an error tracker. The app writes nothing for it: `createChat` builds the
+  call from the conversation's routes.
 - Sign-in: `@bayes-platform/sign-in` (`packages/sign-in`). Only `src/lib/auth/` imports it:
   `session.ts`, which the rest of the
   Desk reads, and `adopt-desk-session.ts`, the move of the session the Desk held on its own before
