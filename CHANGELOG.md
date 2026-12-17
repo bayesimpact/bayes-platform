@@ -18,6 +18,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - Test cases: a failed draft of the input can be tried again.
 - Evaluation invitations: people with no access yet see their pending invitations in Evaluation and answer them there.
 - Review campaigns: an activated campaign opens its invitations step and confirms its activation.
+- (beta) Interactive cards (MCP Apps): in the Desk, Evaluation and the Playground, a card that the network blocks shows a notice.
 
 ### Security
 

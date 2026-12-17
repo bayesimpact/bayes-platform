@@ -4,6 +4,7 @@ import {
   attachmentParamsSchema,
   conversationMessageOutputSchema,
   conversationParamsSchema,
+  mcpAppFailureInputSchema,
   mcpAppHtmlOutputSchema,
   messageFeedbackInputSchema,
   messageParamsSchema,
@@ -51,6 +52,21 @@ export function conversationRoutesAt(projectPath: ProjectPath, sessionType: stri
       path: `${messagesPath}/mcp-app-html`,
       params: conversationParamsSchema,
       response: z.array(mcpAppHtmlOutputSchema),
+    }),
+    /**
+     * Tells the API that the card of an MCP App could not render in the person's browser, with
+     * what the browser saw. Nothing else learns of it: a network that blocks the sandbox origin
+     * lets the API through.
+     *
+     * Temporary: the API only logs the report. Once the frontends have an error tracker, the
+     * browser sends the failure to it and this route goes away.
+     */
+    reportMcpAppFailure: defineSchemaRoute({
+      method: "post",
+      path: `${messagesPath}/mcp-app-failures`,
+      params: conversationParamsSchema,
+      body: mcpAppFailureInputSchema,
+      response: z.object({ success: z.boolean() }),
     }),
     /** Prepares the upload of a file to attach to the next message. */
     presignAttachment: defineSchemaRoute({

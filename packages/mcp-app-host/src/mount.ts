@@ -32,6 +32,28 @@ function newSandboxId(): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("")
 }
 
+/**
+ * How far an app got before it failed:
+ * - `configuration`: the install's sandbox origin cannot be used, so nothing was loaded;
+ * - `sandbox`: the sandbox page never said it runs, so the app's HTML was never sent;
+ * - `app`: the sandbox runs, and the app did not finish its handshake.
+ */
+export type McpAppFailureStep = "configuration" | "sandbox" | "app"
+
+/** Why an app could not render: the step it failed at, and the sandbox origin it was to use. */
+export class McpAppMountError extends Error {
+  readonly step: McpAppFailureStep
+  /** The origin that serves the sandbox, when the install has one and it could be worked out. */
+  readonly sandboxOrigin: string | undefined
+
+  constructor(step: McpAppFailureStep, sandboxOrigin: string | undefined, cause: unknown) {
+    super(cause instanceof Error ? cause.message : String(cause), { cause })
+    this.name = "McpAppMountError"
+    this.step = step
+    this.sandboxOrigin = sandboxOrigin
+  }
+}
+
 export type McpAppMountOptions = {
   /** The app's HTML, as its MCP server wrote it. */
   html: string
@@ -62,8 +84,8 @@ export type McpAppMountOptions = {
   onMessage?: (text: string) => void
   /** Called once the app finished its handshake: the card can show. */
   onReady: () => void
-  /** Called once when the app cannot render, with what went wrong. */
-  onFailed: (error: unknown) => void
+  /** Called once when the app cannot render, with the step that failed and what went wrong. */
+  onFailed: (error: McpAppMountError) => void
 }
 
 export type McpAppMount = {
@@ -108,6 +130,9 @@ export function mountMcpApp(frame: HTMLIFrameElement, options: McpAppMountOption
   let locale = options.locale
   let isInitialized = false
   let hasResentAfterResize = false
+  // Where the app is, for the failure that may end it.
+  let step: McpAppFailureStep = "configuration"
+  let sandboxOrigin: string | undefined
 
   const bridge = new AppBridge(
     null,
@@ -152,8 +177,9 @@ export function mountMcpApp(frame: HTMLIFrameElement, options: McpAppMountOption
     // A timer, so a mount undone at once, as React's double mount in development does, never
     // loads the frame: a frame given its page twice in a row stays empty.
     await new Promise((resolve) => timers.push(setTimeout(resolve, 0)))
-    const sandboxOrigin = await resolveSandboxOrigin(options.sandbox, window.location.origin)
+    sandboxOrigin = await resolveSandboxOrigin(options.sandbox, window.location.origin)
     if (controller.signal.aborted) return
+    step = "sandbox"
     let sandboxTimer: ReturnType<typeof setTimeout> | undefined
     const sandboxTimeout = new Promise<never>((_, reject) => {
       const where = sandboxOrigin ? ` from ${sandboxOrigin}` : ""
@@ -168,6 +194,7 @@ export function mountMcpApp(frame: HTMLIFrameElement, options: McpAppMountOption
       sandboxTimeout,
     ])
     clearTimeout(sandboxTimer)
+    step = "app"
     const initialized = new Promise<void>((resolve, reject) => {
       bridge.oninitialized = () => resolve()
       timers.push(
@@ -212,7 +239,7 @@ export function mountMcpApp(frame: HTMLIFrameElement, options: McpAppMountOption
     if (controller.signal.aborted) return
     // An app that failed is over: its host need not unmount it to free what it held.
     end()
-    onFailed(error)
+    onFailed(new McpAppMountError(step, sandboxOrigin, error))
   })
 
   return {

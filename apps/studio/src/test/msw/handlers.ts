@@ -637,6 +637,7 @@ function conversationHandlers(world: StudioWorld) {
       return { id: conversation.id }
     }),
     mockRoute(StudioConversationsRoutes.createMessageFeedback, () => ({ success: true })),
+    mockRoute(StudioConversationsRoutes.reportMcpAppFailure, () => ({ success: true })),
     mockRoute(StudioDocumentsRoutes.getIsPublic, () => ({ isPublicDocument: true })),
     mockRoute(StudioDocumentsRoutes.getTemporaryUrl, () => ({
       url: "https://example.org/pricing-guide.pdf",

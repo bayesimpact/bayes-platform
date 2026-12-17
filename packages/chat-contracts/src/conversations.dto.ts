@@ -203,6 +203,38 @@ export const mcpAppHtmlOutputSchema = z.object({
 
 export type McpAppHtmlOutputDto = z.output<typeof mcpAppHtmlOutputSchema>
 
+/**
+ * How far an MCP App got before its card failed, as the host that runs it says
+ * (`McpAppFailureStep` of `@bayes-platform/mcp-app-host`): the install's sandbox origin cannot be
+ * used, the sandbox page never ran, or the app did not finish its handshake.
+ */
+export const mcpAppFailureStepSchema = z.enum(["configuration", "sandbox", "app"])
+
+/**
+ * What answered when the browser asked the sandbox origin for its page, after a frame failed to
+ * load it (`McpAppSandboxProbe` of `@bayes-platform/mcp-app-host`): the sandbox page, something
+ * else, or nothing.
+ */
+export const mcpAppSandboxProbeSchema = z.enum(["sandbox_page", "other_answer", "no_answer"])
+
+/**
+ * What a browser saw when the card of an MCP App could not render: raw signals, from which the
+ * API works out a probable cause. The tool call names the card, and its MCP server is read from
+ * the conversation, never taken from the browser.
+ */
+export const mcpAppFailureInputSchema = z.strictObject({
+  toolCallId: z.string().min(1).max(200),
+  step: mcpAppFailureStepSchema,
+  /** Left out when no sandbox origin was asked: the step is not `sandbox`, or the install has none. */
+  probe: mcpAppSandboxProbeSchema.optional(),
+  /** Whether the browser said it was online when the card failed. */
+  isOnline: z.boolean(),
+  /** The origin that was to serve the sandbox, when the install has one. */
+  sandboxOrigin: z.url().max(300).optional(),
+})
+
+export type McpAppFailureInputDto = z.input<typeof mcpAppFailureInputSchema>
+
 /** A field of a form, as the agent's form schema describes it. */
 const formFieldSchemaSchema = z.object({
   type: z.string().optional(),

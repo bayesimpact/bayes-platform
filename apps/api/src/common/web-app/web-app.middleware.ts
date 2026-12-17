@@ -126,6 +126,13 @@ const ENTRY_PAGE_HEADERS = {
  */
 /** The file in which a build of the Desk, the Evaluation app or the Studio publishes its id (their vite.config.ts). */
 const BUILD_MANIFEST_PATH = "version.json"
+/**
+ * The file in which the web build publishes the sandbox page of MCP App cards
+ * (`MCP_APP_SANDBOX_PATH` of `@bayes-platform/mcp-app-host`). Any origin may read it: a host whose
+ * card did not load asks for it, to tell a network that blocks the sandbox origin from one that
+ * lets it through. The page is the same for everyone and holds nothing to protect.
+ */
+const MCP_APP_SANDBOX_FILE = "mcp-app-sandbox.html"
 
 function staticOptions(settings: WebAppSettings) {
   // `path.relative` uses the platform separator: set HASHED_ASSETS_PREFIX to `assets\` on Windows.
@@ -141,6 +148,9 @@ function staticOptions(settings: WebAppSettings) {
           ? "no-cache"
           : "public, max-age=300"
       response.setHeader("Cache-Control", cacheControl)
+      if (servedPath === MCP_APP_SANDBOX_FILE) {
+        response.setHeader("Access-Control-Allow-Origin", "*")
+      }
     },
   } as const
 }

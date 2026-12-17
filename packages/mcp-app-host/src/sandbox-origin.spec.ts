@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { resolveSandboxOrigin, sandboxLabelOf } from "./sandbox-origin"
+import { resolveSandboxOrigin, sandboxLabelOf, sandboxScopeOf } from "./sandbox-origin"
 
 const HOST_ORIGIN = "https://platform.example.org"
 
@@ -60,5 +60,20 @@ describe("resolveSandboxOrigin", () => {
     "javascript://sandbox.example.org",
   ])("refuses %s, which is not a plain http(s) origin", async (template) => {
     await expect(resolveSandboxOrigin({ template }, HOST_ORIGIN)).rejects.toThrow()
+  })
+})
+
+describe("sandboxScopeOf", () => {
+  it("is the app's key when each MCP server has its own origin", () => {
+    const template = "https://{label}.usercontent.example"
+    expect(sandboxScopeOf({ template, key: "server-1" })).toBe("server-1")
+    expect(sandboxScopeOf({ template, key: "server-2" })).toBe("server-2")
+  })
+
+  it("is one scope for every app when the install has one origin, or none", () => {
+    expect(sandboxScopeOf({ template: "https://usercontent.example", key: "server-1" })).toBe("")
+    expect(sandboxScopeOf({ key: "server-1" })).toBe("")
+    expect(sandboxScopeOf(undefined)).toBe("")
+    expect(sandboxScopeOf({ template: "https://{label}.usercontent.example" })).toBe("")
   })
 })

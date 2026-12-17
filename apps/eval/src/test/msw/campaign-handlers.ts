@@ -407,6 +407,7 @@ function conversationHandlers(world: EvalWorld) {
     ),
     mockRoute(EvalConversationsRoutes.getMcpAppsHtml, () => []),
     mockRoute(EvalConversationsRoutes.createMessageFeedback, () => ({ success: true })),
+    mockRoute(EvalConversationsRoutes.reportMcpAppFailure, () => ({ success: true })),
     mockRoute(EvalDocumentsRoutes.getIsPublic, () => ({ isPublicDocument: true })),
     mockRoute(EvalDocumentsRoutes.getTemporaryUrl, () => ({
       url: "https://example.org/pricing-guide.pdf",

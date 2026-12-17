@@ -228,6 +228,18 @@ describe("Agent Session Messages - Auth", () => {
     describeChecks(subject, 201)
   })
 
+  describe("reportMcpAppFailure", () => {
+    const subject = async (type: BaseAgentSessionTypeDto) =>
+      request({
+        route: AgentSessionMessagesRoutes[type].reportMcpAppFailure,
+        pathParams: removeNullish({ organizationId, projectId, agentId, agentSessionId }),
+        token: accessToken ?? undefined,
+        request: { payload: { toolCallId: "call-1", step: "app", isOnline: true } },
+      })
+
+    describeChecks(subject, 201)
+  })
+
   describe("getOne", () => {
     const subject = async (type: BaseAgentSessionTypeDto) =>
       request({

@@ -122,6 +122,23 @@ export const presignAgentSessionMessageAttachmentDocumentSchema = z.object({
   size: z.number().int().positive().max(AGENT_SESSION_MESSAGE_ATTACHMENT_MAX_BYTES),
 })
 
+/**
+ * What a browser saw when the card of an MCP App could not render in a playground session. The
+ * same signals as `mcpAppFailureInputSchema` of `@bayes-platform/chat-contracts`, which the Desk
+ * and Evaluation send: keep the two in step.
+ */
+export const reportAgentSessionMcpAppFailureSchema = z.strictObject({
+  toolCallId: z.string().min(1).max(200),
+  step: z.enum(["configuration", "sandbox", "app"]),
+  probe: z.enum(["sandbox_page", "other_answer", "no_answer"]).optional(),
+  isOnline: z.boolean(),
+  sandboxOrigin: z.url().max(300).optional(),
+})
+
+export type ReportAgentSessionMcpAppFailureRequestDto = z.infer<
+  typeof reportAgentSessionMcpAppFailureSchema
+>
+
 export type PresignAgentSessionMessageAttachmentDocumentResponseDto = {
   attachmentDocumentId: string
   uploadUrl: string

@@ -6,8 +6,9 @@ import { releaseNotesAppHtml } from "./story-data"
 
 /**
  * The MCP App cards of a reply, in the order of its tool calls: a card for an app whose HTML came,
- * a placeholder while the HTML is on its way, and nothing for an app with no HTML or one that
- * failed (the reply then shows the tool's text, which `AssistantMessageView` does).
+ * a placeholder while the HTML is on its way, nothing for an app with no HTML, and a notice for
+ * one that could not render (the reply then shows the tool's text, which `AssistantMessageView`
+ * does).
  */
 const meta = {
   title: "Chat/Reply/McpAppsList",
@@ -15,9 +16,9 @@ const meta = {
   args: {
     apps: [releaseNotesApp()],
     appsHtml: { htmls: [releaseNotesAppHtml], isPending: false },
-    failedAppIds: [],
+    unavailableApps: new Map(),
     onAppMessage: fn(),
-    onAppFailed: fn(),
+    onAppStatusChange: fn(),
   },
   decorators: [
     (Story) => (
@@ -57,7 +58,32 @@ export const NoHtml: Story = {
   args: { appsHtml: { htmls: [], isPending: false } },
 }
 
-/** The app failed before: its card is gone, so this story is empty. */
+/** The app failed before: a notice stands where its card was. */
 export const AppFailed: Story = {
-  args: { failedAppIds: [releaseNotesApp().toolCallId] },
+  args: { unavailableApps: new Map([[releaseNotesApp().toolCallId, { status: "failed" }]]) },
+}
+
+/**
+ * The sandbox page of the app did not load: the notice opens on the address the card loads from,
+ * for the person to pass on.
+ */
+export const SandboxNotLoaded: Story = {
+  args: {
+    unavailableApps: new Map([
+      [
+        releaseNotesApp().toolCallId,
+        { status: "failed", sandboxOrigin: "https://3f2a9c.usercontent.example" },
+      ],
+    ]),
+  },
+}
+
+/**
+ * The sandbox page did not load for an earlier card, so this one starts with little hope: the
+ * notice shows at once, with no placeholder, and the card takes its place if the app gets ready,
+ * which the parent learns through `onAppStatusChange`. Here the sandbox loads, and nothing
+ * updates the story's args: the card shows under the notice the parent would then remove.
+ */
+export const Retrying: Story = {
+  args: { unavailableApps: new Map([[releaseNotesApp().toolCallId, { status: "retrying" }]]) },
 }

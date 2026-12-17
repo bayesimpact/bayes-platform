@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { ChatMcpApp } from "./chat-messages"
-import { findMcpAppHtml, hasMeaningfulText, unavailableApps, withAppMessage } from "./mcp-apps"
+import { appsWithoutCard, findMcpAppHtml, hasMeaningfulText, withAppMessage } from "./mcp-apps"
 
 const app = (overrides: Partial<ChatMcpApp> = {}): ChatMcpApp => ({
   toolCallId: crypto.randomUUID(),
@@ -55,18 +55,24 @@ describe("the texts of replies and apps", () => {
   })
 })
 
-describe("unavailableApps", () => {
-  it("counts the apps that failed and, once the HTML came, those without any", () => {
+describe("appsWithoutCard", () => {
+  it("counts the apps that failed or load with little hope and, once the HTML came, those without any", () => {
     const failed = app()
+    const retrying = app()
     const withoutHtml = app({ resourceUri: "ui://none" })
     const shown = app()
     const htmls = [{ mcpServerId: "server", resourceUri: "ui://card", html: "<p>card</p>" }]
 
     expect(
-      unavailableApps([failed, withoutHtml, shown], { htmls, isPending: false }, [
-        failed.toolCallId,
-      ]),
-    ).toEqual([failed, withoutHtml])
-    expect(unavailableApps([withoutHtml], { htmls, isPending: true }, [])).toEqual([])
+      appsWithoutCard(
+        [failed, retrying, withoutHtml, shown],
+        { htmls, isPending: false },
+        new Map([
+          [failed.toolCallId, { status: "failed" }],
+          [retrying.toolCallId, { status: "retrying" }],
+        ]),
+      ),
+    ).toEqual([failed, retrying, withoutHtml])
+    expect(appsWithoutCard([withoutHtml], { htmls, isPending: true }, new Map())).toEqual([])
   })
 })

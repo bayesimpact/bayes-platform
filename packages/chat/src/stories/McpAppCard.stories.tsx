@@ -7,7 +7,7 @@ import { BROKEN_APP_HTML, MCP_SERVER_ID, RELEASE_NOTES_APP_HTML } from "./story-
 /**
  * The interactive card of an MCP App, in a sandboxed frame: a placeholder covers it until the app
  * is ready. Its button proposes a message (`onMessage`, in the Actions panel). An app that never
- * gets ready calls `onFailed` and the card goes away.
+ * gets ready calls `onStatusChange` with `failed` and the card goes away.
  */
 const meta = {
   title: "Chat/Reply/McpAppCard",
@@ -17,7 +17,7 @@ const meta = {
     html: RELEASE_NOTES_APP_HTML,
     mcpServerId: MCP_SERVER_ID,
     onMessage: fn(),
-    onFailed: fn(),
+    onStatusChange: fn(),
   },
   decorators: [
     (Story) => (
@@ -49,7 +49,7 @@ export const WithoutDeclaredDomains: Story = {
 
 /**
  * HTML that never starts the app: the placeholder shows, then, after 15 seconds, the card calls
- * `onFailed` and renders nothing.
+ * `onStatusChange` with `failed` and renders nothing.
  */
 export const NeverReady: Story = {
   args: { html: BROKEN_APP_HTML },

@@ -43,6 +43,7 @@ type AgentRouteName =
   | "deleteOne"
   | "getMessages"
   | "getMcpAppsHtml"
+  | "reportMcpAppFailure"
   | "presignAttachment"
   | "getAttachmentUrl"
   | "streamReply"
@@ -53,6 +54,7 @@ const AGENT_ROUTE_NAMES: AgentRouteName[] = [
   "deleteOne",
   "getMessages",
   "getMcpAppsHtml",
+  "reportMcpAppFailure",
   "presignAttachment",
   "getAttachmentUrl",
   "streamReply",
@@ -63,6 +65,7 @@ const SESSION_ROUTE_NAMES: AgentRouteName[] = [
   "deleteOne",
   "getMessages",
   "getMcpAppsHtml",
+  "reportMcpAppFailure",
   "presignAttachment",
   "getAttachmentUrl",
 ]
@@ -247,6 +250,13 @@ describe("Desk conversations - Auth", () => {
         route: DeskConversationsRoutes.getMcpAppsHtml,
         pathParams: conversationParams(),
         token: accessToken,
+      }),
+    reportMcpAppFailure: () =>
+      request({
+        route: DeskConversationsRoutes.reportMcpAppFailure,
+        pathParams: conversationParams(),
+        token: accessToken,
+        body: { payload: { toolCallId: "call-1", step: "app", isOnline: true } },
       }),
     presignAttachment: () =>
       request({

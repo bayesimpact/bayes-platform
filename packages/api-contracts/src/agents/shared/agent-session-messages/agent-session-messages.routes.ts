@@ -1,4 +1,4 @@
-import type { RequestPayload, ResponseData } from "../../../generic"
+import type { RequestPayload, ResponseData, SuccessResponseDTO } from "../../../generic"
 import { defineRoute } from "../../../helpers"
 import type { BaseAgentSessionTypeDto } from "../../conversation-agent-sessions/conversation-agent-sessions.dto"
 import type {
@@ -6,6 +6,7 @@ import type {
   AgentSessionMessageDto,
   PresignAgentSessionMessageAttachmentDocumentRequestDto,
   PresignAgentSessionMessageAttachmentDocumentResponseDto,
+  ReportAgentSessionMcpAppFailureRequestDto,
 } from "./agent-session-messages.dto"
 
 // Streaming responses are sent as text/event-stream (SSE) and do not follow the usual ResponseData<T> shape.
@@ -36,6 +37,21 @@ function defineAgentSessionMessagesRoutes(type: BaseAgentSessionTypeDto) {
     getMcpAppHtml: defineRoute<ResponseData<AgentSessionMcpAppHtmlDto[]>>({
       method: "post",
       path: `${prefix}/mcp-app-html`,
+    }),
+    /**
+     * Tells the API that the card of an MCP App could not render in the person's browser. The
+     * Studio sends it through `reportMcpAppFailure` of `@bayes-platform/chat-contracts`, at this
+     * path. Declared before `getOne`, whose `:messageId` would take this path.
+     *
+     * Temporary: the API only logs the report. Once the frontends have an error tracker, the
+     * browser sends the failure to it and this route goes away.
+     */
+    reportMcpAppFailure: defineRoute<
+      ResponseData<SuccessResponseDTO>,
+      RequestPayload<ReportAgentSessionMcpAppFailureRequestDto>
+    >({
+      method: "post",
+      path: `${prefix}/mcp-app-failures`,
     }),
     getOne: defineRoute<ResponseData<AgentSessionMessageDto>>({
       method: "post",

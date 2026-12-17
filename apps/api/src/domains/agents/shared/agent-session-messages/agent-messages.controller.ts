@@ -2,7 +2,13 @@ import {
   type AgentSessionMessagesRoutes,
   agentSessionMessageAttachmentAllowedMimeTypes,
 } from "@bayes-platform/api-contracts"
-import { Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common"
+import {
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+  UnprocessableEntityException,
+} from "@nestjs/common"
 import { v4 } from "uuid"
 import type { EndpointRequestWithAgentSession } from "@/common/context/request.interface"
 import { getRequiredConnectScope } from "@/common/context/request-context.helpers"
@@ -21,6 +27,7 @@ import { ConversationAgentSessionsService } from "../../conversation-agent-sessi
 import { toDto, toDtos, toMcpAppHtmlDtos } from "./agent-message.helpers"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentMessageAttachmentDocumentsService } from "./agent-message-attachment-documents.service"
+import { MCP_APP_FAILURE_LOG_MESSAGE, mcpAppFailureLogOf } from "./mcp-app-failure-cause"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { McpAppHtmlService } from "./mcp-app-html.service"
 
@@ -42,6 +49,7 @@ type Routes = (typeof AgentSessionMessagesRoutes)["playground"]
 @Injectable()
 export abstract class AgentMessagesController {
   protected abstract readonly type: ConversationAgentSessionType
+  private readonly logger = new Logger(AgentMessagesController.name)
 
   constructor(
     @Inject(FILE_STORAGE_SERVICE)
@@ -83,6 +91,33 @@ export abstract class AgentMessagesController {
       messages,
     })
     return { data: toMcpAppHtmlDtos(htmlByKey) }
+  }
+
+  /** Only logged, until the browser sends it to an error tracker. */
+  protected async handleReportMcpAppFailure(
+    request: EndpointRequestWithAgentSession<ConversationAgentSession>,
+    payload: Routes["reportMcpAppFailure"]["request"]["payload"],
+  ): Promise<Routes["reportMcpAppFailure"]["response"]> {
+    this.assertSessionType(request)
+    const connectScope = getRequiredConnectScope(request)
+    const agentSessionId = request.agentSession.id
+    const messages = await this.conversationAgentSessionsService.listMessagesForSession({
+      agentSessionId,
+      connectScope,
+    })
+    this.logger.warn(
+      MCP_APP_FAILURE_LOG_MESSAGE,
+      mcpAppFailureLogOf({
+        signals: payload,
+        messages,
+        ...connectScope,
+        agentId: request.agent.id,
+        sessionId: agentSessionId,
+        sessionType: request.agentSession.type,
+        userId: request.user.id,
+      }),
+    )
+    return { data: { success: true } }
   }
 
   protected async handleGetOne(
