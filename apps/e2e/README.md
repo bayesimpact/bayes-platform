@@ -38,7 +38,7 @@ file says how to write one.
 | Name | What it is |
 |---|---|
 | `page` | The browser's page, signed out, in English |
-| `agent` | A published conversation agent in a workspace of its own: its `url` in the Desk, its `evaluationUrl` and its `name`. The workspace is deleted at the end, after a failure too |
+| `agent` | A published conversation agent in a workspace of its own: its `url` in the Desk, its `evaluationUrl`, its `name`, and the `organizationId` and `projectId` of its workspace. The workspace is deleted at the end, after a failure too |
 | `testerPage` | The page of a second person, `target.testerEmail`, in a browser session of its own, signed out |
 | `secondReviewerPage` | The same, for a third person, `target.secondReviewerEmail` |
 | `target` | Where the journey runs: the app, its sign-in page, and the three people, `userEmail`, `testerEmail` and `secondReviewerEmail` |

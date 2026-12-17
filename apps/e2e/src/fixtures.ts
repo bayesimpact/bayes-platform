@@ -19,7 +19,13 @@ export type TargetOptions = { target: Target }
 
 type JourneyFixtures = {
   /** A published conversation agent on the test model, in a workspace of its own. */
-  agent: { url: string; evaluationUrl: string; name: string }
+  agent: {
+    url: string
+    evaluationUrl: string
+    name: string
+    organizationId: string
+    projectId: string
+  }
   /** The page of `target.testerEmail`, who accepted the terms, in a browser session of its own. */
   testerPage: Page
   /** The same, for `target.secondReviewerEmail`. */
@@ -43,6 +49,8 @@ export const test = base.extend<TargetOptions & JourneyFixtures>({
         url: `/app/${agentPath}`,
         evaluationUrl: `/eval/${agentPath}`,
         name: AGENT_NAME,
+        organizationId,
+        projectId,
       })
     } finally {
       await api.deleteWorkspace(organizationId, projectId)

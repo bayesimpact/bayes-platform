@@ -12,6 +12,17 @@ export type Api = {
   createWorkspace: (organizationId: string, name: string) => Promise<string>
   createPublishedAgent: (organizationId: string, projectId: string, name: string) => Promise<string>
   deleteWorkspace: (organizationId: string, projectId: string) => Promise<void>
+  /** Invites a person into the workspace as a member. */
+  inviteToWorkspace: (organizationId: string, projectId: string, email: string) => Promise<void>
+  /** Accepts, as the person who signs in, their pending invitation into the workspace. */
+  joinWorkspace: (projectId: string) => Promise<void>
+  /** Gives roles on the workspace to one of its members. */
+  addWorkspaceRoles: (
+    organizationId: string,
+    projectId: string,
+    email: string,
+    roleKeys: string[],
+  ) => Promise<void>
 }
 
 /** The existing routes of the API that prepare a journey's data, called as the person who signs in. */
@@ -73,6 +84,32 @@ export async function openApi(request: APIRequestContext, target: Target): Promi
 
     async deleteWorkspace(organizationId, projectId) {
       await call("DELETE", `organizations/${organizationId}/projects/${projectId}`)
+    },
+
+    async inviteToWorkspace(organizationId, projectId, email) {
+      await call("POST", `organizations/${organizationId}/projects/${projectId}/invitations`, {
+        emails: [email],
+        role: "member",
+      })
+    },
+
+    async joinWorkspace(projectId) {
+      const { invitations } = await call<{
+        invitations: { id: string; targetType: string; projectId: string }[]
+      }>("GET", "me/invitations")
+      const invitation = invitations.find(
+        (candidate) => candidate.targetType === "project" && candidate.projectId === projectId,
+      )
+      if (!invitation) throw new Error(`No pending invitation into the workspace ${projectId}`)
+      await call("POST", `me/invitations/${invitation.id}/accept`)
+    },
+
+    async addWorkspaceRoles(organizationId, projectId, email, roleKeys) {
+      const users = `organizations/${organizationId}/projects/${projectId}/users`
+      const members = await call<{ userId: string; userEmail: string }[]>("GET", users)
+      const member = members.find((candidate) => candidate.userEmail === email)
+      if (!member) throw new Error(`${email} is not a member of the workspace ${projectId}`)
+      await call("POST", `${users}/roles`, { userIds: [member.userId], roleKeys })
     },
   }
 }

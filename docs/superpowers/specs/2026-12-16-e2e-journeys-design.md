@@ -24,7 +24,9 @@ scenarios are written.
   `release.yml` and `publish-images.yml` do not change.
 - Document and CSV journeys: they also need the workers and the file storage.
 - Journeys in the Studio of `apps/web`, the new Studio or Evaluation. (Added after the pilot: a
-  review campaign in Evaluation, with a second person, `E2E_TESTER_EMAIL`.)
+  review campaign in Evaluation, with a second person, `E2E_TESTER_EMAIL`. Then six more on
+  campaigns: closing and the report, the final survey, invitations, a declined invitation, two
+  reviewers with a third person, `E2E_SECOND_REVIEWER_EMAIL`, and a reply saved as a test case.)
 - Checking the quality of a model's answers, or the visual design.
 - Firefox and WebKit. The pilot runs Chromium only.
 
