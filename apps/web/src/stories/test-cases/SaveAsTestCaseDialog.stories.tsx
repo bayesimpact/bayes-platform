@@ -128,3 +128,15 @@ export const DraftFails: Story = {
     await dialog.findByText("The test case could not be drafted", {}, { timeout: 3000 })
   },
 }
+
+/** The context of the conversation cannot be drafted again: the last message stays, and a new click tries again. */
+export const RedraftFails: Story = {
+  args: buildMockTestCaseCallbacks({ failNextRedraft: true }),
+  play: async ({ canvasElement }) => {
+    await goToReview(canvasElement)
+    const dialog = await findDialog(canvasElement)
+    await userEvent.click(dialog.getByRole("radio", { name: "Exact last message" }))
+    await userEvent.click(dialog.getByRole("radio", { name: "Conversation context" }))
+    await dialog.findByText(/^The question could not be drafted/, {}, { timeout: 3000 })
+  },
+}

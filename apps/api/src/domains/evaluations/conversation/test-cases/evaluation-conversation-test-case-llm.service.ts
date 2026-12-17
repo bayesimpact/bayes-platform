@@ -1,5 +1,5 @@
 import type { AgentModel } from "@bayes-platform/api-contracts"
-import { Inject, Injectable, UnprocessableEntityException } from "@nestjs/common"
+import { BadGatewayException, Inject, Injectable } from "@nestjs/common"
 import { v4 } from "uuid"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type { LLMCallContext } from "@/common/interfaces/llm-provider.interface"
@@ -135,8 +135,9 @@ ${text}
       additionalMetadata: telemetryAdditionalMetadata({ agent: { type: "Test Case Agent" } }),
     })
     const draft = text.trim()
+    // Not a 422: the request is right, and another try can give a draft.
     if (!draft) {
-      throw new UnprocessableEntityException("The model returned an empty draft")
+      throw new BadGatewayException("The model returned an empty draft")
     }
     return draft
   }

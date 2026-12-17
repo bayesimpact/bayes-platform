@@ -6,11 +6,16 @@ import {
   EvalDocumentsRoutes,
   EvalReviewCampaignsRoutes,
   EvalReviewerRoutes,
+  EvalReviewerTestCasesRoutes,
   EvalTesterRoutes,
   type MeOutputDto,
   type ReviewCampaignDetailOutputDto,
 } from "@bayes-platform/eval-contracts"
 import { buildAgentVersions } from "../factories/agents.factory"
+import {
+  buildConversationDataset,
+  buildConversationDatasetRecord,
+} from "../factories/conversation-datasets.factory"
 import { buildConversationMessage, buildToolCall } from "../factories/conversations.factory"
 import type { EvalWorld } from "../factories/eval-world.factory"
 import {
@@ -278,6 +283,55 @@ function reviewerHandlers(world: EvalWorld, me: MeOutputDto) {
   ]
 }
 
+/** What saves a reply of a tester's session as a test case: the drafts of an LLM, and the save. */
+function reviewerTestCaseHandlers(world: EvalWorld) {
+  const lastUserMessage = "Which plan should a team of five pick?"
+  return [
+    mockRoute(EvalReviewerTestCasesRoutes.draftInput, ({ payload }) => {
+      const inputMode = payload.inputMode ?? "conversation"
+      return {
+        inputMode,
+        input:
+          inputMode === "conversation"
+            ? "Which plan should the Riverside team of five pick for shared workspaces?"
+            : lastUserMessage,
+        lastUserMessage,
+        earlierTurnCount: 2,
+      }
+    }),
+    mockRoute(EvalReviewerTestCasesRoutes.draftExpectedOutput, ({ payload }) => ({
+      expectedOutput: `The Pro plan, billed per seat. (${payload.comment})`,
+    })),
+    mockRoute(EvalReviewerTestCasesRoutes.anonymize, ({ payload }) => ({
+      text: payload.text.replace("Riverside", "[name]"),
+    })),
+    mockRoute(EvalReviewerTestCasesRoutes.createOne, ({ params, payload }) => {
+      // A record of a new dataset creates the dataset with it.
+      const created =
+        payload.datasetId === null && payload.newDatasetName !== null
+          ? buildConversationDataset(params.projectId, {
+              name: payload.newDatasetName,
+              updatedAt: Date.now(),
+            })
+          : null
+      if (created) world.conversationDatasets.push(created)
+      const entry =
+        created ??
+        world.conversationDatasets.find((candidate) => candidate.dataset.id === payload.datasetId)
+      if (!entry) return apiError(404)
+      const record = buildConversationDatasetRecord({
+        input: payload.input,
+        expectedOutput: payload.expectedOutput,
+        comment: payload.comment,
+        origin: "review_campaign",
+      })
+      entry.records.push(record)
+      world.savedTestCases.push(payload)
+      return { datasetId: entry.dataset.id, recordId: record.id }
+    }),
+  ]
+}
+
 /** What a tester does: their sessions, their feedback on each, and their final survey. */
 function testerHandlers(world: EvalWorld) {
   const findSession = (sessionId: string) =>
@@ -390,6 +444,7 @@ export function campaignHandlers(world: EvalWorld, me: MeOutputDto) {
     ...managementHandlers(world),
     ...participantHandlers(world),
     ...reviewerHandlers(world, me),
+    ...reviewerTestCaseHandlers(world),
     ...testerHandlers(world),
     ...conversationHandlers(world),
   ]

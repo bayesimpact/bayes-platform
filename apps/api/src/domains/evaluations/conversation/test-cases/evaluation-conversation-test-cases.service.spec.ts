@@ -7,6 +7,7 @@ import {
   setupE2eTestDatabase,
   teardownE2eTestDatabase,
 } from "@/common/test/test-database"
+import { conversationAgentSessionFactory } from "@/domains/agents/conversation-agent-sessions/conversation-agent-session.factory"
 import { grantConversationReview } from "@/domains/agents/conversation-reviewers/agent-conversation-reviewer.factory"
 import type { AgentMessage } from "@/domains/agents/shared/agent-session-messages/agent-message.entity"
 import { AgentMessageRepository } from "@/domains/agents/shared/agent-session-messages/agent-message.repository"
@@ -17,6 +18,7 @@ import { RbacModule } from "@/domains/rbac/rbac.module"
 import { AISDKMockProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-mock.provider"
 import { LlmModule } from "@/external/llm/llm.module"
 import { EvaluationConversationDatasetRepository } from "../datasets/evaluation-conversation-dataset.repository"
+import { EvaluationConversationDatasetRecord } from "../datasets/records/evaluation-conversation-dataset-record.entity"
 import { EvaluationConversationDatasetRecordRepository } from "../datasets/records/evaluation-conversation-dataset-record.repository"
 import { EvaluationConversationTestCaseLlmService } from "./evaluation-conversation-test-case-llm.service"
 import { EvaluationConversationTestCasesService } from "./evaluation-conversation-test-cases.service"
@@ -70,7 +72,7 @@ describe("EvaluationConversationTestCasesService", () => {
       organizationId: organization.id,
       projectId: project.id,
     }
-    return { organization, user, agent, connectScope, answer: saved.at(-1)! }
+    return { organization, project, user, agent, connectScope, answer: saved.at(-1)! }
   }
 
   it("shows the model settled user and agent turns only, and counts user turns", async () => {
@@ -154,6 +156,94 @@ describe("EvaluationConversationTestCasesService", () => {
     await grantConversationReview({ repositories, user: colleague, agent })
     await expect(draftAsColleague()).resolves.toMatchObject({
       draft: { input: "Can I switch to the monthly plan?" },
+    })
+  })
+
+  // As a reviewer of a campaign reads a tester's session: the route checked their right to it.
+  describe("with a session its caller authorized", () => {
+    /** A conversation, another session of its owner, and a colleague who may read neither. */
+    const seedReviewedSession = async () => {
+      const seeded = await seedSession([
+        { role: "user", content: "Can I switch to the monthly plan?", status: null },
+        { role: "assistant", content: "Yes, from Settings › Billing.", status: "completed" },
+      ])
+      const { organization, project, user, agent } = seeded
+      const otherSession = await repositories.conversationAgentSessionRepository.save(
+        conversationAgentSessionFactory.transient({ organization, project, agent, user }).build(),
+      )
+      const { user: colleague } = await addUserToOrganization({ repositories, organization })
+      return { ...seeded, otherSession, colleague }
+    }
+
+    it("drafts from an answer of that session", async () => {
+      const { connectScope, answer, colleague } = await seedReviewedSession()
+
+      const { draft, agentSessionId } = await service.draftInput({
+        connectScope,
+        userId: colleague.id,
+        agentMessageId: answer.id,
+        authorizedSessionId: answer.sessionId,
+        inputMode: "lastMessage",
+      })
+
+      expect(draft.lastUserMessage).toBe("Can I switch to the monthly plan?")
+      expect(agentSessionId).toBe(answer.sessionId)
+    })
+
+    it("does not find an answer of another session", async () => {
+      const { connectScope, answer, colleague, otherSession } = await seedReviewedSession()
+      const reference = {
+        connectScope,
+        userId: colleague.id,
+        agentMessageId: answer.id,
+        authorizedSessionId: otherSession.id,
+      }
+
+      await expect(
+        service.draftInput({ ...reference, inputMode: "conversation" }),
+      ).rejects.toBeInstanceOf(NotFoundException)
+      await expect(
+        service.draftExpectedOutput({ ...reference, comment: "It names no screen" }),
+      ).rejects.toBeInstanceOf(NotFoundException)
+      await expect(
+        service.anonymize({ ...reference, text: "Can I switch?" }),
+      ).rejects.toBeInstanceOf(NotFoundException)
+      expect(mockProvider.getCalls()).toHaveLength(0)
+    })
+
+    it("does not find the caller's own answer in another session", async () => {
+      const { connectScope, answer, user, otherSession } = await seedReviewedSession()
+
+      await expect(
+        service.draftInput({
+          connectScope,
+          userId: user.id,
+          agentMessageId: answer.id,
+          authorizedSessionId: otherSession.id,
+          inputMode: "lastMessage",
+        }),
+      ).rejects.toBeInstanceOf(NotFoundException)
+    })
+
+    it("takes the origin it is given", async () => {
+      const { connectScope, colleague } = await seedReviewedSession()
+
+      const { recordId } = await service.createTestCase({
+        connectScope,
+        userId: colleague.id,
+        agentMessageId: null,
+        origin: "review_campaign",
+        datasetId: null,
+        newDatasetName: "Billing questions",
+        input: "Can I switch to the monthly plan?",
+        expectedOutput: "Yes, from Settings › Billing.",
+        comment: null,
+      })
+
+      const record = await setup
+        .getRepository(EvaluationConversationDatasetRecord)
+        .findOneByOrFail({ id: recordId })
+      expect(record).toMatchObject({ origin: "review_campaign", status: "draft" })
     })
   })
 })

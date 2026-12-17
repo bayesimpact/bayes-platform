@@ -39,11 +39,14 @@ export type SaveAsTestCaseDialogProps = {
 export function SaveAsTestCaseDialog({
   project,
   source,
-  datasets,
+  datasets: currentDatasets,
   canCreateDataset,
   onClose,
 }: SaveAsTestCaseDialogProps) {
   const { t } = useLingui()
+  // The list as the dialog opened: a dataset deleted meanwhile keeps its name, and the save says
+  // it failed.
+  const [datasets] = useState(currentDatasets)
   const draft = useDraftTestCase(project, source)
   const save = useSaveTestCase(project)
   // What the person settled in the first step, and whether they are back on it.
