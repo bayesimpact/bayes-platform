@@ -52,8 +52,8 @@ the providers only.
   `StopPolicy` and emits `TurnEvent`s. The recovery of broken or leaked tool calls is part of
   it.
 - **Providers by composition**: a provider becomes a `ModelProfile` (its model factory, its
-  options and what the model can do), resolved by a `ModelCatalog`. One `HarnessLlmProvider`
-  serves them all, behind the existing `LLMProvider` interface.
+  options and what the model can do). One `HarnessLlmProvider` runs every profile, behind the
+  existing `LLMProvider` interface, and each provider class only gives it its profile.
 - **Tracing by the harness**: a `HarnessTracer` emits the spans. It keeps today's names and
   attributes (`ai.streamText`, `ai.streamText.doStream`, `ai.toolCall`,
   `ai.telemetry.metadata.*`), so the traces and the collector mapping do not change. The move
