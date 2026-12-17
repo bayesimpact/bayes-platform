@@ -18,6 +18,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - Test cases: a failed draft of the input can be tried again.
 - Evaluation invitations: people with no access yet see their pending invitations in Evaluation and answer them there.
 - Review campaigns: an activated campaign opens its invitations step and confirms its activation.
+- (beta) Interactive cards (MCP Apps): in the Desk, Evaluation and the Playground, a card that the network blocks shows a notice.
 
 ### Security
 
@@ -51,7 +52,6 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - Extraction evaluation runs: a run cancelled before it started no longer starts.
 - Evaluation and Playground sidebar: a sidebar hidden under the pointer no longer stays in view.
 - Log out: users stay signed out and are no longer signed back in at once.
-- (beta) Interactive cards (MCP Apps): in the Desk, Evaluation and the Playground, a card that the network blocks shows a notice.
 
 ### Security
 
