@@ -3,7 +3,11 @@ import { useLingui } from "@lingui/react/macro"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "@tanstack/react-router"
 import { toast } from "sonner"
-import { refreshEvaluationWorkspace } from "@/features/agents"
+import {
+  hasEvaluationAccess,
+  loadEvaluationWorkspace,
+  refreshEvaluationWorkspace,
+} from "@/features/agents"
 import { apiRequest } from "@/lib/api-client"
 import { myInvitationsQueryOptions } from "./queries"
 
@@ -36,13 +40,22 @@ export function useAnswerInvitation() {
     },
     onError: () => toast.error(t`The invitation could not be answered. Try again.`),
     onSettled: async (_, __, { answer }) => {
-      if (answer === "accept") {
-        await refreshEvaluationWorkspace(queryClient)
-        await router.invalidate()
+      const invitations = { queryKey: myInvitationsQueryOptions().queryKey }
+      if (answer === "decline") {
+        await queryClient.invalidateQueries(invitations)
+        return
       }
-      // Last: a list emptied before the campaign opens would tell the person who just joined it
-      // that they have no access.
-      await queryClient.invalidateQueries({ queryKey: myInvitationsQueryOptions().queryKey })
+      await refreshEvaluationWorkspace(queryClient)
+      // The page of a person without access may still show for a moment after the workspace
+      // opens the app: an emptied list there would tell the person who just joined that they
+      // have no access. The list is only marked stale then, and the envelope of the app's frame
+      // loads it when it shows.
+      const opensTheApp = hasEvaluationAccess(await loadEvaluationWorkspace(queryClient))
+      await queryClient.invalidateQueries({
+        ...invitations,
+        refetchType: opensTheApp ? "none" : "active",
+      })
+      await router.invalidate()
     },
   })
 }
