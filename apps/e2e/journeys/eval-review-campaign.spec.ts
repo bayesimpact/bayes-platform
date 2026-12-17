@@ -35,9 +35,10 @@ test("a tester tries an agent in a review campaign, then a reviewer reviews the 
       .getByRole("alertdialog")
       .getByRole("button", { name: "Activate", exact: true })
       .click()
-    // The setup should go to its Invite step and say that the campaign is active. Today the app
-    // shows the campaign's Participants tab in its place, with no message: once that is fixed,
-    // expect `step=invite` in the address here.
+    await expect(
+      reviewerPage.getByText("The campaign is active. You can invite its participants."),
+    ).toBeVisible()
+    await expect(reviewerPage).toHaveURL((url) => url.searchParams.get("step") === "invite")
     await expect(reviewerPage.getByRole("heading", { name: "Invite participants" })).toBeVisible()
     campaignUrl = participantUrlOf(reviewerPage.url())
   })
@@ -55,12 +56,15 @@ test("a tester tries an agent in a review campaign, then a reviewer reviews the 
   })
 
   await test.step("the tester starts a session, writes a message and gives feedback", async () => {
-    // The invitation link: Evaluation opens only to who already takes part in something there.
-    await testerPage.goto(`/?login_hint=${encodeURIComponent(target.testerEmail)}`)
+    // The tester takes part in nothing yet: Evaluation shows them their invitations, and the
+    // accepted one opens the campaign.
+    await testerPage.goto("/eval/")
     await signIn(testerPage, target.testerEmail)
-    await acceptInvitationFromHome(testerPage, campaignName)
-
-    await testerPage.goto(`${campaignUrl}/test`)
+    await testerPage
+      .getByRole("button", { name: `Accept the invitation to ${campaignName}` })
+      .click()
+    await expect(testerPage.getByText(`You joined ${campaignName}.`)).toBeVisible()
+    await expect(testerPage).toHaveURL((url) => url.pathname === `${campaignUrl}/test`)
     await testerPage.getByRole("button", { name: "Start a session" }).click()
     await testerPage.getByRole("textbox", { name: `Message to ${agent.name}` }).fill(MESSAGE)
     await testerPage.getByRole("button", { name: "Send", exact: true }).click()
@@ -123,26 +127,18 @@ function participantUrlOf(managerUrl: string): string {
 }
 
 async function invite(page: Page, email: string, role: "Reviewer" | "Tester") {
-  await page.getByRole("textbox", { name: /^Email addresses/u }).fill(email)
+  const emails = page.getByRole("textbox", { name: /^Email addresses/u })
+  await emails.fill(email)
   await page.getByRole("radio", { name: role }).click()
-  await page.getByRole("button", { name: "Invite", exact: true }).click()
+  // The form's button: the setup's stepper also names its last step Invite.
+  await page
+    .locator("form")
+    .filter({ has: emails })
+    .getByRole("button", { name: "Invite", exact: true })
+    .click()
   await expect(
     page.getByRole("button", { name: `Copy the invitation link of ${email}` }),
   ).toBeVisible()
-}
-
-async function acceptInvitationFromHome(page: Page, campaignName: string) {
-  const title = page.getByRole("heading", { name: campaignName })
-  const accept = page.getByRole("button", { name: "Accept", exact: true })
-  // The card is the innermost block that holds both: the person may have other invitations.
-  await page
-    .locator("div")
-    .filter({ has: title })
-    .filter({ has: accept })
-    .last()
-    .locator(accept)
-    .click()
-  await expect(title).toBeHidden()
 }
 
 async function rate(page: Page, question: string, stars: number) {
