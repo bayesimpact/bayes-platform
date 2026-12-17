@@ -10,7 +10,7 @@ import type {
   LLMConfig,
   LLMFile,
 } from "@/common/interfaces/llm-provider.interface"
-import { MAX_STREAM_OUTPUT_TOKENS } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
+import { MAX_STREAM_OUTPUT_TOKENS } from "@/external/llm/ai-sdk/harness-llm-provider"
 import { AISDKMockProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-mock.provider"
 
 const additionalMetadata: AdditionalMetadata = { environment: "**TEST**" }
@@ -239,11 +239,11 @@ describe("AISDKMockProvider", () => {
 
 class TestAISDKMockProvider extends AISDKMockProvider {
   structuredOutputMessageFor(message: LLMChatMessage): LLMChatMessage {
-    return this.applySpecificToStructuredOutputMessage({ message, config: {} as LLMConfig })
+    return this.profile.adaptStructuredOutputMessage!({ message, config: {} as LLMConfig })
   }
 }
 
-describe("AISDKMockProvider.applySpecificToStructuredOutputMessage", () => {
+describe("AISDKMockProvider.adaptStructuredOutputMessage", () => {
   const provider = new TestAISDKMockProvider()
 
   it("swaps a message carrying a file for an inline fake PDF", () => {

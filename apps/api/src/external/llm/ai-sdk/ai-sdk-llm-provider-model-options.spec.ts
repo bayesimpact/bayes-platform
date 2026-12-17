@@ -1,6 +1,6 @@
 import { AgentModel, AgentModelToAgentProvider, AgentProvider } from "@bayes-platform/api-contracts"
 import { AGENT_DEFAULT_MODELS } from "@/domains/agents/settings/agent-models.service"
-import type { AISDKLLMProviderBase } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
+import type { HarnessLlmProvider } from "@/external/llm/ai-sdk/harness-llm-provider"
 import { AISDKAnthropicProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-anthropic.provider"
 import { AISDKGemmaProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-gemma.provider"
 import { AISDKMedGemmaProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-med-gemma.provider"
@@ -12,7 +12,7 @@ import { AISDKVertexProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-vert
 import { AISDKVertex3Provider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex3.provider"
 import { AISDKVertex4Provider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex4.provider"
 
-const providers: { [Provider in AgentProvider]: AISDKLLMProviderBase<Provider> } = {
+const providers: { [Provider in AgentProvider]: HarnessLlmProvider<Provider> } = {
   [AgentProvider.Gemma]: new AISDKGemmaProvider(),
   [AgentProvider.MedGemma]: new AISDKMedGemmaProvider(),
   [AgentProvider.Mistral]: new AISDKMistralProvider(),
@@ -286,7 +286,7 @@ describe("agent model catalog", () => {
   })
 })
 
-describe("AISDKLLMProviderBase model options", () => {
+describe("HarnessLlmProvider model options", () => {
   it.each(Object.values(AgentModel))("%s values conform to its schema", (agentModel) => {
     const provider = providers[AgentModelToAgentProvider[agentModel]]
 

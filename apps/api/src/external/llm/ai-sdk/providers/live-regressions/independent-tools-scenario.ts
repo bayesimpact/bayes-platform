@@ -1,5 +1,4 @@
 import { ToolName } from "@bayes-platform/api-contracts"
-import { wrapLanguageModel } from "ai"
 import type { LLMCallContext, LLMProvider } from "@/common/interfaces/llm-provider.interface"
 import type { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
 import { promptHelpers } from "@/domains/agents/shared/agent-session-messages/streaming/master-promts/helpers"
@@ -14,7 +13,7 @@ import {
   type SurfaceableLibrary,
 } from "@/domains/agents/shared/agent-session-messages/streaming/tools/surfaced-resources-registry"
 import type { ToolExecutionLog } from "@/domains/agents/shared/agent-session-messages/streaming/tools/tool-execution-log"
-import type { AISDKLLMProviderBase } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
+import type { HarnessLlmProvider } from "@/external/llm/ai-sdk/harness-llm-provider"
 import { telemetryAdditionalMetadata } from "@/external/llm/telemetry"
 import { HANDBOOK_CHUNKS } from "./employee-handbook.fixture"
 
@@ -66,8 +65,8 @@ const LEAVE_POLICY_LIBRARY: SurfaceableLibrary = {
 
 /**
  * Counts the generations a provider makes, by wrapping the language model
- * it builds. Instance-level override: the provider classes expose
- * getLanguageModel publicly, and the base class calls it through `this`.
+ * its profile builds. Instance-level override: the provider calls
+ * `profile.languageModel` through the profile.
  */
 export function withGenerationCounter(provider: LLMProvider): {
   provider: LLMProvider
@@ -76,8 +75,8 @@ export function withGenerationCounter(provider: LLMProvider): {
   toolResultsSeen: () => string[][]
 } {
   const seen: string[][] = []
-  const base = provider as AISDKLLMProviderBase
-  const original = base.getLanguageModel.bind(base)
+  const { profile } = provider as HarnessLlmProvider
+  const original = profile.languageModel.bind(profile)
   const recordGeneration = (params: { prompt: unknown }) => {
     const prompt = Array.isArray(params.prompt) ? params.prompt : []
     const toolNames: string[] = []
@@ -89,21 +88,23 @@ export function withGenerationCounter(provider: LLMProvider): {
     }
     seen.push(toolNames)
   }
-  base.getLanguageModel = (args) =>
-    wrapLanguageModel({
-      model: original(args),
-      middleware: {
-        specificationVersion: "v3",
-        wrapStream: async ({ doStream, params }) => {
-          recordGeneration(params)
-          return doStream()
-        },
-        wrapGenerate: async ({ doGenerate, params }) => {
-          recordGeneration(params)
-          return doGenerate()
-        },
+  profile.languageModel = (call) => {
+    const model = original(call)
+    return {
+      specificationVersion: model.specificationVersion,
+      provider: model.provider,
+      modelId: model.modelId,
+      supportedUrls: model.supportedUrls,
+      doStream: (options) => {
+        recordGeneration(options)
+        return model.doStream(options)
       },
-    })
+      doGenerate: (options) => {
+        recordGeneration(options)
+        return model.doGenerate(options)
+      },
+    }
+  }
   return { provider, generations: () => seen.length, toolResultsSeen: () => seen }
 }
 

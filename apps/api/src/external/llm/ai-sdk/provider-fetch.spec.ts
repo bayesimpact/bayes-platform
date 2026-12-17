@@ -1,41 +1,12 @@
-import type { LanguageModelV3 } from "@ai-sdk/provider"
-import { AgentModel, AgentProvider } from "@bayes-platform/api-contracts"
+import { AgentModel } from "@bayes-platform/api-contracts"
 import { Agent, fetch as undiciFetch } from "undici"
-import { z } from "zod"
 import type { LLMConfig } from "@/common/interfaces/llm-provider.interface"
-import { AISDKLLMFetchMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-fetch-mgmt"
-import {
-  defineModelOptions,
-  type ModelInfos,
-  type ModelOptions,
-} from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
+import { ProviderFetch } from "@/external/llm/ai-sdk/provider-fetch"
 
 jest.mock("undici", () => ({
   Agent: jest.fn(),
   fetch: jest.fn().mockResolvedValue(new Response("{}")),
 }))
-
-class TestFetchMgmt extends AISDKLLMFetchMgmt<AgentProvider._Mock> {
-  protected readonly modelInfos: Record<AgentModel._Mock, ModelInfos> = {
-    [AgentModel._Mock]: {},
-  }
-  protected readonly modelOptions: Record<AgentModel._Mock, ModelOptions> = {
-    [AgentModel._Mock]: defineModelOptions(z.object({ temperature: z.number() }), {
-      temperature: 0,
-    }),
-  }
-
-  getAgentProvider(): AgentProvider._Mock {
-    return AgentProvider._Mock
-  }
-  getLanguageModel(): LanguageModelV3 {
-    throw new Error("TestFetchMgmt builds no model")
-  }
-
-  fetchForConfig(config: LLMConfig): typeof globalThis.fetch {
-    return this.fetchFor(config)
-  }
-}
 
 const config: LLMConfig = {
   model: AgentModel._Mock,
@@ -50,7 +21,7 @@ const TIMEOUT_ENV_KEYS = [
   "LLM_FETCH_CONNECT_TIMEOUT_MS",
 ]
 
-describe("AISDKLLMFetchMgmt", () => {
+describe("ProviderFetch", () => {
   const savedEnv = Object.fromEntries(TIMEOUT_ENV_KEYS.map((key) => [key, process.env[key]]))
 
   beforeEach(() => {
@@ -70,7 +41,7 @@ describe("AISDKLLMFetchMgmt", () => {
   it("goes through the global fetch when the call does not opt in", async () => {
     const fetchSpy = jest.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}"))
 
-    await new TestFetchMgmt().fetchForConfig(config)("https://model.test", { method: "POST" })
+    await new ProviderFetch().for(config)("https://model.test", { method: "POST" })
 
     expect(fetchSpy).toHaveBeenCalledWith("https://model.test", { method: "POST" })
     expect(undiciFetch).not.toHaveBeenCalled()
@@ -80,7 +51,7 @@ describe("AISDKLLMFetchMgmt", () => {
   it("goes through the extended-timeout dispatcher when the call opts in", async () => {
     const fetchSpy = jest.spyOn(globalThis, "fetch")
 
-    await new TestFetchMgmt().fetchForConfig(extendedConfig)("https://model.test", {
+    await new ProviderFetch().for(extendedConfig)("https://model.test", {
       method: "POST",
     })
 
@@ -96,7 +67,7 @@ describe("AISDKLLMFetchMgmt", () => {
     process.env.LLM_FETCH_HEADERS_TIMEOUT_MS = "60000"
     process.env.LLM_FETCH_CONNECT_TIMEOUT_MS = "not-a-number"
 
-    await new TestFetchMgmt().fetchForConfig(extendedConfig)("https://model.test")
+    await new ProviderFetch().for(extendedConfig)("https://model.test")
 
     expect(Agent).toHaveBeenCalledWith({
       headersTimeout: 60_000,
@@ -105,11 +76,11 @@ describe("AISDKLLMFetchMgmt", () => {
     })
   })
 
-  it("creates one dispatcher for the provider's lifetime", async () => {
-    const fetchMgmt = new TestFetchMgmt()
+  it("creates one dispatcher for its lifetime", async () => {
+    const providerFetch = new ProviderFetch()
 
-    await fetchMgmt.fetchForConfig(extendedConfig)("https://model.test")
-    await fetchMgmt.fetchForConfig(extendedConfig)("https://model.test")
+    await providerFetch.for(extendedConfig)("https://model.test")
+    await providerFetch.for(extendedConfig)("https://model.test")
 
     expect(Agent).toHaveBeenCalledTimes(1)
   })

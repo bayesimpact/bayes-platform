@@ -5,7 +5,7 @@ import {
   type VertexLocation,
 } from "@bayes-platform/api-contracts"
 import type { LLMServiceTier } from "@/common/interfaces/llm-provider.interface"
-import type { AISDKLLMProviderBase } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
+import type { HarnessLlmProvider } from "@/external/llm/ai-sdk/harness-llm-provider"
 import {
   anthropicMessages,
   type CapturedRequest,
@@ -119,7 +119,7 @@ type ProviderUnderTest = {
   provider: AgentProvider
   /** Only what the suite calls: each provider is typed with its own models. */
   instance: Pick<
-    AISDKLLMProviderBase,
+    HarnessLlmProvider,
     "generateText" | "streamChatResponse" | "getModelOptions" | "getModelOptionsSchema"
   >
   locations: OptionLocations

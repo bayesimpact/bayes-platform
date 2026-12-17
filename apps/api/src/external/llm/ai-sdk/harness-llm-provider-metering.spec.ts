@@ -3,71 +3,20 @@ import type {
   LanguageModelV3GenerateResult,
   LanguageModelV3StreamPart,
 } from "@ai-sdk/provider"
-import { AgentModel, type AgentModelOf, AgentProvider } from "@bayes-platform/api-contracts"
-import { simulateReadableStream, tool } from "ai"
-import { MockLanguageModelV3 } from "ai/test"
+import { AgentModel, AgentProvider } from "@bayes-platform/api-contracts"
+import { tool } from "ai"
 import { z } from "zod"
 import type {
   LLMCallContext,
   LLMChatMessage,
   LLMConfig,
 } from "@/common/interfaces/llm-provider.interface"
-import {
-  defineModelOptions,
-  type ModelInfos,
-  type ModelOptions,
-} from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
-import { AISDKLLMProviderBase } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
+import { HarnessLlmProvider } from "@/external/llm/ai-sdk/harness-llm-provider"
+import { defineModelOptions, type ModelProfile } from "@/external/llm/ai-sdk/model-profile"
 import type { LlmUsageMeter } from "@/external/llm/usage/llm-usage-meter"
 
 const meter = { recordUsage: jest.fn() }
 const meterAsLlmUsageMeter = meter as unknown as LlmUsageMeter
-
-/** A provider that forwards the meter to the base, so the boundary meters its calls. */
-class MeteringTestProvider extends AISDKLLMProviderBase<AgentProvider._Mock> {
-  protected readonly modelOptions = {
-    [AgentModel._Mock]: defineModelOptions(z.object({ temperature: z.number() }), {
-      temperature: 0,
-    }),
-  } as Record<AgentModelOf<AgentProvider._Mock>, ModelOptions>
-  protected readonly modelInfos = {
-    [AgentModel._Mock]: {},
-  } as Record<AgentModelOf<AgentProvider._Mock>, ModelInfos>
-
-  constructor(private readonly model: LanguageModelV3) {
-    super(meterAsLlmUsageMeter)
-  }
-
-  getAgentProvider(): AgentProvider._Mock {
-    return AgentProvider._Mock
-  }
-
-  getLanguageModel(): LanguageModelV3 {
-    return this.model
-  }
-}
-
-function streamModel(): MockLanguageModelV3 {
-  return new MockLanguageModelV3({
-    doStream: async () => ({
-      stream: simulateReadableStream({
-        chunks: [
-          { type: "text-start", id: "t-1" },
-          { type: "text-delta", id: "t-1", delta: "Hi" },
-          { type: "text-end", id: "t-1" },
-          {
-            type: "finish",
-            finishReason: { unified: "stop", raw: undefined },
-            usage: {
-              inputTokens: { total: 120, noCache: 95, cacheRead: 20, cacheWrite: 5 },
-              outputTokens: { total: 80, text: 60, reasoning: 20 },
-            },
-          } satisfies LanguageModelV3StreamPart,
-        ],
-      }),
-    }),
-  })
-}
 
 const meteringUsage = {
   inputTokens: { total: 120, noCache: 95, cacheRead: 20, cacheWrite: 5 },
@@ -86,14 +35,27 @@ function finish(unified: "stop" | "tool-calls"): LanguageModelV3StreamPart {
   return { type: "finish", finishReason: { unified, raw: undefined }, usage: meteringUsage }
 }
 
+function streamOf(parts: LanguageModelV3StreamPart[]): ReadableStream<LanguageModelV3StreamPart> {
+  return new ReadableStream({
+    start(controller) {
+      for (const part of parts) controller.enqueue(part)
+      controller.close()
+    },
+  })
+}
+
 /** A model that streams one step per call, in order, and answers `generated` to a generation. */
-function stepsModel(steps: LanguageModelV3StreamPart[][], generated = "{}"): MockLanguageModelV3 {
-  let callIndex = 0
-  return new MockLanguageModelV3({
+function stepsModel(steps: LanguageModelV3StreamPart[][] = [], generated = "{}"): LanguageModelV3 {
+  let streamCount = 0
+  return {
+    specificationVersion: "v3",
+    provider: "test-provider",
+    modelId: "test-model",
+    supportedUrls: {},
     doStream: async () => {
-      const chunks = steps[callIndex] ?? [...textParts(""), finish("stop")]
-      callIndex += 1
-      return { stream: simulateReadableStream({ chunks }) }
+      const parts = steps[streamCount] ?? [...textParts(""), finish("stop")]
+      streamCount += 1
+      return { stream: streamOf(parts) }
     },
     doGenerate: async (): Promise<LanguageModelV3GenerateResult> => ({
       content: [{ type: "text", text: generated }],
@@ -101,7 +63,35 @@ function stepsModel(steps: LanguageModelV3StreamPart[][], generated = "{}"): Moc
       usage: meteringUsage,
       warnings: [],
     }),
-  })
+  }
+}
+
+function streamModel(): LanguageModelV3 {
+  return stepsModel([[...textParts("Hi"), finish("stop")]])
+}
+
+function generateModel(text = "Hi"): LanguageModelV3 {
+  return stepsModel([], text)
+}
+
+function profileOn(model: LanguageModelV3): ModelProfile<AgentProvider._Mock> {
+  return {
+    agentProvider: AgentProvider._Mock,
+    models: {
+      [AgentModel._Mock]: {
+        options: defineModelOptions(z.object({ temperature: z.number() }), { temperature: 0 }),
+        infos: {},
+      },
+    },
+    languageModel: () => model,
+  }
+}
+
+/** A provider with the meter wired in, so the boundary meters its calls. */
+class MeteringTestProvider extends HarnessLlmProvider<AgentProvider._Mock> {
+  constructor(model: LanguageModelV3) {
+    super(profileOn(model), meterAsLlmUsageMeter)
+  }
 }
 
 async function consume(provider: MeteringTestProvider, streamConfig: LLMConfig): Promise<void> {
@@ -113,17 +103,6 @@ async function consume(provider: MeteringTestProvider, streamConfig: LLMConfig):
   })) {
     // consume the stream
   }
-}
-
-function generateModel(text = "Hi"): MockLanguageModelV3 {
-  return new MockLanguageModelV3({
-    doGenerate: async (): Promise<LanguageModelV3GenerateResult> => ({
-      content: [{ type: "text", text }],
-      finishReason: { unified: "stop", raw: undefined },
-      usage: meteringUsage,
-      warnings: [],
-    }),
-  })
 }
 
 const callContext: LLMCallContext = {
@@ -144,7 +123,7 @@ const config: LLMConfig = {
   serviceTier: undefined,
 }
 
-describe("AISDKLLMProviderBase metering", () => {
+describe("HarnessLlmProvider metering", () => {
   beforeEach(() => {
     meter.recordUsage.mockClear()
   })
@@ -354,25 +333,8 @@ describe("AISDKLLMProviderBase metering", () => {
   })
 
   it("does not meter when no meter is wired in (the test providers)", async () => {
-    // A provider built without a meter (super() with no argument) still works.
-    class BareProvider extends AISDKLLMProviderBase<AgentProvider._Mock> {
-      protected readonly modelOptions = {
-        [AgentModel._Mock]: defineModelOptions(z.object({ temperature: z.number() }), {
-          temperature: 0,
-        }),
-      } as Record<AgentModelOf<AgentProvider._Mock>, ModelOptions>
-      protected readonly modelInfos = {
-        [AgentModel._Mock]: {},
-      } as Record<AgentModelOf<AgentProvider._Mock>, ModelInfos>
-
-      getAgentProvider(): AgentProvider._Mock {
-        return AgentProvider._Mock
-      }
-      getLanguageModel(): LanguageModelV3 {
-        return generateModel()
-      }
-    }
-    const provider = new BareProvider()
+    // A provider built without a meter still works.
+    const provider = new HarnessLlmProvider(profileOn(generateModel()))
     await provider.generateText({
       prompt: "Hi",
       config,

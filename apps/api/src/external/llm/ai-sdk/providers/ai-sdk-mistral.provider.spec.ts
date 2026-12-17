@@ -120,14 +120,14 @@ if (process.env.IS_TEST === "true" && process.env.MISTRAL_TEST === "true") {
 
 class TestAISDKMistralProvider extends AISDKMistralProvider {
   systemPromptFor(args: { config: LLMConfig; systemPrompt: string; callOrigin: CallOrigin }) {
-    return this.applySpecificToSystemPrompt(args)
+    return this.profile.adaptSystemPrompt!(args)
   }
   structuredOutputMessageFor(message: LLMChatMessage): LLMChatMessage {
-    return this.applySpecificToStructuredOutputMessage({ message, config: {} as LLMConfig })
+    return this.profile.adaptStructuredOutputMessage!({ message, config: {} as LLMConfig })
   }
 }
 
-describe("AISDKMistralProvider.applySpecificToStructuredOutputMessage", () => {
+describe("AISDKMistralProvider.adaptStructuredOutputMessage", () => {
   const provider = new TestAISDKMistralProvider()
 
   it("refuses a PDF file", () => {
@@ -154,7 +154,7 @@ describe("AISDKMistralProvider.applySpecificToStructuredOutputMessage", () => {
   })
 })
 
-describe("AISDKMistralProvider.applySpecificToSystemPrompt", () => {
+describe("AISDKMistralProvider.adaptSystemPrompt", () => {
   const provider = new TestAISDKMistralProvider()
   const config = {
     model: AgentModel.MistralSmall32_24B,

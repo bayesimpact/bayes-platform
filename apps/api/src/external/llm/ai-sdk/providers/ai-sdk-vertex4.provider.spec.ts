@@ -43,7 +43,7 @@ describe("AISDKVertex4Provider location routing", () => {
 describe("AISDKVertex4Provider options", () => {
   class TestableProvider extends AISDKVertex4Provider {
     public specificProviderOptionsFor(config: LLMConfig) {
-      return this.buildSpecificProviderOptions({ config })
+      return this.modelOptionsFor(config)
     }
   }
   const provider = new TestableProvider()
@@ -92,7 +92,7 @@ describe("AISDKVertex4Provider options", () => {
 describe("AISDKVertex4Provider stored model options", () => {
   class TestableProvider extends AISDKVertex4Provider {
     public specificProviderOptionsFor(config: LLMConfig) {
-      return this.buildSpecificProviderOptions({ config })
+      return this.modelOptionsFor(config)
     }
   }
   const provider = new TestableProvider()
@@ -146,9 +146,7 @@ describe("AISDKVertex4Provider stored model options", () => {
 describe("AISDKVertex4Provider telemetry and internal calls", () => {
   class TestableProvider extends AISDKVertex4Provider {
     public internalCallOptionsFor(model: AgentModel) {
-      return this.buildSpecificProviderOptions({
-        config: configFor(model, this.getInternalCallModelOptions(model)),
-      })
+      return this.modelOptionsFor(configFor(model, this.getInternalCallModelOptions(model)))
     }
   }
   const provider = new TestableProvider()

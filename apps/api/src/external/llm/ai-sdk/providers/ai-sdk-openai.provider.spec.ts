@@ -22,7 +22,7 @@ process.env.OPENAI_API_KEY = "test-api-key"
 /** Exposes the options the provider sends on each call. */
 class TestAISDKOpenAIProvider extends AISDKOpenAIProvider {
   specificProviderOptionsFor(config: LLMConfig): SpecificProviderOptions {
-    return this.buildSpecificProviderOptions({ config })
+    return this.modelOptionsFor(config)
   }
 }
 
