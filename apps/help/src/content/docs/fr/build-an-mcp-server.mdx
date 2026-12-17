@@ -8,6 +8,7 @@ updated: 2026-12-17
 ---
 
 import McpFlowDiagram from "@/components/McpFlowDiagram.astro"
+import McpServerCardPreview from "@/components/McpServerCardPreview.astro"
 import McpServerPrompt from "@/components/McpServerPrompt.astro"
 
 Un **serveur MCP** donne des **outils** aux agents d'un espace de travail : chercher une
@@ -318,6 +319,8 @@ d'actualisation sur la carte du serveur).
 | **Autorisation expirée** | L'autorisation ne peut plus être rafraîchie. Cliquez sur **Autoriser à nouveau**. |
 | **Connexion échouée** | La vérification a échoué. Un message sous le statut dit pourquoi. |
 | **Non vérifié** | Studio n'a pas pu lancer la vérification. Cliquez sur **Tester la connexion**. |
+
+<McpServerCardPreview lang="fr" />
 
 Une fois le serveur **Connecté**, la carte affiche son nombre d'outils. Cliquez dessus
 pour ouvrir **Outils de …** : le nom et la description de chaque outil, tels que le modèle

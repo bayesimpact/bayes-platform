@@ -8,6 +8,7 @@ updated: 2026-12-17
 ---
 
 import McpFlowDiagram from "@/components/McpFlowDiagram.astro"
+import McpServerCardPreview from "@/components/McpServerCardPreview.astro"
 import McpServerPrompt from "@/components/McpServerPrompt.astro"
 
 An **MCP server** gives **tools** to the agents of a workspace: look something up in
@@ -302,6 +303,8 @@ click **Test the connection** (the refresh icon on the server card).
 | **Authorization expired** | The authorization can no longer be refreshed. Click **Authorize again**. |
 | **Connection failed** | The check failed. A message under the status says why. |
 | **Not checked** | Studio could not run the check. Click **Test the connection**. |
+
+<McpServerCardPreview lang="en" />
 
 Once the server is **Connected**, the card shows its number of tools. Click it to open
 **Tools of …**: the name and the description of each tool, as the model reads them.
