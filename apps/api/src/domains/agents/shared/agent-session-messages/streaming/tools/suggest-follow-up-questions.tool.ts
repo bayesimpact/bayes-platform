@@ -1,6 +1,6 @@
 import { ToolName } from "@bayes-platform/api-contracts"
-import { tool } from "ai"
 import { z } from "zod"
+import { defineTool } from "@/external/llm/harness"
 import type { ToolExecutionLog } from "./tool-execution-log"
 
 /** A chip holds one short line: a longer question is dropped. */
@@ -49,8 +49,8 @@ export function cleanFollowUpQuestions(questions: string[], maxQuestions: number
 /**
  * Fire-and-forget: the questions are stored on the assistant message as a tool
  * call (`arguments.questions`) and shown as chips by the chats. The model never
- * needs the output, so the tool loop stops after it (see
- * FIRE_AND_FORGET_TOOL_NAMES) and no second generation is paid.
+ * needs the output, so the turn stops after it and no second generation is
+ * paid.
  */
 export function suggestFollowUpQuestionsTool({
   followUpSuggestionsMax,
@@ -62,7 +62,9 @@ export function suggestFollowUpQuestionsTool({
   /** Called once questions were stored: the post-turn classifier then skips them. */
   onSuggested?: () => void
 }) {
-  return tool({
+  return defineTool({
+    name: ToolName.SuggestFollowUpQuestions,
+    role: "fireAndForget",
     description: `Show the user up to ${followUpSuggestionsMax} short follow-up questions as buttons under your answer. A click sends the question as the user's next message. Call it after your answer, only when a follow-up question is relevant.`,
     inputSchema: z.object({
       questions: z
@@ -71,10 +73,6 @@ export function suggestFollowUpQuestionsTool({
         .describe(
           `At most ${followUpSuggestionsMax} short questions, each written as the user would ask it, in the user's language.`,
         ),
-    }),
-    outputSchema: z.object({
-      role: z.literal("system"),
-      content: z.string().describe("The content of the system message."),
     }),
     execute: async (input) => {
       const questions = cleanFollowUpQuestions(input.questions, followUpSuggestionsMax)
@@ -86,7 +84,7 @@ export function suggestFollowUpQuestionsTool({
         onSuggested?.()
       }
       return {
-        role: "system",
+        role: "system" as const,
         content:
           "Follow-up questions shown to the user as buttons. Do not repeat them in your text.",
       }

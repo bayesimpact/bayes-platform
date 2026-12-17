@@ -1,9 +1,12 @@
 import { isIP } from "node:net"
-import { createMCPClient, type MCPClient } from "@ai-sdk/mcp"
 import type { McpServerConnectionErrorDto, McpServerToolDto } from "@bayes-platform/api-contracts"
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/client"
+import {
+  type CallToolResult,
+  Client,
+  type ReadResourceResult,
+  StreamableHTTPClientTransport,
+} from "@modelcontextprotocol/client"
 import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common"
-import type { ToolSet } from "ai"
 import { Agent, fetch as undiciFetch } from "undici"
 import {
   createPublicAddressLookup,
@@ -20,6 +23,7 @@ import {
   McpAddressNotAllowedError,
   McpConnectionTimeoutError,
 } from "./mcp-connection-error"
+import { type McpTool, mcpTool } from "./mcp-tool"
 
 const MCP_APP_CLIENT_CAPABILITIES = {
   extensions: {
@@ -29,16 +33,12 @@ const MCP_APP_CLIENT_CAPABILITIES = {
   },
 }
 
-/**
- * The protocol version `@ai-sdk/mcp` sends on every request of its own transport. The transport
- * of the servers on public addresses sends the same, so a server sees no difference.
- */
-const MCP_PROTOCOL_VERSION = "2025-11-25"
+const CLIENT_INFO = { name: "bayes-platform", version: "1.0.0" }
 
 /** A configuration page waits on this call, so it gives up well before the HTTP request does. */
 const INSPECTION_TIMEOUT_MS = 10_000
 
-export type McpResourceReadResult = Awaited<ReturnType<MCPClient["readResource"]>>
+export type McpResourceReadResult = ReadResourceResult
 
 export type McpConnectionConfig = {
   url: string
@@ -62,7 +62,7 @@ export type McpInspection =
   | { isConnected: false; error: McpServerConnectionErrorDto }
 
 export type McpSession = {
-  tools: ToolSet
+  tools: McpTool[]
   close: () => Promise<void>
   readResource: (uri: string) => Promise<McpResourceReadResult>
 }
@@ -75,14 +75,16 @@ export class McpClientService implements OnModuleDestroy {
   private publicAddressDispatcher?: Agent
 
   async connect(config: McpConnectionConfig): Promise<McpSession> {
-    let client: MCPClient | undefined
+    let client: Client | undefined
     try {
       client = await this.openClient(config)
 
-      const tools = (await client.tools()) as ToolSet
       const connectedClient = client
+      const callTool = async (name: string, input: Record<string, unknown>) =>
+        (await connectedClient.callTool({ name, arguments: input })) as CallToolResult
+      const { tools } = await connectedClient.listTools()
       return {
-        tools,
+        tools: tools.map((listedTool) => mcpTool(listedTool, callTool)),
         close: () => connectedClient.close(),
         readResource: (uri: string) => connectedClient.readResource({ uri }),
       }
@@ -93,7 +95,7 @@ export class McpClientService implements OnModuleDestroy {
       )
       await client?.close()
       return {
-        tools: {},
+        tools: [],
         close: async () => {},
         readResource: async () => {
           throw new Error("MCP client is not connected")
@@ -137,29 +139,27 @@ export class McpClientService implements OnModuleDestroy {
     }
   }
 
-  private async openClient(config: McpConnectionConfig): Promise<MCPClient> {
+  private async openClient(config: McpConnectionConfig): Promise<Client> {
     const headers = buildMcpRequestHeaders({
       apiKey: config.apiKey,
       staticHeaders: config.headers,
       context: config.context,
     })
-    return createMCPClient({
-      transport: config.publicAddressesOnly
-        ? new StreamableHTTPClientTransport(new URL(config.url), {
-            requestInit: { headers, redirect: "error" },
-            fetch: this.publicAddressFetch,
-            protocolVersion: MCP_PROTOCOL_VERSION,
-          })
-        : {
-            type: "http",
-            url: config.url,
-            redirect: config.followRedirects ? "follow" : "error",
-            ...(Object.keys(headers).length > 0 ? { headers } : {}),
-          },
-      name: "bayes-platform",
-      version: "1.0.0",
-      capabilities: MCP_APP_CLIENT_CAPABILITIES,
+    const transport = new StreamableHTTPClientTransport(new URL(config.url), {
+      requestInit: {
+        headers,
+        redirect: !config.publicAddressesOnly && config.followRedirects ? "follow" : "error",
+      },
+      ...(config.publicAddressesOnly ? { fetch: this.publicAddressFetch } : {}),
     })
+    const client = new Client(CLIENT_INFO, { capabilities: MCP_APP_CLIENT_CAPABILITIES })
+    try {
+      await client.connect(transport)
+    } catch (error) {
+      await client.close().catch(() => {})
+      throw error
+    }
+    return client
   }
 
   async onModuleDestroy(): Promise<void> {

@@ -23,10 +23,12 @@ const buildSessionStub = (sessionId: string): AgentSessionScope["session"] =>
     organizationId: "organization-id",
   }) as AgentSessionScope["session"]
 
+const toolNames = (tools: { name: string }[] | undefined) => (tools ?? []).map((tool) => tool.name)
+
 type BuildToolsAccessor = {
   buildTools: (args: BuildToolsArgs) => Promise<{
     toolDescriptions: Record<string, string>
-    tools: Record<string, unknown> | undefined
+    tools: { name: string }[] | undefined
     turnClassification?: {
       retrievedChunksRegistry?: unknown
       sessionMetadata?: {
@@ -57,10 +59,10 @@ describe("buildTools", () => {
       onExecute: () => undefined,
     })
 
-    expect(tools?.[ToolName.LookupKnowledgeBase]).toBeUndefined()
+    expect(toolNames(tools)).not.toContain(ToolName.LookupKnowledgeBase)
     // No bookkeeping tool in the loop: session metadata is computed by the
     // post-turn classification, present on every conversation agent.
-    expect(tools?.[ToolName.RecalculateConversationSessionMetadata]).toBeUndefined()
+    expect(toolNames(tools)).not.toContain(ToolName.RecalculateConversationSessionMetadata)
     expect(turnClassification?.sessionMetadata).toBeDefined()
     expect(turnClassification?.retrievedChunksRegistry).toBeUndefined()
   })
@@ -83,8 +85,8 @@ describe("buildTools", () => {
       onExecute: () => undefined,
     })
 
-    expect(tools?.[ToolName.LookupKnowledgeBase]).toBeDefined()
-    expect(tools?.[ToolName.RecalculateConversationSessionMetadata]).toBeUndefined()
+    expect(toolNames(tools)).toContain(ToolName.LookupKnowledgeBase)
+    expect(toolNames(tools)).not.toContain(ToolName.RecalculateConversationSessionMetadata)
   })
 
   it("should expose document retrieval when documentsRagMode is tags", async () => {
@@ -105,8 +107,8 @@ describe("buildTools", () => {
       onExecute: () => undefined,
     })
 
-    expect(tools?.[ToolName.LookupKnowledgeBase]).toBeDefined()
-    expect(tools?.[ToolName.RecalculateConversationSessionMetadata]).toBeUndefined()
+    expect(toolNames(tools)).toContain(ToolName.LookupKnowledgeBase)
+    expect(toolNames(tools)).not.toContain(ToolName.RecalculateConversationSessionMetadata)
   })
 
   it("hands the agent's categories to the post-turn classification", async () => {
@@ -174,7 +176,7 @@ describe("buildTools", () => {
     })
 
     // The legacy tool name only survives in execution logs.
-    expect(tools?.[ToolName.RecalculateConversationSessionMetadata]).toBeUndefined()
+    expect(toolNames(tools)).not.toContain(ToolName.RecalculateConversationSessionMetadata)
     expect(turnClassification?.sessionMetadata?.availableCategories).toEqual([
       { name: "billing", description: null },
       { name: "support", description: "The user asks for help with the product." },
@@ -241,7 +243,7 @@ describe("buildTools", () => {
       onExecute: () => undefined,
     })
 
-    expect(tools?.benefits_specialist).toBeUndefined()
+    expect(toolNames(tools)).not.toContain("benefits_specialist")
     expect(toolDescriptions.benefits_specialist).toBeUndefined()
   })
 
@@ -308,7 +310,7 @@ describe("buildTools", () => {
       onExecute: () => undefined,
     })
 
-    expect(tools?.benefits_specialist).toBeDefined()
+    expect(toolNames(tools)).toContain("benefits_specialist")
     expect(toolDescriptions.benefits_specialist).toBe("Answer benefit eligibility questions.")
   })
 
@@ -384,9 +386,9 @@ describe("buildTools", () => {
       onExecute: () => undefined,
     })
 
-    expect(tools?.published_helper).toBeDefined()
-    expect(tools?.draft_copy).toBeUndefined()
-    expect(tools?.archived_helper).toBeUndefined()
+    expect(toolNames(tools)).toContain("published_helper")
+    expect(toolNames(tools)).not.toContain("draft_copy")
+    expect(toolNames(tools)).not.toContain("archived_helper")
     expect(
       Object.keys(toolDescriptions).filter((toolName) => toolName.endsWith("_helper")),
     ).toEqual(["published_helper"])

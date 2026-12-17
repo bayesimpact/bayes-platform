@@ -14,7 +14,6 @@ import {
   type TimedEvent,
 } from "@opentelemetry/sdk-trace-base"
 import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node"
-import { tool } from "ai"
 import { z } from "zod"
 import type {
   LLMCallContext,
@@ -33,6 +32,13 @@ import {
 } from "@/external/llm/ai-sdk/llm-errors.fixtures"
 import { defineModelOptions, type ModelProfile } from "@/external/llm/ai-sdk/model-profile"
 import { AISDKMockProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-mock.provider"
+import {
+  assistantMessage,
+  defineTool,
+  messageText,
+  systemMessage,
+  userMessage,
+} from "@/external/llm/harness"
 
 const usage = {
   inputTokens: { total: 0, noCache: 0, cacheRead: undefined, cacheWrite: undefined },
@@ -191,7 +197,7 @@ describe("HarnessLlmProvider", () => {
       })
       const provider = new HarnessLlmProvider(testProfile(model))
 
-      const text = await collect(provider, [{ role: "user", content: "Hi" }])
+      const text = await collect(provider, [userMessage("Hi")])
 
       expect(text).toBe("Hello, how can I help?")
     })
@@ -203,10 +209,10 @@ describe("HarnessLlmProvider", () => {
       const provider = new HarnessLlmProvider(testProfile(model))
 
       await collect(provider, [
-        { role: "system", content: "You answer pricing questions." },
-        { role: "user", content: "Hello" },
-        { role: "assistant", content: "Hi" },
-        { role: "user", content: "What does it cost?" },
+        systemMessage("You answer pricing questions."),
+        userMessage("Hello"),
+        assistantMessage("Hi"),
+        userMessage("What does it cost?"),
       ])
 
       const prompt = model.streamCalls[0]?.prompt
@@ -223,7 +229,7 @@ describe("HarnessLlmProvider", () => {
       const model = recordingModel()
       const provider = new HarnessLlmProvider(testProfile(model))
 
-      await collect(provider, [{ role: "user", content: "Hello" }])
+      await collect(provider, [userMessage("Hello")])
 
       expect(model.streamCalls[0]?.prompt[0]).toEqual({
         role: "system",
@@ -241,7 +247,7 @@ describe("HarnessLlmProvider", () => {
         }),
       )
 
-      await collect(provider, [{ role: "user", content: "Hello" }])
+      await collect(provider, [userMessage("Hello")])
 
       expect(model.streamCalls[0]?.prompt[0]).toEqual({
         role: "system",
@@ -254,18 +260,19 @@ describe("HarnessLlmProvider", () => {
     it("builds the model for the call origin and the agent, with or without tools", async () => {
       const withoutTools = recordingModel()
       const profileWithoutTools = testProfile(withoutTools)
-      await collect(new HarnessLlmProvider(profileWithoutTools), [
-        { role: "user", content: "Hello" },
-      ])
+      await collect(new HarnessLlmProvider(profileWithoutTools), [userMessage("Hello")])
       const profileWithTools = testProfile(recordingModel())
-      await collect(
-        new HarnessLlmProvider(profileWithTools),
-        [{ role: "user", content: "Hello" }],
-        {
-          ...mockConfig,
-          tools: { lookup: tool({ inputSchema: z.object({}) }) },
-        },
-      )
+      await collect(new HarnessLlmProvider(profileWithTools), [userMessage("Hello")], {
+        ...mockConfig,
+        tools: [
+          defineTool({
+            name: "lookup",
+            description: "lookup",
+            inputSchema: z.object({}),
+            execute: async () => ({}),
+          }),
+        ],
+      })
 
       expect(profileWithoutTools.modelCalls[0]).toMatchObject({
         callOrigin: CallOrigin.streamChatResponse,
@@ -283,17 +290,20 @@ describe("HarnessLlmProvider", () => {
       const strict = recordingModel()
       const config = {
         ...mockConfig,
-        tools: { lookup: tool({ inputSchema: z.object({}), execute: async () => "found" }) },
+        tools: [
+          defineTool({
+            name: "lookup",
+            description: "lookup",
+            inputSchema: z.object({}),
+            execute: async () => "found",
+          }),
+        ],
       }
 
-      await collect(
-        new HarnessLlmProvider(testProfile(lenient)),
-        [{ role: "user", content: "Hi" }],
-        config,
-      )
+      await collect(new HarnessLlmProvider(testProfile(lenient)), [userMessage("Hi")], config)
       await collect(
         new HarnessLlmProvider(testProfile(strict, { strictTools: true })),
-        [{ role: "user", content: "Hi" }],
+        [userMessage("Hi")],
         config,
       )
 
@@ -322,11 +332,16 @@ describe("HarnessLlmProvider", () => {
       })
       const provider = new HarnessLlmProvider(testProfile(model))
 
-      const text = await collect(provider, [{ role: "user", content: "Escalate this." }], {
+      const text = await collect(provider, [userMessage("Escalate this.")], {
         ...mockConfig,
-        tools: {
-          notify_operator: tool({ inputSchema: z.object({ severity: z.string() }), execute }),
-        },
+        tools: [
+          defineTool({
+            name: "notify_operator",
+            description: "notify_operator",
+            inputSchema: z.object({ severity: z.string() }),
+            execute,
+          }),
+        ],
       })
 
       expect(model.streamCalls).toHaveLength(1)
@@ -350,9 +365,11 @@ describe("HarnessLlmProvider", () => {
       })
       const provider = new HarnessLlmProvider(testProfile(model))
 
-      const text = await collect(provider, [{ role: "user", content: "Save it" }], {
+      const text = await collect(provider, [userMessage("Save it")], {
         ...mockConfig,
-        tools: { record: tool({ inputSchema: z.object({}), execute }) },
+        tools: [
+          defineTool({ name: "record", description: "record", inputSchema: z.object({}), execute }),
+        ],
       })
 
       expect(execute).toHaveBeenCalledTimes(1)
@@ -366,7 +383,7 @@ describe("HarnessLlmProvider", () => {
       })
       const provider = new HarnessLlmProvider(testProfile(model))
 
-      await expect(collect(provider, [{ role: "user", content: "Hello" }])).rejects.toThrow(
+      await expect(collect(provider, [userMessage("Hello")])).rejects.toThrow(
         "provider unavailable",
       )
     })
@@ -375,7 +392,7 @@ describe("HarnessLlmProvider", () => {
       const model = recordingModel()
       const provider = new HarnessLlmProvider(testProfile(model))
 
-      await expect(collect(provider, [{ role: "system", content: "System only" }])).rejects.toThrow(
+      await expect(collect(provider, [systemMessage("System only")])).rejects.toThrow(
         "no valid messages provided",
       )
       expect(model.streamCalls).toHaveLength(0)
@@ -386,7 +403,7 @@ describe("HarnessLlmProvider", () => {
       const provider = new HarnessLlmProvider(testProfile(model))
 
       await expect(
-        collect(provider, [{ role: "user", content: "Hello" }], {
+        collect(provider, [userMessage("Hello")], {
           ...mockConfig,
           model: AgentModel.Gemini25Flash,
         } as LLMConfig),
@@ -402,7 +419,7 @@ describe("HarnessLlmProvider", () => {
         }),
       )
 
-      await collect(provider, [{ role: "user", content: "Hello" }])
+      await collect(provider, [userMessage("Hello")])
 
       expect(model.streamCalls[0]?.temperature).toBe(0.7)
     })
@@ -458,7 +475,7 @@ describe("HarnessLlmProvider", () => {
 
       const output = await provider.generateStructuredOutput({
         additionalMetadata: {},
-        message: { role: "user", content: "Give it a title." },
+        message: userMessage("Give it a title."),
         schema,
         config: mockConfig,
         callContext,
@@ -475,7 +492,7 @@ describe("HarnessLlmProvider", () => {
       await expect(
         provider.generateStructuredOutput({
           additionalMetadata: {},
-          message: { role: "system", content: "System only" },
+          message: systemMessage("System only"),
           schema,
           config: mockConfig,
           callContext,
@@ -487,16 +504,14 @@ describe("HarnessLlmProvider", () => {
       const model = recordingModel({ generated: ['{"title":"Pricing"}'] })
       const provider = new HarnessLlmProvider(
         testProfile(model, {
-          adaptStructuredOutputMessage: ({ message }) => ({
-            role: "user",
-            content: `${message.content} Answer in English.`,
-          }),
+          adaptStructuredOutputMessage: ({ message }) =>
+            userMessage(`${messageText(message)} Answer in English.`),
         }),
       )
 
       await provider.generateStructuredOutput({
         additionalMetadata: {},
-        message: { role: "user", content: "Give it a title." },
+        message: userMessage("Give it a title."),
         schema,
         config: mockConfig,
         callContext,
@@ -587,24 +602,23 @@ describe("HarnessLlmProvider", () => {
       const provider = new HarnessLlmProvider(testProfile(recordingModel()))
 
       await collect(provider, [
-        { role: "system", content: "You are a helpful assistant." },
-        { role: "user", content: "Hello" },
-        { role: "assistant", content: "Hi" },
-        {
-          role: "user",
-          content: [
-            { type: "text", text: "Summarize this file" },
-            { type: "file", data: "aGVsbG8=", mediaType: "application/pdf" },
-            { type: "text", text: "in three bullets" },
-          ],
-        },
+        systemMessage("You are a helpful assistant."),
+        userMessage("Hello"),
+        assistantMessage("Hi"),
+        userMessage("Summarize this file\nin three bullets", [
+          {
+            type: "file",
+            data: new Uint8Array(Buffer.from("hello")),
+            mediaType: "application/pdf",
+          },
+        ]),
       ])
 
       const [turnSpan] = spansNamed("ai.streamText")
       expect(turnSpan?.attributes["ai.telemetry.functionId"]).toBe(
         "LLMProvider.streamChatResponse [2 turn(s)]",
       )
-      expect(metadataOf(turnSpan).userMessage).toBe("Summarize this file\n[file]\nin three bullets")
+      expect(metadataOf(turnSpan).userMessage).toBe("Summarize this file\nin three bullets\n[file]")
     })
 
     it("keeps the call context keys, flattens the nested metadata and adds the schema and tools", async () => {
@@ -613,17 +627,19 @@ describe("HarnessLlmProvider", () => {
           modelMetadata: () => ({ thinkingLevel: "LOW" }),
         }),
       )
-      const tools = {
-        lookup: tool({
+      const tools = [
+        defineTool({
+          name: "lookup",
           description: "Looks up a topic",
           inputSchema: z.object({ topic: z.string() }),
+          execute: async () => ({}),
         }),
-      }
+      ]
       const schema = { type: "object", properties: { title: { type: "string" } } }
 
       await provider.generateStructuredOutput({
         additionalMetadata: { agent: { type: "Helpful Assistant" } },
-        message: { role: "user", content: "Give it a title." },
+        message: userMessage("Give it a title."),
         schema,
         config: { ...mockConfig, tools },
         callContext: {
@@ -759,7 +775,7 @@ describe("HarnessLlmProvider", () => {
       provider.addObjectTurn(AGENT_ID, { answer: "recovered" })
 
       const result = await provider.generateStructuredOutput({
-        message: { role: "user", content: "ping" },
+        message: userMessage("ping"),
         schema: {
           type: "object",
           properties: { answer: { type: "string" } },
@@ -888,20 +904,21 @@ describe("HarnessLlmProvider", () => {
           model: AgentModel._Mock,
           temperature: 0,
           serviceTier: undefined,
-          tools: {
-            record_answer: tool({
+          tools: [
+            defineTool({
+              name: "record_answer",
               description: "Record the user's answer.",
               inputSchema: z.object({ answer: z.string(), note: z.string() }),
               execute: async (input) => execute(input),
             }),
-          },
+          ],
         }) as LLMConfig
 
       const streamAll = async (config: LLMConfig) => {
         let text = ""
         for await (const chunk of provider.streamChatResponse({
           additionalMetadata: {},
-          messages: [{ role: "user", content: "Non applicable." }],
+          messages: [userMessage("Non applicable.")],
           config,
           callContext,
         })) {
@@ -986,8 +1003,9 @@ describe("HarnessLlmProvider", () => {
           model: AgentModel._Mock,
           temperature: 0,
           serviceTier: undefined,
-          tools: {
-            notify_operator: tool({
+          tools: [
+            defineTool({
+              name: "notify_operator",
               description: "Notify a human operator about this conversation.",
               inputSchema: z.object({
                 severity: z.enum(["low", "medium", "high"]),
@@ -996,14 +1014,14 @@ describe("HarnessLlmProvider", () => {
               }),
               execute: async (input) => execute(input),
             }),
-          },
+          ],
         }) as LLMConfig
 
       const streamAll = async (config: LLMConfig) => {
         let text = ""
         for await (const chunk of provider.streamChatResponse({
           additionalMetadata: {},
-          messages: [{ role: "user", content: "Je veux parler à quelqu'un." }],
+          messages: [userMessage("Je veux parler à quelqu'un.")],
           config,
           callContext,
         })) {

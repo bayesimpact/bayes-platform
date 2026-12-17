@@ -1,16 +1,17 @@
 import type { JSONSchema7Definition } from "@ai-sdk/provider"
-import { jsonSchema, tool } from "ai"
 import { z } from "zod"
 import { zNullableType } from "@/common/zod-helper"
 import {
   describeToolsForPrompt,
   jsonSchemaToArgumentString,
 } from "@/external/llm/ai-sdk/providers/tool-prompt-description"
+import { defineTool, ObjectSchema } from "@/external/llm/harness"
 
 describe("describeToolsForPrompt", () => {
   it("describes a zod tool exactly as before (no prompt change for existing tools)", () => {
-    const tools = {
-      test: tool({
+    const tools = [
+      defineTool({
+        name: "test",
         description: "A test tool",
         inputSchema: z.object({
           stringVal: zNullableType(z.string(), "String"),
@@ -18,8 +19,9 @@ describe("describeToolsForPrompt", () => {
           intVal: zNullableType(z.int(), "Int"),
           numberVal: zNullableType(z.number(), "Number"),
         }),
+        execute: async () => ({}),
       }),
-    }
+    ]
 
     expect(describeToolsForPrompt(tools)).toEqual([
       "- test: A test tool\n  Parameters: { stringVal: string | null; boolVal: boolean | null; intVal: number | null; numberVal: number | null }",
@@ -27,8 +29,9 @@ describe("describeToolsForPrompt", () => {
   })
 
   it("describes nested objects, optional and default fields, enums and arrays as before", () => {
-    const tools = {
-      test: tool({
+    const tools = [
+      defineTool({
+        name: "test",
         description: "A test tool",
         inputSchema: z.object({
           stringVal: zNullableType(z.string(), "String"),
@@ -39,8 +42,9 @@ describe("describeToolsForPrompt", () => {
           tags: z.array(z.string()),
           items: z.array(z.object({ title: z.string() })),
         }),
+        execute: async () => ({}),
       }),
-    }
+    ]
 
     expect(describeToolsForPrompt(tools)?.[0]).toBe(
       "- test: A test tool\n  Parameters: { stringVal: string | null; objVal: { boolVal: boolean | null }; optionalVal: string | null; language: string (default: 'fr'); severity: 'low' | 'high'; tags: string[]; items: Array<{ title: string }> }",
@@ -48,16 +52,18 @@ describe("describeToolsForPrompt", () => {
   })
 
   it("describes the parameters of an MCP tool declared as JSON Schema", () => {
-    const tools = {
-      search_documents: tool({
+    const tools = [
+      defineTool({
+        name: "search_documents",
         description: "Searches the documents.",
-        inputSchema: jsonSchema({
+        inputSchema: ObjectSchema.json({
           type: "object",
           properties: { query: { type: "string" }, limit: { type: "integer" } },
           required: ["query"],
         }),
+        execute: async () => ({}),
       }),
-    }
+    ]
 
     expect(describeToolsForPrompt(tools)).toEqual([
       "- search_documents: Searches the documents.\n  Parameters: { query: string; limit: number | null }",
@@ -65,7 +71,7 @@ describe("describeToolsForPrompt", () => {
   })
 
   it("is undefined without tools", () => {
-    expect(describeToolsForPrompt({})).toBeUndefined()
+    expect(describeToolsForPrompt([])).toBeUndefined()
   })
 })
 

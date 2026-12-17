@@ -1,7 +1,6 @@
 import { AgentModel, AgentModelToAgentProvider, AgentProvider } from "@bayes-platform/api-contracts"
 import { afterAll, beforeAll } from "@jest/globals"
 import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node"
-import { jsonSchema, tool } from "ai"
 import { z } from "zod"
 import type { LLMChatMessage, LLMConfig } from "@/common/interfaces/llm-provider.interface"
 import { getAgentModelKey } from "@/external/llm/agent-provider"
@@ -17,6 +16,7 @@ import {
 import { AISDKMistralProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-mistral.provider"
 import { ProviderSpecs } from "@/external/llm/ai-sdk/providers/provider-specs"
 import { gcpCredentialsCheck } from "@/external/llm/ai-sdk/providers/spec-gcp-tools"
+import { defineTool, ObjectSchema, userMessage } from "@/external/llm/harness"
 import { sdk } from "@/external/llm/open-telemetry-init"
 
 const advancedTest = true
@@ -132,24 +132,22 @@ describe("AISDKMistralProvider.adaptStructuredOutputMessage", () => {
 
   it("refuses a PDF file", () => {
     expect(() =>
-      provider.structuredOutputMessageFor({
-        role: "user",
-        content: [
-          { type: "text", text: "Give it a title." },
-          { type: "file", data: "aGVsbG8=", mediaType: "application/pdf" },
-        ],
-      }),
+      provider.structuredOutputMessageFor(
+        userMessage("Give it a title.", [
+          {
+            type: "file",
+            data: new Uint8Array(Buffer.from("hello")),
+            mediaType: "application/pdf",
+          },
+        ]),
+      ),
     ).toThrow("Model cannot process application/pdf file")
   })
 
   it("keeps a message without PDF as is", () => {
-    const message: LLMChatMessage = {
-      role: "user",
-      content: [
-        { type: "text", text: "Give it a title." },
-        { type: "file", data: "aGVsbG8=", mediaType: "image/png" },
-      ],
-    }
+    const message: LLMChatMessage = userMessage("Give it a title.", [
+      { type: "file", data: new Uint8Array(Buffer.from("hello")), mediaType: "image/png" },
+    ])
     expect(provider.structuredOutputMessageFor(message)).toBe(message)
   })
 })
@@ -158,16 +156,18 @@ describe("AISDKMistralProvider.adaptSystemPrompt", () => {
   const provider = new TestAISDKMistralProvider()
   const config = {
     model: AgentModel.MistralSmall32_24B,
-    tools: {
-      search_documents: tool({
+    tools: [
+      defineTool({
+        name: "search_documents",
         description: "Searches the documents.",
-        inputSchema: jsonSchema({
+        inputSchema: ObjectSchema.json({
           type: "object",
           properties: { query: { type: "string" } },
           required: ["query"],
         }),
+        execute: async () => ({}),
       }),
-    },
+    ],
   } as unknown as LLMConfig
 
   it("appends only the null rule to the system prompt of a turn with tools, not the tools", () => {
@@ -185,7 +185,7 @@ describe("AISDKMistralProvider.adaptSystemPrompt", () => {
   it("keeps the system prompt of a turn with an empty tool set", () => {
     expect(
       provider.systemPromptFor({
-        config: { ...config, tools: {} } as LLMConfig,
+        config: { ...config, tools: [] } as LLMConfig,
         systemPrompt: "You answer pricing questions.",
         callOrigin: CallOrigin.streamChatResponse_withTools,
       }),
@@ -249,18 +249,20 @@ if (process.env.IS_TEST === "true" && advancedTest) {
       }))
       return {
         getWeather,
-        tools: {
-          get_weather: tool({
+        tools: [
+          defineTool({
+            name: "get_weather",
             description: "Gives the weather of a city",
             inputSchema: z.object({ city: z.string() }),
             execute: getWeather,
           }),
-          search_documents: tool({
+          defineTool({
+            name: "search_documents",
             description: "Searches the documents of the project",
             inputSchema: z.object({ query: z.string(), limit: z.number().nullable() }),
             execute: async () => ({ results: [] }),
           }),
-        },
+        ],
       }
     }
 
@@ -274,7 +276,7 @@ if (process.env.IS_TEST === "true" && advancedTest) {
       const text = await collect(
         provider.streamChatResponse({
           additionalMetadata: {},
-          messages: [{ role: "user", content: "Weather in Paris?" }],
+          messages: [userMessage("Weather in Paris?")],
           config: configFor(model, { systemPrompt: SYSTEM_PROMPT, tools }),
           callContext,
         }),
@@ -383,7 +385,8 @@ if (process.env.IS_TEST === "true" && process.env.MISTRAL_TEST === "true" && liv
         timezone,
         time: "14:30",
       }))
-      const getWeatherTool = tool({
+      const getWeatherTool = defineTool({
+        name: "get_weather",
         description: "Gives the current weather of a city",
         inputSchema: z.object({
           city: z.string().describe("The name of the city"),
@@ -394,7 +397,8 @@ if (process.env.IS_TEST === "true" && process.env.MISTRAL_TEST === "true" && liv
         }),
         execute: getWeather,
       })
-      const convertCurrencyTool = tool({
+      const convertCurrencyTool = defineTool({
+        name: "convert_currency",
         description: "Converts an amount of money from one currency to another",
         inputSchema: z.object({
           amount: z.number().describe("The amount to convert"),
@@ -407,7 +411,8 @@ if (process.env.IS_TEST === "true" && process.env.MISTRAL_TEST === "true" && liv
         }),
         execute: convertCurrency,
       })
-      const getCurrentTimeTool = tool({
+      const getCurrentTimeTool = defineTool({
+        name: "get_current_time",
         description: "Gives the current time in a timezone",
         inputSchema: z.object({
           timezone: z.string().describe("An IANA timezone, e.g. Europe/Paris"),
@@ -418,12 +423,8 @@ if (process.env.IS_TEST === "true" && process.env.MISTRAL_TEST === "true" && liv
         getWeather,
         convertCurrency,
         getCurrentTime,
-        oneTool: { get_weather: getWeatherTool },
-        threeTools: {
-          get_weather: getWeatherTool,
-          convert_currency: convertCurrencyTool,
-          get_current_time: getCurrentTimeTool,
-        },
+        oneTool: [getWeatherTool],
+        threeTools: [getWeatherTool, convertCurrencyTool, getCurrentTimeTool],
       }
     }
 
@@ -431,7 +432,7 @@ if (process.env.IS_TEST === "true" && process.env.MISTRAL_TEST === "true" && liv
       const answer = await collect(
         provider.streamChatResponse({
           additionalMetadata: {},
-          messages: [{ role: "user", content: question }],
+          messages: [userMessage(question)],
           config: configFor(model, { systemPrompt: SYSTEM_PROMPT, tools }),
           callContext,
         }),

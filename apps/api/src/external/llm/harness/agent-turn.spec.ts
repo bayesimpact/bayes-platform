@@ -33,7 +33,7 @@ function turnWith(
   script: (ScriptedStep | Error)[],
   {
     tools = [searchTool().tool],
-    stopPolicy = stopPolicyFor({}),
+    stopPolicy = stopPolicyFor(new ToolBox(tools)),
     tracer,
     repair,
     leakedToolCallRecovery,

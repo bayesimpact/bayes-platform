@@ -1,5 +1,6 @@
 import {
   APICallError,
+  type JSONSchema7,
   type LanguageModelV3,
   type LanguageModelV3CallOptions,
   type LanguageModelV3Content,
@@ -15,7 +16,6 @@ import {
 } from "@ai-sdk/provider"
 import { NotImplementedException } from "@nestjs/common"
 import { type Span, SpanStatusCode, trace } from "@opentelemetry/api"
-import type { JSONSchema7 } from "ai"
 import { z } from "zod"
 import type { LLMConfig } from "@/common/interfaces/llm-provider.interface"
 import { castToolInputParameters, objectToRecord } from "@/common/zod-helper"

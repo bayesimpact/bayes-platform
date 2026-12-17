@@ -20,6 +20,7 @@ export type {
   ToolResultsMessage,
   UserMessage,
 } from "./message"
+export { assistantMessage, messageText, systemMessage, userMessage } from "./message"
 export type {
   FinishReason,
   ModelGateway,
@@ -47,7 +48,14 @@ export {
 } from "./stop-policy"
 export { StructuredOutputError, type StructuredOutputErrorReason } from "./structured-output-error"
 export { hasTokenCounts, sumTokenUsage, type TokenUsage } from "./token-usage"
-export type { Tool, ToolCallContext, ToolDefinition, ToolRole } from "./tool"
+export {
+  defineTool,
+  type Tool,
+  type ToolCallContext,
+  type ToolDeclaration,
+  type ToolDefinition,
+  type ToolRole,
+} from "./tool"
 export { ToolBox } from "./tool-box"
 export {
   type HarnessLog,

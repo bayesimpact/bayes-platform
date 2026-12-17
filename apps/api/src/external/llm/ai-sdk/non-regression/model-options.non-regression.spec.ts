@@ -32,6 +32,7 @@ import { AISDKQwenProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-qwen.p
 import { AISDKVertexProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex.provider"
 import { AISDKVertex3Provider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex3.provider"
 import { AISDKVertex4Provider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex4.provider"
+import { userMessage } from "@/external/llm/harness"
 import type { VertexLocationResolver } from "@/external/llm/workspace-models/vertex-location"
 
 jest.mock("google-auth-library", () => ({
@@ -268,7 +269,7 @@ describe("AI SDK non-regression - model options reach the request", () => {
         : await collect(
             providerUnderTest.instance.streamChatResponse({
               additionalMetadata: {},
-              messages: [{ role: "user", content: "Hi" }],
+              messages: [userMessage("Hi")],
               config,
               callContext,
             }),

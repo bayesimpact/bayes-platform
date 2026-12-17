@@ -21,10 +21,6 @@ import type {
   TelemetryMetadata,
 } from "@/common/interfaces/llm-provider.interface"
 import { removeNullish } from "@/common/utils/remove-nullish"
-import {
-  messagesFromModelMessages,
-  toolsFromToolSet,
-} from "@/external/llm/ai-sdk/ai-sdk-harness-adapter"
 import { CallOrigin } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
 import type { ModelInfos, ModelProfile } from "@/external/llm/ai-sdk/model-profile"
 import {
@@ -196,10 +192,9 @@ export class HarnessLlmProvider<Provider extends AgentProvider = AgentProvider>
       additionalMetadata,
     })
     const { config, callOrigin, target, telemetryMetadata } = prepared
-    const systemMessage = messages.find((message) => message.role === "system")?.content
+    const systemMessage = messages.find((message) => message.role === "system")
     const systemPrompt = this.adaptSystemPrompt({
-      systemPrompt:
-        (typeof systemMessage === "string" ? systemMessage : "") || config.systemPrompt || "",
+      systemPrompt: systemMessage?.text || config.systemPrompt || "",
       config,
       callOrigin,
     })
@@ -211,13 +206,14 @@ export class HarnessLlmProvider<Provider extends AgentProvider = AgentProvider>
       if (hasTokenCounts(usage))
         this.meterUsage({ callContext, config, callKind: "internal", usage })
     }
+    const toolBox = new ToolBox(config.tools)
     const turn = new AgentTurn({
       gateway: new AiSdkModelGateway({
         retryPolicy: new BackoffRetry(target),
         strictTools: this.profile.strictTools === true,
       }),
-      toolBox: new ToolBox(toolsFromToolSet(config.tools, config)),
-      stopPolicy: stopPolicyFor(config),
+      toolBox,
+      stopPolicy: stopPolicyFor(toolBox),
       tracer: new HarnessTracer({
         functionId: this.streamFunctionId(conversationMessages),
         metadata: removeNullish({
@@ -262,7 +258,7 @@ export class HarnessLlmProvider<Provider extends AgentProvider = AgentProvider>
     try {
       for await (const event of turn.run({
         system: systemPrompt || undefined,
-        messages: messagesFromModelMessages(conversationMessages),
+        messages: conversationMessages,
       })) {
         if (event.type === "step-end" && hasTokenCounts(event.usage)) stepUsages.push(event.usage)
         const text = repeatedStepTextFilter.feed(event)
@@ -371,7 +367,7 @@ export class HarnessLlmProvider<Provider extends AgentProvider = AgentProvider>
     })
     const request = {
       system: config.systemPrompt,
-      messages: messagesFromModelMessages(conversationMessages),
+      messages: conversationMessages,
       schema: ObjectSchema.json(schema),
     }
     // A generation that fails sends no usage, so nothing is metered. An
@@ -592,25 +588,22 @@ export class HarnessLlmProvider<Provider extends AgentProvider = AgentProvider>
   private userMessageForTelemetry(messages: LLMChatMessage[]): string | undefined {
     const lastUserMessage = [...messages].reverse().find((message) => message.role === "user")
     if (!lastUserMessage) return undefined
-    if (typeof lastUserMessage.content === "string") return lastUserMessage.content
-    const text = lastUserMessage.content
-      .map((part) => (part.type === "text" ? part.text : `[${part.type}]`))
+    if (lastUserMessage.role !== "user") return undefined
+    const text = [
+      lastUserMessage.text,
+      ...lastUserMessage.attachments.map((attachment) => `[${attachment.type}]`),
+    ]
+      .filter((line) => line.length > 0)
       .join("\n")
     return text || undefined
   }
 
   /**
    * The messages sent to the model: system messages are left out (the system
-   * prompt is passed apart) and every other message is sent as an assistant
-   * or a user message. Throws when no message is left.
+   * prompt is passed apart). Throws when no message is left.
    */
   private toConversationMessages(messages: LLMChatMessage[], action: string): LLMChatMessage[] {
-    const conversationMessages = messages
-      .filter((message) => message.role !== "system")
-      .map((message) => ({
-        role: message.role === "assistant" ? "assistant" : "user",
-        content: message.content,
-      })) as LLMChatMessage[]
+    const conversationMessages = messages.filter((message) => message.role !== "system")
     if (conversationMessages.length === 0) {
       throw new Error(`Cannot ${action}: no valid messages provided`)
     }

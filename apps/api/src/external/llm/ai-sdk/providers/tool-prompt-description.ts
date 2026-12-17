@@ -1,29 +1,33 @@
 import type { JSONSchema7, JSONSchema7Definition } from "@ai-sdk/provider"
-import { asSchema, type ToolSet } from "ai"
+import { asSchema, jsonSchema } from "@ai-sdk/provider-utils"
+import type { ObjectSchema, ToolDefinition } from "@/external/llm/harness"
 
 /**
  * One line per tool, `- name: description` then its parameters, for the
  * models that read their tools in the system prompt (MedGemma).
  * Undefined when there is no tool.
  */
-export function describeToolsForPrompt(tools: ToolSet): string[] | undefined {
-  const namedTools = Object.entries(tools)
-  if (namedTools.length === 0) return undefined
-  return namedTools.map(
-    ([name, tool]) =>
-      `- ${name}: ${tool.description ?? ""}\n  Parameters: ${inputSchemaToArgumentString(tool.inputSchema)}`,
+export function describeToolsForPrompt(
+  tools: readonly ToolDefinition[] | undefined,
+): string[] | undefined {
+  if (!tools || tools.length === 0) return undefined
+  return tools.map(
+    (tool) =>
+      `- ${tool.name}: ${tool.description}\n  Parameters: ${inputSchemaToArgumentString(tool.inputSchema)}`,
   )
 }
 
 /**
  * Renders the JSON Schema of a tool input, whether the tool declares it
- * with zod or as a JSON Schema (MCP tools): the AI SDK converts both.
+ * with zod or as a JSON Schema (MCP tools).
  */
-function inputSchemaToArgumentString(inputSchema: Parameters<typeof asSchema>[0]): string {
-  const jsonSchema = asSchema(inputSchema).jsonSchema
+function inputSchemaToArgumentString(inputSchema: ObjectSchema): string {
+  const { source } = inputSchema
+  const schema = source.kind === "zod" ? asSchema(source.schema) : jsonSchema(source.schema)
+  const jsonSchemaValue = schema.jsonSchema
   // A schema only available asynchronously cannot go into a synchronous prompt.
-  if (typeof (jsonSchema as PromiseLike<JSONSchema7>).then === "function") return "unknown"
-  return jsonSchemaToArgumentString(jsonSchema as JSONSchema7)
+  if (typeof (jsonSchemaValue as PromiseLike<JSONSchema7>).then === "function") return "unknown"
+  return jsonSchemaToArgumentString(jsonSchemaValue as JSONSchema7)
 }
 
 /**

@@ -1,7 +1,6 @@
 import type { LanguageModelV3 } from "@ai-sdk/provider"
 import { AgentModel, type AgentModelOf, AgentProvider } from "@bayes-platform/api-contracts"
 import { Inject, Injectable, Optional } from "@nestjs/common"
-import type { FilePart } from "ai"
 import { z } from "zod"
 import type {
   LLMCallContext,
@@ -80,12 +79,11 @@ export class MistralProfile implements ModelProfile<AgentProvider.Mistral> {
 
   /** Mistral does not read PDF files. */
   adaptStructuredOutputMessage({ message }: { message: LLMChatMessage }): LLMChatMessage {
-    if (Array.isArray(message.content)) {
-      const filePart = message.content.find((part): part is FilePart => part.type === "file")
-      if (filePart?.mediaType === "application/pdf") {
-        throw new Error(`Model cannot process ${filePart.mediaType} file`)
-      }
-    }
+    if (message.role !== "user") return message
+    const pdf = message.attachments.find(
+      (attachment) => attachment.type === "file" && attachment.mediaType === "application/pdf",
+    )
+    if (pdf) throw new Error(`Model cannot process ${pdf.mediaType} file`)
     return message
   }
 }

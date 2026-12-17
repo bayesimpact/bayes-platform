@@ -32,7 +32,7 @@ describe("McpAppHtmlService", () => {
     getEnabledServersForAgent.mockReset()
     findAgentIdsBySettingsIds.mockReset()
     findAgentIdsBySettingsIds.mockResolvedValue(new Map())
-    connect.mockResolvedValue({ close, readResource, tools: {} })
+    connect.mockResolvedValue({ close, readResource, tools: [] })
     getEnabledServersForAgent.mockResolvedValue([{ id: mcpServerId, url: "http://mcp.test" }])
   })
 

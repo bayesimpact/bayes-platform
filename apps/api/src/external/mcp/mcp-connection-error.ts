@@ -76,11 +76,10 @@ function shorten(text: string): string {
 }
 
 /**
- * Turns whatever the MCP client threw into a code the UI can explain.
- * `@ai-sdk/mcp` throws plain `MCPClientError`s whose only structured part is
- * the message, so the HTTP status is read from it. The transport of the
- * servers on public addresses (`@modelcontextprotocol/client`) throws an
- * `SdkHttpError` that carries it.
+ * Turns whatever the MCP client threw into a code the UI can explain. The
+ * transport of `@modelcontextprotocol/client` throws an `SdkHttpError` that
+ * carries the HTTP status; an error that does not carry it may still name it
+ * in its message.
  */
 export function describeMcpConnectionError(error: unknown): McpServerConnectionErrorDto {
   const message = error instanceof Error ? error.message : String(error)

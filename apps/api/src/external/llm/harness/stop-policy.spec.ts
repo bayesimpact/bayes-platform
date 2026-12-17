@@ -1,3 +1,4 @@
+import { z } from "zod"
 import {
   AnyOf,
   type CompletedStep,
@@ -7,6 +8,8 @@ import {
   stopPolicyFor,
   TerminalToolRan,
 } from "./stop-policy"
+import { defineTool, type ToolRole } from "./tool"
+import { ToolBox } from "./tool-box"
 
 const step = ({ text = "", toolNames = [] }: Partial<CompletedStep> = {}): CompletedStep => ({
   text,
@@ -117,20 +120,33 @@ describe("AnyOf", () => {
   })
 })
 
+function toolNamed(name: string, role: ToolRole) {
+  return defineTool({
+    name,
+    role,
+    description: name,
+    inputSchema: z.object({}),
+    execute: async () => ({}),
+  })
+}
+
 describe("stopPolicyFor", () => {
   const roundTrip = step({ toolNames: ["lookup_knowledge_base"] })
 
   it("keeps the 20 steps safety net without fire-and-forget nor terminal tools", () => {
-    const policy = stopPolicyFor({})
+    const policy = stopPolicyFor(new ToolBox())
     expect(policy.shouldStop(Array(19).fill(roundTrip))).toBe(false)
     expect(policy.shouldStop(Array(20).fill(roundTrip))).toBe(true)
   })
 
   it("adds the rules of the fire-and-forget and terminal tools", () => {
-    const policy = stopPolicyFor({
-      fireAndForgetToolNames: ["sources"],
-      terminalToolNames: ["take_over_form"],
-    })
+    const policy = stopPolicyFor(
+      new ToolBox([
+        toolNamed("sources", "fireAndForget"),
+        toolNamed("take_over_form", "terminal"),
+        toolNamed("lookup_knowledge_base", "roundTrip"),
+      ]),
+    )
     expect(policy.shouldStop([step({ text: "Hi", toolNames: ["sources"] })])).toBe(true)
     expect(
       policy.shouldStop([step({ text: "I hand you over.", toolNames: ["take_over_form"] })]),

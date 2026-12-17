@@ -12,6 +12,7 @@ import type {
   LLMProvider,
 } from "@/common/interfaces/llm-provider.interface"
 import { castToolInputParameters } from "@/common/zod-helper"
+import { userMessage } from "@/external/llm/harness"
 
 /**
  * Form consolidation at the end of a hand-over.
@@ -221,7 +222,7 @@ export async function runFormConsolidation({
       agentName,
     })
     const extracted = await provider.generateStructuredOutput({
-      message: { role: "user", content: userContent },
+      message: userMessage(userContent),
       schema: buildConsolidationSchema(schema),
       config: buildConfig(systemPrompt),
       callContext: {

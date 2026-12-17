@@ -55,7 +55,7 @@ describe("HarnessTracer", () => {
     const turn = new AgentTurn({
       gateway,
       toolBox: new ToolBox([subAgentTool]),
-      stopPolicy: stopPolicyFor({}),
+      stopPolicy: stopPolicyFor(new ToolBox([subAgentTool])),
       tracer: new HarnessTracer({
         functionId: "LLMProvider.streamChatResponse [1 turn(s)]",
         metadata: { sessionId: "trace-1", currentTurn: 1, userMessage: "What are your plans?" },

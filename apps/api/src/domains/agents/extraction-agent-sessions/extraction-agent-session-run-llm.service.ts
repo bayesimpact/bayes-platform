@@ -1,7 +1,6 @@
 import { URL } from "node:url"
 import { Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
-import type { FilePart, ImagePart, TextPart } from "ai"
 import type { Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
@@ -22,7 +21,7 @@ import {
 import { ProjectRepository } from "@/domains/projects/project.repository"
 import { LlmServiceBase } from "@/external/llm"
 import { modelRequiresPdfAsImages } from "@/external/llm/agent-provider"
-import { StructuredOutputError } from "@/external/llm/harness"
+import { type Attachment, StructuredOutputError, userMessage } from "@/external/llm/harness"
 import { LLM_PROVIDERS, type LlmProviders } from "@/external/llm/llm.module"
 import { telemetryAdditionalMetadata } from "@/external/llm/telemetry"
 import type { Agent } from "../agent.entity"
@@ -204,10 +203,8 @@ export class ExtractionAgentSessionRunLlmService extends LlmServiceBase {
     model: string
     connectScope: RequiredConnectScope
   }): Promise<LLMChatMessage> {
-    const llmMessage: LLMChatMessage = {
-      role: "user",
-      content: [{ type: "text", text: prompt }],
-    }
+    const texts = [prompt]
+    const attachments: Attachment[] = []
 
     switch (document.mimeType) {
       case "application/pdf": {
@@ -228,18 +225,16 @@ export class ExtractionAgentSessionRunLlmService extends LlmServiceBase {
             },
             fileStorageService: this.fileStorageService,
           })
-          const content = llmMessage.content as Array<ImagePart>
-          content.push(
+          attachments.push(
             ...imageUrls.map(
-              (imageUrl): ImagePart => ({ type: "image", image: new URL(imageUrl) }),
+              (imageUrl): Attachment => ({ type: "image", data: new URL(imageUrl) }),
             ),
           )
         } else {
-          // Other models accept pdf file parts directly (signed URL; the AI
-          // SDK downloads it when the provider doesn't support URLs).
+          // Other models accept pdf files directly (signed URL; the gateway
+          // downloads it when the provider doesn't support URLs).
           const url = await this.fileStorageService.getTemporaryUrl(document.storageRelativePath)
-          const content = llmMessage.content as Array<FilePart>
-          content.push({
+          attachments.push({
             type: "file",
             mediaType: "application/pdf",
             data: new URL(url),
@@ -252,22 +247,14 @@ export class ExtractionAgentSessionRunLlmService extends LlmServiceBase {
       case "image/jpeg":
       case "image/jpg": {
         const url = await this.fileStorageService.getTemporaryUrl(document.storageRelativePath)
-        const content = llmMessage.content as Array<ImagePart>
-        content.push({
-          type: "image",
-          image: new URL(url),
-        })
+        attachments.push({ type: "image", data: new URL(url) })
         break
       }
       case "text/plain":
       case "text/markdown":
       case "text/csv": {
         const fileBuffer = await this.fileStorageService.readFile(document.storageRelativePath)
-        const content = llmMessage.content as Array<TextPart>
-        content.push({
-          type: "text",
-          text: fileBuffer.toString("utf-8"),
-        })
+        texts.push(fileBuffer.toString("utf-8"))
         break
       }
 
@@ -275,7 +262,7 @@ export class ExtractionAgentSessionRunLlmService extends LlmServiceBase {
         throw new UnprocessableEntityException(`Unsupported document type: ${document.mimeType}`)
     }
 
-    return llmMessage
+    return userMessage(texts.join("\n"), attachments)
   }
 
   private buildLLMCallContext({

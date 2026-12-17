@@ -153,18 +153,15 @@ export class MockProfile implements ModelProfile<AgentProvider._Mock> {
    * can assert on the prompt.
    */
   adaptStructuredOutputMessage({ message }: { message: LLMChatMessage }): LLMChatMessage {
-    const carriesFilePart =
-      Array.isArray(message.content) &&
-      message.content.some((part) => part.type === "file" || part.type === "image")
-    if (!carriesFilePart) return message
+    if (message.role !== "user" || message.attachments.length === 0) return message
     return {
       role: "user",
-      content: [
-        { type: "text", text: "prompt" },
+      text: "prompt",
+      attachments: [
         {
           type: "file",
           mediaType: "application/pdf",
-          data: Buffer.from("%PDF-1.4\n%%EOF"),
+          data: new Uint8Array(Buffer.from("%PDF-1.4\n%%EOF")),
           filename: "file1.pdf",
         },
       ],

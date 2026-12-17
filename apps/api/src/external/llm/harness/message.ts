@@ -87,3 +87,29 @@ export type ToolResultsMessage = {
 
 /** One message of the conversation sent to the model. */
 export type Message = SystemMessage | UserMessage | AssistantMessage | ToolResultsMessage
+
+export function systemMessage(text: string): SystemMessage {
+  return { role: "system", text }
+}
+
+export function userMessage(text: string, attachments: Attachment[] = []): UserMessage {
+  return { role: "user", text, attachments }
+}
+
+/** An answer of the model that holds only its text (a stored message replayed). */
+export function assistantMessage(text: string): AssistantMessage {
+  return { role: "assistant", parts: [{ type: "text", text }] }
+}
+
+/** The text of a message: the text parts of an answer joined, nothing for tool results. */
+export function messageText(message: Message): string {
+  switch (message.role) {
+    case "system":
+    case "user":
+      return message.text
+    case "assistant":
+      return message.parts.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("")
+    case "tool":
+      return ""
+  }
+}

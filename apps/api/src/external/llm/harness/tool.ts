@@ -1,5 +1,6 @@
+import type { ZodType } from "zod"
 import type { ToolModelOutput } from "./message"
-import type { ObjectSchema } from "./object-schema"
+import { ObjectSchema } from "./object-schema"
 
 /**
  * How a tool's call weighs on the turn:
@@ -30,3 +31,23 @@ export type ToolCallContext = {
 
 /** What the model is told of a tool. */
 export type ToolDefinition = Pick<Tool, "name" | "description" | "inputSchema">
+
+/**
+ * A tool as its author writes it: the input schema in zod (or an
+ * {@link ObjectSchema}), and the role left out for a round trip.
+ */
+export type ToolDeclaration<Input, Output> = Omit<Tool<Input, Output>, "role" | "inputSchema"> & {
+  readonly role?: ToolRole
+  readonly inputSchema: ZodType<Input> | ObjectSchema<Input>
+}
+
+export function defineTool<Input, Output>(
+  declaration: ToolDeclaration<Input, Output>,
+): Tool<Input, Output> {
+  const { inputSchema, role = "roundTrip" } = declaration
+  return {
+    ...declaration,
+    role,
+    inputSchema: inputSchema instanceof ObjectSchema ? inputSchema : ObjectSchema.zod(inputSchema),
+  }
+}

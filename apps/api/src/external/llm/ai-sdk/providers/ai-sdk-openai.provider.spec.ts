@@ -16,6 +16,7 @@ import {
   openResponses,
 } from "@/external/llm/ai-sdk/non-regression/non-regression.harness"
 import { AISDKOpenAIProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-openai.provider"
+import { userMessage } from "@/external/llm/harness"
 
 process.env.OPENAI_API_KEY = "test-api-key"
 
@@ -219,7 +220,7 @@ describe("AISDKOpenAIProvider request", () => {
       const text = await collect(
         provider.streamChatResponse({
           additionalMetadata: {},
-          messages: [{ role: "user", content: "Hi" }],
+          messages: [userMessage("Hi")],
           config,
           callContext,
         }),

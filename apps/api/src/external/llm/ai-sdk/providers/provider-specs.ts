@@ -1,7 +1,5 @@
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
-import { tool } from "@ai-sdk/provider-utils"
-import type { FilePart, ImagePart, ToolSet } from "ai"
 import { v4 } from "uuid"
 import { z } from "zod"
 import type {
@@ -19,6 +17,7 @@ import {
   expectIncludesAtLeastOne,
   includesInsensitive,
 } from "@/external/llm/ai-sdk/providers/spec-tools"
+import { type Attachment, assistantMessage, defineTool, userMessage } from "@/external/llm/harness"
 
 const additionalMetadata: AdditionalMetadata = { environment: "**TEST**" }
 
@@ -89,7 +88,7 @@ export class ProviderSpecs {
     thinkingLevel?: string
   }): Promise<void> {
     const callContext = ProviderSpecs.getCallContext()
-    const messages: LLMChatMessage[] = [{ role: "user", content: "What can you do for me?" }]
+    const messages: LLMChatMessage[] = [userMessage("What can you do for me?")]
     const config = {
       model,
       modelOptions: ProviderSpecs.modelOptions(thinkingLevel),
@@ -143,17 +142,10 @@ export class ProviderSpecs {
     })
     let outputForm: Record<string, unknown> = {}
     let status: string = "NOT_STARTED"
-    const fillFormTool = tool({
+    const fillFormTool = defineTool({
+      name: "fillForm",
       description: "Fill out a form. Get the values from user's answers.",
       inputSchema,
-      outputSchema: z.object({
-        status: z
-          .enum(["completed", "in_progress"])
-          .describe("Whether the form is completed or not"),
-        formState: inputSchema.describe(
-          "The current state of the form, with values filled by the user",
-        ),
-      }),
       execute: async (input, _options) => {
         const typedInput = castToolInputParameters(input)
         if (typeof typedInput.happy === "string") {
@@ -180,10 +172,10 @@ export class ProviderSpecs {
       model,
       modelOptions: ProviderSpecs.modelOptions(thinkingLevel),
       systemPrompt: prompt,
-      tools: { fillForm: fillFormTool } as ToolSet,
+      tools: [fillFormTool],
       serviceTier,
     }
-    const chatMessages: LLMChatMessage[] = [{ role: "user", content: "Hello" }]
+    const chatMessages: LLMChatMessage[] = [userMessage("Hello")]
     const callContext = ProviderSpecs.getCallContext()
     const traceId = callContext.traceId
     callContext.currentTurn = chatMessages.filter((message) => message.role === "user").length
@@ -203,8 +195,8 @@ export class ProviderSpecs {
       expect(!outputForm.weight).toBeTruthy()
     }
 
-    chatMessages.push({ role: "assistant", content: results.join("") })
-    chatMessages.push({ role: "user", content: "I'm happy" })
+    chatMessages.push(assistantMessage(results.join("")))
+    chatMessages.push(userMessage("I'm happy"))
     const callContext2 = ProviderSpecs.getCallContext()
     callContext2.currentTurn = chatMessages.filter((message) => message.role === "user").length
     callContext2.traceId = traceId
@@ -224,8 +216,8 @@ export class ProviderSpecs {
       expect(!outputForm.weight).toBeTruthy()
     }
 
-    chatMessages.push({ role: "assistant", content: results.join("") })
-    chatMessages.push({ role: "user", content: "I sleep about 7 hours a night" })
+    chatMessages.push(assistantMessage(results.join("")))
+    chatMessages.push(userMessage("I sleep about 7 hours a night"))
     const callContext3 = ProviderSpecs.getCallContext()
     callContext3.currentTurn = chatMessages.filter((message) => message.role === "user").length
     callContext3.traceId = traceId
@@ -245,8 +237,8 @@ export class ProviderSpecs {
       expect(!outputForm.weight).toBeTruthy()
     }
 
-    chatMessages.push({ role: "assistant", content: results.join("") })
-    chatMessages.push({ role: "user", content: "I do not smoke" })
+    chatMessages.push(assistantMessage(results.join("")))
+    chatMessages.push(userMessage("I do not smoke"))
     const callContext4 = ProviderSpecs.getCallContext()
     callContext4.currentTurn = chatMessages.filter((message) => message.role === "user").length
     callContext4.traceId = traceId
@@ -266,8 +258,8 @@ export class ProviderSpecs {
       expect(!outputForm.weight).toBeTruthy()
     }
 
-    chatMessages.push({ role: "assistant", content: results.join("") })
-    chatMessages.push({ role: "user", content: "99.4 kg" })
+    chatMessages.push(assistantMessage(results.join("")))
+    chatMessages.push(userMessage("99.4 kg"))
     const callContext5 = ProviderSpecs.getCallContext()
     callContext5.currentTurn = chatMessages.filter((message) => message.role === "user").length
     callContext5.traceId = traceId
@@ -325,17 +317,10 @@ export class ProviderSpecs {
     })
     let outputForm: Record<string, unknown> = {}
     let status: string = "NOT_STARTED"
-    const fillFormTool = tool({
+    const fillFormTool = defineTool({
+      name: "fillForm",
       description: "Fill out a form. Get the values from user's answers.",
       inputSchema,
-      outputSchema: z.object({
-        status: z
-          .enum(["completed", "in_progress"])
-          .describe("Whether the form is completed or not"),
-        formState: inputSchema.describe(
-          "The current state of the form, with values filled by the user",
-        ),
-      }),
       execute: async (input, _options) => {
         const typedInput = castToolInputParameters(input)
         if (typeof typedInput.happy === "string") {
@@ -362,10 +347,10 @@ export class ProviderSpecs {
       model,
       modelOptions: ProviderSpecs.modelOptions(thinkingLevel),
       systemPrompt: prompt,
-      tools: { fillForm: fillFormTool } as ToolSet,
+      tools: [fillFormTool],
       serviceTier,
     }
-    const chatMessages: LLMChatMessage[] = [{ role: "user", content: "Hello" }]
+    const chatMessages: LLMChatMessage[] = [userMessage("Hello")]
     const callContext = ProviderSpecs.getCallContext()
     const traceId = callContext.traceId
     callContext.currentTurn = chatMessages.filter((message) => message.role === "user").length
@@ -385,8 +370,8 @@ export class ProviderSpecs {
       expect(!outputForm.weight).toBeTruthy()
     }
 
-    chatMessages.push({ role: "assistant", content: results.join("") })
-    chatMessages.push({ role: "user", content: "I'm happy" })
+    chatMessages.push(assistantMessage(results.join("")))
+    chatMessages.push(userMessage("I'm happy"))
     const callContext2 = ProviderSpecs.getCallContext()
     callContext2.currentTurn = chatMessages.filter((message) => message.role === "user").length
     callContext2.traceId = traceId
@@ -406,8 +391,8 @@ export class ProviderSpecs {
       expect(!outputForm.weight).toBeTruthy()
     }
 
-    chatMessages.push({ role: "assistant", content: results.join("") })
-    chatMessages.push({ role: "user", content: "I sleep about 7 hours a night" })
+    chatMessages.push(assistantMessage(results.join("")))
+    chatMessages.push(userMessage("I sleep about 7 hours a night"))
     const callContext3 = ProviderSpecs.getCallContext()
     callContext3.currentTurn = chatMessages.filter((message) => message.role === "user").length
     callContext3.traceId = traceId
@@ -427,8 +412,8 @@ export class ProviderSpecs {
       expect(!outputForm.weight).toBeTruthy()
     }
 
-    chatMessages.push({ role: "assistant", content: results.join("") })
-    chatMessages.push({ role: "user", content: "I do not smoke" })
+    chatMessages.push(assistantMessage(results.join("")))
+    chatMessages.push(userMessage("I do not smoke"))
     const callContext4 = ProviderSpecs.getCallContext()
     callContext4.currentTurn = chatMessages.filter((message) => message.role === "user").length
     callContext4.traceId = traceId
@@ -448,8 +433,8 @@ export class ProviderSpecs {
       expect(!outputForm.weight).toBeTruthy()
     }
 
-    chatMessages.push({ role: "assistant", content: results.join("") })
-    chatMessages.push({ role: "user", content: "99.4 kg" })
+    chatMessages.push(assistantMessage(results.join("")))
+    chatMessages.push(userMessage("99.4 kg"))
     const callContext5 = ProviderSpecs.getCallContext()
     callContext5.currentTurn = chatMessages.filter((message) => message.role === "user").length
     callContext5.traceId = traceId
@@ -507,10 +492,10 @@ Always answer in English.`
     const inputSchema = z.object({
       query: z.string().describe("The question to look up, as a standalone sentence"),
     })
-    const lookupKnowledgeBaseTool = tool({
+    const lookupKnowledgeBaseTool = defineTool({
+      name: "lookup_knowledge_base",
       description: LOOKUP_KNOWLEDGE_BASE_DESCRIPTION,
       inputSchema,
-      outputSchema: undefined,
       execute: async (input, _options) => {
         return getChunks(input.query)
       },
@@ -519,11 +504,11 @@ Always answer in English.`
       model,
       modelOptions: ProviderSpecs.modelOptions(thinkingLevel),
       systemPrompt: prompt,
-      tools: { lookup_knowledge_base: lookupKnowledgeBaseTool } as ToolSet,
+      tools: [lookupKnowledgeBaseTool],
       serviceTier,
     }
     const chatMessages: LLMChatMessage[] = [
-      { role: "user", content: "C'est combien de deplacement en plus la charge" },
+      userMessage("C'est combien de deplacement en plus la charge"),
     ]
     const callContext = ProviderSpecs.getCallContext()
     const traceId = callContext.traceId
@@ -542,8 +527,8 @@ Always answer in English.`
       expectIncludes(result, "3")
     }
 
-    chatMessages.push({ role: "assistant", content: results.join("") })
-    chatMessages.push({ role: "user", content: "tu m'avais dit 5 pouces" })
+    chatMessages.push(assistantMessage(results.join("")))
+    chatMessages.push(userMessage("tu m'avais dit 5 pouces"))
     const callContext2 = ProviderSpecs.getCallContext()
     callContext2.currentTurn = chatMessages.filter((message) => message.role === "user").length
     callContext2.traceId = traceId
@@ -562,8 +547,8 @@ Always answer in English.`
       expectIncludes(result, "5")
     }
 
-    chatMessages.push({ role: "assistant", content: results.join("") })
-    chatMessages.push({ role: "user", content: "oui" })
+    chatMessages.push(assistantMessage(results.join("")))
+    chatMessages.push(userMessage("oui"))
     const callContext3 = ProviderSpecs.getCallContext()
     callContext3.currentTurn = chatMessages.filter((message) => message.role === "user").length
     callContext3.traceId = traceId
@@ -619,10 +604,10 @@ Always answer in English.`
     const inputSchemaLookupKnowledgeBaseTool = z.object({
       query: z.string().describe("The question to look up, as a standalone sentence"),
     })
-    const lookupKnowledgeBaseTool = tool({
+    const lookupKnowledgeBaseTool = defineTool({
+      name: "lookup_knowledge_base",
       description: LOOKUP_KNOWLEDGE_BASE_DESCRIPTION,
       inputSchema: inputSchemaLookupKnowledgeBaseTool,
-      outputSchema: undefined,
       execute: async (input, _options) => {
         return getChunks(input.query)
       },
@@ -630,11 +615,11 @@ Always answer in English.`
     const inputSchemaGetUnitValue = z.object({
       unitName: z.string().describe("The name of the unit"),
     })
-    const getUnitValueTool = tool({
+    const getUnitValueTool = defineTool({
+      name: "getUnitValue",
       description:
         "Return the value in points of the specified unit with his name. Always call this tool if you need to answer a question that is about a cost in army points",
       inputSchema: inputSchemaGetUnitValue,
-      outputSchema: z.object({ value: z.number() }),
       execute: async (input) => {
         return { value: input.unitName.length }
       },
@@ -643,11 +628,11 @@ Always answer in English.`
       unitName: z.string().describe("The name of the unit"),
       unitValue: z.number().describe("The value in army points of the unit"),
     })
-    const getUnitPriceTool = tool({
+    const getUnitPriceTool = defineTool({
+      name: "getUnitPrice",
       description:
         "Return the price of the specified unit (with his name and his army value in points). Always call this tool if you need to answer a question that is about a price of a unit",
       inputSchema: inputSchemaGetUnitPrice,
-      outputSchema: z.object({ value: z.number() }),
       execute: async (input) => {
         return { value: input.unitName.length * input.unitValue }
       },
@@ -656,19 +641,13 @@ Always answer in English.`
       model,
       modelOptions: ProviderSpecs.modelOptions(thinkingLevel),
       systemPrompt: prompt,
-      tools: {
-        lookup_knowledge_base: lookupKnowledgeBaseTool,
-        getUnitValue: getUnitValueTool,
-        getUnitPrice: getUnitPriceTool,
-      } as ToolSet,
+      tools: [lookupKnowledgeBaseTool, getUnitValueTool, getUnitPriceTool],
       serviceTier,
     }
     const chatMessages: LLMChatMessage[] = [
-      {
-        role: "user",
-        content:
-          "C'est combien de deplacement en plus la charge pour un warcaster 'Robert le warcaster'. Et combien de points d'armée pour cette unité ?",
-      },
+      userMessage(
+        "C'est combien de deplacement en plus la charge pour un warcaster 'Robert le warcaster'. Et combien de points d'armée pour cette unité ?",
+      ),
     ]
     const callContext = ProviderSpecs.getCallContext()
     const traceId = callContext.traceId
@@ -688,12 +667,12 @@ Always answer in English.`
       expectIncludes(result, "19")
     }
 
-    chatMessages.push({ role: "assistant", content: results.join("") })
-    chatMessages.push({
-      role: "user",
-      content:
+    chatMessages.push(assistantMessage(results.join("")))
+    chatMessages.push(
+      userMessage(
         "tu m'avais dit 5 pouces. Sinon, j'ai une unité 'Elmutt le calbutt' et je voudrai savoir quel est son prix?",
-    })
+      ),
+    )
     const callContext2 = ProviderSpecs.getCallContext()
     callContext2.currentTurn = chatMessages.filter((message) => message.role === "user").length
     callContext2.traceId = traceId
@@ -712,12 +691,12 @@ Always answer in English.`
       expectIncludes(result, "289")
     }
 
-    chatMessages.push({ role: "assistant", content: results.join("") })
-    chatMessages.push({
-      role: "user",
-      content:
+    chatMessages.push(assistantMessage(results.join("")))
+    chatMessages.push(
+      userMessage(
         "qui est le moins cher entre Robert et Elmutt ? Retourne moi juste le nom complet du moins cher, sans guillemets",
-    })
+      ),
+    )
     const callContext3 = ProviderSpecs.getCallContext()
     callContext3.currentTurn = chatMessages.filter((message) => message.role === "user").length
     callContext3.traceId = traceId
@@ -766,27 +745,19 @@ DO NOT HALLUCINATE VALUES, return only values that you find in the file; if no v
     // (PdfPagesService + pdf-converter). Mirror that flow with the checked-in
     // fixture test-pdf-page-1.png (test-pdf.pdf rendered at scale 2 / ~144dpi,
     // like the pdf-converter output).
-    const documentPart: FilePart | ImagePart = modelRequiresPdfAsImages(model)
+    const documentPart: Attachment = modelRequiresPdfAsImages(model)
       ? {
           type: "image",
-          image: await readFile(join(__dirname, `files`, "test-pdf-page-1.png")),
+          data: new Uint8Array(await readFile(join(__dirname, `files`, "test-pdf-page-1.png"))),
+          mediaType: "image/png",
         }
       : {
           type: "file",
           filename,
           mediaType: "application/pdf",
-          data: await readFile(join(__dirname, `files`, filename)),
+          data: new Uint8Array(await readFile(join(__dirname, `files`, filename))),
         }
-    const message: LLMChatMessage = {
-      role: "user",
-      content: [
-        {
-          type: "text",
-          text: prompt,
-        },
-        documentPart,
-      ],
-    }
+    const message: LLMChatMessage = userMessage(prompt, [documentPart])
     const config = {
       model,
       modelOptions: ProviderSpecs.modelOptions(thinkingLevel),
@@ -829,21 +800,9 @@ Output the full list unchanged, except for the constant named ‘Pi’, which mu
     )
     const filename = "test-jpg.jpg"
     const buffer = await readFile(join(__dirname, `files`, filename))
-    const message: LLMChatMessage = {
-      role: "user",
-      content: [
-        {
-          type: "text",
-          text: prompt,
-        },
-        {
-          type: "file",
-          filename,
-          mediaType: "image/jpeg",
-          data: buffer,
-        },
-      ],
-    }
+    const message: LLMChatMessage = userMessage(prompt, [
+      { type: "file", filename, mediaType: "image/jpeg", data: new Uint8Array(buffer) },
+    ])
     const config = {
       model,
       modelOptions: ProviderSpecs.modelOptions(thinkingLevel),
@@ -957,21 +916,9 @@ Output the full list unchanged, except for the constant named ‘Pi’, which mu
       recommandation: z.string(),
     })
     const buffer = await readFile(join(__dirname, `files`, filename))
-    const message: LLMChatMessage = {
-      role: "user",
-      content: [
-        {
-          type: "text",
-          text: prompt,
-        },
-        {
-          type: "file",
-          filename,
-          mediaType: "image/jpeg",
-          data: buffer,
-        },
-      ],
-    }
+    const message: LLMChatMessage = userMessage(prompt, [
+      { type: "file", filename, mediaType: "image/jpeg", data: new Uint8Array(buffer) },
+    ])
     const config = {
       model,
       modelOptions: ProviderSpecs.modelOptions(thinkingLevel),

@@ -1,3 +1,5 @@
+import type { ToolBox } from "./tool-box"
+
 /** What a step of the turn did, as the stop policy sees it. */
 export type CompletedStep = {
   text: string
@@ -93,13 +95,9 @@ export const MAX_TURN_STEPS = 20
  * The stop policy of a turn: at most {@link MAX_TURN_STEPS} steps, plus the
  * rules of its fire-and-forget and terminal tools when it has some.
  */
-export function stopPolicyFor({
-  fireAndForgetToolNames = [],
-  terminalToolNames = [],
-}: {
-  fireAndForgetToolNames?: readonly string[]
-  terminalToolNames?: readonly string[]
-}): StopPolicy {
+export function stopPolicyFor(toolBox: ToolBox): StopPolicy {
+  const fireAndForgetToolNames = toolBox.namesWithRole("fireAndForget")
+  const terminalToolNames = toolBox.namesWithRole("terminal")
   const policies: StopPolicy[] = [new MaxSteps(MAX_TURN_STEPS)]
   if (fireAndForgetToolNames.length > 0)
     policies.push(new FireAndForgetOnly(fireAndForgetToolNames))

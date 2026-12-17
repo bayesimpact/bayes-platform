@@ -4,7 +4,6 @@ import type {
   LanguageModelV3StreamPart,
 } from "@ai-sdk/provider"
 import { AgentModel, AgentProvider } from "@bayes-platform/api-contracts"
-import { tool } from "ai"
 import { z } from "zod"
 import type {
   LLMCallContext,
@@ -13,6 +12,7 @@ import type {
 } from "@/common/interfaces/llm-provider.interface"
 import { HarnessLlmProvider } from "@/external/llm/ai-sdk/harness-llm-provider"
 import { defineModelOptions, type ModelProfile } from "@/external/llm/ai-sdk/model-profile"
+import { defineTool, userMessage } from "@/external/llm/harness"
 import type { LlmUsageMeter } from "@/external/llm/usage/llm-usage-meter"
 
 const meter = { recordUsage: jest.fn() }
@@ -96,7 +96,7 @@ class MeteringTestProvider extends HarnessLlmProvider<AgentProvider._Mock> {
 
 async function consume(provider: MeteringTestProvider, streamConfig: LLMConfig): Promise<void> {
   for await (const _ of provider.streamChatResponse({
-    messages: [{ role: "user", content: "Hi" }],
+    messages: [userMessage("Hi")],
     config: streamConfig,
     callContext,
     additionalMetadata: {},
@@ -131,7 +131,7 @@ describe("HarnessLlmProvider metering", () => {
   it("meters a streamed turn as an answer, with the message the turn writes to", async () => {
     const provider = new MeteringTestProvider(streamModel())
     for await (const _ of provider.streamChatResponse({
-      messages: [{ role: "user", content: "Hi" }],
+      messages: [userMessage("Hi")],
       config,
       callContext,
       additionalMetadata: {},
@@ -163,7 +163,9 @@ describe("HarnessLlmProvider metering", () => {
 
     await consume(provider, {
       ...config,
-      tools: { record: tool({ inputSchema: z.object({}), execute }) },
+      tools: [
+        defineTool({ name: "record", description: "record", inputSchema: z.object({}), execute }),
+      ],
     })
 
     expect(meter.recordUsage).toHaveBeenCalledTimes(1)
@@ -195,7 +197,9 @@ describe("HarnessLlmProvider metering", () => {
     await expect(
       consume(provider, {
         ...config,
-        tools: { record: tool({ inputSchema: z.object({}), execute }) },
+        tools: [
+          defineTool({ name: "record", description: "record", inputSchema: z.object({}), execute }),
+        ],
       }),
     ).rejects.toThrow("provider unavailable")
 
@@ -267,7 +271,14 @@ describe("HarnessLlmProvider metering", () => {
 
     await consume(provider, {
       ...config,
-      tools: { notify: tool({ inputSchema: z.object({ severity: z.string() }), execute }) },
+      tools: [
+        defineTool({
+          name: "notify",
+          description: "notify",
+          inputSchema: z.object({ severity: z.string() }),
+          execute,
+        }),
+      ],
     })
 
     expect(execute).toHaveBeenCalledWith({ severity: "high" }, expect.anything())
@@ -291,7 +302,14 @@ describe("HarnessLlmProvider metering", () => {
 
     await consume(provider, {
       ...config,
-      tools: { notify: tool({ inputSchema: z.object({ severity: z.string() }), execute }) },
+      tools: [
+        defineTool({
+          name: "notify",
+          description: "notify",
+          inputSchema: z.object({ severity: z.string() }),
+          execute,
+        }),
+      ],
     })
 
     expect(execute).toHaveBeenCalledWith({ severity: "high" }, expect.anything())
@@ -320,7 +338,7 @@ describe("HarnessLlmProvider metering", () => {
   it("meters a structured-output generation as an internal call", async () => {
     const provider = new MeteringTestProvider(generateModel('{"answer":"Hi"}'))
     await provider.generateStructuredOutput({
-      message: { role: "user", content: "Hi" } as LLMChatMessage,
+      message: userMessage("Hi") as LLMChatMessage,
       schema: { type: "object", properties: { answer: { type: "string" } } },
       config,
       callContext,

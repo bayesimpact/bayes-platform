@@ -4,11 +4,11 @@ import {
   type SaveMemoryToolResultDto,
   ToolName,
 } from "@bayes-platform/api-contracts"
-import { tool } from "ai"
 import { z } from "zod"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type { SaveMemoryItem } from "@/domains/agents/memories/agent-memories.service"
 import type { AgentMemoryOwner } from "@/domains/agents/memories/agent-memory.repository"
+import { defineTool } from "@/external/llm/harness"
 import type { AgentSessionScope, OnExecute } from "../streaming-session.types"
 
 /** The slice of AgentMemoriesService the memory tools need. */
@@ -75,7 +75,8 @@ export function saveMemoryTool({
   memoryStore: AgentMemoryToolStore
   onExecute: OnExecute
 }) {
-  return tool({
+  return defineTool({
+    name: ToolName.SaveMemory,
     description: "Remember facts about the user for later conversations.",
     inputSchema: z.object({
       items: z
@@ -127,7 +128,8 @@ export function forgetMemoryTool({
   memoryStore: AgentMemoryToolStore
   onExecute: OnExecute
 }) {
-  return tool({
+  return defineTool({
+    name: ToolName.ForgetMemory,
     description: "Forget facts you remembered about the user.",
     inputSchema: z.object({
       memoryIds: z

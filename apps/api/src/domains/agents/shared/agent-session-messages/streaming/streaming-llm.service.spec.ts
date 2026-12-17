@@ -4,7 +4,6 @@ import {
   type StreamEventPayload,
 } from "@bayes-platform/api-contracts"
 import { afterAll } from "@jest/globals"
-import type { ImagePart, TextPart } from "ai"
 import { v4 } from "uuid"
 import type { LLMConfig, LLMProvider } from "@/common/interfaces/llm-provider.interface"
 import {
@@ -436,13 +435,13 @@ describe("StreamingLLMService", () => {
 
       const derivedPagesPrefix = `${connectScope.organizationId}/${connectScope.projectId}/derived/attachment/`
       const lastMessage = messages[messages.length - 1]
-      const content = lastMessage?.content as [TextPart, ImagePart, ImagePart]
-      expect(content).toHaveLength(3)
-      expect(content[0].type).toBe("text")
-      expect(content[1].type).toBe("image")
-      expect(String(content[1].image)).toMatch(`${derivedPagesPrefix}page-1.png`)
-      expect(content[2].type).toBe("image")
-      expect(String(content[2].image)).toMatch(`${derivedPagesPrefix}page-2.png`)
+      if (lastMessage?.role !== "user") throw new Error("expected a user message")
+      const pages = lastMessage.attachments
+      expect(pages).toHaveLength(2)
+      expect(pages[0]?.type).toBe("image")
+      expect(String(pages[0]?.data)).toMatch(`${derivedPagesPrefix}page-1.png`)
+      expect(pages[1]?.type).toBe("image")
+      expect(String(pages[1]?.data)).toMatch(`${derivedPagesPrefix}page-2.png`)
 
       expect(generatePdfPageImagesSpy).toHaveBeenCalledWith({
         sourceObject: storageRelativePath,
@@ -518,9 +517,9 @@ describe("StreamingLLMService", () => {
 
       expect(generatePdfPageImagesSpy).not.toHaveBeenCalled()
       const lastMessage = messages[messages.length - 1]
-      const content = lastMessage?.content as [TextPart, ImagePart, ImagePart]
-      expect(content).toHaveLength(3)
-      expect(String(content[1].image)).toMatch(
+      if (lastMessage?.role !== "user") throw new Error("expected a user message")
+      expect(lastMessage.attachments).toHaveLength(2)
+      expect(String(lastMessage.attachments[0]?.data)).toMatch(
         `${connectScope.organizationId}/${connectScope.projectId}/derived/attachment/page-1.png`,
       )
     })
