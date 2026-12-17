@@ -2121,6 +2121,11 @@ msgstr "Żadne dokumenty"
 msgid "No evaluation ran on this dataset yet."
 msgstr "Na tym zbiorze danych nie uruchomiono jeszcze żadnej ewaluacji."
 
+#. A session of a closed campaign, which the tester ended without giving feedback
+#: src/features/campaign-test/components/tester-session-columns.tsx
+msgid "No feedback"
+msgstr "Brak opinii"
+
 #. A record of a run whose agent filled no field of its form
 #: src/features/conversation-runs/components/FilledForm.tsx
 msgid "No fields filled"
@@ -3293,6 +3298,10 @@ msgstr "Nie udało się zapisać kampanii. Spróbuj ponownie."
 msgid "The campaign is active. You can invite its participants."
 msgstr "Kampania jest aktywna. Możesz zaprosić jej uczestników."
 
+#: src/features/campaign-test/components/TesterCampaignPage.tsx
+msgid "The campaign is closed: you can no longer start sessions or give feedback."
+msgstr "Kampania jest zamknięta: nie możesz już rozpoczynać sesji ani przekazywać opinii."
+
 #: src/features/campaign-review/components/ReviewerCampaignPage.tsx
 msgid "The campaign is closed: you can read the sessions and the reviews."
 msgstr "Kampania jest zamknięta: możesz czytać sesje i recenzje."
@@ -4295,6 +4304,10 @@ msgstr "Nie masz jeszcze żadnej rozpoczętej sesji. Twoje sesje pojawią się t
 #: src/features/invitations/api/mutations.ts
 msgid "You joined {targetName}."
 msgstr "Dołączono do: {targetName}."
+
+#: src/features/campaign-test/components/TesterSessionsTable.tsx
+msgid "You started no session in this campaign."
+msgstr "Nie rozpoczęto żadnej sesji w tej kampanii."
 
 #. The section of the agents the person reaches through the campaigns they test or review
 #: src/features/agents/hooks/use-command-center-tabs.ts

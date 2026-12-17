@@ -166,10 +166,8 @@ function participantHandlers(world: EvalWorld) {
       reviewCampaigns: world.campaigns
         .filter((campaign) => {
           const roles = world.myCampaignRoles[campaign.id] ?? []
-          // As the API does: a draft is nobody's yet, and a tester's campaign leaves once closed.
-          const isListed =
-            query.role === "tester" ? campaign.status === "active" : campaign.status !== "draft"
-          return roles.includes(query.role) && isListed
+          // As the API does: a draft is nobody's yet.
+          return roles.includes(query.role) && campaign.status !== "draft"
         })
         .map((campaign) => ({
           id: campaign.id,

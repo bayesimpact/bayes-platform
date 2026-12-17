@@ -40,7 +40,7 @@ export const Route = createFileRoute(
     const { myCampaigns } = await loadEvaluationWorkspace(context.queryClient)
     const campaign = myCampaigns.find((candidate) => candidate.id === params.reviewCampaignId)
     if (!campaign) throw notFound()
-    return { campaignRoles: campaign.roles }
+    return { campaignRoles: campaign.roles, campaignStatus: campaign.status }
   },
   loader: async ({ context, params }) => {
     const [campaign, { groups }] = await Promise.all([

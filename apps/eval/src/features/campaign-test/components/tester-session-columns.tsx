@@ -21,6 +21,10 @@ const testerSessionColumnLabels = {
   feedback: msg({ message: "Feedback", comment: "Whether the tester gave feedback on a session" }),
   toGive: msg`Feedback to give`,
   given: msg`Feedback given`,
+  none: msg({
+    message: "No feedback",
+    comment: "A session of a closed campaign, which the tester ended without giving feedback",
+  }),
   giveFeedback: msg`Give feedback`,
   chat: msg({
     message: "Chat",
@@ -47,20 +51,23 @@ type TesterSessionActions = {
 /**
  * The columns of the tester's sessions: when each started, whether they gave their feedback, and
  * what they can still do with it. A session that waits for its feedback opens on Chat; one with
- * feedback is over: it opens on View, to read it, and nothing else.
+ * feedback is over: it opens on View, to read it, and nothing else. A closed campaign's sessions
+ * have no action column: the tester can do nothing with them any more.
  */
 export function testerSessionColumnsOf({
   campaign,
+  isClosed,
   locale,
   translate,
   actions,
 }: {
   campaign: ReviewCampaignParamsDto
+  isClosed: boolean
   locale: string
   translate: (descriptor: MessageDescriptor) => string
   actions: TesterSessionActions
 }): ColumnDef<TesterSessionOutputDto, unknown>[] {
-  return [
+  const columns: ColumnDef<TesterSessionOutputDto, unknown>[] = [
     columnHelper.accessor("createdAt", {
       header: translate(testerSessionColumnLabels.started),
       cell: (context) => <TimeAgo moment={context.getValue()} className="text-foreground" />,
@@ -71,7 +78,9 @@ export function testerSessionColumnsOf({
         context.getValue() === "pending" ? (
           <Badge variant="outline">
             <CircleDashedIcon aria-hidden />
-            {translate(testerSessionColumnLabels.toGive)}
+            {translate(
+              isClosed ? testerSessionColumnLabels.none : testerSessionColumnLabels.toGive,
+            )}
           </Badge>
         ) : (
           <Badge variant="secondary">
@@ -80,6 +89,10 @@ export function testerSessionColumnsOf({
           </Badge>
         ),
     }) as ColumnDef<TesterSessionOutputDto, unknown>,
+  ]
+  if (isClosed) return columns
+  return [
+    ...columns,
     columnHelper.display({
       id: "actions",
       cell: (context) => {

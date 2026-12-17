@@ -40,6 +40,9 @@ const SESSION_ROUTE_NAMES = ["createFeedback", "deleteSession"] as const
 
 type RouteName = (typeof CAMPAIGN_ROUTE_NAMES)[number] | (typeof SESSION_ROUTE_NAMES)[number]
 
+/** The routes that only read: a closed campaign keeps them, so its testers read what they did. */
+const READ_ROUTE_NAMES: ReadonlySet<RouteName> = new Set(["getSessions", "getSurvey"])
+
 describe("Evaluation tester - Auth", () => {
   let app: INestApplication<App>
   let request: SchemaRequester
@@ -217,9 +220,21 @@ describe("Evaluation tester - Auth", () => {
       expectResponse(await subject(), 404)
     })
 
-    it("forbids closed campaigns (403)", async () => {
-      await seedCampaign({ campaignStatus: "closed" })
-      expectResponse(await subject(), 403, reviewCampaignStatusErrorMessage("closed"))
+    if (READ_ROUTE_NAMES.has(routeName)) {
+      it("lets the tester of a closed campaign read it", async () => {
+        await seedCampaign({ campaignStatus: "closed" })
+        expectResponse(await subject(), SUCCESS_STATUS[routeName])
+      })
+    } else {
+      it("forbids closed campaigns (403)", async () => {
+        await seedCampaign({ campaignStatus: "closed" })
+        expectResponse(await subject(), 403, reviewCampaignStatusErrorMessage("closed"))
+      })
+    }
+
+    it("forbids draft campaigns (403)", async () => {
+      await seedCampaign({ campaignStatus: "draft" })
+      expectResponse(await subject(), 403, reviewCampaignStatusErrorMessage("draft"))
     })
 
     it("forbids a reviewer-only member (403)", async () => {

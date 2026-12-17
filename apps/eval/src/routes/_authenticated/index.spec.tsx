@@ -5,6 +5,7 @@ import { activateLocale, detectLocale } from "@/app/i18n"
 import { rememberLastAgent } from "@/features/agents"
 import {
   agentUrlOf,
+  campaignOf,
   campaignsUrlOf,
   campaignUrlOf,
   evaluationsUrlOf,
@@ -17,6 +18,7 @@ import {
   buildEveryAccessWorld,
   buildManyAgentsWorld,
   buildNoAgentWorld,
+  buildParticipantWorld,
   buildPendingInvitationsWorld,
   buildProjectAndCampaignAgentWorld,
   buildSeveralCampaignAgentsWorld,
@@ -94,6 +96,20 @@ async function openCommandCenter(agentName: string): Promise<HTMLElement> {
 }
 
 describe("the app's home", () => {
+  it("opens a participant's first active campaign, after a closed one first by name", async () => {
+    const world = buildParticipantWorld()
+    campaignOf(world, "Pricing questions").status = "closed"
+    server.use(...worldHandlers(world))
+    const { router } = renderApp("/eval/")
+
+    expect(
+      await screen.findByRole("heading", { name: "Support assistant pilot" }),
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(
+      routerPathOf(`${campaignUrlOf(world, "Support assistant pilot")}/test`),
+    )
+  })
+
   it("opens the only agent, named in the sidebar, with no switcher and the person's menu", async () => {
     const world = buildEvalWorld()
     server.use(...worldHandlers(world))
