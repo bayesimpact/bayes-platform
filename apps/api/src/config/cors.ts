@@ -17,8 +17,8 @@ const DEFAULT_LOCAL_FRONTEND_URLS = [
  * outside production, falls back to the local dev/preview URLs so a fresh
  * checkout works without extra `.env` setup. In production the same case
  * throws: an empty list would silently block every browser call to the
- * platform, whereas a crash at boot fails the Cloud Run revision and keeps
- * the previous one serving.
+ * platform, whereas a crash at boot fails the rollout and keeps the previous
+ * pods serving.
  */
 export function parseFrontendUrls(
   frontendUrl: string | undefined,

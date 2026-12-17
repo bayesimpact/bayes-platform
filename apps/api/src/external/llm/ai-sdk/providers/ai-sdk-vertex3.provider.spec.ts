@@ -9,9 +9,15 @@ import { BatchSpanProcessor, ConsoleSpanExporter } from "@opentelemetry/sdk-trac
 import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node"
 import type { LLMConfig, LLMServiceTier } from "@/common/interfaces/llm-provider.interface"
 import { getAgentModelKey } from "@/external/llm/agent-provider"
-import type { ModelInfos } from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
-import { VertexLocationNotAllowedError } from "@/external/llm/ai-sdk/providers/ai-sdk-gemini-provider-base"
-import { AISDKVertex3Provider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex3.provider"
+import { HarnessLlmProvider } from "@/external/llm/ai-sdk/harness-llm-provider"
+import {
+  AISDKVertex3Provider,
+  VERTEX3_MODELS,
+} from "@/external/llm/ai-sdk/providers/ai-sdk-vertex3.provider"
+import {
+  GeminiProfile,
+  VertexLocationNotAllowedError,
+} from "@/external/llm/ai-sdk/providers/gemini.profile"
 import { ProviderSpecs } from "@/external/llm/ai-sdk/providers/provider-specs"
 import { gcpCredentialsCheck } from "@/external/llm/ai-sdk/providers/spec-gcp-tools"
 import { sdk } from "@/external/llm/open-telemetry-init"
@@ -50,25 +56,15 @@ describe("AISDKVertex3Provider location routing", () => {
 
   it("routes a model flagged as served outside the EU through the global endpoint", () => {
     // No model carries the flag today: a provider declaring it is enough to test the routing.
-    class ProviderServingOutsideEu extends AISDKVertex3Provider {
-      protected override readonly modelInfos: Record<
-        | AgentModel.Gemini31FlashLite
-        | AgentModel.Gemini35FlashLite
-        | AgentModel.Gemini35Flash
-        | AgentModel.Gemini36Flash
-        | AgentModel.Gemini37Flash
-        | AgentModel.Gemini38Flash,
-        ModelInfos
-      > = {
-        [AgentModel.Gemini31FlashLite]: {},
-        [AgentModel.Gemini35FlashLite]: {},
-        [AgentModel.Gemini35Flash]: {},
-        [AgentModel.Gemini36Flash]: { servedOutsideEu: true },
-        [AgentModel.Gemini37Flash]: {},
-        [AgentModel.Gemini38Flash]: {},
-      }
-    }
-    const provider = new ProviderServingOutsideEu()
+    const provider = new HarnessLlmProvider(
+      new GeminiProfile(AgentProvider.Vertex3, {
+        ...VERTEX3_MODELS,
+        [AgentModel.Gemini36Flash]: {
+          ...VERTEX3_MODELS[AgentModel.Gemini36Flash],
+          infos: { servedOutsideEu: true },
+        },
+      }),
+    )
     const config: LLMConfig = { model: AgentModel.Gemini36Flash, serviceTier: undefined }
 
     expect(provider.getModelMetadata(config).location).toBe("global")
@@ -110,10 +106,10 @@ describe("AISDKVertex3Provider zone of the workspace", () => {
 
   class TestableProvider extends AISDKVertex3Provider {
     public resolve(config: LLMConfig) {
-      return this.resolveConfig({ config, callContext })
+      return this.profile.resolveConfig!({ config, callContext })
     }
     public specificProviderOptionsFor(config: LLMConfig) {
-      return this.buildSpecificProviderOptions({ config })
+      return this.modelOptionsFor(config)
     }
   }
 
@@ -168,7 +164,7 @@ describe("AISDKVertex3Provider zone of the workspace", () => {
 describe("AISDKVertex3Provider temperature", () => {
   class TestableProvider extends AISDKVertex3Provider {
     public specificProviderOptionsFor(config: LLMConfig) {
-      return this.buildSpecificProviderOptions({ config })
+      return this.modelOptionsFor(config)
     }
   }
 
@@ -202,7 +198,7 @@ describe("AISDKVertex3Provider temperature", () => {
 describe("AISDKVertex3Provider stored model options", () => {
   class TestableProvider extends AISDKVertex3Provider {
     public specificProviderOptionsFor(config: LLMConfig) {
-      return this.buildSpecificProviderOptions({ config })
+      return this.modelOptionsFor(config)
     }
   }
 
@@ -332,7 +328,7 @@ describe("AISDKVertex3Provider stored model options", () => {
 describe("AISDKVertex3Provider service tier", () => {
   class TestableProvider extends AISDKVertex3Provider {
     public providerOptionsFor(config: LLMConfig) {
-      return this.buildSpecificProviderOptions({ config }).providerOptions
+      return this.modelOptionsFor(config).providerOptions
     }
   }
   const buildConfig = (serviceTier: LLMServiceTier): LLMConfig =>
@@ -371,7 +367,7 @@ describe("AISDKVertex3Provider service tier", () => {
 describe("AISDKVertex3Provider thinking level", () => {
   class TestableProvider extends AISDKVertex3Provider {
     public thinkingLevelFor(config: LLMConfig) {
-      const { providerOptions } = this.buildSpecificProviderOptions({ config })
+      const { providerOptions } = this.modelOptionsFor(config)
       return (providerOptions?.vertex as { thinkingConfig: { thinkingLevel: string } })
         .thinkingConfig.thinkingLevel
     }
@@ -516,12 +512,10 @@ if (process.env.IS_TEST === "true" && process.env.VERTEX3_TEST === "true") {
 describe("AISDKVertex3Provider internal calls", () => {
   class TestableProvider extends AISDKVertex3Provider {
     public internalCallOptionsFor(model: AgentModel) {
-      return this.buildSpecificProviderOptions({
-        config: {
-          model,
-          modelOptions: this.getInternalCallModelOptions(model),
-          serviceTier: undefined,
-        },
+      return this.modelOptionsFor({
+        model,
+        modelOptions: this.getInternalCallModelOptions(model),
+        serviceTier: undefined,
       })
     }
   }

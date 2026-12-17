@@ -1,23 +1,22 @@
 import { createOpenAI } from "@ai-sdk/openai"
+import type { LanguageModelV3 } from "@ai-sdk/provider"
 import { AgentModel, type AgentModelOf, AgentProvider } from "@bayes-platform/api-contracts"
-import { Injectable } from "@nestjs/common"
-import type { LanguageModel } from "ai"
+import { Inject, Injectable, Optional } from "@nestjs/common"
 import { z } from "zod"
 import type {
   LLMConfig,
-  LLMModelOptions,
   ModelMetadata,
+  SpecificProviderOptions,
 } from "@/common/interfaces/llm-provider.interface"
-import type { SpecificProviderOptions } from "@/external/llm/ai-sdk/ai-sdk-llm-builders"
-import type { CallOrigin } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
+import { HarnessLlmProvider } from "@/external/llm/ai-sdk/harness-llm-provider"
 import {
   defineModelOptions,
-  type ModelInfos,
-  type ModelOptions,
-} from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
-import { AISDKLLMProviderBase } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
-
-type OpenAIAgentModel = AgentModelOf<AgentProvider.OpenAI>
+  type ModelCall,
+  type ModelProfile,
+  type ProfileModel,
+} from "@/external/llm/ai-sdk/model-profile"
+import { ProviderFetch } from "@/external/llm/ai-sdk/provider-fetch"
+import { LlmUsageMeter } from "@/external/llm/usage/llm-usage-meter"
 
 /** The reasoning efforts GPT-5.4 accepts. */
 const reasoningEffortSchema = z.enum(["none", "low", "medium", "high"])
@@ -28,67 +27,63 @@ const DEFAULT_REASONING_EFFORT: OpenAIReasoningEffort = "low"
 
 type OpenAIOptions = { reasoningEffort: OpenAIReasoningEffort }
 
-/** A reasoning effort and no temperature: GPT-5.x reasoning models reject one. */
-const openAIModelOptions = () =>
-  defineModelOptions(
+/**
+ * A reasoning effort and no temperature: GPT-5.x reasoning models reject one.
+ * OpenAI does not process the data in the EU: every model is flagged
+ * `servedOutsideEu`, and the model pickers label it.
+ */
+const openAIModel = (): ProfileModel => ({
+  options: defineModelOptions(
     z.object({
       providerOptions: z.object({
         openai: z.object({ reasoningEffort: reasoningEffortSchema }),
       }),
     }),
     { providerOptions: { openai: { reasoningEffort: DEFAULT_REASONING_EFFORT } } },
-  )
+  ),
+  infos: { servedOutsideEu: true },
+})
 
-/**
- * OpenAI models, called on the standard OpenAI API (api.openai.com) with
- * OPENAI_API_KEY. OpenAI does not process the data in the EU: every model is
- * flagged `servedOutsideEu`, and the model pickers label it.
- */
-@Injectable()
-export class AISDKOpenAIProvider extends AISDKLLMProviderBase<AgentProvider.OpenAI> {
-  getAgentProvider(): AgentProvider.OpenAI {
-    return AgentProvider.OpenAI
+/** OpenAI models, called on the standard OpenAI API (api.openai.com) with OPENAI_API_KEY. */
+export class OpenAIProfile implements ModelProfile<AgentProvider.OpenAI> {
+  readonly agentProvider = AgentProvider.OpenAI
+  readonly models: Record<AgentModelOf<AgentProvider.OpenAI>, ProfileModel> = {
+    [AgentModel.Gpt54]: openAIModel(),
+    [AgentModel.Gpt54Mini]: openAIModel(),
   }
+  /** Nothing: an internal call runs on the model's defaults, as GPT-5.x takes no temperature. */
+  readonly internalCallModelOptions = {}
 
-  protected readonly modelOptions: Record<OpenAIAgentModel, ModelOptions> = {
-    [AgentModel.Gpt54]: openAIModelOptions(),
-    [AgentModel.Gpt54Mini]: openAIModelOptions(),
-  }
-  protected readonly modelInfos: Record<OpenAIAgentModel, ModelInfos> = {
-    [AgentModel.Gpt54]: { servedOutsideEu: true },
-    [AgentModel.Gpt54Mini]: { servedOutsideEu: true },
-  }
-
+  private readonly fetch = new ProviderFetch()
   // The API key is read on each call, so the API starts without one.
-  private readonly openAIProvider = createOpenAI({ apiKey: process.env.OPENAI_API_KEY })
-  private readonly openAIProviderWithExtendedTimeouts = createOpenAI({
+  private readonly client = createOpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  private readonly clientWithExtendedTimeouts = createOpenAI({
     apiKey: process.env.OPENAI_API_KEY,
-    fetch: this.extendedTimeoutsFetch,
+    fetch: this.fetch.extendedTimeouts,
   })
 
-  getLanguageModel({ config }: { config: LLMConfig; callOrigin: CallOrigin }): LanguageModel {
-    const provider = config.useExtendedTimeouts
-      ? this.openAIProviderWithExtendedTimeouts
-      : this.openAIProvider
-    return provider.responses(config.model)
+  languageModel({ config }: ModelCall): LanguageModelV3 {
+    const client = config.useExtendedTimeouts ? this.clientWithExtendedTimeouts : this.client
+    return client.responses(config.model)
   }
 
   /**
-   * The agent's options, plus the settings of the call that are not the
-   * agent's: `store: false` keeps the conversation out of OpenAI's response
-   * storage, and the encrypted reasoning is sent back instead, so that a tool
-   * loop keeps the model's reasoning. The service tier comes from the call
-   * (project flag and agent toggle), never from the stored options.
+   * The settings of the call that are not the agent's: `store: false` keeps
+   * the conversation out of OpenAI's response storage, and the encrypted
+   * reasoning is sent back instead, so that a tool loop keeps the model's
+   * reasoning. The service tier comes from the call (project flag and agent
+   * toggle), never from the stored options.
    */
-  protected override buildSpecificProviderOptions({
+  completeCallOptions({
     config,
+    options,
   }: {
     config: LLMConfig
+    options: SpecificProviderOptions
   }): SpecificProviderOptions {
-    const values = super.buildSpecificProviderOptions({ config })
-    const { openai } = values.providerOptions as { openai: OpenAIOptions }
+    const { openai } = options.providerOptions as { openai: OpenAIOptions }
     return {
-      ...values,
+      ...options,
       providerOptions: {
         openai: {
           ...openai,
@@ -100,12 +95,7 @@ export class AISDKOpenAIProvider extends AISDKLLMProviderBase<AgentProvider.Open
     }
   }
 
-  /** Nothing: an internal call runs on the model's defaults, as GPT-5.x takes no temperature. */
-  override getInternalCallModelOptions(_agentModel: AgentModel): LLMModelOptions {
-    return {}
-  }
-
-  override getModelMetadata(config: LLMConfig): ModelMetadata {
+  modelMetadata({ config }: { config: LLMConfig }): Omit<ModelMetadata, "name"> {
     const stored = (
       config.modelOptions?.providerOptions as { openai?: { reasoningEffort?: unknown } } | undefined
     )?.openai?.reasoningEffort
@@ -115,9 +105,15 @@ export class AISDKOpenAIProvider extends AISDKLLMProviderBase<AgentProvider.Open
     const reasoningEffort = parsed.success ? parsed.data : DEFAULT_REASONING_EFFORT
     // The reasoning effort is OpenAI's thinking level: one attribute for both.
     return {
-      ...super.getModelMetadata(config),
       thinkingLevel: reasoningEffort.toUpperCase(),
       serviceTier: config.serviceTier?.toUpperCase(),
     }
+  }
+}
+
+@Injectable()
+export class AISDKOpenAIProvider extends HarnessLlmProvider<AgentProvider.OpenAI> {
+  constructor(@Optional() @Inject(LlmUsageMeter) llmUsageMeter?: LlmUsageMeter) {
+    super(new OpenAIProfile(), llmUsageMeter)
   }
 }

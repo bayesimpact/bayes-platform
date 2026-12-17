@@ -6,7 +6,7 @@ TEST_DATABASE_URL ?= postgresql://connect_admin:passpass@localhost:5432/connect_
 TEST_ADMIN_DATABASE_URL ?= postgresql://admin:passpass@localhost:5432/postgres
 TEST_MCP_ENCRYPTION_KEY ?= 0000000000000000000000000000000000000000000000000000000000000000
 
-# Local image tags (no GCP references)
+# Local image tags (no registry prefix)
 localApiImage = bayes-platform/api:local
 localCpuWorkersImage = bayes-platform/cpu-workers:local
 localGpuWorkersImage = bayes-platform/gpu-workers:local

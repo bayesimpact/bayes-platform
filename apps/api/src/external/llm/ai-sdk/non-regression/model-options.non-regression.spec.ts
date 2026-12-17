@@ -5,7 +5,7 @@ import {
   type VertexLocation,
 } from "@bayes-platform/api-contracts"
 import type { LLMServiceTier } from "@/common/interfaces/llm-provider.interface"
-import type { AISDKLLMProviderBase } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
+import type { HarnessLlmProvider } from "@/external/llm/ai-sdk/harness-llm-provider"
 import {
   anthropicMessages,
   type CapturedRequest,
@@ -32,6 +32,7 @@ import { AISDKQwenProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-qwen.p
 import { AISDKVertexProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex.provider"
 import { AISDKVertex3Provider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex3.provider"
 import { AISDKVertex4Provider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex4.provider"
+import { userMessage } from "@/external/llm/harness"
 import type { VertexLocationResolver } from "@/external/llm/workspace-models/vertex-location"
 
 jest.mock("google-auth-library", () => ({
@@ -119,7 +120,7 @@ type ProviderUnderTest = {
   provider: AgentProvider
   /** Only what the suite calls: each provider is typed with its own models. */
   instance: Pick<
-    AISDKLLMProviderBase,
+    HarnessLlmProvider,
     "generateText" | "streamChatResponse" | "getModelOptions" | "getModelOptionsSchema"
   >
   locations: OptionLocations
@@ -268,7 +269,7 @@ describe("AI SDK non-regression - model options reach the request", () => {
         : await collect(
             providerUnderTest.instance.streamChatResponse({
               additionalMetadata: {},
-              messages: [{ role: "user", content: "Hi" }],
+              messages: [userMessage("Hi")],
               config,
               callContext,
             }),

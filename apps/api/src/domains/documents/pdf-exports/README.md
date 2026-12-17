@@ -35,6 +35,6 @@ Legacy objects without a creation date are counted and left alone: deleting an o
 
 ## Deployment
 
-- The workers need to list and delete objects in the bucket: `s3:ListBucket` and `s3:DeleteObject`. On Cloud Storage, the service account of the HMAC key needs `storage.objects.list` and `storage.objects.delete` (`roles/storage.objectAdmin`, or a custom role with those two permissions plus the ones the API already needs).
+- The workers need to list and delete objects in the bucket: `s3:ListBucket` and `s3:DeleteObject`.
 - Production `WORKER_QUEUE_NAMES` must include `pdf-exports-sweep` on exactly one worker pool. The queue is registered in `worker-pools.ts` and mapped to `PdfExportsSweepWorkersModule` in `workers-app.module.ts`, so a pool that does not list it never loads the module.
 - The scheduler is idempotent: every worker that loads the module upserts the same job scheduler id, so running several instances still produces one sweep per interval.

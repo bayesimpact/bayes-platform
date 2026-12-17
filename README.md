@@ -205,9 +205,6 @@ Edit `.env` with your configuration:
 # Timezone
 TZ='UTC'
 
-# Google Cloud (optional, for AI features)
-GOOGLE_APPLICATION_CREDENTIALS=../../dontsave/caseai-connect-XXX.json
-
 # OpenTelemetry (optional, for traces and metrics)
 OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
 TRACE_URL_TEMPLATE=https://traces.example.org/redirects/sessions/{traceId}
@@ -227,7 +224,8 @@ WEB_OIDC_CLIENT_ID=platform-web
 - `OAUTH_SIGNING_PRIVATE_KEY` / `OAUTH_SIGNING_PUBLIC_KEY` - RS256 PEM pair that signs the OAuth access tokens of MCP clients and apps (literal `\n` is accepted)
 
 **Optional variables:**
-- `GOOGLE_APPLICATION_CREDENTIALS` - Path to Google Cloud service account key (for AI features)
+- `VLLM_<MODEL>_URL` / `VLLM_<MODEL>_APIKEY` - OpenAI-compatible endpoint of each self-hosted LLM (see `.env-example`)
+- `GOOGLE_VERTEX_PROJECT`, `GOOGLE_VERTEX_LOCATION`, `GOOGLE_APPLICATION_CREDENTIALS` - Only for the Vertex AI models (Gemini, `gemini-embedding-001`)
 - `OTEL_EXPORTER_OTLP_ENDPOINT` - OpenTelemetry Collector that receives traces and metrics over OTLP (nothing is exported when unset)
 - `TRACE_URL_TEMPLATE` - Link to a trace in the trace backend, `{traceId}` is replaced by our trace id
 - `OIDC_ALLOW_EMAIL_LINKING` / `OIDC_TRUST_UNVERIFIED_EMAIL` - How a first sign-in is linked to the account of someone invited by email (see [ADR 0021](docs/adr/0021-generic-oidc-and-access-by-email.md))

@@ -33,7 +33,7 @@ export function userFacingStreamErrorMessage(error: unknown): string {
 
 function errorMessageOf(error: unknown): string {
   if (!(error instanceof Error)) return ""
-  // An APICallError carries the provider's JSON body, which holds the wording
+  // A failed provider call carries the provider's JSON body, which holds the wording
   // when the message itself is a generic "Bad Request".
   const responseBody = (error as { responseBody?: unknown }).responseBody
   return typeof responseBody === "string" ? `${error.message}\n${responseBody}` : error.message

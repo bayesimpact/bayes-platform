@@ -1,6 +1,7 @@
-# Example: GKE with managed services (Cloud SQL, Memorystore, Cloud Storage, Vertex AI)
-# and a GPU node pool. Secrets come from an existing Kubernetes Secret, filled
-# by External Secrets Operator from Secret Manager.
+# Example: a Kubernetes cluster with managed services (Postgres, Redis, an
+# S3-compatible bucket), self-hosted models and a GPU node pool. Secrets come
+# from an existing Kubernetes Secret, filled by External Secrets Operator from
+# your secret store.
 #
 #   helm upgrade --install platform deploy/helm/bayes-platform \
 #     -n platform --create-namespace -f my-values.yaml
@@ -16,10 +17,6 @@ urls:
   agentWidget: https://widget.staging.example.org
   help: https://help.staging.example.org
 
-serviceAccount:
-  annotations:
-    iam.gke.io/gcp-service-account: platform-api@my-project.iam.gserviceaccount.com
-
 secrets:
   existingSecret: platform-secrets
 
@@ -29,45 +26,44 @@ config:
   ORGANIZATION_CREATOR_EMAIL_DOMAIN: "@example.org"
   BACKOFFICE_AUTHORIZED_DOMAIN: "@example.org"
   MCP_SERVER_TITLE: My platform
-  GOOGLE_VERTEX_PROJECT: my-project
-  GOOGLE_VERTEX_LOCATION: europe-west1
+  # Embedding models of new projects. The default, gemini-embedding-001, needs
+  # Vertex AI (GOOGLE_VERTEX_PROJECT, GOOGLE_VERTEX_LOCATION). For a self-hosted
+  # model, see "Self-hosted embedding models" in the README.
+  # DOCUMENT_EMBEDDING_MODELS: gemini-embedding-001
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-gateway.observability:4318
   TRACE_URL_TEMPLATE: https://traces.example.org/redirects/sessions/{traceId}
 
 postgresql:
   enabled: false
 externalDatabase:
-  # Private IP of the Cloud SQL instance, or 127.0.0.1 with a Cloud SQL Auth
-  # Proxy sidecar. The `vector` extension must exist in the database.
+  # Private address of the managed Postgres. The `vector` extension must exist
+  # in the database.
   host: 10.20.0.3
   database: platform
   username: platform
 
 redis:
   enabled: false
-# BULLMQ_REDIS_URL is read from the secret: rediss://:<auth string>@<ip>:6378
-# for Memorystore with in-transit encryption, whose CA certificate goes in the
-# secret too.
+# BULLMQ_REDIS_URL is read from the secret: rediss://:<password>@<host>:<port>
+# for a managed Redis with in-transit encryption, whose CA certificate goes in
+# the secret too.
 externalRedis:
   sslCaSecretKey: BULLMQ_REDIS_TLS_CA
 
-# The bucket through the Cloud Storage S3 API. The HMAC key pair of a service
-# account with access to it goes in the secret (S3_ACCESS_KEY_ID,
-# S3_SECRET_ACCESS_KEY).
+# An S3-compatible bucket. Its access key pair goes in the secret
+# (S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY).
 storage:
   mode: s3
   s3:
-    bucket: my-project-platform-files
-    endpoint: https://storage.googleapis.com
+    bucket: platform-files
+    endpoint: https://s3.example.org
     forcePathStyle: true
 
 gpuWorkers:
   enabled: true
   gpu:
     nodeSelector:
-      cloud.google.com/gke-accelerator: nvidia-l4
-    # GKE mounts the driver libraries here without putting them on the loader path.
-    driverLibraryPath: /usr/local/nvidia/lib64
+      nvidia.com/gpu.present: "true"
 
 web:
   env:

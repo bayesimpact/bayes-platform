@@ -448,6 +448,17 @@ const PAGES = {
     Story: pageStories.SeveralAgents,
     loaded: () => screen.findByRole("button", { name: /^Switch agent/ }),
   },
+  ClosedTesterCampaign: {
+    Story: pageStories.ClosedTesterCampaign,
+    loaded: () =>
+      screen.findByText(
+        "The campaign is closed: you can no longer start sessions or give feedback.",
+      ),
+  },
+  ClosedTesterCampaignNoSession: {
+    Story: pageStories.ClosedTesterCampaignNoSession,
+    loaded: () => screen.findByText("You started no session in this campaign."),
+  },
   NoSession: {
     Story: pageStories.NoSession,
     loaded: () => screen.findByText(/You have not started a session yet/),

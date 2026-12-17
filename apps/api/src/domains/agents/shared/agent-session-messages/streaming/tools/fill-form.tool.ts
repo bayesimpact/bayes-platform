@@ -1,8 +1,8 @@
 import { outputJsonSchemaSchema, ToolName } from "@bayes-platform/api-contracts"
-import { tool } from "ai"
 import { z } from "zod"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { castToolInputParameters } from "@/common/zod-helper"
+import { defineTool } from "@/external/llm/harness"
 import type { AgentSessionScope } from "../streaming-session.types"
 import { buildFormFieldsZodSchema } from "./form-schema.helper"
 import type { ToolExecutionLog } from "./tool-execution-log"
@@ -43,7 +43,8 @@ export function fillFormTool({
   // in its parent's session gets its own form there.
   const formKey = { connectScope, sessionId: session.id, agentId: agent.id }
 
-  return tool({
+  return defineTool({
+    name: ToolName.FillForm,
     description: "Fill out a form. Get the values from user's answers.",
     inputSchema: z.object({
       formFields: inputSchema
@@ -58,12 +59,7 @@ export function fillFormTool({
           "If no formFields are provided, you can use this to return the current state of the form.",
         ),
     }),
-    outputSchema: z.object({
-      formState: inputSchema.describe(
-        "The current state of the form, with values filled by the user",
-      ),
-    }),
-    execute: async (input, _options) => {
+    execute: async (input) => {
       if (input.formFields) {
         const typedInput = castToolInputParameters(input.formFields)
         const { state } = await conversationFormStore.mergeFields({

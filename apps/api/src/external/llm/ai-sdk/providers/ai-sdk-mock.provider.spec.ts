@@ -1,6 +1,5 @@
 import { AgentModel } from "@bayes-platform/api-contracts"
 import { beforeAll, beforeEach } from "@jest/globals"
-import { tool } from "ai"
 import { v4 } from "uuid"
 import { z } from "zod"
 import type {
@@ -10,8 +9,9 @@ import type {
   LLMConfig,
   LLMFile,
 } from "@/common/interfaces/llm-provider.interface"
-import { MAX_STREAM_OUTPUT_TOKENS } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
+import { MAX_STREAM_OUTPUT_TOKENS } from "@/external/llm/ai-sdk/harness-llm-provider"
 import { AISDKMockProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-mock.provider"
+import { defineTool, userMessage } from "@/external/llm/harness"
 
 const additionalMetadata: AdditionalMetadata = { environment: "**TEST**" }
 
@@ -22,7 +22,7 @@ describe("AISDKMockProvider", () => {
   let callContext: LLMCallContext
   beforeAll(async () => {
     provider = new AISDKMockProvider()
-    messages = [{ role: "user", content: "for test purpose" }]
+    messages = [userMessage("for test purpose")]
     config = {
       model: AgentModel._Mock,
       modelOptions: { temperature: 1 },
@@ -75,18 +75,14 @@ describe("AISDKMockProvider", () => {
       mediaType: "application/pdf",
       content: Buffer.from("%PDF-1.4\n%%EOF"),
     }
-    const message: LLMChatMessage = {
-      role: "user",
-      content: [
-        { type: "text", text: "" },
-        {
-          type: testFile.type as "file",
-          mediaType: testFile.mediaType,
-          data: testFile.content,
-          filename: testFile.name,
-        },
-      ],
-    }
+    const message: LLMChatMessage = userMessage("", [
+      {
+        type: "file",
+        mediaType: testFile.mediaType,
+        data: new Uint8Array(testFile.content),
+        filename: testFile.name,
+      },
+    ])
 
     const result = await provider.generateStructuredOutput({
       additionalMetadata,
@@ -199,8 +195,9 @@ describe("AISDKMockProvider", () => {
       modelOptions: { temperature: 1 },
       systemPrompt: "",
       serviceTier: undefined,
-      tools: {
-        echo: tool({
+      tools: [
+        defineTool({
+          name: "echo",
           description: "echoes its input",
           inputSchema: z.object({ text: z.string() }),
           execute: async (input) => {
@@ -208,7 +205,7 @@ describe("AISDKMockProvider", () => {
             return { echoed: input.text }
           },
         }),
-      },
+      ],
     }
     provider.addToolCallTurn(callContext.agentId, "echo", { text: "hi" })
     provider.addTextTurn(callContext.agentId, "final answer")
@@ -239,23 +236,21 @@ describe("AISDKMockProvider", () => {
 
 class TestAISDKMockProvider extends AISDKMockProvider {
   structuredOutputMessageFor(message: LLMChatMessage): LLMChatMessage {
-    return this.applySpecificToStructuredOutputMessage({ message, config: {} as LLMConfig })
+    return this.profile.adaptStructuredOutputMessage!({ message, config: {} as LLMConfig })
   }
 }
 
-describe("AISDKMockProvider.applySpecificToStructuredOutputMessage", () => {
+describe("AISDKMockProvider.adaptStructuredOutputMessage", () => {
   const provider = new TestAISDKMockProvider()
 
   it("swaps a message carrying a file for an inline fake PDF", () => {
-    const swapped = provider.structuredOutputMessageFor({
-      role: "user",
-      content: [
-        { type: "text", text: "Give it a title." },
-        { type: "image", image: new URL("https://storage.example.com/page.png") },
-      ],
-    })
+    const swapped = provider.structuredOutputMessageFor(
+      userMessage("Give it a title.", [
+        { type: "image", data: new URL("https://storage.example.com/page.png") },
+      ]),
+    )
 
-    expect(swapped.content).toEqual(
+    expect(swapped.role === "user" ? swapped.attachments : []).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           type: "file",
@@ -267,7 +262,7 @@ describe("AISDKMockProvider.applySpecificToStructuredOutputMessage", () => {
   })
 
   it("keeps a text-only message as is, so tests can assert on the prompt", () => {
-    const message: LLMChatMessage = { role: "user", content: "Classify this turn." }
+    const message: LLMChatMessage = userMessage("Classify this turn.")
     expect(provider.structuredOutputMessageFor(message)).toBe(message)
   })
 })

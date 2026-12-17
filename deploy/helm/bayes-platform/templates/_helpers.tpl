@@ -266,7 +266,7 @@ pdf-converter: they read the same variables.
       key: {{ .Values.storage.s3.secretAccessKeyKey }}
 {{- end }}
 {{- else if ne .Values.storage.mode "local" }}
-{{- fail "storage.mode must be local or s3. A Cloud Storage bucket uses s3: endpoint https://storage.googleapis.com and HMAC keys." }}
+{{- fail "storage.mode must be local or s3." }}
 {{- end }}
 {{- end -}}
 

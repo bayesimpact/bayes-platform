@@ -158,6 +158,22 @@ module.exports = {
         ],
       },
     },
+
+    {
+      name: "no-ai-sdk-outside-llm",
+      severity: "error",
+      comment:
+        "The AI SDK (`ai`, `@ai-sdk/*`) stays behind the LLM harness of src/external/llm: " +
+        "the domain, the common code and the MCP client use the harness types (Tool, " +
+        "Message). The embeddings are the one exception until they get their own embedder.",
+      from: {
+        path: ["^src/domains/", "^src/common/", "^src/external/mcp/"],
+        pathNot: ["^src/domains/documents/embeddings/"],
+      },
+      to: {
+        path: "node_modules/(ai|@ai-sdk/[^/]+)/",
+      },
+    },
   ],
 
   options: {
@@ -166,8 +182,9 @@ module.exports = {
     },
     exclude: {
       path: [
-        "node_modules",
-        "dist",
+        // The AI SDK packages stay in the graph, for the no-ai-sdk-outside-llm rule.
+        "node_modules/(?!ai/|@ai-sdk/)",
+        "^dist/",
         "^src/migrations/",
         "\\.spec\\.ts$",
         "^\\.\\./\\.\\./\\.\\./packages/",

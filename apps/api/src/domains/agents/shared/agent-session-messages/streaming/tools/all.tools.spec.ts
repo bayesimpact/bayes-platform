@@ -6,7 +6,6 @@ import {
   ToolName,
 } from "@bayes-platform/api-contracts"
 import { afterAll } from "@jest/globals"
-import { tool } from "ai"
 import { v4 } from "uuid"
 import { z } from "zod"
 import type { LLMConfig, LLMProvider } from "@/common/interfaces/llm-provider.interface"
@@ -31,6 +30,7 @@ import {
   createOrganizationWithAgent,
 } from "@/domains/organizations/organization.factory"
 import { AISDKMockProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-mock.provider"
+import { defineTool } from "@/external/llm/harness"
 import { McpClientService } from "@/external/mcp"
 import { DEFAULT_TOP_K } from "./lookup-knowledge-base.tool"
 
@@ -509,7 +509,7 @@ describe("Tools execution", () => {
         buildLLMConfig: jest.fn().mockReturnValue({} as LLMConfig),
         includeSubAgentTools,
       })
-      return Object.keys(tools ?? {})
+      return (tools ?? []).map((tool) => tool.name)
     }
 
     expect(
@@ -657,8 +657,8 @@ describe("Tools execution", () => {
     })
 
     // Other conversation tools are still built; only fillForm is gated off.
-    expect(tools?.[ToolName.LookupKnowledgeBase]).toBeDefined()
-    expect(tools?.[ToolName.FillForm]).toBeUndefined()
+    expect(tools?.map((tool) => tool.name)).toContain(ToolName.LookupKnowledgeBase)
+    expect(tools?.map((tool) => tool.name)).not.toContain(ToolName.FillForm)
   })
 
   it("ToolName.FillForm - should not be built when the session cannot hold a form", async () => {
@@ -691,8 +691,8 @@ describe("Tools execution", () => {
       buildLLMConfig: jest.fn().mockReturnValue({} as LLMConfig),
     })
 
-    expect(tools?.[ToolName.LookupKnowledgeBase]).toBeDefined()
-    expect(tools?.[ToolName.FillForm]).toBeUndefined()
+    expect(tools?.map((tool) => tool.name)).toContain(ToolName.LookupKnowledgeBase)
+    expect(tools?.map((tool) => tool.name)).not.toContain(ToolName.FillForm)
   })
 
   const createMemoryContext = async ({
@@ -719,7 +719,7 @@ describe("Tools execution", () => {
       getProviderForModel: jest.fn().mockReturnValue({} as LLMProvider),
       buildLLMConfig: jest.fn().mockReturnValue({} as LLMConfig),
     })
-    return { toolNames: Object.keys(tools ?? {}), promptSections }
+    return { toolNames: (tools ?? []).map((tool) => tool.name), promptSections }
   }
 
   it("ToolName.SaveMemory - in ask mode, saves the user's request and proposes the inferred fact", async () => {
@@ -885,13 +885,14 @@ describe("Tools execution", () => {
     const searchResourcesExecute = jest.fn().mockResolvedValue({ items: ["resource-1"] })
     mockMcpServersService.getEnabledServersForAgent.mockResolvedValue([{ url: "http://mcp.test" }])
     mockMcpClientService.connect.mockResolvedValue({
-      tools: {
-        [ToolName.McpSearchResources]: tool({
+      tools: [
+        defineTool({
+          name: ToolName.McpSearchResources,
           description: "Search resources",
           inputSchema: z.object({ query: z.string() }),
           execute: searchResourcesExecute,
         }),
-      },
+      ],
       close: jest.fn(),
     })
 
@@ -926,13 +927,14 @@ describe("Tools execution", () => {
     const smartSearchExecute = jest.fn().mockResolvedValue({ answer: "smart answer" })
     mockMcpServersService.getEnabledServersForAgent.mockResolvedValue([{ url: "http://mcp.test" }])
     mockMcpClientService.connect.mockResolvedValue({
-      tools: {
-        [ToolName.McpSmartSearch]: tool({
+      tools: [
+        defineTool({
+          name: ToolName.McpSmartSearch,
           description: "Smart search",
           inputSchema: z.object({ query: z.string() }),
           execute: smartSearchExecute,
         }),
-      },
+      ],
       close: jest.fn(),
     })
 
@@ -966,16 +968,17 @@ describe("Tools execution", () => {
       { id: "mcp-server-1", url: "http://mcp.test" },
     ])
     mockMcpClientService.connect.mockResolvedValue({
-      tools: {
-        get_patient: Object.assign(
-          tool({
+      tools: [
+        Object.assign(
+          defineTool({
+            name: "get_patient",
             description: "Get a patient",
             inputSchema: z.object({ patientId: z.string() }),
             execute: getPatientExecute,
           }),
           { _meta: { ui: { resourceUri } } },
         ),
-      },
+      ],
       close: jest.fn(),
       readResource,
     })
@@ -1012,13 +1015,14 @@ describe("Tools execution", () => {
       { id: "mcp-server-1", url: "http://mcp.test" },
     ])
     mockMcpClientService.connect.mockResolvedValue({
-      tools: {
-        search_resources: tool({
+      tools: [
+        defineTool({
+          name: "search_resources",
           description: "Search",
           inputSchema: z.object({ query: z.string() }),
           execute: searchExecute,
         }),
-      },
+      ],
       close: jest.fn(),
       readResource,
     })
@@ -1045,9 +1049,10 @@ describe("Tools execution", () => {
       { id: "mcp-server-1", url: "http://mcp.test" },
     ])
     mockMcpClientService.connect.mockResolvedValue({
-      tools: {
-        get_patient: Object.assign(
-          tool({
+      tools: [
+        Object.assign(
+          defineTool({
+            name: "get_patient",
             description: "Get a patient",
             inputSchema: z.object({ patientId: z.string() }),
             execute: jest.fn().mockResolvedValue({
@@ -1057,7 +1062,7 @@ describe("Tools execution", () => {
           }),
           { _meta: { ui: { resourceUri } } },
         ),
-      },
+      ],
       close: jest.fn(),
       readResource,
     })

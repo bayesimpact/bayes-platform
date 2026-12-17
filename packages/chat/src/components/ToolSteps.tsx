@@ -12,7 +12,8 @@ import { hasOwnKey } from "@bayes-platform/frontend-lib"
 import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Plural, Trans, useLingui } from "@lingui/react/macro"
-import { CheckIcon, SparklesIcon } from "lucide-react"
+import { CheckIcon } from "lucide-react"
+import { DotGridLoader } from "./DotGridLoader"
 
 /** What a person reads while the agent uses a tool. The tools missing here read as a generic step. */
 const TOOL_LABELS = {
@@ -47,7 +48,8 @@ export type ToolStepsProps = {
 
 /**
  * The steps of a reply, with the shadcn Trace. While the agent works, its steps show as they
- * come, the current one shimmering; once it answered, they fold into one line that opens.
+ * come, the current one shimmering beside the Bayes Impact loader; once it answered, they fold
+ * into one line that opens.
  */
 export function ToolSteps({ toolNames, isWriting, hasText }: ToolStepsProps) {
   const { t } = useLingui()
@@ -63,7 +65,7 @@ export function ToolSteps({ toolNames, isWriting, hasText }: ToolStepsProps) {
         {isThinking ? (
           <TraceLine status="running">
             <TraceIcon>
-              <SparklesIcon />
+              <DotGridLoader />
             </TraceIcon>
             <TraceTitle>
               <Trans>Thinking…</Trans>
@@ -76,7 +78,7 @@ export function ToolSteps({ toolNames, isWriting, hasText }: ToolStepsProps) {
             // Steps only grow, and the same tool can run twice: the position is their identity.
             // biome-ignore lint/suspicious/noArrayIndexKey: see above.
             <TraceLine key={index} status={isCurrent ? "running" : undefined}>
-              <TraceIcon>{isCurrent ? <SparklesIcon /> : <CheckIcon />}</TraceIcon>
+              <TraceIcon>{isCurrent ? <DotGridLoader /> : <CheckIcon />}</TraceIcon>
               <TraceTitle>{labelOf(toolName)}</TraceTitle>
             </TraceLine>
           )

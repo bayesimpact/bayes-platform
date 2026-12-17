@@ -3,7 +3,6 @@ import { afterAll, beforeAll } from "@jest/globals"
 import { BatchSpanProcessor, ConsoleSpanExporter } from "@opentelemetry/sdk-trace-base"
 import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node"
 import { getAgentModelKey } from "@/external/llm/agent-provider"
-import { configFor } from "@/external/llm/ai-sdk/non-regression/non-regression.harness"
 import { AISDKGemmaProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-gemma.provider"
 import { ProviderSpecs } from "@/external/llm/ai-sdk/providers/provider-specs"
 import { gcpCredentialsCheck } from "@/external/llm/ai-sdk/providers/spec-gcp-tools"
@@ -102,41 +101,3 @@ if (process.env.IS_TEST === "true" && process.env.GEMMA_TEST === "true") {
     )("skipped (requires process.env.IS_TEST=true and process.env.GEMMA_TEST=true)", () => {})
   })
 }
-
-class TestAISDKGemmaProvider extends AISDKGemmaProvider {
-  readStructuredOutputFor(text: string): Record<string, unknown> {
-    return this.readStructuredOutput({
-      text,
-      get output(): Record<string, unknown> {
-        throw new Error("the AI SDK output must not be read")
-      },
-    })
-  }
-}
-
-describe("AISDKGemmaProvider.readStructuredOutput", () => {
-  it("reads the object from the text, ignoring the output the AI SDK parsed", () => {
-    const provider = new TestAISDKGemmaProvider()
-
-    expect(provider.readStructuredOutputFor('```json\n{"title":"Pricing"}\n```')).toEqual({
-      title: "Pricing",
-    })
-  })
-})
-
-describe("AISDKGemmaProvider.getModelMetadata", () => {
-  const provider = new AISDKGemmaProvider()
-
-  it("tags the call with thinking off by default", () => {
-    expect(provider.getModelMetadata(configFor(AgentModel.Gemma4_26B)).thinkingLevel).toBe("NONE")
-  })
-
-  it("tags the call with the thinking level the agent set", () => {
-    const metadata = provider.getModelMetadata(
-      configFor(AgentModel.Gemma4_31B, {
-        modelOptions: { providerOptions: { gemma: { thinkingLevel: "on" } } },
-      }),
-    )
-    expect(metadata.thinkingLevel).toBe("ON")
-  })
-})

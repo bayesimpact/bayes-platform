@@ -16,6 +16,11 @@ import {
   runTurnClassification,
   type SessionMetadataRecalculator,
 } from "@/domains/agents/shared/agent-session-messages/streaming/tools/turn-classification"
+import {
+  assistantMessage,
+  userMessage as chatUserMessage,
+  systemMessage,
+} from "@/external/llm/harness"
 import { telemetryAdditionalMetadata } from "@/external/llm/telemetry"
 import { HANDBOOK_CHUNKS } from "./employee-handbook.fixture"
 import { buildFatSystemPrompt } from "./fat-prompt.fixture"
@@ -122,14 +127,11 @@ Always answer in English.`
     test: { name: "live-provider-regressions", case: "rag" },
   })
   const chunks = provider.streamChatResponse({
-    messages: [
-      { role: "system", content: systemPrompt },
-      { role: "user", content: userMessage },
-    ],
+    messages: [systemMessage(systemPrompt), chatUserMessage(userMessage)],
     config: {
       model,
       modelOptions: { temperature: 0 },
-      tools: { [ToolName.LookupKnowledgeBase]: lookupTool },
+      tools: [lookupTool],
       serviceTier: undefined,
     },
     callContext,
@@ -194,16 +196,13 @@ export async function runFatPromptTurnScenario({
     test: { name: "live-provider-regressions", case: "fat-prompt" },
   })
   const earlierMessages = [
-    {
-      role: "assistant" as const,
-      content: "Hello! I am your virtual assistant. How can I help you today?",
-    },
+    assistantMessage("Hello! I am your virtual assistant. How can I help you today?"),
   ]
   const chunks = provider.streamChatResponse({
     messages: [
-      { role: "system", content: buildFatSystemPrompt({ toolsSection: "" }) },
+      systemMessage(buildFatSystemPrompt({ toolsSection: "" })),
       ...earlierMessages,
-      { role: "user", content: userMessage },
+      chatUserMessage(userMessage),
     ],
     config: {
       model,

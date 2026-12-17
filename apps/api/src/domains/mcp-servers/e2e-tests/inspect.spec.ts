@@ -1,7 +1,6 @@
-import { createMCPClient } from "@ai-sdk/mcp"
 import { McpServersRoutes } from "@bayes-platform/api-contracts"
 import { afterAll } from "@jest/globals"
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/client"
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client"
 import { type INestApplication, Logger } from "@nestjs/common"
 import type { App } from "supertest/types"
 import {
@@ -18,8 +17,16 @@ import { expectResponse, type Requester, testRequester } from "../../../../test/
 import { McpServersModule } from "../mcp-servers.module"
 import { type McpServerConfig, McpServersService } from "../mcp-servers.service"
 
-jest.mock("@ai-sdk/mcp", () => ({
-  createMCPClient: jest.fn(),
+const mockClient = {
+  connect: jest.fn(),
+  listTools: jest.fn(),
+  close: jest.fn(async () => {}),
+}
+
+jest.mock("@modelcontextprotocol/client", () => ({
+  ...jest.requireActual("@modelcontextprotocol/client"),
+  Client: jest.fn().mockImplementation(() => mockClient),
+  StreamableHTTPClientTransport: jest.fn().mockImplementation(() => ({})),
 }))
 
 // The outbound URL guard resolves the host before any call: example.com
@@ -32,15 +39,13 @@ jest.mock("node:dns/promises", () => ({
   ),
 }))
 
-type McpClient = Awaited<ReturnType<typeof createMCPClient>>
-
 describe("McpServers - inspect", () => {
   let app: INestApplication<App>
   let request: Requester
   let setup: Awaited<ReturnType<typeof setupE2eTestDatabase>>
   let repositories: AllRepositories
   let mcpServersService: McpServersService
-  const closeClient = jest.fn(async () => {})
+  const closeClient = mockClient.close
 
   let organizationId: string
   let projectId: string
@@ -66,7 +71,10 @@ describe("McpServers - inspect", () => {
     accessToken = "token"
     authSubject = "oidc|123"
     closeClient.mockClear()
-    jest.mocked(createMCPClient).mockReset()
+    mockClient.connect.mockReset()
+    mockClient.listTools.mockReset()
+    jest.mocked(Client).mockClear()
+    jest.mocked(StreamableHTTPClientTransport).mockClear()
   })
 
   afterAll(async () => {
@@ -88,30 +96,25 @@ describe("McpServers - inspect", () => {
   }
 
   const serverAnswersWithTools = (tools: { name: string; description?: string }[]) => {
-    jest.mocked(createMCPClient).mockResolvedValue({
-      listTools: async () => ({ tools }),
-      close: closeClient,
-    } as unknown as McpClient)
+    mockClient.connect.mockResolvedValue(undefined)
+    mockClient.listTools.mockResolvedValue({
+      tools: tools.map((tool) => ({ ...tool, inputSchema: { type: "object" } })),
+    })
   }
 
-  const lastClientOptions = () => jest.mocked(createMCPClient).mock.calls.at(-1)?.[0]
-
-  /** The options of the last transport, whichever transport the client got. */
+  /**
+   * The options of the last transport. A server on a public address gets the
+   * fetch that checks the address of each connection.
+   */
   const lastTransport = () => {
-    const transport = lastClientOptions()?.transport
-    if (transport instanceof StreamableHTTPClientTransport) {
-      const { _url, _requestInit } = transport as unknown as {
-        _url: URL
-        _requestInit?: RequestInit
-      }
-      return {
-        checksEachConnection: true,
-        url: _url.href,
-        headers: _requestInit?.headers,
-        redirect: _requestInit?.redirect,
-      }
+    const [url, options] = jest.mocked(StreamableHTTPClientTransport).mock.calls.at(-1) ?? []
+    const { requestInit, fetch } = (options ?? {}) as { requestInit?: RequestInit; fetch?: unknown }
+    return {
+      checksEachConnection: fetch !== undefined,
+      url: url?.href,
+      headers: requestInit?.headers,
+      redirect: requestInit?.redirect,
     }
-    return { checksEachConnection: false, ...transport }
   }
 
   const subject = async () =>
@@ -157,13 +160,12 @@ describe("McpServers - inspect", () => {
     // The failure is logged by design; keep it out of the test output.
     const loggedWarning = jest.spyOn(Logger.prototype, "warn").mockImplementation(() => {})
     await createContext({ url: "https://mcp.example.com/mcp", authMethod: "none" })
-    jest
-      .mocked(createMCPClient)
-      .mockRejectedValue(
-        new Error(
-          'MCP HTTP Transport Error: POSTing to endpoint (HTTP 401): {"error":"invalid_token"}',
-        ),
-      )
+    mockClient.connect.mockRejectedValue(
+      Object.assign(new Error('Error POSTing to endpoint: {"error":"invalid_token"}'), {
+        name: "SdkHttpError",
+        status: 401,
+      }),
+    )
 
     const response = await subject()
 
@@ -187,7 +189,7 @@ describe("McpServers - inspect", () => {
       tools: [],
       error: null,
     })
-    expect(createMCPClient).not.toHaveBeenCalled()
+    expect(Client).not.toHaveBeenCalled()
   })
 
   it("should connect an authorized OAuth server with its access token", async () => {
@@ -230,7 +232,7 @@ describe("McpServers - inspect", () => {
       tools: [],
       error: { code: "urlNotAllowed", httpStatus: null },
     })
-    expect(createMCPClient).not.toHaveBeenCalled()
+    expect(Client).not.toHaveBeenCalled()
   })
 
   it("should call a local server in development when the local flag is set", async () => {
@@ -281,6 +283,6 @@ describe("McpServers - inspect", () => {
       status: "failed",
       error: { code: "urlNotAllowed", httpStatus: null },
     })
-    expect(createMCPClient).not.toHaveBeenCalled()
+    expect(Client).not.toHaveBeenCalled()
   })
 })

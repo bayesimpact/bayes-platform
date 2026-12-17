@@ -1,5 +1,4 @@
 import { APICallError } from "@ai-sdk/provider"
-import { RetryError } from "ai"
 import { errors as undiciErrors } from "undici"
 
 /**
@@ -58,14 +57,5 @@ export function invalidArgumentError(): APICallError {
     statusCode: 400,
     responseBody: '{"error":{"code":400,"status":"INVALID_ARGUMENT","message":"Invalid argument"}}',
     isRetryable: false,
-  })
-}
-
-/** What the AI SDK's own retry loop throws once it gives up. */
-export function wrappedInRetryError(...errors: Error[]): RetryError {
-  return new RetryError({
-    message: `Failed after ${errors.length} attempts`,
-    reason: "maxRetriesExceeded",
-    errors,
   })
 }

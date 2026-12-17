@@ -1,5 +1,4 @@
 import { AgentModel } from "@bayes-platform/api-contracts"
-import type { ImagePart, TextPart } from "ai"
 import { z } from "zod"
 import type { LLMProvider } from "@/common/interfaces/llm-provider.interface"
 import {
@@ -312,13 +311,14 @@ describe("ExtractionAgentSessionRunLlmService", () => {
 
       expect(generateStructuredOutputSpy).toHaveBeenCalledTimes(1)
       const { message } = generateStructuredOutputSpy.mock.calls[0]?.[0] ?? {}
-      const content = message?.content as [TextPart, ImagePart, ImagePart]
-      expect(content).toHaveLength(3)
-      expect(content[0].type).toBe("text")
-      expect(content[1].type).toBe("image")
-      expect(String(content[1].image)).toMatch("/test/derived/file/page-1.png")
-      expect(content[2].type).toBe("image")
-      expect(String(content[2].image)).toMatch("/test/derived/file/page-2.png")
+      if (message?.role !== "user") throw new Error("expected a user message")
+      expect(message.text).not.toBe("")
+      const pages = message.attachments
+      expect(pages).toHaveLength(2)
+      expect(pages[0]?.type).toBe("image")
+      expect(String(pages[0]?.data)).toMatch("/test/derived/file/page-1.png")
+      expect(pages[1]?.type).toBe("image")
+      expect(String(pages[1]?.data)).toMatch("/test/derived/file/page-2.png")
 
       const persistedDocument = await repositories.documentRepository.findOneByOrFail({
         id: document.id,
@@ -387,10 +387,11 @@ describe("ExtractionAgentSessionRunLlmService", () => {
 
       expect(generatePdfPageImagesSpy).not.toHaveBeenCalled()
       const { message } = generateStructuredOutputSpy.mock.calls[0]?.[0] ?? {}
-      const content = message?.content as [TextPart, ImagePart, ImagePart]
-      expect(content).toHaveLength(3)
-      expect(String(content[1].image)).toMatch("/test/derived/file/page-1.png")
-      expect(String(content[2].image)).toMatch("/test/derived/file/page-2.png")
+      if (message?.role !== "user") throw new Error("expected a user message")
+      const pages = message.attachments
+      expect(pages).toHaveLength(2)
+      expect(String(pages[0]?.data)).toMatch("/test/derived/file/page-1.png")
+      expect(String(pages[1]?.data)).toMatch("/test/derived/file/page-2.png")
     })
   })
 })

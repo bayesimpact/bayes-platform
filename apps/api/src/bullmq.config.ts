@@ -7,7 +7,7 @@ import type { ConnectionOptions } from "bullmq"
  *   of the chart, local Docker).
  * rediss://...: TLS. The server certificate is checked against the system
  *   store, or against BULLMQ_REDIS_TLS_CA (a CA certificate, PEM) when set.
- *   Managed instances (Memorystore with in-transit encryption) sign with a
+ *   Managed instances with in-transit encryption often sign with a
  *   per-instance CA, which needs the latter. Without TLS the CA is ignored.
  */
 export function getBullMqConnection(env: NodeJS.ProcessEnv = process.env): ConnectionOptions {

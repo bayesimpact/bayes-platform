@@ -17,7 +17,7 @@ export function resolveStorageBackend(configService: ConfigService): StorageBack
   // A setup from before the S3 backend would otherwise lose its bucket for the local disk.
   if (!isEmpty(configService.get<string>("GCS_STORAGE_BUCKET_NAME"))) {
     throw new Error(
-      "GCS_STORAGE_BUCKET_NAME is no longer read. Set STORAGE_BACKEND=s3 and S3_* (the bucket through the Cloud Storage S3 API, with HMAC keys).",
+      "GCS_STORAGE_BUCKET_NAME is no longer read. Set STORAGE_BACKEND=s3 and S3_* for an S3-compatible bucket.",
     )
   }
   return "local"

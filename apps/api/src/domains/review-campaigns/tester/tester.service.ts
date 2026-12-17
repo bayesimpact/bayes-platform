@@ -121,7 +121,8 @@ export class TesterService {
     userId: string
     campaign: ReviewCampaign
   }): Promise<MyTesterSessionSummary[]> {
-    assertReviewCampaignIsActive(campaign)
+    // A closed campaign keeps its tester's sessions readable: only testing ends.
+    assertReviewCampaignIsNotDraft(campaign)
 
     const conversationSessions = await this.conversationSessionRepository.find({
       where: { userId, campaignId: campaign.id },
@@ -286,7 +287,7 @@ export class TesterService {
     userId: string
     campaign: ReviewCampaign
   }): Promise<TesterCampaignSurvey | null> {
-    assertReviewCampaignIsActive(campaign)
+    assertReviewCampaignIsNotDraft(campaign)
     return this.surveyRepository.findOne({ where: { campaignId: campaign.id, userId } })
   }
 

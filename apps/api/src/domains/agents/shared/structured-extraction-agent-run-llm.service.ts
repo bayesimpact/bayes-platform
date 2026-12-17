@@ -4,6 +4,7 @@ import type { RequiredConnectScope } from "@/common/entities/connect-required-fi
 import type { LLMCallContext, LLMChatMessage } from "@/common/interfaces/llm-provider.interface"
 import { todaysDatePromptLine } from "@/common/utils/todays-date-prompt-line"
 import { LlmServiceBase } from "@/external/llm"
+import { userMessage } from "@/external/llm/harness"
 import { LLM_PROVIDERS, type LlmProviders } from "@/external/llm/llm.module"
 import { telemetryAdditionalMetadata } from "@/external/llm/telemetry"
 import type { AgentWithSettingsRunJobPayload } from "./agent-with-settings-run.types"
@@ -77,10 +78,7 @@ export class StructuredExtractionAgentRunLlmService extends LlmServiceBase {
     }
 
     const traceId = v4()
-    const llmMessage: LLMChatMessage = {
-      role: "user",
-      content: [{ type: "text", text: inputText }],
-    }
+    const llmMessage: LLMChatMessage = userMessage(inputText)
 
     const systemPrompt = `${agentWithSettings.settings.instructions}\n\n${todaysDatePromptLine()}`
 

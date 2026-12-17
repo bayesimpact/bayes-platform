@@ -6,7 +6,7 @@
  *   platform-role list   --email admin@example.org
  *
  * From the sources: `npm run platform-role -- grant --email ... --role ...`
- * From the runtime image (Kubernetes exec, Cloud Run Job):
+ * From the runtime image (Kubernetes exec):
  *   node /app/apps/api/dist/scripts/platform-role.js grant --email ... --role ...
  *
  * `grant` works before the person has ever signed in: the user is created

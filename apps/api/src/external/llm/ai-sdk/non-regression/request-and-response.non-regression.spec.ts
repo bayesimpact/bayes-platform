@@ -1,5 +1,4 @@
 import { AgentModel } from "@bayes-platform/api-contracts"
-import { tool } from "ai"
 import { z } from "zod"
 import {
   callContext,
@@ -12,6 +11,7 @@ import {
 } from "@/external/llm/ai-sdk/non-regression/non-regression.harness"
 import { AISDKGemmaProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-gemma.provider"
 import { AISDKVertex3Provider } from "@/external/llm/ai-sdk/providers/ai-sdk-vertex3.provider"
+import { assistantMessage, defineTool, userMessage } from "@/external/llm/harness"
 
 jest.mock("google-auth-library", () => ({
   GoogleAuth: jest.fn().mockImplementation(() => ({
@@ -27,13 +27,14 @@ const weatherTool = () => {
   const execute = jest.fn(async ({ city }: { city: string }) => ({ city, forecast: "sunny" }))
   return {
     execute,
-    tools: {
-      get_weather: tool({
+    tools: [
+      defineTool({
+        name: "get_weather",
         description: "Gives the weather of a city",
         inputSchema: z.object({ city: z.string() }),
         execute,
       }),
-    },
+    ],
   }
 }
 
@@ -93,7 +94,7 @@ describe("AI SDK non-regression - request and response", () => {
       await collect(
         provider.streamChatResponse({
           additionalMetadata: {},
-          messages: [{ role: "user", content: "Hi" }],
+          messages: [userMessage("Hi")],
           config: configFor(model),
           callContext,
         }),
@@ -109,9 +110,9 @@ describe("AI SDK non-regression - request and response", () => {
         provider.streamChatResponse({
           additionalMetadata: {},
           messages: [
-            { role: "user", content: "Hi" },
-            { role: "assistant", content: "Hello, how can I help?" },
-            { role: "user", content: "How are you?" },
+            userMessage("Hi"),
+            assistantMessage("Hello, how can I help?"),
+            userMessage("How are you?"),
           ],
           config: configFor(model, { systemPrompt: "Be brief." }),
           callContext,
@@ -152,7 +153,7 @@ describe("AI SDK non-regression - request and response", () => {
       const text = await collect(
         provider.streamChatResponse({
           additionalMetadata: {},
-          messages: [{ role: "user", content: "Hi" }],
+          messages: [userMessage("Hi")],
           config: configFor(model),
           callContext,
         }),
@@ -171,7 +172,7 @@ describe("AI SDK non-regression - request and response", () => {
       const text = await collect(
         provider.streamChatResponse({
           additionalMetadata: {},
-          messages: [{ role: "user", content: "Weather in Paris?" }],
+          messages: [userMessage("Weather in Paris?")],
           config: configFor(model, { tools }),
           callContext,
         }),
@@ -222,7 +223,7 @@ describe("AI SDK non-regression - request and response", () => {
 
       const output = await provider.generateStructuredOutput({
         additionalMetadata: {},
-        message: { role: "user", content: "Summarize" },
+        message: userMessage("Summarize"),
         schema: SUMMARY_SCHEMA,
         config: configFor(model),
         callContext,
@@ -267,7 +268,7 @@ describe("AI SDK non-regression - request and response", () => {
       const text = await collect(
         provider.streamChatResponse({
           additionalMetadata: {},
-          messages: [{ role: "user", content: "Hi" }],
+          messages: [userMessage("Hi")],
           config: configFor(model),
           callContext,
         }),
@@ -290,7 +291,7 @@ describe("AI SDK non-regression - request and response", () => {
       const text = await collect(
         provider.streamChatResponse({
           additionalMetadata: {},
-          messages: [{ role: "user", content: "Weather in Paris?" }],
+          messages: [userMessage("Weather in Paris?")],
           config: configFor(model, { tools }),
           callContext,
         }),
@@ -321,7 +322,7 @@ describe("AI SDK non-regression - request and response", () => {
     const structuredOutput = () =>
       provider.generateStructuredOutput({
         additionalMetadata: {},
-        message: { role: "user", content: "Summarize" },
+        message: userMessage("Summarize"),
         schema: SUMMARY_SCHEMA,
         config: configFor(model),
         callContext,
@@ -336,18 +337,16 @@ describe("AI SDK non-regression - request and response", () => {
       })
     })
 
-    // The SDK parses the output itself as soon as the generation stops, before
-    // the provider reads the text: JSON wrapped in a code fence fails there, so
-    // the fence stripping of parseStructuredOutputText never runs on it. Kept
-    // here so that a version of the SDK that changes this shows up.
-    it("fails on JSON wrapped in a code fence, before the provider reads the text", async () => {
+    // The AI SDK failed on it ("No object generated"): it parsed the text
+    // strictly before the provider could read it. The gateway reads it.
+    it("reads JSON wrapped in a code fence", async () => {
       fakeFetch.respondWith(
         openAiChat.text(
           `\`\`\`json\n${JSON.stringify({ title: "Plan", summary: "Short" })}\n\`\`\``,
         ),
       )
 
-      await expect(structuredOutput()).rejects.toThrow("No object generated")
+      expect(await structuredOutput()).toEqual({ title: "Plan", summary: "Short" })
     })
   })
 })

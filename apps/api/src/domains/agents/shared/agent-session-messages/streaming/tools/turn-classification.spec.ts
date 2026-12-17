@@ -5,6 +5,7 @@ import type {
   LLMProvider,
 } from "@/common/interfaces/llm-provider.interface"
 import type { RetrievedDocumentChunk } from "@/domains/documents/embeddings/document-chunk.types"
+import { assistantMessage, messageText, userMessage } from "@/external/llm/harness"
 import { createRetrievedChunksRegistry } from "./retrieved-chunks-registry"
 import type { ToolExecutionLog } from "./tool-execution-log"
 import {
@@ -150,10 +151,7 @@ describe("buildTurnClassificationPrompt", () => {
 
   it("shows the exchange, the recent context, the categories and the passages", () => {
     const { systemPrompt, userContent } = buildTurnClassificationPrompt({
-      earlierMessages: [
-        { role: "user", content: "Hi" },
-        { role: "assistant", content: [{ type: "text", text: "Hello! How can I help?" }] },
-      ],
+      earlierMessages: [userMessage("Hi"), assistantMessage("Hello! How can I help?")],
       userMessage: "How many days of leave?",
       answerText: "27 days.",
       availableCategories: [
@@ -404,8 +402,8 @@ describe("runTurnClassification", () => {
         "taskConcluded",
         "handoffSummary",
       ])
-      expect(String(call?.message.content)).toContain("## Hand-over")
-      expect(String(call?.message.content)).toContain('"Form Filler"')
+      expect(messageText(call?.message ?? userMessage(""))).toContain("## Hand-over")
+      expect(messageText(call?.message ?? userMessage(""))).toContain('"Form Filler"')
       // The sub-agent forgot its tool: the classifier's reading applies the conclusion.
       expect(conclude).toHaveBeenCalledWith(
         expect.objectContaining({ summary: "The user is John Doe.", detectedByClassifier: true }),

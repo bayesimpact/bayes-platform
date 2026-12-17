@@ -24,7 +24,8 @@ export type TesterCampaignPageProps = {
 
 /**
  * A campaign for one of its testers: start a session with the agent, give feedback on the
- * sessions they started, and fill the final survey.
+ * sessions they started, and fill the final survey. Once the campaign is closed, the page says so
+ * and only lists what the tester did.
  */
 export function TesterCampaignPage({ campaign }: TesterCampaignPageProps) {
   const { t } = useLingui()
@@ -38,35 +39,52 @@ export function TesterCampaignPage({ campaign }: TesterCampaignPageProps) {
   const deleteSession = useDeleteSession(campaign)
   const sessionCount = sessions.length
   const hasGivenFeedback = sessions.some((session) => session.feedbackStatus === "submitted")
+  const isClosed = context.status === "closed"
+  const sessionCountLabel = <Plural value={sessionCount} one="# session" other="# sessions" />
 
   return (
     <ParticipantCampaignFrame
       campaign={campaign}
       campaignRole="tester"
       currentTab="overview"
-      canOpenSurvey={hasGivenFeedback}
+      canOpenSurvey={hasGivenFeedback && !isClosed}
     >
       {/* The table has its own frame: the block of the sessions needs none around it. */}
       <SectionCard
         className="rounded-none border-0 bg-transparent p-0 md:p-0 dark:bg-transparent"
         title={<Trans>Your sessions</Trans>}
-        description={<Plural value={sessionCount} one="# session" other="# sessions" />}
+        description={
+          isClosed ? (
+            <Trans>
+              The campaign is closed: you can no longer start sessions or give feedback.
+            </Trans>
+          ) : (
+            sessionCountLabel
+          )
+        }
         aside={
-          <Button onClick={newSession.open} disabled={newSession.isPending}>
-            <Trans>Start a session</Trans>
-            <ArrowRightIcon data-icon="inline-end" aria-hidden />
-          </Button>
+          isClosed ? (
+            <span>{sessionCountLabel}</span>
+          ) : (
+            <Button onClick={newSession.open} disabled={newSession.isPending}>
+              <Trans>Start a session</Trans>
+              <ArrowRightIcon data-icon="inline-end" aria-hidden />
+            </Button>
+          )
         }
       >
         <TesterSessionsTable
           campaign={campaign}
           sessions={sessions}
+          isClosed={isClosed}
           onGiveFeedback={(target) => setFeedbackSessionId(target.id)}
           onDelete={setDeleting}
         />
       </SectionCard>
       {/* The final survey comes once the tester gave feedback on at least one session. */}
-      {hasGivenFeedback ? <SurveyCard campaign={campaign} hasSurvey={survey !== null} /> : null}
+      {hasGivenFeedback ? (
+        <SurveyCard campaign={campaign} hasSurvey={survey !== null} isClosed={isClosed} />
+      ) : null}
       <SessionFeedbackDialog
         campaign={campaign}
         context={context}

@@ -4,8 +4,7 @@ Dedicated service that rasterizes PDFs into PNG page images for image-only LLMs
 (Gemma, MedGemma), and exposes an MCP tool that exports markdown as a downloadable
 PDF. Page rasterizing happens in WebAssembly (`go-pdfium` + `wazero`) and works on the
 platform bucket: PDFs are fetched from it, rendered in isolation, and pages are written
-back to it. The bucket is S3-compatible (`STORAGE_BACKEND=s3`): a Cloud Storage bucket is
-reached through its S3 API with HMAC keys. Markdown-to-PDF
+back to it. The bucket is S3-compatible (`STORAGE_BACKEND=s3`). Markdown-to-PDF
 rendering is pure Go (`internal/mdpdf`). No local storage or subprocess management needed.
 
 ## Endpoints
@@ -121,8 +120,8 @@ If that sweep is ever disabled, exported PDFs accumulate in the bucket.
 ### Signing requirements
 
 Signing is local with the access key pair, and the links are signed for
-`S3_PUBLIC_ENDPOINT` when it is set. On Cloud Storage, the HMAC key's service account
-needs read access to the objects it signs.
+`S3_PUBLIC_ENDPOINT` when it is set. The access key needs read access to the objects
+it signs.
 
 ### Supported markdown and known limits
 
@@ -216,19 +215,6 @@ go vet ./...
 
 ## Deployment
 
-This service is intentionally **not** part of the automatic deploy pipeline
-(it changes rarely; the platform deploy does not rebuild it).
-
-Deployment is a manual **"Deploy PDF Converter"** GitHub action in the infra
-repo (**to be created** — workflow_dispatch: pick the app-repo ref and the GCP
-project), run once per project.
-
-Equivalent local command, once available, if you have the GCP credentials:
-
-```bash
-cd infra/platform
-make deploy-pdf-converter REGION=eu PROJECT=connect version=<app-repo-short-sha>
-```
-
-(`deploy-pdf-converter` is **not yet a Makefile target** — it is planned as
-part of the same infra-repo follow-up as the GitHub action above.)
+The Helm chart deploys it (`pdfConverter` in `deploy/helm/bayes-platform/values.yaml`)
+when the storage is `s3`, from the `pdf-converter` image that each release publishes
+on GitHub Container Registry. See `deploy/helm/bayes-platform/README.md`.

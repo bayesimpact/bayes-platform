@@ -1,9 +1,18 @@
 import { DocumentsRagMode } from "@bayes-platform/api-contracts"
-import { tool } from "ai"
 import { z } from "zod"
-import type { AdditionalMetadata } from "@/common/interfaces/llm-provider.interface"
+import type { AdditionalMetadata, LLMChatMessage } from "@/common/interfaces/llm-provider.interface"
+import { defineTool, messageText, type Tool } from "@/external/llm/harness"
 import { buildSubAgentTools } from "./sub-agent-tools"
 import type { ToolExecutionLog } from "./tools/tool-execution-log"
+
+/** The tool of the given name, run as the turn would run it. */
+function toolNamed(tools: Tool[], name: string): Tool {
+  const found = tools.find((tool) => tool.name === name)
+  if (!found) throw new Error(`No tool named ${name}`)
+  return found
+}
+
+const callContext = { callId: "call-1" }
 
 describe("buildSubAgentTools", () => {
   it("runs the sub-agent with its own model options", async () => {
@@ -66,11 +75,9 @@ describe("buildSubAgentTools", () => {
       } as never,
       buildTools: async () => ({
         toolDescriptions: {},
-        fireAndForgetToolNames: [],
         hasSubAgentTools: false,
         promptSections: [],
-        terminalToolNames: [],
-        tools: {},
+        tools: [],
       }),
       generateMasterPrompt: () => "system prompt",
       getProviderForModel: () =>
@@ -87,10 +94,10 @@ describe("buildSubAgentTools", () => {
       } as never,
     })
 
-    const subAgentTool = tools.ask_helpful_assistant as never as {
-      execute: (input: { task: string; context: string }) => Promise<unknown>
-    }
-    await subAgentTool.execute({ task: "Help with pricing.", context: "" })
+    await toolNamed(tools, "ask_helpful_assistant").execute(
+      { task: "Help with pricing.", context: "" },
+      callContext,
+    )
 
     expect(childConfigs).toHaveLength(1)
     expect(childConfigs[0]).toMatchObject({ modelOptions: { temperature: 0.6 } })
@@ -164,12 +171,11 @@ describe("buildSubAgentTools", () => {
         onExecute: (toolExecution: ToolExecutionLog) => void
       }) => ({
         toolDescriptions: {},
-        fireAndForgetToolNames: [],
         hasSubAgentTools: false,
         promptSections: [],
-        terminalToolNames: [],
-        tools: {
-          child_lookup: tool({
+        tools: [
+          defineTool({
+            name: "child_lookup",
             description: "Look up child context.",
             inputSchema: z.object({ query: z.string() }),
             execute: async (input) => {
@@ -177,20 +183,14 @@ describe("buildSubAgentTools", () => {
               return "child context"
             },
           }),
-        },
+        ],
       }),
       generateMasterPrompt: () => "system prompt",
       getProviderForModel: () =>
         ({
           streamChatResponse: async function* ({ config }) {
             expect(config.tools).toBeDefined()
-            const childLookupTool = (
-              config.tools as never as Record<string, { execute: (input: unknown) => unknown }>
-            ).child_lookup
-            expect(childLookupTool).toBeDefined()
-            await (childLookupTool as { execute: (input: unknown) => unknown }).execute({
-              query: "pricing",
-            })
+            await toolNamed(config.tools, "child_lookup").execute({ query: "pricing" }, callContext)
             yield "answer"
           },
         }) as never,
@@ -203,11 +203,10 @@ describe("buildSubAgentTools", () => {
       } as never,
     })
 
-    expect(tools.ask_helpful_assistant).toBeDefined()
-    const subAgentTool = tools.ask_helpful_assistant as never as {
-      execute: (input: { task: string; context: string }) => Promise<unknown>
-    }
-    await subAgentTool.execute({ task: "Help with pricing.", context: "" })
+    await toolNamed(tools, "ask_helpful_assistant").execute(
+      { task: "Help with pricing.", context: "" },
+      callContext,
+    )
 
     expect(toolExecutions).toEqual([
       {
@@ -262,7 +261,7 @@ describe("buildSubAgentTools", () => {
       messages: [],
     }
     const findOrCreateSubSession = jest.fn().mockResolvedValue(subSession)
-    let capturedMessages: { role: string; content: string }[] = []
+    let capturedMessages: LLMChatMessage[] = []
     let capturedCallContext:
       | {
           traceId: string
@@ -312,11 +311,9 @@ describe("buildSubAgentTools", () => {
       } as never,
       buildTools: async () => ({
         toolDescriptions: {},
-        tools: {},
-        fireAndForgetToolNames: [],
+        tools: [],
         hasSubAgentTools: false,
         promptSections: [],
-        terminalToolNames: [],
       }),
       generateMasterPrompt: () => "system prompt",
       getProviderForModel: () =>
@@ -335,10 +332,10 @@ describe("buildSubAgentTools", () => {
       } as never,
     })
 
-    const subAgentTool = tools.ask_intake_form as never as {
-      execute: (input: { task: string; context: string }) => Promise<{ answer: string }>
-    }
-    const result = await subAgentTool.execute({ task: "My name is Alex.", context: "" })
+    const result = (await toolNamed(tools, "ask_intake_form").execute(
+      { task: "My name is Alex.", context: "" },
+      callContext,
+    )) as { answer: string }
 
     expect(findOrCreateSubSession).toHaveBeenCalledWith({
       connectScope: { organizationId: "organization-id", projectId: "project-id" },
@@ -349,8 +346,10 @@ describe("buildSubAgentTools", () => {
     })
     expect(capturedMessages).toHaveLength(1)
     expect(capturedMessages[0]?.role).toBe("user")
-    expect(capturedMessages[0]?.content).toContain("My name is Alex.")
-    expect(capturedMessages[0]?.content).toContain("fillForm")
+    expect(messageText(capturedMessages[0] ?? { role: "tool", results: [] })).toContain(
+      "My name is Alex.",
+    )
+    expect(messageText(capturedMessages[0] ?? { role: "tool", results: [] })).toContain("fillForm")
     expect(result.answer).toBe("form answer")
     // The fillForm-enabled sub-agent gets its own dedicated trace (the
     // sub-session's), linked back to the parent run via a tag and parentSessionId.
@@ -397,7 +396,7 @@ describe("buildSubAgentTools", () => {
       messages: [],
     }
     const findOrCreateSubSession = jest.fn().mockResolvedValue(subSession)
-    let capturedMessages: { role: string; content: string }[] = []
+    let capturedMessages: LLMChatMessage[] = []
     let capturedCallContext:
       | {
           traceId: string
@@ -447,11 +446,9 @@ describe("buildSubAgentTools", () => {
       } as never,
       buildTools: async () => ({
         toolDescriptions: {},
-        tools: {},
-        fireAndForgetToolNames: [],
+        tools: [],
         hasSubAgentTools: false,
         promptSections: [],
-        terminalToolNames: [],
       }),
       generateMasterPrompt: () => "system prompt",
       getProviderForModel: () =>
@@ -470,10 +467,10 @@ describe("buildSubAgentTools", () => {
       } as never,
     })
 
-    const subAgentTool = tools.ask_pricing_expert as never as {
-      execute: (input: { task: string; context: string }) => Promise<{ answer: string }>
-    }
-    const result = await subAgentTool.execute({ task: "How much is the pro plan?", context: "" })
+    const result = (await toolNamed(tools, "ask_pricing_expert").execute(
+      { task: "How much is the pro plan?", context: "" },
+      callContext,
+    )) as { answer: string }
 
     expect(findOrCreateSubSession).toHaveBeenCalledWith({
       connectScope: { organizationId: "organization-id", projectId: "project-id" },
@@ -484,7 +481,9 @@ describe("buildSubAgentTools", () => {
     })
     expect(capturedMessages).toHaveLength(1)
     expect(capturedMessages[0]?.role).toBe("user")
-    expect(capturedMessages[0]?.content).toContain("How much is the pro plan?")
+    expect(messageText(capturedMessages[0] ?? { role: "tool", results: [] })).toContain(
+      "How much is the pro plan?",
+    )
     expect(result.answer).toBe("pricing answer")
     // The conversation sub-agent gets its own dedicated trace (the sub-session's),
     // linked back to the parent run via a tag and parentSessionId.
@@ -557,7 +556,7 @@ describe("buildSubAgentTools", () => {
       } as never,
     })
 
-    expect(tools).toEqual({})
+    expect(tools).toEqual([])
     expect(hasSubAgentTools).toBe(false)
     expect(handoffCandidates).toEqual([])
     expect(getProduction).not.toHaveBeenCalled()

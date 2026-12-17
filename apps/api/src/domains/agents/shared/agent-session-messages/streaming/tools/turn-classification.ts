@@ -9,6 +9,7 @@ import type {
   LLMConfig,
   LLMProvider,
 } from "@/common/interfaces/llm-provider.interface"
+import { userMessage as chatUserMessage, messageText } from "@/external/llm/harness"
 import type { OnExecute } from "../streaming-session.types"
 import type { RetrievedChunksRegistry } from "./retrieved-chunks-registry"
 import { cleanFollowUpQuestions } from "./suggest-follow-up-questions.tool"
@@ -338,14 +339,9 @@ function truncate(text: string, maxLength: number): string {
   return text.length > maxLength ? `${text.slice(0, maxLength)}…` : text
 }
 
-/** The text of an LLM message (attachment parts, if any, are dropped). */
+/** The text of an LLM message (attachments, if any, are dropped). */
 export function llmMessageText(message: LLMChatMessage): string {
-  if (typeof message.content === "string") return message.content
-  if (!Array.isArray(message.content)) return ""
-  return message.content
-    .map((part) => ("text" in part && typeof part.text === "string" ? part.text : ""))
-    .filter((text) => text.length > 0)
-    .join("\n")
+  return messageText(message)
 }
 
 /**
@@ -535,7 +531,7 @@ export async function runTurnClassification({
     })
 
     const rawOutput = await provider.generateStructuredOutput({
-      message: { role: "user", content: userContent },
+      message: chatUserMessage(userContent),
       schema,
       config: buildConfig(systemPrompt),
       callContext: {

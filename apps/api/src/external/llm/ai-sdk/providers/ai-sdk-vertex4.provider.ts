@@ -1,43 +1,46 @@
 import { AgentModel, type AgentModelOf, AgentProvider } from "@bayes-platform/api-contracts"
-import { Injectable } from "@nestjs/common"
-import type { ModelInfos } from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
+import { Inject, Injectable, Optional } from "@nestjs/common"
+import { HarnessLlmProvider } from "@/external/llm/ai-sdk/harness-llm-provider"
+import { type GeminiModel, GeminiProfile } from "@/external/llm/ai-sdk/providers/gemini.profile"
+import { LlmUsageMeter } from "@/external/llm/usage/llm-usage-meter"
 import {
-  AISDKGeminiProviderBase,
-  type GeminiModel,
-} from "@/external/llm/ai-sdk/providers/ai-sdk-gemini-provider-base"
+  VERTEX_LOCATION_RESOLVER,
+  type VertexLocationResolver,
+} from "@/external/llm/workspace-models/vertex-location"
 
-type Vertex4AgentModel = AgentModelOf<AgentProvider.Vertex4>
+export const VERTEX4_MODELS: Record<AgentModelOf<AgentProvider.Vertex4>, GeminiModel> = {
+  [AgentModel.Gemini4Argon]: {
+    canSetTemperature: false,
+    defaultLevel: "medium",
+    levels: ["low", "medium", "high"],
+    infos: {},
+  },
+  [AgentModel.Gemini4Carbon]: {
+    canSetTemperature: false,
+    defaultLevel: "low",
+    levels: ["low", "medium"], //see later if better perf to add "high" (high is actually available but very slow : > 120s)
+    infos: { servedOutsideEu: true },
+  },
+  [AgentModel.Gemini4Hydrogen]: {
+    canSetTemperature: false,
+    defaultLevel: "medium",
+    levels: ["low", "medium", "high"],
+    infos: {},
+  },
+}
 
+/** Gemini 4 on Vertex AI. */
 @Injectable()
-export class AISDKVertex4Provider extends AISDKGeminiProviderBase<AgentProvider.Vertex4> {
-  getAgentProvider(): AgentProvider.Vertex4 {
-    return AgentProvider.Vertex4
-  }
-
-  protected readonly geminiModels: Record<Vertex4AgentModel, GeminiModel> = {
-    [AgentModel.Gemini4Argon]: {
-      canSetTemperature: false,
-      defaultLevel: "medium",
-      levels: ["low", "medium", "high"],
-    },
-
-    [AgentModel.Gemini4Carbon]: {
-      canSetTemperature: false,
-      defaultLevel: "low",
-      levels: ["low", "medium"], //see later if better perf to add "high" (high is actually available but very slow : > 120s)
-    },
-    [AgentModel.Gemini4Hydrogen]: {
-      canSetTemperature: false,
-      defaultLevel: "medium",
-      levels: ["low", "medium", "high"],
-    },
-  }
-
-  protected readonly modelOptions = this.buildModelOptions(this.geminiModels)
-
-  protected readonly modelInfos: Record<Vertex4AgentModel, ModelInfos> = {
-    [AgentModel.Gemini4Argon]: {},
-    [AgentModel.Gemini4Carbon]: { servedOutsideEu: true },
-    [AgentModel.Gemini4Hydrogen]: {},
+export class AISDKVertex4Provider extends HarnessLlmProvider<AgentProvider.Vertex4> {
+  constructor(
+    @Optional()
+    @Inject(VERTEX_LOCATION_RESOLVER)
+    vertexLocationResolver?: VertexLocationResolver,
+    @Optional() @Inject(LlmUsageMeter) llmUsageMeter?: LlmUsageMeter,
+  ) {
+    super(
+      new GeminiProfile(AgentProvider.Vertex4, VERTEX4_MODELS, vertexLocationResolver),
+      llmUsageMeter,
+    )
   }
 }

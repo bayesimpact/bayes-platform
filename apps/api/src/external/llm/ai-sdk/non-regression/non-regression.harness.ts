@@ -2,7 +2,7 @@ import type { AgentModel, AgentProvider } from "@bayes-platform/api-contracts"
 import { AgentModelToAgentProvider } from "@bayes-platform/api-contracts"
 import { z } from "zod"
 import type { LLMCallContext, LLMConfig } from "@/common/interfaces/llm-provider.interface"
-import type { AISDKLLMProviderBase } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
+import type { HarnessLlmProvider } from "@/external/llm/ai-sdk/harness-llm-provider"
 
 /**
  * Harness of the AI SDK non-regression suite: the real providers and the real
@@ -380,7 +380,7 @@ type JsonSchemaNode = {
  * A new option declared in a provider shows up here without any change.
  */
 export function modelOptionLeaves(
-  provider: Pick<AISDKLLMProviderBase, "getModelOptionsSchema">,
+  provider: Pick<HarnessLlmProvider, "getModelOptionsSchema">,
   model: AgentModel,
 ): ModelOptionLeaf[] {
   const schema = z.toJSONSchema(provider.getModelOptionsSchema(model)) as JsonSchemaNode

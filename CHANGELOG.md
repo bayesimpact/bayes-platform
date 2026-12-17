@@ -13,11 +13,15 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Changed
 
+- Chat loader: the Desk, Evaluation and the Playground show the Bayes Impact star while the agent works.
+- Agents: conversations now run on the platform's own engine, with the same models, tools and connected apps.
+
 ### Fixed
 
 - Test cases: a failed draft of the input can be tried again.
 - Evaluation invitations: people with no access yet see their pending invitations in Evaluation and answer them there.
 - Review campaigns: an activated campaign opens its invitations step and confirms its activation.
+- Review campaigns: testers of a closed campaign see that it is closed, with their sessions, instead of a missing page.
 
 ### Security
 

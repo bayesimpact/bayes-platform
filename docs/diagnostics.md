@@ -1,6 +1,6 @@
 # Diagnostics Endpoint
 
-The API exposes a secret-gated diagnostics endpoint used to verify that error reporting (Sentry, GCP Error Reporting, etc.) is wired up correctly end-to-end.
+The API exposes a secret-gated diagnostics endpoint used to verify that error reporting (Sentry, the log collector, etc.) is wired up correctly end-to-end.
 
 ## Endpoint
 

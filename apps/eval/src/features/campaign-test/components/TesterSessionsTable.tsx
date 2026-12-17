@@ -10,6 +10,8 @@ import { testerSessionColumnsOf } from "./tester-session-columns"
 export type TesterSessionsTableProps = {
   campaign: ReviewCampaignParamsDto
   sessions: TesterSessionOutputDto[]
+  /** Whether the campaign is closed: its sessions only read, with no action and no link. */
+  isClosed: boolean
   onGiveFeedback: (session: TesterSessionOutputDto) => void
   onDelete: (session: TesterSessionOutputDto) => void
 }
@@ -18,6 +20,7 @@ export type TesterSessionsTableProps = {
 export function TesterSessionsTable({
   campaign,
   sessions,
+  isClosed,
   onGiveFeedback,
   onDelete,
 }: TesterSessionsTableProps) {
@@ -28,6 +31,7 @@ export function TesterSessionsTable({
     data: sessions,
     columns: testerSessionColumnsOf({
       campaign,
+      isClosed,
       locale: i18n.locale,
       translate: (descriptor) => i18n._(descriptor),
       actions: {
@@ -47,10 +51,14 @@ export function TesterSessionsTable({
     <DataTable
       table={table}
       empty={
-        <Trans>
-          You have not started a session yet. Your sessions show here, with the feedback you gave on
-          each.
-        </Trans>
+        isClosed ? (
+          <Trans>You started no session in this campaign.</Trans>
+        ) : (
+          <Trans>
+            You have not started a session yet. Your sessions show here, with the feedback you gave
+            on each.
+          </Trans>
+        )
       }
     />
   )

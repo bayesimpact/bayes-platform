@@ -1,6 +1,5 @@
 import { Logger } from "@nestjs/common"
 import { trace } from "@opentelemetry/api"
-import type { ToolSet } from "ai"
 import type {
   BuildLLMConfigParams,
   LLMCallContext,
@@ -15,6 +14,7 @@ import type { AgentSettingsService } from "@/domains/agents/settings/agent-setti
 import type { AgentSubAgent } from "@/domains/agents/sub-agents/agent-sub-agent.entity"
 import type { AgentSubAgentsService } from "@/domains/agents/sub-agents/agent-sub-agents.service"
 import type { ProjectsService } from "@/domains/projects/projects.service"
+import { type Tool, userMessage } from "@/external/llm/harness"
 import { telemetryAdditionalMetadata, telemetryTraceUrl } from "@/external/llm/telemetry"
 import { isLLMVisibleMessage } from "./llm-visible-message.helper"
 import type { AgentSessionScope, OnExecute, StreamingSession } from "./streaming-session.types"
@@ -36,8 +36,8 @@ const logger = new Logger("SubAgentTools")
 const tracer = trace.getTracer("bayes-platform-sub-agent")
 
 export type BuiltTools = {
-  tools: ToolSet | undefined
-  fireAndForgetToolNames: string[]
+  /** The tools of the turn. Each tool's role says how its call weighs on the turn. */
+  tools: Tool[] | undefined
   /**
    * What the post-turn classification needs (chunks registry, session
    * metadata target). Absent when the turn records nothing about itself
@@ -49,8 +49,6 @@ export type BuiltTools = {
   hasSubAgentTools: boolean
   /** Sections built from the conversation's state, appended to the master prompt. */
   promptSections: string[]
-  /** Tools whose call ends the turn (the hand-overs). */
-  terminalToolNames: string[]
 }
 
 type BuildLLMConfig = (params: BuildLLMConfigParams) => LLMConfig
@@ -102,11 +100,10 @@ export async function buildSubAgentTools({
   /** Tells a handoff tool whether the child already concluded in this conversation. */
   formReader: HandoffFormReader
 }): Promise<{
-  tools: ToolSet
+  /** The relay tools, and the handoff tools whose call ends the turn (their `terminal` role). */
+  tools: Tool[]
   toolDescriptions: Record<string, string>
   hasSubAgentTools: boolean
-  /** The handoff tools: a call ends the turn (see AISDKLLMToolsMgmt.terminalToolsStopCondition). */
-  terminalToolNames: string[]
   /** The handoff links, for the post-turn check of a hand-over announced without its tool. */
   handoffCandidates: Array<{ toolName: string; agentId: string; agentName: string }>
   /** Shared by the handoff tools of the turn: which sub-agent took over, if any. */
@@ -119,10 +116,9 @@ export async function buildSubAgentTools({
   })
   if (!hasAgentOrchestration) {
     return {
-      tools: {},
+      tools: [],
       toolDescriptions: {},
       hasSubAgentTools: false,
-      terminalToolNames: [],
       handoffCandidates: [],
       handoffTurnState: {},
     }
@@ -139,9 +135,8 @@ export async function buildSubAgentTools({
     connectScope,
     agentIds: subAgents.map((subAgent) => subAgent.childAgentId),
   })
-  const tools: ToolSet = {}
+  const tools: Tool[] = []
   const toolDescriptions: Record<string, string> = {}
-  const terminalToolNames: string[] = []
   const handoffTurnState: HandoffTurnState = {}
   const handoffCandidates: Array<{ toolName: string; agentId: string; agentName: string }> = []
 
@@ -163,18 +158,19 @@ export async function buildSubAgentTools({
       const description = [subAgent.description, handoffToolInstruction(subAgent.childAgent.name)]
         .filter(Boolean)
         .join(" ")
-      tools[subAgent.toolName] = handoffTool({
-        subAgent,
-        description,
-        connectScope,
-        sessionId: agentSessionScope.session.id,
-        activeAgentController,
-        formReader,
-        turnState: handoffTurnState,
-        onExecute,
-      })
+      tools.push(
+        handoffTool({
+          subAgent,
+          description,
+          connectScope,
+          sessionId: agentSessionScope.session.id,
+          activeAgentController,
+          formReader,
+          turnState: handoffTurnState,
+          onExecute,
+        }),
+      )
       toolDescriptions[subAgent.toolName] = description
-      terminalToolNames.push(subAgent.toolName)
       handoffCandidates.push({
         toolName: subAgent.toolName,
         agentId: subAgent.childAgent.id,
@@ -184,33 +180,34 @@ export async function buildSubAgentTools({
     }
 
     const description = subAgent.description
-    tools[subAgent.toolName] = subAgentTool({
-      description,
-      toolName: subAgent.toolName,
-      onExecute,
-      execute: (input) =>
-        runSubAgentTool({
-          agentSessionScope,
-          buildLLMConfig,
-          buildTools,
-          conversationAgentSessionsService,
-          agentSettingsService,
-          generateMasterPrompt,
-          getProviderForModel,
-          input,
-          onExecute,
-          subAgent,
-          llmFeatures,
-        }),
-    })
+    tools.push(
+      subAgentTool({
+        description,
+        toolName: subAgent.toolName,
+        onExecute,
+        execute: (input) =>
+          runSubAgentTool({
+            agentSessionScope,
+            buildLLMConfig,
+            buildTools,
+            conversationAgentSessionsService,
+            agentSettingsService,
+            generateMasterPrompt,
+            getProviderForModel,
+            input,
+            onExecute,
+            subAgent,
+            llmFeatures,
+          }),
+      }),
+    )
     toolDescriptions[subAgent.toolName] = description
   }
 
   return {
     tools,
     toolDescriptions,
-    hasSubAgentTools: Object.keys(tools).length > 0,
-    terminalToolNames,
+    hasSubAgentTools: tools.length > 0,
     handoffCandidates,
     handoffTurnState,
   }
@@ -283,24 +280,23 @@ async function runSubAgentTool({
     activeSpan?.setAttribute("ai.telemetry.metadata.subAgentTraceUrl", subAgentTraceUrl)
   }
 
-  const { tools, mcpClose, toolDescriptions, fireAndForgetToolNames, turnClassification } =
-    await buildTools({
-      agentSessionScope: childScope,
-      includeSessionMetadataTools: false,
-      includeSubAgentTools: false,
-      buildLLMConfig,
-      getProviderForModel,
-      onExecute: (toolExecution) =>
-        onExecute({
-          ...toolExecution,
-          notifyToolName: subAgent.toolName,
-        }),
-      priorityCallsEnabled: childAgentSettings.priorityCallsEnabled,
-      llmFeatures,
-    })
+  const { tools, mcpClose, toolDescriptions, turnClassification } = await buildTools({
+    agentSessionScope: childScope,
+    includeSessionMetadataTools: false,
+    includeSubAgentTools: false,
+    buildLLMConfig,
+    getProviderForModel,
+    onExecute: (toolExecution) =>
+      onExecute({
+        ...toolExecution,
+        notifyToolName: subAgent.toolName,
+      }),
+    priorityCallsEnabled: childAgentSettings.priorityCallsEnabled,
+    llmFeatures,
+  })
 
   try {
-    const toolNames = tools ? Object.keys(tools) : []
+    const toolNames = tools?.map((tool) => tool.name) ?? []
     const systemPrompt = generateMasterPrompt({
       agent: childAgent,
       agentSettings: childAgentSettings,
@@ -313,7 +309,6 @@ async function runSubAgentTool({
       model: childAgentSettings.model,
       modelOptions: childAgentSettings.providerOptions,
       tools,
-      fireAndForgetToolNames,
       priorityCallsEnabled: childAgentSettings.priorityCallsEnabled,
       llmFeatures,
     })
@@ -351,10 +346,10 @@ async function runSubAgentTool({
       async (rootSpan) => {
         try {
           const recentConversation = buildRecentParentConversation(agentSessionScope.session)
-          const userMessage = buildSubAgentPrompt(input, childAgentSettings, recentConversation)
+          const subAgentPrompt = buildSubAgentPrompt(input, childAgentSettings, recentConversation)
           const provider = getProviderForModel(config.model)
           const chunks = provider.streamChatResponse({
-            messages: [{ role: "user", content: userMessage }],
+            messages: [userMessage(subAgentPrompt)],
             config,
             callContext,
             additionalMetadata,
@@ -385,7 +380,7 @@ async function runSubAgentTool({
               callContext,
               additionalMetadata,
               earlierMessages: [],
-              userMessage,
+              userMessage: subAgentPrompt,
               answerText: answer,
               citedChunkAliases: citations.citedAliases(),
             })

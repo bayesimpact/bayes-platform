@@ -1,7 +1,7 @@
 import { ToolName } from "@bayes-platform/api-contracts"
-import { tool } from "ai"
 import { z } from "zod"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
+import { defineTool } from "@/external/llm/harness"
 import type { ActiveAgentController } from "./active-agent-controller"
 import type { ToolExecutionLog } from "./tool-execution-log"
 
@@ -48,12 +48,14 @@ export function concludeHandoffTool({
   /** Tells the turn that the sub-agent concluded itself (the post-turn step then only summarizes). */
   onConcluded?: () => void
 }) {
-  return tool({
+  return defineTool({
+    name: ToolName.ConcludeHandoff,
+    // The conclusion ends the child's turn: one generation for its closing sentence, then stop.
+    role: "terminal",
     description:
       "Hand the conversation back to the agent that handed it to you, once your part is done. " +
       "Safe to call more than once.",
     inputSchema: z.object({}),
-    outputSchema: z.object({ status: z.literal("concluded"), note: z.string() }),
     execute: async () => {
       await onExecute({ toolName: ToolName.ConcludeHandoff, arguments: {} })
       await activeAgentController.clearActiveAgentIfCurrent({
