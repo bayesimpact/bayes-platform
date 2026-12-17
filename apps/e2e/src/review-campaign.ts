@@ -83,6 +83,14 @@ export async function acceptAsNewcomer(
 ) {
   await page.goto("/eval/")
   await signIn(page, email)
+  await acceptOnNoAccessPage(page, { campaignName, participantPath })
+}
+
+/** Accepts an invitation from the list Evaluation shows to a person who takes part in nothing. */
+export async function acceptOnNoAccessPage(
+  page: Page,
+  { campaignName, participantPath }: { campaignName: string; participantPath: string },
+) {
   await page.getByRole("button", { name: `Accept the invitation to ${campaignName}` }).click()
   await expect(page.getByText(`You joined ${campaignName}.`)).toBeVisible()
   await expect(page).toHaveURL((url) => url.pathname === `${participantPath}/test`)
