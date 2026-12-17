@@ -7,9 +7,11 @@ import { loadMe } from "@/features/account"
 import {
   AgentCommandCenterProvider,
   EvaluationAccessGate,
+  hasEvaluationAccess,
   loadEvaluationWorkspace,
 } from "@/features/agents"
 import { chat } from "@/features/conversation"
+import { loadMyInvitations, NoEvaluationAccessPage } from "@/features/invitations"
 import {
   claimAutomaticSignIn,
   hasSession,
@@ -19,11 +21,11 @@ import {
 } from "@/lib/auth/session"
 
 /**
- * Every page of the app but the sign-in callback: a session, the signed-in person (`GET eval/me`), at
- * least one project they can evaluate, then the page. A sign-in the API refuses shows here, and so
- * does a person without the evaluator role, before any page. Every page gets the host of the side
- * panel's tabs, the command center that switches agent, for a person with several, and the app's
- * chat, which the hooks of `@bayes-platform/chat` read.
+ * Every page of the app but the sign-in callback: a session, the signed-in person (`GET eval/me`),
+ * something the app holds for them, then the page. A sign-in the API refuses shows here, before any
+ * page, and so do the pending invitations of a person the app holds nothing for yet. Every page
+ * gets the host of the side panel's tabs, the command center that switches agent, for a person with
+ * several, and the app's chat, which the hooks of `@bayes-platform/chat` read.
  */
 export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ location }) => {
@@ -36,7 +38,12 @@ export const Route = createFileRoute("/_authenticated")({
     await new Promise<never>(() => {})
   },
   loader: async ({ context }) => {
-    await Promise.all([loadMe(context.queryClient), loadEvaluationWorkspace(context.queryClient)])
+    const [workspace] = await Promise.all([
+      loadEvaluationWorkspace(context.queryClient),
+      loadMe(context.queryClient),
+    ])
+    // The page of a person without access lists their invitations.
+    if (!hasEvaluationAccess(workspace)) await loadMyInvitations(context.queryClient)
   },
   pendingComponent: AppShellSkeleton,
   errorComponent: RouteErrorState,
@@ -45,7 +52,7 @@ export const Route = createFileRoute("/_authenticated")({
 
 function AuthenticatedLayout() {
   return (
-    <EvaluationAccessGate>
+    <EvaluationAccessGate fallback={<NoEvaluationAccessPage />}>
       {/* ⌘J (Ctrl+J outside Apple systems) opens and closes the side panel. */}
       <SidePanelHostProvider>
         <AgentCommandCenterProvider>

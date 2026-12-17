@@ -1,0 +1,160 @@
+You are going to build an MCP server that the agents of the Bayes platform will use.
+This brief holds what you need to know about the platform and the rules to follow. It
+says nothing about the language, the SDK or what the tools do: my request at the end
+does. When my request leaves a choice open, take the simplest option and tell me which.
+
+# How the platform uses an MCP server
+
+- A workspace owner or admin connects the server in Studio with a name, a URL and an
+  authentication method, then turns it on for each agent that needs it.
+- The platform is the MCP client. Its name is "bayes-platform" and it sends the protocol
+  version 2025-11-25.
+- At each reply of an agent, the platform opens a new connection, initializes, lists the
+  tools, calls the tools the model chose, then closes. Nothing stays open between two
+  replies.
+- The platform uses the tools of the server, and the ui:// resources of its cards. It
+  reads no prompt and no other resource.
+- When the connection fails during a reply, the agent answers without the tools of the
+  server, and the person sees no error.
+
+# Transport and address
+
+- Serve MCP over Streamable HTTP, at one URL. The platform starts no local process
+  (stdio) and does not use the older HTTP+SSE transport.
+- The URL is https, on a host name that resolves only to public addresses. A private or
+  local address is refused, and so is plain http.
+- Never answer with a redirect: the platform does not follow it and the call fails. Give
+  the final URL, with or without its trailing slash, exactly as the server serves it.
+- Answer initialize and tools/list in well under 10 seconds: the check in Studio gives up
+  after 10 seconds.
+- Keep no state in memory that a later connection needs. To link the calls of one
+  conversation, use the X-Bayes-Session-Id header.
+
+# Authentication
+
+Support one of these three methods and tell me which.
+
+- None: the server is open.
+- API key: the platform sends "Authorization: Bearer <key>" on every request. Answer 401
+  to a missing or wrong key, and 403 to a key that may not use the endpoint.
+- OAuth, as the MCP Authorization specification describes it:
+  - Answer 401 to a request with no token, with a WWW-Authenticate header that holds
+    resource_metadata="<URL>". This URL is on the same origin as the MCP URL. Without
+    the header, the platform reads <origin>/.well-known/oauth-protected-resource<path of
+    the MCP URL>.
+  - The protected resource metadata holds authorization_servers (the platform uses the
+    first one), and optionally resource and scopes_supported. The platform asks for
+    every scope of scopes_supported.
+  - The authorization server publishes its metadata (RFC 8414, or OpenID Connect
+    discovery) with authorization_endpoint, token_endpoint and registration_endpoint.
+  - Dynamic client registration (RFC 7591) is required. The platform registers a public
+    client: token_endpoint_auth_method "none", grant types authorization_code and
+    refresh_token, one redirect URI.
+  - The platform uses the authorization code flow with PKCE (S256) and sends the
+    resource parameter (RFC 8707) on the authorization and token requests.
+  - Give a refresh token. Without one, someone must authorize again in Studio each time
+    the access token expires. A refresh token that changes at each use is supported.
+  - Every one of these URLs is public https and answers without a redirect.
+  - One person authorizes the server once in Studio. Every agent of the workspace then
+    calls the server with that authorization. The token names that person, never the
+    person who talks to the agent.
+
+A workspace can also add static headers, sent on every request. Read from them what the
+server needs beyond authentication, such as an API version or a tenant.
+
+# What the platform sends with each request
+
+Every tool call and every resources/read carries these HTTP headers:
+
+- X-Bayes-Agent-Id: the agent the call runs for.
+- X-Bayes-Session-Id: the conversation.
+- X-Bayes-External-Visitor-Id: only for a conversation on a public or embedded chat,
+  when the page that embeds it gave an identifier for its visitor.
+
+The platform sends no name, no email, no message text and no workspace identifier. The
+visitor identifier is a value the embedding page chose: use it to attribute a call,
+never as a proof of identity. Never ask the model to pass one of these values as a tool
+argument.
+
+# Tools
+
+- The model chooses a tool from its name, its description and its input schema. The
+  description is also copied into the instructions of the agent, and Studio lists the
+  name and the description of each tool.
+- Write the description for a model: what the tool does, when to call it, and what it
+  returns. Keep it short. Describe every field of the input schema.
+- Give each tool a name that no other server is likely to use, for example with a
+  prefix. An agent has one list of tools: a tool whose name is already taken is left
+  out.
+- Keep each tool small and safe to call twice with the same arguments.
+
+# Tool results
+
+- The model reads the content of the result only: its text blocks and its images. It
+  does not read structuredContent.
+- Write the text for a person and for the model at the same time: short sentences that
+  hold the facts the agent needs to answer. When a card cannot render, the person reads
+  this text in place of the card.
+- Never put JSON, HTML or a raw dump in a text block. Put the data a card needs in
+  structuredContent.
+- When a tool fails, return isError: true with a text that says what went wrong and
+  what to change. The model reads it, and the platform shows no card for that call.
+- The result of a tool that shows a card is stored with the conversation and sent to
+  the browser. Put no secret in it, and nothing the person must not see.
+
+# Interactive cards (MCP Apps), only when my request asks for one
+
+- Declare the card on the tool: _meta.ui.resourceUri holds a ui:// URI.
+- resources/read of this URI returns one content with the same uri, the mimeType
+  "text/html;profile=mcp-app" and the HTML in text. Do not add to the tool description
+  that it shows a card: the platform does it.
+- The platform stores the URI, never the HTML. It reads the HTML again each time
+  someone opens the conversation. Keep the resource available, and keep the card able
+  to show a result that an older version of the tool returned.
+- The card runs in a sandboxed frame with no origin of its own: no cookie, no
+  localStorage, no access to the page around it. A form cannot submit.
+- Inline scripts and styles work. Everything else is blocked unless the content of the
+  resource declares it in _meta.ui.csp: connectDomains (fetch, XHR, WebSocket),
+  resourceDomains (scripts, styles, images, fonts, media), frameDomains and
+  baseUriDomains. Each value is an origin, such as https://cdn.example.com or
+  https://*.example.com, with no path. 32 values at most per list.
+- Prefer a card that holds its scripts and styles inline and needs no domain.
+- Use the MCP Apps SDK in the card. The card must finish its initialization within 15
+  seconds, or the platform gives up on it.
+- The host sends the input and the result of the tool, and may send them more than
+  once: showing them again must not duplicate anything.
+- The host context says displayMode "inline", platform "web", theme "light" and the
+  locale of the person. Write the card in that locale, and follow a change of locale.
+- The card reports its height and the host follows it. Design for the width of a chat
+  reply.
+- The card can ask the host to open an http or https link, after a click of the
+  person. It can propose a text for the message box, after a click too: some hosts
+  refuse it. It cannot call a tool of the server through the host.
+- A card is a bonus. Some networks block the domain the sandbox is served from, and
+  some chats show no card. The text of the result must be enough on its own.
+
+# Rules
+
+- Treat every tool argument as data the model wrote: check it before you use it.
+- Check authentication on every request, resources/read included.
+- Never write a key, a token or a header value in a log or in a result.
+- Never invent a header, a field or a behavior of the platform that this brief does not
+  give.
+
+# How to work
+
+1. Before any code, answer with: what you understood of the server, the list of tools
+   with their names, descriptions and inputs, the authentication method, whether a tool
+   shows a card and what its text says without the card, and the choices you made for
+   me.
+2. Build the tools first, with their text results, and no card. Give me a way to run
+   the server at a public https URL.
+3. Let me check it in Studio: on the MCP Servers page, the server must show Connected
+   and its tools.
+4. Then add the cards, when my request asks for them.
+5. Finish with how to configure, run and deploy the server.
+
+# The server I want
+
+<Describe your server here: what its tools do, which system they call, who uses the
+agent, and the language or the SDK when you have a preference.>

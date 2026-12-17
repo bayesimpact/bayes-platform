@@ -119,14 +119,22 @@ const draftInputFor = (agentMessageId: string, inputMode: TestCaseInputMode | nu
 export function buildMockTestCaseCallbacks({
   agentMessageId = mockTestCaseSource.agentMessageId,
   failDrafts = false,
+  failNextRedraft = false,
 }: {
   agentMessageId?: string
   failDrafts?: boolean
+  /** The first draft answers, then the first one in a mode the person picked fails. */
+  failNextRedraft?: boolean
 } = {}) {
+  let isRedraftToFail = failNextRedraft
   return {
     onDraftInput: fn(async (inputMode: TestCaseInputMode | null) => {
       await waitForLlm()
       if (failDrafts) throw new Error("The LLM did not answer")
+      if (isRedraftToFail && inputMode !== null) {
+        isRedraftToFail = false
+        throw new Error("The LLM did not answer")
+      }
       return draftInputFor(agentMessageId, inputMode)
     }),
     onDraftExpectedOutput: fn(async (_comment: string) => {

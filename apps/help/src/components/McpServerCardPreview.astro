@@ -1,0 +1,98 @@
+---
+/**
+ * The card of a connected server on the MCP Servers page of Studio, for "Build an MCP
+ * server". A static replica drawn by hand, with the product palette pinned on its own
+ * root class like the walkthroughs: it must look like Studio, not like the help center.
+ *
+ * Sources (read 2026-12-17): `McpServerItem.tsx` (the three actions, the title, the URL,
+ * the tools link), `McpServerConnectionStatus.tsx` (the badge), `GridCard.tsx`, the
+ * `success` variant of `packages/ui/src/shad/badge.tsx`, and
+ * `mcp-servers.{en,fr}.json` for every label. Check them again before you change it.
+ */
+interface Props {
+  lang: "en" | "fr"
+}
+
+const { lang } = Astro.props
+
+const strings = {
+  en: {
+    name: "Help articles",
+    connected: "Connected",
+    tools: "3 tools",
+    test: "Test the connection",
+    edit: "Edit",
+    delete: "Delete",
+    caption: "The card of a server that answers, on the MCP Servers page of Studio.",
+  },
+  fr: {
+    name: "Articles d'aide",
+    connected: "Connecté",
+    tools: "3 outils",
+    test: "Tester la connexion",
+    edit: "Modifier",
+    delete: "Supprimer",
+    caption: "La carte d'un serveur qui répond, sur la page Serveurs MCP de Studio.",
+  },
+}[lang]
+---
+
+<figure class="msc">
+  <div class="canvas">
+    <div class="card">
+      <div class="actions">
+        <span class="act" title={strings.test}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
+        </span>
+        <span class="act" title={strings.edit}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></svg>
+        </span>
+        <span class="act" title={strings.delete}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+        </span>
+      </div>
+      <p class="name">{strings.name}</p>
+      <p class="url">https://mcp.example.com/mcp</p>
+      <div class="status">
+        <span class="badge">{strings.connected}</span>
+        <span class="tools">{strings.tools}</span>
+      </div>
+    </div>
+  </div>
+  <figcaption>{strings.caption}</figcaption>
+</figure>
+
+<style>
+  .msc {
+    --background: oklch(1 0 0); --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --primary: var(--brand-primary, oklch(62.8% 0.2 303.9));
+    --muted-foreground: oklch(0.556 0 0);
+    --border: oklch(0.922 0 0);
+    --success-bg: oklch(96.2% 0.044 156.743); --success-fg: oklch(44.8% 0.119 151.328);
+    --radius: 0.625rem;
+    margin: 1.5rem 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .msc .canvas {
+    border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem;
+    background:
+      radial-gradient(circle, color-mix(in oklab, var(--muted-foreground) 20%, transparent) 1px, transparent 1px) 0 0 / 22px 22px,
+      var(--background);
+  }
+  .msc .card {
+    position: relative; max-width: 26rem; padding: 1.5rem 1.25rem 1.25rem;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--card); color: var(--foreground);
+  }
+  .msc .actions { position: absolute; top: 0.75rem; right: 0.75rem; display: flex; gap: 0.25rem; }
+  .msc .act { width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 8px; color: var(--foreground); }
+  .msc .act svg { width: 0.875rem; height: 0.875rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .msc p { margin: 0; }
+  .msc .name { padding-right: 6rem; font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; }
+  .msc .url { margin-top: 0.25rem; font-size: 1rem; line-height: 1.375; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .msc .status { margin-top: 0.75rem; min-height: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .msc .badge { border-radius: 999px; padding: 0.125rem 0.5rem; font-size: 0.75rem; line-height: 1rem; font-weight: 500; background: var(--success-bg); color: var(--success-fg); }
+  .msc .tools { font-size: 0.875rem; font-weight: 500; color: var(--primary); }
+  .msc figcaption { margin-top: 0.5rem; font-size: 0.8rem; color: var(--muted-foreground); text-align: center; }
+</style>

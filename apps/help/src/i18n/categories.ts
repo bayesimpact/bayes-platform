@@ -115,8 +115,8 @@ export const categories: Category[] = [
     icon: "code",
     label: { en: "Developers", fr: "Développeurs" },
     description: {
-      en: "Build your own client on the public chat API, or an app on the apps API.",
-      fr: "Construisez votre propre client sur l'API de chat publique, ou une app sur l'API des apps.",
+      en: "Build your own client on the public chat API, an app on the apps API, or an MCP server for your agents.",
+      fr: "Construisez votre propre client sur l'API de chat publique, une app sur l'API des apps, ou un serveur MCP pour vos agents.",
     },
   },
   {

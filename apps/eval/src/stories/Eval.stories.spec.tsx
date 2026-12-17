@@ -63,7 +63,14 @@ const {
   ...conversationEvaluationPages
 } = composeStories(conversationEvaluationStories)
 // The reviewer and the tester both have a story named after their campaign.
-const { ClosedCampaign: ReviewerClosedCampaign, ...reviewerPages } = composeStories(reviewerStories)
+const {
+  ClosedCampaign: ReviewerClosedCampaign,
+  SaveAsTestCase,
+  ReviewTestCase,
+  TestCaseDraftFails,
+  TestCaseSaveFails,
+  ...reviewerPages
+} = composeStories(reviewerStories)
 const {
   Campaign: TesterCampaign,
   GiveFeedback,
@@ -341,6 +348,10 @@ const PAGES = {
     Story: pageStories.NoEvaluationAccess,
     loaded: () => screen.findByText("You have no access to Evaluation yet"),
   },
+  NoEvaluationAccessWithInvitations: {
+    Story: generalPages.NoEvaluationAccessWithInvitations,
+    loaded: () => screen.findByText("2 pending invitations"),
+  },
   CampaignList: {
     Story: pageStories.CampaignList,
     loaded: () => screen.findByRole("heading", { name: "Campaigns" }),
@@ -606,6 +617,40 @@ describe("the stories of the app", () => {
     expect(
       screen.getAllByRole("button", { name: /^Give feedback on the session of/ }),
     ).toHaveLength(chats.length)
+  })
+
+  it("SaveAsTestCase opens the dialog of the first reply", async () => {
+    await SaveAsTestCase.load()
+    const { container } = render(<SaveAsTestCase />)
+    await act(() => SaveAsTestCase.play?.({ canvasElement: container }))
+
+    const dialog = await screen.findByRole("dialog", { name: "Save as test case" })
+    expect(
+      within(dialog).getByText("Is this the answer the agent should give?"),
+    ).toBeInTheDocument()
+    expectNoErrorPage()
+  })
+
+  it.each([
+    { name: "ReviewTestCase", Story: ReviewTestCase, text: "Expected answer" },
+    {
+      name: "TestCaseDraftFails",
+      Story: TestCaseDraftFails,
+      text: "The test case could not be drafted",
+    },
+    {
+      name: "TestCaseSaveFails",
+      Story: TestCaseSaveFails,
+      text: "The test case could not be saved. Try again.",
+    },
+  ])("$name shows its state in the dialog", async ({ Story, text }) => {
+    await Story.load()
+    const { container } = render(<Story />)
+    await act(() => Story.play?.({ canvasElement: container }))
+
+    const dialog = await screen.findByRole("dialog", { name: "Save as test case" })
+    expect(await within(dialog).findByText(text)).toBeInTheDocument()
+    expectNoErrorPage()
   })
 
   it("GiveFeedback opens the tester's feedback in a tab of the side panel", async () => {

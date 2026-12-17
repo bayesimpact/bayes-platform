@@ -55,6 +55,7 @@ msgid "{count, plural, =0 {No record selected} one {# record selected} other {# 
 msgstr "{count, plural, =0 {Ningún registro seleccionado} one {# registro seleccionado} other {# registros seleccionados}}"
 
 #: src/features/invitations/components/InvitationsButton.tsx
+#: src/features/invitations/components/NoEvaluationAccessPage.tsx
 msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
 msgstr "{count, plural, one {# invitación pendiente} other {# invitaciones pendientes}}"
 
@@ -71,6 +72,10 @@ msgstr "{count, plural, one {# registro se movió a {name}.} other {# registros 
 #: src/features/conversation-datasets/components/MoveRecordsActions.tsx
 msgid "{count, plural, one {# record was taken out of its subset.} other {# records were taken out of their subset.}}"
 msgstr "{count, plural, one {# registro se quitó de su subconjunto.} other {# registros se quitaron de su subconjunto.}}"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "{count, plural, one {# record} other {# records}}"
+msgstr "{count, plural, one {# registro} many {# registros} other {# registros}}"
 
 #: src/features/campaign-review/components/OtherReviews.tsx
 msgid "{count, plural, one {# review} other {# reviews}}"
@@ -90,6 +95,7 @@ msgstr "{count} respuestas, {percent}"
 
 #: src/components/shared/DatasetNameDialog.tsx
 #: src/features/extraction-datasets/components/ExtractionColumnsForm.tsx
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
 msgid "{DATASET_NAME_MIN_LENGTH, plural, one {Give the dataset a name of # character or more.} other {Give the dataset a name of # characters or more.}}"
 msgstr "{DATASET_NAME_MIN_LENGTH, plural, one {Dé al conjunto de datos un nombre de al menos # carácter.} other {Dé al conjunto de datos un nombre de al menos # caracteres.}}"
 
@@ -119,6 +125,11 @@ msgstr "{datasetName} › {subsetName} · {agentName}, versión {revision}"
 msgid "{datasetName} › {subsetName} · {agentName}, version {version}"
 msgstr "{datasetName} › {subsetName} · {agentName}, versión {version}"
 
+#. A dataset that saving the test case creates, named before it exists
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "{datasetName} (new)"
+msgstr "{datasetName} (nuevo)"
+
 #: src/features/campaigns/components/PendingInvitations.tsx
 msgid "{deletedEmail} will no longer be able to accept it."
 msgstr "{deletedEmail} ya no podrá aceptarla."
@@ -126,6 +137,14 @@ msgstr "{deletedEmail} ya no podrá aceptarla."
 #: src/features/conversation-datasets/components/RecordsStatusSummary.tsx
 msgid "{draftCount, plural, one {# draft} other {# drafts}}"
 msgstr "{draftCount, plural, one {# borrador} other {# borradores}}"
+
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "{earlierTurnCount, plural, one {The user's last message as sent. A run does not replay the earlier turn.} other {The user's last message as sent. A run does not replay the # earlier turns.}}"
+msgstr "{earlierTurnCount, plural, one {El último mensaje del usuario tal como se envió. Una ejecución no reproduce el turno anterior.} many {El último mensaje del usuario tal como se envió. Una ejecución no reproduce los # turnos anteriores.} other {El último mensaje del usuario tal como se envió. Una ejecución no reproduce los # turnos anteriores.}}"
+
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "{earlierTurnCount, plural, one {Written by an LLM from the earlier turn, so the question stands on its own when a run replays it.} other {Written by an LLM from the # earlier turns, so the question stands on its own when a run replays it.}}"
+msgstr "{earlierTurnCount, plural, one {Redactada por un LLM a partir del turno anterior, para que la pregunta se entienda por sí sola cuando una ejecución la reproduzca.} many {Redactada por un LLM a partir de los # turnos anteriores, para que la pregunta se entienda por sí sola cuando una ejecución la reproduzca.} other {Redactada por un LLM a partir de los # turnos anteriores, para que la pregunta se entienda por sí sola cuando una ejecución la reproduzca.}}"
 
 #: src/features/campaign-report/components/CampaignReportContent.tsx
 msgid "{feedbackCount, plural, one {# session feedback} other {# session feedbacks}}"
@@ -387,6 +406,10 @@ msgstr "Un valor que el agente debe encontrar"
 msgid "Accept"
 msgstr "Aceptar"
 
+#: src/features/invitations/components/NoEvaluationAccessPage.tsx
+msgid "Accept an invitation to get access."
+msgstr "Acepte una invitación para obtener acceso."
+
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "Accept the invitation to {name}"
 msgstr "Aceptar la invitación a {name}"
@@ -559,6 +582,19 @@ msgstr "Una evaluación usa los registros de un solo subconjunto, o todos."
 msgid "An evaluation sends the input to the agent, then grades its answer against the expected output."
 msgstr "Una evaluación envía la entrada al agente y luego califica su respuesta frente a la respuesta esperada."
 
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "An LLM turns it into the answer the agent should have given. Kept with the test case."
+msgstr "Un LLM lo convierte en la respuesta que el agente debería haber dado. Se guarda con el caso de prueba."
+
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "Anonymize"
+msgstr "Anonimizar"
+
+#. The input of a test case, once its personal data is removed
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "Anonymized"
+msgstr "Anonimizada"
+
 #: src/features/conversation-datasets/components/MoveRecordsActions.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 msgid "Another subset of this dataset is already named {name}. Choose another name."
@@ -608,22 +644,31 @@ msgstr "Media"
 msgid "Average score"
 msgstr "Puntuación media"
 
+#. Goes back to the step before, in a dialog
+#. Goes back to the step before, in a dialog
 #. Goes to the step before, in a campaign's setup
 #. The link back to the campaign from one of its sessions
 #: src/features/campaign-test/components/TesterSessionPage.tsx
 #: src/features/campaigns/components/SetupStepFooter.tsx
+#: src/features/test-cases/components/TestCaseDraftError.tsx
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
 msgid "Back"
 msgstr "Volver"
 
 #. Opens the platform's home, which lists the person's apps
 #: src/components/shared/AppLogo.tsx
-#: src/features/agents/components/NoEvaluationAccessPage.tsx
+#: src/features/invitations/components/NoEvaluationAccessPage.tsx
 msgid "Back to home"
 msgstr "Volver al inicio"
 
 #: src/components/shared/NotFoundState.tsx
 msgid "Back to the app"
 msgstr "Volver a la aplicación"
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+#: src/features/test-cases/components/TestCaseVerdictField.tsx
+msgid "Bad answer"
+msgstr "Mala respuesta"
 
 #: src/components/shared/AgentVersionsSheet.tsx
 msgid "Browse and compare the saved versions of the agent, then choose one."
@@ -682,6 +727,7 @@ msgstr "¿Se puede cambiar de plan más adelante?, Sí, en cualquier momento, de
 #: src/features/conversation-runs/components/RunDescriptionForm.tsx
 #: src/features/conversation-runs/components/RunEvaluationPanel.tsx
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -735,6 +781,10 @@ msgstr "Conversar en la sesión del {started}"
 msgid "Check two runs or more to compare them."
 msgstr "Marque dos ejecuciones o más para compararlas."
 
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "Check what the dataset will hold. A run sends the input to the agent and grades its answer against the expected one."
+msgstr "Compruebe lo que contendrá el conjunto de datos. Una ejecución envía la entrada al agente y califica su respuesta frente a la esperada."
+
 #: src/components/shared/RouteErrorState.tsx
 msgid "Check your connection, then try again."
 msgstr "Compruebe su conexión e inténtelo de nuevo."
@@ -774,6 +824,10 @@ msgstr "Elija la versión que usa la evaluación."
 #: src/features/conversation-datasets/components/RecordsSelectionBar.tsx
 msgid "Clear selection"
 msgstr "Borrar la selección"
+
+#: src/features/test-cases/components/TestCaseDraftError.tsx
+msgid "Close"
+msgstr "Cerrar"
 
 #: src/features/campaigns/components/CampaignStatusActions.tsx
 msgid "Close “{name}”?"
@@ -869,6 +923,11 @@ msgstr "Póngase en contacto con su administrador."
 msgid "Conversation agents"
 msgstr "Agentes conversacionales"
 
+#. A way to build the input of a test case: from the whole conversation
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "Conversation context"
+msgstr "Contexto de la conversación"
+
 #: src/lib/agent-type-labels.ts
 msgid "Conversational agent"
 msgstr "Agente conversacional"
@@ -932,6 +991,11 @@ msgstr "Ctrl"
 #: src/features/agents/components/CommandCenterItem.tsx
 msgid "Current"
 msgstr "Actual"
+
+#. The dataset a test case is saved to
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Dataset"
+msgstr "Conjunto de datos"
 
 #. Under the name of a dataset: what the page shows, and when it last changed
 #: src/components/shared/DatasetPageFrame.tsx
@@ -1102,6 +1166,18 @@ msgstr "Descargar CSV"
 msgid "Draft"
 msgstr "Borrador"
 
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Drafted by an LLM from what you said is wrong. Each run is graded against it."
+msgstr "Redactada por un LLM a partir de lo que usted indicó que está mal. Cada ejecución se califica frente a ella."
+
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "Drafting the test case and the answer to aim for…"
+msgstr "Redactando el caso de prueba y la respuesta esperada…"
+
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "Drafting the test case…"
+msgstr "Redactando el caso de prueba…"
+
 #. Creates a copy of a dataset
 #. Creates a copy of a dataset
 #. Creates a copy of a dataset
@@ -1253,7 +1329,7 @@ msgstr "Evaluación no pudo conectar con el agente. Compruebe su conexión."
 msgid "Evaluation may not use your microphone. Allow it in your browser, then try again."
 msgstr "Evaluación no tiene permiso para usar su micrófono. Autorícelo en su navegador e inténtelo de nuevo."
 
-#: src/features/agents/components/NoEvaluationAccessPage.tsx
+#: src/features/invitations/components/NoEvaluationAccessPage.tsx
 msgid "Evaluation opens to the evaluators and the admins of a workspace, and to the testers and reviewers of a review campaign. Ask a workspace admin to give you access."
 msgstr "Evaluación está abierta a los evaluadores y a los administradores de un espacio de trabajo, y a los testers y revisores de una campaña de revisión. Pida acceso a un administrador del espacio de trabajo."
 
@@ -1268,10 +1344,19 @@ msgstr "Evaluaciones"
 msgid "Every record of this dataset is in a subset."
 msgstr "Cada registro de este conjunto de datos está en un subconjunto."
 
+#. A way to build the input of a test case: the user's last message as sent
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "Exact last message"
+msgstr "Último mensaje exacto"
+
 #. The value a field should have, with the name of its column
 #: src/features/extraction-runs/components/ExtractionRecordSheet.tsx
 msgid "Expected ({columnName})"
 msgstr "Esperado ({columnName})"
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Expected answer"
+msgstr "Respuesta esperada"
 
 #. The answer an evaluation expects from the agent
 #. The answer an evaluation expects from the agent
@@ -1476,6 +1561,11 @@ msgstr "Asignar un rol a la selección…"
 msgid "Give this agent the rows of a dataset, and compare what it extracts with the values expected."
 msgstr "Dé a este agente las filas de un conjunto de datos y compare lo que extrae con los valores esperados."
 
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+#: src/features/test-cases/components/TestCaseVerdictField.tsx
+msgid "Good answer"
+msgstr "Buena respuesta"
+
 #. How many records of a run are graded
 #. How many records of a run the judge graded
 #. How many records of a run the judge graded
@@ -1536,6 +1626,10 @@ msgstr "Número de registros"
 msgid "How satisfied are you with this agent overall?"
 msgstr "¿Cuál es su grado de satisfacción general con este agente?"
 
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "How the input is built"
+msgstr "Cómo se construye la entrada"
+
 #: src/features/extraction-runs/components/KeyMappingField.tsx
 msgid "How the run reads the field {field}"
 msgstr "Cómo lee la ejecución el campo {field}"
@@ -1572,6 +1666,7 @@ msgid "input"
 msgstr "entrada"
 
 #. The role of a dataset's column the agent reads
+#. What a run of a dataset sends to the agent
 #. What an evaluation sends to the agent
 #. What an evaluation sends to the agent
 #. What an evaluation sends to the agent
@@ -1586,6 +1681,7 @@ msgstr "entrada"
 #: src/features/conversation-runs/components/conversation-run-record-columns.tsx
 #: src/features/conversation-runs/components/ConversationComparisonRecords.tsx
 #: src/features/conversation-runs/components/RunRecordSheet.tsx
+#: src/features/test-cases/components/TestCaseInputField.tsx
 #: src/lib/extraction-columns.ts
 msgid "Input"
 msgstr "Entrada"
@@ -1633,6 +1729,10 @@ msgstr "Invite a personas a probar este agente y a otras a revisar sus conversac
 #: src/features/campaigns/components/PendingInvitations.tsx
 msgid "Invited <0/>"
 msgstr "Invitación enviada <0/>"
+
+#: src/features/test-cases/components/TestCaseVerdictField.tsx
+msgid "Is this the answer the agent should give?"
+msgstr "¿Es esta la respuesta que debería dar el agente?"
 
 #: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
 msgid "It holds no record. The runs that asked it are deleted too."
@@ -1941,8 +2041,13 @@ msgstr "Nueva campaña"
 #: src/components/shared/DatasetDialogs.tsx
 #: src/components/shared/DatasetsListPage.tsx
 #: src/components/shared/DatasetsSidebarEntries.tsx
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
 msgid "New dataset"
 msgstr "Nuevo conjunto de datos"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "New dataset name"
+msgstr "Nombre del nuevo conjunto de datos"
 
 #: src/features/conversation-runs/components/JudgeInstructionPicker.tsx
 msgid "New instructions"
@@ -1960,8 +2065,10 @@ msgstr "Nueva campaña de revisión"
 msgid "New subset"
 msgstr "Nuevo subconjunto"
 
+#. Goes to the next step of a dialog
 #. Goes to the step after, in a campaign's setup
 #: src/features/campaigns/components/SetupStepFooter.tsx
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
 msgid "Next"
 msgstr "Siguiente"
 
@@ -2254,6 +2361,10 @@ msgstr "Abrir la traza"
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Open the verification email your identity provider sent you, and check your spam folder. Click the link it contains, then try again."
 msgstr "Abra el correo de verificación que le envió su proveedor de identidad y revise también la carpeta de spam. Haga clic en el enlace que contiene y luego inténtelo de nuevo."
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Optional. Kept with the test case, so whoever reads the dataset knows why this answer is the reference."
+msgstr "Opcional. Se guarda con el caso de prueba para que quien lea el conjunto de datos sepa por qué esta respuesta es la referencia."
 
 #: src/features/campaigns/components/QuestionEditor.tsx
 msgid "Options, separated by commas"
@@ -2735,10 +2846,19 @@ msgstr "Ejecuta la misma evaluación varias veces para ver si el agente es estab
 msgid "Save"
 msgstr "Guardar"
 
+#: src/features/test-cases/components/SaveAsTestCase.tsx
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "Save as test case"
+msgstr "Guardar como caso de prueba"
+
 #: src/features/campaign-review/components/ReviewPanel.tsx
 #: src/features/campaign-test/components/TesterSurveyPage.tsx
 msgid "Save changes"
 msgstr "Guardar los cambios"
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "Save test case"
+msgstr "Guardar caso de prueba"
 
 #: src/features/conversation-runs/components/RunJudgeInstructions.tsx
 msgid "Save these instructions"
@@ -2770,6 +2890,14 @@ msgstr "Guardadas por {authorName}, <0/>"
 #: src/features/conversation-runs/components/JudgeInstructionPicker.tsx
 msgid "Saved instructions"
 msgstr "Instrucciones guardadas"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "Say what is wrong with this answer."
+msgstr "Indique qué está mal en esta respuesta."
+
+#: src/features/test-cases/components/TestCaseVerdictField.tsx
+msgid "Say what is wrong, and an LLM drafts the answer to aim for."
+msgstr "Indique qué está mal y un LLM redactará la respuesta esperada."
 
 #. The average score of a run
 #. The score the judge gave an answer
@@ -2928,7 +3056,7 @@ msgstr "Se muestra junto a los resultados, sin compararse"
 
 #: src/components/shared/SignInProblemPage.tsx
 #: src/features/account/components/UserMenu.tsx
-#: src/features/agents/components/NoEvaluationAccessPage.tsx
+#: src/features/invitations/components/NoEvaluationAccessPage.tsx
 msgid "Sign out"
 msgstr "Cerrar sesión"
 
@@ -3080,6 +3208,10 @@ msgstr "Objetivo"
 msgid "Temperature"
 msgstr "Temperatura"
 
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "Test case saved to {datasetName}"
+msgstr "Caso de prueba guardado en {datasetName}"
+
 #. The role an invitation grants
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "tester"
@@ -3115,9 +3247,17 @@ msgstr "Texto de las instrucciones para el juez"
 msgid "Text the column holds"
 msgstr "Texto que contiene la columna"
 
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "The agent's answer, kept as the reference each run is graded against."
+msgstr "La respuesta del agente, guardada como referencia para calificar cada ejecución."
+
 #: src/features/campaign-review/components/FormResultPanel.tsx
 msgid "The agent's form has no field."
 msgstr "El formulario del agente no tiene ningún campo."
+
+#: src/features/test-cases/components/TestCaseVerdictField.tsx
+msgid "The answer becomes the reference the agent is graded against."
+msgstr "La respuesta pasa a ser la referencia con la que se califica al agente."
 
 #: src/components/shared/SignInProblemPage.tsx
 msgid "The app needs it to find your invitations. Contact your administrator."
@@ -3278,6 +3418,10 @@ msgstr "La evaluación se ha iniciado."
 msgid "The evaluation uses this version"
 msgstr "La evaluación usa esta versión"
 
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "The expected answer cannot be empty."
+msgstr "La respuesta esperada no puede estar vacía."
+
 #: src/features/extraction-datasets/components/ExtractionDatasetSetup.tsx
 msgid "The file could not be read. Choose another file, or try again."
 msgstr "No se pudo leer el archivo. Elija otro archivo o inténtelo de nuevo."
@@ -3297,6 +3441,14 @@ msgstr "La primera coma de una línea termina la entrada: la respuesta esperada 
 #: src/features/campaigns/components/FeedbackPreview.tsx
 msgid "The forms testers and reviewers will fill, as the setup stands."
 msgstr "Los formularios que rellenarán los testers y los revisores, según la configuración actual."
+
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "The input cannot be empty."
+msgstr "La entrada no puede estar vacía."
+
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "The input could not be anonymized. Try again."
+msgstr "No se pudo anonimizar la entrada. Inténtelo de nuevo."
 
 #: src/features/conversation-runs/components/RunJudgeInstructions.tsx
 msgid "The instructions are saved for the next runs."
@@ -3345,6 +3497,10 @@ msgstr "No se pudo invitar a las personas. Inténtelo de nuevo."
 #: src/features/campaigns/components/InviteParticipantsForm.tsx
 msgid "The people were invited. Send them their invitation link."
 msgstr "Las personas han sido invitadas. Envíeles su enlace de invitación."
+
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "The question could not be drafted. Try again, or write it yourself."
+msgstr "No se pudo redactar la pregunta. Inténtelo de nuevo o escríbala usted mismo."
 
 #: src/features/conversation-datasets/components/ConversationRecordDialogs.tsx
 msgid "The record could not be added. Try again."
@@ -3560,6 +3716,14 @@ msgstr "El subconjunto se ha renombrado."
 msgid "The summary shows once the campaign is closed."
 msgstr "El resumen se muestra cuando la campaña está cerrada."
 
+#: src/features/test-cases/components/TestCaseDraftError.tsx
+msgid "The test case could not be drafted"
+msgstr "No se pudo redactar el caso de prueba"
+
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "The test case could not be saved. Try again."
+msgstr "No se pudo guardar el caso de prueba. Inténtelo de nuevo."
+
 #: src/features/campaign-review/components/TesterFeedbackPanel.tsx
 msgid "The tester gave no feedback on this session."
 msgstr "El tester no dio su opinión sobre esta sesión."
@@ -3622,6 +3786,14 @@ msgstr "Este agente tiene una sola versión guardada: no hay nada que comparar."
 #: src/features/campaigns/components/NewCampaignPage.tsx
 msgid "This agent has no published version yet. Publish it, then create the campaign."
 msgstr "Este agente aún no tiene ninguna versión publicada. Publíquelo y luego cree la campaña."
+
+#: src/features/test-cases/components/TestCaseDraftError.tsx
+msgid "This answer has no content to save as a test case."
+msgstr "Esta respuesta no tiene contenido que guardar como caso de prueba."
+
+#: src/features/test-cases/components/TestCaseInputField.tsx
+msgid "This answer replies to the first message, so that message holds the whole conversation."
+msgstr "Esta respuesta contesta al primer mensaje, así que ese mensaje contiene toda la conversación."
 
 #: src/features/campaign-review/components/TesterFeedbackPanel.tsx
 msgid "This campaign asks its testers no factual question."
@@ -3740,6 +3912,11 @@ msgstr "Esta versión no devuelve ningún campo: no tiene esquema de salida."
 msgid "This version was archived: its settings no longer show."
 msgstr "Esta versión se archivó: su configuración ya no se muestra."
 
+#. Between the verdict on an answer and the dataset its test case goes to
+#: src/features/test-cases/components/TestCaseReviewStep.tsx
+msgid "to"
+msgstr "en"
+
 #. What the Tab key and the digits do in the list that switches agent
 #: src/features/agents/components/CommandCenterKeys.tsx
 msgid "to change tab"
@@ -3776,6 +3953,7 @@ msgstr "Duración: {took}"
 #: src/components/shared/SignInProblemPage.tsx
 #: src/components/shared/TableLoadError.tsx
 #: src/features/extraction-datasets/components/ExtractionDatasetSetup.tsx
+#: src/features/test-cases/components/TestCaseDraftError.tsx
 msgid "Try again"
 msgstr "Reintentar"
 
@@ -3786,6 +3964,14 @@ msgstr "Inténtelo de nuevo en un momento. Si esta página vuelve a aparecer, ci
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Try again to sign in. If this page comes back, close the other tabs of the app."
 msgstr "Intente iniciar sesión de nuevo. Si esta página vuelve a aparecer, cierre las demás pestañas de la aplicación."
+
+#: src/features/test-cases/components/TestCaseDraftError.tsx
+msgid "Try again, or go back and change your choices."
+msgstr "Inténtelo de nuevo, o vuelva atrás y cambie sus opciones."
+
+#: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
+msgid "Turn this answer into a test case, replayed every time the dataset runs."
+msgstr "Convierta esta respuesta en un caso de prueba, que se volverá a reproducir cada vez que se ejecute el conjunto de datos."
 
 #. The kind of agent a review campaign reviews
 #. The media type of a file, such as text/csv
@@ -3961,9 +4147,25 @@ msgstr "Lo que rellena un tester cuando termina una sesión."
 msgid "What a tester fills when they finish taking part."
 msgstr "Lo que rellena un tester cuando termina su participación."
 
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "What is good about this answer?"
+msgstr "¿Qué tiene de bueno esta respuesta?"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "What is wrong with this answer?"
+msgstr "¿Qué está mal en esta respuesta?"
+
 #: src/features/campaigns/components/CampaignGeneralFields.tsx
 msgid "What should testers and reviewers evaluate?"
 msgstr "¿Qué deben evaluar los testers y los revisores?"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "What the agent got right and must keep doing"
+msgstr "Lo que el agente hizo bien y debe seguir haciendo"
+
+#: src/features/test-cases/components/TestCaseJudgeStep.tsx
+msgid "What the agent got wrong, left out, or should not have said"
+msgstr "Lo que el agente dijo mal, omitió o no debería haber dicho"
 
 #: src/features/conversation-run-series/components/ConversationSeriesRecordSheet.tsx
 msgid "What the agent got, what it should answer, and what each run answered."
@@ -4082,7 +4284,7 @@ msgstr "Ha rechazado la invitación a {targetName}."
 msgid "You filled the survey. Thank you for your feedback."
 msgstr "Ha rellenado la encuesta. Gracias por su opinión."
 
-#: src/features/agents/components/NoEvaluationAccessPage.tsx
+#: src/features/invitations/components/NoEvaluationAccessPage.tsx
 msgid "You have no access to Evaluation yet"
 msgstr "Aún no tiene acceso a Evaluación"
 

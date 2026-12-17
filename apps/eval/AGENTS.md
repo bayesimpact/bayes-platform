@@ -32,8 +32,9 @@ file holds what is specific to Evaluation. It uses the same library versions as 
 - The layout of every signed-in page (`src/routes/_authenticated.tsx`) waits for `GET eval/me`
   (`features/account`), so a sign-in the API refuses shows before any page.
 - Access: the app opens to a person it holds something for (`EvaluationAccessGate` in
-  `features/agents`, `NoEvaluationAccessPage` for anyone else). It checks permissions, never a
-  role's name (ADR 0019):
+  `features/agents`). Anyone else sees `NoEvaluationAccessPage` (`features/invitations`, given to
+  the gate by the route), which lists the person's pending invitations, to accept or decline each
+  one; accepting one to a campaign opens it. The gate checks permissions, never a role's name (ADR 0019):
   - `evaluation.ui.read` on a project, from the `project_evaluator` role: its agents show.
   - `project.review_campaign.read` on a project, held by its owners and admins: its agents show,
     with their review campaigns. Creating, updating, deleting, inviting and revoking each check
@@ -216,7 +217,8 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   page's are a « ⋯ » menu alone.
   Records are added one at a time (`RecordDialog`) or pasted, one per line, the input then the
   expected output after the first comma (`BulkRecordsDialog`, `parseBulkRecords`). A record's
-  comment comes from the Studio's "Save as test case" and is only read here.
+  comment comes from a "Save as test case", the Studio's or the reviewer's below, and is only read
+  on the dataset's page.
   A record has a status, Draft, Needs changes or Validated (`lib/record-status.ts`), which a person
   sets with the update permission, from the record's menu (`RecordActionsMenu`) or for the records
   picked (`SetRecordsStatusMenu`). It changes nothing in what a run asks. The API puts a record back
@@ -423,6 +425,16 @@ registers `<origin>/eval/auth/callback` and `<origin>/eval/` with its identity p
   a session blind then whole, the review). `features/campaign-report` is the report both the
   managers and the reviewers read; its CSV is built in the browser from the report. Below its headline figures, one sub-tab per form
   shows how the answers spread, and a last one the sessions.
+- A reviewer who also evaluates the project saves a reply of a tester's session as a test case
+  (`features/test-cases`, the button of `SessionTranscript` under each reply to the tester that says something).
+  The button shows with the right to update the project's datasets, and the API checks both that
+  right and the reviewer's access to the session, on the routes of `EvalReviewerTestCasesRoutes`.
+  The dialog is the Studio's, written here again since no app imports another's code: a change to
+  one is made in the other by hand. What differs here: the comment starts empty, since the
+  tester's opinion stays hidden until the reviewer submits their own review; a reply with no
+  content, which the API answers with a 422, offers no new try; the dialog stays open while it
+  saves, and when the right or the last dataset goes; a failed draft of the input keeps its mode;
+  and the save reads the dataset's records again.
 - The conversation of a tester's session: the chat of `@bayes-platform/chat` (`packages/chat`),
   which the app shares with the Desk, on the `review_campaign_tester` session routes, without the
   memory (the API gives a test session none) and the history. The package holds its logic, its

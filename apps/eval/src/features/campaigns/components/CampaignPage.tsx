@@ -26,9 +26,11 @@ export type CampaignPageProps = {
 export function CampaignPage({ agent, step, tab, ...props }: CampaignPageProps) {
   const { data: campaign } = useSuspenseQuery(campaignQueryOptions(props.campaignParams))
   const canUpdate = hasProjectPermission(agent.project, PROJECT_REVIEW_CAMPAIGN_UPDATE_PERMISSION)
+  // The Activate step keeps the setup once the campaign is active: the activation writes the
+  // status before it ends, and the setup then opens the invitations itself.
   const isSettingUp =
     (campaign.status === "draft" && canUpdate) ||
-    (campaign.status === "active" && step === "invite")
+    (campaign.status === "active" && (step === "activate" || step === "invite"))
   return isSettingUp ? (
     <CampaignSetupWizard agent={agent} step={step ?? "campaign"} {...props} />
   ) : (
