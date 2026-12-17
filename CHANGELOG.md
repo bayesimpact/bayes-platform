@@ -51,7 +51,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - Extraction evaluation runs: a run cancelled before it started no longer starts.
 - Evaluation and Playground sidebar: a sidebar hidden under the pointer no longer stays in view.
 - Log out: users stay signed out and are no longer signed back in at once.
-- (beta) Interactive cards (MCP Apps): a card that the network blocks shows a notice and the tool's text.
+- (beta) Interactive cards (MCP Apps): in the Desk, Evaluation and the Playground, a card that the network blocks shows a notice.
 
 ### Security
 

@@ -24,7 +24,8 @@ const host = vi.hoisted(
 
 // The shared host runs the app in a frame the tests' DOM does not run: it records what the app
 // asks for, and its own specs cover the bridge and the sandbox.
-vi.mock("@bayes-platform/mcp-app-host", () => ({
+vi.mock("@bayes-platform/mcp-app-host", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@bayes-platform/mcp-app-host")>()),
   mountMcpApp: (_frame: HTMLIFrameElement, options: McpAppMountOptions) => {
     host.mounts.push(options)
     return {
@@ -153,6 +154,31 @@ describe("useMcpApp", () => {
     expect(retried.result.current).toBe("ready")
 
     expect(renderCard({}, appChat).result.current).toBe("loading")
+    error.mockRestore()
+  })
+
+  it("forgets the failure once the sandbox runs an app, even one that then fails", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    const appChat = createTestChat()
+    renderCard({}, appChat)
+    act(() => lastMount().onFailed(mountError("sandbox", "https://usercontent.example")))
+    renderCard({}, appChat)
+    act(() => lastMount().onFailed(mountError("app", "https://usercontent.example")))
+
+    expect(renderCard({}, appChat).result.current).toBe("loading")
+    error.mockRestore()
+  })
+
+  it("keeps the failure to the MCP server whose origin failed, when each server has its own", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    const appChat = createTestChat({
+      mcpAppSandboxOrigin: () => "https://{label}.usercontent.example",
+    })
+    renderCard({ mcpServerId: "server-1" }, appChat)
+    act(() => lastMount().onFailed(mountError("sandbox", "https://one.usercontent.example")))
+
+    expect(renderCard({ mcpServerId: "server-2" }, appChat).result.current).toBe("loading")
+    expect(renderCard({ mcpServerId: "server-1" }, appChat).result.current).toBe("retrying")
     error.mockRestore()
   })
 

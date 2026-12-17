@@ -6,6 +6,7 @@ import type {
 } from "@bayes-platform/mcp-app-host"
 import { act, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { HttpResponse } from "msw"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { ChatMessage } from "../chat-messages"
 import { mockRoute } from "../test/mock-route"
@@ -257,6 +258,29 @@ describe("a reply whose MCP App cannot render", () => {
 
     await waitFor(() => expect(screen.getAllByText(TOOL_TEXT)).toHaveLength(2))
     expect(reports).toHaveLength(1)
+  })
+
+  it("sends with the next card the report that could not leave", async () => {
+    const chat = createTestChat()
+    let answers = 0
+    const reports: unknown[] = []
+    server.use(
+      mockRoute(testRoutes.conversation.reportMcpAppFailure, ({ payload }) => {
+        answers += 1
+        if (answers === 1) return HttpResponse.json({ message: "Unavailable" }, { status: 503 })
+        reports.push(payload)
+        return { success: true }
+      }),
+    )
+    renderReply(appReply("call-1"), { isReadOnly: false, chat })
+    act(() => lastMount().onFailed(mountError("sandbox", SANDBOX_ORIGIN)))
+    await waitFor(() => expect(answers).toBe(1))
+
+    renderReply(appReply("call-2"), { isReadOnly: false, chat })
+    act(() => lastMount().onFailed(mountError("sandbox", SANDBOX_ORIGIN)))
+
+    await waitFor(() => expect(reports).toHaveLength(1))
+    expect(reports[0]).toMatchObject({ toolCallId: "call-2", step: "sandbox" })
   })
 
   it("reports nothing from a reply that is only read", async () => {

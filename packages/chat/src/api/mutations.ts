@@ -35,7 +35,8 @@ export function useSendFeedback(conversation: ConversationParamsDto) {
  * load, what answers at its origin now. The API makes the probable cause of it.
  *
  * A failure is sent once: the cards of a conversation fail the same way behind a network that
- * blocks the sandbox origin. A report that cannot leave is dropped, since it only helps us. An
+ * blocks the sandbox origin. A report that cannot leave is not tried again by itself, since it
+ * only helps us: the next card that fails the same way sends it. An
  * offline browser sends it once back online, as every mutation, so the caller says whether
  * the browser was online when the card failed.
  */
@@ -58,13 +59,18 @@ export function useReportMcpAppFailure(conversation: ConversationParamsDto) {
         step === "sandbox" && sandboxOrigin !== undefined
           ? await probeMcpAppSandbox(sandboxOrigin)
           : undefined
-      await chat.reportMcpAppFailure(conversation, {
-        toolCallId,
-        step,
-        probe,
-        isOnline,
-        sandboxOrigin,
-      })
+      try {
+        await chat.reportMcpAppFailure(conversation, {
+          toolCallId,
+          step,
+          probe,
+          isOnline,
+          sandboxOrigin,
+        })
+      } catch (error) {
+        chat.mcpAppSandbox.releaseReport(key)
+        throw error
+      }
     },
     // Nothing shows this error, and nothing must: the card already failed.
     onError: () => {},

@@ -106,7 +106,7 @@ describe("Desk conversations - reportMcpAppFailure", () => {
   const failureLogs = () => warn.mock.calls.filter(([message]) => message === FAILURE_MESSAGE)
 
   it("logs the failure with its probable cause and the conversation it happened in", async () => {
-    const { user } = await createContext()
+    const { mcpServerId, reply, user } = await createContext()
 
     const response = await subject({
       toolCallId: "call-1",
@@ -122,7 +122,7 @@ describe("Desk conversations - reportMcpAppFailure", () => {
       [
         FAILURE_MESSAGE,
         expect.objectContaining({
-          cause: "proxy_interception",
+          cause: "unexpected_answer",
           step: "sandbox",
           probe: "other_answer",
           sandboxOrigin: "https://abc.usercontent.example",
@@ -132,9 +132,28 @@ describe("Desk conversations - reportMcpAppFailure", () => {
           sessionType: "live",
           userId: user.id,
           toolCallId: "call-1",
+          isKnownToolCall: true,
+          agentMessageId: reply.id,
+          toolName: "export_pdf",
+          mcpServerId,
         }),
       ],
     ])
+  })
+
+  it("logs a tool call the conversation does not hold, and says it is unknown", async () => {
+    await createContext()
+
+    const response = await subject({ toolCallId: "call-9", step: "app", isOnline: true })
+
+    expectSchemaResponse(DeskConversationsRoutes.reportMcpAppFailure, response, 201)
+    expect(failureLogs()[0]?.[1]).toMatchObject({
+      toolCallId: "call-9",
+      isKnownToolCall: false,
+      agentMessageId: null,
+      toolName: null,
+      mcpServerId: null,
+    })
   })
 
   it("takes a report with no probe, for an app that did not initialize", async () => {

@@ -3,6 +3,7 @@ import {
   type McpAppMount,
   type McpAppMountError,
   mountMcpApp,
+  sandboxScopeOf,
 } from "@bayes-platform/mcp-app-host"
 import { useLingui } from "@lingui/react/macro"
 import { type RefObject, useEffect, useEffectEvent, useRef, useState } from "react"
@@ -55,8 +56,10 @@ export function useMcpApp(
   { app, html, csp, mcpServerId, onMessage, onStatusChange }: UseMcpAppOptions,
 ): McpAppStatus {
   const chat = useChat()
+  // The apps that share this one's sandbox origin: what one of them found holds for the others.
+  const sandboxScope = sandboxScopeOf({ template: chat.mcpAppSandboxOrigin(), key: mcpServerId })
   const [status, setStatus] = useState<McpAppStatus>(() =>
-    chat.mcpAppSandbox.isFailing() ? "retrying" : "loading",
+    chat.mcpAppSandbox.isFailing(sandboxScope) ? "retrying" : "loading",
   )
   const { i18n } = useLingui()
   const { locale } = i18n
@@ -79,7 +82,7 @@ export function useMcpApp(
     // What the sandbox did for the last card lives outside React and changes with no render.
     // It is read here, where the app starts, and the card and the reply both learn the state
     // from this one read: the first paint only guesses it, to show no placeholder by mistake.
-    handleStatusChange(chat.mcpAppSandbox.isFailing() ? "retrying" : "loading")
+    handleStatusChange(chat.mcpAppSandbox.isFailing(sandboxScope) ? "retrying" : "loading")
     const mounted = mountMcpApp(frame, {
       html,
       csp,
@@ -89,12 +92,14 @@ export function useMcpApp(
       getToolData: () => readToolData(),
       onMessage: (text) => handleMessage(text),
       onReady: () => {
-        chat.mcpAppSandbox.markLoaded()
+        chat.mcpAppSandbox.markLoaded(sandboxScope)
         handleStatusChange("ready")
       },
       onFailed: (error) => {
         console.error("An MCP App could not render:", error)
-        if (error.step === "sandbox") chat.mcpAppSandbox.markFailed()
+        // An app that fails once its sandbox runs says the origin loads, as a card that shows.
+        if (error.step === "sandbox") chat.mcpAppSandbox.markFailed(sandboxScope)
+        if (error.step === "app") chat.mcpAppSandbox.markLoaded(sandboxScope)
         handleStatusChange("failed", error)
       },
     })
@@ -104,7 +109,16 @@ export function useMcpApp(
       if (mountRef.current === mounted) mountRef.current = null
       mounted.unmount()
     }
-  }, [frameRef, html, csp, mcpServerId, chat.host, chat.mcpAppSandboxOrigin, chat.mcpAppSandbox])
+  }, [
+    frameRef,
+    html,
+    csp,
+    mcpServerId,
+    sandboxScope,
+    chat.host,
+    chat.mcpAppSandboxOrigin,
+    chat.mcpAppSandbox,
+  ])
 
   // The language lives in React, the app in its frame: an effect tells the app of a new one.
   useEffect(() => {

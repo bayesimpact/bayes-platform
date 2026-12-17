@@ -27,7 +27,7 @@ import { ConversationAgentSessionsService } from "../../conversation-agent-sessi
 import { toDto, toDtos, toMcpAppHtmlDtos } from "./agent-message.helpers"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentMessageAttachmentDocumentsService } from "./agent-message-attachment-documents.service"
-import { MCP_APP_FAILURE_LOG_MESSAGE, mcpAppFailureCauseOf } from "./mcp-app-failure-cause"
+import { MCP_APP_FAILURE_LOG_MESSAGE, mcpAppFailureLogOf } from "./mcp-app-failure-cause"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { McpAppHtmlService } from "./mcp-app-html.service"
 
@@ -101,19 +101,22 @@ export abstract class AgentMessagesController {
     this.assertSessionType(request)
     const connectScope = getRequiredConnectScope(request)
     const agentSessionId = request.agentSession.id
-    this.logger.warn(MCP_APP_FAILURE_LOG_MESSAGE, {
-      cause: mcpAppFailureCauseOf(payload),
-      step: payload.step,
-      probe: payload.probe ?? null,
-      isOnline: payload.isOnline,
-      sandboxOrigin: payload.sandboxOrigin ?? null,
-      toolCallId: payload.toolCallId,
-      ...connectScope,
-      agentId: request.agent.id,
-      sessionId: agentSessionId,
-      sessionType: request.agentSession.type,
-      userId: request.user.id,
+    const messages = await this.conversationAgentSessionsService.listMessagesForSession({
+      agentSessionId,
+      connectScope,
     })
+    this.logger.warn(
+      MCP_APP_FAILURE_LOG_MESSAGE,
+      mcpAppFailureLogOf({
+        signals: payload,
+        messages,
+        ...connectScope,
+        agentId: request.agent.id,
+        sessionId: agentSessionId,
+        sessionType: request.agentSession.type,
+        userId: request.user.id,
+      }),
+    )
     return { data: { success: true } }
   }
 

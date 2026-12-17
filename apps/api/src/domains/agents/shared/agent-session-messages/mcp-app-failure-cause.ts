@@ -14,8 +14,10 @@ export type McpAppFailureSignals = {
 
 /**
  * Why a card probably failed, worked out from the signals of one browser:
- * - `proxy_interception`: something answered in place of the sandbox page, as a proxy does for
- *   a domain it blocks;
+ * - `unexpected_answer`: something answered at the sandbox origin that is not the sandbox page
+ *   the browser may read. Most often the block page of a proxy. Also our own deployment when
+ *   it answers an error there, or serves the page with no `Access-Control-Allow-Origin`: ask
+ *   the origin for its page from outside before the network takes the blame;
  * - `domain_unreachable`: nothing answered at the sandbox origin while the browser was online: a
  *   DNS filter, a firewall, a proxy that cuts the connection, or a browser extension. One
  *   browser cannot tell them apart: many people of one organization point to its network, one
@@ -29,7 +31,7 @@ export type McpAppFailureSignals = {
  * It is a guess, and reads as one: the signals are logged beside it.
  */
 export type McpAppFailureCause =
-  | "proxy_interception"
+  | "unexpected_answer"
   | "domain_unreachable"
   | "offline"
   | "app_failure"
@@ -42,7 +44,53 @@ export function mcpAppFailureCauseOf(
   if (signals.step === "configuration") return "configuration"
   if (signals.step === "app") return "app_failure"
   if (!signals.isOnline) return "offline"
-  if (signals.probe === "other_answer") return "proxy_interception"
+  if (signals.probe === "other_answer") return "unexpected_answer"
   if (signals.probe === "no_answer") return "domain_unreachable"
   return "unknown"
+}
+
+/** A message as the log line reads it: its tool calls. */
+type MessageWithToolCalls = {
+  id: string
+  toolCalls?: { id: string; name: string; mcpApp?: { mcpServerId?: string | null } | null }[] | null
+}
+
+/**
+ * The log line of a report: the probable cause, the signals as the browser sent them, and where
+ * it happened. The tool and its MCP server come from the conversation, where the tool call is
+ * looked up, never from the browser. A call the conversation does not hold is logged all the
+ * same, with `isKnownToolCall: false`: the report is about the browser's network before it is
+ * about one card, and the line says the browser made the call up.
+ */
+export function mcpAppFailureLogOf({
+  signals,
+  messages,
+  ...context
+}: {
+  signals: McpAppFailureSignals
+  messages: MessageWithToolCalls[]
+  organizationId: string
+  projectId: string
+  agentId: string
+  sessionId: string
+  sessionType: string
+  userId: string
+}) {
+  const message = messages.find((candidate) =>
+    candidate.toolCalls?.some((toolCall) => toolCall.id === signals.toolCallId),
+  )
+  const toolCall = message?.toolCalls?.find((candidate) => candidate.id === signals.toolCallId)
+  return {
+    cause: mcpAppFailureCauseOf(signals),
+    step: signals.step,
+    probe: signals.probe ?? null,
+    isOnline: signals.isOnline,
+    sandboxOrigin: signals.sandboxOrigin ?? null,
+    ...context,
+    toolCallId: signals.toolCallId,
+    isKnownToolCall: toolCall !== undefined,
+    agentMessageId: message?.id ?? null,
+    toolName: toolCall?.name ?? null,
+    mcpServerId: toolCall?.mcpApp?.mcpServerId ?? null,
+  }
 }

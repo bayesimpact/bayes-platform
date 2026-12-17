@@ -20,6 +20,16 @@ export type McpAppSandboxSource = {
 }
 
 /**
+ * Which apps share the sandbox origin of this one, without working the origin out: the key when
+ * each MCP server has its own origin, and one name for every app otherwise. What a host learns
+ * of the origin of one app, that it loads or not, holds for the apps of the same scope only.
+ */
+export function sandboxScopeOf(source: McpAppSandboxSource | undefined): string {
+  const hasOwnOrigin = source?.template?.includes(LABEL_PLACEHOLDER) === true
+  return hasOwnOrigin && source?.key ? source.key : ""
+}
+
+/**
  * The DNS label of a key: the start of its SHA-256, in hexadecimal.
  *
  * It throws on a page served over plain http, or framed by one: the browser gives such a page no
