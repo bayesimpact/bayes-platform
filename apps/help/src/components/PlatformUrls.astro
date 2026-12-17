@@ -1,0 +1,51 @@
+---
+/**
+ * Says which addresses the examples of an apps page use. The deploy job sets
+ * PUBLIC_API_BASE_URL and PUBLIC_APP_URL per tenant, and `remark-platform-urls` writes
+ * them into the examples. Without them the examples keep `$API_BASE` and `$APP_URL`,
+ * and this note explains the two names.
+ */
+interface Props {
+  lang: "en" | "fr"
+}
+
+const { lang } = Astro.props
+const apiBase = (import.meta.env.PUBLIC_API_BASE_URL as string | undefined) || undefined
+const appUrl = (import.meta.env.PUBLIC_APP_URL as string | undefined) || undefined
+const strings = {
+  en: {
+    known: "The addresses on this page are those of this platform. You can copy the examples as they are.",
+    apiBase: "is the base URL of the API.",
+    appUrl: "is the address of the web application, the one you open the platform at in your browser.",
+    hint: "Ask your platform administrator for both.",
+  },
+  fr: {
+    known:
+      "Les adresses de cette page sont celles de cette plateforme. Vous pouvez copier les exemples tels quels.",
+    apiBase: "est l'URL de base de l'API.",
+    appUrl:
+      "est l'adresse de l'application web, celle à laquelle vous ouvrez la plateforme dans votre navigateur.",
+    hint: "Demandez les deux à l'administrateur de votre plateforme.",
+  },
+}[lang]
+---
+
+{
+  apiBase && appUrl ? (
+    <p>{strings.known}</p>
+  ) : (
+    <p>
+      {!apiBase && (
+        <>
+          <code>$API_BASE</code> {strings.apiBase}{" "}
+        </>
+      )}
+      {!appUrl && (
+        <>
+          <code>$APP_URL</code> {strings.appUrl}{" "}
+        </>
+      )}
+      {strings.hint}
+    </p>
+  )
+}

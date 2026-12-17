@@ -12,6 +12,9 @@ name: Publish images
 # CalVer version on a release tag (v26.09.1 -> 26.09.1). When the tests fail,
 # only the sha- tag exists.
 #
+# Once a run of this workflow succeeded, the Security workflow scans the
+# images it built with Trivy, from the registry.
+#
 # Images: ghcr.io/bayesimpact/bayes-platform/<component>:<tag>, public.
 # app = the API plus the web front served under /app (target app-runtime).
 # A release tag also publishes the Helm chart as an OCI artifact, chart version
@@ -205,6 +208,12 @@ jobs:
           tags: |
             type=sha,prefix=sha-,format=short
 
+      # The build argument that dates the OS upgrade layers: a new value once
+      # a day, so the registry cache cannot serve those layers for longer.
+      - name: Date of the OS patches
+        id: os-patches
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
       - name: Build and push
         id: build
         uses: docker/build-push-action@v6
@@ -218,9 +227,11 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           # Read by the API image only (GIT_SHA): the version tag comes later,
-          # from the deployment (APP_VERSION).
+          # from the deployment (APP_VERSION). OS_PATCH_DATE: see the step
+          # above, read by every image that upgrades its OS packages.
           build-args: |
             GIT_SHA=${{ github.sha }}
+            OS_PATCH_DATE=${{ steps.os-patches.outputs.date }}
           # BuildKit cache in the registry, all stages (mode=max): the images
           # that share a Dockerfile reuse each other's build stages, and the
           # 10 GB limit of the GitHub Actions cache does not apply (the GPU

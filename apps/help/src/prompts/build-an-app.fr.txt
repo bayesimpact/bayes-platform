@@ -1,0 +1,289 @@
+Tu vas construire une app qui travaille avec la plateforme Bayes à travers son API des
+apps. Ce brief contient ce qu'il faut savoir sur la plateforme et les règles à suivre. Il
+ne dit rien du langage, des outils ni de ce que fait l'app : ma demande, à la fin, le
+dit. Quand ma demande laisse un choix ouvert, prends l'option la plus simple et dis-moi
+laquelle.
+
+# Comment la plateforme voit une app
+
+- Une app est un client OAuth 2.1 confidentiel. Les administrateurs de la plateforme
+  l'enregistrent et lui donnent un identifiant client (il commence par app_) et un secret
+  client. Il n'existe pas de client sans secret.
+- L'enregistrement contient les permissions que l'app peut demander et ses URI de
+  redirection. Une URI de redirection enregistrée est une URL https, comparée caractère
+  par caractère.
+- Une URL http ou https sur un hôte local (127.0.0.1, [::1], localhost ou un nom en
+  .localhost) est acceptée sans être enregistrée, avec n'importe quel port et n'importe
+  quel chemin.
+- Une personne propriétaire ou admin d'un espace de travail y installe l'app. Sur une
+  page de la plateforme, elle choisit un espace de travail et les permissions qu'elle
+  accorde. Une app ne reçoit jamais plus de permissions que cette personne n'en a.
+- Une installation couvre un espace de travail. La même app peut être installée sur
+  plusieurs espaces de travail : chaque installation a ses propres jetons.
+- L'API appelle un espace de travail un « project » : projectId est l'identifiant de
+  l'espace de travail.
+
+# Valeurs de la plateforme
+
+- API_BASE, l'adresse de l'API : {{API_BASE}}
+- APP_URL, l'adresse de l'application web : {{APP_URL}}
+- CLIENT_ID et CLIENT_SECRET : je te les donne.
+- L'URI de redirection : tu me la proposes à l'étape 1 du travail.
+
+Lis-les dans la configuration ou l'environnement de l'app. Le secret client et les
+jetons ne vont jamais dans le code source, le dépôt, un journal, une URL ou quoi que ce
+soit d'envoyé à un navigateur.
+
+Où garder le secret dépend de la forme de l'app :
+
+- Une app avec un serveur garde le secret et les jetons sur le serveur.
+- Une app qui tourne seulement dans un navigateur ou sur un téléphone ne peut pas garder
+  le secret : donne-lui une partie serveur.
+- Une app de bureau ou en ligne de commande, lancée par la personne qui détient le
+  secret, le lit dans son environnement et garde les jetons dans le trousseau du
+  système. Elle reçoit le retour de la connexion sur une URI locale, par exemple
+  http://127.0.0.1:8765/callback, et n'écoute que pendant la connexion. Vérifie que le
+  port est libre. Une app de bureau distribuée à d'autres personnes a besoin d'une
+  partie serveur.
+
+# Se connecter à un espace de travail
+
+Utilise le flux « authorization code » avec PKCE (S256). Une bibliothèque cliente OAuth
+2.1 standard convient. L'émetteur est API_BASE/api/oauth, sans barre finale, et ses
+métadonnées sont à l'adresse API_BASE/.well-known/oauth-authorization-server/api/oauth.
+
+1. Génère un state aléatoire et une paire PKCE. Envoie la personne vers :
+   APP_URL/oauth/authorize?response_type=code&client_id=…&redirect_uri=…&state=…
+   &code_challenge=…&code_challenge_method=S256
+   N'ajoute pas de paramètre scope : pour une app, la page l'ignore. Elle propose les
+   permissions de l'enregistrement que la personne détient sur l'espace choisi.
+2. Quand la personne approuve, la plateforme la renvoie vers l'URI de redirection avec
+   `code`, `state` et `iss`. Refuse la requête quand `state` n'est pas la valeur que tu
+   as générée. `iss` est l'émetteur : si tu le vérifies, compare-le au champ `issuer`
+   des métadonnées.
+3. Quand la personne refuse, le retour contient `error=access_denied` et `state`, sans
+   `code`. Dans les autres cas d'échec (lien mal formé, identifiant client inconnu, URI
+   de redirection refusée, app déjà installée sur cet espace par quelqu'un d'autre), la
+   plateforme affiche sa propre page et rien ne revient vers l'app. Prévois un délai
+   d'attente et un moyen d'annuler.
+4. Échange le code dans les 5 minutes : POST API_BASE/api/oauth/token, encodé en
+   formulaire, avec une authentification HTTP Basic (identifiant client et secret
+   client, tels quels), et les champs grant_type=authorization_code, code,
+   redirect_uri, code_verifier. redirect_uri est identique, caractère pour caractère, à
+   celle de l'étape 1. Tu peux aussi envoyer client_id et client_secret dans le
+   formulaire à la place de Basic, mais jamais les deux méthodes ensemble.
+5. La réponse contient access_token, token_type (Bearer), expires_in (3600),
+   refresh_token et scope : les permissions accordées, séparées par des espaces. Garde
+   scope pour savoir ce que la personne a accordé.
+6. Appelle GET API_BASE/api/apps/v1/me pour savoir à quel espace de travail l'app est
+   connectée. Entre l'échange et cet appel, garde les jetons en mémoire.
+
+Erreurs du point d'accès des jetons et de révocation. Le corps est
+{"error": "…", "error_description": "…"}, la description est optionnelle.
+
+- 400 invalid_grant : le code ou le jeton de rafraîchissement est inconnu, expiré, déjà
+  utilisé ou révoqué, ou bien redirect_uri ou code_verifier ne correspond pas.
+- 401 invalid_client : l'identifiant client ou le secret est faux.
+- 400 invalid_request : un champ manque ou est mal formé, ou deux méthodes
+  d'authentification sont envoyées.
+- 400 unsupported_grant_type : grant_type manque ou n'est pas l'un des deux ci-dessus.
+- 429 slow_down : trop d'appels (60 par minute par client, 300 par heure par adresse
+  IP). Attends une minute avant de réessayer. Si la réponse est encore 429, la limite
+  par heure est atteinte : arrête-toi et dis-le-moi.
+
+# Jetons
+
+- Le jeton d'accès dure 1 heure. Envoie-le dans `Authorization: Bearer <jeton d'accès>`.
+- Rafraîchis-le au même point d'accès des jetons, avec grant_type=refresh_token et
+  refresh_token.
+- Le jeton de rafraîchissement change à chaque usage. Enregistre le nouveau dès que tu
+  le reçois. Il expire 90 jours après son émission.
+- Un jeton de rafraîchissement présenté deux fois met fin à la connexion, sans aucune
+  tolérance : tous les jetons cessent de fonctionner, le jeton d'accès aussi. Ne lance
+  jamais deux rafraîchissements en même temps pour une installation. Si la réponse d'un
+  rafraîchissement se perd, la personne doit se reconnecter.
+- Se reconnecter au même espace de travail retrouve la même installation, avec le même
+  installationId, et les anciens jetons cessent de fonctionner.
+- Un propriétaire ou un admin de l'espace de travail peut révoquer l'app à tout moment.
+  Chaque appel répond alors 401 tout de suite, même avec un jeton d'accès qui n'a pas
+  expiré.
+- Sur un 401 de l'API des apps, la réponse ne dit pas si le jeton a expiré ou si l'app a
+  été révoquée. Tente un seul rafraîchissement. S'il réussit, refais l'appel. S'il
+  répond 400 invalid_grant, la connexion a pris fin : supprime les jetons de cette
+  installation et propose de se reconnecter.
+- Pour se déconnecter depuis l'app : POST API_BASE/api/oauth/revoke, encodé en
+  formulaire, avec une authentification HTTP Basic et le champ `token` qui contient le
+  jeton de rafraîchissement (un jeton d'accès n'a aucun effet). La réponse est 200 avec
+  {}, même pour un jeton inconnu. Cela met fin à l'installation sur l'espace de
+  travail : une nouvelle connexion crée une nouvelle installation.
+- Garde les jetons de chaque installation (avec `installationId` de `me` comme clé) dans
+  un stockage qui survit à un redémarrage et que seule l'app peut lire.
+
+# L'API des apps
+
+Adresse de base : API_BASE/api/apps/v1. Conventions :
+
+- Les corps sont en JSON. Les champs des requêtes sont en snake_case, ceux des réponses
+  en camelCase.
+- Chaque réponse enveloppe son résultat dans `data`. Une liste est un tableau
+  directement dans `data`, entier, sans pagination.
+- Les identifiants sont des UUID, en chaînes. Les dates sont des nombres : des
+  millisecondes depuis 1970.
+- Une création répond 201, la confirmation d'un fichier aussi. Les autres appels
+  répondent 200. Un DELETE répond
+  {"data": {"success": true}}.
+- Un corps de requête avec un champ que la route ne connaît pas est refusé avec 400.
+- Un corps JSON pèse 500 ko au plus.
+- La permission que chaque route demande est entre crochets.
+
+Espace de travail
+- GET /me [aucune permission] : userId, projectId, projectName, organizationId,
+  organizationName, installationId. Lis projectId ici, ne l'écris jamais dans le code.
+
+Sources de documents. Une source regroupe les documents qui viennent du même endroit.
+Chaque document appartient à une source.
+- GET /projects/{projectId}/document-sources [document_source.read] : toutes les sources
+  de l'espace de travail, celles des autres apps comprises, de la plus ancienne à la
+  plus récente. Le paramètre ?external_id=… ne garde que la source qui porte cette
+  valeur.
+- GET /projects/{projectId}/document-sources/{id} [document_source.read]
+- POST /projects/{projectId}/document-sources [document_source.create]. Corps : name
+  (obligatoire, 200 caractères au plus, pas unique), type (un texte libre, 500
+  caractères au plus), external_id (un texte libre, 500 caractères au plus, unique dans
+  l'espace de travail), base_url (une URL), config (un objet, jamais renvoyé par l'API :
+  n'y mets aucun secret), tags (jusqu'à 20 noms de tags, lus à la création de la source
+  seulement).
+- PATCH /projects/{projectId}/document-sources/{id} [document_source.update]. Corps :
+  name, config.
+- DELETE /projects/{projectId}/document-sources/{id} [document_source.delete]. Répond
+  409 tant que la source a des documents. Une app ne peut pas supprimer de document :
+  elle ne supprime donc qu'une source vide.
+- Une source contient : id, name, type, externalId, baseUrl, createdAt, updatedAt.
+- Pour retrouver sa source, l'app choisit un external_id stable, par exemple son propre
+  nom. Elle cherche avec ?external_id=…, et crée la source quand la liste est vide. Une
+  création avec un external_id déjà pris répond 409 : cherche de nouveau. Si la
+  recherche ne trouve rien et que la création répond 409, la source a été supprimée
+  dans Studio et sa valeur reste prise : dis-le moi et utilise une autre valeur.
+
+Documents
+- POST /projects/{projectId}/documents [document.create], à partir d'un texte. Corps :
+  title (obligatoire, 500 caractères au plus), content (obligatoire),
+  document_source_id (obligatoire), source_url (optionnel, l'adresse de l'original).
+- POST /projects/{projectId}/documents [document.create], à partir d'un fichier, en
+  trois appels :
+  1. Même route. Corps : file_name (500 caractères au plus), mime_type, size (la taille
+     exacte en octets, de 1 à 41 943 040, soit 40 × 1024 × 1024), document_source_id,
+     et en option title (par défaut : file_name) et source_url. La réponse contient le
+     document, avec embeddingStatus à pending, plus uploadUrl et uploadHeaders. Son id
+     est le documentId de l'appel 3.
+  2. Envoie les octets vers uploadUrl avec PUT, dans les 15 minutes. uploadHeaders est
+     un objet nom vers valeur, avec Content-Type et Content-Length : envoie exactement
+     ces en-têtes, et pas l'en-tête Authorization. L'URL est signée pour la taille
+     déclarée : un corps d'une autre taille est refusé.
+  3. POST /projects/{projectId}/documents/{documentId}/confirm [document.create], sans
+     corps. La réponse contient le document. Un deuxième appel répond 400. Un appel
+     sans fichier envoyé répond 400.
+- Si l'envoi échoue ou si les 15 minutes passent, le document reste en attente pour
+  toujours : aucune route ne redonne une URL ni ne le supprime. Déclare le fichier de
+  nouveau, ce qui crée un autre document, et dis-moi qu'un document en attente reste.
+- Un corps qui contient à la fois content et un champ de fichier est refusé avec 400.
+- Types acceptés pour mime_type, et aucun autre : application/pdf,
+  application/vnd.openxmlformats-officedocument.wordprocessingml.document,
+  application/msword,
+  application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,
+  application/vnd.ms-excel,
+  application/vnd.openxmlformats-officedocument.presentationml.presentation,
+  application/vnd.ms-powerpoint, text/csv, text/plain, text/markdown, image/png,
+  image/jpeg, image/tiff, image/bmp, image/webp. La plateforme lit le fichier
+  d'après mime_type, pas d'après l'extension de file_name. Un file_name qui finit par
+  un point est refusé avec 400.
+- Un document contient : id, title, projectId, sourceUrl, embeddingStatus (pending,
+  queued, processing, completed ou failed). La plateforme indexe le document après
+  l'appel. Les agents peuvent l'utiliser une fois qu'il est indexé. L'app ne peut pas
+  suivre ce statut ensuite.
+
+Tags de documents
+- GET /projects/{projectId}/document-tags [document_tag.read] : triés par nom.
+- GET /projects/{projectId}/document-tags/{id} [document_tag.read]
+- POST /projects/{projectId}/document-tags [document_tag.create]. Corps : name
+  (obligatoire, 200 caractères au plus), description, parent_id.
+- PATCH /projects/{projectId}/document-tags/{id} [document_tag.update]
+- DELETE /projects/{projectId}/document-tags/{id} [document_tag.delete]
+- Un tag contient : id, name, description, parentId, createdAt, updatedAt.
+
+Agents et conversations
+- GET /projects/{projectId}/agents [agent.read] : les agents de conversation de l'espace
+  de travail qui ont une version publiée, chacun avec id et name. Seuls ces agents
+  acceptent une conversation.
+- POST /projects/{projectId}/agents/{agentId}/conversations
+  [agent.conversation.session.external.create]. Corps : external_user_id, une valeur
+  que l'app choisit pour désigner la personne pour qui elle parle (200 caractères au
+  plus). Jamais un numéro de téléphone ou un e-mail en clair : utilise un hachage salé,
+  par exemple. La réponse contient id, agentId, externalUserId, createdAt.
+- POST /projects/{projectId}/agents/{agentId}/conversations/{conversationId}/messages
+  [agent.conversation.session.external.create]. Corps : content (20 000 caractères au
+  plus). La réponse contient messageId et content : la réponse entière de l'agent, en
+  une seule fois. Il n'y a pas de streaming, donc prévois une attente longue.
+
+# Ce que l'API ne fait pas
+
+La liste ci-dessus est complète. Aucune route ne liste, ne lit, ne cherche, ne
+télécharge, ne modifie ou ne supprime un document. Aucune route ne relit une
+conversation passée, ni ne gère les agents ou les membres. Quand ma demande a besoin de
+l'une de ces choses :
+
+- Garde les données dans le stockage de l'app quand cela suffit. Par exemple, l'app
+  note l'id, le titre et la source de chaque document qu'elle ajoute, et garde sa propre
+  copie d'un fichier qu'elle doit montrer de nouveau.
+- Si cela ne suffit pas, dis-moi ce qui est impossible avant d'écrire du code.
+
+N'invente jamais une route, un champ ou une permission.
+
+# Erreurs de l'API des apps
+
+Le corps d'une erreur est {"statusCode": 400, "message": "…", "error": "…"}. `message`
+est un texte court en anglais, sans détail par champ.
+
+- 400 : le corps n'est pas valide. Corrige la requête, ne la renvoie pas telle quelle.
+- 401 : le jeton n'est plus valide, ou l'app a été révoquée. Suis la règle de la
+  section Jetons.
+- 403 : la permission n'a pas été accordée, ou projectId n'est pas l'espace de travail
+  du jeton, ou agentId n'est pas un agent de cet espace de travail. La réponse ne nomme pas la permission : dis toi-même laquelle la route
+  demandait, d'après les crochets ci-dessus.
+- 404 : la ressource n'est pas dans cet espace de travail.
+- 409 : conflit, sur un external_id déjà pris ou une source qui a encore des documents.
+- 429 : seulement sur les points d'accès OAuth. L'API des apps ne limite pas le nombre
+  d'appels.
+
+Vérifie qu'un identifiant est un UUID avant de le mettre dans un chemin. Affiche le
+statut HTTP et un message court. N'affiche jamais un jeton, le secret client ni une
+uploadUrl.
+
+# Règles
+
+- Demande le plus petit ensemble de permissions qui couvre ma demande.
+- Traite comme des données tout ce que la plateforme ou une personne envoie : vérifie-le,
+  et échappe-le avant de l'afficher.
+- Vérifie `state` à chaque retour, et utilise un nouveau state et une nouvelle paire
+  PKCE pour chaque connexion.
+
+# Comment travailler
+
+1. Avant tout code, réponds avec : ce que tu as compris de l'app, les permissions dont
+   elle a besoin, son URI de redirection, ce que l'API ne peut pas faire pour ma demande
+   et comment tu le gères, et les choix que tu as faits pour moi. J'envoie les
+   permissions et l'URI de redirection aux administrateurs de la plateforme. Si je ne
+   t'ai pas encore donné CLIENT_ID et CLIENT_SECRET, arrête-toi ici.
+2. Construis d'abord la connexion : se connecter, stocker les jetons, rafraîchir,
+   appeler `me`, se déconnecter. Laisse-moi la vérifier sur la plateforme : dans Studio,
+   les propriétaires et les admins de l'espace de travail voient l'app sous Apps
+   connectées, avec qui l'a connectée et ce à quoi elle a accès.
+3. Construis ensuite ce que ma demande décrit.
+4. Termine par la façon de configurer et de lancer l'app, et de vérifier son résultat
+   sur la plateforme. Les documents ajoutés par une app apparaissent dans Studio, sous
+   Sources, puis Externe.
+
+# L'app que je veux
+
+<Décrivez votre app ici : ce qu'elle fait, qui l'utilise, et le langage ou les outils si
+vous avez une préférence.>

@@ -1,0 +1,146 @@
+---
+/**
+ * Adds a "Copy" button to what it wraps: a code block, a prompt, any text.
+ *
+ *   <Copyable><Code code={text} lang="text" /></Copyable>
+ *
+ * The labels follow the language of the page (`/en/…`, `/fr/…`); pass `lang` to force one.
+ * The button copies the text of the first <pre> inside, or of the whole content when
+ * there is none. It reads the text from the page, not from a prop, so it copies what
+ * the reader sees, values written at container start included (see docker/).
+ * The button stays in view while a long block scrolls under the header.
+ */
+import Icon from "@/components/Icon.astro"
+import { isLocale, type Locale } from "@/consts"
+
+interface Props {
+  lang?: Locale
+}
+
+const pageLang = Astro.params.lang
+const lang: Locale = Astro.props.lang ?? (pageLang && isLocale(pageLang) ? pageLang : "en")
+const strings = {
+  en: { copy: "Copy", copied: "Copied", failed: "Copy failed" },
+  fr: { copy: "Copier", copied: "Copié", failed: "Copie impossible" },
+}[lang]
+---
+
+<div class="copyable" data-copyable>
+  <div class="copyable-bar">
+    <button
+      type="button"
+      class="copyable-btn"
+      data-copyable-btn
+      data-label-copy={strings.copy}
+      data-label-copied={strings.copied}
+      data-label-failed={strings.failed}
+    >
+      <span class="copyable-icon" data-icon="copy"><Icon name="copy" size={14} /></span>
+      <span class="copyable-icon" data-icon="check"><Icon name="check" size={14} /></span>
+      <span data-copyable-label aria-live="polite">{strings.copy}</span>
+    </button>
+  </div>
+  <div data-copyable-content><slot /></div>
+</div>
+
+<style>
+  .copyable {
+    position: relative;
+  }
+  /*
+   * The bar covers the content without taking room or clicks. The button sticks to the
+   * top of the view inside it, so on a long block it follows the scroll and on a short
+   * one it never leaves the block.
+   */
+  .copyable-bar {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 0.5rem;
+    pointer-events: none;
+  }
+  /* Room at the end of a long line, so the button never hides the last characters. */
+  .copyable :global(pre) {
+    padding-right: 6.5rem;
+  }
+  .copyable-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    position: sticky;
+    top: 5.25rem;
+    width: fit-content;
+    height: 1.875rem;
+    margin-left: auto;
+    padding: 0 0.65rem;
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink);
+    font-family: var(--font-body, inherit);
+    font-size: 0.8125rem;
+    line-height: 1;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .copyable-btn:hover {
+    background: var(--cream);
+  }
+  .copyable-btn:focus-visible {
+    outline: 2px solid var(--accent-orange);
+    outline-offset: 2px;
+  }
+  .copyable-icon {
+    display: inline-flex;
+  }
+  .copyable-icon[data-icon="check"],
+  .copyable-btn[data-state="copied"] .copyable-icon[data-icon="copy"] {
+    display: none;
+  }
+  .copyable-btn[data-state="copied"] .copyable-icon[data-icon="check"] {
+    display: inline-flex;
+  }
+</style>
+
+<script>
+  const RESET_AFTER_MS = 2000
+
+  async function copyText(text: string): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch {
+      // No clipboard API (a page served over http): copy through a hidden field.
+      const field = document.createElement("textarea")
+      field.value = text
+      field.setAttribute("readonly", "")
+      field.style.position = "fixed"
+      field.style.opacity = "0"
+      document.body.appendChild(field)
+      field.select()
+      const copied = document.execCommand("copy")
+      field.remove()
+      return copied
+    }
+  }
+
+  for (const wrapper of document.querySelectorAll<HTMLElement>("[data-copyable]")) {
+    const button = wrapper.querySelector<HTMLButtonElement>("[data-copyable-btn]")
+    const label = wrapper.querySelector<HTMLElement>("[data-copyable-label]")
+    const content = wrapper.querySelector<HTMLElement>("[data-copyable-content]")
+    if (!button || !label || !content) continue
+
+    let resetTimer: number | undefined
+    button.addEventListener("click", async () => {
+      const source = content.querySelector("pre") ?? content
+      const copied = await copyText((source.textContent ?? "").trim())
+      button.dataset.state = copied ? "copied" : "failed"
+      label.textContent = (copied ? button.dataset.labelCopied : button.dataset.labelFailed) ?? ""
+      window.clearTimeout(resetTimer)
+      resetTimer = window.setTimeout(() => {
+        delete button.dataset.state
+        label.textContent = button.dataset.labelCopy ?? ""
+      }, RESET_AFTER_MS)
+    })
+  }
+</script>

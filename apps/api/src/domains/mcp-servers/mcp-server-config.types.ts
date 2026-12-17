@@ -22,11 +22,6 @@ export type McpServerConfig = {
 export type EnabledMcpServer = McpServerConfig & {
   id: string
   /**
-   * Set for built-in servers behind Google IAM (Cloud Run invoker): the client
-   * mints an ID token for this audience instead of sending a static API key.
-   */
-  googleIamAudience?: string
-  /**
    * Only for the servers of no project. A redirect from a server a project configured
    * could lead to an internal address that its URL check never saw.
    */
