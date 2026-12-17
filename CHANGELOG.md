@@ -15,6 +15,8 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Fixed
 
+- Test cases: a failed draft of the input can be tried again.
+
 ### Security
 
 ## [26.12.1] - 2026-12-17
