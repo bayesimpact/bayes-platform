@@ -46,7 +46,10 @@ jobs:
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
 
   trivy:
-    name: trivy ${{ matrix.image }}
+    # No matrix value in the name: a pull request skips this job before the
+    # matrix is read, and its checks would show the raw expression. GitHub adds
+    # the image by itself, as in "trivy (app)".
+    name: trivy
     # After Publish images: only its runs on a push (main or a release tag)
     # that succeeded. A manual run of that workflow from a branch publishes
     # nothing that a deployment follows.
