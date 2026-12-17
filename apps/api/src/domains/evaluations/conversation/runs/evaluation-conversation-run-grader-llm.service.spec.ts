@@ -48,6 +48,7 @@ describe("EvaluationConversationRunGraderLLMService", () => {
       generatedOutput: "The generated answer",
       generatorModel,
       judgeModel,
+      evaluatedRevision: { agentId: "agent-1", revision: 3 },
       traceId: "trace-1",
       connectScope,
     })
@@ -105,6 +106,15 @@ describe("EvaluationConversationRunGraderLLMService", () => {
     expect(callArguments.callContext.traceId).toBe("trace-1")
   })
 
+  it("should meter the grading call on the evaluated agent revision", async () => {
+    vertexProvider.generateText.mockResolvedValue("3")
+
+    await gradeWith()
+
+    const callArguments = vertexProvider.generateText.mock.calls[0]![0]
+    expect(callArguments.callContext).toMatchObject({ agentId: "agent-1", revision: 3 })
+  })
+
   it("should inject the judge instructions into the prompt when provided", async () => {
     vertexProvider.generateText.mockResolvedValue("3")
 
@@ -114,6 +124,7 @@ describe("EvaluationConversationRunGraderLLMService", () => {
       generatorModel: AgentModel.Gemini25Flash,
       judgeModel: AgentModel.Gemini25Flash,
       judgeInstructions: "Penalize answers longer than two sentences",
+      evaluatedRevision: { agentId: "agent-1", revision: 3 },
       traceId: "trace-1",
       connectScope,
     })

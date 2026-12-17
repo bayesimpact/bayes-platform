@@ -306,6 +306,7 @@ export class EvaluationConversationRunProcessorService {
         generatorModel: agentSettings.model,
         judgeModel: evaluationConversationRun.judgeModel,
         judgeInstructions: evaluationConversationRun.judgeInstructions,
+        evaluatedRevision: { agentId: agentSettings.agentId, revision: agentSettings.revision },
         traceId,
         connectScope,
       })

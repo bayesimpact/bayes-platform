@@ -21,7 +21,6 @@ import { EvaluationConversationRunStatusNotifierService } from "./evaluation-con
 import { evaluationConversationRunRecordFactory } from "./records/evaluation-conversation-run-record.factory"
 import { EvaluationConversationRunRecordRepository } from "./records/evaluation-conversation-run-record.repository"
 
-const RATING_AGENT_ID = "Custom-Rating-Agent"
 const mockStatusNotifier = { notifyRunStatusChanged: jest.fn() }
 
 describe("EvaluationConversationRunProcessorService", () => {
@@ -115,7 +114,7 @@ describe("EvaluationConversationRunProcessorService", () => {
   it("processRunRecord - should works", async () => {
     const { agent, run, record, payload } = await seedRunRecord({ recordStatus: "running" })
     mockProvider.addTextTurn(agent.id, "The answer is 2")
-    mockProvider.addTextTurn(RATING_AGENT_ID, "5")
+    mockProvider.addTextTurn(agent.id, "5")
 
     await service.processRunRecord(payload)
 
@@ -147,7 +146,7 @@ describe("EvaluationConversationRunProcessorService", () => {
   it("processRunRecord - should fail the record when the rating is unparsable", async () => {
     const { agent, run, record, payload } = await seedRunRecord({ recordStatus: "running" })
     mockProvider.addTextTurn(agent.id, "The answer is 2")
-    mockProvider.addTextTurn(RATING_AGENT_ID, "I cannot rate this")
+    mockProvider.addTextTurn(agent.id, "I cannot rate this")
 
     await service.processRunRecord(payload)
 
@@ -187,7 +186,7 @@ describe("EvaluationConversationRunProcessorService", () => {
       formFields: { summary: "Compare options" },
     })
     mockProvider.addTextTurn(agent.id, "The answer is 2")
-    mockProvider.addTextTurn(RATING_AGENT_ID, "5")
+    mockProvider.addTextTurn(agent.id, "5")
 
     await service.processRunRecord(payload)
 
