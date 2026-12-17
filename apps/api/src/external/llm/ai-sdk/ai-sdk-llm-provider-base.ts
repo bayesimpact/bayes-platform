@@ -1,7 +1,7 @@
+import type { JSONSchema7 } from "@ai-sdk/provider"
 import type { AgentProvider } from "@bayes-platform/api-contracts"
 import { Inject, Logger, Optional } from "@nestjs/common"
 import { trace } from "@opentelemetry/api"
-import { generateText, jsonSchema, Output } from "ai"
 import type {
   AdditionalMetadata,
   LLMCallContext,
@@ -26,6 +26,9 @@ import {
   hasTokenCounts,
   LeakedToolCallRecovery,
   MalformedArgumentsRepair,
+  type ModelOutputPart,
+  type ModelRequest,
+  ObjectSchema,
   RepeatedStepTextFilter,
   stopPolicyFor,
   sumTokenUsage,
@@ -43,6 +46,13 @@ const logger = new Logger("AISDKLLMProviderBase")
 // included. A model can loop on one token without end (observed with Gemma
 // 4 after a tool call): without a bound, the generation runs for minutes.
 export const MAX_STREAM_OUTPUT_TOKENS = 16384
+
+/** The retries of a call the provider does not retry itself, as the AI SDK's default. */
+const DEFAULT_MAX_RETRIES = 2
+
+function textOfParts(parts: ModelOutputPart[]): string {
+  return parts.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("")
+}
 
 /**
  * The calls a provider answers through the AI SDK: a streamed chat turn, a
@@ -194,7 +204,11 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
           userMessage: this.buildUserMessageForTelemetry(aiSDKMessages),
         }),
         model: { provider: target.model.provider, modelId: target.model.modelId },
-        settings: { maxOutputTokens: MAX_STREAM_OUTPUT_TOKENS, temperature, maxRetries: 2 },
+        settings: {
+          maxOutputTokens: MAX_STREAM_OUTPUT_TOKENS,
+          temperature,
+          maxRetries: DEFAULT_MAX_RETRIES,
+        },
         agentModel: config.model,
       }),
       // Arguments the model broke (invalid JSON) are regenerated through
@@ -289,23 +303,26 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     additionalMetadata: AdditionalMetadata
   }): Promise<string> {
     const config = await this.resolveConfig({ config: requestedConfig, callContext })
-    const callOrigin = CallOrigin.generateText
     this.checkConfigProviderAndModel(config)
-    const telemetryMetadata = this.getTelemetryMetadata(config, additionalMetadata)
-    const endpoint = await this.resolveEndpoint({ config, callContext })
-    const result = await generateText({
-      model: this.getLanguageModelWithRawCapture({ config, callOrigin, callContext, endpoint }),
-      system: config.systemPrompt,
-      prompt,
-      maxRetries: this.getMaxRetries(config),
-      experimental_telemetry: {
-        isEnabled: true,
-        functionId: "LLMProvider.generateText",
-        metadata: this.buildMetadata({ config, callContext, telemetryMetadata }),
-      },
-      ...this.buildSpecificProviderOptions({ config }),
+    const { gateway, tracer } = await this.singleCall({
+      config,
+      callOrigin: CallOrigin.generateText,
+      callContext,
+      additionalMetadata,
+      functionId: "LLMProvider.generateText",
     })
-    this.meterUsage({ callContext, config, callKind: "internal", usage: result.totalUsage })
+    const request: ModelRequest = {
+      system: config.systemPrompt,
+      messages: [{ role: "user", text: prompt, attachments: [] }],
+    }
+    const result = await tracer.traceGeneration({
+      request,
+      run: async () => {
+        const generated = await gateway.generate(request)
+        return { ...generated, text: textOfParts(generated.parts) }
+      },
+    })
+    this.meterUsage({ callContext, config, callKind: "internal", usage: result.usage })
     return result.text
   }
 
@@ -337,40 +354,82 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     additionalMetadata: AdditionalMetadata
   }): Promise<Record<string, unknown>> {
     const config = await this.resolveConfig({ config: requestedConfig, callContext })
-    const callOrigin = CallOrigin.generateStructuredOutput
     this.checkConfigProviderAndModel(config)
     message = this.applySpecificToStructuredOutputMessage({ message, config })
 
-    const aiSDKMessages = this.toConversationMessages([message], "generate structured output")
+    const conversationMessages = this.toConversationMessages(
+      [message],
+      "generate structured output",
+    )
+    const { gateway, tracer } = await this.singleCall({
+      config,
+      callOrigin: CallOrigin.generateStructuredOutput,
+      callContext,
+      additionalMetadata,
+      functionId: "LLMProvider.generateStructuredOutput",
+      schema,
+    })
+    const request = {
+      system: config.systemPrompt,
+      messages: messagesFromModelMessages(conversationMessages),
+      schema: ObjectSchema.json(schema),
+    }
+    // A failed generation is metered by nobody: the provider sends no usage
+    // with an error. An answer that does not fit the schema was generated,
+    // but the gateway throws before giving its usage, as the AI SDK did.
+    const result = await tracer.traceGeneration({
+      request,
+      run: () => gateway.generateObject(request),
+    })
+    this.meterUsage({ callContext, config, callKind: "internal", usage: result.usage })
+    // A JSON Schema checks nothing: the object is the JSON object the model wrote.
+    return result.object as Record<string, unknown>
+  }
+
+  /**
+   * The gateway and the tracer of a call outside a turn (a text generation, a
+   * structured output). The provider retries some errors itself
+   * (`nbRetriesOnSpecificErrors`): the gateway then does not retry at all.
+   */
+  private async singleCall({
+    config,
+    callOrigin,
+    callContext,
+    additionalMetadata,
+    functionId,
+    schema,
+  }: {
+    config: LLMConfig
+    callOrigin: CallOrigin
+    callContext: LLMCallContext
+    additionalMetadata: AdditionalMetadata
+    functionId: string
+    schema?: Record<string, unknown>
+  }): Promise<{ gateway: AiSdkModelGateway; tracer: HarnessTracer }> {
     const telemetryMetadata = this.getTelemetryMetadata(config, additionalMetadata)
     const endpoint = await this.resolveEndpoint({ config, callContext })
-    const result = await generateText({
-      model: this.getLanguageModelWithRawCapture({ config, callOrigin, callContext, endpoint }),
-      messages: aiSDKMessages,
-      system: config.systemPrompt,
-      maxRetries: this.getMaxRetries(config),
-      output: Output.object({
-        schema: jsonSchema<Record<string, unknown>>(schema),
-      }),
-      experimental_telemetry: {
-        isEnabled: true,
-        functionId: "LLMProvider.generateStructuredOutput",
+    const { temperature, providerOptions } = this.buildSpecificProviderOptions({ config })
+    const target: ModelTarget = {
+      model: this.getLanguageModel({ config, callOrigin, callContext, endpoint }),
+      temperature,
+      providerOptions: providerOptions as ModelTarget["providerOptions"],
+    }
+    const maxRetries = this.getMaxRetries(config) ?? DEFAULT_MAX_RETRIES
+    return {
+      gateway: new AiSdkModelGateway({ retryPolicy: new BackoffRetry(target, { maxRetries }) }),
+      tracer: new HarnessTracer({
+        functionId,
         metadata: this.buildMetadata({
           config,
           callContext,
-          schema,
+          schema: schema as JSONSchema7 | undefined,
           telemetryMetadata,
         }),
-      },
-      ...this.buildSpecificProviderOptions({ config }),
-    })
-    this.meterUsage({
-      callContext,
-      config,
-      callKind: "internal",
-      usage: result.totalUsage,
-    })
-    return this.readStructuredOutput(result)
+        model: { provider: target.model.provider, modelId: target.model.modelId },
+        settings: { temperature, maxRetries },
+        agentModel: config.model,
+      }),
+    }
   }
 
   /**

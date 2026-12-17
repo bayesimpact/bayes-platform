@@ -1,3 +1,8 @@
+import type {
+  LanguageModelV3,
+  LanguageModelV3Content,
+  LanguageModelV3StreamPart,
+} from "@ai-sdk/provider"
 import { z } from "zod"
 import {
   type ModelResult,
@@ -6,7 +11,7 @@ import {
   StructuredOutputError,
 } from "@/external/llm/harness"
 import { LEAKED_PSEUDO_CALL } from "@/external/llm/harness/leaked-tool-call.fixtures"
-import { AiSdkModelGateway } from "./ai-sdk-model-gateway"
+import { AiSdkModelGateway, readJsonObject } from "./ai-sdk-model-gateway"
 import { NoRetry } from "./retry-policy"
 import { type ScriptedCall, ScriptedLanguageModel } from "./scripted-language-model"
 
@@ -31,6 +36,67 @@ const textOf = (events: ModelStreamEvent[]) =>
   events.map((event) => (event.type === "text" ? event.text : "")).join("")
 
 const question = { role: "user" as const, text: "What are your plans?", attachments: [] }
+
+const LEAKED_CALL_TEXT = "Done.\n\n<call:default_api:notify_operator{severity:high}/>"
+const LONG_ANSWER =
+  "Our plans start at 10 euros a month, with a yearly discount for teams of five or more. "
+const NO_USAGE = {
+  inputTokens: { total: 0, noCache: 0, cacheRead: undefined, cacheWrite: undefined },
+  outputTokens: { total: 0, text: 0, reasoning: undefined },
+}
+
+/** A model that answers with these exact parts, as a provider sends them. */
+function rawModel({
+  content = [],
+  chunks = [],
+}: {
+  content?: LanguageModelV3Content[]
+  chunks?: LanguageModelV3StreamPart[]
+}): LanguageModelV3 {
+  return {
+    specificationVersion: "v3",
+    provider: "raw",
+    modelId: "raw-model",
+    supportedUrls: {},
+    doGenerate: async () => ({
+      content,
+      finishReason: { unified: "stop", raw: undefined },
+      usage: NO_USAGE,
+      warnings: [],
+      request: { body: '{"messages":[]}' },
+      response: { id: "response-1", body: { id: "raw-1" } },
+    }),
+    doStream: async () => ({
+      stream: new ReadableStream({
+        start(controller) {
+          for (const chunk of chunks) controller.enqueue(chunk)
+          controller.close()
+        },
+      }),
+      request: { body: '{"messages":[]}' },
+    }),
+  }
+}
+
+const rawGateway = (model: LanguageModelV3) =>
+  new AiSdkModelGateway({ retryPolicy: new NoRetry({ model }) })
+
+/** `text` in deltas of `size` characters, as a provider streams it. */
+function textChunks(
+  text: string,
+  { size = 7, start = true, end = true } = {},
+): LanguageModelV3StreamPart[] {
+  const deltas: LanguageModelV3StreamPart[] = []
+  for (let index = 0; index < text.length; index += size) {
+    deltas.push({ type: "text-delta", id: "text-1", delta: text.slice(index, index + size) })
+  }
+  return [
+    ...(start ? [{ type: "text-start" as const, id: "text-1" }] : []),
+    ...deltas,
+    ...(end ? [{ type: "text-end" as const, id: "text-1" }] : []),
+    { type: "finish", finishReason: { unified: "stop", raw: undefined }, usage: NO_USAGE },
+  ]
+}
 
 describe("AiSdkModelGateway", () => {
   describe("streamStep", () => {
@@ -124,6 +190,74 @@ describe("AiSdkModelGateway", () => {
       expect(result.leakedToolCalls).toHaveLength(1)
     })
 
+    it("cleans a verbalized tool call split across many deltas", async () => {
+      const gateway = rawGateway(
+        rawModel({ chunks: textChunks(`${LONG_ANSWER}${LEAKED_CALL_TEXT}`) }),
+      )
+
+      const { events, result } = await drain(gateway.streamStep({ messages: [question] }))
+
+      expect(textOf(events)).toContain("Our plans start at 10 euros a month")
+      expect(textOf(events)).not.toContain("<call:")
+      expect(result.leakedToolCalls.map((leakedCall) => leakedCall.name)).toEqual([
+        "notify_operator",
+      ])
+      expect(JSON.parse(result.raw.response)).toEqual([
+        { type: "text-stream-collapsed", id: "text-1", text: `${LONG_ANSWER}${LEAKED_CALL_TEXT}` },
+        { type: "finish", finishReason: { unified: "stop" }, usage: NO_USAGE },
+      ])
+      expect(result.raw.strippedResponse).not.toContain("<call:")
+    })
+
+    it("cleans deltas that arrive without a text-start", async () => {
+      const gateway = rawGateway(
+        rawModel({ chunks: textChunks(`${LONG_ANSWER}${LEAKED_CALL_TEXT}`, { start: false }) }),
+      )
+
+      const { events } = await drain(gateway.streamStep({ messages: [question] }))
+
+      expect(textOf(events)).toContain("Our plans start at 10 euros a month")
+      expect(textOf(events)).not.toContain("<call:")
+    })
+
+    it("releases the text held back when the stream ends without a text-end", async () => {
+      const gateway = rawGateway(
+        rawModel({ chunks: textChunks(`${LONG_ANSWER}Thanks.`, { start: false, end: false }) }),
+      )
+
+      const { events } = await drain(gateway.streamStep({ messages: [question] }))
+
+      expect(textOf(events)).toBe(`${LONG_ANSWER}Thanks.`)
+    })
+
+    it("emits a tool call the provider dropped for malformed arguments", async () => {
+      const gateway = rawGateway(
+        rawModel({
+          chunks: [
+            { type: "tool-input-start", id: "call-1", toolName: "record_answer" },
+            { type: "tool-input-delta", id: "call-1", delta: '{"answer": "Yes"Yes"}' },
+            {
+              type: "finish",
+              finishReason: { unified: "tool-calls", raw: undefined },
+              usage: NO_USAGE,
+            },
+          ],
+        }),
+      )
+
+      const { events, result } = await drain(gateway.streamStep({ messages: [question] }))
+
+      expect(events).toEqual([
+        {
+          type: "tool-call",
+          callId: "call-1",
+          toolName: "record_answer",
+          rawInput: '{"answer": "Yes"Yes"}',
+        },
+      ])
+      expect(result.recoveredUnfinishedToolCalls).toEqual(["record_answer"])
+    })
+
     it("keeps the request the model sent", async () => {
       const { gateway } = gatewayFor([{ text: "Hello" }])
 
@@ -151,6 +285,51 @@ describe("AiSdkModelGateway", () => {
 
       expect(result.parts.map((part) => part.type)).toEqual(["reasoning", "text"])
       expect(result.leakedToolCalls).toEqual([])
+    })
+
+    it("cleans the text the model wrote and keeps the other parts", async () => {
+      const gateway = rawGateway(
+        rawModel({
+          content: [
+            {
+              type: "text",
+              text: "<|channel>thought Plan the answer<channel|>Our plans start at 10.",
+            },
+            { type: "tool-call", toolCallId: "call-1", toolName: "lookup", input: "{}" },
+          ],
+        }),
+      )
+
+      const result = await gateway.generate({ messages: [question] })
+
+      expect(result.parts).toEqual([
+        { type: "text", text: "Our plans start at 10." },
+        expect.objectContaining({ type: "tool-call", callId: "call-1", rawInput: "{}" }),
+      ])
+      expect(result.raw).toEqual({
+        request: '{"messages":[]}',
+        response: '{"id":"raw-1"}',
+        strippedResponse: "Our plans start at 10.",
+      })
+    })
+
+    it("keeps no cleaned text when there was nothing to clean", async () => {
+      const gateway = rawGateway(rawModel({ content: [{ type: "text", text: "Hello" }] }))
+
+      const result = await gateway.generate({ messages: [question] })
+
+      expect(result.raw.strippedResponse).toBeUndefined()
+    })
+
+    it("finds the tool calls the model verbalized in its text", async () => {
+      const gateway = rawGateway(rawModel({ content: [{ type: "text", text: LEAKED_CALL_TEXT }] }))
+
+      const result = await gateway.generate({ messages: [question] })
+
+      expect(result.leakedToolCalls.map((leakedCall) => leakedCall.name)).toEqual([
+        "notify_operator",
+      ])
+      expect(JSON.stringify(result.parts)).not.toContain("<call:")
     })
   })
 
@@ -181,6 +360,16 @@ describe("AiSdkModelGateway", () => {
       })
     })
 
+    it("reads an object the model wrapped in a code fence", async () => {
+      const { gateway } = gatewayFor([
+        { text: '```json\n{"title":"Plans","summary":"From 10 euros."}\n```' },
+      ])
+
+      const result = await gateway.generateObject({ messages: [question], schema })
+
+      expect(result.object).toEqual({ title: "Plans", summary: "From 10 euros." })
+    })
+
     it("fails with schema_mismatch when the object does not fit", async () => {
       const { gateway } = gatewayFor([{ text: '{"title":"Plans"}' }])
 
@@ -189,5 +378,21 @@ describe("AiSdkModelGateway", () => {
       await expect(failure).rejects.toBeInstanceOf(StructuredOutputError)
       await expect(failure).rejects.toMatchObject({ reason: "schema_mismatch" })
     })
+  })
+})
+
+describe("readJsonObject", () => {
+  it("parses a bare JSON object", () => {
+    expect(readJsonObject('{"title":"Plans"}')).toEqual({ title: "Plans" })
+  })
+
+  it("parses an object surrounded by a sentence", () => {
+    expect(readJsonObject('Here it is: {"title":"Plans"} Hope it helps.')).toEqual({
+      title: "Plans",
+    })
+  })
+
+  it("fails with invalid_json when the braces hold no valid JSON", () => {
+    expect(() => readJsonObject("{title: Plans}")).toThrow(StructuredOutputError)
   })
 })

@@ -70,6 +70,28 @@ const NO_USAGE: TokenUsage = toTokenUsage({
   outputTokens: { total: undefined, text: undefined, reasoning: undefined },
 })
 
+/**
+ * The JSON object a model wrote. Some models (Gemma, MedGemma) do not honour
+ * the response format and wrap the object in a code fence or a sentence: the
+ * outermost braces are then taken.
+ */
+export function readJsonObject(text: string): unknown {
+  try {
+    return JSON.parse(text)
+  } catch (error) {
+    const start = text.indexOf("{")
+    const end = text.lastIndexOf("}")
+    if (start !== -1 && end > start) {
+      try {
+        return JSON.parse(text.slice(start, end + 1))
+      } catch {
+        // The error of the whole text is the one reported.
+      }
+    }
+    throw new StructuredOutputError("invalid_json", text, { cause: error })
+  }
+}
+
 const asText = (body: unknown): string => (typeof body === "string" ? body : JSON.stringify(body))
 
 /**
@@ -150,12 +172,7 @@ export class AiSdkModelGateway implements ModelGateway {
       schema: (await toJsonSchema(request.schema)) as never,
     })
     const text = textOf(result.parts)
-    let value: unknown
-    try {
-      value = JSON.parse(text)
-    } catch (error) {
-      throw new StructuredOutputError("invalid_json", text, { cause: error })
-    }
+    const value = readJsonObject(text)
     const parsed = request.schema.parse(value)
     if (!parsed.success)
       throw new StructuredOutputError("schema_mismatch", text, { cause: parsed.error })

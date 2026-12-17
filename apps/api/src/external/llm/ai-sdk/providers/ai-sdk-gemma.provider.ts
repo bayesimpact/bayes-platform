@@ -73,12 +73,4 @@ export class AISDKGemmaProvider extends AISDKVllmProviderBase<AgentProvider.Gemm
       thinkingLevel: this.thinkingLevelOf(config).toUpperCase(),
     }
   }
-
-  /** Gemma does not honour the response format: the object is read from its text. */
-  protected override readStructuredOutput(result: {
-    text: string
-    output: Record<string, unknown>
-  }): Record<string, unknown> {
-    return this.parseStructuredOutputText(result.text)
-  }
 }

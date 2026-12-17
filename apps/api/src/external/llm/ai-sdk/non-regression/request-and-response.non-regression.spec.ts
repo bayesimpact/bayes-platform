@@ -336,18 +336,16 @@ describe("AI SDK non-regression - request and response", () => {
       })
     })
 
-    // The SDK parses the output itself as soon as the generation stops, before
-    // the provider reads the text: JSON wrapped in a code fence fails there, so
-    // the fence stripping of parseStructuredOutputText never runs on it. Kept
-    // here so that a version of the SDK that changes this shows up.
-    it("fails on JSON wrapped in a code fence, before the provider reads the text", async () => {
+    // The AI SDK failed on it ("No object generated"): it parsed the text
+    // strictly before the provider could read it. The gateway reads it.
+    it("reads JSON wrapped in a code fence", async () => {
       fakeFetch.respondWith(
         openAiChat.text(
           `\`\`\`json\n${JSON.stringify({ title: "Plan", summary: "Short" })}\n\`\`\``,
         ),
       )
 
-      await expect(structuredOutput()).rejects.toThrow("No object generated")
+      expect(await structuredOutput()).toEqual({ title: "Plan", summary: "Short" })
     })
   })
 })

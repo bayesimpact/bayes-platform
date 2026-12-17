@@ -77,12 +77,6 @@ class TestProviderWithStructuredOutputHooks extends TestProvider {
   }): LLMChatMessage {
     return { role: "user", content: `${message.content} Answer in English.` }
   }
-  protected readStructuredOutput(result: {
-    text: string
-    output: Record<string, unknown>
-  }): Record<string, unknown> {
-    return { ...result.output, readBy: "provider" }
-  }
 }
 
 const usage = {
@@ -434,21 +428,6 @@ describe("AISDKLLMProviderBase", () => {
       expect(JSON.stringify(model.doGenerateCalls[0]?.prompt)).toContain(
         "Give it a title. Answer in English.",
       )
-    })
-
-    it("lets the provider read the object from the result", async () => {
-      const model = buildGenerateModel('{"title":"Pricing"}')
-      const provider = new TestProviderWithStructuredOutputHooks(AgentProvider._Mock, model)
-
-      const output = await provider.generateStructuredOutput({
-        additionalMetadata: {},
-        message: { role: "user", content: "Give it a title." },
-        schema,
-        config: mockConfig,
-        callContext,
-      })
-
-      expect(output).toEqual({ title: "Pricing", readBy: "provider" })
     })
   })
 })

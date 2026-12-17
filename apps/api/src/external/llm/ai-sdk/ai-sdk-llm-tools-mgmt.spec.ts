@@ -7,7 +7,6 @@ import type { LLMCallContext, LLMConfig } from "@/common/interfaces/llm-provider
 import type { SpecificProviderOptions } from "@/external/llm/ai-sdk/ai-sdk-llm-builders"
 import { AISDKLLMToolsMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-tools-mgmt"
 import { AISDKMockProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-mock.provider"
-import type { LeakedToolCall } from "@/external/llm/harness"
 
 const buildLoggerMock = () => ({ warn: jest.fn(), error: jest.fn() })
 
@@ -25,13 +24,6 @@ class TestToolsMgmt extends AISDKLLMToolsMgmt {
     return { ...config.modelOptions }
   }
 
-  logLeakedToolCallsFor(args: {
-    originalText: string
-    config?: LLMConfig
-    leakedToolCalls?: LeakedToolCall[]
-  }): void {
-    this.logLeakedToolCalls(args)
-  }
   strictToolsSupported(): boolean {
     return this.supportsStrictTools()
   }
@@ -47,7 +39,7 @@ const _callContext: LLMCallContext = {
   revision: 1,
 }
 
-const baseConfig: LLMConfig = {
+const _baseConfig: LLMConfig = {
   model: AgentModel._Mock,
   modelOptions: { temperature: 0 },
   systemPrompt: "",
@@ -310,43 +302,6 @@ describe("AISDKLLMToolsMgmt", () => {
       await streamAll(buildConfig({ execute }))
 
       expect(execute).not.toHaveBeenCalled()
-    })
-  })
-
-  describe("logLeakedToolCalls", () => {
-    const LEAKED_TEXT =
-      "Your request is noted.\n\n<call:default_api:notify_operator{severity:high,summary:Escalation requested.}/>"
-    const config: LLMConfig = {
-      ...baseConfig,
-      tools: { notify_operator: tool({ inputSchema: z.object({ severity: z.string() }) }) },
-    }
-
-    it("collects the leaked calls and logs them with the declared tools and the model", () => {
-      const leakedToolCalls: LeakedToolCall[] = []
-
-      toolsMgmt.logLeakedToolCallsFor({ originalText: LEAKED_TEXT, config, leakedToolCalls })
-
-      expect(leakedToolCalls.map((leakedCall) => leakedCall.name)).toEqual(["notify_operator"])
-      expect(toolsMgmt.leakedLogger.error).toHaveBeenCalledWith(
-        expect.stringContaining(
-          `["notify_operator"] (declared: ["notify_operator"], model: ${AgentModel._Mock})`,
-        ),
-      )
-    })
-
-    it("logs even when the caller does not collect the leaked calls", () => {
-      toolsMgmt.logLeakedToolCallsFor({ originalText: LEAKED_TEXT })
-
-      expect(toolsMgmt.leakedLogger.error).toHaveBeenCalledTimes(1)
-    })
-
-    it("stays silent when no call leaked", () => {
-      const leakedToolCalls: LeakedToolCall[] = []
-
-      toolsMgmt.logLeakedToolCallsFor({ originalText: "A plain answer.", config, leakedToolCalls })
-
-      expect(leakedToolCalls).toEqual([])
-      expect(toolsMgmt.leakedLogger.error).not.toHaveBeenCalled()
     })
   })
 

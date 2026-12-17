@@ -42,6 +42,10 @@ const leakedToolCallLogger = new Logger("LeakedToolCall")
  */
 const TRACER_NAME = "ai"
 
+/** What a traced generation gives back: a text, its usage and the raw exchange. */
+export type GenerationOutcome = Pick<ObjectResult<unknown>, "text" | "usage" | "raw" | "response"> &
+  Partial<Pick<ModelResult, "finishReason" | "leakedToolCalls">>
+
 export type HarnessTracerOptions = {
   /** Names the operation (`LLMProvider.streamChatResponse [3 turn(s)]`). */
   functionId: string
@@ -195,6 +199,78 @@ export class HarnessTracer implements TurnTracer {
       context.active(),
     )
     return new OtelTurnTrace(this, span, trace.setSpan(context.active(), span))
+  }
+
+  /**
+   * Traces one generation as the AI SDK's `generateText` did: an
+   * `ai.generateText` span and its `ai.generateText.doGenerate` child, which
+   * holds the raw exchange. Outside a turn the parent is the active context,
+   * and the collector makes it a root.
+   */
+  async traceGeneration<Result extends GenerationOutcome>({
+    request,
+    run,
+    label,
+    parent = context.active(),
+  }: {
+    request: ModelRequest
+    run: () => Promise<Result>
+    /** Extra metadata that names the call (`{ repairedMalformedToolCall: "x" }`). */
+    label?: Record<string, string>
+    parent?: Context
+  }): Promise<Result> {
+    const span = this.startSpan(
+      "ai.generateText",
+      {
+        ...this.operationAttributes("ai.generateText"),
+        ...this.baseAttributes(label),
+        "ai.prompt": JSON.stringify(
+          defined({ system: request.system, messages: toTelemetryMessages(request.messages) }),
+        ),
+      },
+      parent,
+    )
+    const callSpan = this.startSpan(
+      "ai.generateText.doGenerate",
+      {
+        ...this.operationAttributes("ai.generateText.doGenerate"),
+        ...this.baseAttributes(label),
+        ...this.modelCallAttributes(request),
+      },
+      trace.setSpan(parent, span),
+    )
+    try {
+      const result = await run()
+      const finishReason = result.finishReason ?? "stop"
+      callSpan.setAttributes({
+        ...this.responseAttributes({
+          finishReason,
+          usage: result.usage,
+          response: result.response,
+        }),
+        "ai.response.text": result.text,
+        ...rawAttributes(result.raw),
+      })
+      span.setAttributes({
+        "ai.response.finishReason": finishReason,
+        "ai.response.text": result.text,
+        ...usageAttributes(result.usage),
+      })
+      if (result.leakedToolCalls?.length) {
+        this.logLeakedToolCalls(
+          result.leakedToolCalls.map((leakedCall) => leakedCall.name),
+          (request.tools ?? []).map((tool) => tool.name),
+        )
+      }
+      return result
+    } catch (error) {
+      recordError(callSpan, error)
+      recordError(span, error)
+      throw error
+    } finally {
+      callSpan.end()
+      span.end()
+    }
   }
 
   /** @internal */
@@ -360,51 +436,12 @@ class OtelTurnTrace implements TurnTrace {
     }
   }
 
-  async traceSideCall<Value>(
+  traceSideCall<Value>(
     label: Record<string, string>,
     request: ModelRequest,
     run: () => Promise<ObjectResult<Value>>,
   ): Promise<ObjectResult<Value>> {
-    const span = this.tracer.startSpan(
-      "ai.generateText",
-      {
-        ...this.tracer.operationAttributes("ai.generateText"),
-        ...this.tracer.baseAttributes(label),
-        "ai.prompt": JSON.stringify({ messages: toTelemetryMessages(request.messages) }),
-      },
-      this.turnContext,
-    )
-    const callSpan = this.tracer.startSpan(
-      "ai.generateText.doGenerate",
-      {
-        ...this.tracer.operationAttributes("ai.generateText.doGenerate"),
-        ...this.tracer.baseAttributes(label),
-        ...this.tracer.modelCallAttributes(request),
-      },
-      trace.setSpan(this.turnContext, span),
-    )
-    try {
-      const result = await run()
-      const outcome = { finishReason: "stop" as const, usage: result.usage }
-      callSpan.setAttributes({
-        ...this.tracer.responseAttributes({ ...outcome, response: result.response }),
-        "ai.response.text": result.text,
-        ...rawAttributes(result.raw),
-      })
-      span.setAttributes({
-        "ai.response.finishReason": "stop",
-        "ai.response.text": result.text,
-        ...usageAttributes(result.usage),
-      })
-      return result
-    } catch (error) {
-      recordError(callSpan, error)
-      recordError(span, error)
-      throw error
-    } finally {
-      callSpan.end()
-      span.end()
-    }
+    return this.tracer.traceGeneration({ label, request, run, parent: this.turnContext })
   }
 
   end(summary: TurnSummary): void {

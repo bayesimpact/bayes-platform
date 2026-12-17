@@ -135,8 +135,7 @@ export class CustomMedGemmaLanguageModel implements LanguageModelV3 {
     if (data.choices && data.choices.length > 0) {
       finishReason = this.toFinishReason(data.choices[0].finish_reason)
       if (data.choices[0].message.content) {
-        // Thought-token stripping is handled by the wrapping middleware
-        // (see AISDKLLMProviderBase.getLanguageModelWithRawCapture).
+        // The gateway strips the thought tokens (see AiSdkModelGateway).
         content.push({
           type: "text",
           text: data.choices[0].message.content

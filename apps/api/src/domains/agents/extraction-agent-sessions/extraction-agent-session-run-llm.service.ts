@@ -2,7 +2,6 @@ import { URL } from "node:url"
 import { Inject, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import type { FilePart, ImagePart, TextPart } from "ai"
-import { JSONParseError, TypeValidationError } from "ai"
 import type { Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
@@ -23,6 +22,7 @@ import {
 import { ProjectRepository } from "@/domains/projects/project.repository"
 import { LlmServiceBase } from "@/external/llm"
 import { modelRequiresPdfAsImages } from "@/external/llm/agent-provider"
+import { StructuredOutputError } from "@/external/llm/harness"
 import { LLM_PROVIDERS, type LlmProviders } from "@/external/llm/llm.module"
 import { telemetryAdditionalMetadata } from "@/external/llm/telemetry"
 import type { Agent } from "../agent.entity"
@@ -165,13 +165,8 @@ export class ExtractionAgentSessionRunLlmService extends LlmServiceBase {
     run.status = "failed"
     run.result = null
 
-    const isSchemaValidationError =
-      TypeValidationError.isInstance(error) ||
-      JSONParseError.isInstance(error) ||
-      (error instanceof Error &&
-        (error.name === "TypeValidationError" || error.name === "JSONParseError"))
-
-    if (isSchemaValidationError) {
+    // The model answered, but not with an object that fits the schema.
+    if (error instanceof StructuredOutputError) {
       run.errorCode = "SCHEMA_VALIDATION_FAILED"
       run.errorDetails = { message: (error as Error).message }
     } else if (error instanceof PdfPageLimitExceededError) {

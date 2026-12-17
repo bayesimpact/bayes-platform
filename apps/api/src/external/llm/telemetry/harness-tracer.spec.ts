@@ -1,3 +1,4 @@
+import { Logger } from "@nestjs/common"
 import { trace } from "@opentelemetry/api"
 import {
   InMemorySpanExporter,
@@ -132,6 +133,87 @@ describe("HarnessTracer", () => {
       "ai.toolCall.result": '{"answer":"From 10 euros."}',
       "ai.telemetry.metadata.subAgentTraceId": "sub-agent-trace",
       "ai.telemetry.metadata.embeddingModel": "text-embedding-005",
+    })
+  })
+
+  describe("a generation outside a turn", () => {
+    const tracer = new HarnessTracer({
+      functionId: "LLMProvider.generateStructuredOutput",
+      metadata: { sessionId: "trace-1", outputSchema: '{"type":"object"}' },
+      model: { provider: "google.vertex.chat", modelId: "gemini-3.5-flash" },
+      settings: { temperature: 0, maxRetries: 0 },
+      agentModel: "gemini-3.5-flash",
+    })
+    const request = {
+      system: "Give it a title.",
+      messages: [{ role: "user" as const, text: "Our plans", attachments: [] }],
+    }
+    const generated = {
+      text: '{"title":"Plans"}',
+      usage: {
+        inputTokens: 8,
+        inputTokenDetails: {
+          noCacheTokens: 8,
+          cacheReadTokens: undefined,
+          cacheWriteTokens: undefined,
+        },
+        outputTokens: 4,
+        outputTokenDetails: { textTokens: 4, reasoningTokens: undefined },
+        totalTokens: 12,
+      },
+      raw: { request: '{"contents":[]}', response: '{"candidates":[]}' },
+      response: {},
+    }
+
+    it("traces it as the AI SDK's generateText, with the raw exchange on the model call", async () => {
+      await tracer.traceGeneration({ request, run: async () => generated })
+
+      const spans = exporter.getFinishedSpans()
+      const root = spans.find((span) => span.name === "ai.generateText")
+      const call = spans.find((span) => span.name === "ai.generateText.doGenerate")
+      expect(parentOf(call as ReadableSpan)).toBe(root?.spanContext().spanId)
+      expect(root?.attributes).toMatchObject({
+        "operation.name": "ai.generateText LLMProvider.generateStructuredOutput",
+        "ai.telemetry.metadata.outputSchema": '{"type":"object"}',
+        "ai.response.text": '{"title":"Plans"}',
+        "ai.usage.inputTokens": 8,
+      })
+      expect(call?.attributes).toMatchObject({
+        "gen_ai.usage.output_tokens": 4,
+        [RAW_LLM_REQUEST_ATTR]: '{"contents":[]}',
+        [RAW_LLM_RESPONSE_ATTR]: '{"candidates":[]}',
+      })
+    })
+
+    it("records the error on both spans", async () => {
+      await expect(
+        tracer.traceGeneration({
+          request,
+          run: async () => Promise.reject(new Error("Service unavailable")),
+        }),
+      ).rejects.toThrow("Service unavailable")
+
+      const statuses = exporter.getFinishedSpans().map((span) => span.status.message)
+      expect(statuses).toEqual(["Service unavailable", "Service unavailable"])
+    })
+
+    it("logs the tool calls the model wrote in its text, with the declared tools and the model", async () => {
+      const error = jest.spyOn(Logger.prototype, "error").mockImplementation(() => {})
+
+      await tracer.traceGeneration({
+        request: { ...request, tools: [subAgentTool] },
+        run: async () => ({
+          ...generated,
+          leakedToolCalls: [{ name: "askExpert", raw: "<call>" }],
+        }),
+      })
+
+      expect(error).toHaveBeenCalledWith(
+        expect.stringContaining(
+          'NOT executed: ["askExpert"] (declared: ["askExpert"], model: gemini-3.5-flash)',
+        ),
+      )
+      error.mockRestore()
     })
   })
 })

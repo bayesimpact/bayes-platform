@@ -118,11 +118,4 @@ ${toolDocs.join("\n")}
       fetch: this.fetchForEndpoint(config, endpoint),
     }) as LanguageModelV3
   }
-  /** MedGemma does not honour the response format: the object is read from its text. */
-  protected override readStructuredOutput(result: {
-    text: string
-    output: Record<string, unknown>
-  }): Record<string, unknown> {
-    return this.parseStructuredOutputText(result.text)
-  }
 }

@@ -1,4 +1,3 @@
-import type { LanguageModelV3 } from "@ai-sdk/provider"
 import {
   type AgentModel,
   type AgentModelDeprecation,
@@ -7,8 +6,6 @@ import {
   type AgentProvider,
 } from "@bayes-platform/api-contracts"
 import { Logger, NotImplementedException } from "@nestjs/common"
-import { trace } from "@opentelemetry/api"
-import { wrapLanguageModel } from "ai"
 import type { ZodType, z } from "zod"
 import type {
   LLMCallContext,
@@ -19,21 +16,8 @@ import type {
   ModelMetadata,
 } from "@/common/interfaces/llm-provider.interface"
 import type { SpecificProviderOptions } from "@/external/llm/ai-sdk/ai-sdk-llm-builders"
-import {
-  type CallOrigin,
-  extractTextFromContent,
-  extractTextFromStreamChunks,
-  RAW_LLM_REQUEST_ATTR,
-  RAW_LLM_RESPONSE_ATTR,
-  RAW_LLM_RESPONSE_STRIPPED_ATTR,
-} from "@/external/llm/ai-sdk/ai-sdk-llm-common"
+import type { CallOrigin } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
 import { AISDKLLMToolsMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-tools-mgmt"
-import { groupStreamChunksForReadability } from "@/external/llm/gateway/raw-stream-chunks"
-import {
-  type LeakedToolCall,
-  OutputSanitizer,
-  type StreamingOutputSanitizer,
-} from "@/external/llm/harness"
 import type { ModelEndpointSettings } from "@/external/llm/workspace-models/model-endpoint.types"
 
 const logger = new Logger("AISDKLLMModelMgmt")
@@ -180,23 +164,6 @@ export abstract class AISDKLLMModelMgmt<
     return values
   }
 
-  private readonly outputSanitizer = new OutputSanitizer()
-
-  /** See {@link OutputSanitizer}. */
-  protected sanitize(text: string): string {
-    return this.outputSanitizer.sanitize(text)
-  }
-
-  /** See {@link StreamingOutputSanitizer}. One sanitizer per text block. */
-  protected createStreamSanitizer(): StreamingOutputSanitizer {
-    return this.outputSanitizer.stream()
-  }
-
-  /** See {@link groupStreamChunksForReadability}. */
-  protected groupStreamChunksForReadability(chunks: unknown[]): unknown[] {
-    return groupStreamChunksForReadability(chunks)
-  }
-
   /**
    * Narrows a model to the ones this provider serves, so it can index a
    * `Record<AgentModelOf<Provider>, ...>`. A model of another provider, or no
@@ -208,193 +175,6 @@ export abstract class AISDKLLMModelMgmt<
         `DEV - model ${agentModel} is not served by provider ${this.getAgentProvider()}`,
       )
     return agentModel as AgentModelOf<Provider>
-  }
-
-  protected getLanguageModelWithRawCapture(args: {
-    config: LLMConfig
-    callOrigin: CallOrigin
-    callContext: LLMCallContext
-    endpoint?: ModelEndpointSettings
-    /**
-     * Request-scoped sink for tool calls the model verbalized in the text
-     * channel. The sanitizer removes the tag before anything downstream sees
-     * it, so the raw leak has to be captured here, in the middleware.
-     */
-    leakedToolCalls?: LeakedToolCall[]
-  }): LanguageModelV3 {
-    const baseModel = this.getLanguageModel(args)
-    // Logs the tool calls the model verbalized in its text, for generate and
-    // stream alike (the stream calls it from a plain method, where `this` is
-    // not the provider).
-    const logLeaked = ({ originalText }: { originalText: string }) =>
-      this.logLeakedToolCalls({
-        originalText,
-        config: args.config,
-        leakedToolCalls: args.leakedToolCalls,
-      })
-    return wrapLanguageModel({
-      model: baseModel,
-      middleware: {
-        specificationVersion: "v3",
-        wrapGenerate: async ({ doGenerate }) => {
-          const result = await doGenerate()
-          try {
-            const activeSpan = trace.getActiveSpan()
-            const req = result.request?.body
-            if (req !== undefined) {
-              activeSpan?.setAttribute(
-                RAW_LLM_REQUEST_ATTR,
-                typeof req === "string" ? req : JSON.stringify(req),
-              )
-            }
-            const raw = result.response?.body ?? result.content
-            const rawStr = typeof raw === "string" ? raw : JSON.stringify(raw)
-            activeSpan?.setAttribute(RAW_LLM_RESPONSE_ATTR, rawStr)
-            const originalText = extractTextFromContent(result.content)
-            if (originalText !== "") {
-              const strippedText = this.sanitize(originalText)
-              if (strippedText !== originalText) {
-                activeSpan?.setAttribute(RAW_LLM_RESPONSE_STRIPPED_ATTR, strippedText)
-              }
-              logLeaked({ originalText })
-            }
-          } catch {
-            // never let telemetry capture break the generation
-          }
-          // Apply thought-token stripping to text parts so downstream code
-          // (ai-sdk consumers, our wrapper methods) sees cleaned content.
-          try {
-            if (Array.isArray(result.content)) {
-              // biome-ignore lint/suspicious/noExplicitAny: content shape varies by provider
-              ;(result as any).content = result.content.map((part: unknown) => {
-                if (
-                  typeof part === "object" &&
-                  part !== null &&
-                  (part as { type?: unknown }).type === "text" &&
-                  typeof (part as { text?: unknown }).text === "string"
-                ) {
-                  const original = (part as { text: string }).text
-                  return { ...part, text: this.sanitize(original) }
-                }
-                return part
-              })
-            }
-          } catch {
-            // never let token stripping break the generation
-          }
-          return result
-        },
-        wrapStream: async ({ doStream }) => {
-          const { stream, ...rest } = await doStream()
-          try {
-            const req = rest.request?.body
-            if (req !== undefined) {
-              trace
-                .getActiveSpan()
-                ?.setAttribute(
-                  RAW_LLM_REQUEST_ATTR,
-                  typeof req === "string" ? req : JSON.stringify(req),
-                )
-            }
-          } catch {
-            // never let telemetry capture break the stream
-          }
-          const rawChunks: unknown[] = []
-          let stripper: StreamingOutputSanitizer | null = null
-          // `transform` and `flush` below are plain methods: `this` is not the provider there.
-          const createStreamSanitizer = () => this.createStreamSanitizer()
-          const sanitize = (text: string) => this.sanitize(text)
-          const groupStreamChunksForReadability = (chunks: unknown[]) =>
-            this.groupStreamChunksForReadability(chunks)
-          let currentTextId: string | undefined
-          // A tool call whose arguments never parsed as JSON is dropped by the
-          // OpenAI chat provider: the tracker emits it so the SDK can repair
-          // it or report it to the model.
-          const unfinishedToolCalls = this.createUnfinishedToolCallTracker()
-          const transformed = stream.pipeThrough(
-            new TransformStream({
-              transform(chunk, controller) {
-                // biome-ignore lint/suspicious/noExplicitAny: stream chunk shape varies by provider
-                const c = chunk as any
-                rawChunks.push(chunk)
-                for (const part of unfinishedToolCalls.before(chunk)) controller.enqueue(part)
-                if (c?.type === "text-start") {
-                  stripper = createStreamSanitizer()
-                  currentTextId = typeof c.id === "string" ? c.id : undefined
-                  controller.enqueue(chunk)
-                } else if (c?.type === "text-delta" && typeof c.delta === "string") {
-                  // A delta that arrives without its text-start is cleaned too.
-                  if (stripper === null) {
-                    stripper = createStreamSanitizer()
-                    currentTextId = typeof c.id === "string" ? c.id : undefined
-                  }
-                  const cleaned = stripper.feed(c.delta)
-                  if (cleaned) controller.enqueue({ ...c, delta: cleaned })
-                } else if (c?.type === "text-end") {
-                  if (stripper !== null) {
-                    const tail = stripper.flush()
-                    if (tail) {
-                      controller.enqueue(
-                        currentTextId !== undefined
-                          ? { type: "text-delta", id: currentTextId, delta: tail }
-                          : { type: "text-delta", delta: tail },
-                      )
-                    }
-                    stripper = null
-                    currentTextId = undefined
-                  }
-                  controller.enqueue(chunk)
-                } else {
-                  controller.enqueue(chunk)
-                }
-              },
-              flush(controller) {
-                if (stripper !== null) {
-                  const tail = stripper.flush()
-                  if (tail) {
-                    controller.enqueue(
-                      currentTextId !== undefined
-                        ? { type: "text-delta", id: currentTextId, delta: tail }
-                        : { type: "text-delta", delta: tail },
-                    )
-                  }
-                  stripper = null
-                  currentTextId = undefined
-                }
-                try {
-                  const grouped = groupStreamChunksForReadability(rawChunks)
-                  const groupedStr = JSON.stringify(grouped)
-                  const activeSpan = trace.getActiveSpan()
-                  activeSpan?.setAttribute(RAW_LLM_RESPONSE_ATTR, groupedStr)
-                  const emittedToolCalls = unfinishedToolCalls.emitted()
-                  if (emittedToolCalls.length > 0) {
-                    activeSpan?.setAttribute(
-                      "llm.tool_call.emitted_from_unfinished_input",
-                      emittedToolCalls.join(","),
-                    )
-                    logger.warn("Emitted tool calls the provider dropped for malformed arguments", {
-                      model: args.config.model,
-                      toolNames: emittedToolCalls,
-                    })
-                  }
-                  const originalText = extractTextFromStreamChunks(rawChunks)
-                  if (originalText !== "") {
-                    const strippedText = sanitize(originalText)
-                    if (strippedText !== originalText) {
-                      activeSpan?.setAttribute(RAW_LLM_RESPONSE_STRIPPED_ATTR, strippedText)
-                    }
-                    logLeaked({ originalText })
-                  }
-                } catch {
-                  // never let telemetry capture break the stream
-                }
-              },
-            }),
-          )
-          return { stream: transformed, ...rest }
-        },
-      },
-    })
   }
 
   protected applySpecificToSystemPrompt({
@@ -418,41 +198,5 @@ export abstract class AISDKLLMModelMgmt<
     config: LLMConfig
   }): LLMChatMessage {
     return message
-  }
-
-  /**
-   * Reads the object of a structured output call. By default it is the output
-   * the AI SDK parsed against the schema; a provider whose model does not
-   * honour the response format reads the text instead
-   * (see {@link parseStructuredOutputText}).
-   */
-  protected readStructuredOutput(result: {
-    text: string
-    output: Record<string, unknown>
-  }): Record<string, unknown> {
-    return result.output
-  }
-
-  /**
-   * Parses the JSON object a model wrote as text. The object may be wrapped in
-   * a code fence or surrounded by a sentence, so the outermost braces are
-   * taken. Throws a readable error when there is no JSON object.
-   */
-  protected parseStructuredOutputText(text: string): Record<string, unknown> {
-    const start = text.indexOf("{")
-    const end = text.lastIndexOf("}")
-    if (start === -1 || end < start) {
-      throw new Error(`Structured output is not a JSON object: ${text.slice(0, 200)}`)
-    }
-    let parsed: unknown
-    try {
-      // Text that starts with `{` and ends with `}` only parses to an object.
-      parsed = JSON.parse(text.slice(start, end + 1))
-    } catch (error) {
-      throw new Error(
-        `Structured output is not valid JSON: ${error instanceof Error ? error.message : error}`,
-      )
-    }
-    return parsed as Record<string, unknown>
   }
 }
