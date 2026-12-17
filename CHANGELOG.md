@@ -13,6 +13,8 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Fixed
 
+- Evaluation invitations: people with no access yet see their pending invitations in Evaluation and answer them there.
+
 ### Security
 
 ## [26.12.1] - 2026-12-17

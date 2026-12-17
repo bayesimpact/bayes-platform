@@ -6,7 +6,7 @@ export { AgentSidebarHeader } from "./components/AgentSidebarHeader"
 export { AgentSwitcher } from "./components/AgentSwitcher"
 export { EvaluationAccessGate } from "./components/EvaluationAccessGate"
 export { NoAgentState } from "./components/NoAgentState"
-export { canEvaluate, requireEvaluationAgent } from "./evaluation-access"
+export { canEvaluate, hasEvaluationAccess, requireEvaluationAgent } from "./evaluation-access"
 export {
   chooseDefaultAgent,
   type EvaluationAgent,

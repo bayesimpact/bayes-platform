@@ -1,8 +1,12 @@
-import { EvalAccountRoutes } from "@bayes-platform/eval-contracts"
-import { screen } from "@testing-library/react"
+import { EvalAccountRoutes, EvalMyInvitationsRoutes } from "@bayes-platform/eval-contracts"
+import { screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { claimAutomaticSignIn } from "@/lib/auth/session"
-import { buildNoEvaluationAccessWorld } from "@/test/factories/eval-world.factory"
+import {
+  buildInvitedParticipantWorld,
+  buildNoEvaluationAccessWorld,
+} from "@/test/factories/eval-world.factory"
 import { worldHandlers } from "@/test/msw/handlers"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
@@ -96,5 +100,71 @@ describe("the access to the app", () => {
       "href",
       "/onboarding",
     )
+  })
+})
+
+describe("a person without access who holds invitations", () => {
+  const NO_ACCESS = "You have no access to Evaluation yet"
+  const acceptButton = (campaignName: string) =>
+    screen.findByRole("button", { name: `Accept the invitation to ${campaignName}` })
+  const declineButton = (campaignName: string) =>
+    screen.findByRole("button", { name: `Decline the invitation to ${campaignName}` })
+
+  it("reads them in place of the request for access", async () => {
+    server.use(...worldHandlers(buildInvitedParticipantWorld()))
+    renderApp("/eval/")
+
+    expect(await screen.findByText("2 pending invitations")).toBeInTheDocument()
+    expect(screen.getByText("Accept an invitation to get access.")).toBeInTheDocument()
+    expect(screen.getAllByRole("listitem")).toHaveLength(2)
+    expect(screen.queryByText(NO_ACCESS)).not.toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Back to home" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument()
+  })
+
+  it("opens the campaign once they accept, and never says they have no access", async () => {
+    const world = buildInvitedParticipantWorld()
+    // The last invitation: once it is answered, the list is empty.
+    world.myInvitations = world.myInvitations.slice(0, 1)
+    server.use(...worldHandlers(world))
+    const { router } = renderApp("/eval/")
+    const shownTexts: string[] = []
+    const observer = new MutationObserver(() => shownTexts.push(document.body.textContent))
+    const accept = await acceptButton("Support assistant pilot")
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true })
+    await userEvent.click(accept)
+
+    expect(await screen.findByText("You joined Support assistant pilot.")).toBeInTheDocument()
+    await waitFor(() =>
+      expect(router.state.location.pathname).toMatch(
+        new RegExp(`/review-campaigns/${world.campaigns[0]?.id}/test$`),
+      ),
+    )
+    expect(await screen.findByRole("button", { name: "Tester" })).toBeInTheDocument()
+    observer.disconnect()
+    expect(shownTexts.filter((text) => text.includes(NO_ACCESS))).toEqual([])
+    expect(shownTexts.filter((text) => text.includes("have no agent yet"))).toEqual([])
+  })
+
+  it("asks for access again once they declined every one", async () => {
+    server.use(...worldHandlers(buildInvitedParticipantWorld()))
+    renderApp("/eval/")
+
+    await userEvent.click(await declineButton("Support assistant pilot"))
+    expect(await screen.findByText("1 pending invitation")).toBeInTheDocument()
+    await userEvent.click(await declineButton("Pricing questions"))
+
+    expect(await screen.findByText(NO_ACCESS)).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /the invitation to/ })).not.toBeInTheDocument()
+  })
+
+  it("can try again when the invitations do not load", async () => {
+    server.use(...worldHandlers(buildInvitedParticipantWorld()))
+    server.use(mockRoute(EvalMyInvitationsRoutes.getMine, () => apiError(500), { once: true }))
+    renderApp("/eval/")
+
+    await userEvent.click(await screen.findByRole("button", { name: "Try again" }))
+
+    expect(await screen.findByText("2 pending invitations")).toBeInTheDocument()
   })
 })

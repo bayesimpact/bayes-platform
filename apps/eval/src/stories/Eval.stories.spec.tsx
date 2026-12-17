@@ -341,6 +341,10 @@ const PAGES = {
     Story: pageStories.NoEvaluationAccess,
     loaded: () => screen.findByText("You have no access to Evaluation yet"),
   },
+  NoEvaluationAccessWithInvitations: {
+    Story: generalPages.NoEvaluationAccessWithInvitations,
+    loaded: () => screen.findByText("2 pending invitations"),
+  },
   CampaignList: {
     Story: pageStories.CampaignList,
     loaded: () => screen.findByRole("heading", { name: "Campaigns" }),

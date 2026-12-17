@@ -36,10 +36,13 @@ export function useAnswerInvitation() {
     },
     onError: () => toast.error(t`The invitation could not be answered. Try again.`),
     onSettled: async (_, __, { answer }) => {
+      if (answer === "accept") {
+        await refreshEvaluationWorkspace(queryClient)
+        await router.invalidate()
+      }
+      // Last: a list emptied before the campaign opens would tell the person who just joined it
+      // that they have no access.
       await queryClient.invalidateQueries({ queryKey: myInvitationsQueryOptions().queryKey })
-      if (answer === "decline") return
-      await refreshEvaluationWorkspace(queryClient)
-      await router.invalidate()
     },
   })
 }
