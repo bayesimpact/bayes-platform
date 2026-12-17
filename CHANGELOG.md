@@ -40,6 +40,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 - Resource library files: a public file link opens only a file uploaded to a resource library.
 - PDF conversion: a dependency update patches known vulnerabilities in the PDF converter.
+- Container images: each published image includes the operating system security updates of its build day.
 
 ## [26.12.0] - 2026-12-04
 
