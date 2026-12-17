@@ -1,0 +1,22 @@
+---
+/**
+ * The prompt of "Build an MCP server". It holds no address of the platform: an MCP
+ * server is called by the platform and never calls it.
+ * The text lives in src/prompts/build-an-mcp-server.{en,fr}.txt.
+ */
+import { Code } from "astro:components"
+import Copyable from "@/components/Copyable.astro"
+import promptEn from "@/prompts/build-an-mcp-server.en.txt?raw"
+import promptFr from "@/prompts/build-an-mcp-server.fr.txt?raw"
+
+interface Props {
+  lang: "en" | "fr"
+}
+
+const { lang } = Astro.props
+const prompt = { en: promptEn, fr: promptFr }[lang].trimEnd()
+---
+
+<Copyable lang={lang}>
+  <Code code={prompt} lang="text" theme="github-light" />
+</Copyable>

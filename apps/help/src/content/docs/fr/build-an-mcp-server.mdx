@@ -1,0 +1,390 @@
+---
+title: Créer un serveur MCP
+highlight: serveur MCP
+description: Les règles qu'un serveur MCP doit suivre pour bien fonctionner avec les agents de la plateforme (adresse, authentification, outils, résultats, cartes interactives), avec un prompt prêt à l'emploi qui les donne à un assistant de code.
+category: developers
+order: 5
+updated: 2026-12-17
+---
+
+import McpFlowDiagram from "@/components/McpFlowDiagram.astro"
+import McpServerCardPreview from "@/components/McpServerCardPreview.astro"
+import McpServerPrompt from "@/components/McpServerPrompt.astro"
+
+Un **serveur MCP** donne des **outils** aux agents d'un espace de travail : chercher une
+information dans un autre système, lancer une action, afficher une carte interactive dans
+le chat. La plateforme est le client MCP. Votre serveur suit le Model Context Protocol et
+quelques règles de la plateforme.
+
+Cette page donne ces règles. Elle donne aussi un prompt à passer à un assistant de code
+pour construire votre propre serveur, dans le langage de votre choix.
+
+> **Connecter un serveur est une autre page.** [Serveurs MCP](/fr/mcp-servers) montre
+> comment un propriétaire ou un admin de l'espace de travail connecte un serveur dans
+> **Studio** et l'active pour un agent. Cette page s'adresse aux personnes qui écrivent le
+> serveur.
+
+## Comment la plateforme utilise votre serveur
+
+Un propriétaire ou un admin de l'espace de travail connecte votre serveur dans Studio avec
+un nom, une URL et une méthode d'authentification, puis l'active agent par agent.
+
+Le schéma montre qui parle à qui : une fois à la connexion du serveur, puis à chaque
+réponse d'un agent. Les numéros sont les étapes d'une réponse.
+
+<McpFlowDiagram lang="fr" />
+
+Trois conséquences pour votre serveur :
+
+- **À chaque réponse d'un agent, la plateforme ouvre une nouvelle connexion.** Elle
+  s'initialise, liste vos outils, appelle ceux que le modèle a choisis, puis ferme. Rien
+  ne reste ouvert entre deux réponses : ne gardez en mémoire aucun état dont une connexion
+  suivante a besoin.
+- **La plateforme utilise vos outils et les ressources `ui://` de vos cartes.** Elle ne
+  lit aucun prompt et aucune autre ressource.
+- **Une connexion qui échoue reste silencieuse.** Quand votre serveur ne répond pas
+  pendant une réponse, l'agent répond sans vos outils et la personne ne voit aucune
+  erreur.
+
+La plateforme se présente sous le nom `bayes-platform` et envoie la version de protocole
+`2025-11-25`.
+
+## Adresse et transport
+
+| Règle | Détail |
+| --- | --- |
+| **Streamable HTTP** | Servez MCP en HTTP à une seule URL, par exemple `https://mcp.example.com/mcp`. La plateforme ne lance aucun processus local (stdio) et n'utilise pas l'ancien transport HTTP+SSE. |
+| **https public** | L'URL est en `https`, sur un nom d'hôte qui ne résout que vers des adresses publiques. Le `http` simple, une adresse privée et une adresse locale sont refusés, et aucune requête n'est envoyée. |
+| **Pas de redirection** | La plateforme ne suit pas une redirection : l'appel échoue. Donnez l'URL finale, avec ou sans barre oblique finale, exactement comme votre serveur la sert. |
+| **Un démarrage rapide** | La vérification dans Studio abandonne après 10 secondes. Répondez à `initialize` et à `tools/list` bien avant. |
+
+Deux réglages existent pour les personnes qui hébergent elles-mêmes la plateforme :
+
+- `MCP_ALLOWED_INTERNAL_HOSTS` liste les noms d'hôte des services MCP déployés à côté de
+  la plateforme, par exemple un service du même cluster. Un serveur sur un de ces hôtes
+  est accepté en `http` et sur une adresse privée. Un espace de travail ne peut pas
+  changer cette liste.
+- `MCP_OAUTH_ALLOW_INSECURE_LOCAL=true` accepte un serveur à `localhost`, `127.0.0.1` ou
+  `::1`, en `http` ou en `https`. Il sert au développement local seulement.
+
+Sur une plateforme hébergée par quelqu'un d'autre, testez avec un serveur déployé à une
+adresse https publique.
+
+## Authentification
+
+La personne qui connecte votre serveur choisit une méthode d'**Authentification** dans
+Studio.
+
+| Méthode | Ce que votre serveur reçoit |
+| --- | --- |
+| **Aucune** | Aucun identifiant. |
+| **Clé API** | `Authorization: Bearer <clé>` à chaque requête. |
+| **OAuth** | `Authorization: Bearer <jeton d'accès>` à chaque requête, une fois que quelqu'un a autorisé le serveur dans Studio. |
+
+Répondez `401` à des identifiants absents ou faux, et `403` à des identifiants qui n'ont
+pas accès au point d'entrée. Studio affiche un message différent pour chacun.
+
+La personne peut aussi ajouter des **En-têtes** : des noms et des valeurs fixes, envoyés à
+chaque requête en plus de l'authentification. Utilisez-les pour ce dont votre serveur a
+besoin en plus d'une clé, par exemple une version d'API ou un tenant.
+
+### OAuth
+
+La plateforme suit la spécification MCP Authorization. Votre serveur et son serveur
+d'autorisation doivent fournir tout ceci :
+
+- **Un moyen de trouver les métadonnées.** Répondez `401` à une requête sans jeton, avec
+  un en-tête `WWW-Authenticate` qui contient `resource_metadata="…"`. Cette URL doit être
+  sur la même origine que l'URL MCP. Sans cet en-tête, la plateforme lit
+  `/.well-known/oauth-protected-resource` suivi du chemin de l'URL MCP, sur la même
+  origine.
+- **Les métadonnées de la ressource protégée** (RFC 9728) avec `authorization_servers`.
+  La plateforme utilise le premier. `resource` et `scopes_supported` sont optionnels. La
+  plateforme demande tous les scopes de `scopes_supported`.
+- **Les métadonnées du serveur d'autorisation** (RFC 8414, ou la découverte OpenID
+  Connect) avec `authorization_endpoint`, `token_endpoint` et `registration_endpoint`.
+- **L'enregistrement dynamique du client** (RFC 7591). La plateforme enregistre un client
+  public : `token_endpoint_auth_method` vaut `none`, les types d'autorisation sont
+  `authorization_code` et `refresh_token`. Sans point d'enregistrement, l'autorisation ne
+  peut pas démarrer.
+- **Le flux authorization code avec PKCE** (`S256`). La plateforme envoie le paramètre
+  `resource` (RFC 8707) dans les requêtes d'autorisation et de jeton.
+- **Un jeton de rafraîchissement.** Sans lui, quelqu'un doit autoriser à nouveau dans
+  Studio à chaque expiration du jeton d'accès. Un jeton de rafraîchissement qui change à
+  chaque usage est pris en charge.
+
+Chacune de ces URL doit être en https public et répondre sans redirection.
+
+> **Une seule autorisation pour tout l'espace de travail.** Une personne autorise votre
+> serveur une fois dans Studio. Tous les agents de l'espace de travail l'appellent ensuite
+> avec cette autorisation. Le jeton désigne cette personne, jamais la personne qui parle à
+> l'agent.
+
+## Ce que la plateforme envoie avec chaque appel
+
+Chaque appel d'outil et chaque `resources/read` porte le contexte de la conversation dans
+des en-têtes HTTP. Le modèle ne les écrit jamais : votre serveur peut s'y fier.
+
+| En-tête | Valeur |
+| --- | --- |
+| `X-Bayes-Agent-Id` | L'agent pour lequel l'appel est fait. |
+| `X-Bayes-Session-Id` | La conversation. Utilisez-le pour relier les appels d'une même conversation. |
+| `X-Bayes-External-Visitor-Id` | L'identifiant que la page qui intègre le chat a donné pour son visiteur. Présent seulement sur une conversation publique ou intégrée, et seulement quand cette page en a défini un. |
+
+La plateforme n'envoie ni nom, ni e-mail, ni texte de message, ni identifiant d'espace de
+travail. L'identifiant du visiteur est une valeur choisie par la page qui intègre le
+chat : utilisez-le pour attribuer un appel, jamais comme une preuve d'identité.
+
+Ces trois en-têtes l'emportent toujours sur les **En-têtes** du formulaire de Studio : un
+espace de travail ne peut pas les remplacer.
+
+## Outils : noms et descriptions
+
+Le modèle choisit un outil d'après son **nom**, sa **description** et son **schéma
+d'entrée**. La description est aussi copiée dans les instructions de l'agent, et Studio
+liste le nom et la description de chaque outil.
+
+- **Écrivez la description pour un modèle.** Dites ce que fait l'outil, quand l'appeler et
+  ce qu'il renvoie. Restez court : elle fait partie des instructions de chaque réponse.
+- **Décrivez chaque champ du schéma d'entrée.** Le modèle remplit les arguments d'après
+  lui.
+- **Choisissez des noms qu'aucun autre serveur ne risque d'utiliser**, par exemple avec
+  un préfixe : `catalog_search` est plus sûr que `search`. Un agent a une seule liste
+  d'outils, partagée par les outils de la plateforme et par tous les serveurs activés
+  pour lui. Un outil dont le nom est déjà pris est laissé de côté.
+- **N'écrivez pas qu'un outil affiche une carte.** La plateforme l'ajoute à la
+  description d'un outil qui en déclare une.
+
+## Résultats des outils
+
+Un résultat a deux parties, et chacune a son lecteur.
+
+| Partie | Qui la lit |
+| --- | --- |
+| `content` | Le **modèle** : ses blocs de texte et ses images. La **personne** aussi, quand une carte ne peut pas s'afficher : elle lit alors les blocs de texte à la place de la carte. |
+| `structuredContent` | La **carte** seulement. Le modèle ne le lit pas. |
+
+Trois règles en découlent :
+
+- **Écrivez le texte pour une personne.** Des phrases courtes, qui contiennent les faits
+  dont l'agent a besoin pour répondre. Pour un outil qui affiche une carte, écrivez avec
+  des mots ce que la carte montre.
+- **Ne mettez jamais de JSON dans le texte.** Selon le chat, la personne le lit tel quel
+  ou le bloc est laissé de côté. Dans les deux cas, il n'aide personne. Les données dont
+  une carte a besoin vont dans `structuredContent`.
+- **Ne mettez aucun secret dans le résultat d'un outil qui affiche une carte.** La
+  plateforme enregistre ce résultat avec la conversation et l'envoie au navigateur.
+
+Un résultat qui respecte ces règles :
+
+```json
+{
+  "content": [
+    { "type": "text", "text": "3 articles correspondent à « premiers pas ». Le plus récent est « Créer votre premier espace de travail », mis à jour le 12 mars." }
+  ],
+  "structuredContent": {
+    "articles": [
+      { "id": "a-102", "title": "Créer votre premier espace de travail", "updatedAt": "2026-03-12" }
+    ]
+  }
+}
+```
+
+### Erreurs
+
+Quand un outil échoue, renvoyez `isError: true` avec un texte qui dit ce qui a échoué et
+quoi changer :
+
+```json
+{
+  "isError": true,
+  "content": [{ "type": "text", "text": "Aucun article n'a l'id « a-999 ». Appelle catalog_search pour trouver l'id." }]
+}
+```
+
+Le modèle lit ce texte et rappelle souvent l'outil avec de meilleurs arguments. La
+plateforme n'affiche aucune carte pour un appel en échec.
+
+## Cartes interactives (MCP Apps)
+
+Un outil peut afficher une **carte** dans le chat : une page HTML de votre serveur,
+exécutée dans un cadre isolé sous la réponse. Les cartes suivent l'extension MCP Apps.
+
+### Déclarer une carte
+
+- Sur l'outil, `_meta.ui.resourceUri` contient une URI `ui://`, par exemple
+  `ui://catalog/articles.html`.
+- `resources/read` de cette URI renvoie un seul contenu, avec la même `uri`, le `mimeType`
+  `text/html;profile=mcp-app` et le HTML dans `text` (ou dans `blob`, encodé en base64).
+
+Après le premier appel réussi de l'outil, la plateforme lit la ressource pour la
+vérifier. Quand la lecture échoue ou que le type MIME est différent, l'outil fonctionne
+quand même et aucune carte ne s'affiche.
+
+### Le HTML est relu à chaque fois
+
+La plateforme enregistre l'URI de la carte, jamais son HTML. Elle lit le HTML sur votre
+serveur chaque fois que quelqu'un ouvre la conversation, et lui donne le résultat
+enregistré au moment de l'appel.
+
+- Gardez la ressource disponible tant que des conversations l'utilisent.
+- Gardez la carte capable d'afficher un résultat renvoyé par une ancienne version de
+  l'outil.
+- Quand votre serveur est arrêté, ou désactivé pour l'agent, les cartes des anciennes
+  conversations ne s'affichent pas.
+
+### Ce qu'une carte peut faire
+
+Une carte tourne dans un cadre sans origine propre. Elle n'a ni cookie, ni
+`localStorage`, ni accès à la page autour d'elle. Une politique de sécurité du contenu
+(CSP) bloque tout ce que la carte ne déclare pas :
+
+| Autorisé sans déclaration | Bloqué sauf déclaration | Toujours bloqué |
+| --- | --- | --- |
+| Scripts et styles en ligne, images et médias en `data:` | Scripts, styles, images, polices et médias d'un autre domaine, appels réseau, cadres | Envoi de formulaire, plugins |
+
+Déclarez les domaines dans `_meta.ui.csp`, sur le contenu que `resources/read` renvoie :
+
+```json
+{
+  "uri": "ui://catalog/articles.html",
+  "mimeType": "text/html;profile=mcp-app",
+  "text": "<!doctype html>…",
+  "_meta": {
+    "ui": {
+      "csp": {
+        "resourceDomains": ["https://cdn.example.com"],
+        "connectDomains": ["https://api.example.com"]
+      }
+    }
+  }
+}
+```
+
+| Clé | Ce qu'elle ouvre |
+| --- | --- |
+| `resourceDomains` | Scripts, styles, images, polices et médias. |
+| `connectDomains` | `fetch`, XHR et WebSocket. |
+| `frameDomains` | Les cadres dans la carte. |
+| `baseUriDomains` | La cible d'un élément `<base>`. |
+
+Chaque valeur est une origine sans chemin : un schéma (`https`, `http`, `wss` ou `ws`), un
+hôte dont le premier label peut être `*`, et un port optionnel. Toute autre valeur est
+ignorée. Une liste contient 32 valeurs au plus. Une carte qui contient ses scripts et ses
+styles en ligne n'a besoin d'aucun domaine : c'est le choix le plus robuste.
+
+### Ce que l'hôte donne à une carte
+
+- **L'entrée et le résultat de l'outil.** L'hôte peut les envoyer plusieurs fois : les
+  afficher à nouveau ne doit rien dupliquer.
+- **Un contexte** : `displayMode` vaut `inline`, `platform` vaut `web`, `theme` vaut
+  `light`, et `locale` est la langue de la personne. L'hôte prévient la carte quand la
+  personne choisit une autre langue.
+- **Sa hauteur.** La carte annonce sa hauteur et le cadre la suit.
+- **Des liens.** La carte peut demander à l'hôte d'ouvrir un lien `http` ou `https` dans
+  un nouvel onglet, après un clic de la personne.
+- **Un texte pour la zone de message.** Après un clic, la carte peut proposer un texte.
+  La personne le lit et l'envoie, ou non. Certains chats le refusent, le widget intégré
+  par exemple.
+
+Une carte ne peut pas appeler un outil de votre serveur à travers l'hôte.
+
+### Une carte n'est pas toujours affichée
+
+La carte a 10 secondes pour charger son cadre et 15 secondes pour finir son
+initialisation. Ensuite, la plateforme l'abandonne. Une carte ne s'affiche pas non plus
+quand :
+
+- l'appel de l'outil a échoué ;
+- le réseau de la personne bloque le domaine qui sert le cadre, un domaine distinct de
+  celui de la plateforme ;
+- le chat que la personne utilise n'affiche aucune carte.
+
+Dans chacun de ces cas, la personne lit quand même la réponse de l'agent, ou le texte de
+votre résultat quand l'agent n'a rien écrit. **Votre serveur doit rester utile sans
+carte.**
+
+## Tester votre serveur dans Studio
+
+La page **Serveurs MCP** de Studio se connecte à votre serveur et montre ce qu'elle a
+trouvé. Elle vérifie chaque serveur à l'ouverture de la page, après la création ou la
+modification d'un serveur, et quand vous cliquez sur **Tester la connexion** (l'icône
+d'actualisation sur la carte du serveur).
+
+| Statut | Signification |
+| --- | --- |
+| **Vérification…** | La vérification est en cours. Elle dure 10 secondes au plus. |
+| **Connecté** | Votre serveur a répondu et a listé ses outils. |
+| **Autorisation requise** | Le serveur utilise OAuth et personne ne l'a encore autorisé. Cliquez sur **Autoriser**. |
+| **Autorisation expirée** | L'autorisation ne peut plus être rafraîchie. Cliquez sur **Autoriser à nouveau**. |
+| **Connexion échouée** | La vérification a échoué. Un message sous le statut dit pourquoi. |
+| **Non vérifié** | Studio n'a pas pu lancer la vérification. Cliquez sur **Tester la connexion**. |
+
+<McpServerCardPreview lang="fr" />
+
+Une fois le serveur **Connecté**, la carte affiche son nombre d'outils. Cliquez dessus
+pour ouvrir **Outils de …** : le nom et la description de chaque outil, tels que le modèle
+les lit. **Actualiser** les liste à nouveau après un changement sur votre serveur.
+
+Activez ensuite le serveur pour un agent ([Serveurs MCP](/fr/mcp-servers)) et posez à
+l'agent une question qui a besoin d'un outil.
+
+## Un prompt pour construire votre serveur
+
+Ce prompt donne à un assistant de code les règles de cette page. Il ne choisit ni le
+langage, ni le SDK, ni ce que font les outils. C'est vous qui le faites, dans la dernière
+section.
+
+Copiez le prompt dans votre assistant de code et remplacez la dernière section par votre
+demande. Deux exemples :
+
+- « Un serveur avec un outil qui cherche par mot-clé dans nos articles d'aide publics,
+  écrit en TypeScript, avec une clé API. »
+- « Un serveur avec un outil qui liste les horaires d'ouverture d'un lieu et les affiche
+  dans une carte. »
+
+<McpServerPrompt lang="fr" />
+
+Une bonne réponse commence par le plan de l'étape 1, sans code. Vérifiez-y trois choses :
+
+- Chaque outil a un nom bien à lui et une description qui dit quand l'appeler.
+- Le texte de chaque résultat se comprend sans carte.
+- La clé ou les jetons viennent de l'environnement ou de la configuration.
+
+## Dépannage
+
+Chaque message ci-dessous s'affiche sous **Connexion échouée** sur la carte du serveur.
+
+- **Cette URL n'est pas autorisée. Utilisez une adresse https publique.** L'URL est en
+  `http`, ou son hôte résout vers une adresse privée ou locale. Déployez le serveur à une
+  adresse https publique.
+- **Le serveur a refusé les identifiants (401). Vérifiez la clé API ou les en-têtes.** La
+  clé est fausse, ou votre serveur attend un en-tête que le formulaire n'envoie pas.
+- **Le serveur a refusé l'accès (403).** Les identifiants sont valides mais n'ont pas
+  accès à ce point d'entrée.
+- **Aucun serveur MCP ne répond à cette URL.** Le chemin est faux (`404` ou `405`).
+  Vérifiez que l'URL se termine par le chemin de votre point d'entrée MCP.
+- **Le serveur est injoignable.** Le nom ne résout pas, la connexion est refusée ou le
+  certificat n'est pas valide.
+- **Le serveur n'a pas répondu à temps.** `initialize` et `tools/list` ont pris plus de
+  10 secondes.
+- **Cette URL répond, mais pas avec le protocole MCP.** L'URL sert une page web ou une
+  autre API.
+
+Autres cas :
+
+- **La fenêtre des outils indique « Ce serveur répond, mais n'expose aucun outil. »**
+  `tools/list` renvoie une liste vide.
+- **Un outil manque pour un agent.** Son nom est déjà pris par un outil de la plateforme
+  ou d'un autre serveur activé pour cet agent. Renommez-le.
+- **L'agent n'appelle jamais un outil.** Sa description ne dit pas quand l'appeler.
+  Réécrivez-la pour le modèle.
+- **L'agent répond comme si la donnée manquait.** La donnée est seulement dans
+  `structuredContent`. Mettez dans le texte les faits dont l'agent a besoin.
+- **Aucune carte ne s'affiche.** Vérifiez que `resources/read` renvoie le type MIME
+  `text/html;profile=mcp-app`, que le résultat n'a pas de `isError`, et que la carte finit
+  son initialisation en 15 secondes.
+- **La carte s'affiche sans style ou sans données.** Elle charge un domaine qu'elle n'a
+  pas déclaré. Déclarez-le dans `_meta.ui.csp`, ou mettez le script et le style en ligne.
+- **La personne lit du JSON brut.** Le texte du résultat contient du JSON. Écrivez une
+  phrase et déplacez les données dans `structuredContent`.

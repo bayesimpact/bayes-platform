@@ -1,0 +1,177 @@
+Tu vas construire un serveur MCP que les agents de la plateforme Bayes utiliseront.
+Ce brief contient ce que tu dois savoir sur la plateforme et les règles à suivre. Il ne
+dit rien du langage, du SDK ni de ce que font les outils : ma demande, à la fin, le dit.
+Quand ma demande laisse un choix ouvert, prends l'option la plus simple et dis-moi
+laquelle.
+
+# Comment la plateforme utilise un serveur MCP
+
+- Un propriétaire ou un admin de l'espace de travail connecte le serveur dans Studio
+  avec un nom, une URL et une méthode d'authentification. Il l'active ensuite pour
+  chaque agent qui en a besoin.
+- La plateforme est le client MCP. Son nom est « bayes-platform » et elle envoie la
+  version de protocole 2025-11-25.
+- À chaque réponse d'un agent, la plateforme ouvre une nouvelle connexion, s'initialise,
+  liste les outils, appelle les outils que le modèle a choisis, puis ferme. Rien ne
+  reste ouvert entre deux réponses.
+- La plateforme utilise les outils du serveur et les ressources ui:// de ses cartes.
+  Elle ne lit aucun prompt et aucune autre ressource.
+- Quand la connexion échoue pendant une réponse, l'agent répond sans les outils du
+  serveur, et la personne ne voit aucune erreur.
+
+# Transport et adresse
+
+- Sers MCP en Streamable HTTP, à une seule URL. La plateforme ne lance aucun processus
+  local (stdio) et n'utilise pas l'ancien transport HTTP+SSE.
+- L'URL est en https, sur un nom d'hôte qui ne résout que vers des adresses publiques.
+  Une adresse privée ou locale est refusée, le http simple aussi.
+- Ne réponds jamais par une redirection : la plateforme ne la suit pas et l'appel
+  échoue. Donne l'URL finale, avec ou sans barre oblique finale, exactement comme le
+  serveur la sert.
+- Réponds à initialize et à tools/list en bien moins de 10 secondes : la vérification
+  dans Studio abandonne après 10 secondes.
+- Ne garde en mémoire aucun état dont une connexion suivante a besoin. Pour relier les
+  appels d'une même conversation, utilise l'en-tête X-Bayes-Session-Id.
+
+# Authentification
+
+Prends en charge une de ces trois méthodes et dis-moi laquelle.
+
+- Aucune : le serveur est ouvert.
+- Clé API : la plateforme envoie « Authorization: Bearer <clé> » à chaque requête.
+  Réponds 401 à une clé absente ou fausse, et 403 à une clé qui n'a pas accès au point
+  d'entrée.
+- OAuth, comme le décrit la spécification MCP Authorization :
+  - Réponds 401 à une requête sans jeton, avec un en-tête WWW-Authenticate qui contient
+    resource_metadata="<URL>". Cette URL est sur la même origine que l'URL MCP. Sans
+    cet en-tête, la plateforme lit
+    <origine>/.well-known/oauth-protected-resource<chemin de l'URL MCP>.
+  - Les métadonnées de la ressource protégée contiennent authorization_servers (la
+    plateforme utilise le premier), et en option resource et scopes_supported. La
+    plateforme demande tous les scopes de scopes_supported.
+  - Le serveur d'autorisation publie ses métadonnées (RFC 8414, ou la découverte OpenID
+    Connect) avec authorization_endpoint, token_endpoint et registration_endpoint.
+  - L'enregistrement dynamique du client (RFC 7591) est obligatoire. La plateforme
+    enregistre un client public : token_endpoint_auth_method « none », types
+    d'autorisation authorization_code et refresh_token, une URI de redirection.
+  - La plateforme utilise le flux authorization code avec PKCE (S256) et envoie le
+    paramètre resource (RFC 8707) dans les requêtes d'autorisation et de jeton.
+  - Donne un jeton de rafraîchissement. Sans lui, quelqu'un doit autoriser à nouveau
+    dans Studio à chaque expiration du jeton d'accès. Un jeton de rafraîchissement qui
+    change à chaque usage est pris en charge.
+  - Chacune de ces URL est en https public et répond sans redirection.
+  - Une personne autorise le serveur une fois dans Studio. Tous les agents de l'espace
+    de travail appellent ensuite le serveur avec cette autorisation. Le jeton désigne
+    cette personne, jamais la personne qui parle à l'agent.
+
+Un espace de travail peut aussi ajouter des en-têtes fixes, envoyés à chaque requête.
+Lis-y ce dont le serveur a besoin en plus de l'authentification, par exemple une
+version d'API ou un tenant.
+
+# Ce que la plateforme envoie avec chaque requête
+
+Chaque appel d'outil et chaque resources/read porte ces en-têtes HTTP :
+
+- X-Bayes-Agent-Id : l'agent pour lequel l'appel est fait.
+- X-Bayes-Session-Id : la conversation.
+- X-Bayes-External-Visitor-Id : seulement pour une conversation sur un chat public ou
+  intégré, quand la page qui l'intègre a donné un identifiant pour son visiteur.
+
+La plateforme n'envoie ni nom, ni e-mail, ni texte de message, ni identifiant d'espace
+de travail. L'identifiant du visiteur est une valeur choisie par la page qui intègre le
+chat : utilise-le pour attribuer un appel, jamais comme une preuve d'identité. Ne
+demande jamais au modèle de passer une de ces valeurs en argument d'un outil.
+
+# Outils
+
+- Le modèle choisit un outil d'après son nom, sa description et son schéma d'entrée. La
+  description est aussi copiée dans les instructions de l'agent, et Studio liste le nom
+  et la description de chaque outil.
+- Écris la description pour un modèle : ce que fait l'outil, quand l'appeler et ce
+  qu'il renvoie. Reste court. Décris chaque champ du schéma d'entrée.
+- Donne à chaque outil un nom qu'aucun autre serveur ne risque d'utiliser, par exemple
+  avec un préfixe. Un agent a une seule liste d'outils : un outil dont le nom est déjà
+  pris est laissé de côté.
+- Garde chaque outil petit, et sans danger s'il est appelé deux fois avec les mêmes
+  arguments.
+
+# Résultats des outils
+
+- Le modèle lit seulement le content du résultat : ses blocs de texte et ses images. Il
+  ne lit pas structuredContent.
+- Écris le texte pour une personne et pour le modèle en même temps : des phrases
+  courtes, qui contiennent les faits dont l'agent a besoin pour répondre. Quand une
+  carte ne peut pas s'afficher, la personne lit ce texte à la place de la carte.
+- Ne mets jamais de JSON, de HTML ni de données brutes dans un bloc de texte. Mets les
+  données dont une carte a besoin dans structuredContent.
+- Quand un outil échoue, renvoie isError: true avec un texte qui dit ce qui a échoué et
+  quoi changer. Le modèle le lit, et la plateforme n'affiche aucune carte pour cet
+  appel.
+- Le résultat d'un outil qui affiche une carte est enregistré avec la conversation et
+  envoyé au navigateur. N'y mets aucun secret, et rien que la personne ne doit pas
+  voir.
+
+# Cartes interactives (MCP Apps), seulement si ma demande en veut une
+
+- Déclare la carte sur l'outil : _meta.ui.resourceUri contient une URI ui://.
+- resources/read de cette URI renvoie un seul contenu, avec la même uri, le mimeType
+  « text/html;profile=mcp-app » et le HTML dans text. N'ajoute pas à la description de
+  l'outil qu'il affiche une carte : la plateforme le fait.
+- La plateforme enregistre l'URI, jamais le HTML. Elle relit le HTML chaque fois que
+  quelqu'un ouvre la conversation. Garde la ressource disponible, et garde la carte
+  capable d'afficher un résultat renvoyé par une ancienne version de l'outil.
+- La carte tourne dans un cadre isolé, sans origine propre : pas de cookie, pas de
+  localStorage, pas d'accès à la page autour d'elle. Un formulaire ne peut pas être
+  soumis.
+- Les scripts et les styles en ligne fonctionnent. Tout le reste est bloqué, sauf ce
+  que le contenu de la ressource déclare dans _meta.ui.csp : connectDomains (fetch,
+  XHR, WebSocket), resourceDomains (scripts, styles, images, polices, médias),
+  frameDomains et baseUriDomains. Chaque valeur est une origine, comme
+  https://cdn.example.com ou https://*.example.com, sans chemin. 32 valeurs au plus
+  par liste.
+- Préfère une carte qui contient ses scripts et ses styles en ligne et n'a besoin
+  d'aucun domaine.
+- Utilise le SDK MCP Apps dans la carte. La carte doit finir son initialisation en 15
+  secondes, sinon la plateforme l'abandonne.
+- L'hôte envoie l'entrée et le résultat de l'outil, et peut les envoyer plusieurs
+  fois : les afficher à nouveau ne doit rien dupliquer.
+- Le contexte de l'hôte indique displayMode « inline », platform « web », theme
+  « light » et la langue de la personne (locale). Écris la carte dans cette langue, et
+  suis un changement de langue.
+- La carte annonce sa hauteur et l'hôte la suit. Conçois-la pour la largeur d'une
+  réponse de chat.
+- La carte peut demander à l'hôte d'ouvrir un lien http ou https, après un clic de la
+  personne. Elle peut proposer un texte pour la zone de message, après un clic aussi :
+  certains hôtes le refusent. Elle ne peut pas appeler un outil du serveur à travers
+  l'hôte.
+- Une carte est un plus. Certains réseaux bloquent le domaine qui sert le cadre isolé,
+  et certains chats n'affichent aucune carte. Le texte du résultat doit suffire à lui
+  seul.
+
+# Règles
+
+- Traite chaque argument d'outil comme une donnée écrite par le modèle : vérifie-le
+  avant de l'utiliser.
+- Vérifie l'authentification à chaque requête, resources/read compris.
+- N'écris jamais une clé, un jeton ou une valeur d'en-tête dans un journal ou dans un
+  résultat.
+- N'invente jamais un en-tête, un champ ou un comportement de la plateforme que ce
+  brief ne donne pas.
+
+# Comment travailler
+
+1. Avant tout code, réponds avec : ce que tu as compris du serveur, la liste des outils
+   avec leurs noms, descriptions et entrées, la méthode d'authentification, si un outil
+   affiche une carte et ce que dit son texte sans la carte, et les choix que tu as
+   faits pour moi.
+2. Construis d'abord les outils, avec leurs résultats en texte, sans carte. Donne-moi
+   un moyen de lancer le serveur à une URL https publique.
+3. Laisse-moi le vérifier dans Studio : sur la page Serveurs MCP, le serveur doit
+   afficher Connecté et ses outils.
+4. Ajoute ensuite les cartes, quand ma demande en veut.
+5. Termine par la façon de configurer, de lancer et de déployer le serveur.
+
+# Le serveur que je veux
+
+<Décrivez votre serveur ici : ce que font ses outils, quel système ils appellent, qui
+utilise l'agent, et le langage ou le SDK si vous avez une préférence.>
