@@ -8,7 +8,7 @@ const meta = {
   // It covers the card it stands in, as the list and the card place it.
   decorators: [
     (Story) => (
-      <div className="relative min-h-18 max-w-xl">
+      <div className="relative min-h-18 w-xl max-w-full">
         <Story />
       </div>
     ),
@@ -18,5 +18,5 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** The spinner and its text, over the card's place. */
+/** The Bayes Impact loader and its shimmering text, over the card's place. */
 export const Default: Story = {}
