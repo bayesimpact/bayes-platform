@@ -697,6 +697,45 @@ export function buildNoEvaluationAccessWorld(): EvalWorld {
 }
 
 /**
+ * A person the app holds nothing for yet, with two invitations to answer: one to test an active
+ * campaign, and one to review another. Their project opens no agent, so the campaign role an
+ * accepted invitation grants is what lets them in.
+ */
+export function buildInvitedParticipantWorld(): EvalWorld {
+  const organization = buildMyOrganization()
+  const project = buildMyProject(organization, { permissions: [PROJECT_READ_PERMISSION] })
+  const agent = buildProjectAgent(project)
+  const toTest = buildReviewCampaign(agent, organization.id, { status: "active" })
+  const toReview = buildReviewCampaign(agent, organization.id, {
+    name: "Pricing questions",
+    description: "Review how the assistant answers questions about plans and prices.",
+    status: "active",
+  })
+  const invite = (
+    campaign: ReviewCampaignDetailOutputDto,
+    role: ReviewCampaignRoleDto,
+    invitedAt: number,
+  ) => ({
+    invitation: buildInvitation({
+      organizationName: organization.name,
+      projectName: project.name,
+      targetName: campaign.name,
+      role,
+      invitedAt,
+    }),
+    grantsCampaignRole: { campaignId: campaign.id, role },
+  })
+  return {
+    ...emptyCampaignData(),
+    organizations: [organization],
+    projects: [project],
+    agents: [agent],
+    campaigns: [toTest, toReview],
+    myInvitations: [invite(toTest, "tester", daysAgo(0)), invite(toReview, "reviewer", daysAgo(2))],
+  }
+}
+
+/**
  * A person who holds no project role: they test one active campaign, where they started two
  * sessions, and review two others, one active and one closed. The campaign roles give them the
  * projects, with no permission that opens their agents.

@@ -32,8 +32,9 @@ file holds what is specific to Evaluation. It uses the same library versions as 
 - The layout of every signed-in page (`src/routes/_authenticated.tsx`) waits for `GET eval/me`
   (`features/account`), so a sign-in the API refuses shows before any page.
 - Access: the app opens to a person it holds something for (`EvaluationAccessGate` in
-  `features/agents`, `NoEvaluationAccessPage` for anyone else). It checks permissions, never a
-  role's name (ADR 0019):
+  `features/agents`). Anyone else sees `NoEvaluationAccessPage` (`features/invitations`, given to
+  the gate by the route), which lists the person's pending invitations, to accept or decline each
+  one; accepting one to a campaign opens it. The gate checks permissions, never a role's name (ADR 0019):
   - `evaluation.ui.read` on a project, from the `project_evaluator` role: its agents show.
   - `project.review_campaign.read` on a project, held by its owners and admins: its agents show,
     with their review campaigns. Creating, updating, deleting, inviting and revoking each check

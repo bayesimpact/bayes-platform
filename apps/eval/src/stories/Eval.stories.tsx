@@ -7,6 +7,7 @@ import { agentUrlOf } from "@/test/eval-urls"
 import {
   buildCampaignManagerWorld,
   buildEveryAccessWorld,
+  buildInvitedParticipantWorld,
   buildManyAgentsWorld,
   buildNoAgentWorld,
   buildNoEvaluationAccessWorld,
@@ -136,6 +137,14 @@ export const NoAgent: Story = {
 /** A person who is the evaluator of no project. */
 export const NoEvaluationAccess: Story = {
   parameters: evaluation({ world: buildNoEvaluationAccessWorld }),
+}
+
+/**
+ * A person the app holds nothing for yet, invited to test a campaign and to review another: the
+ * page lists both invitations, and an accepted one opens its campaign.
+ */
+export const NoEvaluationAccessWithInvitations: Story = {
+  parameters: evaluation({ world: buildInvitedParticipantWorld }),
 }
 
 /** An agent that is not in the world, nor the person's. */

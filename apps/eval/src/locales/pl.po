@@ -55,6 +55,7 @@ msgid "{count, plural, =0 {No record selected} one {# record selected} other {# 
 msgstr "{count, plural, =0 {Nie zaznaczono żadnego rekordu} one {# zaznaczony rekord} few {# zaznaczone rekordy} many {# zaznaczonych rekordów} other {# zaznaczonego rekordu}}"
 
 #: src/features/invitations/components/InvitationsButton.tsx
+#: src/features/invitations/components/NoEvaluationAccessPage.tsx
 msgid "{count, plural, one {# pending invitation} other {# pending invitations}}"
 msgstr "{count, plural, one {# oczekujące zaproszenie} few {# oczekujące zaproszenia} many {# oczekujących zaproszeń} other {# oczekującego zaproszenia}}"
 
@@ -405,6 +406,10 @@ msgstr "Wartość, którą agent musi znaleźć"
 msgid "Accept"
 msgstr "Zaakceptuj"
 
+#: src/features/invitations/components/NoEvaluationAccessPage.tsx
+msgid "Accept an invitation to get access."
+msgstr "Zaakceptuj zaproszenie, aby uzyskać dostęp."
+
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "Accept the invitation to {name}"
 msgstr "Zaakceptuj zaproszenie do: {name}"
@@ -652,7 +657,7 @@ msgstr "Wstecz"
 
 #. Opens the platform's home, which lists the person's apps
 #: src/components/shared/AppLogo.tsx
-#: src/features/agents/components/NoEvaluationAccessPage.tsx
+#: src/features/invitations/components/NoEvaluationAccessPage.tsx
 msgid "Back to home"
 msgstr "Wróć do strony głównej"
 
@@ -1324,7 +1329,7 @@ msgstr "Aplikacja Ewaluacja nie mogła połączyć się z agentem. Sprawdź poł
 msgid "Evaluation may not use your microphone. Allow it in your browser, then try again."
 msgstr "Aplikacja Ewaluacja nie ma dostępu do Twojego mikrofonu. Zezwól na dostęp w przeglądarce, a następnie spróbuj ponownie."
 
-#: src/features/agents/components/NoEvaluationAccessPage.tsx
+#: src/features/invitations/components/NoEvaluationAccessPage.tsx
 msgid "Evaluation opens to the evaluators and the admins of a workspace, and to the testers and reviewers of a review campaign. Ask a workspace admin to give you access."
 msgstr "Aplikacja Ewaluacja jest dostępna dla ewaluatorów i administratorów przestrzeni roboczej oraz dla testerów i recenzentów kampanii recenzji. Poproś administratora przestrzeni roboczej o dostęp."
 
@@ -3051,7 +3056,7 @@ msgstr "Widoczna obok wyników, nieporównywana"
 
 #: src/components/shared/SignInProblemPage.tsx
 #: src/features/account/components/UserMenu.tsx
-#: src/features/agents/components/NoEvaluationAccessPage.tsx
+#: src/features/invitations/components/NoEvaluationAccessPage.tsx
 msgid "Sign out"
 msgstr "Wyloguj się"
 
@@ -4279,7 +4284,7 @@ msgstr "Odrzucono zaproszenie do: {targetName}."
 msgid "You filled the survey. Thank you for your feedback."
 msgstr "Ankieta wypełniona. Dziękujemy za opinię."
 
-#: src/features/agents/components/NoEvaluationAccessPage.tsx
+#: src/features/invitations/components/NoEvaluationAccessPage.tsx
 msgid "You have no access to Evaluation yet"
 msgstr "Nie masz jeszcze dostępu do aplikacji Ewaluacja"
 
