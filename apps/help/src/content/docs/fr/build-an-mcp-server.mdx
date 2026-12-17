@@ -7,6 +7,7 @@ order: 5
 updated: 2026-12-17
 ---
 
+import McpFlowDiagram from "@/components/McpFlowDiagram.astro"
 import McpServerPrompt from "@/components/McpServerPrompt.astro"
 
 Un **serveur MCP** donne des **outils** aux agents d'un espace de travail : chercher une
@@ -26,7 +27,13 @@ pour construire votre propre serveur, dans le langage de votre choix.
 
 Un propriétaire ou un admin de l'espace de travail connecte votre serveur dans Studio avec
 un nom, une URL et une méthode d'authentification, puis l'active agent par agent.
-Ensuite :
+
+Le schéma montre qui parle à qui : une fois à la connexion du serveur, puis à chaque
+réponse d'un agent. Les numéros sont les étapes d'une réponse.
+
+<McpFlowDiagram lang="fr" />
+
+Trois conséquences pour votre serveur :
 
 - **À chaque réponse d'un agent, la plateforme ouvre une nouvelle connexion.** Elle
   s'initialise, liste vos outils, appelle ceux que le modèle a choisis, puis ferme. Rien

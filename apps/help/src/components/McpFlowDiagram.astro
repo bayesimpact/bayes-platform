@@ -1,0 +1,328 @@
+---
+/**
+ * The diagram of "Build an MCP server": who talks to whom, once at set-up and then at
+ * each reply of an agent. A sequence diagram drawn by hand as inline SVG, with the
+ * tokens of the design system and no dependency.
+ *
+ * Sources (read 2026-12-17): `McpClientService` (a connection per reply, `tools/list`),
+ * `buildMcpRequestHeaders` (the `X-Bayes-*` headers), the streaming tools service (tool
+ * calls, then `resources/read` of a `ui://` card) and `packages/mcp-app-host` (the card
+ * in an isolated frame). Check them again before you change a step.
+ */
+interface Props {
+  lang: "en" | "fr"
+}
+
+const { lang } = Astro.props
+
+const strings = {
+  en: {
+    title: "The flows between a person, the platform, your MCP server and your system",
+    lanes: [
+      { name: "People", detail: "admin, then the person" },
+      { name: "Bayes platform", detail: "the agent and its model" },
+      { name: "Your MCP server", detail: "tools and cards" },
+      { name: "Your system", detail: "API, database" },
+    ],
+    setup: "Once, in Studio",
+    reply: "At each reply of the agent",
+    connect: "An admin connects the server",
+    connectDetail: "name, URL, authentication",
+    check: "checks the connection",
+    ask: "The person asks a question",
+    open: "opens a connection",
+    tools: "its tools",
+    toolsDetail: "names, descriptions, input schemas",
+    choose: "The model chooses a tool",
+    call: "calls the tool",
+    data: "reads or writes your data",
+    result: "the result",
+    card: "reads the card, if the tool has one",
+    answer: "The reply",
+    answerDetail: "text, and the card in an isolated frame",
+  },
+  fr: {
+    title:
+      "Les flux entre une personne, la plateforme, votre serveur MCP et votre système",
+    lanes: [
+      { name: "Personnes", detail: "l'admin, puis la personne" },
+      { name: "Plateforme Bayes", detail: "l'agent et son modèle" },
+      { name: "Votre serveur MCP", detail: "outils et cartes" },
+      { name: "Votre système", detail: "API, base de données" },
+    ],
+    setup: "Une fois, dans Studio",
+    reply: "À chaque réponse de l'agent",
+    connect: "Un admin connecte le serveur",
+    connectDetail: "nom, URL, authentification",
+    check: "vérifie la connexion",
+    ask: "La personne pose une question",
+    open: "ouvre une connexion",
+    tools: "ses outils",
+    toolsDetail: "noms, descriptions, schémas d'entrée",
+    choose: "Le modèle choisit un outil",
+    call: "appelle l'outil",
+    data: "lit ou écrit vos données",
+    result: "le résultat",
+    card: "lit la carte, si l'outil en a une",
+    answer: "La réponse",
+    answerDetail: "le texte, et la carte dans un cadre isolé",
+  },
+}[lang]
+
+/** The x of each lifeline, and the width of its header. */
+const LANES = [
+  { x: 105, width: 170, tone: "people" },
+  { x: 350, width: 190, tone: "platform" },
+  { x: 615, width: 190, tone: "server" },
+  { x: 835, width: 150, tone: "system" },
+] as const
+
+type Arrow = {
+  y: number
+  from: number
+  to: number
+  label: string
+  /** A protocol detail under the line, in code. */
+  code?: string
+  /** A plain detail under the line. */
+  detail?: string
+  /** An answer travels back on a dashed line. */
+  isReturn?: boolean
+  step?: number
+}
+
+const setupArrows: Arrow[] = [
+  { y: 150, from: 0, to: 1, label: strings.connect, detail: strings.connectDetail },
+  { y: 150, from: 1, to: 2, label: strings.check, code: "initialize · tools/list" },
+]
+
+const replyArrows: Arrow[] = [
+  { y: 262, from: 0, to: 1, label: strings.ask, step: 1 },
+  { y: 310, from: 1, to: 2, label: strings.open, code: "initialize · tools/list", step: 2 },
+  { y: 358, from: 2, to: 1, label: strings.tools, detail: strings.toolsDetail, isReturn: true },
+  { y: 462, from: 1, to: 2, label: strings.call, code: "tools/call + X-Bayes-*", step: 4 },
+  { y: 462, from: 2, to: 3, label: strings.data, step: 5 },
+  {
+    y: 510,
+    from: 2,
+    to: 1,
+    label: strings.result,
+    code: "content · structuredContent",
+    isReturn: true,
+  },
+  { y: 558, from: 1, to: 2, label: strings.card, code: "resources/read ui://…", step: 6 },
+  {
+    y: 606,
+    from: 1,
+    to: 0,
+    label: strings.answer,
+    detail: strings.answerDetail,
+    isReturn: true,
+    step: 7,
+  },
+]
+
+const CHOICE_Y = 410
+const HEIGHT = 650
+const laneX = (index: number) => LANES[index]?.x ?? 0
+/** An arrow stops short of the lifeline it points at, where its head sits. */
+const endX = (arrow: Arrow) => laneX(arrow.to) + (arrow.to > arrow.from ? -3 : 3)
+const midX = (arrow: Arrow) => (laneX(arrow.from) + laneX(arrow.to)) / 2
+---
+
+<figure class="mfd">
+  <div class="mfd-scroll">
+    <svg viewBox={`0 0 940 ${HEIGHT}`} role="img" aria-labelledby={`mfd-title-${lang}`}>
+      <title id={`mfd-title-${lang}`}>{strings.title}</title>
+      <defs>
+        <marker id="mfd-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path class="d-head" d="M0 0 L10 5 L0 10 z"></path>
+        </marker>
+      </defs>
+
+      <!-- The band of each section, behind everything. -->
+      <rect class="d-band" x="8" y="96" width="924" height="92" rx="14"></rect>
+      <rect class="d-band" x="8" y="206" width="924" height="432" rx="14"></rect>
+      <text class="d-section" x="24" y="118">{strings.setup}</text>
+      <text class="d-section" x="24" y="228">{strings.reply}</text>
+
+      {
+        LANES.map((lane, index) => (
+          <g>
+            <line class="d-lifeline" x1={lane.x} y1="76" x2={lane.x} y2={HEIGHT - 20} />
+            <rect
+              class={`d-actor ${lane.tone}`}
+              x={lane.x - lane.width / 2}
+              y="12"
+              width={lane.width}
+              height="64"
+              rx="14"
+            />
+            <text class="d-actor-name" x={lane.x} y="40" text-anchor="middle">
+              {strings.lanes[index]?.name}
+            </text>
+            <text class="d-actor-detail" x={lane.x} y="60" text-anchor="middle">
+              {strings.lanes[index]?.detail}
+            </text>
+          </g>
+        ))
+      }
+
+      {
+        [...setupArrows, ...replyArrows].map((arrow) => (
+          <g>
+            <line
+              class:list={["d-arrow", { "d-back": arrow.isReturn }]}
+              x1={laneX(arrow.from)}
+              y1={arrow.y}
+              x2={endX(arrow)}
+              y2={arrow.y}
+              marker-end="url(#mfd-head)"
+            />
+            <circle class="d-dot" cx={laneX(arrow.from)} cy={arrow.y} r="3.5" />
+            <text class="d-label" x={midX(arrow)} y={arrow.y - 9} text-anchor="middle">
+              {arrow.label}
+            </text>
+            {arrow.code && (
+              <text class="d-code" x={midX(arrow)} y={arrow.y + 17} text-anchor="middle">
+                {arrow.code}
+              </text>
+            )}
+            {arrow.detail && (
+              <text class="d-detail" x={midX(arrow)} y={arrow.y + 17} text-anchor="middle">
+                {arrow.detail}
+              </text>
+            )}
+            {arrow.step && (
+              <g>
+                <circle class="d-step" cx={laneX(arrow.from)} cy={arrow.y} r="11" />
+                <text class="d-step-number" x={laneX(arrow.from)} y={arrow.y + 4} text-anchor="middle">
+                  {arrow.step}
+                </text>
+              </g>
+            )}
+          </g>
+        ))
+      }
+
+      <!-- Step 3 happens inside the platform: the model reads the descriptions and picks. -->
+      <rect class="d-choice" x={laneX(1) - 112} y={CHOICE_Y - 17} width="224" height="34" rx="17"></rect>
+      <circle class="d-step" cx={laneX(1) - 93} cy={CHOICE_Y} r="11"></circle>
+      <text class="d-step-number" x={laneX(1) - 93} y={CHOICE_Y + 4} text-anchor="middle">3</text>
+      <text class="d-label" x={laneX(1) + 12} y={CHOICE_Y + 4} text-anchor="middle">{strings.choose}</text>
+    </svg>
+  </div>
+</figure>
+
+<style>
+  .mfd {
+    margin: 1.75rem 0;
+  }
+  /* On a narrow screen the diagram keeps a readable size and scrolls sideways. */
+  .mfd-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    padding: 0.75rem;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    min-width: 720px;
+    height: auto;
+    font-family: var(--font-body);
+  }
+  .d-band {
+    fill: var(--bg);
+  }
+  .d-section {
+    fill: var(--accent-orange);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .d-lifeline {
+    stroke: var(--slate-rule);
+    stroke-width: 1.5;
+    stroke-dasharray: 2 6;
+    stroke-linecap: round;
+  }
+  .d-actor {
+    stroke: var(--border-soft);
+    stroke-width: 1;
+    fill: var(--card);
+  }
+  .d-actor.platform {
+    fill: var(--ink);
+    stroke: var(--ink);
+  }
+  .d-actor.server {
+    fill: var(--gold-bg);
+  }
+  .d-actor.people,
+  .d-actor.system {
+    fill: var(--cream);
+  }
+  .d-actor-name {
+    fill: var(--ink);
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .d-actor-detail {
+    fill: var(--muted);
+    font-size: 11.5px;
+  }
+  .d-actor.platform ~ .d-actor-name,
+  .d-actor.platform ~ .d-actor-detail {
+    fill: var(--on-dark);
+  }
+  .d-actor.platform ~ .d-actor-detail {
+    opacity: 0.75;
+  }
+  .d-arrow {
+    stroke: var(--ink);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+  }
+  .d-arrow.d-back {
+    stroke-dasharray: 6 5;
+  }
+  .d-head,
+  .d-dot {
+    fill: var(--ink);
+  }
+  .d-label {
+    fill: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .d-detail {
+    fill: var(--muted);
+    font-size: 11.5px;
+  }
+  .d-code {
+    fill: var(--slate);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+  }
+  /* Orange is punctuation: a ring, never a fill. */
+  .d-step {
+    fill: var(--card);
+    stroke: var(--accent-orange);
+    stroke-width: 2;
+  }
+  .d-step-number {
+    fill: var(--ink);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .d-choice {
+    fill: var(--card);
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+</style>

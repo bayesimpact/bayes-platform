@@ -7,6 +7,7 @@ order: 5
 updated: 2026-12-17
 ---
 
+import McpFlowDiagram from "@/components/McpFlowDiagram.astro"
 import McpServerPrompt from "@/components/McpServerPrompt.astro"
 
 An **MCP server** gives **tools** to the agents of a workspace: look something up in
@@ -24,7 +25,14 @@ build a server of your own, in the language you choose.
 ## How the platform uses your server
 
 A workspace owner or admin connects your server in Studio with a name, a URL and an
-authentication method, then turns it on agent by agent. From there:
+authentication method, then turns it on agent by agent.
+
+The diagram shows who talks to whom: once when the server is connected, then at each
+reply of an agent. The numbers are the steps of one reply.
+
+<McpFlowDiagram lang="en" />
+
+Three consequences for your server:
 
 - **At each reply of an agent, the platform opens a new connection.** It initializes,
   lists your tools, calls the ones the model chose, then closes. Nothing stays open
