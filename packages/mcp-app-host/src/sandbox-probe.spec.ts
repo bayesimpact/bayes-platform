@@ -32,6 +32,16 @@ describe("probeMcpAppSandbox", () => {
     expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ credentials: "omit", cache: "no-store" })
   })
 
+  it("works in a browser that has no `AbortSignal.timeout`", async () => {
+    vi.stubGlobal("AbortSignal", { ...AbortSignal, timeout: undefined })
+    stubFetch({
+      cors: () => Promise.resolve(new Response(servedSandboxPage())),
+      noCors: unreachable,
+    })
+
+    expect(await probeMcpAppSandbox(SANDBOX_ORIGIN)).toBe("sandbox_page")
+  })
+
   it("says something else answered when the page it reads is not the sandbox", async () => {
     stubFetch({
       cors: () => Promise.resolve(new Response("<html>Access denied</html>")),

@@ -13,12 +13,27 @@ const PROBE_TIMEOUT_IN_MILLISECONDS = 5_000
  */
 export type McpAppSandboxProbe = "sandbox_page" | "other_answer" | "no_answer"
 
-/** The request both probes send: no cookie, no cache, and an end if nothing answers. */
-const probeRequest = (): RequestInit => ({
-  cache: "no-store",
-  credentials: "omit",
-  signal: AbortSignal.timeout(PROBE_TIMEOUT_IN_MILLISECONDS),
-})
+/**
+ * Sends one request of the probe: no cookie, no cache, and an end if nothing answers. The timer
+ * is a plain one: `AbortSignal.timeout` is missing from the older browsers some networks keep,
+ * where the probe would then read every origin as one that does not answer.
+ */
+async function ask(url: string, mode: "cors" | "no-cors"): Promise<Response> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_IN_MILLISECONDS)
+  try {
+    const response = await fetch(url, {
+      cache: "no-store",
+      credentials: "omit",
+      mode,
+      signal: controller.signal,
+    })
+    // The body counts in the wait: a page that never ends is no answer either.
+    return mode === "cors" ? new Response(await response.text(), response) : response
+  } finally {
+    clearTimeout(timer)
+  }
+}
 
 /**
  * Asks a sandbox origin for its page, to tell why a frame could not load it. A frame says
@@ -33,14 +48,14 @@ const probeRequest = (): RequestInit => ({
 export async function probeMcpAppSandbox(sandboxOrigin: string): Promise<McpAppSandboxProbe> {
   const url = `${sandboxOrigin}${MCP_APP_SANDBOX_PATH}`
   try {
-    const response = await fetch(url, { ...probeRequest(), mode: "cors" })
+    const response = await ask(url, "cors")
     if (response.ok && (await response.text()).includes(READY_TYPE)) return "sandbox_page"
     return "other_answer"
   } catch {
     // Unreadable, or unreachable: the next request tells which.
   }
   try {
-    await fetch(url, { ...probeRequest(), mode: "no-cors" })
+    await ask(url, "no-cors")
     return "other_answer"
   } catch {
     return "no_answer"
