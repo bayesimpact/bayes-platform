@@ -88,14 +88,16 @@ export function TestCaseReviewStep({
   }
 
   const handleInputModeChange = async (nextMode: TestCaseInputMode) => {
-    form.setValue("inputMode", nextMode)
     if (nextMode === "lastMessage") {
+      form.setValue("inputMode", nextMode)
       replaceInput(lastUserMessage, false)
       return
     }
     setPendingAction("drafting")
     try {
       const redrafted = await onDraftInput(nextMode)
+      // The mode changes with the text: a draft that fails leaves both, and a new click tries again.
+      form.setValue("inputMode", nextMode)
       replaceInput(redrafted.input, false)
     } catch {
       form.setError("input", { message: t("testCase:review.errors.draftInput") })

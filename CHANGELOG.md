@@ -9,9 +9,13 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Added
 
+- Test cases from review campaigns: reviewers who are also evaluators save an agent's answer into a conversation dataset.
+
 ### Changed
 
 ### Fixed
+
+- Test cases: a failed draft of the input can be tried again.
 
 ### Security
 

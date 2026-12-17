@@ -61,14 +61,20 @@ export function useTestCaseReview({
   }
 
   const handleInputMode = (nextMode: ReviewedTestCase["inputMode"]) => {
-    form.setValue("inputMode", nextMode)
     anonymize.reset()
     if (nextMode === "lastMessage") {
       redraft.reset()
+      form.setValue("inputMode", nextMode)
       replaceInput(inputDraft.lastUserMessage, false)
       return
     }
-    redraft.mutate(nextMode, { onSuccess: (drafted) => replaceInput(drafted.input, false) })
+    // The mode changes with the text: a draft that fails leaves both, and a new click tries again.
+    redraft.mutate(nextMode, {
+      onSuccess: (drafted) => {
+        form.setValue("inputMode", nextMode)
+        replaceInput(drafted.input, false)
+      },
+    })
   }
 
   const handleAnonymize = () =>
