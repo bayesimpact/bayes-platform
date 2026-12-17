@@ -7,13 +7,6 @@ import { databaseSslOptions } from "./database-ssl"
 
 dotenvConfig({ path: ".env" })
 
-let extra = {}
-if (process.env.DATABASE_HOST?.startsWith("/cloudsql")) {
-  extra = {
-    socketPath: process.env.DATABASE_HOST,
-  }
-}
-
 const databaseUrl = process.env.DATABASE_URL
 
 export const config: () => TypeOrmModuleOptions = () => ({
@@ -33,7 +26,6 @@ export const config: () => TypeOrmModuleOptions = () => ({
   autoLoadEntities: true,
   synchronize: false,
   logging: process.env.DATABASE_LOGGING === "true",
-  extra,
 })
 
 // DataSource for the TypeORM CLI (migration:run, migration:generate...).

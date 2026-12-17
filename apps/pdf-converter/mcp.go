@@ -38,7 +38,7 @@ const (
 	maxPdfExportTTLMinutes = 7 * 24 * 60
 	// maxConcurrentRenders bounds how many exports render at once. Every
 	// render goes through the same shared pdfium worker pool for page
-	// counting, and Cloud Run hands one instance several concurrent requests,
+	// counting, and one instance serves several concurrent requests,
 	// so unbounded renders would queue on that pool while each holding a full
 	// document in memory.
 	maxConcurrentRenders = 4

@@ -43,7 +43,8 @@ urls:
 serviceAccount:
   create: true
   name: ""
-  # For GKE Workload Identity: iam.gke.io/gcp-service-account: <sa>@<project>.iam.gserviceaccount.com
+  # Annotations of the workload identity of your cluster, when the pods reach
+  # cloud services with an IAM role instead of keys.
   annotations: {}
 
 # ---------------------------------------------------------------------------
@@ -110,7 +111,8 @@ config:
   BACKOFFICE_AUTHORIZED_EMAILS: "admin@example.org"
   # Name of the platform MCP server shown to MCP clients.
   MCP_SERVER_TITLE: Bayes platform
-  # Embeddings. gemini-embedding-001 needs Vertex AI (GOOGLE_VERTEX_*).
+  # Embeddings: the models a new project starts with. gemini-embedding-001 needs
+  # Vertex AI (GOOGLE_VERTEX_*); leave GOOGLE_VERTEX_PROJECT empty without Vertex.
   DOCUMENT_EMBEDDING_MODELS: gemini-embedding-001
   MAX_VERTEX_EMBEDDING_BATCH_SIZE: "250"
   GOOGLE_VERTEX_PROJECT: ""
@@ -151,7 +153,7 @@ postgresql:
     limits:
       memory: 2Gi
 
-# External Postgres (Cloud SQL, RDS...) when postgresql.enabled is false.
+# External Postgres (a managed instance) when postgresql.enabled is false.
 # The database must have `CREATE EXTENSION vector` done by an administrator.
 externalDatabase:
   host: ""
@@ -160,8 +162,8 @@ externalDatabase:
   username: platform
   # Key of the password in secrets.existingSecret.
   passwordKey: DATABASE_PASSWORD
-  # TLS: "" (none), "require" (encrypted, certificate not verified: Cloud SQL,
-  # private network), or "verify-full" with sslCaSecretKey (PEM in the Secret).
+  # TLS: "" (none), "require" (encrypted, certificate not verified: managed
+  # database or private network), or "verify-full" with sslCaSecretKey (PEM in the Secret).
   ssl: require
   sslCaSecretKey: ""
 
@@ -183,14 +185,14 @@ redis:
     limits:
       memory: 512Mi
 
-# External Redis (Memorystore, ElastiCache...) when redis.enabled is false.
+# External Redis (a managed instance) when redis.enabled is false.
 externalRedis:
   # Key of the redis:// or rediss:// URL in secrets.existingSecret.
   urlKey: BULLMQ_REDIS_URL
   # With rediss://, the server certificate is checked against the system store,
   # or against the CA certificate (PEM) under this key of the Secret. Managed
-  # instances (Memorystore with in-transit encryption) sign with a per-instance
-  # CA and need it.
+  # instances with in-transit encryption often sign with a per-instance CA and
+  # need it.
   sslCaSecretKey: ""
 
 # ---------------------------------------------------------------------------
@@ -198,9 +200,8 @@ externalRedis:
 # ---------------------------------------------------------------------------
 # local: documents on a volume shared by the API and the workers. The volume
 #        needs ReadWriteMany when the pods run on several nodes.
-# s3:    any S3-compatible bucket (SeaweedFS, AWS S3, Cloud Storage through
-#        its S3 API with HMAC keys). The browsers upload and download directly
-#        with signed URLs, so publicEndpoint must be reachable from them.
+# s3:    any S3-compatible bucket (SeaweedFS, MinIO, AWS S3...). The browsers
+#        upload and download directly with signed URLs, so publicEndpoint must be reachable from them.
 # The pdf-converter (image-only LLMs) needs s3.
 storage:
   mode: local
@@ -288,12 +289,12 @@ gpuWorkers:
     - document-embeddings
   gpu:
     count: 1
-    # Set to the accelerator label of your GPU node pool, for example on GKE
-    # cloud.google.com/gke-accelerator: nvidia-l4
+    # Set to the label of your GPU node pool, for example
+    # nvidia.com/gpu.present: "true"
     nodeSelector: {}
     # Where the cluster mounts the NVIDIA driver libraries in the container,
-    # when it does not put them on the loader path itself. GKE mounts them at
-    # /usr/local/nvidia/lib64 and needs this, otherwise Torch runs on the CPU.
+    # when it does not put them on the loader path itself (some managed clusters
+    # use /usr/local/nvidia/lib64). Without it Torch runs on the CPU.
     # Clusters with the NVIDIA container toolkit or GPU Operator (EKS, AKS,
     # on-prem) need nothing: leave empty.
     driverLibraryPath: ""

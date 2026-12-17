@@ -106,8 +106,7 @@ func main() {
 	log.Fatal(http.ListenAndServe(":"+port, server))
 }
 
-// newObjectStore reads the same variables as the API. A Cloud Storage bucket is
-// reached through its S3 API, with HMAC keys.
+// newObjectStore reads the same variables as the API.
 func newObjectStore(ctx context.Context) (objectStore, string) {
 	if backend := os.Getenv("STORAGE_BACKEND"); backend != "s3" {
 		log.Fatalf("STORAGE_BACKEND must be s3, got %q: the converter needs a bucket (see .env-example)", backend)

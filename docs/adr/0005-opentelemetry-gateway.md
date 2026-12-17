@@ -1,6 +1,6 @@
 # ADR-0005: OpenTelemetry to a gateway
 
-**Status:** Accepted (revised 2026-09-28, replaces the GCP-native stack of 2026-03-19)
+**Status:** Accepted (revised 2026-09-28, replaces the first stack of 2026-03-19)
 **Context:** The platform runs on Kubernetes clusters with a cloud-agnostic monitoring stack. The first version of this ADR exported traces to Cloud Trace, metrics to Cloud Monitoring and LLM traces to Langfuse through a custom exporter. Langfuse v2 has no OTLP endpoint, and v3 needs ClickHouse, Redis and S3.
 
 ## Decision

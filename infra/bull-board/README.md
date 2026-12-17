@@ -45,7 +45,7 @@ Bull Board settings:
 
 - The image does not read a URL. Set `REDIS_HOST`, `REDIS_PORT` and
   `REDIS_PASSWORD` from the values of `BULLMQ_REDIS_URL`. For a Redis with TLS
-  (Memorystore with in-transit encryption), also set `REDIS_USE_TLS=true` and
+  (a managed Redis with in-transit encryption), also set `REDIS_USE_TLS=true` and
   `REDIS_TLS_CA` with the CA certificate of `externalRedis.sslCaSecretKey`.
 - `NODE_ENV=production` turns off its access log.
 - For a read-only root file system, run `node .` instead of the default

@@ -82,9 +82,10 @@ func newS3Store(ctx context.Context, settings s3Settings) (*s3Store, error) {
 type acceptEncodingKey struct{}
 
 // leaveAcceptEncodingUnsigned keeps Accept-Encoding out of the request
-// signature. The SDK sends and signs "Accept-Encoding: identity"; the front
-// end of Cloud Storage rewrites that header before checking the signature, so
-// every call fails with SignatureDoesNotMatch. The header is still sent.
+// signature. The SDK sends and signs "Accept-Encoding: identity"; some S3 front
+// ends (the S3 API of Cloud Storage among them) rewrite that header before
+// checking the signature, so every call would fail with SignatureDoesNotMatch.
+// The header is still sent.
 func leaveAcceptEncodingUnsigned(stack *middleware.Stack) error {
 	remove := middleware.FinalizeMiddlewareFunc("RemoveAcceptEncoding",
 		func(ctx context.Context, in middleware.FinalizeInput, next middleware.FinalizeHandler) (middleware.FinalizeOutput, middleware.Metadata, error) {

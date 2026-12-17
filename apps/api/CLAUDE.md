@@ -546,13 +546,13 @@ Commit both baseline files alongside the entity change.
 
 An LLM call takes its metadata as `additionalMetadata`, next to `callContext`. Build it with `telemetryAdditionalMetadata` (`src/external/llm/telemetry/telemetry-additional-metadata.ts`), never as an `AdditionalMetadata` literal. A side call (turn classification, form consolidation) spreads its caller's metadata and adds `tool: { name }`. The provider adds `provider.*` and `model.*` itself through `getProviderMetadata` and `getModelMetadata`.
 
-Span attribute names are read by the gateway mapping in `deploy/helm/bayes-platform/files/otel-collector.yaml`. Check it before renaming or removing one. See [ADR 0005](../../docs/adr/0005-gcp-native-observability.md).
+Span attribute names are read by the gateway mapping in `deploy/helm/bayes-platform/files/otel-collector.yaml`. Check it before renaming or removing one. See [ADR 0005](../../docs/adr/0005-opentelemetry-gateway.md).
 
 ---
 
 ## Logging
 
-Use the NestJS `Logger` from `@nestjs/common`, never `console.log` / `console.error`. The production app uses a `StructuredLogger` that emits JSON for Cloud Logging; `console.*` bypasses it and produces unstructured output.
+Use the NestJS `Logger` from `@nestjs/common`, never `console.log` / `console.error`. The production app uses a `StructuredLogger` that emits JSON for the log collector of the cluster; `console.*` bypasses it and produces unstructured output.
 
 ```typescript
 // ✅ Correct

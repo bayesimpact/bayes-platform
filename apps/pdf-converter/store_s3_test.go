@@ -49,8 +49,8 @@ func newTestS3Store(t *testing.T) *s3Store {
 	return store
 }
 
-// Cloud Storage rewrites Accept-Encoding before checking the signature: the
-// header must be sent but left out of SignedHeaders.
+// Some S3 front ends (Cloud Storage) rewrite Accept-Encoding before checking the
+// signature: the header must be sent but left out of SignedHeaders.
 func TestS3StoreLeavesAcceptEncodingUnsigned(t *testing.T) {
 	var authorization, acceptEncoding string
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {

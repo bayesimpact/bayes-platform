@@ -60,7 +60,7 @@ machine on `http://<worktree>.connect.localhost:8800`.**
   Mac runs one, a 32 GB Mac three. `npm run wt -- stop` pauses one.
 * The shared Postgres accepts 500 connections and its services restart with Docker.
   `make db-tests` no longer recreates it outside CI.
-* The dev bucket of Google Cloud Storage stays shared: deleting a document in an environment
+* The document bucket of the shared SeaweedFS stays shared: deleting a document in an environment
   deletes the file for the main checkout too.
 * The main checkout keeps `npm run dev` on the host, with the shared Dex on port 5556.
 * Environments outlive the session that created them. `npm run wt -- cleanup`, run in the

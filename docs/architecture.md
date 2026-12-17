@@ -21,32 +21,22 @@ graph TB
         OPS["helm install / upgrade<br/>or any GitOps tool"]
     end
 
-    subgraph "Google Cloud Platform — europe-west9"
-
-        subgraph "Kubernetes (Helm chart)"
-            API["API Service (NestJS)<br/>serves the web front<br/>Port 3000"]
-            WORKERS["Workers (NestJS)<br/>CPU and GPU<br/>Document embeddings"]
-        end
-
-        subgraph "Cloud SQL"
-            PG["PostgreSQL 17<br/>+ pgvector<br/>Instance: connect-eu"]
-        end
-
-        subgraph "Redis"
-            REDIS["Redis<br/>BullMQ Job Queue"]
-        end
-
-        subgraph "Storage"
-            GCS["Google Cloud Storage<br/>Bucket: your-bucket-name"]
-        end
-
-        subgraph "Secret Manager"
-            SM["Secrets<br/>DB password, Redis URL,<br/>OIDC client secrets, Slack"]
-        end
+    subgraph "Kubernetes cluster (Helm chart)"
+        API["API Service (NestJS)<br/>serves the web front<br/>Port 3000"]
+        WORKERS["Workers (NestJS)<br/>CPU and GPU<br/>Document embeddings"]
+        PDFCONV["pdf-converter (Go)<br/>PDF page images"]
     end
 
-    subgraph "Google Cloud Platform — europe-west1"
-        VERTEX["Vertex AI<br/>Gemini LLM<br/>gemini-embedding-001"]
+    subgraph "Data services (bundled or managed)"
+        PG["PostgreSQL 17<br/>+ pgvector"]
+        REDIS["Redis<br/>BullMQ Job Queue"]
+        S3["S3-compatible bucket<br/>or local volume"]
+        SECRETS["Kubernetes Secret<br/>filled from your secret store"]
+    end
+
+    subgraph "Model endpoints"
+        LLM["OpenAI-compatible endpoints (vLLM...)<br/>LLMs and embedding models"]
+        VERTEX["Vertex AI (optional)<br/>Gemini, gemini-embedding-001"]
     end
 
     subgraph "Observability"
@@ -58,17 +48,21 @@ graph TB
     WEB -- "oidc-client-ts<br/>Code flow + PKCE" --> IDP
 
     %% API flows
-    API -- "TypeORM<br/>Cloud SQL Proxy (Unix Socket)" --> PG
+    API -- "TypeORM" --> PG
     API -- "BullMQ<br/>Enqueue jobs" --> REDIS
-    API -- "S3 API (HMAC keys)<br/>File upload/download" --> GCS
-    API -- "AI SDK<br/>LLM inference" --> VERTEX
+    API -- "S3 API<br/>File upload/download" --> S3
+    API -- "AI SDK<br/>LLM inference" --> LLM
+    API -. "AI SDK (optional)" .-> VERTEX
+    API -- "HTTP" --> PDFCONV
+    PDFCONV -- "S3 API" --> S3
     API -- "OTLP" --> OTEL
     API -- "Discovery, JWKS, userinfo" --> IDP
 
     %% Workers flows
     WORKERS -- "TypeORM" --> PG
     WORKERS -- "BullMQ<br/>Consume jobs" --> REDIS
-    WORKERS -- "Embeddings API" --> VERTEX
+    WORKERS -- "Embeddings API" --> LLM
+    WORKERS -. "Embeddings (optional)" .-> VERTEX
     WORKERS -- "OTLP" --> OTEL
 
     %% CI/CD flows
@@ -79,13 +73,13 @@ graph TB
     API -. "pulls images" .-> GHCR
 
     %% Styling
-    classDef gcp fill:#4285F4,stroke:#333,color:#fff
+    classDef platform fill:#4285F4,stroke:#333,color:#fff
     classDef external fill:#34A853,stroke:#333,color:#fff
     classDef client fill:#FBBC05,stroke:#333,color:#000
     classDef cicd fill:#EA4335,stroke:#333,color:#fff
 
-    class API,WORKERS,PG,REDIS,GCS,SM,VERTEX gcp
-    class IDP,OTEL,OPS external
+    class API,WORKERS,PDFCONV,PG,REDIS,S3,SECRETS platform
+    class IDP,OTEL,OPS,LLM,VERTEX external
     class WEB client
     class GH,GHCR cicd
 ```
@@ -96,15 +90,17 @@ graph TB
 |--------|-------------|----------|---------|
 | Web App | API | HTTPS + JWT | All API requests |
 | Web App | OIDC provider | HTTPS | Login, token refresh (authorization code + PKCE) |
-| API | PostgreSQL (Cloud SQL) | Unix Socket (Cloud SQL Proxy) | Data persistence |
+| API | PostgreSQL | TCP 5432 (TLS with a managed database) | Data persistence |
 | API | Redis | TCP 6379 (TLS in prod) | BullMQ job enqueue |
-| API | GCS | HTTPS (S3 API, HMAC keys) | File upload/download |
-| API | Vertex AI (europe-west1) | HTTPS (gRPC) | LLM inference |
+| API | S3-compatible bucket | HTTPS (S3 API) | File upload/download |
+| API | pdf-converter | HTTP | PDF page images, PDF export MCP server |
+| API | OpenAI-compatible endpoints | HTTPS | LLM inference |
+| API | Vertex AI (optional) | HTTPS | Gemini models, query embeddings |
 | API | OIDC provider | HTTPS | Discovery, JWKS, userinfo |
 | API | OpenTelemetry gateway | OTLP/HTTP | Traces and metrics |
-| Workers | PostgreSQL | Unix Socket | Read/write entities |
+| Workers | PostgreSQL | TCP 5432 | Read/write entities |
 | Workers | Redis | TCP 6379 | BullMQ job consume |
-| Workers | Vertex AI | HTTPS (gRPC) | Document embeddings |
+| Workers | Embedding endpoints | HTTPS | Document embeddings (OpenAI-compatible, or Vertex AI) |
 | Workers | OpenTelemetry gateway | OTLP/HTTP | Traces and metrics |
 | GitHub Actions | GitHub Container Registry | HTTPS | Image and chart push |
 | Cluster | GitHub Container Registry | HTTPS | Image and chart pull |
@@ -125,7 +121,6 @@ Allowed origins on the API:
 | Web (Vite) | 5173 |
 | PostgreSQL | 5432 |
 | Redis | 6379 |
-| Cloud SQL Proxy (migrations) | 5433 |
 
 ## Authentication Flow
 
