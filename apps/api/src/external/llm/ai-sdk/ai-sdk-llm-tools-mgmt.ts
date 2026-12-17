@@ -1,10 +1,9 @@
-import type { LanguageModelV3, LanguageModelV3StreamPart } from "@ai-sdk/provider"
+import type { LanguageModelV3 } from "@ai-sdk/provider"
 import { Logger } from "@nestjs/common"
 import {
   asSchema,
   generateText,
   InvalidToolInputError,
-  type LanguageModelUsage,
   Output,
   type StopCondition,
   stepCountIs,
@@ -17,83 +16,24 @@ import type {
   TelemetryMetadata,
 } from "@/common/interfaces/llm-provider.interface"
 import { AISDKLLMBuilders } from "@/external/llm/ai-sdk/ai-sdk-llm-builders"
+import { UnfinishedToolCallTracker } from "@/external/llm/gateway/unfinished-tool-call-tracker"
+import {
+  type CompletedStep,
+  FireAndForgetOnly,
+  type LeakedToolCall,
+  LeakedToolCallDetector,
+  MAX_TURN_STEPS,
+  TerminalToolRan,
+  type TokenUsage,
+} from "@/external/llm/harness"
 import type { LlmUsageCallKind } from "@/external/llm/usage/llm-usage.entity"
 
-// Hallucinated tool-call syntax that Gemini models (lite especially) leak
-// into the TEXT stream instead of emitting a real functionCall, e.g.
-// `<call:default_api:some_tool xmlns:default_api=... />` or
-// `<function:default_api:some_tool{args}` (brace-terminated, no `>` at all),
-// or even `Lie:default_api:some_tool{args}` (no `<` at all: the namespace is
-// glued to a garbled word, and only the argument braces delimit the call).
-// `default_api` is an internal Gemini tool namespace; none of these tags can
-// ever be legitimate user-facing content. A tag is complete either at its
-// closing `>` or, for the brace variant, at the `}` that closes its (flat)
-// argument object — with an optional `/>` glued right after.
-//
-// Newest variant (Gemma, production): the bare tool name glued to its
-// argument object, `mandatory_tool{categoryNames:[...],suggestedTitle:...}`.
-// No `<`, no `call:`, no `default_api:` — the only shape left is
-// `identifier{key:value,...}`. The match is tool-name agnostic on purpose:
-// the model can hallucinate the name too, and a leaked call to an unknown
-// tool must still be hidden (recovery then reports it as undeclared). The
-// argument object must start with a `key:` so prose such as
-// `function foo() {}` or `{a, b}` never matches; the identifier must not be
-// glued to a preceding word char, `:` or `.` (a `default_api:` prefix stays
-// with the family above, which also removes the prefix).
-const BARE_CALL = String.raw`(?<![\w:.])[a-zA-Z_][a-zA-Z0-9_]*\{\s*(?:[a-zA-Z_][a-zA-Z0-9_]*\s*:[^{}]*)?\}\/?>?`
-const BARE_CALL_OPEN = String.raw`(?<![\w:.])[a-zA-Z_][a-zA-Z0-9_]*\{\s*(?:[a-zA-Z_][a-zA-Z0-9_]*\s*:[^}]*)?$`
-// Gemma variant: the bare tool name in square brackets, `[concludeHandoff]`,
-// written as a marker at the end of the message instead of calling the tool.
-// A camelCase identifier (one inner capital at least) keeps citations `[1]`
-// and plain words out; a following `(` or `[` is a markdown link, kept.
-const BRACKET_CALL = String.raw`\[([a-z][a-z0-9]*[A-Z][a-zA-Z0-9_]*)\](?![(\[])`
-export const PSEUDO_TOOL_CALL_RE = new RegExp(
-  String.raw`<\/?(?:call|function|default_api)[:\s](?:[^>{]*\{[^{}]*\}\/?>?|[^>]*\/?>)|(?:[^\s<>{}]*:)?default_api:[^\s<>{}]*\{[^{}]*\}\/?>?|${BARE_CALL}|${BRACKET_CALL}`,
-  "g",
-)
-// An opener of that family that has no closer yet (still streaming): no `>`
-// for the tag variants, no `}` for the brace variants.
-export const PSEUDO_TOOL_CALL_OPEN_RE = new RegExp(
-  String.raw`<\/?(?:call|function|default_api)[:\s][^>]*$|(?:[^\s<>{}]*:)?default_api:[^}]*$|${BARE_CALL_OPEN}`,
-  "i",
-)
-// Give up holding the stream back after this many buffered characters: a
-// legitimate `<call:`-looking text (vanishingly unlikely) must not stall the
-// stream forever.
-export const PSEUDO_TOOL_CALL_MAX_LEN = 600
-
-/**
- * Emits the tool call a provider dropped because its arguments never became
- * valid JSON.
- *
- * The OpenAI chat provider of the AI SDK streams a tool call's arguments as
- * `tool-input-start` / `tool-input-delta` parts and emits the `tool-call`
- * part only once the accumulated arguments parse as JSON. When the model
- * (Gemma on a long form) breaks the JSON, the call is never emitted: no
- * tool result, no error, no retry, and the turn ends on an empty reply.
- *
- * This tracker watches the stream and, on `finish`, emits the missing
- * `tool-call` with the raw arguments. The SDK then rejects the arguments,
- * which hands them to the repair function, or, failing that, tells the
- * model with a tool error so it can call again.
- */
-export type UnfinishedToolCallTracker = {
-  /** Parts to enqueue before `chunk`: the tool calls the provider dropped. */
-  before(chunk: LanguageModelV3StreamPart): LanguageModelV3StreamPart[]
-  /** Names of the tool calls emitted by the tracker so far. */
-  emitted(): string[]
-}
-
-/**
- * A tool call the model VERBALIZED in the text channel instead of emitting
- * it (documented Gemini failure family): the call never reached the tool
- * channel, so the platform did NOT execute it. `raw` keeps the whole leaked
- * tag — it already carries the arguments the model intended, in a malformed
- * form, which is what makes recovery possible.
- */
-export type LeakedToolCall = {
-  name: string
-  raw: string
+/** What the stop policies read of an AI SDK step. */
+function toCompletedStep(step: {
+  text: string
+  toolCalls: readonly { toolName: string }[]
+}): CompletedStep {
+  return { text: step.text, toolNames: step.toolCalls.map((toolCall) => toolCall.toolName) }
 }
 
 export abstract class AISDKLLMToolsMgmt extends AISDKLLMBuilders {
@@ -116,7 +56,7 @@ export abstract class AISDKLLMToolsMgmt extends AISDKLLMBuilders {
     callContext: LLMCallContext
     config: LLMConfig
     callKind: LlmUsageCallKind
-    usage: LanguageModelUsage
+    usage: TokenUsage
   }): void {
     // No meter at this level.
   }
@@ -376,28 +316,11 @@ ${leakedCall.raw}`,
     )
   }
 
+  private readonly leakedToolCallDetector = new LeakedToolCallDetector()
+
   /** The tool calls verbalized in `text`, one per tool name (see {@link LeakedToolCall}). */
   protected findLeakedToolCalls(text: string): LeakedToolCall[] {
-    const byName = new Map<string, LeakedToolCall>()
-    // The leaked tag is malformed and comes in variants; the tool name is the
-    // last `:`-separated segment of the tag opener, before its arguments
-    // (`{...}`, ` attr=...`, or the closing `>`).
-    for (const match of text.matchAll(PSEUDO_TOOL_CALL_RE)) {
-      const raw = match[0]
-      const opener =
-        /(?:<\/?(?:call|function)[:\s]|<?\/?(?:[^\s<>{}]*:)?default_api[:\s])([^>{(\s]+)/i.exec(raw)
-      // Bare `identifier{...}` variant: the identifier is the tool name.
-      const bareName = opener === null ? /^[a-zA-Z_][a-zA-Z0-9_]*(?=\{)/.exec(raw)?.[0] : undefined
-      // Bracketed `[identifier]` variant.
-      const bracketName =
-        opener === null ? /^\[([a-zA-Z_][a-zA-Z0-9_]*)\]$/.exec(raw)?.[1] : undefined
-      const segments = (opener?.[1] ?? bareName ?? bracketName ?? "").split(":").filter(Boolean)
-      const name = segments.at(-1)
-      if (name && name !== "default_api" && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(name)) {
-        if (!byName.has(name)) byName.set(name, { name, raw })
-      }
-    }
-    return [...byName.values()]
+    return this.leakedToolCallDetector.find(text)
   }
 
   protected logLeakedToolCalls({
@@ -436,7 +359,7 @@ ${leakedCall.raw}`,
     terminalToolNames,
   }: LLMConfig): StopCondition<ToolSet>[] | undefined {
     if (!fireAndForgetToolNames?.length && !terminalToolNames?.length) return undefined
-    const stopConditions: StopCondition<ToolSet>[] = [stepCountIs(20)]
+    const stopConditions: StopCondition<ToolSet>[] = [stepCountIs(MAX_TURN_STEPS)]
     if (fireAndForgetToolNames?.length)
       stopConditions.push(this.fireAndForgetStopCondition({ fireAndForgetToolNames }))
     if (terminalToolNames?.length)
@@ -444,113 +367,29 @@ ${leakedCall.raw}`,
     return stopConditions
   }
 
-  /**
-   * Stops the tool loop once the last step only invoked fire-and-forget tools —
-   * logging-style tools (surfaceResources, ...) whose output the model never
-   * needs. Running another generation after them would only produce an empty
-   * follow-up, so skipping it saves one LLM round-trip per call.
-   *
-   * The loop keeps going when the step mixes fire-and-forget calls with
-   * round-trip calls, and when no text was produced yet — stopping there would
-   * leave the user with no answer at all.
-   */
+  /** See {@link FireAndForgetOnly}. */
   protected fireAndForgetStopCondition({
     fireAndForgetToolNames,
   }: {
     fireAndForgetToolNames: string[]
   }): StopCondition<ToolSet> {
-    const fireAndForgetTools = new Set(fireAndForgetToolNames)
-    return ({ steps }) => {
-      const lastStep = steps.at(-1)
-      if (!lastStep || lastStep.toolCalls.length === 0) return false
-      const onlyFireAndForgetCalls = lastStep.toolCalls.every((toolCall) =>
-        fireAndForgetTools.has(toolCall.toolName),
-      )
-      if (!onlyFireAndForgetCalls) return false
-      return steps.some((step) => step.text.trim().length > 0)
-    }
+    const policy = new FireAndForgetOnly(fireAndForgetToolNames)
+    return ({ steps }) => policy.shouldStop(steps.map(toCompletedStep))
   }
 
-  /**
-   * Ends the tool loop once a terminal tool ran (a hand-over to a sub-agent).
-   * The step that called it may carry the model's closing sentence; when it
-   * does not, one more generation is allowed for that sentence, then the loop
-   * stops whatever the model produces. Without this a model that keeps going
-   * after the hand-over calls other tools (a second hand-over overriding the
-   * first) or talks in the sub-agent's place.
-   */
+  /** See {@link TerminalToolRan}. */
   protected terminalToolsStopCondition({
     terminalToolNames,
   }: {
     terminalToolNames: string[]
   }): StopCondition<ToolSet> {
-    const terminalTools = new Set(terminalToolNames)
-    return ({ steps }) => {
-      const terminalStepIndex = steps.findIndex((step) =>
-        step.toolCalls.some((toolCall) => terminalTools.has(toolCall.toolName)),
-      )
-      if (terminalStepIndex === -1) return false
-      const lastStep = steps.at(-1)
-      if (!lastStep) return false
-      if (lastStep.text.trim().length > 0) return true
-      return steps.length > terminalStepIndex + 1
-    }
+    const policy = new TerminalToolRan(terminalToolNames)
+    return ({ steps }) => policy.shouldStop(steps.map(toCompletedStep))
   }
 
   /** See {@link UnfinishedToolCallTracker}. One tracker per stream. */
   protected createUnfinishedToolCallTracker(): UnfinishedToolCallTracker {
-    const started = new Map<string, { toolName: string; input: string; ended: boolean }>()
-    const called = new Set<string>()
-    const emittedToolNames: string[] = []
-
-    const synthesize = (): LanguageModelV3StreamPart[] => {
-      const parts: LanguageModelV3StreamPart[] = []
-      for (const [id, toolInput] of started) {
-        if (called.has(id)) continue
-        if (!toolInput.ended) parts.push({ type: "tool-input-end", id })
-        parts.push({
-          type: "tool-call",
-          toolCallId: id,
-          toolName: toolInput.toolName,
-          input: toolInput.input,
-        })
-        called.add(id)
-        emittedToolNames.push(toolInput.toolName)
-      }
-      return parts
-    }
-
-    return {
-      before(chunk) {
-        switch (chunk.type) {
-          case "tool-input-start":
-            if (!chunk.providerExecuted) {
-              started.set(chunk.id, { toolName: chunk.toolName, input: "", ended: false })
-            }
-            return []
-          case "tool-input-delta": {
-            const toolInput = started.get(chunk.id)
-            if (toolInput) toolInput.input += chunk.delta
-            return []
-          }
-          case "tool-input-end": {
-            const toolInput = started.get(chunk.id)
-            if (toolInput) toolInput.ended = true
-            return []
-          }
-          case "tool-call":
-            called.add(chunk.toolCallId)
-            return []
-          case "finish":
-            return synthesize()
-          default:
-            return []
-        }
-      },
-      emitted() {
-        return [...emittedToolNames]
-      },
-    }
+    return new UnfinishedToolCallTracker()
   }
 
   /**

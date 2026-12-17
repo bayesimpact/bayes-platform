@@ -1,0 +1,24 @@
+import type { ObjectSchema } from "./object-schema"
+
+/**
+ * How a tool's call weighs on the turn:
+ * - `roundTrip`: the model needs the result, so the turn goes on after it.
+ * - `fireAndForget`: the model never needs the result (logging-style tools,
+ *   such as the sources). A step that only calls such tools ends the turn
+ *   once there is an answer.
+ * - `terminal`: the call ends the turn (a hand-over), after at most one more
+ *   generation for the closing sentence.
+ */
+export type ToolRole = "roundTrip" | "fireAndForget" | "terminal"
+
+/** Something the model can call during a turn. */
+export type Tool<Input = unknown, Output = unknown> = {
+  readonly name: string
+  readonly role: ToolRole
+  readonly description: string
+  readonly inputSchema: ObjectSchema<Input>
+  execute(input: Input): Promise<Output>
+}
+
+/** What the model is told of a tool. */
+export type ToolDefinition = Pick<Tool, "name" | "description" | "inputSchema">

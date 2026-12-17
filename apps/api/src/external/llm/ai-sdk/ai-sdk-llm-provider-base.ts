@@ -16,10 +16,14 @@ import { CallOrigin } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
 import { AISDKLLMErrorsMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-errors-mgmt"
 import type { AISDKLLMFetchMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-fetch-mgmt"
 import type { AISDKLLMModelMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
-import type { LeakedToolCall } from "@/external/llm/ai-sdk/ai-sdk-llm-tools-mgmt"
+import {
+  hasTokenCounts,
+  type LeakedToolCall,
+  sumTokenUsage,
+  type TokenUsage,
+} from "@/external/llm/harness"
 import type { LlmUsageCallKind } from "@/external/llm/usage/llm-usage.entity"
 import { LlmUsageMeter } from "@/external/llm/usage/llm-usage-meter"
-import { sumLanguageModelUsage } from "@/external/llm/usage/sum-language-model-usage"
 import type { ModelEndpointSettings } from "@/external/llm/workspace-models/model-endpoint.types"
 
 const logger = new Logger("AISDKLLMProviderBase")
@@ -96,7 +100,7 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     callContext: LLMCallContext
     config: LLMConfig
     callKind: LlmUsageCallKind
-    usage: LanguageModelUsage
+    usage: TokenUsage
   }): void {
     if (!this.llmUsageMeter) return
     try {
@@ -208,12 +212,11 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
     // provider never sent it. The SDK still ends such a step, with no token
     // count: that step is not collected, so a turn that fails before the
     // provider reports a usage is not metered.
-    const stepUsages: LanguageModelUsage[] = []
+    const stepUsages: TokenUsage[] = []
     const streamOptions = {
       messages: aiSDKMessages,
       onStepFinish: ({ usage }: { usage: LanguageModelUsage }) => {
-        if (usage.inputTokens === undefined && usage.outputTokens === undefined) return
-        stepUsages.push(usage)
+        if (hasTokenCounts(usage)) stepUsages.push(usage)
       },
       onError: ({ error }: { error: unknown }) => {
         logger.error("Stream failed", {
@@ -269,7 +272,7 @@ export abstract class AISDKLLMProviderBase<Provider extends AgentProvider = Agen
           callContext,
           config,
           callKind: "answer",
-          usage: sumLanguageModelUsage(stepUsages),
+          usage: sumTokenUsage(stepUsages),
         })
       }
     }

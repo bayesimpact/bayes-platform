@@ -1,8 +1,4 @@
-import type {
-  LanguageModelV3,
-  LanguageModelV3GenerateResult,
-  LanguageModelV3StreamPart,
-} from "@ai-sdk/provider"
+import type { LanguageModelV3, LanguageModelV3GenerateResult } from "@ai-sdk/provider"
 import { AgentModel } from "@bayes-platform/api-contracts"
 import type { Logger } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
@@ -23,12 +19,9 @@ import type {
   TelemetryMetadata,
 } from "@/common/interfaces/llm-provider.interface"
 import type { SpecificProviderOptions } from "@/external/llm/ai-sdk/ai-sdk-llm-builders"
-import {
-  AISDKLLMToolsMgmt,
-  type LeakedToolCall,
-  type UnfinishedToolCallTracker,
-} from "@/external/llm/ai-sdk/ai-sdk-llm-tools-mgmt"
+import { AISDKLLMToolsMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-tools-mgmt"
 import { AISDKMockProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-mock.provider"
+import type { LeakedToolCall } from "@/external/llm/harness"
 
 type CallArgs = {
   model: LanguageModelV3
@@ -39,26 +32,6 @@ type CallArgs = {
 }
 
 type ExecutedSteps = Array<{ toolResults: Array<{ toolName: string; output: unknown }> }>
-
-// A leak captured from gemini-3.5-flash-lite: the model verbalizes its tool
-// call as pseudo-XML in the user-visible text instead of emitting a
-// functionCall part.
-const LEAKED_PSEUDO_CALL =
-  '<call:default_api:mandatory_tool xmlns:default_api="default_api" categoryNames:[greetings,QA],suggestedTitle:Règles de Warmachine et pays de pays/>'
-
-// A newer leak variant captured in production: opens with `<function:` and
-// terminates at the closing brace of its arguments — there is no `>` at all.
-const LEAKED_FUNCTION_CALL =
-  "<function:default_api:mandatory_tool{categoryNames:[test],suggestedTitle:null}"
-
-// Captured in production: no `<` at all, the namespace is glued to a garbled
-// word and only the argument braces delimit the call.
-const LEAKED_BARE_CALL = "Lie:default_api:mandatory_tool{categoryNames:[],suggestedTitle:null}"
-
-// Captured in production on Gemma: the bare tool name glued to its
-// arguments, with no `<`, no `call:` and no `default_api:` at all.
-const LEAKED_NAME_ONLY_CALL =
-  "mandatory_tool{categoryNames:[greetings,QA],suggestedTitle:Horaires d'ouverture le week-end}"
 
 const buildLoggerMock = () => ({ warn: jest.fn(), error: jest.fn() })
 
@@ -85,9 +58,6 @@ class TestToolsMgmt extends AISDKLLMToolsMgmt {
     const { steps, ...rest } = args
     return this.recoverLeakedToolCalls({ ...rest, streamResult: { steps } })
   }
-  leakedToolCallNamesFor(text: string): string[] {
-    return this.findLeakedToolCalls(text).map((leakedCall) => leakedCall.name)
-  }
   logLeakedToolCallsFor(args: {
     originalText: string
     config?: LLMConfig
@@ -100,9 +70,6 @@ class TestToolsMgmt extends AISDKLLMToolsMgmt {
   }
   fireAndForgetStopConditionFor(fireAndForgetToolNames: string[]): StopCondition<ToolSet> {
     return this.fireAndForgetStopCondition({ fireAndForgetToolNames })
-  }
-  unfinishedToolCallTrackerFor(): UnfinishedToolCallTracker {
-    return this.createUnfinishedToolCallTracker()
   }
   terminalStopConditionFor(terminalToolNames: string[]): StopCondition<ToolSet> {
     return this.terminalToolsStopCondition({ terminalToolNames })
@@ -751,55 +718,6 @@ describe("AISDKLLMToolsMgmt", () => {
     })
   })
 
-  describe("findLeakedToolCalls", () => {
-    it("extracts the tool name from the bracketed variant", () => {
-      expect(toolsMgmt.leakedToolCallNamesFor("Tout est noté. [concludeHandoff]")).toEqual([
-        "concludeHandoff",
-      ])
-    })
-
-    it("extracts the tool name from the brace-argument variant", () => {
-      const text =
-        "Voici votre réponse.\n\n<call:default_api:notify_operator{severity:high," +
-        "summary:Escalation requested by the user.,reference:ABC-123}/>"
-
-      expect(toolsMgmt.leakedToolCallNamesFor(text)).toEqual(["notify_operator"])
-    })
-
-    it("extracts the tool name from the attribute-style variant", () => {
-      expect(toolsMgmt.leakedToolCallNamesFor(LEAKED_PSEUDO_CALL)).toEqual(["mandatory_tool"])
-    })
-
-    it("extracts the tool name from the <function:> brace variant with no closing angle bracket", () => {
-      const text = `Je vous invite à contacter votre conseiller.\n\n${LEAKED_FUNCTION_CALL}`
-      expect(toolsMgmt.leakedToolCallNamesFor(text)).toEqual(["mandatory_tool"])
-    })
-
-    it("extracts the tool name from the bare variant with no angle bracket", () => {
-      expect(toolsMgmt.leakedToolCallNamesFor(`Bonjour ! ${LEAKED_BARE_CALL}`)).toEqual([
-        "mandatory_tool",
-      ])
-    })
-
-    it("extracts the tool name from the name-only variant", () => {
-      expect(toolsMgmt.leakedToolCallNamesFor(`Bonjour ! ${LEAKED_NAME_ONLY_CALL}`)).toEqual([
-        "mandatory_tool",
-      ])
-    })
-
-    it("returns nothing for legitimate text, including angle brackets and markup", () => {
-      expect(
-        toolsMgmt.leakedToolCallNamesFor("2 < 3 and <b>bold</b> and a call: to action"),
-      ).toEqual([])
-      expect(toolsMgmt.leakedToolCallNamesFor("Voici ma réponse, sans balise.")).toEqual([])
-    })
-
-    it("deduplicates repeated leaks of the same tool", () => {
-      const text = `${LEAKED_PSEUDO_CALL} then again ${LEAKED_PSEUDO_CALL}`
-      expect(toolsMgmt.leakedToolCallNamesFor(text)).toEqual(["mandatory_tool"])
-    })
-  })
-
   describe("logLeakedToolCalls", () => {
     const LEAKED_TEXT =
       "Your request is noted.\n\n<call:default_api:notify_operator{severity:high,summary:Escalation requested.}/>"
@@ -995,56 +913,6 @@ describe("AISDKLLMToolsMgmt", () => {
     it("should ignore whitespace-only text when deciding whether an answer exists", async () => {
       const steps = [buildStep({ text: "  \n", toolNames: ["sources"] })]
       expect(await condition()({ steps })).toBe(false)
-    })
-  })
-
-  describe("createUnfinishedToolCallTracker", () => {
-    const finish: LanguageModelV3StreamPart = {
-      type: "finish",
-      finishReason: { unified: "tool-calls", raw: "tool_calls" },
-      usage: {
-        inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
-        outputTokens: { total: 1, text: 1, reasoning: 0 },
-        raw: undefined,
-      },
-    }
-
-    it("emits the tool call the provider dropped, with its raw arguments", () => {
-      const tracker = toolsMgmt.unfinishedToolCallTrackerFor()
-      tracker.before({ type: "tool-input-start", id: "call-1", toolName: "fillForm" })
-      tracker.before({ type: "tool-input-delta", id: "call-1", delta: '{"a": "x"' })
-      tracker.before({ type: "tool-input-delta", id: "call-1", delta: 'x", "b": 1}' })
-
-      expect(tracker.before(finish)).toEqual([
-        { type: "tool-input-end", id: "call-1" },
-        {
-          type: "tool-call",
-          toolCallId: "call-1",
-          toolName: "fillForm",
-          input: '{"a": "x"x", "b": 1}',
-        },
-      ])
-      expect(tracker.emitted()).toEqual(["fillForm"])
-    })
-
-    it("adds nothing when the provider emitted the tool call itself", () => {
-      const tracker = toolsMgmt.unfinishedToolCallTrackerFor()
-      tracker.before({ type: "tool-input-start", id: "call-1", toolName: "fillForm" })
-      tracker.before({ type: "tool-input-delta", id: "call-1", delta: "{}" })
-      tracker.before({ type: "tool-input-end", id: "call-1" })
-      tracker.before({ type: "tool-call", toolCallId: "call-1", toolName: "fillForm", input: "{}" })
-
-      expect(tracker.before(finish)).toEqual([])
-      expect(tracker.emitted()).toEqual([])
-    })
-
-    it("ignores text and streams without tool input", () => {
-      const tracker = toolsMgmt.unfinishedToolCallTrackerFor()
-      tracker.before({ type: "text-start", id: "t" })
-      tracker.before({ type: "text-delta", id: "t", delta: "Hello" })
-      tracker.before({ type: "text-end", id: "t" })
-
-      expect(tracker.before(finish)).toEqual([])
     })
   })
 

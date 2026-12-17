@@ -27,22 +27,17 @@ import {
   RAW_LLM_RESPONSE_ATTR,
   RAW_LLM_RESPONSE_STRIPPED_ATTR,
 } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
+import { AISDKLLMToolsMgmt } from "@/external/llm/ai-sdk/ai-sdk-llm-tools-mgmt"
+import { groupStreamChunksForReadability } from "@/external/llm/gateway/raw-stream-chunks"
 import {
-  AISDKLLMToolsMgmt,
   type LeakedToolCall,
-  PSEUDO_TOOL_CALL_MAX_LEN,
-  PSEUDO_TOOL_CALL_OPEN_RE,
-  PSEUDO_TOOL_CALL_RE,
-} from "@/external/llm/ai-sdk/ai-sdk-llm-tools-mgmt"
+  OutputSanitizer,
+  RepeatedStepTextFilter,
+  type StreamingOutputSanitizer,
+} from "@/external/llm/harness"
 import type { ModelEndpointSettings } from "@/external/llm/workspace-models/model-endpoint.types"
 
 const logger = new Logger("AISDKLLMModelMgmt")
-
-// Channel-name keywords that Gemma 4 / GPT-OSS-style models emit as the name
-// inside `<|channel>name<channel|>` openers. When such a name appears as a
-// bare standalone line (between two marker pairs, after the opener has been
-// stripped), we treat it as leaked-marker content and drop it too.
-const CHANNEL_KEYWORDS = "thought|analysis|reasoning|finalize|commentary|final"
 
 export type ModelInfos = {
   /** Set when the provider retires the model, with the model to move to. */
@@ -89,42 +84,12 @@ function mergeModelOptions(
   return merged
 }
 
+/** The parts of an AI SDK stream the {@link RepeatedStepTextFilter} reads. */
 export type StreamPartLike =
   | { type: "start-step" }
   | { type: "finish-step" }
   | { type: "text-delta"; text: string }
   | { type: string }
-4
-export type StreamSanitizer = {
-  /** Cleaned text that is safe to emit for this chunk (may be empty while holding back). */
-  feed(chunk: string): string
-  /** Cleaned text still held at the end of the stream. */
-  flush(): string
-}
-
-/**
- * Drops a text block a model repeats after a tool result.
- *
- * Observed with Gemma: the model writes its message and calls a tool in the
- * same step (a hand-over, a conclusion, a form write), then, once the tool
- * result comes back, writes the very same message again in the next step.
- * Both steps stream to the user and are stored as one reply, so the user
- * reads it twice, word for word.
- *
- * Text of a step is held back while it matches the beginning of the previous
- * step's text; it is released as soon as it diverges, and dropped when the
- * step ends while still matching (an identical repeat, or a truncated one).
- * Only an exact repeat is dropped: a step that starts like the previous one
- * and then says something new is streamed whole, a little later.
- */
-export type RepeatedStepTextFilter = {
-  /** Text to emit for this part (nothing for non-text parts, or while holding). */
-  feed(part: StreamPartLike): string
-  /** Text still held at the end of the stream (empty when it was a repeat). */
-  flush(): string
-  /** The repeated blocks dropped so far, for logging. */
-  dropped(): string[]
-}
 
 /**
  * Everything about the model a provider calls: which model and options it
@@ -223,247 +188,48 @@ export abstract class AISDKLLMModelMgmt<
     return values
   }
 
-  // Composite removals that need a full self-contained match. Safe to run on a
-  // partial streaming buffer because they only fire once both ends are present.
-  protected stripPairedChannelMarkers(text: string): string {
-    return (
-      text
-        // Hallucinated tool-call tags verbalized into the text
-        .replace(PSEUDO_TOOL_CALL_RE, "")
-        // The wrapper a model puts around such a call (`<code>…</code>`, a
-        // fenced block) is left empty by the removal above: drop it too.
-        .replace(/<code>\s*<\/code>/gi, "")
-        .replace(/```[a-z]*\s*```/gi, "")
-        // <|channel>thought<channel|> ... <channel|> (eats nested openers too)
-        .replace(new RegExp(`<\\|channel>(?:${CHANNEL_KEYWORDS})[\\s\\S]*?<channel\\|>`, "gi"), "")
-        // Gemma 3 legacy: <unused N>thought ... <unused N>
-        .replace(/<unused\d+>thought[\s\S]*?(?=<unused\d+>)/gi, "")
-        // Bare keyword lines left behind between paired markers
-        // (e.g. "thought\n" sitting between two stripped `<|channel>...<channel|>`).
-        .replace(new RegExp(`^(?:${CHANNEL_KEYWORDS})\\s*\\n`, "gim"), "")
-    )
-  }
+  private readonly outputSanitizer = new OutputSanitizer()
 
-  // Single-token removals. DANGEROUS to run on a partial streaming buffer
-  // because they would consume one half of a marker that is still being
-  // streamed. Apply only to text we are committing to emit / at flush time.
-  protected stripStrayChannelTokens(text: string): string {
-    return text
-      .replace(/<\|"\|>/g, "")
-      .replace(/<\|[a-z0-9_-]*>/gi, "")
-      .replace(/<[a-z0-9_-]*\|>/gi, "")
-      .replace(/<unused\d+>/g, "")
-  }
-
-  /**
-   * One-shot removal of everything a model leaks into its user-visible text
-   * that is not content: thought tokens (`<|channel>...<channel|>`,
-   * `<unusedN>thought ...`, `<|...>`, `<...|>`, `<unusedN>`) and tool calls
-   * verbalized in the text channel (see `PSEUDO_TOOL_CALL_RE`). For streaming, see
-   * `createStreamSanitizer()`.
-   */
+  /** See {@link OutputSanitizer}. */
   protected sanitize(text: string): string {
-    return this.stripStrayChannelTokens(this.stripPairedChannelMarkers(text))
+    return this.outputSanitizer.sanitize(text)
   }
 
-  /**
-   * Streaming-safe sanitizer. A marker like `<|channel>thought<channel|>` can
-   * be split across multiple stream deltas, so we cannot regex each delta in
-   * isolation. This holds back a small tail of the most recent text until we
-   * are confident no marker is still mid-emission, then emits the cleaned
-   * prefix. Call `flush()` at end of stream.
-   */
-  protected createStreamSanitizer(): StreamSanitizer {
-    let pending = ""
-    // How many trailing characters to hold back from emission. Must be longer
-    // than the longest marker we might want to recognise once its closer
-    // arrives, so an in-progress marker is never split across two emits.
-    const HOLD_TAIL = 64
-    // Upper bound on the length of any single marker. When the planned cut
-    // point falls within this many characters of an earlier `<`, we MUST pull
-    // the cut back to that `<`: otherwise we would emit a partial marker.
-    const MAX_MARKER_LEN = 32
-
-    return {
-      // Arrow functions, so `this` stays the provider.
-      feed: (chunk: string): string => {
-        pending += chunk
-        // Strip any FULLY PAIRED markers from the buffer. Safe mid-stream:
-        // paired regexes only fire once both ends are present.
-        pending = this.stripPairedChannelMarkers(pending)
-
-        let safeUntil = pending.length - HOLD_TAIL
-        if (safeUntil <= 0) return ""
-        // A pseudo tool-call tag can be far longer than MAX_MARKER_LEN: if
-        // one is still open in the buffer, hold everything back from its
-        // `<` (bounded — a never-closing lookalike must not stall the stream).
-        const pseudoOpen = pending.search(PSEUDO_TOOL_CALL_OPEN_RE)
-        if (pseudoOpen !== -1 && pending.length - pseudoOpen < PSEUDO_TOOL_CALL_MAX_LEN) {
-          safeUntil = Math.min(safeUntil, pseudoOpen)
-        }
-        const ltBeforeCut = Math.max(
-          pending.lastIndexOf("<", safeUntil - 1),
-          pending.lastIndexOf("[", safeUntil - 1),
-        )
-        if (ltBeforeCut !== -1 && safeUntil - ltBeforeCut < MAX_MARKER_LEN) {
-          safeUntil = ltBeforeCut
-        }
-        if (safeUntil <= 0) return ""
-
-        const emit = this.stripStrayChannelTokens(pending.slice(0, safeUntil))
-        pending = pending.slice(safeUntil)
-        return emit
-      },
-      flush: (): string => {
-        const tail = this.stripStrayChannelTokens(this.stripPairedChannelMarkers(pending))
-        pending = ""
-        return tail
-      },
-    }
+  /** See {@link StreamingOutputSanitizer}. One sanitizer per text block. */
+  protected createStreamSanitizer(): StreamingOutputSanitizer {
+    return this.outputSanitizer.stream()
   }
 
-  /**
-   * The raw stream chunks of a call, with each run of text, tool-input and
-   * reasoning deltas collapsed into one chunk, so the raw response recorded on
-   * the trace reads as a few blocks instead of hundreds of deltas.
-   */
+  /** See {@link groupStreamChunksForReadability}. */
   protected groupStreamChunksForReadability(chunks: unknown[]): unknown[] {
-    const grouped: unknown[] = []
-    type DeltaKind = "text" | "tool-input" | "reasoning"
-    type Buffer = {
-      kind: DeltaKind
-      id?: string
-      text: string
-      // biome-ignore lint/suspicious/noExplicitAny: passthrough metadata varies
-      extra?: Record<string, any>
-    }
-    let buffer: Buffer | null = null
-
-    const startedField: Record<DeltaKind, string> = {
-      text: "text",
-      "tool-input": "input",
-      reasoning: "text",
-    }
-
-    const flushBuffer = () => {
-      if (buffer !== null) {
-        grouped.push({
-          type: `${buffer.kind}-stream-collapsed`,
-          ...(buffer.id !== undefined ? { id: buffer.id } : {}),
-          ...buffer.extra,
-          [startedField[buffer.kind]]: buffer.text,
-        })
-        buffer = null
-      }
-    }
-
-    const startBuffer = (kind: DeltaKind, c: Record<string, unknown>) => {
-      flushBuffer()
-      const { type: _ignored, id, delta: _ignored2, ...extra } = c
-      buffer = { kind, id: typeof id === "string" ? id : undefined, text: "", extra }
-    }
-
-    const appendDelta = (kind: DeltaKind, c: Record<string, unknown>) => {
-      if (buffer === null || buffer.kind !== kind) {
-        startBuffer(kind, c)
-      }
-      if (buffer !== null && typeof c.delta === "string") {
-        buffer.text += c.delta
-      }
-    }
-
-    for (const chunk of chunks) {
-      // biome-ignore lint/suspicious/noExplicitAny: stream chunk shape varies by provider
-      const c = chunk as any
-      switch (c?.type) {
-        case "text-start":
-          startBuffer("text", c)
-          break
-        case "text-delta":
-          appendDelta("text", c)
-          break
-        case "text-end":
-          flushBuffer()
-          break
-        case "tool-input-start":
-          startBuffer("tool-input", c)
-          break
-        case "tool-input-delta":
-          appendDelta("tool-input", c)
-          break
-        case "tool-input-end":
-          flushBuffer()
-          break
-        case "reasoning-start":
-          startBuffer("reasoning", c)
-          break
-        case "reasoning-delta":
-          appendDelta("reasoning", c)
-          break
-        case "reasoning-end":
-          flushBuffer()
-          break
-        default:
-          flushBuffer()
-          grouped.push(chunk)
-      }
-    }
-    flushBuffer()
-    return grouped
+    return groupStreamChunksForReadability(chunks)
   }
 
-  /** See {@link RepeatedStepTextFilter}. One filter per stream. */
-  protected createRepeatedStepTextFilter(): RepeatedStepTextFilter {
-    let previousStepText = ""
-    let currentStepText = ""
-    let held = ""
-    let holding = false
-    const droppedBlocks: string[] = []
-
-    const endStep = (): string => {
-      let emitted = ""
-      if (holding && held.length > 0) {
-        if (previousStepText.startsWith(held)) droppedBlocks.push(held)
-        else emitted = held
-      }
-      if (currentStepText.length > 0) previousStepText = currentStepText
-      currentStepText = ""
-      held = ""
-      holding = false
-      return emitted
-    }
-
+  /**
+   * A {@link RepeatedStepTextFilter} fed with the parts of an AI SDK stream.
+   * One filter per stream.
+   */
+  protected createRepeatedStepTextFilter(): {
+    feed(part: StreamPartLike): string
+    flush(): string
+    dropped(): string[]
+  } {
+    const filter = new RepeatedStepTextFilter()
     return {
       feed(part) {
         switch (part.type) {
           case "start-step":
-            currentStepText = ""
-            held = ""
-            holding = previousStepText.length > 0
-            return ""
+            return filter.startStep()
           case "finish-step":
-            return endStep()
-          case "text-delta": {
-            const text = (part as { text: string }).text
-            currentStepText += text
-            if (!holding) return text
-            held += text
-            if (previousStepText.startsWith(held)) return ""
-            holding = false
-            const release = held
-            held = ""
-            return release
-          }
+            return filter.endStep()
+          case "text-delta":
+            return filter.text((part as { text: string }).text)
           default:
             return ""
         }
       },
-      flush() {
-        return endStep()
-      },
-      dropped() {
-        return [...droppedBlocks]
-      },
+      flush: () => filter.flush(),
+      dropped: () => filter.dropped(),
     }
   }
 
@@ -570,7 +336,7 @@ export abstract class AISDKLLMModelMgmt<
             // never let telemetry capture break the stream
           }
           const rawChunks: unknown[] = []
-          let stripper: StreamSanitizer | null = null
+          let stripper: StreamingOutputSanitizer | null = null
           // `transform` and `flush` below are plain methods: `this` is not the provider there.
           const createStreamSanitizer = () => this.createStreamSanitizer()
           const sanitize = (text: string) => this.sanitize(text)
