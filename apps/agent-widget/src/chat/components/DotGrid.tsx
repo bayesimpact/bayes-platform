@@ -1,4 +1,5 @@
 import { DotGridLoader as ChatDotGridLoader } from "@bayes-platform/chat/components/DotGridLoader"
+import { useTranslation } from "react-i18next"
 import { cn } from "../lib/cn"
 
 const C = 12
@@ -31,10 +32,15 @@ export function DotGridMark({ className }: { className?: string }) {
 
 /**
  * What the chat shows while the agent thinks or calls a tool, and while a card loads: the Bayes
- * Impact loader of `@bayes-platform/chat`, the one of the Desk, in the agent's accent colour.
+ * Impact loader of `@bayes-platform/chat`, the one of the Desk, in the agent's accent colour. It
+ * tells a screen reader that something loads, since it sometimes shows with no text beside it.
  */
 export function DotGridLoader({ className }: { className?: string }) {
+  const { t } = useTranslation("chat")
   return (
-    <ChatDotGridLoader className={cn("size-5 text-[var(--embed-accent,#6b7280)]", className)} />
+    <ChatDotGridLoader
+      label={t("message.loading")}
+      className={cn("size-5 text-[var(--embed-accent,#6b7280)]", className)}
+    />
   )
 }
