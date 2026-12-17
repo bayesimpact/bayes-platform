@@ -1,8 +1,8 @@
-import { tool } from "ai"
 import { z } from "zod"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type { Agent } from "@/domains/agents/agent.entity"
 import type { AgentSubAgent } from "@/domains/agents/sub-agents/agent-sub-agent.entity"
+import { defineTool } from "@/external/llm/harness"
 import type { ActiveAgentController } from "./active-agent-controller"
 import type { ToolExecutionLog } from "./tool-execution-log"
 
@@ -64,18 +64,16 @@ export function handoffTool({
   onExecute: (toolExecution: ToolExecutionLog) => void | Promise<void>
 }) {
   const childAgent: Agent = subAgent.childAgent
-  return tool({
+  return defineTool({
+    name: subAgent.toolName,
+    // A hand-over ends the parent's turn: the next words belong to the child.
+    role: "terminal",
     description,
     inputSchema: z.object({
       reason: z
         .string()
         .optional()
         .describe("One sentence on why the conversation goes to this agent now (for the trace)."),
-    }),
-    outputSchema: z.object({
-      status: z.enum(["handed_off", "already_concluded", "already_handed_off"]),
-      note: z.string(),
-      collectedState: z.record(z.string(), z.unknown()).optional(),
     }),
     execute: async (input) => {
       await onExecute({ toolName: subAgent.toolName, arguments: input })

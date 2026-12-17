@@ -1,6 +1,5 @@
 import { URL } from "node:url"
 import { Inject, Injectable, Logger } from "@nestjs/common"
-import type { FilePart, ImagePart } from "ai"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type {
   AdditionalMetadata,
@@ -22,6 +21,7 @@ import {
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { ProjectsService } from "@/domains/projects/projects.service"
 import { modelRequiresPdfAsImages } from "@/external/llm/agent-provider"
+import { type Attachment, assistantMessage, messageText, userMessage } from "@/external/llm/harness"
 import { telemetryAdditionalMetadata, telemetryTraceUrl } from "@/external/llm/telemetry"
 import type { AgentMessage } from "../agent-message.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -131,11 +131,9 @@ export class AgentLlmRequestService {
       tools,
       mcpClose,
       toolDescriptions,
-      fireAndForgetToolNames,
       turnClassification,
       hasSubAgentTools,
       promptSections,
-      terminalToolNames,
     } = await this.toolsService.buildTools({
       agentSessionScope,
       getProviderForModel,
@@ -146,7 +144,7 @@ export class AgentLlmRequestService {
       conversationFormStore,
     })
 
-    const toolNames = tools ? Object.keys(tools) : []
+    const toolNames = tools?.map((tool) => tool.name) ?? []
     const [llmFeatures, hasChatInterfacePrompt] = await Promise.all([
       this.projectsService.getLlmFeatures(connectScope),
       this.projectsService.hasFeature({ connectScope, feature: "chat-interface-prompt" }),
@@ -166,8 +164,6 @@ export class AgentLlmRequestService {
       model: agentSettings.model,
       modelOptions: agentSettings.providerOptions,
       tools,
-      fireAndForgetToolNames,
-      terminalToolNames,
       priorityCallsEnabled: agentSettings.priorityCallsEnabled,
       llmFeatures,
     })
@@ -193,7 +189,7 @@ export class AgentLlmRequestService {
 
     const messages = await this.convertToLLMFormat(session.messages)
     if (syntheticUserContent !== undefined) {
-      messages.push({ role: "user", content: syntheticUserContent })
+      messages.push(userMessage(syntheticUserContent))
     }
 
     // If there's an attachment document, we need to handle it and add it to the LLM messages
@@ -288,10 +284,7 @@ export class AgentLlmRequestService {
       throw new Error(`Attachment document with ID ${attachmentDocumentId} not found`)
     }
 
-    const llmMessage: LLMChatMessage = {
-      role: "user",
-      content: [{ type: "text", text: message.content as string }],
-    }
+    const attachments: Attachment[] = []
 
     switch (attachmentDocument.mimeType) {
       case "application/pdf":
@@ -310,21 +303,19 @@ export class AgentLlmRequestService {
               },
               fileStorageService: this.fileStorageService,
             })
-            const content = llmMessage.content as Array<ImagePart>
-            content.push(
+            attachments.push(
               ...imageUrls.map(
-                (imageUrl): ImagePart => ({ type: "image", image: new URL(imageUrl) }),
+                (imageUrl): Attachment => ({ type: "image", data: new URL(imageUrl) }),
               ),
             )
           } else {
-            // Other models accept pdf file parts directly (signed URL; the AI
-            // SDK downloads it when the provider doesn't support URLs).
+            // Other models accept pdf files directly (signed URL; the gateway
+            // downloads it when the provider doesn't support URLs).
             const url = await this.fileStorageService.getTemporaryUrl(
               attachmentDocument.storageRelativePath,
             )
             const data = new URL(url)
-            const content = llmMessage.content as Array<FilePart>
-            content.push({
+            attachments.push({
               type: "file",
               mediaType: "application/pdf",
               data,
@@ -341,10 +332,7 @@ export class AgentLlmRequestService {
           const url = await this.fileStorageService.getTemporaryUrl(
             attachmentDocument.storageRelativePath,
           )
-          const image = new URL(url)
-
-          const content = llmMessage.content as Array<ImagePart>
-          content.push({ type: "image", image })
+          attachments.push({ type: "image", data: new URL(url) })
         }
         break
 
@@ -352,16 +340,19 @@ export class AgentLlmRequestService {
         throw new Error(`Unsupported attachment document type: ${attachmentDocument.mimeType}`)
     }
 
-    llmMessages.push(llmMessage)
+    llmMessages.push(userMessage(messageText(message), attachments))
   }
 
   /**
    * Converts agent session messages to LLM provider format
    */
   private async convertToLLMFormat(messages: AgentMessage[]): Promise<LLMChatMessage[]> {
-    return messages.filter(isLLMVisibleMessage).map((message) => ({
-      role: message.role,
-      content: message.content,
-    }))
+    return messages
+      .filter(isLLMVisibleMessage)
+      .map((message) =>
+        message.role === "assistant"
+          ? assistantMessage(message.content)
+          : userMessage(message.content),
+      )
   }
 }

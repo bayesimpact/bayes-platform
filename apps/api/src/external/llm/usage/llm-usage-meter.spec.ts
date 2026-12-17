@@ -1,6 +1,6 @@
 import { type Meter, metrics } from "@opentelemetry/api"
-import type { LanguageModelUsage } from "ai"
 import type { LLMCallContext } from "@/common/interfaces/llm-provider.interface"
+import type { TokenUsage } from "@/external/llm/harness"
 import type { LlmUsageRepository } from "./llm-usage.repository"
 import { LlmUsageMeter } from "./llm-usage-meter"
 
@@ -15,7 +15,7 @@ const callContext: LLMCallContext = {
   agentMessageId: "agent-message-id",
 }
 
-function usage(overrides: Partial<LanguageModelUsage> = {}): LanguageModelUsage {
+function usage(overrides: Partial<TokenUsage> = {}): TokenUsage {
   return {
     inputTokens: 120,
     inputTokenDetails: { noCacheTokens: 95, cacheReadTokens: 20, cacheWriteTokens: 5 },
@@ -23,7 +23,7 @@ function usage(overrides: Partial<LanguageModelUsage> = {}): LanguageModelUsage 
     outputTokenDetails: { textTokens: 60, reasoningTokens: 20 },
     totalTokens: 200,
     ...overrides,
-  } as LanguageModelUsage
+  } as TokenUsage
 }
 
 /** The ledger insert is fire-and-forget: let the microtask queue settle. */

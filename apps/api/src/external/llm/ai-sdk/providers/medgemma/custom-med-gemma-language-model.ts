@@ -1,5 +1,6 @@
 import {
   APICallError,
+  type JSONSchema7,
   type LanguageModelV3,
   type LanguageModelV3CallOptions,
   type LanguageModelV3Content,
@@ -15,7 +16,6 @@ import {
 } from "@ai-sdk/provider"
 import { NotImplementedException } from "@nestjs/common"
 import { type Span, SpanStatusCode, trace } from "@opentelemetry/api"
-import type { JSONSchema7 } from "ai"
 import { z } from "zod"
 import type { LLMConfig } from "@/common/interfaces/llm-provider.interface"
 import { castToolInputParameters, objectToRecord } from "@/common/zod-helper"
@@ -135,8 +135,7 @@ export class CustomMedGemmaLanguageModel implements LanguageModelV3 {
     if (data.choices && data.choices.length > 0) {
       finishReason = this.toFinishReason(data.choices[0].finish_reason)
       if (data.choices[0].message.content) {
-        // Thought-token stripping is handled by the wrapping middleware
-        // (see AISDKLLMProviderBase.getLanguageModelWithRawCapture).
+        // The gateway strips the thought tokens (see AiSdkModelGateway).
         content.push({
           type: "text",
           text: data.choices[0].message.content

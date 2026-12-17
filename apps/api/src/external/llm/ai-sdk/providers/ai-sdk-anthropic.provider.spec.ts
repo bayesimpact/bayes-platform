@@ -6,7 +6,7 @@ import { AISDKAnthropicProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-a
 /** Exposes the options the provider sends on each call. */
 class TestAISDKAnthropicProvider extends AISDKAnthropicProvider {
   specificProviderOptionsFor(config: LLMConfig): SpecificProviderOptions {
-    return this.buildSpecificProviderOptions({ config })
+    return this.modelOptionsFor(config)
   }
 }
 

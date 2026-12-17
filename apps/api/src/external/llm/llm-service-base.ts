@@ -29,8 +29,6 @@ export abstract class LlmServiceBase {
       model,
       modelOptions,
       tools,
-      fireAndForgetToolNames,
-      terminalToolNames,
       useExtendedTimeouts,
       priorityCallsEnabled,
       llmFeatures,
@@ -40,8 +38,6 @@ export abstract class LlmServiceBase {
       modelOptions: modelOptions ?? undefined,
       systemPrompt,
       tools,
-      fireAndForgetToolNames,
-      terminalToolNames,
       useExtendedTimeouts,
     }
     if (params.isWorkerCall && llmFeatures?.flexWorkers && supportsFlexTier(model)) {

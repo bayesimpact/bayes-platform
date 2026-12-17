@@ -1,9 +1,19 @@
-import type { JSONValue } from "@ai-sdk/provider"
 import type { AgentModel, AgentProvider } from "@bayes-platform/api-contracts"
-import type { ModelMessage, ToolSet } from "ai"
 import type { ZodType } from "zod"
 import type { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
-export type LLMChatMessage = ModelMessage
+import type { Message, Tool } from "@/external/llm/harness"
+
+/** One message of a conversation sent to a model. */
+export type LLMChatMessage = Message
+
+/** A JSON value, as a provider option holds it. */
+export type JsonValue =
+  | null
+  | string
+  | number
+  | boolean
+  | { [key: string]: JsonValue | undefined }
+  | JsonValue[]
 
 type MockModels = AgentModel._Mock
 
@@ -29,7 +39,7 @@ export type MockValue =
  */
 export type SpecificProviderOptions = {
   temperature?: number
-  providerOptions?: Record<string, Record<string, JSONValue>>
+  providerOptions?: Record<string, Record<string, JsonValue>>
 }
 
 /**
@@ -47,9 +57,7 @@ export type BuildLLMConfigParams = {
   model: AgentSettings["model"]
   systemPrompt: string
   modelOptions?: AgentSettings["providerOptions"]
-  tools?: ToolSet
-  fireAndForgetToolNames?: string[]
-  terminalToolNames?: string[]
+  tools?: Tool[]
   priorityCallsEnabled: boolean
   llmFeatures: LLMFeatures
   useExtendedTimeouts?: boolean
@@ -60,9 +68,7 @@ export type LLMConfig =
       model: MockModels
       modelOptions?: LLMModelOptions
       systemPrompt?: string
-      tools?: ToolSet
-      fireAndForgetToolNames?: string[]
-      terminalToolNames?: string[]
+      tools?: Tool[]
       useExtendedTimeouts?: never
       serviceTier: never
       nbRetriesOnSpecificErrors?: number
@@ -74,20 +80,8 @@ export type LLMConfig =
       /** See {@link LLMModelOptions}. */
       modelOptions?: LLMModelOptions
       systemPrompt?: string
-      tools?: ToolSet
-      /**
-       * Names of tools in {@link tools} whose output the model never needs
-       * (logging-style tools such as sources). When a tool-loop step only
-       * invokes these, the loop stops instead of running another generation.
-       */
-      fireAndForgetToolNames?: string[]
-      /**
-       * Names of tools in {@link tools} whose call ends the turn: once one ran,
-       * the loop allows at most one more generation (the closing sentence) and
-       * stops, whatever else the model would call. Used for a hand-over to a
-       * sub-agent: the next words belong to the sub-agent.
-       */
-      terminalToolNames?: string[]
+      /** The tools of the turn. Each tool's role says how its call weighs on the turn. */
+      tools?: Tool[]
       /**
        * Opt in to the extended network timeouts on the underlying provider fetch
        * (see {@link AISDKVertexProvider}). Reserved for long-running calls such as

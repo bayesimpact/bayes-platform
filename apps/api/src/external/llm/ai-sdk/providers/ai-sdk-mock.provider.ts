@@ -1,11 +1,12 @@
-import type { LanguageModelV3CallOptions, LanguageModelV3StreamPart } from "@ai-sdk/provider"
+import type {
+  LanguageModelV3,
+  LanguageModelV3CallOptions,
+  LanguageModelV3StreamPart,
+} from "@ai-sdk/provider"
 import { AgentModel, type AgentModelOf, AgentProvider } from "@bayes-platform/api-contracts"
-import { Injectable } from "@nestjs/common"
-import { type LanguageModel, simulateReadableStream } from "ai"
-import { MockLanguageModelV3 } from "ai/test"
+import { Inject, Injectable, Optional } from "@nestjs/common"
 import { z } from "zod"
 import type {
-  LLMCallContext,
   LLMChatMessage,
   LLMConfig,
   LLMServiceTier,
@@ -13,12 +14,14 @@ import type {
 } from "@/common/interfaces/llm-provider.interface"
 import { generateRandomFromJSONSchema } from "@/common/test/random-generator"
 import { CallOrigin } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
+import { HarnessLlmProvider } from "@/external/llm/ai-sdk/harness-llm-provider"
 import {
   defineModelOptions,
-  type ModelInfos,
-  type ModelOptions,
-} from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
-import { AISDKLLMProviderBase } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
+  type ModelCall,
+  type ModelProfile,
+  type ProfileModel,
+} from "@/external/llm/ai-sdk/model-profile"
+import { LlmUsageMeter } from "@/external/llm/usage/llm-usage-meter"
 
 export type MockCall = {
   agentId: string | undefined
@@ -49,8 +52,23 @@ type ResolvedMock =
 
 type MockAgentModel = AgentModelOf<AgentProvider._Mock>
 
-@Injectable()
-export class AISDKMockProvider extends AISDKLLMProviderBase<AgentProvider._Mock> {
+/** A stream that sends the parts at once, then ends. */
+function streamOf(parts: LanguageModelV3StreamPart[]): ReadableStream<LanguageModelV3StreamPart> {
+  return new ReadableStream({
+    start(controller) {
+      for (const part of parts) controller.enqueue(part)
+      controller.close()
+    },
+  })
+}
+
+/**
+ * The scripted model of the tests: the answers are queued by agent, and every
+ * call is recorded. Without a queued answer, it answers a default text, or a
+ * random object that fits the requested JSON Schema.
+ */
+export class MockProfile implements ModelProfile<AgentProvider._Mock> {
+  readonly agentProvider = AgentProvider._Mock
   private readonly queuesByAgentId = new Map<string, MockValue[]>()
   private readonly calls: MockCall[] = []
   private toolCallCounter = 0
@@ -119,17 +137,13 @@ export class AISDKMockProvider extends AISDKLLMProviderBase<AgentProvider._Mock>
     return this.calls
   }
 
-  getAgentProvider(): AgentProvider._Mock {
-    return AgentProvider._Mock
-  }
-
-  protected readonly modelOptions: Record<MockAgentModel, ModelOptions> = {
-    [AgentModel._Mock]: defineModelOptions(z.object({ temperature: z.number().min(0).max(2) }), {
-      temperature: 0,
-    }),
-  }
-  protected readonly modelInfos: Record<MockAgentModel, ModelInfos> = {
-    [AgentModel._Mock]: {},
+  readonly models: Record<MockAgentModel, ProfileModel> = {
+    [AgentModel._Mock]: {
+      options: defineModelOptions(z.object({ temperature: z.number().min(0).max(2) }), {
+        temperature: 0,
+      }),
+      infos: {},
+    },
   }
 
   /**
@@ -138,42 +152,29 @@ export class AISDKMockProvider extends AISDKLLMProviderBase<AgentProvider._Mock>
    * Text-only messages (e.g. the turn classification) pass through so tests
    * can assert on the prompt.
    */
-  protected override applySpecificToStructuredOutputMessage({
-    message,
-  }: {
-    message: LLMChatMessage
-    config: LLMConfig
-  }): LLMChatMessage {
-    const carriesFilePart =
-      Array.isArray(message.content) &&
-      message.content.some((part) => part.type === "file" || part.type === "image")
-    if (!carriesFilePart) return message
+  adaptStructuredOutputMessage({ message }: { message: LLMChatMessage }): LLMChatMessage {
+    if (message.role !== "user" || message.attachments.length === 0) return message
     return {
       role: "user",
-      content: [
-        { type: "text", text: "prompt" },
+      text: "prompt",
+      attachments: [
         {
           type: "file",
           mediaType: "application/pdf",
-          data: Buffer.from("%PDF-1.4\n%%EOF"),
+          data: new Uint8Array(Buffer.from("%PDF-1.4\n%%EOF")),
           filename: "file1.pdf",
         },
       ],
     }
   }
 
-  getLanguageModel({
-    config,
-    callOrigin,
-    callContext,
-  }: {
-    config: LLMConfig
-    callOrigin: CallOrigin
-    callContext: LLMCallContext
-  }): LanguageModel {
+  languageModel({ config, callOrigin, callContext }: ModelCall): LanguageModelV3 {
     // The scripted answers are queued by agent.
     const agentId = callContext.agentId
-    return new MockLanguageModelV3({
+    return {
+      specificationVersion: "v3",
+      provider: "mock-provider",
+      modelId: "mock-model-id",
       // Pass file/image URLs through instead of downloading them: attachments
       // are signed storage URLs that are unreachable from the test process.
       supportedUrls: { "*/*": [/.*/] },
@@ -224,7 +225,7 @@ export class AISDKMockProvider extends AISDKLLMProviderBase<AgentProvider._Mock>
                   : this.toTextStream(resolved.chunks),
         }
       },
-    })
+    }
   }
 
   private resolve({
@@ -328,7 +329,7 @@ export class AISDKMockProvider extends AISDKLLMProviderBase<AgentProvider._Mock>
         usage: this.usage,
       },
     ]
-    return simulateReadableStream({ chunks: parts })
+    return streamOf(parts)
   }
 
   private toTextWithToolCallStream(text: string, toolName: string, input: unknown) {
@@ -348,7 +349,7 @@ export class AISDKMockProvider extends AISDKLLMProviderBase<AgentProvider._Mock>
         usage: this.usage,
       },
     ]
-    return simulateReadableStream({ chunks: parts })
+    return streamOf(parts)
   }
 
   private toMalformedToolCallStream(toolName: string, rawInput: string) {
@@ -362,7 +363,7 @@ export class AISDKMockProvider extends AISDKLLMProviderBase<AgentProvider._Mock>
         usage: this.usage,
       },
     ]
-    return simulateReadableStream({ chunks: parts })
+    return streamOf(parts)
   }
 
   private toTextStream(chunks: string[]) {
@@ -380,7 +381,7 @@ export class AISDKMockProvider extends AISDKLLMProviderBase<AgentProvider._Mock>
         usage: this.usage,
       },
     ]
-    return simulateReadableStream({ chunks: parts })
+    return streamOf(parts)
   }
 
   readonly usage = {
@@ -395,5 +396,65 @@ export class AISDKMockProvider extends AISDKLLMProviderBase<AgentProvider._Mock>
       text: 0,
       reasoning: undefined,
     },
+  }
+}
+
+/**
+ * The provider of the `_Mock` model, scripted by the tests: `addTextTurn`,
+ * `addToolCallTurn` and the others queue its answers, `getCalls` reads what
+ * it received.
+ */
+@Injectable()
+export class AISDKMockProvider extends HarnessLlmProvider<AgentProvider._Mock> {
+  constructor(@Optional() @Inject(LlmUsageMeter) llmUsageMeter?: LlmUsageMeter) {
+    super(new MockProfile(), llmUsageMeter)
+  }
+
+  private get mock(): MockProfile {
+    return this.profile as MockProfile
+  }
+
+  get usage(): MockProfile["usage"] {
+    return this.mock.usage
+  }
+
+  addTextTurn(agentId: string, ...values: string[]): void {
+    this.mock.addTextTurn(agentId, ...values)
+  }
+  addObjectTurn(agentId: string, ...values: unknown[]): void {
+    this.mock.addObjectTurn(agentId, ...values)
+  }
+  addStreamTurn(agentId: string, ...values: string[][]): void {
+    this.mock.addStreamTurn(agentId, ...values)
+  }
+  addToolCallTurn(agentId: string, toolName: string, input: unknown = {}): void {
+    this.mock.addToolCallTurn(agentId, toolName, input)
+  }
+  /** Text answer + tool call in the SAME generation (fire-and-forget shape). */
+  addTextWithToolCallTurn(
+    agentId: string,
+    text: string,
+    toolName: string,
+    input: unknown = {},
+  ): void {
+    this.mock.addTextWithToolCallTurn(agentId, text, toolName, input)
+  }
+  /** See {@link MockProfile.addMalformedToolCallTurn}. */
+  addMalformedToolCallTurn(agentId: string, toolName: string, rawInput: string): void {
+    this.mock.addMalformedToolCallTurn(agentId, toolName, rawInput)
+  }
+  /** The next generation fails at the provider, the way a real 400 does. */
+  addErrorTurn(agentId: string, error: Error): void {
+    this.mock.addErrorTurn(agentId, error)
+  }
+  /** The next `times` generations fail, each with a freshly built error. */
+  addErrorTurns(agentId: string, times: number, buildError: () => Error): void {
+    this.mock.addErrorTurns(agentId, times, buildError)
+  }
+  resetMock(): void {
+    this.mock.resetMock()
+  }
+  getCalls(): readonly MockCall[] {
+    return this.mock.getCalls()
   }
 }

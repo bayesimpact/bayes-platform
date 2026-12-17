@@ -1,5 +1,5 @@
-import { tool } from "ai"
 import { z } from "zod"
+import { defineTool } from "@/external/llm/harness"
 import type { ToolExecutionLog } from "./tool-execution-log"
 
 const inputSchema = z.object({
@@ -20,10 +20,6 @@ const inputSchema = z.object({
         "automatically, so do not restate them here.",
     ),
 })
-const outputSchema = z.object({
-  answer: z.string().describe("The sub-agent response."),
-})
-
 export type SubAgentToolInput = z.infer<typeof inputSchema>
 
 export function subAgentTool({
@@ -37,13 +33,13 @@ export function subAgentTool({
   onExecute: (toolExecution: ToolExecutionLog) => void
   toolName: string
 }) {
-  return tool({
+  return defineTool({
+    name: toolName,
     description,
     inputSchema,
-    outputSchema,
     execute: async (input) => {
       await onExecute({ toolName, arguments: input })
-      return execute(input as SubAgentToolInput)
+      return execute(input)
     },
   })
 }

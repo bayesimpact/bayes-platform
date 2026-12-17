@@ -1,7 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common"
 import { metrics } from "@opentelemetry/api"
-import type { LanguageModelUsage } from "ai"
 import type { LLMCallContext } from "@/common/interfaces/llm-provider.interface"
+import type { TokenUsage } from "@/external/llm/harness"
 import type { LlmUsageCallKind } from "./llm-usage.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { type LlmUsageRecord, LlmUsageRepository } from "./llm-usage.repository"
@@ -46,7 +46,7 @@ export class LlmUsageMeter {
     model: string
     provider: string
     callKind: LlmUsageCallKind
-    usage: LanguageModelUsage
+    usage: TokenUsage
   }): void {
     const record = this.toRecord(args)
     try {
@@ -64,7 +64,7 @@ export class LlmUsageMeter {
     model: string
     provider: string
     callKind: LlmUsageCallKind
-    usage: LanguageModelUsage
+    usage: TokenUsage
   }): LlmUsageRecord {
     const { usage } = args
     return {

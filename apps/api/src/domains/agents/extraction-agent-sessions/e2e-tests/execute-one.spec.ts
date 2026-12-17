@@ -10,6 +10,7 @@ import {
 import { removeNullish } from "@/common/utils/remove-nullish"
 import { documentFactory } from "@/domains/documents/document.factory"
 import { createOrganizationWithAgent } from "@/domains/organizations/organization.factory"
+import { StructuredOutputError } from "@/external/llm/harness"
 import { setupUserGuardForTesting } from "../../../../../test/e2e.helpers"
 import { ensureRbacCatalog } from "../../../../../test/rbac-test.helpers"
 import { expectResponse, type Requester, testRequester } from "../../../../../test/request"
@@ -154,9 +155,9 @@ describe.skip("ExtractionAgentSessions - executeOne", () => {
   it("should persist a failed run when schema validation fails", async () => {
     await createContext()
 
-    const schemaError = new Error("schema mismatch")
-    schemaError.name = "TypeValidationError"
-    mockLlmProvider.generateStructuredOutput.mockRejectedValue(schemaError)
+    mockLlmProvider.generateStructuredOutput.mockRejectedValue(
+      new StructuredOutputError("schema_mismatch", '{"fullName": 42}'),
+    )
 
     const response = await subjectExecutePlayground()
     expectResponse(response, 201)
@@ -169,6 +170,9 @@ describe.skip("ExtractionAgentSessions - executeOne", () => {
     expect(getAllResponse.body.data).toHaveLength(1)
     expect(getAllResponse.body.data[0]!.status).toBe("failed")
     expect(getAllResponse.body.data[0]!.type).toBe("playground")
+
+    const getOneResponse = await subjectGetOnePlayground(response.body.data.runId)
+    expect(getOneResponse.body.data.errorCode).toBe("SCHEMA_VALIDATION_FAILED")
   })
 
   it("should return 422 when trying to run extraction with conversation agent", async () => {

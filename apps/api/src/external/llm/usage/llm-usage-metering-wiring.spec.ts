@@ -1,53 +1,58 @@
 import type { LanguageModelV3, LanguageModelV3GenerateResult } from "@ai-sdk/provider"
-import { AgentModel, type AgentModelOf, AgentProvider } from "@bayes-platform/api-contracts"
-import { Injectable, Module } from "@nestjs/common"
+import { AgentModel, AgentProvider } from "@bayes-platform/api-contracts"
+import { Inject, Injectable, Module, Optional } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
-import { MockLanguageModelV3 } from "ai/test"
 import { z } from "zod"
 import type { LLMCallContext, LLMConfig } from "@/common/interfaces/llm-provider.interface"
-import {
-  defineModelOptions,
-  type ModelInfos,
-  type ModelOptions,
-} from "@/external/llm/ai-sdk/ai-sdk-llm-model-mgmt"
-import { AISDKLLMProviderBase } from "@/external/llm/ai-sdk/ai-sdk-llm-provider-base"
+import { HarnessLlmProvider } from "@/external/llm/ai-sdk/harness-llm-provider"
+import { defineModelOptions } from "@/external/llm/ai-sdk/model-profile"
 import { LLM_PROVIDERS, LlmModule, type LlmProviders } from "@/external/llm/llm.module"
 import { LlmUsageRepository } from "./llm-usage.repository"
 import { LlmUsageMeter } from "./llm-usage-meter"
 import { LlmUsageMeteringModule } from "./llm-usage-metering.module"
 
+const model: LanguageModelV3 = {
+  specificationVersion: "v3",
+  provider: "test-provider",
+  modelId: "test-model",
+  supportedUrls: {},
+  doGenerate: async (): Promise<LanguageModelV3GenerateResult> => ({
+    content: [{ type: "text", text: "Hi" }],
+    finishReason: { unified: "stop", raw: undefined },
+    usage: {
+      inputTokens: { total: 120, noCache: 100, cacheRead: 20, cacheWrite: 5 },
+      outputTokens: { total: 80, text: 60, reasoning: 20 },
+    },
+    warnings: [],
+  }),
+  doStream: async () => {
+    throw new Error("The wiring test only generates text")
+  },
+}
+
 /**
- * A provider without its own constructor, mirroring the production providers
- * (Gemma, MedGemma, Mistral, Qwen, Mock): it inherits the base constructor, so
- * the module must inject the meter into it through the inherited dependency.
+ * A provider declared as the production ones are: its constructor takes the
+ * meter as an optional injected dependency and hands it to the harness with
+ * its profile.
  */
 @Injectable()
-class WireTestProvider extends AISDKLLMProviderBase<AgentProvider._Mock> {
-  protected readonly modelOptions = {
-    [AgentModel._Mock]: defineModelOptions(z.object({ temperature: z.number() }), {
-      temperature: 0,
-    }),
-  } as Record<AgentModelOf<AgentProvider._Mock>, ModelOptions>
-  protected readonly modelInfos = {
-    [AgentModel._Mock]: {},
-  } as Record<AgentModelOf<AgentProvider._Mock>, ModelInfos>
-
-  getAgentProvider(): AgentProvider._Mock {
-    return AgentProvider._Mock
-  }
-
-  getLanguageModel(): LanguageModelV3 {
-    return new MockLanguageModelV3({
-      doGenerate: async (): Promise<LanguageModelV3GenerateResult> => ({
-        content: [{ type: "text", text: "Hi" }],
-        finishReason: { unified: "stop", raw: undefined },
-        usage: {
-          inputTokens: { total: 120, noCache: 100, cacheRead: 20, cacheWrite: 5 },
-          outputTokens: { total: 80, text: 60, reasoning: 20 },
+class WireTestProvider extends HarnessLlmProvider<AgentProvider._Mock> {
+  constructor(@Optional() @Inject(LlmUsageMeter) llmUsageMeter?: LlmUsageMeter) {
+    super(
+      {
+        agentProvider: AgentProvider._Mock,
+        models: {
+          [AgentModel._Mock]: {
+            options: defineModelOptions(z.object({ temperature: z.number() }), {
+              temperature: 0,
+            }),
+            infos: {},
+          },
         },
-        warnings: [],
-      }),
-    })
+        languageModel: () => model,
+      },
+      llmUsageMeter,
+    )
   }
 }
 
@@ -62,7 +67,7 @@ async function settle(): Promise<void> {
 }
 
 describe("LlmUsageMeteringModule wires the meter into the providers", () => {
-  it("injects the meter into a provider that inherits the base constructor", async () => {
+  it("injects the meter into a provider that takes it in its constructor", async () => {
     const insert = jest.fn().mockResolvedValue(undefined)
     const moduleRef = await Test.createTestingModule({ imports: [WireTestModule] })
       .overrideProvider(LlmUsageRepository)
@@ -102,8 +107,8 @@ describe("LlmUsageMeteringModule wires the meter into the providers", () => {
     )
   })
 
-  // A provider, or a base between it and the provider base, that has its own
-  // constructor must forward the meter to `super`. Without it, the calls of
+  // Each provider takes the meter in its own constructor and must forward it
+  // to `super`. Without it, the calls of
   // that provider are not metered and nothing fails.
   it("injects the meter into every provider of the LLM module", async () => {
     const moduleRef = await Test.createTestingModule({ imports: [LlmModule] })

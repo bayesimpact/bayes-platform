@@ -1,4 +1,3 @@
-import { APICallError } from "ai"
 import {
   CONTEXT_WINDOW_EXCEEDED_MESSAGE,
   isContextWindowExceededError,
@@ -15,11 +14,8 @@ describe("stream-error-message", () => {
     expect(userFacingStreamErrorMessage(error)).toBe(CONTEXT_WINDOW_EXCEEDED_MESSAGE)
   })
 
-  it("reads the provider wording from the response body of an APICallError", () => {
-    const error = new APICallError({
-      message: "Bad Request",
-      url: "https://llm.example/v1/chat/completions",
-      requestBodyValues: {},
+  it("reads the provider wording from the response body of a failed provider call", () => {
+    const error = Object.assign(new Error("Bad Request"), {
       statusCode: 400,
       responseBody: JSON.stringify({
         error: { message: "context_length_exceeded", code: 400 },

@@ -1,9 +1,9 @@
 import { type EmbeddingModel, ToolName } from "@bayes-platform/api-contracts"
 import { Logger } from "@nestjs/common"
-import { tool } from "ai"
 import { z } from "zod"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type { DocumentChunkRetrievalService } from "@/domains/documents/embeddings/document-chunk-retrieval.service"
+import { defineTool } from "@/external/llm/harness"
 import type { RetrievedChunksRegistry } from "./retrieved-chunks-registry"
 import type { ToolExecutionLog } from "./tool-execution-log"
 
@@ -116,11 +116,12 @@ const lookupKnowledgeBaseInputSchema = z.object({
  * hundreds of prompt tokens per turn and small models mangle UUIDs when
  * asked to copy them back.
  */
-const retrievedChunkSchema = z.object({
-  id: z.string().describe("Short chunk id (c1, c2, ...) — cite it inline as [c1]."),
-  documentTitle: z.string(),
-  content: z.string(),
-})
+type ModelVisibleChunk = {
+  /** Short chunk id (c1, c2, ...), cited inline as [c1]. */
+  id: string
+  documentTitle: string
+  content: string
+}
 
 export type LookupKnowledgeBaseExecution = {
   input: z.infer<typeof lookupKnowledgeBaseInputSchema>
@@ -178,18 +179,12 @@ export function lookupKnowledgeBaseTool({
   citeInline?: boolean
   onExecute: (toolExecution: ToolExecutionLog) => void | Promise<void>
 }) {
-  return tool({
+  return defineTool({
+    name: ToolName.LookupKnowledgeBase,
     description: citeInline
       ? `${LOOKUP_KNOWLEDGE_BASE_DESCRIPTION}\n${inlineCitationInstruction()}`
       : LOOKUP_KNOWLEDGE_BASE_DESCRIPTION,
     inputSchema: lookupKnowledgeBaseInputSchema,
-    outputSchema: z.object({
-      retrievedChunks: z.array(retrievedChunkSchema),
-      retrievalMetadata: z.object({
-        returnedChunkCount: z.number().int(),
-        topK: z.number().int(),
-      }),
-    }),
     execute: async (input) => {
       const retrievedChunks = await retrievalService.retrieveTopChunks({
         connectScope,
@@ -216,11 +211,13 @@ export function lookupKnowledgeBaseTool({
         })
       }
       // Only returned chunks get an alias: the model can cite nothing else.
-      const modelVisibleChunks = returnedChunks.map((chunk) => ({
-        id: retrievedChunksRegistry?.register(chunk) ?? chunk.chunkId,
-        documentTitle: chunk.documentTitle,
-        content: chunk.content,
-      }))
+      const modelVisibleChunks = returnedChunks.map(
+        (chunk): ModelVisibleChunk => ({
+          id: retrievedChunksRegistry?.register(chunk) ?? chunk.chunkId,
+          documentTitle: chunk.documentTitle,
+          content: chunk.content,
+        }),
+      )
       const documentIds = [...new Set(returnedChunks.map((chunk) => chunk.documentId))]
       await onExecute(
         buildLookupKnowledgeBaseToolExecutionLog({

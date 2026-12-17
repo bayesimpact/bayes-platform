@@ -6,7 +6,6 @@ import {
 } from "@bayes-platform/api-contracts"
 import { Inject, Injectable, Logger } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
-import type { ToolSet } from "ai"
 import { In, type Repository } from "typeorm"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type {
@@ -31,6 +30,7 @@ import { DocumentChunkRetrievalService } from "@/domains/documents/embeddings/do
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { type EnabledMcpServer, McpServersService } from "@/domains/mcp-servers/mcp-servers.service"
 import { ProjectsService } from "@/domains/projects/projects.service"
+import type { Tool } from "@/external/llm/harness"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { McpClientService } from "@/external/mcp"
 import { readMcpAppResource } from "@/external/mcp/mcp-app-resource"
@@ -38,6 +38,7 @@ import { getMcpAppResourceUri } from "@/external/mcp/mcp-app-resource-uri"
 import { applyMcpAppToolDescription } from "@/external/mcp/mcp-app-tool-description"
 import type { McpSession } from "@/external/mcp/mcp-client.service"
 import type { McpConversationContext } from "@/external/mcp/mcp-request-headers"
+import type { McpTool } from "@/external/mcp/mcp-tool"
 import { generateMasterPrompt } from "./master-promts/generate-master-prompt"
 import { promptHelpers } from "./master-promts/helpers"
 import type { AgentSessionScope, OnExecute, StreamingSession } from "./streaming-session.types"
@@ -66,25 +67,13 @@ import { createSurfacedResourcesRegistry } from "./tools/surfaced-resources-regi
 import type { ClassificationCategory, TurnClassificationContext } from "./tools/turn-classification"
 
 /**
- * Tools whose output the model never needs: they only log/notify (resource
- * cards). When a tool-loop step invokes only these, the loop stops instead
- * of paying an extra LLM generation for an empty follow-up. Round-trip tools
- * (lookup_knowledge_base, fillForm, MCP, sub-agents) stay out of this list
- * because the model consumes their output.
- */
-const FIRE_AND_FORGET_TOOL_NAMES: string[] = [
-  ToolName.SurfaceResources,
-  ToolName.SuggestFollowUpQuestions,
-]
-
-/**
  * The tools exposed by an agent's enabled MCP servers
  */
 type McpToolset = {
   // A function that tears down every open MCP session. If no MCP sessions were opened, this will be undefined.
   disconnect: (() => Promise<void>) | undefined
   // The tools exposed by the agent's enabled MCP servers.
-  tools: ToolSet
+  tools: Tool[]
   // Descriptions for the tools exposed by the agent's enabled MCP servers.
   toolDescriptions: Record<string, string>
 }
@@ -173,10 +162,8 @@ export class ToolsService {
           mcpClose: mcp.disconnect,
           toolDescriptions: {},
           tools: undefined,
-          fireAndForgetToolNames: [],
           hasSubAgentTools: false,
           promptSections: [],
-          terminalToolNames: [],
         }
     }
   }
@@ -196,7 +183,7 @@ export class ToolsService {
     onExecute: OnExecute
   }): Promise<McpToolset> {
     const closeFns: (() => Promise<void>)[] = []
-    const tools: ToolSet = {}
+    const tools: Tool[] = []
     const toolDescriptions: Record<string, string> = {}
     const validatedAppResources = new Set<string>()
     // Headers, not prompt text: the server can attribute the call and pick its
@@ -244,13 +231,11 @@ export class ToolsService {
     onExecute: OnExecute
     server: EnabledMcpServer
     toolDescriptions: Record<string, string>
-    tools: ToolSet
+    tools: Tool[]
     validatedAppResources: Set<string>
   }) {
-    for (const [toolName, toolDef] of Object.entries(mcpSession.tools)) {
-      const originalExecute = toolDef.execute
-      if (!originalExecute) continue
-
+    for (const toolDef of mcpSession.tools) {
+      const toolName = toolDef.name
       const resourceUri = getMcpAppResourceUri(toolDef)
       const description = this.mcpToolDescription(toolDef, resourceUri)
       if (description) toolDescriptions[toolName] = description
@@ -262,19 +247,19 @@ export class ToolsService {
         })
       }
 
-      tools[toolName] = {
+      tools.push({
         ...toolDef,
         ...(description ? { description } : {}),
         execute: this.wrapMcpExecute({
           mcpSession,
           onExecute,
-          originalExecute,
+          originalExecute: (input, context) => toolDef.execute(input, context),
           resourceUri,
           server,
           toolName,
           validatedAppResources,
         }),
-      }
+      } satisfies McpTool)
     }
   }
 
@@ -294,17 +279,17 @@ export class ToolsService {
   }: {
     mcpSession: McpSession
     onExecute: OnExecute
-    originalExecute: NonNullable<ToolSet[string]["execute"]>
+    originalExecute: McpTool["execute"]
     resourceUri: string | undefined
     server: EnabledMcpServer
     toolName: string
     validatedAppResources: Set<string>
-  }): NonNullable<ToolSet[string]["execute"]> {
-    return (async (...executeArgs: Parameters<typeof originalExecute>) => {
+  }): McpTool["execute"] {
+    return async (input, context) => {
       this.logger.log(`[MCP] Calling tool "${toolName}"`)
-      const toolArguments = (executeArgs[0] ?? {}) as Record<string, unknown>
+      const toolArguments = input ?? {}
       try {
-        const result = await originalExecute(...executeArgs)
+        const result = await originalExecute(input, context)
         this.logger.log(`[MCP] Tool "${toolName}" succeeded`)
         const mcpApp = await this.mcpAppAfterSuccess({
           mcpSession,
@@ -325,7 +310,7 @@ export class ToolsService {
         await onExecute({ arguments: toolArguments, toolName })
         throw error
       }
-    }) as typeof originalExecute
+    }
   }
 
   /**
@@ -436,7 +421,6 @@ export class ToolsService {
       {
         tools: subAgentTools,
         toolDescriptions: subAgentToolDescriptions,
-        terminalToolNames: subAgentTerminalToolNames,
         handoffCandidates,
         handoffTurnState: subAgentHandoffTurnState,
       },
@@ -467,9 +451,8 @@ export class ToolsService {
             formReader: this.conversationFormsService,
           })
         : Promise.resolve({
-            tools: {},
+            tools: [],
             toolDescriptions: {},
-            terminalToolNames: [],
             handoffCandidates: [] as Array<{
               toolName: string
               agentId: string
@@ -639,12 +622,12 @@ export class ToolsService {
           }
         : undefined
 
-    const tools: ToolSet = {
+    const tools: Tool[] = [
       // Add the document retrieval tool if the agent has a RAG mode enabled
       ...(agentSettings.documentsRagMode === DocumentsRagMode.None
-        ? {}
-        : {
-            [ToolName.LookupKnowledgeBase]: lookupKnowledgeBaseTool({
+        ? []
+        : [
+            lookupKnowledgeBaseTool({
               connectScope,
               documentTagIds:
                 agentSettings.documentsRagMode === DocumentsRagMode.Tags
@@ -656,49 +639,49 @@ export class ToolsService {
               citeInline: hasSourcesReporting,
               onExecute,
             }),
-          }),
+          ]),
 
       // Add the surface resources tool if the agent has any resource libraries.
       // The registry resolves the prompt aliases (r1, r2...) back to real
       // resources server-side — same pattern as the chunks registry.
       ...((agent.resourceLibraries?.length ?? 0) > 0
-        ? {
-            [ToolName.SurfaceResources]: surfaceResourcesTool({
+        ? [
+            surfaceResourcesTool({
               surfacedResourcesRegistry: createSurfacedResourcesRegistry(
                 agent.resourceLibraries ?? [],
               ),
               onExecute,
             }),
-          }
-        : {}),
+          ]
+        : []),
 
       // Follow-up question chips (see hasFollowUpQuestions above).
       ...(hasFollowUpQuestions
-        ? {
-            [ToolName.SuggestFollowUpQuestions]: suggestFollowUpQuestionsTool({
+        ? [
+            suggestFollowUpQuestionsTool({
               followUpSuggestionsMax: agentSettings.followUpSuggestionsMax,
               onExecute,
               onSuggested: () => {
                 followUpTurnState.suggestedByTool = true
               },
             }),
-          }
-        : {}),
+          ]
+        : []),
 
       // Add the fillForm tool if the agent has it enabled (with a form definition)
       ...(hasFillFormTool
-        ? {
-            [ToolName.FillForm]: fillFormTool({
+        ? [
+            fillFormTool({
               agentSessionScope,
               conversationFormStore: conversationFormStore ?? this.conversationFormsService,
               onExecute,
             }),
-          }
-        : {}),
+          ]
+        : []),
 
       ...(memory && memoryOwner
-        ? {
-            [ToolName.SaveMemory]: saveMemoryTool({
+        ? [
+            saveMemoryTool({
               connectScope,
               owner: memoryOwner,
               memoryMode: agentSettings.memoryMode,
@@ -706,19 +689,20 @@ export class ToolsService {
               memoryStore: this.agentMemoriesService,
               onExecute,
             }),
-            [ToolName.ForgetMemory]: forgetMemoryTool({
+            forgetMemoryTool({
               connectScope,
               owner: memoryOwner,
               aliasRegistry: memory.aliasRegistry,
               memoryStore: this.agentMemoriesService,
               onExecute,
             }),
-          }
-        : {}),
+          ]
+        : []),
 
+      // A sub-agent in charge (handoff) hands the conversation back with this tool.
       ...(handoff
-        ? {
-            [ToolName.ConcludeHandoff]: concludeHandoffTool({
+        ? [
+            concludeHandoffTool({
               connectScope,
               sessionId: session.id,
               childAgentId: agent.id,
@@ -729,9 +713,9 @@ export class ToolsService {
                 handoffTurnState.concludedByTool = true
               },
             }),
-          }
-        : {}),
-    }
+          ]
+        : []),
+    ]
 
     // Merge the MCP tools into the final tool set
     this.addToolsWithoutCollisions({ target: tools, source: mcp.tools, sourceLabel: "MCP" })
@@ -763,15 +747,9 @@ export class ToolsService {
           tools,
         }),
       },
-      fireAndForgetToolNames: FIRE_AND_FORGET_TOOL_NAMES.filter((toolName) => toolName in tools),
       turnClassification,
-      hasSubAgentTools: Object.keys(subAgentTools).length > 0,
+      hasSubAgentTools: subAgentTools.length > 0,
       promptSections,
-      // A hand-over ends the parent's turn; a conclusion ends the child's:
-      // after either, the model gets one generation for its sentence and stops.
-      terminalToolNames: handoff
-        ? [...subAgentTerminalToolNames, ToolName.ConcludeHandoff]
-        : subAgentTerminalToolNames,
     }
   }
 
@@ -950,18 +928,20 @@ export class ToolsService {
     sourceLabel,
     target,
   }: {
-    source: ToolSet
+    source: Tool[]
     sourceLabel: string
-    target: ToolSet
+    target: Tool[]
   }) {
-    for (const [toolName, toolDef] of Object.entries(source)) {
-      if (target[toolName]) {
+    const registeredNames = new Set(target.map((tool) => tool.name))
+    for (const tool of source) {
+      if (registeredNames.has(tool.name)) {
         this.logger.warn(
-          `Skipping ${sourceLabel} tool "${toolName}" because another tool with the same name is already registered.`,
+          `Skipping ${sourceLabel} tool "${tool.name}" because another tool with the same name is already registered.`,
         )
         continue
       }
-      target[toolName] = toolDef
+      registeredNames.add(tool.name)
+      target.push(tool)
     }
   }
 
@@ -970,13 +950,13 @@ export class ToolsService {
     tools,
   }: {
     descriptions: Record<string, string>
-    tools: ToolSet | undefined
+    tools: Tool[] | undefined
   }): Record<string, string> {
     if (!tools) return {}
 
     return Object.fromEntries(
-      Object.keys(tools)
-        .map((toolName) => [toolName, descriptions[toolName]] as const)
+      tools
+        .map((tool) => [tool.name, descriptions[tool.name]] as const)
         .filter((entry): entry is readonly [string, string] => entry[1] !== undefined),
     )
   }

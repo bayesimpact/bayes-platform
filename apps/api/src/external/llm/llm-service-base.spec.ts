@@ -1,9 +1,11 @@
 import { AgentModel, AgentProvider } from "@bayes-platform/api-contracts"
+import { z } from "zod"
 import type {
   BuildLLMConfigParams,
   LLMConfig,
   LLMProvider,
 } from "@/common/interfaces/llm-provider.interface"
+import { defineTool } from "@/external/llm/harness"
 import type { LlmProviders } from "@/external/llm/llm.module"
 import { LlmServiceBase } from "./llm-service-base"
 
@@ -62,6 +64,13 @@ describe("LlmServiceBase.getProviderForModel", () => {
 })
 
 describe("LlmServiceBase.buildLLMConfig", () => {
+  const sourcesTool = defineTool({
+    name: "sources",
+    role: "fireAndForget",
+    description: "Reports the sources",
+    inputSchema: z.object({}),
+    execute: async () => ({}),
+  })
   const baseParams: BuildLLMConfigParams = {
     model: AgentModel.Gemini35FlashLite,
     systemPrompt: "You are a helpful assistant.",
@@ -73,8 +82,7 @@ describe("LlmServiceBase.buildLLMConfig", () => {
   it("carries the call settings through", () => {
     const config = new TestLlmService().build({
       ...baseParams,
-      fireAndForgetToolNames: ["sources"],
-      terminalToolNames: ["take_over_form"],
+      tools: [sourcesTool],
       useExtendedTimeouts: true,
     })
 
@@ -82,8 +90,7 @@ describe("LlmServiceBase.buildLLMConfig", () => {
       model: AgentModel.Gemini35FlashLite,
       systemPrompt: "You are a helpful assistant.",
       modelOptions: { temperature: 0 },
-      fireAndForgetToolNames: ["sources"],
-      terminalToolNames: ["take_over_form"],
+      tools: [sourcesTool],
       useExtendedTimeouts: true,
     })
   })
