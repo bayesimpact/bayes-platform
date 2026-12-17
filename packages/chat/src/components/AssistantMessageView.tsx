@@ -6,15 +6,21 @@ import { toolResultText } from "@bayes-platform/mcp-app-host"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { type ReactNode, useState } from "react"
 import { QUOTABLE_ATTRIBUTE } from "../annotation"
+import { useReportMcpAppFailure } from "../api/mutations"
 import { type ChatMessage, isBeingWritten, isLocalMessageId } from "../chat-messages"
 import type { TaskChecks } from "../hooks/use-task-checks"
-import { type AppsHtml, hasMeaningfulText, unavailableApps } from "../mcp-apps"
+import {
+  type AppsHtml,
+  appsWithoutCard,
+  hasMeaningfulText,
+  type UnavailableApps,
+} from "../mcp-apps"
 import type { OpenedResource } from "../resource-media"
 import { FeedbackDialog } from "./FeedbackDialog"
 import { FollowUpQuestions } from "./FollowUpQuestions"
 import { GoodReplyButton } from "./GoodReplyButton"
 import { Markdown } from "./Markdown"
-import { McpAppsList } from "./McpAppsList"
+import { McpAppsList, type McpAppsListProps } from "./McpAppsList"
 import { MessageActions } from "./MessageActions"
 import { ReplyError } from "./ReplyError"
 import { ResourceCards } from "./ResourceCards"
@@ -51,7 +57,7 @@ export type AssistantMessageViewProps = {
 /**
  * A reply of the agent: its steps, its text, and what came with it (MCP App cards, resources,
  * what the app adds, sources), then its actions. A reply whose app cannot render shows the tool's
- * text instead, when its own says nothing.
+ * text instead, when its own says nothing, and tells the API of the failure.
  */
 export function AssistantMessageView({
   conversation,
@@ -69,13 +75,38 @@ export function AssistantMessageView({
   isReadOnly = false,
 }: AssistantMessageViewProps) {
   const { t } = useLingui()
-  const [failedAppIds, setFailedAppIds] = useState<string[]>([])
+  const [unavailableApps, setUnavailableApps] = useState<UnavailableApps>(new Map())
+  const reportAppFailure = useReportMcpAppFailure(conversation)
+  const handleAppStatusChange: McpAppsListProps["onAppStatusChange"] = (
+    toolCallId,
+    status,
+    error,
+  ) => {
+    setUnavailableApps((current) => {
+      const hasCard = status === "loading" || status === "ready"
+      // Most cards load and show: nothing to keep of them, and no new render for it.
+      if (hasCard && !current.has(toolCallId)) return current
+      const next = new Map(current)
+      if (hasCard) next.delete(toolCallId)
+      else if (status === "retrying") next.set(toolCallId, { status })
+      else {
+        // Only the address of a sandbox page that did not load helps the person's IT team.
+        const sandboxOrigin = error?.step === "sandbox" ? error.sandboxOrigin : undefined
+        next.set(toolCallId, { status, sandboxOrigin })
+      }
+      return next
+    })
+    // A reply only read is not the reader's conversation: its routes are not theirs to call.
+    if (status === "failed" && error && !isReadOnly) {
+      reportAppFailure.mutate({ toolCallId, error, isOnline: navigator.onLine })
+    }
+  }
   const isWriting = isBeingWritten(message, now)
   const isInterrupted =
     message.status === "aborted" || (message.status === "streaming" && !isWriting)
   const text =
     message.mcpApps.length > 0 && !isWriting
-      ? replyTextWithApps(message, unavailableApps(message.mcpApps, appsHtml, failedAppIds))
+      ? replyTextWithApps(message, appsWithoutCard(message.mcpApps, appsHtml, unavailableApps))
       : message.content
   const hasOwnActions = message.status === "completed" && text !== ""
   const appActions = renderReplyActions?.(message) ?? null
@@ -108,13 +139,9 @@ export function AssistantMessageView({
           <McpAppsList
             apps={message.mcpApps}
             appsHtml={appsHtml}
-            failedAppIds={failedAppIds}
+            unavailableApps={unavailableApps}
             onAppMessage={onAppMessage}
-            onAppFailed={(toolCallId) =>
-              setFailedAppIds((current) =>
-                current.includes(toolCallId) ? current : [...current, toolCallId],
-              )
-            }
+            onAppStatusChange={handleAppStatusChange}
           />
         ) : null}
         {message.resources.length > 0 ? (

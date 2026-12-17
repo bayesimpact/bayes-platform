@@ -1,4 +1,8 @@
-import type { McpAppMountOptions } from "@bayes-platform/mcp-app-host"
+import type {
+  McpAppFailureStep,
+  McpAppMountError,
+  McpAppMountOptions,
+} from "@bayes-platform/mcp-app-host"
 import { i18n } from "@lingui/core"
 import { I18nProvider } from "@lingui/react"
 import { act, renderHook, waitFor } from "@testing-library/react"
@@ -43,6 +47,15 @@ const app = (overrides: Partial<ChatMcpApp> = {}): ChatMcpApp => ({
 
 const chat = createTestChat()
 
+/** What the shared host says of an app that could not render: the real class is mocked away. */
+function mountError(step: McpAppFailureStep, sandboxOrigin?: string): McpAppMountError {
+  return Object.assign(new Error("The app could not render"), {
+    name: "McpAppMountError",
+    step,
+    sandboxOrigin,
+  })
+}
+
 /** Gives the language the person picks, with no catalog: the specs read the English source. */
 async function activateLocale(locale: string) {
   i18n.loadAndActivate({ locale, messages: {} })
@@ -66,7 +79,7 @@ function renderCard(options: Partial<Parameters<typeof useMcpApp>[1]> = {}, appC
         html: "<p>Plans</p>",
         mcpServerId: "server-1",
         onMessage: () => {},
-        onFailed: () => {},
+        onStatusChange: () => {},
         ...options,
         ...props,
       }),
@@ -97,17 +110,59 @@ describe("useMcpApp", () => {
   })
 
   it("shows the card once the app is ready, and gives up when it fails", async () => {
-    const onFailed = vi.fn()
+    const onStatusChange = vi.fn()
     const error = vi.spyOn(console, "error").mockImplementation(() => {})
-    const { result } = renderCard({ onFailed })
+    const { result } = renderCard({ onStatusChange })
     expect(result.current).toBe("loading")
+    expect(onStatusChange).toHaveBeenLastCalledWith("loading", undefined)
 
     act(() => lastMount().onReady())
     expect(result.current).toBe("ready")
+    expect(onStatusChange).toHaveBeenLastCalledWith("ready", undefined)
 
-    act(() => lastMount().onFailed(new Error("The app did not initialize")))
+    const failure = mountError("app")
+    act(() => lastMount().onFailed(failure))
     expect(result.current).toBe("failed")
-    expect(onFailed).toHaveBeenCalledTimes(1)
+    expect(onStatusChange).toHaveBeenLastCalledWith("failed", failure)
+    expect(onStatusChange).toHaveBeenCalledTimes(3)
+    error.mockRestore()
+  })
+
+  it("starts the next card with little hope once the sandbox page failed to load", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    const appChat = createTestChat()
+    renderCard({}, appChat)
+    act(() => lastMount().onFailed(mountError("sandbox", "https://usercontent.example")))
+
+    const onStatusChange = vi.fn()
+    const { result } = renderCard({ onStatusChange }, appChat)
+
+    expect(result.current).toBe("retrying")
+    expect(onStatusChange).toHaveBeenCalledWith("retrying", undefined)
+    error.mockRestore()
+  })
+
+  it("forgets the failure once a card loads, so the cards after it wait as usual", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    const appChat = createTestChat()
+    renderCard({}, appChat)
+    act(() => lastMount().onFailed(mountError("sandbox", "https://usercontent.example")))
+    const retried = renderCard({}, appChat)
+
+    act(() => lastMount().onReady())
+    expect(retried.result.current).toBe("ready")
+
+    expect(renderCard({}, appChat).result.current).toBe("loading")
+    error.mockRestore()
+  })
+
+  it("keeps waiting for the next card when the app is what failed, not the sandbox page", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    const appChat = createTestChat()
+    renderCard({}, appChat)
+    act(() => lastMount().onFailed(mountError("app")))
+
+    expect(renderCard({}, appChat).result.current).toBe("loading")
     error.mockRestore()
   })
 

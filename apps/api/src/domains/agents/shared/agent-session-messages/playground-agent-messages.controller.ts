@@ -1,6 +1,7 @@
 import {
   AgentSessionMessagesRoutes,
   presignAgentSessionMessageAttachmentDocumentSchema,
+  reportAgentSessionMcpAppFailureSchema,
 } from "@bayes-platform/api-contracts"
 import { Body, Controller, HttpCode, HttpStatus, Param, Post, Req, UseGuards } from "@nestjs/common"
 import type { EndpointRequestWithAgentSession } from "@/common/context/request.interface"
@@ -44,6 +45,17 @@ export class PlaygroundAgentMessagesController extends AgentMessagesController {
     @Req() request: EndpointRequestWithAgentSession<ConversationAgentSession>,
   ): Promise<typeof Routes.getMcpAppHtml.response> {
     return this.handleGetMcpAppHtml(request)
+  }
+
+  /** Whoever reads the session saw the card fail: the report asks no more than reading. */
+  @Post(Routes.reportMcpAppFailure.path)
+  @CheckPermission(AGENT_CONVERSATION_SESSION_PLAYGROUND_READ_PERMISSION, "agent")
+  reportMcpAppFailure(
+    @Req() request: EndpointRequestWithAgentSession<ConversationAgentSession>,
+    @Body(new ZodValidationPipe(reportAgentSessionMcpAppFailureSchema))
+    { payload }: typeof Routes.reportMcpAppFailure.request,
+  ): Promise<typeof Routes.reportMcpAppFailure.response> {
+    return this.handleReportMcpAppFailure(request, payload)
   }
 
   @Post(Routes.getOne.path)

@@ -1,5 +1,5 @@
 import { DeskConversationsRoutes } from "@bayes-platform/desk-contracts"
-import { Controller, HttpStatus, Inject, NotFoundException, Req } from "@nestjs/common"
+import { Controller, HttpStatus, Inject, Logger, NotFoundException, Req } from "@nestjs/common"
 import { v4 } from "uuid"
 import type {
   EndpointRequestWithConversationAgentSession,
@@ -22,6 +22,10 @@ import {
 import { AgentMessageAttachmentDocumentsService } from "@/domains/agents/shared/agent-session-messages/agent-message-attachment-documents.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentMessageFeedbackService } from "@/domains/agents/shared/agent-session-messages/feedback/agent-message-feedback.service"
+import {
+  MCP_APP_FAILURE_LOG_MESSAGE,
+  mcpAppFailureCauseOf,
+} from "@/domains/agents/shared/agent-session-messages/mcp-app-failure-cause"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { McpAppHtmlService } from "@/domains/agents/shared/agent-session-messages/mcp-app-html.service"
 import {
@@ -47,6 +51,8 @@ const CONVERSATION_CONTEXT = ["organization", "project", "agent", "agentSession"
  */
 @Controller()
 export class DeskConversationMessagesController {
+  private readonly logger = new Logger(DeskConversationMessagesController.name)
+
   constructor(
     @Inject(FILE_STORAGE_SERVICE)
     private readonly fileStorageService: IFileStorage,
@@ -94,6 +100,38 @@ export class DeskConversationMessagesController {
       messages,
     })
     return { data: toMcpAppHtmlDtos(htmlByKey) }
+  }
+
+  /**
+   * Whoever reads the conversation saw the card fail: the report asks no more than reading. It
+   * is only logged, until the browser sends it to an error tracker.
+   */
+  @SchemaRoute(DeskConversationsRoutes.reportMcpAppFailure, {
+    permission: { key: AGENT_CONVERSATION_SESSION_READ_PERMISSION, on: "agent" },
+    context: [...CONVERSATION_CONTEXT],
+  })
+  async reportMcpAppFailure(
+    @Req() request: EndpointRequestWithConversationAgentSession,
+    @RouteInput()
+    { payload }: SchemaRouteInput<typeof DeskConversationsRoutes.reportMcpAppFailure>,
+  ): Promise<SchemaRouteResponse<typeof DeskConversationsRoutes.reportMcpAppFailure>> {
+    assertLiveSession(request)
+    const agentSessionId = request.agentSession.id
+    const connectScope = getRequiredConnectScope(request)
+    this.logger.warn(MCP_APP_FAILURE_LOG_MESSAGE, {
+      cause: mcpAppFailureCauseOf(payload),
+      step: payload.step,
+      probe: payload.probe ?? null,
+      isOnline: payload.isOnline,
+      sandboxOrigin: payload.sandboxOrigin ?? null,
+      toolCallId: payload.toolCallId,
+      ...connectScope,
+      agentId: request.agent.id,
+      sessionId: agentSessionId,
+      sessionType: request.agentSession.type,
+      userId: request.user.id,
+    })
+    return { data: { success: true } }
   }
 
   /**

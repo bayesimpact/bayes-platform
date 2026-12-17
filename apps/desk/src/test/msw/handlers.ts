@@ -158,6 +158,7 @@ function conversationHandlers(world: DeskWorld) {
       delete world.messages[params.agentSessionId]
       return { success: true }
     }),
+    mockRoute(DeskConversationsRoutes.reportMcpAppFailure, () => ({ success: true })),
     mockRoute(DeskConversationsRoutes.createMessageFeedback, ({ params, payload }) => {
       world.feedbacks.push({ agentMessageId: params.agentMessageId, ...payload })
       return { success: true }

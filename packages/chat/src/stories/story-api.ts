@@ -66,6 +66,7 @@ function worldHandlers(parameters: ChatStoryParameters): RequestHandler[] {
     mockRoute(testRoutes.conversation.getMessages, () => messages),
     mockRoute(testRoutes.conversation.getMcpAppsHtml, () => appsHtml),
     mockRoute(testRoutes.conversation.createMessageFeedback, () => ({ success: true })),
+    mockRoute(testRoutes.conversation.reportMcpAppFailure, () => ({ success: true })),
     mockRoute(testRoutes.conversation.getAttachmentUrl, () => ({ url: SAMPLE_FILE_URL })),
     mockRoute(testRoutes.conversation.presignAttachment, () => ({
       attachmentDocumentId: crypto.randomUUID(),

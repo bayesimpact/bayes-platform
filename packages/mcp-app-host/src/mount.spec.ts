@@ -193,6 +193,7 @@ describe("mountMcpApp", () => {
 
     expect(onReady).not.toHaveBeenCalled()
     expect(onFailed).toHaveBeenCalledTimes(1)
+    expect(onFailed.mock.calls[0]?.[0]).toMatchObject({ step: "app", sandboxOrigin: undefined })
   })
 
   it("fails once when the sandbox page never loads, and names the origin that serves it", async () => {
@@ -208,6 +209,10 @@ describe("mountMcpApp", () => {
     expect(onReady).not.toHaveBeenCalled()
     expect(onFailed).toHaveBeenCalledTimes(1)
     expect(String(onFailed.mock.calls[0]?.[0])).toContain("https://usercontent.example")
+    expect(onFailed.mock.calls[0]?.[0]).toMatchObject({
+      step: "sandbox",
+      sandboxOrigin: "https://usercontent.example",
+    })
     expect(bridge.isClosed).toBe(true)
   })
 
@@ -224,6 +229,10 @@ describe("mountMcpApp", () => {
       expect(onReady).not.toHaveBeenCalled()
       expect(onFailed).toHaveBeenCalledTimes(1)
       expect(String(onFailed.mock.calls[0]?.[0])).toContain("https")
+      expect(onFailed.mock.calls[0]?.[0]).toMatchObject({
+        step: "configuration",
+        sandboxOrigin: undefined,
+      })
     } finally {
       vi.unstubAllGlobals()
     }

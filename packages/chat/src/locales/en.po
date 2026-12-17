@@ -323,6 +323,10 @@ msgstr "The agent is answering…"
 msgid "The answers the agent collected from the conversation, as it fills them in."
 msgstr "The answers the agent collected from the conversation, as it fills them in."
 
+#: ../../packages/chat/src/components/McpAppNotice.tsx
+msgid "The card loads from <0>{sandboxHost}</0>, an address your browser could not reach."
+msgstr "The card loads from <0>{sandboxHost}</0>, an address your browser could not reach."
+
 #: ../../packages/chat/src/hooks/use-dictation.ts
 msgid "The dictation stopped. Try again."
 msgstr "The dictation stopped. Try again."
@@ -338,6 +342,10 @@ msgstr "The file could not be opened. Try again."
 #: ../../packages/chat/src/components/ReplyError.tsx
 msgid "The file could not be uploaded. Try again."
 msgstr "The file could not be uploaded. Try again."
+
+#: ../../packages/chat/src/components/McpAppNotice.tsx
+msgid "The interactive card could not be displayed."
+msgstr "The interactive card could not be displayed."
 
 #: ../../packages/chat/src/components/FeedbackDialog.tsx
 msgid "The people who run this agent read every report to improve it."

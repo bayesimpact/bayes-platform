@@ -39,15 +39,29 @@ export type AppsHtml = {
   isPending: boolean
 }
 
-/** The apps of a reply that show no card: they failed, or the API sent no HTML for them. */
-export function unavailableApps(
+/**
+ * The apps of a reply whose card has no app to show, by tool call: for now, while a card loads
+ * with little hope (`retrying`), or for good (`failed`, with the origin that was to serve its
+ * sandbox when that page is what did not load). A map: a tool call id comes from the API, and
+ * a plain object would also answer for a key it inherits.
+ */
+export type UnavailableApps = ReadonlyMap<
+  string,
+  { status: "retrying" } | { status: "failed"; sandboxOrigin?: string }
+>
+
+/**
+ * The apps of a reply that show no card: they failed or load with little hope, or the API sent
+ * no HTML for them.
+ */
+export function appsWithoutCard(
   apps: ChatMcpApp[],
   appsHtml: AppsHtml,
-  failedAppIds: string[],
+  unavailableApps: UnavailableApps,
 ): ChatMcpApp[] {
   return apps.filter(
     (app) =>
-      failedAppIds.includes(app.toolCallId) ||
+      unavailableApps.has(app.toolCallId) ||
       (!appsHtml.isPending && findMcpAppHtml(app, appsHtml.htmls) === null),
   )
 }

@@ -40,6 +40,7 @@ function buildDist(): string {
   )
   writeFileSync(join(distDir, "assets", "index-abc123.js"), "console.log(1)")
   writeFileSync(join(distDir, "theme", "logo.svg"), "<svg></svg>")
+  writeFileSync(join(distDir, "mcp-app-sandbox.html"), "<html>sandbox</html>")
   return distDir
 }
 
@@ -158,6 +159,15 @@ describe("registerWebApp", () => {
     expect(asset.status).toBe(200)
     expect(asset.headers["x-frame-options"]).toBeUndefined()
     expect(asset.headers["content-security-policy"]).toBeUndefined()
+  })
+
+  it("lets any origin read the sandbox page of MCP App cards, and no other file", async () => {
+    const sandbox = await request(app.getHttpServer()).get("/mcp-app-sandbox.html")
+    expect(sandbox.status).toBe(200)
+    expect(sandbox.headers["access-control-allow-origin"]).toBe("*")
+    expect(sandbox.headers["content-security-policy"]).toBeUndefined()
+    const asset = await request(app.getHttpServer()).get("/assets/index-abc123.js")
+    expect(asset.headers["access-control-allow-origin"]).toBeUndefined()
   })
 
   it("serves hashed assets as immutable", async () => {

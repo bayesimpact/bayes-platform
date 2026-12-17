@@ -226,8 +226,9 @@ export const McpAppWithoutHtml: Story = {
 }
 
 /**
- * The app never initializes: once the host gives up, after a few seconds, the card goes and the
- * tool's text shows in place of the lone ".".
+ * The app never initializes: once the host gives up, after a few seconds, the card goes, the
+ * tool's text shows in place of the lone "." and a notice says the card could not be displayed.
+ * `McpAppsList` and `McpAppNotice` have the stories of a sandbox page that did not load.
  */
 export const McpAppFails: Story = {
   args: {

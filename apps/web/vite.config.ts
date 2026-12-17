@@ -18,7 +18,8 @@ const certsDir = path.resolve(__dirname, "../api/.certs")
  * (`mcpAppSandboxOrigin` of the runtime configuration) at this build, and lets that origin serve
  * this one path. The page comes from the package every host shares, so the frame a host talks to
  * and the page it loads cannot drift apart. It is served with no Content Security Policy: every
- * card would inherit it.
+ * card would inherit it. Any origin may read it, as in the `app-runtime` image: a host whose card
+ * did not load asks for it, to tell why.
  */
 function mcpAppSandboxPage(): Plugin {
   return {
@@ -28,6 +29,7 @@ function mcpAppSandboxPage(): Plugin {
         response.setHeader("Content-Type", "text/html; charset=utf-8")
         response.setHeader("Cache-Control", "no-cache")
         response.setHeader("X-Content-Type-Options", "nosniff")
+        response.setHeader("Access-Control-Allow-Origin", "*")
         response.end(servedSandboxPage())
       })
     },

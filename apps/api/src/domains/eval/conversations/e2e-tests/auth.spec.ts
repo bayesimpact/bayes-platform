@@ -37,6 +37,7 @@ import { EvalModule } from "../../eval.module"
 type SessionRouteName =
   | "getMessages"
   | "getMcpAppsHtml"
+  | "reportMcpAppFailure"
   | "presignAttachment"
   | "getAttachmentUrl"
   | "streamReply"
@@ -44,6 +45,7 @@ type SessionRouteName =
 const SESSION_ROUTE_NAMES: SessionRouteName[] = [
   "getMessages",
   "getMcpAppsHtml",
+  "reportMcpAppFailure",
   "presignAttachment",
   "getAttachmentUrl",
   "streamReply",
@@ -215,6 +217,13 @@ describe("Evaluation conversations - Auth", () => {
         pathParams: conversationParams(),
         token: accessToken,
       }),
+    reportMcpAppFailure: () =>
+      request({
+        route: EvalConversationsRoutes.reportMcpAppFailure,
+        pathParams: conversationParams(),
+        token: accessToken,
+        body: { payload: { toolCallId: "call-1", step: "app", isOnline: true } },
+      }),
     presignAttachment: () =>
       request({
         route: EvalConversationsRoutes.presignAttachment,
@@ -372,6 +381,7 @@ describe("Evaluation conversations - Auth", () => {
   describe.each<SessionRouteName>([
     "getMessages",
     "getMcpAppsHtml",
+    "reportMcpAppFailure",
     "presignAttachment",
     "getAttachmentUrl",
   ])("%s, on a live session of the campaign", (routeName) => {

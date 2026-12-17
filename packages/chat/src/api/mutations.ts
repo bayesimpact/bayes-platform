@@ -4,6 +4,7 @@ import type {
   MessageParamsDto,
 } from "@bayes-platform/chat-contracts"
 import { openInTab } from "@bayes-platform/frontend-lib"
+import { type McpAppMountError, probeMcpAppSandbox } from "@bayes-platform/mcp-app-host"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useChat } from "../chat-context"
 import type { OutgoingMessage } from "../chat-messages"
@@ -25,6 +26,48 @@ export function useSendFeedback(conversation: ConversationParamsDto) {
     mutationFn: (
       input: Pick<MessageParamsDto, "agentMessageId"> & { feedback: MessageFeedbackInputDto },
     ) => chat.sendFeedback(conversation, input),
+  })
+}
+
+/**
+ * Tells the API that the card of an MCP App could not render, with what the browser saw: the
+ * step that failed, whether the browser was online, and, when the sandbox page is what did not
+ * load, what answers at its origin now. The API makes the probable cause of it.
+ *
+ * A failure is sent once: the cards of a conversation fail the same way behind a network that
+ * blocks the sandbox origin. A report that cannot leave is dropped, since it only helps us. An
+ * offline browser sends it once back online, as every mutation, so the caller says whether
+ * the browser was online when the card failed.
+ */
+export function useReportMcpAppFailure(conversation: ConversationParamsDto) {
+  const chat = useChat()
+  return useMutation({
+    mutationFn: async ({
+      toolCallId,
+      error,
+      isOnline,
+    }: {
+      toolCallId: string
+      error: McpAppMountError
+      isOnline: boolean
+    }) => {
+      const { step, sandboxOrigin } = error
+      const key = step === "sandbox" ? `sandbox:${sandboxOrigin ?? ""}` : `${step}:${toolCallId}`
+      if (!chat.mcpAppSandbox.claimReport(key)) return
+      const probe =
+        step === "sandbox" && sandboxOrigin !== undefined
+          ? await probeMcpAppSandbox(sandboxOrigin)
+          : undefined
+      await chat.reportMcpAppFailure(conversation, {
+        toolCallId,
+        step,
+        probe,
+        isOnline,
+        sandboxOrigin,
+      })
+    },
+    // Nothing shows this error, and nothing must: the card already failed.
+    onError: () => {},
   })
 }
 
