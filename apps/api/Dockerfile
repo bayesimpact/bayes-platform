@@ -322,11 +322,18 @@ COPY package.json package-lock.json turbo.json ./
 COPY apps/agent-widget ./apps/agent-widget
 COPY packages ./packages
 
+# The widget imports the Bayes Impact loader of @bayes-platform/chat: the chat package comes with
+# the workspace packages it depends on.
 RUN npm ci \
     --workspace=@bayes-platform/agent-widget \
     --workspace=@bayes-platform/api-contracts \
+    --workspace=@bayes-platform/app-ui \
+    --workspace=@bayes-platform/chat \
+    --workspace=@bayes-platform/chat-contracts \
+    --workspace=@bayes-platform/frontend-lib \
     --workspace=@bayes-platform/mcp-app-host \
     --workspace=@bayes-platform/permissions \
+    --workspace=@bayes-platform/schema-route \
     --include-workspace-root
 
 ENV VITE_API_URL=""
