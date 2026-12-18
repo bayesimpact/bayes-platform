@@ -1,4 +1,4 @@
-import type { AgentModel, EmbeddingModel } from "@bayes-platform/api-contracts"
+import { type AgentModel, type EmbeddingModel, SpeechTask } from "@bayes-platform/api-contracts"
 import { Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import { In, type Repository } from "typeorm"
@@ -25,7 +25,7 @@ import type { ConversationAgentSessionType } from "../base-agent-sessions/base-a
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentSessionCategoriesService } from "../session-categories/agent-session-categories.service"
 import { ProjectAgentSessionCategory } from "../session-categories/project-agent-session-category.entity"
-import type { AgentSettingsUpdateFields } from "./agent.settings.types"
+import type { AgentSettingsUpdateFields, VoiceFieldKey } from "./agent.settings.types"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentModelsService, type AvailableModels } from "./agent-models.service"
 import { AgentSettings } from "./agent-settings.entity"
@@ -848,16 +848,21 @@ export class AgentSettingsService {
       model?: AgentModel
       customModelId?: string | null
       providerOptions?: Record<string, unknown> | null
-    },
+    } & Partial<Pick<AgentSettingsUpdateFields, VoiceFieldKey>>,
   >({
     connectScope,
     agentId,
-    fieldsToUpdate,
+    fieldsToUpdate: requestedFields,
   }: {
     connectScope: RequiredConnectScope
     agentId: string
     fieldsToUpdate: Fields
   }): Promise<Fields> {
+    const fieldsToUpdate = await this.checkVoiceUpdate({
+      connectScope,
+      agentId,
+      fieldsToUpdate: requestedFields,
+    })
     if (
       fieldsToUpdate.model === undefined &&
       fieldsToUpdate.customModelId === undefined &&
@@ -893,7 +898,66 @@ export class AgentSettingsService {
       })
     return { ...checked, providerOptions }
   }
+  /**
+   * The update fields with their speech models checked, as {@link checkModelUpdate} does for the
+   * model of the answers. No model turns a task off and drops its added model; a new model of the
+   * code without an added model drops the one the task ran. Keeping the current choice is always
+   * allowed, even when the workspace no longer offers it: the task is then off until it does.
+   */
+  private async checkVoiceUpdate<
+    Fields extends Partial<Pick<AgentSettingsUpdateFields, VoiceFieldKey>>,
+  >({
+    connectScope,
+    agentId,
+    fieldsToUpdate,
+  }: {
+    connectScope: RequiredConnectScope
+    agentId: string
+    fieldsToUpdate: Fields
+  }): Promise<Fields> {
+    let checked = fieldsToUpdate
+    let current: AgentSettings | undefined
+    for (const { task, modelKey, customModelKey } of VOICE_TASKS) {
+      const requestedModel = fieldsToUpdate[modelKey]
+      const requestedCustomModelId = fieldsToUpdate[customModelKey]
+      if (requestedModel === undefined && requestedCustomModelId === undefined) continue
+      current ??= await this.getLatest({ connectScope, agentId })
+      const model = requestedModel !== undefined ? requestedModel : current[modelKey]
+      const modelChanges = model !== current[modelKey]
+      const customModelId =
+        model === null
+          ? null
+          : requestedCustomModelId !== undefined
+            ? requestedCustomModelId
+            : modelChanges
+              ? null
+              : current[customModelKey]
+      if (model !== null && (modelChanges || customModelId !== current[customModelKey]))
+        await this.agentModelsService.assertSpeechModelAvailable({
+          projectId: connectScope.projectId,
+          task,
+          model,
+          customModelId,
+        })
+      checked = { ...checked, [modelKey]: model, [customModelKey]: customModelId }
+    }
+    return checked
+  }
 }
+
+/** The two voice tasks of an agent, and the columns of their choice. */
+const VOICE_TASKS = [
+  {
+    task: SpeechTask.Transcription,
+    modelKey: "dictationModel",
+    customModelKey: "dictationCustomModelId",
+  },
+  {
+    task: SpeechTask.Synthesis,
+    modelKey: "readAloudModel",
+    customModelKey: "readAloudCustomModelId",
+  },
+] as const
 
 /** The zone stored in an agent's model options, if any. */
 function readVertexLocation(providerOptions: Record<string, unknown> | null | undefined) {

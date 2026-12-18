@@ -1,6 +1,7 @@
 import {
   AgentModel,
   EmbeddingModel,
+  SpeechModel,
   type UpdateAgentSettingsModelDto,
 } from "@bayes-platform/api-contracts"
 import { describe, expect, it } from "vitest"
@@ -101,11 +102,12 @@ describe("buildModelTabDefaultValues", () => {
   const project = projectFactory.transient({ organization }).build()
   const agent = agentFactory.transient({ project }).build()
 
-  it("starts from the agent's model, model options and priority tier", () => {
+  it("starts from the agent's model, model options, priority tier and voice", () => {
     const agentSettings = agentSettingsFactory.transient({ agent }).build({
       model: AgentModel.Gemini35Flash,
       providerOptions: { temperature: 0.4, ...thinkingOptions("low") },
       priorityCallsEnabled: true,
+      dictationModel: SpeechModel.WhisperLargeV3Turbo,
     })
 
     expect(buildModelTabDefaultValues(agentSettings)).toEqual({
@@ -114,6 +116,10 @@ describe("buildModelTabDefaultValues", () => {
       providerOptions: { temperature: 0.4, ...thinkingOptions("low") },
       priorityCallsEnabled: true,
       embeddingModel: EmbeddingModel.GeminiEmbedding001,
+      dictationModel: SpeechModel.WhisperLargeV3Turbo,
+      dictationCustomModelId: null,
+      readAloudModel: null,
+      readAloudCustomModelId: null,
     })
   })
 

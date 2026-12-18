@@ -26,13 +26,28 @@ import { ModelPicker } from "./ModelPicker"
 import { SettingsSection } from "./SettingsSection"
 import { SwitchSetting } from "./SwitchSetting"
 import { TabLoadState } from "./TabLoadState"
+import { VoiceSettingsFields } from "./VoiceSettingsFields"
 
 export type ModelSettingsFieldsProps = {
   form: UseFormReturn<AgentSettingsFormValues>
   project: ProjectParamsDto
-  /** The agent's model when the panel opened: going back to it brings its own options back. */
-  openedWith: Pick<AgentSettingsFormValues, "model" | "customModelId" | "providerOptions">
+  /**
+   * The agent's models when the panel opened: going back to its model brings its own options
+   * back, and a model the workspace no longer offers stays listed.
+   */
+  openedWith: Pick<
+    AgentSettingsFormValues,
+    | "model"
+    | "customModelId"
+    | "providerOptions"
+    | "dictationModel"
+    | "dictationCustomModelId"
+    | "readAloudModel"
+    | "readAloudCustomModelId"
+  >
   isDisabled: boolean
+  /** Whether the agent has a voice: a conversation agent does, an extraction agent has no chat. */
+  hasVoice: boolean
   /** Whether the project's agents may call their model on the priority tier. */
   hasPriorityCalls: boolean
   /** Whether the project lets an agent choose its embedding model. */
@@ -47,13 +62,15 @@ export type ModelSettingsFieldsProps = {
  * The models of the agent, in the two sections of the Studio of apps/web. Answer generation: the
  * model, among those the project offers, its temperature and thinking level when it has them,
  * and the priority tier where the provider and the project allow it. Document search: the
- * embedding model, in a project that lets an agent choose it.
+ * embedding model, in a project that lets an agent choose it. Between them, the voice of a
+ * conversation agent.
  */
 export function ModelSettingsFields({
   form,
   project,
   openedWith,
   isDisabled,
+  hasVoice,
   hasPriorityCalls,
   hasEmbeddingModels,
   canManageEmbeddingModels,
@@ -183,6 +200,14 @@ export function ModelSettingsFields({
           />
         ) : null}
       </SettingsSection>
+      {hasVoice ? (
+        <VoiceSettingsFields
+          form={form}
+          catalog={models}
+          openedWith={openedWith}
+          isDisabled={isDisabled}
+        />
+      ) : null}
       {/* The whole section is a flagged beta: without it, agents keep their embedding model. */}
       {hasEmbeddingModels ? (
         <EmbeddingModelField

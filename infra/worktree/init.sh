@@ -28,12 +28,13 @@ exec setpriv --reuid="$WT_UID" --regid="$WT_GID" --clear-groups -- sh -eu -c '
     npm ci --no-audit --no-fund
     echo "$wanted" > "$stamp"
   fi
-  # The API requires the compiled contracts (API, Desk and Evaluation) and the permissions, schema routes and chat contracts they share; the web app loads the launcher script of the agent widget.
+  # The API requires the compiled contracts (API, Desk, Evaluation and Studio) and the permissions, schema routes and chat contracts they share; the web app loads the launcher script of the agent widget.
   npm run build -w packages/permissions
   npm run build -w packages/schema-route
   npm run build -w packages/chat-contracts
   npm run build -w packages/api-contracts
   npm run build -w packages/desk-contracts
   npm run build -w packages/eval-contracts
+  npm run build -w packages/studio-contracts
   npm run build:launcher -w apps/agent-widget
 '

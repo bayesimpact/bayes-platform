@@ -5,8 +5,9 @@ import { ChevronDownIcon, ListIcon } from "lucide-react"
 import { useState } from "react"
 import { expect, fn, userEvent, waitFor, within } from "storybook/test"
 import { Composer, type ComposerProps } from "../components/Composer"
-import { installFakeSpeechRecognition, removeSpeechRecognition } from "./fake-speech-recognition"
-import { AGENT_NAME } from "./story-data"
+import { installFakeMicrophone, removeMicrophone } from "./fake-microphone"
+import { DICTATED_TEXT } from "./story-api"
+import { AGENT_NAME, storyConversation } from "./story-data"
 
 /**
  * The message box keeps its text in the page: this wrapper holds it, from the `content` of the
@@ -31,13 +32,14 @@ function ControlledComposer(props: ComposerProps) {
 /**
  * The message box, as the shadcn Prompt Input: Enter sends, Shift+Enter starts a new line, the
  * paperclip attaches a PDF or an image of up to 10 MB, and the microphone dictates where the
- * browser can. The send button counts the annotations and the ticked tasks that leave with the
+ * browser can record: the platform turns the recording into text. The send button counts the annotations and the ticked tasks that leave with the
  * message.
  */
 const meta = {
   title: "Chat/Message box/Composer",
   component: Composer,
   args: {
+    agent: storyConversation,
     agentName: AGENT_NAME,
     content: "",
     isBusy: false,
@@ -46,8 +48,8 @@ const meta = {
     onContentChange: fn(),
     onSend: fn(),
   },
-  // The browser's own dictation shows a microphone or not: the stories decide, with a fake one.
-  beforeEach: () => removeSpeechRecognition(),
+  // The browser's recorder shows a microphone or not: the stories decide, with a fake one.
+  beforeEach: () => removeMicrophone(),
   render: (args) => <ControlledComposer key={args.content} {...args} />,
 } satisfies Meta<typeof Composer>
 
@@ -232,25 +234,46 @@ export const SendWithEnter: Story = {
   },
 }
 
-/** The browser can dictate: a microphone shows before the send button. */
+/** The browser can record: a microphone shows before the send button. */
 export const DictationAvailable: Story = {
-  beforeEach: () => installFakeSpeechRecognition(),
+  beforeEach: () => installFakeMicrophone(),
 }
 
-/** The person dictates: the microphone pulses, and the words join the text as they come. */
-export const DictationListening: Story = {
+/** The person speaks: a stop button pulses next to the time of the recording. */
+export const DictationRecording: Story = {
   args: { content: "Hello." },
-  beforeEach: () => installFakeSpeechRecognition(),
+  beforeEach: () => installFakeMicrophone(),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await userEvent.click(await canvas.findByRole("button", { name: "Dictate your message" }))
     await expect(await canvas.findByRole("button", { name: "Stop the dictation" })).toBeVisible()
+    await expect(canvas.getByRole("timer")).toBeVisible()
+  },
+}
+
+/**
+ * The person stops: the button waits while the platform reads the recording, then the text joins
+ * what was written.
+ */
+export const DictationTranscribed: Story = {
+  args: { content: "Hello." },
+  beforeEach: () => installFakeMicrophone(),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "Dictate your message" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Stop the dictation" }))
+    await expect(
+      await canvas.findByRole("button", { name: "Writing what you said" }),
+    ).toBeDisabled()
+    await waitFor(() => expect(canvas.getByText(`Hello. ${DICTATED_TEXT}`)).toBeVisible(), {
+      timeout: 3000,
+    })
   },
 }
 
 /** The browser refuses the microphone: a toast with the app's text says so. */
 export const DictationRefused: Story = {
-  beforeEach: () => installFakeSpeechRecognition("refused"),
+  beforeEach: () => installFakeMicrophone("refused"),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await userEvent.click(await canvas.findByRole("button", { name: "Dictate your message" }))

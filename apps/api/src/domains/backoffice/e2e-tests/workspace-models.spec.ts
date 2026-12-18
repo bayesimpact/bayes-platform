@@ -5,6 +5,8 @@ import {
   type BackofficeProjectModelDto,
   BackofficeRoutes,
   type BackofficeZoneConflictDto,
+  SpeechModel,
+  SpeechTask,
   type VertexLocation,
 } from "@bayes-platform/api-contracts"
 import type { INestApplication } from "@nestjs/common"
@@ -361,6 +363,80 @@ describe("Backoffice - workspace models", () => {
     expect(entryOf(reset.body.data.models, AgentModel.Gemma4_26B)).toMatchObject({
       enabled: false,
       customized: false,
+    })
+  })
+
+  describe("speech models", () => {
+    it("lists them off, then turns one on like a model that writes answers", async () => {
+      await createContext()
+
+      const listed = await listModels()
+      expect(listed.body.data.speechModels).toEqual([
+        {
+          model: SpeechModel.WhisperLargeV3Turbo,
+          task: SpeechTask.Transcription,
+          displayName: "Whisper Large v3 Turbo",
+          vendor: "OpenAI",
+          enabled: false,
+          customized: false,
+          hasPlatformServer: expect.any(Boolean),
+        },
+        {
+          model: SpeechModel.Qwen3Tts17BCustomVoice,
+          task: SpeechTask.Synthesis,
+          displayName: "Qwen3 TTS 1.7B",
+          vendor: "Qwen",
+          enabled: false,
+          customized: false,
+          hasPlatformServer: expect.any(Boolean),
+        },
+      ])
+
+      const turnedOn = await request({
+        route: BackofficeRoutes.setProjectModel,
+        pathParams: { projectId },
+        token: accessToken,
+        request: { payload: { model: SpeechModel.WhisperLargeV3Turbo, enabled: true } },
+      })
+
+      expectResponse(turnedOn, 200)
+      expect(turnedOn.body.data.speechModels[0]).toMatchObject({ enabled: true, customized: true })
+    })
+
+    it("adds a speech model on a server of the workspace, counted once an agent dictates with it", async () => {
+      await createContext()
+
+      const created = await createCustomModel({
+        name: "Whisper of the workspace",
+        baseModel: SpeechModel.WhisperLargeV3Turbo,
+      })
+
+      expectResponse(created, 201)
+      const added = created.body.data.customModels[0]
+      expect(added).toMatchObject({
+        baseModel: SpeechModel.WhisperLargeV3Turbo,
+        provider: null,
+        task: SpeechTask.Transcription,
+      })
+      expect(created.body.data.types).toContainEqual({
+        model: SpeechModel.WhisperLargeV3Turbo,
+        provider: null,
+        task: SpeechTask.Transcription,
+      })
+
+      const agent = await createAgent("Helpful Assistant")
+      await repositories.agentSettingsRepository.save(
+        agentSettingsFactory.transient({ organization, project, agent }).build({
+          dictationModel: SpeechModel.WhisperLargeV3Turbo,
+          dictationCustomModelId: added?.id ?? null,
+        }),
+      )
+      const listedAgain = await request({
+        route: BackofficeRoutes.listCustomModels,
+        pathParams: { projectId },
+        token: accessToken,
+      })
+      expect(listedAgain.body.data.customModels[0]?.agentCount).toBe(1)
     })
   })
 

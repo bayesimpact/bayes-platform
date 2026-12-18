@@ -17,6 +17,17 @@ import {
   documentParamsSchema,
   temporaryUrlOutputSchema,
 } from "./documents.dto"
+import { agentParamsSchema } from "./params.dto"
+import {
+  presignSpeechInputSchema,
+  presignSpeechOutputSchema,
+  replySpeechInputSchema,
+  replySpeechParamsSchema,
+  speechAvailabilityOutputSchema,
+  speechParamsSchema,
+  transcribeSpeechInputSchema,
+  transcribeSpeechOutputSchema,
+} from "./speech.dto"
 
 /**
  * The path of a project in the routes of an app, the `PROJECT_PATH` of its contracts
@@ -28,12 +39,14 @@ export type ProjectPath = `${string}/organizations/:organizationId/projects/:pro
 /**
  * The routes of a conversation under an app's project path, in the sessions of one type (`live`
  * for the Desk, `review_campaign_tester` for Evaluation): its messages, its files, the feedback on
- * its replies and the stream of the agent's replies. Each app spreads them in its own routes.
+ * its replies, their spoken version, the dictation of a message and the stream of the agent's
+ * replies. Each app spreads them in its own routes.
  * The name does not end in `Routes`, which the API's routes specs read as a routes object.
  */
 export function conversationRoutesAt(projectPath: ProjectPath, sessionType: string) {
-  const sessionPath =
-    `${projectPath}/agents/:agentId/agent-sessions/${sessionType}/:agentSessionId` as const
+  const agentPath = `${projectPath}/agents/:agentId` as const
+  const sessionPath = `${agentPath}/agent-sessions/${sessionType}/:agentSessionId` as const
+  const speechPath = `${agentPath}/speech` as const
   const messagesPath = `${sessionPath}/messages` as const
   return {
     getMessages: defineSchemaRoute({
@@ -73,6 +86,43 @@ export function conversationRoutesAt(projectPath: ProjectPath, sessionType: stri
       params: messageParamsSchema,
       body: messageFeedbackInputSchema,
       response: z.object({ success: z.boolean() }),
+    }),
+    /**
+     * The spoken version of one of the agent's replies: a short-lived URL of its audio, which the
+     * API makes on the first request and keeps.
+     */
+    getReplySpeechUrl: defineSchemaRoute({
+      method: "post",
+      path: `${messagesPath}/:agentMessageId/speech`,
+      params: replySpeechParamsSchema,
+      body: replySpeechInputSchema,
+      response: temporaryUrlOutputSchema,
+    }),
+    /** Whether the person may dictate to the agent and hear its replies: the app hides what is off. */
+    getSpeechAvailability: defineSchemaRoute({
+      method: "get",
+      path: speechPath,
+      params: agentParamsSchema,
+      response: speechAvailabilityOutputSchema,
+    }),
+    /**
+     * Prepares the upload of a dictation to the agent. It sits under the agent, not a session: the
+     * person dictates the first message of a conversation too.
+     */
+    presignSpeech: defineSchemaRoute({
+      method: "post",
+      path: `${speechPath}/presign`,
+      params: agentParamsSchema,
+      body: presignSpeechInputSchema,
+      response: presignSpeechOutputSchema,
+    }),
+    /** Turns an uploaded dictation into text, in the language the person speaks. */
+    transcribeSpeech: defineSchemaRoute({
+      method: "post",
+      path: `${speechPath}/:speechDocumentId/transcription`,
+      params: speechParamsSchema,
+      body: transcribeSpeechInputSchema,
+      response: transcribeSpeechOutputSchema,
     }),
     /** Sends a message and streams the replies, as server-sent events. */
     streamReply: defineStreamRoute({

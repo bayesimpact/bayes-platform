@@ -8,7 +8,11 @@ import {
   BACKOFFICE_PROJECT_READ_PERMISSION,
   BACKOFFICE_PROJECT_UPDATE_PERMISSION,
   DocumentsRagMode,
+  isSpeechModel,
+  listSpeechModels,
   type ReviewCampaignMembershipRole,
+  SpeechModel,
+  SpeechModelCatalog,
   supportsVertexLocations,
   type TermsDocumentType,
   type TimeType,
@@ -50,6 +54,7 @@ import type {
   PaginatedBackofficeProjects,
   PaginatedBackofficeUsers,
   ProjectModel,
+  ProjectSpeechModel,
   TermsDocuments,
 } from "./backoffice.models"
 
@@ -808,15 +813,55 @@ export const agentRevisionLosingZoneFactory = AgentRevisionLosingZoneFactory.def
   }),
 )
 
+class ProjectSpeechModelFactory extends Factory<ProjectSpeechModel> {}
+
+/**
+ * A speech model of the platform in a workspace that follows the default: off. Its name, vendor
+ * and task come from the catalog of the code.
+ */
+export const projectSpeechModelFactory = ProjectSpeechModelFactory.define(({ params }) => {
+  const model = params.model ?? SpeechModel.WhisperLargeV3Turbo
+  const metadata = isSpeechModel(model) ? SpeechModelCatalog[model] : undefined
+  return {
+    model,
+    name: params.name ?? metadata?.displayName ?? model,
+    vendor: params.vendor ?? metadata?.vendor ?? model,
+    task: params.task ?? metadata?.task ?? ("transcription" as ProjectSpeechModel["task"]),
+    enabled: params.enabled ?? false,
+    customized: params.customized ?? false,
+    hasPlatformServer: params.hasPlatformServer ?? true,
+  }
+})
+
+/** The speech models of the code, as the backoffice lists them for a workspace. */
+export const buildProjectSpeechModels = (): ProjectSpeechModel[] =>
+  listSpeechModels().map((model) => projectSpeechModelFactory.build({ model }))
+
+/** The provider and task of a base model: a speech model has a task, a text model a provider. */
+const kindOfBaseModel = (model: string) =>
+  isSpeechModel(model)
+    ? { provider: null, task: SpeechModelCatalog[model].task }
+    : { provider: AgentModelToAgentProvider[model as AgentModel] ?? "GEMMA", task: null }
+
 class CustomModelFactory extends Factory<CustomModel> {}
 
 export const customModelFactory = CustomModelFactory.define(({ params, sequence }) => {
   const baseModel = params.baseModel ?? AgentModel.Gemma4_26B
+  const kind = kindOfBaseModel(baseModel)
+  const provider = params.provider !== undefined ? params.provider : kind.provider
   return {
     id: params.id ?? faker.string.uuid(),
     name: params.name ?? `Sample model ${sequence}`,
     baseModel,
-    provider: params.provider ?? AgentModelToAgentProvider[baseModel as AgentModel] ?? "GEMMA",
+    provider,
+    task: params.task !== undefined ? params.task : kind.task,
+    vendor:
+      params.vendor ??
+      (isSpeechModel(baseModel)
+        ? SpeechModelCatalog[baseModel].vendor
+        : provider
+          ? (AgentProviderVendors[provider as keyof typeof AgentProviderVendors] ?? provider)
+          : baseModel),
     baseUrl: params.baseUrl ?? `https://vllm-${sequence}.example.org/v1`,
     hasApiKey: params.hasApiKey ?? true,
     servedModelName: params.servedModelName ?? null,
@@ -829,12 +874,19 @@ class CustomModelTypeFactory extends Factory<CustomModelType> {}
 
 export const customModelTypeFactory = CustomModelTypeFactory.define(({ params }) => {
   const model = params.model ?? AgentModel.Gemma4_26B
+  const kind = kindOfBaseModel(model)
   return {
     model,
-    provider: params.provider ?? AgentModelToAgentProvider[model as AgentModel] ?? "GEMMA",
+    provider: params.provider !== undefined ? params.provider : kind.provider,
+    task: params.task !== undefined ? params.task : kind.task,
   }
 })
 
-/** The self-hosted types of the code, as the backoffice offers them for a custom model. */
+/**
+ * The types of the code a custom model can run, as the backoffice offers them: the self-hosted
+ * models, then the speech models.
+ */
 export const buildCustomModelTypes = (): CustomModelType[] =>
-  SELF_HOSTED_SAMPLE_MODELS.map((model) => customModelTypeFactory.build({ model }))
+  [...SELF_HOSTED_SAMPLE_MODELS, ...listSpeechModels()].map((model) =>
+    customModelTypeFactory.build({ model }),
+  )

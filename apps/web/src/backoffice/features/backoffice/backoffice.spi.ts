@@ -22,7 +22,7 @@ import type {
   PaginatedBackofficeOrganizations,
   PaginatedBackofficeProjects,
   PaginatedBackofficeUsers,
-  ProjectModel,
+  ProjectModels,
   TermsDocuments,
   UpdateAppManifestInput,
   UpdateCustomModelInput,
@@ -84,7 +84,7 @@ export interface IBackofficeSpi {
   deleteAppManifest: (appManifestId: string) => Promise<void>
   listMaintenanceJobs: () => Promise<MaintenanceJob[]>
   runMaintenanceJob: (jobKey: string) => Promise<MaintenanceJob>
-  listProjectModels: (projectId: string) => Promise<ProjectModel[]>
+  listProjectModels: (projectId: string) => Promise<ProjectModels>
   setProjectModel: (params: {
     projectId: string
     model: string
@@ -93,13 +93,13 @@ export interface IBackofficeSpi {
     locations?: VertexLocation[]
     /** Saves even when agent versions lose their zone. Without it, that throws a `ZoneConflictError`. */
     confirm?: boolean
-  }) => Promise<ProjectModel[]>
+  }) => Promise<ProjectModels>
   /** Throws a `ZoneConflictError` when the default zones leave agent versions with none, unless `confirm`. */
   resetProjectModel: (params: {
     projectId: string
     model: string
     confirm?: boolean
-  }) => Promise<ProjectModel[]>
+  }) => Promise<ProjectModels>
   listCustomModels: (projectId: string) => Promise<CustomModels>
   createCustomModel: (params: {
     projectId: string

@@ -48,6 +48,10 @@ const agentSettingsFieldKeys: (keyof AgentSettingsCreateFields)[] = [
   "followUpSuggestionsMax",
   "variables",
   "embeddingModel",
+  "dictationModel",
+  "dictationCustomModelId",
+  "readAloudModel",
+  "readAloudCustomModelId",
 ]
 
 export function extractAgentSettingsCreateFields<T extends object>(

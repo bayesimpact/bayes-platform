@@ -172,6 +172,8 @@ export class AgentsController {
         defaults: availableModels.defaults,
         customModels: availableModels.customModels,
         selfHostedBy: availableModels.selfHostedBy,
+        speechModels: availableModels.speechModels,
+        speechCustomModels: availableModels.speechCustomModels,
       } satisfies AgentModelListDto,
     }
   }

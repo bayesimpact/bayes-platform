@@ -40,6 +40,10 @@ const agentSettingsFormSchema = z
     followUpSuggestionsEnabled: fields.followUpSuggestionsEnabled,
     followUpSuggestionsInstructions: z.string().max(FOLLOW_UP_SUGGESTIONS_INSTRUCTIONS_MAX_LENGTH),
     followUpSuggestionsMax: fields.followUpSuggestionsMax,
+    dictationModel: fields.dictationModel,
+    dictationCustomModelId: fields.dictationCustomModelId,
+    readAloudModel: fields.readAloudModel,
+    readAloudCustomModelId: fields.readAloudCustomModelId,
   })
   .refine((values) => values.documentsRagMode !== "tags" || values.documentTagIds.length > 0, {
     path: ["documentTagIds"],
@@ -90,6 +94,10 @@ export function formValuesOf(version: AgentVersionOutputDto): AgentSettingsFormV
     followUpSuggestionsEnabled: version.followUpSuggestionsEnabled,
     followUpSuggestionsInstructions: version.followUpSuggestionsInstructions ?? "",
     followUpSuggestionsMax: version.followUpSuggestionsMax,
+    dictationModel: version.dictationModel,
+    dictationCustomModelId: version.dictationCustomModelId,
+    readAloudModel: version.readAloudModel,
+    readAloudCustomModelId: version.readAloudCustomModelId,
   }
 }
 
@@ -178,6 +186,21 @@ export function draftChangesOf(
   }
   if (values.followUpSuggestionsMax !== saved.followUpSuggestionsMax) {
     changes.followUpSuggestionsMax = values.followUpSuggestionsMax
+  }
+  // A speech model goes with its added model, or with none, as the model of the answers does.
+  if (
+    values.dictationModel !== saved.dictationModel ||
+    values.dictationCustomModelId !== saved.dictationCustomModelId
+  ) {
+    changes.dictationModel = values.dictationModel
+    changes.dictationCustomModelId = values.dictationCustomModelId
+  }
+  if (
+    values.readAloudModel !== saved.readAloudModel ||
+    values.readAloudCustomModelId !== saved.readAloudCustomModelId
+  ) {
+    changes.readAloudModel = values.readAloudModel
+    changes.readAloudCustomModelId = values.readAloudCustomModelId
   }
   return changes
 }

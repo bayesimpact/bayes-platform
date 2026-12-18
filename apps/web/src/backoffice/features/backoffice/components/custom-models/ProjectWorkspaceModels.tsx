@@ -46,14 +46,14 @@ export function ProjectWorkspaceModels() {
 function WithData() {
   const dispatch = useAppDispatch()
   const project = useValue(selectBackofficeProjectDetail)
-  const models = useValue(selectProjectModels)
+  const { models, speechModels } = useValue(selectProjectModels)
   const { customModels, types } = useValue(selectCustomModels)
   const projectId = project.id
   const [zoneConflict, setZoneConflict] = useState<ZoneConflict | null>(null)
   const [isConfirming, setIsConfirming] = useState(false)
 
   const nameOf = (model: string) =>
-    models.find((candidate) => candidate.model === model)?.name ?? model
+    [...models, ...speechModels].find((candidate) => candidate.model === model)?.name ?? model
 
   const confirmZoneChange = async () => {
     if (!zoneConflict) return
@@ -67,6 +67,7 @@ function WithData() {
     <>
       <WorkspaceModelsSection
         models={models}
+        speechModels={speechModels}
         customModels={customModels}
         types={types}
         canUpdate

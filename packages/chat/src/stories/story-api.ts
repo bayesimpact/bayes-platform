@@ -2,9 +2,10 @@ import type {
   ConversationMessageOutputDto,
   McpAppHtmlOutputDto,
 } from "@bayes-platform/chat-contracts"
-import { getResponse, HttpResponse, http, type RequestHandler } from "msw"
+import { delay, getResponse, HttpResponse, http, type RequestHandler } from "msw"
 import { mockRoute, mockStreamRoute } from "../test/mock-route"
 import { testRoutes } from "../test/test-chat"
+import { sampleSpeechUrlOf } from "./sample-speech"
 import { messageDto, SHORT_REPLY, storyNow } from "./story-data"
 
 /** What a story sets in its `chat` parameter: the world the mocked API answers from. */
@@ -26,8 +27,17 @@ export const chatStory = (parameters: ChatStoryParameters = {}) => ({ chat: para
 /** Where the mocked API uploads an attachment. */
 const UPLOAD_ORIGIN = "https://uploads.example.org"
 
+/** What the mocked API hears in every dictation. */
+export const DICTATED_TEXT = "Which plan suits a team of five?"
+
 /** A small PDF a document or an attachment opens to: a page with one line. */
 export const SAMPLE_FILE_URL = "https://example.org/files/pricing-guide.pdf"
+
+/** How long the mocked API takes to read a dictation, so the box shows it waits. */
+const TRANSCRIPTION_DELAY_IN_MILLISECONDS = 1000
+
+/** How long the mocked API takes to give the spoken version of a reply. */
+const SPEECH_DELAY_IN_MILLISECONDS = 600
 
 /** The handlers of the story on screen. */
 let storyHandlers: RequestHandler[] = []
@@ -57,7 +67,8 @@ function chunksOf(text: string): string[] {
 
 /**
  * The handlers of a world: the conversation's messages, which grow with each message the story
- * sends, the HTML of its apps, the feedback, the files and the upload of an attachment.
+ * sends, the HTML of its apps, the feedback, the files, the upload of an attachment, the
+ * dictation, which takes a second to read, and the spoken version of a reply.
  */
 function worldHandlers(parameters: ChatStoryParameters): RequestHandler[] {
   const messages = parameters.messages?.() ?? []
@@ -72,6 +83,22 @@ function worldHandlers(parameters: ChatStoryParameters): RequestHandler[] {
       uploadUrl: `${UPLOAD_ORIGIN}/${crypto.randomUUID()}`,
     })),
     http.put(`${UPLOAD_ORIGIN}/*`, () => new HttpResponse(null, { status: 200 })),
+    mockRoute(testRoutes.conversation.getSpeechAvailability, () => ({
+      dictation: true,
+      readAloud: true,
+    })),
+    mockRoute(testRoutes.conversation.presignSpeech, () => ({
+      speechDocumentId: crypto.randomUUID(),
+      uploadUrl: `${UPLOAD_ORIGIN}/${crypto.randomUUID()}`,
+    })),
+    mockRoute(testRoutes.conversation.transcribeSpeech, async () => {
+      await delay(TRANSCRIPTION_DELAY_IN_MILLISECONDS)
+      return { text: DICTATED_TEXT }
+    }),
+    mockRoute(testRoutes.conversation.getReplySpeechUrl, async () => {
+      await delay(SPEECH_DELAY_IN_MILLISECONDS)
+      return { url: sampleSpeechUrlOf() }
+    }),
     mockRoute(testRoutes.documents.getIsPublic, () => ({ isPublicDocument: true })),
     mockRoute(testRoutes.documents.getTemporaryUrl, () => ({ url: SAMPLE_FILE_URL })),
     // The agent answers each message with the same short reply, after a step, word by word.

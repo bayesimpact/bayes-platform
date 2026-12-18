@@ -20,6 +20,7 @@ import type {
   BackofficeProjectListItemDto,
   BackofficeProjectMemberDto,
   BackofficeProjectModelDto,
+  BackofficeProjectSpeechModelDto,
   BackofficeRbacCatalogDto,
   BackofficeRbacPermissionDto,
   BackofficeRbacRoleDto,
@@ -36,17 +37,24 @@ import type {
   DocumentsRagMode,
   EmbedIntegrationMode,
   FeatureFlagKey,
+  ListBackofficeProjectModelsResponseDto,
   MembershipRoleDto,
   PaginatedBackofficeAgentsDto,
   PaginatedBackofficeOrganizationsDto,
   PaginatedBackofficeProjectsDto,
   PaginatedBackofficeUsersDto,
   ReviewCampaignMembershipRole,
+  SpeechTask,
   TimeType,
   UpdateBackofficeCustomModelRequestDto,
   VertexLocation,
 } from "@bayes-platform/api-contracts"
-import { AgentModelDisplayNames, AgentProviderVendors } from "@bayes-platform/api-contracts"
+import {
+  AgentModelDisplayNames,
+  AgentProviderVendors,
+  isSpeechModel,
+  SpeechModelCatalog,
+} from "@bayes-platform/api-contracts"
 import {
   type LegacyMembershipRole,
   toLegacyRole,
@@ -713,13 +721,41 @@ export class ZoneConflictError extends Error {
   }
 }
 
-/** A model a workspace added next to the platform models: a self-hosted type on its server. */
+/**
+ * A speech model of the platform, as one workspace offers it. Without a server of the platform,
+ * only a model the workspace added can do its task.
+ */
+export type ProjectSpeechModel = {
+  model: string
+  /** The readable name, e.g. "Whisper Large v3 Turbo". */
+  name: string
+  /** The vendor it is grouped under, e.g. "OpenAI". */
+  vendor: string
+  task: SpeechTask
+  enabled: boolean
+  customized: boolean
+  /** The platform runs the model. Without it, only a model the workspace added does the task. */
+  hasPlatformServer: boolean
+}
+
+/** The platform models of a workspace: the ones that write the replies, and the speech ones. */
+export type ProjectModels = {
+  models: ProjectModel[]
+  speechModels: ProjectSpeechModel[]
+}
+
+/** A model a workspace added next to the platform models: a platform model on its own server. */
 export type CustomModel = {
   id: string
   name: string
-  /** The self-hosted platform model it runs. */
+  /** The platform model it runs: a self-hosted one, or a speech model. */
   baseModel: string
-  provider: string
+  /** The provider of a model that writes replies. Null for a speech model. */
+  provider: string | null
+  /** The task of a speech model. Null for a model that writes replies. */
+  task: SpeechTask | null
+  /** The vendor it is grouped under, e.g. "Google". */
+  vendor: string
   baseUrl: string
   hasApiKey: boolean
   servedModelName: string | null
@@ -728,10 +764,13 @@ export type CustomModel = {
   createdAt: TimeType
 }
 
-/** A self-hosted platform model a custom model can run. */
+/** A platform model a custom model can run: a self-hosted one, or a speech model. */
 export type CustomModelType = {
   model: string
-  provider: string
+  /** The provider of a model that writes replies. Null for a speech model. */
+  provider: string | null
+  /** The task of a speech model. Null for a model that writes replies. */
+  task: SpeechTask | null
 }
 
 export const toProjectModel = (dto: BackofficeProjectModelDto): ProjectModel => ({
@@ -754,11 +793,35 @@ export const toProjectModel = (dto: BackofficeProjectModelDto): ProjectModel => 
   locations: dto.locations,
 })
 
+export const toProjectSpeechModel = (dto: BackofficeProjectSpeechModelDto): ProjectSpeechModel => ({
+  model: dto.model,
+  name: dto.displayName,
+  vendor: dto.vendor,
+  task: dto.task,
+  enabled: dto.enabled,
+  customized: dto.customized,
+  hasPlatformServer: dto.hasPlatformServer,
+})
+
+export const toProjectModels = (dto: ListBackofficeProjectModelsResponseDto): ProjectModels => ({
+  models: dto.models.map(toProjectModel),
+  speechModels: dto.speechModels.map(toProjectSpeechModel),
+})
+
+/** The vendor of a base model: the speech catalog's, or the vendor of its provider. */
+const vendorOfBaseModel = (baseModel: string, provider: string | null): string => {
+  if (isSpeechModel(baseModel)) return SpeechModelCatalog[baseModel].vendor
+  if (provider === null) return baseModel
+  return (AgentProviderVendors as Record<string, string>)[provider] ?? provider
+}
+
 export const toCustomModel = (dto: BackofficeCustomModelDto): CustomModel => ({
   id: dto.id,
   name: dto.name,
   baseModel: dto.baseModel,
   provider: dto.provider,
+  task: dto.task,
+  vendor: vendorOfBaseModel(dto.baseModel, dto.provider),
   baseUrl: dto.baseUrl,
   hasApiKey: dto.hasApiKey,
   servedModelName: dto.servedModelName,
@@ -769,12 +832,23 @@ export const toCustomModel = (dto: BackofficeCustomModelDto): CustomModel => ({
 export const toCustomModelType = (dto: BackofficeCustomModelTypeDto): CustomModelType => ({
   model: dto.model,
   provider: dto.provider,
+  task: dto.task,
 })
 
 /** The models a workspace added, and the types it can add. */
 export type CustomModels = {
   customModels: CustomModel[]
   types: CustomModelType[]
+}
+
+/** The models a workspace added and the types it can add, for text or for speech alone. */
+export const filterCustomModels = (
+  { customModels, types }: CustomModels,
+  kind: "text" | "speech",
+): CustomModels => {
+  const isOfKind = (entry: { task: SpeechTask | null }) =>
+    kind === "speech" ? entry.task !== null : entry.task === null
+  return { customModels: customModels.filter(isOfKind), types: types.filter(isOfKind) }
 }
 
 export type CreateCustomModelInput = CreateBackofficeCustomModelRequestDto

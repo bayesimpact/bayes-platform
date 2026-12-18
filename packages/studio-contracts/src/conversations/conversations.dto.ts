@@ -1,5 +1,6 @@
 import { replyInputSchema } from "@bayes-platform/chat-contracts"
 import { z } from "zod"
+import { queryNumberSchema } from "../common/query-number"
 
 /**
  * What starts a playground conversation. Both fields are optional: without a revision, the API
@@ -40,4 +41,13 @@ export type MessageRevisionOutputDto = z.output<typeof messageRevisionOutputSche
  */
 export const playgroundReplyInputSchema = replyInputSchema.extend({
   agentSettingsRevision: z.number().int().optional(),
+})
+
+/**
+ * The settings revision whose voice the playground uses, in the query of its speech routes: the
+ * dictation and the reading aloud follow the version the person chose, as the replies do.
+ * Without one, the API takes the agent's newest settings, its draft first.
+ */
+export const playgroundSpeechQuerySchema = z.strictObject({
+  agentSettingsRevision: queryNumberSchema(z.number().int()).optional(),
 })

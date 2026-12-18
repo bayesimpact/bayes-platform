@@ -306,6 +306,7 @@ services:
       - packages/api-contracts
       - packages/desk-contracts/tsconfig.build.json
       - packages/eval-contracts/tsconfig.build.json
+      - packages/studio-contracts/tsconfig.build.json
     labels:
       <<: *labels
       dev.worktree.service: contracts

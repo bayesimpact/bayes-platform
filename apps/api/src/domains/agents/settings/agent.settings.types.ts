@@ -15,6 +15,8 @@ export type AgentSettingsFields = Omit<
   | "agentId"
   | "agent"
   | "customModel"
+  | "dictationCustomModel"
+  | "readAloudCustomModel"
   | "revision"
   | "revisionName"
   | "revisionDesc"
@@ -43,6 +45,7 @@ export type AgentSettingsCreateFields = Pick<
       | "variables"
       | "embeddingModel"
       | "customModelId"
+      | VoiceFieldKey
     >
   >
 
@@ -66,5 +69,13 @@ export type AgentSettingsUpdateFields = Partial<
     | "variables"
     | "embeddingModel"
     | "customModelId"
+    | VoiceFieldKey
   >
 >
+
+/** The voice of a revision: a speech model for each task, and the added model it may run on. */
+export type VoiceFieldKey =
+  | "dictationModel"
+  | "dictationCustomModelId"
+  | "readAloudModel"
+  | "readAloudCustomModelId"

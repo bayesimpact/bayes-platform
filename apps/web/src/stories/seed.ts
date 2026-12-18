@@ -10,7 +10,7 @@ import type {
   PaginatedBackofficeOrganizations,
   PaginatedBackofficeProjects,
   PaginatedBackofficeUsers,
-  ProjectModel,
+  ProjectModels,
   TermsDocuments,
 } from "@/backoffice/features/backoffice/backoffice.models"
 import type { AgentSettings } from "@/common/features/agents/agent-settings/agent-settings.models"
@@ -477,7 +477,7 @@ export const seed = {
     maintenanceJobs(maintenanceJobs: MaintenanceJob[]): StoryPreloadedState {
       return { backoffice: { maintenanceJobs: ads.fulfilled(maintenanceJobs) } }
     },
-    projectModels(models: ProjectModel[]): StoryPreloadedState {
+    projectModels(models: ProjectModels): StoryPreloadedState {
       return { backoffice: { projectModels: ads.fulfilled(models) } }
     },
     customModels(customModels: CustomModels): StoryPreloadedState {

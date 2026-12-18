@@ -1,12 +1,13 @@
 import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import {
   buildPromptVariablesWorld,
   buildSeveralProjectsWorld,
   buildStudioWorld,
 } from "@/test/factories/studio-world.factory"
 import { writeMessage } from "@/test/message-box"
+import { stubMicrophone } from "@/test/microphone"
 import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
@@ -144,6 +145,35 @@ describe("the version the playground runs", () => {
     await waitFor(() =>
       expect(screen.queryByRole("button", { name: /^Settings version/ })).not.toBeInTheDocument(),
     )
+  })
+})
+
+describe("the voice of the playground's version", () => {
+  let removeMicrophone: () => void
+  beforeEach(() => {
+    removeMicrophone = stubMicrophone()
+  })
+  afterEach(() => removeMicrophone())
+
+  const microphone = () => screen.queryByRole("button", { name: "Dictate your message" })
+
+  it("follows the version the person chose: the dictation of v2 shows the microphone", async () => {
+    const world = buildStudioWorld()
+    // The version in production takes a dictation, and the draft takes none.
+    for (const version of Object.values(world.agentVersions).flat()) {
+      if (version.revision === 2) version.dictationModel = "transcription-small"
+    }
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+    await versionButton()
+    await messageBox()
+    expect(microphone()).not.toBeInTheDocument()
+
+    await chooseVersion(/^v2/)
+    expect(await screen.findByRole("button", { name: "Dictate your message" })).toBeInTheDocument()
+
+    await chooseVersion(/^v3/)
+    await waitFor(() => expect(microphone()).not.toBeInTheDocument())
   })
 })
 

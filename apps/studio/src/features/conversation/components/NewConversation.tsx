@@ -67,6 +67,7 @@ export function NewConversation({
           <PromptVariablesFields fields={variables.fields} onChange={variables.setValue} />
         ) : null}
         <Composer
+          agent={agent}
           agentName={agentName}
           content={draft}
           onContentChange={setDraft}

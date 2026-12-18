@@ -18,6 +18,8 @@ const AGENT_VERSION_DIFF_KEYS = [
   "followUpSuggestionsEnabled",
   "followUpSuggestionsInstructions",
   "followUpSuggestionsMax",
+  "dictationModel",
+  "readAloudModel",
 ] as const satisfies readonly (keyof AgentVersionOutputDto)[]
 
 export type AgentVersionDiffKey = (typeof AGENT_VERSION_DIFF_KEYS)[number]
@@ -71,6 +73,14 @@ export const AGENT_VERSION_DIFF_LABELS = {
     message: "Most follow-up questions",
     comment: "How many follow-up questions an agent suggests at most",
   }),
+  dictationModel: msg({
+    message: "Dictation model",
+    comment: "The speech model that turns what people dictate to an agent into text",
+  }),
+  readAloudModel: msg({
+    message: "Read aloud model",
+    comment: "The speech model that reads an agent's replies aloud",
+  }),
 } as const satisfies Record<AgentVersionDiffKey, MessageDescriptor>
 
 /** The file name of each field: its extension picks the diff's highlighting. */
@@ -89,6 +99,8 @@ export const AGENT_VERSION_DIFF_FILE_NAMES = {
   followUpSuggestionsEnabled: "follow-up-suggestions.txt",
   followUpSuggestionsInstructions: "follow-up-suggestions.md",
   followUpSuggestionsMax: "follow-up-suggestions-max.txt",
+  dictationModel: "dictation-model.txt",
+  readAloudModel: "read-aloud-model.txt",
 } as const satisfies Record<AgentVersionDiffKey, string>
 
 const SWITCH_LABELS = {

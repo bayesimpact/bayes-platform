@@ -194,6 +194,10 @@ msgstr "<0>{place}</0> · {typeName}"
 msgid "<0>Read</0>: the agent reads it. <1>Keep</1>: shown beside the results. <2>Skip</2>: left out."
 msgstr "<0>Lire</0> : l’agent la lit. <1>Garder</1> : affichée à côté des résultats. <2>Ignorer</2> : laissée de côté."
 
+#: src/features/agent-settings/components/VoiceSettingsSection.tsx
+msgid "A button under each reply reads it aloud."
+msgstr "Un bouton sous chaque réponse la lit à voix haute."
+
 #: src/features/agent-settings/components/LiveSettingNotice.tsx
 msgid "A change here applies at once <0>in production</0>."
 msgstr "Un changement ici s'applique immédiatement <0>en production</0>."
@@ -209,6 +213,10 @@ msgstr "Le nom d'un dataset doit faire au moins {minLength} caractères."
 #: src/features/agent-settings/components/SchemaFieldsEditor.tsx
 msgid "A field with no name is not saved: give every field a name."
 msgstr "Un champ sans nom n'est pas enregistré : donnez un nom à chaque champ."
+
+#: src/features/agent-settings/components/VoiceSettingsSection.tsx
+msgid "A microphone in the message box turns speech into text."
+msgstr "Un micro dans la zone de message transforme la parole en texte."
 
 #: src/features/agent-settings/components/EmbeddingModelField.tsx
 msgid "A model appears once the workspace finished embedding its documents with it."
@@ -991,6 +999,15 @@ msgstr "Détails"
 msgid "Details of {name}"
 msgstr "Détails de {name}"
 
+#: src/features/agent-settings/components/VoiceSettingsSection.tsx
+msgid "Dictation"
+msgstr "Dictée"
+
+#. The speech model that turns what people dictate to an agent into text
+#: src/features/agent-versions/version-diff.ts
+msgid "Dictation model"
+msgstr "Modèle de dictée"
+
 #. A sub-agent the agent may not call for now
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "Disabled"
@@ -1669,6 +1686,10 @@ msgstr "Permet à l'agent de remplir un formulaire structuré à partir des rép
 #: src/features/agent-settings/components/ToolsSettingsFields.tsx
 msgid "Let the agent remember facts about each signed-in user between conversations. Users see and delete what it remembers."
 msgstr "Permet à l'agent de se souvenir d'informations sur chaque utilisateur connecté d'une conversation à l'autre. Les utilisateurs voient et suppriment ce qu'il retient."
+
+#: src/features/agent-settings/components/VoiceSettingsSection.tsx
+msgid "Lets people talk to the agent and listen to its replies."
+msgstr "Permet de parler à l'agent et d'écouter ses réponses."
 
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "Letters, digits, dashes and underscores only, 64 at most."
@@ -2371,6 +2392,11 @@ msgstr "Lire"
 msgid "Read all"
 msgstr "Tout lire"
 
+#. The speech model that reads an agent's replies aloud
+#: src/features/agent-versions/version-diff.ts
+msgid "Read aloud model"
+msgstr "Modèle de lecture à voix haute"
+
 #: src/features/account/components/TermsPage.tsx
 msgid "Read and accept the terms of the Studio to continue."
 msgstr "Prenez connaissance des conditions du Studio et acceptez-les pour continuer."
@@ -2379,6 +2405,10 @@ msgstr "Prenez connaissance des conditions du Studio et acceptez-les pour contin
 #: src/features/account/components/TermsCheckbox.tsx
 msgid "Read it<0>: the {documentName}</0>"
 msgstr "Lire<0> : {documentName}</0>"
+
+#: src/features/agent-settings/components/VoiceSettingsSection.tsx
+msgid "Read replies aloud"
+msgstr "Lire les réponses à voix haute"
 
 #: src/features/agent-settings/components/EmbedModeSection.tsx
 msgid "Read the API reference"
@@ -3412,6 +3442,14 @@ msgstr "Le nom de l'outil et sa description seront perdus."
 msgid "The version could not be deleted. Try again."
 msgstr "La version n'a pas pu être supprimée. Réessayez."
 
+#: src/features/agent-settings/components/VoiceSettingsSection.tsx
+msgid "The workspace has no speech synthesis model. An administrator of the platform can turn one on."
+msgstr "L'espace de travail n'a aucun modèle de synthèse vocale. Un administrateur de la plateforme peut en activer un."
+
+#: src/features/agent-settings/components/VoiceSettingsSection.tsx
+msgid "The workspace has no transcription model. An administrator of the platform can turn one on."
+msgstr "L'espace de travail n'a aucun modèle de transcription. Un administrateur de la plateforme peut en activer un."
+
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "The workspace's documents the agent searches to answer."
 msgstr "Les documents de l'espace de travail dans lesquels l'agent cherche pour répondre."
@@ -3607,6 +3645,10 @@ msgstr "Total des conversations"
 msgid "Trace"
 msgstr "Trace"
 
+#: src/features/agent-settings/components/VoiceSettingsSection.tsx
+msgid "Transcription model"
+msgstr "Modèle de transcription"
+
 #. How a category's conversations moved over the period
 #. How a category's conversations moved over the period
 #: src/features/analytics/components/CategoryRankingCard.tsx
@@ -3783,6 +3825,14 @@ msgstr "Identifiant visiteur : {id}"
 #: src/features/agent-settings/components/OutputSchemaEditor.tsx
 msgid "Visual editor"
 msgstr "Éditeur visuel"
+
+#: src/features/agent-settings/components/VoiceSettingsSection.tsx
+msgid "Voice"
+msgstr "Voix"
+
+#: src/features/agent-settings/components/VoiceSettingsSection.tsx
+msgid "Voice model"
+msgstr "Modèle de voix"
 
 #: src/features/memory/components/MemoryPanel.tsx
 msgid "Waiting for your answer"

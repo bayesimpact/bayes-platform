@@ -69,5 +69,9 @@ export function toAgentSettingsDto({
     followUpSuggestionsInstructions: agentSettings.followUpSuggestionsInstructions,
     followUpSuggestionsMax: agentSettings.followUpSuggestionsMax,
     providerOptions: agentSettings.providerOptions,
+    dictationModel: agentSettings.dictationModel ?? null,
+    dictationCustomModelId: agentSettings.dictationCustomModelId ?? null,
+    readAloudModel: agentSettings.readAloudModel ?? null,
+    readAloudCustomModelId: agentSettings.readAloudCustomModelId ?? null,
   }
 }

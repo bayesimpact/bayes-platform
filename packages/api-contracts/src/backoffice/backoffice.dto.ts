@@ -9,6 +9,7 @@ import {
   VERTEX_LOCATIONS,
   type VertexLocation,
 } from "../agents/settings/agent-settings.dto"
+import type { SpeechModel, SpeechTask } from "../agents/settings/speech-models"
 import type { FeatureFlagsDto } from "../feature-flags/feature-flags.dto"
 import type { TimeType } from "../generic"
 import type { MembershipRoleDto, RoleScopeTypeDto } from "../rbac/membership-role.dto"
@@ -442,8 +443,24 @@ export type BackofficeProjectModelDto = {
   locations: VertexLocation[] | null
 }
 
+/**
+ * A speech model of the code, as one workspace offers it: off until someone turns it on.
+ * `hasPlatformServer` says the platform runs it; without that, only a model the workspace adds on
+ * its own server can do the task.
+ */
+export type BackofficeProjectSpeechModelDto = {
+  model: SpeechModel
+  task: SpeechTask
+  displayName: string
+  vendor: string
+  enabled: boolean
+  customized: boolean
+  hasPlatformServer: boolean
+}
+
 export type ListBackofficeProjectModelsResponseDto = {
   models: BackofficeProjectModelDto[]
+  speechModels: BackofficeProjectSpeechModelDto[]
 }
 
 export const setBackofficeProjectModelSchema = z
@@ -500,8 +517,11 @@ export const BACKOFFICE_ZONE_CONFLICT_CODE = "zone_breaks_agent_versions"
 export type BackofficeCustomModelDto = {
   id: string
   name: string
-  baseModel: AgentModel
-  provider: AgentProvider
+  baseModel: AgentModel | SpeechModel
+  /** The provider of a model that writes answers. Null for a speech model. */
+  provider: AgentProvider | null
+  /** The task of a speech model. Null for a model that writes answers. */
+  task: SpeechTask | null
   baseUrl: string
   hasApiKey: boolean
   servedModelName: string | null
@@ -510,10 +530,13 @@ export type BackofficeCustomModelDto = {
   createdAt: TimeType
 }
 
-/** A self-hosted model of the code an added model can run. */
+/** A model of the code an added model can run: a self-hosted one, or a speech model. */
 export type BackofficeCustomModelTypeDto = {
-  model: AgentModel
-  provider: AgentProvider
+  model: AgentModel | SpeechModel
+  /** The provider of a model that writes answers. Null for a speech model. */
+  provider: AgentProvider | null
+  /** The task of a speech model. Null for a model that writes answers. */
+  task: SpeechTask | null
 }
 
 export type ListBackofficeCustomModelsResponseDto = {

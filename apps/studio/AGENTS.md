@@ -33,7 +33,7 @@ uses the same library versions as the Desk and Evaluation.
   schemas and routes come from `@bayes-platform/chat-contracts`, which the package re-exports,
   as the Desk's contracts do: `StudioConversationsRoutes` is the conversation routes under the
   `playground` sessions, and `StudioDocumentsRoutes` the documents' routes. `PROJECT_PATH` opens
-  with a slash, which the chat's routes ask of a project path with no prefix. The API does not require the package's build. A `studio/`
+  with a slash, which the chat's routes ask of a project path with no prefix. The API imports the package for the playground's speech routes alone (`PlaygroundSpeechController`), so it requires its build, as the Desk's and Evaluation's. A `studio/`
   module in `apps/api`, as the Desk and Evaluation have, comes once the screens are right.
 - Sign-in: `@bayes-platform/sign-in` (`packages/sign-in`), wrapped by `src/lib/auth/session.ts`,
   the only file that imports it. The sign-in comes back to `<origin>/playground/auth/callback`
@@ -195,7 +195,14 @@ checks in the `studio-tests` job.
   the API client the app gives its chat (`streamAtChosenRevision` in `chat.ts`) sends the
   playground's own stream route in place of the chat's (`streamReplyAtRevision`, at the same
   path, whose body adds `agentSettingsRevision`) with the choice read from that store. With no
-  choice, a reply asks no revision and the API runs the draft first. Each read of the
+  choice, a reply asks no revision and the API runs the draft first. The voice follows the
+  same choice: the API client sends the playground's speech routes in place of the chat's
+  (`requestAtChosenRevision` in `chat.ts`: `getSpeechAvailabilityAtRevision` and its three
+  siblings, at the same paths, whose query adds `agentSettingsRevision`), so the microphone and
+  the reading aloud are those of the version the playground runs. The chat's query of the
+  voice is read again (`invalidateSpeechAvailability`) when the person picks a version, when
+  the draft's settings are saved, after an action on a version, and when a new conversation
+  forgets the choice. Each read of the
   versions drops the choice of a version the agent no longer has (`keepChosenRevisionAmong`),
   so a reply never asks the API for a deleted version while the select shows another. A new conversation is
   created on the revision the select shows, and its page forgets the choice as it opens (`onEnter`

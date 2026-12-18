@@ -22,7 +22,7 @@ import {
   toPaginatedBackofficeOrganizations,
   toPaginatedBackofficeProjects,
   toPaginatedBackofficeUsers,
-  toProjectModel,
+  toProjectModels,
   ZoneConflictError,
 } from "../backoffice.models"
 import type { IBackofficeSpi } from "../backoffice.spi"
@@ -219,7 +219,7 @@ export default {
     const response = await axios.get<typeof BackofficeRoutes.listProjectModels.response>(
       BackofficeRoutes.listProjectModels.getPath({ projectId }),
     )
-    return response.data.data.models.map(toProjectModel)
+    return toProjectModels(response.data.data)
   },
   setProjectModel: async ({ projectId, model, enabled, locations, confirm }) =>
     withZoneConflict(async () => {
@@ -235,7 +235,7 @@ export default {
           },
         } satisfies typeof BackofficeRoutes.setProjectModel.request,
       )
-      return response.data.data.models.map(toProjectModel)
+      return toProjectModels(response.data.data)
     }),
   resetProjectModel: async ({ projectId, model, confirm }) =>
     withZoneConflict(async () => {
@@ -246,7 +246,7 @@ export default {
           payload: { model, ...(confirm ? { confirm } : {}) },
         } satisfies typeof BackofficeRoutes.resetProjectModel.request,
       )
-      return response.data.data.models.map(toProjectModel)
+      return toProjectModels(response.data.data)
     }),
   listCustomModels: async (projectId) => {
     const axios = getAxiosInstance()

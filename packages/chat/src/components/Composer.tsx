@@ -5,6 +5,7 @@ import {
   InputGroupButton,
 } from "@bayes-platform/app-ui/components/input-group"
 import { KbdGroup } from "@bayes-platform/app-ui/components/kbd"
+import type { AgentParamsDto } from "@bayes-platform/chat-contracts"
 import { plural } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { cn } from "cn"
@@ -13,12 +14,15 @@ import { type ChangeEvent, type FormEvent, type ReactNode, useId, useRef } from 
 import type { OutgoingMessage } from "../chat-messages"
 import { useAttachment } from "../hooks/use-attachment"
 import { useDictation } from "../hooks/use-dictation"
+import { useSpeechAvailability } from "../hooks/use-speech-availability"
 import { DictationButton } from "./DictationButton"
 import { EnterKey } from "./EnterKey"
 import { MessageEditor } from "./MessageEditor"
 import { ShiftKey } from "./ShiftKey"
 
 export type ComposerProps = {
+  /** The agent the message goes to, which a dictation is transcribed for. */
+  agent: AgentParamsDto
   agentName: string
   /** The id of the text field, so the page can put the focus back in it. */
   inputId?: string
@@ -57,9 +61,10 @@ export type ComposerProps = {
 
 /**
  * The message box, as the shadcn Prompt Input: Enter sends, Shift+Enter starts a new line, and
- * the paperclip attaches a PDF or an image of up to 10 MB.
+ * the paperclip attaches a PDF or an image of up to 10 MB, and the microphone dictates.
  */
 export function Composer({
+  agent,
   agentName,
   inputId,
   content,
@@ -77,7 +82,8 @@ export function Composer({
   const attachment = useAttachment()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const hintId = useId()
-  const dictation = useDictation({ content, onContentChange })
+  const dictation = useDictation({ agent, content, onContentChange })
+  const speech = useSpeechAvailability(agent)
   const canSend = !isBusy && (content.trim().length > 0 || annotationCount > 0 || taskCount > 0)
 
   const handleSend = () => {
@@ -224,8 +230,8 @@ export function Composer({
           <span className="mr-auto text-xs font-normal text-muted-foreground">
             {isBusy ? <Trans>The agent is answering…</Trans> : null}
           </span>
-          {dictation.isSupported ? (
-            <DictationButton isListening={dictation.isListening} onToggle={dictation.toggle} />
+          {dictation.isSupported && speech.dictation ? (
+            <DictationButton status={dictation.status} onToggle={dictation.toggle} />
           ) : null}
           {/*
             The owner's setting of the next message and the button that sends it, as one

@@ -31,6 +31,7 @@ API_PATHS := \
 	packages/chat-contracts \
 	packages/desk-contracts \
 	packages/eval-contracts \
+	packages/studio-contracts \
 	packages/permissions \
 	packages/schema-route \
 	package.json \

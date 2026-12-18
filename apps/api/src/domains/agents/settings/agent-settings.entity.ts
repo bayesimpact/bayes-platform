@@ -3,6 +3,7 @@ import type {
   AgentModel,
   DocumentsRagMode,
   EmbeddingModel,
+  SpeechModel,
 } from "@bayes-platform/api-contracts"
 import { Column, Index, JoinColumn, ManyToOne, type Relation } from "typeorm"
 import { ConnectEntityBase, ConnectEntityWithUniqueIndex } from "@/common/entities/connect-entity"
@@ -68,6 +69,31 @@ export class AgentSettings extends ConnectEntityBase {
   @ManyToOne(() => CustomModel, { nullable: true })
   @JoinColumn({ name: "custom_model_id" })
   customModel?: Relation<CustomModel> | null
+
+  /** The speech model that transcribes a dictation. Null: the agent takes no dictation. */
+  @Column({ type: "varchar", name: "dictation_model", nullable: true, default: null })
+  dictationModel!: SpeechModel | null
+
+  /** Set when the dictation runs on a model the workspace added, which runs `dictationModel`. */
+  @Column({ type: "uuid", name: "dictation_custom_model_id", nullable: true, default: null })
+  dictationCustomModelId!: string | null
+
+  // NO ACTION, as for `customModel`: deleting a model in use fails.
+  @ManyToOne(() => CustomModel, { nullable: true })
+  @JoinColumn({ name: "dictation_custom_model_id" })
+  dictationCustomModel?: Relation<CustomModel> | null
+
+  /** The speech model that reads the replies aloud. Null: the agent reads nothing aloud. */
+  @Column({ type: "varchar", name: "read_aloud_model", nullable: true, default: null })
+  readAloudModel!: SpeechModel | null
+
+  /** Set when the reading aloud runs on a model the workspace added, which runs `readAloudModel`. */
+  @Column({ type: "uuid", name: "read_aloud_custom_model_id", nullable: true, default: null })
+  readAloudCustomModelId!: string | null
+
+  @ManyToOne(() => CustomModel, { nullable: true })
+  @JoinColumn({ name: "read_aloud_custom_model_id" })
+  readAloudCustomModel?: Relation<CustomModel> | null
 
   @Column({
     type: "decimal",

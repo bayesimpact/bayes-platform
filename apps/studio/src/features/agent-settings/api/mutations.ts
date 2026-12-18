@@ -9,7 +9,7 @@ import type {
 import { StudioAgentSettingsRoutes } from "@bayes-platform/studio-contracts"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { refreshStudioWorkspace } from "@/features/agents"
-import { agentVersionsQueryOptions } from "@/features/conversation"
+import { agentVersionsQueryOptions, invalidateSpeechAvailability } from "@/features/conversation"
 import { apiRequest } from "@/lib/api-client"
 import {
   documentTagsQueryOptions,
@@ -21,7 +21,8 @@ import {
 /**
  * Writes a change to the draft of an agent's settings, then reads its versions and the person's
  * agents again: the draft the API may have just created joins the versions, the playground runs
- * it, and the agent holds it with its greeting.
+ * it, and the agent holds it with its greeting. The voice the playground offers is read again
+ * too: turning the dictation on shows the microphone at once.
  */
 export function useUpdateDraftSettings(agent: AgentParamsDto) {
   const queryClient = useQueryClient()
@@ -31,6 +32,7 @@ export function useUpdateDraftSettings(agent: AgentParamsDto) {
     onSettled: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: agentVersionsQueryOptions(agent).queryKey }),
+        invalidateSpeechAvailability(queryClient, agent),
         refreshStudioWorkspace(queryClient),
       ]),
   })

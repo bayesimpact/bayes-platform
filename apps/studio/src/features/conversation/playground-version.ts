@@ -22,11 +22,12 @@ export function chooseRevision(agentId: string, revision: number): void {
 
 /**
  * Forgets the choice made for an agent: a new conversation starts on the agent's latest version,
- * whatever the conversation before it ran.
+ * whatever the conversation before it ran. Says whether there was a choice to forget.
  */
-export function forgetChosenRevision(agentId: string): void {
-  if (!chosenRevisions.delete(agentId)) return
+export function forgetChosenRevision(agentId: string): boolean {
+  if (!chosenRevisions.delete(agentId)) return false
   for (const listener of listeners) listener()
+  return true
 }
 
 /**

@@ -158,6 +158,10 @@ msgstr "Interaktywna karta"
 msgid "Jump to a message"
 msgstr "Przejdź do wiadomości"
 
+#: ../../packages/chat/src/components/ListenButton.tsx
+msgid "Listen to the reply"
+msgstr "Odsłuchaj odpowiedź"
+
 #: ../../packages/chat/src/components/McpAppPlaceholder.tsx
 msgid "Loading the interactive card…"
 msgstr "Wczytywanie interaktywnej karty…"
@@ -198,6 +202,10 @@ msgstr "Otwórz w nowej karcie"
 #: ../../packages/chat/src/components/ResourcePanel.tsx
 msgid "Open on YouTube"
 msgstr "Otwórz w YouTube"
+
+#: ../../packages/chat/src/components/ListenButton.tsx
+msgid "Pause the reading"
+msgstr "Wstrzymaj odczyt"
 
 #: ../../packages/chat/src/components/ToolSteps.tsx
 msgid "Picking useful resources"
@@ -324,8 +332,8 @@ msgid "The answers the agent collected from the conversation, as it fills them i
 msgstr "Odpowiedzi zebrane przez agenta w rozmowie, uzupełniane na bieżąco."
 
 #: ../../packages/chat/src/hooks/use-dictation.ts
-msgid "The dictation stopped. Try again."
-msgstr "Dyktowanie zostało przerwane. Spróbuj ponownie."
+msgid "The dictation could not be read. Try again."
+msgstr "Nie udało się odczytać dyktowania. Spróbuj ponownie."
 
 #: ../../packages/chat/src/components/SourceItem.tsx
 msgid "The document could not be opened. Try again."
@@ -339,9 +347,17 @@ msgstr "Nie udało się otworzyć pliku. Spróbuj ponownie."
 msgid "The file could not be uploaded. Try again."
 msgstr "Nie udało się przesłać pliku. Spróbuj ponownie."
 
+#: ../../packages/chat/src/hooks/use-dictation.ts
+msgid "The microphone could not start. Try again."
+msgstr "Nie udało się uruchomić mikrofonu. Spróbuj ponownie."
+
 #: ../../packages/chat/src/components/FeedbackDialog.tsx
 msgid "The people who run this agent read every report to improve it."
 msgstr "Osoby zarządzające tym agentem czytają każde zgłoszenie, aby go ulepszać."
+
+#: ../../packages/chat/src/components/ListenButton.tsx
+msgid "The reply could not be read aloud. Try again."
+msgstr "Nie udało się odczytać odpowiedzi na głos. Spróbuj ponownie."
 
 #: ../../packages/chat/src/components/ReplyError.tsx
 msgid "The reply stopped before it finished."
@@ -386,6 +402,10 @@ msgstr "Co poszło nie tak?"
 #: ../../packages/chat/src/components/HighlightedCodeBlock.tsx
 msgid "Wrap long lines"
 msgstr "Zawijaj długie linie"
+
+#: ../../packages/chat/src/components/DictationButton.tsx
+msgid "Writing what you said"
+msgstr "Zapisywanie wypowiedzi"
 
 #. A field an agent filled in with true
 #: ../../packages/chat/src/field-text.ts

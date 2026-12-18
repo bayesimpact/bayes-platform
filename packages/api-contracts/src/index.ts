@@ -34,6 +34,7 @@ export { ExtractionAgentSessionsRoutes } from "./agents/extraction-agent-session
 // Agent Settings
 export * from "./agents/settings/agent-settings.dto"
 export { AgentSettingsRoutes } from "./agents/settings/agent-settings.routes"
+export * from "./agents/settings/speech-models"
 // Form Agent Sessions
 // Agent Session Messages
 export * from "./agents/shared/agent-session-messages/agent-session-messages.dto"

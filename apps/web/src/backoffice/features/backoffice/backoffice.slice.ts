@@ -14,7 +14,7 @@ import type {
   PaginatedBackofficeOrganizations,
   PaginatedBackofficeProjects,
   PaginatedBackofficeUsers,
-  ProjectModel,
+  ProjectModels,
   TermsDocuments,
 } from "./backoffice.models"
 import { backofficeThunks } from "./backoffice.thunks"
@@ -46,7 +46,7 @@ interface State {
   termsDocuments: AsyncData<TermsDocuments>
   appManifests: AsyncData<AppManifest[]>
   maintenanceJobs: AsyncData<MaintenanceJob[]>
-  projectModels: AsyncData<ProjectModel[]>
+  projectModels: AsyncData<ProjectModels>
   customModels: AsyncData<CustomModels>
 }
 

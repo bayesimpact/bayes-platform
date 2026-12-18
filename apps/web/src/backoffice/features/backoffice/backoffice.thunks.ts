@@ -26,7 +26,7 @@ import type {
   PaginatedBackofficeOrganizations,
   PaginatedBackofficeProjects,
   PaginatedBackofficeUsers,
-  ProjectModel,
+  ProjectModels,
   TermsDocuments,
   UpdateAppManifestInput,
   UpdateCustomModelInput,
@@ -260,7 +260,7 @@ const withApiError = async <Result>(call: () => Promise<Result>): Promise<Result
   }
 }
 
-const listProjectModels = createAsyncThunk<ProjectModel[], string, ThunkConfig>(
+const listProjectModels = createAsyncThunk<ProjectModels, string, ThunkConfig>(
   "backoffice/listProjectModels",
   async (projectId, { extra: { services } }) => services.backoffice.listProjectModels(projectId),
 )
@@ -274,7 +274,7 @@ type ZoneChangeThunkConfig = ThunkConfig & {
 }
 
 const setProjectModel = createAsyncThunk<
-  ProjectModel[],
+  ProjectModels,
   {
     projectId: string
     model: string
@@ -294,7 +294,7 @@ const setProjectModel = createAsyncThunk<
 })
 
 const resetProjectModel = createAsyncThunk<
-  ProjectModel[],
+  ProjectModels,
   { projectId: string; model: string; confirm?: boolean },
   ZoneChangeThunkConfig
 >("backoffice/resetProjectModel", async (params, { extra: { services }, rejectWithValue }) => {

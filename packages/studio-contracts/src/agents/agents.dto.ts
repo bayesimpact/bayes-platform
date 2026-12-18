@@ -124,6 +124,12 @@ export const agentVersionOutputSchema = z.object({
   followUpSuggestionsEnabled: z.boolean(),
   followUpSuggestionsInstructions: z.string().nullable(),
   followUpSuggestionsMax: z.number(),
+  /** The speech model of the dictation, and the added model it runs on: `null` when it is off. */
+  dictationModel: z.string().nullable(),
+  dictationCustomModelId: z.uuid().nullable(),
+  /** The speech model that reads the replies aloud, and the added model it runs on. */
+  readAloudModel: z.string().nullable(),
+  readAloudCustomModelId: z.uuid().nullable(),
 })
 
 export type AgentVersionOutputDto = z.output<typeof agentVersionOutputSchema>

@@ -67,6 +67,10 @@ export function buildAgentVersion(
     followUpSuggestionsEnabled: false,
     followUpSuggestionsInstructions: null,
     followUpSuggestionsMax: 2,
+    dictationModel: null,
+    dictationCustomModelId: null,
+    readAloudModel: null,
+    readAloudCustomModelId: null,
     ...overrides,
   })
 }
@@ -74,7 +78,9 @@ export function buildAgentVersion(
 /**
  * The model catalog of a project: a small model of a provider with a priority tier, which takes
  * a temperature and a thinking level, a large one served outside the EU, with a thinking level
- * alone, a retired one, and a model the workspace added.
+ * alone, a retired one, and a model the workspace added. For the voice: a transcription model,
+ * one the workspace no longer offers, a speech synthesis model, and a transcription model the
+ * workspace added.
  */
 export function buildAgentModels(): AgentModelsOutputDto {
   return agentModelsOutputSchema.parse({
@@ -137,5 +143,36 @@ export function buildAgentModels(): AgentModelsOutputDto {
     defaults: { agent: "model-small" },
     customModels: [{ id: crypto.randomUUID(), name: "Team model", baseModel: "model-small" }],
     selfHostedBy: null,
+    speechModels: [
+      {
+        model: "transcription-small",
+        task: "transcription",
+        displayName: "Transcription Small",
+        vendor: "OpenAI",
+        isAvailable: true,
+      },
+      {
+        model: "transcription-retired",
+        task: "transcription",
+        displayName: "Transcription Retired",
+        vendor: "OpenAI",
+        isAvailable: false,
+      },
+      {
+        model: "voice-small",
+        task: "synthesis",
+        displayName: "Voice Small",
+        vendor: "Google",
+        isAvailable: true,
+      },
+    ],
+    speechCustomModels: [
+      {
+        id: crypto.randomUUID(),
+        name: "Team transcription",
+        baseModel: "transcription-small",
+        task: "transcription",
+      },
+    ],
   })
 }

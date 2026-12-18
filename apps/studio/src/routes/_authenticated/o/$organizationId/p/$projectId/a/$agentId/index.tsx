@@ -2,7 +2,11 @@ import { HeaderActions } from "@bayes-platform/app-ui/compositions/HeaderActions
 import { createFileRoute, redirect } from "@tanstack/react-router"
 import { useVersionHistory } from "@/features/agent-versions"
 import { AgentMoreActions, hasPromptVariables, useCurrentAgent } from "@/features/agents"
-import { forgetChosenRevision, NewConversation } from "@/features/conversation"
+import {
+  forgetChosenRevision,
+  invalidateSpeechAvailability,
+  NewConversation,
+} from "@/features/conversation"
 import { AgentSettings } from "@/routes/-components/AgentSettings"
 
 /**
@@ -23,8 +27,12 @@ export const Route = createFileRoute("/_authenticated/o/$organizationId/p/$proje
     }
   },
   // A new conversation starts on the agent's latest version, the draft when there is one: the
-  // version chosen in the conversation the person comes from does not follow them here.
-  onEnter: ({ params }) => forgetChosenRevision(params.agentId),
+  // version chosen in the conversation the person comes from does not follow them here, nor its
+  // voice.
+  onEnter: ({ params, context }) => {
+    if (forgetChosenRevision(params.agentId))
+      void invalidateSpeechAvailability(context.queryClient, params)
+  },
   component: AgentRoute,
 })
 

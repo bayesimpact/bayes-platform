@@ -1,4 +1,5 @@
 import type {
+  AgentParamsDto,
   ConversationParamsDto,
   ConversationRoutes,
   MessageFeedbackInputDto,
@@ -11,6 +12,7 @@ import type { ChatOptions } from "./chat-options"
 import { createChatQueries } from "./queries"
 import { createReplyStreams } from "./reply-streams"
 import { streamReply } from "./stream-reply"
+import { transcribeSpeech } from "./transcribe-speech"
 
 /** The chat of an app: its queries, its calls to the API and the state of the replies it streams. */
 export type Chat = ReturnType<typeof createChatQueries> &
@@ -34,6 +36,18 @@ export type Chat = ReturnType<typeof createChatQueries> &
     >
     /** The short-lived URL of a document a reply cites. */
     getDocumentUrl: (conversation: ConversationParamsDto, documentId: string) => Promise<string>
+    /** The short-lived URL of the spoken version of one of the agent's replies, read in `language`. */
+    getReplySpeechUrl: (
+      conversation: ConversationParamsDto,
+      agentMessageId: string,
+      language: string,
+    ) => Promise<string>
+    /** Turns a dictation to an agent into text, in the language the person speaks. */
+    transcribeSpeech: (
+      agent: AgentParamsDto,
+      recording: Blob,
+      signal: AbortSignal,
+    ) => Promise<string>
     /** The short-lived URL of the file a person attached to a message. */
     getAttachmentUrl: (
       conversation: ConversationParamsDto,
@@ -66,6 +80,15 @@ export function createChat(options: ChatOptions): Chat {
       })
       return url
     },
+    getReplySpeechUrl: async (conversation, agentMessageId, language) => {
+      const { url } = await options.api.apiRequest(options.routes.conversation.getReplySpeechUrl, {
+        params: { ...conversation, agentMessageId },
+        body: { language },
+      })
+      return url
+    },
+    transcribeSpeech: (agent, recording, signal) =>
+      transcribeSpeech(options, agent, recording, signal),
     getAttachmentUrl: async (conversation, attachmentDocumentId) => {
       const { url } = await options.api.apiRequest(options.routes.conversation.getAttachmentUrl, {
         params: { ...conversation, attachmentDocumentId },

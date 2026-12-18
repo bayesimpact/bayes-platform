@@ -8,11 +8,13 @@ import {
   FILE_STORAGE_SERVICE,
   type IFileStorage,
 } from "@/domains/documents/storage/file-storage.interface"
+import { SPOKEN_AUDIO_FORMAT } from "@/external/speech/speech.ports"
 import { AgentMessage } from "../../shared/agent-session-messages/agent-message.entity"
 import { AgentMessageAttachmentDocument } from "../../shared/agent-session-messages/agent-message-attachment-document.entity"
 import { AgentMessageFeedback } from "../../shared/agent-session-messages/feedback/agent-message-feedback.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { ConversationFormsService } from "../../shared/conversation-forms/conversation-forms.service"
+import { replySpeechPath } from "../../shared/speech/reply-speech.service"
 import { ConversationAgentSession } from "../conversation-agent-session.entity"
 
 /** What is needed to remove a deleted document's source object and rendered pages from storage. */
@@ -99,9 +101,31 @@ export class ConversationAgentSessionPurgeService {
 
     const messages = await entityManager.find(AgentMessage, {
       where: { sessionId },
-      select: { id: true, documentId: true, attachmentDocumentId: true },
+      select: {
+        id: true,
+        role: true,
+        organizationId: true,
+        projectId: true,
+        documentId: true,
+        attachmentDocumentId: true,
+      },
     })
     const messageIds = messages.map((message) => message.id)
+
+    // The spoken version of a reply says its text: it goes with it. A reply never read aloud
+    // has no file, and deleting a missing file is no error.
+    for (const message of messages) {
+      if (message.role !== "assistant") continue
+      deletedDocumentFiles.push({
+        storageRelativePath: replySpeechPath({
+          fileStorage: this.fileStorage,
+          connectScope: { organizationId: message.organizationId, projectId: message.projectId },
+          agentMessageId: message.id,
+          extension: SPOKEN_AUDIO_FORMAT.extension,
+        }),
+        pdfPageCount: null,
+      })
+    }
 
     if (messageIds.length > 0) {
       // Feedback free text is user content; the row and its vote stay for stats.

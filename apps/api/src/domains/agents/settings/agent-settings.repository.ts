@@ -47,6 +47,19 @@ export class AgentSettingsRepository {
     return this.findLatestWhere(connectScope, { agentId })
   }
 
+  /** One revision of the agent, draft included, or null when it has none by that number or it is archived. */
+  async findRevision(
+    connectScope: RequiredConnectScope,
+    agentId: string,
+    revision: number,
+  ): Promise<AgentSettings | null> {
+    const [found] = await this.connectRepo().find(connectScope, {
+      where: { agentId, revision, isArchived: false },
+      take: 1,
+    })
+    return found ?? null
+  }
+
   /** The agents among `agentIds` that have a revision in production. */
   async findAgentIdsInProduction(
     connectScope: RequiredConnectScope,

@@ -136,6 +136,7 @@ export function AgentSettingsForm({
         project={agent}
         openedWith={openedWith}
         isDisabled={isDisabled}
+        hasVoice={agentType === "conversation"}
         hasPriorityCalls={has(PRIORITY_CALLS_FEATURE_FLAG)}
         hasEmbeddingModels={has(EMBEDDING_MODELS_FEATURE_FLAG)}
         // Enabling a model embeds every document of the project again.

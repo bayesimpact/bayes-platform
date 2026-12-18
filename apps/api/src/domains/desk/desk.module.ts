@@ -7,6 +7,7 @@ import { ExtractionAgentSessionsModule } from "@/domains/agents/extraction-agent
 import { AgentMemoriesStoreModule } from "@/domains/agents/memories/agent-memories-store.module"
 import { AgentMessageFeedbackModule } from "@/domains/agents/shared/agent-session-messages/feedback/agent-message-feedback.module"
 import { StreamingModule } from "@/domains/agents/shared/agent-session-messages/streaming/streaming.module"
+import { SpeechChatModule } from "@/domains/agents/shared/speech/speech-chat.module"
 import { AuthModule } from "@/domains/auth/auth.module"
 import { DocumentsModule } from "@/domains/documents/documents.module"
 import { StorageModule } from "@/domains/documents/storage/storage.module"
@@ -20,6 +21,7 @@ import { DeskAccountController } from "./account/account.controller"
 import { DeskAgentsController } from "./agents/agents.controller"
 import { DeskConversationMessagesController } from "./conversations/conversation-messages.controller"
 import { DeskConversationReplyController } from "./conversations/conversation-reply.controller"
+import { DeskConversationSpeechController } from "./conversations/conversation-speech.controller"
 import { DeskConversationsController } from "./conversations/conversations.controller"
 import { DeskCsvExtractionsController } from "./csv-extractions/csv-extractions.controller"
 import { DeskDocumentsController } from "./documents/documents.controller"
@@ -47,6 +49,7 @@ import { DeskProjectsController } from "./projects/projects.controller"
     ConversationAgentSessionsModule,
     StreamingModule,
     AgentMessageFeedbackModule,
+    SpeechChatModule,
     StorageModule,
     AgentMemoriesStoreModule,
     ExtractionAgentSessionsModule,
@@ -62,6 +65,7 @@ import { DeskProjectsController } from "./projects/projects.controller"
     DeskConversationsController,
     DeskConversationMessagesController,
     DeskConversationReplyController,
+    DeskConversationSpeechController,
     DeskDocumentsController,
     DeskMemoriesController,
     DeskExtractionsController,

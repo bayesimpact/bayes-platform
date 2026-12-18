@@ -1,11 +1,13 @@
-import { AgentModel } from "@bayes-platform/api-contracts"
+import { AgentModel, SpeechModel } from "@bayes-platform/api-contracts"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { type ComponentProps, useState } from "react"
 import { fn } from "storybook/test"
 import {
   buildCustomModelTypes,
+  buildProjectSpeechModels,
   customModelFactory,
   projectModelFactory,
+  projectSpeechModelFactory,
 } from "@/backoffice/features/backoffice/backoffice.factory"
 import { WorkspaceModelsSection } from "@/backoffice/features/backoffice/components/custom-models/WorkspaceModelsSection"
 
@@ -40,12 +42,19 @@ const codeModels = [
  */
 function InteractiveSection(props: ComponentProps<typeof WorkspaceModelsSection>) {
   const [models, setModels] = useState(props.models)
+  const [speechModels, setSpeechModels] = useState(props.speechModels)
   return (
     <WorkspaceModelsSection
       {...props}
       models={models}
+      speechModels={speechModels}
       onToggle={(model, enabled) => {
         props.onToggle(model, enabled)
+        setSpeechModels((current) =>
+          current.map((entry) =>
+            entry.model === model ? { ...entry, enabled, customized: true } : entry,
+          ),
+        )
         setModels((current) =>
           current.map((entry) =>
             entry.model === model ? { ...entry, enabled, customized: true } : entry,
@@ -62,6 +71,11 @@ function InteractiveSection(props: ComponentProps<typeof WorkspaceModelsSection>
       }}
       onReset={(model) => {
         props.onReset(model)
+        setSpeechModels((current) =>
+          current.map((entry) =>
+            entry.model === model ? { ...entry, enabled: false, customized: false } : entry,
+          ),
+        )
         const platformModel = codeModels.find((entry) => entry.model === model)
         setModels((current) =>
           current.map((entry) =>
@@ -98,6 +112,7 @@ const meta = {
   ],
   args: {
     models: codeModels,
+    speechModels: buildProjectSpeechModels(),
     customModels: [],
     types: buildCustomModelTypes(),
     canUpdate: true,
@@ -113,7 +128,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** A new workspace: the defaults of the code, nothing added. */
+/** A new workspace: the defaults of the code, nothing added, no speech model on. */
 export const Defaults: Story = {}
 
 /** Gemma turned on, and two models added: one already used by agents, one not yet. */
@@ -173,4 +188,61 @@ export const ReadOnly: Story = {
     ...WithAddedModels.args,
     canUpdate: false,
   },
+}
+
+const whisperOn = projectSpeechModelFactory.build({
+  model: SpeechModel.WhisperLargeV3Turbo,
+  enabled: true,
+  customized: true,
+})
+
+/**
+ * The models split in two tabs, text and speech. The workspace dictates with Whisper, and reads
+ * nothing aloud: the platform offers no speech synthesis model yet.
+ */
+export const WithSpeech: Story = {
+  args: {
+    ...WithAddedModels.args,
+    speechModels: [whisperOn],
+  },
+}
+
+/** The speech tab opened, with a Whisper the workspace also runs on a server of its own. */
+export const SpeechTab: Story = {
+  args: {
+    ...WithSpeech.args,
+    customModels: [
+      ...(WithAddedModels.args?.customModels ?? []),
+      customModelFactory.build({
+        name: "Transcription on our server",
+        baseModel: SpeechModel.WhisperLargeV3Turbo,
+        baseUrl: "https://speech.example.org/v1",
+        agentCount: 2,
+      }),
+    ],
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("tab", { name: /Speech/ }))
+  },
+}
+
+/** No speech model on and none added: the agents offer neither the microphone nor the listen button. */
+export const SpeechOff: Story = {
+  args: {
+    ...WithAddedModels.args,
+    speechModels: buildProjectSpeechModels(),
+  },
+  play: SpeechTab.play,
+}
+
+/**
+ * Whisper turned on in a platform without a server for it: only the model the workspace added
+ * on its own server can transcribe.
+ */
+export const SpeechWithoutPlatformServer: Story = {
+  args: {
+    ...SpeechTab.args,
+    speechModels: [{ ...whisperOn, hasPlatformServer: false }],
+  },
+  play: SpeechTab.play,
 }

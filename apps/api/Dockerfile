@@ -19,6 +19,7 @@ COPY apps/api/package.json ./apps/api/
 COPY packages/api-contracts/package.json ./packages/api-contracts/
 COPY packages/desk-contracts/package.json ./packages/desk-contracts/
 COPY packages/eval-contracts/package.json ./packages/eval-contracts/
+COPY packages/studio-contracts/package.json ./packages/studio-contracts/
 COPY packages/permissions/package.json ./packages/permissions/
 COPY packages/schema-route/package.json ./packages/schema-route/
 COPY packages/chat-contracts/package.json ./packages/chat-contracts/
@@ -32,6 +33,7 @@ RUN npm ci \
     --workspace=@bayes-platform/api-contracts \
     --workspace=@bayes-platform/desk-contracts \
     --workspace=@bayes-platform/eval-contracts \
+    --workspace=@bayes-platform/studio-contracts \
     --workspace=@bayes-platform/permissions \
     --workspace=@bayes-platform/schema-route \
     --workspace=@bayes-platform/chat-contracts \
@@ -52,6 +54,7 @@ COPY apps/api/package.json ./apps/api/
 COPY packages/api-contracts/package.json ./packages/api-contracts/
 COPY packages/desk-contracts/package.json ./packages/desk-contracts/
 COPY packages/eval-contracts/package.json ./packages/eval-contracts/
+COPY packages/studio-contracts/package.json ./packages/studio-contracts/
 COPY packages/permissions/package.json ./packages/permissions/
 COPY packages/schema-route/package.json ./packages/schema-route/
 COPY packages/chat-contracts/package.json ./packages/chat-contracts/
@@ -63,6 +66,7 @@ RUN npm ci --omit=dev \
     --workspace=@bayes-platform/api-contracts \
     --workspace=@bayes-platform/desk-contracts \
     --workspace=@bayes-platform/eval-contracts \
+    --workspace=@bayes-platform/studio-contracts \
     --workspace=@bayes-platform/permissions \
     --workspace=@bayes-platform/schema-route \
     --workspace=@bayes-platform/chat-contracts \
@@ -94,6 +98,7 @@ RUN cd packages/chat-contracts && npm run build
 RUN cd packages/api-contracts && npm run build
 RUN cd packages/desk-contracts && npm run build
 RUN cd packages/eval-contracts && npm run build
+RUN cd packages/studio-contracts && npm run build
 
 #
 # 🌐 Web front build (only used by the app-runtime target)
@@ -365,6 +370,7 @@ COPY --from=api-prod-deps /app/apps/api/node_modules /app/apps/api/node_modules
 COPY --from=build /app/packages/api-contracts /app/packages/api-contracts
 COPY --from=build /app/packages/desk-contracts /app/packages/desk-contracts
 COPY --from=build /app/packages/eval-contracts /app/packages/eval-contracts
+COPY --from=build /app/packages/studio-contracts /app/packages/studio-contracts
 COPY --from=build /app/packages/permissions /app/packages/permissions
 COPY --from=build /app/packages/schema-route /app/packages/schema-route
 COPY --from=build /app/packages/chat-contracts /app/packages/chat-contracts
@@ -508,6 +514,7 @@ COPY --from=api-prod-deps /app/apps/api/node_modules /app/apps/api/node_modules
 COPY --from=build /app/packages/api-contracts /app/packages/api-contracts
 COPY --from=build /app/packages/desk-contracts /app/packages/desk-contracts
 COPY --from=build /app/packages/eval-contracts /app/packages/eval-contracts
+COPY --from=build /app/packages/studio-contracts /app/packages/studio-contracts
 COPY --from=build /app/packages/permissions /app/packages/permissions
 COPY --from=build /app/packages/schema-route /app/packages/schema-route
 COPY --from=build /app/packages/chat-contracts /app/packages/chat-contracts

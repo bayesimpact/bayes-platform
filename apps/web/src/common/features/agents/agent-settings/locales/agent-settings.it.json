@@ -320,6 +320,24 @@
         "description": "Il modello che trova, nei documenti del progetto, i passaggi pertinenti a ogni domanda.",
         "help": "Un modello compare quando il progetto ha finito di indicizzare i suoi documenti con esso.",
         "chooseDocuments": "Scegli i documenti consultati"
+      },
+      "voice": {
+        "title": "Voce",
+        "description": "Permette di parlare con l'agente e di ascoltare le sue risposte.",
+        "dictation": {
+          "title": "Dettatura",
+          "description": "Un microfono nella casella del messaggio trasforma la voce in testo.",
+          "model": "Modello di trascrizione",
+          "none": "Il workspace non ha alcun modello di trascrizione. Un amministratore della piattaforma può attivarne uno."
+        },
+        "readAloud": {
+          "title": "Lettura delle risposte",
+          "description": "Un pulsante sotto ogni risposta la legge ad alta voce.",
+          "model": "Modello di sintesi vocale",
+          "none": "Il workspace non ha alcun modello di sintesi vocale. Un amministratore della piattaforma può attivarne uno."
+        },
+        "addedModelsGroup": "Aggiunti dal workspace",
+        "unavailable": "Questo modello non è più disponibile nel workspace."
       }
     },
     "tools": {

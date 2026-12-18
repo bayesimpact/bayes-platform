@@ -1,5 +1,5 @@
 import { hasOwnKey } from "@bayes-platform/frontend-lib"
-import type { AgentModelsOutputDto } from "@bayes-platform/studio-contracts"
+import type { AgentModelsOutputDto, SpeechTaskDto } from "@bayes-platform/studio-contracts"
 import { describeModelOptionFields } from "@/lib/model-options"
 
 /** The model an agent runs: a model of the platform, or a model its workspace added. */
@@ -148,6 +148,55 @@ export function modelOptionsOf(
     }
   })
   return [...byVendor, ...addedModels]
+}
+
+/**
+ * The lines of the list of the speech models of a voice task: the speech models of the platform
+ * that do it and the workspace offers, in catalog order, then the speech models the workspace
+ * added for it. The agent's current model stays listed, off, once the workspace no longer offers
+ * it. `current` is `null` while the task is off.
+ */
+export function speechOptionsOf(
+  catalog: AgentModelsOutputDto,
+  task: SpeechTaskDto,
+  current: ModelChoice | null,
+): ModelOption[] {
+  const platformModels = catalog.speechModels
+    .filter(
+      (entry) =>
+        entry.task === task &&
+        (entry.isAvailable ||
+          (current !== null && current.customModelId === null && entry.model === current.model)),
+    )
+    .map((entry): ModelOption => {
+      const choice = { model: entry.model, customModelId: null }
+      return {
+        value: valueOfChoice(choice),
+        choice,
+        name: entry.displayName,
+        modelId: entry.model,
+        vendor: entry.vendor,
+        tags: [],
+        retirement: null,
+        isDisabled: !entry.isAvailable,
+      }
+    })
+  const addedModels = catalog.speechCustomModels
+    .filter((customModel) => customModel.task === task)
+    .map((customModel): ModelOption => {
+      const choice = { model: customModel.baseModel, customModelId: customModel.id }
+      return {
+        value: valueOfChoice(choice),
+        choice,
+        name: customModel.name,
+        modelId: customModel.baseModel,
+        vendor: null,
+        tags: ["selfHosted"],
+        retirement: null,
+        isDisabled: false,
+      }
+    })
+  return [...platformModels, ...addedModels]
 }
 
 /** Lower case, without accents, so "génération" matches "generation". */

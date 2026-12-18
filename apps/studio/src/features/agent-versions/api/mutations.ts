@@ -2,16 +2,18 @@ import type { AgentParamsDto, SaveVersionInputDto } from "@bayes-platform/studio
 import { StudioAgentSettingsRoutes } from "@bayes-platform/studio-contracts"
 import { type QueryClient, useMutation, useQueryClient } from "@tanstack/react-query"
 import { refreshStudioWorkspace } from "@/features/agents"
-import { agentVersionsQueryOptions } from "@/features/conversation"
+import { agentVersionsQueryOptions, invalidateSpeechAvailability } from "@/features/conversation"
 import { apiRequest } from "@/lib/api-client"
 
 /**
- * What an action on a version changes: the agent's versions, and the person's agents, which
- * hold the greeting of the settings the playground runs.
+ * What an action on a version changes: the agent's versions, the voice of the version the
+ * playground runs, and the person's agents, which hold the greeting of the settings the
+ * playground runs.
  */
 const refreshVersions = (queryClient: QueryClient, agent: AgentParamsDto) =>
   Promise.all([
     queryClient.invalidateQueries({ queryKey: agentVersionsQueryOptions(agent).queryKey }),
+    invalidateSpeechAvailability(queryClient, agent),
     refreshStudioWorkspace(queryClient),
   ])
 

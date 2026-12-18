@@ -1,7 +1,6 @@
-import {
-  AgentProviderVendors,
-  type CreateBackofficeCustomModelRequestDto,
-  type UpdateBackofficeCustomModelRequestDto,
+import type {
+  CreateBackofficeCustomModelRequestDto,
+  UpdateBackofficeCustomModelRequestDto,
 } from "@bayes-platform/api-contracts"
 import { Badge } from "@bayes-platform/ui/shad/badge"
 import { Button } from "@bayes-platform/ui/shad/button"
@@ -25,12 +24,46 @@ import { UpdateCustomModelDialog } from "./UpdateCustomModelDialog"
 
 type DialogState = { kind: "closed" } | { kind: "create" } | { kind: "edit"; model: CustomModel }
 
+/** Whether the panel lists the models that write replies, or the speech models. */
+export type CustomModelKind = "text" | "speech"
+
+const COPY: Record<
+  CustomModelKind,
+  { title: string; description: string; add: string; emptyTitle: string; emptyDescription: string }
+> = {
+  text: {
+    title: "Custom models",
+    description:
+      "Models that run on this workspace's own servers. Conversations with a custom model are sent to its server.",
+    add: "Add a custom model",
+    emptyTitle: "No custom model",
+    emptyDescription:
+      "The agents of this workspace choose among the platform models. A custom model lets them use a model that runs on a server of the workspace.",
+  },
+  speech: {
+    title: "Speech models on the workspace's servers",
+    description:
+      "Transcription and speech synthesis models that run on this workspace's own servers. The recordings and the replies to read aloud are sent to their server.",
+    add: "Add a speech model",
+    emptyTitle: "No speech model of its own",
+    emptyDescription:
+      "The agents of this workspace use the speech models of the platform. A speech model of its own lets them transcribe or read aloud on a server of the workspace.",
+  },
+}
+
+const TASK_LABELS: Record<string, string> = {
+  transcription: "Transcription",
+  synthesis: "Speech synthesis",
+}
+
 /**
- * The panel of the custom models of a workspace: each is a self-hosted type on a server of the
- * workspace, offered as one more line in the model list of its agents. The button that adds one
- * sits in the panel's header. Without a model, an empty state says what a custom model is for.
+ * The panel of the custom models of a workspace, for text or for speech: each is a platform model
+ * on a server of the workspace, offered as one more line in the model list of its agents. The
+ * button that adds one sits in the panel's header. Without a model, an empty state says what a
+ * custom model is for.
  */
 export function CustomModelsTable({
+  kind,
   customModels,
   types,
   canUpdate,
@@ -38,6 +71,7 @@ export function CustomModelsTable({
   onUpdate,
   onDelete,
 }: {
+  kind: CustomModelKind
   customModels: CustomModel[]
   types: CustomModelType[]
   canUpdate: boolean
@@ -58,11 +92,12 @@ export function CustomModelsTable({
         header: () => "Model",
         cell: ({ row }) => (
           <div className="flex min-w-48 items-center gap-3">
-            <VendorLogo vendor={vendorOf(row.original.provider)} />
+            <VendorLogo vendor={row.original.vendor} />
             <div className="flex flex-col">
               <span className="font-medium">{row.original.name}</span>
               <span className="text-xs text-muted-foreground">
-                {vendorOf(row.original.provider)} · {row.original.baseModel}
+                {row.original.vendor} · {row.original.baseModel}
+                {row.original.task && ` · ${TASK_LABELS[row.original.task] ?? row.original.task}`}
               </span>
             </div>
           </div>
@@ -131,10 +166,11 @@ export function CustomModelsTable({
   )
 
   const table = useReactTable({ data: customModels, columns, getCoreRowModel: getCoreRowModel() })
+  const copy = COPY[kind]
 
   return (
     <ModelsPanel
-      title="Custom models"
+      title={copy.title}
       count={
         customModels.length > 0 && (
           <Badge variant="outline" className="bg-background tabular-nums">
@@ -142,7 +178,7 @@ export function CustomModelsTable({
           </Badge>
         )
       }
-      description="Models that run on this workspace's own servers. Conversations with a custom model are sent to its server."
+      description={copy.description}
       action={
         canUpdate && (
           <Button
@@ -152,7 +188,7 @@ export function CustomModelsTable({
             onClick={() => setDialog({ kind: "create" })}
           >
             <PlusIcon className="size-4" />
-            Add a custom model
+            {copy.add}
           </Button>
         )
       }
@@ -164,11 +200,8 @@ export function CustomModelsTable({
             <EmptyMedia variant="icon">
               <ServerIcon />
             </EmptyMedia>
-            <EmptyTitle>No custom model</EmptyTitle>
-            <EmptyDescription>
-              The agents of this workspace choose among the platform models. A custom model lets
-              them use a model that runs on a server of the workspace.
-            </EmptyDescription>
+            <EmptyTitle>{copy.emptyTitle}</EmptyTitle>
+            <EmptyDescription>{copy.emptyDescription}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
@@ -176,6 +209,7 @@ export function CustomModelsTable({
       )}
       {dialog.kind === "create" && (
         <CreateCustomModelDialog
+          kind={kind}
           types={types}
           onCreate={onCreate}
           onClose={() => setDialog({ kind: "closed" })}
@@ -183,6 +217,7 @@ export function CustomModelsTable({
       )}
       {dialog.kind === "edit" && (
         <UpdateCustomModelDialog
+          kind={kind}
           customModel={dialog.model}
           types={types}
           onUpdate={(input) => onUpdate(dialog.model.id, input)}
@@ -202,9 +237,4 @@ export function CustomModelsTable({
       />
     </ModelsPanel>
   )
-}
-
-/** The vendor name of a provider, or the provider's own id when the platform does not know it. */
-function vendorOf(provider: string): string {
-  return (AgentProviderVendors as Record<string, string>)[provider] ?? provider
 }

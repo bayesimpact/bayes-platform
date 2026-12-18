@@ -138,6 +138,7 @@ export function AgentEditor({
             agentSettings={agentSettings}
             saveControl={saveControl}
             onOpenSourcesTab={isConversation ? () => openTab("sources") : undefined}
+            hasVoice={isConversation}
           />
         ),
       },

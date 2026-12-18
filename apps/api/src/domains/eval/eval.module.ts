@@ -5,6 +5,7 @@ import { AgentsModule } from "@/domains/agents/agents.module"
 import { ConversationAgentSessionsModule } from "@/domains/agents/conversation-agent-sessions/conversation-agent-sessions.module"
 import { AgentMessageFeedbackModule } from "@/domains/agents/shared/agent-session-messages/feedback/agent-message-feedback.module"
 import { StreamingModule } from "@/domains/agents/shared/agent-session-messages/streaming/streaming.module"
+import { SpeechChatModule } from "@/domains/agents/shared/speech/speech-chat.module"
 import { AuthModule } from "@/domains/auth/auth.module"
 import { StorageModule } from "@/domains/documents/storage/storage.module"
 import { EvaluationsModule } from "@/domains/evaluations/evaluations.module"
@@ -18,6 +19,7 @@ import { EvalAccountController } from "./account/account.controller"
 import { EvalAgentsController } from "./agents/agents.controller"
 import { EvalConversationMessagesController } from "./conversations/conversation-messages.controller"
 import { EvalConversationReplyController } from "./conversations/conversation-reply.controller"
+import { EvalConversationSpeechController } from "./conversations/conversation-speech.controller"
 import { EvalDocumentsController } from "./documents/documents.controller"
 import { EvalConversationDatasetsController } from "./evaluations/conversation/datasets/datasets.controller"
 import { EvalJudgeInstructionsController } from "./evaluations/conversation/judge-instructions/judge-instructions.controller"
@@ -55,6 +57,7 @@ import { EvalTesterController } from "./review-campaigns/tester/tester.controlle
     ConversationAgentSessionsModule,
     StreamingModule,
     AgentMessageFeedbackModule,
+    SpeechChatModule,
     StorageModule,
     EvaluationsModule,
     ReviewCampaignsModule,
@@ -81,6 +84,7 @@ import { EvalTesterController } from "./review-campaigns/tester/tester.controlle
     EvalTesterController,
     EvalConversationMessagesController,
     EvalConversationReplyController,
+    EvalConversationSpeechController,
   ],
 })
 export class EvalModule {}
