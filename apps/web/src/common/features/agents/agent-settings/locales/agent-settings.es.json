@@ -312,6 +312,24 @@
         "description": "El modelo que encuentra, en los documentos del proyecto, los pasajes relacionados con cada pregunta.",
         "help": "Un modelo aparece cuando el proyecto ha terminado de generar los embeddings de sus documentos con él.",
         "chooseDocuments": "Elegir los documentos consultados"
+      },
+      "voice": {
+        "title": "Voz",
+        "description": "Permite hablar con el agente y escuchar sus respuestas.",
+        "dictation": {
+          "title": "Dictado",
+          "description": "Un micrófono en el cuadro de mensaje convierte la voz en texto.",
+          "model": "Modelo de transcripción",
+          "none": "El workspace no tiene ningún modelo de transcripción. Un administrador de la plataforma puede activar uno."
+        },
+        "readAloud": {
+          "title": "Lectura de las respuestas",
+          "description": "Un botón bajo cada respuesta la lee en voz alta.",
+          "model": "Modelo de síntesis de voz",
+          "none": "El workspace no tiene ningún modelo de síntesis de voz. Un administrador de la plataforma puede activar uno."
+        },
+        "addedModelsGroup": "Añadidos por el workspace",
+        "unavailable": "Este modelo ya no está disponible en el workspace."
       }
     },
     "tools": {

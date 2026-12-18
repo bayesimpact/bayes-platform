@@ -316,6 +316,24 @@
         "description": "Model, który wyszukuje fragmenty dokumentów projektu pasujące do każdego pytania.",
         "help": "Model pojawi się, gdy projekt zakończy tworzenie embeddingów swoich dokumentów za jego pomocą.",
         "chooseDocuments": "Wybierz przeszukiwane dokumenty"
+      },
+      "voice": {
+        "title": "Głos",
+        "description": "Pozwala rozmawiać z agentem i słuchać jego odpowiedzi.",
+        "dictation": {
+          "title": "Dyktowanie",
+          "description": "Mikrofon w polu wiadomości zamienia mowę na tekst.",
+          "model": "Model transkrypcji",
+          "none": "Workspace nie ma modelu transkrypcji. Administrator platformy może go włączyć."
+        },
+        "readAloud": {
+          "title": "Czytanie odpowiedzi",
+          "description": "Przycisk pod każdą odpowiedzią czyta ją na głos.",
+          "model": "Model syntezy mowy",
+          "none": "Workspace nie ma modelu syntezy mowy. Administrator platformy może go włączyć."
+        },
+        "addedModelsGroup": "Dodane przez workspace",
+        "unavailable": "Ten model nie jest już dostępny w workspace."
       }
     },
     "tools": {

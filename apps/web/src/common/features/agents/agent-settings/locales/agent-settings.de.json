@@ -310,6 +310,24 @@
         "description": "Das Modell, das in den Dokumenten des Projekts die Passagen findet, die zu jeder Frage passen.",
         "help": "Ein Modell erscheint, sobald das Projekt seine Dokumente damit vektorisiert hat.",
         "chooseDocuments": "Durchsuchte Dokumente auswählen"
+      },
+      "voice": {
+        "title": "Stimme",
+        "description": "Ermöglicht es, mit dem Agenten zu sprechen und seine Antworten anzuhören.",
+        "dictation": {
+          "title": "Diktat",
+          "description": "Ein Mikrofon im Nachrichtenfeld wandelt Sprache in Text um.",
+          "model": "Transkriptionsmodell",
+          "none": "Der Workspace hat kein Transkriptionsmodell. Ein Administrator der Plattform kann eines aktivieren."
+        },
+        "readAloud": {
+          "title": "Antworten vorlesen",
+          "description": "Eine Schaltfläche unter jeder Antwort liest sie vor.",
+          "model": "Sprachsynthesemodell",
+          "none": "Der Workspace hat kein Sprachsynthesemodell. Ein Administrator der Plattform kann eines aktivieren."
+        },
+        "addedModelsGroup": "Vom Workspace hinzugefügt",
+        "unavailable": "Dieses Modell ist im Workspace nicht mehr verfügbar."
       }
     },
     "tools": {
