@@ -45,7 +45,13 @@ export const speechParamsSchema = agentParamsSchema.extend({ speechDocumentId: z
 /** The language the person speaks, as a BCP 47 tag (`fr-FR`): the app's language. */
 const speechLanguageSchema = z.string().min(2).max(35)
 
-export const transcribeSpeechInputSchema = z.strictObject({ language: speechLanguageSchema })
+/**
+ * A dictation needs no language: the model hears it, and one forced on it may translate what the
+ * person says. `language` is only a hint, for a caller sure of what the person speaks.
+ */
+export const transcribeSpeechInputSchema = z.strictObject({
+  language: speechLanguageSchema.optional(),
+})
 
 /** The params of the spoken version of one of the agent's replies, in its conversation. */
 export const replySpeechParamsSchema = conversationParamsSchema.extend({ agentMessageId: z.uuid() })

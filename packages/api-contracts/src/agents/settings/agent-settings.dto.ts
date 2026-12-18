@@ -484,6 +484,10 @@ export const updateAgentSettingsModelSchema = agentSettingsValidationSchema.pick
   providerOptions: true,
   priorityCallsEnabled: true,
   embeddingModel: true,
+  dictationModel: true,
+  dictationCustomModelId: true,
+  readAloudModel: true,
+  readAloudCustomModelId: true,
 })
 export type UpdateAgentSettingsModelDto = z.infer<typeof updateAgentSettingsModelSchema>
 

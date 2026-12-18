@@ -12,10 +12,12 @@ import {
 } from "@bayes-platform/app-ui/components/dropdown-menu"
 import type { AgentParamsDto, AgentVersionOutputDto } from "@bayes-platform/studio-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
+import { useQueryClient } from "@tanstack/react-query"
 import { cn } from "cn"
 import { ChevronDownIcon, HistoryIcon } from "lucide-react"
 import { VersionStatusMark } from "@/components/shared/VersionStatusMark"
 import { VERSION_BADGE_CLASSES, VERSION_HOVER_CLASSES, versionStatusOf } from "@/lib/version-status"
+import { invalidateSpeechAvailability } from "../chat"
 import { usePlaygroundVersion } from "../hooks/use-playground-version"
 import { chooseRevision } from "../playground-version"
 
@@ -43,6 +45,7 @@ export function PlaygroundVersionSelect({
   isForExtractions = false,
 }: PlaygroundVersionSelectProps) {
   const { t } = useLingui()
+  const queryClient = useQueryClient()
   const { versions, version } = usePlaygroundVersion(agent)
   if (versions.length < 2 || !version) return null
 
@@ -97,7 +100,11 @@ export function PlaygroundVersionSelect({
           </DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={String(version.revision)}
-            onValueChange={(value) => chooseRevision(agent.agentId, Number(value))}
+            onValueChange={(value) => {
+              chooseRevision(agent.agentId, Number(value))
+              // The dictation and the reading aloud follow the version too.
+              void invalidateSpeechAvailability(queryClient, agent)
+            }}
           >
             {versions.map((candidate) => {
               const name = candidate.name?.trim()

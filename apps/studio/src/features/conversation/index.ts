@@ -1,5 +1,5 @@
 export { agentVersionsQueryOptions } from "./api/queries"
-export { chat } from "./chat"
+export { chat, invalidateSpeechAvailability } from "./chat"
 export { ConversationPage } from "./components/ConversationPage"
 export { NewConversation } from "./components/NewConversation"
 export { PlaygroundTag } from "./components/PlaygroundTag"

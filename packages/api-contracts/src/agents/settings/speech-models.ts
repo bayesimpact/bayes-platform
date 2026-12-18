@@ -5,6 +5,7 @@
  */
 export enum SpeechModel {
   WhisperLargeV3Turbo = "openai/whisper-large-v3-turbo",
+  Qwen3Tts17BCustomVoice = "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
   /** The voice of the tests, as `AgentModel._Mock`: in no list, offered to every workspace. */
   _MockSynthesis = "mock-text-to-speech",
 }
@@ -21,6 +22,11 @@ export type SpeechModelMetadata = {
   displayName: string
   /** The vendor the apps group the model under. */
   vendor: string
+  /**
+   * The server reads a `language` field in the OpenAI speech request, which the OpenAI API itself
+   * does not take. The platform sends `Auto`: the server hears the language of each text.
+   */
+  takesAutoLanguage?: boolean
 }
 
 /** Exhaustive on purpose: a new value of `SpeechModel` fails to compile until it has an entry. */
@@ -29,6 +35,12 @@ export const SpeechModelCatalog: Record<SpeechModel, SpeechModelMetadata> = {
     task: SpeechTask.Transcription,
     displayName: "Whisper Large v3 Turbo",
     vendor: "OpenAI",
+  },
+  [SpeechModel.Qwen3Tts17BCustomVoice]: {
+    task: SpeechTask.Synthesis,
+    displayName: "Qwen3 TTS 1.7B",
+    vendor: "Qwen",
+    takesAutoLanguage: true,
   },
   [SpeechModel._MockSynthesis]: {
     task: SpeechTask.Synthesis,

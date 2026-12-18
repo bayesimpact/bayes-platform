@@ -17,12 +17,12 @@ type UseDictationOptions = {
 }
 
 /**
- * Dictation into the message box, in the app's language: the browser records the person, the
+ * Dictation into the message box, in the language the person speaks: the browser records them, the
  * platform turns the recording into text, and the text joins what they wrote before they
  * started. The audio never leaves for the browser's vendor.
  */
 export function useDictation({ agent, content, onContentChange }: UseDictationOptions) {
-  const { t, i18n } = useLingui()
+  const { t } = useLingui()
   const chat = useChat()
   const transcription = useTranscribeSpeech(agent)
   // What the box held when the dictation started, which the spoken words follow.
@@ -35,7 +35,7 @@ export function useDictation({ agent, content, onContentChange }: UseDictationOp
       const controller = new AbortController()
       abortRef.current = controller
       transcription.mutate(
-        { recording, language: chat.speechLanguageOf(i18n.locale), signal: controller.signal },
+        { recording, signal: controller.signal },
         {
           onSuccess: (text) => {
             if (controller.signal.aborted || text.trim() === "") return

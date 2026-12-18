@@ -15,7 +15,7 @@ import {
 } from "@/domains/documents/storage/file-storage.interface"
 import type { SpeechToText } from "@/external/speech/speech.ports"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { AgentVoiceService } from "./agent-voice.service"
+import { AgentVoiceService, type PlaygroundRevision } from "./agent-voice.service"
 import { toLanguageCode } from "./spoken-text"
 
 /** The file extension of each audio type a browser records a dictation in. */
@@ -28,8 +28,16 @@ const EXTENSION_BY_MIME_TYPE: Record<string, string> = {
 /** How long the upload URL of a recording stays valid. */
 const UPLOAD_URL_EXPIRES_IN_SECONDS = 900
 
-/** The person who dictates, and the agent they dictate to. */
-type Dictator = { connectScope: RequiredConnectScope; agentId: string; userId: string }
+/**
+ * The person who dictates, and the agent they dictate to. In a playground, the version of the
+ * agent it runs, whose voice transcribes.
+ */
+type Dictator = {
+  connectScope: RequiredConnectScope
+  agentId: string
+  userId: string
+  playground?: PlaygroundRevision
+}
 
 /**
  * The dictation of a message: the person uploads a recording, then gets its text. The recording
@@ -76,7 +84,8 @@ export class DictationService {
     ...dictator
   }: Dictator & {
     speechDocumentId: string
-    language: string
+    /** A hint only: without it, the model hears the language. */
+    language?: string
     abortSignal?: AbortSignal
   }): Promise<string> {
     const speechToText = await this.getSpeechToText(dictator)
@@ -87,7 +96,7 @@ export class DictationService {
       return await speechToText.transcribe({
         audio,
         mimeType: recording.mimeType,
-        language: toLanguageCode(language),
+        language: language ? toLanguageCode(language) : undefined,
         abortSignal,
       })
     } catch (error) {

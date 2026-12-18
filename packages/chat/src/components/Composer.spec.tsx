@@ -75,7 +75,7 @@ function stubMicrophone(isRefused = false) {
 
 /** The mocked API of a dictation: what it heard, and the language each transcription asked for. */
 function serveDictation(text: string) {
-  const languages: string[] = []
+  const languages: (string | undefined)[] = []
   server.use(
     mockRoute(testRoutes.conversation.presignSpeech, () => ({
       speechDocumentId: crypto.randomUUID(),
@@ -128,7 +128,7 @@ describe("the dictation", () => {
     await userEvent.click(screen.getByRole("button", { name: "Stop the dictation" }))
 
     await vi.waitFor(() => expect(messageBox.textContent).toBe("Hello how are you?"))
-    expect(languages).toEqual(["en-US"])
+    expect(languages).toEqual([undefined])
     expect(screen.getByRole("button", { name: "Dictate your message" })).toBeEnabled()
 
     await userEvent.click(screen.getByRole("button", { name: "Send" }))
@@ -138,7 +138,7 @@ describe("the dictation", () => {
     )
   })
 
-  it("dictates in the language the app shows", async () => {
+  it("lets the platform hear the language, whatever the language of the app", async () => {
     const languages = serveDictation("bonjour")
     i18n.loadAndActivate({ locale: "fr", messages: {} })
     renderWithSpeech(<ComposerWithDraft onSend={vi.fn()} />)
@@ -146,7 +146,7 @@ describe("the dictation", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Dictate your message" }))
     await userEvent.click(screen.getByRole("button", { name: "Stop the dictation" }))
 
-    await vi.waitFor(() => expect(languages).toEqual(["fr-FR"]))
+    await vi.waitFor(() => expect(languages).toEqual([undefined]))
   })
 
   it("waits while the platform reads the recording", async () => {

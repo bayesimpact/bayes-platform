@@ -56,6 +56,7 @@ import {
   buildModelTabFields,
   modelOptionsForPickedModel,
 } from "./model-tab.helpers"
+import { VoiceSection } from "./VoiceSection"
 
 type FormValues = z.infer<typeof updateAgentSettingsModelSchema>
 
@@ -63,7 +64,10 @@ export function ModelTab({
   agentSettings,
   saveControl,
   onOpenSourcesTab,
+  hasVoice = false,
 }: AgentTabFormProps & {
+  /** Set for conversation agents: people can talk to them and listen to their replies. */
+  hasVoice?: boolean
   /** Set for agents that search documents: links the embedding model to the documents searched. */
   onOpenSourcesTab?: () => void
 }) {
@@ -259,6 +263,8 @@ export function ModelTab({
             />
           )}
         </section>
+
+        {hasVoice && <VoiceSection form={form} catalog={catalog} />}
 
         {/* The whole embedding section is a flagged beta: without it, agents keep their model. */}
         <RestrictedFeature feature="embedding-models">

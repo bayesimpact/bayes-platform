@@ -52,6 +52,10 @@ export function buildModelTabDefaultValues(
     providerOptions: agentSettings.providerOptions,
     priorityCallsEnabled: agentSettings.priorityCallsEnabled,
     embeddingModel: agentSettings.embeddingModel,
+    dictationModel: agentSettings.dictationModel,
+    dictationCustomModelId: agentSettings.dictationCustomModelId,
+    readAloudModel: agentSettings.readAloudModel,
+    readAloudCustomModelId: agentSettings.readAloudCustomModelId,
   }
 }
 

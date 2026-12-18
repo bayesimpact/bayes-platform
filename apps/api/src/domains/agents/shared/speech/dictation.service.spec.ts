@@ -59,6 +59,16 @@ describe("DictationService", () => {
     expect(storage.files.has(signedPath)).toBe(false)
   })
 
+  it("lets the model hear the language when the caller gives none", async () => {
+    const { speechToText, calls } = fakeSpeechToText({ text: "Bonjour" })
+    const { service, uploadRecording } = setup(speechToText)
+    const { speechDocumentId } = await uploadRecording()
+
+    await service.transcribe({ ...dictator, speechDocumentId })
+
+    expect(calls).toEqual([expect.objectContaining({ language: undefined })])
+  })
+
   it("answers 404 for the recording of another person or another agent", async () => {
     const { service, uploadRecording } = setup(fakeSpeechToText({ text: "Hello" }).speechToText)
     const { speechDocumentId } = await uploadRecording()

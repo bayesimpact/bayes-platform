@@ -10,13 +10,12 @@ export function speechMimeTypeOf(recording: Blob): string {
 
 /**
  * Turns a dictation into text: the API signs an upload URL, the recording goes straight to
- * storage, then the API transcribes it in the language the person speaks.
+ * storage, then the API transcribes it in the language it hears.
  */
 export async function transcribeSpeech(
   { routes, api }: Pick<ChatOptions, "routes" | "api">,
   agent: AgentParamsDto,
   recording: Blob,
-  language: string,
   signal: AbortSignal,
 ): Promise<string> {
   const mimeType = speechMimeTypeOf(recording)
@@ -29,7 +28,7 @@ export async function transcribeSpeech(
   await putFileToSignedUrl(uploadUrl, file, mimeType, signal)
   const { text } = await api.apiRequest(routes.conversation.transcribeSpeech, {
     params: { ...agent, speechDocumentId },
-    body: { language },
+    body: {},
     signal,
   })
   return text

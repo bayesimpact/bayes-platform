@@ -667,6 +667,19 @@ function conversationHandlers(world: StudioWorld) {
         agentId: world.messageAgents[message.id],
       }))
     }),
+    // The route the app sends in place of the chat's `getSpeechAvailability`, at the same path:
+    // the voice of the version asked, else of the draft, else of the newest saved version.
+    mockRoute(StudioConversationsRoutes.getSpeechAvailabilityAtRevision, ({ params, query }) => {
+      const versions = world.agentVersions[params.agentId] ?? []
+      const version =
+        query.agentSettingsRevision === undefined
+          ? (versions.find((candidate) => candidate.isDraft) ?? versions[0])
+          : versions.find((candidate) => candidate.revision === query.agentSettingsRevision)
+      return {
+        dictation: Boolean(version?.dictationModel),
+        readAloud: Boolean(version?.readAloudModel),
+      }
+    }),
     // The route the app sends in place of the chat's `streamReply`, at the same path.
     mockStreamRoute(StudioConversationsRoutes.streamReplyAtRevision, ({ params, payload }) => {
       const { content, attachmentDocumentId, agentSettingsRevision } = payload

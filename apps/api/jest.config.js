@@ -7,11 +7,13 @@ const apiContractsPath = resolve(__dirname, "../../packages/api-contracts/src")
 const deskContractsPath = resolve(__dirname, "../../packages/desk-contracts/src")
 // Resolve path to eval-contracts package
 const evalContractsPath = resolve(__dirname, "../../packages/eval-contracts/src")
+// Resolve path to studio-contracts package
+const studioContractsPath = resolve(__dirname, "../../packages/studio-contracts/src")
 // Resolve path to the permissions package, which every contracts package imports
 const permissionsPath = resolve(__dirname, "../../packages/permissions/src")
-// Resolve path to the schema routes package, which the API and the Desk and Evaluation contracts import
+// Resolve path to the schema routes package, which the API and the Desk, Evaluation and Studio contracts import
 const schemaRoutePath = resolve(__dirname, "../../packages/schema-route/src")
-// Resolve path to the chat's contracts package, which the Desk and Evaluation contracts re-export
+// Resolve path to the chat's contracts package, which the Desk, Evaluation and Studio contracts re-export
 const chatContractsPath = resolve(__dirname, "../../packages/chat-contracts/src")
 
 const nestConfig = {
@@ -63,6 +65,8 @@ const nestConfig = {
     "^@bayes-platform/desk-contracts/(.*)$": `${deskContractsPath}/$1`,
     "^@bayes-platform/eval-contracts$": `${evalContractsPath}/index.ts`,
     "^@bayes-platform/eval-contracts/(.*)$": `${evalContractsPath}/$1`,
+    "^@bayes-platform/studio-contracts$": `${studioContractsPath}/index.ts`,
+    "^@bayes-platform/studio-contracts/(.*)$": `${studioContractsPath}/$1`,
     "^@bayes-platform/permissions$": `${permissionsPath}/index.ts`,
     "^@bayes-platform/schema-route$": `${schemaRoutePath}/index.ts`,
     "^@bayes-platform/chat-contracts$": `${chatContractsPath}/index.ts`,

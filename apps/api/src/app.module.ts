@@ -16,6 +16,7 @@ import { ExtractionAgentSessionsModule } from "./domains/agents/extraction-agent
 import { AgentMemoriesModule } from "./domains/agents/memories/agent-memories.module"
 import { AgentMessageFeedbackModule } from "./domains/agents/shared/agent-session-messages/feedback/agent-message-feedback.module"
 import { StreamingModule } from "./domains/agents/shared/agent-session-messages/streaming/streaming.module"
+import { PlaygroundSpeechModule } from "./domains/agents/shared/speech/playground-speech.module"
 import { AgentsAnalyticsModule } from "./domains/analytics/agents-analytics/agents-analytics.module"
 import { ProjectsAnalyticsModule } from "./domains/analytics/projects-analytics/projects-analytics.module"
 import { AppsModule } from "./domains/apps/apps.module"
@@ -69,6 +70,7 @@ import { UsersModule } from "./domains/users/users.module"
     BackofficeModule,
     MaintenanceJobsModule,
     ConversationAgentSessionsModule,
+    PlaygroundSpeechModule,
     DeskModule,
     EvalModule,
     DiagnosticsModule,

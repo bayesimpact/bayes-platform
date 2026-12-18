@@ -6,8 +6,8 @@ export interface SpeechToText {
     audio: Uint8Array
     /** The container of the recording, without its codecs: `audio/webm`. */
     mimeType: string
-    /** The language the person speaks, as an ISO 639-1 code: `fr`. */
-    language: string
+    /** The language the person speaks, as an ISO 639-1 code: `fr`. Without it, the model hears it. */
+    language?: string
     abortSignal?: AbortSignal
   }): Promise<string>
 }
@@ -28,8 +28,11 @@ export const SPOKEN_AUDIO_FORMAT = { mimeType: "audio/mpeg", extension: "mp3" } 
 /** A server of the OpenAI audio API (vLLM, vLLM-Omni): its base URL without /v1. */
 export type AudioServer = { url: string; apiKey: string | null; voice: string | null }
 
-/** A server and the name it knows the model by. */
-export type AudioServerConfig = AudioServer & { model: string }
+/**
+ * A server and the name it knows the model by. `autoLanguage`: the server reads the language of a
+ * text itself when asked `Auto`, as the catalog says of the model.
+ */
+export type AudioServerConfig = AudioServer & { model: string; autoLanguage?: boolean }
 
 /** Opens the speech servers. The tests swap it for fakes. */
 export interface SpeechServers {

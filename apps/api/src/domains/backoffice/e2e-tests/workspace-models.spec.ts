@@ -381,6 +381,15 @@ describe("Backoffice - workspace models", () => {
           customized: false,
           hasPlatformServer: expect.any(Boolean),
         },
+        {
+          model: SpeechModel.Qwen3Tts17BCustomVoice,
+          task: SpeechTask.Synthesis,
+          displayName: "Qwen3 TTS 1.7B",
+          vendor: "Qwen",
+          enabled: false,
+          customized: false,
+          hasPlatformServer: expect.any(Boolean),
+        },
       ])
 
       const turnedOn = await request({

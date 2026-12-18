@@ -310,6 +310,24 @@
         "description": "The model that finds the passages of the project's documents that match each question.",
         "help": "A model appears once the project finished embedding its documents with it.",
         "chooseDocuments": "Choose the documents searched"
+      },
+      "voice": {
+        "title": "Voice",
+        "description": "Lets people talk to the agent and listen to its replies.",
+        "dictation": {
+          "title": "Dictation",
+          "description": "A microphone in the message box turns speech into text.",
+          "model": "Transcription model",
+          "none": "The workspace has no transcription model. An administrator of the platform can turn one on."
+        },
+        "readAloud": {
+          "title": "Read replies aloud",
+          "description": "A button under each reply reads it aloud.",
+          "model": "Synthesis model",
+          "none": "The workspace has no speech synthesis model. An administrator of the platform can turn one on."
+        },
+        "addedModelsGroup": "Added by the workspace",
+        "unavailable": "This model is no longer available in the workspace."
       }
     },
     "tools": {

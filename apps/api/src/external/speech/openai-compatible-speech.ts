@@ -1,12 +1,10 @@
-import { createOpenAI } from "@ai-sdk/openai"
-import type { SpeechModelV3 } from "@ai-sdk/provider"
 import { z } from "zod"
-import type { AudioServerConfig, SpeechToText, TextToSpeech } from "./speech.ports"
-
-function openAiClientFor(config: AudioServerConfig) {
-  // A server with no key still gets one: the OpenAI client refuses to start without it.
-  return createOpenAI({ baseURL: `${config.url}/v1`, apiKey: config.apiKey ?? "not-used" })
-}
+import {
+  type AudioServerConfig,
+  SPOKEN_AUDIO_FORMAT,
+  type SpeechToText,
+  type TextToSpeech,
+} from "./speech.ports"
 
 /**
  * Transcription on a server of the OpenAI audio API (`POST /v1/audio/transcriptions`). It asks for
@@ -31,7 +29,8 @@ export class OpenAiCompatibleSpeechToText implements SpeechToText {
       `audio.${extensionOf(mimeType)}`,
     )
     form.append("response_format", "json")
-    form.append("language", language)
+    // Without a language, Whisper hears it: one forced on it translates what the person says.
+    if (language) form.append("language", language)
 
     const response = await fetch(`${this.config.url}/v1/audio/transcriptions`, {
       method: "POST",
@@ -55,30 +54,36 @@ function extensionOf(mimeType: string): string {
 }
 
 /**
- * Speech on a server of the OpenAI audio API (`POST /v1/audio/speech`), through the speech model of
- * the AI SDK provider. The audio is MP3, which every browser plays.
+ * Speech on a server of the OpenAI audio API (`POST /v1/audio/speech`). The audio is MP3, which
+ * every browser plays. A direct request, as the transcription: the AI SDK sends no `language`, which
+ * some servers (Qwen3-TTS on vLLM-Omni) read. They get `Auto`: a reply may not be in the language
+ * of the app, and these servers know a short list of languages only.
  */
 export class OpenAiCompatibleTextToSpeech implements TextToSpeech {
-  private readonly model: SpeechModelV3
-  private readonly voice: string | undefined
-
-  constructor(config: AudioServerConfig) {
-    this.model = openAiClientFor(config).speech(config.model)
-    this.voice = config.voice ?? undefined
-  }
+  constructor(private readonly config: AudioServerConfig) {}
 
   async synthesize({
     text,
-    language,
     abortSignal,
   }: Parameters<TextToSpeech["synthesize"]>[0]): Promise<Uint8Array> {
-    const result = await this.model.doGenerate({
-      text,
-      voice: this.voice,
-      language,
-      outputFormat: "mp3",
-      abortSignal,
+    const response = await fetch(`${this.config.url}/v1/audio/speech`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(this.config.apiKey ? { Authorization: `Bearer ${this.config.apiKey}` } : {}),
+      },
+      body: JSON.stringify({
+        model: this.config.model,
+        input: text,
+        response_format: SPOKEN_AUDIO_FORMAT.extension,
+        ...(this.config.voice ? { voice: this.config.voice } : {}),
+        ...(this.config.autoLanguage ? { language: "Auto" } : {}),
+      }),
+      signal: abortSignal,
     })
-    return typeof result.audio === "string" ? Buffer.from(result.audio, "base64") : result.audio
+    if (!response.ok) {
+      throw new Error(`The text to speech server answered ${response.status}.`)
+    }
+    return new Uint8Array(await response.arrayBuffer())
   }
 }

@@ -15,7 +15,7 @@ import { SPOKEN_AUDIO_FORMAT, type TextToSpeech } from "@/external/speech/speech
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentMessageRepository } from "../agent-session-messages/agent-message.repository"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { AgentVoiceService } from "./agent-voice.service"
+import { AgentVoiceService, type PlaygroundRevision } from "./agent-voice.service"
 import { toLanguageCode, toSpokenText } from "./spoken-text"
 
 /**
@@ -57,7 +57,7 @@ export class ReplySpeechService {
   /**
    * A short-lived URL of the audio of a reply. A message that is not a finished reply of this
    * conversation, a conversation that is not the caller's, or a reply with no text to read,
-   * answers 404.
+   * answers 404. In a playground, the version it runs reads the reply.
    */
   async getUrl({
     connectScope,
@@ -66,6 +66,7 @@ export class ReplySpeechService {
     agentSessionId,
     agentMessageId,
     language,
+    playground,
   }: {
     connectScope: RequiredConnectScope
     agentId: string
@@ -73,8 +74,13 @@ export class ReplySpeechService {
     agentSessionId: string
     agentMessageId: string
     language: string
+    playground?: PlaygroundRevision
   }): Promise<string> {
-    const textToSpeech = await this.agentVoiceService.findTextToSpeech({ connectScope, agentId })
+    const textToSpeech = await this.agentVoiceService.findTextToSpeech({
+      connectScope,
+      agentId,
+      playground,
+    })
     if (!textToSpeech) {
       throw new ServiceUnavailableException("This agent reads no reply aloud.")
     }

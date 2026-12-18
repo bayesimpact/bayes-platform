@@ -2,6 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { buildStudioWorld, type StudioWorld } from "@/test/factories/studio-world.factory"
+import { stubMicrophone } from "@/test/microphone"
 import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
@@ -21,6 +22,22 @@ async function openModelTab(world: StudioWorld) {
 }
 
 describe("the voice of an agent, in its settings", () => {
+  it("shows the microphone in the playground once the dictation is saved", async () => {
+    const removeMicrophone = stubMicrophone()
+    try {
+      const panel = await openModelTab(buildStudioWorld())
+      expect(screen.queryByRole("button", { name: "Dictate your message" })).not.toBeInTheDocument()
+
+      await userEvent.click(await within(panel).findByRole("switch", { name: "Dictation" }))
+
+      expect(
+        await screen.findByRole("button", { name: "Dictate your message" }, AFTER_AUTOSAVE),
+      ).toBeInTheDocument()
+    } finally {
+      removeMicrophone()
+    }
+  })
+
   it("lists the transcription models the workspace offers, then those it added", async () => {
     const panel = await openModelTab(buildStudioWorld())
 

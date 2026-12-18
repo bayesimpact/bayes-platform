@@ -46,7 +46,6 @@ export type Chat = ReturnType<typeof createChatQueries> &
     transcribeSpeech: (
       agent: AgentParamsDto,
       recording: Blob,
-      language: string,
       signal: AbortSignal,
     ) => Promise<string>
     /** The short-lived URL of the file a person attached to a message. */
@@ -88,8 +87,8 @@ export function createChat(options: ChatOptions): Chat {
       })
       return url
     },
-    transcribeSpeech: (agent, recording, language, signal) =>
-      transcribeSpeech(options, agent, recording, language, signal),
+    transcribeSpeech: (agent, recording, signal) =>
+      transcribeSpeech(options, agent, recording, signal),
     getAttachmentUrl: async (conversation, attachmentDocumentId) => {
       const { url } = await options.api.apiRequest(options.routes.conversation.getAttachmentUrl, {
         params: { ...conversation, attachmentDocumentId },

@@ -60,15 +60,8 @@ export function useOpenAttachment(conversation: ConversationParamsDto) {
 export function useTranscribeSpeech(agent: AgentParamsDto) {
   const chat = useChat()
   return useMutation({
-    mutationFn: ({
-      recording,
-      language,
-      signal,
-    }: {
-      recording: Blob
-      language: string
-      signal: AbortSignal
-    }) => chat.transcribeSpeech(agent, recording, language, signal),
+    mutationFn: ({ recording, signal }: { recording: Blob; signal: AbortSignal }) =>
+      chat.transcribeSpeech(agent, recording, signal),
   })
 }
 
