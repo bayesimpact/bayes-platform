@@ -54,7 +54,11 @@ describe("PublicChat - createSession", () => {
     return { organization, project, agent, agentSettings, embedConfig }
   }
 
-  const subject = (payload?: { externalVisitorId?: string; variables?: Record<string, string> }) =>
+  const subject = (payload?: {
+    externalVisitorId?: string
+    variables?: Record<string, string>
+    locale?: string
+  }) =>
     request(app.getHttpServer())
       .post(`/public/v1/agents/${embedToken}/sessions`)
       .set("Connection", "close")
@@ -166,6 +170,42 @@ describe("PublicChat - createSession", () => {
     expect(messages).toHaveLength(1)
     expect(messages[0]?.content).toBe("Published greeting")
     expect(messages[0]?.agentSettingsId).toBe(agentSettings.id)
+  })
+
+  describe("greeting by locale (1.8)", () => {
+    const greetings = {
+      greetingMessage: "Bonjour",
+      greetingMessagesByLocale: { en: "Hello", fr: "Bonjour, en français" },
+    }
+    const greetingOf = async (sessionId: string) =>
+      (await repositories.agentMessageRepository.find({ where: { sessionId } }))[0]?.content
+
+    it("opens with the greeting for the page's locale", async () => {
+      await createContext({ agentSettings: greetings })
+
+      const response = await subject({ locale: "en" })
+
+      expect(response.status).toBe(201)
+      expect(await greetingOf(response.body.data.sessionId)).toBe("Hello")
+    })
+
+    it("falls back from a regional locale to its language", async () => {
+      await createContext({ agentSettings: greetings })
+
+      const response = await subject({ locale: "fr-CG" })
+
+      expect(await greetingOf(response.body.data.sessionId)).toBe("Bonjour, en français")
+    })
+
+    it("opens with the agent's greeting without a locale or a match", async () => {
+      await createContext({ agentSettings: greetings })
+
+      const withoutLocale = await subject()
+      const unknownLocale = await subject({ locale: "de" })
+
+      expect(await greetingOf(withoutLocale.body.data.sessionId)).toBe("Bonjour")
+      expect(await greetingOf(unknownLocale.body.data.sessionId)).toBe("Bonjour")
+    })
   })
 
   it("each session call returns a unique sessionToken", async () => {

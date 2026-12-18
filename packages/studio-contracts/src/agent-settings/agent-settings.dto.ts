@@ -3,6 +3,14 @@ import { z } from "zod"
 
 /** The longest greeting an agent can send. */
 export const GREETING_MESSAGE_MAX_LENGTH = 2000
+/** A page language a greeting is for: "en", "fr", "fr-cg" (`GREETING_LOCALE_PATTERN` of the API). */
+export const GREETING_LOCALE_PATTERN = /^[a-zA-Z]{2,3}([-_][a-zA-Z0-9]{2,8})?$/
+/** The languages the Studio offers for a greeting: those of the platform. Other codes can be typed. */
+export const GREETING_LANGUAGES = ["en", "fr", "de", "es", "it", "pl"] as const
+/** The greetings by page language, keyed by locale, as the API checks them. */
+export const greetingMessagesByLocaleSchema = z
+  .record(z.string().regex(GREETING_LOCALE_PATTERN), z.string().max(GREETING_MESSAGE_MAX_LENGTH))
+  .refine((value) => Object.keys(value).length <= 20)
 /** The most follow-up questions an agent may suggest after one answer. */
 export const FOLLOW_UP_SUGGESTIONS_MAX = 4
 /** The longest guidance on the follow-up questions. */
@@ -75,6 +83,11 @@ export const agentSettingsFieldsSchema = z.strictObject({
   instructions: z.string(),
   /** `null` takes the greeting away. */
   greetingMessage: z.string().max(GREETING_MESSAGE_MAX_LENGTH).nullable(),
+  /**
+   * The greeting for each page language: the embedded chat opens with the one of its
+   * `data-locale`, and with `greetingMessage` otherwise. `null` takes them all away.
+   */
+  greetingMessagesByLocale: greetingMessagesByLocaleSchema.nullable(),
   /** The defaults of the `{{variables}}` the instructions declare. `null` clears them. */
   variables: z.record(z.string(), z.string()).nullable(),
   memoryMode: agentMemoryModeSchema,

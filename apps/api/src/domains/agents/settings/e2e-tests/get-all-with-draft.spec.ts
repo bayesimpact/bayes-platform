@@ -194,6 +194,7 @@ describe("Agent Settings - getAllWithDraft", () => {
       instructions: "Rev 2 instructions",
       variables: null,
       greetingMessage: "Hello there",
+      greetingMessagesByLocale: null,
       model: AgentModel.Gemini25Flash,
       documentsRagMode: DocumentsRagMode.None,
       embeddingModel: EmbeddingModel.GeminiEmbedding001,

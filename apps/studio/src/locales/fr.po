@@ -63,6 +63,7 @@ msgid "{count} dimensions"
 msgstr "{count} dimensions"
 
 #: src/features/agent-settings/components/GeneralSettingsFields.tsx
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "{current} / {max} characters"
 msgstr "{current} / {max} caractères"
@@ -281,6 +282,10 @@ msgstr "Ajoutez &locale=fr pour forcer la langue."
 #: src/features/agent-settings/components/SchemaChoicesEditor.tsx
 msgid "Add a choice"
 msgstr "Ajouter un choix"
+
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
+msgid "Add a language"
+msgstr "Ajouter une langue"
 
 #: src/features/agent-settings/components/SchemaChoicesEditor.tsx
 msgid "Add choice"
@@ -1490,6 +1495,15 @@ msgstr "Bonnes réponses"
 msgid "Greeting"
 msgstr "Message d'accueil"
 
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
+msgid "Greeting · {language}"
+msgstr "Message d'accueil · {language}"
+
+#. The first message of an agent in a conversation, for each language of the page
+#: src/features/agent-versions/version-diff.ts
+msgid "Greeting by page language"
+msgstr "Message d'accueil par langue de la page"
+
 #: src/features/account/components/UserMenu.tsx
 msgid "Help center"
 msgstr "Centre d'aide"
@@ -1631,6 +1645,10 @@ msgstr "Garder"
 #: src/features/extraction/components/DocumentPanel.tsx
 msgid "Language"
 msgstr "Langue"
+
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
+msgid "Language or code (fr-CG)"
+msgstr "Langue ou code (fr-CG)"
 
 #: src/features/analytics/components/DateRangeFilter.tsx
 msgid "Last 30 days"
@@ -1921,6 +1939,10 @@ msgstr "Pas encore de retours"
 #: src/features/agent-settings/components/SchemaFieldsEditor.tsx
 msgid "No fields yet. Add a field to get started."
 msgstr "Aucun champ pour le moment. Ajoutez un champ pour commencer."
+
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
+msgid "No language found"
+msgstr "Aucune langue trouvée"
 
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "No libraries found"
@@ -2447,6 +2469,10 @@ msgstr "Supprimer le choix {value}"
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Remove field"
 msgstr "Supprimer le champ"
+
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
+msgid "Remove the greeting in {language}"
+msgstr "Retirer le message d'accueil ({language})"
 
 #: src/features/agent-members/components/PendingInvitationCard.tsx
 msgid "Remove this agent from the invitation"
@@ -3146,6 +3172,10 @@ msgstr "Le brouillon n'a pas pu être abandonné. Réessayez."
 #: src/features/agent-settings/components/EmbedSettings.tsx
 msgid "The embed settings of this agent could not load."
 msgstr "Les réglages d'intégration de cet agent n'ont pas pu être chargés."
+
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
+msgid "The embedded chat opens with the greeting in its page's language (data-locale), and with the greeting above otherwise."
+msgstr "Le chat intégré s'ouvre sur le message de la langue de sa page (data-locale), et sinon sur le message d'accueil ci-dessus."
 
 #: src/features/test-cases/components/TestCaseReviewStep.tsx
 msgid "The expected answer cannot be empty."

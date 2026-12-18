@@ -127,7 +127,11 @@ export type UsePublicChatResult = {
   reset: () => void
 }
 
-export function usePublicChat(embedToken: string): UsePublicChatResult {
+/**
+ * @param locale the page's `data-locale` as given ("fr", "fr-CG"…), sent when a session opens so
+ * the agent greets in the page's language.
+ */
+export function usePublicChat(embedToken: string, locale?: string): UsePublicChatResult {
   const [status, setStatus] = useState<PublicChatStatus>("initializing")
   const [messages, setMessages] = useState<AgentSessionMessageDto[]>([])
   const [mcpAppHtml, setMcpAppHtml] = useState<McpAppHtmlState>(NO_MCP_APP_HTML)
@@ -171,7 +175,7 @@ export function usePublicChat(embedToken: string): UsePublicChatResult {
       setIsStreaming(false)
       setStatus("initializing")
 
-      const newSession = await createSession(embedToken)
+      const newSession = await createSession(embedToken, undefined, undefined, locale)
       if (resetNonceRef.current !== nonce) return
       sessionRef.current = newSession
       saveSession(embedToken, newSession)
@@ -184,7 +188,7 @@ export function usePublicChat(embedToken: string): UsePublicChatResult {
       setMessages(sessionData.messages.map(toDisplayMessage))
       setStatus("ready")
     },
-    [embedToken],
+    [embedToken, locale],
   )
 
   const failInit = useCallback((err: unknown, nonce: number) => {

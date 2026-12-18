@@ -33,6 +33,7 @@ import { useValue } from "@/common/hooks/use-value"
 import { useAppDispatch, useAppSelector } from "@/common/store/hooks"
 import { PromptVariablesEditor } from "@/studio/features/agents/prompt-variables/PromptVariablesEditor"
 import { type AgentTabFormProps, useAutosave } from "../agent-tab-form.shared"
+import { GreetingsByLocaleEditor } from "../GreetingsByLocaleEditor"
 import { TextDiff } from "../TextDiff"
 
 type FormValues = z.infer<typeof updateAgentSettingsGeneralSchema>
@@ -68,6 +69,7 @@ export function GeneralTab({
       name: agent.name,
       instructions: agentSettings.instructions,
       greetingMessage: agentSettings.greetingMessage ?? null,
+      greetingMessagesByLocale: agentSettings.greetingMessagesByLocale ?? null,
       variables: { ...(agentSettings.variables ?? {}) },
     },
   })
@@ -134,6 +136,19 @@ export function GeneralTab({
                     }
                   />
                 </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
+
+        {hasGreetingMessage && (
+          <FormField
+            control={form.control}
+            name="greetingMessagesByLocale"
+            render={({ field }) => (
+              <FormItem>
+                <GreetingsByLocaleEditor value={field.value} onChange={field.onChange} />
                 <FormMessage />
               </FormItem>
             )}

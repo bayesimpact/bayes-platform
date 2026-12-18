@@ -23,6 +23,8 @@ const agentSettingsFormSchema = z
   .object({
     instructions: fields.instructions,
     greetingMessage: z.string().max(GREETING_MESSAGE_MAX_LENGTH),
+    /** One greeting per page language added, in the order they were added: none at first. */
+    greetingMessagesByLocale: z.record(z.string(), z.string().max(GREETING_MESSAGE_MAX_LENGTH)),
     variables: z.record(z.string(), z.string()),
     memoryMode: fields.memoryMode,
     model: fields.model,
@@ -72,6 +74,7 @@ export function formValuesOf(version: AgentVersionOutputDto): AgentSettingsFormV
   return {
     instructions: version.instructions,
     greetingMessage: version.greetingMessage ?? "",
+    greetingMessagesByLocale: version.greetingMessagesByLocale ?? {},
     variables: version.variables ?? {},
     memoryMode: version.memoryMode,
     model: version.model,
@@ -100,6 +103,15 @@ function declaredDefaultsOf(values: AgentSettingsFormValues): Record<string, str
   return entries.length > 0 ? Object.fromEntries(entries) : null
 }
 
+/**
+ * The greetings by page language to send: the blank ones left out, and `null` when none is left,
+ * as the API stores them.
+ */
+function greetingsByLocaleOf(values: AgentSettingsFormValues): Record<string, string> | null {
+  const entries = Object.entries(values.greetingMessagesByLocale).filter(([, text]) => text.trim())
+  return entries.length > 0 ? Object.fromEntries(entries) : null
+}
+
 /** Whether two values of the form hold the same, as their JSON says. */
 export const isSame = (first: unknown, second: unknown): boolean =>
   JSON.stringify(first) === JSON.stringify(second)
@@ -116,6 +128,9 @@ export function draftChangesOf(
   if (values.instructions !== saved.instructions) changes.instructions = values.instructions
   if (values.greetingMessage !== saved.greetingMessage) {
     changes.greetingMessage = values.greetingMessage.trim() ? values.greetingMessage : null
+  }
+  if (!isSame(values.greetingMessagesByLocale, saved.greetingMessagesByLocale)) {
+    changes.greetingMessagesByLocale = greetingsByLocaleOf(values)
   }
   const defaults = declaredDefaultsOf(values)
   if (!isSame(defaults, declaredDefaultsOf(saved))) changes.variables = defaults

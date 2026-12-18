@@ -10,6 +10,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 ### Added
 
 - Test cases from review campaigns: reviewers who are also evaluators save an agent's answer into a conversation dataset.
+- Embedded chat: an agent can greet in the language of its page, set in the Studio and the playground.
 
 ### Changed
 
@@ -22,6 +23,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - Evaluation invitations: people with no access yet see their pending invitations in Evaluation and answer them there.
 - Review campaigns: an activated campaign opens its invitations step and confirms its activation.
 - Review campaigns: testers of a closed campaign see that it is closed, with their sessions, instead of a missing page.
+- Embedded chat: the launcher's labels are in French when the page sets French.
 
 ### Security
 

@@ -613,6 +613,30 @@ export function buildAgentSettingsWorld(): StudioWorld {
   }
 }
 
+/**
+ * The world of `buildAgentSettingsWorld`, whose agent greets in two more page languages than its
+ * own greeting: English and Spanish.
+ */
+export function buildGreetingsByLanguageWorld(): StudioWorld {
+  const world = buildAgentSettingsWorld()
+  const assistant = world.agents.find((agent) => agent.name === "Helpful Assistant")
+  if (!assistant) throw new Error("The settings world has no Helpful Assistant")
+  const versions = world.agentVersions[assistant.id] ?? []
+  world.agentVersions[assistant.id] = versions.map((version) =>
+    version.isDraft
+      ? {
+          ...version,
+          greetingMessage: "Bonjour ! Je réponds à vos questions sur nos offres.",
+          greetingMessagesByLocale: {
+            en: "Hello! I answer your questions about our plans.",
+            es: "¡Hola! Respondo a sus preguntas sobre nuestras ofertas.",
+          },
+        }
+      : version,
+  )
+  return world
+}
+
 /** The main person before their first playground session with the agent. */
 export function buildNoSessionWorld(): StudioWorld {
   const world = buildStudioWorld()

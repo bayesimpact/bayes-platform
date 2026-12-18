@@ -77,7 +77,7 @@ function init() {
   const linkTargetParam = linkTarget ? `&linkTarget=${linkTarget}` : ""
   const iframeSrc = `${base}/index.html?embedToken=${token}${localeParam}&displayMode=${displayMode}${linkTargetParam}`
 
-  mountLauncher({ position, color, iframeSrc, hint, displayMode })
+  mountLauncher({ position, color, iframeSrc, hint, displayMode, locale })
 }
 
 interface WidgetOptions {
@@ -88,13 +88,30 @@ interface WidgetOptions {
 }
 
 /**
+ * The launcher's own words, read by screen readers and shown on hover: French when the page says
+ * `data-locale="fr"`, English otherwise, as the chat itself decides (App.tsx).
+ */
+const LABELS = {
+  en: { frame: "Chat", open: "Open chat", close: "Close chat", dismiss: "Dismiss" },
+  fr: {
+    frame: "Discussion",
+    open: "Ouvrir la discussion",
+    close: "Fermer la discussion",
+    dismiss: "Fermer",
+  },
+}
+let labels = LABELS.en
+
+/**
  * Injects the button and the chat iframe into the current page. The script tag calls it with the
  * options of its data attributes; the Storybook demo page (launcher-demo.html) calls it directly.
  */
 export function mountLauncher({
   displayMode,
+  locale,
   ...options
-}: WidgetOptions & { displayMode: "modal" | "drawer" }) {
+}: WidgetOptions & { displayMode: "modal" | "drawer"; locale?: string }) {
+  labels = locale === "fr" ? LABELS.fr : LABELS.en
   if (displayMode === "drawer") {
     injectDrawerWidget(options)
   } else {
@@ -143,7 +160,7 @@ function injectModalWidget({ position, color, iframeSrc, hint }: WidgetOptions) 
   iframe.className = "as-frame"
   setFrameShown(iframe, false)
   iframe.setAttribute("allow", "microphone; clipboard-write")
-  iframe.setAttribute("title", "Chat")
+  iframe.setAttribute("title", labels.frame)
 
   const button = makeFabButton(color)
   const { row } = makeFabRow(button, hint, isRight)
@@ -250,7 +267,7 @@ function injectDrawerWidget({ position, color, iframeSrc, hint }: WidgetOptions)
     "pointer-events: auto",
   ].join(";")
   iframe.setAttribute("allow", "microphone; clipboard-write")
-  iframe.setAttribute("title", "Chat")
+  iframe.setAttribute("title", labels.frame)
 
   overlay.appendChild(iframe)
 
@@ -536,7 +553,7 @@ function attachPreview({
     "flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden"
   const dismiss = document.createElement("button")
   dismiss.type = "button"
-  dismiss.setAttribute("aria-label", "Dismiss")
+  dismiss.setAttribute("aria-label", labels.dismiss)
   dismiss.innerHTML = "&times;"
   dismiss.style.cssText = [
     "flex: none",
@@ -673,7 +690,7 @@ function makeFabButton(color: string): HTMLButtonElement {
   injectLauncherStyles()
   const button = document.createElement("button")
   button.className = "as-fab"
-  button.setAttribute("aria-label", "Open chat")
+  button.setAttribute("aria-label", labels.open)
   button.setAttribute("aria-expanded", "false")
   button.style.cssText = [
     "width: 60px",
@@ -706,7 +723,7 @@ function setFabOpen(button: HTMLButtonElement, open: boolean) {
   if (chevron) chevron.style.opacity = open ? "1" : "0"
   button.classList.toggle("as-fab--open", open)
   button.setAttribute("aria-expanded", String(open))
-  button.setAttribute("aria-label", open ? "Close chat" : "Open chat")
+  button.setAttribute("aria-label", open ? labels.close : labels.open)
 }
 
 /** The chevron the button shows while the chat is open: pressing it folds the window back. */

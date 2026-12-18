@@ -23,6 +23,10 @@ const {
 /** Each story, the tab it opens and something that tab shows: every story is listed. */
 const TABS = {
   General: { tab: "General", shows: () => screen.findByRole("textbox", { name: "Instructions" }) },
+  GreetingsByLanguage: {
+    tab: "General",
+    shows: () => screen.findByRole("textbox", { name: "Greeting · Spanish" }),
+  },
   Model: {
     tab: "Model",
     shows: () => screen.findByRole("button", { name: "Embedding model: embedding-small" }),

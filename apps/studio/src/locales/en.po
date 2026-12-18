@@ -63,6 +63,7 @@ msgid "{count} dimensions"
 msgstr "{count} dimensions"
 
 #: src/features/agent-settings/components/GeneralSettingsFields.tsx
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "{current} / {max} characters"
 msgstr "{current} / {max} characters"
@@ -281,6 +282,10 @@ msgstr "Add &locale=fr to force the language."
 #: src/features/agent-settings/components/SchemaChoicesEditor.tsx
 msgid "Add a choice"
 msgstr "Add a choice"
+
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
+msgid "Add a language"
+msgstr "Add a language"
 
 #: src/features/agent-settings/components/SchemaChoicesEditor.tsx
 msgid "Add choice"
@@ -1490,6 +1495,15 @@ msgstr "Good answers"
 msgid "Greeting"
 msgstr "Greeting"
 
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
+msgid "Greeting · {language}"
+msgstr "Greeting · {language}"
+
+#. The first message of an agent in a conversation, for each language of the page
+#: src/features/agent-versions/version-diff.ts
+msgid "Greeting by page language"
+msgstr "Greeting by page language"
+
 #: src/features/account/components/UserMenu.tsx
 msgid "Help center"
 msgstr "Help center"
@@ -1631,6 +1645,10 @@ msgstr "Keep"
 #: src/features/extraction/components/DocumentPanel.tsx
 msgid "Language"
 msgstr "Language"
+
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
+msgid "Language or code (fr-CG)"
+msgstr "Language or code (fr-CG)"
 
 #: src/features/analytics/components/DateRangeFilter.tsx
 msgid "Last 30 days"
@@ -1921,6 +1939,10 @@ msgstr "No feedback yet"
 #: src/features/agent-settings/components/SchemaFieldsEditor.tsx
 msgid "No fields yet. Add a field to get started."
 msgstr "No fields yet. Add a field to get started."
+
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
+msgid "No language found"
+msgstr "No language found"
 
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "No libraries found"
@@ -2447,6 +2469,10 @@ msgstr "Remove choice {value}"
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Remove field"
 msgstr "Remove field"
+
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
+msgid "Remove the greeting in {language}"
+msgstr "Remove the greeting in {language}"
 
 #: src/features/agent-members/components/PendingInvitationCard.tsx
 msgid "Remove this agent from the invitation"
@@ -3146,6 +3172,10 @@ msgstr "The draft could not be discarded. Try again."
 #: src/features/agent-settings/components/EmbedSettings.tsx
 msgid "The embed settings of this agent could not load."
 msgstr "The embed settings of this agent could not load."
+
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
+msgid "The embedded chat opens with the greeting in its page's language (data-locale), and with the greeting above otherwise."
+msgstr "The embedded chat opens with the greeting in its page's language (data-locale), and with the greeting above otherwise."
 
 #: src/features/test-cases/components/TestCaseReviewStep.tsx
 msgid "The expected answer cannot be empty."
