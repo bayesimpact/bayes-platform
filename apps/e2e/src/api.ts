@@ -11,6 +11,8 @@ export type Api = {
   ensureOrganization: (name: string) => Promise<string>
   createWorkspace: (organizationId: string, name: string) => Promise<string>
   createPublishedAgent: (organizationId: string, projectId: string, name: string) => Promise<string>
+  /** Turns the agent's embed on and returns the token a partner page loads the launcher with. */
+  enableEmbed: (organizationId: string, projectId: string, agentId: string) => Promise<string>
   deleteWorkspace: (organizationId: string, projectId: string) => Promise<void>
   /** Invites a person into the workspace as a member. */
   inviteToWorkspace: (organizationId: string, projectId: string, email: string) => Promise<void>
@@ -84,6 +86,14 @@ export async function openApi(request: APIRequestContext, target: Target): Promi
 
     async deleteWorkspace(organizationId, projectId) {
       await call("DELETE", `organizations/${organizationId}/projects/${projectId}`)
+    },
+
+    async enableEmbed(organizationId, projectId, agentId) {
+      const embedConfig = `organizations/${organizationId}/projects/${projectId}/agents/${agentId}/embed-config`
+      // Reading the config creates it, with a token of its own and the embed off.
+      const { embedToken } = await call<{ embedToken: string }>("GET", embedConfig)
+      await call("PATCH", embedConfig, { isEnabled: true })
+      return embedToken
     },
 
     async inviteToWorkspace(organizationId, projectId, email) {

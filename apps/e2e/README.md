@@ -38,10 +38,10 @@ file says how to write one.
 | Name | What it is |
 |---|---|
 | `page` | The browser's page, signed out, in English |
-| `agent` | A published conversation agent in a workspace of its own: its `url` in the Desk, its `evaluationUrl`, its `name`, and the `organizationId` and `projectId` of its workspace. The workspace is deleted at the end, after a failure too |
+| `agent` | A published conversation agent in a workspace of its own, with its embed turned on: its `url` in the Desk, its `evaluationUrl`, its `embedToken`, its `name`, and the `organizationId` and `projectId` of its workspace. The workspace is deleted at the end, after a failure too |
 | `testerPage` | The page of a second person, `target.testerEmail`, in a browser session of its own, signed out |
 | `secondReviewerPage` | The same, for a third person, `target.secondReviewerEmail` |
-| `target` | Where the journey runs: the app, its sign-in page, and the three people, `userEmail`, `testerEmail` and `secondReviewerEmail` |
+| `target` | Where the journey runs: the app, the chat widget's origin, its sign-in page, and the three people, `userEmail`, `testerEmail` and `secondReviewerEmail` |
 
 `src/fixtures.ts` prepares them through the API's existing routes (`src/api.ts`), never in the
 database. The agent runs on the API's test model, which always replies "Hello, I'm the stream
@@ -51,6 +51,13 @@ fixture prepares yet.
 The journeys of review campaigns share their steps in `src/review-campaign.ts`: create and activate
 a campaign, invite, accept, test a session, review it. A new one reuses them and spells out only
 what it checks.
+
+A journey in the chat widget needs the widget served on a host of its own. The app image serves it,
+and a worktree's environment runs it with its `agent-widget` profile on. On the main checkout's dev
+servers: build the launcher once with `npm run build:launcher -w @bayes-platform/agent-widget`, copy
+`apps/agent-widget/.env.example` to `apps/agent-widget/.env` so the widget's dev server reaches the
+API, then run `npm run dev -w @bayes-platform/agent-widget`. The journey reaches it at
+`https://connect.localhost:5175`, or at `E2E_WIDGET_URL`.
 
 ## Rules
 

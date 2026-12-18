@@ -588,6 +588,7 @@ The app must run first. The first time, install the browser with `npx playwright
 | `E2E_TESTER_EMAIL`: the second person, whom a review campaign invites | `member@example.org` |
 | `E2E_SECOND_REVIEWER_EMAIL`: a third person, who reviews the same session | `reviewer@example.org` |
 | `E2E_BASE_URL`: the app | The worktree's environment, else `https://connect.localhost:5177` |
+| `E2E_WIDGET_URL`: the chat widget | The worktree's environment, else `https://connect.localhost:5175` |
 | `E2E_OIDC_ISSUER_URL`: its sign-in page | The worktree's environment, else `http://localhost:5556` |
 
 The three people sign in through `oidc-picker`, without a password: in a worktree's environment,
@@ -597,7 +598,10 @@ time: the journeys keep one, named "E2E". Each journey deletes the workspace it 
 
 A journey in Evaluation needs every app on one address, as the app image and a worktree's environment
 have, the latter with its `desk` and `eval` profiles on. The dev servers of the main checkout give
-each app its own port: only the Desk's journeys run there.
+each app its own port: only the Desk's journeys run there. A journey in the chat widget needs the
+widget served on a host of its own: the app image serves it, and a worktree's environment runs it
+with its `agent-widget` profile on; on the main checkout's dev servers, start the widget's dev
+server too, as `apps/e2e/README.md` says.
 
 To run them on GitHub, open the Actions tab, choose "End-to-end journeys", then "Run workflow". The
 run builds the app image of the branch you pick, or tests the published image whose tag you

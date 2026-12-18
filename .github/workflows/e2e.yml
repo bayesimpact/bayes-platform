@@ -93,6 +93,10 @@ jobs:
       - name: Run the unit tests of the journeys' helpers
         run: npm run test --workspace=@bayes-platform/e2e
 
+      - name: Resolve the widget's host
+        # The API serves the chat widget on a host of its own, as in production (infra/e2e).
+        run: echo "127.0.0.1 widget.localhost" | sudo tee -a /etc/hosts > /dev/null
+
       - name: Start the app
         run: docker compose -f infra/e2e/docker-compose.yaml up -d --wait app
 

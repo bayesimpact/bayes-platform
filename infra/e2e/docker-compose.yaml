@@ -8,6 +8,10 @@
 #
 # A published image (ghcr.io/bayesimpact/bayes-platform/app:<tag>) works too. They are built for
 # linux/amd64 only: on an Apple Silicon Mac, build the image as above.
+#
+# The widget's journeys reach the widget at http://widget.localhost:3100, a host of its own as in
+# production: the machine must resolve `widget.localhost` to it. The GitHub workflow adds it to
+# /etc/hosts; macOS and Windows resolve every `*.localhost` name already.
 name: bayes-e2e
 
 x-app-image: &app-image ${E2E_APP_IMAGE:?set E2E_APP_IMAGE to the app image to test}
@@ -40,6 +44,12 @@ x-app-environment: &app-environment
   # Two migrations give platform roles to existing people: the database has none yet.
   ORGANIZATION_CREATOR_EMAIL_DOMAIN: example.org
   BACKOFFICE_AUTHORIZED_EMAILS: admin@example.org
+  # The chat widget, served by the API on a host of its own, as in production: the widget's
+  # journeys load its launcher script from there. The host must not be the Studio's, hence the
+  # name of its own, which resolves to this machine (see the note above).
+  WEB_AGENT_WIDGET_URL: http://widget.localhost:3100
+  # The API the widget's page calls from the visitor's browser.
+  AGENT_WIDGET_API_URL: http://localhost:3100
 
 services:
   postgres:

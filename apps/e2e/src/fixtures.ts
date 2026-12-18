@@ -18,10 +18,12 @@ const AGENT_NAME = "Helpful Assistant"
 export type TargetOptions = { target: Target }
 
 type JourneyFixtures = {
-  /** A published conversation agent on the test model, in a workspace of its own. */
+  /** A published conversation agent on the test model, in a workspace of its own, its embed on. */
   agent: {
     url: string
     evaluationUrl: string
+    /** The token a partner page loads the launcher script with. */
+    embedToken: string
     name: string
     organizationId: string
     projectId: string
@@ -34,7 +36,14 @@ type JourneyFixtures = {
 
 export const test = base.extend<TargetOptions & JourneyFixtures>({
   target: [
-    { baseUrl: "", issuerUrl: "", userEmail: "", testerEmail: "", secondReviewerEmail: "" },
+    {
+      baseUrl: "",
+      widgetUrl: "",
+      issuerUrl: "",
+      userEmail: "",
+      testerEmail: "",
+      secondReviewerEmail: "",
+    },
     { option: true },
   ],
   agent: async ({ request, target }, use) => {
@@ -44,10 +53,12 @@ export const test = base.extend<TargetOptions & JourneyFixtures>({
     const projectId = await api.createWorkspace(organizationId, `Journey ${randomUUID()}`)
     try {
       const agentId = await api.createPublishedAgent(organizationId, projectId, AGENT_NAME)
+      const embedToken = await api.enableEmbed(organizationId, projectId, agentId)
       const agentPath = `o/${organizationId}/p/${projectId}/a/${agentId}`
       await use({
         url: `/app/${agentPath}`,
         evaluationUrl: `/eval/${agentPath}`,
+        embedToken,
         name: AGENT_NAME,
         organizationId,
         projectId,
