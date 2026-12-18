@@ -32,6 +32,7 @@ after(async () => {
 test("says how to change the app's address when its environment is stopped", async () => {
   const api = await openApi(client, {
     baseUrl: stoppedUrl,
+    widgetUrl: stoppedUrl,
     issuerUrl: signInUrl,
     userEmail: "admin@example.org",
     testerEmail: "member@example.org",
@@ -45,6 +46,7 @@ test("says how to change the app's address when its environment is stopped", asy
 test("says how to change the sign-in page's address when its environment is stopped", async () => {
   const target = {
     baseUrl: stoppedUrl,
+    widgetUrl: stoppedUrl,
     issuerUrl: stoppedUrl,
     userEmail: "admin@example.org",
     testerEmail: "member@example.org",

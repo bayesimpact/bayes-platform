@@ -27,6 +27,8 @@ permissions:
 env:
   IMAGE_BASE: ghcr.io/bayesimpact/bayes-platform
   E2E_BASE_URL: http://localhost:3100
+  # The widget's host of its own, as infra/e2e serves it.
+  E2E_WIDGET_URL: http://widget.localhost:3100
   E2E_OIDC_ISSUER_URL: http://localhost:5656
 
 jobs:
@@ -92,6 +94,10 @@ jobs:
 
       - name: Run the unit tests of the journeys' helpers
         run: npm run test --workspace=@bayes-platform/e2e
+
+      - name: Resolve the widget's host
+        # The API serves the chat widget on a host of its own, as in production (infra/e2e).
+        run: echo "127.0.0.1 widget.localhost" | sudo tee -a /etc/hosts > /dev/null
 
       - name: Start the app
         run: docker compose -f infra/e2e/docker-compose.yaml up -d --wait app

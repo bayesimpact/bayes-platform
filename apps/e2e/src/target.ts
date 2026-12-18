@@ -1,6 +1,8 @@
-/** The app under test, its sign-in page and the people who sign in. */
+/** The app under test, the chat widget, its sign-in page and the people who sign in. */
 export type Target = {
   baseUrl: string
+  /** The origin that serves the chat widget: the launcher script and the chat page. */
+  widgetUrl: string
   issuerUrl: string
   /** Who signs in, and owns what a journey prepares. */
   userEmail: string
@@ -21,6 +23,9 @@ export function resolveTarget(
   return {
     baseUrl: withoutTrailingSlash(
       env.E2E_BASE_URL || worktreeEnv.WT_ORIGIN || "https://connect.localhost:5177",
+    ),
+    widgetUrl: withoutTrailingSlash(
+      env.E2E_WIDGET_URL || worktreeEnv.WT_AGENT_WIDGET_ORIGIN || "https://connect.localhost:5175",
     ),
     issuerUrl: withoutTrailingSlash(
       env.E2E_OIDC_ISSUER_URL || worktreeEnv.WT_AUTH_ISSUER || "http://localhost:5556",
