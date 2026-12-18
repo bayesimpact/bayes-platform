@@ -453,6 +453,9 @@ export const agentModelsCatalogFactory = AgentModelsCatalogFactory.define(
       defaults: { ...defaultAgentModels, ...params.defaults },
       customModels: (params.customModels as AgentModelsCatalog["customModels"] | undefined) ?? [],
       selfHostedBy: params.selfHostedBy ?? null,
+      speechModels: (params.speechModels as AgentModelsCatalog["speechModels"] | undefined) ?? [],
+      speechCustomModels:
+        (params.speechCustomModels as AgentModelsCatalog["speechCustomModels"] | undefined) ?? [],
     }
   },
 )

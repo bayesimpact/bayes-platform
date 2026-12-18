@@ -89,5 +89,9 @@ export const agentSettingsFactory = AgentSettingsFactory.define(({ params, trans
     followUpSuggestionsInstructions: params.followUpSuggestionsInstructions ?? null,
     followUpSuggestionsMax: params.followUpSuggestionsMax ?? FOLLOW_UP_SUGGESTIONS_DEFAULT_MAX,
     customModelId: params.customModelId ?? null,
+    dictationModel: params.dictationModel ?? null,
+    dictationCustomModelId: params.dictationCustomModelId ?? null,
+    readAloudModel: params.readAloudModel ?? null,
+    readAloudCustomModelId: params.readAloudCustomModelId ?? null,
   } satisfies AgentSettings
 })

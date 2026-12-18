@@ -3,6 +3,11 @@ import {
   type AgentModelDeprecation,
   AgentModelToAgentProvider,
   type AgentProvider,
+  type AgentSpeechModelDto,
+  isSpeechModel,
+  SpeechModel,
+  SpeechModelCatalog,
+  type SpeechTask,
   supportsVertexLocations,
   type VertexLocation,
 } from "@bayes-platform/api-contracts"
@@ -13,9 +18,11 @@ import { defaultVertexLocations } from "@/external/llm/workspace-models/vertex-l
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import {
   type AgentCustomModelView,
+  type AgentSpeechCustomModelView,
   isSelfHostedModel,
   WorkspaceModelsService,
 } from "@/external/llm/workspace-models/workspace-models.service"
+import { SPEECH_SERVERS, type SpeechServers } from "@/external/speech/speech.ports"
 
 export const AGENT_DEFAULT_MODELS = {
   agent: AgentModel.Gemini35FlashLite,
@@ -42,6 +49,10 @@ export type AvailableModels = {
   customModels: AgentCustomModelView[]
   /** Who runs the self-hosted models, for their badge. Null when not configured. */
   selfHostedBy: string | null
+  /** Every speech model of the code, available when the workspace offers it and a server runs it. */
+  speechModels: AgentSpeechModelDto[]
+  /** The speech models the workspace added on servers of its own. */
+  speechCustomModels: AgentSpeechCustomModelView[]
 }
 
 @Injectable()
@@ -49,6 +60,7 @@ export class AgentModelsService {
   constructor(
     @Inject(LLM_PROVIDERS) private readonly llmProviders: LlmProviders,
     private readonly workspaceModelsService: WorkspaceModelsService,
+    @Inject(SPEECH_SERVERS) private readonly speechServers: SpeechServers,
   ) {}
 
   /**
@@ -56,10 +68,13 @@ export class AgentModelsService {
    * and the models the workspace added.
    */
   async getAvailableModels(projectId: string): Promise<AvailableModels> {
-    const [projectModels, customModels] = await Promise.all([
-      this.workspaceModelsService.listProjectModels(projectId),
-      this.workspaceModelsService.listCustomModelsForAgents(projectId),
-    ])
+    const [projectModels, customModels, projectSpeechModels, speechCustomModels] =
+      await Promise.all([
+        this.workspaceModelsService.listProjectModels(projectId),
+        this.workspaceModelsService.listCustomModelsForAgents(projectId),
+        this.workspaceModelsService.listProjectSpeechModels(projectId),
+        this.workspaceModelsService.listSpeechCustomModelsForAgents(projectId),
+      ])
     const projectModelsByModel = new Map(
       projectModels.map((projectModel) => [projectModel.model, projectModel]),
     )
@@ -94,7 +109,45 @@ export class AgentModelsService {
       defaults: AGENT_DEFAULT_MODELS,
       customModels,
       selfHostedBy: this.workspaceModelsService.getSelfHostedOperator(),
+      speechModels: projectSpeechModels.map((speechModel) => ({
+        model: speechModel.model,
+        task: speechModel.task,
+        displayName: SpeechModelCatalog[speechModel.model].displayName,
+        vendor: SpeechModelCatalog[speechModel.model].vendor,
+        isAvailable:
+          speechModel.enabled && this.speechServers.platformServer(speechModel.task) !== null,
+      })),
+      speechCustomModels,
     }
+  }
+
+  /**
+   * Checks the speech model an agent picks for a task: a speech model of that task the workspace
+   * offers and the platform runs, or a model the workspace added (`customModelId`) that runs it.
+   */
+  async assertSpeechModelAvailable({
+    projectId,
+    task,
+    model,
+    customModelId,
+  }: {
+    projectId: string
+    task: SpeechTask
+    model: string
+    customModelId: string | null
+  }): Promise<void> {
+    if (!isSpeechModel(model) || SpeechModelCatalog[model].task !== task)
+      throw new BadRequestException(`Model ${model} does not do ${task}`)
+    if (customModelId) {
+      await this.workspaceModelsService.assertCustomModelUsable({ projectId, customModelId, model })
+      return
+    }
+    const speechModels = await this.workspaceModelsService.listProjectSpeechModels(projectId)
+    const offered =
+      model === SpeechModel._MockSynthesis ||
+      speechModels.some((speechModel) => speechModel.model === model && speechModel.enabled)
+    if (!offered || this.speechServers.platformServer(task) === null)
+      throw new BadRequestException(`Model ${model} is not available in this workspace`)
   }
 
   /**

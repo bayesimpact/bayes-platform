@@ -41,7 +41,7 @@ import type {
   PaginatedBackofficeOrganizations,
   PaginatedBackofficeProjects,
   PaginatedBackofficeUsers,
-  ProjectModel,
+  ProjectModels,
   TermsDocuments,
 } from "@/backoffice/features/backoffice/backoffice.models"
 import type { IBackofficeSpi } from "@/backoffice/features/backoffice/backoffice.spi"
@@ -328,7 +328,7 @@ export function buildMockBackofficeService(overrides: {
   termsDocuments?: TermsDocuments | null
   appManifests?: AppManifest[]
   maintenanceJobs?: MaintenanceJob[]
-  projectModels?: ProjectModel[]
+  projectModels?: ProjectModels
   customModels?: CustomModels
 }): IBackofficeSpi {
   const organizations =
@@ -356,7 +356,7 @@ export function buildMockBackofficeService(overrides: {
   const termsDocuments = overrides.termsDocuments ?? null
   let appManifests = overrides.appManifests ?? []
   let maintenanceJobs = overrides.maintenanceJobs ?? []
-  const projectModels = overrides.projectModels ?? []
+  const projectModels = overrides.projectModels ?? { models: [], speechModels: [] }
   const customModels = overrides.customModels ?? { customModels: [], types: [] }
   const appClientIds = new Map<string, string>()
   return {

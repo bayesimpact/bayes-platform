@@ -8,13 +8,16 @@ import {
 } from "@bayes-platform/ui/shad/dialog"
 import type { CustomModel, CustomModelType } from "../../backoffice.models"
 import { CustomModelForm } from "./CustomModelForm"
+import type { CustomModelKind } from "./CustomModelsTable"
 
 export function UpdateCustomModelDialog({
+  kind,
   customModel,
   types,
   onUpdate,
   onClose,
 }: {
+  kind: CustomModelKind
   customModel: CustomModel
   types: CustomModelType[]
   /** Resolves to true once saved, so the dialog closes. */
@@ -33,6 +36,7 @@ export function UpdateCustomModelDialog({
           </DialogDescription>
         </DialogHeader>
         <CustomModelForm
+          kind={kind}
           types={types}
           defaultValues={{
             name: customModel.name,

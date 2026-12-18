@@ -1,9 +1,11 @@
 import type {
+  AgentParamsDto,
   ConversationParamsDto,
   MessageFeedbackInputDto,
   MessageParamsDto,
 } from "@bayes-platform/chat-contracts"
 import { openInTab } from "@bayes-platform/frontend-lib"
+import { useLingui } from "@lingui/react/macro"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useChat } from "../chat-context"
 import type { OutgoingMessage } from "../chat-messages"
@@ -51,5 +53,31 @@ export function useOpenAttachment(conversation: ConversationParamsDto) {
       attachmentDocumentId: string
       tab: Window | null
     }) => openInTab(tab, () => chat.getAttachmentUrl(conversation, attachmentDocumentId)),
+  })
+}
+
+/** Turns a dictation to an agent into text. Its signal drops a transcription the box no longer wants. */
+export function useTranscribeSpeech(agent: AgentParamsDto) {
+  const chat = useChat()
+  return useMutation({
+    mutationFn: ({
+      recording,
+      language,
+      signal,
+    }: {
+      recording: Blob
+      language: string
+      signal: AbortSignal
+    }) => chat.transcribeSpeech(agent, recording, language, signal),
+  })
+}
+
+/** The short-lived URL of the spoken version of one of the agent's replies, in the app's language. */
+export function useReplySpeechUrl(conversation: ConversationParamsDto) {
+  const chat = useChat()
+  const { i18n } = useLingui()
+  return useMutation({
+    mutationFn: (agentMessageId: string) =>
+      chat.getReplySpeechUrl(conversation, agentMessageId, chat.speechLanguageOf(i18n.locale)),
   })
 }

@@ -37,6 +37,12 @@ describe("ConversationAgentSessionPurgeService", () => {
       deleteFile: async (storageRelativePath: string) => {
         deletedStoragePaths.push(storageRelativePath)
       },
+      buildStorageRelativePath: ({
+        connectScope,
+        documentId,
+        extension,
+      }: Parameters<IFileStorage["buildStorageRelativePath"]>[0]) =>
+        `${connectScope.organizationId}/${connectScope.projectId}/${documentId}.${extension}`,
     } as unknown as IFileStorage
     service = new ConversationAgentSessionPurgeService(
       setup.dataSource,
@@ -54,6 +60,10 @@ describe("ConversationAgentSessionPurgeService", () => {
   afterAll(async () => {
     await teardownE2eTestDatabase(setup)
   })
+
+  /** The deleted files, without the spoken version of the replies, which a test of its own checks. */
+  const deletedDocumentPaths = () =>
+    deletedStoragePaths.filter((storagePath) => !storagePath.includes("/reply-speech/")).sort()
 
   const createPurgeableSession = async () => {
     const context = await createOrganizationWithAgentMessage({
@@ -154,7 +164,7 @@ describe("ConversationAgentSessionPurgeService", () => {
     const { purged } = await service.purgeSessionContent(agentSession.id)
     expect(purged).toBe(true)
 
-    expect(deletedStoragePaths.sort()).toEqual(
+    expect(deletedDocumentPaths()).toEqual(
       [
         `${organization.id}/${project.id}/attachment1.pdf`,
         `${organization.id}/${project.id}/derived/attachment1/page-1.png`,
@@ -184,7 +194,7 @@ describe("ConversationAgentSessionPurgeService", () => {
     const { purged } = await service.purgeSessionContent(agentSession.id)
     expect(purged).toBe(true)
 
-    expect(deletedStoragePaths.sort()).toEqual(
+    expect(deletedDocumentPaths()).toEqual(
       [
         `${organization.id}/${project.id}/generated1.pdf`,
         `${organization.id}/${project.id}/derived/generated1/page-1.png`,
@@ -194,6 +204,19 @@ describe("ConversationAgentSessionPurgeService", () => {
       where: { id: generatedDocument.id },
     })
     expect(deletedDocument).toBeNull()
+  })
+
+  it("removes the spoken version of the replies from storage", async () => {
+    const { organization, project, agentSession, assistantMessage } = await createPurgeableSession()
+
+    await service.purgeSessionContent(agentSession.id)
+
+    const replySpeechPaths = deletedStoragePaths.filter((storagePath) =>
+      storagePath.includes("/reply-speech/"),
+    )
+    expect(replySpeechPaths).toEqual([
+      `${organization.id}/${project.id}/reply-speech/${assistantMessage.id}.mp3`,
+    ])
   })
 
   it("is idempotent: a second run does nothing", async () => {

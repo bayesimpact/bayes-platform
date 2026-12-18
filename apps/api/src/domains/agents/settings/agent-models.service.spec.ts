@@ -3,6 +3,7 @@ import { Test } from "@nestjs/testing"
 import { LlmModule } from "@/external/llm/llm.module"
 import { LlmUsageRepository } from "@/external/llm/usage/llm-usage.repository"
 import { WorkspaceModelsService } from "@/external/llm/workspace-models/workspace-models.service"
+import { SPEECH_SERVERS } from "@/external/speech/speech.ports"
 import { AgentModelsService } from "./agent-models.service"
 
 describe("AgentModelsService", () => {
@@ -12,7 +13,11 @@ describe("AgentModelsService", () => {
     const module = await Test.createTestingModule({
       imports: [LlmModule],
       // Only `isModelRetired` is tested here: it reads no model list.
-      providers: [AgentModelsService, { provide: WorkspaceModelsService, useValue: {} }],
+      providers: [
+        AgentModelsService,
+        { provide: WorkspaceModelsService, useValue: {} },
+        { provide: SPEECH_SERVERS, useValue: {} },
+      ],
     })
       // The LLM module meters its calls in the database: no database here.
       .overrideProvider(LlmUsageRepository)

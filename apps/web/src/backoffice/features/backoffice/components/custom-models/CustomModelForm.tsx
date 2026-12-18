@@ -25,6 +25,7 @@ import { Switch } from "@bayes-platform/ui/shad/switch"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import type { CustomModelType } from "../../backoffice.models"
+import type { CustomModelKind } from "./CustomModelsTable"
 
 export type CustomModelFormValues = CreateBackofficeCustomModelRequestDto
 
@@ -33,6 +34,7 @@ export type CustomModelFormValues = CreateBackofficeCustomModelRequestDto
  * the model exists. The stored key is never shown: an empty field keeps it.
  */
 export function CustomModelForm({
+  kind,
   types,
   defaultValues,
   typeLocked,
@@ -41,6 +43,7 @@ export function CustomModelForm({
   onSubmit,
   onCancel,
 }: {
+  kind: CustomModelKind
   types: CustomModelType[]
   defaultValues: CustomModelFormValues
   typeLocked: boolean
@@ -65,7 +68,13 @@ export function CustomModelForm({
             <FormItem>
               <FormLabel>Name</FormLabel>
               <FormControl>
-                <Input {...field} placeholder="Gemma 4 on the new server" autoComplete="off" />
+                <Input
+                  {...field}
+                  placeholder={
+                    kind === "speech" ? "Transcription on our server" : "Gemma 4 on the new server"
+                  }
+                  autoComplete="off"
+                />
               </FormControl>
               <FormDescription>Shown in the model list of the agents.</FormDescription>
               <FormMessage />
@@ -81,7 +90,11 @@ export function CustomModelForm({
               <Select value={field.value} onValueChange={field.onChange} disabled={typeLocked}>
                 <FormControl>
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Pick a self-hosted model" />
+                    <SelectValue
+                      placeholder={
+                        kind === "speech" ? "Pick a speech model" : "Pick a self-hosted model"
+                      }
+                    />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>

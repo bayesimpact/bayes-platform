@@ -219,6 +219,7 @@ export function ConversationView({
           </div>
           <div className="mx-auto w-full max-w-3xl px-4 pb-4">
             <Composer
+              agent={conversation}
               agentName={agentName}
               inputId={composerId}
               content={draft}

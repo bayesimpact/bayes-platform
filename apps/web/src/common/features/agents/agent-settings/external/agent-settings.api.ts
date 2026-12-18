@@ -95,4 +95,8 @@ const toAgentSettings = (dto: AgentSettingsDto): AgentSettings => ({
   followUpSuggestionsEnabled: dto.followUpSuggestionsEnabled,
   followUpSuggestionsInstructions: dto.followUpSuggestionsInstructions,
   followUpSuggestionsMax: dto.followUpSuggestionsMax,
+  dictationModel: dto.dictationModel,
+  dictationCustomModelId: dto.dictationCustomModelId,
+  readAloudModel: dto.readAloudModel,
+  readAloudCustomModelId: dto.readAloudCustomModelId,
 })

@@ -20,6 +20,7 @@ import { User } from "@/domains/users/user.entity"
 import { UsersModule } from "@/domains/users/users.module"
 import { LlmModule } from "@/external/llm/llm.module"
 import { WorkspaceModelsModule } from "@/external/llm/workspace-models/workspace-models.module"
+import { SpeechModule } from "@/external/speech/speech.module"
 import { BackofficeController } from "./backoffice.controller"
 import { BackofficeGuard } from "./backoffice.guard"
 import { BackofficeService } from "./backoffice.service"
@@ -31,6 +32,7 @@ import { BackofficeWorkspaceModelsController } from "./backoffice-workspace-mode
     TypeOrmModule.forFeature([Organization, Project, FeatureFlag, User, Agent]),
 
     UsersModule,
+    SpeechModule,
     AuthModule,
     RbacModule,
     AgentConversationReviewersModule,

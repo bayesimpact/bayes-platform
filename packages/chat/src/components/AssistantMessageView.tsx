@@ -13,6 +13,7 @@ import type { OpenedResource } from "../resource-media"
 import { FeedbackDialog } from "./FeedbackDialog"
 import { FollowUpQuestions } from "./FollowUpQuestions"
 import { GoodReplyButton } from "./GoodReplyButton"
+import { ListenButton } from "./ListenButton"
 import { Markdown } from "./Markdown"
 import { McpAppsList } from "./McpAppsList"
 import { MessageActions } from "./MessageActions"
@@ -142,6 +143,7 @@ export function AssistantMessageView({
                     read takes no feedback. */}
                 {isReadOnly || isLocalMessageId(message.id) ? null : (
                   <>
+                    <ListenButton conversation={conversation} agentMessageId={message.id} />
                     <GoodReplyButton conversation={conversation} agentMessageId={message.id} />
                     <FeedbackDialog conversation={conversation} agentMessageId={message.id} />
                   </>

@@ -3,6 +3,7 @@ import {
   AgentSettingsRoutes,
   DocumentsRagMode,
   EmbeddingModel,
+  SpeechModel,
 } from "@bayes-platform/api-contracts"
 import { afterAll } from "@jest/globals"
 import type { INestApplication } from "@nestjs/common"
@@ -297,6 +298,72 @@ describe("Agent Settings - updateOne", () => {
       expectResponse(await subject({ payload: { model: AgentModel.Gemini35Flash } }), 200)
 
       expect(await latestCustomModelId()).toBeNull()
+    })
+  })
+
+  describe("the voice", () => {
+    const latestVoice = async () => {
+      const latest = await repositories.agentSettingsRepository.findOne({
+        where: { agentId },
+        order: { revision: "DESC" },
+      })
+      return {
+        dictationModel: latest?.dictationModel,
+        dictationCustomModelId: latest?.dictationCustomModelId,
+        readAloudModel: latest?.readAloudModel,
+      }
+    }
+
+    const addWhisper = () =>
+      repositories.customModelRepository.save(
+        customModelFactory.build({ projectId, baseModel: SpeechModel.WhisperLargeV3Turbo }),
+      )
+
+    it("refuses a speech model the workspace does not offer", async () => {
+      await createContext()
+
+      expectResponse(
+        await subject({ payload: { dictationModel: SpeechModel.WhisperLargeV3Turbo } }),
+        400,
+      )
+    })
+
+    it("dictates with a speech model the workspace added, then turns the dictation off", async () => {
+      await createContext()
+      const added = await addWhisper()
+
+      const response = await subject({
+        payload: {
+          dictationModel: SpeechModel.WhisperLargeV3Turbo,
+          dictationCustomModelId: added.id,
+        },
+      })
+      expectResponse(response, 200)
+      expect(await latestVoice()).toMatchObject({
+        dictationModel: SpeechModel.WhisperLargeV3Turbo,
+        dictationCustomModelId: added.id,
+      })
+
+      expectResponse(await subject({ payload: { dictationModel: null } }), 200)
+      expect(await latestVoice()).toMatchObject({
+        dictationModel: null,
+        dictationCustomModelId: null,
+      })
+    })
+
+    it("refuses a transcription model to read the replies aloud", async () => {
+      await createContext()
+      const added = await addWhisper()
+
+      expectResponse(
+        await subject({
+          payload: {
+            readAloudModel: SpeechModel.WhisperLargeV3Turbo,
+            readAloudCustomModelId: added.id,
+          },
+        }),
+        400,
+      )
     })
   })
 

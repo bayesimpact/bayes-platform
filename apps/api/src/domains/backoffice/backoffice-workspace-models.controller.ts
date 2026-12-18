@@ -5,6 +5,7 @@ import {
   type BackofficeZoneConflictDto,
   createBackofficeCustomModelSchema,
   resetBackofficeProjectModelSchema,
+  SpeechModelCatalog,
   setBackofficeProjectModelSchema,
   supportsVertexLocations,
   updateBackofficeCustomModelSchema,
@@ -39,6 +40,7 @@ import {
   type ProjectModelView,
   WorkspaceModelsService,
 } from "@/external/llm/workspace-models/workspace-models.service"
+import { SPEECH_SERVERS, type SpeechServers } from "@/external/speech/speech.ports"
 import { BackofficeGuard } from "./backoffice.guard"
 
 type ProjectModelsResponse = typeof BackofficeRoutes.listProjectModels.response
@@ -55,6 +57,7 @@ export class BackofficeWorkspaceModelsController {
   constructor(
     private readonly workspaceModelsService: WorkspaceModelsService,
     @Inject(LLM_PROVIDERS) private readonly llmProviders: LlmProviders,
+    @Inject(SPEECH_SERVERS) private readonly speechServers: SpeechServers,
   ) {}
 
   @Get(BackofficeRoutes.listProjectModels.path)
@@ -160,9 +163,18 @@ export class BackofficeWorkspaceModelsController {
   }
 
   private async projectModels(projectId: string): Promise<ProjectModelsResponse> {
-    const models = await this.workspaceModelsService.listProjectModels(projectId)
+    const [models, speechModels] = await Promise.all([
+      this.workspaceModelsService.listProjectModels(projectId),
+      this.workspaceModelsService.listProjectSpeechModels(projectId),
+    ])
     return {
       data: {
+        speechModels: speechModels.map((view) => ({
+          ...view,
+          displayName: SpeechModelCatalog[view.model].displayName,
+          vendor: SpeechModelCatalog[view.model].vendor,
+          hasPlatformServer: this.speechServers.platformServer(view.task) !== null,
+        })),
         models: models.map((view) => {
           const modelInfos = this.llmProviders[view.provider].getModelInfos(view.model)
           const servedOutsideEu = modelInfos.servedOutsideEu === true
@@ -243,6 +255,7 @@ function toCustomModelDto(view: CustomModelView) {
     name: view.name,
     baseModel: view.baseModel,
     provider: view.provider,
+    task: view.task,
     baseUrl: view.baseUrl,
     hasApiKey: view.hasApiKey,
     servedModelName: view.servedModelName,

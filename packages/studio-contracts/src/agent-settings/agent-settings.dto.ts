@@ -106,6 +106,14 @@ export const agentSettingsFieldsSchema = z.strictObject({
     .max(FOLLOW_UP_SUGGESTIONS_INSTRUCTIONS_MAX_LENGTH)
     .nullable(),
   followUpSuggestionsMax: z.number().int().min(1).max(FOLLOW_UP_SUGGESTIONS_MAX),
+  /** The speech model that transcribes what people dictate. `null` turns the dictation off. */
+  dictationModel: z.string().nullable(),
+  /** Set when the dictation runs on a model the workspace added; it runs `dictationModel`. */
+  dictationCustomModelId: z.uuid().nullable(),
+  /** The speech model that reads the replies aloud. `null` turns the reading aloud off. */
+  readAloudModel: z.string().nullable(),
+  /** Set when the reading aloud runs on a model the workspace added; it runs `readAloudModel`. */
+  readAloudCustomModelId: z.uuid().nullable(),
 })
 
 /**
@@ -152,6 +160,25 @@ export const agentModelOutputSchema = z.object({
 
 export type AgentModelOutputDto = z.output<typeof agentModelOutputSchema>
 
+/** What a speech model does: turn a recording into text, or read a text aloud. */
+export const speechTaskSchema = z.enum(["transcription", "synthesis"])
+
+export type SpeechTaskDto = z.output<typeof speechTaskSchema>
+
+/** A speech model of the platform, as the catalog of a project lists it. */
+export const agentSpeechModelOutputSchema = z.object({
+  model: z.string(),
+  task: speechTaskSchema,
+  /** The name the apps show; the id stays visible beside it. */
+  displayName: z.string(),
+  /** The vendor the apps group the model under. */
+  vendor: z.string(),
+  /** The workspace offers it and the platform has a server for it. */
+  isAvailable: z.boolean(),
+})
+
+export type AgentSpeechModelOutputDto = z.output<typeof agentSpeechModelOutputSchema>
+
 /** The models an agent of a project can run, as `GET .../agent-models` returns them. */
 export const agentModelsOutputSchema = z.object({
   /** Every model of the platform, available or not, in catalog order. */
@@ -162,6 +189,12 @@ export const agentModelsOutputSchema = z.object({
   customModels: z.array(z.object({ id: z.uuid(), name: z.string(), baseModel: z.string() })),
   /** Who runs the self-hosted models, for their badge: `null` when the platform does not say. */
   selfHostedBy: z.string().nullable(),
+  /** Every speech model of the platform, available or not, in catalog order. */
+  speechModels: z.array(agentSpeechModelOutputSchema),
+  /** The speech models the workspace added on servers of its own, with the task each does. */
+  speechCustomModels: z.array(
+    z.object({ id: z.uuid(), name: z.string(), baseModel: z.string(), task: speechTaskSchema }),
+  ),
 })
 
 export type AgentModelsOutputDto = z.output<typeof agentModelsOutputSchema>

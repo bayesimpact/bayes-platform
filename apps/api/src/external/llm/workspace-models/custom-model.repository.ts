@@ -47,15 +47,20 @@ export class CustomModelRepository {
     await this.repo().delete({ projectId: params.projectId, id: params.id })
   }
 
-  /** How many agents have a revision (draft, version or archive) on each model of the workspace. */
+  /**
+   * How many agents have a revision (draft, version or archive) on each model of the workspace,
+   * to write their answers, transcribe their dictation or read their replies aloud.
+   */
   async countAgentsByModel(projectId: string): Promise<Map<string, number>> {
     const rows: { customModelId: string; agentCount: string }[] = await this.transactionService
       .getManager()
       .query(
-        `SELECT custom_model_id AS "customModelId", COUNT(DISTINCT agent_id) AS "agentCount"
-         FROM "agent_settings"
-         WHERE project_id = $1 AND custom_model_id IS NOT NULL AND deleted_at IS NULL
-         GROUP BY custom_model_id`,
+        `SELECT used.model_id AS "customModelId", COUNT(DISTINCT settings.agent_id) AS "agentCount"
+         FROM "agent_settings" AS settings,
+           LATERAL (VALUES (settings.custom_model_id), (settings.dictation_custom_model_id),
+             (settings.read_aloud_custom_model_id)) AS used(model_id)
+         WHERE settings.project_id = $1 AND settings.deleted_at IS NULL AND used.model_id IS NOT NULL
+         GROUP BY used.model_id`,
         [projectId],
       )
     return new Map(rows.map((row) => [row.customModelId, Number(row.agentCount)]))

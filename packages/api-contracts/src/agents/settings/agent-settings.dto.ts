@@ -6,6 +6,11 @@ import {
 } from "../../document-tags/document-tag.dto"
 import type { TimeType } from "../../generic"
 import { EmbeddingModel } from "../../project-embedding-models/project-embedding-models.dto"
+import {
+  type AgentSpeechCustomModelDto,
+  type AgentSpeechModelDto,
+  SpeechModel,
+} from "./speech-models"
 
 export enum AgentModel {
   Gemini25Flash = "gemini-2.5-flash",
@@ -208,6 +213,10 @@ export type AgentModelListDto = {
   customModels: AgentCustomModelDto[]
   /** Who runs the self-hosted models, for their badge. Null when the platform does not say. */
   selfHostedBy: string | null
+  /** Every speech model of the platform, available or not, in catalog order. */
+  speechModels: AgentSpeechModelDto[]
+  /** The speech models the workspace added on servers of its own. */
+  speechCustomModels: AgentSpeechCustomModelDto[]
 }
 
 /**
@@ -280,6 +289,14 @@ export type AgentSettingsDto = {
   followUpSuggestionsInstructions: string | null
   /** Most follow-up questions the agent may suggest after one answer. */
   followUpSuggestionsMax: number
+  /** The speech model that transcribes what people dictate. Null: no dictation. */
+  dictationModel: SpeechModel | null
+  /** Set when the dictation runs on a model the workspace added; it runs `dictationModel`. */
+  dictationCustomModelId: string | null
+  /** The speech model that reads the replies aloud. Null: no reading aloud. */
+  readAloudModel: SpeechModel | null
+  /** Set when the reading aloud runs on a model the workspace added; it runs `readAloudModel`. */
+  readAloudCustomModelId: string | null
 }
 
 // Constraint keywords (enum/minimum/maximum/items) mirror the subset of JSON Schema
@@ -394,6 +411,12 @@ export const agentSettingsValidationSchema = z.object({
   // variable names (the session-side resolution drops any value for an undeclared one).
   // Optional on the update payloads: omitting it keeps the stored defaults, `null` clears.
   variables: z.record(z.string(), z.string()).nullable().optional(),
+  /** The speech model of the dictation. `null` turns the dictation off. */
+  dictationModel: z.enum(SpeechModel).nullable().optional(),
+  dictationCustomModelId: z.uuid().nullable().optional(),
+  /** The speech model that reads the replies aloud. `null` turns the reading aloud off. */
+  readAloudModel: z.enum(SpeechModel).nullable().optional(),
+  readAloudCustomModelId: z.uuid().nullable().optional(),
 })
 
 export const refineFillFormOutputJsonSchema = {

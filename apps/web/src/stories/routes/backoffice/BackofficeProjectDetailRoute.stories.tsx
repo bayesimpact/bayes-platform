@@ -4,6 +4,7 @@ import {
   BACKOFFICE_ORGANIZATION_READ_PERMISSION,
   BACKOFFICE_PROJECT_READ_PERMISSION,
   BACKOFFICE_PROJECT_UPDATE_PERMISSION,
+  SpeechModel,
 } from "@bayes-platform/api-contracts"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import {
@@ -13,6 +14,7 @@ import {
   buildCustomModelTypes,
   customModelFactory,
   projectModelFactory,
+  projectSpeechModelFactory,
 } from "@/backoffice/features/backoffice/backoffice.factory"
 import { backofficeRoutes } from "@/backoffice/routes/BackofficeRoutes"
 import { BackofficeProjectRoutes } from "@/backoffice/routes/helpers"
@@ -70,16 +72,25 @@ const decorator = buildDecorator<StoryArgs>(
         }),
       ),
     })
-    const projectModels = [
-      projectModelFactory.build({ model: AgentModel.Gemini35Flash }),
-      projectModelFactory.build({ model: AgentModel.Gemini4Argon }),
-      projectModelFactory.build(
-        withWorkspaceModels
-          ? { model: AgentModel.Gemma4_26B, enabled: true, customized: true }
-          : { model: AgentModel.Gemma4_26B },
-      ),
-      projectModelFactory.build({ model: AgentModel.Qwen38_27B }),
-    ]
+    const projectModels = {
+      models: [
+        projectModelFactory.build({ model: AgentModel.Gemini35Flash }),
+        projectModelFactory.build({ model: AgentModel.Gemini4Argon }),
+        projectModelFactory.build(
+          withWorkspaceModels
+            ? { model: AgentModel.Gemma4_26B, enabled: true, customized: true }
+            : { model: AgentModel.Gemma4_26B },
+        ),
+        projectModelFactory.build({ model: AgentModel.Qwen38_27B }),
+      ],
+      speechModels: [
+        projectSpeechModelFactory.build(
+          withWorkspaceModels
+            ? { model: SpeechModel.WhisperLargeV3Turbo, enabled: true, customized: true }
+            : { model: SpeechModel.WhisperLargeV3Turbo },
+        ),
+      ],
+    }
     const customModels = {
       customModels: withWorkspaceModels
         ? [

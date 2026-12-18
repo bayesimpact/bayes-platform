@@ -1,4 +1,5 @@
 import type {
+  AgentParamsDto,
   ConversationParamsDto,
   DocumentParamsDto,
   McpAppHtmlOutputDto,
@@ -54,6 +55,18 @@ export function createChatQueries(
         queryFn: ({ signal }): Promise<McpAppHtmlOutputDto[]> =>
           api.apiRequest(routes.conversation.getMcpAppsHtml, { params: conversation, signal }),
         staleTime: 5 * 60 * 1000,
+      }),
+
+    /**
+     * Whether the platform offers the dictation and the reading aloud. It follows the audio
+     * servers the platform runs, which change only with a deployment.
+     */
+    speechAvailabilityQueryOptions: (agent: AgentParamsDto) =>
+      queryOptions({
+        queryKey: chatKeys.speechAvailability(agent.agentId),
+        queryFn: ({ signal }) =>
+          api.apiRequest(routes.conversation.getSpeechAvailability, { params: agent, signal }),
+        staleTime: Number.POSITIVE_INFINITY,
       }),
 
     /** Whether a document a reply cites is shared with every member of the project. */

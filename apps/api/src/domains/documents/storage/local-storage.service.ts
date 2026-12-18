@@ -130,6 +130,19 @@ export class LocalStorageService implements IFileStorage {
     }
   }
 
+  async writeFile({
+    storageRelativePath,
+    content,
+  }: {
+    storageRelativePath: string
+    content: Uint8Array
+    mimeType: string
+  }): Promise<void> {
+    const destinationPath = path.join(this.dir, storageRelativePath)
+    await fs.mkdir(path.dirname(destinationPath), { recursive: true })
+    await fs.writeFile(destinationPath, content)
+  }
+
   createReadStream(storageRelativePath: string): Readable {
     return createReadStream(path.join(this.dir, storageRelativePath))
   }

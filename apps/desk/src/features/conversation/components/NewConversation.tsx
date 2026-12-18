@@ -42,6 +42,7 @@ export function NewConversation({ agent, agentName, greetingMessage }: NewConver
       )}
       <div className="w-full max-w-2xl">
         <Composer
+          agent={agent}
           agentName={agentName}
           content={draft}
           onContentChange={setDraft}

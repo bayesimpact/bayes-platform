@@ -90,6 +90,25 @@ export class S3StorageService implements IFileStorage {
     }
   }
 
+  async writeFile({
+    storageRelativePath,
+    content,
+    mimeType,
+  }: {
+    storageRelativePath: string
+    content: Uint8Array
+    mimeType: string
+  }): Promise<void> {
+    await this.client.send(
+      new PutObjectCommand({
+        Bucket: this.bucketName,
+        Key: storageRelativePath,
+        Body: content,
+        ContentType: mimeType,
+      }),
+    )
+  }
+
   async readFile(storageRelativePath: string): Promise<Buffer> {
     const response = await this.client.send(
       new GetObjectCommand({ Bucket: this.bucketName, Key: storageRelativePath }),

@@ -9,6 +9,12 @@ export interface IFileStorage {
   }>
   getTemporaryUrl(storageRelativePath: string): Promise<string>
   deleteFile(storageRelativePath: string): Promise<void>
+  /** Writes bytes the API made itself (the audio of a reply) at a path it chose. */
+  writeFile(p: {
+    storageRelativePath: string
+    content: Uint8Array
+    mimeType: string
+  }): Promise<void>
   readFile(storageRelativePath: string): Promise<Buffer>
   createReadStream(storageRelativePath: string): Readable
   /**

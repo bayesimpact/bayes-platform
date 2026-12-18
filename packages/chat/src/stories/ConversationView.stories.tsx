@@ -79,6 +79,21 @@ export const Loading: Story = {
   }),
 }
 
+/**
+ * The platform runs no audio server: neither the microphone of the box nor the button that reads
+ * a reply aloud shows.
+ */
+export const WithoutVoice: Story = {
+  parameters: chatStory({
+    handlers: () => [
+      mockRoute(testRoutes.conversation.getSpeechAvailability, () => ({
+        dictation: false,
+        readAloud: false,
+      })),
+    ],
+  }),
+}
+
 /** The project hides the sources of a reply (no `sources-tool` feature). */
 export const WithoutSources: Story = {
   args: { hasSourcesTool: false },

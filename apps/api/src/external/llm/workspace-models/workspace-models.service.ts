@@ -2,6 +2,11 @@ import {
   AgentModel,
   AgentModelToAgentProvider,
   AgentProvider,
+  isSpeechModel,
+  listSpeechModels,
+  type SpeechModel,
+  SpeechModelCatalog,
+  type SpeechTask,
   supportsVertexLocations,
   VERTEX_LOCATIONS,
   type VertexLocation,
@@ -76,12 +81,23 @@ export type ProjectModelView = {
   storedLocations: VertexLocation[] | null
 }
 
+/** A speech model of the code, as one workspace offers it. Off until someone turns it on. */
+export type ProjectSpeechModelView = {
+  model: SpeechModel
+  task: SpeechTask
+  enabled: boolean
+  customized: boolean
+}
+
 /** A model the workspace added, as the backoffice shows it. The key is never read back. */
 export type CustomModelView = {
   id: string
   name: string
-  baseModel: AgentModel
-  provider: AgentProvider
+  baseModel: AgentModel | SpeechModel
+  /** The provider of a model that writes answers. Null for a speech model. */
+  provider: AgentProvider | null
+  /** The task of a speech model. Null for a model that writes answers. */
+  task: SpeechTask | null
   baseUrl: string
   hasApiKey: boolean
   servedModelName: string | null
@@ -91,6 +107,21 @@ export type CustomModelView = {
 
 /** A model the workspace added, as its agents see it: no server, no key. */
 export type AgentCustomModelView = { id: string; name: string; baseModel: AgentModel }
+
+/** A speech model the workspace added, as its agents see it: no server, no key. */
+export type AgentSpeechCustomModelView = {
+  id: string
+  name: string
+  baseModel: SpeechModel
+  task: SpeechTask
+}
+
+/** A type an added model can run: a self-hosted model that writes answers, or a speech model. */
+export type CustomModelTypeView = {
+  model: AgentModel | SpeechModel
+  provider: AgentProvider | null
+  task: SpeechTask | null
+}
 
 export type CustomModelInput = {
   name: string
@@ -160,6 +191,22 @@ export class WorkspaceModelsService implements ModelEndpointResolver, VertexLoca
     return new Set(models.filter((model) => model.enabled).map((model) => model.model))
   }
 
+  /** The speech models of the code, each off until the workspace turns it on. */
+  async listProjectSpeechModels(projectId: string): Promise<ProjectSpeechModelView[]> {
+    const rows = new Map(
+      (await this.projectModelRepository.findByProject(projectId)).map((row) => [row.model, row]),
+    )
+    return listSpeechModels().map((model) => {
+      const stored = rows.get(model)
+      return {
+        model,
+        task: SpeechModelCatalog[model].task,
+        enabled: stored?.enabled ?? false,
+        customized: stored !== undefined,
+      }
+    })
+  }
+
   /**
    * The versions of the workspace's agents that the zones `allowed` would leave with no zone to
    * run in: their pick is gone and no allowed zone is at least as protective. Their calls would
@@ -190,7 +237,7 @@ export class WorkspaceModelsService implements ModelEndpointResolver, VertexLoca
     enabled: boolean
     locations?: VertexLocation[]
   }): Promise<void> {
-    const model = toAgentModel(params.model)
+    const model = toCatalogModel(params.model)
     if (params.locations !== undefined && !supportsVertexLocations(model))
       throw new BadRequestException(`Model ${model} takes no zone`)
     const locations =
@@ -208,7 +255,7 @@ export class WorkspaceModelsService implements ModelEndpointResolver, VertexLoca
   }
 
   async resetProjectModel(params: { projectId: string; model: string }): Promise<void> {
-    await this.projectModelRepository.deleteOne({ ...params, model: toAgentModel(params.model) })
+    await this.projectModelRepository.deleteOne({ ...params, model: toCatalogModel(params.model) })
     this.locationsCache.clear()
   }
 
@@ -242,21 +289,47 @@ export class WorkspaceModelsService implements ModelEndpointResolver, VertexLoca
     return models.map((model) => toCustomModelView(model, agentCounts.get(model.id) ?? 0))
   }
 
-  /** The added models as the agents of the workspace see them. */
+  /** The added models that write answers, as the agents of the workspace see them. */
   async listCustomModelsForAgents(projectId: string): Promise<AgentCustomModelView[]> {
     const models = await this.customModelRepository.findByProject(projectId)
-    return models.map((model) => ({
-      id: model.id,
-      name: model.name,
-      baseModel: model.baseModel as AgentModel,
-    }))
+    return models
+      .filter((model) => !isSpeechModel(model.baseModel))
+      .map((model) => ({
+        id: model.id,
+        name: model.name,
+        baseModel: model.baseModel as AgentModel,
+      }))
   }
 
-  /** The self-hosted models of the code an added model can run. */
-  listCustomModelTypes(): { model: AgentModel; provider: AgentProvider }[] {
-    return listAgentModels()
-      .filter(isSelfHostedModel)
-      .map((model) => ({ model, provider: AgentModelToAgentProvider[model] }))
+  /** The added speech models, as the agents of the workspace see them. */
+  async listSpeechCustomModelsForAgents(projectId: string): Promise<AgentSpeechCustomModelView[]> {
+    const models = await this.customModelRepository.findByProject(projectId)
+    return models.flatMap((model) =>
+      isSpeechModel(model.baseModel)
+        ? [
+            {
+              id: model.id,
+              name: model.name,
+              baseModel: model.baseModel,
+              task: SpeechModelCatalog[model.baseModel].task,
+            },
+          ]
+        : [],
+    )
+  }
+
+  /** The models of the code an added model can run: the self-hosted ones and the speech ones. */
+  listCustomModelTypes(): CustomModelTypeView[] {
+    return [
+      ...listAgentModels()
+        .filter(isSelfHostedModel)
+        .map((model) => ({ model, provider: AgentModelToAgentProvider[model], task: null })),
+      ...listSpeechModels().map((model) => ({
+        model,
+        provider: null,
+        task: SpeechModelCatalog[model].task,
+      })),
+    ]
   }
 
   async createCustomModel(params: {
@@ -264,8 +337,8 @@ export class WorkspaceModelsService implements ModelEndpointResolver, VertexLoca
     baseModel: string
     input: CustomModelInput
   }): Promise<string> {
-    const baseModel = toAgentModel(params.baseModel)
-    if (!isSelfHostedModel(baseModel))
+    const baseModel = toCatalogModel(params.baseModel)
+    if (!isSpeechModel(baseModel) && !isSelfHostedModel(baseModel))
       throw new BadRequestException(`Model ${baseModel} is not self-hosted: it takes no server`)
     const id = await this.customModelRepository.create({
       projectId: params.projectId,
@@ -328,6 +401,38 @@ export class WorkspaceModelsService implements ModelEndpointResolver, VertexLoca
       throw new BadRequestException(
         `The model of this workspace runs ${customModel.baseModel}, not ${params.model}`,
       )
+  }
+
+  /**
+   * The server of a speech model the workspace added, read for each call. Null when the model is
+   * gone, is not a speech model, or its stored URL is no longer safe (with a warning).
+   */
+  async resolveSpeechServer(params: {
+    projectId: string
+    customModelId: string
+  }): Promise<(ModelEndpointSettings & { baseModel: SpeechModel }) | null> {
+    const customModel = await this.customModelRepository.findOne({
+      projectId: params.projectId,
+      id: params.customModelId,
+    })
+    if (!customModel || !isSpeechModel(customModel.baseModel)) return null
+    try {
+      return {
+        baseModel: customModel.baseModel,
+        url: await assertSafeModelEndpointUrl(customModel.baseUrl),
+        apiKey: customModel.apiKeyEncrypted
+          ? this.getEncryptionService().decrypt(customModel.apiKeyEncrypted)
+          : null,
+        servedModelName: customModel.servedModelName,
+      }
+    } catch (error) {
+      logger.warn("Skipped the server of a speech model of the workspace", {
+        projectId: params.projectId,
+        customModelId: customModel.id,
+        reason: error instanceof Error ? error.message : String(error),
+      })
+      return null
+    }
   }
 
   // --- Calls ---
@@ -432,6 +537,12 @@ function toVertexLocations(stored: string[] | null): VertexLocation[] | null {
   return locations.length > 0 ? locations : null
 }
 
+/** A model of the code, one that writes answers or a speech model. */
+function toCatalogModel(value: string): AgentModel | SpeechModel {
+  if (isSpeechModel(value)) return value
+  return toAgentModel(value)
+}
+
 function toAgentModel(value: string): AgentModel {
   const model = listAgentModels().find((agentModel) => agentModel === value)
   if (!model) throw new BadRequestException(`Unknown model: ${value}`)
@@ -448,12 +559,13 @@ async function toSafeUrl(baseUrl: string): Promise<string> {
 }
 
 function toCustomModelView(model: CustomModelRecord, agentCount: number): CustomModelView {
-  const baseModel = model.baseModel as AgentModel
+  const speech = isSpeechModel(model.baseModel)
   return {
     id: model.id,
     name: model.name,
-    baseModel,
-    provider: AgentModelToAgentProvider[baseModel],
+    baseModel: model.baseModel as AgentModel | SpeechModel,
+    provider: speech ? null : AgentModelToAgentProvider[model.baseModel as AgentModel],
+    task: speech ? SpeechModelCatalog[model.baseModel as SpeechModel].task : null,
     baseUrl: model.baseUrl,
     hasApiKey: model.apiKeyEncrypted !== null,
     servedModelName: model.servedModelName,
