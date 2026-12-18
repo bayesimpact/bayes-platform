@@ -33,15 +33,10 @@ import { useValue } from "@/common/hooks/use-value"
 import { useAppDispatch, useAppSelector } from "@/common/store/hooks"
 import { PromptVariablesEditor } from "@/studio/features/agents/prompt-variables/PromptVariablesEditor"
 import { type AgentTabFormProps, useAutosave } from "../agent-tab-form.shared"
+import { GreetingsByLocaleEditor } from "../GreetingsByLocaleEditor"
 import { TextDiff } from "../TextDiff"
 
 type FormValues = z.infer<typeof updateAgentSettingsGeneralSchema>
-
-/** The page languages the embedded chat speaks (its `data-locale`), each with its own greeting. */
-const GREETING_PAGE_LOCALES = [
-  { locale: "en", labelKey: "agentSettings:props.greetingEn" },
-  { locale: "fr", labelKey: "agentSettings:props.greetingFr" },
-] as const
 
 export function GeneralTab({
   agent,
@@ -74,12 +69,7 @@ export function GeneralTab({
       name: agent.name,
       instructions: agentSettings.instructions,
       greetingMessage: agentSettings.greetingMessage ?? null,
-      // Every stored locale is kept, so saving the two fields shown here never drops another one.
-      greetingMessagesByLocale: {
-        ...(agentSettings.greetingMessagesByLocale ?? {}),
-        en: agentSettings.greetingMessagesByLocale?.en ?? "",
-        fr: agentSettings.greetingMessagesByLocale?.fr ?? "",
-      },
+      greetingMessagesByLocale: agentSettings.greetingMessagesByLocale ?? null,
       variables: { ...(agentSettings.variables ?? {}) },
     },
   })
@@ -152,40 +142,18 @@ export function GeneralTab({
           />
         )}
 
-        {hasGreetingMessage &&
-          GREETING_PAGE_LOCALES.map(({ locale, labelKey }) => (
-            <FormField
-              key={locale}
-              control={form.control}
-              name={`greetingMessagesByLocale.${locale}`}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    {t(labelKey)}
-                    <span className="font-normal text-muted-foreground">
-                      {t("agentSettings:props.characterCountWithMax", {
-                        current: (field.value ?? "").length.toLocaleString(i18n.language),
-                        max: GREETING_MESSAGE_MAX_LENGTH.toLocaleString(i18n.language),
-                      })}
-                    </span>
-                  </FormLabel>
-                  <FormControl>
-                    <Textarea
-                      className="min-h-16 resize-none font-mono"
-                      {...field}
-                      value={field.value ?? ""}
-                    />
-                  </FormControl>
-                  {locale === "fr" && (
-                    <FormDescription>
-                      {t("agentSettings:props.greetingByLocaleDescription")}
-                    </FormDescription>
-                  )}
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          ))}
+        {hasGreetingMessage && (
+          <FormField
+            control={form.control}
+            name="greetingMessagesByLocale"
+            render={({ field }) => (
+              <FormItem>
+                <GreetingsByLocaleEditor value={field.value} onChange={field.onChange} />
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
 
         <FormField
           control={form.control}

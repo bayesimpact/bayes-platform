@@ -10,7 +10,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 ### Added
 
 - Test cases from review campaigns: reviewers who are also evaluators save an agent's answer into a conversation dataset.
-- Studio: a conversation agent can have a greeting for English pages and one for French pages. The embedded chat opens with the one for its `data-locale`, and with the agent's greeting otherwise. Public chat API 1.8: `payload.locale` when creating a session.
+- Embedded chat: an agent can greet in the language of its page, set in the Studio and the playground.
 
 ### Changed
 
@@ -56,7 +56,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - Extraction evaluation runs: a run cancelled before it started no longer starts.
 - Evaluation and Playground sidebar: a sidebar hidden under the pointer no longer stays in view.
 - Log out: users stay signed out and are no longer signed back in at once.
-- Embedded chat: the launcher's button, the dismiss cross of its message and the chat frame are labelled in French when the page sets `data-locale="fr"`, instead of always in English.
+- Embedded chat: the launcher's labels are in French when the page sets French.
 
 ### Security
 

@@ -2,7 +2,10 @@ import { StudioAgentSettingsRoutes, StudioAgentsRoutes } from "@bayes-platform/s
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { delay } from "msw"
 import { userEvent, within } from "storybook/test"
-import { buildAgentSettingsWorld } from "@/test/factories/studio-world.factory"
+import {
+  buildAgentSettingsWorld,
+  buildGreetingsByLanguageWorld,
+} from "@/test/factories/studio-world.factory"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { studio } from "@/test/msw/story-api"
 import { agentUrlOf } from "@/test/studio-urls"
@@ -45,6 +48,18 @@ const sheetUrl =
 
 /** The agent's name, which applies at once, its instructions and its greeting. */
 export const General: Story = { play: tab("General") }
+
+/**
+ * The General tab of an agent that greets in more page languages than its own greeting: one field
+ * per language added, and the button that adds another.
+ */
+export const GreetingsByLanguage: Story = {
+  parameters: studio({
+    world: buildGreetingsByLanguageWorld,
+    url: (world) => agentUrlOf(world, "Helpful Assistant"),
+  }),
+  play: tab("General"),
+}
 
 /** The model, its options, and the embedding model the agent searches documents with. */
 export const Model: Story = { play: tab("Model") }

@@ -6,6 +6,7 @@ import { msg } from "@lingui/core/macro"
 const AGENT_VERSION_DIFF_KEYS = [
   "instructions",
   "greetingMessage",
+  "greetingMessagesByLocale",
   "model",
   "providerOptions",
   "documentsRagMode",
@@ -27,6 +28,10 @@ export const AGENT_VERSION_DIFF_LABELS = {
   greetingMessage: msg({
     message: "Greeting",
     comment: "The first message of an agent in a conversation",
+  }),
+  greetingMessagesByLocale: msg({
+    message: "Greeting by page language",
+    comment: "The first message of an agent in a conversation, for each language of the page",
   }),
   model: msg({ message: "Model", comment: "The language model of an agent" }),
   providerOptions: msg({ message: "Model options", comment: "The options of an agent's model" }),
@@ -72,6 +77,7 @@ export const AGENT_VERSION_DIFF_LABELS = {
 export const AGENT_VERSION_DIFF_FILE_NAMES = {
   instructions: "instructions.md",
   greetingMessage: "greeting.md",
+  greetingMessagesByLocale: "greetings-by-language.json",
   model: "model.txt",
   providerOptions: "model-options.json",
   documentsRagMode: "documents.txt",

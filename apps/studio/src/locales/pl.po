@@ -63,6 +63,7 @@ msgid "{count} dimensions"
 msgstr "{count} wymiarów"
 
 #: src/features/agent-settings/components/GeneralSettingsFields.tsx
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
 #: src/features/agent-settings/components/SubAgentCard.tsx
 msgid "{current} / {max} characters"
 msgstr "{current} / {max} znaków"
@@ -281,6 +282,10 @@ msgstr "Dodaj &locale=fr, aby wymusić język."
 #: src/features/agent-settings/components/SchemaChoicesEditor.tsx
 msgid "Add a choice"
 msgstr "Dodaj opcję"
+
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
+msgid "Add a language"
+msgstr "Dodaj język"
 
 #: src/features/agent-settings/components/SchemaChoicesEditor.tsx
 msgid "Add choice"
@@ -1490,6 +1495,15 @@ msgstr "Dobre odpowiedzi"
 msgid "Greeting"
 msgstr "Powitanie"
 
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
+msgid "Greeting · {language}"
+msgstr "Powitanie · {language}"
+
+#. The first message of an agent in a conversation, for each language of the page
+#: src/features/agent-versions/version-diff.ts
+msgid "Greeting by page language"
+msgstr "Powitanie według języka strony"
+
 #: src/features/account/components/UserMenu.tsx
 msgid "Help center"
 msgstr "Centrum pomocy"
@@ -1631,6 +1645,10 @@ msgstr "Zachowaj"
 #: src/features/extraction/components/DocumentPanel.tsx
 msgid "Language"
 msgstr "Język"
+
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
+msgid "Language or code (fr-CG)"
+msgstr "Język lub kod (fr-CG)"
 
 #: src/features/analytics/components/DateRangeFilter.tsx
 msgid "Last 30 days"
@@ -1921,6 +1939,10 @@ msgstr "Brak opinii"
 #: src/features/agent-settings/components/SchemaFieldsEditor.tsx
 msgid "No fields yet. Add a field to get started."
 msgstr "Brak pól. Dodaj pole, aby zacząć."
+
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
+msgid "No language found"
+msgstr "Nie znaleziono języka"
 
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "No libraries found"
@@ -2447,6 +2469,10 @@ msgstr "Usuń opcję {value}"
 #: src/features/agent-settings/components/SchemaFieldRow.tsx
 msgid "Remove field"
 msgstr "Usuń pole"
+
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
+msgid "Remove the greeting in {language}"
+msgstr "Usuń powitanie ({language})"
 
 #: src/features/agent-members/components/PendingInvitationCard.tsx
 msgid "Remove this agent from the invitation"
@@ -3146,6 +3172,10 @@ msgstr "Nie udało się odrzucić wersji roboczej. Spróbuj ponownie."
 #: src/features/agent-settings/components/EmbedSettings.tsx
 msgid "The embed settings of this agent could not load."
 msgstr "Nie udało się wczytać ustawień osadzania tego agenta."
+
+#: src/features/agent-settings/components/GreetingsByLocaleFields.tsx
+msgid "The embedded chat opens with the greeting in its page's language (data-locale), and with the greeting above otherwise."
+msgstr "Osadzony czat zaczyna od powitania w języku swojej strony (data-locale), a w innym przypadku od powitania powyżej."
 
 #: src/features/test-cases/components/TestCaseReviewStep.tsx
 msgid "The expected answer cannot be empty."

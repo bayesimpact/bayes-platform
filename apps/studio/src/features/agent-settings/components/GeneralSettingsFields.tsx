@@ -9,6 +9,7 @@ import { useId } from "react"
 import { type Control, Controller, useWatch } from "react-hook-form"
 import { extractPromptVariables } from "@/lib/prompt-variables"
 import type { AgentSettingsFormValues } from "../schemas"
+import { GreetingsByLocaleFields } from "./GreetingsByLocaleFields"
 import { InstructionsField } from "./InstructionsField"
 import { PromptVariableDefaults } from "./PromptVariableDefaults"
 
@@ -77,6 +78,19 @@ export function GeneralSettingsFields({
               </Field>
             )
           }}
+        />
+      ) : null}
+      {hasGreeting ? (
+        <Controller
+          control={control}
+          name="greetingMessagesByLocale"
+          render={({ field }) => (
+            <GreetingsByLocaleFields
+              value={field.value}
+              onChange={field.onChange}
+              isDisabled={isDisabled}
+            />
+          )}
         />
       ) : null}
       <InstructionsField control={control} isDisabled={isDisabled} savedVersion={savedVersion} />

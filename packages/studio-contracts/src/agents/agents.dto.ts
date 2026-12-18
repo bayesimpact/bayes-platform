@@ -102,6 +102,8 @@ export const agentVersionOutputSchema = z.object({
   variables: z.record(z.string(), z.string()).nullable(),
   /** The message a conversation opens with, when the version has one. */
   greetingMessage: z.string().optional(),
+  /** The greeting for each page language, keyed by locale ("en", "fr-cg"), when it has some. */
+  greetingMessagesByLocale: z.record(z.string(), z.string()).nullish(),
   memoryMode: agentMemoryModeSchema,
   model: z.string(),
   customModelId: z.uuid().nullable(),

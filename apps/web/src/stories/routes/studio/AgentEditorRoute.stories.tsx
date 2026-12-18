@@ -58,6 +58,8 @@ type StoryArgs = StudioStoryArgs & {
   withSources?: boolean
   /** The agent suggests follow-up questions, with instructions (Tools tab). */
   withFollowUpQuestions?: boolean
+  /** The agent greets in English and Spanish pages beside its own greeting (General tab). */
+  withGreetingsByLanguage?: boolean
   /** Saved revision in production; the newest saved one when unset. */
   productionRevision?: number
   /** The saved embed configuration (Embed tab); the integration is on unless it says otherwise. */
@@ -100,6 +102,7 @@ const meta = {
     withEmbeddingModels: { control: "boolean" },
     withSources: { control: "boolean" },
     withFollowUpQuestions: { control: "boolean" },
+    withGreetingsByLanguage: { control: "boolean" },
     productionRevision: { control: { type: "number", min: 1 } },
     embedConfig: { control: "object" },
   },
@@ -116,6 +119,7 @@ const meta = {
     withEmbeddingModels: false,
     withSources: false,
     withFollowUpQuestions: false,
+    withGreetingsByLanguage: false,
   },
   render: render({ routes: studioRoutes, path: StudioRoutes.agentEdit.path }),
 } satisfies Meta<StoryArgs>
@@ -136,6 +140,7 @@ export const ConversationAgent: Story = {
         withEmbeddingModels,
         withSources,
         withFollowUpQuestions,
+        withGreetingsByLanguage,
         productionRevision,
         embedConfig,
         ...args
@@ -204,6 +209,15 @@ export const ConversationAgent: Story = {
                 }
               : {}),
             priorityCallsEnabled: !!withPriorityCalls,
+            ...(withGreetingsByLanguage
+              ? {
+                  greetingMessage: "Bonjour ! Je réponds à vos questions sur nos offres.",
+                  greetingMessagesByLocale: {
+                    en: "Hello! I answer your questions about our plans.",
+                    es: "¡Hola! Respondo a sus preguntas sobre nuestras ofertas.",
+                  },
+                }
+              : {}),
             followUpSuggestionsEnabled: !!withFollowUpQuestions,
             followUpSuggestionsInstructions: withFollowUpQuestions
               ? "Only when the answer contains a difficult term."
@@ -301,6 +315,15 @@ export const OlderVersionInProduction: Story = {
 /** A fresh copy of an agent opens here: its settings are a draft that was never published. */
 export const UnpublishedCopy: Story = {
   args: { unpublished: true, withSubAgents: true },
+  decorators: ConversationAgent.decorators,
+}
+
+/**
+ * An agent that greets in more page languages than its own greeting: one field per language
+ * added under the greeting, and the button that adds another.
+ */
+export const WithGreetingsByLanguage: Story = {
+  args: { withGreetingsByLanguage: true },
   decorators: ConversationAgent.decorators,
 }
 

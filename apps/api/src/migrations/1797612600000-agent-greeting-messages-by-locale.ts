@@ -1,7 +1,7 @@
 import type { MigrationInterface, QueryRunner } from "typeorm"
 
-export class AgentGreetingMessagesByLocale1796547188946 implements MigrationInterface {
-  name = "AgentGreetingMessagesByLocale1796547188946"
+export class AgentGreetingMessagesByLocale1797612600000 implements MigrationInterface {
+  name = "AgentGreetingMessagesByLocale1797612600000"
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`ALTER TABLE "agent_settings" ADD "greeting_messages_by_locale" jsonb`)

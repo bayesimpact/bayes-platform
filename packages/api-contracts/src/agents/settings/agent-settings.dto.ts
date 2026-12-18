@@ -371,6 +371,8 @@ export const FOLLOW_UP_SUGGESTIONS_INSTRUCTIONS_MAX_LENGTH = 2000
 export const GREETING_MESSAGE_MAX_LENGTH = 2000
 /** Locales an agent can greet in, by page language: "en", "fr", "fr-cg"… */
 export const GREETING_LOCALE_PATTERN = /^[a-zA-Z]{2,3}([-_][a-zA-Z0-9]{2,8})?$/
+/** The languages the Studio offers for a greeting: those of the platform. Other codes can be typed. */
+export const GREETING_LANGUAGES = ["en", "fr", "de", "es", "it", "pl"] as const
 const greetingMessagesByLocaleSchema = z
   .record(z.string().regex(GREETING_LOCALE_PATTERN), z.string().max(GREETING_MESSAGE_MAX_LENGTH))
   .refine((value) => Object.keys(value).length <= 20, "At most 20 locales")

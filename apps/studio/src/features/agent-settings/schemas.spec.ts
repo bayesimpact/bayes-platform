@@ -42,4 +42,20 @@ describe("draftChangesOf", () => {
       ),
     ).toEqual({ variables: { plan: "Team" } })
   })
+
+  it("sends the greetings by language, the blank ones left out, and null once none is left", () => {
+    const before = { ...saved, greetingMessagesByLocale: { en: "Hello!" } }
+    expect(
+      draftChangesOf({ ...before, greetingMessagesByLocale: { en: "Hi!", es: " " } }, before),
+    ).toEqual({ greetingMessagesByLocale: { en: "Hi!" } })
+    expect(draftChangesOf({ ...before, greetingMessagesByLocale: {} }, before)).toEqual({
+      greetingMessagesByLocale: null,
+    })
+  })
+
+  it("opens the form on the greetings by language a version holds", () => {
+    const version = buildAgentVersion({ greetingMessagesByLocale: { es: "¡Hola!" } })
+    expect(formValuesOf(version).greetingMessagesByLocale).toEqual({ es: "¡Hola!" })
+    expect(saved.greetingMessagesByLocale).toEqual({})
+  })
 })
