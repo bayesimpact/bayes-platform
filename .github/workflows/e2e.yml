@@ -27,6 +27,8 @@ permissions:
 env:
   IMAGE_BASE: ghcr.io/bayesimpact/bayes-platform
   E2E_BASE_URL: http://localhost:3100
+  # The widget's host of its own, as infra/e2e serves it.
+  E2E_WIDGET_URL: http://widget.localhost:3100
   E2E_OIDC_ISSUER_URL: http://localhost:5656
 
 jobs:

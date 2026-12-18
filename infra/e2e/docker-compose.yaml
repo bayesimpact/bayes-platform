@@ -3,7 +3,8 @@
 #
 #   docker build -f apps/api/Dockerfile --target app-runtime -t bayes-platform-app:e2e .
 #   E2E_APP_IMAGE=bayes-platform-app:e2e docker compose -f infra/e2e/docker-compose.yaml up -d --wait app
-#   E2E_BASE_URL=http://localhost:3100 E2E_OIDC_ISSUER_URL=http://localhost:5656 npm run e2e
+#   E2E_BASE_URL=http://localhost:3100 E2E_WIDGET_URL=http://widget.localhost:3100 \
+#     E2E_OIDC_ISSUER_URL=http://localhost:5656 npm run e2e
 #   docker compose -p bayes-e2e down -v
 #
 # A published image (ghcr.io/bayesimpact/bayes-platform/app:<tag>) works too. They are built for
