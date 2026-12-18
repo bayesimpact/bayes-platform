@@ -99,6 +99,8 @@ Decisions live in `docs/adr/`. Two of them apply to every API change, and each h
 - **Authorization** follows [ADR 0019](docs/adr/0019-rbac-permission-catalog.md). A permission is one string declared in `packages/permissions` (`@bayes-platform/permissions`, which `api-contracts` re-exports), granted on a role in the RBAC catalog, checked on the route with `@CheckPermission`, and used through `PermissionService` to list what the caller can see. Use the `rbac` skill, then `check-permission-matrix`. ADR 0004 and ADR 0013 are superseded: do not implement the three membership tables, role checks inside services, or an org-wide `project.read` grant.
 - **Persistence** follows [ADR 0020](docs/adr/0020-custom-repositories.md). A service never imports TypeORM. It calls a named method on an `{Entity}Repository` provider, and transactions come from `transactionService.run()` in the service. Use the `custom-repository` skill. Many existing services still inject `Repository<T>`. Do not copy them.
 
+Working plans and design specs written while a feature is built, such as the ones the superpowers plugin writes to `docs/superpowers/`, stay on your machine: git ignores that folder, so do not commit them elsewhere either. A decision that must outlast the feature goes into an ADR.
+
 ## Package Management
 
 - Uses npm workspaces for monorepo management

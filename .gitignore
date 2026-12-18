@@ -84,6 +84,9 @@ llm-logs/
 # Claude Code worktrees
 .claude/worktrees/
 
+# Working plans and specs of the superpowers plugin: they stay local (see CLAUDE.md)
+docs/superpowers/
+
 *.venv*
 
 # Python
