@@ -104,6 +104,36 @@ describe("DocumentChunkRetrievalService query", () => {
     await teardownTestDatabase(setup)
   })
 
+  it("requires both a permitted corpus tag and one active scope tag", async () => {
+    await insertChildren({ parentId: null, contents: ["Local passage."] })
+    const attach = async (name: string) => {
+      const tagId = randomUUID()
+      await setup.dataSource.query(
+        "INSERT INTO document_tag (id, organization_id, project_id, name) VALUES ($1,$2,$3,$4)",
+        [tagId, document.organizationId, document.projectId, name],
+      )
+      await setup.dataSource.query(
+        "INSERT INTO document_document_tag (document_id, document_tag_id) VALUES ($1,$2)",
+        [document.id, tagId],
+      )
+      return tagId
+    }
+    const allowed = await attach("public")
+    const scoped = await attach("scope:area:one")
+    const search = (retrievalScope: string, tag = allowed) =>
+      service.retrieveTopChunks({
+        connectScope: connectScope(),
+        query: "q",
+        documentTagIds: [tag],
+        retrievalScope,
+      })
+    expect(await search("area:one")).toHaveLength(1)
+    expect(await search("area:two")).toHaveLength(0)
+    expect(await search("area:one", randomUUID())).toHaveLength(0)
+    await setup.dataSource.query("UPDATE document_tag SET deleted_at=now() WHERE id=$1", [scoped])
+    expect(await search("area:one")).toHaveLength(0)
+  })
+
   it("returns the section once, under its own id, when it fits the limit", async () => {
     const parentId = await insertParent("Section title. First passage. Second passage.")
     await insertChildren({ parentId, contents: ["First passage.", "Second passage."] })

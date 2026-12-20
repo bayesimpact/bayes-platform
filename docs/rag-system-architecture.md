@@ -119,6 +119,26 @@ Unsupported MIME types throw `UnsupportedMediaTypeException` during embedding.
 
 ---
 
+## Narrow retrieval for a conversation (beta)
+
+A conversation agent in tags mode can declare `{{retrieval_scope}}` in its instructions.
+Keep a static corpus tag on the agent, for example `approved`. Attach an additional
+tag directly to every eligible document, for example `scope:area:one`. Do not select
+that second tag on the agent. Supply `{"variables":{"retrieval_scope":"area:one"}}`
+when starting a session. Use a new session when the selection changes. Do not configure
+a default if the caller must select a scope.
+
+The search first requires the usual project, document status and agent tag conditions.
+It additionally requires one unambiguous active scope tag in the same project, distinct
+from the selected corpus tags. Only the static filter accepts tags inherited from a source.
+Missing or invalid selectors cannot result in an unfiltered search. Agents without the
+placeholder retain their existing behavior.
+
+The caller can choose a scope. This is a relevance filter for content that the caller may
+already access. Never use a caller-supplied value as authorization for restricted data.
+Other tools, sub-agents and the model's own knowledge require separate controls. Check
+the document IDs of citations against the selected scope before displaying answers.
+
 ## Flow 2: Retrieval During Chat
 
 ### 1) Streaming starts
