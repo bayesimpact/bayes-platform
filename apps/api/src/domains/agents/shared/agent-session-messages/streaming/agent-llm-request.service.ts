@@ -124,6 +124,10 @@ export class AgentLlmRequestService {
     // defaults re-read at turn time) before the prompt is built. A variable
     // with no value and no default refuses the turn (prompt-variables.ts).
     // The scope is kept in sync so the tools see the same resolved settings.
+    // Read the declaration before substitution. Never parse the rendered prompt or a user turn.
+    if (agentSessionScope.agentSettings.instructions.includes("{{retrieval_scope}}")) {
+      agentSessionScope.retrievalScope = session.variables?.retrieval_scope ?? null
+    }
     const agentSettings = resolveSessionPromptVariables(agentSessionScope.agentSettings, session)
     agentSessionScope.agentSettings = agentSettings
 

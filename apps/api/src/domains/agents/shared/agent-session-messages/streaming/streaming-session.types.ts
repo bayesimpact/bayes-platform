@@ -44,6 +44,8 @@ export function sessionPersistsForms(session: StreamingSession): boolean {
 }
 
 export type AgentSessionScope = {
+  /** undefined for legacy agents, null for a scoped agent without a usable selector. */
+  retrievalScope?: string | null
   agent: Agent
   agentSettings: AgentSettings
   session: StreamingSession

@@ -29,15 +29,26 @@ export class DocumentChunkRetrievalService {
     query,
     topK = DEFAULT_TOP_K,
     documentTagIds = [],
+    retrievalScope,
     embeddingModel,
   }: {
     connectScope: RequiredConnectScope
     query: string
     topK?: number
     documentTagIds?: string[]
+    retrievalScope?: string | null
     /** The agent's model. Undefined means the project's default. */
     embeddingModel?: EmbeddingModel
   }): Promise<RetrievedDocumentChunk[]> {
+    const normalizedDocumentTagIds = this.normalizeDocumentTagIds(documentTagIds)
+    if (
+      retrievalScope !== undefined &&
+      (!retrievalScope ||
+        !normalizedDocumentTagIds.length ||
+        !/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$/.test(retrievalScope))
+    ) {
+      return []
+    }
     const retrievalQueryText = this.buildRetrievalQueryText({
       query,
     })
@@ -59,7 +70,6 @@ export class DocumentChunkRetrievalService {
     this.recordEmbeddingModelOnSpan({ requestedModel, modelName })
 
     const normalizedTopK = this.normalizeTopK(topK)
-    const normalizedDocumentTagIds = this.normalizeDocumentTagIds(documentTagIds)
 
     const results = await this.fetchChunksByEmbedding({
       connectScope,
@@ -67,6 +77,7 @@ export class DocumentChunkRetrievalService {
       embedding,
       topK: normalizedTopK,
       documentTagIds: normalizedDocumentTagIds,
+      retrievalScope,
     })
     this.logRetrievalResult({
       projectId: connectScope.projectId,
@@ -168,12 +179,14 @@ export class DocumentChunkRetrievalService {
     embedding,
     topK,
     documentTagIds,
+    retrievalScope,
   }: {
     connectScope: RequiredConnectScope
     modelName: string
     embedding: number[]
     topK: number
     documentTagIds: string[]
+    retrievalScope?: string
   }): Promise<RetrievedDocumentChunk[]> {
     const maxChunkCharacters = resolveMaxRetrievedChunkCharacters()
     const dedupedChunks = this.buildDedupedChunksQuery({
@@ -183,6 +196,26 @@ export class DocumentChunkRetrievalService {
       maxChunkCharacters,
     })
     this.applyDocumentTagFilter({ queryBuilder: dedupedChunks, documentTagIds })
+    if (retrievalScope !== undefined) {
+      // An additional predicate, never another member of the agent's OR-list.
+      // Resolve one active project-local tag once. Missing or ambiguous names match nothing.
+      dedupedChunks.andWhere(
+        `EXISTS (
+           SELECT 1 FROM document_document_tag scoped_link
+           WHERE scoped_link.document_id = document.id
+             AND scoped_link.document_tag_id = (
+               SELECT (array_agg(scope_tag.id))[1] FROM document_tag scope_tag
+               WHERE scope_tag.organization_id = :organizationId
+                 AND scope_tag.project_id = :projectId
+                 AND scope_tag.deleted_at IS NULL
+                 AND scope_tag.name = :scopeName
+                 AND scope_tag.id NOT IN (:...documentTagIds)
+               HAVING COUNT(*) = 1
+             )
+         )`,
+        { scopeName: `scope:${retrievalScope}` },
+      )
+    }
 
     const rows = await this.buildTopChunksQuery({
       dedupedChunks,

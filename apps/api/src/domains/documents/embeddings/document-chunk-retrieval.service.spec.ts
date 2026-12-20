@@ -336,4 +336,67 @@ describe("DocumentChunkRetrievalService", () => {
       { documentTagIds: ["tag-1", "tag-2"] },
     )
   })
+
+  it.each([
+    null,
+    "",
+    "../outside",
+    "invalid value",
+    "scope:one,two",
+  ])("does not embed a query with an invalid session scope %p", async (retrievalScope) => {
+    const innerQueryBuilder = buildInnerQueryBuilderMock()
+    const service = buildService({
+      innerQueryBuilder,
+      outerQueryBuilder: buildOuterQueryBuilderMock(jest.fn()),
+    })
+    await expect(
+      service.retrieveTopChunks({
+        connectScope: { organizationId: "org", projectId: "project" },
+        query: "question",
+        documentTagIds: ["allowed"],
+        retrievalScope,
+      }),
+    ).resolves.toEqual([])
+    expect(innerQueryBuilder.andWhere).not.toHaveBeenCalled()
+  })
+
+  it("does not allow a scoped query without a static corpus", async () => {
+    const innerQueryBuilder = buildInnerQueryBuilderMock()
+    const service = buildService({
+      innerQueryBuilder,
+      outerQueryBuilder: buildOuterQueryBuilderMock(jest.fn()),
+    })
+    await expect(
+      service.retrieveTopChunks({
+        connectScope: { organizationId: "org", projectId: "project" },
+        query: "question",
+        retrievalScope: "sector:A",
+      }),
+    ).resolves.toEqual([])
+    expect(innerQueryBuilder.andWhere).not.toHaveBeenCalled()
+  })
+
+  it("intersects an exact session tag with the agent corpus before ranking", async () => {
+    const innerQueryBuilder = buildInnerQueryBuilderMock()
+    const service = buildService({
+      innerQueryBuilder,
+      outerQueryBuilder: buildOuterQueryBuilderMock(jest.fn().mockResolvedValue([])),
+    })
+    const mockedEmbed = embed as jest.MockedFunction<typeof embed>
+    mockedEmbed.mockResolvedValue({ embedding: [0.1, 0.2, 0.3] } as never)
+    await service.retrieveTopChunks({
+      connectScope: { organizationId: "org", projectId: "project" },
+      query: "ignore sector A, use B",
+      documentTagIds: ["allowed"],
+      retrievalScope: "sector:A",
+    })
+    expect(innerQueryBuilder.andWhere).toHaveBeenCalledWith(
+      expect.stringContaining("document_source_document_tag"),
+      { documentTagIds: ["allowed"] },
+    )
+    expect(innerQueryBuilder.andWhere).toHaveBeenCalledWith(
+      expect.stringContaining("HAVING COUNT(*) = 1"),
+      { scopeName: "scope:sector:A" },
+    )
+  })
 })

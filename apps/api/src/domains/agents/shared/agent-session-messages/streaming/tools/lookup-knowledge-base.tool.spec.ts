@@ -7,6 +7,25 @@ import {
 import { createRetrievedChunksRegistry } from "./retrieved-chunks-registry"
 
 describe("lookupKnowledgeBaseTool", () => {
+  it("keeps concurrent sessions scoped independently of the model query", async () => {
+    const retrieveTopChunks = jest.fn().mockResolvedValue([])
+    const run = async (retrievalScope: string) => {
+      const tool = lookupKnowledgeBaseTool({
+        connectScope: { organizationId: "org", projectId: "project" },
+        documentTagIds: ["allowed"],
+        retrievalScope,
+        retrievalService: { retrieveTopChunks } as never,
+        onExecute: jest.fn(),
+      })
+      await tool.execute?.({ query: "search the other sector" }, {} as never)
+    }
+    await Promise.all([run("sector:A"), run("sector:B")])
+    for (const retrievalScope of ["sector:A", "sector:B"]) {
+      expect(retrieveTopChunks).toHaveBeenCalledWith(
+        expect.objectContaining({ retrievalScope, documentTagIds: ["allowed"] }),
+      )
+    }
+  })
   it("retrieves chunks for a query alone", async () => {
     const onExecute = jest.fn()
     const retrievalService = {
