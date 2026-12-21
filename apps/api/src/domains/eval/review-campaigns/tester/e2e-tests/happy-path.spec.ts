@@ -185,11 +185,12 @@ describe("Evaluation tester - happy path", () => {
       expect(await repositories.conversationAgentSessionRepository.count()).toBe(0)
     })
 
-    it("writes the picked tag of the version's document tag filter into its variable", async () => {
+    it("writes the id of the picked tag of the version's document tag filter into its variable", async () => {
+      const tagId = randomUUID()
       await seedActiveCampaignWithTester({
         agentSettings: {
           documentsRagMode: DocumentsRagMode.Tags,
-          documentTagFilter: { tagIds: [randomUUID()], defaultValue: null },
+          documentTagFilter: { tagIds: [tagId], defaultTagId: null },
         },
       })
 
@@ -197,21 +198,21 @@ describe("Evaluation tester - happy path", () => {
         route: EvalTesterRoutes.startSession,
         pathParams: campaignParams(),
         token: "token",
-        body: { payload: { documentTagFilter: "Europe" } },
+        body: { payload: { documentTagId: tagId } },
       })
 
       expectResponse(response, 201)
       const session = await repositories.conversationAgentSessionRepository.findOneOrFail({
         where: { id: response.body.data.id },
       })
-      expect(session.variables).toEqual({ document_tag_filter: "Europe" })
+      expect(session.variables).toEqual({ document_tag_filter: tagId })
     })
 
     it("refuses a session that picks no tag when the document tag filter has no default", async () => {
       await seedActiveCampaignWithTester({
         agentSettings: {
           documentsRagMode: DocumentsRagMode.Tags,
-          documentTagFilter: { tagIds: [randomUUID()], defaultValue: null },
+          documentTagFilter: { tagIds: [randomUUID()], defaultTagId: null },
         },
       })
 

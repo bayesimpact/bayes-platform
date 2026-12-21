@@ -8,19 +8,23 @@ export type ConversationParamsDto = z.output<typeof conversationParamsSchema>
 
 /**
  * The document tag filter of an agent, as an app that starts its conversations reads it: each
- * conversation picks one of `options`, and the agent then searches only the documents tagged
- * with it. `defaultValue` is the pick when the person makes none; without one, they must pick.
+ * conversation picks one of `options`, by its id, and the agent then searches only the documents
+ * tagged with it. `defaultTagId` is the pick when the person makes none, one of the options;
+ * without one, they must pick.
  */
 export const conversationDocumentTagFilterSchema = z.object({
-  options: z.array(z.string()),
-  defaultValue: z.string().nullable(),
+  options: z.array(z.object({ id: z.uuid(), name: z.string() })),
+  defaultTagId: z.uuid().nullable(),
 })
 
 export type ConversationDocumentTagFilterDto = z.output<typeof conversationDocumentTagFilterSchema>
 
-/** The body that starts a conversation: the document tag it picks, when its agent has a filter. */
+/**
+ * The body that starts a conversation: the id of the document tag it picks, when its agent has a
+ * filter. Without it, the conversation takes the filter's default tag.
+ */
 export const createConversationBodySchema = z.strictObject({
-  documentTagFilter: z.string().trim().min(1).max(255).optional(),
+  documentTagId: z.uuid().optional(),
 })
 
 export type CreateConversationBodyDto = z.input<typeof createConversationBodySchema>

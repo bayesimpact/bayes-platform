@@ -128,8 +128,13 @@ export class AgentLlmRequestService {
     agentSessionScope.documentTagFilter = resolveDocumentTagFilter(
       agentSessionScope.agentSettings,
       session,
+      agent.documentTags ?? [],
     )
-    const agentSettings = resolveSessionPromptVariables(agentSessionScope.agentSettings, session)
+    const agentSettings = resolveSessionPromptVariables(
+      agentSessionScope.agentSettings,
+      session,
+      agentSessionScope.documentTagFilter?.tagName,
+    )
     agentSessionScope.agentSettings = agentSettings
 
     const {

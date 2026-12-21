@@ -265,10 +265,11 @@ async function runSubAgentTool({
     agent: childAgent,
     agentSettings: childAgentSettings,
     session: childSession,
-    // The parent's scope narrows only a sub-agent that has a document tag filter of its own.
+    // The parent's tag narrows only a sub-agent that has a document tag filter of its own.
     documentTagFilter: resolveSubAgentDocumentTagFilter(
       childAgentSettings,
       agentSessionScope.documentTagFilter,
+      childAgent.documentTags ?? [],
     ),
   }
 
@@ -306,12 +307,13 @@ async function runSubAgentTool({
     const toolNames = tools?.map((tool) => tool.name) ?? []
     const systemPrompt = generateMasterPrompt({
       agent: childAgent,
-      // No raw {{placeholder}} reaches the model: the child's scope fills its own, the rest are blank.
+      // No raw {{placeholder}} reaches the model: the child's defaults and its filter's tag fill
+      // their own, the rest are blank.
       agentSettings: {
         ...childAgentSettings,
         instructions: substitutePromptVariables(
           childAgentSettings.instructions,
-          subAgentPromptValues(childScope.documentTagFilter),
+          subAgentPromptValues(childAgentSettings, childScope.documentTagFilter),
         ),
       },
       toolNames,

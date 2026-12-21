@@ -3,6 +3,10 @@ import { Logger } from "@nestjs/common"
 import { z } from "zod"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type { DocumentChunkRetrievalService } from "@/domains/documents/embeddings/document-chunk-retrieval.service"
+import {
+  type DocumentTagFilterInput,
+  documentTagFilterRejection,
+} from "@/domains/documents/embeddings/document-tag-filter-rejection"
 import { defineTool } from "@/external/llm/harness"
 import type { RetrievedChunksRegistry } from "./retrieved-chunks-registry"
 import type { ToolExecutionLog } from "./tool-execution-log"
@@ -100,6 +104,13 @@ export function inlineCitationInstruction(): string {
   return "Cite your sources inline: right after each sentence that relies on a retrieved passage, write the passage id in square brackets, copied exactly from the lookup results, e.g. [c1] or [c1, c3]. Never invent an id and never cite in any other form; the ids are turned into source cards for the user."
 }
 
+/**
+ * What the model reads with the empty result of a search whose document tag filter cannot run:
+ * the conversation has no tag to search within, or one the agent no longer offers.
+ */
+export const DOCUMENT_TAG_FILTER_REJECTED_NOTICE =
+  "No document was searched: this conversation has no usable document tag to search within. Tell the person that you cannot read the documents in this conversation, and that a new conversation can."
+
 const lookupKnowledgeBaseInputSchema = z.object({
   query: z
     .string()
@@ -173,7 +184,7 @@ export function lookupKnowledgeBaseTool({
   connectScope: RequiredConnectScope
   documentTagIds?: string[]
   /** The conversation's document tag filter (document-tag-filter.ts). Undefined: the agent has none. */
-  documentTagFilter?: { value: string | null; tagIds: string[] }
+  documentTagFilter?: DocumentTagFilterInput
   retrievalService: DocumentChunkRetrievalService
   /** The agent's retrieval model; undefined means the platform default. */
   embeddingModel?: EmbeddingModel
@@ -238,12 +249,17 @@ export function lookupKnowledgeBaseTool({
           },
         }),
       )
+      const isFilterRejected =
+        documentTagFilter !== undefined &&
+        documentTagFilterRejection(documentTagFilter, documentTagIds) !== null
       return {
         retrievedChunks: modelVisibleChunks,
         retrievalMetadata: {
           returnedChunkCount: returnedChunks.length,
           topK: DEFAULT_TOP_K,
         },
+        // The model would otherwise read an empty result as a knowledge base with no answer.
+        ...(isFilterRejected ? { notice: DOCUMENT_TAG_FILTER_REJECTED_NOTICE } : {}),
       }
     },
   })

@@ -663,12 +663,12 @@ describe("AgentSettings", () => {
           tagsToAdd: [europe.id, americas.id],
           documentTagFilter: {
             tagIds: [europe.id, americas.id, europe.id],
-            defaultValue: " Europe ",
+            defaultTagId: europe.id,
           },
         })
         expect(agentSettings.documentTagFilter).toEqual({
           tagIds: [europe.id, americas.id],
-          defaultValue: "Europe",
+          defaultTagId: europe.id,
         })
       })
 
@@ -692,17 +692,18 @@ describe("AgentSettings", () => {
         }
       })
 
-      it("refuses a tag of another project and a default that names none of the scope's tags", async () => {
-        const { europe, update } = await createScopeContext()
-        await update({ documentsRagMode: DocumentsRagMode.Tags, tagsToAdd: [europe.id] })
+      it("refuses a tag of another project and a default that is none of the filter's tags", async () => {
+        const { europe, americas, update } = await createScopeContext()
+        await update({
+          documentsRagMode: DocumentsRagMode.Tags,
+          tagsToAdd: [europe.id, americas.id],
+        })
         await expect(
           update({ tagsToAdd: [randomUUID()], documentTagFilter: { tagIds: [europe.id] } }),
         ).rejects.toThrow(NotFoundException)
         await expect(
-          update({ documentTagFilter: { tagIds: [europe.id], defaultValue: "Americas" } }),
-        ).rejects.toThrow(
-          "The default of the document tag filter must be the name of one of its tags",
-        )
+          update({ documentTagFilter: { tagIds: [europe.id], defaultTagId: americas.id } }),
+        ).rejects.toThrow("The default of the document tag filter must be one of its tags")
       })
 
       it("drops what a later change leaves out of bounds", async () => {
@@ -710,11 +711,11 @@ describe("AgentSettings", () => {
         await update({
           documentsRagMode: DocumentsRagMode.Tags,
           tagsToAdd: [europe.id, americas.id],
-          documentTagFilter: { tagIds: [europe.id, americas.id], defaultValue: "Europe" },
+          documentTagFilter: { tagIds: [europe.id, americas.id], defaultTagId: europe.id },
         })
-        // A tag the agent no longer searches leaves the scope, and the default that named it.
+        // A tag the agent no longer searches leaves the filter, and the default with it.
         const { agentSettings: pruned } = await update({ tagsToRemove: [europe.id] })
-        expect(pruned.documentTagFilter).toEqual({ tagIds: [americas.id], defaultValue: null })
+        expect(pruned.documentTagFilter).toEqual({ tagIds: [americas.id], defaultTagId: null })
         // Another mode drops the whole scope.
         const { agentSettings: dropped } = await update({ documentsRagMode: DocumentsRagMode.All })
         expect(dropped.documentTagFilter).toBeNull()

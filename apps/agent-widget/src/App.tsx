@@ -10,6 +10,7 @@ import { getEmbedConfig } from "./api/public-chat-api"
 import { shortConversation } from "./chat/chat.factory"
 import type { EmbedChatTheme } from "./chat/EmbedChat"
 import { EmbedChat } from "./chat/EmbedChat"
+import { readEmbedVariablesFragment } from "./embed-variables"
 import type { PublicChatErrorKey } from "./hooks/usePublicChat"
 import { usePublicChat } from "./hooks/usePublicChat"
 import { createEmbedI18n, type SupportedLocale } from "./i18n"
@@ -141,7 +142,11 @@ function LiveChat({
     errorKey,
     send,
     reset,
-  } = usePublicChat(embedToken, readParam("locale"), readParam("variables"))
+  } = usePublicChat(
+    embedToken,
+    readParam("locale"),
+    readEmbedVariablesFragment(window.location.hash),
+  )
 
   useLauncherPreview(
     status === "ready",

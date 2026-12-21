@@ -24,7 +24,7 @@
  *   Starts a new conversation in the widget, for example when the visitor
  *   logs out of the host site.
  */
-import { parseEmbedVariables } from "../embed-variables"
+import { embedVariablesFragment, parseEmbedVariables } from "../embed-variables"
 import { OPEN_LINK_MESSAGE } from "../open-link"
 import { DEFAULT_PRIMARY_COLOR, themeColors } from "../theme"
 
@@ -64,7 +64,7 @@ function init() {
   const variables = parseEmbedVariables(rawVariables)
   if (rawVariables && !variables) {
     console.warn(
-      '[AgentStudio] data-variables must be a JSON object of texts, such as {"document_tag_filter":"Europe"}.',
+      '[AgentStudio] data-variables must be a JSON object of texts, such as {"region":"Europe"}.',
     )
   }
 
@@ -83,10 +83,8 @@ function init() {
   const base = scriptSrc.slice(0, scriptSrc.lastIndexOf("/"))
   const localeParam = locale ? `&locale=${encodeURIComponent(locale)}` : ""
   const linkTargetParam = linkTarget ? `&linkTarget=${linkTarget}` : ""
-  const variablesParam = variables
-    ? `&variables=${encodeURIComponent(JSON.stringify(variables))}`
-    : ""
-  const iframeSrc = `${base}/index.html?embedToken=${token}${localeParam}&displayMode=${displayMode}${linkTargetParam}${variablesParam}`
+  // The variables go in the fragment, which no server sees: they may say who the visitor is.
+  const iframeSrc = `${base}/index.html?embedToken=${token}${localeParam}&displayMode=${displayMode}${linkTargetParam}${embedVariablesFragment(variables)}`
 
   mountLauncher({ position, color, iframeSrc, hint, displayMode, locale })
 }

@@ -118,8 +118,8 @@ export function SourcesSettingsFields({
                           isDisabled={isDisabled}
                           onRemove={() => {
                             field.onChange(field.value.filter((id) => id !== tagId))
-                            // A conversation picks among the agent's tags: this one leaves the scope.
-                            leaveDocumentTagFilter(form, tagId, tag?.name)
+                            // A conversation picks among the agent's tags: this one leaves the filter.
+                            leaveDocumentTagFilter(form, tagId)
                           }}
                         />
                       )

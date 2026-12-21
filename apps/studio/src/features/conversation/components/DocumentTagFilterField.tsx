@@ -11,7 +11,7 @@ export type DocumentTagFilterFieldProps = {
 
 /**
  * The part of the knowledge base a new playground conversation searches: the picker once the
- * names of the tags are known, a skeleton while they load, and a retry when they failed to.
+ * tags are known, a skeleton while they load, and a retry when they failed to.
  */
 export function DocumentTagFilterField({ tagFilter, isDisabled }: DocumentTagFilterFieldProps) {
   if (tagFilter.isLoading) {
@@ -38,7 +38,7 @@ export function DocumentTagFilterField({ tagFilter, isDisabled }: DocumentTagFil
     <DocumentTagFilterPicker
       options={tagFilter.options}
       value={tagFilter.picked}
-      defaultValue={tagFilter.defaultValue}
+      defaultTagId={tagFilter.defaultTagId}
       isMissing={tagFilter.isMissing}
       isDisabled={isDisabled}
       onChange={tagFilter.setPicked}

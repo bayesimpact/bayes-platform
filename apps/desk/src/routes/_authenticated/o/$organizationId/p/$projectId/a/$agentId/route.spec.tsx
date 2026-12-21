@@ -102,45 +102,62 @@ describe("an agent's pages", () => {
     await writeMessage(messageBox, " Thanks.", { send: true })
 
     await waitFor(() => expect(router.state.location.pathname).toMatch(/\/as\/[0-9a-f-]+$/))
-    expect(Object.values(world.conversationDocumentTagFilters)).toEqual(["Pricing"])
+    // The conversation starts with the id of the tag: its name can change.
+    const [assistant] = world.agents
+    const pricing = assistant?.documentTagFilter?.options.find((tag) => tag.name === "Pricing")
+    expect(pricing).toBeDefined()
+    expect(Object.values(world.conversationDocumentTagFilters)).toEqual([pricing?.id])
   })
 
   it("start a conversation on the agent's default when the person picks no document tag", async () => {
     const world = buildDocumentTagFilterWorld()
     const [assistant] = world.agents
-    if (assistant)
-      assistant.documentTagFilter = { options: ["Pricing", "Support"], defaultValue: "Support" }
+    const support = assistant?.documentTagFilter?.options.find((tag) => tag.name === "Support")
+    if (assistant?.documentTagFilter && support)
+      assistant.documentTagFilter.defaultTagId = support.id
     server.use(...worldHandlers(world))
     const { router } = renderApp(agentUrlOf(world))
 
-    const messageBox = await screen.findByRole("textbox", { name: "Message to Helpful Assistant" })
+    expect(await screen.findByRole("option", { name: "Default: Support" })).toBeInTheDocument()
+    const messageBox = screen.getByRole("textbox", { name: "Message to Helpful Assistant" })
     await writeMessage(messageBox, "Which plan suits a team of five?", { send: true })
 
     await waitFor(() => expect(router.state.location.pathname).toMatch(/\/as\/[0-9a-f-]+$/))
     expect(Object.values(world.conversationDocumentTagFilters)).toEqual([undefined])
   })
 
-  it("read a typed document tag without its spaces, for an agent that lists no tag", async () => {
+  it("tell apart two document tags that share a name", async () => {
     const world = buildDocumentTagFilterWorld()
     const [assistant] = world.agents
-    if (assistant) assistant.documentTagFilter = { options: [], defaultValue: null }
+    const second = { id: crypto.randomUUID(), name: "Pricing" }
+    assistant?.documentTagFilter?.options.push(second)
     server.use(...worldHandlers(world))
     const { router } = renderApp(agentUrlOf(world))
 
-    const field = await screen.findByRole("textbox", { name: "Knowledge base" })
+    const scope = await screen.findByRole("combobox", { name: "Knowledge base" })
+    await userEvent.selectOptions(scope, second.id)
     const messageBox = screen.getByRole("textbox", { name: "Message to Helpful Assistant" })
-    await userEvent.type(field, "   ")
+    await writeMessage(messageBox, "Which plan suits a team of five?", { send: true })
+
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/\/as\/[0-9a-f-]+$/))
+    expect(Object.values(world.conversationDocumentTagFilters)).toEqual([second.id])
+  })
+
+  it("ask for a pick that no tag can give, for an agent whose filter has no tag left", async () => {
+    const world = buildDocumentTagFilterWorld()
+    const [assistant] = world.agents
+    if (assistant) assistant.documentTagFilter = { options: [], defaultTagId: null }
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(agentUrlOf(world))
+
+    await screen.findByRole("combobox", { name: "Knowledge base" })
+    const messageBox = screen.getByRole("textbox", { name: "Message to Helpful Assistant" })
     await writeMessage(messageBox, "Which plan suits a team of five?", { send: true })
 
     expect(
       await screen.findByText("Pick the part of the knowledge base this conversation searches."),
     ).toBeInTheDocument()
-
-    await userEvent.type(field, " Pricing ")
-    await writeMessage(messageBox, " Thanks.", { send: true })
-
-    await waitFor(() => expect(router.state.location.pathname).toMatch(/\/as\/[0-9a-f-]+$/))
-    expect(Object.values(world.conversationDocumentTagFilters)).toEqual(["Pricing"])
+    expect(router.state.location.pathname).toBe(routerPathOf(agentUrlOf(world)))
   })
 
   it("keep the first message and its file when the conversation could not start", async () => {

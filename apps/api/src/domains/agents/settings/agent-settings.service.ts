@@ -1,6 +1,5 @@
 import {
   type AgentModel,
-  DOCUMENT_TAG_FILTER_VARIABLE,
   DocumentsRagMode,
   type EmbeddingModel,
   hasDocumentTagFilter,
@@ -634,8 +633,7 @@ export class AgentSettingsService {
 
     if (needsDocumentTagFilterCheck) {
       const isSent = agentSettingsFieldsToUpdate.documentTagFilter !== undefined
-      const documentTagFilter = await this.resolveDocumentTagFilter({
-        connectScope,
+      const documentTagFilter = this.resolveDocumentTagFilter({
         documentTagFilter: isSent
           ? (agentSettingsFieldsToUpdate.documentTagFilter ?? null)
           : agentSettings.documentTagFilter,
@@ -721,63 +719,54 @@ export class AgentSettingsService {
   }
 
   /**
-   * The document tag filter of a revision as the apps that start conversations read it: the names of
-   * its tags that the agent still searches, sorted, and the default the session would take. Null
-   * when the revision has no scope, or is not in the 'tags' mode.
+   * The document tag filter of a revision as the apps that start conversations read it: its tags
+   * that the agent still searches, by name, and the default tag a session would take. Null when
+   * the revision has no filter, or is not in the 'tags' mode.
    */
-  async describeDocumentTagFilter({
-    connectScope,
+  describeDocumentTagFilter({
     agentSettings,
     agent,
   }: {
-    connectScope: RequiredConnectScope
-    agentSettings: Pick<AgentSettings, "documentTagFilter" | "documentsRagMode" | "variables">
+    agentSettings: Pick<AgentSettings, "documentTagFilter" | "documentsRagMode">
     agent: Pick<Agent, "documentTags">
-  }): Promise<{ options: string[]; defaultValue: string | null } | null> {
-    const scope = agentSettings.documentTagFilter
-    if (!scope || !hasDocumentTagFilter(agentSettings)) return null
-    // The agent's tags are live and the scope belongs to a version: a tag the agent no longer
-    // searches would find nothing, so it is not offered.
-    const corpus = new Set((agent.documentTags ?? []).map((tag) => tag.id))
-    const tags = await this.documentTagsService.findTagsByIds(
-      connectScope,
-      scope.tagIds.filter((tagId) => corpus.has(tagId)),
-    )
-    const options = [...new Set(tags.map((tag) => tag.name))].sort((first, second) =>
-      first.localeCompare(second),
-    )
+  }): { options: { id: string; name: string }[]; defaultTagId: string | null } | null {
+    const filter = agentSettings.documentTagFilter
+    if (!filter || !hasDocumentTagFilter(agentSettings)) return null
+    // The agent's tags are live and the filter belongs to a version: a tag the agent no longer
+    // searches would find nothing, so it is not offered. Two tags may share a name: each is its
+    // own option, told apart by its id.
+    const options = (agent.documentTags ?? [])
+      .filter((tag) => filter.tagIds.includes(tag.id))
+      .map((tag) => ({ id: tag.id, name: tag.name }))
+      .sort((first, second) => first.name.localeCompare(second.name))
     // The default a session takes, as a session start resolves it (prompt-variables.ts).
-    const defaultValue =
-      agentSettings.variables?.[DOCUMENT_TAG_FILTER_VARIABLE]?.trim() ||
-      scope.defaultValue?.trim() ||
-      null
+    const defaultTagId = filter.defaultTagId ?? null
     return {
       options,
-      defaultValue: defaultValue && options.includes(defaultValue) ? defaultValue : null,
+      defaultTagId:
+        defaultTagId && options.some((option) => option.id === defaultTagId) ? defaultTagId : null,
     }
   }
 
   /**
    * The document tag filter to store. It belongs to the 'tags' mode, and picks among the agent's
-   * document tags, its default being the name of one of them. A scope the caller sends breaks
-   * these rules with a 422 (a tag of another project with a 404). The stored scope, when a change
-   * of the mode or of the agent's tags leaves it out of bounds, loses what is out instead: the
-   * tags the agent no longer searches, its default when no tag left has that name, the whole
-   * scope outside the 'tags' mode or with no tag left.
+   * document tags, its default being one of its own tags. A filter the caller sends breaks these
+   * rules with a 422. The stored filter, when a change of the mode or of the agent's tags leaves
+   * it out of bounds, loses what is out instead: the tags the agent no longer searches, its
+   * default when that tag is one of them, the whole filter outside the 'tags' mode or with no tag
+   * left.
    */
-  async resolveDocumentTagFilter({
-    connectScope,
+  resolveDocumentTagFilter({
     documentTagFilter,
     isSent,
     documentsRagMode,
     corpusTagIds,
   }: {
-    connectScope: RequiredConnectScope
     documentTagFilter: AgentSettings["documentTagFilter"]
     isSent: boolean
     documentsRagMode: AgentSettings["documentsRagMode"]
     corpusTagIds: string[]
-  }): Promise<AgentSettings["documentTagFilter"]> {
+  }): AgentSettings["documentTagFilter"] {
     if (!documentTagFilter) return null
     if (documentsRagMode !== DocumentsRagMode.Tags) {
       if (!isSent) return null
@@ -794,18 +783,14 @@ export class AgentSettingsService {
       )
     }
     if (tagIds.length === 0) return null
-    const requestedDefault = documentTagFilter.defaultValue?.trim() || null
-    if (!requestedDefault) return { tagIds, defaultValue: null }
-    const tags = isSent
-      ? await this.documentTagsService.getTagsByIds(connectScope, tagIds)
-      : await this.documentTagsService.findTagsByIds(connectScope, tagIds)
-    const hasDefault = tags.some((tag) => tag.name === requestedDefault)
-    if (isSent && !hasDefault) {
+    const requestedDefault = documentTagFilter.defaultTagId ?? null
+    const hasDefault = requestedDefault !== null && tagIds.includes(requestedDefault)
+    if (isSent && requestedDefault !== null && !hasDefault) {
       throw new UnprocessableEntityException(
-        "The default of the document tag filter must be the name of one of its tags",
+        "The default of the document tag filter must be one of its tags",
       )
     }
-    return { tagIds, defaultValue: hasDefault ? requestedDefault : null }
+    return { tagIds, defaultTagId: hasDefault ? requestedDefault : null }
   }
 
   validateFillFormAgent({

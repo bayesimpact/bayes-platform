@@ -67,7 +67,7 @@ export class EvalTesterController {
       connectScope: getRequiredConnectScope(request),
       campaign: request.reviewCampaign,
       userId: request.user.id,
-      documentTagFilter: payload.documentTagFilter,
+      documentTagId: payload.documentTagId,
     })
     return { data: { id } }
   }

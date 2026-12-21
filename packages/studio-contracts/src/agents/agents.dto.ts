@@ -113,16 +113,16 @@ export const agentVersionOutputSchema = z.object({
   documentsRagMode: documentsRagModeSchema,
   documentTagIds: z.array(z.uuid()),
   /**
-   * Each conversation narrows the document search to one of `tagIds`, picked by name through the
-   * session variable `DOCUMENT_TAG_FILTER_VARIABLE`; `defaultValue` is the pick when there is none.
-   * Null: no scope. It applies in the `tags` mode alone.
+   * Each conversation narrows the document search to one of `tagIds`, picked by id through the
+   * session variable `DOCUMENT_TAG_FILTER_VARIABLE`; `defaultTagId` is the pick when there is none.
+   * Null: no filter. It applies in the `tags` mode alone.
    */
   documentTagFilter: z
     .object({
       tagIds: z.array(z.uuid()),
-      defaultValue: z.string().nullish(),
+      defaultTagId: z.uuid().nullable(),
     })
-    .nullish(),
+    .nullable(),
   resourceLibraryIds: z.array(z.uuid()),
   fillFormEnabled: z.boolean(),
   /** The form of the fillForm tool, or an extraction agent's output: read as it is stored. */

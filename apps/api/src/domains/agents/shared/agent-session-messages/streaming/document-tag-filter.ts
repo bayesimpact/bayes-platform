@@ -3,63 +3,86 @@ import {
   hasDocumentTagFilter,
   hasPromptVariableValue,
 } from "@bayes-platform/api-contracts"
-import type { PromptVariableSession } from "@/common/utils/prompt-variables"
+import { type PromptVariableSession, requestedDocumentTagId } from "@/common/utils/prompt-variables"
 import type { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
 
 /**
- * The document tag filter of a turn: the tag name the conversation picked, `null` when it has none,
- * and the tags the agent lets a conversation pick from. The search then keeps only the documents
- * that carry the picked tag, and finds nothing when the name is missing or matches none of them.
+ * The document tag filter of a turn: the id of the tag the conversation picked, `null` when it has
+ * none, and the tags the agent lets a conversation pick from. The search then keeps only the
+ * documents that carry the picked tag, and finds nothing when the conversation has no tag or one
+ * the filter does not offer. `tagName` is the tag's current name, which the instructions show:
+ * `null` when the agent no longer has that tag.
  */
 export type TurnDocumentTagFilter = {
-  value: string | null
+  tagId: string | null
+  tagName: string | null
   tagIds: string[]
 }
 
-type ScopedSettings = Pick<AgentSettings, "documentTagFilter" | "documentsRagMode">
+type FilteredSettings = Pick<AgentSettings, "documentTagFilter" | "documentsRagMode">
+
+/** A document tag of the agent, as a turn reads it. */
+type AgentDocumentTag = { id: string; name: string }
+
+function turnDocumentTagFilter(
+  filter: NonNullable<AgentSettings["documentTagFilter"]>,
+  tagId: string | null,
+  agentDocumentTags: AgentDocumentTag[],
+): TurnDocumentTagFilter {
+  const tag =
+    tagId && filter.tagIds.includes(tagId)
+      ? agentDocumentTags.find((documentTag) => documentTag.id === tagId)
+      : undefined
+  return { tagId, tagName: tag?.name ?? null, tagIds: filter.tagIds }
+}
 
 /**
  * The document tag filter of a turn, `undefined` when the agent has none, or is not in the 'tags'
- * mode: its search is then its usual one. The value is the session's value of the scope's
- * variable, else the defaults the session re-reads (the published settings of a public session,
- * the version's in an evaluation run), else the scope's own default, as the prompt variables
- * resolve.
+ * mode: its search is then its usual one. The tag is the one the session stored when it started,
+ * else the filter's own default: a session that started before its agent had a filter takes the
+ * default, and finds no document without one.
  */
 export function resolveDocumentTagFilter(
-  agentSettings: ScopedSettings,
+  agentSettings: FilteredSettings,
   session: PromptVariableSession,
+  agentDocumentTags: AgentDocumentTag[],
 ): TurnDocumentTagFilter | undefined {
-  const scope = agentSettings.documentTagFilter
-  if (!scope || !hasDocumentTagFilter(agentSettings)) return undefined
-  const value = [
-    session.variables?.[DOCUMENT_TAG_FILTER_VARIABLE],
-    session.variableDefaults?.[DOCUMENT_TAG_FILTER_VARIABLE],
-    scope.defaultValue,
-  ].find(hasPromptVariableValue)
-  return { value: value?.trim() ?? null, tagIds: scope.tagIds }
+  const filter = agentSettings.documentTagFilter
+  if (!filter || !hasDocumentTagFilter(agentSettings)) return undefined
+  const tagId = requestedDocumentTagId(filter, session.variables?.[DOCUMENT_TAG_FILTER_VARIABLE])
+  return turnDocumentTagFilter(filter, tagId, agentDocumentTags)
 }
 
 /**
- * The document tag filter of a sub-agent. A sub-agent without a scope of its own keeps its usual
- * search, whatever its parent's. One with a scope searches within the tag name its parent
- * conversation picked, among its own tags, and finds nothing when the parent picked none.
+ * The document tag filter of a sub-agent. A sub-agent without a filter of its own keeps its usual
+ * search, whatever its parent's. One with a filter searches within the tag its parent conversation
+ * picked, and finds nothing when that tag is not one of its own: it never widens to another tag.
+ * Under a parent that has no filter, it searches within its own default tag.
  */
 export function resolveSubAgentDocumentTagFilter(
-  childSettings: ScopedSettings,
-  parentScope: TurnDocumentTagFilter | undefined,
+  childSettings: FilteredSettings,
+  parentFilter: TurnDocumentTagFilter | undefined,
+  childDocumentTags: AgentDocumentTag[],
 ): TurnDocumentTagFilter | undefined {
-  const scope = childSettings.documentTagFilter
-  if (!scope || !hasDocumentTagFilter(childSettings)) return undefined
-  return { value: parentScope?.value ?? null, tagIds: scope.tagIds }
+  const filter = childSettings.documentTagFilter
+  if (!filter || !hasDocumentTagFilter(childSettings)) return undefined
+  const tagId = parentFilter ? parentFilter.tagId : (filter.defaultTagId ?? null)
+  return turnDocumentTagFilter(filter, tagId, childDocumentTags)
 }
 
 /**
- * The values the sub-agent's own `{{variables}}` take: its scope's variable holds the picked
- * name, so instructions that show it read the same scope its search uses.
+ * The values the sub-agent's own `{{variables}}` take: the defaults of its settings, since a
+ * sub-agent run has no caller values, and the name of the picked tag for its filter's variable,
+ * so instructions that show it read the same tag its search uses.
  */
 export function subAgentPromptValues(
-  childScope: TurnDocumentTagFilter | undefined,
-): Record<string, string> | null {
-  if (!childScope?.value) return null
-  return { [DOCUMENT_TAG_FILTER_VARIABLE]: childScope.value }
+  childSettings: Pick<AgentSettings, "variables">,
+  childFilter: TurnDocumentTagFilter | undefined,
+): Record<string, string> {
+  const values: Record<string, string> = {}
+  for (const [name, value] of Object.entries(childSettings.variables ?? {})) {
+    if (hasPromptVariableValue(value)) values[name] = value
+  }
+  if (childFilter) values[DOCUMENT_TAG_FILTER_VARIABLE] = childFilter.tagName ?? ""
+  return values
 }

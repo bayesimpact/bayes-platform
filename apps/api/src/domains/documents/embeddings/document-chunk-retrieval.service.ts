@@ -6,11 +6,14 @@ import { toSql } from "pgvector"
 import type { DataSource, SelectQueryBuilder } from "typeorm"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { DEFAULT_TOP_K } from "@/domains/agents/shared/agent-session-messages/streaming/tools/lookup-knowledge-base.tool"
-// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { DocumentTagRepository } from "../tags/document-tag.repository"
 import type { RetrievedDocumentChunk } from "./document-chunk.types"
 import { type RetrievedChunkRow, toRetrievedChunks } from "./document-chunk-retrieval.content"
 import { resolveMaxRetrievedChunkCharacters } from "./document-embeddings.config"
+import {
+  type DocumentTagFilterInput,
+  type DocumentTagFilterRejection,
+  documentTagFilterRejection,
+} from "./document-tag-filter-rejection"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EmbedderService } from "./embedders/embedder.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -24,7 +27,6 @@ export class DocumentChunkRetrievalService {
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly projectEmbeddingModelsService: ProjectEmbeddingModelsService,
     private readonly embedderService: EmbedderService,
-    private readonly documentTagRepository: DocumentTagRepository,
   ) {}
 
   async retrieveTopChunks({
@@ -40,22 +42,22 @@ export class DocumentChunkRetrievalService {
     topK?: number
     documentTagIds?: string[]
     /**
-     * The conversation's document tag filter: the picked tag name, and the tags it may name. Only the
-     * documents that carry that tag are searched. Undefined: the agent has no scope.
+     * The conversation's document tag filter: the id of the picked tag, and the tags it may pick.
+     * Only the documents that carry that tag are searched. Undefined: the agent has no filter.
      */
-    documentTagFilter?: { value: string | null; tagIds: string[] }
+    documentTagFilter?: DocumentTagFilterInput
     /** The agent's model. Undefined means the project's default. */
     embeddingModel?: EmbeddingModel
   }): Promise<RetrievedDocumentChunk[]> {
     const normalizedDocumentTagIds = this.normalizeDocumentTagIds(documentTagIds)
     let scopeTagId: string | undefined
     if (documentTagFilter !== undefined) {
-      const resolved = await this.resolveScopeTagId({ connectScope, documentTagFilter })
-      if ("rejection" in resolved) {
-        this.reportRejectedDocumentTagFilter({ connectScope, rejection: resolved.rejection })
+      const rejection = documentTagFilterRejection(documentTagFilter, normalizedDocumentTagIds)
+      if (rejection || !documentTagFilter.tagId) {
+        this.reportRejectedDocumentTagFilter({ connectScope, rejection: rejection ?? "missing" })
         return []
       }
-      scopeTagId = resolved.tagId
+      scopeTagId = documentTagFilter.tagId
       trace
         .getActiveSpan()
         ?.setAttribute("ai.telemetry.metadata.documentTagFilterTagId", scopeTagId)
@@ -117,31 +119,8 @@ export class DocumentChunkRetrievalService {
   }
 
   /**
-   * The tag a scope's value names: the one active tag among the scope's tags that has that name.
-   * No value, no such tag or several of them give a rejection: the search never runs unscoped.
-   */
-  private async resolveScopeTagId({
-    connectScope,
-    documentTagFilter,
-  }: {
-    connectScope: RequiredConnectScope
-    documentTagFilter: { value: string | null; tagIds: string[] }
-  }): Promise<{ tagId: string } | { rejection: DocumentTagFilterRejection }> {
-    if (!documentTagFilter.value) return { rejection: "missing" }
-    const tagIds = await this.documentTagRepository.findActiveIdsByNameAmong(
-      connectScope,
-      documentTagFilter.value,
-      this.normalizeDocumentTagIds(documentTagFilter.tagIds),
-    )
-    const [tagId] = tagIds
-    if (tagIds.length > 1) return { rejection: "ambiguous" }
-    if (!tagId) return { rejection: "unknown" }
-    return { tagId }
-  }
-
-  /**
-   * A scoped search that cannot run returns no passage: the answer would come from nothing, so
-   * the reason shows in the logs and the trace. The value itself is not logged: a caller sets it.
+   * A filtered search that cannot run returns no passage: the answer would come from nothing, so
+   * the reason shows in the logs and the trace. The tag id itself is not logged: a caller sets it.
    */
   private reportRejectedDocumentTagFilter({
     connectScope,
@@ -451,9 +430,3 @@ export class DocumentChunkRetrievalService {
     return query.trim()
   }
 }
-
-/**
- * Why a scoped search cannot run: no value (`missing`), no tag of the scope with that name
- * (`unknown`), or several (`ambiguous`).
- */
-export type DocumentTagFilterRejection = "missing" | "unknown" | "ambiguous"

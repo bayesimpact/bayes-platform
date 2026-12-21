@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest"
-import { embedVariablesKey, parseEmbedVariables } from "./embed-variables"
+import {
+  embedVariablesFragment,
+  embedVariablesKey,
+  parseEmbedVariables,
+  readEmbedVariablesFragment,
+} from "./embed-variables"
 
 describe("parseEmbedVariables", () => {
   it("reads a JSON object of texts", () => {
@@ -25,6 +30,27 @@ describe("parseEmbedVariables", () => {
     '{"count":3}',
   ])("gives nothing for %p", (raw) => {
     expect(parseEmbedVariables(raw)).toBeUndefined()
+  })
+})
+
+describe("the variables in the frame's URL", () => {
+  it("travel in the fragment, which no server sees, and come back as they were", () => {
+    const variables = { region: "Europe & Asia", customer_name: "Ada #1 = 100%" }
+    const frameUrl = new URL(
+      `https://widget.example.org/index.html?embedToken=token${embedVariablesFragment(variables)}`,
+    )
+
+    expect(frameUrl.search).toBe("?embedToken=token")
+    expect(parseEmbedVariables(readEmbedVariablesFragment(frameUrl.hash))).toEqual(variables)
+  })
+
+  it("add nothing to the URL without variables", () => {
+    expect(embedVariablesFragment(undefined)).toBe("")
+    expect(readEmbedVariablesFragment("")).toBeUndefined()
+  })
+
+  it("are not read from a fragment that holds something else", () => {
+    expect(readEmbedVariablesFragment("#section")).toBeUndefined()
   })
 })
 

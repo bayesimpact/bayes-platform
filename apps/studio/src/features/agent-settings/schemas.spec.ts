@@ -32,11 +32,11 @@ describe("draftChangesOf", () => {
       documentTagIds: [tagId],
       documentTagFilterEnabled: true,
       documentTagFilterTagIds: [tagId],
-      documentTagFilterDefault: " Europe ",
+      documentTagFilterDefault: tagId,
     }
     const withTags = { ...withScope, documentTagFilterEnabled: false }
     expect(draftChangesOf(withScope, withTags)).toEqual({
-      documentTagFilter: { tagIds: [tagId], defaultValue: "Europe" },
+      documentTagFilter: { tagIds: [tagId], defaultTagId: tagId },
     })
     expect(draftChangesOf(withTags, withScope)).toEqual({ documentTagFilter: null })
   })
@@ -50,14 +50,15 @@ describe("draftChangesOf", () => {
       documentTagIds: [kept, removed],
       documentTagFilterEnabled: true,
       documentTagFilterTagIds: [kept, removed],
-      documentTagFilterDefault: "",
+      // The default is the tag the agent stops searching: it leaves with it.
+      documentTagFilterDefault: removed,
     }
     expect(draftChangesOf({ ...before, documentTagIds: [kept] }, before)).toEqual({
       documentsRagMode: "tags",
       documentTagIds: [kept],
       tagsToAdd: [],
       tagsToRemove: [removed],
-      documentTagFilter: { tagIds: [kept], defaultValue: null },
+      documentTagFilter: { tagIds: [kept], defaultTagId: null },
     })
     expect(draftChangesOf({ ...before, documentsRagMode: "all" }, before)).toMatchObject({
       documentsRagMode: "all",

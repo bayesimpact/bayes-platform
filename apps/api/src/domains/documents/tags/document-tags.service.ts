@@ -10,23 +10,6 @@ import type { DocumentTagsUpdateFields } from "./document-tags.types"
 export class DocumentTagsService {
   constructor(private readonly documentTagRepository: DocumentTagRepository) {}
 
-  /** The tags of these ids that the caller's project still has: a missing one is left out. */
-  findTagsByIds(connectScope: RequiredConnectScope, ids: string[]): Promise<DocumentTag[]> {
-    return this.documentTagRepository.findByIds(connectScope, [...new Set(ids)])
-  }
-
-  /** The tags of these ids, all in the caller's project, or a 404 naming one that is not. */
-  async getTagsByIds(connectScope: RequiredConnectScope, ids: string[]): Promise<DocumentTag[]> {
-    const uniqueTagIds = [...new Set(ids)]
-    const tags = await this.documentTagRepository.findByIds(connectScope, uniqueTagIds)
-    if (tags.length !== uniqueTagIds.length) {
-      const foundIds = new Set(tags.map((tag) => tag.id))
-      const missingId = uniqueTagIds.find((tagId) => !foundIds.has(tagId))
-      throw new NotFoundException(`DocumentTag with id ${missingId} not found`)
-    }
-    return tags
-  }
-
   async resolveTagChanges({
     connectScope,
     currentTags,
@@ -36,7 +19,13 @@ export class DocumentTagsService {
     connectScope: RequiredConnectScope
     currentTags: DocumentTag[]
   } & DocumentTagsUpdateFields): Promise<DocumentTag[]> {
-    const addedTags = await this.getTagsByIds(connectScope, tagsToAdd)
+    const uniqueTagIds = [...new Set(tagsToAdd)]
+    const addedTags = await this.documentTagRepository.findByIds(connectScope, uniqueTagIds)
+    if (addedTags.length !== uniqueTagIds.length) {
+      const foundIds = new Set(addedTags.map((tag) => tag.id))
+      const missingId = uniqueTagIds.find((tagId) => !foundIds.has(tagId))
+      throw new NotFoundException(`DocumentTag with id ${missingId} not found`)
+    }
     const tagsToRemoveSet = new Set(tagsToRemove)
     return [...currentTags.filter((tag) => !tagsToRemoveSet.has(tag.id)), ...addedTags]
   }

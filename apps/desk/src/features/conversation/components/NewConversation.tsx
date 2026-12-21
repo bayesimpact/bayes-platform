@@ -57,7 +57,7 @@ export function NewConversation({
           <DocumentTagFilterPicker
             options={documentTagFilter.options}
             value={tagFilter.picked}
-            defaultValue={documentTagFilter.defaultValue}
+            defaultTagId={documentTagFilter.defaultTagId}
             isMissing={tagFilter.isMissingShown}
             isDisabled={startConversation.isPending}
             onChange={tagFilter.setPicked}
@@ -79,7 +79,7 @@ export function NewConversation({
             }
             // Only the creation can fail here: a reply that fails shows in the conversation.
             startConversation.mutate(
-              { outgoing, documentTagFilter: tagFilter.documentTagFilterValue },
+              { outgoing, documentTagId: tagFilter.documentTagId },
               {
                 onError: () => {
                   restore()

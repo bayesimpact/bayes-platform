@@ -187,8 +187,8 @@ msgstr "{selectedCount, plural, one {# miembro seleccionado} many {# miembros se
 
 #. The code at the start is an HTML attribute: it stays as it is
 #: src/features/agent-settings/components/EmbedModeSection.tsx
-msgid "{variablesExample} gives the session variables each conversation opens with, such as the tag of the conversation scope."
-msgstr "{variablesExample} da las variables de sesión con las que se abre cada conversación, como la etiqueta del ámbito de la conversación."
+msgid "{variablesExample} gives the session variables each conversation opens with, such as the id of the tag of the conversation scope, which the Sources tab lists."
+msgstr "{variablesExample} da las variables de sesión con las que se abre cada conversación, como el identificador de la etiqueta del ámbito de la conversación, que la pestaña Fuentes muestra."
 
 #. A section of the list that switches agent: where its agents are, then their type
 #: src/features/agents/components/AgentCommandSearch.tsx
@@ -458,8 +458,8 @@ msgid "Allowed sites"
 msgstr "Sitios autorizados"
 
 #: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
-msgid "Among the agent's document tags. An embed or an API call sends the picked tag's name in the variable <0>{DOCUMENT_TAG_FILTER_VARIABLE}</0>, which the instructions can show as <1>{VARIABLE_PLACEHOLDER}</1>."
-msgstr "Entre las etiquetas de documentos del agente. Una integración o una llamada a la API envía el nombre de la etiqueta elegida en la variable <0>{DOCUMENT_TAG_FILTER_VARIABLE}</0>, que las instrucciones pueden mostrar como <1>{VARIABLE_PLACEHOLDER}</1>."
+msgid "Among the agent's document tags. An embed or an API call sends the picked tag's id in the variable <0>{DOCUMENT_TAG_FILTER_VARIABLE}</0>. The instructions can show the tag's name as <1>{VARIABLE_PLACEHOLDER}</1>."
+msgstr "Entre las etiquetas de documentos del agente. Una integración o una llamada a la API envía el identificador de la etiqueta elegida en la variable <0>{DOCUMENT_TAG_FILTER_VARIABLE}</0>. Las instrucciones pueden mostrar el nombre de la etiqueta como <1>{VARIABLE_PLACEHOLDER}</1>."
 
 #: src/components/shared/SignInProblemPage.tsx
 msgid "An account already exists for your email address, and this platform does not link a new sign-in to an existing account."
@@ -1590,6 +1590,10 @@ msgstr "Acepto las condiciones generales del servicio"
 #: src/features/account/components/TermsPage.tsx
 msgid "I accept the privacy policy"
 msgstr "Acepto la política de privacidad"
+
+#: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
+msgid "Ids of the tags a conversation can pick"
+msgstr "Identificadores de las etiquetas que una conversación puede elegir"
 
 #: src/components/shared/SignInProblemPage.tsx
 msgid "If it keeps happening, contact your administrator with the message below."
@@ -3469,8 +3473,8 @@ msgid "The sub-agents of this agent could not load."
 msgstr "No se pudieron cargar los subagentes de este agente."
 
 #: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
-msgid "The tag of a conversation that picks none: an embed or an API call without the variable, an evaluation run. Without a default, such a conversation is refused."
-msgstr "La etiqueta de una conversación que no elige ninguna: una integración o una llamada a la API sin la variable, una ejecución de evaluación. Sin valor por defecto, esa conversación se rechaza."
+msgid "The tag of a conversation that picks none: an embed or an API call without the variable, an evaluation run. Without a default, a new conversation is refused, and an evaluation run finds no document."
+msgstr "La etiqueta de una conversación que no elige ninguna: una integración o una llamada a la API sin la variable, una ejecución de evaluación. Sin valor por defecto, una conversación nueva se rechaza, y una ejecución de evaluación no encuentra ningún documento."
 
 #: src/features/conversation/components/DocumentTagFilterField.tsx
 msgid "The tags of this knowledge base could not load."

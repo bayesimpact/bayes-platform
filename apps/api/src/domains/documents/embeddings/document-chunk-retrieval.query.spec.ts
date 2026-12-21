@@ -5,12 +5,10 @@ import {
   setupTransactionalTestDatabase,
   teardownTestDatabase,
 } from "@/common/test/test-transaction-manager"
-import { TransactionService } from "@/common/transaction/transaction.service"
 import type { Document } from "@/domains/documents/document.entity"
 import { createDocumentForProject } from "@/domains/documents/document.factory"
 import { DocumentTag } from "@/domains/documents/tags/document-tag.entity"
 import { documentTagFactory } from "@/domains/documents/tags/document-tag.factory"
-import { DocumentTagRepository } from "@/domains/documents/tags/document-tag.repository"
 import { createOrganizationWithDocument } from "@/domains/organizations/organization.factory"
 import { DocumentChunkRetrievalService } from "./document-chunk-retrieval.service"
 
@@ -92,7 +90,6 @@ describe("DocumentChunkRetrievalService query", () => {
       setup.dataSource,
       { listCompletedModelNames: jest.fn().mockResolvedValue([MODEL_NAME]) } as never,
       { embedQuery: jest.fn().mockResolvedValue([1, 0]) } as never,
-      new DocumentTagRepository(new TransactionService(setup.dataSource)),
     )
   })
 
@@ -114,7 +111,7 @@ describe("DocumentChunkRetrievalService query", () => {
     await teardownTestDatabase(setup)
   })
 
-  it("requires both a corpus tag and the picked scope tag, among the agent's scope tags", async () => {
+  it("searches only the documents with the picked tag, among the tags the filter offers", async () => {
     const { organization, project } = context
     const tags = setup.getRepository(DocumentTag)
     const makeTag = (name: string) =>
@@ -136,22 +133,27 @@ describe("DocumentChunkRetrievalService query", () => {
     for (const owner of [document, other]) {
       await insertChildren({ owner, parentId: null, contents: ["Local passage."] })
     }
-    const scopeTagIds = [first.id, second.id]
-    const search = (value: string, corpusTagId = corpus.id) =>
+    const filterTagIds = [first.id, second.id]
+    const agentTagIds = [corpus.id, first.id, second.id]
+    const search = (tagId: string, documentTagIds = agentTagIds) =>
       service.retrieveTopChunks({
         connectScope: connectScope(),
         query: "q",
-        documentTagIds: [corpusTagId],
-        documentTagFilter: { value, tagIds: scopeTagIds },
+        documentTagIds,
+        documentTagFilter: { tagId, tagIds: filterTagIds },
       })
-    expect((await search("Europe")).map((chunk) => chunk.documentId)).toEqual([document.id])
-    expect((await search("Americas")).map((chunk) => chunk.documentId)).toEqual([other.id])
-    // A tag of the project that the agent does not list is never a scope.
-    expect(await search("Asia")).toHaveLength(0)
-    expect(await search("Unknown")).toHaveLength(0)
-    expect(await search("Europe", randomUUID())).toHaveLength(0)
-    await setup.dataSource.query("UPDATE document_tag SET deleted_at=now() WHERE id=$1", [first.id])
+    expect((await search(first.id)).map((chunk) => chunk.documentId)).toEqual([document.id])
+    expect((await search(second.id)).map((chunk) => chunk.documentId)).toEqual([other.id])
+    // A rename changes nothing: the conversation holds the tag's id.
+    await tags.update(first.id, { name: "Europe and Central Asia" })
+    expect((await search(first.id)).map((chunk) => chunk.documentId)).toEqual([document.id])
+    // A tag of the project that the filter does not offer is never searched, nor is a name.
+    expect(await search(outside.id)).toHaveLength(0)
     expect(await search("Europe")).toHaveLength(0)
+    expect(await search(randomUUID())).toHaveLength(0)
+    // A tag the agent no longer searches finds nothing, though its documents carry another of
+    // the agent's tags.
+    expect(await search(first.id, [corpus.id, second.id])).toHaveLength(0)
   })
 
   it("returns the section once, under its own id, when it fits the limit", async () => {

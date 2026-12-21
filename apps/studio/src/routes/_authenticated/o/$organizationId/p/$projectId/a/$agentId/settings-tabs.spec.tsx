@@ -278,24 +278,28 @@ describe("the Sources tab", () => {
       )
       await userEvent.click(await screen.findByRole("option", { name }))
     }
+    // An integrator copies the id of a tag from the list under the scope's tags.
+    const ids = within(panel).getByRole("list", { name: "Ids of the tags a conversation can pick" })
+    expect(within(ids).getByText(pricing.id)).toBeInTheDocument()
+    expect(within(ids).getByText(support.id)).toBeInTheDocument()
     await userEvent.click(within(panel).getByRole("button", { name: /^Default: / }))
     await userEvent.click(await screen.findByRole("menuitemradio", { name: "Pricing" }))
     await waitFor(
       () =>
         expect(world.settingsUpdates.at(-1)).toMatchObject({
-          documentTagFilter: { tagIds: [pricing.id, support.id], defaultValue: "Pricing" },
+          documentTagFilter: { tagIds: [pricing.id, support.id], defaultTagId: pricing.id },
         }),
       AFTER_AUTOSAVE,
     )
 
-    // Removing a tag from the agent removes it from the scope, with the default that named it.
+    // Removing a tag from the agent removes it from the scope, with the default it was.
     await userEvent.click(
       within(panel).getAllByRole("button", { name: "Remove Pricing" })[0] as HTMLElement,
     )
     await waitFor(
       () =>
         expect(world.settingsUpdates.at(-1)).toMatchObject({
-          documentTagFilter: { tagIds: [support.id], defaultValue: null },
+          documentTagFilter: { tagIds: [support.id], defaultTagId: null },
         }),
       AFTER_AUTOSAVE,
     )

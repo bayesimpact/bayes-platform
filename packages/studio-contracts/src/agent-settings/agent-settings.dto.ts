@@ -84,14 +84,14 @@ export const DOCUMENT_TAG_FILTER_VARIABLE = "document_tag_filter"
 
 /**
  * The document tag filter of an agent, in the `tags` mode: each conversation picks one of `tagIds`,
- * some of the agent's document tags, by name through the session variable
+ * some of the agent's document tags, by id through the session variable
  * `DOCUMENT_TAG_FILTER_VARIABLE`, and the agent then searches only the documents with that tag.
- * `defaultValue` names the tag a conversation takes when it picks none. As `AgentDocumentTagFilterDto`
- * of `packages/api-contracts`, which the API validates against.
+ * `defaultTagId` is the tag, one of `tagIds`, a conversation takes when it picks none. As
+ * `AgentDocumentTagFilterDto` of `packages/api-contracts`, which the API validates against.
  */
 export const agentDocumentTagFilterSchema = z.strictObject({
   tagIds: z.array(z.uuid()).min(1).max(100),
-  defaultValue: z.string().trim().max(255).nullish(),
+  defaultTagId: z.uuid().nullable(),
 })
 
 export type AgentDocumentTagFilterDto = z.output<typeof agentDocumentTagFilterSchema>

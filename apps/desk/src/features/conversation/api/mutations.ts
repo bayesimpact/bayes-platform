@@ -18,10 +18,10 @@ export function useStartConversation(agent: AgentParamsDto) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   return useMutation({
-    mutationFn: async ({ outgoing, documentTagFilter }: StartedConversation) => {
+    mutationFn: async ({ outgoing, documentTagId }: StartedConversation) => {
       const created = await apiRequest(DeskConversationsRoutes.createOne, {
         params: agent,
-        body: { documentTagFilter },
+        body: { documentTagId },
       })
       invalidateAgentHistory(queryClient, agent.agentId)
       const conversation = { ...agent, agentSessionId: created.id }

@@ -108,23 +108,34 @@ describe("buildSubAgentTools", () => {
       "has no document tag filter",
       null,
       "Answer delegated questions about {{area}}.",
+      null,
       undefined,
       "Answer delegated questions about .",
     ],
     [
+      "has a default for its own variable",
+      null,
+      "Answer delegated questions about {{area}}.",
+      { area: "pricing" },
+      undefined,
+      "Answer delegated questions about pricing.",
+    ],
+    [
       "has a document tag filter",
-      { tagIds: ["child-tag"] },
+      { tagIds: ["europe-tag"] },
       "Answer delegated questions about {{document_tag_filter}}.",
-      { value: "Europe", tagIds: ["child-tag"] },
+      null,
+      { tagId: "europe-tag", tagName: "Europe", tagIds: ["europe-tag"] },
       "Answer delegated questions about Europe.",
     ],
-  ])("gives a sub-agent that %s its own document tag filter", async (_label, documentTagFilter, instructions, expected, prompt) => {
+  ])("gives a sub-agent that %s its own document tag filter", async (_label, documentTagFilter, instructions, variables, expected, prompt) => {
     const childAgent = {
       id: "child-agent-id",
       projectId: "project-id",
       organizationId: "organization-id",
       name: "Helpful Assistant",
       type: "conversation",
+      documentTags: [{ id: "europe-tag", name: "Europe" }],
     }
     const childAgentSettings = {
       id: "child-agent-id-settings",
@@ -136,6 +147,7 @@ describe("buildSubAgentTools", () => {
       deletedTemperature: 0,
       documentsRagMode: DocumentsRagMode.Tags,
       documentTagFilter,
+      variables,
     }
     const parentAgent = { ...childAgent, id: "parent-agent-id", name: "Orchestrator" }
     const childScopes: unknown[] = []
@@ -154,9 +166,13 @@ describe("buildSubAgentTools", () => {
           id: "parent-agent-id-settings",
           instructions: "Route questions.",
           documentsRagMode: DocumentsRagMode.Tags,
-          documentTagFilter: { tagIds: ["parent-tag"] },
+          documentTagFilter: { tagIds: ["europe-tag", "parent-tag"] },
         },
-        documentTagFilter: { value: "Europe", tagIds: ["parent-tag"] },
+        documentTagFilter: {
+          tagId: "europe-tag",
+          tagName: "Europe",
+          tagIds: ["europe-tag", "parent-tag"],
+        },
         session: { id: "session-id", traceId: "trace-id", organizationId: "organization-id" },
         connectScope: { organizationId: "organization-id", projectId: "project-id" },
       } as never,

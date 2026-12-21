@@ -42,7 +42,12 @@ export function toAgentSettingsDto({
     description: agentSettings.revisionDesc,
     documentsRagMode: agentSettings.documentsRagMode,
     documentTagIds,
-    documentTagFilter: agentSettings.documentTagFilter ?? null,
+    documentTagFilter: agentSettings.documentTagFilter
+      ? {
+          tagIds: agentSettings.documentTagFilter.tagIds,
+          defaultTagId: agentSettings.documentTagFilter.defaultTagId ?? null,
+        }
+      : null,
     embeddingModel: agentSettings.embeddingModel,
     fillFormEnabled: agentSettings.fillFormEnabled,
     priorityCallsEnabled: agentSettings.priorityCallsEnabled,

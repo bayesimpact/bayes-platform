@@ -39,8 +39,7 @@ export class DeskAgentsController {
         })
         if (!agentSettings) return []
         const permissions = permissionsByAgentId.get(agent.id) ?? []
-        const documentTagFilter = await this.agentSettingsService.describeDocumentTagFilter({
-          connectScope,
+        const documentTagFilter = this.agentSettingsService.describeDocumentTagFilter({
           agentSettings,
           agent,
         })

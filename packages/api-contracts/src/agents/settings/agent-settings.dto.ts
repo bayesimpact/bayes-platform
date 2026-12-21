@@ -239,27 +239,28 @@ export enum DocumentsRagMode {
 
 /**
  * The document tag filter of an agent, in the 'tags' mode only: each conversation picks one of
- * `tagIds`, among the agent's own document tags, by its name in the session variable
+ * `tagIds`, among the agent's own document tags, by its id in the session variable
  * `DOCUMENT_TAG_FILTER_VARIABLE` (prompt-variables.ts),
  * and the knowledge base lookup then searches only the documents that carry that tag. A
- * conversation without a usable value finds no document. A sub-agent with a scope of its own
- * searches within the scope its parent conversation picked.
+ * conversation without a usable tag finds no document. A sub-agent with a filter of its own
+ * searches within the tag its parent conversation picked, else within its own default.
  */
 export type AgentDocumentTagFilterDto = {
   /** The tags a conversation may pick: some of the agent's document tags. */
   tagIds: string[]
   /**
-   * The name of the tag a conversation takes when it picks none (an embed or an API call
-   * without the variable, an evaluation run). Null: a conversation must pick, or it is refused.
+   * The tag, one of `tagIds`, that a conversation takes when it picks none (an embed or an API
+   * call without the variable, an evaluation run). Null: a conversation must pick, or it is
+   * refused when it starts.
    */
-  defaultValue?: string | null
+  defaultTagId?: string | null
 }
 
 export const AGENT_DOCUMENT_TAG_FILTER_MAX_TAGS = 100
 
 export const agentDocumentTagFilterSchema = z.object({
   tagIds: z.array(z.string().uuid()).min(1).max(AGENT_DOCUMENT_TAG_FILTER_MAX_TAGS),
-  defaultValue: z.string().trim().max(255).nullable().optional(),
+  defaultTagId: z.string().uuid().nullable().optional(),
 })
 
 export type AgentMcpServerDto = {
@@ -482,7 +483,8 @@ export const hasRequiredDocumentTags = (data: {
 
 /**
  * A document tag filter belongs to the 'tags' mode, and picks among the agent's document tags: a
- * conversation narrows the agent's corpus to one of its tags, never beyond it.
+ * conversation narrows the agent's corpus to one of its tags, never beyond it. Its default is one
+ * of its own tags.
  */
 export const hasValidDocumentTagFilter = (data: {
   documentTagFilter?: AgentDocumentTagFilterDto | null
@@ -493,6 +495,7 @@ export const hasValidDocumentTagFilter = (data: {
   if (!scope) return true
   if (data.documentsRagMode !== undefined && data.documentsRagMode !== DocumentsRagMode.Tags)
     return false
+  if (scope.defaultTagId && !scope.tagIds.includes(scope.defaultTagId)) return false
   if (data.documentTagIds) {
     const corpus = new Set(data.documentTagIds)
     if (scope.tagIds.some((tagId) => !corpus.has(tagId))) return false
@@ -502,7 +505,7 @@ export const hasValidDocumentTagFilter = (data: {
 
 export const DOCUMENT_TAG_FILTER_REFINE_MESSAGE = {
   message:
-    "The document tag filter needs documentsRagMode 'tags', and its tags must be among the agent's document tags",
+    "The document tag filter needs documentsRagMode 'tags', its tags must be among the agent's document tags, and its default must be one of its tags",
   path: ["documentTagFilter"],
 }
 

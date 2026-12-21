@@ -133,9 +133,10 @@ export type UsePublicChatResult = {
 /**
  * @param locale the page's `data-locale` as given ("fr", "fr-CG"…), sent when a session opens so
  * the agent greets in the page's language.
- * @param variablesParam the `variables` of the frame's URL, from the page's `data-variables`: a
- * JSON object of the session variables each new session opens with. A stored session opened with
- * other variables is left, and a new one opens.
+ * @param variablesParam the `variables` of the fragment of the frame's URL, from the page's
+ * `data-variables` (`readEmbedVariablesFragment`): a JSON object of the session variables each
+ * new session opens with. A stored session opened with other variables is left, and a new one
+ * opens.
  */
 export function usePublicChat(
   embedToken: string,

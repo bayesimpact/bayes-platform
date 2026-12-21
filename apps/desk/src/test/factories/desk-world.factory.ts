@@ -652,7 +652,13 @@ export function buildDocumentTagFilterWorld(): DeskWorld {
   const world = buildDeskWorld()
   const [assistant] = world.agents
   if (!assistant) return world
-  assistant.documentTagFilter = { options: ["Pricing", "Support"], defaultValue: null }
+  assistant.documentTagFilter = {
+    options: [
+      { id: crypto.randomUUID(), name: "Pricing" },
+      { id: crypto.randomUUID(), name: "Support" },
+    ],
+    defaultTagId: null,
+  }
   return world
 }
 

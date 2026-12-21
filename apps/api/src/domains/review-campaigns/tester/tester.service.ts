@@ -85,12 +85,11 @@ export class TesterService {
   }): Promise<{
     agent: Agent
     agentSettings: AgentSettings
-    documentTagFilter: { options: string[]; defaultValue: string | null } | null
+    documentTagFilter: ReturnType<AgentSettingsService["describeDocumentTagFilter"]>
   }> {
     assertReviewCampaignIsNotDraft(campaign)
     const { agent, agentSettings } = await this.getAgentForCampaign({ connectScope, campaign })
-    const documentTagFilter = await this.agentSettingsService.describeDocumentTagFilter({
-      connectScope,
+    const documentTagFilter = this.agentSettingsService.describeDocumentTagFilter({
       agentSettings,
       agent,
     })
@@ -181,13 +180,13 @@ export class TesterService {
     connectScope,
     campaign,
     userId,
-    documentTagFilter,
+    documentTagId,
   }: {
     connectScope: RequiredConnectScope
     campaign: ReviewCampaign
     userId: string
-    /** The tag name the session picks for the version's document tag filter. */
-    documentTagFilter?: string
+    /** The id of the tag the session picks for the version's document tag filter. */
+    documentTagId?: string
   }): Promise<{ id: string; agentType: ReviewCampaignAgentType }> {
     assertReviewCampaignIsActive(campaign)
 
@@ -202,7 +201,7 @@ export class TesterService {
       agentSettingsId: agentSettings.id,
       userId,
       type: "review_campaign_tester",
-      documentTagFilter,
+      documentTagId,
     })
     session.campaignId = campaign.id
     await this.conversationSessionRepository.save(session)

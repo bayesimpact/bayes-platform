@@ -14,10 +14,10 @@ export function useOpenNewSession(campaign: ReviewCampaignParamsDto) {
   const startSession = useStartSession(campaign)
   return {
     isPending: startSession.isPending,
-    /** Starts the session with the tag it narrows the agent's search to, when it picks one. */
-    open: (documentTagFilter?: StartTesterSessionInputDto["documentTagFilter"]) =>
+    /** Starts the session with the id of the tag it narrows the agent's search to, when it picks one. */
+    open: (documentTagId?: StartTesterSessionInputDto["documentTagId"]) =>
       startSession.mutate(
-        { documentTagFilter },
+        { documentTagId },
         {
           onSuccess: (session) =>
             void navigate({

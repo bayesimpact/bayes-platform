@@ -8,13 +8,17 @@ import { DocumentTagFilterPicker } from "../components/DocumentTagFilterPicker"
  * narrow its search to one tag: the playground, the Desk and Evaluation show it before the first
  * message.
  */
+const PRODUCT = { id: "1d3c1f0a-6f0e-4a5b-8c2d-0a1b2c3d4e01", name: "Product" }
+const PRICING = { id: "1d3c1f0a-6f0e-4a5b-8c2d-0a1b2c3d4e02", name: "Pricing" }
+const SUPPORT = { id: "1d3c1f0a-6f0e-4a5b-8c2d-0a1b2c3d4e03", name: "Support" }
+
 const meta = {
   title: "Chat/Message box/DocumentTagFilterPicker",
   component: DocumentTagFilterPicker,
   args: {
-    options: ["Product", "Pricing", "Support"],
+    options: [PRODUCT, PRICING, SUPPORT],
     value: "",
-    defaultValue: null,
+    defaultTagId: null,
     isMissing: false,
     onChange: fn(),
   },
@@ -41,9 +45,9 @@ type Story = StoryObj<typeof meta>
 /** No default: the person picks one of the tags. */
 export const Default: Story = {}
 
-/** The agent's default comes first, taken while the person picks nothing (`defaultValue`). */
+/** The agent's default comes first, taken while the person picks nothing (`defaultTagId`). */
 export const WithDefault: Story = {
-  args: { defaultValue: "Pricing" },
+  args: { defaultTagId: PRICING.id },
 }
 
 /** The person tried to send without a pick, and the agent has no default (`isMissing`). */
@@ -51,12 +55,17 @@ export const Missing: Story = {
   args: { isMissing: true },
 }
 
-/** No tag listed, as for a router that passes the pick to its sub-agents: the person types it. */
-export const FreeText: Story = {
-  args: { options: [], defaultValue: "Product" },
+/** Two tags share a name, as two tags under different parents may: each is its own choice. */
+export const SameName: Story = {
+  args: { options: [PRODUCT, PRICING, { ...PRICING, id: SUPPORT.id }] },
+}
+
+/** No tag left to pick: the agent no longer searches the tags of its filter. */
+export const NoTag: Story = {
+  args: { options: [] },
 }
 
 /** While the conversation starts (`isDisabled`). */
 export const Disabled: Story = {
-  args: { value: "Support", isDisabled: true },
+  args: { value: SUPPORT.id, isDisabled: true },
 }

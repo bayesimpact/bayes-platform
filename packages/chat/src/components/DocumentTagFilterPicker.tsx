@@ -4,18 +4,17 @@ import {
   FieldError,
   FieldLabel,
 } from "@bayes-platform/app-ui/components/field"
-import { Input } from "@bayes-platform/app-ui/components/input"
 import { NativeSelect, NativeSelectOption } from "@bayes-platform/app-ui/components/native-select"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useId } from "react"
 
 export type DocumentTagFilterPickerProps = {
-  /** The names of the tags the conversation may pick; none lets the person type a name. */
-  options: string[]
-  /** What the person picked: "" for nothing yet. */
+  /** The tags the conversation may pick. Two may share a name: the id tells them apart. */
+  options: { id: string; name: string }[]
+  /** The id of the tag the person picked: "" for nothing yet. */
   value: string
-  /** The tag a conversation that picks none takes, or `null` when the agent has none. */
-  defaultValue: string | null
+  /** The id of the tag a conversation that picks none takes, or `null` when the agent has none. */
+  defaultTagId: string | null
   /** Whether to say that a pick is needed: the agent has no default and the person tried to send. */
   isMissing: boolean
   isDisabled?: boolean
@@ -29,7 +28,7 @@ export type DocumentTagFilterPickerProps = {
 export function DocumentTagFilterPicker({
   options,
   value,
-  defaultValue,
+  defaultTagId,
   isMissing,
   isDisabled = false,
   onChange,
@@ -40,42 +39,32 @@ export function DocumentTagFilterPicker({
     message: "Knowledge base",
     comment: "The part of the agent's knowledge base, by tag, that a new conversation searches",
   })
+  const defaultValue = options.find((option) => option.id === defaultTagId)?.name
   return (
     <Field data-invalid={isMissing}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      {options.length > 0 ? (
-        <NativeSelect
-          id={id}
-          value={value}
-          disabled={isDisabled}
-          aria-invalid={isMissing}
-          onChange={(event) => onChange(event.target.value)}
-        >
-          <NativeSelectOption value="">
-            {defaultValue
-              ? t`Default: ${defaultValue}`
-              : t({
-                  message: "Pick a tag",
-                  comment:
-                    "Empty choice of the select of the document tags a new conversation searches",
-                })}
+      <NativeSelect
+        id={id}
+        value={value}
+        disabled={isDisabled}
+        aria-invalid={isMissing}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        <NativeSelectOption value="">
+          {defaultValue
+            ? t`Default: ${defaultValue}`
+            : t({
+                message: "Pick a tag",
+                comment:
+                  "Empty choice of the select of the document tags a new conversation searches",
+              })}
+        </NativeSelectOption>
+        {options.map((option) => (
+          <NativeSelectOption key={option.id} value={option.id}>
+            {option.name}
           </NativeSelectOption>
-          {options.map((option) => (
-            <NativeSelectOption key={option} value={option}>
-              {option}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      ) : (
-        <Input
-          id={id}
-          value={value}
-          placeholder={defaultValue ?? undefined}
-          disabled={isDisabled}
-          aria-invalid={isMissing}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      )}
+        ))}
+      </NativeSelect>
       {isMissing ? (
         <FieldError>
           <Trans>Pick the part of the knowledge base to search: this agent has no default.</Trans>

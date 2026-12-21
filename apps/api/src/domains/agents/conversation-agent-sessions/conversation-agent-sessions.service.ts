@@ -193,7 +193,7 @@ export class ConversationAgentSessionsService {
     userId,
     type,
     variables,
-    documentTagFilter,
+    documentTagId,
   }: {
     connectScope: RequiredConnectScope
     agentSettingsId: string
@@ -206,10 +206,11 @@ export class ConversationAgentSessionsService {
      */
     variables?: Record<string, string>
     /**
-     * The tag name the conversation picks for the revision's document tag filter: the value of the
-     * scope's variable, over any in `variables`. Ignored when the revision has no scope.
+     * The id of the tag the conversation picks for the revision's document tag filter: the value of
+     * the filter's variable, over any in `variables`. Ignored when the revision has no filter. A
+     * tag the filter does not offer refuses the session, as a missing one does.
      */
-    documentTagFilter?: string
+    documentTagId?: string
   }): Promise<ConversationAgentSession> {
     const agentSettings = await this.agentSettingsConnectRepository.getOneById(
       connectScope,
@@ -228,7 +229,7 @@ export class ConversationAgentSessionsService {
         traceId: v4(),
         variables: resolveSessionStartPromptVariables(
           agentSettings,
-          withDocumentTagFilter(agentSettings, variables, documentTagFilter),
+          withDocumentTagFilter(agentSettings, variables, documentTagId),
         ),
       },
     )

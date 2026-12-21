@@ -57,7 +57,7 @@ export function DocumentTagFilterSettingsFields({
     { value: NO_DEFAULT, label: t`No default: each conversation picks` },
     ...pickedTagIds.flatMap((tagId) => {
       const name = nameOf(tagId)
-      return name ? [{ value: name, label: name }] : []
+      return name ? [{ value: tagId, label: name }] : []
     }),
   ]
   return (
@@ -97,7 +97,7 @@ export function DocumentTagFilterSettingsFields({
                       key={tagId}
                       name={nameOf(tagId) ?? t`Unknown Tag`}
                       isDisabled={isDisabled}
-                      onRemove={() => leaveDocumentTagFilter(form, tagId, nameOf(tagId))}
+                      onRemove={() => leaveDocumentTagFilter(form, tagId)}
                     />
                   ))}
                   <AddItemPicker
@@ -114,10 +114,24 @@ export function DocumentTagFilterSettingsFields({
                 <FieldDescription>
                   <Trans>
                     Among the agent's document tags. An embed or an API call sends the picked tag's
-                    name in the variable <code>{DOCUMENT_TAG_FILTER_VARIABLE}</code>, which the
-                    instructions can show as <code>{VARIABLE_PLACEHOLDER}</code>.
+                    id in the variable <code>{DOCUMENT_TAG_FILTER_VARIABLE}</code>. The instructions
+                    can show the tag's name as <code>{VARIABLE_PLACEHOLDER}</code>.
                   </Trans>
                 </FieldDescription>
+                {pickedTagIds.length > 0 ? (
+                  // An integrator copies the id from here: a tag's name can change, its id cannot.
+                  <ul
+                    aria-label={t`Ids of the tags a conversation can pick`}
+                    className="flex flex-col gap-1 text-xs text-muted-foreground"
+                  >
+                    {pickedTagIds.map((tagId) => (
+                      <li key={tagId}>
+                        {nameOf(tagId) ?? t`Unknown Tag`}:{" "}
+                        <code className="select-all">{tagId}</code>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
                 {fieldState.invalid ? (
                   <FieldError>
                     <Trans>Add one tag at least.</Trans>
@@ -147,7 +161,8 @@ export function DocumentTagFilterSettingsFields({
                 <FieldDescription>
                   <Trans>
                     The tag of a conversation that picks none: an embed or an API call without the
-                    variable, an evaluation run. Without a default, such a conversation is refused.
+                    variable, an evaluation run. Without a default, a new conversation is refused,
+                    and an evaluation run finds no document.
                   </Trans>
                 </FieldDescription>
               </Field>

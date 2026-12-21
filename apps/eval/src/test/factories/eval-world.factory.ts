@@ -158,7 +158,7 @@ export type EvalWorld = {
   testerMessages: Record<string, ConversationMessageOutputDto[]>
   /** The document tag filter of an agent, by agent id: a tester's new session picks one of its tags. */
   documentTagFilters: Record<string, ConversationDocumentTagFilterDto>
-  /** The tag each session the tester started picked, by session id: none for the default. */
+  /** The id of the tag each session the tester started picked, by session id: none for the default. */
   startedDocumentTagFilters: Record<string, string | undefined>
   /** The signed-in person's final survey, by campaign id. */
   testerSurveys: Record<string, TesterSurveyOutputDto | null>

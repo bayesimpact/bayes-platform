@@ -156,7 +156,7 @@ describe("Desk agents - getAllOfProject", () => {
     )
   })
 
-  it("gives the document tag filter of the revision in production: the names of its tags the agent searches, sorted, and its default", async () => {
+  it("gives the document tag filter of the revision in production: its tags the agent searches, sorted by name, and its default", async () => {
     const { organization, project, user } = await createContext()
     const [europe, americas, asia] = await setup
       .getRepository(DocumentTag)
@@ -180,7 +180,7 @@ describe("Desk agents - getAllOfProject", () => {
           documentsRagMode: DocumentsRagMode.Tags,
           documentTagFilter: {
             tagIds: [europe.id, americas.id, asia.id, randomUUID()],
-            defaultValue: "Europe",
+            defaultTagId: europe.id,
           },
         }),
     )
@@ -190,8 +190,11 @@ describe("Desk agents - getAllOfProject", () => {
 
     expectSchemaResponse(DeskAgentsRoutes.getAllOfProject, response, 200)
     expect(response.body.data[0]?.documentTagFilter).toEqual({
-      options: ["Americas", "Europe"],
-      defaultValue: "Europe",
+      options: [
+        { id: americas.id, name: "Americas" },
+        { id: europe.id, name: "Europe" },
+      ],
+      defaultTagId: europe.id,
     })
   })
 

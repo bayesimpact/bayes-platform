@@ -22,8 +22,8 @@ export type StartSessionDialogProps = {
   /** The tags the session may narrow the agent's search to. */
   documentTagFilter: ConversationDocumentTagFilterDto
   isPending: boolean
-  /** Starts the session with the tag picked, or none to take the agent's default. */
-  onStart: (documentTagFilter: StartTesterSessionInputDto["documentTagFilter"]) => void
+  /** Starts the session with the id of the tag picked, or none to take the agent's default. */
+  onStart: (documentTagId: StartTesterSessionInputDto["documentTagId"]) => void
 }
 
 /**
@@ -37,14 +37,14 @@ export function StartSessionDialog({
   isPending,
   onStart,
 }: StartSessionDialogProps) {
-  const [pickedTag, setPickedTag] = useState("")
+  const [pickedTagId, setPickedTagId] = useState("")
   const [hasTriedToStart, setHasTriedToStart] = useState(false)
   // The API refuses a session that picks no tag when the agent has no default.
-  const isMissing = !pickedTag && documentTagFilter.defaultValue === null
+  const isMissing = !pickedTagId && documentTagFilter.defaultTagId === null
   const handleOpenChange = (isNowOpen: boolean) => {
     // A dialog opened again starts with no pick and no error.
     if (!isNowOpen) {
-      setPickedTag("")
+      setPickedTagId("")
       setHasTriedToStart(false)
     }
     onOpenChange(isNowOpen)
@@ -62,11 +62,11 @@ export function StartSessionDialog({
         </DialogHeader>
         <DocumentTagFilterPicker
           options={documentTagFilter.options}
-          value={pickedTag}
-          defaultValue={documentTagFilter.defaultValue}
+          value={pickedTagId}
+          defaultTagId={documentTagFilter.defaultTagId}
           isMissing={hasTriedToStart && isMissing}
           isDisabled={isPending}
-          onChange={setPickedTag}
+          onChange={setPickedTagId}
         />
         <DialogFooter>
           <DialogClose render={<Button variant="outline" />}>
@@ -79,7 +79,7 @@ export function StartSessionDialog({
                 setHasTriedToStart(true)
                 return
               }
-              onStart(pickedTag || undefined)
+              onStart(pickedTagId || undefined)
             }}
           >
             <Trans comment="Button of the dialog that starts a tester session once the knowledge base is picked">

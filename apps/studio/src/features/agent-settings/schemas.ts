@@ -20,7 +20,7 @@ const tagFilterFields = agentDocumentTagFilterSchema.shape
 /**
  * The fields of the document tag filter, with the rules of the contracts: whether each conversation
  * narrows the search to one of the agent's tags it picks, which, in the `tags` mode alone and
- * among `documentTagIds`, and the name of the tag a conversation takes when it picks none, ""
+ * among `documentTagIds`, and the id of the tag a conversation takes when it picks none, ""
  * for none. The form's `.refine` asks one tag at least.
  */
 const documentTagFilterFieldsSchema = z.object({
@@ -28,7 +28,7 @@ const documentTagFilterFieldsSchema = z.object({
   documentTagIds: fields.documentTagIds,
   documentTagFilterEnabled: z.boolean(),
   documentTagFilterTagIds: z.array(tagFilterFields.tagIds.element).max(100),
-  documentTagFilterDefault: z.string().max(255),
+  documentTagFilterDefault: z.union([tagFilterFields.tagIds.element, z.literal("")]),
 })
 
 /** The fields the document tag filter is read from. */
@@ -112,7 +112,7 @@ export function formValuesOf(version: AgentVersionOutputDto): AgentSettingsFormV
     documentTagIds: version.documentTagIds,
     documentTagFilterEnabled: Boolean(version.documentTagFilter),
     documentTagFilterTagIds: version.documentTagFilter?.tagIds ?? [],
-    documentTagFilterDefault: version.documentTagFilter?.defaultValue ?? "",
+    documentTagFilterDefault: version.documentTagFilter?.defaultTagId ?? "",
     resourceLibraryIds: version.resourceLibraryIds,
     fillFormEnabled: version.fillFormEnabled,
     outputJsonSchema: version.outputJsonSchema,
@@ -143,8 +143,8 @@ function isDocumentTagFilterAsked(values: DocumentTagFilterFields): boolean {
 
 /**
  * The document tag filter to send: `null` when it is off or outside the `tags` mode, and its tags
- * among the agent's, as the API keeps them. An empty list is no scope either: the form refuses
- * it, and the API would.
+ * among the agent's, as the API keeps them, with its default when that tag is still one of them.
+ * An empty list is no filter either: the form refuses it, and the API would.
  */
 function documentTagFilterOf(values: DocumentTagFilterFields): AgentDocumentTagFilterDto | null {
   if (!values.documentTagFilterEnabled || values.documentsRagMode !== "tags") return null
@@ -152,7 +152,8 @@ function documentTagFilterOf(values: DocumentTagFilterFields): AgentDocumentTagF
     values.documentTagIds.includes(tagId),
   )
   if (tagIds.length === 0) return null
-  return { tagIds, defaultValue: values.documentTagFilterDefault.trim() || null }
+  const defaultTagId = values.documentTagFilterDefault
+  return { tagIds, defaultTagId: tagIds.includes(defaultTagId) ? defaultTagId : null }
 }
 
 /**

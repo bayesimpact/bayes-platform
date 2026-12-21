@@ -40,20 +40,6 @@ export class DocumentTagRepository {
     })
   }
 
-  /** The ids of the active tags among `ids` that are named `name`: none, one or several. */
-  async findActiveIdsByNameAmong(
-    connectScope: RequiredConnectScope,
-    name: string,
-    ids: string[],
-  ): Promise<string[]> {
-    if (ids.length === 0) return []
-    const tags = await this.connectRepo().find(connectScope, {
-      where: { name, id: In(ids) },
-      select: { id: true },
-    })
-    return tags.map((tag) => tag.id)
-  }
-
   list(connectScope: RequiredConnectScope): Promise<DocumentTag[]> {
     return this.connectRepo().getMany(connectScope)
   }

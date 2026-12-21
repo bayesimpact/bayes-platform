@@ -305,7 +305,12 @@ describe("the document tag filter of the playground's version", () => {
 
     expect(await screen.findByText(/Here is what I found about/)).toBeInTheDocument()
     expect(world.startedConversations).toEqual([
-      expect.objectContaining({ variables: { document_tag_filter: "Support" } }),
+      // The id of the tag: its name can change.
+      expect.objectContaining({
+        variables: {
+          document_tag_filter: world.documentTags.find((tag) => tag.name === "Support")?.id,
+        },
+      }),
     ])
   })
 

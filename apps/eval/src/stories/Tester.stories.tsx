@@ -64,8 +64,11 @@ function buildDocumentTagFilterWorld(): EvalWorld {
   const world = buildParticipantWorld()
   const campaign = campaignOf(world, "Support assistant pilot")
   world.documentTagFilters[campaign.agentId] = {
-    options: ["Pricing", "Support"],
-    defaultValue: null,
+    options: [
+      { id: crypto.randomUUID(), name: "Pricing" },
+      { id: crypto.randomUUID(), name: "Support" },
+    ],
+    defaultTagId: null,
   }
   return world
 }

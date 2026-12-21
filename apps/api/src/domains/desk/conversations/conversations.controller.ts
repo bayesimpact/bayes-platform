@@ -79,7 +79,7 @@ export class DeskConversationsController {
       agentSettingsId: agentSettings.id,
       userId: request.user.id,
       type: "live",
-      documentTagFilter: input.payload.documentTagFilter,
+      documentTagId: input.payload.documentTagId,
     })
     return { data: { id: session.id } }
   }
