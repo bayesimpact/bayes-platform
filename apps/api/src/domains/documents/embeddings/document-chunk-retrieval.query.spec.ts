@@ -6,6 +6,9 @@ import {
   teardownTestDatabase,
 } from "@/common/test/test-transaction-manager"
 import type { Document } from "@/domains/documents/document.entity"
+import { createDocumentForProject } from "@/domains/documents/document.factory"
+import { DocumentTag } from "@/domains/documents/tags/document-tag.entity"
+import { documentTagFactory } from "@/domains/documents/tags/document-tag.factory"
 import { createOrganizationWithDocument } from "@/domains/organizations/organization.factory"
 import { DocumentChunkRetrievalService } from "./document-chunk-retrieval.service"
 
@@ -20,6 +23,7 @@ describe("DocumentChunkRetrievalService query", () => {
   let setup: Awaited<ReturnType<typeof setupTransactionalTestDatabase>>
   let service: DocumentChunkRetrievalService
   let document: Document
+  let context: Awaited<ReturnType<typeof createOrganizationWithDocument>>
   const previousMaxChunkCharacters = process.env.DOCUMENT_RETRIEVAL_MAX_CHUNK_CHARS
 
   const connectScope = () => ({
@@ -41,7 +45,9 @@ describe("DocumentChunkRetrievalService query", () => {
   const insertChildren = async ({
     parentId,
     contents,
+    owner = document,
   }: {
+    owner?: Document
     parentId: string | null
     contents: string[]
   }): Promise<string[]> => {
@@ -54,7 +60,7 @@ describe("DocumentChunkRetrievalService query", () => {
           childIds[index],
           document.organizationId,
           document.projectId,
-          document.id,
+          owner.id,
           content,
           index,
           parentId,
@@ -90,9 +96,10 @@ describe("DocumentChunkRetrievalService query", () => {
   beforeEach(async () => {
     process.env.DOCUMENT_RETRIEVAL_MAX_CHUNK_CHARS = String(MAX_CHUNK_CHARACTERS)
     await clearTestDatabase(setup.dataSource)
-    ;({ document } = await createOrganizationWithDocument(setup.getAllRepositories(), {
+    context = await createOrganizationWithDocument(setup.getAllRepositories(), {
       document: { embeddingStatus: "completed" },
-    }))
+    })
+    document = context.document
   })
 
   afterAll(async () => {
@@ -105,21 +112,27 @@ describe("DocumentChunkRetrievalService query", () => {
   })
 
   it("requires both a permitted corpus tag and one active scope tag", async () => {
-    await insertChildren({ parentId: null, contents: ["Local passage."] })
-    const attach = async (name: string) => {
-      const tagId = randomUUID()
-      await setup.dataSource.query(
-        "INSERT INTO document_tag (id, organization_id, project_id, name) VALUES ($1,$2,$3,$4)",
-        [tagId, document.organizationId, document.projectId, name],
-      )
-      await setup.dataSource.query(
-        "INSERT INTO document_document_tag (document_id, document_tag_id) VALUES ($1,$2)",
-        [document.id, tagId],
-      )
-      return tagId
+    const { organization, project } = context
+    const tags = setup.getRepository(DocumentTag)
+    const makeTag = (name: string) =>
+      tags.save(documentTagFactory.transient({ organization, project }).build({ name }))
+    const corpus = await makeTag("public")
+    const first = await makeTag("scope:area:one")
+    const second = await makeTag("scope:area:two")
+    const repositories = setup.getAllRepositories()
+    document.tags = [corpus, first]
+    await repositories.documentRepository.save(document)
+    const other = await createDocumentForProject({
+      repositories,
+      organization,
+      project,
+      params: { document: { embeddingStatus: "completed", tags: [corpus, second] } },
+    })
+    // Identical text and vectors make tag membership the only distinguishing signal.
+    for (const owner of [document, other]) {
+      await insertChildren({ owner, parentId: null, contents: ["Local passage."] })
     }
-    const allowed = await attach("public")
-    const scoped = await attach("scope:area:one")
+    const allowed = corpus.id
     const search = (retrievalScope: string, tag = allowed) =>
       service.retrieveTopChunks({
         connectScope: connectScope(),
@@ -127,10 +140,11 @@ describe("DocumentChunkRetrievalService query", () => {
         documentTagIds: [tag],
         retrievalScope,
       })
-    expect(await search("area:one")).toHaveLength(1)
-    expect(await search("area:two")).toHaveLength(0)
+    expect((await search("area:one")).map((chunk) => chunk.documentId)).toEqual([document.id])
+    expect((await search("area:two")).map((chunk) => chunk.documentId)).toEqual([other.id])
+    expect(await search("area:unknown")).toHaveLength(0)
     expect(await search("area:one", randomUUID())).toHaveLength(0)
-    await setup.dataSource.query("UPDATE document_tag SET deleted_at=now() WHERE id=$1", [scoped])
+    await setup.dataSource.query("UPDATE document_tag SET deleted_at=now() WHERE id=$1", [first.id])
     expect(await search("area:one")).toHaveLength(0)
   })
 

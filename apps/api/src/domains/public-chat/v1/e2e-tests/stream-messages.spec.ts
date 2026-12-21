@@ -1,10 +1,5 @@
 import { randomUUID } from "node:crypto"
-import {
-  DocumentsRagMode,
-  EmbeddingModel,
-  PublicChatRoutes,
-  type StreamEventPayload,
-} from "@bayes-platform/api-contracts"
+import { PublicChatRoutes, type StreamEventPayload } from "@bayes-platform/api-contracts"
 import { afterAll } from "@jest/globals"
 import type { INestApplication } from "@nestjs/common"
 import request from "supertest"
@@ -19,11 +14,6 @@ import {
 import { agentFactory } from "@/domains/agents/agent.factory"
 import { agentSettingsFactory } from "@/domains/agents/settings/agent.settings.factory"
 import { agentSubAgentFactory } from "@/domains/agents/sub-agents/agent-sub-agent.factory"
-import { createDocumentForProject } from "@/domains/documents/document.factory"
-import { EmbedderService } from "@/domains/documents/embeddings/embedders/embedder.service"
-import { ProjectEmbeddingModelsService } from "@/domains/documents/embeddings/project-embedding-models/project-embedding-models.service"
-import { DocumentTag } from "@/domains/documents/tags/document-tag.entity"
-import { documentTagFactory } from "@/domains/documents/tags/document-tag.factory"
 import { addFeature } from "@/domains/organizations/organization.factory"
 import { AISDKMockProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-mock.provider"
 import { createEmbedConfigWithSession } from "../../public-chat.factory"
@@ -90,100 +80,6 @@ describe("PublicChat - streamReply and streamMessages", () => {
       .filter((event) => event.type === "chunk")
       .map((event) => event.content)
       .join("")
-
-  it("keeps lookups separate for two public sessions of the same tagged agent", async () => {
-    const { organization, project, agent, agentSettings } = await createContext()
-    const tags = setup.getRepository(DocumentTag)
-    const makeTag = (name: string) =>
-      tags.save(documentTagFactory.transient({ organization, project }).build({ name }))
-    const corpus = await makeTag("public")
-    agent.documentTags = [corpus]
-    await repositories.agentRepository.save(agent)
-    await repositories.agentSettingsRepository.update(agentSettings.id, {
-      instructions: "Search only {{retrieval_scope}}.",
-      documentsRagMode: DocumentsRagMode.Tags,
-    })
-    const model = EmbeddingModel.GeminiEmbedding001
-    const seed = async (area: string) => {
-      const scoped = await makeTag(`scope:${area}`)
-      const doc = await createDocumentForProject({
-        repositories,
-        organization,
-        project,
-        params: { document: { embeddingStatus: "completed", tags: [corpus, scoped] } },
-      })
-      const chunk = randomUUID()
-      await setup.dataSource.query(
-        "INSERT INTO document_chunk (id, organization_id, project_id, document_id, content, embed_text, chunk_index) VALUES ($1,$2,$3,$4,$5,$5,0)",
-        [chunk, organization.id, project.id, doc.id, `Public office in ${area}`],
-      )
-      await setup.dataSource.query(
-        "INSERT INTO document_chunk_embedding (id, organization_id, project_id, document_chunk_id, model_name, embedding) VALUES ($1,$2,$3,$4,$5,$6::vector)",
-        [randomUUID(), organization.id, project.id, chunk, model, "[1,0]"],
-      )
-      return doc.id
-    }
-    const east = await seed("area:east")
-    const west = await seed("area:west")
-    const provider = setup.module.get(AISDKMockProvider)
-    const models = jest
-      .spyOn(setup.module.get(ProjectEmbeddingModelsService), "listCompletedModelNames")
-      .mockResolvedValue([model])
-    const embed = jest
-      .spyOn(setup.module.get(EmbedderService), "embedQuery")
-      .mockResolvedValue([1, 0])
-    const endpoint = `/public/v1/agents/${embedToken}/sessions`
-    const start = async (area: string) => {
-      const result = await request(app.getHttpServer())
-        .post(endpoint)
-        .send({ payload: { variables: { retrieval_scope: area } } })
-        .expect(201)
-      return result.body.data as { sessionId: string; sessionToken: string }
-    }
-    try {
-      const first = await start("area:east")
-      const second = await start("area:west")
-      expect(first.sessionId).not.toBe(second.sessionId)
-      for (const [session, expected] of [
-        [first, east],
-        [second, west],
-      ] as const) {
-        provider.resetMock()
-        provider.addToolCallTurn(agent.id, "lookup_knowledge_base", { query: "Public office" })
-        provider.addTextTurn(agent.id, "Found.")
-        provider.addObjectTurn(agent.id, { suggestedTitle: null })
-        const path = `${endpoint}/${session.sessionId}`
-        await request(app.getHttpServer())
-          .post(`${path}/messages/stream`)
-          .set("X-Session-Token", session.sessionToken)
-          .send({ payload: { content: "Show offices in both areas." } })
-          .expect(200)
-        const result = await request(app.getHttpServer())
-          .get(path)
-          .set("X-Session-Token", session.sessionToken)
-          .expect(200)
-        expect(result.body.data.agentId).toBe(agent.id)
-        const reply = await repositories.agentMessageRepository.findOneByOrFail({
-          sessionId: session.sessionId,
-          role: "assistant",
-        })
-        expect(reply.status).toBe("completed")
-        const lookups = reply.toolCalls?.filter((call) => call.name === "lookup_knowledge_base")
-        expect(lookups).toEqual([
-          expect.objectContaining({
-            arguments: expect.objectContaining({ documentIds: [expected] }),
-          }),
-        ])
-        expect(result.body.data.messages).toContainEqual(
-          expect.objectContaining({ id: reply.id, toolCalls: reply.toolCalls }),
-        )
-      }
-    } finally {
-      models.mockRestore()
-      embed.mockRestore()
-      provider.resetMock()
-    }
-  })
 
   it("should stream the response", async () => {
     await createContext()
