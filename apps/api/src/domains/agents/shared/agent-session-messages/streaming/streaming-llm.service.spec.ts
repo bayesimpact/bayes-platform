@@ -109,33 +109,42 @@ describe("StreamingLLMService", () => {
     return { events, fulltextStream }
   }
 
-  it("streamPublicAgentResponse", async () => {
+  it("reuses a failed public turn but keeps repeated questions after success", async () => {
     const { connectScope, agent, agentSettings } = await createContext()
     const publicSessionId = v4()
     const notifyClient = jest.fn()
 
-    const stream = service.streamPublicAgentResponse({
-      connectScope,
-      publicSessionId,
-      agent,
-      agentSettings,
-      userContent: "Bonjour",
-      notifyClient,
-      sessionState: {
-        metadataRecalculator: {
-          recalculateSessionMetadataFromMessages: async ({
-            selectedCategoryNames,
-            suggestedTitle,
-          }) => ({ suggestedTitle, selectedCategoryNames }),
+    const send = () =>
+      service.streamPublicAgentResponse({
+        connectScope,
+        publicSessionId,
+        agent,
+        agentSettings,
+        userContent: "Bonjour",
+        notifyClient,
+        sessionState: {
+          metadataRecalculator: {
+            recalculateSessionMetadataFromMessages: async ({
+              selectedCategoryNames,
+              suggestedTitle,
+            }) => ({ suggestedTitle, selectedCategoryNames }),
+          },
+          activeAgent: {
+            setActiveAgent: async () => undefined,
+            clearActiveAgentIfCurrent: async () => undefined,
+          },
         },
-        activeAgent: {
-          setActiveAgent: async () => undefined,
-          clearActiveAgentIfCurrent: async () => undefined,
-        },
-      },
-    })
+      })
 
-    const { events, fulltextStream } = await aggregateStream(stream)
+    mockProvider.addErrorTurn(agent.id, new Error("Provider failed"))
+    await expect(aggregateStream(send())).rejects.toThrow("Provider failed")
+    const { events, fulltextStream } = await aggregateStream(send())
+    const repo = repositories.agentMessageRepository
+    const users = () => repo.countBy({ sessionId: publicSessionId, role: "user" })
+    expect(await users()).toBe(1)
+    expect(await repo.countBy({ sessionId: publicSessionId, status: "error" })).toBe(0)
+    await aggregateStream(send())
+    expect(await users()).toBe(2)
     expect(events.length).toBeGreaterThan(0)
     expect(fulltextStream).toBe(`Hello, I'm the stream default mock value!`)
   })
@@ -230,6 +239,19 @@ describe("StreamingLLMService", () => {
       where: { sessionId: session.id, role: "assistant" },
     })
     expect(assistantMessage?.status).toBe("error")
+    const build = jest.spyOn(agentLlmRequestService, "buildLLMRequest")
+    await aggregateStream(
+      service.streamAgentResponse({
+        agentSessionScope: { connectScope, session, agent, agentSettings },
+        userContent: "Bonjour",
+        notifyClient,
+        retryReplyId: assistantMessage?.id,
+      }),
+    )
+    const history = build.mock.calls[0]?.[0].agentSessionScope.session.messages ?? []
+    expect(history.filter((message) => message.role === "user")).toHaveLength(1)
+    expect(history.some((message) => message.id === assistantMessage?.id)).toBe(false)
+    build.mockRestore()
   })
   it("streamAgentResponse - shows a readable message when the model's context window overflows", async () => {
     const { connectScope, agent, agentSettings, session } = await createContextWithSession()

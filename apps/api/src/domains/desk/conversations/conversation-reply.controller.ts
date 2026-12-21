@@ -87,6 +87,7 @@ export class DeskConversationReplyController {
                 agentSessionScope,
                 userContent: turnContent,
                 // The attachment belongs to the message the person typed.
+                retryReplyId: payload.retryReplyId,
                 attachmentDocumentId: persistUserMessage ? attachmentDocumentId : undefined,
                 persistUserMessage,
                 notifyClient: (event) => {

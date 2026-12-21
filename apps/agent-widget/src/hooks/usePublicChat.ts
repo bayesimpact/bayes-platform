@@ -12,6 +12,7 @@ import {
   streamReply,
 } from "../api/public-chat-api"
 import { hasMcpAppPointer } from "../chat/components/mcp-app-view"
+import { failedTurn } from "../chat/failed-turn"
 import { embedVariablesKey, parseEmbedVariables } from "../embed-variables"
 
 // ─── Session persistence ───────────────────────────────────────────────────
@@ -342,11 +343,19 @@ export function usePublicChat(
       setIsPreviousSessionExpired(false)
 
       // Optimistic update: user message + empty streaming placeholder
-      setMessages((prev) => [
-        ...prev,
-        { id: tempUserId, role: "user", content, status: "completed" },
-        { id: tempAssistantId, role: "assistant", content: "", status: "streaming" },
-      ])
+      setMessages((prev) => {
+        const failed = failedTurn(prev)
+        if (failed?.user.content === content)
+          return [
+            ...prev.slice(0, prev.indexOf(failed.reply)),
+            { id: tempAssistantId, role: "assistant", content: "", status: "streaming" },
+          ]
+        return [
+          ...prev,
+          { id: tempUserId, role: "user", content, status: "completed" },
+          { id: tempAssistantId, role: "assistant", content: "", status: "streaming" },
+        ]
+      })
       setIsStreaming(true)
 
       void (async () => {
@@ -402,7 +411,7 @@ export function usePublicChat(
                     message.id === realMessageId ? { ...message, status: "error" } : message,
                   ),
                 )
-                break
+                return
 
               case "notify_client":
                 // Tool call in progress — no UI change needed in the embed
@@ -410,31 +419,30 @@ export function usePublicChat(
             }
           }
 
+          if (!shouldHydrate) throw new Error("The reply stream ended before the answer")
           // The stream carries no tool calls: re-read the thread so the reply gets the cards it
           // ran, then load their HTML. Both happen only after the SSE generator's `finally` has
           // closed the stream's MCP session: fetching on `end` raced that close and
           // `resources/read` often failed, so the card appeared only on reload.
-          if (shouldHydrate) {
+          if (resetNonceRef.current !== nonce) return
+          try {
+            const sessionData = await getSession(
+              embedToken,
+              session.sessionId,
+              session.sessionToken,
+            )
             if (resetNonceRef.current !== nonce) return
-            try {
-              const sessionData = await getSession(
-                embedToken,
-                session.sessionId,
-                session.sessionToken,
-              )
-              if (resetNonceRef.current !== nonce) return
-              setMessages(sessionData.messages.map(toDisplayMessage))
-              void loadMcpAppHtml(session, sessionData.messages, nonce)
-            } catch {
-              // Keep the streamed text, settled, if the re-read fails.
-              setMessages((prev) =>
-                prev.map((message) =>
-                  message.id === realMessageId && message.status === "streaming"
-                    ? { ...message, status: "completed" }
-                    : message,
-                ),
-              )
-            }
+            setMessages(sessionData.messages.map(toDisplayMessage))
+            void loadMcpAppHtml(session, sessionData.messages, nonce)
+          } catch {
+            // Keep the streamed text, settled, if the re-read fails.
+            setMessages((prev) =>
+              prev.map((message) =>
+                message.id === realMessageId && message.status === "streaming"
+                  ? { ...message, status: "completed" }
+                  : message,
+              ),
+            )
           }
         } catch (err) {
           if (resetNonceRef.current !== nonce) return

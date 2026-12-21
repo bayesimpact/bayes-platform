@@ -695,11 +695,15 @@ function conversationHandlers(world: StudioWorld) {
           "The answer depends on your plan, so here are the options that apply to you:\n\n" +
           "1. **Starter**, for a single team.\n2. **Pro**, for several teams.",
       })
-      world.messages[params.agentSessionId] = [
-        ...(world.messages[params.agentSessionId] ?? []),
-        buildConversationMessage({ role: "user", content, attachmentDocumentId }),
-        reply,
-      ]
+      const thread = world.messages[params.agentSessionId] ?? []
+      world.messages[params.agentSessionId] =
+        payload.retryReplyId && thread.at(-1)?.id === payload.retryReplyId
+          ? [...thread.slice(0, -1), reply]
+          : [
+              ...thread,
+              buildConversationMessage({ role: "user", content, attachmentDocumentId }),
+              reply,
+            ]
       if (ranRevision !== undefined) world.messageRevisions[reply.id] = ranRevision
       for (const conversation of world.conversationSessions[params.agentId] ?? []) {
         if (conversation.id === params.agentSessionId && conversation.title === undefined) {

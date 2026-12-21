@@ -8,6 +8,7 @@ import {
 import { ConversationAgentSession } from "@/domains/agents/conversation-agent-sessions/conversation-agent-session.entity"
 import { ConversationAgentSessionsModule } from "@/domains/agents/conversation-agent-sessions/conversation-agent-sessions.module"
 import { RbacModule } from "@/domains/rbac/rbac.module"
+import { AgentMessageRepository } from "../agent-message.repository"
 import { ActiveAgentScopeService } from "./active-agent-scope.service"
 import { AgentLlmModule } from "./agent-llm.module"
 import { PlaygroundStreamingController } from "./playground-streaming.controller"
@@ -21,7 +22,12 @@ import { StreamingLlmService } from "./streaming-llm.service"
     forwardRef(() => ConversationAgentSessionsModule),
     RbacModule,
   ],
-  providers: [...moduleProviders, ActiveAgentScopeService, StreamingLlmService],
+  providers: [
+    ...moduleProviders,
+    AgentMessageRepository,
+    ActiveAgentScopeService,
+    StreamingLlmService,
+  ],
   controllers: [PlaygroundStreamingController],
   exports: [StreamingLlmService, ActiveAgentScopeService],
 })

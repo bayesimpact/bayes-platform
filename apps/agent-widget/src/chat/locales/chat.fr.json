@@ -18,6 +18,7 @@
       "followUpQuestions": "Questions suggérées",
       "sources_one": "{{count}} source",
       "sources_other": "{{count}} sources",
+      "retry": "Réessayer",
       "queued": "Envoyé à la fin de la réponse"
     },
     "status": {

@@ -2,7 +2,7 @@ import { TOOL_NAMES } from "@bayes-platform/chat-contracts"
 import { type QueryClient, QueryObserver } from "@tanstack/react-query"
 import { HttpResponse, http } from "msw"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import type { ChatMessage, OutgoingMessage } from "../chat-messages"
+import { type ChatMessage, findRetryableMessage, type OutgoingMessage } from "../chat-messages"
 import { apiError, type MockStreamFrame, mockRoute, mockStreamRoute } from "../test/mock-route"
 import { server } from "../test/server"
 import { createTestChat, createTestQueryClient, testRoutes } from "../test/test-chat"
@@ -60,6 +60,30 @@ const replyOf = (messageId: string, content: string): ReplyFrame[] => [
 ]
 
 describe("streamReply", () => {
+  it("sends the failed reply id and replaces only that reply in the cache", async () => {
+    const failedId = crypto.randomUUID()
+    const replacementId = crypto.randomUUID()
+    const chat = createTestChat()
+    const queryClient = createTestQueryClient()
+    server.use(
+      mockStreamRoute(testRoutes.conversation.streamReply, ({ payload }) =>
+        payload.retryReplyId === failedId
+          ? replyOf(replacementId, "Done")
+          : [startOf(failedId), { thrownError: "Failed" }],
+      ),
+    )
+    await chat.streamReply(queryClient, conversation, send("Question"))
+    const original = messagesIn(queryClient, chat)[0]
+    await chat.streamReply(queryClient, conversation, {
+      ...send("Question"),
+      retryReplyId: failedId,
+    })
+    expect(messagesIn(queryClient, chat)).toEqual([
+      original,
+      expect.objectContaining({ id: replacementId, content: "Done" }),
+    ])
+  })
+
   it("writes the person's message, then the reply as its chunks come, then the persisted messages", async () => {
     const userMessageId = crypto.randomUUID()
     const replyId = crypto.randomUUID()
@@ -227,6 +251,7 @@ describe("streamReply", () => {
       }),
       http.put(uploadUrl, () => new HttpResponse(null, { status: uploadStatus })),
       mockStreamRoute(testRoutes.conversation.streamReply, ({ payload }) => {
+        expect(payload.retryReplyId).toBeUndefined()
         streamedAttachments.push(payload.attachmentDocumentId)
         return replyOf(replyId, "I read it.")
       }),
@@ -254,6 +279,15 @@ describe("streamReply", () => {
     expect(unsentMessage?.attachment).toMatchObject({ documentId: null, file })
     expect([failedReply?.status, failedReply?.failure]).toEqual(["error", "upload"])
     expect(streamedAttachments).toEqual([attachmentDocumentId])
+    uploadStatus = 200
+    const retry = findRetryableMessage(messagesIn(notUploaded, chat), Date.now())
+    if (!retry) throw new Error("Missing retry")
+    await chat.streamReply(notUploaded, conversation, retry)
+    expect(messagesIn(notUploaded, chat)).toMatchObject([
+      { id: unsentMessage?.id, attachment: { documentId: attachmentDocumentId } },
+      { id: replyId, status: "completed" },
+    ])
+    expect(streamedAttachments).toEqual([attachmentDocumentId, attachmentDocumentId])
     expect(consoleError).toHaveBeenCalled()
   })
 
