@@ -122,6 +122,10 @@ Unsupported MIME types throw `UnsupportedMediaTypeException` during embedding.
 ## Narrow retrieval for a conversation (beta)
 
 A conversation agent in tags mode can declare `{{retrieval_scope}}` in its instructions.
+This variable name is reserved: an agent that declares it always gets the filter. Saving
+instructions that declare it is refused in the 'all' documents mode, where the agent has no
+corpus to narrow. The 'none' mode keeps it, for a router that only passes the scope on to its
+sub-agents.
 Keep a static corpus tag on the agent, for example `approved`. Attach an additional
 tag directly to every eligible document, for example `scope:area:one`. Do not select
 that second tag on the agent. Supply `{"variables":{"retrieval_scope":"area:one"}}`
@@ -135,13 +139,15 @@ Missing or invalid selectors cannot result in an unfiltered search. Agents witho
 placeholder retain their existing behavior.
 
 The search uses the value the prompt shows: the session's value, else the default of the
-published settings. A rejected selector writes a warning and sets
-`ai.telemetry.metadata.retrievalScopeRejected` on the trace, with the reason (`missing`,
-`invalid` or `no-corpus`), and never the value.
+published settings. An evaluation run has no session value and uses the default. A rejected
+selector writes a warning and sets `ai.telemetry.metadata.retrievalScopeRejected` on the trace,
+with the reason, and never the value: `missing`, `invalid`, `no-corpus`, `unknown` (no active
+tag has the name) or `ambiguous` (several have it).
 
 A sub-agent keeps its usual search unless its own instructions declare `{{retrieval_scope}}`.
 Then it searches within its parent conversation's scope, and finds nothing when the parent has
-none.
+none. So a sub-agent without the placeholder searches outside the conversation's scope: declare
+the placeholder on every sub-agent of a scoped agent that must stay within it.
 
 The caller can choose a scope. This is a relevance filter for content that the caller may
 already access. Never use a caller-supplied value as authorization for restricted data.

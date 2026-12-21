@@ -5,10 +5,12 @@ import {
   setupTransactionalTestDatabase,
   teardownTestDatabase,
 } from "@/common/test/test-transaction-manager"
+import { TransactionService } from "@/common/transaction/transaction.service"
 import type { Document } from "@/domains/documents/document.entity"
 import { createDocumentForProject } from "@/domains/documents/document.factory"
 import { DocumentTag } from "@/domains/documents/tags/document-tag.entity"
 import { documentTagFactory } from "@/domains/documents/tags/document-tag.factory"
+import { DocumentTagRepository } from "@/domains/documents/tags/document-tag.repository"
 import { createOrganizationWithDocument } from "@/domains/organizations/organization.factory"
 import { DocumentChunkRetrievalService } from "./document-chunk-retrieval.service"
 
@@ -90,6 +92,7 @@ describe("DocumentChunkRetrievalService query", () => {
       setup.dataSource,
       { listCompletedModelNames: jest.fn().mockResolvedValue([MODEL_NAME]) } as never,
       { embedQuery: jest.fn().mockResolvedValue([1, 0]) } as never,
+      new DocumentTagRepository(new TransactionService(setup.dataSource)),
     )
   })
 

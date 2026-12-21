@@ -1,4 +1,9 @@
-import { type AgentModel, type EmbeddingModel, SpeechTask } from "@bayes-platform/api-contracts"
+import {
+  type AgentModel,
+  DocumentsRagMode,
+  type EmbeddingModel,
+  SpeechTask,
+} from "@bayes-platform/api-contracts"
 import { Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import { In, type Repository } from "typeorm"
@@ -6,6 +11,7 @@ import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { TransactionService } from "@/common/transaction/transaction.service"
+import { extractPromptVariables } from "@/common/utils/prompt-variables"
 import {
   extractAgentSettingsUpdateFields,
   hasSameAgentSettings,
@@ -25,6 +31,7 @@ import type { ConversationAgentSessionType } from "../base-agent-sessions/base-a
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentSessionCategoriesService } from "../session-categories/agent-session-categories.service"
 import { ProjectAgentSessionCategory } from "../session-categories/project-agent-session-category.entity"
+import { RETRIEVAL_SCOPE_VARIABLE } from "../shared/agent-session-messages/streaming/retrieval-scope"
 import type { AgentSettingsUpdateFields, VoiceFieldKey } from "./agent.settings.types"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentModelsService, type AvailableModels } from "./agent-models.service"
@@ -603,6 +610,17 @@ export class AgentSettingsService {
       outputJsonSchema: nextOutputJsonSchema,
     })
 
+    if (
+      agentSettingsFieldsToUpdate.instructions !== undefined ||
+      agentSettingsFieldsToUpdate.documentsRagMode !== undefined
+    ) {
+      this.validateRetrievalScopeAgent({
+        instructions: agentSettingsFieldsToUpdate.instructions ?? agentSettings.instructions,
+        documentsRagMode:
+          agentSettingsFieldsToUpdate.documentsRagMode ?? agentSettings.documentsRagMode,
+      })
+    }
+
     if (agentSettingsFieldsToUpdate.embeddingModel !== undefined) {
       await this.validateEmbeddingModel({
         connectScope,
@@ -691,6 +709,28 @@ export class AgentSettingsService {
   /** The model a new agent searches with when its creator picks none. */
   async resolveDefaultEmbeddingModel(connectScope: RequiredConnectScope): Promise<EmbeddingModel> {
     return this.projectEmbeddingModelsService.resolveDefaultModelName(connectScope)
+  }
+
+  /**
+   * `{{retrieval_scope}}` narrows the agent's corpus of tags. In the 'all' mode there is no corpus,
+   * and every search would return nothing. The 'none' mode does not search: a router that only
+   * passes the scope on to its sub-agents keeps it.
+   */
+  validateRetrievalScopeAgent({
+    instructions,
+    documentsRagMode,
+  }: {
+    instructions: AgentSettings["instructions"]
+    documentsRagMode: AgentSettings["documentsRagMode"]
+  }): void {
+    if (
+      extractPromptVariables(instructions).includes(RETRIEVAL_SCOPE_VARIABLE) &&
+      documentsRagMode === DocumentsRagMode.All
+    ) {
+      throw new UnprocessableEntityException(
+        "{{retrieval_scope}} cannot be used with the documents mode 'all'",
+      )
+    }
   }
 
   validateFillFormAgent({

@@ -638,6 +638,31 @@ describe("AgentSettings", () => {
       expect(allSavedSettings[0]?.revision).toBe(savedSettings.revision)
       expect(allSavedSettings[0]?.isDraft).toBeTruthy()
     })
+    it("updateAllSettings should refuse {{retrieval_scope}} with the documents mode all", async () => {
+      const { organization, project, agent } = await createAgentWithSettings(setup, repositories)
+      const connectScope = { organizationId: organization.id, projectId: project.id }
+
+      await expect(
+        service.updateAllSettings({
+          connectScope,
+          agentId: agent.id,
+          fieldsToUpdate: {
+            instructions: "Answer for {{retrieval_scope}}.",
+            documentsRagMode: DocumentsRagMode.All,
+          },
+        }),
+      ).rejects.toThrow("{{retrieval_scope}} cannot be used with the documents mode 'all'")
+      for (const documentsRagMode of [DocumentsRagMode.Tags, DocumentsRagMode.None]) {
+        await expect(
+          service.updateAllSettings({
+            connectScope,
+            agentId: agent.id,
+            fieldsToUpdate: { instructions: "Answer for {{retrieval_scope}}.", documentsRagMode },
+          }),
+        ).resolves.toBeDefined()
+      }
+    })
+
     describe("a draft that goes back to the published settings", () => {
       const editThenTakeBack = async ({
         connectScope,

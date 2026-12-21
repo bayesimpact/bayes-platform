@@ -104,9 +104,19 @@ describe("buildSubAgentTools", () => {
   })
 
   it.each([
-    ["does not declare the variable", "Answer delegated questions.", undefined],
-    ["declares the variable", "Answer about {{retrieval_scope}}.", "area:one"],
-  ])("gives a sub-agent that %s its own retrieval scope", async (_label, instructions, expected) => {
+    [
+      "does not declare the variable",
+      "Answer delegated questions.",
+      undefined,
+      "Answer delegated questions.",
+    ],
+    [
+      "declares the variable",
+      "Answer about {{retrieval_scope}}.",
+      "area:one",
+      "Answer about area:one.",
+    ],
+  ])("gives a sub-agent that %s its own retrieval scope", async (_label, instructions, expected, prompt) => {
     const childAgent = {
       id: "child-agent-id",
       projectId: "project-id",
@@ -126,6 +136,7 @@ describe("buildSubAgentTools", () => {
     }
     const parentAgent = { ...childAgent, id: "parent-agent-id", name: "Orchestrator" }
     const childScopes: unknown[] = []
+    const childPrompts: string[] = []
 
     const { tools } = await buildSubAgentTools({
       activeAgentController: {
@@ -171,7 +182,10 @@ describe("buildSubAgentTools", () => {
         childScopes.push(agentSessionScope.retrievalScope)
         return { toolDescriptions: {}, hasSubAgentTools: false, promptSections: [], tools: [] }
       },
-      generateMasterPrompt: () => "system prompt",
+      generateMasterPrompt: ({ agentSettings }) => {
+        childPrompts.push(agentSettings.instructions)
+        return "system prompt"
+      },
       getProviderForModel: () =>
         ({
           streamChatResponse: async function* () {
@@ -191,6 +205,7 @@ describe("buildSubAgentTools", () => {
     )
 
     expect(childScopes).toEqual([expected])
+    expect(childPrompts).toEqual([prompt])
   })
 
   it("uses the sub-agent tool name as the notification key for child tool executions", async () => {

@@ -87,6 +87,19 @@ describe("EvaluationConversationRunLlmService", () => {
     expect(evaluationCall?.prompt).toContain("Recorded with fillForm: nothing yet")
   })
 
+  it("fills the declared {{variables}} with the version's defaults", async () => {
+    const { agent, agentSettings, connectScope, userContent } = await createContext({
+      fillFormEnabled: false,
+      outputJsonSchema: null,
+      instructions: "Answer for the {{team}} team.",
+      variables: { team: "support" },
+    })
+    mockProvider.addTextTurn(agent.id, "Done.")
+    await service.runSingleTurn({ agent, agentSettings, connectScope, userContent })
+    const call = mockProvider.getCalls().find((recorded) => recorded.agentId === agent.id)
+    expect(call?.prompt).toContain("Answer for the support team.")
+  })
+
   it("merges partial writes, reads the current form and isolates successive runs", async () => {
     const context = await createContext()
     mockProvider.addToolCallTurn(context.agent.id, "fillForm", { formFields: { title: "Request" } })

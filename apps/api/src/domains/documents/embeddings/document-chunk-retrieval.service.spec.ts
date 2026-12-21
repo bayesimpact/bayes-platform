@@ -65,9 +65,11 @@ const embedderService = {
 function buildService({
   innerQueryBuilder,
   outerQueryBuilder,
+  scopeTagIds = ["scope-tag-1"],
 }: {
   innerQueryBuilder: ReturnType<typeof buildInnerQueryBuilderMock>
   outerQueryBuilder: ReturnType<typeof buildOuterQueryBuilderMock>
+  scopeTagIds?: string[]
 }) {
   return new DocumentChunkRetrievalService(
     {
@@ -78,6 +80,7 @@ function buildService({
     } as never,
     { listCompletedModelNames: mockListCompletedModelNames } as never,
     embedderService as never,
+    { findActiveIdsByName: jest.fn().mockResolvedValue(scopeTagIds) } as never,
   )
 }
 
@@ -398,9 +401,36 @@ describe("DocumentChunkRetrievalService", () => {
       { documentTagIds: ["allowed"] },
     )
     expect(innerQueryBuilder.andWhere).toHaveBeenCalledWith(
-      expect.stringContaining("HAVING COUNT(*) = 1"),
-      { scopeName: "scope:sector:A" },
+      expect.stringContaining("scoped_link.document_tag_id = :scopeTagId"),
+      { scopeTagId: "scope-tag-1" },
     )
+  })
+
+  it.each([
+    [[], "unknown"],
+    [["scope-tag-1", "scope-tag-2"], "ambiguous"],
+  ])("returns nothing and reports a scope that matches %p tags as %p", async (scopeTagIds, reason) => {
+    const { setAttribute, restore } = spyOnActiveSpan()
+    const innerQueryBuilder = buildInnerQueryBuilderMock()
+    const service = buildService({
+      innerQueryBuilder,
+      outerQueryBuilder: buildOuterQueryBuilderMock(jest.fn()),
+      scopeTagIds,
+    })
+    await expect(
+      service.retrieveTopChunks({
+        connectScope,
+        query: "question",
+        documentTagIds: ["allowed"],
+        retrievalScope: "sector:A",
+      }),
+    ).resolves.toEqual([])
+    expect(innerQueryBuilder.andWhere).not.toHaveBeenCalled()
+    expect(setAttribute).toHaveBeenCalledWith(
+      "ai.telemetry.metadata.retrievalScopeRejected",
+      reason,
+    )
+    restore()
   })
 })
 

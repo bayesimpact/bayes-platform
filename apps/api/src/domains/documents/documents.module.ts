@@ -30,6 +30,7 @@ import { DocumentSourcesController } from "./sources/document-sources.controller
 import { DocumentSourcesService } from "./sources/document-sources.service"
 import { LocalPresignUploadController } from "./storage/local-presign-upload.controller"
 import { StorageModule } from "./storage/storage.module"
+import { DocumentTagRepository } from "./tags/document-tag.repository"
 import { DocumentTagsModule } from "./tags/document-tags.module"
 
 @Module({
@@ -65,6 +66,7 @@ import { DocumentTagsModule } from "./tags/document-tags.module"
     DocumentsService,
     DocumentSourcesService,
     DocumentSourceRepository,
+    DocumentTagRepository,
     DocumentEmbeddingStatusStreamService,
     DocumentEmbeddingStatusNotifierService,
     DocumentChunkRetrievalService,

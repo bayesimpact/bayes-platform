@@ -7,6 +7,7 @@ import type {
   LLMFeatures,
   LLMProvider,
 } from "@/common/interfaces/llm-provider.interface"
+import { substitutePromptVariables } from "@/common/utils/prompt-variables"
 import type { Agent } from "@/domains/agents/agent.entity"
 import type { ConversationAgentSessionsService } from "@/domains/agents/conversation-agent-sessions/conversation-agent-sessions.service"
 import type { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
@@ -17,7 +18,7 @@ import type { ProjectsService } from "@/domains/projects/projects.service"
 import { type Tool, userMessage } from "@/external/llm/harness"
 import { telemetryAdditionalMetadata, telemetryTraceUrl } from "@/external/llm/telemetry"
 import { isLLMVisibleMessage } from "./llm-visible-message.helper"
-import { resolveSubAgentRetrievalScope } from "./retrieval-scope"
+import { RETRIEVAL_SCOPE_VARIABLE, resolveSubAgentRetrievalScope } from "./retrieval-scope"
 import type { AgentSessionScope, OnExecute, StreamingSession } from "./streaming-session.types"
 import type { ActiveAgentController } from "./tools/active-agent-controller"
 import {
@@ -305,7 +306,16 @@ async function runSubAgentTool({
     const toolNames = tools?.map((tool) => tool.name) ?? []
     const systemPrompt = generateMasterPrompt({
       agent: childAgent,
-      agentSettings: childAgentSettings,
+      // No raw {{placeholder}} reaches the model: the child's scope fills its own, the rest are blank.
+      agentSettings: {
+        ...childAgentSettings,
+        instructions: substitutePromptVariables(
+          childAgentSettings.instructions,
+          childScope.retrievalScope
+            ? { [RETRIEVAL_SCOPE_VARIABLE]: childScope.retrievalScope }
+            : null,
+        ),
+      },
       toolNames,
       toolDescriptions,
     })

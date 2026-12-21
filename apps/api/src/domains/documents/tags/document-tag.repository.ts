@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { In, IsNull, type Repository } from "typeorm"
+import { In, IsNull, Not, type Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -38,6 +38,19 @@ export class DocumentTagRepository {
       where: { name: In(names), parentId: IsNull() },
       order: { createdAt: "ASC" },
     })
+  }
+
+  /** The ids of the active tags named `name`, apart from `excludedIds`: none, one or several. */
+  async findActiveIdsByName(
+    connectScope: RequiredConnectScope,
+    name: string,
+    excludedIds: string[],
+  ): Promise<string[]> {
+    const tags = await this.connectRepo().find(connectScope, {
+      where: { name, ...(excludedIds.length > 0 && { id: Not(In(excludedIds)) }) },
+      select: { id: true },
+    })
+    return tags.map((tag) => tag.id)
   }
 
   list(connectScope: RequiredConnectScope): Promise<DocumentTag[]> {

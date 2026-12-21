@@ -6,6 +6,8 @@ import { toSql } from "pgvector"
 import type { DataSource, SelectQueryBuilder } from "typeorm"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import { DEFAULT_TOP_K } from "@/domains/agents/shared/agent-session-messages/streaming/tools/lookup-knowledge-base.tool"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { DocumentTagRepository } from "../tags/document-tag.repository"
 import type { RetrievedDocumentChunk } from "./document-chunk.types"
 import { type RetrievedChunkRow, toRetrievedChunks } from "./document-chunk-retrieval.content"
 import { resolveMaxRetrievedChunkCharacters } from "./document-embeddings.config"
@@ -22,6 +24,7 @@ export class DocumentChunkRetrievalService {
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly projectEmbeddingModelsService: ProjectEmbeddingModelsService,
     private readonly embedderService: EmbedderService,
+    private readonly documentTagRepository: DocumentTagRepository,
   ) {}
 
   async retrieveTopChunks({
@@ -41,12 +44,27 @@ export class DocumentChunkRetrievalService {
     embeddingModel?: EmbeddingModel
   }): Promise<RetrievedDocumentChunk[]> {
     const normalizedDocumentTagIds = this.normalizeDocumentTagIds(documentTagIds)
+    let scopeTagId: string | undefined
     if (retrievalScope !== undefined) {
       const rejection = retrievalScopeRejection(retrievalScope, normalizedDocumentTagIds)
       if (rejection !== null || retrievalScope === null) {
         this.reportRejectedRetrievalScope({ connectScope, rejection: rejection ?? "missing" })
         return []
       }
+      // One active tag of the project, apart from the agent's corpus: none or several match nothing.
+      const scopeTagIds = await this.documentTagRepository.findActiveIdsByName(
+        connectScope,
+        `scope:${retrievalScope}`,
+        normalizedDocumentTagIds,
+      )
+      if (scopeTagIds.length !== 1) {
+        this.reportRejectedRetrievalScope({
+          connectScope,
+          rejection: scopeTagIds.length === 0 ? "unknown" : "ambiguous",
+        })
+        return []
+      }
+      scopeTagId = scopeTagIds[0]
       trace.getActiveSpan()?.setAttribute("ai.telemetry.metadata.retrievalScope", retrievalScope)
     }
     const retrievalQueryText = this.buildRetrievalQueryText({
@@ -77,7 +95,7 @@ export class DocumentChunkRetrievalService {
       embedding,
       topK: normalizedTopK,
       documentTagIds: normalizedDocumentTagIds,
-      retrievalScope,
+      scopeTagId,
     })
     this.logRetrievalResult({
       projectId: connectScope.projectId,
@@ -196,14 +214,14 @@ export class DocumentChunkRetrievalService {
     embedding,
     topK,
     documentTagIds,
-    retrievalScope,
+    scopeTagId,
   }: {
     connectScope: RequiredConnectScope
     modelName: string
     embedding: number[]
     topK: number
     documentTagIds: string[]
-    retrievalScope?: string
+    scopeTagId?: string
   }): Promise<RetrievedDocumentChunk[]> {
     const maxChunkCharacters = resolveMaxRetrievedChunkCharacters()
     const dedupedChunks = this.buildDedupedChunksQuery({
@@ -213,24 +231,16 @@ export class DocumentChunkRetrievalService {
       maxChunkCharacters,
     })
     this.applyDocumentTagFilter({ queryBuilder: dedupedChunks, documentTagIds })
-    if (retrievalScope !== undefined) {
-      // An additional predicate, never another member of the agent's OR-list.
-      // Resolve one active project-local tag once. Missing or ambiguous names match nothing.
+    if (scopeTagId !== undefined) {
+      // An additional predicate, never another member of the agent's OR-list: the scope tag is
+      // attached to the document itself.
       dedupedChunks.andWhere(
         `EXISTS (
            SELECT 1 FROM document_document_tag scoped_link
            WHERE scoped_link.document_id = document.id
-             AND scoped_link.document_tag_id = (
-               SELECT (array_agg(scope_tag.id))[1] FROM document_tag scope_tag
-               WHERE scope_tag.organization_id = :organizationId
-                 AND scope_tag.project_id = :projectId
-                 AND scope_tag.deleted_at IS NULL
-                 AND scope_tag.name = :scopeName
-                 AND scope_tag.id NOT IN (:...documentTagIds)
-               HAVING COUNT(*) = 1
-             )
+             AND scoped_link.document_tag_id = :scopeTagId
          )`,
-        { scopeName: `scope:${retrievalScope}` },
+        { scopeTagId },
       )
     }
 
@@ -421,7 +431,7 @@ export class DocumentChunkRetrievalService {
 const RETRIEVAL_SCOPE_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$/
 
 /** Why a scoped search cannot run. */
-export type RetrievalScopeRejection = "missing" | "invalid" | "no-corpus"
+export type RetrievalScopeRejection = "missing" | "invalid" | "no-corpus" | "unknown" | "ambiguous"
 
 /**
  * Why the scoped search cannot run, or `null` when it can. A scope needs a value of the expected
