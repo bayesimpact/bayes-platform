@@ -63,6 +63,8 @@ export const agentSettingsFactory = AgentSettingsFactory.define(({ params, trans
     instructions: params.instructions ?? faker.lorem.paragraph(),
     documentsRagMode: params.documentsRagMode ?? DocumentsRagMode.None,
     documentTagIds: params.documentTagIds ?? [],
+    documentTagFilter:
+      (params.documentTagFilter as AgentSettings["documentTagFilter"] | undefined) ?? null,
     embeddingModel: params.embeddingModel ?? EmbeddingModel.GeminiEmbedding001,
     resourceLibraryIds: params.resourceLibraryIds ?? [],
     fillFormEnabled: params.fillFormEnabled ?? false,
