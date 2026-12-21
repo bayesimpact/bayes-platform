@@ -206,11 +206,15 @@ function conversationHandlers(world: DeskWorld) {
           '```json\n{ "plan": "pro", "seats": 5 }\n```',
         toolCalls: [buildToolCall({ name: "lookup_knowledge_base" })],
       })
-      world.messages[params.agentSessionId] = [
-        ...(world.messages[params.agentSessionId] ?? []),
-        buildConversationMessage({ role: "user", content, attachmentDocumentId }),
-        reply,
-      ]
+      const thread = world.messages[params.agentSessionId] ?? []
+      world.messages[params.agentSessionId] =
+        payload.retryReplyId && thread.at(-1)?.id === payload.retryReplyId
+          ? [...thread.slice(0, -1), reply]
+          : [
+              ...thread,
+              buildConversationMessage({ role: "user", content, attachmentDocumentId }),
+              reply,
+            ]
       for (const conversation of world.conversations[params.agentId] ?? []) {
         if (conversation.id === params.agentSessionId && conversation.title === undefined) {
           conversation.title = content.slice(0, 40)

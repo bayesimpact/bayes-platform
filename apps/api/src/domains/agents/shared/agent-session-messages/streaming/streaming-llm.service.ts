@@ -11,12 +11,16 @@ import type { Repository } from "typeorm/repository/Repository"
 import { v4 } from "uuid"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { TransactionService } from "@/common/transaction/transaction.service"
 import type { Agent } from "@/domains/agents/agent.entity"
 import { ConversationAgentSession } from "@/domains/agents/conversation-agent-sessions/conversation-agent-session.entity"
 import type { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
 import { LlmServiceBase } from "@/external/llm"
 import { LLM_PROVIDERS, type LlmProviders } from "@/external/llm/llm.module"
 import { AgentMessage } from "../agent-message.entity"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AgentMessageRepository } from "../agent-message.repository"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentMessageAttachmentDocumentsService } from "../agent-message-attachment-documents.service"
 import { recoverAbortedStreams, throttleHeartbeat } from "../stream-recovery"
@@ -44,6 +48,8 @@ export class StreamingLlmService extends LlmServiceBase {
   private readonly repliesInFlight = new Map<string, RequiredConnectScope>()
 
   constructor(
+    private readonly transactionService: TransactionService,
+    private readonly messages: AgentMessageRepository,
     private readonly agentLlmRequestService: AgentLlmRequestService,
     private readonly attachmentDocumentsService: AgentMessageAttachmentDocumentsService,
 
@@ -74,12 +80,14 @@ export class StreamingLlmService extends LlmServiceBase {
     agentSessionScope,
     userContent,
     attachmentDocumentId,
+    retryReplyId,
     notifyClient,
     persistUserMessage = true,
   }: {
     agentSessionScope: AgentSessionScope
     userContent: string
     attachmentDocumentId?: string
+    retryReplyId?: string
     notifyClient: NotifyClient
     /**
      * False for a turn the user did not type (a handoff's next turn, see
@@ -96,6 +104,7 @@ export class StreamingLlmService extends LlmServiceBase {
       agentSessionScope,
       userContent,
       attachmentDocumentId,
+      retryReplyId,
       persistUserMessage,
     })
 
@@ -226,7 +235,12 @@ export class StreamingLlmService extends LlmServiceBase {
       sessionId: publicSessionId,
     })
 
-    if (persistUserMessage) {
+    // The public stream has no retry field. An identical prompt immediately after a
+    // failed answer resumes it. Identical prompts after a success remain separate turns.
+    const replacement = persistUserMessage
+      ? await this.retryFailedReply(connectScope, publicSessionId, agentSettings.id, userContent)
+      : undefined
+    if (persistUserMessage && !replacement) {
       await this.agentMessageConnectRepository.createAndSave(connectScope, {
         sessionId: publicSessionId,
         agentSettingsId: agentSettings.id,
@@ -240,18 +254,20 @@ export class StreamingLlmService extends LlmServiceBase {
       })
     }
 
-    const assistantMessageId = v4()
-    await this.agentMessageConnectRepository.createAndSave(connectScope, {
-      id: assistantMessageId,
-      sessionId: publicSessionId,
-      agentSettingsId: agentSettings.id,
-      role: "assistant",
-      content: "",
-      status: "streaming",
-      startedAt: new Date(),
-      completedAt: null,
-      toolCalls: null,
-    })
+    const assistantMessageId = replacement ?? v4()
+    if (!replacement) {
+      await this.agentMessageConnectRepository.createAndSave(connectScope, {
+        id: assistantMessageId,
+        sessionId: publicSessionId,
+        agentSettingsId: agentSettings.id,
+        role: "assistant",
+        content: "",
+        status: "streaming",
+        startedAt: new Date(),
+        completedAt: null,
+        toolCalls: null,
+      })
+    }
     this.repliesInFlight.set(assistantMessageId, connectScope)
 
     yield this.sseEvent({ type: "start", messageId: assistantMessageId })
@@ -450,11 +466,13 @@ export class StreamingLlmService extends LlmServiceBase {
   async prepareForStreaming({
     agentSessionScope,
     attachmentDocumentId,
+    retryReplyId,
     userContent,
     persistUserMessage = true,
   }: {
     agentSessionScope: AgentSessionScope
     attachmentDocumentId?: string
+    retryReplyId?: string
     userContent: string
     persistUserMessage?: boolean
   }): Promise<{
@@ -466,6 +484,26 @@ export class StreamingLlmService extends LlmServiceBase {
     const sessionId = session.id
     const agentSettingsId = agentSessionScope.agentSettings.id
 
+    if (retryReplyId && persistUserMessage) {
+      await recoverAbortedStreams({
+        agentMessageConnectRepository: this.agentMessageConnectRepository,
+        connectScope,
+        sessionId,
+      })
+      const assistantMessageId = await this.retryFailedReply(
+        connectScope,
+        sessionId,
+        agentSettingsId,
+        userContent,
+        retryReplyId,
+        attachmentDocumentId,
+      )
+      if (!assistantMessageId)
+        throw new UnprocessableEntityException("This reply can no longer be retried")
+      const updatedSession = await this.findSessionById({ sessionId })
+      if (!updatedSession) throw new NotFoundException("Conversation not found")
+      return { session: updatedSession, assistantMessageId, attachmentDocumentId }
+    }
     const turnAttachmentDocumentId = attachmentDocumentId
       ? await this.attachmentForTurn({ connectScope, sessionId, attachmentDocumentId })
       : undefined
@@ -512,6 +550,32 @@ export class StreamingLlmService extends LlmServiceBase {
       assistantMessageId,
       attachmentDocumentId: turnAttachmentDocumentId,
     }
+  }
+
+  private async retryFailedReply(
+    scope: RequiredConnectScope,
+    sessionId: string,
+    agentSettingsId: string,
+    content: string,
+    retryReplyId?: string,
+    attachmentDocumentId?: string,
+  ) {
+    return this.transactionService.run(async () => {
+      const { reply, user } = await this.messages.lastExchange(scope, sessionId)
+      if (
+        reply?.role !== "assistant" ||
+        (reply.status !== "error" && reply.status !== "aborted") ||
+        (retryReplyId !== undefined && reply.id !== retryReplyId) ||
+        user?.role !== "user" ||
+        user.content !== content ||
+        user.attachmentDocumentId !== (attachmentDocumentId ?? null)
+      )
+        return undefined
+      const id = v4()
+      if (!(await this.messages.replaceFailedReply(scope, reply, id, agentSettingsId)))
+        throw new UnprocessableEntityException("Reply already retried")
+      return id
+    })
   }
 
   /**

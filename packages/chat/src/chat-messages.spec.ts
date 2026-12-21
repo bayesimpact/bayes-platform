@@ -216,6 +216,7 @@ describe("findRetryableMessage", () => {
     const { messages } = startedTurn()
 
     expect(findRetryableMessage(failStreamingReplies(messages, "ended"), now)).toEqual({
+      retryReplyId: "reply",
       content: "Compare the plans",
       attachment: null,
     })
@@ -231,15 +232,27 @@ describe("findRetryableMessage", () => {
     )
 
     expect(findRetryableMessage(failStreamingReplies(messages, "upload"), now)).toEqual({
+      retryReplyId: "reply",
       content: "Read this invoice",
       attachment: { file },
     })
     const documentId = crypto.randomUUID()
     const uploaded = setAttachmentDocument(messages, "user", documentId)
     expect(findRetryableMessage(failStreamingReplies(uploaded, "ended"), now)).toEqual({
+      retryReplyId: "reply",
       content: "Read this invoice",
       attachment: { documentId },
     })
+  })
+
+  it("keeps the original question while a replacement streams", () => {
+    const failed = failStreamingReplies(startedTurn().messages, "ended")
+    const retry = findRetryableMessage(failed, now)
+    if (!retry) throw new Error("Missing retry")
+    const replyId = crypto.randomUUID()
+    const messages = startTurn(failed, retry, { userMessageId: crypto.randomUUID(), replyId }, now)
+    expect(messages.map((message) => message.id)).toEqual([failed[0]?.id, replyId])
+    expect(messages.at(-1)?.status).toBe("streaming")
   })
 
   it("offers nothing while a reply is written or after it ended", () => {

@@ -417,11 +417,11 @@ function conversationHandlers(world: EvalWorld) {
           "1. **Starter**, for a single team.\n2. **Pro**, for several teams.",
         toolCalls: [buildToolCall()],
       })
-      world.testerMessages[params.agentSessionId] = [
-        ...(world.testerMessages[params.agentSessionId] ?? []),
-        buildConversationMessage({ role: "user", content: payload.content }),
-        reply,
-      ]
+      const thread = world.testerMessages[params.agentSessionId] ?? []
+      world.testerMessages[params.agentSessionId] =
+        payload.retryReplyId && thread.at(-1)?.id === payload.retryReplyId
+          ? [...thread.slice(0, -1), reply]
+          : [...thread, buildConversationMessage({ role: "user", content: payload.content }), reply]
       return [
         { event: { type: "start", messageId: reply.id } },
         { event: { type: "notify_client", toolName: "lookup_knowledge_base" } },

@@ -21,6 +21,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Fixed
 
+- Chat: retrying a failed reply replaces the error and keeps your message once.
 - Test cases: a failed draft of the input can be tried again.
 - Evaluation invitations: people with no access yet see their pending invitations in Evaluation and answer them there.
 - Review campaigns: an activated campaign opens its invitations step and confirms its activation.

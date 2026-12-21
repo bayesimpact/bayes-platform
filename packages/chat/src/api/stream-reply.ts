@@ -10,6 +10,7 @@ import {
   applyReplyEvent,
   type ChatMessage,
   failStreamingReplies,
+  isLocalMessageId,
   newLocalMessageId,
   type OutgoingMessage,
   type ReplyCursor,
@@ -71,12 +72,17 @@ export async function streamReply(
   // The key of the messages' query carries their type: the cache's reads and writes are checked.
   const { queryKey } = messagesQueryOptions(conversation)
   await queryClient.cancelQueries({ queryKey })
+  const cached = queryClient.getQueryData(queryKey) ?? []
+  if (outgoing.retryReplyId && cached.at(-1)?.id !== outgoing.retryReplyId) return
   const controller = replyStreams.register(conversation.agentSessionId)
-  const replyId = newLocalMessageId()
+  const replyId = outgoing.retryReplyId ?? newLocalMessageId()
   const update = (change: (messages: ChatMessage[]) => ChatMessage[]) =>
     queryClient.setQueryData(queryKey, (messages = []) => change(messages))
 
-  const userMessageId = newLocalMessageId()
+  const previousUser = outgoing.retryReplyId
+    ? [...cached].reverse().find((message) => message.role === "user")
+    : undefined
+  const userMessageId = previousUser?.id ?? newLocalMessageId()
   update((messages) => startTurn(messages, outgoing, { userMessageId, replyId }, Date.now()))
   let cursor: ReplyCursor = { messageId: replyId, hasStarted: false }
   let hasFailed = true
@@ -103,7 +109,14 @@ export async function streamReply(
     }
     const response = await options.api.apiStreamResponse(options.routes.conversation.streamReply, {
       params: conversation,
-      body: { content: outgoing.content, attachmentDocumentId },
+      body: {
+        content: outgoing.content,
+        attachmentDocumentId,
+        retryReplyId:
+          outgoing.retryReplyId && !isLocalMessageId(outgoing.retryReplyId)
+            ? outgoing.retryReplyId
+            : undefined,
+      },
       signal: controller.signal,
     })
     if (!response.body) throw new Error("The reply stream has no body")

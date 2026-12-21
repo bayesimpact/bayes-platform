@@ -35,6 +35,7 @@ export type ChatAttachment = {
 
 /** What a person sends: their text, and a file to attach, picked or already uploaded. */
 export type OutgoingMessage = {
+  retryReplyId?: string
   content: string
   attachment: { file: File } | { documentId: string } | null
 }
@@ -227,6 +228,9 @@ export function startTurn(
   ids: { userMessageId: string; replyId: string },
   now: number,
 ): ChatMessage[] {
+  if (outgoing.retryReplyId && messages.at(-1)?.id === outgoing.retryReplyId) {
+    return [...messages.slice(0, -1), newMessage(ids.replyId, "assistant", now)]
+  }
   const attachment = outgoing.attachment
   const userAttachment: ChatAttachment | null =
     attachment === null
@@ -355,7 +359,11 @@ export function findRetryableMessage(messages: ChatMessage[], now: number): Outg
     : attachment?.file
       ? { file: attachment.file }
       : null
-  return { content: userMessage.content, attachment: outgoingAttachment }
+  return {
+    retryReplyId: lastMessage.id,
+    content: userMessage.content,
+    attachment: outgoingAttachment,
+  }
 }
 
 /** Notes the uploaded document of the local message of a file, so a retry can send it again. */
