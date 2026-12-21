@@ -1,14 +1,17 @@
-import { screen, waitFor } from "@testing-library/react"
+import { StudioAgentSettingsRoutes } from "@bayes-platform/studio-contracts"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import {
   buildPromptVariablesWorld,
+  buildRetrievalScopeWorld,
   buildSeveralProjectsWorld,
   buildStudioWorld,
 } from "@/test/factories/studio-world.factory"
 import { writeMessage } from "@/test/message-box"
 import { stubMicrophone } from "@/test/microphone"
 import { worldHandlers } from "@/test/msw/handlers"
+import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { agentUrlOf, sessionUrlOf } from "@/test/studio-urls"
@@ -239,6 +242,116 @@ describe("the variables of the playground's version", () => {
 
     await versionButton()
     expect(screen.queryByRole("textbox", { name: "customer_name" })).not.toBeInTheDocument()
+  })
+})
+
+describe("the scope of a conversation's document search", () => {
+  /** The select of `{{retrieval_scope}}`, once the scopes of the workspace are known. */
+  const scopeSelect = async () => {
+    const select = await screen.findByRole("combobox", { name: "Document scope" })
+    await waitFor(() => expect(select).toBeEnabled())
+    return select
+  }
+  const optionsOf = (select: HTMLElement) =>
+    within(select)
+      .getAllByRole("option")
+      .map((option) => option.textContent)
+
+  it("is a choice among the workspace's scope tags, said in words", async () => {
+    const world = buildRetrievalScopeWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    const select = await scopeSelect()
+    expect(optionsOf(select)).toEqual(["Choose a scope", "team:sales", "team:support"])
+    expect(
+      screen.getByText(
+        "Among the agent's documents, this conversation only searches those tagged with the chosen scope.",
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole("textbox", { name: "retrieval_scope" })).not.toBeInTheDocument()
+    // The other variables keep their text field.
+    expect(screen.getByRole("textbox", { name: "customer_name" })).toBeInTheDocument()
+  })
+
+  it("goes with the conversation as the scope, without the tag's prefix", async () => {
+    const world = buildRetrievalScopeWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await userEvent.selectOptions(await scopeSelect(), "team:support")
+    await userEvent.type(screen.getByRole("textbox", { name: "customer_name" }), "Ada")
+    await writeMessage(await messageBox(), "Can we pay monthly?", { send: true })
+
+    expect(await screen.findByText(/Here is what I found about/)).toBeInTheDocument()
+    expect(world.startedConversations).toEqual([
+      {
+        agentSettingsRevision: 2,
+        variables: { customer_name: "Ada", retrieval_scope: "team:support" },
+      },
+    ])
+  })
+
+  it("keeps the conversation from starting while none is chosen and the version has no default", async () => {
+    const world = buildRetrievalScopeWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await userEvent.type(await screen.findByRole("textbox", { name: "customer_name" }), "Ada")
+    await scopeSelect()
+    await writeMessage(await messageBox(), "Can we pay monthly?", { send: true })
+
+    expect(
+      await screen.findByText("Choose a scope: this version has no default one."),
+    ).toBeInTheDocument()
+    expect(world.startedConversations).toEqual([])
+  })
+
+  it("names the version's default on its first line, which sends no scope", async () => {
+    const world = buildRetrievalScopeWorld()
+    for (const versions of Object.values(world.agentVersions))
+      for (const version of versions)
+        version.variables = { retrieval_scope: "team:sales", customer_name: "Ada" }
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    const select = await scopeSelect()
+    expect(optionsOf(select)[0]).toBe("Default: team:sales")
+    expect(select).toHaveValue("")
+    await writeMessage(await messageBox(), "Can we pay monthly?", { send: true })
+
+    expect(await screen.findByText(/Here is what I found about/)).toBeInTheDocument()
+    expect(world.startedConversations).toEqual([{ agentSettingsRevision: 2, variables: {} }])
+  })
+
+  it("leaves out the tags the agent searches by, and says when the workspace has no scope", async () => {
+    const world = buildRetrievalScopeWorld()
+    world.documentTags = world.documentTags.filter((tag) => !tag.name.startsWith("scope:"))
+    world.documentTags.push({ id: crypto.randomUUID(), name: "scope:approved" })
+    for (const versions of Object.values(world.agentVersions))
+      for (const version of versions)
+        version.documentTagIds = world.documentTags.map((tag) => tag.id)
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    expect(optionsOf(await scopeSelect())).toEqual(["Choose a scope"])
+    expect(screen.getByText(/This workspace has no scope yet/)).toBeInTheDocument()
+  })
+
+  it("offers a retry when the workspace's tags fail to load", async () => {
+    const world = buildRetrievalScopeWorld()
+    server.use(
+      mockRoute(StudioAgentSettingsRoutes.getDocumentTags, () => apiError(503), { once: true }),
+      ...worldHandlers(world),
+    )
+    renderApp(agentUrlOf(world))
+
+    expect(
+      await screen.findByText("The scopes of this workspace could not load."),
+    ).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }))
+
+    expect(optionsOf(await scopeSelect())).toEqual(["Choose a scope", "team:sales", "team:support"])
   })
 })
 

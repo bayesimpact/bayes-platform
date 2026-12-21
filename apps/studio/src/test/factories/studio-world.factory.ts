@@ -461,6 +461,38 @@ export function buildPromptVariablesWorld(): StudioWorld {
 }
 
 /**
+ * The owner of a project whose agent narrows its document search for each conversation: its
+ * draft searches the documents tagged Approved and declares `{{retrieval_scope}}` beside
+ * `{{customer_name}}`, with no default. The project's tags name two scopes (`scope:team:sales`,
+ * `scope:team:support`) beside its other tags.
+ */
+export function buildRetrievalScopeWorld(): StudioWorld {
+  const world = buildPromptVariablesWorld()
+  const [agent] = world.agents
+  if (!agent) throw new Error("The world of the prompt variables has an agent")
+  const approved = { id: crypto.randomUUID(), name: "Approved" }
+  world.documentTags = [
+    approved,
+    { id: crypto.randomUUID(), name: "Pricing" },
+    { id: crypto.randomUUID(), name: "scope:team:support" },
+    { id: crypto.randomUUID(), name: "scope:team:sales" },
+  ]
+  world.agentVersions[agent.id] = (world.agentVersions[agent.id] ?? []).map((version) =>
+    version.isDraft
+      ? {
+          ...version,
+          instructions:
+            "You help {{customer_name}}. Answer from the documents of {{retrieval_scope}} only.",
+          variables: null,
+          documentsRagMode: "tags",
+          documentTagIds: [approved.id],
+        }
+      : version,
+  )
+  return world
+}
+
+/**
  * The owner of a project with every feature an agent's settings follow, so the panel shows each
  * of its tabs: a conversation agent with a form to fill, a category in use and one MCP server
  * on, two other conversation agents it can call, one of them already, and an extraction agent

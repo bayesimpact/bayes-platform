@@ -5,4 +5,6 @@ export const playgroundKeys = {
   /** The settings revision that wrote each message of a conversation. */
   messageRevisions: (agentSessionId: string) =>
     [...playgroundKeys.all, "message-revisions", agentSessionId] as const,
+  /** The tags of a project's documents, among which a conversation picks its scope. */
+  documentTags: (projectId: string) => [...playgroundKeys.all, "document-tags", projectId] as const,
 }

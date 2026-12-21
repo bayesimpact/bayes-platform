@@ -1,5 +1,13 @@
-import type { AgentParamsDto, ConversationParamsDto } from "@bayes-platform/studio-contracts"
-import { StudioAgentsRoutes, StudioConversationsRoutes } from "@bayes-platform/studio-contracts"
+import type {
+  AgentParamsDto,
+  ConversationParamsDto,
+  ProjectParamsDto,
+} from "@bayes-platform/studio-contracts"
+import {
+  StudioAgentSettingsRoutes,
+  StudioAgentsRoutes,
+  StudioConversationsRoutes,
+} from "@bayes-platform/studio-contracts"
 import { queryOptions } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
 import { keepChosenRevisionAmong } from "../playground-version"
@@ -46,4 +54,15 @@ export const messageRevisionsQueryOptions = (conversation: ConversationParamsDto
         ),
       )
     },
+  })
+
+/**
+ * The tags of a project's documents, among which a new conversation picks the scope of its
+ * document search (`retrievalScopesOf`).
+ */
+export const documentTagsQueryOptions = (project: ProjectParamsDto) =>
+  queryOptions({
+    queryKey: playgroundKeys.documentTags(project.projectId),
+    queryFn: ({ signal }) =>
+      apiRequest(StudioAgentSettingsRoutes.getDocumentTags, { params: project, signal }),
   })

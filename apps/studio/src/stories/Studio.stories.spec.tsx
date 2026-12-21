@@ -97,6 +97,14 @@ const PAGES = {
     Story: pageStories.PromptVariables,
     loaded: () => screen.findByRole("textbox", { name: "customer_name" }),
   },
+  RetrievalScope: {
+    Story: pageStories.RetrievalScope,
+    loaded: () => screen.findByRole("option", { name: "team:support" }),
+  },
+  NoRetrievalScope: {
+    Story: pageStories.NoRetrievalScope,
+    loaded: () => screen.findByText(/This workspace has no scope yet/),
+  },
   NotInProduction: {
     Story: pageStories.NotInProduction,
     loaded: () => screen.findByRole("button", { name: "Not in production" }),

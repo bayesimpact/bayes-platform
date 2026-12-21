@@ -447,6 +447,10 @@ msgstr "Tutti i ruoli"
 msgid "Allowed sites"
 msgstr "Siti autorizzati"
 
+#: src/features/conversation/components/RetrievalScopeField.tsx
+msgid "Among the agent's documents, this conversation only searches those tagged with the chosen scope."
+msgstr "Tra i documenti dell'agente, questa conversazione cerca solo quelli etichettati con l'ambito scelto."
+
 #: src/components/shared/SignInProblemPage.tsx
 msgid "An account already exists for your email address, and this platform does not link a new sign-in to an existing account."
 msgstr "Esiste già un account per il tuo indirizzo email e questa piattaforma non collega un nuovo accesso a un account esistente."
@@ -686,6 +690,14 @@ msgstr "Scegli una categoria per elencarne le sessioni."
 #: src/features/extraction/components/FileDropZone.tsx
 msgid "Choose a file"
 msgstr "Scegli un file"
+
+#: src/features/conversation/components/RetrievalScopeField.tsx
+msgid "Choose a scope"
+msgstr "Scegli un ambito"
+
+#: src/features/conversation/components/RetrievalScopeField.tsx
+msgid "Choose a scope: this version has no default one."
+msgstr "Scegli un ambito: questa versione non ne ha uno predefinito."
 
 #: src/features/extraction/components/CsvFileUnusable.tsx
 msgid "Choose another file"
@@ -931,6 +943,10 @@ msgstr "Predefinito"
 msgid "Default values for the variables the agent declares in its instructions. Used when a session starts without a value for one of them."
 msgstr "Valori predefiniti delle variabili che l'agente dichiara nelle sue istruzioni. Usati quando una sessione inizia senza un valore per una di esse."
 
+#: src/features/conversation/components/RetrievalScopeField.tsx
+msgid "Default: {defaultValue}"
+msgstr "Predefinito: {defaultValue}"
+
 #: src/features/agent-settings/components/FillFormFields.tsx
 msgid "Define the form fields the agent should fill. The field order is the order in which the agent asks its questions."
 msgstr "Definisci i campi del modulo che l'agente deve compilare. L'ordine dei campi è l'ordine in cui l'agente pone le domande."
@@ -1031,6 +1047,11 @@ msgstr "Scarta la bozza"
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 msgid "Discard the draft?"
 msgstr "Scartare la bozza?"
+
+#. The label of a list of scopes: the part of the agent's documents a conversation searches
+#: src/features/conversation/components/RetrievalScopeField.tsx
+msgid "Document scope"
+msgstr "Ambito dei documenti"
 
 #: src/features/agent-settings/components/EmbeddingModelField.tsx
 msgid "Document search"
@@ -3369,6 +3390,10 @@ msgstr "L'estrazione è stata riavviata."
 msgid "The run stopped. The rows done stay."
 msgstr "L'estrazione è stata interrotta. Le righe già elaborate restano."
 
+#: src/features/conversation/components/RetrievalScopeField.tsx
+msgid "The scopes of this workspace could not load."
+msgstr "Non è stato possibile caricare gli ambiti di questo spazio di lavoro."
+
 #: src/features/agent-settings/components/McpServerToolsDialog.tsx
 msgid "The server answered with an error ({status})."
 msgstr "Il server ha risposto con un errore ({status})."
@@ -3568,6 +3593,10 @@ msgstr "Questo URL non è consentito. Usa un indirizzo https pubblico."
 msgid "This variable has no default: give it a value."
 msgstr "Questa variabile non ha un valore predefinito: assegnale un valore."
 
+#: src/features/conversation/components/RetrievalScopeField.tsx
+msgid "This workspace has no scope yet. Give documents a tag whose name starts with <0>scope:</0> to add one."
+msgstr "Questo spazio di lavoro non ha ancora ambiti. Assegna ai documenti un'etichetta il cui nome inizia con <0>scope:</0> per aggiungerne uno."
+
 #: src/features/agent-settings/components/CategoriesSettings.tsx
 msgid "This workspace has no session category yet."
 msgstr "Questo spazio di lavoro non ha ancora categorie di sessione."
@@ -3665,6 +3694,7 @@ msgstr "Prova {agentName} nel playground"
 #: src/features/agent-settings/components/AgentSettingsPanel.tsx
 #: src/features/agent-settings/components/TabLoadState.tsx
 #: src/features/agent-versions/components/VersionHistoryBrowser.tsx
+#: src/features/conversation/components/RetrievalScopeField.tsx
 #: src/features/extraction/components/CsvRecordsError.tsx
 #: src/features/extraction/components/CsvRunActions.tsx
 #: src/features/extraction/components/ExtractionFailure.tsx

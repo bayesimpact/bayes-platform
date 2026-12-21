@@ -20,6 +20,7 @@ import {
   buildOneProjectManyAgentsWorld,
   buildPendingInvitationsWorld,
   buildPromptVariablesWorld,
+  buildRetrievalScopeWorld,
   buildSeveralProjectsWorld,
   buildStudioWorld,
   buildTenProjectsWorld,
@@ -230,6 +231,26 @@ export const VersionHistoryFailure: Story = {
  */
 export const PromptVariables: Story = {
   parameters: studio({ world: buildPromptVariablesWorld }),
+}
+
+/**
+ * An agent that narrows its document search for each conversation: `{{retrieval_scope}}` is a
+ * choice among the workspace's scope tags, with what it does, beside the text field of another
+ * variable.
+ */
+export const RetrievalScope: Story = {
+  parameters: studio({ world: buildRetrievalScopeWorld }),
+}
+
+/** The same agent in a workspace with no scope tag: the field says how to add one. */
+export const NoRetrievalScope: Story = {
+  parameters: studio({
+    world: () => {
+      const world = buildRetrievalScopeWorld()
+      world.documentTags = world.documentTags.filter((tag) => !tag.name.startsWith("scope:"))
+      return world
+    },
+  }),
 }
 
 /**

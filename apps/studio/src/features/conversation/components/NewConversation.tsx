@@ -64,7 +64,12 @@ export function NewConversation({
       )}
       <div className="flex w-full max-w-2xl flex-col gap-4">
         {variables.fields.length > 0 ? (
-          <PromptVariablesFields fields={variables.fields} onChange={variables.setValue} />
+          <PromptVariablesFields
+            project={agent}
+            fields={variables.fields}
+            corpusTagIds={version?.documentTagIds ?? []}
+            onChange={variables.setValue}
+          />
         ) : null}
         <Composer
           agent={agent}

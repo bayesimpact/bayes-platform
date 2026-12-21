@@ -447,6 +447,10 @@ msgstr "All roles"
 msgid "Allowed sites"
 msgstr "Allowed sites"
 
+#: src/features/conversation/components/RetrievalScopeField.tsx
+msgid "Among the agent's documents, this conversation only searches those tagged with the chosen scope."
+msgstr "Among the agent's documents, this conversation only searches those tagged with the chosen scope."
+
 #: src/components/shared/SignInProblemPage.tsx
 msgid "An account already exists for your email address, and this platform does not link a new sign-in to an existing account."
 msgstr "An account already exists for your email address, and this platform does not link a new sign-in to an existing account."
@@ -686,6 +690,14 @@ msgstr "Choose a category to list its sessions."
 #: src/features/extraction/components/FileDropZone.tsx
 msgid "Choose a file"
 msgstr "Choose a file"
+
+#: src/features/conversation/components/RetrievalScopeField.tsx
+msgid "Choose a scope"
+msgstr "Choose a scope"
+
+#: src/features/conversation/components/RetrievalScopeField.tsx
+msgid "Choose a scope: this version has no default one."
+msgstr "Choose a scope: this version has no default one."
 
 #: src/features/extraction/components/CsvFileUnusable.tsx
 msgid "Choose another file"
@@ -931,6 +943,10 @@ msgstr "Default"
 msgid "Default values for the variables the agent declares in its instructions. Used when a session starts without a value for one of them."
 msgstr "Default values for the variables the agent declares in its instructions. Used when a session starts without a value for one of them."
 
+#: src/features/conversation/components/RetrievalScopeField.tsx
+msgid "Default: {defaultValue}"
+msgstr "Default: {defaultValue}"
+
 #: src/features/agent-settings/components/FillFormFields.tsx
 msgid "Define the form fields the agent should fill. The field order is the order in which the agent asks its questions."
 msgstr "Define the form fields the agent should fill. The field order is the order in which the agent asks its questions."
@@ -1031,6 +1047,11 @@ msgstr "Discard draft"
 #: src/features/agent-versions/components/DeleteVersionButton.tsx
 msgid "Discard the draft?"
 msgstr "Discard the draft?"
+
+#. The label of a list of scopes: the part of the agent's documents a conversation searches
+#: src/features/conversation/components/RetrievalScopeField.tsx
+msgid "Document scope"
+msgstr "Document scope"
 
 #: src/features/agent-settings/components/EmbeddingModelField.tsx
 msgid "Document search"
@@ -3369,6 +3390,10 @@ msgstr "The run started again."
 msgid "The run stopped. The rows done stay."
 msgstr "The run stopped. The rows done stay."
 
+#: src/features/conversation/components/RetrievalScopeField.tsx
+msgid "The scopes of this workspace could not load."
+msgstr "The scopes of this workspace could not load."
+
 #: src/features/agent-settings/components/McpServerToolsDialog.tsx
 msgid "The server answered with an error ({status})."
 msgstr "The server answered with an error ({status})."
@@ -3568,6 +3593,10 @@ msgstr "This URL is not allowed. Use a public https address."
 msgid "This variable has no default: give it a value."
 msgstr "This variable has no default: give it a value."
 
+#: src/features/conversation/components/RetrievalScopeField.tsx
+msgid "This workspace has no scope yet. Give documents a tag whose name starts with <0>scope:</0> to add one."
+msgstr "This workspace has no scope yet. Give documents a tag whose name starts with <0>scope:</0> to add one."
+
 #: src/features/agent-settings/components/CategoriesSettings.tsx
 msgid "This workspace has no session category yet."
 msgstr "This workspace has no session category yet."
@@ -3665,6 +3694,7 @@ msgstr "Try {agentName} in the playground"
 #: src/features/agent-settings/components/AgentSettingsPanel.tsx
 #: src/features/agent-settings/components/TabLoadState.tsx
 #: src/features/agent-versions/components/VersionHistoryBrowser.tsx
+#: src/features/conversation/components/RetrievalScopeField.tsx
 #: src/features/extraction/components/CsvRecordsError.tsx
 #: src/features/extraction/components/CsvRunActions.tsx
 #: src/features/extraction/components/ExtractionFailure.tsx
