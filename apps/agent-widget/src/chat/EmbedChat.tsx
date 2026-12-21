@@ -19,6 +19,7 @@ import {
   ChatSubmit,
 } from "./components"
 import { followUpReplyIndex } from "./components/FollowUpQuestions"
+import { failedTurn } from "./failed-turn"
 import { useScrollToEnd } from "./hooks/use-scroll-to-end"
 
 export type EmbedChatTheme = {
@@ -141,6 +142,7 @@ function EmbedChatInner({
   // A new conversation wipes the one on screen for good: once the visitor has written something,
   // the header button asks first.
   const [isConfirmingNewConversation, setIsConfirmingNewConversation] = useState(false)
+  const retry = isStreaming ? null : failedTurn(messages)
   const hasVisitorWritten = messages.some((message) => message.role === "user")
   const requestNewConversation = onNewConversation
     ? () => (hasVisitorWritten ? setIsConfirmingNewConversation(true) : onNewConversation())
@@ -209,6 +211,15 @@ function EmbedChatInner({
             }
           />
         ))}
+        {retry && (
+          <button
+            type="button"
+            className="self-start rounded-lg border px-3 py-1 text-sm"
+            onClick={() => handleSendMessage(retry.user.content)}
+          >
+            {t("message.retry")}
+          </button>
+        )}
         {queuedMessage && (
           <div data-slot="chat-queued-message" className="flex w-full flex-col items-end gap-1">
             <div

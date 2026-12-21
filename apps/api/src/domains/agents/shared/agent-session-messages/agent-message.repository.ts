@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { LessThanOrEqual, type Repository } from "typeorm"
+import { In, IsNull, LessThanOrEqual, MoreThanOrEqual, type Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -33,6 +33,59 @@ export class AgentMessageRepository {
       order: { createdAt: "ASC" },
     })
     return sessionMessages.filter((sessionMessage) => sessionMessage.id !== message.id)
+  }
+
+  async lastExchange(scope: RequiredConnectScope, sessionId: string) {
+    const [reply, previous] = await this.connectRepo().find(scope, {
+      where: [
+        { sessionId, role: "user" },
+        { sessionId, role: "assistant" },
+      ],
+      order: { createdAt: "DESC" },
+      take: 2,
+    })
+    // A handoff can put several assistant messages after the same question.
+    if (previous?.role !== "assistant") return { reply, user: previous }
+    const [user] = await this.connectRepo().find(scope, {
+      where: { sessionId, role: "user" },
+      order: { createdAt: "DESC" },
+      take: 1,
+    })
+    return { reply, user }
+  }
+
+  /** Keep the failed attempt for diagnosis. Only one retry can claim it. */
+  async replaceFailedReply(
+    scope: RequiredConnectScope,
+    reply: AgentMessage,
+    id: string,
+    agentSettingsId: string,
+  ) {
+    const { organizationId, projectId } = scope
+    const session = { organizationId, projectId, sessionId: reply.sessionId }
+    const result = await this.repo().softDelete({
+      ...session,
+      id: reply.id,
+      status: In(["error", "aborted"]),
+      deletedAt: IsNull(),
+    })
+    if (!result.affected) return false
+    await this.repo().softDelete({
+      ...session,
+      role: "tool",
+      createdAt: MoreThanOrEqual(reply.createdAt),
+      deletedAt: IsNull(),
+    })
+    await this.connectRepo().createAndSave(scope, {
+      sessionId: reply.sessionId,
+      id,
+      agentSettingsId,
+      role: "assistant",
+      content: "",
+      status: "streaming",
+      startedAt: new Date(),
+    })
+    return true
   }
 
   private connectRepo(): ConnectRepository<AgentMessage> {

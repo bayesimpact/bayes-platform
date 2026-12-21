@@ -18,6 +18,7 @@
       "followUpQuestions": "Suggested questions",
       "sources_one": "{{count}} source",
       "sources_other": "{{count}} sources",
+      "retry": "Retry",
       "queued": "Sent when the reply is over"
     },
     "status": {

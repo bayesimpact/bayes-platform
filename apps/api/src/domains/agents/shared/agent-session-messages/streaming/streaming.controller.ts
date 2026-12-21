@@ -119,6 +119,7 @@ export abstract class StreamingController {
                 agentSessionScope,
                 userContent: turnContent,
                 // The attachment belongs to the message the user typed.
+                retryReplyId: payload.retryReplyId,
                 attachmentDocumentId: persistUserMessage ? attachmentDocumentId : undefined,
                 persistUserMessage,
                 notifyClient: (event) => {
@@ -165,8 +166,9 @@ function parseStreamPayload(body: unknown): StreamPayload {
   const payload = isRecord(body) ? body.payload : undefined
   if (!isRecord(payload)) throw new ForbiddenException("Invalid request body")
 
-  const { content, attachmentDocumentId, agentSettingsRevision } = payload
+  const { content, attachmentDocumentId, agentSettingsRevision, retryReplyId } = payload
   if (typeof content !== "string") throw new ForbiddenException("Missing user content")
+  if (!isOptionalString(retryReplyId)) throw new ForbiddenException("Invalid retry reply")
   if (!isOptionalString(attachmentDocumentId)) {
     throw new ForbiddenException("Invalid attachment document")
   }
@@ -174,5 +176,5 @@ function parseStreamPayload(body: unknown): StreamPayload {
     throw new ForbiddenException("Settings version must be an integer")
   }
 
-  return { content, attachmentDocumentId, agentSettingsRevision }
+  return { content, attachmentDocumentId, agentSettingsRevision, retryReplyId }
 }

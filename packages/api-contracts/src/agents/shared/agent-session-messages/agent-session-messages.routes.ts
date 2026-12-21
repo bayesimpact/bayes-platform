@@ -56,6 +56,7 @@ function defineAgentSessionMessagesRoutes(type: BaseAgentSessionTypeDto) {
       ResponseData<AgentSessionStreamResponse>,
       RequestPayload<{
         content: string
+        retryReplyId?: string
         attachmentDocumentId?: string
         /**
          * Settings revision the answer must run with. Playground sessions only: a live session

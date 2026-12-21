@@ -106,6 +106,7 @@ export type ConversationMessageOutputDto = z.output<typeof conversationMessageOu
 
 /** What the reply stream reads from its body: the message. */
 export const replyInputSchema = z.strictObject({
+  retryReplyId: z.uuid().optional(),
   content: z.string().trim().min(1),
   /** A file uploaded through the presign route of the conversation. */
   attachmentDocumentId: z.uuid().optional(),

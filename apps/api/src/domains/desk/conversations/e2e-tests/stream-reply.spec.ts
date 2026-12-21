@@ -110,6 +110,36 @@ describe("Desk conversations - streamReply", () => {
     ])
   })
 
+  it("replaces a failed reply once and preserves the original user row", async () => {
+    await createContext()
+    const content = "Hello"
+    await subject({ payload: { content } })
+    const repo = repositories.agentMessageRepository
+    const thread = () =>
+      repo.find({
+        where: { sessionId: agentSessionId, role: In(["assistant", "user"]) },
+        order: { createdAt: "ASC" },
+      })
+    const [user, failed] = await thread()
+    if (!user || !failed) throw new Error("Missing first turn")
+    await repo.update(failed.id, { status: "error", content: "Failed" })
+    const payload = { content, retryReplyId: failed.id }
+    const response = await subject({ payload })
+    expect(response.text).toContain("Hello")
+    const messages = await thread()
+    expect(messages).toMatchObject([
+      { id: user.id, role: "user" },
+      { role: "assistant", status: "completed" },
+    ])
+    expect(messages[1]?.id).not.toBe(failed.id)
+    await subject({ payload })
+    expect(await thread()).toEqual(messages)
+    expect(await repo.findOne({ where: { id: failed.id }, withDeleted: true })).toMatchObject({
+      status: "error",
+      deletedAt: expect.any(Date),
+    })
+  })
+
   it("attaches the uploaded document to the message the person typed", async () => {
     const { organization, project } = await createContext()
     const attachmentDocument = await repositories.agentMessageAttachmentDocumentRepository.save(

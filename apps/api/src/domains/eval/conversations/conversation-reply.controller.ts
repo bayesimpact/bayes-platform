@@ -98,6 +98,7 @@ export class EvalConversationReplyController {
                 agentSessionScope,
                 userContent: turnContent,
                 // The attachment belongs to the message the tester typed.
+                retryReplyId: payload.retryReplyId,
                 attachmentDocumentId: persistUserMessage ? attachmentDocumentId : undefined,
                 persistUserMessage,
                 notifyClient: (event) => {
