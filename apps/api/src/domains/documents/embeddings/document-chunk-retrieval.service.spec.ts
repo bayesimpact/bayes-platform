@@ -1,7 +1,10 @@
 import { EmbeddingModel } from "@bayes-platform/api-contracts"
 import { trace } from "@opentelemetry/api"
 import { embed } from "ai"
-import { DocumentChunkRetrievalService } from "./document-chunk-retrieval.service"
+import {
+  DocumentChunkRetrievalService,
+  retrievalScopeRejection,
+} from "./document-chunk-retrieval.service"
 import { EmbedderService } from "./embedders/embedder.service"
 
 const mockTextEmbeddingModel = jest.fn()
@@ -398,5 +401,19 @@ describe("DocumentChunkRetrievalService", () => {
       expect.stringContaining("HAVING COUNT(*) = 1"),
       { scopeName: "scope:sector:A" },
     )
+  })
+})
+
+describe("retrievalScopeRejection", () => {
+  it.each([
+    [null, ["allowed"], "missing"],
+    ["", ["allowed"], "missing"],
+    ["../outside", ["allowed"], "invalid"],
+    ["area one", ["allowed"], "invalid"],
+    ["area:one,two", ["allowed"], "invalid"],
+    ["area:one", [], "no-corpus"],
+    ["area:one", ["allowed"], null],
+  ] as const)("rejects %p with corpus %p as %p", (retrievalScope, documentTagIds, expected) => {
+    expect(retrievalScopeRejection(retrievalScope, [...documentTagIds])).toBe(expected)
   })
 })

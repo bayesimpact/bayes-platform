@@ -134,6 +134,15 @@ from the selected corpus tags. Only the static filter accepts tags inherited fro
 Missing or invalid selectors cannot result in an unfiltered search. Agents without the
 placeholder retain their existing behavior.
 
+The search uses the value the prompt shows: the session's value, else the default of the
+published settings. A rejected selector writes a warning and sets
+`ai.telemetry.metadata.retrievalScopeRejected` on the trace, with the reason (`missing`,
+`invalid` or `no-corpus`), and never the value.
+
+A sub-agent keeps its usual search unless its own instructions declare `{{retrieval_scope}}`.
+Then it searches within its parent conversation's scope, and finds nothing when the parent has
+none.
+
 The caller can choose a scope. This is a relevance filter for content that the caller may
 already access. Never use a caller-supplied value as authorization for restricted data.
 Other tools, sub-agents and the model's own knowledge require separate controls. Check

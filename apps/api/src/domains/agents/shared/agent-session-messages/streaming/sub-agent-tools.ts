@@ -17,6 +17,7 @@ import type { ProjectsService } from "@/domains/projects/projects.service"
 import { type Tool, userMessage } from "@/external/llm/harness"
 import { telemetryAdditionalMetadata, telemetryTraceUrl } from "@/external/llm/telemetry"
 import { isLLMVisibleMessage } from "./llm-visible-message.helper"
+import { resolveSubAgentRetrievalScope } from "./retrieval-scope"
 import type { AgentSessionScope, OnExecute, StreamingSession } from "./streaming-session.types"
 import type { ActiveAgentController } from "./tools/active-agent-controller"
 import {
@@ -263,6 +264,11 @@ async function runSubAgentTool({
     agent: childAgent,
     agentSettings: childAgentSettings,
     session: childSession,
+    // The parent's scope narrows only a sub-agent that declares {{retrieval_scope}} itself.
+    retrievalScope: resolveSubAgentRetrievalScope(
+      childAgentSettings.instructions,
+      agentSessionScope.retrievalScope,
+    ),
   }
 
   // Dedicated trace id for the sub-agent run. A form or conversation sub-agent

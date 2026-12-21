@@ -13,7 +13,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - Speech models: workspaces turn them on, or add their own server, next to the models that write answers.
 - Test cases from review campaigns: reviewers who are also evaluators save an agent's answer into a conversation dataset.
 - Embedded chat: an agent can greet in the language of its page, set in the Studio and the playground.
-- (beta) Agents can narrow document searches to a tagged subset for each conversation.
+- (beta) Conversation document scope: each conversation of an agent can search only a tagged subset of its documents.
 
 ### Changed
 

@@ -41,13 +41,13 @@ export class DocumentChunkRetrievalService {
     embeddingModel?: EmbeddingModel
   }): Promise<RetrievedDocumentChunk[]> {
     const normalizedDocumentTagIds = this.normalizeDocumentTagIds(documentTagIds)
-    if (
-      retrievalScope !== undefined &&
-      (!retrievalScope ||
-        !normalizedDocumentTagIds.length ||
-        !/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$/.test(retrievalScope))
-    ) {
-      return []
+    if (retrievalScope !== undefined) {
+      const rejection = retrievalScopeRejection(retrievalScope, normalizedDocumentTagIds)
+      if (rejection !== null || retrievalScope === null) {
+        this.reportRejectedRetrievalScope({ connectScope, rejection: rejection ?? "missing" })
+        return []
+      }
+      trace.getActiveSpan()?.setAttribute("ai.telemetry.metadata.retrievalScope", retrievalScope)
     }
     const retrievalQueryText = this.buildRetrievalQueryText({
       query,
@@ -103,6 +103,23 @@ export class DocumentChunkRetrievalService {
     if (requestedModel && requestedModel !== modelName) {
       activeSpan?.setAttribute("ai.telemetry.metadata.embeddingFallbackFrom", requestedModel)
     }
+  }
+
+  /**
+   * A scoped search that cannot run returns no passage: the answer would come from nothing, so
+   * the reason shows in the logs and the trace. The value itself is not logged: a caller sets it.
+   */
+  private reportRejectedRetrievalScope({
+    connectScope,
+    rejection,
+  }: {
+    connectScope: RequiredConnectScope
+    rejection: RetrievalScopeRejection
+  }): void {
+    this.logger.warn(
+      `Retrieval scope rejected (${rejection}) for project ${connectScope.projectId}: retrieval returns no passage`,
+    )
+    trace.getActiveSpan()?.setAttribute("ai.telemetry.metadata.retrievalScopeRejected", rejection)
   }
 
   /**
@@ -398,4 +415,24 @@ export class DocumentChunkRetrievalService {
   private buildRetrievalQueryText({ query }: { query: string }): string {
     return query.trim()
   }
+}
+
+/** A caller-supplied scope: one tag name segment, so it can never reach another tag's name. */
+const RETRIEVAL_SCOPE_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$/
+
+/** Why a scoped search cannot run. */
+export type RetrievalScopeRejection = "missing" | "invalid" | "no-corpus"
+
+/**
+ * Why the scoped search cannot run, or `null` when it can. A scope needs a value of the expected
+ * form and the agent's static corpus of tags, which it narrows: it never widens the search.
+ */
+export function retrievalScopeRejection(
+  retrievalScope: string | null,
+  documentTagIds: string[],
+): RetrievalScopeRejection | null {
+  if (!retrievalScope) return "missing"
+  if (!RETRIEVAL_SCOPE_PATTERN.test(retrievalScope)) return "invalid"
+  if (documentTagIds.length === 0) return "no-corpus"
+  return null
 }
