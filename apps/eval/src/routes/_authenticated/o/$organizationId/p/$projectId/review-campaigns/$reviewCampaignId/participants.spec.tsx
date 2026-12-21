@@ -357,7 +357,56 @@ describe("a tester's campaign", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "Start" }))
 
     await waitFor(() => expect(router.state.location.pathname).toMatch(/\/sessions\/[0-9a-f-]+$/))
-    expect(Object.values(world.startedScopes)).toEqual(["Support"])
+    expect(Object.values(world.startedDocumentTagFilters)).toEqual(["Support"])
+  })
+
+  it("starts a session on the agent's default when the tester picks no document tag", async () => {
+    const world = buildParticipantWorld()
+    const campaign = campaignOf(world, "Support assistant pilot")
+    world.documentTagFilters[campaign.agentId] = {
+      options: ["Pricing", "Support"],
+      defaultValue: "Pricing",
+    }
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(`${campaignUrlOf(world, "Support assistant pilot")}/test`)
+
+    await userEvent.click(await screen.findByRole("button", { name: "Start a session" }))
+    const dialog = await screen.findByRole("dialog", { name: "Start a session" })
+    await userEvent.click(within(dialog).getByRole("button", { name: "Start" }))
+
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/\/sessions\/[0-9a-f-]+$/))
+    expect(Object.values(world.startedDocumentTagFilters)).toEqual([undefined])
+  })
+
+  it("starts a session with no dialog for an agent with no document tag filter", async () => {
+    const world = buildParticipantWorld()
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(`${campaignUrlOf(world, "Support assistant pilot")}/test`)
+
+    await userEvent.click(await screen.findByRole("button", { name: "Start a session" }))
+
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/\/sessions\/[0-9a-f-]+$/))
+    expect(screen.queryByRole("dialog", { name: "Start a session" })).not.toBeInTheDocument()
+    expect(Object.values(world.startedDocumentTagFilters)).toEqual([undefined])
+  })
+
+  it("forgets the missing pick once the dialog closes", async () => {
+    const world = buildParticipantWorld()
+    const campaign = campaignOf(world, "Support assistant pilot")
+    world.documentTagFilters[campaign.agentId] = { options: ["Pricing"], defaultValue: null }
+    server.use(...worldHandlers(world))
+    renderApp(`${campaignUrlOf(world, "Support assistant pilot")}/test`)
+
+    const missing = "Pick the part of the knowledge base to search: this agent has no default."
+    await userEvent.click(await screen.findByRole("button", { name: "Start a session" }))
+    let dialog = await screen.findByRole("dialog", { name: "Start a session" })
+    await userEvent.click(within(dialog).getByRole("button", { name: "Start" }))
+    expect(within(dialog).getByText(missing)).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Start a session" }))
+    dialog = await screen.findByRole("dialog", { name: "Start a session" })
+    expect(within(dialog).queryByText(missing)).not.toBeInTheDocument()
   })
 
   it("lists the tester's sessions under the open campaign in the sidebar", async () => {

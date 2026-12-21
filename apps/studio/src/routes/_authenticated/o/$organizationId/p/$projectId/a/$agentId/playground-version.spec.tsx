@@ -2,6 +2,7 @@ import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import {
+  buildDocumentTagFilterWorld,
   buildPromptVariablesWorld,
   buildSeveralProjectsWorld,
   buildStudioWorld,
@@ -284,24 +285,8 @@ describe("the version that wrote a reply", () => {
 })
 
 describe("the document tag filter of the playground's version", () => {
-  /** The draft lets each conversation search the documents of one of its tags, with no default. */
-  const buildScopeWorld = () => {
-    const world = buildPromptVariablesWorld()
-    const pricing = { id: crypto.randomUUID(), name: "Pricing" }
-    const support = { id: crypto.randomUUID(), name: "Support" }
-    world.documentTags = [pricing, support]
-    for (const version of Object.values(world.agentVersions).flat()) {
-      if (!version.isDraft) continue
-      version.instructions = "You answer the customer's questions."
-      version.documentsRagMode = "tags"
-      version.documentTagIds = [pricing.id, support.id]
-      version.documentTagFilter = { tagIds: [pricing.id, support.id], defaultValue: null }
-    }
-    return world
-  }
-
-  it("asks for a tag before the conversation starts, and sends it in the scope's variable", async () => {
-    const world = buildScopeWorld()
+  it("asks for a tag before the conversation starts, and sends it in the filter's variable", async () => {
+    const world = buildDocumentTagFilterWorld()
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 
@@ -322,5 +307,47 @@ describe("the document tag filter of the playground's version", () => {
     expect(world.startedConversations).toEqual([
       expect.objectContaining({ variables: { document_tag_filter: "Support" } }),
     ])
+  })
+
+  it("starts the conversation on the default when the person picks no tag", async () => {
+    const world = buildDocumentTagFilterWorld("Pricing")
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await screen.findByRole("option", { name: "Default: Pricing" })
+    await writeMessage(await messageBox(), "Can we pay monthly?", { send: true })
+
+    expect(await screen.findByText(/Here is what I found about/)).toBeInTheDocument()
+    expect(world.startedConversations).toEqual([{ agentSettingsRevision: 2 }])
+  })
+
+  it("does not ask the filter's variable among the prompt variables", async () => {
+    const world = buildDocumentTagFilterWorld("Pricing")
+    for (const version of Object.values(world.agentVersions).flat())
+      version.instructions = "You answer about {{document_tag_filter}} for {{customer_name}}."
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    expect(await screen.findByRole("textbox", { name: "customer_name" })).toBeInTheDocument()
+    expect(screen.queryByRole("textbox", { name: "document_tag_filter" })).not.toBeInTheDocument()
+  })
+
+  it("forgets a tag the version just chosen does not offer", async () => {
+    const world = buildDocumentTagFilterWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await screen.findByRole("option", { name: "Support" })
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: "Knowledge base" }),
+      "Support",
+    )
+    await chooseVersion(/^v1/)
+    await writeMessage(await messageBox(), "Can we pay monthly?", { send: true })
+
+    expect(
+      await screen.findByText("Pick the part of the knowledge base this conversation searches."),
+    ).toBeInTheDocument()
+    expect(world.startedConversations).toEqual([])
   })
 })

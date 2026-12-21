@@ -1,5 +1,5 @@
 import { Message, MessageContent } from "@bayes-platform/app-ui/components/message"
-import { Composer, DocumentTagFilterPicker, Markdown } from "@bayes-platform/chat"
+import { Composer, Markdown } from "@bayes-platform/chat"
 import type { AgentParamsDto } from "@bayes-platform/studio-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useState } from "react"
@@ -9,6 +9,7 @@ import { useDocumentTagFilter } from "../hooks/use-document-tag-filter"
 import { usePlaygroundVersion } from "../hooks/use-playground-version"
 import { usePromptVariables } from "../hooks/use-prompt-variables"
 import { ComposerGlow } from "./ComposerGlow"
+import { DocumentTagFilterField } from "./DocumentTagFilterField"
 import { PlaygroundTag } from "./PlaygroundTag"
 import { PlaygroundVersionSelect } from "./PlaygroundVersionSelect"
 import { PromptVariablesFields } from "./PromptVariablesFields"
@@ -65,17 +66,13 @@ export function NewConversation({
         </h1>
       )}
       <div className="flex w-full max-w-2xl flex-col gap-8">
-        {documentTagFilter.scope || variables.fields.length > 0 ? (
+        {documentTagFilter.filter || variables.fields.length > 0 ? (
           // The playground's tag rises above the box: the gap keeps it off the fields' last line.
           <div className="flex flex-col gap-4">
-            {documentTagFilter.scope ? (
-              <DocumentTagFilterPicker
-                options={documentTagFilter.options}
-                value={documentTagFilter.picked}
-                defaultValue={documentTagFilter.defaultValue}
-                isMissing={documentTagFilter.isMissing}
+            {documentTagFilter.filter ? (
+              <DocumentTagFilterField
+                tagFilter={documentTagFilter}
                 isDisabled={startConversation.isPending}
-                onChange={documentTagFilter.setPicked}
               />
             ) : null}
             {variables.fields.length > 0 ? (

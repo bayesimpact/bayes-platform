@@ -76,13 +76,20 @@ export const outputJsonSchemaSchema = z
 export type OutputJsonSchemaDto = z.output<typeof outputJsonSchemaSchema>
 
 /**
+ * The session variable that holds the tag a conversation picked for its agent's document tag filter,
+ * as `DOCUMENT_TAG_FILTER_VARIABLE` of `packages/api-contracts` names it for the API. The Desk and
+ * Evaluation send the pick in the body that starts a session; the playground sends this variable.
+ */
+export const DOCUMENT_TAG_FILTER_VARIABLE = "document_tag_filter"
+
+/**
  * The document tag filter of an agent, in the `tags` mode: each conversation picks one of `tagIds`,
  * some of the agent's document tags, by name through the session variable
  * `DOCUMENT_TAG_FILTER_VARIABLE`, and the agent then searches only the documents with that tag.
  * `defaultValue` names the tag a conversation takes when it picks none. As `AgentDocumentTagFilterDto`
  * of `packages/api-contracts`, which the API validates against.
  */
-export const agentDocumentTagFilterSchema = z.object({
+export const agentDocumentTagFilterSchema = z.strictObject({
   tagIds: z.array(z.uuid()).min(1).max(100),
   defaultValue: z.string().trim().max(255).nullish(),
 })

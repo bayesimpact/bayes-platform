@@ -56,10 +56,19 @@ export const messageRevisionsQueryOptions = (conversation: ConversationParamsDto
     },
   })
 
-/** The document tags of a project, for the names of the tags a document tag filter offers. */
+/**
+ * The tags of a project's documents, by name: the settings list them, and a new conversation
+ * offers those of its document tag filter. One query for both, so a tag created in the settings
+ * shows in the playground at once.
+ */
 export const documentTagsQueryOptions = (project: ProjectParamsDto) =>
   queryOptions({
     queryKey: playgroundKeys.documentTags(project.projectId),
-    queryFn: ({ signal }) =>
-      apiRequest(StudioAgentSettingsRoutes.getDocumentTags, { params: project, signal }),
+    queryFn: async ({ signal }) => {
+      const tags = await apiRequest(StudioAgentSettingsRoutes.getDocumentTags, {
+        params: project,
+        signal,
+      })
+      return [...tags].sort((first, second) => first.name.localeCompare(second.name))
+    },
   })

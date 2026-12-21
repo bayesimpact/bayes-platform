@@ -1,6 +1,8 @@
 import {
+  type AgentDocumentTagFilterDto,
   type AgentModelsOutputDto,
   type AgentVersionOutputDto,
+  agentDocumentTagFilterSchema,
   agentSettingsFieldsSchema,
   FOLLOW_UP_SUGGESTIONS_INSTRUCTIONS_MAX_LENGTH,
   GREETING_MESSAGE_MAX_LENGTH,
@@ -13,6 +15,24 @@ import { isTemperatureValid } from "./model-choices"
 import { readOutputSchema } from "./output-schema"
 
 const fields = agentSettingsFieldsSchema.shape
+const tagFilterFields = agentDocumentTagFilterSchema.shape
+
+/**
+ * The fields of the document tag filter, with the rules of the contracts: whether each conversation
+ * narrows the search to one of the agent's tags it picks, which, in the `tags` mode alone and
+ * among `documentTagIds`, and the name of the tag a conversation takes when it picks none, ""
+ * for none. The form's `.refine` asks one tag at least.
+ */
+const documentTagFilterFieldsSchema = z.object({
+  documentsRagMode: fields.documentsRagMode,
+  documentTagIds: fields.documentTagIds,
+  documentTagFilterEnabled: z.boolean(),
+  documentTagFilterTagIds: z.array(tagFilterFields.tagIds.element).max(100),
+  documentTagFilterDefault: z.string().max(255),
+})
+
+/** The fields the document tag filter is read from. */
+type DocumentTagFilterFields = z.output<typeof documentTagFilterFieldsSchema>
 
 /**
  * The settings the panel edits, as its fields hold them: a text field holds "" where the API
@@ -32,16 +52,7 @@ const agentSettingsFormSchema = z
     providerOptions: fields.providerOptions,
     priorityCallsEnabled: fields.priorityCallsEnabled,
     embeddingModel: fields.embeddingModel,
-    documentsRagMode: fields.documentsRagMode,
-    documentTagIds: fields.documentTagIds,
-    /**
-     * Whether each conversation narrows the search to one of the agent's tags it picks, and
-     * which: in the `tags` mode alone, among `documentTagIds`.
-     */
-    documentTagFilterEnabled: z.boolean(),
-    documentTagFilterTagIds: z.array(z.string()),
-    /** The name of the tag a conversation takes when it picks none: "" for none. */
-    documentTagFilterDefault: z.string(),
+    ...documentTagFilterFieldsSchema.shape,
     resourceLibraryIds: z.array(z.string()),
     fillFormEnabled: fields.fillFormEnabled,
     outputJsonSchema: z.record(z.string(), z.unknown()).optional(),
@@ -125,15 +136,6 @@ function declaredDefaultsOf(values: AgentSettingsFormValues): Record<string, str
   return entries.length > 0 ? Object.fromEntries(entries) : null
 }
 
-/** The fields the document tag filter is read from, typed apart from the form, which checks it. */
-type DocumentTagFilterFields = {
-  documentTagFilterEnabled: boolean
-  documentsRagMode: string
-  documentTagIds: string[]
-  documentTagFilterTagIds: string[]
-  documentTagFilterDefault: string
-}
-
 /** Whether the person asks for a document tag filter, which the `tags` mode alone has. */
 function isDocumentTagFilterAsked(values: DocumentTagFilterFields): boolean {
   return values.documentTagFilterEnabled && values.documentsRagMode === "tags"
@@ -144,9 +146,7 @@ function isDocumentTagFilterAsked(values: DocumentTagFilterFields): boolean {
  * among the agent's, as the API keeps them. An empty list is no scope either: the form refuses
  * it, and the API would.
  */
-function documentTagFilterOf(
-  values: DocumentTagFilterFields,
-): UpdateAgentSettingsInputDto["documentTagFilter"] {
+function documentTagFilterOf(values: DocumentTagFilterFields): AgentDocumentTagFilterDto | null {
   if (!values.documentTagFilterEnabled || values.documentsRagMode !== "tags") return null
   const tagIds = values.documentTagFilterTagIds.filter((tagId) =>
     values.documentTagIds.includes(tagId),

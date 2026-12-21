@@ -9,7 +9,10 @@ import {
   DialogTitle,
 } from "@bayes-platform/app-ui/components/dialog"
 import { DocumentTagFilterPicker } from "@bayes-platform/chat"
-import type { ConversationDocumentTagFilterDto } from "@bayes-platform/eval-contracts"
+import type {
+  ConversationDocumentTagFilterDto,
+  StartTesterSessionInputDto,
+} from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { useState } from "react"
 
@@ -20,7 +23,7 @@ export type StartSessionDialogProps = {
   documentTagFilter: ConversationDocumentTagFilterDto
   isPending: boolean
   /** Starts the session with the tag picked, or none to take the agent's default. */
-  onStart: (documentTagFilter: string | undefined) => void
+  onStart: (documentTagFilter: StartTesterSessionInputDto["documentTagFilter"]) => void
 }
 
 /**
@@ -34,12 +37,20 @@ export function StartSessionDialog({
   isPending,
   onStart,
 }: StartSessionDialogProps) {
-  const [scope, setScope] = useState("")
+  const [pickedTag, setPickedTag] = useState("")
   const [hasTriedToStart, setHasTriedToStart] = useState(false)
   // The API refuses a session that picks no tag when the agent has no default.
-  const isMissing = !scope && documentTagFilter.defaultValue === null
+  const isMissing = !pickedTag && documentTagFilter.defaultValue === null
+  const handleOpenChange = (isNowOpen: boolean) => {
+    // A dialog opened again starts with no pick and no error.
+    if (!isNowOpen) {
+      setPickedTag("")
+      setHasTriedToStart(false)
+    }
+    onOpenChange(isNowOpen)
+  }
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
@@ -51,11 +62,11 @@ export function StartSessionDialog({
         </DialogHeader>
         <DocumentTagFilterPicker
           options={documentTagFilter.options}
-          value={scope}
+          value={pickedTag}
           defaultValue={documentTagFilter.defaultValue}
           isMissing={hasTriedToStart && isMissing}
           isDisabled={isPending}
-          onChange={setScope}
+          onChange={setPickedTag}
         />
         <DialogFooter>
           <DialogClose render={<Button variant="outline" />}>
@@ -68,10 +79,12 @@ export function StartSessionDialog({
                 setHasTriedToStart(true)
                 return
               }
-              onStart(scope || undefined)
+              onStart(pickedTag || undefined)
             }}
           >
-            <Trans>Start</Trans>
+            <Trans comment="Button of the dialog that starts a tester session once the knowledge base is picked">
+              Start
+            </Trans>
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -159,7 +159,7 @@ export type EvalWorld = {
   /** The document tag filter of an agent, by agent id: a tester's new session picks one of its tags. */
   documentTagFilters: Record<string, ConversationDocumentTagFilterDto>
   /** The tag each session the tester started picked, by session id: none for the default. */
-  startedScopes: Record<string, string | undefined>
+  startedDocumentTagFilters: Record<string, string | undefined>
   /** The signed-in person's final survey, by campaign id. */
   testerSurveys: Record<string, TesterSurveyOutputDto | null>
   /** The testers' sessions the signed-in person can review, by campaign id, newest first. */
@@ -198,7 +198,7 @@ const emptyCampaignData = () =>
     testerSessions: {},
     testerMessages: {},
     documentTagFilters: {},
-    startedScopes: {},
+    startedDocumentTagFilters: {},
     testerSurveys: {},
     reviewSessions: {},
     savedTestCases: [],

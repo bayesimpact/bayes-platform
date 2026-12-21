@@ -57,10 +57,12 @@ export const testerSessionsOutputSchema = z.object({
 })
 
 /**
- * A new session takes only the scope it picks, when the agent has one: the server gives it its
- * campaign and its agent.
+ * A new session takes only the document tag it picks, when the agent has a filter: the server
+ * gives it its campaign and its agent.
  */
 export const startTesterSessionInputSchema = createConversationBodySchema
+
+export type StartTesterSessionInputDto = z.input<typeof startTesterSessionInputSchema>
 
 export const startTesterSessionOutputSchema = z.object({ id: z.uuid() })
 

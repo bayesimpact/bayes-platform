@@ -102,7 +102,45 @@ describe("an agent's pages", () => {
     await writeMessage(messageBox, " Thanks.", { send: true })
 
     await waitFor(() => expect(router.state.location.pathname).toMatch(/\/as\/[0-9a-f-]+$/))
-    expect(Object.values(world.conversationScopes)).toEqual(["Pricing"])
+    expect(Object.values(world.conversationDocumentTagFilters)).toEqual(["Pricing"])
+  })
+
+  it("start a conversation on the agent's default when the person picks no document tag", async () => {
+    const world = buildDocumentTagFilterWorld()
+    const [assistant] = world.agents
+    if (assistant)
+      assistant.documentTagFilter = { options: ["Pricing", "Support"], defaultValue: "Support" }
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(agentUrlOf(world))
+
+    const messageBox = await screen.findByRole("textbox", { name: "Message to Helpful Assistant" })
+    await writeMessage(messageBox, "Which plan suits a team of five?", { send: true })
+
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/\/as\/[0-9a-f-]+$/))
+    expect(Object.values(world.conversationDocumentTagFilters)).toEqual([undefined])
+  })
+
+  it("read a typed document tag without its spaces, for an agent that lists no tag", async () => {
+    const world = buildDocumentTagFilterWorld()
+    const [assistant] = world.agents
+    if (assistant) assistant.documentTagFilter = { options: [], defaultValue: null }
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(agentUrlOf(world))
+
+    const field = await screen.findByRole("textbox", { name: "Knowledge base" })
+    const messageBox = screen.getByRole("textbox", { name: "Message to Helpful Assistant" })
+    await userEvent.type(field, "   ")
+    await writeMessage(messageBox, "Which plan suits a team of five?", { send: true })
+
+    expect(
+      await screen.findByText("Pick the part of the knowledge base this conversation searches."),
+    ).toBeInTheDocument()
+
+    await userEvent.type(field, " Pricing ")
+    await writeMessage(messageBox, " Thanks.", { send: true })
+
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/\/as\/[0-9a-f-]+$/))
+    expect(Object.values(world.conversationDocumentTagFilters)).toEqual(["Pricing"])
   })
 
   it("keep the first message and its file when the conversation could not start", async () => {

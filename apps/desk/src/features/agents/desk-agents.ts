@@ -1,7 +1,6 @@
 import {
   AGENT_SESSION_CREATE_PERMISSIONS,
   type AgentTypeDto,
-  type ConversationDocumentTagFilterDto,
   type ProjectAgentOutputDto,
   SOURCES_TOOL_FEATURE_FLAG,
 } from "@bayes-platform/desk-contracts"
@@ -9,12 +8,13 @@ import { notFound } from "@tanstack/react-router"
 import type { DeskProject } from "./desk-projects"
 
 /** An agent the person can use in the Desk, with its project and organization. */
-export type DeskAgent = Pick<ProjectAgentOutputDto, "id" | "name" | "type"> & {
+export type DeskAgent = Pick<
+  ProjectAgentOutputDto,
+  "id" | "name" | "type" | "documentTagFilter"
+> & {
   project: DeskProject
   /** The message a new conversation opens with, when the agent has one. */
   greetingMessage: string | null
-  /** The tags a new conversation may narrow its search to, when the agent's settings allow it. */
-  documentTagFilter: ConversationDocumentTagFilterDto | null
 }
 
 /** A page made for another type of agent is not found: its URL may name any agent. */

@@ -9,10 +9,13 @@ import type {
 import { StudioAgentSettingsRoutes } from "@bayes-platform/studio-contracts"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { refreshStudioWorkspace } from "@/features/agents"
-import { agentVersionsQueryOptions, invalidateSpeechAvailability } from "@/features/conversation"
+import {
+  agentVersionsQueryOptions,
+  documentTagsQueryOptions,
+  invalidateSpeechAvailability,
+} from "@/features/conversation"
 import { apiRequest } from "@/lib/api-client"
 import {
-  documentTagsQueryOptions,
   embedConfigQueryOptions,
   embeddingModelsQueryOptions,
   subAgentsQueryOptions,

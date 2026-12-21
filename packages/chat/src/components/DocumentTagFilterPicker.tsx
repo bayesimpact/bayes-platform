@@ -52,7 +52,13 @@ export function DocumentTagFilterPicker({
           onChange={(event) => onChange(event.target.value)}
         >
           <NativeSelectOption value="">
-            {defaultValue ? t`Default: ${defaultValue}` : t`Pick a tag`}
+            {defaultValue
+              ? t`Default: ${defaultValue}`
+              : t({
+                  message: "Pick a tag",
+                  comment:
+                    "Empty choice of the select of the document tags a new conversation searches",
+                })}
           </NativeSelectOption>
           {options.map((option) => (
             <NativeSelectOption key={option} value={option}>

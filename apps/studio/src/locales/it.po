@@ -185,6 +185,11 @@ msgstr "{running, plural, one {# in corso} other {# in corso}}"
 msgid "{selectedCount, plural, one {# member selected} other {# members selected}}"
 msgstr "{selectedCount, plural, one {# membro selezionato} many {# membri selezionati} other {# membri selezionati}}"
 
+#. The code at the start is an HTML attribute: it stays as it is
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "{variablesExample} gives the session variables each conversation opens with, such as the tag of the conversation scope."
+msgstr "{variablesExample} fornisce le variabili di sessione con cui si apre ogni conversazione, come il tag dell'ambito della conversazione."
+
 #. A section of the list that switches agent: where its agents are, then their type
 #: src/features/agents/components/AgentCommandSearch.tsx
 msgid "<0>{place}</0> · {typeName}"
@@ -907,10 +912,6 @@ msgctxt "period"
 msgid "Custom"
 msgstr "Personalizzato"
 
-#: src/features/agent-settings/components/EmbedModeSection.tsx
-msgid "data-variables='{\"document_tag_filter\":\"Europe\"}' gives the session variables each conversation opens with, such as the tag of the conversation scope."
-msgstr "data-variables='{\"document_tag_filter\":\"Europe\"}' fornisce le variabili di sessione con cui si apre ogni conversazione, come il tag dell'ambito della conversazione."
-
 #. The dataset a test case is saved to
 #. The dataset a test case is saved to
 #: src/features/test-cases/components/TestCaseJudgeStep.tsx
@@ -940,8 +941,13 @@ msgid "Decline the invitation to {name}"
 msgstr "Rifiuta l'invito a {name}"
 
 #. The embedding model new agents of the project search with
-#: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
 #: src/features/agent-settings/components/EmbeddingModelRow.tsx
+msgid "Default"
+msgstr "Predefinito"
+
+#. The tag a conversation takes when it picks none
+#: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
+msgctxt "document tag filter"
 msgid "Default"
 msgstr "Predefinito"
 
@@ -3466,6 +3472,10 @@ msgstr "Impossibile caricare i sotto-agenti di questo agente."
 msgid "The tag of a conversation that picks none: an embed or an API call without the variable, an evaluation run. Without a default, such a conversation is refused."
 msgstr "Il tag di una conversazione che non ne sceglie nessuno: un'integrazione o una chiamata API senza la variabile, un'esecuzione di valutazione. Senza predefinito, una tale conversazione viene rifiutata."
 
+#: src/features/conversation/components/DocumentTagFilterField.tsx
+msgid "The tags of this knowledge base could not load."
+msgstr "Non è stato possibile caricare i tag di questa base di conoscenza."
+
 #: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
 msgid "The test case could not be drafted"
 msgstr "Impossibile redigere il caso di test"
@@ -3705,6 +3715,7 @@ msgstr "Prova {agentName} nel playground"
 #: src/features/agent-settings/components/AgentSettingsPanel.tsx
 #: src/features/agent-settings/components/TabLoadState.tsx
 #: src/features/agent-versions/components/VersionHistoryBrowser.tsx
+#: src/features/conversation/components/DocumentTagFilterField.tsx
 #: src/features/extraction/components/CsvRecordsError.tsx
 #: src/features/extraction/components/CsvRunActions.tsx
 #: src/features/extraction/components/ExtractionFailure.tsx

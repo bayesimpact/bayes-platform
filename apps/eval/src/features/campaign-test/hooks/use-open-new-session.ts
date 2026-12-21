@@ -1,4 +1,7 @@
-import type { ReviewCampaignParamsDto } from "@bayes-platform/eval-contracts"
+import type {
+  ReviewCampaignParamsDto,
+  StartTesterSessionInputDto,
+} from "@bayes-platform/eval-contracts"
 import { useLingui } from "@lingui/react/macro"
 import { useNavigate } from "@tanstack/react-router"
 import { toast } from "sonner"
@@ -12,14 +15,17 @@ export function useOpenNewSession(campaign: ReviewCampaignParamsDto) {
   return {
     isPending: startSession.isPending,
     /** Starts the session with the tag it narrows the agent's search to, when it picks one. */
-    open: (documentTagFilter?: string) =>
-      startSession.mutate(documentTagFilter, {
-        onSuccess: (session) =>
-          void navigate({
-            to: "/o/$organizationId/p/$projectId/review-campaigns/$reviewCampaignId/test/sessions/$sessionId",
-            params: { ...campaign, sessionId: session.id },
-          }),
-        onError: () => toast.error(t`The session could not start. Try again.`),
-      }),
+    open: (documentTagFilter?: StartTesterSessionInputDto["documentTagFilter"]) =>
+      startSession.mutate(
+        { documentTagFilter },
+        {
+          onSuccess: (session) =>
+            void navigate({
+              to: "/o/$organizationId/p/$projectId/review-campaigns/$reviewCampaignId/test/sessions/$sessionId",
+              params: { ...campaign, sessionId: session.id },
+            }),
+          onError: () => toast.error(t`The session could not start. Try again.`),
+        },
+      ),
   }
 }

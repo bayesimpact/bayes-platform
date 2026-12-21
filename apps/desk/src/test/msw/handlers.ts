@@ -142,7 +142,7 @@ function conversationHandlers(world: DeskWorld) {
         conversation,
         ...(world.conversations[params.agentId] ?? []),
       ]
-      world.conversationScopes[conversation.id] = payload.documentTagFilter
+      world.conversationDocumentTagFilters[conversation.id] = payload.documentTagFilter
       // As the API does, the conversation opens with the agent's greeting, when it has one.
       const greetingMessage = world.agents.find((agent) => agent.id === params.agentId)
         ?.currentRevision.greetingMessage

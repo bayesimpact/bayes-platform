@@ -1,5 +1,5 @@
 import { type OutgoingMessage, useChat } from "@bayes-platform/chat"
-import type { AgentParamsDto } from "@bayes-platform/desk-contracts"
+import type { AgentParamsDto, CreateConversationBodyDto } from "@bayes-platform/desk-contracts"
 import { DeskConversationsRoutes } from "@bayes-platform/desk-contracts"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
@@ -7,7 +7,7 @@ import { invalidateAgentHistory } from "@/features/history"
 import { apiRequest } from "@/lib/api-client"
 
 /** The first message of a conversation, and the tag it narrows its search to, when it picks one. */
-type StartedConversation = { outgoing: OutgoingMessage; documentTagFilter?: string }
+type StartedConversation = { outgoing: OutgoingMessage } & CreateConversationBodyDto
 
 /**
  * Starts a conversation with its first message, as in the Claude app: creates it, opens it, then

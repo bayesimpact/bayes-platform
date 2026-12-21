@@ -97,6 +97,14 @@ const PAGES = {
     Story: pageStories.PromptVariables,
     loaded: () => screen.findByRole("textbox", { name: "customer_name" }),
   },
+  DocumentTagFilter: {
+    Story: pageStories.DocumentTagFilter,
+    loaded: () => screen.findByRole("option", { name: "Pick a tag" }),
+  },
+  DocumentTagFilterWithDefault: {
+    Story: pageStories.DocumentTagFilterWithDefault,
+    loaded: () => screen.findByRole("option", { name: "Default: Pricing" }),
+  },
   NotInProduction: {
     Story: pageStories.NotInProduction,
     loaded: () => screen.findByRole("button", { name: "Not in production" }),

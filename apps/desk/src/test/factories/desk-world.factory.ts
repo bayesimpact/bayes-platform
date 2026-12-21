@@ -48,7 +48,7 @@ export type DeskWorld = {
   agents: ProjectAgentOutputDto[]
   conversations: Record<string, ConversationSessionOutputDto[]>
   /** The tag each conversation started with picked, by conversation id: none for the default. */
-  conversationScopes: Record<string, string | undefined>
+  conversationDocumentTagFilters: Record<string, string | undefined>
   extractionRuns: Record<string, ExtractionRunOutputDto[]>
   csvExtractionRuns: Record<string, CsvExtractionRunDetailOutputDto[]>
   /** The messages of each conversation, oldest first. */
@@ -79,7 +79,7 @@ function emptyWorld(): DeskWorld {
     projects: [],
     agents: [],
     conversations: {},
-    conversationScopes: {},
+    conversationDocumentTagFilters: {},
     extractionRuns: {},
     csvExtractionRuns: {},
     messages: {},

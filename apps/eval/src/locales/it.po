@@ -3116,6 +3116,7 @@ msgstr "Stabile"
 msgid "Stable records: {stable} of {total}"
 msgstr "Record stabili: {stable} su {total}"
 
+#. Button of the dialog that starts a tester session once the knowledge base is picked
 #: src/features/campaign-test/components/StartSessionDialog.tsx
 msgid "Start"
 msgstr "Avvia"

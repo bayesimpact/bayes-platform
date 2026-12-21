@@ -7,12 +7,6 @@ export const conversationParamsSchema = agentParamsSchema.extend({ agentSessionI
 export type ConversationParamsDto = z.output<typeof conversationParamsSchema>
 
 /**
- * The session variable that holds the tag a conversation picked for its agent's document tag filter,
- * as `DOCUMENT_TAG_FILTER_VARIABLE` of `packages/api-contracts` names it for the API.
- */
-export const DOCUMENT_TAG_FILTER_VARIABLE = "document_tag_filter"
-
-/**
  * The document tag filter of an agent, as an app that starts its conversations reads it: each
  * conversation picks one of `options`, and the agent then searches only the documents tagged
  * with it. `defaultValue` is the pick when the person makes none; without one, they must pick.
@@ -24,7 +18,7 @@ export const conversationDocumentTagFilterSchema = z.object({
 
 export type ConversationDocumentTagFilterDto = z.output<typeof conversationDocumentTagFilterSchema>
 
-/** The body that starts a conversation: the scope it picks, when its agent has one. */
+/** The body that starts a conversation: the document tag it picks, when its agent has a filter. */
 export const createConversationBodySchema = z.strictObject({
   documentTagFilter: z.string().trim().min(1).max(255).optional(),
 })

@@ -6,7 +6,7 @@ import {
 import { useState } from "react"
 import { extractPromptVariables } from "@/lib/prompt-variables"
 import type { PromptVariableField } from "../components/PromptVariablesFields"
-import { documentTagFilterOf } from "./use-document-tag-filter"
+import { documentTagFilterOfVersion } from "./use-document-tag-filter"
 
 /** The default of a variable in a version's settings, or `null` when it has none. */
 function defaultOf(version: AgentVersionOutputDto, name: string): string | null {
@@ -23,7 +23,7 @@ export function usePromptVariables(version: AgentVersionOutputDto | null, isAske
   const [typed, setTyped] = useState<ReadonlyMap<string, string>>(new Map())
   const [hasTriedToSend, setHasTriedToSend] = useState(false)
   // The variable of a document tag filter is asked by its own picker.
-  const hasScope = documentTagFilterOf(version) !== null
+  const hasScope = documentTagFilterOfVersion(version) !== null
   const names =
     isAsked && version
       ? extractPromptVariables(version.instructions).filter(

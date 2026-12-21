@@ -41,6 +41,11 @@ export function DocumentTagFilterSettingsFields({
   isDisabled,
 }: DocumentTagFilterSettingsFieldsProps) {
   const { t } = useLingui()
+  const defaultLabel = t({
+    message: "Default",
+    context: "document tag filter",
+    comment: "The tag a conversation takes when it picks none",
+  })
   const { control } = form
   const isOn = useWatch({ control, name: "documentTagFilterEnabled" })
   const corpusTagIds = useWatch({ control, name: "documentTagIds" })
@@ -126,11 +131,9 @@ export function DocumentTagFilterSettingsFields({
             name="documentTagFilterDefault"
             render={({ field }) => (
               <Field>
-                <FieldLabel>
-                  <Trans>Default</Trans>
-                </FieldLabel>
+                <FieldLabel>{defaultLabel}</FieldLabel>
                 <ChoiceMenu
-                  label={t`Default`}
+                  label={defaultLabel}
                   className="max-w-xs"
                   value={
                     defaultOptions.some((option) => option.value === field.value)

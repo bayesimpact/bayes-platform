@@ -216,6 +216,7 @@ msgstr "Otwórz w YouTube"
 msgid "Pause the reading"
 msgstr "Wstrzymaj odczyt"
 
+#. Empty choice of the select of the document tags a new conversation searches
 #: ../../packages/chat/src/components/DocumentTagFilterPicker.tsx
 msgid "Pick a tag"
 msgstr "Wybierz tag"

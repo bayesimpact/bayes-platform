@@ -8,6 +8,7 @@ import { Trans, useLingui } from "@lingui/react/macro"
 import { useState } from "react"
 import { toast } from "sonner"
 import { useStartConversation } from "../api/mutations"
+import { useDocumentTagFilter } from "../hooks/use-document-tag-filter"
 
 export type NewConversationProps = {
   agent: AgentParamsDto
@@ -32,11 +33,7 @@ export function NewConversation({
   const { t } = useLingui()
   const startConversation = useStartConversation(agent)
   const [draft, setDraft] = useState("")
-  const [scope, setScope] = useState("")
-  const [hasTriedToSend, setHasTriedToSend] = useState(false)
-  // The API refuses a conversation that picks no tag when the agent has no default.
-  const isScopeMissing =
-    documentTagFilter !== null && !scope && documentTagFilter.defaultValue === null
+  const tagFilter = useDocumentTagFilter(documentTagFilter)
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-8 px-4 pb-16">
       {greetingMessage ? (
@@ -59,11 +56,11 @@ export function NewConversation({
         {documentTagFilter ? (
           <DocumentTagFilterPicker
             options={documentTagFilter.options}
-            value={scope}
+            value={tagFilter.picked}
             defaultValue={documentTagFilter.defaultValue}
-            isMissing={hasTriedToSend && isScopeMissing}
+            isMissing={tagFilter.isMissingShown}
             isDisabled={startConversation.isPending}
-            onChange={setScope}
+            onChange={tagFilter.setPicked}
           />
         ) : null}
         <Composer
@@ -73,8 +70,8 @@ export function NewConversation({
           onContentChange={setDraft}
           isBusy={startConversation.isPending}
           onSend={(outgoing, restore) => {
-            if (isScopeMissing) {
-              setHasTriedToSend(true)
+            if (tagFilter.isMissing) {
+              tagFilter.markTriedToSend()
               // The box clears itself once this handler returns: its text goes back just after.
               queueMicrotask(restore)
               toast.error(t`Pick the part of the knowledge base this conversation searches.`)
@@ -82,7 +79,7 @@ export function NewConversation({
             }
             // Only the creation can fail here: a reply that fails shows in the conversation.
             startConversation.mutate(
-              { outgoing, documentTagFilter: scope || undefined },
+              { outgoing, documentTagFilter: tagFilter.documentTagFilterValue },
               {
                 onError: () => {
                   restore()

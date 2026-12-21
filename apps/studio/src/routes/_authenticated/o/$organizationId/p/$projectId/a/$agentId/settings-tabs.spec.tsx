@@ -250,6 +250,57 @@ describe("the Sources tab", () => {
     )
   })
 
+  it("saves the conversation scope among the agent's tags, and keeps it in step with them", async () => {
+    const world = renderSettingsWorld()
+    const panel = await openSettingsTab("Sources")
+    const pricing = required(world.documentTags[0], "the Pricing tag")
+    const support = required(world.documentTags[2], "the Support tag")
+
+    await userEvent.click(
+      await within(panel).findByRole("button", {
+        name: "Answer source: Search across all documents",
+      }),
+    )
+    await userEvent.click(
+      await screen.findByRole("menuitemradio", { name: "Search by document tags" }),
+    )
+    for (const name of ["Pricing", "Support"]) {
+      await userEvent.click(await within(panel).findByRole("button", { name: "Add tag" }))
+      await userEvent.click(await screen.findByRole("option", { name }))
+    }
+    await userEvent.click(within(panel).getByRole("switch", { name: /^Conversation scope/ }))
+    expect(await within(panel).findByText("Add one tag at least.")).toBeInTheDocument()
+
+    // The second list of tags is the scope's: it offers the agent's tags alone.
+    for (const name of ["Pricing", "Support"]) {
+      await userEvent.click(
+        within(panel).getAllByRole("button", { name: "Add tag" })[1] as HTMLElement,
+      )
+      await userEvent.click(await screen.findByRole("option", { name }))
+    }
+    await userEvent.click(within(panel).getByRole("button", { name: /^Default: / }))
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "Pricing" }))
+    await waitFor(
+      () =>
+        expect(world.settingsUpdates.at(-1)).toMatchObject({
+          documentTagFilter: { tagIds: [pricing.id, support.id], defaultValue: "Pricing" },
+        }),
+      AFTER_AUTOSAVE,
+    )
+
+    // Removing a tag from the agent removes it from the scope, with the default that named it.
+    await userEvent.click(
+      within(panel).getAllByRole("button", { name: "Remove Pricing" })[0] as HTMLElement,
+    )
+    await waitFor(
+      () =>
+        expect(world.settingsUpdates.at(-1)).toMatchObject({
+          documentTagFilter: { tagIds: [support.id], defaultValue: null },
+        }),
+      AFTER_AUTOSAVE,
+    )
+  })
+
   it("saves the resource libraries the agent can point to", async () => {
     const world = renderSettingsWorld()
     const panel = await openSettingsTab("Sources")
