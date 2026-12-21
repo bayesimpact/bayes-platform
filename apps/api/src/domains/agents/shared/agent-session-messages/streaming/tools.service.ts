@@ -629,7 +629,7 @@ export class ToolsService {
         : [
             lookupKnowledgeBaseTool({
               connectScope,
-              retrievalScope: agentSessionScope.retrievalScope,
+              documentTagFilter: agentSessionScope.documentTagFilter,
               documentTagIds:
                 agentSettings.documentsRagMode === DocumentsRagMode.Tags
                   ? (agent.documentTags?.map((documentTag) => documentTag.id) ?? [])

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { AGENT_SCOPED_PERMISSIONS } from "@bayes-platform/api-contracts"
+import { AGENT_SCOPED_PERMISSIONS, DocumentsRagMode } from "@bayes-platform/api-contracts"
 import { DeskAgentsRoutes } from "@bayes-platform/desk-contracts"
 import type { INestApplication } from "@nestjs/common"
 import type { App } from "supertest/types"
@@ -13,6 +13,8 @@ import { agentFactory } from "@/domains/agents/agent.factory"
 import { grantConversationReview } from "@/domains/agents/conversation-reviewers/agent-conversation-reviewer.factory"
 import { addUserToAgent } from "@/domains/agents/memberships/agent-membership.factory"
 import { agentSettingsFactory } from "@/domains/agents/settings/agent.settings.factory"
+import { DocumentTag } from "@/domains/documents/tags/document-tag.entity"
+import { documentTagFactory } from "@/domains/documents/tags/document-tag.factory"
 import { createOrganizationWithProject } from "@/domains/organizations/organization.factory"
 import { addMemberByEmailToProject } from "@/domains/projects/memberships/project-membership.factory"
 import { AGENT_ROLE_PERMISSIONS, PROJECT_EVALUATOR_ROLE } from "@/domains/rbac/rbac.constants"
@@ -114,6 +116,7 @@ describe("Desk agents - getAllOfProject", () => {
         type: "conversation",
         projectId: project.id,
         currentRevision: { greetingMessage: "Hello! How can I help you today?" },
+        documentTagFilter: null,
         permissions: expect.any(Array),
       },
       {
@@ -122,6 +125,7 @@ describe("Desk agents - getAllOfProject", () => {
         type: "extraction",
         projectId: project.id,
         currentRevision: {},
+        documentTagFilter: null,
         permissions: expect.any(Array),
       },
     ])
@@ -150,6 +154,45 @@ describe("Desk agents - getAllOfProject", () => {
     expect(response.body.data[0]?.currentRevision.greetingMessage).toBe(
       "Hello! How can I help you today?",
     )
+  })
+
+  it("gives the document tag filter of the revision in production: the names of its tags the agent searches, sorted, and its default", async () => {
+    const { organization, project, user } = await createContext()
+    const [europe, americas, asia] = await setup
+      .getRepository(DocumentTag)
+      .save([
+        documentTagFactory.transient({ organization, project }).build({ name: "Europe" }),
+        documentTagFactory.transient({ organization, project }).build({ name: "Americas" }),
+        documentTagFactory.transient({ organization, project }).build({ name: "Asia" }),
+      ])
+    if (!europe || !americas || !asia) throw new Error("tags not saved")
+    // Asia is in the version's scope, but the agent no longer searches it.
+    const agent = await repositories.agentRepository.save(
+      agentFactory
+        .transient({ organization, project })
+        .build({ name: "Helpful Assistant", documentTags: [europe, americas] }),
+    )
+    await repositories.agentSettingsRepository.save(
+      agentSettingsFactory
+        .production()
+        .transient({ organization, project, agent })
+        .build({
+          documentsRagMode: DocumentsRagMode.Tags,
+          documentTagFilter: {
+            tagIds: [europe.id, americas.id, asia.id, randomUUID()],
+            defaultValue: "Europe",
+          },
+        }),
+    )
+    await addUserToAgent({ repositories, agent, user })
+
+    const response = await subject()
+
+    expectSchemaResponse(DeskAgentsRoutes.getAllOfProject, response, 200)
+    expect(response.body.data[0]?.documentTagFilter).toEqual({
+      options: ["Americas", "Europe"],
+      defaultValue: "Europe",
+    })
   })
 
   it("leaves out an agent that was never published, such as a fresh copy", async () => {

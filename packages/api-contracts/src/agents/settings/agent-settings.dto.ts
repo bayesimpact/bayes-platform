@@ -237,6 +237,31 @@ export enum DocumentsRagMode {
   Tags = "tags",
 }
 
+/**
+ * The document tag filter of an agent, in the 'tags' mode only: each conversation picks one of
+ * `tagIds`, among the agent's own document tags, by its name in the session variable
+ * `DOCUMENT_TAG_FILTER_VARIABLE` (prompt-variables.ts),
+ * and the knowledge base lookup then searches only the documents that carry that tag. A
+ * conversation without a usable value finds no document. A sub-agent with a scope of its own
+ * searches within the scope its parent conversation picked.
+ */
+export type AgentDocumentTagFilterDto = {
+  /** The tags a conversation may pick: some of the agent's document tags. */
+  tagIds: string[]
+  /**
+   * The name of the tag a conversation takes when it picks none (an embed or an API call
+   * without the variable, an evaluation run). Null: a conversation must pick, or it is refused.
+   */
+  defaultValue?: string | null
+}
+
+export const AGENT_DOCUMENT_TAG_FILTER_MAX_TAGS = 100
+
+export const agentDocumentTagFilterSchema = z.object({
+  tagIds: z.array(z.string().uuid()).min(1).max(AGENT_DOCUMENT_TAG_FILTER_MAX_TAGS),
+  defaultValue: z.string().trim().max(255).nullable().optional(),
+})
+
 export type AgentMcpServerDto = {
   id: string
   name: string
@@ -249,6 +274,8 @@ export type AgentSettingsDto = {
   description?: string
   documentsRagMode: DocumentsRagMode
   documentTagIds: DocumentTagDto["id"][]
+  /** Each conversation narrows the document search to a tag it picks. Null: no scope. */
+  documentTagFilter: AgentDocumentTagFilterDto | null
   /** Embedding model the knowledge base lookup retrieves with. */
   embeddingModel: EmbeddingModel
   fillFormEnabled: boolean
@@ -402,6 +429,8 @@ export const agentSettingsValidationSchema = z.object({
   instructions: z.string(),
   documentTagIds: z.array(documentTagSchema.shape.id),
   documentsRagMode: z.enum(DocumentsRagMode),
+  /** Optional on the update payloads: omitting it keeps the stored scope, `null` removes it. */
+  documentTagFilter: agentDocumentTagFilterSchema.nullable().optional(),
   embeddingModel: z.enum(EmbeddingModel),
   fillFormEnabled: z.boolean(),
   priorityCallsEnabled: z.boolean(),
@@ -450,6 +479,32 @@ export const hasRequiredDocumentTags = (data: {
   (data.documentTagIds !== undefined
     ? data.documentTagIds.length > 0
     : (data.tagsToAdd?.length ?? 0) > 0)
+
+/**
+ * A document tag filter belongs to the 'tags' mode, and picks among the agent's document tags: a
+ * conversation narrows the agent's corpus to one of its tags, never beyond it.
+ */
+export const hasValidDocumentTagFilter = (data: {
+  documentTagFilter?: AgentDocumentTagFilterDto | null
+  documentsRagMode?: DocumentsRagMode
+  documentTagIds?: string[]
+}) => {
+  const scope = data.documentTagFilter
+  if (!scope) return true
+  if (data.documentsRagMode !== undefined && data.documentsRagMode !== DocumentsRagMode.Tags)
+    return false
+  if (data.documentTagIds) {
+    const corpus = new Set(data.documentTagIds)
+    if (scope.tagIds.some((tagId) => !corpus.has(tagId))) return false
+  }
+  return true
+}
+
+export const DOCUMENT_TAG_FILTER_REFINE_MESSAGE = {
+  message:
+    "The document tag filter needs documentsRagMode 'tags', and its tags must be among the agent's document tags",
+  path: ["documentTagFilter"],
+}
 
 export const updateAgentSettingsSchema = agentSettingsValidationSchema
   .pick({
@@ -509,7 +564,7 @@ export type UpdateAgentSettingsOutputDto = z.infer<typeof updateAgentSettingsOut
 
 // The Sources tab edits what the agent answers from: its documents and its resource libraries.
 export const updateAgentSettingsSourcesSchema = agentSettingsValidationSchema
-  .pick({ documentsRagMode: true, documentTagIds: true })
+  .pick({ documentsRagMode: true, documentTagIds: true, documentTagFilter: true })
   .extend({
     resourceLibraryIds: z.array(z.string().uuid()),
     tagsToAdd: updateDocumentTagsSchema.required().shape.tagsToAdd,
@@ -519,15 +574,17 @@ export const updateAgentSettingsSourcesSchema = agentSettingsValidationSchema
     message: "At least one document tag is required when documentsRagMode is 'tags'",
     path: ["documentTagIds"],
   })
+  .refine(hasValidDocumentTagFilter, DOCUMENT_TAG_FILTER_REFINE_MESSAGE)
 export type UpdateAgentSettingsSourcesDto = z.infer<typeof updateAgentSettingsSourcesSchema>
 
 export const updateAgentSettingsSourcesFormSchema = agentSettingsValidationSchema
-  .pick({ documentsRagMode: true, documentTagIds: true })
+  .pick({ documentsRagMode: true, documentTagIds: true, documentTagFilter: true })
   .extend({ resourceLibraryIds: z.array(z.string().uuid()) })
   .refine(hasRequiredDocumentTags, {
     message: "At least one document tag is required when documentsRagMode is 'tags'",
     path: ["documentTagIds"],
   })
+  .refine(hasValidDocumentTagFilter, DOCUMENT_TAG_FILTER_REFINE_MESSAGE)
 export type UpdateAgentSettingsSourcesFormDto = z.infer<typeof updateAgentSettingsSourcesFormSchema>
 
 // The Tools tab toggles optional tools on a conversation agent. fillForm's form

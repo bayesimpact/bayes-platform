@@ -163,7 +163,7 @@ export function buildLookupKnowledgeBaseToolExecutionLog(
 export function lookupKnowledgeBaseTool({
   connectScope,
   documentTagIds = [],
-  retrievalScope,
+  documentTagFilter,
   retrievalService,
   embeddingModel,
   retrievedChunksRegistry,
@@ -172,7 +172,8 @@ export function lookupKnowledgeBaseTool({
 }: {
   connectScope: RequiredConnectScope
   documentTagIds?: string[]
-  retrievalScope?: string | null
+  /** The conversation's document tag filter (document-tag-filter.ts). Undefined: the agent has none. */
+  documentTagFilter?: { value: string | null; tagIds: string[] }
   retrievalService: DocumentChunkRetrievalService
   /** The agent's retrieval model; undefined means the platform default. */
   embeddingModel?: EmbeddingModel
@@ -193,7 +194,7 @@ export function lookupKnowledgeBaseTool({
         query: input.query,
         topK: DEFAULT_TOP_K,
         documentTagIds,
-        retrievalScope,
+        documentTagFilter,
         embeddingModel,
       })
       const { chunks: returnedChunks, truncatedChunkCount } = fitChunksToBudget({

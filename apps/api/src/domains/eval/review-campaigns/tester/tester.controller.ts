@@ -54,18 +54,20 @@ export class EvalTesterController {
     return { data: { sessions: summaries.map(toTesterSessionDto) } }
   }
 
-  /** The schema refuses a body with any key: the campaign gives the session its agent. */
+  /** The body only picks the document tag filter: the campaign gives the session its agent. */
   @SchemaRoute(EvalTesterRoutes.startSession, {
     permission: { key: REVIEW_CAMPAIGN_TESTER_SESSION_CREATE_PERMISSION, on: "review_campaign" },
     context: [...CAMPAIGN_CONTEXT],
   })
   async startSession(
     @Req() request: EndpointRequestWithReviewCampaign,
+    @RouteInput() { payload }: SchemaRouteInput<typeof EvalTesterRoutes.startSession>,
   ): Promise<SchemaRouteResponse<typeof EvalTesterRoutes.startSession>> {
     const { id } = await this.testerService.startSession({
       connectScope: getRequiredConnectScope(request),
       campaign: request.reviewCampaign,
       userId: request.user.id,
+      documentTagFilter: payload.documentTagFilter,
     })
     return { data: { id } }
   }

@@ -315,11 +315,16 @@ msgstr "Dodaj serwery MCP do tej przestrzeni roboczej, aby dać agentom dostęp 
 msgid "Add one tag at least, or choose another answer source."
 msgstr "Dodaj co najmniej jeden tag lub wybierz inne źródło odpowiedzi."
 
+#: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
+msgid "Add one tag at least."
+msgstr "Dodaj co najmniej jeden tag."
+
 #: src/features/agent-members/components/AddRolesDialog.tsx
 #: src/features/agent-members/components/MembersBulkBar.tsx
 msgid "Add roles"
 msgstr "Dodaj role"
 
+#: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "Add tag"
 msgstr "Dodaj tag"
@@ -446,6 +451,10 @@ msgstr "Wszystkie role"
 #: src/features/agent-settings/components/EmbedSitesSection.tsx
 msgid "Allowed sites"
 msgstr "Dozwolone witryny"
+
+#: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
+msgid "Among the agent's document tags. An embed or an API call sends the picked tag's name in the variable <0>{DOCUMENT_TAG_FILTER_VARIABLE}</0>, which the instructions can show as <1>{VARIABLE_PLACEHOLDER}</1>."
+msgstr "Spośród tagów dokumentów agenta. Osadzenie lub wywołanie API wysyła nazwę wybranego tagu w zmiennej <0>{DOCUMENT_TAG_FILTER_VARIABLE}</0>, którą instrukcje mogą pokazać jako <1>{VARIABLE_PLACEHOLDER}</1>."
 
 #: src/components/shared/SignInProblemPage.tsx
 msgid "An account already exists for your email address, and this platform does not link a new sign-in to an existing account."
@@ -780,6 +789,10 @@ msgstr "Kategorie rozmów"
 msgid "Conversation context"
 msgstr "Kontekst rozmowy"
 
+#: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
+msgid "Conversation scope"
+msgstr "Zakres rozmowy"
+
 #: src/features/analytics/components/AnalyticsPage.tsx
 msgid "Conversational sessions started each day for this agent"
 msgstr "Sesje konwersacyjne tego agenta rozpoczęte każdego dnia"
@@ -894,6 +907,10 @@ msgctxt "period"
 msgid "Custom"
 msgstr "Niestandardowy"
 
+#: src/features/agent-settings/components/EmbedModeSection.tsx
+msgid "data-variables='{\"document_tag_filter\":\"Europe\"}' gives the session variables each conversation opens with, such as the tag of the conversation scope."
+msgstr "data-variables='{\"document_tag_filter\":\"Europe\"}' podaje zmienne sesji każdej rozmowy, na przykład tag zakresu rozmowy."
+
 #. The dataset a test case is saved to
 #. The dataset a test case is saved to
 #: src/features/test-cases/components/TestCaseJudgeStep.tsx
@@ -923,6 +940,7 @@ msgid "Decline the invitation to {name}"
 msgstr "Odrzuć zaproszenie do: {name}"
 
 #. The embedding model new agents of the project search with
+#: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
 #: src/features/agent-settings/components/EmbeddingModelRow.tsx
 msgid "Default"
 msgstr "Domyślny"
@@ -1132,6 +1150,10 @@ msgstr "np. kraj"
 #: src/features/agent-settings/components/AgentSettingsForm.tsx
 msgid "Each change is saved to the draft, which the playground runs first."
 msgstr "Każda zmiana jest zapisywana w wersji roboczej, której playground używa w pierwszej kolejności."
+
+#: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
+msgid "Each conversation picks one of the agent's document tags, and the agent searches only the documents that carry it. One agent can then serve several regions, programs or teams."
+msgstr "Każda rozmowa wybiera jeden z tagów dokumentów agenta, a agent przeszukuje tylko dokumenty z tym tagiem. Jeden agent może więc obsługiwać kilka regionów, programów lub zespołów."
 
 #: src/components/shared/SignInProblemPage.tsx
 msgid "Each new sign-in ended at once, so the app stopped starting new ones."
@@ -1945,6 +1967,10 @@ msgstr "Bez kategorii"
 msgid "No day"
 msgstr "Brak dnia"
 
+#: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
+msgid "No default: each conversation picks"
+msgstr "Brak wartości domyślnej: każda rozmowa wybiera"
+
 #: src/features/agent-versions/components/VersionChanges.tsx
 msgid "No differences"
 msgstr "Brak różnic"
@@ -2025,6 +2051,7 @@ msgstr "Brak sesji w tej kategorii"
 msgid "No sub-agents"
 msgstr "Brak subagentów"
 
+#: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "No tags found"
 msgstr "Nie znaleziono tagów"
@@ -2293,6 +2320,10 @@ msgstr "Wybierz co najmniej jedną rolę."
 #: src/features/agent-settings/components/EmbedAppearanceSection.tsx
 msgid "Pick the brand color"
 msgstr "Wybierz kolor marki"
+
+#: src/features/conversation/components/NewConversation.tsx
+msgid "Pick the part of the knowledge base this conversation searches."
+msgstr "Wybierz część bazy wiedzy, którą przeszukuje ta rozmowa."
 
 #. A conversation held in the Studio's playground
 #. The test area of an agent, in the Studio
@@ -2734,6 +2765,7 @@ msgstr "Szukaj po nazwisku lub e-mailu…"
 msgid "Search libraries..."
 msgstr "Szukaj bibliotek..."
 
+#: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "Search tags..."
 msgstr "Szukaj tagów..."
@@ -2989,6 +3021,10 @@ msgstr "Zmień agenta, bieżący agent: {agentName}"
 #: src/features/agents/components/CommandCenterKeys.tsx
 msgid "Tab"
 msgstr "Tab"
+
+#: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
+msgid "Tags a conversation can pick"
+msgstr "Tagi, które rozmowa może wybrać"
 
 #: src/features/test-cases/components/TestCaseJudgeStep.tsx
 msgid "Taken from the user's report. Edit it if it misses the point."
@@ -3426,6 +3462,10 @@ msgstr "Studio jest dostępne dla właścicieli i administratorów przestrzeni r
 msgid "The sub-agents of this agent could not load."
 msgstr "Nie udało się wczytać podagentów tego agenta."
 
+#: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
+msgid "The tag of a conversation that picks none: an embed or an API call without the variable, an evaluation run. Without a default, such a conversation is refused."
+msgstr "Tag rozmowy, która żadnego nie wybiera: osadzenie lub wywołanie API bez zmiennej, przebieg ewaluacji. Bez wartości domyślnej taka rozmowa jest odrzucana."
+
 #: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
 msgid "The test case could not be drafted"
 msgstr "Nie udało się utworzyć przypadku testowego"
@@ -3713,6 +3753,7 @@ msgstr "Stany Zjednoczone"
 msgid "Unknown library"
 msgstr "Nieznana biblioteka"
 
+#: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
 #: src/features/agent-settings/components/SourcesSettingsFields.tsx
 msgid "Unknown Tag"
 msgstr "Nieznany tag"

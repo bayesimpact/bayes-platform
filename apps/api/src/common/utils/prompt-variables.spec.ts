@@ -8,6 +8,7 @@ import {
   resolveSessionPromptVariables,
   resolveSessionStartPromptVariables,
   substitutePromptVariables,
+  withDocumentTagFilter,
 } from "./prompt-variables"
 
 describe("extractPromptVariables", () => {
@@ -192,5 +193,80 @@ describe("missingPromptVariablesException", () => {
       code: "MISSING_PROMPT_VARIABLES",
       missing: ["a", "b"],
     })
+  })
+})
+
+describe("the variable of a document tag filter", () => {
+  const scope = { tagIds: ["tag-1"] }
+  const tagsMode = { documentsRagMode: "tags" }
+
+  it("is required at session start, though the instructions do not show it", () => {
+    expect(() =>
+      resolveSessionStartPromptVariables(
+        { instructions: "Answer.", ...tagsMode, documentTagFilter: scope },
+        {},
+      ),
+    ).toThrow("Missing prompt variables: document_tag_filter")
+  })
+
+  it("is not asked outside the 'tags' mode", () => {
+    expect(
+      resolveSessionStartPromptVariables(
+        { instructions: "Answer.", documentsRagMode: "all", documentTagFilter: scope },
+        { document_tag_filter: "Europe" },
+      ),
+    ).toBeNull()
+  })
+
+  it("is stored with the caller's value", () => {
+    expect(
+      resolveSessionStartPromptVariables(
+        { instructions: "Answer.", ...tagsMode, documentTagFilter: scope },
+        { document_tag_filter: "Europe", other: "dropped" },
+      ),
+    ).toEqual({ document_tag_filter: "Europe" })
+  })
+
+  it("takes the scope's default, under the settings' variable defaults", () => {
+    const settings = {
+      instructions: "Answer about {{document_tag_filter}}.",
+      ...tagsMode,
+      documentTagFilter: { ...scope, defaultValue: "Europe" },
+    }
+    expect(resolveSessionStartPromptVariables(settings, {})).toEqual({
+      document_tag_filter: "Europe",
+    })
+    expect(
+      resolveSessionStartPromptVariables(
+        { ...settings, variables: { document_tag_filter: "Africa" } },
+        {},
+      ),
+    ).toEqual({ document_tag_filter: "Africa" })
+    expect(resolveSessionPromptVariables(settings, { variables: null }).instructions).toBe(
+      "Answer about Europe.",
+    )
+  })
+
+  it("receives the pick an app sends on its own", () => {
+    expect(
+      withDocumentTagFilter(
+        { ...tagsMode, documentTagFilter: scope },
+        { other: "kept" },
+        " Europe ",
+      ),
+    ).toEqual({ other: "kept", document_tag_filter: "Europe" })
+    expect(
+      withDocumentTagFilter({ ...tagsMode, documentTagFilter: null }, { other: "kept" }, "Europe"),
+    ).toEqual({ other: "kept" })
+    expect(
+      withDocumentTagFilter(
+        { documentsRagMode: "all", documentTagFilter: scope },
+        undefined,
+        "Europe",
+      ),
+    ).toBeUndefined()
+    expect(
+      withDocumentTagFilter({ ...tagsMode, documentTagFilter: scope }, undefined, undefined),
+    ).toBeUndefined()
   })
 })

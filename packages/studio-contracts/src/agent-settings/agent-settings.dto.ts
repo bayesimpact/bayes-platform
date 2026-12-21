@@ -76,6 +76,20 @@ export const outputJsonSchemaSchema = z
 export type OutputJsonSchemaDto = z.output<typeof outputJsonSchemaSchema>
 
 /**
+ * The document tag filter of an agent, in the `tags` mode: each conversation picks one of `tagIds`,
+ * some of the agent's document tags, by name through the session variable
+ * `DOCUMENT_TAG_FILTER_VARIABLE`, and the agent then searches only the documents with that tag.
+ * `defaultValue` names the tag a conversation takes when it picks none. As `AgentDocumentTagFilterDto`
+ * of `packages/api-contracts`, which the API validates against.
+ */
+export const agentDocumentTagFilterSchema = z.object({
+  tagIds: z.array(z.uuid()).min(1).max(100),
+  defaultValue: z.string().trim().max(255).nullish(),
+})
+
+export type AgentDocumentTagFilterDto = z.output<typeof agentDocumentTagFilterSchema>
+
+/**
  * The settings of an agent the app edits, with the rules the API checks them with
  * (`agentSettingsValidationSchema` of `packages/api-contracts`).
  */
@@ -104,6 +118,8 @@ export const agentSettingsFieldsSchema = z.strictObject({
   documentsRagMode: documentsRagModeSchema,
   /** The tags whose documents the agent searches, in the `tags` mode. */
   documentTagIds: z.array(z.uuid()),
+  /** Each conversation narrows the document search to a tag it picks. `null` removes it. */
+  documentTagFilter: agentDocumentTagFilterSchema.nullable(),
   /** The resource libraries the agent can point to. */
   resourceLibraryIds: z.array(z.uuid()),
   /** Whether a conversation agent fills a form during the conversation. */

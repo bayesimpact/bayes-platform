@@ -105,18 +105,20 @@ describe("buildSubAgentTools", () => {
 
   it.each([
     [
-      "does not declare the variable",
-      "Answer delegated questions.",
+      "has no document tag filter",
+      null,
+      "Answer delegated questions about {{area}}.",
       undefined,
-      "Answer delegated questions.",
+      "Answer delegated questions about .",
     ],
     [
-      "declares the variable",
-      "Answer about {{retrieval_scope}}.",
-      "area:one",
-      "Answer about area:one.",
+      "has a document tag filter",
+      { tagIds: ["child-tag"] },
+      "Answer delegated questions about {{document_tag_filter}}.",
+      { value: "Europe", tagIds: ["child-tag"] },
+      "Answer delegated questions about Europe.",
     ],
-  ])("gives a sub-agent that %s its own retrieval scope", async (_label, instructions, expected, prompt) => {
+  ])("gives a sub-agent that %s its own document tag filter", async (_label, documentTagFilter, instructions, expected, prompt) => {
     const childAgent = {
       id: "child-agent-id",
       projectId: "project-id",
@@ -132,7 +134,8 @@ describe("buildSubAgentTools", () => {
       model: "mock-model",
       revision: 1,
       deletedTemperature: 0,
-      documentsRagMode: DocumentsRagMode.All,
+      documentsRagMode: DocumentsRagMode.Tags,
+      documentTagFilter,
     }
     const parentAgent = { ...childAgent, id: "parent-agent-id", name: "Orchestrator" }
     const childScopes: unknown[] = []
@@ -149,9 +152,11 @@ describe("buildSubAgentTools", () => {
         agentSettings: {
           ...childAgentSettings,
           id: "parent-agent-id-settings",
-          instructions: "Route questions about {{retrieval_scope}}.",
+          instructions: "Route questions.",
+          documentsRagMode: DocumentsRagMode.Tags,
+          documentTagFilter: { tagIds: ["parent-tag"] },
         },
-        retrievalScope: "area:one",
+        documentTagFilter: { value: "Europe", tagIds: ["parent-tag"] },
         session: { id: "session-id", traceId: "trace-id", organizationId: "organization-id" },
         connectScope: { organizationId: "organization-id", projectId: "project-id" },
       } as never,
@@ -177,9 +182,9 @@ describe("buildSubAgentTools", () => {
       buildTools: async ({
         agentSessionScope,
       }: {
-        agentSessionScope: { retrievalScope?: unknown }
+        agentSessionScope: { documentTagFilter?: unknown }
       }) => {
-        childScopes.push(agentSessionScope.retrievalScope)
+        childScopes.push(agentSessionScope.documentTagFilter)
         return { toolDescriptions: {}, hasSubAgentTools: false, promptSections: [], tools: [] }
       },
       generateMasterPrompt: ({ agentSettings }) => {

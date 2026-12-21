@@ -11,8 +11,9 @@ export function useOpenNewSession(campaign: ReviewCampaignParamsDto) {
   const startSession = useStartSession(campaign)
   return {
     isPending: startSession.isPending,
-    open: () =>
-      startSession.mutate(undefined, {
+    /** Starts the session with the tag it narrows the agent's search to, when it picks one. */
+    open: (documentTagFilter?: string) =>
+      startSession.mutate(documentTagFilter, {
         onSuccess: (session) =>
           void navigate({
             to: "/o/$organizationId/p/$projectId/review-campaigns/$reviewCampaignId/test/sessions/$sessionId",

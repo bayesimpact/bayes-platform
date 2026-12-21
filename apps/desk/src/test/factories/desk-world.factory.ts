@@ -47,6 +47,8 @@ export type DeskWorld = {
   projects: MyProjectOutputDto[]
   agents: ProjectAgentOutputDto[]
   conversations: Record<string, ConversationSessionOutputDto[]>
+  /** The tag each conversation started with picked, by conversation id: none for the default. */
+  conversationScopes: Record<string, string | undefined>
   extractionRuns: Record<string, ExtractionRunOutputDto[]>
   csvExtractionRuns: Record<string, CsvExtractionRunDetailOutputDto[]>
   /** The messages of each conversation, oldest first. */
@@ -77,6 +79,7 @@ function emptyWorld(): DeskWorld {
     projects: [],
     agents: [],
     conversations: {},
+    conversationScopes: {},
     extractionRuns: {},
     csvExtractionRuns: {},
     messages: {},
@@ -638,6 +641,18 @@ export function buildGreetingWorld(): DeskWorld {
     greetingMessage:
       "Hi, I am the **Helpful Assistant**. Ask me about the plans, their prices or support.",
   }
+  return world
+}
+
+/**
+ * The main agent lets each conversation search the documents of one tag, with no default: a new
+ * conversation asks which.
+ */
+export function buildDocumentTagFilterWorld(): DeskWorld {
+  const world = buildDeskWorld()
+  const [assistant] = world.agents
+  if (!assistant) return world
+  assistant.documentTagFilter = { options: ["Pricing", "Support"], defaultValue: null }
   return world
 }
 

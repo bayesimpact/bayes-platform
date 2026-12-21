@@ -114,14 +114,15 @@ describe("DocumentChunkRetrievalService query", () => {
     await teardownTestDatabase(setup)
   })
 
-  it("requires both a permitted corpus tag and one active scope tag", async () => {
+  it("requires both a corpus tag and the picked scope tag, among the agent's scope tags", async () => {
     const { organization, project } = context
     const tags = setup.getRepository(DocumentTag)
     const makeTag = (name: string) =>
       tags.save(documentTagFactory.transient({ organization, project }).build({ name }))
     const corpus = await makeTag("public")
-    const first = await makeTag("scope:area:one")
-    const second = await makeTag("scope:area:two")
+    const first = await makeTag("Europe")
+    const second = await makeTag("Americas")
+    const outside = await makeTag("Asia")
     const repositories = setup.getAllRepositories()
     document.tags = [corpus, first]
     await repositories.documentRepository.save(document)
@@ -129,26 +130,28 @@ describe("DocumentChunkRetrievalService query", () => {
       repositories,
       organization,
       project,
-      params: { document: { embeddingStatus: "completed", tags: [corpus, second] } },
+      params: { document: { embeddingStatus: "completed", tags: [corpus, second, outside] } },
     })
     // Identical text and vectors make tag membership the only distinguishing signal.
     for (const owner of [document, other]) {
       await insertChildren({ owner, parentId: null, contents: ["Local passage."] })
     }
-    const allowed = corpus.id
-    const search = (retrievalScope: string, tag = allowed) =>
+    const scopeTagIds = [first.id, second.id]
+    const search = (value: string, corpusTagId = corpus.id) =>
       service.retrieveTopChunks({
         connectScope: connectScope(),
         query: "q",
-        documentTagIds: [tag],
-        retrievalScope,
+        documentTagIds: [corpusTagId],
+        documentTagFilter: { value, tagIds: scopeTagIds },
       })
-    expect((await search("area:one")).map((chunk) => chunk.documentId)).toEqual([document.id])
-    expect((await search("area:two")).map((chunk) => chunk.documentId)).toEqual([other.id])
-    expect(await search("area:unknown")).toHaveLength(0)
-    expect(await search("area:one", randomUUID())).toHaveLength(0)
+    expect((await search("Europe")).map((chunk) => chunk.documentId)).toEqual([document.id])
+    expect((await search("Americas")).map((chunk) => chunk.documentId)).toEqual([other.id])
+    // A tag of the project that the agent does not list is never a scope.
+    expect(await search("Asia")).toHaveLength(0)
+    expect(await search("Unknown")).toHaveLength(0)
+    expect(await search("Europe", randomUUID())).toHaveLength(0)
     await setup.dataSource.query("UPDATE document_tag SET deleted_at=now() WHERE id=$1", [first.id])
-    expect(await search("area:one")).toHaveLength(0)
+    expect(await search("Europe")).toHaveLength(0)
   })
 
   it("returns the section once, under its own id, when it fits the limit", async () => {

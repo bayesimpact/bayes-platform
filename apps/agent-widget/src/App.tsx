@@ -141,7 +141,7 @@ function LiveChat({
     errorKey,
     send,
     reset,
-  } = usePublicChat(embedToken, readParam("locale"))
+  } = usePublicChat(embedToken, readParam("locale"), readParam("variables"))
 
   useLauncherPreview(
     status === "ready",

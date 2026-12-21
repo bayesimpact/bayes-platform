@@ -132,7 +132,7 @@ export function toMyCampaignDto(campaign: ReviewCampaign): MyReviewCampaignOutpu
 /** What a participant needs to know of a campaign, with the fields Evaluation reads. */
 export function toCampaignContextDto(
   campaign: ReviewCampaign,
-  { agent, agentSettings }: CampaignContext,
+  { agent, agentSettings, documentTagFilter }: CampaignContext,
 ): CampaignContextOutputDto {
   return {
     id: campaign.id,
@@ -144,6 +144,7 @@ export function toCampaignContextDto(
       name: agent.name,
       type: agent.type,
       greetingMessage: agentSettings.greetingMessage ?? undefined,
+      documentTagFilter,
     },
     testerPerSessionQuestions: campaign.testerPerSessionQuestions.map(toQuestionDto),
     testerEndOfPhaseQuestions: campaign.testerEndOfPhaseQuestions.map(toQuestionDto),

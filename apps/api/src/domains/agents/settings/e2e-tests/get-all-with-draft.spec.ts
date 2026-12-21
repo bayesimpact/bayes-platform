@@ -189,6 +189,7 @@ describe("Agent Settings - getAllWithDraft", () => {
       agentId: agent.id,
       customModelId: null,
       dictationModel: null,
+      documentTagFilter: null,
       dictationCustomModelId: null,
       readAloudModel: null,
       readAloudCustomModelId: null,

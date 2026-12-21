@@ -198,6 +198,7 @@ function participantHandlers(world: EvalWorld) {
           name: agent.name,
           type: agent.type,
           greetingMessage: "Hello! Ask me anything about our plans and prices.",
+          documentTagFilter: world.documentTagFilters[agent.id] ?? null,
         },
         testerPerSessionQuestions: campaign.testerPerSessionQuestions,
         testerEndOfPhaseQuestions: campaign.testerEndOfPhaseQuestions,
@@ -340,10 +341,11 @@ function testerHandlers(world: EvalWorld) {
     mockRoute(EvalTesterRoutes.getSessions, ({ params }) => ({
       sessions: world.testerSessions[params.reviewCampaignId] ?? [],
     })),
-    mockRoute(EvalTesterRoutes.startSession, ({ params }) => {
+    mockRoute(EvalTesterRoutes.startSession, ({ params, payload }) => {
       const campaign = world.campaigns.find((candidate) => candidate.id === params.reviewCampaignId)
       if (!campaign) return apiError(404)
       const session = buildTesterSession(campaign.agentId, { createdAt: Date.now() })
+      world.startedScopes[session.id] = payload.documentTagFilter
       world.testerSessions[campaign.id] = [session, ...(world.testerSessions[campaign.id] ?? [])]
       // As the API does, a new session starts with the agent's greeting.
       world.testerMessages[session.id] = [buildConversationMessage()]

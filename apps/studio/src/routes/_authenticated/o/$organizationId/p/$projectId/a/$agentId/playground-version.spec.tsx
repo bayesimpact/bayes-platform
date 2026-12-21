@@ -282,3 +282,45 @@ describe("the version that wrote a reply", () => {
     await waitFor(() => expect(replyVersions()).toEqual(["v3"]))
   })
 })
+
+describe("the document tag filter of the playground's version", () => {
+  /** The draft lets each conversation search the documents of one of its tags, with no default. */
+  const buildScopeWorld = () => {
+    const world = buildPromptVariablesWorld()
+    const pricing = { id: crypto.randomUUID(), name: "Pricing" }
+    const support = { id: crypto.randomUUID(), name: "Support" }
+    world.documentTags = [pricing, support]
+    for (const version of Object.values(world.agentVersions).flat()) {
+      if (!version.isDraft) continue
+      version.instructions = "You answer the customer's questions."
+      version.documentsRagMode = "tags"
+      version.documentTagIds = [pricing.id, support.id]
+      version.documentTagFilter = { tagIds: [pricing.id, support.id], defaultValue: null }
+    }
+    return world
+  }
+
+  it("asks for a tag before the conversation starts, and sends it in the scope's variable", async () => {
+    const world = buildScopeWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    const scope = await screen.findByRole("combobox", { name: "Knowledge base" })
+    await screen.findByRole("option", { name: "Support" })
+    const box = await messageBox()
+    await writeMessage(box, "Can we pay monthly?", { send: true })
+
+    expect(
+      await screen.findByText("Pick the part of the knowledge base this conversation searches."),
+    ).toBeInTheDocument()
+    expect(world.startedConversations).toEqual([])
+
+    await userEvent.selectOptions(scope, "Support")
+    await writeMessage(box, " Thanks.", { send: true })
+
+    expect(await screen.findByText(/Here is what I found about/)).toBeInTheDocument()
+    expect(world.startedConversations).toEqual([
+      expect.objectContaining({ variables: { document_tag_filter: "Support" } }),
+    ])
+  })
+})

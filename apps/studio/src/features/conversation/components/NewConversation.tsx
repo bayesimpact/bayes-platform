@@ -1,10 +1,11 @@
 import { Message, MessageContent } from "@bayes-platform/app-ui/components/message"
-import { Composer, Markdown } from "@bayes-platform/chat"
+import { Composer, DocumentTagFilterPicker, Markdown } from "@bayes-platform/chat"
 import type { AgentParamsDto } from "@bayes-platform/studio-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useState } from "react"
 import { toast } from "sonner"
 import { useStartConversation } from "../api/mutations"
+import { useDocumentTagFilter } from "../hooks/use-document-tag-filter"
 import { usePlaygroundVersion } from "../hooks/use-playground-version"
 import { usePromptVariables } from "../hooks/use-prompt-variables"
 import { ComposerGlow } from "./ComposerGlow"
@@ -40,6 +41,7 @@ export function NewConversation({
   const startConversation = useStartConversation(agent)
   const { version } = usePlaygroundVersion(agent)
   const variables = usePromptVariables(version, hasPromptVariables)
+  const documentTagFilter = useDocumentTagFilter(agent, version)
   const [draft, setDraft] = useState("")
   // The greeting of the version the playground runs, once its versions are known: it follows
   // the person's choice and what they change in the agent's settings.
@@ -62,9 +64,24 @@ export function NewConversation({
           <Trans>Try {agentName} in the playground</Trans>
         </h1>
       )}
-      <div className="flex w-full max-w-2xl flex-col gap-4">
-        {variables.fields.length > 0 ? (
-          <PromptVariablesFields fields={variables.fields} onChange={variables.setValue} />
+      <div className="flex w-full max-w-2xl flex-col gap-8">
+        {documentTagFilter.scope || variables.fields.length > 0 ? (
+          // The playground's tag rises above the box: the gap keeps it off the fields' last line.
+          <div className="flex flex-col gap-4">
+            {documentTagFilter.scope ? (
+              <DocumentTagFilterPicker
+                options={documentTagFilter.options}
+                value={documentTagFilter.picked}
+                defaultValue={documentTagFilter.defaultValue}
+                isMissing={documentTagFilter.isMissing}
+                isDisabled={startConversation.isPending}
+                onChange={documentTagFilter.setPicked}
+              />
+            ) : null}
+            {variables.fields.length > 0 ? (
+              <PromptVariablesFields fields={variables.fields} onChange={variables.setValue} />
+            ) : null}
+          </div>
         ) : null}
         <Composer
           agent={agent}
@@ -81,19 +98,26 @@ export function NewConversation({
           )}
           onSend={(outgoing, restore) => {
             // The API refuses a conversation whose variable has neither a value nor a default.
+            if (documentTagFilter.hasMissingValue) {
+              documentTagFilter.markTriedToSend()
+              // The box clears itself once this handler returns: its text goes back just after.
+              queueMicrotask(restore)
+              toast.error(t`Pick the part of the knowledge base this conversation searches.`)
+              return
+            }
             if (variables.hasMissingValue) {
               variables.markTriedToSend()
-              // The box clears itself once this handler returns: its text goes back just after.
               queueMicrotask(restore)
               toast.error(t`Give a value to each variable that has no default.`)
               return
             }
+            const sentVariables = { ...variables.values, ...documentTagFilter.variables }
             // Only the creation can fail here: a reply that fails shows in the conversation.
             startConversation.mutate(
               {
                 outgoing,
                 agentSettingsRevision: version?.revision,
-                variables: variables.fields.length > 0 ? variables.values : undefined,
+                variables: Object.keys(sentVariables).length > 0 ? sentVariables : undefined,
               },
               {
                 onError: () => {

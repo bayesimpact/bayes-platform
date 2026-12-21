@@ -12,7 +12,8 @@ import { testerSurveyQueryOptions } from "./queries"
 export function useStartSession(campaign: ReviewCampaignParamsDto) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: () => apiRequest(EvalTesterRoutes.startSession, { params: campaign, body: {} }),
+    mutationFn: (documentTagFilter: string | undefined) =>
+      apiRequest(EvalTesterRoutes.startSession, { params: campaign, body: { documentTagFilter } }),
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: campaignTestKeys.sessions(campaign) }),
   })

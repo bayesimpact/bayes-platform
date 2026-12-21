@@ -50,6 +50,8 @@ export const agentSettingsFactory = AgentSettingsFactory.define(
       model: params.model || AgentModel._Mock,
       deletedTemperature: params.deletedTemperature ?? 0.7,
       documentsRagMode: params.documentsRagMode || DocumentsRagMode.All,
+      documentTagFilter:
+        (params.documentTagFilter as AgentSettings["documentTagFilter"] | undefined) ?? null,
       greetingMessage: params.greetingMessage ?? null,
       greetingMessagesByLocale:
         (params.greetingMessagesByLocale as Record<string, string> | undefined) ?? null,

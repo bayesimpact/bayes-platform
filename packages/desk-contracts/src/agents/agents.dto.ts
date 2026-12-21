@@ -1,3 +1,4 @@
+import { conversationDocumentTagFilterSchema } from "@bayes-platform/chat-contracts"
 import {
   AGENT_CONVERSATION_SESSION_CREATE_PERMISSION,
   AGENT_EXTRACTION_SESSION_CREATE_PERMISSION,
@@ -35,6 +36,11 @@ export const projectAgentOutputSchema = z.object({
    * leaves the key out when the agent has no greeting, as it does for the revision's name.
    */
   currentRevision: z.object({ greetingMessage: z.string().optional() }),
+  /**
+   * The document tag filter of the published revision: a new conversation picks one of its options.
+   * Null when the agent has none.
+   */
+  documentTagFilter: conversationDocumentTagFilterSchema.nullable(),
   /**
    * The person's permissions on the agent, among those the API exposes: the Desk reads whether
    * they may open a session with it (`AGENT_SESSION_CREATE_PERMISSIONS`).

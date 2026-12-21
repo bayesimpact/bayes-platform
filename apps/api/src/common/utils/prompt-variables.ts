@@ -1,6 +1,9 @@
 import {
+  DOCUMENT_TAG_FILTER_VARIABLE,
   extractPromptVariables,
+  extractSessionVariables,
   findMissingPromptVariables,
+  hasDocumentTagFilter,
   hasPromptVariableValue,
   PROMPT_VARIABLE_PLACEHOLDER,
 } from "@bayes-platform/api-contracts"
@@ -16,7 +19,27 @@ import { BadRequestException } from "@nestjs/common"
  * missing one.
  */
 
-export { extractPromptVariables, findMissingPromptVariables }
+export { extractPromptVariables, extractSessionVariables, findMissingPromptVariables }
+
+/** What a session's variables are read from: the instructions and the document tag filter. */
+type SessionVariableSettings = {
+  instructions: string
+  documentsRagMode?: string
+  documentTagFilter?: { tagIds: string[]; defaultValue?: string | null } | null
+}
+
+/**
+ * The defaults a session's variables fall back to: the ones the caller passes (the settings'
+ * `variables`), over the default of the document tag filter for the scope's variable.
+ */
+function withDocumentTagFilterDefault(
+  settings: SessionVariableSettings,
+  defaults: Record<string, string> | null | undefined,
+): Record<string, string> | null {
+  const scope = settings.documentTagFilter
+  if (!hasDocumentTagFilter(settings) || !scope?.defaultValue?.trim()) return defaults ?? null
+  return { [DOCUMENT_TAG_FILTER_VARIABLE]: scope.defaultValue.trim(), ...defaults }
+}
 
 /**
  * The values a session stores for its declared variables: the caller's values
@@ -57,19 +80,21 @@ export function substitutePromptVariables(
 
 /**
  * The variables a session starts with: every variable the settings'
- * instructions declare must have a value — the caller's over the settings'
- * defaults — or the session is refused (400 MISSING_PROMPT_VARIABLES).
+ * instructions declare, and the variable of the document tag filter, must have a
+ * value — the caller's over the settings' defaults — or the session is refused
+ * (400 MISSING_PROMPT_VARIABLES).
  * Returns the values to store on the session, `null` when the instructions
  * declare nothing.
  */
 export function resolveSessionStartPromptVariables(
-  agentSettings: { instructions: string; variables?: Record<string, string> | null },
+  agentSettings: SessionVariableSettings & { variables?: Record<string, string> | null },
   callerVariables?: Record<string, string> | null,
 ): Record<string, string> | null {
-  const declared = extractPromptVariables(agentSettings.instructions)
-  const missing = findMissingPromptVariables(declared, callerVariables, agentSettings.variables)
+  const declared = extractSessionVariables(agentSettings)
+  const defaults = withDocumentTagFilterDefault(agentSettings, agentSettings.variables)
+  const missing = findMissingPromptVariables(declared, callerVariables, defaults)
   if (missing.length > 0) throw missingPromptVariablesException(missing)
-  return pickDeclaredPromptVariables(declared, callerVariables, agentSettings.variables)
+  return pickDeclaredPromptVariables(declared, callerVariables, defaults)
 }
 
 /**
@@ -104,13 +129,13 @@ export class MissingPromptVariablesError extends Error {
  * the agent declared after the session was created. A variable with neither
  * refuses the turn with a {@link MissingPromptVariablesError}.
  */
-export function resolveSessionPromptVariables<T extends { instructions: string }>(
+export function resolveSessionPromptVariables<T extends SessionVariableSettings>(
   agentSettings: T,
   session: PromptVariableSession,
 ): T {
-  const declared = extractPromptVariables(agentSettings.instructions)
+  const declared = extractSessionVariables(agentSettings)
   if (declared.length === 0) return agentSettings
-  const defaults = session.variableDefaults ?? null
+  const defaults = withDocumentTagFilterDefault(agentSettings, session.variableDefaults)
   const missing = findMissingPromptVariables(declared, session.variables, defaults)
   if (missing.length > 0) throw new MissingPromptVariablesError(missing)
   const resolved: Record<string, string> = { ...defaults }
@@ -119,6 +144,20 @@ export function resolveSessionPromptVariables<T extends { instructions: string }
     ...agentSettings,
     instructions: substitutePromptVariables(agentSettings.instructions, resolved),
   }
+}
+
+/**
+ * The caller's variables with the tag name a conversation picked for the document tag filter: the
+ * Desk and Evaluation send the pick on its own, and it is stored as the value of the scope's
+ * variable. Unchanged when there is no pick or no scope.
+ */
+export function withDocumentTagFilter(
+  settings: { documentsRagMode?: string; documentTagFilter?: unknown },
+  variables: Record<string, string> | null | undefined,
+  documentTagFilter: string | undefined,
+): Record<string, string> | undefined {
+  if (!hasDocumentTagFilter(settings) || !documentTagFilter?.trim()) return variables ?? undefined
+  return { ...variables, [DOCUMENT_TAG_FILTER_VARIABLE]: documentTagFilter.trim() }
 }
 
 /**

@@ -42,6 +42,7 @@ export function toAgentSettingsDto({
     description: agentSettings.revisionDesc,
     documentsRagMode: agentSettings.documentsRagMode,
     documentTagIds,
+    documentTagFilter: agentSettings.documentTagFilter ?? null,
     embeddingModel: agentSettings.embeddingModel,
     fillFormEnabled: agentSettings.fillFormEnabled,
     priorityCallsEnabled: agentSettings.priorityCallsEnabled,

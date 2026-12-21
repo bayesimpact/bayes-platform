@@ -119,40 +119,58 @@ Unsupported MIME types throw `UnsupportedMediaTypeException` during embedding.
 
 ---
 
-## Narrow retrieval for a conversation (beta)
+## Conversation document tag filter (beta)
 
-A conversation agent in tags mode can declare `{{retrieval_scope}}` in its instructions.
-This variable name is reserved: an agent that declares it always gets the filter. Saving
-instructions that declare it is refused in the 'all' documents mode, where the agent has no
-corpus to narrow. The 'none' mode keeps it, for a router that only passes the scope on to its
-sub-agents.
-Keep a static corpus tag on the agent, for example `approved`. Attach an additional
-tag directly to every eligible document, for example `scope:area:one`. Do not select
-that second tag on the agent. Supply `{"variables":{"retrieval_scope":"area:one"}}`
-when starting a session. Use a new session when the selection changes. Do not configure
-a default if the caller must select a scope.
+An agent in the 'tags' mode can let each conversation search only the documents of one of its
+tags: the `documentTagFilter` of a settings revision, `{ tagIds, defaultValue }`, edited in the
+playground's settings (Sources, Conversation scope). The 'all' and 'none' modes have no tag filter.
 
-The search first requires the usual project, document status and agent tag conditions.
-It additionally requires one unambiguous active scope tag in the same project, distinct
-from the selected corpus tags. Only the static filter accepts tags inherited from a source.
-Missing or invalid selectors cannot result in an unfiltered search. Agents without the
-placeholder retain their existing behavior.
+- The pick is the name of one tag, carried by the fixed session variable `document_tag_filter`
+  (`DOCUMENT_TAG_FILTER_VARIABLE`). It counts as a session variable even when the instructions
+  do not show it, and the instructions may show it as `{{document_tag_filter}}`.
+- `tagIds` are the tags a conversation may pick, by id, all among the agent's document tags. The
+  pick is looked up among these tags only, and the search keeps the agent's tags too: a document
+  needs one of the agent's tags and the picked tag.
+- `defaultValue` is the name of one of these tags, for a conversation that picks none: an embed or
+  an API call without the variable, an evaluation run. Without a default, a session that picks no
+  tag is refused at its start (`MISSING_PROMPT_VARIABLES`).
 
-The search uses the value the prompt shows: the session's value, else the default of the
-published settings. An evaluation run has no session value and uses the default. A rejected
-selector writes a warning and sets `ai.telemetry.metadata.retrievalScopeRejected` on the trace,
-with the reason, and never the value: `missing`, `invalid`, `no-corpus`, `unknown` (no active
-tag has the name) or `ambiguous` (several have it).
+The settings service checks a filter the caller sends (`resolveDocumentTagFilter`): the 'tags' mode,
+every tag in the project and among the agent's tags, and a default that names one of them. A
+filter that a later change leaves out of bounds is trimmed, never refused: a tag the agent no
+longer searches leaves the filter, with the default that named it, and another mode, or a filter
+with no tag left, drops the whole filter.
 
-A sub-agent keeps its usual search unless its own instructions declare `{{retrieval_scope}}`.
-Then it searches within its parent conversation's scope, and finds nothing when the parent has
-none. So a sub-agent without the placeholder searches outside the conversation's scope: declare
-the placeholder on every sub-agent of a scoped agent that must stay within it.
+How each surface sends the pick:
 
-The caller can choose a scope. This is a relevance filter for content that the caller may
-already access. Never use a caller-supplied value as authorization for restricted data.
-Other tools, sub-agents and the model's own knowledge require separate controls. Check
-the document IDs of citations against the selected scope before displaying answers.
+- The playground, the Desk and a tester of Evaluation ask for it when a conversation starts
+  (`DocumentTagFilterPicker` of `packages/chat`). The Desk and Evaluation read the options from
+  `documentTagFilter` of their agent (`describeDocumentTagFilter`: the names of the filter's tags
+  the agent still searches, sorted, and the default), and send `documentTagFilter` in the body
+  that starts the session, which the API writes into `document_tag_filter` (`withDocumentTagFilter`). The
+  playground sends the variable itself.
+- The widget sends the variables of the page's `data-variables` attribute, a JSON object such as
+  `{"document_tag_filter":"Europe"}`, as the public API's `variables`. A stored session opened
+  with other variables is left, and a new one opens.
+- The public API takes `document_tag_filter` in `variables`, as any session variable.
+
+At each turn, `resolveDocumentTagFilter` (`streaming/document-tag-filter.ts`) reads the value
+from the session's variables, else the published defaults of the variable, else the filter's
+default. The
+search (`DocumentChunkRetrievalService`) then requires one active tag of that name among the
+filter's tags, on the document or on its document source, on top of the usual project, status and
+corpus conditions. A missing value, a name no tag of the filter has (`unknown`) or a name several
+have (`ambiguous`) returns no passage: the search never runs unfiltered. A rejection writes a
+warning and sets `ai.telemetry.metadata.documentTagFilterRejected` with the reason, and never the
+value. A filtered search sets `documentTagFilterTagId`.
+
+A sub-agent with its own document tag filter searches the parent's pick among its own tags, and
+finds nothing when the parent has none. Its `{{document_tag_filter}}` is filled with that pick. A
+sub-agent without a document tag filter, or outside the 'tags' mode, keeps its usual search.
+
+The tag filter narrows for relevance only, on content the caller may already read. A caller can pick any
+tag of the list: never use it as authorization for restricted data. Other tools, sub-agents and
+the model's own knowledge need their own controls.
 
 ## Flow 2: Retrieval During Chat
 

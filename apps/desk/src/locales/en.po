@@ -593,6 +593,10 @@ msgstr "PDF"
 msgid "PDF, image, text or CSV file, up to {maxSize}. A CSV file runs row by row."
 msgstr "PDF, image, text or CSV file, up to {maxSize}. A CSV file runs row by row."
 
+#: src/features/conversation/components/NewConversation.tsx
+msgid "Pick the part of the knowledge base this conversation searches."
+msgstr "Pick the part of the knowledge base this conversation searches."
+
 #: src/features/history/components/HistoryList.tsx
 msgid "Previous 30 days"
 msgstr "Previous 30 days"

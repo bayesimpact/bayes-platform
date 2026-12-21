@@ -32,40 +32,33 @@ export class DocumentChunkRetrievalService {
     query,
     topK = DEFAULT_TOP_K,
     documentTagIds = [],
-    retrievalScope,
+    documentTagFilter,
     embeddingModel,
   }: {
     connectScope: RequiredConnectScope
     query: string
     topK?: number
     documentTagIds?: string[]
-    retrievalScope?: string | null
+    /**
+     * The conversation's document tag filter: the picked tag name, and the tags it may name. Only the
+     * documents that carry that tag are searched. Undefined: the agent has no scope.
+     */
+    documentTagFilter?: { value: string | null; tagIds: string[] }
     /** The agent's model. Undefined means the project's default. */
     embeddingModel?: EmbeddingModel
   }): Promise<RetrievedDocumentChunk[]> {
     const normalizedDocumentTagIds = this.normalizeDocumentTagIds(documentTagIds)
     let scopeTagId: string | undefined
-    if (retrievalScope !== undefined) {
-      const rejection = retrievalScopeRejection(retrievalScope, normalizedDocumentTagIds)
-      if (rejection !== null || retrievalScope === null) {
-        this.reportRejectedRetrievalScope({ connectScope, rejection: rejection ?? "missing" })
+    if (documentTagFilter !== undefined) {
+      const resolved = await this.resolveScopeTagId({ connectScope, documentTagFilter })
+      if ("rejection" in resolved) {
+        this.reportRejectedDocumentTagFilter({ connectScope, rejection: resolved.rejection })
         return []
       }
-      // One active tag of the project, apart from the agent's corpus: none or several match nothing.
-      const scopeTagIds = await this.documentTagRepository.findActiveIdsByName(
-        connectScope,
-        `scope:${retrievalScope}`,
-        normalizedDocumentTagIds,
-      )
-      if (scopeTagIds.length !== 1) {
-        this.reportRejectedRetrievalScope({
-          connectScope,
-          rejection: scopeTagIds.length === 0 ? "unknown" : "ambiguous",
-        })
-        return []
-      }
-      scopeTagId = scopeTagIds[0]
-      trace.getActiveSpan()?.setAttribute("ai.telemetry.metadata.retrievalScope", retrievalScope)
+      scopeTagId = resolved.tagId
+      trace
+        .getActiveSpan()
+        ?.setAttribute("ai.telemetry.metadata.documentTagFilterTagId", scopeTagId)
     }
     const retrievalQueryText = this.buildRetrievalQueryText({
       query,
@@ -124,20 +117,45 @@ export class DocumentChunkRetrievalService {
   }
 
   /**
+   * The tag a scope's value names: the one active tag among the scope's tags that has that name.
+   * No value, no such tag or several of them give a rejection: the search never runs unscoped.
+   */
+  private async resolveScopeTagId({
+    connectScope,
+    documentTagFilter,
+  }: {
+    connectScope: RequiredConnectScope
+    documentTagFilter: { value: string | null; tagIds: string[] }
+  }): Promise<{ tagId: string } | { rejection: DocumentTagFilterRejection }> {
+    if (!documentTagFilter.value) return { rejection: "missing" }
+    const tagIds = await this.documentTagRepository.findActiveIdsByNameAmong(
+      connectScope,
+      documentTagFilter.value,
+      this.normalizeDocumentTagIds(documentTagFilter.tagIds),
+    )
+    const [tagId] = tagIds
+    if (tagIds.length > 1) return { rejection: "ambiguous" }
+    if (!tagId) return { rejection: "unknown" }
+    return { tagId }
+  }
+
+  /**
    * A scoped search that cannot run returns no passage: the answer would come from nothing, so
    * the reason shows in the logs and the trace. The value itself is not logged: a caller sets it.
    */
-  private reportRejectedRetrievalScope({
+  private reportRejectedDocumentTagFilter({
     connectScope,
     rejection,
   }: {
     connectScope: RequiredConnectScope
-    rejection: RetrievalScopeRejection
+    rejection: DocumentTagFilterRejection
   }): void {
     this.logger.warn(
-      `Retrieval scope rejected (${rejection}) for project ${connectScope.projectId}: retrieval returns no passage`,
+      `Document tag filter rejected (${rejection}) for project ${connectScope.projectId}: retrieval returns no passage`,
     )
-    trace.getActiveSpan()?.setAttribute("ai.telemetry.metadata.retrievalScopeRejected", rejection)
+    trace
+      .getActiveSpan()
+      ?.setAttribute("ai.telemetry.metadata.documentTagFilterRejected", rejection)
   }
 
   /**
@@ -232,14 +250,21 @@ export class DocumentChunkRetrievalService {
     })
     this.applyDocumentTagFilter({ queryBuilder: dedupedChunks, documentTagIds })
     if (scopeTagId !== undefined) {
-      // An additional predicate, never another member of the agent's OR-list: the scope tag is
-      // attached to the document itself.
+      // An additional predicate, never another member of the agent's OR-list. As the agent's tags,
+      // the scope tag counts on the document or on its document source.
       dedupedChunks.andWhere(
-        `EXISTS (
-           SELECT 1 FROM document_document_tag scoped_link
-           WHERE scoped_link.document_id = document.id
-             AND scoped_link.document_tag_id = :scopeTagId
-         )`,
+        `(
+          EXISTS (
+            SELECT 1 FROM document_document_tag scoped_link
+            WHERE scoped_link.document_id = document.id
+              AND scoped_link.document_tag_id = :scopeTagId
+          )
+          OR EXISTS (
+            SELECT 1 FROM document_source_document_tag scoped_source_link
+            WHERE scoped_source_link.document_source_id = document.document_source_id
+              AND scoped_source_link.document_tag_id = :scopeTagId
+          )
+        )`,
         { scopeTagId },
       )
     }
@@ -427,22 +452,8 @@ export class DocumentChunkRetrievalService {
   }
 }
 
-/** A caller-supplied scope: one tag name segment, so it can never reach another tag's name. */
-const RETRIEVAL_SCOPE_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$/
-
-/** Why a scoped search cannot run. */
-export type RetrievalScopeRejection = "missing" | "invalid" | "no-corpus" | "unknown" | "ambiguous"
-
 /**
- * Why the scoped search cannot run, or `null` when it can. A scope needs a value of the expected
- * form and the agent's static corpus of tags, which it narrows: it never widens the search.
+ * Why a scoped search cannot run: no value (`missing`), no tag of the scope with that name
+ * (`unknown`), or several (`ambiguous`).
  */
-export function retrievalScopeRejection(
-  retrievalScope: string | null,
-  documentTagIds: string[],
-): RetrievalScopeRejection | null {
-  if (!retrievalScope) return "missing"
-  if (!RETRIEVAL_SCOPE_PATTERN.test(retrievalScope)) return "invalid"
-  if (documentTagIds.length === 0) return "no-corpus"
-  return null
-}
+export type DocumentTagFilterRejection = "missing" | "unknown" | "ambiguous"

@@ -721,6 +721,7 @@ msgstr "Can we switch plan later?, Yes, at any time, from the billing page."
 #: src/components/shared/ConfirmDialog.tsx
 #: src/components/shared/DatasetNameDialog.tsx
 #: src/features/campaign-test/components/SessionFeedbackForm.tsx
+#: src/features/campaign-test/components/StartSessionDialog.tsx
 #: src/features/conversation-datasets/components/BulkRecordsDialog.tsx
 #: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
 #: src/features/conversation-datasets/components/RecordDialog.tsx
@@ -2457,6 +2458,10 @@ msgstr "People invited to this campaign who have not answered yet."
 msgid "Perfect matches"
 msgstr "Perfect matches"
 
+#: src/features/campaign-test/components/StartSessionDialog.tsx
+msgid "Pick the part of the knowledge base the agent searches in this session."
+msgstr "Pick the part of the knowledge base the agent searches in this session."
+
 #. The origin of a record saved from a conversation of the playground
 #: src/lib/record-status.ts
 msgid "Playground"
@@ -3111,6 +3116,11 @@ msgstr "Stable"
 msgid "Stable records: {stable} of {total}"
 msgstr "Stable records: {stable} of {total}"
 
+#: src/features/campaign-test/components/StartSessionDialog.tsx
+msgid "Start"
+msgstr "Start"
+
+#: src/features/campaign-test/components/StartSessionDialog.tsx
 #: src/features/campaign-test/components/TesterCampaignPage.tsx
 msgid "Start a session"
 msgstr "Start a session"

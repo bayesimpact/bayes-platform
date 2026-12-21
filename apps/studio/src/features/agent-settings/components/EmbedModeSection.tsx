@@ -109,6 +109,9 @@ export function EmbedModeSection({
             <p className="text-xs text-muted-foreground">
               {t`Optional attributes: data-color="#2563eb" (button color), data-locale="fr" (widget language), data-display-mode="drawer" (side panel instead of bubble), data-hint="Need help?" (tooltip shown on load and hover).`}
             </p>
+            <p className="text-xs text-muted-foreground">
+              {t`data-variables='{"document_tag_filter":"Europe"}' gives the session variables each conversation opens with, such as the tag of the conversation scope.`}
+            </p>
           </Field>
           {widgetGuideUrl ? (
             <ExternalLink href={widgetGuideUrl} className="self-start text-sm font-medium">

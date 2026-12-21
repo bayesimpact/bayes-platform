@@ -59,6 +59,7 @@ export function buildAgentVersion(
     embeddingModel: "embedding-small",
     documentsRagMode: "all",
     documentTagIds: [],
+    documentTagFilter: null,
     resourceLibraryIds: [],
     fillFormEnabled: false,
     projectAgentSessionCategoryIds: [],

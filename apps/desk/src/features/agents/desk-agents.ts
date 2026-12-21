@@ -1,6 +1,7 @@
 import {
   AGENT_SESSION_CREATE_PERMISSIONS,
   type AgentTypeDto,
+  type ConversationDocumentTagFilterDto,
   type ProjectAgentOutputDto,
   SOURCES_TOOL_FEATURE_FLAG,
 } from "@bayes-platform/desk-contracts"
@@ -12,6 +13,8 @@ export type DeskAgent = Pick<ProjectAgentOutputDto, "id" | "name" | "type"> & {
   project: DeskProject
   /** The message a new conversation opens with, when the agent has one. */
   greetingMessage: string | null
+  /** The tags a new conversation may narrow its search to, when the agent's settings allow it. */
+  documentTagFilter: ConversationDocumentTagFilterDto | null
 }
 
 /** A page made for another type of agent is not found: its URL may name any agent. */
@@ -52,6 +55,7 @@ export function groupDeskAgents(
       type: agent.type,
       project,
       greetingMessage: agent.currentRevision.greetingMessage?.trim() || null,
+      documentTagFilter: agent.documentTagFilter,
     }))
     return agents.length > 0 ? [{ project, agents }] : []
   })

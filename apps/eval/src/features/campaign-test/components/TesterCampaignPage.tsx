@@ -15,6 +15,7 @@ import { useDeleteSession } from "../api/mutations"
 import { testerSessionsQueryOptions, testerSurveyQueryOptions } from "../api/queries"
 import { useOpenNewSession } from "../hooks/use-open-new-session"
 import { SessionFeedbackDialog } from "./SessionFeedbackDialog"
+import { StartSessionDialog } from "./StartSessionDialog"
 import { SurveyCard } from "./SurveyCard"
 import { TesterSessionsTable } from "./TesterSessionsTable"
 
@@ -36,6 +37,8 @@ export function TesterCampaignPage({ campaign }: TesterCampaignPageProps) {
   const [feedbackSessionId, setFeedbackSessionId] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<TesterSessionOutputDto | null>(null)
   const newSession = useOpenNewSession(campaign)
+  const [isStartOpen, setIsStartOpen] = useState(false)
+  const documentTagFilter = context.agent.documentTagFilter
   const deleteSession = useDeleteSession(campaign)
   const sessionCount = sessions.length
   const hasGivenFeedback = sessions.some((session) => session.feedbackStatus === "submitted")
@@ -66,7 +69,11 @@ export function TesterCampaignPage({ campaign }: TesterCampaignPageProps) {
           isClosed ? (
             <span>{sessionCountLabel}</span>
           ) : (
-            <Button onClick={newSession.open} disabled={newSession.isPending}>
+            <Button
+              // An agent whose conversations pick their documents asks which ones first.
+              onClick={() => (documentTagFilter ? setIsStartOpen(true) : newSession.open())}
+              disabled={newSession.isPending}
+            >
               <Trans>Start a session</Trans>
               <ArrowRightIcon data-icon="inline-end" aria-hidden />
             </Button>
@@ -84,6 +91,15 @@ export function TesterCampaignPage({ campaign }: TesterCampaignPageProps) {
       {/* The final survey comes once the tester gave feedback on at least one session. */}
       {hasGivenFeedback ? (
         <SurveyCard campaign={campaign} hasSurvey={survey !== null} isClosed={isClosed} />
+      ) : null}
+      {documentTagFilter ? (
+        <StartSessionDialog
+          isOpen={isStartOpen}
+          onOpenChange={setIsStartOpen}
+          documentTagFilter={documentTagFilter}
+          isPending={newSession.isPending}
+          onStart={newSession.open}
+        />
       ) : null}
       <SessionFeedbackDialog
         campaign={campaign}

@@ -1,4 +1,8 @@
-import { conversationFormOutputSchema } from "@bayes-platform/chat-contracts"
+import {
+  conversationDocumentTagFilterSchema,
+  conversationFormOutputSchema,
+  createConversationBodySchema,
+} from "@bayes-platform/chat-contracts"
 import { z } from "zod"
 import { agentTypeSchema } from "../agents/agents.dto"
 import {
@@ -22,6 +26,8 @@ export const campaignContextOutputSchema = z.object({
     type: agentTypeSchema,
     /** What the agent says first in a new session, when it has a greeting. */
     greetingMessage: z.string().optional(),
+    /** The document tag filter of the campaign's version: a new session picks one of its options. */
+    documentTagFilter: conversationDocumentTagFilterSchema.nullable(),
   }),
   testerPerSessionQuestions: z.array(reviewCampaignQuestionSchema),
   testerEndOfPhaseQuestions: z.array(reviewCampaignQuestionSchema),
@@ -50,8 +56,11 @@ export const testerSessionsOutputSchema = z.object({
   sessions: z.array(testerSessionOutputSchema),
 })
 
-/** A new session takes nothing: the server gives it its campaign and its agent. */
-export const startTesterSessionInputSchema = z.strictObject({})
+/**
+ * A new session takes only the scope it picks, when the agent has one: the server gives it its
+ * campaign and its agent.
+ */
+export const startTesterSessionInputSchema = createConversationBodySchema
 
 export const startTesterSessionOutputSchema = z.object({ id: z.uuid() })
 

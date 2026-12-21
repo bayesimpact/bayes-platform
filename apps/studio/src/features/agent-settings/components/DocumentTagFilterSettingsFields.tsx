@@ -1,0 +1,157 @@
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@bayes-platform/app-ui/components/field"
+import {
+  DOCUMENT_TAG_FILTER_VARIABLE,
+  type DocumentTagOutputDto,
+} from "@bayes-platform/studio-contracts"
+import { Trans, useLingui } from "@lingui/react/macro"
+import { Controller, type UseFormReturn, useWatch } from "react-hook-form"
+import { ChoiceMenu } from "@/components/shared/ChoiceMenu"
+import { leaveDocumentTagFilter } from "../document-tag-filter-form"
+import type { AgentSettingsFormValues } from "../schemas"
+import { AddItemPicker } from "./AddItemPicker"
+import { RemovableBadge } from "./RemovableBadge"
+import { SwitchSetting } from "./SwitchSetting"
+
+export type DocumentTagFilterSettingsFieldsProps = {
+  form: UseFormReturn<AgentSettingsFormValues>
+  tags: DocumentTagOutputDto[]
+  isDisabled: boolean
+}
+
+/** The value of the default menu that stands for no default. */
+const NO_DEFAULT = ""
+
+/** The variable an embed or an API call sends the picked tag in, as the instructions show it. */
+const VARIABLE_PLACEHOLDER = `{{${DOCUMENT_TAG_FILTER_VARIABLE}}}`
+
+/**
+ * The document tag filter, in the `tags` mode: each conversation picks one of the agent's tags listed
+ * here, and the agent then searches only the documents with that tag. The playground, the Desk
+ * and Evaluation ask for the pick when a conversation starts; an embed and the API send it in the
+ * session variable `DOCUMENT_TAG_FILTER_VARIABLE`. The scope belongs to the version, as the mode does.
+ */
+export function DocumentTagFilterSettingsFields({
+  form,
+  tags,
+  isDisabled,
+}: DocumentTagFilterSettingsFieldsProps) {
+  const { t } = useLingui()
+  const { control } = form
+  const isOn = useWatch({ control, name: "documentTagFilterEnabled" })
+  const corpusTagIds = useWatch({ control, name: "documentTagIds" })
+  const scopeTagIds = useWatch({ control, name: "documentTagFilterTagIds" })
+  const nameOf = (tagId: string) => tags.find((tag) => tag.id === tagId)?.name
+  // A conversation picks among the agent's own tags.
+  const pickedTagIds = scopeTagIds.filter((tagId) => corpusTagIds.includes(tagId))
+  const defaultOptions = [
+    { value: NO_DEFAULT, label: t`No default: each conversation picks` },
+    ...pickedTagIds.flatMap((tagId) => {
+      const name = nameOf(tagId)
+      return name ? [{ value: name, label: name }] : []
+    }),
+  ]
+  return (
+    <div className="flex flex-col gap-4 border-t pt-4">
+      <Controller
+        control={control}
+        name="documentTagFilterEnabled"
+        render={({ field }) => (
+          <SwitchSetting
+            title={<Trans>Conversation scope</Trans>}
+            description={
+              <Trans>
+                Each conversation picks one of the agent's document tags, and the agent searches
+                only the documents that carry it. One agent can then serve several regions, programs
+                or teams.
+              </Trans>
+            }
+            isChecked={field.value}
+            isDisabled={isDisabled}
+            onChange={field.onChange}
+          />
+        )}
+      />
+      {isOn ? (
+        <div className="flex flex-col gap-4">
+          <Controller
+            control={control}
+            name="documentTagFilterTagIds"
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel>
+                  <Trans>Tags a conversation can pick</Trans>
+                </FieldLabel>
+                <div className="flex flex-wrap items-center gap-2">
+                  {pickedTagIds.map((tagId) => (
+                    <RemovableBadge
+                      key={tagId}
+                      name={nameOf(tagId) ?? t`Unknown Tag`}
+                      isDisabled={isDisabled}
+                      onRemove={() => leaveDocumentTagFilter(form, tagId, nameOf(tagId))}
+                    />
+                  ))}
+                  <AddItemPicker
+                    label={<Trans>Add tag</Trans>}
+                    searchPlaceholder={t`Search tags...`}
+                    emptyText={<Trans>No tags found</Trans>}
+                    items={corpusTagIds
+                      .filter((tagId) => !pickedTagIds.includes(tagId))
+                      .map((tagId) => ({ id: tagId, label: nameOf(tagId) ?? t`Unknown Tag` }))}
+                    isDisabled={isDisabled}
+                    onAdd={(tagId) => field.onChange([...pickedTagIds, tagId])}
+                  />
+                </div>
+                <FieldDescription>
+                  <Trans>
+                    Among the agent's document tags. An embed or an API call sends the picked tag's
+                    name in the variable <code>{DOCUMENT_TAG_FILTER_VARIABLE}</code>, which the
+                    instructions can show as <code>{VARIABLE_PLACEHOLDER}</code>.
+                  </Trans>
+                </FieldDescription>
+                {fieldState.invalid ? (
+                  <FieldError>
+                    <Trans>Add one tag at least.</Trans>
+                  </FieldError>
+                ) : null}
+              </Field>
+            )}
+          />
+          <Controller
+            control={control}
+            name="documentTagFilterDefault"
+            render={({ field }) => (
+              <Field>
+                <FieldLabel>
+                  <Trans>Default</Trans>
+                </FieldLabel>
+                <ChoiceMenu
+                  label={t`Default`}
+                  className="max-w-xs"
+                  value={
+                    defaultOptions.some((option) => option.value === field.value)
+                      ? field.value
+                      : NO_DEFAULT
+                  }
+                  options={defaultOptions}
+                  isDisabled={isDisabled}
+                  onChange={field.onChange}
+                />
+                <FieldDescription>
+                  <Trans>
+                    The tag of a conversation that picks none: an embed or an API call without the
+                    variable, an evaluation run. Without a default, such a conversation is refused.
+                  </Trans>
+                </FieldDescription>
+              </Field>
+            )}
+          />
+        </div>
+      ) : null}
+    </div>
+  )
+}

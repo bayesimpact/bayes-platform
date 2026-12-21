@@ -17,8 +17,8 @@ import type { AgentSubAgentsService } from "@/domains/agents/sub-agents/agent-su
 import type { ProjectsService } from "@/domains/projects/projects.service"
 import { type Tool, userMessage } from "@/external/llm/harness"
 import { telemetryAdditionalMetadata, telemetryTraceUrl } from "@/external/llm/telemetry"
+import { resolveSubAgentDocumentTagFilter, subAgentPromptValues } from "./document-tag-filter"
 import { isLLMVisibleMessage } from "./llm-visible-message.helper"
-import { RETRIEVAL_SCOPE_VARIABLE, resolveSubAgentRetrievalScope } from "./retrieval-scope"
 import type { AgentSessionScope, OnExecute, StreamingSession } from "./streaming-session.types"
 import type { ActiveAgentController } from "./tools/active-agent-controller"
 import {
@@ -265,10 +265,10 @@ async function runSubAgentTool({
     agent: childAgent,
     agentSettings: childAgentSettings,
     session: childSession,
-    // The parent's scope narrows only a sub-agent that declares {{retrieval_scope}} itself.
-    retrievalScope: resolveSubAgentRetrievalScope(
-      childAgentSettings.instructions,
-      agentSessionScope.retrievalScope,
+    // The parent's scope narrows only a sub-agent that has a document tag filter of its own.
+    documentTagFilter: resolveSubAgentDocumentTagFilter(
+      childAgentSettings,
+      agentSessionScope.documentTagFilter,
     ),
   }
 
@@ -311,9 +311,7 @@ async function runSubAgentTool({
         ...childAgentSettings,
         instructions: substitutePromptVariables(
           childAgentSettings.instructions,
-          childScope.retrievalScope
-            ? { [RETRIEVAL_SCOPE_VARIABLE]: childScope.retrievalScope }
-            : null,
+          subAgentPromptValues(childScope.documentTagFilter),
         ),
       },
       toolNames,

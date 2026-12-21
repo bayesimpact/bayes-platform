@@ -1,9 +1,10 @@
 import { DeskAgentSessionsRoutes, DeskConversationsRoutes } from "@bayes-platform/desk-contracts"
-import { screen } from "@testing-library/react"
+import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { agentUrlOf, projectUrlOf, routerPathOf } from "@/test/desk-urls"
 import {
+  buildDocumentTagFilterWorld,
   buildEmptyHistoryWorld,
   buildExtractionAgentWorld,
   buildGreetingWorld,
@@ -80,6 +81,28 @@ describe("an agent's pages", () => {
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toMatch(/\/as\/[0-9a-f-]+$/)
     expect(screen.getByText(/Ask me about the plans, their prices or support/)).toBeInTheDocument()
+  })
+
+  it("ask which documents a new conversation searches, for an agent with a document tag filter", async () => {
+    const world = buildDocumentTagFilterWorld()
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(agentUrlOf(world))
+
+    const scope = await screen.findByRole("combobox", { name: "Knowledge base" })
+    const messageBox = screen.getByRole("textbox", { name: "Message to Helpful Assistant" })
+    await writeMessage(messageBox, "Which plan suits a team of five?", { send: true })
+
+    expect(
+      await screen.findByText("Pick the part of the knowledge base this conversation searches."),
+    ).toBeInTheDocument()
+    expect(messageBox.textContent).toBe("Which plan suits a team of five?")
+    expect(router.state.location.pathname).toBe(routerPathOf(agentUrlOf(world)))
+
+    await userEvent.selectOptions(scope, "Pricing")
+    await writeMessage(messageBox, " Thanks.", { send: true })
+
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/\/as\/[0-9a-f-]+$/))
+    expect(Object.values(world.conversationScopes)).toEqual(["Pricing"])
   })
 
   it("keep the first message and its file when the conversation could not start", async () => {

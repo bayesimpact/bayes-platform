@@ -26,9 +26,9 @@ import { telemetryAdditionalMetadata, telemetryTraceUrl } from "@/external/llm/t
 import type { AgentMessage } from "../agent-message.entity"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentMessageAttachmentDocumentsService } from "../agent-message-attachment-documents.service"
+import { resolveDocumentTagFilter } from "./document-tag-filter"
 import { isLLMVisibleMessage } from "./llm-visible-message.helper"
 import { generateMasterPrompt } from "./master-promts/generate-master-prompt"
-import { resolveRetrievalScope } from "./retrieval-scope"
 import type { AgentSessionScope, OnExecute, StreamingSession } from "./streaming-session.types"
 import type { ConversationFormStore } from "./tools/fill-form.tool"
 import {
@@ -125,8 +125,8 @@ export class AgentLlmRequestService {
     // defaults re-read at turn time) before the prompt is built. A variable
     // with no value and no default refuses the turn (prompt-variables.ts).
     // The scope is kept in sync so the tools see the same resolved settings.
-    agentSessionScope.retrievalScope = resolveRetrievalScope(
-      agentSessionScope.agentSettings.instructions,
+    agentSessionScope.documentTagFilter = resolveDocumentTagFilter(
+      agentSessionScope.agentSettings,
       session,
     )
     const agentSettings = resolveSessionPromptVariables(agentSessionScope.agentSettings, session)

@@ -6,6 +6,9 @@ import { useNavigate } from "@tanstack/react-router"
 import { invalidateAgentHistory } from "@/features/history"
 import { apiRequest } from "@/lib/api-client"
 
+/** The first message of a conversation, and the tag it narrows its search to, when it picks one. */
+type StartedConversation = { outgoing: OutgoingMessage; documentTagFilter?: string }
+
 /**
  * Starts a conversation with its first message, as in the Claude app: creates it, opens it, then
  * streams the replies there.
@@ -15,10 +18,10 @@ export function useStartConversation(agent: AgentParamsDto) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   return useMutation({
-    mutationFn: async (outgoing: OutgoingMessage) => {
+    mutationFn: async ({ outgoing, documentTagFilter }: StartedConversation) => {
       const created = await apiRequest(DeskConversationsRoutes.createOne, {
         params: agent,
-        body: {},
+        body: { documentTagFilter },
       })
       invalidateAgentHistory(queryClient, agent.agentId)
       const conversation = { ...agent, agentSessionId: created.id }

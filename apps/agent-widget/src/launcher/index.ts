@@ -24,6 +24,7 @@
  *   Starts a new conversation in the widget, for example when the visitor
  *   logs out of the host site.
  */
+import { parseEmbedVariables } from "../embed-variables"
 import { OPEN_LINK_MESSAGE } from "../open-link"
 import { DEFAULT_PRIMARY_COLOR, themeColors } from "../theme"
 
@@ -59,6 +60,13 @@ function init() {
     | "drawer"
   const hint = _currentScript?.getAttribute("data-hint") ?? undefined
   const linkTarget = _currentScript?.getAttribute("data-link-target") === "parent" ? "parent" : null
+  const rawVariables = _currentScript?.getAttribute("data-variables")
+  const variables = parseEmbedVariables(rawVariables)
+  if (rawVariables && !variables) {
+    console.warn(
+      '[AgentStudio] data-variables must be a JSON object of texts, such as {"document_tag_filter":"Europe"}.',
+    )
+  }
 
   if (!token) {
     console.warn("[AgentStudio] data-token attribute is required.")
@@ -75,7 +83,10 @@ function init() {
   const base = scriptSrc.slice(0, scriptSrc.lastIndexOf("/"))
   const localeParam = locale ? `&locale=${encodeURIComponent(locale)}` : ""
   const linkTargetParam = linkTarget ? `&linkTarget=${linkTarget}` : ""
-  const iframeSrc = `${base}/index.html?embedToken=${token}${localeParam}&displayMode=${displayMode}${linkTargetParam}`
+  const variablesParam = variables
+    ? `&variables=${encodeURIComponent(JSON.stringify(variables))}`
+    : ""
+  const iframeSrc = `${base}/index.html?embedToken=${token}${localeParam}&displayMode=${displayMode}${linkTargetParam}${variablesParam}`
 
   mountLauncher({ position, color, iframeSrc, hint, displayMode, locale })
 }

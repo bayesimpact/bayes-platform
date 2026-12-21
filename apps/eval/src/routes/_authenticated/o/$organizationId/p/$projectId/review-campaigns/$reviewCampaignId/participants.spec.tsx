@@ -329,6 +329,37 @@ describe("a tester's campaign", () => {
     )
   })
 
+  it("asks which documents a session searches, for an agent with a document tag filter", async () => {
+    const world = buildParticipantWorld()
+    const campaign = campaignOf(world, "Support assistant pilot")
+    world.documentTagFilters[campaign.agentId] = {
+      options: ["Pricing", "Support"],
+      defaultValue: null,
+    }
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(`${campaignUrlOf(world, "Support assistant pilot")}/test`)
+
+    await userEvent.click(await screen.findByRole("button", { name: "Start a session" }))
+    const dialog = await screen.findByRole("dialog", { name: "Start a session" })
+    await userEvent.click(within(dialog).getByRole("button", { name: "Start" }))
+
+    expect(
+      within(dialog).getByText(
+        "Pick the part of the knowledge base to search: this agent has no default.",
+      ),
+    ).toBeInTheDocument()
+    expect(world.testerSessions[campaign.id]).toHaveLength(2)
+
+    await userEvent.selectOptions(
+      within(dialog).getByRole("combobox", { name: "Knowledge base" }),
+      "Support",
+    )
+    await userEvent.click(within(dialog).getByRole("button", { name: "Start" }))
+
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/\/sessions\/[0-9a-f-]+$/))
+    expect(Object.values(world.startedScopes)).toEqual(["Support"])
+  })
+
   it("lists the tester's sessions under the open campaign in the sidebar", async () => {
     const world = buildParticipantWorld()
     server.use(...worldHandlers(world))

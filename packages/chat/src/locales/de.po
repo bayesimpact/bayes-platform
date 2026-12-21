@@ -97,6 +97,10 @@ msgstr "Nachricht kopieren"
 msgid "Copy the reply"
 msgstr "Antwort kopieren"
 
+#: ../../packages/chat/src/components/DocumentTagFilterPicker.tsx
+msgid "Default: {defaultValue}"
+msgstr "Standard: {defaultValue}"
+
 #: ../../packages/chat/src/components/FeedbackDialog.tsx
 msgid "Describe the problem in a few words, up to {maxLength} characters."
 msgstr "Beschreiben Sie das Problem in wenigen Worten, höchstens {maxLength} Zeichen."
@@ -158,6 +162,11 @@ msgstr "Interaktive Karte"
 msgid "Jump to a message"
 msgstr "Zu einer Nachricht springen"
 
+#. The part of the agent's knowledge base, by tag, that a new conversation searches
+#: ../../packages/chat/src/components/DocumentTagFilterPicker.tsx
+msgid "Knowledge base"
+msgstr "Wissensdatenbank"
+
 #: ../../packages/chat/src/components/ListenButton.tsx
 msgid "Listen to the reply"
 msgstr "Antwort anhören"
@@ -206,6 +215,14 @@ msgstr "Auf YouTube öffnen"
 #: ../../packages/chat/src/components/ListenButton.tsx
 msgid "Pause the reading"
 msgstr "Vorlesen pausieren"
+
+#: ../../packages/chat/src/components/DocumentTagFilterPicker.tsx
+msgid "Pick a tag"
+msgstr "Tag auswählen"
+
+#: ../../packages/chat/src/components/DocumentTagFilterPicker.tsx
+msgid "Pick the part of the knowledge base to search: this agent has no default."
+msgstr "Wählen Sie den zu durchsuchenden Teil der Wissensdatenbank: Dieser Agent hat keinen Standard."
 
 #: ../../packages/chat/src/components/ToolSteps.tsx
 msgid "Picking useful resources"
@@ -326,6 +343,10 @@ msgstr "Der Agent konnte nicht antworten."
 #: ../../packages/chat/src/components/Composer.tsx
 msgid "The agent is answering…"
 msgstr "Der Agent antwortet…"
+
+#: ../../packages/chat/src/components/DocumentTagFilterPicker.tsx
+msgid "The agent searches only the part of the knowledge base with this tag."
+msgstr "Der Agent sucht nur im Teil der Wissensdatenbank mit diesem Tag."
 
 #: ../../packages/chat/src/components/FormsPanel.tsx
 msgid "The answers the agent collected from the conversation, as it fills them in."

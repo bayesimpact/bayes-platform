@@ -34,6 +34,14 @@ const agentSettingsFormSchema = z
     embeddingModel: fields.embeddingModel,
     documentsRagMode: fields.documentsRagMode,
     documentTagIds: fields.documentTagIds,
+    /**
+     * Whether each conversation narrows the search to one of the agent's tags it picks, and
+     * which: in the `tags` mode alone, among `documentTagIds`.
+     */
+    documentTagFilterEnabled: z.boolean(),
+    documentTagFilterTagIds: z.array(z.string()),
+    /** The name of the tag a conversation takes when it picks none: "" for none. */
+    documentTagFilterDefault: z.string(),
     resourceLibraryIds: z.array(z.string()),
     fillFormEnabled: fields.fillFormEnabled,
     outputJsonSchema: z.record(z.string(), z.unknown()).optional(),
@@ -47,6 +55,9 @@ const agentSettingsFormSchema = z
   })
   .refine((values) => values.documentsRagMode !== "tags" || values.documentTagIds.length > 0, {
     path: ["documentTagIds"],
+  })
+  .refine((values) => documentTagFilterOf(values) !== null || !isDocumentTagFilterAsked(values), {
+    path: ["documentTagFilterTagIds"],
   })
   .refine(
     (values) => !values.fillFormEnabled || readOutputSchema(values.outputJsonSchema) !== null,
@@ -88,6 +99,9 @@ export function formValuesOf(version: AgentVersionOutputDto): AgentSettingsFormV
     embeddingModel: version.embeddingModel,
     documentsRagMode: version.documentsRagMode,
     documentTagIds: version.documentTagIds,
+    documentTagFilterEnabled: Boolean(version.documentTagFilter),
+    documentTagFilterTagIds: version.documentTagFilter?.tagIds ?? [],
+    documentTagFilterDefault: version.documentTagFilter?.defaultValue ?? "",
     resourceLibraryIds: version.resourceLibraryIds,
     fillFormEnabled: version.fillFormEnabled,
     outputJsonSchema: version.outputJsonSchema,
@@ -109,6 +123,36 @@ function declaredDefaultsOf(values: AgentSettingsFormValues): Record<string, str
     return value ? [[name, value] as const] : []
   })
   return entries.length > 0 ? Object.fromEntries(entries) : null
+}
+
+/** The fields the document tag filter is read from, typed apart from the form, which checks it. */
+type DocumentTagFilterFields = {
+  documentTagFilterEnabled: boolean
+  documentsRagMode: string
+  documentTagIds: string[]
+  documentTagFilterTagIds: string[]
+  documentTagFilterDefault: string
+}
+
+/** Whether the person asks for a document tag filter, which the `tags` mode alone has. */
+function isDocumentTagFilterAsked(values: DocumentTagFilterFields): boolean {
+  return values.documentTagFilterEnabled && values.documentsRagMode === "tags"
+}
+
+/**
+ * The document tag filter to send: `null` when it is off or outside the `tags` mode, and its tags
+ * among the agent's, as the API keeps them. An empty list is no scope either: the form refuses
+ * it, and the API would.
+ */
+function documentTagFilterOf(
+  values: DocumentTagFilterFields,
+): UpdateAgentSettingsInputDto["documentTagFilter"] {
+  if (!values.documentTagFilterEnabled || values.documentsRagMode !== "tags") return null
+  const tagIds = values.documentTagFilterTagIds.filter((tagId) =>
+    values.documentTagIds.includes(tagId),
+  )
+  if (tagIds.length === 0) return null
+  return { tagIds, defaultValue: values.documentTagFilterDefault.trim() || null }
 }
 
 /**
@@ -166,6 +210,10 @@ export function draftChangesOf(
     changes.tagsToAdd = values.documentTagIds.filter((id) => !saved.documentTagIds.includes(id))
     changes.tagsToRemove = saved.documentTagIds.filter((id) => !values.documentTagIds.includes(id))
   }
+  // The API also drops what a new mode or new tags leave out of the stored scope.
+  const documentTagFilter = documentTagFilterOf(values)
+  if (!isSame(documentTagFilter, documentTagFilterOf(saved)))
+    changes.documentTagFilter = documentTagFilter
   if (!isSame(values.resourceLibraryIds, saved.resourceLibraryIds)) {
     changes.resourceLibraryIds = values.resourceLibraryIds
   }
