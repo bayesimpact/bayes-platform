@@ -35,7 +35,7 @@ describe("draftChangesOf", () => {
     const withScope = {
       ...saved,
       documentsRagMode: "tags" as const,
-      documentTagIds: [tagId],
+      documentTagIds: [tagId, crypto.randomUUID()],
       documentTagFilterEnabled: true,
       documentTagFilterTagIds: [tagId],
       documentTagFilterDefault: tagId,
@@ -64,7 +64,7 @@ describe("draftChangesOf", () => {
       documentTagIds: [kept],
       tagsToAdd: [],
       tagsToRemove: [removed],
-      documentTagFilter: { tagIds: [kept], defaultTagId: null },
+      documentTagFilter: null,
     })
     expect(draftChangesOf({ ...before, documentsRagMode: "all" }, before)).toMatchObject({
       documentsRagMode: "all",

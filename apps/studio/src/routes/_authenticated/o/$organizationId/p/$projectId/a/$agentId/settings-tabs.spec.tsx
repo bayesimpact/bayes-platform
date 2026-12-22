@@ -236,11 +236,17 @@ describe("the Sources tab", () => {
     await userEvent.click(
       await screen.findByRole("menuitemradio", { name: "Search by document tags" }),
     )
+    expect(
+      within(panel).queryByRole("switch", { name: /^Conversation scope/ }),
+    ).not.toBeInTheDocument()
     // The tags are added one at a time, from a list with a search.
     await userEvent.click(await within(panel).findByRole("button", { name: "Add tag" }))
     await userEvent.click(await screen.findByRole("option", { name: "Pricing" }))
 
     expect(await within(panel).findByRole("button", { name: "Remove Pricing" })).toBeInTheDocument()
+    expect(
+      within(panel).queryByRole("switch", { name: /^Conversation scope/ }),
+    ).not.toBeInTheDocument()
     await waitFor(
       () =>
         expect(world.settingsUpdates).toEqual([
@@ -297,14 +303,17 @@ describe("the Sources tab", () => {
       AFTER_AUTOSAVE,
     )
 
-    // Removing a tag from the agent removes it from the scope, with the default it was.
+    // With only one document tag left there is no choice to offer.
     await userEvent.click(
       within(panel).getAllByRole("button", { name: "Remove Pricing" })[0] as HTMLElement,
     )
+    expect(
+      within(panel).queryByRole("switch", { name: /^Conversation scope/ }),
+    ).not.toBeInTheDocument()
     await waitFor(
       () =>
         expect(world.settingsUpdates.at(-1)).toMatchObject({
-          documentTagFilter: { tagIds: [support.id], defaultTagId: null },
+          documentTagFilter: null,
         }),
       AFTER_AUTOSAVE,
     )

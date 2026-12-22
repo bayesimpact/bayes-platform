@@ -142,7 +142,11 @@ function declaredDefaultsOf(values: AgentSettingsFormValues): Record<string, str
 
 /** Whether the person asks for a document tag filter, which the `tags` mode alone has. */
 function isDocumentTagFilterAsked(values: DocumentTagFilterFields): boolean {
-  return values.documentTagFilterEnabled && values.documentsRagMode === "tags"
+  return (
+    values.documentTagFilterEnabled &&
+    values.documentsRagMode === "tags" &&
+    values.documentTagIds.length > 1
+  )
 }
 
 /**
@@ -151,7 +155,7 @@ function isDocumentTagFilterAsked(values: DocumentTagFilterFields): boolean {
  * An empty list is no filter either: the form refuses it, and the API would.
  */
 function documentTagFilterOf(values: DocumentTagFilterFields): AgentDocumentTagFilterDto | null {
-  if (!values.documentTagFilterEnabled || values.documentsRagMode !== "tags") return null
+  if (!isDocumentTagFilterAsked(values)) return null
   const tagIds = values.documentTagFilterTagIds.filter((tagId) =>
     values.documentTagIds.includes(tagId),
   )
