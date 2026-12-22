@@ -13,10 +13,12 @@ import {
 } from "../api/public-chat-api"
 import { hasMcpAppPointer } from "../chat/components/mcp-app-view"
 import { failedTurn } from "../chat/failed-turn"
+import { embedVariablesKey, parseEmbedVariables } from "../embed-variables"
 
 // ─── Session persistence ───────────────────────────────────────────────────
 
-type StoredSession = { sessionId: string; sessionToken: string }
+/** A session the device keeps, with the variables it opened with (`embedVariablesKey`). */
+type StoredSession = { sessionId: string; sessionToken: string; variablesKey?: string }
 
 function storageKey(embedToken: string) {
   return `agentstudio:embed:${embedToken}`
@@ -131,8 +133,16 @@ export type UsePublicChatResult = {
 /**
  * @param locale the page's `data-locale` as given ("fr", "fr-CG"…), sent when a session opens so
  * the agent greets in the page's language.
+ * @param variablesParam the `variables` of the fragment of the frame's URL, from the page's
+ * `data-variables` (`readEmbedVariablesFragment`): a JSON object of the session variables each
+ * new session opens with. A stored session opened with other variables is left, and a new one
+ * opens.
  */
-export function usePublicChat(embedToken: string, locale?: string): UsePublicChatResult {
+export function usePublicChat(
+  embedToken: string,
+  locale?: string,
+  variablesParam?: string,
+): UsePublicChatResult {
   const [status, setStatus] = useState<PublicChatStatus>("initializing")
   const [messages, setMessages] = useState<AgentSessionMessageDto[]>([])
   const [mcpAppHtml, setMcpAppHtml] = useState<McpAppHtmlState>(NO_MCP_APP_HTML)
@@ -176,10 +186,11 @@ export function usePublicChat(embedToken: string, locale?: string): UsePublicCha
       setIsStreaming(false)
       setStatus("initializing")
 
-      const newSession = await createSession(embedToken, undefined, undefined, locale)
+      const variables = parseEmbedVariables(variablesParam)
+      const newSession = await createSession(embedToken, undefined, variables, locale)
       if (resetNonceRef.current !== nonce) return
       sessionRef.current = newSession
-      saveSession(embedToken, newSession)
+      saveSession(embedToken, { ...newSession, variablesKey: embedVariablesKey(variables) })
       const sessionData = await getSession(
         embedToken,
         newSession.sessionId,
@@ -189,7 +200,7 @@ export function usePublicChat(embedToken: string, locale?: string): UsePublicCha
       setMessages(sessionData.messages.map(toDisplayMessage))
       setStatus("ready")
     },
-    [embedToken, locale],
+    [embedToken, locale, variablesParam],
   )
 
   const failInit = useCallback((err: unknown, nonce: number) => {
@@ -210,8 +221,12 @@ export function usePublicChat(embedToken: string, locale?: string): UsePublicCha
     async function init() {
       const stillCurrent = () => !cancelled && resetNonceRef.current === nonce
       const stored = loadStoredSession(embedToken)
+      const variablesKey = embedVariablesKey(parseEmbedVariables(variablesParam))
 
-      if (stored) {
+      if (stored && (stored.variablesKey ?? "") !== variablesKey) {
+        // The page now gives other variables (another region, say): their session is a new one.
+        clearSession(embedToken)
+      } else if (stored) {
         try {
           const sessionData = await getSession(embedToken, stored.sessionId, stored.sessionToken)
           if (!stillCurrent()) return
@@ -310,7 +325,7 @@ export function usePublicChat(embedToken: string, locale?: string): UsePublicCha
     return () => {
       cancelled = true
     }
-  }, [embedToken, failInit, loadMcpAppHtml, startFreshSession])
+  }, [embedToken, failInit, loadMcpAppHtml, startFreshSession, variablesParam])
 
   const reset = useCallback(() => {
     const nonce = ++resetNonceRef.current

@@ -2,6 +2,7 @@ import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import {
+  buildDocumentTagFilterWorld,
   buildPromptVariablesWorld,
   buildSeveralProjectsWorld,
   buildStudioWorld,
@@ -280,5 +281,78 @@ describe("the version that wrote a reply", () => {
 
     await screen.findByText(/Here is what I found about/)
     await waitFor(() => expect(replyVersions()).toEqual(["v3"]))
+  })
+})
+
+describe("the document tag filter of the playground's version", () => {
+  it("asks for a tag before the conversation starts, and sends it in the filter's variable", async () => {
+    const world = buildDocumentTagFilterWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    const scope = await screen.findByRole("combobox", { name: "Knowledge base" })
+    await screen.findByRole("option", { name: "Support" })
+    const box = await messageBox()
+    await writeMessage(box, "Can we pay monthly?", { send: true })
+
+    expect(
+      await screen.findByText("Pick the part of the knowledge base this conversation searches."),
+    ).toBeInTheDocument()
+    expect(world.startedConversations).toEqual([])
+
+    await userEvent.selectOptions(scope, "Support")
+    await writeMessage(box, " Thanks.", { send: true })
+
+    expect(await screen.findByText(/Here is what I found about/)).toBeInTheDocument()
+    expect(world.startedConversations).toEqual([
+      // The id of the tag: its name can change.
+      expect.objectContaining({
+        variables: {
+          document_tag_filter: world.documentTags.find((tag) => tag.name === "Support")?.id,
+        },
+      }),
+    ])
+  })
+
+  it("starts the conversation on the default when the person picks no tag", async () => {
+    const world = buildDocumentTagFilterWorld("Pricing")
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await screen.findByRole("option", { name: "Default: Pricing" })
+    await writeMessage(await messageBox(), "Can we pay monthly?", { send: true })
+
+    expect(await screen.findByText(/Here is what I found about/)).toBeInTheDocument()
+    expect(world.startedConversations).toEqual([{ agentSettingsRevision: 2 }])
+  })
+
+  it("does not ask the filter's variable among the prompt variables", async () => {
+    const world = buildDocumentTagFilterWorld("Pricing")
+    for (const version of Object.values(world.agentVersions).flat())
+      version.instructions = "You answer about {{document_tag_filter}} for {{customer_name}}."
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    expect(await screen.findByRole("textbox", { name: "customer_name" })).toBeInTheDocument()
+    expect(screen.queryByRole("textbox", { name: "document_tag_filter" })).not.toBeInTheDocument()
+  })
+
+  it("forgets a tag the version just chosen does not offer", async () => {
+    const world = buildDocumentTagFilterWorld()
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    await screen.findByRole("option", { name: "Support" })
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: "Knowledge base" }),
+      "Support",
+    )
+    await chooseVersion(/^v1/)
+    await writeMessage(await messageBox(), "Can we pay monthly?", { send: true })
+
+    expect(
+      await screen.findByText("Pick the part of the knowledge base this conversation searches."),
+    ).toBeInTheDocument()
+    expect(world.startedConversations).toEqual([])
   })
 })

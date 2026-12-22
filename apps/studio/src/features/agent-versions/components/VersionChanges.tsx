@@ -5,9 +5,12 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@bayes-platform/app-ui/components/empty"
+import type { AgentParamsDto } from "@bayes-platform/studio-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
+import { useQuery } from "@tanstack/react-query"
 import { cn } from "cn"
 import { TextDiff } from "@/components/shared/TextDiff"
+import { documentTagsQueryOptions } from "@/features/conversation"
 import type { VersionComparison } from "../version-comparison"
 import {
   AGENT_VERSION_DIFF_FILE_NAMES,
@@ -21,6 +24,7 @@ import {
 const diffIdOf = (key: AgentVersionDiffKey) => `agent-version-diff-${key}`
 
 export type VersionChangesProps = {
+  agent: AgentParamsDto
   pair: VersionComparison["pair"]
 }
 
@@ -28,8 +32,15 @@ export type VersionChangesProps = {
  * What changed between two versions: the line that names every changed field and leads to it,
  * then the diff of each one. With nothing to compare, or nothing changed, it says so.
  */
-export function VersionChanges({ pair }: VersionChangesProps) {
+export function VersionChanges({ agent, pair }: VersionChangesProps) {
   const { i18n } = useLingui()
+  const hasDocumentTagFilter = Boolean(
+    pair && (pair.before.documentTagFilter || pair.after.documentTagFilter),
+  )
+  // useQuery: the names of the tags, needed only when a compared version has a document tag
+  // filter. Its diff shows their ids until they load, and if they fail to.
+  const tags = useQuery({ ...documentTagsQueryOptions(agent), enabled: hasDocumentTagFilter })
+  const tagNames = new Map((tags.data ?? []).map((tag) => [tag.id, tag.name]))
   if (!pair) {
     return (
       <Empty>
@@ -85,8 +96,8 @@ export function VersionChanges({ pair }: VersionChangesProps) {
             <h4 className="font-semibold">{i18n._(AGENT_VERSION_DIFF_LABELS[key])}</h4>
             <TextDiff
               name={AGENT_VERSION_DIFF_FILE_NAMES[key]}
-              before={agentVersionFieldText(before, key, i18n)}
-              after={agentVersionFieldText(after, key, i18n)}
+              before={agentVersionFieldText(before, key, i18n, tagNames)}
+              after={agentVersionFieldText(after, key, i18n, tagNames)}
             />
           </section>
         ))}

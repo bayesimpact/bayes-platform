@@ -59,6 +59,29 @@ export const NoSession: Story = {
   parameters: evaluation({ world: buildNoSessionWorld, url: testUrlOf }),
 }
 
+/** A world whose agent lets each session pick the part of its knowledge base it searches. */
+function buildDocumentTagFilterWorld(): EvalWorld {
+  const world = buildParticipantWorld()
+  const campaign = campaignOf(world, "Support assistant pilot")
+  world.documentTagFilters[campaign.agentId] = {
+    options: [
+      { id: crypto.randomUUID(), name: "Pricing" },
+      { id: crypto.randomUUID(), name: "Support" },
+    ],
+    defaultTagId: null,
+  }
+  return world
+}
+
+/** A new session asks which part of the agent's knowledge base it searches. */
+export const StartSessionWithDocumentTagFilter: Story = {
+  parameters: evaluation({ world: buildDocumentTagFilterWorld, url: testUrlOf }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(await canvas.findByRole("button", { name: "Start a session" }))
+  },
+}
+
 /** A session with the agent: the conversation, and the way to end it with feedback. */
 export const Session: Story = {
   parameters: evaluation({

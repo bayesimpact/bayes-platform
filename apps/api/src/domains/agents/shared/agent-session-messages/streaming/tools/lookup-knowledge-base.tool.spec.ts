@@ -1,5 +1,6 @@
 import {
   DEFAULT_TOP_K,
+  DOCUMENT_TAG_FILTER_REJECTED_NOTICE,
   fitChunksToBudget,
   lookupKnowledgeBaseTool,
   MAX_LOOKUP_OUTPUT_CHARACTERS,
@@ -7,6 +8,47 @@ import {
 import { createRetrievedChunksRegistry } from "./retrieved-chunks-registry"
 
 describe("lookupKnowledgeBaseTool", () => {
+  it("keeps concurrent sessions scoped independently of the model query", async () => {
+    const retrieveTopChunks = jest.fn().mockResolvedValue([])
+    const run = async (tagId: string) => {
+      const tool = lookupKnowledgeBaseTool({
+        connectScope: { organizationId: "org", projectId: "project" },
+        documentTagIds: ["sector-a", "sector-b"],
+        documentTagFilter: { tagId, tagIds: ["sector-a", "sector-b"] },
+        retrievalService: { retrieveTopChunks } as never,
+        onExecute: jest.fn(),
+      })
+      return tool.execute?.({ query: "search the other sector" }, {} as never)
+    }
+    const results = await Promise.all([run("sector-a"), run("sector-b")])
+    for (const tagId of ["sector-a", "sector-b"]) {
+      expect(retrieveTopChunks).toHaveBeenCalledWith(
+        expect.objectContaining({
+          documentTagFilter: { tagId, tagIds: ["sector-a", "sector-b"] },
+          documentTagIds: ["sector-a", "sector-b"],
+        }),
+      )
+    }
+    for (const result of results) expect(result).not.toHaveProperty("notice")
+  })
+
+  it.each([
+    ["has no tag", null],
+    ["has a tag the filter does not offer", "sector-c"],
+    ["has a tag the agent no longer searches", "sector-b"],
+  ])("tells the model that nothing was searched when the conversation %s", async (_label, tagId) => {
+    const tool = lookupKnowledgeBaseTool({
+      connectScope: { organizationId: "org", projectId: "project" },
+      documentTagIds: ["sector-a", "sector-c"],
+      documentTagFilter: { tagId, tagIds: ["sector-a", "sector-b"] },
+      retrievalService: { retrieveTopChunks: jest.fn().mockResolvedValue([]) } as never,
+      onExecute: jest.fn(),
+    })
+    expect(await tool.execute?.({ query: "Question" }, {} as never)).toMatchObject({
+      retrievedChunks: [],
+      notice: DOCUMENT_TAG_FILTER_REJECTED_NOTICE,
+    })
+  })
   it("retrieves chunks for a query alone", async () => {
     const onExecute = jest.fn()
     const retrievalService = {

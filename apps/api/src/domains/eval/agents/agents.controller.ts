@@ -72,7 +72,17 @@ export class EvalAgentsController {
       agentId: request.agent.id,
       includesDraft: true,
     })
-    return { data: versions.map(toAgentVersionDto) }
+    return {
+      data: versions.map((version) =>
+        toAgentVersionDto(
+          version,
+          this.agentSettingsService.describeDocumentTagFilter({
+            agentSettings: version,
+            agent: request.agent,
+          }),
+        ),
+      ),
+    }
   }
 
   /** A copy of `AgentsController.getAvailableModels`. */
@@ -94,7 +104,10 @@ function toProjectAgentDto(agent: Agent): ProjectAgentOutputDto {
   return { id: agent.id, name: agent.name, type: agent.type, projectId: agent.projectId }
 }
 
-function toAgentVersionDto(version: AgentVersion): AgentVersionOutputDto {
+function toAgentVersionDto(
+  version: AgentVersion,
+  documentTagFilter: AgentVersionOutputDto["documentTagFilter"],
+): AgentVersionOutputDto {
   return {
     id: version.id,
     revision: version.revision,
@@ -108,6 +121,7 @@ function toAgentVersionDto(version: AgentVersion): AgentVersionOutputDto {
     model: version.model,
     providerOptions: version.providerOptions,
     documentsRagMode: version.documentsRagMode,
+    documentTagFilter,
     outputJsonSchema: version.outputJsonSchema ?? undefined,
     fillFormEnabled: version.fillFormEnabled,
     priorityCallsEnabled: version.priorityCallsEnabled,

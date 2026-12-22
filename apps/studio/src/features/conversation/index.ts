@@ -1,4 +1,4 @@
-export { agentVersionsQueryOptions } from "./api/queries"
+export { agentVersionsQueryOptions, documentTagsQueryOptions } from "./api/queries"
 export { chat, invalidateSpeechAvailability } from "./chat"
 export { ConversationPage } from "./components/ConversationPage"
 export { NewConversation } from "./components/NewConversation"

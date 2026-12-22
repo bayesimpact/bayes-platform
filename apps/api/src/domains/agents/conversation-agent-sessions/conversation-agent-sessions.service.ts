@@ -4,7 +4,10 @@ import { IsNull, type Repository } from "typeorm"
 import { v4 } from "uuid"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
-import { resolveSessionStartPromptVariables } from "@/common/utils/prompt-variables"
+import {
+  resolveSessionStartPromptVariables,
+  withDocumentTagFilter,
+} from "@/common/utils/prompt-variables"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentSessionCategoryRepository } from "@/domains/agents/session-categories/agent-session-category.repository"
 import { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
@@ -190,6 +193,7 @@ export class ConversationAgentSessionsService {
     userId,
     type,
     variables,
+    documentTagId,
   }: {
     connectScope: RequiredConnectScope
     agentSettingsId: string
@@ -201,6 +205,12 @@ export class ConversationAgentSessionsService {
      * with neither, the session is refused (400 MISSING_PROMPT_VARIABLES).
      */
     variables?: Record<string, string>
+    /**
+     * The id of the tag the conversation picks for the revision's document tag filter: the value of
+     * the filter's variable, over any in `variables`. Ignored when the revision has no filter. A
+     * tag the filter does not offer refuses the session, as a missing one does.
+     */
+    documentTagId?: string
   }): Promise<ConversationAgentSession> {
     const agentSettings = await this.agentSettingsConnectRepository.getOneById(
       connectScope,
@@ -217,7 +227,10 @@ export class ConversationAgentSessionsService {
         type,
         expiresAt: null,
         traceId: v4(),
-        variables: resolveSessionStartPromptVariables(agentSettings, variables),
+        variables: resolveSessionStartPromptVariables(
+          agentSettings,
+          withDocumentTagFilter(agentSettings, variables, documentTagId),
+        ),
       },
     )
 

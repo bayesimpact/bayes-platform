@@ -10,6 +10,8 @@ import {
 } from "@/common/test/test-database"
 import { agentFactory } from "@/domains/agents/agent.factory"
 import { agentSettingsFactory } from "@/domains/agents/settings/agent.settings.factory"
+import { DocumentTag } from "@/domains/documents/tags/document-tag.entity"
+import { documentTagFactory } from "@/domains/documents/tags/document-tag.factory"
 import { createOrganizationWithAgent } from "@/domains/organizations/organization.factory"
 import { setupUserGuardForTesting } from "../../../../../test/e2e.helpers"
 import { ensureRbacCatalog } from "../../../../../test/rbac-test.helpers"
@@ -109,6 +111,7 @@ describe("Evaluation agents - getVersions", () => {
       model: AgentModel.Gemini25Flash,
       providerOptions: {},
       documentsRagMode: DocumentsRagMode.None,
+      documentTagFilter: null,
       outputJsonSchema: { type: "object", properties: { title: { type: "string" } } },
       fillFormEnabled: true,
       priorityCallsEnabled: false,
@@ -118,6 +121,56 @@ describe("Evaluation agents - getVersions", () => {
       followUpSuggestionsInstructions: "Only when the answer has a difficult term.",
       followUpSuggestionsMax: 3,
     })
+  })
+
+  it("gives each version its document tag filter: its tags the agent searches, sorted by name, and its default", async () => {
+    const { organization, project, agent, agentSettings } = await createContext()
+    const [europe, americas, asia] = await setup
+      .getRepository(DocumentTag)
+      .save([
+        documentTagFactory.transient({ organization, project }).build({ name: "Europe" }),
+        documentTagFactory.transient({ organization, project }).build({ name: "Americas" }),
+        documentTagFactory.transient({ organization, project }).build({ name: "Asia" }),
+      ])
+    if (!europe || !americas || !asia) throw new Error("tags not saved")
+    // Asia is in the scope of both versions, but the agent no longer searches it.
+    agent.documentTags = [europe, americas]
+    await repositories.agentRepository.save(agent)
+    const tagIds = [europe.id, americas.id, asia.id]
+    await repositories.agentSettingsRepository.update(agentSettings.id, {
+      documentsRagMode: DocumentsRagMode.Tags,
+      documentTagFilter: { tagIds, defaultTagId: null },
+    })
+    await repositories.agentSettingsRepository.save([
+      agentSettingsFactory.transient({ organization, project, agent }).build({
+        revision: 2,
+        documentsRagMode: DocumentsRagMode.Tags,
+        documentTagFilter: { tagIds, defaultTagId: europe.id },
+      }),
+      // A filter left on a version that searches every document does not apply.
+      agentSettingsFactory
+        .transient({ organization, project, agent })
+        .build({
+          revision: 3,
+          documentsRagMode: DocumentsRagMode.All,
+          documentTagFilter: { tagIds, defaultTagId: europe.id },
+        }),
+    ])
+
+    const response = await subject()
+
+    expectSchemaResponse(EvalAgentsRoutes.getVersions, response, 200)
+    const options = [
+      { id: americas.id, name: "Americas" },
+      { id: europe.id, name: "Europe" },
+    ]
+    expect(
+      response.body.data.map((version) => [version.revision, version.documentTagFilter]),
+    ).toEqual([
+      [3, null],
+      [2, { options, defaultTagId: europe.id }],
+      [1, { options, defaultTagId: null }],
+    ])
   })
 
   it("returns the draft and marks the version in production", async () => {

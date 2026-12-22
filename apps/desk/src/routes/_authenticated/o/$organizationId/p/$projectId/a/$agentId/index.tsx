@@ -24,6 +24,7 @@ function NewConversationRoute() {
       agent={params}
       agentName={agent.name}
       greetingMessage={agent.greetingMessage}
+      documentTagFilter={agent.documentTagFilter}
     />
   )
 }

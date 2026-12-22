@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto"
 import { AgentModel, DocumentsRagMode } from "@bayes-platform/api-contracts"
 import { afterAll, expect } from "@jest/globals"
 import { NotFoundException } from "@nestjs/common"
@@ -638,6 +639,89 @@ describe("AgentSettings", () => {
       expect(allSavedSettings[0]?.revision).toBe(savedSettings.revision)
       expect(allSavedSettings[0]?.isDraft).toBeTruthy()
     })
+    describe("updateAllSettings with a document tag filter", () => {
+      const createScopeContext = async () => {
+        const { organization, project, agent } = await createAgentWithSettings(setup, repositories)
+        const connectScope = { organizationId: organization.id, projectId: project.id }
+        const makeTag = (name: string) =>
+          setup
+            .getRepository(DocumentTag)
+            .save(documentTagFactory.transient({ organization, project }).build({ name }))
+        const corpus = await makeTag("approved")
+        const europe = await makeTag("Europe")
+        const americas = await makeTag("Americas")
+        const update = (
+          fieldsToUpdate: Parameters<typeof service.updateAllSettings>[0]["fieldsToUpdate"],
+        ) => service.updateAllSettings({ connectScope, agentId: agent.id, fieldsToUpdate })
+        return { corpus, europe, americas, update }
+      }
+
+      it("stores the scope with its tags deduplicated and its default", async () => {
+        const { europe, americas, update } = await createScopeContext()
+        const { agentSettings } = await update({
+          documentsRagMode: DocumentsRagMode.Tags,
+          tagsToAdd: [europe.id, americas.id],
+          documentTagFilter: {
+            tagIds: [europe.id, americas.id, europe.id],
+            defaultTagId: europe.id,
+          },
+        })
+        expect(agentSettings.documentTagFilter).toEqual({
+          tagIds: [europe.id, americas.id],
+          defaultTagId: europe.id,
+        })
+      })
+
+      it("refuses a scope tag the agent does not search", async () => {
+        const { corpus, europe, update } = await createScopeContext()
+        await expect(
+          update({
+            documentsRagMode: DocumentsRagMode.Tags,
+            tagsToAdd: [corpus.id],
+            documentTagFilter: { tagIds: [corpus.id, europe.id] },
+          }),
+        ).rejects.toThrow("all among the agent's document tags")
+      })
+
+      it("refuses a scope outside the 'tags' mode", async () => {
+        const { europe, update } = await createScopeContext()
+        for (const documentsRagMode of [DocumentsRagMode.All, DocumentsRagMode.None]) {
+          await expect(
+            update({ documentsRagMode, documentTagFilter: { tagIds: [europe.id] } }),
+          ).rejects.toThrow("The document tag filter needs documentsRagMode 'tags'")
+        }
+      })
+
+      it("refuses a tag of another project and a default that is none of the filter's tags", async () => {
+        const { europe, americas, update } = await createScopeContext()
+        await update({
+          documentsRagMode: DocumentsRagMode.Tags,
+          tagsToAdd: [europe.id, americas.id],
+        })
+        await expect(
+          update({ tagsToAdd: [randomUUID()], documentTagFilter: { tagIds: [europe.id] } }),
+        ).rejects.toThrow(NotFoundException)
+        await expect(
+          update({ documentTagFilter: { tagIds: [europe.id], defaultTagId: americas.id } }),
+        ).rejects.toThrow("The default of the document tag filter must be one of its tags")
+      })
+
+      it("drops what a later change leaves out of bounds", async () => {
+        const { europe, americas, update } = await createScopeContext()
+        await update({
+          documentsRagMode: DocumentsRagMode.Tags,
+          tagsToAdd: [europe.id, americas.id],
+          documentTagFilter: { tagIds: [europe.id, americas.id], defaultTagId: europe.id },
+        })
+        // A tag the agent no longer searches leaves the filter, and the default with it.
+        const { agentSettings: pruned } = await update({ tagsToRemove: [europe.id] })
+        expect(pruned.documentTagFilter).toEqual({ tagIds: [americas.id], defaultTagId: null })
+        // Another mode drops the whole scope.
+        const { agentSettings: dropped } = await update({ documentsRagMode: DocumentsRagMode.All })
+        expect(dropped.documentTagFilter).toBeNull()
+      })
+    })
+
     describe("a draft that goes back to the published settings", () => {
       const editThenTakeBack = async ({
         connectScope,

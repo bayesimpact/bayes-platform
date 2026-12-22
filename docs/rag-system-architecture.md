@@ -119,6 +119,72 @@ Unsupported MIME types throw `UnsupportedMediaTypeException` during embedding.
 
 ---
 
+## Conversation document tag filter (beta)
+
+An agent in the 'tags' mode can let each conversation search only the documents of one of its
+tags: the `documentTagFilter` of a settings revision, `{ tagIds, defaultTagId }`, edited in the
+playground's settings (Sources, Conversation scope). The 'all' and 'none' modes have no tag filter.
+
+- The pick is the id of one tag, carried by the fixed session variable `document_tag_filter`
+  (`DOCUMENT_TAG_FILTER_VARIABLE`). A tag's name can change and two tags can share one, so a name
+  never picks a tag. The variable counts as a session variable even when the instructions do not
+  show it. The instructions may show it as `{{document_tag_filter}}`, which reads as the tag's
+  current name.
+- `tagIds` are the tags a conversation may pick, all among the agent's document tags. The search
+  keeps the agent's tags too: a document needs one of the agent's tags and the picked tag.
+- `defaultTagId` is one of these tags, for a conversation that picks none: an embed or an API call
+  without the variable, an evaluation run. The defaults of the settings' `variables` never apply
+  to this variable.
+- A session start checks the pick (`resolveSessionStartPromptVariables`): the id must be one of
+  `tagIds`. A session that picks no tag when the filter has no default, or a tag the filter does
+  not offer, is refused (`MISSING_PROMPT_VARIABLES`). A pick the filter does not offer never falls
+  back to the default.
+
+The settings service checks a filter the caller sends (`resolveDocumentTagFilter`): the 'tags' mode,
+every tag in the project and among the agent's tags, and a default that is one of them. A
+filter that a later change leaves out of bounds is trimmed, never refused: a tag the agent no
+longer searches leaves the filter, with the default when it was that tag, and another mode, or a
+filter with no tag left, drops the whole filter.
+
+How each surface sends the pick:
+
+- The playground, the Desk and a tester of Evaluation ask for it when a conversation starts
+  (`DocumentTagFilterPicker` of `packages/chat`). The Desk and Evaluation read the options from
+  `documentTagFilter` of their agent (`describeDocumentTagFilter`: the id and the name of each of
+  the filter's tags the agent still searches, sorted by name, and `defaultTagId`), and send
+  `documentTagId` in the body that starts the session, which the API writes into
+  `document_tag_filter` (`withDocumentTagFilter`). The playground sends the variable itself.
+- The widget sends the variables of the page's `data-variables` attribute, a JSON object such as
+  `{"document_tag_filter":"<tag id>"}`, as the public API's `variables`. The settings list the id
+  of each tag of the filter. The launcher hands the variables to the widget's page in the
+  fragment of the frame's URL, which no server sees. A stored session opened with other variables
+  is left, and a new one opens.
+- The public API takes `document_tag_filter` in `variables`, as any session variable.
+
+At each turn, `resolveDocumentTagFilter` (`streaming/document-tag-filter.ts`) reads the tag's id
+from the session's variables, else the filter's default. The search
+(`DocumentChunkRetrievalService`) then requires that tag, on the document or on its document
+source, on top of the usual project, status and corpus conditions. No tag (`missing`), or a tag
+that the filter no longer offers or the agent no longer searches (`unknown`), returns no passage:
+the search never runs unfiltered (`documentTagFilterRejection`). The search tool then tells the
+model that the documents were not searched. A rejection writes a warning and sets
+`ai.telemetry.metadata.documentTagFilterRejected` with the reason, and never the value. A filtered
+search sets `documentTagFilterTagId`.
+
+The filter's variable never refuses a turn. A session started before the filter was published
+holds no pick: it keeps answering, takes the filter's default when there is one, and otherwise
+finds no document.
+
+A sub-agent with its own document tag filter searches the parent's pick among its own tags, and
+finds nothing when the parent's filter has no pick. Under a parent without a filter, it takes its
+own default. Its `{{document_tag_filter}}` reads as the name of the tag it searches, and its other
+`{{variables}}` take the defaults of its own settings. A sub-agent without a document tag filter,
+or outside the 'tags' mode, keeps its usual search.
+
+The tag filter narrows for relevance only, on content the caller may already read. A caller can pick any
+tag of the list: never use it as authorization for restricted data. Other tools, sub-agents and
+the model's own knowledge need their own controls.
+
 ## Flow 2: Retrieval During Chat
 
 ### 1) Streaming starts

@@ -75,6 +75,7 @@ const {
   Campaign: TesterCampaign,
   GiveFeedback,
   FeedbackBesideForm,
+  StartSessionWithDocumentTagFilter,
   ...testerPages
 } = composeStories(testerStories)
 
@@ -661,6 +662,16 @@ describe("the stories of the app", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "Save as test case" })
     expect(await within(dialog).findByText(text)).toBeInTheDocument()
+    expectNoErrorPage()
+  })
+
+  it("StartSessionWithDocumentTagFilter asks which part of the knowledge base a session searches", async () => {
+    await StartSessionWithDocumentTagFilter.load()
+    const { container } = render(<StartSessionWithDocumentTagFilter />)
+    await act(() => StartSessionWithDocumentTagFilter.play?.({ canvasElement: container }))
+
+    const dialog = await screen.findByRole("dialog", { name: "Start a session" })
+    expect(within(dialog).getByRole("combobox", { name: "Knowledge base" })).toBeInTheDocument()
     expectNoErrorPage()
   })
 

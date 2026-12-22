@@ -132,7 +132,7 @@ function memoryHandlers(world: DeskWorld) {
 /** A person's conversations: start one, read its messages, send a message, delete it. */
 function conversationHandlers(world: DeskWorld) {
   return [
-    mockRoute(DeskConversationsRoutes.createOne, ({ params }) => {
+    mockRoute(DeskConversationsRoutes.createOne, ({ params, payload }) => {
       const conversation = buildConversationSession({
         title: undefined,
         createdAt: Date.now(),
@@ -142,6 +142,7 @@ function conversationHandlers(world: DeskWorld) {
         conversation,
         ...(world.conversations[params.agentId] ?? []),
       ]
+      world.conversationDocumentTagFilters[conversation.id] = payload.documentTagId
       // As the API does, the conversation opens with the agent's greeting, when it has one.
       const greetingMessage = world.agents.find((agent) => agent.id === params.agentId)
         ?.currentRevision.greetingMessage

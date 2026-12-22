@@ -37,8 +37,13 @@ export class DeskAgentsController {
           connectScope,
           agentId: agent.id,
         })
+        if (!agentSettings) return []
         const permissions = permissionsByAgentId.get(agent.id) ?? []
-        return agentSettings ? [toAgentDto({ agent, agentSettings, permissions })] : []
+        const documentTagFilter = this.agentSettingsService.describeDocumentTagFilter({
+          agentSettings,
+          agent,
+        })
+        return [{ ...toAgentDto({ agent, agentSettings, permissions }), documentTagFilter }]
       }),
     )
     // An agent that was never published, such as a fresh copy, cannot be used yet.

@@ -60,6 +60,7 @@ export function buildAgentVersion(
     model: "gemini-2.5-flash",
     providerOptions: {},
     documentsRagMode: "all",
+    documentTagFilter: null,
     fillFormEnabled: false,
     priorityCallsEnabled: false,
     variables: null,
@@ -102,6 +103,14 @@ export function buildAgentVersions(agent: ProjectAgentOutputDto): AgentVersionOu
       name: "Product catalog",
       instructions: second,
       documentsRagMode: "tags",
+      // Each conversation of this version searches the documents of one of two tags.
+      documentTagFilter: {
+        options: [
+          { id: crypto.randomUUID(), name: "Pricing" },
+          { id: crypto.randomUUID(), name: "Support" },
+        ],
+        defaultTagId: null,
+      },
     }),
     buildAgentVersion(agent, 1, { instructions: first }),
   ]

@@ -128,6 +128,7 @@ describe("Evaluation review campaigns - getContext", () => {
         name: agent.name,
         type: "conversation",
         greetingMessage: "Hello, how can I help?",
+        documentTagFilter: null,
       },
       testerPerSessionQuestions: campaign.testerPerSessionQuestions,
       testerEndOfPhaseQuestions: campaign.testerEndOfPhaseQuestions,

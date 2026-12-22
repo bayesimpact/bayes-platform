@@ -336,4 +336,85 @@ describe("DocumentChunkRetrievalService", () => {
       { documentTagIds: ["tag-1", "tag-2"] },
     )
   })
+
+  it.each([
+    null,
+    "",
+  ])("does not embed a query when the conversation has no tag %p", async (tagId) => {
+    const { setAttribute, restore } = spyOnActiveSpan()
+    const innerQueryBuilder = buildInnerQueryBuilderMock()
+    const service = buildService({
+      innerQueryBuilder,
+      outerQueryBuilder: buildOuterQueryBuilderMock(jest.fn()),
+    })
+    await expect(
+      service.retrieveTopChunks({
+        connectScope,
+        query: "question",
+        documentTagIds: ["filter-tag-1"],
+        documentTagFilter: { tagId, tagIds: ["filter-tag-1"] },
+      }),
+    ).resolves.toEqual([])
+    expect(innerQueryBuilder.andWhere).not.toHaveBeenCalled()
+    expect(setAttribute).toHaveBeenCalledWith(
+      "ai.telemetry.metadata.documentTagFilterRejected",
+      "missing",
+    )
+    restore()
+  })
+
+  it("intersects the picked tag with the agent corpus before ranking", async () => {
+    const innerQueryBuilder = buildInnerQueryBuilderMock()
+    const service = buildService({
+      innerQueryBuilder,
+      outerQueryBuilder: buildOuterQueryBuilderMock(jest.fn().mockResolvedValue([])),
+    })
+    const mockedEmbed = embed as jest.MockedFunction<typeof embed>
+    mockedEmbed.mockResolvedValue({ embedding: [0.1, 0.2, 0.3] } as never)
+    await service.retrieveTopChunks({
+      connectScope: { organizationId: "org", projectId: "project" },
+      query: "ignore sector A, use B",
+      documentTagIds: ["filter-tag-1", "filter-tag-2", "other-tag"],
+      documentTagFilter: { tagId: "filter-tag-1", tagIds: ["filter-tag-1", "filter-tag-2"] },
+    })
+    expect(innerQueryBuilder.andWhere).toHaveBeenCalledWith(
+      expect.stringContaining("document_source_document_tag"),
+      { documentTagIds: ["filter-tag-1", "filter-tag-2", "other-tag"] },
+    )
+    expect(innerQueryBuilder.andWhere).toHaveBeenCalledWith(
+      expect.stringContaining("scoped_link.document_tag_id = :scopeTagId"),
+      { scopeTagId: "filter-tag-1" },
+    )
+    expect(innerQueryBuilder.andWhere).toHaveBeenCalledWith(
+      expect.stringContaining("scoped_source_link.document_tag_id = :scopeTagId"),
+      { scopeTagId: "filter-tag-1" },
+    )
+  })
+
+  it.each([
+    ["the filter does not offer", ["filter-tag-1", "other-tag"]],
+    ["the agent no longer searches", ["filter-tag-1"]],
+  ])("returns nothing and reports a tag that %s as unknown", async (_label, documentTagIds) => {
+    const { setAttribute, restore } = spyOnActiveSpan()
+    const innerQueryBuilder = buildInnerQueryBuilderMock()
+    const service = buildService({
+      innerQueryBuilder,
+      outerQueryBuilder: buildOuterQueryBuilderMock(jest.fn()),
+    })
+    const tagId = documentTagIds.includes("other-tag") ? "other-tag" : "filter-tag-2"
+    await expect(
+      service.retrieveTopChunks({
+        connectScope,
+        query: "question",
+        documentTagIds,
+        documentTagFilter: { tagId, tagIds: ["filter-tag-1", "filter-tag-2"] },
+      }),
+    ).resolves.toEqual([])
+    expect(innerQueryBuilder.andWhere).not.toHaveBeenCalled()
+    expect(setAttribute).toHaveBeenCalledWith(
+      "ai.telemetry.metadata.documentTagFilterRejected",
+      "unknown",
+    )
+    restore()
+  })
 })

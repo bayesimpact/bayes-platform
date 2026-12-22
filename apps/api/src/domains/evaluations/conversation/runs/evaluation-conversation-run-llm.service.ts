@@ -65,6 +65,8 @@ export class EvaluationConversationRunLlmService extends LlmServiceBase {
       organizationId: connectScope.organizationId,
       messages: [userMessage],
       persistsForms: false,
+      // A run has no caller values: the version's defaults fill the declared {{variables}}.
+      variableDefaults: agentSettings.variables,
     }
 
     const { config, callContext, additionalMetadata, messages, mcpClose, citations, classifyTurn } =

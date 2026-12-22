@@ -92,7 +92,7 @@ export function VersionCompare({
           </p>
         ) : null}
       </div>
-      <VersionChanges pair={pair} />
+      <VersionChanges agent={agent} pair={pair} />
     </div>
   )
 }

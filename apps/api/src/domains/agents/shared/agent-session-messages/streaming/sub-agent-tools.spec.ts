@@ -103,6 +103,132 @@ describe("buildSubAgentTools", () => {
     expect(childConfigs[0]).toMatchObject({ modelOptions: { temperature: 0.6 } })
   })
 
+  it.each([
+    [
+      "has no document tag filter",
+      null,
+      "Answer delegated questions about {{area}}.",
+      null,
+      undefined,
+      "Answer delegated questions about .",
+    ],
+    [
+      "has a default for its own variable",
+      null,
+      "Answer delegated questions about {{area}}.",
+      { area: "pricing" },
+      undefined,
+      "Answer delegated questions about pricing.",
+    ],
+    [
+      "has a document tag filter",
+      { tagIds: ["europe-tag"] },
+      "Answer delegated questions about {{document_tag_filter}}.",
+      null,
+      { tagId: "europe-tag", tagName: "Europe", tagIds: ["europe-tag"] },
+      "Answer delegated questions about Europe.",
+    ],
+  ])("gives a sub-agent that %s its own document tag filter", async (_label, documentTagFilter, instructions, variables, expected, prompt) => {
+    const childAgent = {
+      id: "child-agent-id",
+      projectId: "project-id",
+      organizationId: "organization-id",
+      name: "Helpful Assistant",
+      type: "conversation",
+      documentTags: [{ id: "europe-tag", name: "Europe" }],
+    }
+    const childAgentSettings = {
+      id: "child-agent-id-settings",
+      projectId: "project-id",
+      organizationId: "organization-id",
+      instructions,
+      model: "mock-model",
+      revision: 1,
+      deletedTemperature: 0,
+      documentsRagMode: DocumentsRagMode.Tags,
+      documentTagFilter,
+      variables,
+    }
+    const parentAgent = { ...childAgent, id: "parent-agent-id", name: "Orchestrator" }
+    const childScopes: unknown[] = []
+    const childPrompts: string[] = []
+
+    const { tools } = await buildSubAgentTools({
+      activeAgentController: {
+        setActiveAgent: async () => undefined,
+        clearActiveAgentIfCurrent: async () => undefined,
+      },
+      formReader: { findOne: async () => null },
+      agentSessionScope: {
+        agent: parentAgent,
+        agentSettings: {
+          ...childAgentSettings,
+          id: "parent-agent-id-settings",
+          instructions: "Route questions.",
+          documentsRagMode: DocumentsRagMode.Tags,
+          documentTagFilter: { tagIds: ["europe-tag", "parent-tag"] },
+        },
+        documentTagFilter: {
+          tagId: "europe-tag",
+          tagName: "Europe",
+          tagIds: ["europe-tag", "parent-tag"],
+        },
+        session: { id: "session-id", traceId: "trace-id", organizationId: "organization-id" },
+        connectScope: { organizationId: "organization-id", projectId: "project-id" },
+      } as never,
+      agentSubAgentsService: {
+        listSubAgents: jest.fn().mockResolvedValue([
+          {
+            id: "sub-agent-id",
+            parentAgentId: parentAgent.id,
+            childAgentId: childAgent.id,
+            toolName: "ask_helpful_assistant",
+            description: "Ask the helpful assistant.",
+            enabled: true,
+            childAgent,
+          },
+        ]),
+      } as never,
+      buildLLMConfig: (params) => params as never,
+      conversationAgentSessionsService: { findOrCreateSubSession: jest.fn() } as never,
+      agentSettingsService: {
+        getProduction: jest.fn().mockResolvedValue(childAgentSettings),
+        listAgentIdsInProduction: jest.fn().mockResolvedValue(new Set([childAgent.id])),
+      } as never,
+      buildTools: async ({
+        agentSessionScope,
+      }: {
+        agentSessionScope: { documentTagFilter?: unknown }
+      }) => {
+        childScopes.push(agentSessionScope.documentTagFilter)
+        return { toolDescriptions: {}, hasSubAgentTools: false, promptSections: [], tools: [] }
+      },
+      generateMasterPrompt: ({ agentSettings }) => {
+        childPrompts.push(agentSettings.instructions)
+        return "system prompt"
+      },
+      getProviderForModel: () =>
+        ({
+          streamChatResponse: async function* () {
+            yield "answer"
+          },
+        }) as never,
+      onExecute: () => undefined,
+      projectsService: {
+        hasFeature: jest.fn().mockResolvedValue(true),
+        getLlmFeatures: jest.fn().mockResolvedValue({}),
+      } as never,
+    })
+
+    await toolNamed(tools, "ask_helpful_assistant").execute(
+      { task: "Help with refunds.", context: "" },
+      callContext,
+    )
+
+    expect(childScopes).toEqual([expected])
+    expect(childPrompts).toEqual([prompt])
+  })
+
   it("uses the sub-agent tool name as the notification key for child tool executions", async () => {
     const toolExecutions: ToolExecutionLog[] = []
     const childAgent = {

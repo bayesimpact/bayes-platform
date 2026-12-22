@@ -129,6 +129,8 @@ describe("a new campaign", () => {
     expect(history.getByRole("button", { name: "Selected" })).toBeDisabled()
     expect(history.getByText("Showing changes from version 2 to version 3.")).toBeInTheDocument()
     expect(history.getByRole("link", { name: "Greeting" })).toBeInTheDocument()
+    // Version 2 narrowed each conversation to one tag, which version 3 dropped.
+    expect(history.getByRole("link", { name: "Conversation scope" })).toBeInTheDocument()
 
     await userEvent.click(history.getByRole("button", { name: /Version 4.*Shorter answers/ }))
     await userEvent.click(history.getByRole("button", { name: "Compare with production" }))

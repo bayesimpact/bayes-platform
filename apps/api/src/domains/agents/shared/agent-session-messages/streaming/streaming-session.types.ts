@@ -3,6 +3,7 @@ import type { Agent } from "@/domains/agents/agent.entity"
 import type { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
 import type { ConversationAgentSession } from "../../../conversation-agent-sessions/conversation-agent-session.entity"
 import type { AgentMessage } from "../agent-message.entity"
+import type { TurnDocumentTagFilter } from "./document-tag-filter"
 import type { ToolExecutionLog } from "./tools/tool-execution-log"
 
 /**
@@ -44,6 +45,8 @@ export function sessionPersistsForms(session: StreamingSession): boolean {
 }
 
 export type AgentSessionScope = {
+  /** The document tag filter of the turn (document-tag-filter.ts). Undefined: the agent has none. */
+  documentTagFilter?: TurnDocumentTagFilter
   agent: Agent
   agentSettings: AgentSettings
   session: StreamingSession

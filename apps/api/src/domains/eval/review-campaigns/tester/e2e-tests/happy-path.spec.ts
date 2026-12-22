@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto"
+import { DocumentsRagMode } from "@bayes-platform/api-contracts"
 import { EvalTesterRoutes } from "@bayes-platform/eval-contracts"
 import type { INestApplication } from "@nestjs/common"
 import type { App } from "supertest/types"
@@ -182,6 +183,42 @@ describe("Evaluation tester - happy path", () => {
 
       expectResponse(response, 400)
       expect(await repositories.conversationAgentSessionRepository.count()).toBe(0)
+    })
+
+    it("writes the id of the picked tag of the version's document tag filter into its variable", async () => {
+      const tagId = randomUUID()
+      await seedActiveCampaignWithTester({
+        agentSettings: {
+          documentsRagMode: DocumentsRagMode.Tags,
+          documentTagFilter: { tagIds: [tagId], defaultTagId: null },
+        },
+      })
+
+      const response = await request({
+        route: EvalTesterRoutes.startSession,
+        pathParams: campaignParams(),
+        token: "token",
+        body: { payload: { documentTagId: tagId } },
+      })
+
+      expectResponse(response, 201)
+      const session = await repositories.conversationAgentSessionRepository.findOneOrFail({
+        where: { id: response.body.data.id },
+      })
+      expect(session.variables).toEqual({ document_tag_filter: tagId })
+    })
+
+    it("refuses a session that picks no tag when the document tag filter has no default", async () => {
+      await seedActiveCampaignWithTester({
+        agentSettings: {
+          documentsRagMode: DocumentsRagMode.Tags,
+          documentTagFilter: { tagIds: [randomUUID()], defaultTagId: null },
+        },
+      })
+
+      const response = await startSession()
+
+      expectResponse(response, 400, "Missing prompt variables: document_tag_filter")
     })
 
     it("runs the version the campaign chose, not the one in production", async () => {

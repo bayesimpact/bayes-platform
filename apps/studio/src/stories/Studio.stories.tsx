@@ -8,6 +8,7 @@ import { delay } from "msw"
 import { userEvent, within } from "storybook/test"
 import { appUpdate } from "@/lib/app-update"
 import {
+  buildDocumentTagFilterWorld,
   buildEmptyProjectWorld,
   buildExtractionSessionsWorld,
   buildFormAgentWorld,
@@ -230,6 +231,16 @@ export const VersionHistoryFailure: Story = {
  */
 export const PromptVariables: Story = {
   parameters: studio({ world: buildPromptVariablesWorld }),
+}
+
+/** A new conversation picks the part of the knowledge base it searches: the agent has no default. */
+export const DocumentTagFilter: Story = {
+  parameters: studio({ world: () => buildDocumentTagFilterWorld() }),
+}
+
+/** A new conversation of an agent whose document tag filter has a default, which applies with no pick. */
+export const DocumentTagFilterWithDefault: Story = {
+  parameters: studio({ world: () => buildDocumentTagFilterWorld("Pricing") }),
 }
 
 /**

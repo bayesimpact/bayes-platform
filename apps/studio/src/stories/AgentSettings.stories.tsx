@@ -4,6 +4,7 @@ import { delay } from "msw"
 import { userEvent, within } from "storybook/test"
 import {
   buildAgentSettingsWorld,
+  buildDocumentTagFilterSettingsWorld,
   buildGreetingsByLanguageWorld,
 } from "@/test/factories/studio-world.factory"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
@@ -66,6 +67,15 @@ export const Model: Story = { play: tab("Model") }
 
 /** The documents the agent searches and the resource libraries it points to. */
 export const Sources: Story = { play: tab("Sources") }
+
+/** The Sources tab of an agent that lets each conversation pick one of its document tags. */
+export const SourcesWithConversationScope: Story = {
+  parameters: studio({
+    world: buildDocumentTagFilterSettingsWorld,
+    url: (world) => agentUrlOf(world, "Helpful Assistant"),
+  }),
+  play: tab("Sources"),
+}
 
 /** The form the agent fills, in its two sub-tabs, its follow-up questions and its memory. */
 export const Tools: Story = { play: tab("Tools") }

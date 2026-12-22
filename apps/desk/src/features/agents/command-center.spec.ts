@@ -38,6 +38,7 @@ const agent = (
   type,
   projectId: agentProject.id,
   currentRevision: {},
+  documentTagFilter: null,
   permissions: [AGENT_SESSION_CREATE_PERMISSIONS[type]],
 })
 
