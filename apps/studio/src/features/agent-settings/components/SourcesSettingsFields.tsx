@@ -6,6 +6,7 @@ import {
 } from "@bayes-platform/studio-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
+import { ExternalLinkIcon } from "lucide-react"
 import { type Control, Controller, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { ChoiceMenu } from "@/components/shared/ChoiceMenu"
@@ -148,7 +149,17 @@ export function SourcesSettingsFields({
         ) : null}
       </SettingsSection>
       <SettingsSection
-        title={<Trans>Resource libraries</Trans>}
+        title={
+          <a
+            className="inline-flex items-center gap-1 text-sm font-medium hover:underline"
+            href={`/studio/o/${project.organizationId}/p/${project.projectId}/resource-libraries`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Trans>Resource libraries</Trans>
+            <ExternalLinkIcon aria-hidden className="size-3.5" />
+          </a>
+        }
         description={
           <Trans>
             The assistant can surface resources from the selected libraries when a user's request

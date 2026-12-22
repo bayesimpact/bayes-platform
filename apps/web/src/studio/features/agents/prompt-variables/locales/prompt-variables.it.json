@@ -1,9 +1,0 @@
-{
-  "promptVariables": {
-    "empty": "Questo agente non dichiara alcuna variabile nelle sue istruzioni.",
-    "required": "Obbligatoria",
-    "default": "Predefinito: {{value}}",
-    "clear": "Cancella {{name}}",
-    "valuePlaceholder": "Inserisci un valore"
-  }
-}

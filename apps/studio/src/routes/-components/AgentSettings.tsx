@@ -9,6 +9,7 @@ import {
 } from "@/features/agents"
 
 export type AgentSettingsProps = {
+  isPage?: boolean
   agent: StudioAgent
   agentParams: AgentParamsDto
 }
@@ -18,7 +19,7 @@ export type AgentSettingsProps = {
  * may change the agent, the project's feature flags, and the project's other conversation
  * agents, which the agent can call.
  */
-export function AgentSettings({ agent, agentParams }: AgentSettingsProps) {
+export function AgentSettings({ agent, agentParams, isPage = false }: AgentSettingsProps) {
   const { groups } = useStudioWorkspace()
   const versionHistory = useVersionHistory()
   const otherAgents = flattenStudioAgents(groups)
@@ -35,6 +36,7 @@ export function AgentSettings({ agent, agentParams }: AgentSettingsProps) {
     }))
   return (
     <AgentSettingsPanel
+      isPage={isPage}
       agent={agentParams}
       agentType={agent.type}
       canEdit={canUpdateAgent(agent)}

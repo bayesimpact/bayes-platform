@@ -563,6 +563,7 @@ msgstr "Ø Benutzerfragen pro Sitzung"
 #. Goes back to the step before, in a dialog
 #: src/features/test-cases/components/SaveAsTestCaseDialog.tsx
 #: src/features/test-cases/components/TestCaseReviewStep.tsx
+#: src/routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/edit.tsx
 msgid "Back"
 msgstr "Zurück"
 
@@ -770,8 +771,10 @@ msgid "Conversation agents"
 msgstr "Konversationsagenten"
 
 #. Opens the sheet of the categories an agent sorts its conversations in
+#. Opens the sheet of the categories an agent sorts its conversations in
 #. The title of the sheet of the categories an agent sorts its conversations in
 #: src/features/agent-settings/components/CategoriesSheet.tsx
+#: src/routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/edit.tsx
 #: src/routes/-components/AgentPageLinks.tsx
 msgid "Conversation categories"
 msgstr "Unterhaltungskategorien"
@@ -1151,9 +1154,11 @@ msgstr "E-Mail-Adresse bereits hinzugefügt"
 
 #. A session held in the widget embedded on a website
 #. Opens the sheet of how an agent is embedded outside the platform
+#. Opens the sheet of how an agent is embedded outside the platform
 #. The title of the sheet of how an agent is embedded outside the platform
 #: src/features/agent-settings/components/EmbedSheet.tsx
 #: src/features/safety-review/session-labels.ts
+#: src/routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/edit.tsx
 #: src/routes/-components/AgentPageLinks.tsx
 msgid "Embed"
 msgstr "Einbettung"
@@ -2518,6 +2523,8 @@ msgid "Rename {agentName}"
 msgstr "{agentName} umbenennen"
 
 #. Opens the sheet that renames an agent
+#. Opens the sheet that renames an agent
+#: src/routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/edit.tsx
 #: src/routes/-components/AgentPageLinks.tsx
 msgid "Rename agent"
 msgstr "Agent umbenennen"
@@ -3806,6 +3813,7 @@ msgstr "Versionsbeschreibung"
 #: src/components/shared/ProductionStatus.tsx
 #: src/features/agent-versions/components/VersionHistorySheet.tsx
 #: src/features/conversation/components/PlaygroundVersionSelect.tsx
+#: src/routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/edit.tsx
 msgid "Version history"
 msgstr "Versionsverlauf"
 

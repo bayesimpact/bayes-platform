@@ -1,5 +1,4 @@
 import { createListenerMiddleware, isAnyOf } from "@reduxjs/toolkit"
-import { listAgentSettingsWithDraft } from "@/common/features/agents/agent-settings/agent-settings.thunks"
 import { notificationsActions } from "@/common/features/notifications/notifications.slice"
 import { projectsActions } from "@/common/features/projects/projects.slice"
 import type { AppDispatch, RootState } from "@/common/store/types"
@@ -7,8 +6,6 @@ import { mcpServersActions } from "./mcp-servers.slice"
 import {
   createMcpServer,
   deleteMcpServer,
-  disableMcpServerForAgent,
-  enableMcpServerForAgent,
   initiateMcpServerOauth,
   inspectMcpServer,
   listMcpServers,
@@ -134,56 +131,6 @@ function registerListeners() {
       )
     },
   })
-  listenerMiddleware.startListening({
-    actionCreator: enableMcpServerForAgent.fulfilled,
-    effect: async (action, listenerApi) => {
-      listenerApi.dispatch(listAgentSettingsWithDraft({ agentId: action.meta.arg.agentId }))
-      listenerApi.dispatch(
-        notificationsActions.show({
-          titleKey: "mcpServers:notifications.enabled",
-          type: "success",
-        }),
-      )
-    },
-  })
-
-  listenerMiddleware.startListening({
-    actionCreator: disableMcpServerForAgent.fulfilled,
-    effect: async (action, listenerApi) => {
-      listenerApi.dispatch(listAgentSettingsWithDraft({ agentId: action.meta.arg.agentId }))
-      listenerApi.dispatch(
-        notificationsActions.show({
-          titleKey: "mcpServers:notifications.disabled",
-          type: "success",
-        }),
-      )
-    },
-  })
-
-  listenerMiddleware.startListening({
-    actionCreator: enableMcpServerForAgent.rejected,
-    effect: async (_, listenerApi) => {
-      listenerApi.dispatch(
-        notificationsActions.show({
-          titleKey: "mcpServers:notifications.enableError",
-          type: "error",
-        }),
-      )
-    },
-  })
-
-  listenerMiddleware.startListening({
-    actionCreator: disableMcpServerForAgent.rejected,
-    effect: async (_, listenerApi) => {
-      listenerApi.dispatch(
-        notificationsActions.show({
-          titleKey: "mcpServers:notifications.disableError",
-          type: "error",
-        }),
-      )
-    },
-  })
-
   listenerMiddleware.startListening({
     actionCreator: initiateMcpServerOauth.rejected,
     effect: async (action, listenerApi) => {

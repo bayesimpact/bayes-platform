@@ -5,7 +5,6 @@ import {
   listAgentSettingsWithDraft,
   restoreAgentSettings,
   setProductionAgentSettings,
-  updateAgentSettings,
 } from "@/common/features/agents/agent-settings/agent-settings.thunks"
 import type { AppDispatch, RootState } from "@/common/store/types"
 import { getCurrentId } from "../../helpers"
@@ -147,14 +146,5 @@ function registerListeners() {
       )
     },
   })
-
-  listenerMiddleware.startListening({
-    actionCreator: updateAgentSettings.fulfilled,
-    // No success notification: the editor saves by itself and shows the state of the save.
-    effect: async (_, listenerApi) => {
-      refresh({ listenerApi })
-    },
-  })
-  // No error notification either: the editor shows the failed save, with its reason.
 }
 export const agentSettingsMiddleware = { listenerMiddleware, registerListeners }

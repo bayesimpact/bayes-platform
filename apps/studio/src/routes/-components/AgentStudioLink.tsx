@@ -1,7 +1,8 @@
 import { SidebarMenuButton, SidebarMenuItem } from "@bayes-platform/app-ui/components/sidebar"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { LayoutGridIcon } from "lucide-react"
-import { agentPathParams, type StudioAgent } from "@/features/agents"
+import type { StudioAgent } from "@/features/agents"
+import { useStudioAgentLink } from "@/routes/-components/use-studio-agent-link"
 
 export type AgentStudioLinkProps = {
   agent: StudioAgent
@@ -13,18 +14,10 @@ export type AgentStudioLinkProps = {
  */
 export function AgentStudioLink({ agent }: AgentStudioLinkProps) {
   const { t } = useLingui()
-  const { organizationId, projectId, agentId } = agentPathParams(agent)
+  const studioLink = useStudioAgentLink(agent)
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton
-        render={
-          // biome-ignore lint/a11y/useAnchorContent: Base UI renders the button's icon and text inside the link.
-          <a
-            href={`/studio/o/${organizationId}/p/${projectId}/a/${agentId}`}
-            title={t`The agent's page in the Studio.`}
-          />
-        }
-      >
+      <SidebarMenuButton render={<a {...studioLink} title={t`The agent's page in the Studio.`} />}>
         <LayoutGridIcon aria-hidden />
         <Trans comment="The link to the agent's page in the Studio of the platform, where the playground comes from">
           Open in the Studio

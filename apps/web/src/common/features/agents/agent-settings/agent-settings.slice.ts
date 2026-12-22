@@ -2,28 +2,17 @@ import { createSlice } from "@reduxjs/toolkit"
 import { ADS, type AsyncData } from "@/common/store/async-data-status"
 import type { Agent } from "../agents.models"
 import type { AgentSettings } from "./agent-settings.models"
-import { listAgentSettingsWithDraft, restoreAgentSettings } from "./agent-settings.thunks"
+import { listAgentSettingsWithDraft } from "./agent-settings.thunks"
 
 type DataType = Record<Agent["id"], AsyncData<AgentSettings[]>> // keyed by agentId
 
 interface State {
   history: DataType
-  /**
-   * Number of versions restored since the app started. The agent editor keys its forms on it:
-   * a restore replaces the settings under the forms, so they must reload. The editor's own
-   * saves do not change it, so typing is never interrupted by a reload.
-   */
-  restoreCount: number
-  /**
-   * The last history request sent per agent. The editor reloads the history after each of its
-   * saves: an older answer that comes back last must not replace a newer one.
-   */
   latestHistoryRequestId: Record<Agent["id"], string>
 }
 
 const initialState: State = {
   history: {},
-  restoreCount: 0,
   latestHistoryRequestId: {},
 }
 
@@ -37,9 +26,6 @@ const slice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(restoreAgentSettings.fulfilled, (state) => {
-        state.restoreCount += 1
-      })
       .addCase(listAgentSettingsWithDraft.pending, (state, action) => {
         const agentId = action.meta.arg.agentId
         state.latestHistoryRequestId[agentId] = action.meta.requestId

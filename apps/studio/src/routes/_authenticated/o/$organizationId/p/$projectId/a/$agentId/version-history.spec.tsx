@@ -155,6 +155,35 @@ describe("the history of an agent's versions", () => {
     )
   })
 
+  it("reloads the full editor after restoring a version into the draft", async () => {
+    const { world, versionsOf } = buildVersionsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(`${agentUrlOf(world)}/edit`)
+    await screen.findByRole("textbox", { name: "Instructions" })
+    await userEvent.click(screen.getByRole("button", { name: "Version history" }))
+    const sheet = await screen.findByRole("dialog", { name: "Version history" })
+
+    await within(sheet).findByRole("button", { name: /^Version 1/ })
+    await showVersion(sheet, /^Version 1/)
+    await userEvent.click(within(sheet).getByRole("button", { name: "Restore this version" }))
+    const confirmation = await screen.findByRole("alertdialog", { name: "Restore version 1?" })
+    await userEvent.click(
+      within(confirmation).getByRole("button", { name: "Restore this version" }),
+    )
+
+    await waitFor(() =>
+      expect(versionsOf().find((version) => version.isDraft)?.instructions).toBe(
+        "Answer in one sentence.",
+      ),
+    )
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "Instructions" })).toHaveValue(
+        "Answer in one sentence.",
+      ),
+    )
+  })
+
   it("discards the draft, and keeps the version in production from being deleted", async () => {
     const { world, versionsOf } = buildVersionsWorld()
     server.use(...worldHandlers(world))

@@ -102,17 +102,29 @@ describe("the tab of the settings, in the URL", () => {
   })
 })
 
-describe("the URL of the agent's editor in the Studio of apps/web", () => {
-  it("opens the agent's page with its settings", async () => {
+describe("the full-page agent editor", () => {
+  async function findEditorOnTab(name: string) {
+    const editor = await screen.findByRole("region", { name: "Settings" })
+    await waitFor(() =>
+      expect(within(editor).getByRole("tab", { name })).toHaveAttribute("aria-selected", "true"),
+    )
+    return editor
+  }
+
+  it("opens without a chat or side panel and links back to the agent in Studio", async () => {
     const world = buildStudioWorld()
     server.use(...worldHandlers(world))
     const { router } = renderApp(`${agentUrlOf(world)}/edit`)
-
-    await findPanelOnTab("General")
-    expect(router.state.location.pathname).toBe(routerPathOf(agentUrlOf(world)))
-    expect(
-      screen.getByRole("heading", { name: "New conversation with Helpful Assistant" }),
-    ).toBeInTheDocument()
+    await findEditorOnTab("General")
+    expect(router.state.location.pathname).toBe(`${routerPathOf(agentUrlOf(world))}/edit`)
+    expect(screen.queryByRole("complementary", { name: "Settings" })).not.toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Back" })).toHaveAttribute(
+      "href",
+      `/studio${routerPathOf(agentUrlOf(world))}`,
+    )
+    expect(screen.queryByRole("button", { name: "Embed" })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole("tab", { name: "Model" }))
+    await findEditorOnTab("Model")
   })
 
   it("opens the tab its link names, under the name the tab has here", async () => {
@@ -120,9 +132,9 @@ describe("the URL of the agent's editor in the Studio of apps/web", () => {
     server.use(...worldHandlers(world))
     const { router } = renderApp(`${agentUrlOf(world, "Helpful Assistant")}/edit?tab=orchestration`)
 
-    const panel = await findPanelOnTab("Orchestration")
+    const panel = await findEditorOnTab("Orchestration")
 
-    expect(router.state.location.search).toEqual({ settings: true, tab: "subAgents" })
+    expect(router.state.location.search).toEqual({ tab: "subAgents" })
     expect(await within(panel).findByRole("textbox", { name: "Tool name" })).toBeInTheDocument()
   })
 
@@ -131,19 +143,19 @@ describe("the URL of the agent's editor in the Studio of apps/web", () => {
     server.use(...worldHandlers(world))
     renderApp(`${agentUrlOf(world, "Helpful Assistant")}/edit?tab=mcpServers`)
 
-    const panel = await findPanelOnTab("MCP Servers")
+    const panel = await findEditorOnTab("MCP Servers")
 
     expect(await within(panel).findByText("Ticket tracker")).toBeInTheDocument()
   })
 
-  it("opens the settings of an extraction agent beside its new extraction", async () => {
+  it("opens the settings of an extraction agent on their own page", async () => {
     const world = buildAgentSettingsWorld()
     server.use(...worldHandlers(world))
     const { router } = renderApp(`${agentUrlOf(world, "Document Reader")}/edit?tab=output`)
 
-    await findPanelOnTab("Output")
+    await findEditorOnTab("Output")
     expect(router.state.location.pathname).toBe(
-      `${routerPathOf(agentUrlOf(world, "Document Reader"))}/extraction`,
+      `${routerPathOf(agentUrlOf(world, "Document Reader"))}/edit`,
     )
   })
 })

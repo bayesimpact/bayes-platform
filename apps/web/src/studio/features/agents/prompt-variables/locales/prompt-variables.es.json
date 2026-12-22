@@ -1,9 +1,0 @@
-{
-  "promptVariables": {
-    "empty": "Este agente no declara ninguna variable en sus instrucciones.",
-    "required": "Obligatorio",
-    "default": "Predeterminado: {{value}}",
-    "clear": "Borrar {{name}}",
-    "valuePlaceholder": "Introduzca un valor"
-  }
-}

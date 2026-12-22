@@ -4,12 +4,7 @@ import { listAgents } from "@/common/features/agents/agents.thunks"
 import { fetchMe } from "@/common/features/me/me.thunks"
 import { notificationsActions } from "@/common/features/notifications/notifications.slice"
 import type { AppDispatch, RootState } from "@/common/store/types"
-import {
-  createAgent,
-  deleteAgent,
-  duplicateAgent,
-  updateAgent,
-} from "@/studio/features/agents/agents.thunks"
+import { createAgent, deleteAgent, duplicateAgent } from "@/studio/features/agents/agents.thunks"
 import {
   deleteDocumentTag,
   updateDocumentTag,
@@ -26,28 +21,6 @@ function registerListeners() {
     ),
     effect: async (_, listenerApi) => {
       listenerApi.dispatch(listAgents({ includeDrafts: true }))
-    },
-  })
-
-  listenerMiddleware.startListening({
-    actionCreator: updateAgent.fulfilled,
-    effect: async (action, listenerApi) => {
-      const agentId = action.meta.arg.agentId
-      // No success notification: the agent editor saves the name by itself and shows the state
-      // of the save.
-      await listenerApi.dispatch(listAgents({ includeDrafts: true }))
-      await listenerApi.dispatch(listAgentSettingsWithDraft({ agentId }))
-    },
-  })
-  listenerMiddleware.startListening({
-    actionCreator: updateAgent.rejected,
-    effect: async (_, listenerApi) => {
-      listenerApi.dispatch(
-        notificationsActions.show({
-          titleKey: "agent:notifications.updateError",
-          type: "error",
-        }),
-      )
     },
   })
 

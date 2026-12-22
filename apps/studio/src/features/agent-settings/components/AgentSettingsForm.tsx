@@ -6,6 +6,7 @@ import {
   type AgentParamsDto,
   type AgentTypeDto,
   type AgentVersionOutputDto,
+  DOCUMENT_READ_PERMISSION,
   DOCUMENT_UPDATE_PERMISSION,
   EMBEDDING_MODELS_FEATURE_FLAG,
   PRIORITY_CALLS_FEATURE_FLAG,
@@ -53,6 +54,7 @@ export type AgentSettingsFormProps = {
   projectPermissions: string[]
   /** The other agents of the project, which the agent can call. */
   otherAgents: SubAgentCandidate[]
+  isPage: boolean
   onClose: () => void
 }
 
@@ -88,13 +90,18 @@ export function AgentSettingsForm({
   featureFlags,
   projectPermissions,
   otherAgents,
+  isPage,
   onClose,
 }: AgentSettingsFormProps) {
   const { i18n } = useLingui()
   const panel = useAgentSettingsPanel()
   // What the panel opened with: the form starts from it, and it never follows a later read.
   const [openedWith] = useState(() => formValuesOf(version))
-  const { form, state, retry, flush, discard } = useAutosavedSettings(agent, openedWith, canEdit)
+  const { form, state, reason, retry, flush, discard } = useAutosavedSettings(
+    agent,
+    openedWith,
+    canEdit,
+  )
   // The panel asks the form where its autosave stands before the form could go away: when it
   // closes, when the page changes, when the history of the versions opens.
   useImperativeHandle(panel.autosaveRef, () => ({
@@ -109,6 +116,8 @@ export function AgentSettingsForm({
     ...mcpServersQueryOptions(agent),
     enabled: has(AGENT_MCP_FEATURE_FLAG),
   })
+  const hasEmbeddingModels =
+    has(EMBEDDING_MODELS_FEATURE_FLAG) && projectPermissions.includes(DOCUMENT_READ_PERMISSION)
   const mcpServers = mcpServersFor(agentType, projectMcpServers)
   const tabs = settingsTabsOf(agentType, {
     featureFlags,
@@ -138,7 +147,7 @@ export function AgentSettingsForm({
         isDisabled={isDisabled}
         hasVoice={agentType === "conversation"}
         hasPriorityCalls={has(PRIORITY_CALLS_FEATURE_FLAG)}
-        hasEmbeddingModels={has(EMBEDDING_MODELS_FEATURE_FLAG)}
+        hasEmbeddingModels={hasEmbeddingModels}
         // Enabling a model embeds every document of the project again.
         canManageEmbeddingModels={
           canEdit && projectPermissions.includes(DOCUMENT_UPDATE_PERMISSION)
@@ -151,7 +160,7 @@ export function AgentSettingsForm({
         control={form.control}
         project={agent}
         isDisabled={isDisabled}
-        onOpenModel={has(EMBEDDING_MODELS_FEATURE_FLAG) ? () => panel.showTab("model") : undefined}
+        onOpenModel={hasEmbeddingModels ? () => panel.showTab("model") : undefined}
       />
     ),
     tools: () => (
@@ -176,6 +185,49 @@ export function AgentSettingsForm({
       <SubAgentsSettings agent={agent} candidates={otherAgents} isDisabled={isDisabled} />
     ),
   } satisfies Record<SettingsTab, () => React.ReactNode>
+  const footer = (
+    <SettingsPanelFooter
+      state={canEdit ? state : null}
+      version={version}
+      onRetry={retry}
+      onShowVersions={onShowVersions}
+    />
+  )
+  const sections = (
+    <Tabs
+      value={shownTab}
+      onValueChange={(next) => {
+        const picked = tabs.find((tab) => tab === next)
+        if (picked) panel.showTab(picked)
+      }}
+    >
+      <SettingsTabsNav
+        tabs={tabs.map((tab) => ({ value: tab, label: i18n._(TAB_LABELS[tab]) }))}
+        shownTab={shownTab}
+      />
+      {reason ? (
+        <p role="alert" className="text-sm text-destructive">
+          {reason}
+        </p>
+      ) : null}
+      {tabs.map((tab) => (
+        <TabsContent key={tab} value={tab} className="pt-4">
+          {contents[tab]()}
+        </TabsContent>
+      ))}
+    </Tabs>
+  )
+  if (isPage) {
+    return (
+      <section aria-label={i18n._(SETTINGS_PANEL_TITLE)} className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-semibold">{i18n._(SETTINGS_PANEL_TITLE)}</h2>
+          {footer}
+        </div>
+        {sections}
+      </section>
+    )
+  }
   return (
     <SidePanel
       {...openingOf(panel)}
@@ -189,32 +241,9 @@ export function AgentSettingsForm({
         )
       }
       onClose={onClose}
-      footer={
-        <SettingsPanelFooter
-          state={canEdit ? state : null}
-          version={version}
-          onRetry={retry}
-          onShowVersions={onShowVersions}
-        />
-      }
+      footer={footer}
     >
-      <Tabs
-        value={shownTab}
-        onValueChange={(next) => {
-          const picked = tabs.find((tab) => tab === next)
-          if (picked) panel.showTab(picked)
-        }}
-      >
-        <SettingsTabsNav
-          tabs={tabs.map((tab) => ({ value: tab, label: i18n._(TAB_LABELS[tab]) }))}
-          shownTab={shownTab}
-        />
-        {tabs.map((tab) => (
-          <TabsContent key={tab} value={tab} className="pt-4">
-            {contents[tab]()}
-          </TabsContent>
-        ))}
-      </Tabs>
+      {sections}
     </SidePanel>
   )
 }

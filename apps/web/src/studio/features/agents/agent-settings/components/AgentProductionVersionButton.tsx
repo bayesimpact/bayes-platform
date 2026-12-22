@@ -21,17 +21,12 @@ import { AgentSettingsHistorySheet } from "./AgentSettingsHistorySheet"
  *
  * The version number comes first, larger, with the version's name and description under it, one
  * above the other. Both show in full, over several lines when they are wider than their place.
- *
- * `onOpenHistory` hands the click to a history the caller already owns (the agent editor gates
- * it on its pending saves), instead of the button's own. `className` sizes it to its place.
  */
 export function AgentProductionVersionButton({
   agent,
-  onOpenHistory,
   className,
 }: {
   agent: Agent
-  onOpenHistory?: () => void
   className?: string
 }) {
   const { t } = useTranslation()
@@ -102,8 +97,8 @@ export function AgentProductionVersionButton({
             variant="outline"
             className={cn(pillClassName, layoutClassName, className)}
             aria-haspopup="dialog"
-            aria-expanded={onOpenHistory ? undefined : open}
-            onClick={() => (onOpenHistory ? onOpenHistory() : setOpen(true))}
+            aria-expanded={open}
+            onClick={() => setOpen(true)}
           >
             {label}
             <CheckIcon className="mt-0.5 ml-auto size-4" />
@@ -113,14 +108,12 @@ export function AgentProductionVersionButton({
       </Tooltip>
       {/* Controlled rather than through the sheet's trigger: a Tooltip root would swallow the
           click handler the trigger injects. */}
-      {!onOpenHistory && (
-        <AgentSettingsHistorySheet
-          agent={agent}
-          initialRevision={production.number}
-          open={open}
-          onOpenChange={setOpen}
-        />
-      )}
+      <AgentSettingsHistorySheet
+        agent={agent}
+        initialRevision={production.number}
+        open={open}
+        onOpenChange={setOpen}
+      />
     </>
   )
 }

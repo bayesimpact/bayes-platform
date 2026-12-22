@@ -28,12 +28,12 @@ import { PlusCircleIcon, PlusIcon } from "lucide-react"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
-import { useNavigate } from "react-router-dom"
 import type { z } from "zod"
 import { GridCard } from "@/common/components/grid/Grid"
 import type { Project } from "@/common/features/projects/projects.models"
+import { PlaygroundRoutes } from "@/common/routes/playground-routes"
 import { useAppDispatch } from "@/common/store/hooks"
-import { StudioRoutes } from "@/studio/routes/helpers"
+import { toAppHref } from "@/config/runtime-config"
 import { createAgent } from "../agents.thunks"
 
 const defaultChoice: AgentCreationType = "conversation"
@@ -81,7 +81,6 @@ function AgentCreatorDialog({
 }) {
   const { t } = useTranslation()
   const dispatch = useAppDispatch()
-  const navigate = useNavigate()
   const [selectedChoice, setSelectedChoice] = useState<AgentCreationType>(defaultChoice)
   const form = useForm<FormValues>({
     resolver: zodResolver(agentNameSchema),
@@ -110,12 +109,14 @@ function AgentCreatorDialog({
           onSuccess: (agent) => {
             resolve()
             handleOpenChange(false)
-            navigate(
-              StudioRoutes.agentEdit.build({
-                organizationId: project.organizationId,
-                projectId: project.id,
-                agentId: agent.id,
-              }),
+            window.location.assign(
+              toAppHref(
+                PlaygroundRoutes.agentEdit.build({
+                  organizationId: project.organizationId,
+                  projectId: project.id,
+                  agentId: agent.id,
+                }),
+              ),
             )
           },
         }),

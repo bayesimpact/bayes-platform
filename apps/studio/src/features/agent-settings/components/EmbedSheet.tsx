@@ -34,15 +34,24 @@ export function EmbedSheet({ agent, agentName, isDisabled }: EmbedSheetProps) {
   const closeNow = () => {
     setDraft(undefined)
     setIsAskingToClose(false)
-    void navigate({ to: ".", search: (previous) => ({ ...previous, embed: undefined }) })
+    void navigate({
+      to: ".",
+      search: (previous) => ({ ...previous, embed: undefined }),
+      ignoreBlocker: true,
+    })
   }
   const close = () => (draft === undefined ? closeNow() : setIsAskingToClose(true))
-  // The sheet stands over the page, which the person leaves only by closing it: the browser
-  // alone may still drop its changes, on a reload.
-  useBlocker({
-    shouldBlockFn: () => false,
+  // A step back in the browser, or a link, takes the sheet away with the unsaved changes: it asks
+  // first, as the browser does before a reload.
+  const blocker = useBlocker({
+    shouldBlockFn: ({ next }) =>
+      draft !== undefined &&
+      (!("agentId" in next.params) ||
+        next.params.agentId !== agent.agentId ||
+        !("embed" in next.search && next.search.embed === true)),
     enableBeforeUnload: () => draft !== undefined,
     disabled: !isOpen,
+    withResolver: true,
   })
   return (
     <>
@@ -80,9 +89,11 @@ export function EmbedSheet({ agent, agentName, isDisabled }: EmbedSheetProps) {
         </SheetContent>
       </Sheet>
       <ConfirmDialog
-        isOpen={isAskingToClose}
+        isOpen={isAskingToClose || blocker.status === "blocked"}
         onOpenChange={(isNowOpen) => {
-          if (!isNowOpen) setIsAskingToClose(false)
+          if (isNowOpen) return
+          setIsAskingToClose(false)
+          blocker.reset?.()
         }}
         title={<Trans>Unsaved changes</Trans>}
         description={
@@ -93,7 +104,12 @@ export function EmbedSheet({ agent, agentName, isDisabled }: EmbedSheetProps) {
         }
         isDestructive
         isPending={false}
-        onConfirm={closeNow}
+        onConfirm={() => {
+          if (blocker.status !== "blocked") return closeNow()
+          // The navigation the person started goes on, without the changes.
+          setDraft(undefined)
+          blocker.proceed()
+        }}
       />
     </>
   )

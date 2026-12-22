@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
+import { ApiError } from "@/lib/api-client"
 import { useUpdateDraftSettings } from "../api/mutations"
 import { agentModelsQueryOptions } from "../api/queries"
 import {
@@ -115,6 +116,13 @@ export function useAutosavedSettings(
   return {
     form,
     state,
+    reason:
+      hasFailed &&
+      update.error instanceof ApiError &&
+      update.error.body &&
+      update.error.status < 500
+        ? update.error.message
+        : undefined,
     /** Tries the failed save again, after the usual pause: `undefined` when no save failed. */
     retry: hasFailed ? () => setFailedValues(null) : undefined,
     /**

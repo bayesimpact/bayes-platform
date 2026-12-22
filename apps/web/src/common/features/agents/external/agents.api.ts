@@ -45,13 +45,6 @@ export default {
     )
     return toAgent(response.data.data)
   },
-  updateOne: async (params, payload) => {
-    const axios = getAxiosInstance()
-    const response = await axios.patch(AgentsRoutes.updateOne.getPath(params), {
-      payload,
-    } satisfies typeof AgentsRoutes.updateOne.request)
-    return response.data.data
-  },
   deleteOne: async (params) => {
     const axios = getAxiosInstance()
     const response = await axios.delete(AgentsRoutes.deleteOne.getPath(params))

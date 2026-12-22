@@ -26,10 +26,8 @@ import type {
   RetentionSweepRuns,
 } from "@/common/features/projects/projects.models"
 import { ADS, type AsyncData, defaultAsyncData } from "@/common/store/async-data-status"
-import type { AgentEmbedConfig } from "@/studio/features/agent-embed-configs/agent-embed-configs.models"
 import type { AgentMembership } from "@/studio/features/agent-memberships/agent-memberships.models"
 import type { AgentMessageFeedback } from "@/studio/features/agent-message-feedback/agent-message-feedback.models"
-import type { AgentSubAgent } from "@/studio/features/agent-sub-agents/agent-sub-agents.models"
 import type {
   AnalyticsCategoryChange,
   AnalyticsCategoryDailyPoint,
@@ -52,7 +50,6 @@ import type {
   McpServer,
   McpServerInspection,
 } from "@/studio/features/mcp-servers/mcp-servers.models"
-import type { ProjectEmbeddingModel } from "@/studio/features/project-embedding-models/project-embedding-models.models"
 import type {
   AssignableRoles,
   MemberRoles,
@@ -274,14 +271,6 @@ export const seed = {
       }
     },
 
-    projectEmbeddingModels(projectEmbeddingModels: ProjectEmbeddingModel[]): StoryPreloadedState {
-      return { projectEmbeddingModels: { data: ads.fulfilled(projectEmbeddingModels) } }
-    },
-
-    agentEmbedConfig(agentEmbedConfig: AgentEmbedConfig): StoryPreloadedState {
-      return { agentEmbedConfigs: { data: ads.fulfilled(agentEmbedConfig) } }
-    },
-
     resourceLibraries(resourceLibraries: ResourceLibrary[]): StoryPreloadedState {
       return { resourceLibraries: { data: ads.fulfilled(resourceLibraries) } }
     },
@@ -387,10 +376,6 @@ export const seed = {
 
     conversationReviewTab(reviewTab: ConversationReviewTab): StoryPreloadedState {
       return { conversationReview: { reviewTab } }
-    },
-
-    agentSubAgents(subAgents: AgentSubAgent[]): StoryPreloadedState {
-      return { agentSubAgents: { data: ads.fulfilled(subAgents) } }
     },
 
     agentHistory({

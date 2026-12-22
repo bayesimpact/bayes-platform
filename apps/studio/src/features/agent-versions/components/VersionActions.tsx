@@ -24,8 +24,8 @@ export function VersionActions({ agent, comparison, canManage, onClose }: Versio
   const settingsPanel = useAgentSettingsPanel()
   const { shown, isLatest, deleteBlocker, production } = comparison
   // The settings panel edits the draft from what it opened with: once the draft is replaced, it
-  // closes, and opens again on the new draft.
-  const handleDraftReplaced = settingsPanel.close
+  // closes. The full page stays open and reloads the form.
+  const handleDraftReplaced = settingsPanel.onDraftReplaced
   return (
     <div className="flex flex-wrap items-center gap-2">
       {canManage ? (

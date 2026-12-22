@@ -135,9 +135,6 @@ export const Default: Story = {
               duplicateOne: async () => {
                 throw new Error("duplicateOne is not supported in this story")
               },
-              updateOne: async () => {
-                throw new Error("updateOne is not supported in this story")
-              },
               deleteOne: async () => {
                 throw new Error("deleteOne is not supported in this story")
               },

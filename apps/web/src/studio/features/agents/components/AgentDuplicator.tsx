@@ -24,11 +24,11 @@ import { CopyIcon } from "lucide-react"
 import { useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
-import { useNavigate } from "react-router-dom"
 import type { z } from "zod"
 import type { Agent } from "@/common/features/agents/agents.models"
+import { PlaygroundRoutes } from "@/common/routes/playground-routes"
 import { useAppDispatch } from "@/common/store/hooks"
-import { StudioRoutes } from "@/studio/routes/helpers"
+import { toAppHref } from "@/config/runtime-config"
 import { duplicateAgent } from "../agents.thunks"
 
 /**
@@ -84,7 +84,6 @@ function DuplicateForm({
 }) {
   const { t } = useTranslation()
   const dispatch = useAppDispatch()
-  const navigate = useNavigate()
 
   // The source is a choice between two values: a name under the minimum length is the only way
   // the form fails.
@@ -125,12 +124,14 @@ function DuplicateForm({
             onSuccess: (copy) => {
               finish()
               onDuplicated()
-              navigate(
-                StudioRoutes.agentEdit.build({
-                  organizationId,
-                  projectId: copy.projectId,
-                  agentId: copy.id,
-                }),
+              window.location.assign(
+                toAppHref(
+                  PlaygroundRoutes.agentEdit.build({
+                    organizationId,
+                    projectId: copy.projectId,
+                    agentId: copy.id,
+                  }),
+                ),
               )
             },
           }),
