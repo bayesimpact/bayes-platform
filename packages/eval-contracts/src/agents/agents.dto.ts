@@ -1,3 +1,4 @@
+import { conversationDocumentTagFilterSchema } from "@bayes-platform/chat-contracts"
 import { z } from "zod"
 
 /** What an agent does: hold a conversation, or extract data from documents. */
@@ -44,6 +45,12 @@ export const agentVersionOutputSchema = z.object({
   model: z.string(),
   providerOptions: z.record(z.string(), z.unknown()),
   documentsRagMode: documentsRagModeSchema,
+  /**
+   * Its document tag filter, as a conversation on this version reads it: the tags it picks among,
+   * those the agent still searches, by name, and the default tag. Null with no filter, or outside
+   * the `tags` mode.
+   */
+  documentTagFilter: conversationDocumentTagFilterSchema.nullable(),
   outputJsonSchema: z.record(z.string(), z.unknown()).optional(),
   fillFormEnabled: z.boolean(),
   priorityCallsEnabled: z.boolean(),

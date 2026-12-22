@@ -3,7 +3,10 @@ import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { buildAgentVersion } from "@/test/factories/agents.factory"
-import { buildStudioWorld } from "@/test/factories/studio-world.factory"
+import {
+  buildDocumentTagFilterWorld,
+  buildStudioWorld,
+} from "@/test/factories/studio-world.factory"
 import { worldHandlers } from "@/test/msw/handlers"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
@@ -69,6 +72,20 @@ describe("the history of an agent's versions", () => {
     ).toBeInTheDocument()
     // The draft adds a greeting to the version in production.
     expect(within(sheet).getByRole("link", { name: "Greeting" })).toBeInTheDocument()
+  })
+
+  it("shows a change of the document tag filter among the changed fields", async () => {
+    // The draft offers one more tag than the version in production, and takes it by default.
+    const world = buildDocumentTagFilterWorld("Support")
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world))
+
+    const sheet = await openHistoryFromMenu()
+
+    expect(
+      await within(sheet).findByRole("link", { name: "Conversation scope" }),
+    ).toBeInTheDocument()
+    expect(within(sheet).queryByText("No differences")).not.toBeInTheDocument()
   })
 
   it("lists every version, and shows what one changed against the one before it", async () => {

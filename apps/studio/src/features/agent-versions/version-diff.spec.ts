@@ -30,4 +30,64 @@ describe("changedAgentVersionFields", () => {
     expect(agentVersionFieldText(version, "variables", i18n)).toBe('{\n  "tone": "friendly"\n}')
     expect(agentVersionFieldText(version, "greetingMessage", i18n)).toBe("")
   })
+
+  it("lists a change of the document tag filter, whatever the order of its tags", () => {
+    const pricing = crypto.randomUUID()
+    const support = crypto.randomUUID()
+    const before = buildAgentVersion({
+      revision: 1,
+      documentTagFilter: { tagIds: [pricing, support], defaultTagId: null },
+    })
+    const sameTags = buildAgentVersion({
+      revision: 2,
+      documentTagFilter: { tagIds: [support, pricing], defaultTagId: null },
+    })
+    const withDefault = buildAgentVersion({
+      revision: 3,
+      documentTagFilter: { tagIds: [pricing, support], defaultTagId: support },
+    })
+
+    expect(changedAgentVersionFields(before, sameTags, i18n)).toEqual([])
+    expect(changedAgentVersionFields(before, withDefault, i18n)).toEqual(["documentTagFilter"])
+    expect(changedAgentVersionFields(buildAgentVersion(), before, i18n)).toEqual([
+      "documentTagFilter",
+    ])
+  })
+
+  it("reads a document tag filter as its tags by name and id, then its default", () => {
+    const pricing = crypto.randomUUID()
+    const support = crypto.randomUUID()
+    const tagNames = new Map([
+      [pricing, "Pricing"],
+      [support, "Support"],
+    ])
+    const filter = { tagIds: [support, pricing], defaultTagId: null }
+
+    expect(
+      agentVersionFieldText(
+        buildAgentVersion({ documentTagFilter: filter }),
+        "documentTagFilter",
+        i18n,
+        tagNames,
+      ),
+    ).toBe(
+      [
+        "Tags a conversation can pick",
+        `  Pricing (${pricing})`,
+        `  Support (${support})`,
+        "Default",
+        "  No default: each conversation picks",
+      ].join("\n"),
+    )
+    // A tag whose name is not known, as while the names load, reads as its id.
+    expect(
+      agentVersionFieldText(
+        buildAgentVersion({ documentTagFilter: { ...filter, defaultTagId: support } }),
+        "documentTagFilter",
+        i18n,
+        new Map([[pricing, "Pricing"]]),
+      ),
+    ).toContain(`Default\n  ${support}`)
+    expect(agentVersionFieldText(buildAgentVersion(), "documentTagFilter", i18n)).toBe("")
+  })
 })

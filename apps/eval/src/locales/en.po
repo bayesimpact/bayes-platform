@@ -929,6 +929,11 @@ msgstr "Conversation agents"
 msgid "Conversation context"
 msgstr "Conversation context"
 
+#. The document tags each conversation of an agent picks one of, to narrow its search
+#: src/lib/agent-version-diff.ts
+msgid "Conversation scope"
+msgstr "Conversation scope"
+
 #: src/lib/agent-type-labels.ts
 msgid "Conversational agent"
 msgstr "Conversational agent"
@@ -1020,6 +1025,12 @@ msgstr "Decline"
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "Decline the invitation to {name}"
 msgstr "Decline the invitation to {name}"
+
+#. The tag a conversation takes when it picks none
+#: src/lib/agent-version-diff.ts
+msgctxt "document tag filter"
+msgid "Default"
+msgstr "Default"
 
 #. Deletes a dataset
 #. Deletes a dataset
@@ -2104,6 +2115,11 @@ msgstr "No dataset yet"
 #: src/components/shared/DatasetsTable.tsx
 msgid "No dataset yet."
 msgstr "No dataset yet."
+
+#. An agent's document tag filter has no tag a conversation takes by itself
+#: src/lib/agent-version-diff.ts
+msgid "No default: each conversation picks"
+msgstr "No default: each conversation picks"
 
 #: src/features/campaigns/components/CampaignSetupView.tsx
 msgid "No description"
@@ -3208,6 +3224,11 @@ msgstr "Switch agent, current agent: {agentName}"
 #: src/features/agents/components/CommandCenterKeys.tsx
 msgid "Tab"
 msgstr "Tab"
+
+#. The document tags each conversation of an agent picks one of
+#: src/lib/agent-version-diff.ts
+msgid "Tags a conversation can pick"
+msgstr "Tags a conversation can pick"
 
 #. The badge of a column that holds the value expected, in lower case
 #: src/features/extraction-runs/components/extraction-run-record-columns.tsx

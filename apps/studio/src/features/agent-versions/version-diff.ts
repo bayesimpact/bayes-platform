@@ -10,6 +10,7 @@ const AGENT_VERSION_DIFF_KEYS = [
   "model",
   "providerOptions",
   "documentsRagMode",
+  "documentTagFilter",
   "outputJsonSchema",
   "fillFormEnabled",
   "priorityCallsEnabled",
@@ -40,6 +41,10 @@ export const AGENT_VERSION_DIFF_LABELS = {
   documentsRagMode: msg({
     message: "Answer source",
     comment: "Which documents of its project an agent searches",
+  }),
+  documentTagFilter: msg({
+    message: "Conversation scope",
+    comment: "The document tags each conversation of an agent picks one of, to narrow its search",
   }),
   outputJsonSchema: msg({
     message: "Output JSON Schema",
@@ -91,6 +96,7 @@ export const AGENT_VERSION_DIFF_FILE_NAMES = {
   model: "model.txt",
   providerOptions: "model-options.json",
   documentsRagMode: "documents.txt",
+  documentTagFilter: "conversation-scope.txt",
   outputJsonSchema: "form.json",
   fillFormEnabled: "form-filling.txt",
   priorityCallsEnabled: "priority-calls.txt",
@@ -108,15 +114,59 @@ const SWITCH_LABELS = {
   off: msg({ message: "Off", comment: "A setting of an agent that is turned off, in a diff" }),
 } as const
 
+/** The texts of a document tag filter, as the settings name its two parts. */
+const DOCUMENT_TAG_FILTER_LABELS = {
+  tags: msg({ message: "Tags a conversation can pick" }),
+  // The settings' own message, whose comment the catalogs already hold.
+  defaultTag: msg({ message: "Default", context: "document tag filter" }),
+  noDefault: msg({ message: "No default: each conversation picks" }),
+} as const
+
+/** The names of a project's document tags, by id. */
+export type DocumentTagNames = ReadonlyMap<string, string>
+
+const NO_TAG_NAMES: DocumentTagNames = new Map()
+
+/**
+ * A document tag filter as text: its tags, then its default. A tag reads as its name and its id,
+ * since two tags can share a name and an embed sends the id, and as its id alone while its name is
+ * not known. The tags are sorted: their order in a version says nothing.
+ */
+function documentTagFilterText(
+  filter: NonNullable<AgentVersionOutputDto["documentTagFilter"]>,
+  i18n: I18n,
+  tagNames: DocumentTagNames,
+): string {
+  const tagText = (tagId: string) => {
+    const name = tagNames.get(tagId)
+    return name ? `${name} (${tagId})` : tagId
+  }
+  const tags = filter.tagIds.map(tagText).sort((first, second) => first.localeCompare(second))
+  const defaultTag = filter.defaultTagId
+    ? tagText(filter.defaultTagId)
+    : i18n._(DOCUMENT_TAG_FILTER_LABELS.noDefault)
+  return [
+    i18n._(DOCUMENT_TAG_FILTER_LABELS.tags),
+    ...tags.map((tag) => `  ${tag}`),
+    i18n._(DOCUMENT_TAG_FILTER_LABELS.defaultTag),
+    `  ${defaultTag}`,
+  ].join("\n")
+}
+
 /**
  * A field of a version as text, in the person's language: a switch as On or Off, an object as
- * indented JSON, nothing as an empty text.
+ * indented JSON, nothing as an empty text. The document tag filter names its tags with `tagNames`.
  */
 export function agentVersionFieldText(
   version: AgentVersionOutputDto,
   key: AgentVersionDiffKey,
   i18n: I18n,
+  tagNames: DocumentTagNames = NO_TAG_NAMES,
 ): string {
+  if (key === "documentTagFilter") {
+    const filter = version.documentTagFilter
+    return filter ? documentTagFilterText(filter, i18n, tagNames) : ""
+  }
   const value = version[key]
   if (value === undefined || value === null) return ""
   if (typeof value === "boolean") return i18n._(value ? SWITCH_LABELS.on : SWITCH_LABELS.off)
@@ -124,7 +174,10 @@ export function agentVersionFieldText(
   return String(value)
 }
 
-/** The fields that differ from one version to the other. */
+/**
+ * The fields that differ from one version to the other. The names of the tags change nothing
+ * here: a tag's text always holds its id.
+ */
 export function changedAgentVersionFields(
   before: AgentVersionOutputDto,
   after: AgentVersionOutputDto,

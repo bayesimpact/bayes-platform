@@ -794,7 +794,9 @@ msgstr "Unterhaltungskategorien"
 msgid "Conversation context"
 msgstr "Kontext der Unterhaltung"
 
+#. The document tags each conversation of an agent picks one of, to narrow its search
 #: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
+#: src/features/agent-versions/version-diff.ts
 msgid "Conversation scope"
 msgstr "Umfang der Unterhaltung"
 
@@ -947,6 +949,7 @@ msgstr "Standard"
 
 #. The tag a conversation takes when it picks none
 #: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
+#: src/features/agent-versions/version-diff.ts
 msgctxt "document tag filter"
 msgid "Default"
 msgstr "Standardwert"
@@ -1978,6 +1981,7 @@ msgid "No day"
 msgstr "Kein Tag"
 
 #: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
+#: src/features/agent-versions/version-diff.ts
 msgid "No default: each conversation picks"
 msgstr "Kein Standard: Jede Unterhaltung wählt"
 
@@ -3033,6 +3037,7 @@ msgid "Tab"
 msgstr "Tab"
 
 #: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
+#: src/features/agent-versions/version-diff.ts
 msgid "Tags a conversation can pick"
 msgstr "Tags, die eine Unterhaltung wählen kann"
 

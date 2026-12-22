@@ -794,7 +794,9 @@ msgstr "Catégories de conversation"
 msgid "Conversation context"
 msgstr "Contexte de la conversation"
 
+#. The document tags each conversation of an agent picks one of, to narrow its search
 #: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
+#: src/features/agent-versions/version-diff.ts
 msgid "Conversation scope"
 msgstr "Périmètre de la conversation"
 
@@ -947,6 +949,7 @@ msgstr "Par défaut"
 
 #. The tag a conversation takes when it picks none
 #: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
+#: src/features/agent-versions/version-diff.ts
 msgctxt "document tag filter"
 msgid "Default"
 msgstr "Par défaut"
@@ -1978,6 +1981,7 @@ msgid "No day"
 msgstr "Aucun jour"
 
 #: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
+#: src/features/agent-versions/version-diff.ts
 msgid "No default: each conversation picks"
 msgstr "Pas de valeur par défaut : chaque conversation choisit"
 
@@ -3033,6 +3037,7 @@ msgid "Tab"
 msgstr "Tab"
 
 #: src/features/agent-settings/components/DocumentTagFilterSettingsFields.tsx
+#: src/features/agent-versions/version-diff.ts
 msgid "Tags a conversation can pick"
 msgstr "Tags qu'une conversation peut choisir"
 
