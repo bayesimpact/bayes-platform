@@ -176,7 +176,7 @@ describe("the advanced mode of the instructions", () => {
     expect(within(panel).queryByRole("textbox", { name: "Instructions" })).not.toBeInTheDocument()
   })
 
-  it("is not offered for an agent never saved, which has nothing to compare with", async () => {
+  it("compares a first draft with the instructions at the start of the edit", async () => {
     const world = buildAgentSettingsWorld()
     for (const [agentId, versions] of Object.entries(world.agentVersions)) {
       world.agentVersions[agentId] = versions.filter((version) => version.isDraft)
@@ -186,7 +186,12 @@ describe("the advanced mode of the instructions", () => {
     const panel = await openSettingsTab("General")
 
     await within(panel).findByRole("textbox", { name: "Instructions" })
-    expect(within(panel).queryByRole("switch", { name: "Advanced mode" })).not.toBeInTheDocument()
+    await userEvent.click(within(panel).getByRole("switch", { name: "Advanced mode" }))
+    expect(
+      await within(panel).findByText(
+        "Changes are compared with the instructions when you opened the editor.",
+      ),
+    ).toBeVisible()
   })
 })
 

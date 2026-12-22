@@ -651,6 +651,10 @@ msgstr "Kategorie"
 msgid "Changed fields:"
 msgstr "Geänderte Felder:"
 
+#: src/features/agent-settings/components/InstructionsField.tsx
+msgid "Changes are compared with the instructions when you opened the editor."
+msgstr "Änderungen werden mit den Anweisungen beim Öffnen des Editors verglichen."
+
 #: src/features/agent-settings/components/LiveSettingsSection.tsx
 msgid "Changes here apply to the agent in production as soon as you save."
 msgstr "Änderungen hier gelten für den Agenten in Produktion, sobald Sie speichern."

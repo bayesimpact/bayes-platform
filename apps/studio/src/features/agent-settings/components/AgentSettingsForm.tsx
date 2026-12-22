@@ -137,7 +137,7 @@ export function AgentSettingsForm({
           isDisabled={isDisabled}
           hasGreeting={agentType === "conversation"}
           hasPromptVariables={has(PROMPT_VARIABLES_FEATURE_FLAG)}
-          savedVersion={savedVersion}
+          comparison={savedVersion ?? { instructions: openedWith.instructions }}
         />
       </div>
     ),

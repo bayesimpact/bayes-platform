@@ -166,6 +166,18 @@ describe("the full-page agent editor", () => {
     expect(await within(panel).findByText("Ticket tracker")).toBeInTheDocument()
   })
 
+  it("opens advanced instructions for an extraction agent and returns to plain text", async () => {
+    const world = buildAgentSettingsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(`${agentUrlOf(world, "Document Reader")}/edit`)
+    const editor = within(await findEditorOnTab("General"))
+    const toggle = await editor.findByRole("switch", { name: "Advanced mode" })
+    await userEvent.click(toggle)
+    expect(editor.queryByRole("textbox", { name: "Instructions" })).not.toBeInTheDocument()
+    await userEvent.click(toggle)
+    expect(editor.getByRole("textbox", { name: "Instructions" })).toBeVisible()
+  })
+
   it("opens the settings of an extraction agent on their own page", async () => {
     const world = buildAgentSettingsWorld()
     server.use(...worldHandlers(world))
