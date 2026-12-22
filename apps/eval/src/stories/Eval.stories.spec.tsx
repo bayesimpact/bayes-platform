@@ -671,7 +671,7 @@ describe("the stories of the app", () => {
     await act(() => StartSessionWithDocumentTagFilter.play?.({ canvasElement: container }))
 
     const dialog = await screen.findByRole("dialog", { name: "Start a session" })
-    expect(within(dialog).getByRole("combobox", { name: "Knowledge base" })).toBeInTheDocument()
+    expect(within(dialog).getByRole("button", { name: /^Knowledge base/ })).toBeInTheDocument()
     expectNoErrorPage()
   })
 

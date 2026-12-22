@@ -352,10 +352,8 @@ describe("a tester's campaign", () => {
     ).toBeInTheDocument()
     expect(world.testerSessions[campaign.id]).toHaveLength(2)
 
-    await userEvent.selectOptions(
-      within(dialog).getByRole("combobox", { name: "Knowledge base" }),
-      "Support",
-    )
+    await userEvent.click(await within(dialog).findByRole("button", { name: /^Knowledge base/ }))
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "Support" }))
     await userEvent.click(within(dialog).getByRole("button", { name: "Start" }))
 
     await waitFor(() => expect(router.state.location.pathname).toMatch(/\/sessions\/[0-9a-f-]+$/))
@@ -375,7 +373,9 @@ describe("a tester's campaign", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "Start a session" }))
     const dialog = await screen.findByRole("dialog", { name: "Start a session" })
-    expect(within(dialog).getByRole("option", { name: "Default: Pricing" })).toBeInTheDocument()
+    expect(
+      within(dialog).getByRole("button", { name: "Knowledge base Pricing Default" }),
+    ).toBeInTheDocument()
     await userEvent.click(within(dialog).getByRole("button", { name: "Start" }))
 
     await waitFor(() => expect(router.state.location.pathname).toMatch(/\/sessions\/[0-9a-f-]+$/))

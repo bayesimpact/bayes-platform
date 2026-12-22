@@ -88,7 +88,7 @@ describe("an agent's pages", () => {
     server.use(...worldHandlers(world))
     const { router } = renderApp(agentUrlOf(world))
 
-    const scope = await screen.findByRole("combobox", { name: "Knowledge base" })
+    const scope = await screen.findByRole("button", { name: /^Knowledge base/ })
     const messageBox = screen.getByRole("textbox", { name: "Message to Helpful Assistant" })
     await writeMessage(messageBox, "Which plan suits a team of five?", { send: true })
 
@@ -98,7 +98,8 @@ describe("an agent's pages", () => {
     expect(messageBox.textContent).toBe("Which plan suits a team of five?")
     expect(router.state.location.pathname).toBe(routerPathOf(agentUrlOf(world)))
 
-    await userEvent.selectOptions(scope, "Pricing")
+    await userEvent.click(scope)
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "Pricing" }))
     await writeMessage(messageBox, " Thanks.", { send: true })
 
     await waitFor(() => expect(router.state.location.pathname).toMatch(/\/as\/[0-9a-f-]+$/))
@@ -118,7 +119,9 @@ describe("an agent's pages", () => {
     server.use(...worldHandlers(world))
     const { router } = renderApp(agentUrlOf(world))
 
-    expect(await screen.findByRole("option", { name: "Default: Support" })).toBeInTheDocument()
+    expect(
+      await screen.findByRole("button", { name: "Knowledge base Support Default" }),
+    ).toBeInTheDocument()
     const messageBox = screen.getByRole("textbox", { name: "Message to Helpful Assistant" })
     await writeMessage(messageBox, "Which plan suits a team of five?", { send: true })
 
@@ -134,8 +137,11 @@ describe("an agent's pages", () => {
     server.use(...worldHandlers(world))
     const { router } = renderApp(agentUrlOf(world))
 
-    const scope = await screen.findByRole("combobox", { name: "Knowledge base" })
-    await userEvent.selectOptions(scope, second.id)
+    const scope = await screen.findByRole("button", { name: /^Knowledge base/ })
+    await userEvent.click(scope)
+    const choices = await screen.findAllByRole("menuitemradio", { name: "Pricing" })
+    expect(choices).toHaveLength(2)
+    await userEvent.click(choices[1] as HTMLElement)
     const messageBox = screen.getByRole("textbox", { name: "Message to Helpful Assistant" })
     await writeMessage(messageBox, "Which plan suits a team of five?", { send: true })
 
@@ -150,7 +156,7 @@ describe("an agent's pages", () => {
     server.use(...worldHandlers(world))
     const { router } = renderApp(agentUrlOf(world))
 
-    await screen.findByRole("combobox", { name: "Knowledge base" })
+    await screen.findByRole("button", { name: /^Knowledge base/ })
     const messageBox = screen.getByRole("textbox", { name: "Message to Helpful Assistant" })
     await writeMessage(messageBox, "Which plan suits a team of five?", { send: true })
 

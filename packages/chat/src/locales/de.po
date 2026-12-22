@@ -98,8 +98,8 @@ msgid "Copy the reply"
 msgstr "Antwort kopieren"
 
 #: ../../packages/chat/src/components/DocumentTagFilterPicker.tsx
-msgid "Default: {defaultValue}"
-msgstr "Standard: {defaultValue}"
+msgid "Default"
+msgstr "Standard"
 
 #: ../../packages/chat/src/components/FeedbackDialog.tsx
 msgid "Describe the problem in a few words, up to {maxLength} characters."
