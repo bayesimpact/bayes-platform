@@ -8,6 +8,7 @@ import {
 import { RadioGroup, RadioGroupItem } from "@bayes-platform/app-ui/components/radio-group"
 import { ExternalLink } from "@bayes-platform/app-ui/compositions/ExternalLink"
 import {
+  DOCUMENT_TAG_FILTER_VARIABLE,
   EMBED_INTEGRATION_MODES,
   type EmbedIntegrationModeDto,
 } from "@bayes-platform/studio-contracts"
@@ -17,6 +18,12 @@ import { Trans, useLingui } from "@lingui/react/macro"
 import { useId } from "react"
 import { EmbedCopyField } from "./EmbedCopyField"
 import { SettingsSection } from "./SettingsSection"
+
+/**
+ * The attribute that gives a widget's conversations their variables, the id of the document tag
+ * among them, as the Sources tab lists it.
+ */
+const variablesExample = `data-variables='{"${DOCUMENT_TAG_FILTER_VARIABLE}":"<tag id>"}'`
 
 /** How each way to integrate an agent is named and explained. */
 const MODE_TEXTS = {
@@ -108,6 +115,12 @@ export function EmbedModeSection({
             />
             <p className="text-xs text-muted-foreground">
               {t`Optional attributes: data-color="#2563eb" (button color), data-locale="fr" (widget language), data-display-mode="drawer" (side panel instead of bubble), data-hint="Need help?" (tooltip shown on load and hover).`}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {t({
+                message: `${variablesExample} gives the session variables each conversation opens with, such as the id of the tag of the conversation scope, which the Sources tab lists.`,
+                comment: "The code at the start is an HTML attribute: it stays as it is",
+              })}
             </p>
           </Field>
           {widgetGuideUrl ? (

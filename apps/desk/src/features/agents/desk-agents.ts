@@ -8,7 +8,10 @@ import { notFound } from "@tanstack/react-router"
 import type { DeskProject } from "./desk-projects"
 
 /** An agent the person can use in the Desk, with its project and organization. */
-export type DeskAgent = Pick<ProjectAgentOutputDto, "id" | "name" | "type"> & {
+export type DeskAgent = Pick<
+  ProjectAgentOutputDto,
+  "id" | "name" | "type" | "documentTagFilter"
+> & {
   project: DeskProject
   /** The message a new conversation opens with, when the agent has one. */
   greetingMessage: string | null
@@ -52,6 +55,7 @@ export function groupDeskAgents(
       type: agent.type,
       project,
       greetingMessage: agent.currentRevision.greetingMessage?.trim() || null,
+      documentTagFilter: agent.documentTagFilter,
     }))
     return agents.length > 0 ? [{ project, agents }] : []
   })

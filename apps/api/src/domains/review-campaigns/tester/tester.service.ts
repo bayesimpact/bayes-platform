@@ -82,9 +82,18 @@ export class TesterService {
   }: {
     connectScope: RequiredConnectScope
     campaign: ReviewCampaign
-  }): Promise<{ agent: Agent; agentSettings: AgentSettings }> {
+  }): Promise<{
+    agent: Agent
+    agentSettings: AgentSettings
+    documentTagFilter: ReturnType<AgentSettingsService["describeDocumentTagFilter"]>
+  }> {
     assertReviewCampaignIsNotDraft(campaign)
-    return this.getAgentForCampaign({ connectScope, campaign })
+    const { agent, agentSettings } = await this.getAgentForCampaign({ connectScope, campaign })
+    const documentTagFilter = this.agentSettingsService.describeDocumentTagFilter({
+      agentSettings,
+      agent,
+    })
+    return { agent, agentSettings, documentTagFilter }
   }
 
   private async getAgentForCampaign({
@@ -100,6 +109,8 @@ export class TesterService {
         organizationId: connectScope.organizationId,
         projectId: connectScope.projectId,
       },
+      // The tags the agent searches bound the document tag filter a session may pick.
+      relations: { documentTags: true },
     })
     if (!agent) throw new NotFoundException(`Agent ${campaign.agentId} not found`)
 
@@ -169,10 +180,13 @@ export class TesterService {
     connectScope,
     campaign,
     userId,
+    documentTagId,
   }: {
     connectScope: RequiredConnectScope
     campaign: ReviewCampaign
     userId: string
+    /** The id of the tag the session picks for the version's document tag filter. */
+    documentTagId?: string
   }): Promise<{ id: string; agentType: ReviewCampaignAgentType }> {
     assertReviewCampaignIsActive(campaign)
 
@@ -187,6 +201,7 @@ export class TesterService {
       agentSettingsId: agentSettings.id,
       userId,
       type: "review_campaign_tester",
+      documentTagId,
     })
     session.campaignId = campaign.id
     await this.conversationSessionRepository.save(session)

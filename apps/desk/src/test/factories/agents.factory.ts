@@ -20,6 +20,7 @@ export function buildProjectAgent(
     type,
     projectId: project.id,
     currentRevision: {},
+    documentTagFilter: null,
     permissions: [AGENT_SESSION_CREATE_PERMISSIONS[type]],
     ...overrides,
   })

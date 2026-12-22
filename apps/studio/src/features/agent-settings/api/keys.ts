@@ -2,8 +2,6 @@ export const agentSettingsKeys = {
   all: ["agent-settings"] as const,
   /** The model catalog of a project. */
   models: (projectId: string) => [...agentSettingsKeys.all, "models", projectId] as const,
-  documentTags: (projectId: string) =>
-    [...agentSettingsKeys.all, "document-tags", projectId] as const,
   resourceLibraries: (projectId: string) =>
     [...agentSettingsKeys.all, "resource-libraries", projectId] as const,
   embeddingModels: (projectId: string) =>

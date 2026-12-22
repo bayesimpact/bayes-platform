@@ -97,6 +97,10 @@ msgstr "Skopiuj wiadomość"
 msgid "Copy the reply"
 msgstr "Skopiuj odpowiedź"
 
+#: ../../packages/chat/src/components/DocumentTagFilterPicker.tsx
+msgid "Default: {defaultValue}"
+msgstr "Domyślnie: {defaultValue}"
+
 #: ../../packages/chat/src/components/FeedbackDialog.tsx
 msgid "Describe the problem in a few words, up to {maxLength} characters."
 msgstr "Opisz problem w kilku słowach, maksymalnie {maxLength} znaków."
@@ -158,6 +162,11 @@ msgstr "Interaktywna karta"
 msgid "Jump to a message"
 msgstr "Przejdź do wiadomości"
 
+#. The part of the agent's knowledge base, by tag, that a new conversation searches
+#: ../../packages/chat/src/components/DocumentTagFilterPicker.tsx
+msgid "Knowledge base"
+msgstr "Baza wiedzy"
+
 #: ../../packages/chat/src/components/ListenButton.tsx
 msgid "Listen to the reply"
 msgstr "Odsłuchaj odpowiedź"
@@ -206,6 +215,15 @@ msgstr "Otwórz w YouTube"
 #: ../../packages/chat/src/components/ListenButton.tsx
 msgid "Pause the reading"
 msgstr "Wstrzymaj odczyt"
+
+#. Empty choice of the select of the document tags a new conversation searches
+#: ../../packages/chat/src/components/DocumentTagFilterPicker.tsx
+msgid "Pick a tag"
+msgstr "Wybierz tag"
+
+#: ../../packages/chat/src/components/DocumentTagFilterPicker.tsx
+msgid "Pick the part of the knowledge base to search: this agent has no default."
+msgstr "Wybierz część bazy wiedzy do przeszukania: ten agent nie ma wartości domyślnej."
 
 #: ../../packages/chat/src/components/ToolSteps.tsx
 msgid "Picking useful resources"
@@ -326,6 +344,10 @@ msgstr "Agent nie mógł odpowiedzieć."
 #: ../../packages/chat/src/components/Composer.tsx
 msgid "The agent is answering…"
 msgstr "Agent odpowiada…"
+
+#: ../../packages/chat/src/components/DocumentTagFilterPicker.tsx
+msgid "The agent searches only the part of the knowledge base with this tag."
+msgstr "Agent przeszukuje tylko część bazy wiedzy z tym tagiem."
 
 #: ../../packages/chat/src/components/FormsPanel.tsx
 msgid "The answers the agent collected from the conversation, as it fills them in."

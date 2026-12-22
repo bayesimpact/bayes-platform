@@ -1,4 +1,10 @@
-import { type AgentModel, type EmbeddingModel, SpeechTask } from "@bayes-platform/api-contracts"
+import {
+  type AgentModel,
+  DocumentsRagMode,
+  type EmbeddingModel,
+  hasDocumentTagFilter,
+  SpeechTask,
+} from "@bayes-platform/api-contracts"
 import { Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import { In, type Repository } from "typeorm"
@@ -566,9 +572,14 @@ export class AgentSettingsService {
       agentSettingsFieldsToUpdate.documentsRagMode !== undefined ||
       fieldsToUpdate.tagsToAdd !== undefined ||
       fieldsToUpdate.tagsToRemove !== undefined
+    // A change of the mode or of the agent's tags can leave the stored scope out of bounds.
+    const needsDocumentTagFilterCheck =
+      needsTags ||
+      agentSettingsFieldsToUpdate.documentTagFilter !== undefined ||
+      agentSettingsFieldsToUpdate.documentsRagMode !== undefined
     const needsResourceLibraries = fieldsToUpdate.resourceLibraryIds !== undefined
     const relationsToLoad = [
-      ...(needsTags ? ["documentTags"] : []),
+      ...(needsDocumentTagFilterCheck ? ["documentTags"] : []),
       ...(needsResourceLibraries ? ["resourceLibraries"] : []),
     ]
 
@@ -618,6 +629,20 @@ export class AgentSettingsService {
         tagsToAdd,
         tagsToRemove,
       })
+    }
+
+    if (needsDocumentTagFilterCheck) {
+      const isSent = agentSettingsFieldsToUpdate.documentTagFilter !== undefined
+      const documentTagFilter = this.resolveDocumentTagFilter({
+        documentTagFilter: isSent
+          ? (agentSettingsFieldsToUpdate.documentTagFilter ?? null)
+          : agentSettings.documentTagFilter,
+        isSent,
+        documentsRagMode:
+          agentSettingsFieldsToUpdate.documentsRagMode ?? agentSettings.documentsRagMode,
+        corpusTagIds: (agent.documentTags ?? []).map((tag) => tag.id),
+      })
+      agentSettingsFieldsToUpdate = { ...agentSettingsFieldsToUpdate, documentTagFilter }
     }
 
     if (needsResourceLibraries) {
@@ -691,6 +716,81 @@ export class AgentSettingsService {
   /** The model a new agent searches with when its creator picks none. */
   async resolveDefaultEmbeddingModel(connectScope: RequiredConnectScope): Promise<EmbeddingModel> {
     return this.projectEmbeddingModelsService.resolveDefaultModelName(connectScope)
+  }
+
+  /**
+   * The document tag filter of a revision as the apps that start conversations read it: its tags
+   * that the agent still searches, by name, and the default tag a session would take. Null when
+   * the revision has no filter, or is not in the 'tags' mode.
+   */
+  describeDocumentTagFilter({
+    agentSettings,
+    agent,
+  }: {
+    agentSettings: Pick<AgentSettings, "documentTagFilter" | "documentsRagMode">
+    agent: Pick<Agent, "documentTags">
+  }): { options: { id: string; name: string }[]; defaultTagId: string | null } | null {
+    const filter = agentSettings.documentTagFilter
+    if (!filter || !hasDocumentTagFilter(agentSettings)) return null
+    // The agent's tags are live and the filter belongs to a version: a tag the agent no longer
+    // searches would find nothing, so it is not offered. Two tags may share a name: each is its
+    // own option, told apart by its id.
+    const options = (agent.documentTags ?? [])
+      .filter((tag) => filter.tagIds.includes(tag.id))
+      .map((tag) => ({ id: tag.id, name: tag.name }))
+      .sort((first, second) => first.name.localeCompare(second.name))
+    // The default a session takes, as a session start resolves it (prompt-variables.ts).
+    const defaultTagId = filter.defaultTagId ?? null
+    return {
+      options,
+      defaultTagId:
+        defaultTagId && options.some((option) => option.id === defaultTagId) ? defaultTagId : null,
+    }
+  }
+
+  /**
+   * The document tag filter to store. It belongs to the 'tags' mode, and picks among the agent's
+   * document tags, its default being one of its own tags. A filter the caller sends breaks these
+   * rules with a 422. The stored filter, when a change of the mode or of the agent's tags leaves
+   * it out of bounds, loses what is out instead: the tags the agent no longer searches, its
+   * default when that tag is one of them, the whole filter outside the 'tags' mode or with no tag
+   * left.
+   */
+  resolveDocumentTagFilter({
+    documentTagFilter,
+    isSent,
+    documentsRagMode,
+    corpusTagIds,
+  }: {
+    documentTagFilter: AgentSettings["documentTagFilter"]
+    isSent: boolean
+    documentsRagMode: AgentSettings["documentsRagMode"]
+    corpusTagIds: string[]
+  }): AgentSettings["documentTagFilter"] {
+    if (!documentTagFilter) return null
+    if (documentsRagMode !== DocumentsRagMode.Tags) {
+      if (!isSent) return null
+      throw new UnprocessableEntityException(
+        "The document tag filter needs documentsRagMode 'tags'",
+      )
+    }
+    const corpus = new Set(corpusTagIds)
+    const sentTagIds = [...new Set(documentTagFilter.tagIds)]
+    const tagIds = sentTagIds.filter((tagId) => corpus.has(tagId))
+    if (isSent && (tagIds.length === 0 || tagIds.length < sentTagIds.length)) {
+      throw new UnprocessableEntityException(
+        "The document tag filter needs at least one tag, all among the agent's document tags",
+      )
+    }
+    if (tagIds.length === 0) return null
+    const requestedDefault = documentTagFilter.defaultTagId ?? null
+    const hasDefault = requestedDefault !== null && tagIds.includes(requestedDefault)
+    if (isSent && requestedDefault !== null && !hasDefault) {
+      throw new UnprocessableEntityException(
+        "The default of the document tag filter must be one of its tags",
+      )
+    }
+    return { tagIds, defaultTagId: hasDefault ? requestedDefault : null }
   }
 
   validateFillFormAgent({

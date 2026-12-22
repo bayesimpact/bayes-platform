@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { fireEvent, userEvent, within } from "storybook/test"
 import { conversationUrlOf } from "@/test/desk-urls"
 import {
+  buildDocumentTagFilterWorld,
   buildEmptyHistoryWorld,
   buildFollowUpQuestionsWorld,
   buildGreetingWorld,
@@ -148,6 +149,11 @@ export const FirstConversation: Story = {
 /** A new conversation with an agent that has a greeting: it shows the greeting, not a question. */
 export const NewConversationWithGreeting: Story = {
   parameters: desk({ world: buildGreetingWorld }),
+}
+
+/** A new conversation with an agent that lets each conversation pick a part of its knowledge base. */
+export const NewConversationWithDocumentTagFilter: Story = {
+  parameters: desk({ world: buildDocumentTagFilterWorld }),
 }
 
 /**

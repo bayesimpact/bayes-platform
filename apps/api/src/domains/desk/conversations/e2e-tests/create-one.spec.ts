@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto"
+import { DocumentsRagMode } from "@bayes-platform/api-contracts"
 import { DeskConversationsRoutes } from "@bayes-platform/desk-contracts"
 import type { INestApplication } from "@nestjs/common"
 import type { App } from "supertest/types"
@@ -181,6 +182,76 @@ describe("Desk conversations - createOne", () => {
     expect(
       await repositories.conversationAgentSessionRepository.count({ where: { agentId } }),
     ).toBe(0)
+  })
+
+  it("writes the id of the picked tag of a document tag filter into the filter's variable", async () => {
+    const { agentSettings } = await createContext()
+    const tagId = randomUUID()
+    await repositories.agentSettingsRepository.update(agentSettings.id, {
+      documentsRagMode: DocumentsRagMode.Tags,
+      documentTagFilter: { tagIds: [tagId, randomUUID()], defaultTagId: null },
+    })
+
+    const response = await subject({ payload: { documentTagId: tagId } })
+
+    expectResponse(response, 201)
+    const createdSession = await repositories.conversationAgentSessionRepository.findOneByOrFail({
+      id: response.body.data.id,
+    })
+    expect(createdSession.variables).toEqual({ document_tag_filter: tagId })
+  })
+
+  it("takes the default of a document tag filter when the conversation picks no tag", async () => {
+    const { agentSettings } = await createContext()
+    const tagId = randomUUID()
+    await repositories.agentSettingsRepository.update(agentSettings.id, {
+      documentsRagMode: DocumentsRagMode.Tags,
+      documentTagFilter: { tagIds: [tagId], defaultTagId: tagId },
+    })
+
+    const response = await subject()
+
+    expectResponse(response, 201)
+    const createdSession = await repositories.conversationAgentSessionRepository.findOneByOrFail({
+      id: response.body.data.id,
+    })
+    expect(createdSession.variables).toEqual({ document_tag_filter: tagId })
+  })
+
+  it("refuses a conversation that picks no tag when the document tag filter has no default", async () => {
+    const { agentSettings } = await createContext()
+    await repositories.agentSettingsRepository.update(agentSettings.id, {
+      documentsRagMode: DocumentsRagMode.Tags,
+      documentTagFilter: { tagIds: [randomUUID()], defaultTagId: null },
+    })
+
+    const response = await subject()
+
+    expectResponse(response, 400, "Missing prompt variables: document_tag_filter")
+  })
+
+  it("refuses a conversation that picks a tag the document tag filter does not offer", async () => {
+    const { agentSettings } = await createContext()
+    const tagId = randomUUID()
+    await repositories.agentSettingsRepository.update(agentSettings.id, {
+      documentsRagMode: DocumentsRagMode.Tags,
+      documentTagFilter: { tagIds: [tagId], defaultTagId: tagId },
+    })
+
+    const response = await subject({ payload: { documentTagId: randomUUID() } })
+
+    expectResponse(response, 400, "Missing prompt variables: document_tag_filter")
+    expect(
+      await repositories.conversationAgentSessionRepository.count({ where: { agentId } }),
+    ).toBe(0)
+  })
+
+  it("refuses a tag given by its name: only its id picks it", async () => {
+    await createContext()
+
+    const response = await subject({ payload: { documentTagId: "Europe" } })
+
+    expectResponse(response, 400)
   })
 
   it("answers 400 for a settings version, which only the playground chooses", async () => {

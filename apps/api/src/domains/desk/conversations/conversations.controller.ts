@@ -6,8 +6,12 @@ import type {
 } from "@/common/context/request.interface"
 import { getRequiredConnectScope } from "@/common/context/request-context.helpers"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
+import { RouteInput } from "@/common/schema-route/route-input.decorator"
 import { SchemaRoute } from "@/common/schema-route/schema-route.decorator"
-import type { SchemaRouteResponse } from "@/common/schema-route/schema-route.types"
+import type {
+  SchemaRouteInput,
+  SchemaRouteResponse,
+} from "@/common/schema-route/schema-route.types"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { BaseAgentSessionsService } from "@/domains/agents/base-agent-sessions/base-agent-sessions.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -62,6 +66,7 @@ export class DeskConversationsController {
   })
   async createOne(
     @Req() request: EndpointRequestWithAgent,
+    @RouteInput() input: SchemaRouteInput<typeof DeskConversationsRoutes.createOne>,
   ): Promise<SchemaRouteResponse<typeof DeskConversationsRoutes.createOne>> {
     const connectScope = getRequiredConnectScope(request)
     // A live conversation runs the version in production, from its greeting on.
@@ -74,6 +79,7 @@ export class DeskConversationsController {
       agentSettingsId: agentSettings.id,
       userId: request.user.id,
       type: "live",
+      documentTagId: input.payload.documentTagId,
     })
     return { data: { id: session.id } }
   }

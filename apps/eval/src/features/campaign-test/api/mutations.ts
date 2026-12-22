@@ -2,6 +2,7 @@ import {
   EvalTesterRoutes,
   type RatedFeedbackInputDto,
   type ReviewCampaignParamsDto,
+  type StartTesterSessionInputDto,
 } from "@bayes-platform/eval-contracts"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
@@ -12,7 +13,8 @@ import { testerSurveyQueryOptions } from "./queries"
 export function useStartSession(campaign: ReviewCampaignParamsDto) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: () => apiRequest(EvalTesterRoutes.startSession, { params: campaign, body: {} }),
+    mutationFn: (body: StartTesterSessionInputDto) =>
+      apiRequest(EvalTesterRoutes.startSession, { params: campaign, body }),
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: campaignTestKeys.sessions(campaign) }),
   })

@@ -6,6 +6,9 @@ import {
   teardownTestDatabase,
 } from "@/common/test/test-transaction-manager"
 import type { Document } from "@/domains/documents/document.entity"
+import { createDocumentForProject } from "@/domains/documents/document.factory"
+import { DocumentTag } from "@/domains/documents/tags/document-tag.entity"
+import { documentTagFactory } from "@/domains/documents/tags/document-tag.factory"
 import { createOrganizationWithDocument } from "@/domains/organizations/organization.factory"
 import { DocumentChunkRetrievalService } from "./document-chunk-retrieval.service"
 
@@ -20,6 +23,7 @@ describe("DocumentChunkRetrievalService query", () => {
   let setup: Awaited<ReturnType<typeof setupTransactionalTestDatabase>>
   let service: DocumentChunkRetrievalService
   let document: Document
+  let context: Awaited<ReturnType<typeof createOrganizationWithDocument>>
   const previousMaxChunkCharacters = process.env.DOCUMENT_RETRIEVAL_MAX_CHUNK_CHARS
 
   const connectScope = () => ({
@@ -41,7 +45,9 @@ describe("DocumentChunkRetrievalService query", () => {
   const insertChildren = async ({
     parentId,
     contents,
+    owner = document,
   }: {
+    owner?: Document
     parentId: string | null
     contents: string[]
   }): Promise<string[]> => {
@@ -54,7 +60,7 @@ describe("DocumentChunkRetrievalService query", () => {
           childIds[index],
           document.organizationId,
           document.projectId,
-          document.id,
+          owner.id,
           content,
           index,
           parentId,
@@ -90,9 +96,10 @@ describe("DocumentChunkRetrievalService query", () => {
   beforeEach(async () => {
     process.env.DOCUMENT_RETRIEVAL_MAX_CHUNK_CHARS = String(MAX_CHUNK_CHARACTERS)
     await clearTestDatabase(setup.dataSource)
-    ;({ document } = await createOrganizationWithDocument(setup.getAllRepositories(), {
+    context = await createOrganizationWithDocument(setup.getAllRepositories(), {
       document: { embeddingStatus: "completed" },
-    }))
+    })
+    document = context.document
   })
 
   afterAll(async () => {
@@ -102,6 +109,51 @@ describe("DocumentChunkRetrievalService query", () => {
       process.env.DOCUMENT_RETRIEVAL_MAX_CHUNK_CHARS = previousMaxChunkCharacters
     }
     await teardownTestDatabase(setup)
+  })
+
+  it("searches only the documents with the picked tag, among the tags the filter offers", async () => {
+    const { organization, project } = context
+    const tags = setup.getRepository(DocumentTag)
+    const makeTag = (name: string) =>
+      tags.save(documentTagFactory.transient({ organization, project }).build({ name }))
+    const corpus = await makeTag("public")
+    const first = await makeTag("Europe")
+    const second = await makeTag("Americas")
+    const outside = await makeTag("Asia")
+    const repositories = setup.getAllRepositories()
+    document.tags = [corpus, first]
+    await repositories.documentRepository.save(document)
+    const other = await createDocumentForProject({
+      repositories,
+      organization,
+      project,
+      params: { document: { embeddingStatus: "completed", tags: [corpus, second, outside] } },
+    })
+    // Identical text and vectors make tag membership the only distinguishing signal.
+    for (const owner of [document, other]) {
+      await insertChildren({ owner, parentId: null, contents: ["Local passage."] })
+    }
+    const filterTagIds = [first.id, second.id]
+    const agentTagIds = [corpus.id, first.id, second.id]
+    const search = (tagId: string, documentTagIds = agentTagIds) =>
+      service.retrieveTopChunks({
+        connectScope: connectScope(),
+        query: "q",
+        documentTagIds,
+        documentTagFilter: { tagId, tagIds: filterTagIds },
+      })
+    expect((await search(first.id)).map((chunk) => chunk.documentId)).toEqual([document.id])
+    expect((await search(second.id)).map((chunk) => chunk.documentId)).toEqual([other.id])
+    // A rename changes nothing: the conversation holds the tag's id.
+    await tags.update(first.id, { name: "Europe and Central Asia" })
+    expect((await search(first.id)).map((chunk) => chunk.documentId)).toEqual([document.id])
+    // A tag of the project that the filter does not offer is never searched, nor is a name.
+    expect(await search(outside.id)).toHaveLength(0)
+    expect(await search("Europe")).toHaveLength(0)
+    expect(await search(randomUUID())).toHaveLength(0)
+    // A tag the agent no longer searches finds nothing, though its documents carry another of
+    // the agent's tags.
+    expect(await search(first.id, [corpus.id, second.id])).toHaveLength(0)
   })
 
   it("returns the section once, under its own id, when it fits the limit", async () => {

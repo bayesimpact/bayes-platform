@@ -8,6 +8,7 @@ import {
   resolveSessionPromptVariables,
   resolveSessionStartPromptVariables,
   substitutePromptVariables,
+  withDocumentTagFilter,
 } from "./prompt-variables"
 
 describe("extractPromptVariables", () => {
@@ -192,5 +193,172 @@ describe("missingPromptVariablesException", () => {
       code: "MISSING_PROMPT_VARIABLES",
       missing: ["a", "b"],
     })
+  })
+})
+
+describe("the variable of a document tag filter", () => {
+  const EUROPE = "7c1f3f2e-1a41-4a3b-9d1c-1f9d5d0e8a01"
+  const AFRICA = "7c1f3f2e-1a41-4a3b-9d1c-1f9d5d0e8a02"
+  const OTHER = "7c1f3f2e-1a41-4a3b-9d1c-1f9d5d0e8a09"
+  const filter = { tagIds: [EUROPE, AFRICA] }
+  const tagsMode = { documentsRagMode: "tags" }
+
+  it("is required at session start, though the instructions do not show it", () => {
+    expect(() =>
+      resolveSessionStartPromptVariables(
+        { instructions: "Answer.", ...tagsMode, documentTagFilter: filter },
+        {},
+      ),
+    ).toThrow("Missing prompt variables: document_tag_filter")
+  })
+
+  it("is not asked outside the 'tags' mode", () => {
+    expect(
+      resolveSessionStartPromptVariables(
+        { instructions: "Answer.", documentsRagMode: "all", documentTagFilter: filter },
+        { document_tag_filter: EUROPE },
+      ),
+    ).toBeNull()
+  })
+
+  it("is stored with the id of the tag the caller picked", () => {
+    expect(
+      resolveSessionStartPromptVariables(
+        { instructions: "Answer.", ...tagsMode, documentTagFilter: filter },
+        { document_tag_filter: ` ${EUROPE} `, other: "dropped" },
+      ),
+    ).toEqual({ document_tag_filter: EUROPE })
+  })
+
+  it("refuses a tag the filter does not offer, even with a default", () => {
+    expect(() =>
+      resolveSessionStartPromptVariables(
+        {
+          instructions: "Answer.",
+          ...tagsMode,
+          documentTagFilter: { ...filter, defaultTagId: EUROPE },
+        },
+        { document_tag_filter: OTHER },
+      ),
+    ).toThrow("Missing prompt variables: document_tag_filter")
+    // A tag's name is no pick: only its id is.
+    expect(() =>
+      resolveSessionStartPromptVariables(
+        { instructions: "Answer.", ...tagsMode, documentTagFilter: filter },
+        { document_tag_filter: "Europe" },
+      ),
+    ).toThrow("Missing prompt variables: document_tag_filter")
+  })
+
+  it("takes the filter's default tag, whatever the settings' variable defaults say", () => {
+    const settings = {
+      instructions: "Answer about {{document_tag_filter}}, for {{audience}}.",
+      ...tagsMode,
+      documentTagFilter: { ...filter, defaultTagId: EUROPE },
+      variables: { audience: "teams" },
+    }
+    expect(resolveSessionStartPromptVariables(settings, {})).toEqual({
+      audience: "teams",
+      document_tag_filter: EUROPE,
+    })
+    // Neither a default of the settings' variables nor a blank one replaces the filter's default.
+    for (const value of [AFRICA, "  "]) {
+      expect(
+        resolveSessionStartPromptVariables(
+          { ...settings, variables: { audience: "teams", document_tag_filter: value } },
+          {},
+        ),
+      ).toEqual({ audience: "teams", document_tag_filter: EUROPE })
+    }
+  })
+
+  it("refuses a default that is not one of the filter's tags", () => {
+    expect(() =>
+      resolveSessionStartPromptVariables(
+        {
+          instructions: "Answer.",
+          ...tagsMode,
+          documentTagFilter: { ...filter, defaultTagId: OTHER },
+        },
+        {},
+      ),
+    ).toThrow("Missing prompt variables: document_tag_filter")
+  })
+
+  it("shows the tag's name in the instructions, never its id", () => {
+    const settings = {
+      instructions: "Answer about {{document_tag_filter}}.",
+      ...tagsMode,
+      documentTagFilter: filter,
+    }
+    expect(
+      resolveSessionPromptVariables(
+        settings,
+        { variables: { document_tag_filter: EUROPE } },
+        "Europe",
+      ).instructions,
+    ).toBe("Answer about Europe.")
+  })
+
+  it("never refuses a turn: a session older than the filter keeps answering", () => {
+    const settings = {
+      instructions: "Answer about {{document_tag_filter}}.",
+      ...tagsMode,
+      documentTagFilter: filter,
+    }
+    expect(resolveSessionPromptVariables(settings, { variables: null }).instructions).toBe(
+      "Answer about .",
+    )
+    expect(
+      resolveSessionPromptVariables(
+        { ...settings, instructions: "Answer." },
+        { variables: null },
+        null,
+      ).instructions,
+    ).toBe("Answer.")
+  })
+
+  it("still refuses a turn for another declared variable with no value", () => {
+    expect(() =>
+      resolveSessionPromptVariables(
+        { instructions: "For {{audience}}.", ...tagsMode, documentTagFilter: filter },
+        { variables: { document_tag_filter: EUROPE } },
+        "Europe",
+      ),
+    ).toThrow(MissingPromptVariablesError)
+  })
+
+  it("is a usual variable for settings without a filter", () => {
+    const settings = { instructions: "Answer about {{document_tag_filter}}." }
+    expect(() => resolveSessionStartPromptVariables(settings, {})).toThrow(
+      "Missing prompt variables: document_tag_filter",
+    )
+    expect(
+      resolveSessionPromptVariables(settings, { variables: { document_tag_filter: "Europe" } })
+        .instructions,
+    ).toBe("Answer about Europe.")
+  })
+
+  it("receives the pick an app sends on its own", () => {
+    expect(
+      withDocumentTagFilter(
+        { ...tagsMode, documentTagFilter: filter },
+        { other: "kept" },
+        ` ${EUROPE} `,
+      ),
+    ).toEqual({ other: "kept", document_tag_filter: EUROPE })
+    expect(
+      withDocumentTagFilter({ ...tagsMode, documentTagFilter: null }, { other: "kept" }, EUROPE),
+    ).toEqual({ other: "kept" })
+    expect(
+      withDocumentTagFilter(
+        { documentsRagMode: "all", documentTagFilter: filter },
+        undefined,
+        EUROPE,
+      ),
+    ).toBeUndefined()
+    expect(
+      withDocumentTagFilter({ ...tagsMode, documentTagFilter: filter }, undefined, undefined),
+    ).toBeUndefined()
   })
 })

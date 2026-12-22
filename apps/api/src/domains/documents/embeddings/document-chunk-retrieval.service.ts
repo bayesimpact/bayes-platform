@@ -9,6 +9,11 @@ import { DEFAULT_TOP_K } from "@/domains/agents/shared/agent-session-messages/st
 import type { RetrievedDocumentChunk } from "./document-chunk.types"
 import { type RetrievedChunkRow, toRetrievedChunks } from "./document-chunk-retrieval.content"
 import { resolveMaxRetrievedChunkCharacters } from "./document-embeddings.config"
+import {
+  type DocumentTagFilterInput,
+  type DocumentTagFilterRejection,
+  documentTagFilterRejection,
+} from "./document-tag-filter-rejection"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { EmbedderService } from "./embedders/embedder.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -29,15 +34,34 @@ export class DocumentChunkRetrievalService {
     query,
     topK = DEFAULT_TOP_K,
     documentTagIds = [],
+    documentTagFilter,
     embeddingModel,
   }: {
     connectScope: RequiredConnectScope
     query: string
     topK?: number
     documentTagIds?: string[]
+    /**
+     * The conversation's document tag filter: the id of the picked tag, and the tags it may pick.
+     * Only the documents that carry that tag are searched. Undefined: the agent has no filter.
+     */
+    documentTagFilter?: DocumentTagFilterInput
     /** The agent's model. Undefined means the project's default. */
     embeddingModel?: EmbeddingModel
   }): Promise<RetrievedDocumentChunk[]> {
+    const normalizedDocumentTagIds = this.normalizeDocumentTagIds(documentTagIds)
+    let scopeTagId: string | undefined
+    if (documentTagFilter !== undefined) {
+      const rejection = documentTagFilterRejection(documentTagFilter, normalizedDocumentTagIds)
+      if (rejection || !documentTagFilter.tagId) {
+        this.reportRejectedDocumentTagFilter({ connectScope, rejection: rejection ?? "missing" })
+        return []
+      }
+      scopeTagId = documentTagFilter.tagId
+      trace
+        .getActiveSpan()
+        ?.setAttribute("ai.telemetry.metadata.documentTagFilterTagId", scopeTagId)
+    }
     const retrievalQueryText = this.buildRetrievalQueryText({
       query,
     })
@@ -59,7 +83,6 @@ export class DocumentChunkRetrievalService {
     this.recordEmbeddingModelOnSpan({ requestedModel, modelName })
 
     const normalizedTopK = this.normalizeTopK(topK)
-    const normalizedDocumentTagIds = this.normalizeDocumentTagIds(documentTagIds)
 
     const results = await this.fetchChunksByEmbedding({
       connectScope,
@@ -67,6 +90,7 @@ export class DocumentChunkRetrievalService {
       embedding,
       topK: normalizedTopK,
       documentTagIds: normalizedDocumentTagIds,
+      scopeTagId,
     })
     this.logRetrievalResult({
       projectId: connectScope.projectId,
@@ -92,6 +116,25 @@ export class DocumentChunkRetrievalService {
     if (requestedModel && requestedModel !== modelName) {
       activeSpan?.setAttribute("ai.telemetry.metadata.embeddingFallbackFrom", requestedModel)
     }
+  }
+
+  /**
+   * A filtered search that cannot run returns no passage: the answer would come from nothing, so
+   * the reason shows in the logs and the trace. The tag id itself is not logged: a caller sets it.
+   */
+  private reportRejectedDocumentTagFilter({
+    connectScope,
+    rejection,
+  }: {
+    connectScope: RequiredConnectScope
+    rejection: DocumentTagFilterRejection
+  }): void {
+    this.logger.warn(
+      `Document tag filter rejected (${rejection}) for project ${connectScope.projectId}: retrieval returns no passage`,
+    )
+    trace
+      .getActiveSpan()
+      ?.setAttribute("ai.telemetry.metadata.documentTagFilterRejected", rejection)
   }
 
   /**
@@ -168,12 +211,14 @@ export class DocumentChunkRetrievalService {
     embedding,
     topK,
     documentTagIds,
+    scopeTagId,
   }: {
     connectScope: RequiredConnectScope
     modelName: string
     embedding: number[]
     topK: number
     documentTagIds: string[]
+    scopeTagId?: string
   }): Promise<RetrievedDocumentChunk[]> {
     const maxChunkCharacters = resolveMaxRetrievedChunkCharacters()
     const dedupedChunks = this.buildDedupedChunksQuery({
@@ -183,6 +228,25 @@ export class DocumentChunkRetrievalService {
       maxChunkCharacters,
     })
     this.applyDocumentTagFilter({ queryBuilder: dedupedChunks, documentTagIds })
+    if (scopeTagId !== undefined) {
+      // An additional predicate, never another member of the agent's OR-list. As the agent's tags,
+      // the scope tag counts on the document or on its document source.
+      dedupedChunks.andWhere(
+        `(
+          EXISTS (
+            SELECT 1 FROM document_document_tag scoped_link
+            WHERE scoped_link.document_id = document.id
+              AND scoped_link.document_tag_id = :scopeTagId
+          )
+          OR EXISTS (
+            SELECT 1 FROM document_source_document_tag scoped_source_link
+            WHERE scoped_source_link.document_source_id = document.document_source_id
+              AND scoped_source_link.document_tag_id = :scopeTagId
+          )
+        )`,
+        { scopeTagId },
+      )
+    }
 
     const rows = await this.buildTopChunksQuery({
       dedupedChunks,

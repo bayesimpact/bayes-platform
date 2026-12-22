@@ -462,6 +462,49 @@ export function buildPromptVariablesWorld(): StudioWorld {
 }
 
 /**
+ * The owner of an agent whose versions let each conversation search the documents of one of its
+ * tags: the draft offers Pricing and Support, with the default of the name given, and the version
+ * in production offers Pricing alone, with no default.
+ */
+export function buildDocumentTagFilterWorld(
+  defaultTagName: "Pricing" | "Support" | null = null,
+): StudioWorld {
+  const world = buildPromptVariablesWorld()
+  const pricing = { id: crypto.randomUUID(), name: "Pricing" }
+  const support = { id: crypto.randomUUID(), name: "Support" }
+  world.documentTags = [pricing, support]
+  const defaultTagId = world.documentTags.find((tag) => tag.name === defaultTagName)?.id ?? null
+  for (const version of Object.values(world.agentVersions).flat()) {
+    version.instructions = "You answer the customer's questions."
+    version.variables = {}
+    version.documentsRagMode = "tags"
+    version.documentTagIds = [pricing.id, support.id]
+    version.documentTagFilter = version.isDraft
+      ? { tagIds: [pricing.id, support.id], defaultTagId }
+      : { tagIds: [pricing.id], defaultTagId: null }
+  }
+  return world
+}
+
+/**
+ * The world of every feature the settings follow, where the main agent searches its Pricing and
+ * Support documents and lets each conversation pick one, Pricing by default.
+ */
+export function buildDocumentTagFilterSettingsWorld(): StudioWorld {
+  const world = buildAgentSettingsWorld()
+  const agent = world.agents.find((candidate) => candidate.name === "Helpful Assistant")
+  const tags = world.documentTags.filter((tag) => tag.name === "Pricing" || tag.name === "Support")
+  const tagIds = tags.map((tag) => tag.id)
+  const defaultTagId = tags.find((tag) => tag.name === "Pricing")?.id ?? null
+  for (const version of agent ? (world.agentVersions[agent.id] ?? []) : []) {
+    version.documentsRagMode = "tags"
+    version.documentTagIds = tagIds
+    version.documentTagFilter = { tagIds, defaultTagId }
+  }
+  return world
+}
+
+/**
  * The owner of a project with every feature an agent's settings follow, so the panel shows each
  * of its tabs: a conversation agent with a form to fill, a category in use and one MCP server
  * on, two other conversation agents it can call, one of them already, and an extraction agent

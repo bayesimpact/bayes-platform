@@ -9,6 +9,7 @@ const AGENT_VERSION_DIFF_KEYS = [
   "model",
   "providerOptions",
   "documentsRagMode",
+  "documentTagFilter",
   "outputJsonSchema",
   "fillFormEnabled",
   "priorityCallsEnabled",
@@ -33,6 +34,10 @@ export const AGENT_VERSION_DIFF_LABELS = {
   documentsRagMode: msg({
     message: "Documents used",
     comment: "Which documents of its project an agent searches",
+  }),
+  documentTagFilter: msg({
+    message: "Conversation scope",
+    comment: "The document tags each conversation of an agent picks one of, to narrow its search",
   }),
   outputJsonSchema: msg({
     message: "Form",
@@ -75,6 +80,7 @@ export const AGENT_VERSION_DIFF_FILE_NAMES = {
   model: "model.txt",
   providerOptions: "model-options.json",
   documentsRagMode: "documents.txt",
+  documentTagFilter: "conversation-scope.txt",
   outputJsonSchema: "form.json",
   fillFormEnabled: "form-filling.txt",
   priorityCallsEnabled: "priority-calls.txt",
@@ -90,15 +96,57 @@ const SWITCH_LABELS = {
   off: msg({ message: "Off", comment: "A setting of an agent that is turned off, in a diff" }),
 } as const
 
+/** The texts of a document tag filter, as the Studio's settings name its two parts. */
+const DOCUMENT_TAG_FILTER_LABELS = {
+  tags: msg({
+    message: "Tags a conversation can pick",
+    comment: "The document tags each conversation of an agent picks one of",
+  }),
+  defaultTag: msg({
+    message: "Default",
+    context: "document tag filter",
+    comment: "The tag a conversation takes when it picks none",
+  }),
+  noDefault: msg({
+    message: "No default: each conversation picks",
+    comment: "An agent's document tag filter has no tag a conversation takes by itself",
+  }),
+} as const
+
+/**
+ * A document tag filter as text: its tags, then its default. A tag reads as its name and its id,
+ * since two tags can share a name and an embed sends the id. The tags are sorted: their order in
+ * a version says nothing.
+ */
+function documentTagFilterText(
+  filter: NonNullable<AgentVersionOutputDto["documentTagFilter"]>,
+  i18n: I18n,
+): string {
+  const tagText = (tag: { id: string; name: string }) => `${tag.name} (${tag.id})`
+  const tags = filter.options.map(tagText).sort((first, second) => first.localeCompare(second))
+  const defaultTag = filter.options.find((tag) => tag.id === filter.defaultTagId)
+  return [
+    i18n._(DOCUMENT_TAG_FILTER_LABELS.tags),
+    ...tags.map((tag) => `  ${tag}`),
+    i18n._(DOCUMENT_TAG_FILTER_LABELS.defaultTag),
+    `  ${defaultTag ? tagText(defaultTag) : i18n._(DOCUMENT_TAG_FILTER_LABELS.noDefault)}`,
+  ].join("\n")
+}
+
 /**
  * A field of a version as text, in the person's language: a switch as On or Off, an object as
- * indented JSON, nothing as an empty text.
+ * indented JSON, nothing as an empty text. The document tag filter reads as its tags and its
+ * default.
  */
 export function agentVersionFieldText(
   version: AgentVersionOutputDto,
   key: AgentVersionDiffKey,
   i18n: I18n,
 ): string {
+  if (key === "documentTagFilter") {
+    const filter = version.documentTagFilter
+    return filter ? documentTagFilterText(filter, i18n) : ""
+  }
   const value = version[key]
   if (value === undefined || value === null) return ""
   if (typeof value === "boolean") return i18n._(value ? SWITCH_LABELS.on : SWITCH_LABELS.off)

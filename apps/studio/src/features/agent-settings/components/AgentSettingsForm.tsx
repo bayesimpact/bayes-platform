@@ -161,7 +161,7 @@ export function AgentSettingsForm({
     ),
     sources: () => (
       <SourcesSettingsFields
-        control={form.control}
+        form={form}
         project={agent}
         isDisabled={isDisabled}
         onOpenModel={hasEmbeddingModels ? () => panel.showTab("model") : undefined}

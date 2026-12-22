@@ -92,6 +92,10 @@ const PAGES = {
     Story: pageStories.NewConversationWithGreeting,
     loaded: () => screen.findByRole("heading", { name: "New conversation with Helpful Assistant" }),
   },
+  NewConversationWithDocumentTagFilter: {
+    Story: pageStories.NewConversationWithDocumentTagFilter,
+    loaded: () => screen.findByRole("combobox", { name: "Knowledge base" }),
+  },
   SeveralAgents: {
     Story: pageStories.SeveralAgents,
     loaded: () => screen.findByRole("heading", { name: "What should Document Reader read?" }),

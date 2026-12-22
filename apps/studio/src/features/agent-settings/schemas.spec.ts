@@ -30,6 +30,48 @@ describe("draftChangesOf", () => {
     ).toEqual({ instructions: "Hello" })
   })
 
+  it("sends the document tag filter once it changes, and null once it is off", () => {
+    const tagId = crypto.randomUUID()
+    const withScope = {
+      ...saved,
+      documentsRagMode: "tags" as const,
+      documentTagIds: [tagId],
+      documentTagFilterEnabled: true,
+      documentTagFilterTagIds: [tagId],
+      documentTagFilterDefault: tagId,
+    }
+    const withTags = { ...withScope, documentTagFilterEnabled: false }
+    expect(draftChangesOf(withScope, withTags)).toEqual({
+      documentTagFilter: { tagIds: [tagId], defaultTagId: tagId },
+    })
+    expect(draftChangesOf(withTags, withScope)).toEqual({ documentTagFilter: null })
+  })
+
+  it("keeps the document tag filter to the tags mode and to the agent's tags", () => {
+    const kept = crypto.randomUUID()
+    const removed = crypto.randomUUID()
+    const before = {
+      ...saved,
+      documentsRagMode: "tags" as const,
+      documentTagIds: [kept, removed],
+      documentTagFilterEnabled: true,
+      documentTagFilterTagIds: [kept, removed],
+      // The default is the tag the agent stops searching: it leaves with it.
+      documentTagFilterDefault: removed,
+    }
+    expect(draftChangesOf({ ...before, documentTagIds: [kept] }, before)).toEqual({
+      documentsRagMode: "tags",
+      documentTagIds: [kept],
+      tagsToAdd: [],
+      tagsToRemove: [removed],
+      documentTagFilter: { tagIds: [kept], defaultTagId: null },
+    })
+    expect(draftChangesOf({ ...before, documentsRagMode: "all" }, before)).toMatchObject({
+      documentsRagMode: "all",
+      documentTagFilter: null,
+    })
+  })
+
   it("takes a blank greeting and blank guidance away", () => {
     const before = { ...saved, followUpSuggestionsInstructions: "Stay short." }
     expect(

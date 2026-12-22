@@ -31,6 +31,7 @@ const agent = (
   type: "conversation",
   projectId: project.id,
   currentRevision: greetingMessage === undefined ? {} : { greetingMessage },
+  documentTagFilter: null,
   permissions: [AGENT_SESSION_CREATE_PERMISSIONS.conversation],
 })
 

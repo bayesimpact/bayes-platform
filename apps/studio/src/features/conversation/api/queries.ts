@@ -1,5 +1,13 @@
-import type { AgentParamsDto, ConversationParamsDto } from "@bayes-platform/studio-contracts"
-import { StudioAgentsRoutes, StudioConversationsRoutes } from "@bayes-platform/studio-contracts"
+import type {
+  AgentParamsDto,
+  ConversationParamsDto,
+  ProjectParamsDto,
+} from "@bayes-platform/studio-contracts"
+import {
+  StudioAgentSettingsRoutes,
+  StudioAgentsRoutes,
+  StudioConversationsRoutes,
+} from "@bayes-platform/studio-contracts"
 import { queryOptions } from "@tanstack/react-query"
 import { apiRequest } from "@/lib/api-client"
 import { keepChosenRevisionAmong } from "../playground-version"
@@ -45,5 +53,22 @@ export const messageRevisionsQueryOptions = (conversation: ConversationParamsDto
             : [[message.id, { revision: message.agentRevision, agentId: message.agentId }]],
         ),
       )
+    },
+  })
+
+/**
+ * The tags of a project's documents, by name: the settings list them, and a new conversation
+ * offers those of its document tag filter. One query for both, so a tag created in the settings
+ * shows in the playground at once.
+ */
+export const documentTagsQueryOptions = (project: ProjectParamsDto) =>
+  queryOptions({
+    queryKey: playgroundKeys.documentTags(project.projectId),
+    queryFn: async ({ signal }) => {
+      const tags = await apiRequest(StudioAgentSettingsRoutes.getDocumentTags, {
+        params: project,
+        signal,
+      })
+      return [...tags].sort((first, second) => first.name.localeCompare(second.name))
     },
   })

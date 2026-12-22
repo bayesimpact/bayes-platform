@@ -17,19 +17,6 @@ export const agentModelsQueryOptions = (project: ProjectParamsDto) =>
       apiRequest(StudioAgentSettingsRoutes.getModels, { params: project, signal }),
   })
 
-/** The tags of a project's documents, by name. */
-export const documentTagsQueryOptions = (project: ProjectParamsDto) =>
-  queryOptions({
-    queryKey: agentSettingsKeys.documentTags(project.projectId),
-    queryFn: async ({ signal }) => {
-      const tags = await apiRequest(StudioAgentSettingsRoutes.getDocumentTags, {
-        params: project,
-        signal,
-      })
-      return [...tags].sort((first, second) => first.name.localeCompare(second.name))
-    },
-  })
-
 /** The resource libraries of a project, by title. */
 export const resourceLibrariesQueryOptions = (project: ProjectParamsDto) =>
   queryOptions({

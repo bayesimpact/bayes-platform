@@ -115,6 +115,15 @@ export class AgentSettings extends ConnectEntityBase {
   documentsRagMode!: DocumentsRagMode
 
   /**
+   * In the 'tags' mode, each conversation narrows the document search to one of `tagIds`, some of
+   * the agent's document tags, picked by id through the session variable
+   * `DOCUMENT_TAG_FILTER_VARIABLE`. `defaultTagId` is the one a conversation takes when it picks
+   * none. Null: the agent searches as its mode says.
+   */
+  @Column({ type: "jsonb", name: "document_tag_filter", nullable: true, default: null })
+  documentTagFilter!: { tagIds: string[]; defaultTagId?: string | null } | null
+
+  /**
    * The model the knowledge base lookup embeds the query with, one of its project's. Always a
    * real name, never "the default": a project changing its default must not move existing agents.
    * A new agent takes the project's default.

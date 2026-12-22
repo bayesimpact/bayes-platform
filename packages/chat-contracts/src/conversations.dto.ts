@@ -7,6 +7,29 @@ export const conversationParamsSchema = agentParamsSchema.extend({ agentSessionI
 export type ConversationParamsDto = z.output<typeof conversationParamsSchema>
 
 /**
+ * The document tag filter of an agent, as an app that starts its conversations reads it: each
+ * conversation picks one of `options`, by its id, and the agent then searches only the documents
+ * tagged with it. `defaultTagId` is the pick when the person makes none, one of the options;
+ * without one, they must pick.
+ */
+export const conversationDocumentTagFilterSchema = z.object({
+  options: z.array(z.object({ id: z.uuid(), name: z.string() })),
+  defaultTagId: z.uuid().nullable(),
+})
+
+export type ConversationDocumentTagFilterDto = z.output<typeof conversationDocumentTagFilterSchema>
+
+/**
+ * The body that starts a conversation: the id of the document tag it picks, when its agent has a
+ * filter. Without it, the conversation takes the filter's default tag.
+ */
+export const createConversationBodySchema = z.strictObject({
+  documentTagId: z.uuid().optional(),
+})
+
+export type CreateConversationBodyDto = z.input<typeof createConversationBodySchema>
+
+/**
  * The tools of the platform the app knows by name: it reads their calls, names them to the
  * person or refreshes what they change. An agent may call others, which keep a plain `string`.
  */

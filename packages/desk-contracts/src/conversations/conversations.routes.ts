@@ -1,4 +1,8 @@
-import { conversationParamsSchema, conversationRoutesAt } from "@bayes-platform/chat-contracts"
+import {
+  conversationParamsSchema,
+  conversationRoutesAt,
+  createConversationBodySchema,
+} from "@bayes-platform/chat-contracts"
 import { defineSchemaRoute } from "@bayes-platform/schema-route"
 import { z } from "zod"
 import { AGENT_PATH, agentParamsSchema, PROJECT_PATH } from "../common/params.dto"
@@ -15,7 +19,7 @@ export const DeskConversationsRoutes = {
     method: "post",
     path: `${AGENT_PATH}/conversation-agent-sessions/live/create`,
     params: agentParamsSchema,
-    body: z.strictObject({}),
+    body: createConversationBodySchema,
     response: createdConversationOutputSchema,
   }),
   deleteOne: defineSchemaRoute({

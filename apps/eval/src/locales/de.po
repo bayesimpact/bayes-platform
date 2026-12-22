@@ -721,6 +721,7 @@ msgstr "Kann man den Tarif später wechseln?, Ja, jederzeit über die Abrechnung
 #: src/components/shared/ConfirmDialog.tsx
 #: src/components/shared/DatasetNameDialog.tsx
 #: src/features/campaign-test/components/SessionFeedbackForm.tsx
+#: src/features/campaign-test/components/StartSessionDialog.tsx
 #: src/features/conversation-datasets/components/BulkRecordsDialog.tsx
 #: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
 #: src/features/conversation-datasets/components/RecordDialog.tsx
@@ -928,6 +929,11 @@ msgstr "Konversationsagenten"
 msgid "Conversation context"
 msgstr "Kontext der Unterhaltung"
 
+#. The document tags each conversation of an agent picks one of, to narrow its search
+#: src/lib/agent-version-diff.ts
+msgid "Conversation scope"
+msgstr "Umfang der Unterhaltung"
+
 #: src/lib/agent-type-labels.ts
 msgid "Conversational agent"
 msgstr "Konversationsagent"
@@ -1019,6 +1025,12 @@ msgstr "Ablehnen"
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "Decline the invitation to {name}"
 msgstr "Einladung zu {name} ablehnen"
+
+#. The tag a conversation takes when it picks none
+#: src/lib/agent-version-diff.ts
+msgctxt "document tag filter"
+msgid "Default"
+msgstr "Standardwert"
 
 #. Deletes a dataset
 #. Deletes a dataset
@@ -2104,6 +2116,11 @@ msgstr "Noch kein Datensatz"
 msgid "No dataset yet."
 msgstr "Noch kein Datensatz."
 
+#. An agent's document tag filter has no tag a conversation takes by itself
+#: src/lib/agent-version-diff.ts
+msgid "No default: each conversation picks"
+msgstr "Kein Standard: Jede Unterhaltung wählt"
+
 #: src/features/campaigns/components/CampaignSetupView.tsx
 msgid "No description"
 msgstr "Keine Beschreibung"
@@ -2456,6 +2473,10 @@ msgstr "Zu dieser Kampagne eingeladene Personen, die noch nicht geantwortet habe
 #: src/features/extraction-run-series/components/extraction-series-row-columns.tsx
 msgid "Perfect matches"
 msgstr "Volle Übereinstimmungen"
+
+#: src/features/campaign-test/components/StartSessionDialog.tsx
+msgid "Pick the part of the knowledge base the agent searches in this session."
+msgstr "Wählen Sie den Teil der Wissensdatenbank, den der Agent in dieser Sitzung durchsucht."
 
 #. The origin of a record saved from a conversation of the playground
 #: src/lib/record-status.ts
@@ -3111,6 +3132,12 @@ msgstr "Stabil"
 msgid "Stable records: {stable} of {total}"
 msgstr "Stabile Einträge: {stable} von {total}"
 
+#. Button of the dialog that starts a tester session once the knowledge base is picked
+#: src/features/campaign-test/components/StartSessionDialog.tsx
+msgid "Start"
+msgstr "Starten"
+
+#: src/features/campaign-test/components/StartSessionDialog.tsx
 #: src/features/campaign-test/components/TesterCampaignPage.tsx
 msgid "Start a session"
 msgstr "Sitzung starten"
@@ -3197,6 +3224,11 @@ msgstr "Agent wechseln, aktueller Agent: {agentName}"
 #: src/features/agents/components/CommandCenterKeys.tsx
 msgid "Tab"
 msgstr "Tab"
+
+#. The document tags each conversation of an agent picks one of
+#: src/lib/agent-version-diff.ts
+msgid "Tags a conversation can pick"
+msgstr "Tags, die eine Unterhaltung wählen kann"
 
 #. The badge of a column that holds the value expected, in lower case
 #: src/features/extraction-runs/components/extraction-run-record-columns.tsx

@@ -2,7 +2,11 @@ import { closeSidePanel } from "@bayes-platform/app-ui/testing/side-panel"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
-import { buildAgentSettingsWorld, buildStudioWorld } from "@/test/factories/studio-world.factory"
+import {
+  buildAgentSettingsWorld,
+  buildDocumentTagFilterSettingsWorld,
+  buildStudioWorld,
+} from "@/test/factories/studio-world.factory"
 import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
@@ -203,6 +207,34 @@ describe("the full-page agent editor", () => {
     } else {
       expect(screen.getByText("Not in production")).toBeVisible()
     }
+  })
+
+  it("saves the conversation scope from the full Sources page and explains it in Embed", async () => {
+    const world = buildDocumentTagFilterSettingsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(`${agentUrlOf(world, "Helpful Assistant")}/edit?tab=sources`)
+    const editor = within(await findEditorOnTab("Sources"))
+    expect(editor.getByRole("link", { name: "Resource libraries" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/[/]resource-libraries$/),
+    )
+    await userEvent.click(await editor.findByRole("button", { name: "Default: Pricing" }))
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "Support" }))
+    await userEvent.click(editor.getByRole("button", { name: "Embed" }))
+    const sheet = await screen.findByRole("dialog", { name: "Embed" })
+    expect(await within(sheet).findByText(/data-variables=.*conversation scope/)).toBeVisible()
+    await waitFor(
+      () =>
+        expect(world.settingsUpdates.at(-1)).toEqual({
+          documentTagFilter: {
+            tagIds: world.documentTags
+              .filter((tag) => ["Pricing", "Support"].includes(tag.name))
+              .map((tag) => tag.id),
+            defaultTagId: world.documentTags.find((tag) => tag.name === "Support")?.id,
+          },
+        }),
+      { timeout: 3000 },
+    )
   })
 
   it("groups the editor actions with the settings tabs and opens Embed", async () => {

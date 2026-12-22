@@ -33,6 +33,10 @@ const TABS = {
     shows: () => screen.findByRole("button", { name: "Embedding model: embedding-small" }),
   },
   Sources: { tab: "Sources", shows: () => screen.findByRole("button", { name: "Add library" }) },
+  SourcesWithConversationScope: {
+    tab: "Sources",
+    shows: () => screen.findByRole("button", { name: "Default: Pricing" }),
+  },
   Tools: { tab: "Tools", shows: () => screen.findByRole("tab", { name: "Advanced mode" }) },
   McpServers: { tab: "MCP Servers", shows: () => screen.findByText("Ticket tracker") },
   SubAgents: { tab: "Orchestration", shows: () => screen.findByRole("button", { name: "Save" }) },

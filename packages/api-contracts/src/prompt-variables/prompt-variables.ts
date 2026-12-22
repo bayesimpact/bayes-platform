@@ -9,6 +9,14 @@
  * A variable is a `{{name}}` placeholder, `name` matching `[A-Za-z0-9_-]+`.
  */
 
+/**
+ * The session variable that holds the tag a conversation picked for the agent's document tag filter.
+ * An embed or an API call sends the tag's id in it: a name can change, an id cannot. Instructions
+ * can show the tag as `{{document_tag_filter}}`, which reads as its current name. The Studio's
+ * contracts (`packages/studio-contracts`) declare the same name for the playground.
+ */
+export const DOCUMENT_TAG_FILTER_VARIABLE = "document_tag_filter"
+
 /** A `{{variable}}` placeholder declared in an agent's instructions. */
 export const PROMPT_VARIABLE_PLACEHOLDER = /\{\{([A-Za-z0-9_-]+)\}\}/g
 
@@ -27,6 +35,18 @@ export function extractPromptVariables(instructions: string): string[] {
     }
   }
   return declared
+}
+
+/**
+ * Whether the settings narrow each conversation's search: a filter, in the 'tags' mode alone. A
+ * session of such settings takes the filter's variable too, whether or not the instructions show
+ * it: it must hold one of the filter's tags, the caller's or the filter's default.
+ */
+export function hasDocumentTagFilter(settings: {
+  documentsRagMode?: string
+  documentTagFilter?: unknown
+}): boolean {
+  return Boolean(settings.documentTagFilter) && settings.documentsRagMode === "tags"
 }
 
 /** A supplied value counts: a non-blank string. */

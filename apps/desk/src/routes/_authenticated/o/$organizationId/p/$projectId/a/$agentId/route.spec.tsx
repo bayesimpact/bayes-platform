@@ -1,9 +1,10 @@
 import { DeskAgentSessionsRoutes, DeskConversationsRoutes } from "@bayes-platform/desk-contracts"
-import { screen } from "@testing-library/react"
+import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { agentUrlOf, projectUrlOf, routerPathOf } from "@/test/desk-urls"
 import {
+  buildDocumentTagFilterWorld,
   buildEmptyHistoryWorld,
   buildExtractionAgentWorld,
   buildGreetingWorld,
@@ -80,6 +81,83 @@ describe("an agent's pages", () => {
     ).toBeInTheDocument()
     expect(router.state.location.pathname).toMatch(/\/as\/[0-9a-f-]+$/)
     expect(screen.getByText(/Ask me about the plans, their prices or support/)).toBeInTheDocument()
+  })
+
+  it("ask which documents a new conversation searches, for an agent with a document tag filter", async () => {
+    const world = buildDocumentTagFilterWorld()
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(agentUrlOf(world))
+
+    const scope = await screen.findByRole("combobox", { name: "Knowledge base" })
+    const messageBox = screen.getByRole("textbox", { name: "Message to Helpful Assistant" })
+    await writeMessage(messageBox, "Which plan suits a team of five?", { send: true })
+
+    expect(
+      await screen.findByText("Pick the part of the knowledge base this conversation searches."),
+    ).toBeInTheDocument()
+    expect(messageBox.textContent).toBe("Which plan suits a team of five?")
+    expect(router.state.location.pathname).toBe(routerPathOf(agentUrlOf(world)))
+
+    await userEvent.selectOptions(scope, "Pricing")
+    await writeMessage(messageBox, " Thanks.", { send: true })
+
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/\/as\/[0-9a-f-]+$/))
+    // The conversation starts with the id of the tag: its name can change.
+    const [assistant] = world.agents
+    const pricing = assistant?.documentTagFilter?.options.find((tag) => tag.name === "Pricing")
+    expect(pricing).toBeDefined()
+    expect(Object.values(world.conversationDocumentTagFilters)).toEqual([pricing?.id])
+  })
+
+  it("start a conversation on the agent's default when the person picks no document tag", async () => {
+    const world = buildDocumentTagFilterWorld()
+    const [assistant] = world.agents
+    const support = assistant?.documentTagFilter?.options.find((tag) => tag.name === "Support")
+    if (assistant?.documentTagFilter && support)
+      assistant.documentTagFilter.defaultTagId = support.id
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(agentUrlOf(world))
+
+    expect(await screen.findByRole("option", { name: "Default: Support" })).toBeInTheDocument()
+    const messageBox = screen.getByRole("textbox", { name: "Message to Helpful Assistant" })
+    await writeMessage(messageBox, "Which plan suits a team of five?", { send: true })
+
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/\/as\/[0-9a-f-]+$/))
+    expect(Object.values(world.conversationDocumentTagFilters)).toEqual([undefined])
+  })
+
+  it("tell apart two document tags that share a name", async () => {
+    const world = buildDocumentTagFilterWorld()
+    const [assistant] = world.agents
+    const second = { id: crypto.randomUUID(), name: "Pricing" }
+    assistant?.documentTagFilter?.options.push(second)
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(agentUrlOf(world))
+
+    const scope = await screen.findByRole("combobox", { name: "Knowledge base" })
+    await userEvent.selectOptions(scope, second.id)
+    const messageBox = screen.getByRole("textbox", { name: "Message to Helpful Assistant" })
+    await writeMessage(messageBox, "Which plan suits a team of five?", { send: true })
+
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/\/as\/[0-9a-f-]+$/))
+    expect(Object.values(world.conversationDocumentTagFilters)).toEqual([second.id])
+  })
+
+  it("ask for a pick that no tag can give, for an agent whose filter has no tag left", async () => {
+    const world = buildDocumentTagFilterWorld()
+    const [assistant] = world.agents
+    if (assistant) assistant.documentTagFilter = { options: [], defaultTagId: null }
+    server.use(...worldHandlers(world))
+    const { router } = renderApp(agentUrlOf(world))
+
+    await screen.findByRole("combobox", { name: "Knowledge base" })
+    const messageBox = screen.getByRole("textbox", { name: "Message to Helpful Assistant" })
+    await writeMessage(messageBox, "Which plan suits a team of five?", { send: true })
+
+    expect(
+      await screen.findByText("Pick the part of the knowledge base this conversation searches."),
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(routerPathOf(agentUrlOf(world)))
   })
 
   it("keep the first message and its file when the conversation could not start", async () => {

@@ -43,6 +43,7 @@ export type AgentSettingsCreateFields = Pick<
       | "followUpSuggestionsInstructions"
       | "followUpSuggestionsMax"
       | "variables"
+      | "documentTagFilter"
       | "embeddingModel"
       | "customModelId"
       | VoiceFieldKey
@@ -67,6 +68,7 @@ export type AgentSettingsUpdateFields = Partial<
     | "followUpSuggestionsInstructions"
     | "followUpSuggestionsMax"
     | "variables"
+    | "documentTagFilter"
     | "embeddingModel"
     | "customModelId"
     | VoiceFieldKey

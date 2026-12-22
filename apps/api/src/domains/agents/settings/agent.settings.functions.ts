@@ -47,6 +47,7 @@ const agentSettingsFieldKeys: (keyof AgentSettingsCreateFields)[] = [
   "followUpSuggestionsInstructions",
   "followUpSuggestionsMax",
   "variables",
+  "documentTagFilter",
   "embeddingModel",
   "dictationModel",
   "dictationCustomModelId",
@@ -96,7 +97,7 @@ export function requiresUpdateAgentSettings({
     if (initialValue === undefined && modifiedValue === undefined) continue
     // The object fields (model options, variable defaults) are compared by value, so
     // resending them unchanged does not create a revision.
-    if (key === "providerOptions" || key === "variables") {
+    if (key === "providerOptions" || key === "variables" || key === "documentTagFilter") {
       if (JSON.stringify(initialValue ?? null) !== JSON.stringify(modifiedValue ?? null))
         return true
       continue
