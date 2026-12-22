@@ -17,6 +17,7 @@ import { worldHandlers } from "@/test/msw/handlers"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
+import { required } from "@/test/required"
 
 describe("an agent's pages", () => {
   it("open a new extraction for an extraction agent, with its documents and CSV files", async () => {
@@ -141,7 +142,7 @@ describe("an agent's pages", () => {
     await userEvent.click(scope)
     const choices = await screen.findAllByRole("menuitemradio", { name: "Pricing" })
     expect(choices).toHaveLength(2)
-    await userEvent.click(choices[1] as HTMLElement)
+    await userEvent.click(required(choices[1], "the second Pricing tag"))
     const messageBox = screen.getByRole("textbox", { name: "Message to Helpful Assistant" })
     await writeMessage(messageBox, "Which plan suits a team of five?", { send: true })
 

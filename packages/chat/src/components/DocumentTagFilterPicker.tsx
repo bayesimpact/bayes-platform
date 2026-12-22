@@ -55,7 +55,12 @@ export function DocumentTagFilterPicker({
     : options
   const defaultBadge = (
     <Badge variant="secondary" className="shrink-0 text-xs">
-      <Trans>Default</Trans>
+      <Trans
+        context="document tag filter"
+        comment="The tag a conversation takes when it picks none"
+      >
+        Default
+      </Trans>
     </Badge>
   )
   return (
