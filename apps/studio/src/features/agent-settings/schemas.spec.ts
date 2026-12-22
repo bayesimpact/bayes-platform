@@ -24,6 +24,12 @@ describe("draftChangesOf", () => {
     ).toEqual({ instructions: "You help {{customer_name}}.", memoryMode: "ask", variables: null })
   })
 
+  it("leaves hidden defaults untouched when instructions change without prompt variables", () => {
+    expect(
+      draftChangesOf({ ...saved, instructions: "Hello" }, saved, { hasPromptVariables: false }),
+    ).toEqual({ instructions: "Hello" })
+  })
+
   it("takes a blank greeting and blank guidance away", () => {
     const before = { ...saved, followUpSuggestionsInstructions: "Stay short." }
     expect(

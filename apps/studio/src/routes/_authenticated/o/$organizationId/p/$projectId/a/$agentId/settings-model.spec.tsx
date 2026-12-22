@@ -136,6 +136,20 @@ describe("the model of an agent, in its settings", () => {
     expect(within(panel).queryByRole("switch", { name: "Priority calls" })).not.toBeInTheDocument()
   })
 
+  it("clears a previously enabled tier when editing model options without the flag", async () => {
+    const world = buildStudioWorld()
+    for (const versions of Object.values(world.agentVersions)) {
+      for (const version of versions) version.priorityCallsEnabled = true
+    }
+    const panel = await openModelTab(world)
+    await userEvent.click(await within(panel).findByRole("button", { name: /^Thinking level/ }))
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "Low" }))
+    await waitFor(
+      () => expect(world.settingsUpdates.at(-1)).toMatchObject({ priorityCallsEnabled: false }),
+      AFTER_AUTOSAVE,
+    )
+  })
+
   it("offers no priority tier in a project without the feature", async () => {
     const panel = await openModelTab(buildStudioWorld())
 

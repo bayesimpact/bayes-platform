@@ -19,7 +19,7 @@ export function FillFormFields({ form, isDisabled }: FillFormFieldsProps) {
   const isEnabled = useWatch({ control: form.control, name: "fillFormEnabled" })
   const schema = useWatch({ control: form.control, name: "outputJsonSchema" })
   const isSchemaInvalid = form.getFieldState("outputJsonSchema", form.formState).invalid
-  const setSchema = (next: Record<string, unknown>) =>
+  const setSchema = (next: Record<string, unknown> | string) =>
     form.setValue("outputJsonSchema", next, { shouldValidate: true })
   return (
     <div className="flex flex-col gap-4 rounded-lg border p-4">
@@ -31,7 +31,7 @@ export function FillFormFields({ form, isDisabled }: FillFormFieldsProps) {
           </Trans>
         }
         isChecked={isEnabled}
-        isDisabled={isDisabled}
+        isDisabled={isDisabled || typeof schema === "string"}
         onChange={(isChecked) => {
           if (isChecked && schema === undefined) setSchema(EMPTY_OUTPUT_SCHEMA)
           form.setValue("fillFormEnabled", isChecked, { shouldValidate: true })
@@ -51,7 +51,7 @@ export function FillFormFields({ form, isDisabled }: FillFormFieldsProps) {
             hasOrdering
             onChange={setSchema}
           />
-          {isSchemaInvalid ? (
+          {isSchemaInvalid && typeof schema !== "string" ? (
             <FieldError>
               <Trans>Output JSON schema must be a valid JSON object</Trans>
             </FieldError>

@@ -36,7 +36,11 @@ const agentSettingsFormSchema = z
     documentTagIds: fields.documentTagIds,
     resourceLibraryIds: z.array(z.string()),
     fillFormEnabled: fields.fillFormEnabled,
-    outputJsonSchema: z.record(z.string(), z.unknown()).optional(),
+    // Keep unfinished JSON across tab changes, but never send it to the API.
+    outputJsonSchema: z
+      .union([z.record(z.string(), z.unknown()), z.string()])
+      .optional()
+      .refine((value): boolean => typeof value !== "string"),
     followUpSuggestionsEnabled: fields.followUpSuggestionsEnabled,
     followUpSuggestionsInstructions: z.string().max(FOLLOW_UP_SUGGESTIONS_INSTRUCTIONS_MAX_LENGTH),
     followUpSuggestionsMax: fields.followUpSuggestionsMax,
@@ -131,6 +135,7 @@ export const isSame = (first: unknown, second: unknown): boolean =>
 export function draftChangesOf(
   values: AgentSettingsFormValues,
   saved: AgentSettingsFormValues,
+  { hasPromptVariables } = { hasPromptVariables: true },
 ): UpdateAgentSettingsInputDto {
   const changes: UpdateAgentSettingsInputDto = {}
   if (values.instructions !== saved.instructions) changes.instructions = values.instructions
@@ -140,8 +145,11 @@ export function draftChangesOf(
   if (!isSame(values.greetingMessagesByLocale, saved.greetingMessagesByLocale)) {
     changes.greetingMessagesByLocale = greetingsByLocaleOf(values)
   }
-  const defaults = declaredDefaultsOf(values)
-  if (!isSame(defaults, declaredDefaultsOf(saved))) changes.variables = defaults
+  // Editing instructions must not clear defaults a disabled feature hides.
+  if (hasPromptVariables) {
+    const defaults = declaredDefaultsOf(values)
+    if (!isSame(defaults, declaredDefaultsOf(saved))) changes.variables = defaults
+  }
   if (values.memoryMode !== saved.memoryMode) changes.memoryMode = values.memoryMode
   // A model goes with its added model, or with none: the API reads the two together.
   if (values.model !== saved.model || values.customModelId !== saved.customModelId) {

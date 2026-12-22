@@ -97,12 +97,15 @@ export function AgentSettingsForm({
 }: AgentSettingsFormProps) {
   const { i18n, t } = useLingui()
   const panel = useAgentSettingsPanel()
+  const has = (flag: string) => featureFlags.includes(flag)
+  const hasPromptVariables = has(PROMPT_VARIABLES_FEATURE_FLAG)
   // What the panel opened with: the form starts from it, and it never follows a later read.
   const [openedWith] = useState(() => formValuesOf(version))
   const { form, state, reason, retry, flush, discard } = useAutosavedSettings(
     agent,
     openedWith,
     canEdit,
+    { hasPromptVariables, hasPriorityCalls: has(PRIORITY_CALLS_FEATURE_FLAG) },
   )
   // The panel asks the form where its autosave stands before the form could go away: when it
   // closes, when the page changes, when the history of the versions opens.
@@ -111,7 +114,6 @@ export function AgentSettingsForm({
     flush,
     discard,
   }))
-  const has = (flag: string) => featureFlags.includes(flag)
   // useQuery: an optional list that opens a tab once it holds something, beside a panel that
   // does not wait for it.
   const { data: projectMcpServers = [] } = useQuery({
@@ -136,7 +138,7 @@ export function AgentSettingsForm({
           control={form.control}
           isDisabled={isDisabled}
           hasGreeting={agentType === "conversation"}
-          hasPromptVariables={has(PROMPT_VARIABLES_FEATURE_FLAG)}
+          hasPromptVariables={hasPromptVariables}
           comparison={savedVersion ?? { instructions: openedWith.instructions }}
         />
       </div>
@@ -222,8 +224,8 @@ export function AgentSettingsForm({
   )
   if (pageActions) {
     return (
-      <section aria-label={i18n._(SETTINGS_PANEL_TITLE)} className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-2">
+      <section aria-label={i18n._(SETTINGS_PANEL_TITLE)} className="@container flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">{i18n._(SETTINGS_PANEL_TITLE)}</h2>
           <div className="flex items-center gap-2">
             {footer}

@@ -130,6 +130,81 @@ describe("the full-page agent editor", () => {
     await findEditorOnTab("Model")
   })
 
+  it("opens the production revision beside the name even while editing a draft", async () => {
+    const world = buildAgentSettingsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(`${agentUrlOf(world, "Helpful Assistant")}/edit`)
+    await findEditorOnTab("General")
+    expect(screen.getByText("First release")).toBeVisible()
+    await userEvent.click(screen.getByRole("button", { name: "In production v1" }))
+    const history = await screen.findByRole("dialog", { name: "Version history" })
+    expect(await within(history).findByRole("heading", { name: /^Version 1/ })).toBeVisible()
+  })
+
+  const editorFlags = [
+    "agent-prompt-variables",
+    "llm-priority-calls",
+    "embedding-models",
+    "agent-memory",
+    "agent-mcp",
+    "agent-orchestration",
+    "agent-embed",
+  ]
+  const flagSets = [[], editorFlags, ...editorFlags.map((flag) => [flag])]
+  it.each(
+    ["Helpful Assistant", "Document Reader"].flatMap((name) =>
+      flagSets.map((flags) => ({ name, flags })),
+    ),
+  )("shows $name settings with $flags", async ({ name, flags }) => {
+    const world = buildAgentSettingsWorld()
+    const chat = name === "Helpful Assistant"
+    for (const project of world.projects) project.featureFlags = flags
+    for (const versions of Object.values(world.agentVersions)) {
+      for (const version of versions) version.instructions = "Use {{language}}."
+    }
+    server.use(...worldHandlers(world))
+    renderApp(`${agentUrlOf(world, name)}/edit?tab=mcpServers`)
+    const editor = within(
+      await findEditorOnTab(flags.includes("agent-mcp") ? "MCP Servers" : "General"),
+    )
+    await userEvent.click(editor.getByRole("tab", { name: "General" }))
+    expect(editor.queryByRole("heading", { name: "Prompt variables" }) !== null).toBe(
+      flags.includes("agent-prompt-variables"),
+    )
+    expect(editor.queryByRole("textbox", { name: "Greeting" }) !== null).toBe(chat)
+    expect(editor.queryByRole("button", { name: "Embed" }) !== null).toBe(
+      chat && flags.includes("agent-embed"),
+    )
+    expect(editor.queryByRole("button", { name: "Conversation categories" }) !== null).toBe(chat)
+    expect(editor.queryByRole("tab", { name: "MCP Servers" }) !== null).toBe(
+      flags.includes("agent-mcp"),
+    )
+    expect(editor.queryByRole("tab", { name: "Orchestration" }) !== null).toBe(
+      chat && flags.includes("agent-orchestration"),
+    )
+    expect(editor.queryByRole("tab", { name: "Output" }) !== null).toBe(!chat)
+    expect(editor.queryByRole("tab", { name: "Sources" }) !== null).toBe(chat)
+    expect(editor.queryByRole("tab", { name: "Tools" }) !== null).toBe(chat)
+    await userEvent.click(editor.getByRole("tab", { name: "Model" }))
+    await editor.findByRole("spinbutton", { name: "Temperature" })
+    expect(editor.queryByRole("switch", { name: "Priority calls" }) !== null).toBe(
+      flags.includes("llm-priority-calls"),
+    )
+    expect(editor.queryByRole("button", { name: /^Embedding model:/ }) !== null).toBe(
+      flags.includes("embedding-models"),
+    )
+    expect(editor.queryByRole("switch", { name: "Dictation" }) !== null).toBe(chat)
+    expect(editor.queryByRole("switch", { name: "Read replies aloud" }) !== null).toBe(chat)
+    if (chat) {
+      await userEvent.click(editor.getByRole("tab", { name: "Tools" }))
+      expect(editor.queryByRole("button", { name: /^Memory/ }) !== null).toBe(
+        flags.includes("agent-memory"),
+      )
+    } else {
+      expect(screen.getByText("Not in production")).toBeVisible()
+    }
+  })
+
   it("groups the editor actions with the settings tabs and opens Embed", async () => {
     const world = buildAgentSettingsWorld()
     server.use(...worldHandlers(world))
@@ -164,6 +239,63 @@ describe("the full-page agent editor", () => {
     const panel = await findEditorOnTab("MCP Servers")
 
     expect(await within(panel).findByText("Ticket tracker")).toBeInTheDocument()
+  })
+
+  it.each([
+    ["Document Reader", "output", "Output"],
+    ["Helpful Assistant", "tools", "Tools"],
+  ])("keeps unfinished JSON across tabs for %s", async (name, tab, label) => {
+    const world = buildAgentSettingsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(`${agentUrlOf(world, name)}/edit?tab=${tab}`)
+    const editor = within(await findEditorOnTab(label))
+    await userEvent.click(editor.getByRole("tab", { name: "Advanced mode" }))
+    const json = editor.getByRole("textbox", { name: "JSON Schema" })
+    await userEvent.clear(json)
+    await userEvent.type(json, "unfinished")
+    expect(editor.getByRole("tab", { name: "Visual editor" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    )
+    await userEvent.click(editor.getByRole("tab", { name: "General" }))
+    await userEvent.click(editor.getByRole("tab", { name: label }))
+    const restored = await editor.findByRole("textbox", { name: "JSON Schema" })
+    expect(restored).toHaveValue("unfinished")
+    expect(world.settingsUpdates).toEqual([])
+    await userEvent.clear(restored)
+    await userEvent.paste('{"type":"object","properties":{}}')
+    await userEvent.click(editor.getByRole("tab", { name: "Visual editor" }))
+    expect(editor.getByRole("tab", { name: "Visual editor" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    )
+    await waitFor(
+      () =>
+        expect(world.settingsUpdates.at(-1)?.outputJsonSchema).toEqual({
+          type: "object",
+          properties: {},
+        }),
+      { timeout: 3000 },
+    )
+  })
+
+  it("lets a new extraction agent start with its first field", async () => {
+    const world = buildAgentSettingsWorld()
+    for (const versions of Object.values(world.agentVersions)) {
+      for (const version of versions) delete version.outputJsonSchema
+    }
+    server.use(...worldHandlers(world))
+    renderApp(`${agentUrlOf(world, "Document Reader")}/edit?tab=output`)
+    const editor = within(await findEditorOnTab("Output"))
+    await userEvent.click(editor.getByRole("button", { name: "Add field" }))
+    await userEvent.type(editor.getByRole("textbox", { name: "Field name" }), "title")
+    await waitFor(
+      () =>
+        expect(world.settingsUpdates.at(-1)?.outputJsonSchema?.properties).toEqual({
+          title: { type: "string" },
+        }),
+      { timeout: 3000 },
+    )
   })
 
   it("opens advanced instructions for an extraction agent and returns to plain text", async () => {

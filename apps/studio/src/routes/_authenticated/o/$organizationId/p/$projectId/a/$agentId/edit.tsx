@@ -2,17 +2,21 @@ import { buttonVariants } from "@bayes-platform/app-ui/components/button"
 import { startQuery } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { createFileRoute, redirect } from "@tanstack/react-router"
+import { cn } from "cn"
 import { ArrowLeftIcon, CodeXmlIcon, PencilIcon, TagsIcon } from "lucide-react"
 import { AgentTypeIcon } from "@/components/shared/AgentTypeIcon"
 import { NewReleaseBanner } from "@/components/shared/NewReleaseBanner"
+import { VersionStatusMark } from "@/components/shared/VersionStatusMark"
 import {
   DeprecatedModelBanner,
   type SettingsAction,
   tabOfOldEditorLink,
   useHasSessionCategories,
 } from "@/features/agent-settings"
+import { useVersionHistory } from "@/features/agent-versions"
 import { agentPathParams, canUpdateAgent, hasAgentEmbed, useCurrentAgent } from "@/features/agents"
 import { agentVersionsQueryOptions } from "@/features/conversation"
+import { DRAFT_TEXT_CLASSES, PRODUCTION_TEXT_CLASSES } from "@/lib/version-status"
 import { AgentSettings } from "@/routes/-components/AgentSettings"
 import { useStudioAgentLink } from "@/routes/-components/use-studio-agent-link"
 
@@ -40,6 +44,8 @@ function AgentEditorPage() {
   const { t } = useLingui()
   const agent = useCurrentAgent(Route.useRouteContext().agent)
   const params = agentPathParams(agent)
+  const history = useVersionHistory()
+  const production = agent.productionRevision
   const studioLink = useStudioAgentLink(agent)
   const navigate = Route.useNavigate()
   const hasCategories = useHasSessionCategories(params, agent.type)
@@ -90,10 +96,41 @@ function AgentEditorPage() {
           <ArrowLeftIcon aria-hidden />
           <Trans>Back</Trans>
         </a>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight [&>svg]:shrink-0">
-          <AgentTypeIcon type={agent.type} />
-          <span className="wrap-anywhere">{agent.name}</span>
-        </h1>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight [&>svg]:shrink-0">
+            <AgentTypeIcon type={agent.type} />
+            <span className="wrap-anywhere">{agent.name}</span>
+          </h1>
+          {production === null ? (
+            <span className={cn(DRAFT_TEXT_CLASSES, "text-xs font-medium")}>
+              <Trans>Not in production</Trans>
+            </span>
+          ) : (
+            <button
+              type="button"
+              className={cn(
+                PRODUCTION_TEXT_CLASSES,
+                "flex items-center gap-1.5 text-xs font-medium enabled:hover:underline",
+              )}
+              disabled={!canUpdateAgent(agent)}
+              aria-haspopup="dialog"
+              onClick={() => history.show(production)}
+            >
+              <VersionStatusMark status="production" />
+              <Trans>In production</Trans> v{production}
+            </button>
+          )}
+        </div>
+        {production !== null && (agent.productionName || agent.productionDescription) ? (
+          <div className="-mt-3 text-sm wrap-anywhere">
+            {agent.productionName ? <p className="font-medium">{agent.productionName}</p> : null}
+            {agent.productionDescription ? (
+              <p className="whitespace-pre-line text-muted-foreground">
+                {agent.productionDescription}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         <DeprecatedModelBanner agent={params} />
         <AgentSettings agent={agent} agentParams={params} pageActions={actions} />
       </div>

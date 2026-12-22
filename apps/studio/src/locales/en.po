@@ -1583,6 +1583,7 @@ msgstr "Image"
 
 #: src/components/shared/ProductionStatus.tsx
 #: src/features/agent-versions/components/VersionStatusBadge.tsx
+#: src/routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/edit.tsx
 msgid "In production"
 msgstr "In production"
 
@@ -2070,6 +2071,7 @@ msgid "Not found"
 msgstr "Not found"
 
 #: src/components/shared/ProductionStatus.tsx
+#: src/routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/edit.tsx
 msgid "Not in production"
 msgstr "Not in production"
 

@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { ApiError } from "@/lib/api-client"
 import { useUpdateDraftSettings } from "../api/mutations"
 import { agentModelsQueryOptions } from "../api/queries"
+import { hasPriorityTier } from "../model-choices"
 import {
   type AgentSettingsFormValues,
   agentSettingsFormSchemaFor,
@@ -36,6 +37,10 @@ export function useAutosavedSettings(
   agent: AgentParamsDto,
   initialValues: AgentSettingsFormValues,
   canEdit: boolean,
+  {
+    hasPromptVariables,
+    hasPriorityCalls,
+  }: { hasPromptVariables: boolean; hasPriorityCalls: boolean },
 ) {
   // useQuery: the catalog adds one rule, the range of the temperature, once it is known; the
   // form does not wait for it.
@@ -68,7 +73,25 @@ export function useAutosavedSettings(
   /** Saves what the form holds beyond what the draft holds. */
   const save = () => {
     void form.handleSubmit(
-      (values) => {
+      (submitted) => {
+        // The former Model tab also switched off a hidden priority tier when a
+        // model setting was edited after the workspace lost access to it.
+        const changes = draftChangesOf(submitted, saved, { hasPromptVariables })
+        const changedModelSettings =
+          changes.model !== undefined ||
+          changes.providerOptions !== undefined ||
+          changes.embeddingModel !== undefined ||
+          changes.dictationModel !== undefined ||
+          changes.readAloudModel !== undefined
+        const clearPriority =
+          submitted.priorityCallsEnabled &&
+          changedModelSettings &&
+          (!hasPriorityCalls || (catalog && !hasPriorityTier(catalog, submitted)))
+        const values = clearPriority ? { ...submitted, priorityCallsEnabled: false } : submitted
+        if (clearPriority) {
+          changes.priorityCallsEnabled = false
+          form.setValue("priorityCallsEnabled", false)
+        }
         const keep = () => {
           setSaved(values)
           const typed = form.getValues()
@@ -77,7 +100,6 @@ export function useAutosavedSettings(
           if (isSame(typed, values)) answerWaiters(true)
           else if (JSON.stringify(typed) === failedValues) answerWaiters(false)
         }
-        const changes = draftChangesOf(values, saved)
         if (Object.keys(changes).length === 0) return keep()
         update.mutate(changes, {
           onSuccess: keep,
