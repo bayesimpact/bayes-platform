@@ -3,6 +3,7 @@ import { startQuery } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { createFileRoute, redirect } from "@tanstack/react-router"
 import { ArrowLeftIcon, CodeXmlIcon, PencilIcon, TagsIcon } from "lucide-react"
+import { AgentTypeIcon } from "@/components/shared/AgentTypeIcon"
 import { NewReleaseBanner } from "@/components/shared/NewReleaseBanner"
 import {
   DeprecatedModelBanner,
@@ -89,7 +90,10 @@ function AgentEditorPage() {
           <ArrowLeftIcon aria-hidden />
           <Trans>Back</Trans>
         </a>
-        <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{agent.name}</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight [&>svg]:shrink-0">
+          <AgentTypeIcon type={agent.type} />
+          <span className="wrap-anywhere">{agent.name}</span>
+        </h1>
         <DeprecatedModelBanner agent={params} />
         <AgentSettings agent={agent} agentParams={params} pageActions={actions} />
       </div>
