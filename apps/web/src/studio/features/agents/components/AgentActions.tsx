@@ -7,7 +7,9 @@ import { useNavigate } from "react-router-dom"
 import type { Agent } from "@/common/features/agents/agents.models"
 import { selectCanReviewConversationsOfAgent } from "@/common/features/me/me.selectors"
 import { useAbility } from "@/common/hooks/use-ability"
+import { PlaygroundRoutes } from "@/common/routes/playground-routes"
 import { useAppSelector } from "@/common/store/hooks"
+import { toAppHref } from "@/config/runtime-config"
 import { AgentMoreActions } from "@/studio/features/agents/components/AgentMoreActions"
 import { StudioRoutes } from "@/studio/routes/helpers"
 
@@ -72,8 +74,7 @@ function NavConversationReview({
  */
 function NavAgentEdit({ organizationId, agent }: { organizationId: string; agent: Agent }) {
   const { t } = useTranslation()
-  const navigate = useNavigate()
-  const editPath = StudioRoutes.agentEdit.build({
+  const editPath = PlaygroundRoutes.agentEdit.build({
     organizationId,
     projectId: agent.projectId,
     agentId: agent.id,
@@ -82,16 +83,18 @@ function NavAgentEdit({ organizationId, agent }: { organizationId: string; agent
   const hasDraft = agent.draftRevision !== undefined || latestSaved === undefined
   const isInProduction = latestSaved?.number === agent.currentRevision?.number
   return (
-    <Button variant="outline" onClick={() => navigate(editPath)}>
-      <Settings2Icon />
-      {t("actions:edit")}
-      {hasDraft ? (
-        <Badge variant="warning">{t("status:draft")}</Badge>
-      ) : (
-        <Badge variant={isInProduction ? "success" : "secondary"}>
-          {t("agentSettings:history.revisionBadge", { revision: latestSaved?.number })}
-        </Badge>
-      )}
+    <Button variant="outline" asChild>
+      <a href={toAppHref(editPath)}>
+        <Settings2Icon />
+        {t("actions:edit")}
+        {hasDraft ? (
+          <Badge variant="warning">{t("status:draft")}</Badge>
+        ) : (
+          <Badge variant={isInProduction ? "success" : "secondary"}>
+            {t("agentSettings:history.revisionBadge", { revision: latestSaved?.number })}
+          </Badge>
+        )}
+      </a>
     </Button>
   )
 }

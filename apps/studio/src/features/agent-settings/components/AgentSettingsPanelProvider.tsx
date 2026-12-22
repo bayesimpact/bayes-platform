@@ -45,6 +45,7 @@ export type AgentSettingsPanelProviderProps = {
    * the side panel offer the settings, by its button, its menus and ⌘J.
    */
   hasPanel: boolean
+  isEditor: boolean
   children: ReactNode
 }
 
@@ -69,6 +70,7 @@ export function AgentSettingsPanelProvider({
   isAsked,
   isRoomy,
   hasPanel,
+  isEditor,
   children,
 }: AgentSettingsPanelProviderProps) {
   const { t } = useLingui()
@@ -80,6 +82,7 @@ export function AgentSettingsPanelProvider({
   })
   const [isLeftOpen, storeIsLeftOpen] = useStoredFlag("studio.settingsPanelOpen")
   const [opening, setOpening] = useState(() => initialOpeningOf(isAsked, isLeftOpen, isRoomy))
+  const [draftGeneration, setDraftGeneration] = useState(0)
   const isOpen = opening !== null
   const [liveDrafts, setLiveDrafts] = useState<LiveSettingsDrafts>({})
   const [isAskingToClose, setIsAskingToClose] = useState(false)
@@ -143,13 +146,17 @@ export function AgentSettingsPanelProvider({
       return !isSaved || (hasLiveDrafts && isLeavingAgent)
     },
     enableBeforeUnload: () => hasLiveDrafts || autosaveRef.current?.isSaved() === false,
-    disabled: !isOpen,
+    disabled: !isOpen && !hasLiveDrafts && !isEditor,
     withResolver: true,
   })
 
   return (
     <AgentSettingsPanelContext
       value={{
+        draftGeneration,
+        onDraftReplaced: isEditor
+          ? () => setDraftGeneration((generation) => generation + 1)
+          : close,
         isOpen,
         opening,
         close,

@@ -24,12 +24,18 @@ describe("draftChangesOf", () => {
     ).toEqual({ instructions: "You help {{customer_name}}.", memoryMode: "ask", variables: null })
   })
 
+  it("leaves hidden defaults untouched when instructions change without prompt variables", () => {
+    expect(
+      draftChangesOf({ ...saved, instructions: "Hello" }, saved, { hasPromptVariables: false }),
+    ).toEqual({ instructions: "Hello" })
+  })
+
   it("sends the document tag filter once it changes, and null once it is off", () => {
     const tagId = crypto.randomUUID()
     const withScope = {
       ...saved,
       documentsRagMode: "tags" as const,
-      documentTagIds: [tagId],
+      documentTagIds: [tagId, crypto.randomUUID()],
       documentTagFilterEnabled: true,
       documentTagFilterTagIds: [tagId],
       documentTagFilterDefault: tagId,
@@ -58,11 +64,32 @@ describe("draftChangesOf", () => {
       documentTagIds: [kept],
       tagsToAdd: [],
       tagsToRemove: [removed],
-      documentTagFilter: { tagIds: [kept], defaultTagId: null },
+      documentTagFilter: null,
     })
     expect(draftChangesOf({ ...before, documentsRagMode: "all" }, before)).toMatchObject({
       documentsRagMode: "all",
       documentTagFilter: null,
+    })
+  })
+
+  it("takes away a document tag filter stored for an agent with a single tag", () => {
+    const tagId = crypto.randomUUID()
+    // Stored before the filter asked for two tags: the form no longer shows it.
+    const stored = {
+      ...saved,
+      documentsRagMode: "tags" as const,
+      documentTagIds: [tagId],
+      documentTagFilterEnabled: true,
+      documentTagFilterTagIds: [tagId],
+      documentTagFilterDefault: "",
+    }
+    expect(draftChangesOf({ ...stored, memoryMode: "ask" }, stored)).toEqual({
+      memoryMode: "ask",
+      documentTagFilter: null,
+    })
+    const cleared = { ...stored, documentTagFilterEnabled: false }
+    expect(draftChangesOf({ ...cleared, memoryMode: "ask" }, cleared)).toEqual({
+      memoryMode: "ask",
     })
   })
 

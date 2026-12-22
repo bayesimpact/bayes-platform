@@ -44,13 +44,3 @@ export const deleteAgent = createAsyncThunk<void, { agentId: string }, ThunkConf
     await services.agents.deleteOne(params)
   },
 )
-
-export const updateAgent = createAsyncThunk<void, { agentId: string; name: string }, ThunkConfig>(
-  "agents/update",
-  async ({ agentId, name }, { extra: { services }, getState }) => {
-    const state = getState()
-    const params = { ...getScopeParams(state), agentId }
-
-    await services.agents.updateOne(params, { name })
-  },
-)

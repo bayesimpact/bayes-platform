@@ -1,8 +1,4 @@
-import type {
-  CreateAgentSettingsDto,
-  PartialUpdateAgentSettingsDto,
-  SuccessResponseDTO,
-} from "@bayes-platform/api-contracts"
+import type { CreateAgentSettingsDto, SuccessResponseDTO } from "@bayes-platform/api-contracts"
 import type { AgentSettings } from "./agent-settings.models"
 
 type BaseParams = {
@@ -13,10 +9,6 @@ type BaseParams = {
 export interface IAgentSettingsSpi {
   // History
   getAllWithDraft: (params: BaseParams) => Promise<AgentSettings[]>
-  updateOne: (
-    params: BaseParams,
-    payload: PartialUpdateAgentSettingsDto,
-  ) => Promise<SuccessResponseDTO>
   restoreOne: (
     params: BaseParams & {
       revision: number

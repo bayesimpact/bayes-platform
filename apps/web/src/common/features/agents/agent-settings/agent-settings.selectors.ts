@@ -7,10 +7,6 @@ import type { AgentSettings } from "./agent-settings.models"
 
 const selectAgentSettingsHistoryData = (state: RootState) => state.agentSettings.history
 
-/** Changes each time a version is restored: the agent editor reloads its forms on it. */
-export const selectAgentSettingsRestoreCount = (state: RootState) =>
-  state.agentSettings.restoreCount
-
 // Current Agent settings by agent ID
 export const selectAgentSettingsDataByAgentId = ({
   agentId,

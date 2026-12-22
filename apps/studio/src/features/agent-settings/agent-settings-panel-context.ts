@@ -36,6 +36,8 @@ export type SettingsPanelOpening = "byPage" | "leftOpen" | "byPerson"
  * are not saved, which it is asked about before they could be lost.
  */
 export type AgentSettingsPanelState = {
+  draftGeneration: number
+  onDraftReplaced: () => void
   isOpen: boolean
   /** How the panel came to show, while it shows. */
   opening: SettingsPanelOpening | null

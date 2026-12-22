@@ -43,7 +43,10 @@ export function AgentNameSheet({ agent, agentName }: AgentNameSheetProps) {
   // first, as the browser does before a reload.
   const blocker = useBlocker({
     shouldBlockFn: ({ next }) =>
-      draft !== undefined && !("rename" in next.search && next.search.rename === true),
+      draft !== undefined &&
+      (!("agentId" in next.params) ||
+        next.params.agentId !== agent.agentId ||
+        !("rename" in next.search && next.search.rename === true)),
     enableBeforeUnload: () => draft !== undefined,
     disabled: !isOpen,
     withResolver: true,

@@ -1,8 +1,5 @@
 {
   "agentSettings": {
-    "agentSettings": "Agent Settings",
-    "agentSettingsHistory": "Agent Settings History",
-    "selectAgentSettings": "Select Agent Settings",
     "props": {
       "nameDescription": "This name identifies the agent in the Studio and in the app. The agent does not know it: when asked for its name, it does not answer with this one. To give it a name, write it in the instructions.",
       "createdAt": "Created At",
@@ -115,45 +112,6 @@
       "characterCount_other": "{{formattedCount}} characters",
       "characterCountWithMax": "{{current}} / {{max}} characters"
     },
-    "tabs": {
-      "general": "General",
-      "model": "Model",
-      "output": "Output",
-      "sources": "Sources",
-      "tools": "Tools",
-      "categories": "Conversation categories",
-      "orchestration": "Orchestration",
-      "embed": "Embed",
-      "mcpServers": "MCP Servers"
-    },
-    "mcpServers": {
-      "label": "MCP Servers",
-      "manage": "Manage servers",
-      "emptyTitle": "No MCP servers",
-      "emptyDescription": "Add MCP servers to this project to give your agents access to external tools.",
-      "builtInDescription": "Built into the platform, no configuration needed."
-    },
-    "unsavedChanges": {
-      "title": "Unsaved changes",
-      "description": "You have unsaved changes that will be lost. Do you want to discard them?"
-    },
-    "autosave": {
-      "saving": "Saving…",
-      "saved": "Draft saved",
-      "unsaved": "Unsaved changes",
-      "refused": "This change could not be saved",
-      "unsavedBeforeVersions": "Fix the unsaved changes before you manage versions",
-      "productionVersion": "v{{revision}} · in production",
-      "savedVersion": "v{{revision}} · saved"
-    },
-    "liveSettings": {
-      "immediate": "A change here applies at once <strong>in production</strong>.",
-      "notice": "Changes here apply to the agent in production as soon as you save.",
-      "confirmSave": {
-        "title": "Apply these settings now?",
-        "description": "These changes apply to the agent <strong>in production</strong> as soon as you save."
-      }
-    },
     "create": {
       "button": "Save version",
       "noDraft": "No draft to create. Save a change first to create a new draft version.",
@@ -214,154 +172,6 @@
         "description": "All changes made since the last saved version are lost. The editor goes back to the last saved version. The version in production does not change."
       }
     },
-    "orchestration": {
-      "selectedTitle": "Sub-agents",
-      "availableTitle": "Available conversation agents",
-      "emptyTitle": "No sub-agents",
-      "emptyDescription": "This agent answers directly without delegating to another agent.",
-      "noAvailableAgents": "No other conversation agents are available.",
-      "add": "Add",
-      "remove": "Remove",
-      "removeConfirm": {
-        "title": "Remove {{name}} from the sub-agents?",
-        "description": "The tool name and its description will be lost."
-      },
-      "enabled": "Enabled",
-      "disabled": "Disabled",
-      "toolName": "Tool name",
-      "toolNamePlaceholder": "ask_specialist_agent",
-      "description": "Tool description",
-      "defaultDescription": "Route specialized requests to {{name}}.",
-      "mode": "Mode",
-      "modeRelay": "Consulted",
-      "modeHandoff": "Takes over",
-      "modeRelayHint": "The orchestrator calls this agent for one exchange and answers the user itself.",
-      "modeHandoffHint": "This agent talks to the user directly until its part is done, then hands the conversation back.",
-      "unpublishedHint": "Not offered to the orchestrator until it is published."
-    },
-    "embed": {
-      "loading": "Loading embed configuration…",
-      "loadError": "Failed to load embed configuration.",
-      "enabledLabel": "Enable embed",
-      "enabledDescription": "Makes {{name}} available outside the platform: the widget, the public page and the public API. When off, all three stop working.",
-      "snippetLabel": "Script tag",
-      "snippetDescription": "Paste this <script> tag before the closing </body> tag on each page where the chat widget must appear.",
-      "snippetHint": "Optional attributes: data-color=\"#2563eb\" (button color), data-locale=\"fr\" (widget language), data-display-mode=\"drawer\" (side panel instead of bubble), data-hint=\"Need help?\" (tooltip shown on load and hover).",
-      "publicPageLabel": "Public page",
-      "publicPageDescription": "Opens the chat with {{name}} as a page of its own, from a link or a QR code, without a host site.",
-      "publicPageHint": "Add &locale=fr to force the language.",
-      "allowedOriginsLabel": "Allowed sites",
-      "allowedOriginsDescription": "One address per line, such as https://www.example.org, with no path.",
-      "allowedOriginsPlaceholder": "https://www.example.org\nhttps://app.example.org",
-      "titleLabel": "Widget title",
-      "titleDescription": "Title shown in the chat header. Defaults to {{name}} when left empty.",
-      "logoUrlLabel": "Logo URL",
-      "logoUrlDescription": "URL of the logo image shown in the chat header.",
-      "logoUrlPlaceholder": "https://example.com/logo.png",
-      "primaryColorLabel": "Brand color",
-      "primaryColorDescription": "Primary color used in the chat widget header. Enter a hex value (e.g. #2563eb).",
-      "bannerTextLabel": "Banner text",
-      "bannerTextDescription": "Optional notice pinned above the conversation, on the public page and in the widget. Use it to state the context, such as a test version or the intended audience.",
-      "bannerTextPlaceholder": "Test version, for the pilot team only",
-      "appearance": {
-        "title": "Appearance",
-        "description": "Shown in the header of the widget and of the public page."
-      },
-      "apiBaseUrlLabel": "Base URL",
-      "apiBaseUrlDescription": "Every route of the API starts with this URL. It contains the embed token of this agent.",
-      "apiReferenceLink": "Read the API reference",
-      "widgetGuideLink": "Read the widget guide",
-      "mode": {
-        "title": "Integration mode",
-        "description": "How {{name}} reaches its users. The mode also says who checks the allowed sites.",
-        "widget": {
-          "label": "Widget",
-          "description": "Our chat, in a frame on your site or on a public page. No development."
-        },
-        "api": {
-          "label": "API",
-          "description": "Your own chat interface, which calls the public API."
-        }
-      },
-      "allowedOriginsSection": {
-        "widget": "The sites that may show the widget. The visitor's browser refuses to show it anywhere else.",
-        "api": "The sites whose pages may call the API from a browser."
-      },
-      "allowedOriginsInvalid": "Not a site address: {{entries}}. Write each one as https://www.example.org, with no path.",
-      "allowedOriginsEffect": {
-        "widgetEmpty": "Empty list: any site can show the widget.",
-        "widgetFilled": "Only these sites can show the widget.",
-        "apiEmpty": "Empty list: any page can call the API.",
-        "apiFilled": "Only the pages of these sites can call the API. For a mobile app or a server, leave the list empty: their calls carry no site address."
-      },
-      "publicPageWarning": "The link gives access: anyone who gets it can talk to {{name}}, and no list of sites filters it. Turn the page on only if a link must circulate.",
-      "allowedOriginsApiWarning": "This filter is a first level of security. It is not infallible: a script or a server can get around it."
-    },
-    "promptVariables": {
-      "title": "Prompt variables",
-      "description": "Default values for the variables the agent declares in its instructions. Used when a session starts without a value for one of them."
-    },
-    "source_one": "{{count}} source",
-    "source_other": "{{count}} sources",
-    "source_zero": "No sources",
-    "model": {
-      "generation": {
-        "title": "Answer generation",
-        "description": "The model that writes the agent's answers."
-      },
-      "priorityCalls": {
-        "title": "Priority calls",
-        "description": "Lower and more stable response time, at a higher cost per call."
-      },
-      "embeddingModel": {
-        "title": "Document search",
-        "description": "The model that finds the passages of the project's documents that match each question.",
-        "help": "A model appears once the project finished embedding its documents with it.",
-        "chooseDocuments": "Choose the documents searched"
-      },
-      "voice": {
-        "title": "Voice",
-        "description": "Lets people talk to the agent and listen to its replies.",
-        "dictation": {
-          "title": "Dictation",
-          "description": "A microphone in the message box turns speech into text.",
-          "model": "Transcription model",
-          "none": "The workspace has no transcription model. An administrator of the platform can turn one on."
-        },
-        "readAloud": {
-          "title": "Read replies aloud",
-          "description": "A button under each reply reads it aloud.",
-          "model": "Synthesis model",
-          "none": "The workspace has no speech synthesis model. An administrator of the platform can turn one on."
-        },
-        "addedModelsGroup": "Added by the workspace",
-        "unavailable": "This model is no longer available in the workspace."
-      }
-    },
-    "tools": {
-      "fillForm": {
-        "title": "Form filling",
-        "description": "Let the agent fill a structured form from the user's answers during the conversation.",
-        "schemaDescription": "Define the form fields the agent should fill. The field order is the order in which the agent asks its questions."
-      },
-      "followUpSuggestions": {
-        "title": "Suggest follow-up questions",
-        "description": "After an answer, the agent can suggest short questions that the user can click to continue the conversation.",
-        "instructions": "Instructions",
-        "instructionsDescription": "Optional. Tell the agent when and how to write the questions.",
-        "instructionsPlaceholder": "For example: only when the answer contains a difficult term.",
-        "max": "Maximum per answer"
-      },
-      "memory": {
-        "title": "Memory",
-        "description": "Let the agent remember facts about each signed-in user between conversations. Users see and delete what it remembers.",
-        "modes": {
-          "off": "Off",
-          "ask": "Ask before saving",
-          "auto": "Save automatically"
-        }
-      }
-    },
     "notifications": {
       "versionRestored": "Agent version restored successfully",
       "versionRestoreError": "Agent version restore failed",
@@ -377,13 +187,6 @@
       "versionDeleteError": "The version could not be deleted. Try again.",
       "draftDiscarded": "Draft discarded",
       "draftDiscardError": "The draft could not be discarded. Try again."
-    },
-    "sources": {
-      "documents": {
-        "title": "Documents",
-        "description": "The project's documents the agent searches to answer.",
-        "embeddingModel": "Embedding model: {{model}}"
-      }
     },
     "production": {
       "badge": "In production",

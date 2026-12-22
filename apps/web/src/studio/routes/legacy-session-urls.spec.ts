@@ -5,6 +5,7 @@ const agent = "/o/org-1/p/project-1/a/agent-1"
 
 describe("toPlaygroundPath", () => {
   it.each([
+    [`/studio${agent}/edit`, `/playground${agent}/edit`],
     [`/studio${agent}/as/session-1`, `/playground${agent}/as/session-1`],
     [`/studio${agent}/extraction`, `/playground${agent}/extraction`],
     [`/studio${agent}/extraction/csv-runs/run-1`, `/playground${agent}/extraction/csv-runs/run-1`],

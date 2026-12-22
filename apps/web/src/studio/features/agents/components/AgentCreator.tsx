@@ -1,8 +1,7 @@
 import {
-  type AgentCreationType,
   agentCreationTypeSchema,
-  agentValidationSchema,
   type CreateAgentDto,
+  createAgentSchema,
 } from "@bayes-platform/api-contracts"
 import { Button } from "@bayes-platform/ui/shad/button"
 import {
@@ -12,7 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@bayes-platform/ui/shad/dialog"
-import { Field, FieldLabel } from "@bayes-platform/ui/shad/field"
 import {
   Form,
   FormControl,
@@ -28,19 +26,12 @@ import { PlusCircleIcon, PlusIcon } from "lucide-react"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
-import { useNavigate } from "react-router-dom"
-import type { z } from "zod"
 import { GridCard } from "@/common/components/grid/Grid"
 import type { Project } from "@/common/features/projects/projects.models"
+import { PlaygroundRoutes } from "@/common/routes/playground-routes"
 import { useAppDispatch } from "@/common/store/hooks"
-import { StudioRoutes } from "@/studio/routes/helpers"
+import { toAppHref } from "@/config/runtime-config"
 import { createAgent } from "../agents.thunks"
-
-const defaultChoice: AgentCreationType = "conversation"
-const creationChoices = agentCreationTypeSchema.options
-const agentNameSchema = agentValidationSchema.pick({ name: true })
-
-type FormValues = z.infer<typeof agentNameSchema>
 
 export function AgentCreatorButton({ project }: { project: Project }) {
   const { t } = useTranslation()
@@ -81,27 +72,19 @@ function AgentCreatorDialog({
 }) {
   const { t } = useTranslation()
   const dispatch = useAppDispatch()
-  const navigate = useNavigate()
-  const [selectedChoice, setSelectedChoice] = useState<AgentCreationType>(defaultChoice)
-  const form = useForm<FormValues>({
-    resolver: zodResolver(agentNameSchema),
-    defaultValues: { name: "" },
+  const form = useForm<CreateAgentDto>({
+    resolver: zodResolver(createAgentSchema),
+    defaultValues: { name: "", type: "conversation" },
   })
 
   const handleOpenChange = (nextOpen: boolean) => {
-    if (!nextOpen) {
-      setSelectedChoice(defaultChoice)
-      form.reset()
-    }
+    if (!nextOpen) form.reset()
     onOpenChange(nextOpen)
   }
 
   // The submit stays pending until the agent opens or the creation fails. Enter then a click
   // on the button would otherwise create the agent twice.
-  const handleFormSubmit = async (values: FormValues) => {
-    // The API sets everything else from the type, and the new agent's settings are a draft.
-    const fields: CreateAgentDto = { name: values.name, type: selectedChoice }
-
+  const handleFormSubmit = async (fields: CreateAgentDto) => {
     // `onSuccess` runs once the new agent is listed, after the thunk itself resolved.
     await new Promise<void>((resolve) => {
       dispatch(
@@ -110,12 +93,14 @@ function AgentCreatorDialog({
           onSuccess: (agent) => {
             resolve()
             handleOpenChange(false)
-            navigate(
-              StudioRoutes.agentEdit.build({
-                organizationId: project.organizationId,
-                projectId: project.id,
-                agentId: agent.id,
-              }),
+            window.location.assign(
+              toAppHref(
+                PlaygroundRoutes.agentEdit.build({
+                  organizationId: project.organizationId,
+                  projectId: project.id,
+                  agentId: agent.id,
+                }),
+              ),
             )
           },
         }),
@@ -135,24 +120,37 @@ function AgentCreatorDialog({
 
         <Form {...form}>
           <form className="space-y-4 pt-2" onSubmit={form.handleSubmit(handleFormSubmit)}>
-            <Field>
-              <FieldLabel>{t("agent:create.typeDialog.title")}</FieldLabel>
-              <div className="grid grid-cols-3 gap-2">
-                {creationChoices.map((creationChoice) => (
-                  <button
-                    key={creationChoice}
-                    type="button"
-                    className={cn(
-                      "border rounded-md px-3 py-2 text-sm text-center",
-                      selectedChoice === creationChoice ? "border-primary" : "border-muted",
-                    )}
-                    onClick={() => setSelectedChoice(creationChoice)}
-                  >
-                    {t(`agent:create.typeDialog.${creationChoice}`)}
-                  </button>
-                ))}
-              </div>
-            </Field>
+            <FormField
+              control={form.control}
+              name="type"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("agent:create.typeDialog.title")}</FormLabel>
+                  <FormControl>
+                    <fieldset
+                      aria-label={t("agent:create.typeDialog.title")}
+                      className="grid grid-cols-3 gap-2"
+                    >
+                      {agentCreationTypeSchema.options.map((creationChoice) => (
+                        <button
+                          key={creationChoice}
+                          type="button"
+                          className={cn(
+                            "border rounded-md px-3 py-2 text-sm text-center",
+                            field.value === creationChoice ? "border-primary" : "border-muted",
+                          )}
+                          aria-pressed={field.value === creationChoice}
+                          onClick={() => field.onChange(creationChoice)}
+                        >
+                          {t(`agent:create.typeDialog.${creationChoice}`)}
+                        </button>
+                      ))}
+                    </fieldset>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <FormField
               control={form.control}

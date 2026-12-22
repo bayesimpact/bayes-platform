@@ -1,3 +1,4 @@
+import { Button } from "@bayes-platform/app-ui/components/button"
 import { Tabs, TabsContent } from "@bayes-platform/app-ui/components/tabs"
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import {
@@ -6,6 +7,7 @@ import {
   type AgentParamsDto,
   type AgentTypeDto,
   type AgentVersionOutputDto,
+  DOCUMENT_READ_PERMISSION,
   DOCUMENT_UPDATE_PERMISSION,
   EMBEDDING_MODELS_FEATURE_FLAG,
   PRIORITY_CALLS_FEATURE_FLAG,
@@ -15,6 +17,7 @@ import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
+import { HistoryIcon } from "lucide-react"
 import { useImperativeHandle, useState } from "react"
 import {
   openingOf,
@@ -32,7 +35,7 @@ import { McpServersSettings } from "./McpServersSettings"
 import { ModelSettingsFields } from "./ModelSettingsFields"
 import { OutputSettingsFields } from "./OutputSettingsFields"
 import { SettingsPanelFooter } from "./SettingsPanelFooter"
-import { SettingsTabsNav } from "./SettingsTabsNav"
+import { type SettingsAction, SettingsTabsNav } from "./SettingsTabsNav"
 import { SourcesSettingsFields } from "./SourcesSettingsFields"
 import { SubAgentsSettings } from "./SubAgentsSettings"
 import { ToolsSettingsFields } from "./ToolsSettingsFields"
@@ -53,6 +56,7 @@ export type AgentSettingsFormProps = {
   projectPermissions: string[]
   /** The other agents of the project, which the agent can call. */
   otherAgents: SubAgentCandidate[]
+  pageActions: SettingsAction[] | undefined
   onClose: () => void
 }
 
@@ -88,13 +92,19 @@ export function AgentSettingsForm({
   featureFlags,
   projectPermissions,
   otherAgents,
+  pageActions,
   onClose,
 }: AgentSettingsFormProps) {
-  const { i18n } = useLingui()
+  const { i18n, t } = useLingui()
   const panel = useAgentSettingsPanel()
+  const has = (flag: string) => featureFlags.includes(flag)
+  const hasPromptVariables = has(PROMPT_VARIABLES_FEATURE_FLAG)
   // What the panel opened with: the form starts from it, and it never follows a later read.
   const [openedWith] = useState(() => formValuesOf(version))
-  const { form, state, retry, flush, discard } = useAutosavedSettings(agent, openedWith, canEdit)
+  const { form, state, retry, flush, discard } = useAutosavedSettings(agent, openedWith, canEdit, {
+    hasPromptVariables,
+    hasPriorityCalls: has(PRIORITY_CALLS_FEATURE_FLAG),
+  })
   // The panel asks the form where its autosave stands before the form could go away: when it
   // closes, when the page changes, when the history of the versions opens.
   useImperativeHandle(panel.autosaveRef, () => ({
@@ -102,13 +112,14 @@ export function AgentSettingsForm({
     flush,
     discard,
   }))
-  const has = (flag: string) => featureFlags.includes(flag)
   // useQuery: an optional list that opens a tab once it holds something, beside a panel that
   // does not wait for it.
   const { data: projectMcpServers = [] } = useQuery({
     ...mcpServersQueryOptions(agent),
     enabled: has(AGENT_MCP_FEATURE_FLAG),
   })
+  const hasEmbeddingModels =
+    has(EMBEDDING_MODELS_FEATURE_FLAG) && projectPermissions.includes(DOCUMENT_READ_PERMISSION)
   const mcpServers = mcpServersFor(agentType, projectMcpServers)
   const tabs = settingsTabsOf(agentType, {
     featureFlags,
@@ -125,8 +136,8 @@ export function AgentSettingsForm({
           control={form.control}
           isDisabled={isDisabled}
           hasGreeting={agentType === "conversation"}
-          hasPromptVariables={has(PROMPT_VARIABLES_FEATURE_FLAG)}
-          savedVersion={savedVersion}
+          hasPromptVariables={hasPromptVariables}
+          comparison={savedVersion ?? { instructions: openedWith.instructions }}
         />
       </div>
     ),
@@ -138,7 +149,7 @@ export function AgentSettingsForm({
         isDisabled={isDisabled}
         hasVoice={agentType === "conversation"}
         hasPriorityCalls={has(PRIORITY_CALLS_FEATURE_FLAG)}
-        hasEmbeddingModels={has(EMBEDDING_MODELS_FEATURE_FLAG)}
+        hasEmbeddingModels={hasEmbeddingModels}
         // Enabling a model embeds every document of the project again.
         canManageEmbeddingModels={
           canEdit && projectPermissions.includes(DOCUMENT_UPDATE_PERMISSION)
@@ -151,7 +162,7 @@ export function AgentSettingsForm({
         form={form}
         project={agent}
         isDisabled={isDisabled}
-        onOpenModel={has(EMBEDDING_MODELS_FEATURE_FLAG) ? () => panel.showTab("model") : undefined}
+        onOpenModel={hasEmbeddingModels ? () => panel.showTab("model") : undefined}
       />
     ),
     tools: () => (
@@ -176,6 +187,57 @@ export function AgentSettingsForm({
       <SubAgentsSettings agent={agent} candidates={otherAgents} isDisabled={isDisabled} />
     ),
   } satisfies Record<SettingsTab, () => React.ReactNode>
+  const footer = (
+    <SettingsPanelFooter
+      state={canEdit ? state : null}
+      version={version}
+      onRetry={retry}
+      onShowVersions={onShowVersions}
+    />
+  )
+  const sections = (
+    <Tabs
+      value={shownTab}
+      onValueChange={(next) => {
+        const picked = tabs.find((tab) => tab === next)
+        if (picked) panel.showTab(picked)
+      }}
+    >
+      <SettingsTabsNav
+        tabs={tabs.map((tab) => ({ value: tab, label: i18n._(TAB_LABELS[tab]) }))}
+        shownTab={shownTab}
+        actions={pageActions}
+      />
+      {tabs.map((tab) => (
+        <TabsContent key={tab} value={tab} className="pt-4">
+          {contents[tab]()}
+        </TabsContent>
+      ))}
+    </Tabs>
+  )
+  if (pageActions) {
+    return (
+      <section aria-label={i18n._(SETTINGS_PANEL_TITLE)} className="@container flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold">{i18n._(SETTINGS_PANEL_TITLE)}</h2>
+          <div className="flex items-center gap-2">
+            {footer}
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              aria-label={t`Version history`}
+              title={t`Version history`}
+              onClick={() => onShowVersions()}
+            >
+              <HistoryIcon aria-hidden />
+            </Button>
+          </div>
+        </div>
+        {sections}
+      </section>
+    )
+  }
   return (
     <SidePanel
       {...openingOf(panel)}
@@ -189,32 +251,9 @@ export function AgentSettingsForm({
         )
       }
       onClose={onClose}
-      footer={
-        <SettingsPanelFooter
-          state={canEdit ? state : null}
-          version={version}
-          onRetry={retry}
-          onShowVersions={onShowVersions}
-        />
-      }
+      footer={footer}
     >
-      <Tabs
-        value={shownTab}
-        onValueChange={(next) => {
-          const picked = tabs.find((tab) => tab === next)
-          if (picked) panel.showTab(picked)
-        }}
-      >
-        <SettingsTabsNav
-          tabs={tabs.map((tab) => ({ value: tab, label: i18n._(TAB_LABELS[tab]) }))}
-          shownTab={shownTab}
-        />
-        {tabs.map((tab) => (
-          <TabsContent key={tab} value={tab} className="pt-4">
-            {contents[tab]()}
-          </TabsContent>
-        ))}
-      </Tabs>
+      {sections}
     </SidePanel>
   )
 }

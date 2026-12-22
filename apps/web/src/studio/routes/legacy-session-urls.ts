@@ -11,10 +11,16 @@ const SESSION_PAGES = [
 ]
 
 /**
- * The page of the playground that replaces a page of a session or a run in the Studio, or none
+ * The page of the playground that replaces a page of an agent in the Studio, or none
  * when the Studio never had that URL. People may have kept such a URL, in a bookmark or a message.
  */
 export function toPlaygroundPath(pathname: string): string | null {
+  const editor = matchPath(StudioRoutes.agentEdit.path, pathname)
+  if (editor) {
+    const { organizationId, projectId, agentId } = editor.params
+    if (!organizationId || !projectId || !agentId) return null
+    return PlaygroundRoutes.agentEdit.build({ organizationId, projectId, agentId })
+  }
   for (const page of SESSION_PAGES) {
     const studioPath: string = `${StudioRoutes.agent.path}${page}`
     const match = matchPath(studioPath, pathname)

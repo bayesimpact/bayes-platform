@@ -61,8 +61,6 @@ function buildMockMcpServersService(
     async inspect({ mcpServerId }) {
       return inspections[mcpServerId] ?? mcpServerInspectionFactory.build()
     },
-    async enableForAgent() {},
-    async disableForAgent() {},
     async initiateOauth() {
       return { authorizationUrl: "https://example.com/oauth/authorize" }
     },

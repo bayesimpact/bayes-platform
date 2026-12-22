@@ -52,9 +52,10 @@ export const Route = createFileRoute("/_authenticated/o/$organizationId/p/$proje
     return { agent, historyAgent: { ...agentPathParams(agent), type: agent.type } }
   },
   // The history must not block the page: its query starts here, unawaited.
-  loader: ({ context }) => {
+  loader: ({ context, location }) => {
     rememberLastAgent(context.agent.id)
-    prefetchAgentHistory(context.queryClient, context.historyAgent)
+    if (!location.pathname.endsWith("/edit"))
+      prefetchAgentHistory(context.queryClient, context.historyAgent)
   },
   pendingComponent: AppShellSkeleton,
   errorComponent: RouteErrorState,
@@ -81,6 +82,13 @@ function AgentLayout() {
   // The agent's first page and its sessions are its playground.
   // The open conversation, whose name the bar shows in place of the agent's.
   const agentSessionId = useParams({ strict: false, select: (params) => params.agentSessionId })
+  const isEditor = useMatches({
+    select: (matches) =>
+      matches.some(
+        (match) =>
+          match.routeId === "/_authenticated/o/$organizationId/p/$projectId/a/$agentId/edit",
+      ),
+  })
   const isPlayground = useMatches({
     select: (matches) => matches.some((match) => PLAYGROUND_ROUTE_IDS.includes(match.routeId)),
   })
@@ -94,6 +102,7 @@ function AgentLayout() {
       isRoomy={isWideEnoughForSettings}
       // The playground's pages show the settings panel; a page about the agent does not.
       hasPanel={isPlayground}
+      isEditor={isEditor}
     >
       {/* The history of the versions opens over any page of the agent. */}
       <VersionHistoryProvider
@@ -101,53 +110,57 @@ function AgentLayout() {
         agentName={agent.name}
         canManage={canUpdateAgent(agent)}
       >
-        <AppShell
-          header={<AgentSidebarHeader currentAgent={agent} />}
-          sidebar={
-            <>
-              <NewSessionLink agent={historyAgent} />
-              <AgentHistorySection agent={historyAgent} />
-            </>
-          }
-          // The group about the agent stays at the bottom of the sidebar, above the person's
-          // menu, while the history scrolls above it.
-          footer={
-            <>
-              <AgentPagesNav agent={agent} />
-              <AppSidebarFooter />
-            </>
-          }
-          // The sidebar names the agent and its conversations; the bar above the page takes over
-          // while it is closed: the conversation open, else the agent.
-          title={
-            <SidebarClosedOnly>
-              {agentSessionId ? (
-                <SessionTitle agent={historyAgent} agentSessionId={agentSessionId} />
-              ) : (
-                <AgentName name={agent.name} type={agent.type} />
-              )}
-            </SidebarClosedOnly>
-          }
-        >
-          {/* The playground scrolls inside its conversation; a page about the agent, such as its
+        {isEditor ? (
+          <Outlet />
+        ) : (
+          <AppShell
+            header={<AgentSidebarHeader currentAgent={agent} />}
+            sidebar={
+              <>
+                <NewSessionLink agent={historyAgent} />
+                <AgentHistorySection agent={historyAgent} />
+              </>
+            }
+            // The group about the agent stays at the bottom of the sidebar, above the person's
+            // menu, while the history scrolls above it.
+            footer={
+              <>
+                <AgentPagesNav agent={agent} />
+                <AppSidebarFooter />
+              </>
+            }
+            // The sidebar names the agent and its conversations; the bar above the page takes over
+            // while it is closed: the conversation open, else the agent.
+            title={
+              <SidebarClosedOnly>
+                {agentSessionId ? (
+                  <SessionTitle agent={historyAgent} agentSessionId={agentSessionId} />
+                ) : (
+                  <AgentName name={agent.name} type={agent.type} />
+                )}
+              </SidebarClosedOnly>
+            }
+          >
+            {/* The playground scrolls inside its conversation; a page about the agent, such as its
               feedback, scrolls whole. */}
-          {isPlayground ? (
-            <div className="flex min-h-0 flex-1 flex-col">
-              {/* Above the playground: it cannot be dismissed. */}
-              <div className="px-6 pt-4 empty:hidden">
-                <DeprecatedModelBanner agent={historyAgent} />
+            {isPlayground ? (
+              <div className="flex min-h-0 flex-1 flex-col">
+                {/* Above the playground: it cannot be dismissed. */}
+                <div className="px-6 pt-4 empty:hidden">
+                  <DeprecatedModelBanner agent={historyAgent} />
+                </div>
+                <Outlet />
               </div>
-              <Outlet />
-            </div>
-          ) : (
-            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-              <div className="px-4 pt-4 empty:hidden md:px-8">
-                <DeprecatedModelBanner agent={historyAgent} />
+            ) : (
+              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                <div className="px-4 pt-4 empty:hidden md:px-8">
+                  <DeprecatedModelBanner agent={historyAgent} />
+                </div>
+                <Outlet />
               </div>
-              <Outlet />
-            </div>
-          )}
-        </AppShell>
+            )}
+          </AppShell>
+        )}
         {/* The agent's name opens over any page of the agent, from the sidebar. */}
         {canUpdateAgent(agent) ? (
           <AgentNameSheet agent={agentPathParams(agent)} agentName={agent.name} />

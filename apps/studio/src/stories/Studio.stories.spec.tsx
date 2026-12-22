@@ -99,11 +99,11 @@ const PAGES = {
   },
   DocumentTagFilter: {
     Story: pageStories.DocumentTagFilter,
-    loaded: () => screen.findByRole("option", { name: "Pick a tag" }),
+    loaded: () => screen.findByRole("button", { name: "Knowledge base Pick a tag" }),
   },
   DocumentTagFilterWithDefault: {
     Story: pageStories.DocumentTagFilterWithDefault,
-    loaded: () => screen.findByRole("option", { name: "Default: Pricing" }),
+    loaded: () => screen.findByRole("button", { name: "Knowledge base Pricing Default" }),
   },
   NotInProduction: {
     Story: pageStories.NotInProduction,

@@ -1,8 +1,5 @@
 {
   "agentSettings": {
-    "agentSettings": "Ustawienia agenta",
-    "agentSettingsHistory": "Historia ustawień agenta",
-    "selectAgentSettings": "Wybierz ustawienia agenta",
     "props": {
       "nameDescription": "Ta nazwa identyfikuje agenta w Studio i w aplikacji. Agent jej nie zna: zapytany o imię, nie poda tej nazwy. Aby nadać mu imię, wpisz je w instrukcjach.",
       "createdAt": "Utworzono",
@@ -118,45 +115,6 @@
       "characterCount_many": "{{formattedCount}} znaków",
       "characterCountWithMax": "{{current}} / {{max}} znaków"
     },
-    "tabs": {
-      "general": "Ogólne",
-      "model": "Model",
-      "output": "Wynik",
-      "sources": "Źródła",
-      "tools": "Narzędzia",
-      "categories": "Kategorie rozmów",
-      "orchestration": "Orkiestracja",
-      "embed": "Osadzanie",
-      "mcpServers": "Serwery MCP"
-    },
-    "mcpServers": {
-      "label": "Serwery MCP",
-      "manage": "Zarządzaj serwerami",
-      "emptyTitle": "Brak serwerów MCP",
-      "emptyDescription": "Dodaj serwery MCP do tego projektu, aby dać agentom dostęp do zewnętrznych narzędzi.",
-      "builtInDescription": "Wbudowany w platformę, nie wymaga konfiguracji."
-    },
-    "unsavedChanges": {
-      "title": "Niezapisane zmiany",
-      "description": "Masz niezapisane zmiany, które zostaną utracone. Czy chcesz je odrzucić?"
-    },
-    "autosave": {
-      "saving": "Zapisywanie…",
-      "saved": "Zapisano wersję roboczą",
-      "unsaved": "Niezapisane zmiany",
-      "refused": "Nie udało się zapisać tej zmiany",
-      "unsavedBeforeVersions": "Popraw niezapisane zmiany, zanim zaczniesz zarządzać wersjami",
-      "productionVersion": "v{{revision}} · produkcyjna",
-      "savedVersion": "v{{revision}} · zapisana"
-    },
-    "liveSettings": {
-      "immediate": "Zmiana w tym miejscu działa od razu <strong>w wersji produkcyjnej</strong>.",
-      "notice": "Zmiany w tym miejscu obowiązują w produkcyjnej wersji agenta zaraz po zapisaniu.",
-      "confirmSave": {
-        "title": "Zastosować te ustawienia teraz?",
-        "description": "Te zmiany obowiązują w agencie <strong>w wersji produkcyjnej</strong> zaraz po zapisaniu."
-      }
-    },
     "create": {
       "button": "Zapisz wersję",
       "noDraft": "Brak wersji roboczej. Najpierw zapisz zmianę, aby utworzyć nową wersję roboczą.",
@@ -218,156 +176,6 @@
         "description": "Wszystkie zmiany wprowadzone od ostatniej zapisanej wersji zostaną utracone. Edytor wróci do ostatniej zapisanej wersji. Wersja na produkcji się nie zmieni."
       }
     },
-    "orchestration": {
-      "selectedTitle": "Subagenci",
-      "availableTitle": "Dostępni agenci konwersacyjni",
-      "emptyTitle": "Brak subagentów",
-      "emptyDescription": "Ten agent odpowiada bezpośrednio, bez przekazywania zadań innemu agentowi.",
-      "noAvailableAgents": "Brak innych dostępnych agentów konwersacyjnych.",
-      "add": "Dodaj",
-      "remove": "Usuń",
-      "removeConfirm": {
-        "title": "Usunąć {{name}} z subagentów?",
-        "description": "Nazwa narzędzia i jego opis zostaną utracone."
-      },
-      "enabled": "Włączony",
-      "disabled": "Wyłączony",
-      "toolName": "Nazwa narzędzia",
-      "toolNamePlaceholder": "ask_specialist_agent",
-      "description": "Opis narzędzia",
-      "defaultDescription": "Przekazuj specjalistyczne prośby do agenta {{name}}.",
-      "mode": "Tryb",
-      "modeRelay": "Konsultowany",
-      "modeHandoff": "Przejmuje rozmowę",
-      "modeRelayHint": "Orkiestrator wywołuje tego agenta na jedną wymianę i sam odpowiada użytkownikowi.",
-      "modeHandoffHint": "Ten agent rozmawia z użytkownikiem bezpośrednio, aż wykona swoją część, a potem oddaje rozmowę.",
-      "unpublishedHint": "Niedostępny dla orkiestratora, dopóki nie zostanie opublikowany."
-    },
-    "embed": {
-      "loading": "Wczytywanie konfiguracji osadzania…",
-      "loadError": "Nie udało się wczytać konfiguracji osadzania.",
-      "enabledLabel": "Włącz osadzanie",
-      "enabledDescription": "Udostępnia agenta {{name}} poza platformą: widżet, stronę publiczną i publiczne API. Po wyłączeniu wszystkie trzy przestają działać.",
-      "snippetLabel": "Znacznik skryptu",
-      "snippetDescription": "Wklej ten tag <script> przed zamykającym tagiem </body> na każdej stronie, na której ma się pojawić widżet czatu.",
-      "snippetHint": "Opcjonalne atrybuty: data-color=\"#2563eb\" (kolor przycisku), data-locale=\"fr\" (język widżetu), data-display-mode=\"drawer\" (panel boczny zamiast dymka), data-hint=\"Potrzebujesz pomocy?\" (podpowiedź wyświetlana po wczytaniu i najechaniu).",
-      "publicPageLabel": "Strona publiczna",
-      "publicPageDescription": "Otwiera czat z {{name}} jako osobną stronę, z linku lub kodu QR, bez witryny hosta.",
-      "publicPageHint": "Dodaj &locale=fr, aby wymusić język.",
-      "allowedOriginsLabel": "Dozwolone witryny",
-      "allowedOriginsDescription": "Jeden adres w wierszu, na przykład https://www.example.org, bez ścieżki.",
-      "allowedOriginsPlaceholder": "https://www.example.org\nhttps://app.example.org",
-      "titleLabel": "Tytuł widżetu",
-      "titleDescription": "Tytuł wyświetlany w nagłówku czatu. Domyślnie {{name}}, jeśli pole jest puste.",
-      "logoUrlLabel": "URL logo",
-      "logoUrlDescription": "URL obrazu logo wyświetlanego w nagłówku czatu.",
-      "logoUrlPlaceholder": "https://example.com/logo.png",
-      "primaryColorLabel": "Kolor marki",
-      "primaryColorDescription": "Główny kolor nagłówka widżetu czatu. Wpisz wartość szesnastkową (np. #2563eb).",
-      "bannerTextLabel": "Tekst banera",
-      "bannerTextDescription": "Opcjonalna informacja przypięta nad rozmową na stronie publicznej i w widżecie. Służy do określenia kontekstu, np. wersji testowej lub grupy docelowej.",
-      "bannerTextPlaceholder": "Wersja testowa, tylko dla zespołu pilotażowego",
-      "appearance": {
-        "title": "Wygląd",
-        "description": "Wyświetlany w nagłówku widżetu i strony publicznej."
-      },
-      "apiBaseUrlLabel": "Bazowy URL",
-      "apiBaseUrlDescription": "Każda ścieżka API zaczyna się od tego adresu URL. Zawiera token osadzania tego agenta.",
-      "apiReferenceLink": "Przeczytaj dokumentację API",
-      "widgetGuideLink": "Przeczytaj przewodnik po widżecie",
-      "mode": {
-        "title": "Tryb integracji",
-        "description": "Jak {{name}} dociera do użytkowników. Tryb określa też, kto sprawdza dozwolone witryny.",
-        "widget": {
-          "label": "Widżet",
-          "description": "Nasz czat, w ramce na Twojej witrynie lub na stronie publicznej. Bez programowania."
-        },
-        "api": {
-          "label": "API",
-          "description": "Twój własny interfejs czatu, który wywołuje publiczne API."
-        }
-      },
-      "allowedOriginsSection": {
-        "widget": "Witryny, które mogą wyświetlać widżet. Przeglądarka odwiedzającego nie wyświetli go nigdzie indziej.",
-        "api": "Witryny, których strony mogą wywoływać API z przeglądarki."
-      },
-      "allowedOriginsInvalid": "To nie jest adres witryny: {{entries}}. Zapisz każdy w postaci https://www.example.org, bez ścieżki.",
-      "allowedOriginsEffect": {
-        "widgetEmpty": "Pusta lista: każda witryna może wyświetlać widżet.",
-        "widgetFilled": "Tylko te witryny mogą wyświetlać widżet.",
-        "apiEmpty": "Pusta lista: każda strona może wywoływać API.",
-        "apiFilled": "Tylko strony tych witryn mogą wywoływać API. Dla aplikacji mobilnej lub serwera zostaw listę pustą: ich wywołania nie zawierają adresu witryny."
-      },
-      "publicPageWarning": "Link daje dostęp: każdy, kto go otrzyma, może rozmawiać z {{name}}, i żadna lista witryn go nie filtruje. Włącz stronę tylko wtedy, gdy link ma krążyć.",
-      "allowedOriginsApiWarning": "Ten filtr to pierwszy poziom zabezpieczeń. Nie jest niezawodny: skrypt lub serwer może go obejść."
-    },
-    "promptVariables": {
-      "title": "Zmienne promptu",
-      "description": "Domyślne wartości zmiennych zadeklarowanych przez agenta w instrukcjach. Używane, gdy sesja rozpoczyna się bez wartości dla którejś z nich."
-    },
-    "source_zero": "Brak źródeł",
-    "source_one": "{{count}} źródło",
-    "source_few": "{{count}} źródła",
-    "source_many": "{{count}} źródeł",
-    "source_other": "{{count}} źródła",
-    "model": {
-      "generation": {
-        "title": "Generowanie odpowiedzi",
-        "description": "Model, który pisze odpowiedzi agenta."
-      },
-      "priorityCalls": {
-        "title": "Wywołania priorytetowe",
-        "description": "Krótszy i stabilniejszy czas odpowiedzi przy wyższym koszcie wywołania."
-      },
-      "embeddingModel": {
-        "title": "Wyszukiwanie w dokumentach",
-        "description": "Model, który wyszukuje fragmenty dokumentów projektu pasujące do każdego pytania.",
-        "help": "Model pojawi się, gdy projekt zakończy tworzenie embeddingów swoich dokumentów za jego pomocą.",
-        "chooseDocuments": "Wybierz przeszukiwane dokumenty"
-      },
-      "voice": {
-        "title": "Głos",
-        "description": "Pozwala rozmawiać z agentem i słuchać jego odpowiedzi.",
-        "dictation": {
-          "title": "Dyktowanie",
-          "description": "Mikrofon w polu wiadomości zamienia mowę na tekst.",
-          "model": "Model transkrypcji",
-          "none": "Workspace nie ma modelu transkrypcji. Administrator platformy może go włączyć."
-        },
-        "readAloud": {
-          "title": "Czytanie odpowiedzi",
-          "description": "Przycisk pod każdą odpowiedzią czyta ją na głos.",
-          "model": "Model syntezy mowy",
-          "none": "Workspace nie ma modelu syntezy mowy. Administrator platformy może go włączyć."
-        },
-        "addedModelsGroup": "Dodane przez workspace",
-        "unavailable": "Ten model nie jest już dostępny w workspace."
-      }
-    },
-    "tools": {
-      "fillForm": {
-        "title": "Wypełnianie formularza",
-        "description": "Pozwól agentowi wypełniać ustrukturyzowany formularz na podstawie odpowiedzi użytkownika podczas rozmowy.",
-        "schemaDescription": "Zdefiniuj pola formularza, które agent ma wypełnić. Kolejność pól to kolejność, w jakiej agent zadaje pytania."
-      },
-      "followUpSuggestions": {
-        "title": "Sugeruj pytania uzupełniające",
-        "description": "Po odpowiedzi agent może zaproponować krótkie pytania, które użytkownik może kliknąć, aby kontynuować rozmowę.",
-        "instructions": "Instrukcje",
-        "instructionsDescription": "Opcjonalne. Określ, kiedy i jak agent ma tworzyć pytania.",
-        "instructionsPlaceholder": "Na przykład: tylko gdy odpowiedź zawiera trudne pojęcie.",
-        "max": "Maksymalnie na odpowiedź"
-      },
-      "memory": {
-        "title": "Pamięć",
-        "description": "Pozwól agentowi zapamiętywać fakty o każdym zalogowanym użytkowniku między rozmowami. Użytkownicy widzą i mogą usuwać to, co agent pamięta.",
-        "modes": {
-          "off": "Wyłączona",
-          "ask": "Pytaj przed zapisaniem",
-          "auto": "Zapisuj automatycznie"
-        }
-      }
-    },
     "notifications": {
       "versionRestored": "Przywrócono wersję agenta",
       "versionRestoreError": "Nie udało się przywrócić wersji agenta",
@@ -383,13 +191,6 @@
       "versionDeleteError": "Nie udało się usunąć wersji. Spróbuj ponownie.",
       "draftDiscarded": "Wersja robocza odrzucona",
       "draftDiscardError": "Nie udało się odrzucić wersji roboczej. Spróbuj ponownie."
-    },
-    "sources": {
-      "documents": {
-        "title": "Dokumenty",
-        "description": "Dokumenty projektu, które agent przeszukuje, aby odpowiedzieć.",
-        "embeddingModel": "Model embeddingów: {{model}}"
-      }
     },
     "production": {
       "badge": "Produkcyjna",

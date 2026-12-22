@@ -22,10 +22,6 @@ export interface IAgentsSpi {
     params: { organizationId: string; projectId: string; agentId: string },
     payload: DuplicateAgentDto,
   ) => Promise<Agent>
-  updateOne: (
-    params: { organizationId: string; projectId: string; agentId: string },
-    payload: { name: string },
-  ) => Promise<SuccessResponseDTO>
   deleteOne: (params: {
     organizationId: string
     projectId: string

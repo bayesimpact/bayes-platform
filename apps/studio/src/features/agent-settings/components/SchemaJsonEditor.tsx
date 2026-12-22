@@ -12,9 +12,9 @@ import { readOutputSchema } from "../output-schema"
 
 export type SchemaJsonEditorProps = {
   /** The stored schema, whatever it holds. */
-  value: Record<string, unknown> | undefined
+  value: Record<string, unknown> | string | undefined
   isDisabled: boolean
-  onChange: (schema: OutputJsonSchemaDto) => void
+  onChange: (schema: OutputJsonSchemaDto | string) => void
 }
 
 /** The text a JSON value reads as, or `undefined` when it is not JSON. */
@@ -34,7 +34,9 @@ function parseJson(text: string): unknown {
  */
 export function SchemaJsonEditor({ value, isDisabled, onChange }: SchemaJsonEditorProps) {
   const id = useId()
-  const [text, setText] = useState(() => JSON.stringify(value ?? {}, null, 2))
+  const [text, setText] = useState(() =>
+    typeof value === "string" ? value : JSON.stringify(value ?? {}, null, 2),
+  )
   const isSchema = readOutputSchema(parseJson(text)) !== null
   return (
     <Field data-invalid={!isSchema}>
@@ -52,7 +54,7 @@ export function SchemaJsonEditor({ value, isDisabled, onChange }: SchemaJsonEdit
         onChange={(event) => {
           setText(event.target.value)
           const schema = readOutputSchema(parseJson(event.target.value))
-          if (schema) onChange(schema)
+          onChange(schema ?? event.target.value)
         }}
       />
       {isSchema ? (

@@ -120,7 +120,6 @@ function buildMockAgentSettingsService({ failDelete = false } = {}): IAgentSetti
   return {
     getAllWithDraft: notUsed,
     setProduction: notUsed,
-    updateOne: notUsed,
     restoreOne: notUsed,
     createOne: notUsed,
     archiveOne: () =>

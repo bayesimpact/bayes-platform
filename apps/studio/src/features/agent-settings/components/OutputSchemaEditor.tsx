@@ -1,17 +1,17 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@bayes-platform/app-ui/components/tabs"
 import type { OutputJsonSchemaDto } from "@bayes-platform/studio-contracts"
 import { Trans } from "@lingui/react/macro"
-import { readOutputSchema } from "../output-schema"
+import { EMPTY_OUTPUT_SCHEMA, readOutputSchema } from "../output-schema"
 import { SchemaFieldsEditor } from "./SchemaFieldsEditor"
 import { SchemaJsonEditor } from "./SchemaJsonEditor"
 
 export type OutputSchemaEditorProps = {
   /** The stored schema, whatever it holds. */
-  value: Record<string, unknown> | undefined
+  value: Record<string, unknown> | string | undefined
   isDisabled: boolean
   /** Whether the fields have an order the person sets: those of a form do. */
   hasOrdering: boolean
-  onChange: (schema: OutputJsonSchemaDto) => void
+  onChange: (schema: OutputJsonSchemaDto | string) => void
 }
 
 /**
@@ -25,11 +25,18 @@ export function OutputSchemaEditor({
   hasOrdering,
   onChange,
 }: OutputSchemaEditorProps) {
-  const schema = readOutputSchema(value)
+  // An extraction agent can start with no schema. Offer the first field without
+  // writing an empty object to the draft just by opening the editor.
+  const initial =
+    value === undefined || (typeof value !== "string" && Object.keys(value).length === 0)
+      ? EMPTY_OUTPUT_SCHEMA
+      : value
+  const schema = readOutputSchema(initial)
+  const hasUnfinishedJson = typeof value === "string"
   return (
-    <Tabs defaultValue="fields">
+    <Tabs defaultValue={hasUnfinishedJson ? "json" : "fields"}>
       <TabsList>
-        <TabsTrigger value="fields">
+        <TabsTrigger value="fields" disabled={hasUnfinishedJson}>
           <Trans comment="The sub-tab that lists the fields of a form, one card each">
             Visual editor
           </Trans>
@@ -53,7 +60,7 @@ export function OutputSchemaEditor({
         )}
       </TabsContent>
       <TabsContent value="json" className="pt-3">
-        <SchemaJsonEditor value={value} isDisabled={isDisabled} onChange={onChange} />
+        <SchemaJsonEditor value={initial} isDisabled={isDisabled} onChange={onChange} />
       </TabsContent>
     </Tabs>
   )

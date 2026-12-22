@@ -1,16 +1,13 @@
 import { Field, FieldError, FieldGroup, FieldLabel } from "@bayes-platform/app-ui/components/field"
 import { Textarea } from "@bayes-platform/app-ui/components/textarea"
-import {
-  type AgentVersionOutputDto,
-  GREETING_MESSAGE_MAX_LENGTH,
-} from "@bayes-platform/studio-contracts"
+import { GREETING_MESSAGE_MAX_LENGTH } from "@bayes-platform/studio-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useId } from "react"
 import { type Control, Controller, useWatch } from "react-hook-form"
 import { extractPromptVariables } from "@/lib/prompt-variables"
 import type { AgentSettingsFormValues } from "../schemas"
 import { GreetingsByLocaleFields } from "./GreetingsByLocaleFields"
-import { InstructionsField } from "./InstructionsField"
+import { InstructionsField, type InstructionsFieldProps } from "./InstructionsField"
 import { PromptVariableDefaults } from "./PromptVariableDefaults"
 
 export type GeneralSettingsFieldsProps = {
@@ -20,8 +17,7 @@ export type GeneralSettingsFieldsProps = {
   hasGreeting: boolean
   /** Whether the project's playground asks the values of the agent's `{{variables}}`. */
   hasPromptVariables: boolean
-  /** The newest saved version of the agent, which the instructions are compared with. */
-  savedVersion: Pick<AgentVersionOutputDto, "revision" | "instructions"> | undefined
+  comparison: InstructionsFieldProps["comparison"]
 }
 
 /**
@@ -33,7 +29,7 @@ export function GeneralSettingsFields({
   isDisabled,
   hasGreeting,
   hasPromptVariables,
-  savedVersion,
+  comparison,
 }: GeneralSettingsFieldsProps) {
   const { i18n, t } = useLingui()
   const id = useId()
@@ -93,7 +89,7 @@ export function GeneralSettingsFields({
           )}
         />
       ) : null}
-      <InstructionsField control={control} isDisabled={isDisabled} savedVersion={savedVersion} />
+      <InstructionsField control={control} isDisabled={isDisabled} comparison={comparison} />
       {variableNames.length > 0 ? (
         <PromptVariableDefaults control={control} names={variableNames} isDisabled={isDisabled} />
       ) : null}

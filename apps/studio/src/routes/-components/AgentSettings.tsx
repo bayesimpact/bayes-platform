@@ -1,5 +1,5 @@
 import type { AgentParamsDto } from "@bayes-platform/studio-contracts"
-import { AgentSettingsPanel } from "@/features/agent-settings"
+import { AgentSettingsPanel, type SettingsAction } from "@/features/agent-settings"
 import { useVersionHistory } from "@/features/agent-versions"
 import {
   canUpdateAgent,
@@ -9,6 +9,7 @@ import {
 } from "@/features/agents"
 
 export type AgentSettingsProps = {
+  pageActions?: SettingsAction[]
   agent: StudioAgent
   agentParams: AgentParamsDto
 }
@@ -18,7 +19,7 @@ export type AgentSettingsProps = {
  * may change the agent, the project's feature flags, and the project's other conversation
  * agents, which the agent can call.
  */
-export function AgentSettings({ agent, agentParams }: AgentSettingsProps) {
+export function AgentSettings({ agent, agentParams, pageActions }: AgentSettingsProps) {
   const { groups } = useStudioWorkspace()
   const versionHistory = useVersionHistory()
   const otherAgents = flattenStudioAgents(groups)
@@ -35,6 +36,7 @@ export function AgentSettings({ agent, agentParams }: AgentSettingsProps) {
     }))
   return (
     <AgentSettingsPanel
+      pageActions={pageActions}
       agent={agentParams}
       agentType={agent.type}
       canEdit={canUpdateAgent(agent)}

@@ -7,6 +7,7 @@ import * as settingsStories from "./AgentSettings.stories"
 setProjectAnnotations(previewAnnotations)
 
 const {
+  Editor,
   UnsavedChanges,
   PanelLoading,
   PanelFailure,
@@ -46,6 +47,16 @@ const TABS = {
 } satisfies Record<keyof typeof stories, unknown>
 
 describe("the stories of an agent's settings", () => {
+  it("opens the full editor with the workspace's extra settings", async () => {
+    await Editor.load()
+    render(<Editor />)
+    await screen.findByRole("region", { name: "Settings" })
+    const page = within(screen.getByRole("main"))
+    for (const name of ["Rename agent", "Conversation categories", "Embed", "Version history"]) {
+      expect(await page.findByRole("button", { name })).toBeInTheDocument()
+    }
+  })
+
   it.each(Object.entries(TABS))("%s opens its tab", async (name, { tab, shows }) => {
     // The key is one of the stories: the map above lists them all.
     const Story = stories[name as keyof typeof stories]
@@ -128,8 +139,7 @@ describe("the stories of an agent's settings", () => {
   ])("%s opens the Embed sheet", async (_name, Story, shows) => {
     await Story.load()
     const { container } = render(<Story />)
-    // A sheet the URL opens hides the page behind it from the start.
-    await screen.findByRole("button", { name: "Show the side panel", hidden: true })
+    await screen.findByRole("dialog", { name: "Embed" })
     await act(() => Story.play?.({ canvasElement: container }))
 
     expect(await screen.findByRole("dialog", { name: "Embed" })).toBeInTheDocument()

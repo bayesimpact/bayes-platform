@@ -290,8 +290,7 @@ describe("the document tag filter of the playground's version", () => {
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 
-    const scope = await screen.findByRole("combobox", { name: "Knowledge base" })
-    await screen.findByRole("option", { name: "Support" })
+    const scope = await screen.findByRole("button", { name: /^Knowledge base/ })
     const box = await messageBox()
     await writeMessage(box, "Can we pay monthly?", { send: true })
 
@@ -300,7 +299,8 @@ describe("the document tag filter of the playground's version", () => {
     ).toBeInTheDocument()
     expect(world.startedConversations).toEqual([])
 
-    await userEvent.selectOptions(scope, "Support")
+    await userEvent.click(scope)
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "Support" }))
     await writeMessage(box, " Thanks.", { send: true })
 
     expect(await screen.findByText(/Here is what I found about/)).toBeInTheDocument()
@@ -319,7 +319,15 @@ describe("the document tag filter of the playground's version", () => {
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 
-    await screen.findByRole("option", { name: "Default: Pricing" })
+    const scope = await screen.findByRole("button", { name: "Knowledge base Pricing Default" })
+    await userEvent.click(scope)
+    expect(await screen.findAllByRole("menuitemradio")).toHaveLength(2)
+    expect(
+      screen.getByRole("menuitemradio", { name: "Pricing Default", checked: true }),
+    ).toBeVisible()
+    await userEvent.click(screen.getByRole("menuitemradio", { name: "Support" }))
+    await userEvent.click(scope)
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "Pricing Default" }))
     await writeMessage(await messageBox(), "Can we pay monthly?", { send: true })
 
     expect(await screen.findByText(/Here is what I found about/)).toBeInTheDocument()
@@ -342,11 +350,8 @@ describe("the document tag filter of the playground's version", () => {
     server.use(...worldHandlers(world))
     renderApp(agentUrlOf(world))
 
-    await screen.findByRole("option", { name: "Support" })
-    await userEvent.selectOptions(
-      screen.getByRole("combobox", { name: "Knowledge base" }),
-      "Support",
-    )
+    await userEvent.click(await screen.findByRole("button", { name: /^Knowledge base/ }))
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "Support" }))
     await chooseVersion(/^v1/)
     await writeMessage(await messageBox(), "Can we pay monthly?", { send: true })
 

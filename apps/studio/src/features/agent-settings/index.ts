@@ -5,6 +5,7 @@ export { AgentSettingsPanelProvider } from "./components/AgentSettingsPanelProvi
 export { CategoriesSheet } from "./components/CategoriesSheet"
 export { DeprecatedModelBanner } from "./components/DeprecatedModelBanner"
 export { EmbedSheet } from "./components/EmbedSheet"
+export type { SettingsAction } from "./components/SettingsTabsNav"
 export { useHasSessionCategories } from "./hooks/use-has-session-categories"
 export { useSessionCategories } from "./hooks/use-session-categories"
 export { loadSessionCategories } from "./load-session-categories"

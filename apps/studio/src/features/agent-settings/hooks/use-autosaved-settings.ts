@@ -5,12 +5,15 @@ import { useQuery } from "@tanstack/react-query"
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
+import { ApiError } from "@/lib/api-client"
 import { useUpdateDraftSettings } from "../api/mutations"
 import { agentModelsQueryOptions } from "../api/queries"
+import { hasPriorityTier } from "../model-choices"
 import {
   type AgentSettingsFormValues,
   agentSettingsFormSchemaFor,
   draftChangesOf,
+  isDocumentTagFilterHidden,
   isSame,
 } from "../schemas"
 
@@ -35,6 +38,10 @@ export function useAutosavedSettings(
   agent: AgentParamsDto,
   initialValues: AgentSettingsFormValues,
   canEdit: boolean,
+  {
+    hasPromptVariables,
+    hasPriorityCalls,
+  }: { hasPromptVariables: boolean; hasPriorityCalls: boolean },
 ) {
   // useQuery: the catalog adds one rule, the range of the temperature, once it is known; the
   // form does not wait for it.
@@ -64,31 +71,90 @@ export function useAutosavedSettings(
     for (const waiter of waiters.current.splice(0)) waiter(isSaved)
   }
 
+  /**
+   * Sends to the draft what these values hold beyond it. `typed` is the form as it stands when
+   * the values leave out a JSON Schema the person has not finished: that text stays unsaved.
+   */
+  const send = (submitted: AgentSettingsFormValues, typed?: AgentSettingsFormValues) => {
+    // The former Model tab also switched off a hidden priority tier when a
+    // model setting was edited after the workspace lost access to it.
+    const changes = draftChangesOf(submitted, saved, { hasPromptVariables })
+    const changedModelSettings =
+      changes.model !== undefined ||
+      changes.providerOptions !== undefined ||
+      changes.embeddingModel !== undefined ||
+      changes.dictationModel !== undefined ||
+      changes.readAloudModel !== undefined
+    const clearPriority =
+      submitted.priorityCallsEnabled &&
+      changedModelSettings &&
+      (!hasPriorityCalls || (catalog && !hasPriorityTier(catalog, submitted)))
+    if (clearPriority) {
+      changes.priorityCallsEnabled = false
+      form.setValue("priorityCallsEnabled", false)
+    }
+    // A filter the draft holds for an agent with one tag has no switch: the save that takes it
+    // away turns it off in the form, so its removal is sent once.
+    const clearTagFilter =
+      changes.documentTagFilter === null && isDocumentTagFilterHidden(submitted)
+    if (clearTagFilter) form.setValue("documentTagFilterEnabled", false)
+    const values = {
+      ...submitted,
+      priorityCallsEnabled: clearPriority ? false : submitted.priorityCallsEnabled,
+      documentTagFilterEnabled: clearTagFilter ? false : submitted.documentTagFilterEnabled,
+    }
+    // What the form holds once these values are saved.
+    const held = typed
+      ? {
+          ...typed,
+          priorityCallsEnabled: values.priorityCallsEnabled,
+          documentTagFilterEnabled: values.documentTagFilterEnabled,
+        }
+      : values
+    const keep = () => {
+      setSaved(values)
+      const now = form.getValues()
+      // The person changed more while the save ran: who waits hears once the rest is saved,
+      // which the pause below sends at once, or now when the rest is what a save failed on.
+      // With a schema still unfinished, the draft does not hold the form.
+      if (isSame(now, held)) answerWaiters(typed === undefined)
+      else if (JSON.stringify(now) === failedValues) answerWaiters(false)
+    }
+    if (Object.keys(changes).length === 0) return keep()
+    update.mutate(changes, {
+      onSuccess: keep,
+      onError: (error) => {
+        // The foot of the panel keeps the changes unsaved, with its retry.
+        toast.error(t`These changes could not be saved. Try again.`, {
+          description:
+            error instanceof ApiError && error.body && error.status < 500
+              ? error.message
+              : undefined,
+        })
+        setFailedValues(JSON.stringify(held))
+        answerWaiters(false)
+      },
+    })
+  }
+
   /** Saves what the form holds beyond what the draft holds. */
   const save = () => {
     void form.handleSubmit(
-      (values) => {
-        const keep = () => {
-          setSaved(values)
-          const typed = form.getValues()
-          // The person changed more while the save ran: who waits hears once the rest is saved,
-          // which the pause below sends at once, or now when the rest is what a save failed on.
-          if (isSame(typed, values)) answerWaiters(true)
-          else if (JSON.stringify(typed) === failedValues) answerWaiters(false)
-        }
-        const changes = draftChangesOf(values, saved)
-        if (Object.keys(changes).length === 0) return keep()
-        update.mutate(changes, {
-          onSuccess: keep,
-          onError: () => {
-            // The foot of the panel keeps the changes unsaved, with its retry.
-            toast.error(t`These changes could not be saved. Try again.`)
-            setFailedValues(JSON.stringify(values))
-            answerWaiters(false)
-          },
-        })
+      (submitted) => send(submitted),
+      () => {
+        // A JSON Schema still being typed keeps its own field unsaved, never the other settings:
+        // they are saved with the schema the draft holds, when the rules accept them.
+        const typed = form.getValues()
+        const rest =
+          typeof typed.outputJsonSchema === "string"
+            ? agentSettingsFormSchemaFor(catalog).safeParse({
+                ...typed,
+                outputJsonSchema: saved.outputJsonSchema,
+              })
+            : undefined
+        if (rest?.success) send(rest.data, typed)
+        else answerWaiters(false)
       },
-      () => answerWaiters(false),
     )()
   }
 

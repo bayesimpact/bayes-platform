@@ -86,25 +86,6 @@ export const deleteMcpServer = createAsyncThunk<
   },
 )
 
-export const enableMcpServerForAgent = createAsyncThunk<
-  void,
-  { mcpServerId: string; agentId: string },
-  ThunkConfig
->(
-  "mcpServers/enableForAgent",
-  async ({ mcpServerId, agentId }, { extra: { services }, getState, rejectWithValue }) => {
-    try {
-      await services.mcpServers.enableForAgent({
-        ...currentProjectScope(getState()),
-        mcpServerId,
-        agentId,
-      })
-    } catch (error) {
-      return rejectWithValue(getApiErrorMessage(error, ""))
-    }
-  },
-)
-
 export const initiateMcpServerOauth = createAsyncThunk<void, { mcpServerId: string }, ThunkConfig>(
   "mcpServers/initiateOauth",
   async ({ mcpServerId }, { extra: { services }, getState, rejectWithValue }) => {
@@ -142,25 +123,6 @@ export const completeMcpServerOauth = createAsyncThunk<
         { organizationId, projectId, mcpServerId },
         { code, state },
       )
-    } catch (error) {
-      return rejectWithValue(getApiErrorMessage(error, ""))
-    }
-  },
-)
-
-export const disableMcpServerForAgent = createAsyncThunk<
-  void,
-  { mcpServerId: string; agentId: string },
-  ThunkConfig
->(
-  "mcpServers/disableForAgent",
-  async ({ mcpServerId, agentId }, { extra: { services }, getState, rejectWithValue }) => {
-    try {
-      await services.mcpServers.disableForAgent({
-        ...currentProjectScope(getState()),
-        mcpServerId,
-        agentId,
-      })
     } catch (error) {
       return rejectWithValue(getApiErrorMessage(error, ""))
     }

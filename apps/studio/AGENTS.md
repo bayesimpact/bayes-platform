@@ -102,8 +102,7 @@ checks in the `studio-tests` job.
   the preview of the reply in the dialog that reports a problem, which belongs to the shared
   chat (`packages/chat`).
 - The pages of a project (analytics, sources, MCP servers, connected apps, members, admin): they
-  stay in the Studio of apps/web. A link to one of them is left out here: the libraries and the
-  MCP servers of the settings, the page of a member.
+  stay in the Studio of apps/web. Settings link back to the libraries and MCP servers of apps/web.
 - A chart library and a calendar: the stack holds neither. The analytics draw their charts in
   SVG (`DailyBarChart`) and pick a custom period in the browser's date fields. The fields of a
   form move with buttons, where apps/web drags them.
@@ -267,8 +266,9 @@ checks in the `studio-tests` job.
   checks against the agent's tabs with `shownTabOf`: a name it does not have shows the first
   tab). `keepSettingsTab`, a search middleware of the agent's route, keeps it from one page of
   the agent to the next; closing the panel removes it. The URL of apps/web's editor,
-  `a/$agentId/edit`, redirects to the agent's page with the settings open on the tab its
-  `?tab=` asked for (`tabOfOldEditorLink` maps the two names that changed).
+  `a/$agentId/edit`, opens the same form as a full page, with links to rename, categories,
+  Embed and version history. Studio sends Edit, creation and duplication here. Old bookmarks
+  keep their tab (`tabOfOldEditorLink` maps the two names that changed).
 - The sections of the settings never wrap and never hide (`SettingsTabsNav`): one line of
   tabs, each with its picture. In a narrow panel the pictures keep their place, so nothing
   moves under the pointer: one name shows after them, of the tab the pointer rests on or the

@@ -97,9 +97,11 @@ msgstr "Copiar el mensaje"
 msgid "Copy the reply"
 msgstr "Copiar la respuesta"
 
+#. The tag a conversation takes when it picks none
 #: ../../packages/chat/src/components/DocumentTagFilterPicker.tsx
-msgid "Default: {defaultValue}"
-msgstr "Por defecto: {defaultValue}"
+msgctxt "document tag filter"
+msgid "Default"
+msgstr "Por defecto"
 
 #: ../../packages/chat/src/components/FeedbackDialog.tsx
 msgid "Describe the problem in a few words, up to {maxLength} characters."

@@ -2,6 +2,7 @@ import { z } from "zod"
 
 /** The permissions that read a project and open its Studio (see the catalog). */
 export {
+  DOCUMENT_READ_PERMISSION,
   DOCUMENT_UPDATE_PERMISSION,
   EVALUATION_UI_READ_PERMISSION,
   PROJECT_READ_PERMISSION,

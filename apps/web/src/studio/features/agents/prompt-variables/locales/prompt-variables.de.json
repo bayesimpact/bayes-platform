@@ -1,9 +1,0 @@
-{
-  "promptVariables": {
-    "empty": "Dieser Agent deklariert keine Variablen in seinen Anweisungen.",
-    "required": "Erforderlich",
-    "default": "Standard: {{value}}",
-    "clear": "{{name}} leeren",
-    "valuePlaceholder": "Wert eingeben"
-  }
-}

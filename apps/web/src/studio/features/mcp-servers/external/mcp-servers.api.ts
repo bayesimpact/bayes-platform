@@ -46,23 +46,6 @@ export default {
       McpServersRoutes.deleteOne.getPath({ organizationId, projectId, mcpServerId }),
     )
   },
-  enableForAgent: async ({ organizationId, projectId, mcpServerId, agentId }) => {
-    const axios = getAxiosInstance()
-    await axios.post(
-      McpServersRoutes.enableForAgent.getPath({ organizationId, projectId, mcpServerId, agentId }),
-    )
-  },
-  disableForAgent: async ({ organizationId, projectId, mcpServerId, agentId }) => {
-    const axios = getAxiosInstance()
-    await axios.delete(
-      McpServersRoutes.disableForAgent.getPath({
-        organizationId,
-        projectId,
-        mcpServerId,
-        agentId,
-      }),
-    )
-  },
   initiateOauth: async ({ organizationId, projectId, mcpServerId }) => {
     const axios = getAxiosInstance()
     const response = await axios.post<typeof McpServersRoutes.initiateOauth.response>(

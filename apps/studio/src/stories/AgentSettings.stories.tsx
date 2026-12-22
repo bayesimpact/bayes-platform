@@ -48,6 +48,13 @@ const sheetUrl =
     `${agentUrlOf(world, "Helpful Assistant")}?${sheet}=true`
 
 /** The agent's name, which applies at once, its instructions and its greeting. */
+export const Editor: Story = {
+  parameters: studio({
+    world: buildAgentSettingsWorld,
+    url: (world) => `${agentUrlOf(world, "Helpful Assistant")}/edit`,
+  }),
+}
+
 export const General: Story = { play: tab("General") }
 
 /**

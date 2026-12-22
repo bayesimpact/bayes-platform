@@ -1,8 +1,5 @@
 {
   "agentSettings": {
-    "agentSettings": "Paramètres de l'agent",
-    "agentSettingsHistory": "Historique des paramètres de l'agent",
-    "selectAgentSettings": "Sélectionner les paramètres de l'agent",
     "props": {
       "nameDescription": "Ce nom sert à reconnaître l'agent dans le Studio et dans l'application. L'agent ne le connaît pas : si on lui demande comment il s'appelle, il ne répond pas ce nom. Pour lui donner un nom, écrivez-le dans les instructions.",
       "createdAt": "Créé le",
@@ -115,45 +112,6 @@
       "characterCount_other": "{{formattedCount}} caractères",
       "characterCountWithMax": "{{current}} / {{max}} caractères"
     },
-    "tabs": {
-      "general": "Général",
-      "model": "Modèle",
-      "output": "Sortie",
-      "sources": "Sources",
-      "tools": "Outils",
-      "categories": "Catégories de conversation",
-      "orchestration": "Orchestration",
-      "embed": "Intégration",
-      "mcpServers": "Serveurs MCP"
-    },
-    "mcpServers": {
-      "label": "Serveurs MCP",
-      "manage": "Gérer les serveurs",
-      "emptyTitle": "Aucun serveur MCP",
-      "emptyDescription": "Ajoutez des serveurs MCP à ce projet pour donner à vos agents accès à des outils externes.",
-      "builtInDescription": "Intégré à la plateforme, aucune configuration nécessaire."
-    },
-    "unsavedChanges": {
-      "title": "Modifications non enregistrées",
-      "description": "Vous avez des modifications non enregistrées qui seront perdues. Voulez-vous les abandonner ?"
-    },
-    "autosave": {
-      "saving": "Enregistrement…",
-      "saved": "Brouillon enregistré",
-      "unsaved": "Modifications non enregistrées",
-      "refused": "Cette modification n'a pas pu être enregistrée",
-      "unsavedBeforeVersions": "Corrigez les modifications non enregistrées avant de gérer les versions",
-      "productionVersion": "v{{revision}} · en production",
-      "savedVersion": "v{{revision}} · enregistrée"
-    },
-    "liveSettings": {
-      "immediate": "Un changement ici s'applique immédiatement <strong>en production</strong>.",
-      "notice": "Les changements ici s'appliquent à l'agent en production dès l'enregistrement.",
-      "confirmSave": {
-        "title": "Appliquer ces réglages maintenant ?",
-        "description": "Ces changements s'appliquent à l'agent <strong>en production</strong> dès l'enregistrement."
-      }
-    },
     "create": {
       "button": "Enregistrer la version",
       "noDraft": "Aucun brouillon à créer. Enregistrez une modification pour créer une nouvelle version brouillon.",
@@ -214,154 +172,6 @@
         "description": "Toutes les modifications faites depuis la dernière version enregistrée sont perdues. L'éditeur revient à la dernière version enregistrée. La version en production ne change pas."
       }
     },
-    "orchestration": {
-      "selectedTitle": "Sous-agents",
-      "availableTitle": "Agents conversationnels disponibles",
-      "emptyTitle": "Aucun sous-agent",
-      "emptyDescription": "Cet agent répond directement sans déléguer à un autre agent.",
-      "noAvailableAgents": "Aucun autre agent conversationnel n'est disponible.",
-      "add": "Ajouter",
-      "remove": "Retirer",
-      "removeConfirm": {
-        "title": "Retirer {{name}} des sous-agents ?",
-        "description": "Le nom de l'outil et sa description seront perdus."
-      },
-      "enabled": "Activé",
-      "disabled": "Désactivé",
-      "toolName": "Nom de l'outil",
-      "toolNamePlaceholder": "ask_specialist_agent",
-      "description": "Description de l'outil",
-      "defaultDescription": "Transmettre les demandes spécialisées à {{name}}.",
-      "mode": "Mode",
-      "modeRelay": "Consulté",
-      "modeHandoff": "Prend la main",
-      "modeRelayHint": "L'orchestrateur consulte cet agent pour un échange et répond lui-même à l'usager.",
-      "modeHandoffHint": "Cet agent parle directement à l'usager jusqu'à la fin de sa partie, puis rend la conversation.",
-      "unpublishedHint": "Proposé à l'orchestrateur une fois publié."
-    },
-    "embed": {
-      "loading": "Chargement de la configuration d'intégration…",
-      "loadError": "Impossible de charger la configuration d'intégration.",
-      "enabledLabel": "Activer l'intégration",
-      "enabledDescription": "Rend {{name}} disponible hors de la plateforme : widget, page publique et API publique. Désactivée, les trois cessent de fonctionner.",
-      "snippetLabel": "Balise de script",
-      "snippetDescription": "Collez cette balise <script> avant la balise </body> fermante sur chaque page où le widget de chat doit apparaître.",
-      "snippetHint": "Attributs optionnels : data-color=\"#2563eb\" (couleur du bouton), data-locale=\"fr\" (langue du widget), data-display-mode=\"drawer\" (panneau latéral au lieu d'une bulle), data-hint=\"Besoin d'aide ?\" (infobulle affichée au chargement et au survol).",
-      "publicPageLabel": "Page publique",
-      "publicPageDescription": "Ouvre le chat avec {{name}} en pleine page, par un lien ou un QR code, sans site hôte.",
-      "publicPageHint": "Ajoutez &locale=fr pour forcer la langue.",
-      "allowedOriginsLabel": "Sites autorisés",
-      "allowedOriginsDescription": "Une adresse par ligne, par exemple https://www.exemple.org, sans chemin.",
-      "allowedOriginsPlaceholder": "https://www.exemple.org\nhttps://app.exemple.org",
-      "titleLabel": "Titre du widget",
-      "titleDescription": "Titre affiché dans l'en-tête du chat. Correspond au nom {{name}} si laissé vide.",
-      "logoUrlLabel": "URL du logo",
-      "logoUrlDescription": "URL de l'image du logo affichée dans l'en-tête du chat.",
-      "logoUrlPlaceholder": "https://example.com/logo.png",
-      "primaryColorLabel": "Couleur principale",
-      "primaryColorDescription": "Couleur principale utilisée dans l'en-tête du widget de chat. Saisissez une valeur hexadécimale (ex. #2563eb).",
-      "bannerTextLabel": "Texte du bandeau",
-      "bannerTextDescription": "Message optionnel affiché en permanence au-dessus de la conversation, sur la page publique et dans le widget. Utilisez-le pour préciser le contexte, par exemple une version de test ou le public visé.",
-      "bannerTextPlaceholder": "Version de test, réservée à l'équipe pilote",
-      "appearance": {
-        "title": "Apparence",
-        "description": "Affichée dans l'en-tête du widget et de la page publique."
-      },
-      "apiBaseUrlLabel": "URL de base",
-      "apiBaseUrlDescription": "Toutes les routes de l'API commencent par cette URL. Elle contient le token d'intégration de cet agent.",
-      "apiReferenceLink": "Lire la référence de l'API",
-      "widgetGuideLink": "Lire le guide du widget",
-      "mode": {
-        "title": "Mode d'intégration",
-        "description": "Comment {{name}} rejoint ses utilisateurs. Le mode dit aussi qui vérifie les sites autorisés.",
-        "widget": {
-          "label": "Widget",
-          "description": "Notre chat, dans un cadre sur votre site ou sur une page publique. Sans développement."
-        },
-        "api": {
-          "label": "API",
-          "description": "Votre propre interface de chat, qui appelle l'API publique."
-        }
-      },
-      "allowedOriginsSection": {
-        "widget": "Les sites qui peuvent afficher le widget. Le navigateur du visiteur refuse de l'afficher ailleurs.",
-        "api": "Les sites dont les pages peuvent appeler l'API depuis un navigateur."
-      },
-      "allowedOriginsInvalid": "Ce n'est pas une adresse de site : {{entries}}. Écrivez chacune sous la forme https://www.exemple.org, sans chemin.",
-      "allowedOriginsEffect": {
-        "widgetEmpty": "Liste vide : tout site peut afficher le widget.",
-        "widgetFilled": "Seuls ces sites peuvent afficher le widget.",
-        "apiEmpty": "Liste vide : toute page peut appeler l'API.",
-        "apiFilled": "Seules les pages de ces sites peuvent appeler l'API. Pour une application mobile ou un serveur, laissez la liste vide : leurs appels ne portent pas d'adresse de site."
-      },
-      "publicPageWarning": "Le lien vaut accès : toute personne qui le reçoit peut parler à {{name}}, et aucune liste de sites ne le filtre. N'allumez la page que si un lien doit circuler.",
-      "allowedOriginsApiWarning": "Ce filtre est un premier niveau de sécurité. Il n'est pas infaillible : un script ou un serveur peut le contourner."
-    },
-    "promptVariables": {
-      "title": "Variables de prompt",
-      "description": "Valeurs par défaut des variables que l'agent déclare dans ses instructions. Utilisées quand une session démarre sans valeur pour l'une d'entre elles."
-    },
-    "source_one": "{{count}} source",
-    "source_other": "{{count}} sources",
-    "source_zero": "Aucune source",
-    "model": {
-      "generation": {
-        "title": "Génération des réponses",
-        "description": "Le modèle qui rédige les réponses de l'agent."
-      },
-      "priorityCalls": {
-        "title": "Appels prioritaires",
-        "description": "Temps de réponse plus bas et plus stable, pour un coût par appel plus élevé."
-      },
-      "embeddingModel": {
-        "title": "Recherche dans les documents",
-        "description": "Le modèle qui trouve, dans les documents du projet, les passages liés à chaque question.",
-        "help": "Un modèle apparaît une fois les documents du projet vectorisés avec lui.",
-        "chooseDocuments": "Choisir les documents consultés"
-      },
-      "voice": {
-        "title": "Voix",
-        "description": "Permet de parler à l'agent et d'écouter ses réponses.",
-        "dictation": {
-          "title": "Dictée",
-          "description": "Un micro dans la zone de message transforme la parole en texte.",
-          "model": "Modèle de transcription",
-          "none": "Le workspace n'a aucun modèle de transcription. Un administrateur de la plateforme peut en activer un."
-        },
-        "readAloud": {
-          "title": "Lecture des réponses",
-          "description": "Un bouton sous chaque réponse la lit à voix haute.",
-          "model": "Modèle de synthèse",
-          "none": "Le workspace n'a aucun modèle de synthèse vocale. Un administrateur de la plateforme peut en activer un."
-        },
-        "addedModelsGroup": "Ajoutés par le workspace",
-        "unavailable": "Ce modèle n'est plus disponible dans le workspace."
-      }
-    },
-    "tools": {
-      "fillForm": {
-        "title": "Remplissage de formulaire",
-        "description": "Permet à l'agent de remplir un formulaire structuré à partir des réponses de l'utilisateur pendant la conversation.",
-        "schemaDescription": "Définissez les champs du formulaire que l'agent doit remplir. L'ordre des champs est l'ordre dans lequel l'agent pose ses questions."
-      },
-      "followUpSuggestions": {
-        "title": "Suggérer des questions de relance",
-        "description": "Après une réponse, l'agent peut suggérer des questions courtes. L'utilisateur clique sur une question pour continuer la conversation.",
-        "instructions": "Instructions",
-        "instructionsDescription": "Facultatif. Dites à l'agent quand et comment écrire les questions.",
-        "instructionsPlaceholder": "Par exemple : seulement quand la réponse contient un mot difficile.",
-        "max": "Maximum par réponse"
-      },
-      "memory": {
-        "title": "Mémoire",
-        "description": "Permet à l'agent de se souvenir d'informations sur chaque utilisateur connecté d'une conversation à l'autre. Les utilisateurs voient et suppriment ce qu'il retient.",
-        "modes": {
-          "off": "Désactivée",
-          "ask": "Demander avant d'enregistrer",
-          "auto": "Enregistrer automatiquement"
-        }
-      }
-    },
     "notifications": {
       "versionRestored": "Version de l'agent restaurée avec succès",
       "versionRestoreError": "La restauration de la version de l'agent a échoué",
@@ -377,13 +187,6 @@
       "versionDeleteError": "La version n'a pas pu être supprimée. Réessayez.",
       "draftDiscarded": "Brouillon abandonné",
       "draftDiscardError": "Le brouillon n'a pas pu être abandonné. Réessayez."
-    },
-    "sources": {
-      "documents": {
-        "title": "Documents",
-        "description": "Les documents du projet dans lesquels l'agent cherche pour répondre.",
-        "embeddingModel": "Modèle d'embedding : {{model}}"
-      }
     },
     "production": {
       "badge": "En production",

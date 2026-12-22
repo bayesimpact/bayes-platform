@@ -10,7 +10,6 @@ import { StudioLayout } from "../components/StudioLayout"
 import { AgentList } from "../features/analytics/agent/components/AgentList"
 import { AgentAnalyticsRoute } from "./AgentAnalyticsRoute"
 import { AgentConversationReviewRoute } from "./AgentConversationReviewRoute"
-import { AgentEditorRoute } from "./AgentEditorRoute"
 import { AgentMembershipsRoute } from "./AgentMembershipsRoute"
 import { AppCatalogRoute } from "./AppCatalogRoute"
 import { AppInstallationsRoute } from "./AppInstallationsRoute"
@@ -53,19 +52,8 @@ export const studioRoutes = {
         </OrganizationRoute>
       ),
       children: [
-        {
-          // The agent editor is a page of its own, outside the Studio layout: its menu takes
-          // the place of the Studio sidebar.
-          path: StudioRoutes.agentEdit.path,
-          element: (
-            <AgentRoute>
-              <RestrictedAccess ability="canManageAgent">
-                <AgentEditorRoute />
-              </RestrictedAccess>
-            </AgentRoute>
-          ),
-        },
-        // The sessions and runs of an agent moved to the playground, which keeps their paths.
+        // Bookmarks keep their path and query when moving to the playground.
+        { path: StudioRoutes.agentEdit.path, element: <LegacySessionRoute /> },
         { path: `${StudioRoutes.agent.path}/as/:agentSessionId`, element: <LegacySessionRoute /> },
         { path: `${StudioRoutes.agent.path}/extraction/*`, element: <LegacySessionRoute /> },
         {

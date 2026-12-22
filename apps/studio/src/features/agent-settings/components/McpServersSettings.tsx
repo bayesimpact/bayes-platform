@@ -7,7 +7,7 @@ import {
 } from "@bayes-platform/app-ui/components/empty"
 import type { AgentParamsDto, McpServerOutputDto } from "@bayes-platform/studio-contracts"
 import { Trans, useLingui } from "@lingui/react/macro"
-import { ServerIcon } from "lucide-react"
+import { ExternalLinkIcon, ServerIcon } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
 import { useToggleMcpServer } from "../api/mutations"
@@ -61,9 +61,15 @@ export function McpServersSettings({
 
   return (
     <div className="flex flex-col gap-3">
-      <span className="text-sm font-medium">
+      <a
+        className="inline-flex items-center gap-1 text-sm font-medium hover:underline"
+        href={`/studio/o/${agent.organizationId}/p/${agent.projectId}/mcp-servers`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         <Trans>MCP Servers</Trans>
-      </span>
+        <ExternalLinkIcon aria-hidden className="size-3.5" />
+      </a>
       <LiveSettingNotice />
       <ul className="flex flex-col gap-3">
         {servers.map((server) => (

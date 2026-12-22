@@ -50,6 +50,7 @@ export function DocumentTagFilterSettingsFields({
   const isOn = useWatch({ control, name: "documentTagFilterEnabled" })
   const corpusTagIds = useWatch({ control, name: "documentTagIds" })
   const scopeTagIds = useWatch({ control, name: "documentTagFilterTagIds" })
+  if (corpusTagIds.length < 2) return null
   const nameOf = (tagId: string) => tags.find((tag) => tag.id === tagId)?.name
   // A conversation picks among the agent's own tags.
   const pickedTagIds = scopeTagIds.filter((tagId) => corpusTagIds.includes(tagId))

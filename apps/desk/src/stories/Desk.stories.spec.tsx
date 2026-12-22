@@ -94,7 +94,7 @@ const PAGES = {
   },
   NewConversationWithDocumentTagFilter: {
     Story: pageStories.NewConversationWithDocumentTagFilter,
-    loaded: () => screen.findByRole("combobox", { name: "Knowledge base" }),
+    loaded: () => screen.findByRole("button", { name: /^Knowledge base/ }),
   },
   SeveralAgents: {
     Story: pageStories.SeveralAgents,

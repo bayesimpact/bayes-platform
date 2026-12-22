@@ -33,15 +33,24 @@ export function CategoriesSheet({ agent, agentName, isDisabled }: CategoriesShee
   const closeNow = () => {
     setDraft(undefined)
     setIsAskingToClose(false)
-    void navigate({ to: ".", search: (previous) => ({ ...previous, categories: undefined }) })
+    void navigate({
+      to: ".",
+      search: (previous) => ({ ...previous, categories: undefined }),
+      ignoreBlocker: true,
+    })
   }
   const close = () => (draft === undefined ? closeNow() : setIsAskingToClose(true))
-  // The sheet stands over the page, which the person leaves only by closing it: the browser
-  // alone may still drop its changes, on a reload.
-  useBlocker({
-    shouldBlockFn: () => false,
+  // A step back in the browser, or a link, takes the sheet away with the unsaved changes: it asks
+  // first, as the browser does before a reload.
+  const blocker = useBlocker({
+    shouldBlockFn: ({ next }) =>
+      draft !== undefined &&
+      (!("agentId" in next.params) ||
+        next.params.agentId !== agent.agentId ||
+        !("categories" in next.search && next.search.categories === true)),
     enableBeforeUnload: () => draft !== undefined,
     disabled: !isOpen,
+    withResolver: true,
   })
   return (
     <>
@@ -78,9 +87,11 @@ export function CategoriesSheet({ agent, agentName, isDisabled }: CategoriesShee
         </SheetContent>
       </Sheet>
       <ConfirmDialog
-        isOpen={isAskingToClose}
+        isOpen={isAskingToClose || blocker.status === "blocked"}
         onOpenChange={(isNowOpen) => {
-          if (!isNowOpen) setIsAskingToClose(false)
+          if (isNowOpen) return
+          setIsAskingToClose(false)
+          blocker.reset?.()
         }}
         title={<Trans>Unsaved changes</Trans>}
         description={
@@ -91,7 +102,12 @@ export function CategoriesSheet({ agent, agentName, isDisabled }: CategoriesShee
         }
         isDestructive
         isPending={false}
-        onConfirm={closeNow}
+        onConfirm={() => {
+          if (blocker.status !== "blocked") return closeNow()
+          // The navigation the person started goes on, without the changes.
+          setDraft(undefined)
+          blocker.proceed()
+        }}
       />
     </>
   )

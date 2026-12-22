@@ -1,14 +1,10 @@
 import { createAgentsMiddleware } from "@/common/features/agents/agents.middleware"
 import { agentsSlice } from "@/common/features/agents/agents.slice"
 import { projectsSlice } from "@/common/features/projects/projects.slice"
-import { agentEmbedConfigsMiddleware } from "@/studio/features/agent-embed-configs/agent-embed-configs.middleware"
-import { agentEmbedConfigsSlice } from "@/studio/features/agent-embed-configs/agent-embed-configs.slice"
 import { agentMembershipsMiddleware } from "@/studio/features/agent-memberships/agent-memberships.middleware"
 import { agentMembershipsSlice } from "@/studio/features/agent-memberships/agent-memberships.slice"
 import { agentMessageFeedbackMiddleware } from "@/studio/features/agent-message-feedback/agent-message-feedback.middleware"
 import { agentMessageFeedbackSlice } from "@/studio/features/agent-message-feedback/agent-message-feedback.slice"
-import { agentSubAgentsMiddleware } from "@/studio/features/agent-sub-agents/agent-sub-agents.middleware"
-import { agentSubAgentsSlice } from "@/studio/features/agent-sub-agents/agent-sub-agents.slice"
 import { agentAnalyticsMiddleware } from "@/studio/features/analytics/agent/agent-analytics.middleware"
 import { agentAnalyticsSlice } from "@/studio/features/analytics/agent/agent-analytics.slice"
 import { projectAnalyticsMiddleware } from "@/studio/features/analytics/project/analytics.middleware"
@@ -36,8 +32,6 @@ import { documentsMiddleware } from "../features/documents/documents.middleware"
 import { documentsSlice } from "../features/documents/documents.slice"
 import { mcpServersMiddleware } from "../features/mcp-servers/mcp-servers.middleware"
 import { mcpServersSlice } from "../features/mcp-servers/mcp-servers.slice"
-import { projectEmbeddingModelsMiddleware } from "../features/project-embedding-models/project-embedding-models.middleware"
-import { projectEmbeddingModelsSlice } from "../features/project-embedding-models/project-embedding-models.slice"
 import { studioProjectsMiddleware } from "../features/projects/projects.middleware"
 import { resourceLibrariesMiddleware } from "../features/resource-libraries/resource-libraries.middleware"
 import { resourceLibrariesSlice } from "../features/resource-libraries/resource-libraries.slice"
@@ -45,14 +39,12 @@ import { currentIdsSlice } from "./currentIds.slice"
 
 const studioMiddlewareList = [
   agentAnalyticsMiddleware,
-  agentEmbedConfigsMiddleware,
   agentSettingsMiddleware,
   agentMembershipsMiddleware,
   agentMessageFeedbackMiddleware,
   appCatalogMiddleware,
   appInstallationsMiddleware,
   createAgentsMiddleware({ includeDrafts: true }),
-  agentSubAgentsMiddleware,
   conversationReviewMiddleware,
   documentSourcesMiddleware,
   documentsMiddleware,
@@ -61,7 +53,6 @@ const studioMiddlewareList = [
   evaluationConversationDatasetsMiddleware,
   mcpServersMiddleware,
   projectAnalyticsMiddleware,
-  projectEmbeddingModelsMiddleware,
   projectMembershipsMiddleware,
   resourceLibrariesMiddleware,
   studioAgentsMiddleware,
@@ -71,14 +62,12 @@ const studioMiddlewareList = [
 
 export const studioSliceList = [
   agentAnalyticsSlice,
-  agentEmbedConfigsSlice,
   agentSettingsSlice,
   agentMembershipsSlice,
   agentMessageFeedbackSlice,
   appCatalogSlice,
   appInstallationsSlice,
   agentsSlice,
-  agentSubAgentsSlice,
   conversationReviewSlice,
   currentIdsSlice,
   documentSourcesSlice,
@@ -87,7 +76,6 @@ export const studioSliceList = [
   evaluationConversationDatasetsSlice,
   mcpServersSlice,
   projectAnalyticsSlice,
-  projectEmbeddingModelsSlice,
   projectMembershipsSlice,
   projectsSlice,
   resourceLibrariesSlice,

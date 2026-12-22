@@ -1,11 +1,20 @@
+import { Badge } from "@bayes-platform/app-ui/components/badge"
+import { Button } from "@bayes-platform/app-ui/components/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@bayes-platform/app-ui/components/dropdown-menu"
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldLabel,
 } from "@bayes-platform/app-ui/components/field"
-import { NativeSelect, NativeSelectOption } from "@bayes-platform/app-ui/components/native-select"
 import { Trans, useLingui } from "@lingui/react/macro"
+import { ChevronDownIcon, LibraryIcon } from "lucide-react"
 import { useId } from "react"
 
 export type DocumentTagFilterPickerProps = {
@@ -39,38 +48,84 @@ export function DocumentTagFilterPicker({
     message: "Knowledge base",
     comment: "The part of the agent's knowledge base, by tag, that a new conversation searches",
   })
-  const defaultValue = options.find((option) => option.id === defaultTagId)?.name
+  const fallback = options.find((option) => option.id === defaultTagId)
+  const selected = options.find((option) => option.id === value) ?? fallback
+  const choices = fallback
+    ? [fallback, ...options.filter((option) => option.id !== fallback.id)]
+    : options
+  const defaultBadge = (
+    <Badge variant="secondary" className="shrink-0 text-xs">
+      <Trans
+        context="document tag filter"
+        comment="The tag a conversation takes when it picks none"
+      >
+        Default
+      </Trans>
+    </Badge>
+  )
   return (
     <Field data-invalid={isMissing}>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <NativeSelect
-        id={id}
-        value={value}
-        disabled={isDisabled}
-        aria-invalid={isMissing}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        <NativeSelectOption value="">
-          {defaultValue
-            ? t`Default: ${defaultValue}`
-            : t({
-                message: "Pick a tag",
-                comment:
-                  "Empty choice of the select of the document tags a new conversation searches",
-              })}
-        </NativeSelectOption>
-        {options.map((option) => (
-          <NativeSelectOption key={option.id} value={option.id}>
-            {option.name}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
+      <FieldLabel id={`${id}-label`} htmlFor={id}>
+        {label}
+      </FieldLabel>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              type="button"
+              variant="outline"
+              id={id}
+              className="w-full min-w-0 justify-start font-normal"
+              aria-labelledby={`${id}-label ${id}-value`}
+              aria-invalid={isMissing}
+              aria-describedby={`${id}-help`}
+              disabled={isDisabled || !choices.length}
+            />
+          }
+        >
+          <LibraryIcon aria-hidden className="text-muted-foreground" />
+          <span id={`${id}-value`} className="flex min-w-0 items-center gap-2">
+            {selected ? (
+              <span className="truncate">{selected.name}</span>
+            ) : (
+              <span className="text-muted-foreground">
+                {t({
+                  message: "Pick a tag",
+                  comment:
+                    "Empty choice of the select of the document tags a new conversation searches",
+                })}
+              </span>
+            )}
+            {fallback && selected === fallback ? defaultBadge : null}
+          </span>
+          <ChevronDownIcon aria-hidden className="ml-auto text-muted-foreground" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuRadioGroup
+            aria-label={label}
+            value={selected?.id ?? ""}
+            onValueChange={(next) => onChange(next === fallback?.id ? "" : next)}
+          >
+            {choices.map((option) => (
+              <DropdownMenuRadioItem
+                key={option.id}
+                value={option.id}
+                closeOnClick
+                className="gap-2 px-2 py-2 pr-8"
+              >
+                <span className="truncate">{option.name}</span>
+                {option === fallback ? defaultBadge : null}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
       {isMissing ? (
-        <FieldError>
+        <FieldError id={`${id}-help`}>
           <Trans>Pick the part of the knowledge base to search: this agent has no default.</Trans>
         </FieldError>
       ) : (
-        <FieldDescription>
+        <FieldDescription id={`${id}-help`}>
           <Trans>The agent searches only the part of the knowledge base with this tag.</Trans>
         </FieldDescription>
       )}
