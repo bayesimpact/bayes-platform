@@ -72,6 +72,27 @@ describe("draftChangesOf", () => {
     })
   })
 
+  it("takes away a document tag filter stored for an agent with a single tag", () => {
+    const tagId = crypto.randomUUID()
+    // Stored before the filter asked for two tags: the form no longer shows it.
+    const stored = {
+      ...saved,
+      documentsRagMode: "tags" as const,
+      documentTagIds: [tagId],
+      documentTagFilterEnabled: true,
+      documentTagFilterTagIds: [tagId],
+      documentTagFilterDefault: "",
+    }
+    expect(draftChangesOf({ ...stored, memoryMode: "ask" }, stored)).toEqual({
+      memoryMode: "ask",
+      documentTagFilter: null,
+    })
+    const cleared = { ...stored, documentTagFilterEnabled: false }
+    expect(draftChangesOf({ ...cleared, memoryMode: "ask" }, cleared)).toEqual({
+      memoryMode: "ask",
+    })
+  })
+
   it("takes a blank greeting and blank guidance away", () => {
     const before = { ...saved, followUpSuggestionsInstructions: "Stay short." }
     expect(

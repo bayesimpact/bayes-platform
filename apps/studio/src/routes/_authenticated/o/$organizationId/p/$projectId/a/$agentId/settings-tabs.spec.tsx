@@ -2,7 +2,11 @@ import { DOCUMENT_UPDATE_PERMISSION } from "@bayes-platform/studio-contracts"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
-import { buildAgentSettingsWorld, buildStudioWorld } from "@/test/factories/studio-world.factory"
+import {
+  buildAgentSettingsWorld,
+  buildDocumentTagFilterSettingsWorld,
+  buildStudioWorld,
+} from "@/test/factories/studio-world.factory"
 import { worldHandlers } from "@/test/msw/handlers"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
@@ -317,6 +321,38 @@ describe("the Sources tab", () => {
         }),
       AFTER_AUTOSAVE,
     )
+  })
+
+  it("takes away, with the next save, a conversation scope kept by an agent with one tag", async () => {
+    // Stored before the scope asked for two tags: its fields no longer show.
+    const world = buildDocumentTagFilterSettingsWorld()
+    for (const versions of Object.values(world.agentVersions)) {
+      for (const version of versions) {
+        if (!version.documentTagFilter) continue
+        const tagIds = version.documentTagIds.slice(0, 1)
+        version.documentTagIds = tagIds
+        version.documentTagFilter = { tagIds, defaultTagId: null }
+      }
+    }
+    server.use(...worldHandlers(world))
+    renderApp(agentUrlOf(world, "Helpful Assistant"))
+    const panel = await openSettingsTab("Sources")
+    expect(
+      within(panel).queryByRole("switch", { name: /^Conversation scope/ }),
+    ).not.toBeInTheDocument()
+
+    await userEvent.click(within(panel).getByRole("tab", { name: "General" }))
+    const instructions = await within(panel).findByRole("textbox", { name: "Instructions" })
+    await userEvent.type(instructions, " One.")
+    await waitFor(
+      () => expect(world.settingsUpdates.at(-1)).toMatchObject({ documentTagFilter: null }),
+      AFTER_AUTOSAVE,
+    )
+
+    // Its removal is sent once.
+    await userEvent.type(instructions, " Two.")
+    await waitFor(() => expect(world.settingsUpdates).toHaveLength(2), AFTER_AUTOSAVE)
+    expect(world.settingsUpdates.at(-1)).not.toHaveProperty("documentTagFilter")
   })
 
   it("saves the resource libraries the agent can point to", async () => {

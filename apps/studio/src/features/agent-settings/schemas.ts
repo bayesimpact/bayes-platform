@@ -140,28 +140,53 @@ function declaredDefaultsOf(values: AgentSettingsFormValues): Record<string, str
   return entries.length > 0 ? Object.fromEntries(entries) : null
 }
 
-/** Whether the person asks for a document tag filter, which the `tags` mode alone has. */
+/** Whether the document tag filter is on, in the `tags` mode, which alone has one. */
+function isDocumentTagFilterOn(values: DocumentTagFilterFields): boolean {
+  return values.documentTagFilterEnabled && values.documentsRagMode === "tags"
+}
+
+/** Whether the person asks for a document tag filter: an agent with one tag has no pick to offer. */
 function isDocumentTagFilterAsked(values: DocumentTagFilterFields): boolean {
-  return (
-    values.documentTagFilterEnabled &&
-    values.documentsRagMode === "tags" &&
-    values.documentTagIds.length > 1
-  )
+  return isDocumentTagFilterOn(values) && values.documentTagIds.length > 1
 }
 
 /**
- * The document tag filter to send: `null` when it is off or outside the `tags` mode, and its tags
- * among the agent's, as the API keeps them, with its default when that tag is still one of them.
- * An empty list is no filter either: the form refuses it, and the API would.
+ * Whether a document tag filter is on for an agent with too few tags to show its fields: one
+ * stored before the filter asked for two tags. The save that takes it away turns it off.
  */
-function documentTagFilterOf(values: DocumentTagFilterFields): AgentDocumentTagFilterDto | null {
-  if (!isDocumentTagFilterAsked(values)) return null
+export function isDocumentTagFilterHidden(values: DocumentTagFilterFields): boolean {
+  return isDocumentTagFilterOn(values) && values.documentTagIds.length < 2
+}
+
+/**
+ * The document tag filter these fields describe: its tags among the agent's, as the API keeps
+ * them, with its default when that tag is still one of them. An empty list is no filter: the
+ * form refuses it, and the API would.
+ */
+function documentTagFilterAmongTags(
+  values: DocumentTagFilterFields,
+): AgentDocumentTagFilterDto | null {
   const tagIds = values.documentTagFilterTagIds.filter((tagId) =>
     values.documentTagIds.includes(tagId),
   )
   if (tagIds.length === 0) return null
   const defaultTagId = values.documentTagFilterDefault
   return { tagIds, defaultTagId: tagIds.includes(defaultTagId) ? defaultTagId : null }
+}
+
+/** The document tag filter to send: `null` when it is off, outside the `tags` mode or not asked. */
+function documentTagFilterOf(values: DocumentTagFilterFields): AgentDocumentTagFilterDto | null {
+  return isDocumentTagFilterAsked(values) ? documentTagFilterAmongTags(values) : null
+}
+
+/**
+ * The document tag filter the draft holds for the values last saved. It can hold one the form no
+ * longer asks for, with a single tag: comparing with it is what sends its removal.
+ */
+function storedDocumentTagFilterOf(
+  saved: DocumentTagFilterFields,
+): AgentDocumentTagFilterDto | null {
+  return isDocumentTagFilterOn(saved) ? documentTagFilterAmongTags(saved) : null
 }
 
 /**
@@ -225,7 +250,7 @@ export function draftChangesOf(
   }
   // The API also drops what a new mode or new tags leave out of the stored scope.
   const documentTagFilter = documentTagFilterOf(values)
-  if (!isSame(documentTagFilter, documentTagFilterOf(saved)))
+  if (!isSame(documentTagFilter, storedDocumentTagFilterOf(saved)))
     changes.documentTagFilter = documentTagFilter
   if (!isSame(values.resourceLibraryIds, saved.resourceLibraryIds)) {
     changes.resourceLibraryIds = values.resourceLibraryIds

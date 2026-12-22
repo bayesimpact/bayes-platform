@@ -333,6 +333,29 @@ describe("the full-page agent editor", () => {
     )
   })
 
+  it("saves the other settings while the JSON is unfinished", async () => {
+    const world = buildAgentSettingsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(`${agentUrlOf(world, "Document Reader")}/edit?tab=output`)
+    const editor = within(await findEditorOnTab("Output"))
+    await userEvent.click(editor.getByRole("tab", { name: "Advanced mode" }))
+    const json = editor.getByRole("textbox", { name: "JSON Schema" })
+    await userEvent.clear(json)
+    await userEvent.type(json, "unfinished")
+
+    await userEvent.click(editor.getByRole("tab", { name: "General" }))
+    await userEvent.type(await editor.findByRole("textbox", { name: "Instructions" }), " One.")
+    await waitFor(
+      () =>
+        expect(world.settingsUpdates).toEqual([{ instructions: expect.stringMatching(/ One\.$/) }]),
+      { timeout: 3000 },
+    )
+
+    // The text waits where it was typed, still unsaved.
+    await userEvent.click(editor.getByRole("tab", { name: "Output" }))
+    expect(await editor.findByRole("textbox", { name: "JSON Schema" })).toHaveValue("unfinished")
+  })
+
   it("lets a new extraction agent start with its first field", async () => {
     const world = buildAgentSettingsWorld()
     for (const versions of Object.values(world.agentVersions)) {
