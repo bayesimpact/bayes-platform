@@ -1,7 +1,7 @@
 import { useSidePanelOpener } from "@bayes-platform/app-ui/compositions/use-side-panel-opener"
 import { useStoredFlag } from "@bayes-platform/frontend-lib"
 import { Trans, useLingui } from "@lingui/react/macro"
-import { useBlocker, useMatches, useNavigate, useSearch } from "@tanstack/react-router"
+import { useBlocker, useNavigate, useSearch } from "@tanstack/react-router"
 import { SlidersHorizontalIcon } from "lucide-react"
 import { type ReactNode, useRef, useState } from "react"
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
@@ -45,6 +45,7 @@ export type AgentSettingsPanelProviderProps = {
    * the side panel offer the settings, by its button, its menus and ⌘J.
    */
   hasPanel: boolean
+  isEditor: boolean
   children: ReactNode
 }
 
@@ -69,6 +70,7 @@ export function AgentSettingsPanelProvider({
   isAsked,
   isRoomy,
   hasPanel,
+  isEditor,
   children,
 }: AgentSettingsPanelProviderProps) {
   const { t } = useLingui()
@@ -81,13 +83,6 @@ export function AgentSettingsPanelProvider({
   const [isLeftOpen, storeIsLeftOpen] = useStoredFlag("studio.settingsPanelOpen")
   const [opening, setOpening] = useState(() => initialOpeningOf(isAsked, isLeftOpen, isRoomy))
   const [draftGeneration, setDraftGeneration] = useState(0)
-  const isEditor = useMatches({
-    select: (matches) =>
-      matches.some(
-        (match) =>
-          match.routeId === "/_authenticated/o/$organizationId/p/$projectId/a/$agentId/edit",
-      ),
-  })
   const isOpen = opening !== null
   const [liveDrafts, setLiveDrafts] = useState<LiveSettingsDrafts>({})
   const [isAskingToClose, setIsAskingToClose] = useState(false)

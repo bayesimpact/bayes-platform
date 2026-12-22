@@ -17,7 +17,8 @@ export function useStudioAgentLink(agent: StudioAgent) {
         event.metaKey ||
         event.ctrlKey ||
         event.shiftKey ||
-        event.altKey
+        event.altKey ||
+        settings.autosaveRef.current?.isSaved() !== false
       )
         return
       event.preventDefault()

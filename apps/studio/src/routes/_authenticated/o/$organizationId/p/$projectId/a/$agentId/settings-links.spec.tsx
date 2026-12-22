@@ -118,6 +118,9 @@ describe("the full-page agent editor", () => {
     await findEditorOnTab("General")
     expect(router.state.location.pathname).toBe(`${routerPathOf(agentUrlOf(world))}/edit`)
     expect(screen.queryByRole("complementary", { name: "Settings" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /Switch agent/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "New conversation" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /the sidebar/ })).not.toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Back" })).toHaveAttribute(
       "href",
       `/studio${routerPathOf(agentUrlOf(world))}`,
@@ -125,6 +128,21 @@ describe("the full-page agent editor", () => {
     expect(screen.queryByRole("button", { name: "Embed" })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole("tab", { name: "Model" }))
     await findEditorOnTab("Model")
+  })
+
+  it("groups the editor actions with the settings tabs and opens Embed", async () => {
+    const world = buildAgentSettingsWorld()
+    server.use(...worldHandlers(world))
+    renderApp(`${agentUrlOf(world, "Helpful Assistant")}/edit`)
+    const editor = within(await findEditorOnTab("General"))
+    for (const name of ["Rename agent", "Conversation categories", "Embed"]) {
+      expect(await editor.findByRole("button", { name })).toBeVisible()
+    }
+    const history = editor.getByRole("button", { name: "Version history" })
+    expect(editor.getByRole("status")).toAppearBefore(history)
+    expect(history).toAppearBefore(editor.getByRole("tablist"))
+    await userEvent.click(editor.getByRole("button", { name: "Embed" }))
+    expect(await screen.findByRole("dialog", { name: "Embed" })).toBeVisible()
   })
 
   it("opens the tab its link names, under the name the tab has here", async () => {

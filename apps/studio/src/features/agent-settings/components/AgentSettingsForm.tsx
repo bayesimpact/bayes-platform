@@ -1,3 +1,4 @@
+import { Button } from "@bayes-platform/app-ui/components/button"
 import { Tabs, TabsContent } from "@bayes-platform/app-ui/components/tabs"
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import {
@@ -16,6 +17,7 @@ import type { MessageDescriptor } from "@lingui/core"
 import { msg } from "@lingui/core/macro"
 import { Trans, useLingui } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
+import { HistoryIcon } from "lucide-react"
 import { useImperativeHandle, useState } from "react"
 import {
   openingOf,
@@ -33,7 +35,7 @@ import { McpServersSettings } from "./McpServersSettings"
 import { ModelSettingsFields } from "./ModelSettingsFields"
 import { OutputSettingsFields } from "./OutputSettingsFields"
 import { SettingsPanelFooter } from "./SettingsPanelFooter"
-import { SettingsTabsNav } from "./SettingsTabsNav"
+import { type SettingsAction, SettingsTabsNav } from "./SettingsTabsNav"
 import { SourcesSettingsFields } from "./SourcesSettingsFields"
 import { SubAgentsSettings } from "./SubAgentsSettings"
 import { ToolsSettingsFields } from "./ToolsSettingsFields"
@@ -54,7 +56,7 @@ export type AgentSettingsFormProps = {
   projectPermissions: string[]
   /** The other agents of the project, which the agent can call. */
   otherAgents: SubAgentCandidate[]
-  isPage: boolean
+  pageActions: SettingsAction[] | undefined
   onClose: () => void
 }
 
@@ -90,10 +92,10 @@ export function AgentSettingsForm({
   featureFlags,
   projectPermissions,
   otherAgents,
-  isPage,
+  pageActions,
   onClose,
 }: AgentSettingsFormProps) {
-  const { i18n } = useLingui()
+  const { i18n, t } = useLingui()
   const panel = useAgentSettingsPanel()
   // What the panel opened with: the form starts from it, and it never follows a later read.
   const [openedWith] = useState(() => formValuesOf(version))
@@ -204,6 +206,7 @@ export function AgentSettingsForm({
       <SettingsTabsNav
         tabs={tabs.map((tab) => ({ value: tab, label: i18n._(TAB_LABELS[tab]) }))}
         shownTab={shownTab}
+        actions={pageActions}
       />
       {reason ? (
         <p role="alert" className="text-sm text-destructive">
@@ -217,12 +220,24 @@ export function AgentSettingsForm({
       ))}
     </Tabs>
   )
-  if (isPage) {
+  if (pageActions) {
     return (
       <section aria-label={i18n._(SETTINGS_PANEL_TITLE)} className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-semibold">{i18n._(SETTINGS_PANEL_TITLE)}</h2>
-          {footer}
+          <div className="flex items-center gap-2">
+            {footer}
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              aria-label={t`Version history`}
+              title={t`Version history`}
+              onClick={() => onShowVersions()}
+            >
+              <HistoryIcon aria-hidden />
+            </Button>
+          </div>
         </div>
         {sections}
       </section>

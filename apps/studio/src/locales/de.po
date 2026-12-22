@@ -3811,9 +3811,9 @@ msgid "Version description"
 msgstr "Versionsbeschreibung"
 
 #: src/components/shared/ProductionStatus.tsx
+#: src/features/agent-settings/components/AgentSettingsForm.tsx
 #: src/features/agent-versions/components/VersionHistorySheet.tsx
 #: src/features/conversation/components/PlaygroundVersionSelect.tsx
-#: src/routes/_authenticated/o/$organizationId/p/$projectId/a/$agentId/edit.tsx
 msgid "Version history"
 msgstr "Versionsverlauf"
 

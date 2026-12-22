@@ -1,11 +1,15 @@
-import { Button, buttonVariants } from "@bayes-platform/app-ui/components/button"
+import { buttonVariants } from "@bayes-platform/app-ui/components/button"
 import { startQuery } from "@bayes-platform/frontend-lib"
-import { Trans } from "@lingui/react/macro"
+import { Trans, useLingui } from "@lingui/react/macro"
 import { createFileRoute, redirect } from "@tanstack/react-router"
-import { ArrowLeftIcon, CodeXmlIcon, HistoryIcon, PencilIcon, TagsIcon } from "lucide-react"
-import { PageHeader } from "@/components/shared/PageHeader"
-import { tabOfOldEditorLink, useHasSessionCategories } from "@/features/agent-settings"
-import { useVersionHistory } from "@/features/agent-versions"
+import { ArrowLeftIcon, CodeXmlIcon, PencilIcon, TagsIcon } from "lucide-react"
+import { NewReleaseBanner } from "@/components/shared/NewReleaseBanner"
+import {
+  DeprecatedModelBanner,
+  type SettingsAction,
+  tabOfOldEditorLink,
+  useHasSessionCategories,
+} from "@/features/agent-settings"
 import { agentPathParams, canUpdateAgent, hasAgentEmbed, useCurrentAgent } from "@/features/agents"
 import { agentVersionsQueryOptions } from "@/features/conversation"
 import { AgentSettings } from "@/routes/-components/AgentSettings"
@@ -32,65 +36,63 @@ export const Route = createFileRoute(
 })
 
 function AgentEditorPage() {
+  const { t } = useLingui()
   const agent = useCurrentAgent(Route.useRouteContext().agent)
   const params = agentPathParams(agent)
   const studioLink = useStudioAgentLink(agent)
   const navigate = Route.useNavigate()
-  const history = useVersionHistory()
   const hasCategories = useHasSessionCategories(params, agent.type)
   const open = (sheet: "rename" | "categories" | "embed") =>
     void navigate({ search: (previous) => ({ ...previous, [sheet]: true }) })
 
+  const actions: SettingsAction[] = []
+  if (canUpdateAgent(agent)) {
+    actions.push({
+      icon: PencilIcon,
+      label: t({ message: "Rename agent", comment: "Opens the sheet that renames an agent" }),
+      onClick: () => open("rename"),
+    })
+  }
+  if (hasCategories) {
+    actions.push({
+      icon: TagsIcon,
+      label: t({
+        message: "Conversation categories",
+        comment: "Opens the sheet of the categories an agent sorts its conversations in",
+      }),
+      onClick: () => open("categories"),
+    })
+  }
+  if (hasAgentEmbed(agent)) {
+    actions.push({
+      icon: CodeXmlIcon,
+      label: t({
+        message: "Embed",
+        comment: "Opens the sheet of how an agent is embedded outside the platform",
+      }),
+      onClick: () => open("embed"),
+    })
+  }
+
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-8">
-      <PageHeader
-        title={agent.name}
-        back={
-          <a {...studioLink} className={buttonVariants({ variant: "ghost", size: "sm" })}>
-            <ArrowLeftIcon aria-hidden />
-            <Trans>Back</Trans>
-          </a>
-        }
-        actions={
-          <>
-            {canUpdateAgent(agent) ? (
-              <Button variant="outline" size="sm" onClick={() => open("rename")}>
-                <PencilIcon aria-hidden />
-                <span className="md:max-xl:sr-only">
-                  <Trans comment="Opens the sheet that renames an agent">Rename agent</Trans>
-                </span>
-              </Button>
-            ) : null}
-            {hasCategories ? (
-              <Button variant="outline" size="sm" onClick={() => open("categories")}>
-                <TagsIcon aria-hidden />
-                <span className="md:max-xl:sr-only">
-                  <Trans comment="Opens the sheet of the categories an agent sorts its conversations in">
-                    Conversation categories
-                  </Trans>
-                </span>
-              </Button>
-            ) : null}
-            {hasAgentEmbed(agent) ? (
-              <Button variant="outline" size="sm" onClick={() => open("embed")}>
-                <CodeXmlIcon aria-hidden />
-                <span className="md:max-xl:sr-only">
-                  <Trans comment="Opens the sheet of how an agent is embedded outside the platform">
-                    Embed
-                  </Trans>
-                </span>
-              </Button>
-            ) : null}
-            <Button size="sm" onClick={() => history.show()}>
-              <HistoryIcon aria-hidden />
-              <span className="md:max-xl:sr-only">
-                <Trans>Version history</Trans>
-              </span>
-            </Button>
-          </>
-        }
-      />
-      <AgentSettings agent={agent} agentParams={params} isPage />
-    </div>
+    <main className="h-svh overflow-y-auto">
+      <NewReleaseBanner />
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-4 md:px-8 md:pb-12">
+        <a
+          {...studioLink}
+          className={buttonVariants({
+            variant: "ghost",
+            size: "sm",
+            className: "-ml-2 self-start",
+          })}
+        >
+          <ArrowLeftIcon aria-hidden />
+          <Trans>Back</Trans>
+        </a>
+        <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{agent.name}</h1>
+        <DeprecatedModelBanner agent={params} />
+        <AgentSettings agent={agent} agentParams={params} pageActions={actions} />
+      </div>
+    </main>
   )
 }

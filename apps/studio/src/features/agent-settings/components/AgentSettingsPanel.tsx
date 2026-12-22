@@ -13,9 +13,10 @@ import {
 } from "../agent-settings-panel-context"
 import type { SubAgentCandidate } from "../sub-agents"
 import { AgentSettingsForm } from "./AgentSettingsForm"
+import type { SettingsAction } from "./SettingsTabsNav"
 
 export type AgentSettingsPanelProps = {
-  isPage: boolean
+  pageActions: SettingsAction[] | undefined
   agent: AgentParamsDto
   agentType: AgentTypeDto
   /** Whether the person may change the agent's settings. */
@@ -35,7 +36,7 @@ export type AgentSettingsPanelProps = {
  * edits the draft, or starts one from the newest saved version: the versions come draft first.
  */
 export function AgentSettingsPanel({
-  isPage,
+  pageActions,
   agent,
   agentType,
   canEdit,
@@ -46,6 +47,7 @@ export function AgentSettingsPanel({
 }: AgentSettingsPanelProps) {
   const { t } = useLingui()
   const panel = useAgentSettingsPanel()
+  const isPage = pageActions !== undefined
   // useQuery: the panel shows beside a page that must not wait for it, with its own skeleton and
   // its own failure.
   const versions = useQuery({
@@ -101,7 +103,7 @@ export function AgentSettingsPanel({
       featureFlags={featureFlags}
       projectPermissions={projectPermissions}
       otherAgents={otherAgents}
-      isPage={isPage}
+      pageActions={pageActions}
       onClose={panel.close}
     />
   )
