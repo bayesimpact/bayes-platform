@@ -103,9 +103,14 @@ export function useAutosavedSettings(
         if (Object.keys(changes).length === 0) return keep()
         update.mutate(changes, {
           onSuccess: keep,
-          onError: () => {
+          onError: (error) => {
             // The foot of the panel keeps the changes unsaved, with its retry.
-            toast.error(t`These changes could not be saved. Try again.`)
+            toast.error(t`These changes could not be saved. Try again.`, {
+              description:
+                error instanceof ApiError && error.body && error.status < 500
+                  ? error.message
+                  : undefined,
+            })
             setFailedValues(JSON.stringify(values))
             answerWaiters(false)
           },
@@ -138,13 +143,6 @@ export function useAutosavedSettings(
   return {
     form,
     state,
-    reason:
-      hasFailed &&
-      update.error instanceof ApiError &&
-      update.error.body &&
-      update.error.status < 500
-        ? update.error.message
-        : undefined,
     /** Tries the failed save again, after the usual pause: `undefined` when no save failed. */
     retry: hasFailed ? () => setFailedValues(null) : undefined,
     /**

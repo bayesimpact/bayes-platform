@@ -1,7 +1,7 @@
 import { closeSidePanel } from "@bayes-platform/app-ui/testing/side-panel"
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, onTestFinished, vi } from "vitest"
 import {
   buildAgentSettingsWorld,
   buildDocumentTagFilterSettingsWorld,
@@ -132,6 +132,28 @@ describe("the full-page agent editor", () => {
     expect(screen.queryByRole("button", { name: "Embed" })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole("tab", { name: "Model" }))
     await findEditorOnTab("Model")
+  })
+
+  it("saves pending instructions before Back leaves the editor for Studio", async () => {
+    const world = buildStudioWorld()
+    server.use(...worldHandlers(world))
+    const savedAtNavigation: typeof world.settingsUpdates = []
+    const assign = vi.spyOn(window.location, "assign").mockImplementation(() => {
+      savedAtNavigation.push(...world.settingsUpdates)
+    })
+    onTestFinished(() => {
+      assign.mockRestore()
+    })
+    renderApp(`${agentUrlOf(world)}/edit`)
+    await findEditorOnTab("General")
+    const field = await screen.findByRole("textbox", { name: "Instructions" })
+    await userEvent.type(field, " Be concise.")
+    expect(world.settingsUpdates).toHaveLength(0)
+    await userEvent.click(screen.getByRole("link", { name: "Back" }))
+    await waitFor(() =>
+      expect(assign).toHaveBeenCalledWith(`/studio${routerPathOf(agentUrlOf(world))}`),
+    )
+    expect(savedAtNavigation).toEqual([{ instructions: expect.stringMatching(/ Be concise\.$/) }])
   })
 
   it("opens the production revision beside the name even while editing a draft", async () => {

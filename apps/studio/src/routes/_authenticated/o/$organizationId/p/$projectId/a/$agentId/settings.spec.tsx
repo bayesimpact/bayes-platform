@@ -264,7 +264,11 @@ describe("the settings of an agent, beside its playground", () => {
   it("try a refused save again when the person asks", async () => {
     const world = buildStudioWorld()
     server.use(
-      mockRoute(StudioAgentSettingsRoutes.updateDraft, () => apiError(500), { once: true }),
+      mockRoute(
+        StudioAgentSettingsRoutes.updateDraft,
+        () => apiError(400, "Invalid instructions"),
+        { once: true },
+      ),
       ...worldHandlers(world),
     )
     renderApp(agentUrlOf(world))
@@ -274,6 +278,8 @@ describe("the settings of an agent, beside its playground", () => {
       await within(panel).findByRole("textbox", { name: "Instructions" }),
       " One.",
     )
+    expect(await screen.findByText("Invalid instructions", {}, AFTER_AUTOSAVE)).toBeInTheDocument()
+    expect(within(panel).queryByRole("alert")).not.toBeInTheDocument()
     await userEvent.click(
       await within(panel).findByRole("button", { name: "Retry" }, AFTER_AUTOSAVE),
     )

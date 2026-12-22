@@ -101,12 +101,10 @@ export function AgentSettingsForm({
   const hasPromptVariables = has(PROMPT_VARIABLES_FEATURE_FLAG)
   // What the panel opened with: the form starts from it, and it never follows a later read.
   const [openedWith] = useState(() => formValuesOf(version))
-  const { form, state, reason, retry, flush, discard } = useAutosavedSettings(
-    agent,
-    openedWith,
-    canEdit,
-    { hasPromptVariables, hasPriorityCalls: has(PRIORITY_CALLS_FEATURE_FLAG) },
-  )
+  const { form, state, retry, flush, discard } = useAutosavedSettings(agent, openedWith, canEdit, {
+    hasPromptVariables,
+    hasPriorityCalls: has(PRIORITY_CALLS_FEATURE_FLAG),
+  })
   // The panel asks the form where its autosave stands before the form could go away: when it
   // closes, when the page changes, when the history of the versions opens.
   useImperativeHandle(panel.autosaveRef, () => ({
@@ -210,11 +208,6 @@ export function AgentSettingsForm({
         shownTab={shownTab}
         actions={pageActions}
       />
-      {reason ? (
-        <p role="alert" className="text-sm text-destructive">
-          {reason}
-        </p>
-      ) : null}
       {tabs.map((tab) => (
         <TabsContent key={tab} value={tab} className="pt-4">
           {contents[tab]()}
