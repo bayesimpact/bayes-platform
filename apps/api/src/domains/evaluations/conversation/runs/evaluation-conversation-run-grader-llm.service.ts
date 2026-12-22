@@ -31,6 +31,7 @@ export class EvaluationConversationRunGraderLlmService extends LlmServiceBase {
     generatorModel,
     judgeModel,
     judgeInstructions,
+    evaluatedRevision,
     traceId,
     connectScope,
   }: {
@@ -39,6 +40,8 @@ export class EvaluationConversationRunGraderLlmService extends LlmServiceBase {
     generatorModel: AgentModel
     judgeModel: AgentModel
     judgeInstructions?: string | null
+    /** The agent revision under evaluation: the grading call is metered on it. */
+    evaluatedRevision: { agentId: string; revision: number }
     traceId: string
     connectScope: RequiredConnectScope
   }): Promise<number> {
@@ -68,8 +71,8 @@ ${
       traceId,
       agentSessionId: traceId,
       currentTurn: 1,
-      agentId: "Custom-Rating-Agent",
-      revision: 0,
+      agentId: evaluatedRevision.agentId,
+      revision: evaluatedRevision.revision,
       projectId: connectScope.projectId,
       organizationId: connectScope.organizationId,
       spanLabel: "grading",

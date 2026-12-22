@@ -25,6 +25,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 - Chat: retrying a failed reply replaces the error and keeps your message once.
 - Test cases: a failed draft of the input can be tried again.
+- Evaluation runs: grading costs are now counted on the evaluated agent.
 - Evaluation invitations: people with no access yet see their pending invitations in Evaluation and answer them there.
 - Review campaigns: an activated campaign opens its invitations step and confirms its activation.
 - Review campaigns: testers of a closed campaign see that it is closed, with their sessions, instead of a missing page.
