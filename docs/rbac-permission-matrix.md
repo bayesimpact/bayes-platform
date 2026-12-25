@@ -7,6 +7,8 @@ Source of truth in code:
 
 This document mirrors those files. Whenever a role or a role/permission grant changes, update the matching table here in the same PR (see `.cursor/rules/permission-matrix.mdc` and the `check-permission-matrix` Claude skill).
 
+`apps/api/src/domains/rbac/rbac-permission-matrix.spec.ts` reads the tables below in the API tests. It fails when a role, a grant or a campaign status differs from the catalog, or when the last section does not name a key of `APP_GRANTABLE_PERMISSIONS`. Keep the shape of the tables: a header row that starts with `Permission` and names one role per column, then one row per permission, with the key first, in backticks, and `✅`, `✅ while <statuses>` or `—` in each role column. The spec does not read the prose, so the skill still checks it. CI does not run the API tests for a pull request that only changes files under `docs/`: after a change to this document alone, run the spec yourself.
+
 A person can hold several roles on one organization, project, agent or review campaign: each role is its own `role_grant` row, and what the person can do there is the union of those roles ([ADR 0032](adr/0032-several-roles-per-resource.md)). Redundant combinations, such as `project_owner` with `project_admin`, are allowed. The role is `role_id`; the legacy `role` column is no longer read or written.
 
 ## Global roles

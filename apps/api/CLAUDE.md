@@ -581,7 +581,7 @@ Before marking API work as completed:
 
 1. `npm run biome:check` — must pass
 2. `npm run typecheck` — must pass
-3. `npm run test` — all tests must pass
+3. `npm run test:parallel` from `apps/api` for the full suite, as described above. All tests must pass.
 4. `npm run check:boundaries` (from `apps/api`) — must pass (regenerate baselines if new TypeORM relation cycles were introduced, see "Boundary Check Baselines" above)
 5. When `rbac.constants.ts` or `packages/permissions/src/index.ts` changed, the `check-permission-matrix` skill reports no mismatch
 
