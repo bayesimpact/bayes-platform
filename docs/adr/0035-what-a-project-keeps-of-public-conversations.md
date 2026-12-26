@@ -15,7 +15,11 @@ time of the exchange, and only counters stay. Today nobody can make that promise
 day of retention, the traces hold the questions and the answers for as long as the trace backend
 keeps them.
 
-The need, as stated: the choice belongs to each project, text in transit is fine, and the counters
+Keeping conversations for a limited time stays the default, and it is enough for most public
+services: people can resume a conversation, and the team can fix wrong answers and measure use.
+Counters only is an option for a project that has to promise more.
+
+The need for that option, as stated: the choice belongs to each project, text in transit is fine, and the counters
 to keep are the number of conversations and messages, the theme, the duration and the cost.
 
 ### Where the text of a conversation is written today
@@ -134,7 +138,20 @@ The switch does not reach existing traces and backups. They need an operator, or
 
 ## 4. The sentence a public page can show
 
-Once this is online, and after the checks below:
+**A project that keeps its conversations** can say this today, with its own durations:
+
+> Your messages are kept for 30 days at most, then erased automatically. We use them to let you
+> resume a conversation, to fix wrong answers and to measure use. A copy can remain in our backups
+> for a few more days. Please do not share personal information.
+
+> Vos messages sont conservés 30 jours au plus, puis effacés automatiquement. Ils servent à reprendre
+> la conversation, à corriger les erreurs et à mesurer l'usage. Une copie peut rester quelques jours
+> de plus dans nos sauvegardes. Évitez de donner des informations personnelles.
+
+The duration to show is the longest of the project setting and the trace backend, since the traces
+hold the text too.
+
+**A counters-only project** can say this once the setting is online, and after the checks below:
 
 > The text of your conversation is erased about 30 minutes after your last message. We only keep
 > counters: number of messages, theme, duration and cost. A copy can remain in our database backups
@@ -155,17 +172,18 @@ Before a page shows it, someone checks on the deployment:
 - the page sends messages with `POST`. The deprecated `GET` puts the message in the URL, which
   proxies outside the platform can log.
 
-## 5. Next step: a stronger promise without a contract change
+## 5. Not planned: a promise that nothing is kept
 
-The backups are what separates B from "not kept". Two ways to close that gap:
+The backups are what separates B from "not kept". No project needs that promise today. If one does,
+two ways close the gap:
 
 - **Encrypt the live text** with a key per conversation, held only in Redis with a 30 minute expiry.
   When the key expires the text is unreadable everywhere, backups included.
 - **Hold the live text outside the backed-up database**, in Redis with an expiry. A Redis that
   restarts or fills up then loses conversations in progress.
 
-The first one is recommended. It keeps the code of the turn as it is, behind the reads and writes of
-messages, tool calls, forms, titles and variables. It is a separate change, to decide after this one.
+The first one keeps the code of the turn as it is, behind the reads and writes of messages, tool
+calls, forms, titles and variables.
 
 ## 6. Voluntary share, described only
 
