@@ -236,6 +236,10 @@ a short text in English, with no detail per field.
   from the square brackets above.
 - 404: the resource is not in this workspace.
 - 409: conflict, on an external_id already taken or a source that still has documents.
+- 410: on a message only. The retention rule of the workspace emptied the conversation.
+  The body also holds "code": "SESSION_EXPIRED". Open a new conversation with the same
+  external_user_id, keep its id in place of the old one, and send the message there.
+  The agent does not remember the old conversation.
 - 429: on the OAuth endpoints only. The apps API does not limit the number of calls.
 
 Check that an id is a UUID before you put it in a path. Show the HTTP status and a

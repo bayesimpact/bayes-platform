@@ -84,6 +84,34 @@ describe("AppsConversationsService", () => {
     expect(reply.content).toBe("Hello, I'm the stream default mock value!")
   })
 
+  it("refuses a message once the retention purge emptied the conversation, and stores nothing", async () => {
+    const { agent, installation, connectScope } = await createContext()
+    const conversation = await service.createConversation({
+      connectScope,
+      appInstallationId: installation.id,
+      agentId: agent.id,
+      externalUserId: "hashed-sender-1",
+    })
+    await repositories.publicAgentSessionRepository.update(conversation.id, {
+      purgedAt: new Date(),
+    })
+
+    await expect(
+      service.sendMessage({
+        connectScope,
+        appInstallationId: installation.id,
+        agentId: agent.id,
+        conversationId: conversation.id,
+        content: "Hello",
+      }),
+    ).rejects.toMatchObject({ response: { statusCode: 410, code: "SESSION_EXPIRED" } })
+
+    // The sweep skips a purged session: a text written here would never be erased.
+    expect(await repositories.agentMessageRepository.countBy({ sessionId: conversation.id })).toBe(
+      0,
+    )
+  })
+
   it("does not find an unknown agent or another installation's conversation", async () => {
     const { agent, installation, connectScope } = await createContext()
 
