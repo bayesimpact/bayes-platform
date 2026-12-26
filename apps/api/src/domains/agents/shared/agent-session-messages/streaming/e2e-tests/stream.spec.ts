@@ -172,6 +172,20 @@ describe("AgentSessionMessagesRoutes.stream", () => {
     expect(response.status).toBe(401)
   })
 
+  it("answers 410 once the retention purge emptied the session, and stores nothing", async () => {
+    await createContext()
+    await repositories.conversationAgentSessionRepository.update(agentSessionId, {
+      purgedAt: new Date(),
+    })
+
+    const response = await subject("Hello")
+
+    // The sweep skips a purged session: a text stored here would never be erased.
+    expect(await repositories.agentMessageRepository.count()).toBe(0)
+    expect(response.status).toBe(410)
+    expect(response.body.code).toBe("SESSION_EXPIRED")
+  })
+
   it("does not read a message sent in the URL", async () => {
     // A message in the URL can exceed a proxy's limit and is copied to every access log.
     await createContext()

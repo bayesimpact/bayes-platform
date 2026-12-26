@@ -235,6 +235,26 @@ describe("streamReply", () => {
     expect(consoleError).toHaveBeenCalled()
   })
 
+  it("fails the reply as `expired` when the conversation was erased, for its file too", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    server.use(
+      mockRoute(testRoutes.conversation.presignAttachment, () => apiError(410, "Session expired")),
+      mockStreamRoute(testRoutes.conversation.streamReply, () => apiError(410, "Session expired")),
+    )
+    const chat = createTestChat()
+    const file = new File(["%PDF-1.4"], "notes.pdf", { type: "application/pdf" })
+
+    for (const attachment of [null, { file }]) {
+      const queryClient = createTestQueryClient()
+      await chat.streamReply(queryClient, conversation, { content: "Question", attachment })
+
+      const [userMessage, reply] = messagesIn(queryClient, chat)
+      expect(userMessage?.content).toBe("Question")
+      expect([reply?.status, reply?.failure]).toEqual(["error", "expired"])
+    }
+    expect(consoleError).toHaveBeenCalledTimes(2)
+  })
+
   it("uploads an attachment first, and fails the reply as `upload` when the upload fails", async () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
     const attachmentDocumentId = crypto.randomUUID()
@@ -454,6 +474,34 @@ describe("streamReply", () => {
 
     // The reply is still being written as far as the cache tells: the query recovers it.
     expect([interval(), refetchesOnFocus()]).toEqual([2000, true])
+  })
+
+  it("keeps the notice of an expired conversation when the tab comes back or reconnects", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    let messageReads = 0
+    server.use(
+      mockStreamRoute(testRoutes.conversation.streamReply, () => apiError(410, "Session expired")),
+      mockRoute(testRoutes.conversation.getMessages, () => {
+        messageReads += 1
+        return [{ id: crypto.randomUUID(), role: "user", content: "" }]
+      }),
+    )
+    const chat = createTestChat()
+    const queryClient = createTestQueryClient()
+    showConversation(queryClient, chat)
+    await chat.streamReply(queryClient, conversation, send("Question"))
+
+    const query = queryClient.getQueryCache().find({
+      queryKey: chat.messagesQueryOptions(conversation).queryKey,
+    })
+    if (!query) throw new Error("Missing query")
+    await queryClient.invalidateQueries({ queryKey: query.queryKey, refetchType: "none" })
+    query.onFocus()
+    query.onOnline()
+    await new Promise((resolve) => setTimeout(resolve, 50))
+
+    expect(messageReads).toBe(0)
+    expect(messagesIn(queryClient, chat).at(-1)?.failure).toBe("expired")
   })
 
   it("calls onToolCalled for each tool the stream names, with its name", async () => {

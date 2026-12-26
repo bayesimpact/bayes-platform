@@ -12,6 +12,7 @@ import { AgentSessionContextResolver } from "./resolvers/agent-session-context.r
 import { DocumentContextResolver } from "./resolvers/document-context.resolver"
 import { OrganizationContextResolver } from "./resolvers/organization-context.resolver"
 import { ProjectContextResolver } from "./resolvers/project-context.resolver"
+import { UnpurgedAgentSessionContextResolver } from "./resolvers/unpurged-agent-session-context.resolver"
 import { ResourceContextGuard } from "./resource-context.guard"
 
 const resolvers = [
@@ -19,14 +20,16 @@ const resolvers = [
   ProjectContextResolver,
   AgentContextResolver,
   AgentSessionContextResolver,
+  UnpurgedAgentSessionContextResolver,
   AgentCsvExtractionRunContextResolver,
   DocumentContextResolver,
 ]
 
 /**
- * Gives a module the `organization`, `project`, `agent`, `agentSession`, `agentCsvExtractionRun`
- * and `document` contexts with the repositories and the service they read, and the guard that runs
- * them. A module of another domain uses it so it does not import the entities of these domains.
+ * Gives a module the `organization`, `project`, `agent`, `agentSession`, `unpurgedAgentSession`,
+ * `agentCsvExtractionRun` and `document` contexts with the repositories and the service they read,
+ * and the guard that runs them. A module of another domain uses it so it does not import the
+ * entities of these domains.
  */
 @Module({
   imports: [

@@ -23,6 +23,7 @@ import {
   type ChatMessage,
   findRetryableMessage,
   isBeingWritten,
+  isExpired,
   lastReplyFollowUpQuestions,
 } from "../chat-messages"
 import { useCitedPassages } from "../hooks/use-cited-passages"
@@ -66,6 +67,8 @@ export type ConversationViewProps = {
    * a reply it adds nothing to.
    */
   renderReplyActions?: (message: ChatMessage) => ReactNode
+  /** The owner's way to start another conversation, shown once this one has expired. */
+  newConversationLink: ReactNode
   /** Whether the project shows the sources of a reply (its `sources-tool` feature). */
   hasSourcesTool: boolean
 }
@@ -85,6 +88,7 @@ export function ConversationView({
   composerDecoration,
   renderReplyExtras,
   renderReplyActions,
+  newConversationLink,
   hasSourcesTool,
 }: ConversationViewProps) {
   const chat = useChat()
@@ -203,6 +207,9 @@ export function ConversationView({
                               <Trans>Retry</Trans>
                             </Button>
                           </div>
+                        ) : null}
+                        {isExpired(messages) ? (
+                          <div className="mt-3">{newConversationLink}</div>
                         ) : null}
                       </MessageScrollerContent>
                     </div>

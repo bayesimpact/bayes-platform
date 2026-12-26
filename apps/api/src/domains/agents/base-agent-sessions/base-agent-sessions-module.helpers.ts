@@ -3,6 +3,7 @@ import { AgentContextResolver } from "@/common/context/resolvers/agent-context.r
 import { AgentSessionContextResolver } from "@/common/context/resolvers/agent-session-context.resolver"
 import { OrganizationContextResolver } from "@/common/context/resolvers/organization-context.resolver"
 import { ProjectContextResolver } from "@/common/context/resolvers/project-context.resolver"
+import { UnpurgedAgentSessionContextResolver } from "@/common/context/resolvers/unpurged-agent-session-context.resolver"
 import { ResourceContextGuard } from "@/common/context/resource-context.guard"
 import { AgentSettings } from "@/domains/agents/settings/agent-settings.entity"
 import { AuthModule } from "@/domains/auth/auth.module"
@@ -64,4 +65,5 @@ export const moduleProviders = [
   OrganizationContextResolver,
   ProjectContextResolver,
   ResourceContextGuard,
+  UnpurgedAgentSessionContextResolver,
 ]

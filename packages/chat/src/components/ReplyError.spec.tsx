@@ -35,6 +35,10 @@ describe("ReplyError", () => {
     ["contract", "A new version of the app is available"],
     ["upload", "The file could not be uploaded. Try again."],
     ["ended", "The reply stopped before it finished."],
+    [
+      "expired",
+      "This conversation has expired and its messages were erased. Start a new one to continue.",
+    ],
   ]
 
   it.each(reasons)("says why a reply failed with %s", (failure, reason) => {

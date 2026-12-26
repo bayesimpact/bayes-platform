@@ -1,4 +1,4 @@
-import { Button } from "@bayes-platform/app-ui/components/button"
+import { Button, buttonVariants } from "@bayes-platform/app-ui/components/button"
 import { SidePanel } from "@bayes-platform/app-ui/compositions/SidePanel"
 import { TOOL_NAMES } from "@bayes-platform/chat-contracts"
 import type { Meta, StoryObj } from "@storybook/react-vite"
@@ -6,7 +6,7 @@ import { BrainIcon, ChevronDownIcon, EllipsisIcon, PinIcon } from "lucide-react"
 import { useState } from "react"
 import { expect, fireEvent, userEvent, within } from "storybook/test"
 import { ConversationView, type ConversationViewProps } from "../components/ConversationView"
-import { mockRoute, mockStreamRoute } from "../test/mock-route"
+import { apiError, mockRoute, mockStreamRoute } from "../test/mock-route"
 import { testRoutes } from "../test/test-chat"
 import { ConversationFrame } from "./ConversationFrame"
 import { chatStory } from "./story-api"
@@ -55,6 +55,11 @@ const meta = {
     conversation: storyConversation,
     agentName: AGENT_NAME,
     forms: [],
+    newConversationLink: (
+      <a href="#new" className={buttonVariants({ variant: "outline", size: "sm" })}>
+        New conversation
+      </a>
+    ),
     hasSourcesTool: true,
   },
 } satisfies Meta<typeof ConversationView>
@@ -219,6 +224,28 @@ export const ReplyFailsWhenSent: Story = {
     await userEvent.click(box)
     await userEvent.paste("Hello")
     await userEvent.keyboard("{Enter}")
+  },
+}
+
+/**
+ * The retention rule erased the conversation while the page was open: the message the story sends
+ * is refused, and the app's link to a new conversation takes the place of the retry.
+ */
+export const ConversationExpired: Story = {
+  parameters: chatStory({
+    handlers: () => [
+      mockStreamRoute(testRoutes.conversation.streamReply, () => apiError(410, "Session expired")),
+    ],
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const box = await canvas.findByRole("textbox", { name: /Helpful Assistant/ })
+    await userEvent.click(box)
+    await userEvent.paste("Hello")
+    await userEvent.keyboard("{Enter}")
+    await expect(await canvas.findByText(/This conversation has expired/)).toBeVisible()
+    await expect(canvas.getByRole("link", { name: "New conversation" })).toBeVisible()
+    await expect(canvas.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument()
   },
 }
 

@@ -19,8 +19,11 @@ export type ChatSource = SourcesArgumentsDto["sources"][number]
 /** A resource of the agent's libraries a reply points to. */
 export type ChatResource = SurfaceResourcesArgumentsDto["resources"][number]
 
-/** Why the app itself failed a reply, when the server said nothing. */
-export type ReplyFailure = "ended" | "unreachable" | "contract" | "upload"
+/**
+ * Why the app itself failed a reply, when the server said nothing. `expired` is a conversation the
+ * retention rule erased, which takes no message any more.
+ */
+export type ReplyFailure = "ended" | "unreachable" | "contract" | "upload" | "expired"
 
 /**
  * The file attached to a person's message: its uploaded document once known, and its name while
@@ -338,9 +341,14 @@ export function isBeingWritten(message: ChatMessage, now: number): boolean {
   return message.createdAt === null || now - message.createdAt < STREAMING_TIMEOUT_IN_MILLISECONDS
 }
 
+/** Whether the last message was refused because the conversation expired: only a new one helps. */
+export function isExpired(messages: ChatMessage[]): boolean {
+  return messages.at(-1)?.failure === "expired"
+}
+
 /**
  * The message a failed last reply answered, to send again with its uploaded file; `null` when
- * there is none.
+ * there is none, or when the conversation expired, which would refuse it again.
  */
 export function findRetryableMessage(messages: ChatMessage[], now: number): OutgoingMessage | null {
   const lastMessage = messages.at(-1)
@@ -349,7 +357,7 @@ export function findRetryableMessage(messages: ChatMessage[], now: number): Outg
     (lastMessage.status === "error" ||
       lastMessage.status === "aborted" ||
       (lastMessage.status === "streaming" && !isBeingWritten(lastMessage, now)))
-  if (!isFailed) return null
+  if (!isFailed || isExpired(messages)) return null
   const userMessage = [...messages].reverse().find((message) => message.role === "user")
   if (!userMessage) return null
   const attachment = userMessage.attachment

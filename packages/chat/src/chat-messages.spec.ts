@@ -4,6 +4,7 @@ import {
   type ChatMessage,
   failStreamingReplies,
   findRetryableMessage,
+  isExpired,
   lastReplyFollowUpQuestions,
   type ReplyCursor,
   setAttachmentDocument,
@@ -243,6 +244,14 @@ describe("findRetryableMessage", () => {
       content: "Read this invoice",
       attachment: { documentId },
     })
+  })
+
+  it("offers nothing once the conversation expired, which would refuse the message again", () => {
+    const expired = failStreamingReplies(startedTurn().messages, "expired")
+
+    expect(isExpired(expired)).toBe(true)
+    expect(findRetryableMessage(expired, now)).toBeNull()
+    expect(isExpired(failStreamingReplies(startedTurn().messages, "ended"))).toBe(false)
   })
 
   it("keeps the original question while a replacement streams", () => {

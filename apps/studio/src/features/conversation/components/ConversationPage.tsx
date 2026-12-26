@@ -1,6 +1,11 @@
+import { buttonVariants } from "@bayes-platform/app-ui/components/button"
 import { ConversationView } from "@bayes-platform/chat"
 import type { ConversationParamsDto } from "@bayes-platform/studio-contracts"
+import { Trans } from "@lingui/react/macro"
 import { useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
+import { cn } from "cn"
+import { SquarePenIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import {
   MemoryPanel,
@@ -10,6 +15,7 @@ import {
   useMemoryPanel,
 } from "@/features/memory"
 import { SaveAsTestCase } from "@/features/test-cases"
+import { agentParamsOf } from "@/lib/agent-params"
 import { versionStatusOf } from "@/lib/version-status"
 import { messageRevisionsQueryOptions } from "../api/queries"
 import { ownFormSchemaOf } from "../conversation-forms"
@@ -143,6 +149,16 @@ export function ConversationPage({
           </span>
         )
       }}
+      newConversationLink={
+        <Link
+          to="/o/$organizationId/p/$projectId/a/$agentId"
+          params={agentParamsOf(conversation)}
+          className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+        >
+          <SquarePenIcon data-icon="inline-start" aria-hidden />
+          <Trans>New conversation</Trans>
+        </Link>
+      }
       hasSourcesTool={hasSourcesTool}
     />
   )

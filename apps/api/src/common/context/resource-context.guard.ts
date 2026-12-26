@@ -55,6 +55,8 @@ import { ProjectMembershipContextResolver } from "./resolvers/project-membership
 import { ResourceLibraryContextResolver } from "./resolvers/resource-library-context.resolver"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { ReviewCampaignContextResolver } from "./resolvers/review-campaign-context.resolver"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { UnpurgedAgentSessionContextResolver } from "./resolvers/unpurged-agent-session-context.resolver"
 
 const RESOLUTION_ORDER: ContextResource[] = [
   "organization",
@@ -63,6 +65,7 @@ const RESOLUTION_ORDER: ContextResource[] = [
   "agent",
   "agentMembership",
   "agentSession",
+  "unpurgedAgentSession",
   "agentSessionReviewCampaign",
   "agentCsvExtractionRun",
   "document",
@@ -115,6 +118,7 @@ export class ResourceContextGuard implements CanActivate {
     evaluationConversationRunSeriesContextResolver?: EvaluationConversationRunSeriesContextResolver,
     @Optional()
     evaluationExtractionRunSeriesContextResolver?: EvaluationExtractionRunSeriesContextResolver,
+    @Optional() unpurgedAgentSessionContextResolver?: UnpurgedAgentSessionContextResolver,
   ) {
     const resolverEntries: Array<[ContextResource, ContextResolver]> = []
     if (organizationContextResolver) {
@@ -217,6 +221,12 @@ export class ResourceContextGuard implements CanActivate {
       resolverEntries.push([
         agentSessionReviewCampaignContextResolver.resource,
         agentSessionReviewCampaignContextResolver,
+      ])
+    }
+    if (unpurgedAgentSessionContextResolver) {
+      resolverEntries.push([
+        unpurgedAgentSessionContextResolver.resource,
+        unpurgedAgentSessionContextResolver,
       ])
     }
     this.resolverMap = new Map(resolverEntries)

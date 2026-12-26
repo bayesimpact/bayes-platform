@@ -395,6 +395,10 @@ msgstr "Nie udało się wysłać zgłoszenia. Spróbuj ponownie."
 msgid "Thinking…"
 msgstr "Myślę…"
 
+#: ../../packages/chat/src/components/ReplyError.tsx
+msgid "This conversation has expired and its messages were erased. Start a new one to continue."
+msgstr "Ta rozmowa wygasła, a jej wiadomości zostały usunięte. Rozpocznij nową, aby kontynuować."
+
 #: ../../packages/chat/src/hooks/use-attachment.ts
 msgid "This file is empty."
 msgstr "Ten plik jest pusty."

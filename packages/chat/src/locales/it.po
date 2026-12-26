@@ -395,6 +395,10 @@ msgstr "Impossibile inviare la segnalazione. Riprova."
 msgid "Thinking…"
 msgstr "Elaborazione…"
 
+#: ../../packages/chat/src/components/ReplyError.tsx
+msgid "This conversation has expired and its messages were erased. Start a new one to continue."
+msgstr "Questa conversazione è scaduta e i suoi messaggi sono stati cancellati. Iniziane una nuova per continuare."
+
 #: ../../packages/chat/src/hooks/use-attachment.ts
 msgid "This file is empty."
 msgstr "Questo file è vuoto."

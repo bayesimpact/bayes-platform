@@ -141,7 +141,7 @@ Steps 3 and 4 run only when the route has a `context` and a scoped permission.
 | Option | Value | Notes |
 |---|---|---|
 | `permission` | `{ key, on }` or `"signed-in"` | Required. `key` is a permission of the catalog, `on` the resource it is checked on (`"project"`, `"agent"`...). `"signed-in"` is a route open to any signed-in person, such as `desk/me`. |
-| `context` | a list of resources, in resolution order | Required with a scoped permission. `["organization", "project", "agent"]`, plus `"agentSession"`, `"document"` or `"agentCsvExtractionRun"` when the path names one. |
+| `context` | a list of resources, in resolution order | Required with a scoped permission. `["organization", "project", "agent"]`, plus `"agentSession"`, `"document"` or `"agentCsvExtractionRun"` when the path names one. A route that adds content to a conversation also takes `"unpurgedAgentSession"`, after `"agentSession"`: it answers 410 once the retention purge emptied the conversation. |
 | `activity` | `{ action, entityFrom? }` | The same options as `@TrackActivity`. |
 | `status` | an HTTP status | Defaults to Nest's: 201 for a POST, 200 otherwise. |
 

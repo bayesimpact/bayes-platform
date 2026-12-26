@@ -9,7 +9,7 @@ import {
 } from "@/test/factories/studio-world.factory"
 import { writeMessage } from "@/test/message-box"
 import { worldHandlers } from "@/test/msw/handlers"
-import { apiError, mockRoute } from "@/test/msw/mock-route"
+import { apiError, mockRoute, mockStreamRoute } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { agentUrlOf, routerPathOf, sessionUrlOf } from "@/test/studio-urls"
@@ -88,6 +88,32 @@ describe("the playground of a conversation agent", () => {
     })
 
     expect(await screen.findByText(/Here is what I found about "And yearly\?"/)).toBeInTheDocument()
+  })
+
+  it("says when an open conversation expired, and leads to a new one", async () => {
+    const world = buildStudioWorld()
+    server.use(
+      mockStreamRoute(StudioConversationsRoutes.streamReplyAtRevision, () =>
+        apiError(410, "Session expired"),
+      ),
+      ...worldHandlers(world),
+    )
+    renderApp(sessionUrlOf(world, "Refund after a downgrade"))
+
+    await writeMessage(await screen.findByRole("textbox", { name: /^Message to/ }), "Hello", {
+      send: true,
+    })
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "This conversation has expired and its messages were erased.",
+    )
+    expect(screen.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument()
+    await userEvent.click(
+      within(screen.getByRole("main")).getByRole("link", { name: "New conversation" }),
+    )
+    expect(
+      await screen.findByRole("heading", { name: "New conversation with Helpful Assistant" }),
+    ).toBeInTheDocument()
   })
 
   it("offers to jump to a message once the person sent two", async () => {

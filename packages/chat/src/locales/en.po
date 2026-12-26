@@ -395,6 +395,10 @@ msgstr "The report could not be sent. Try again."
 msgid "Thinking…"
 msgstr "Thinking…"
 
+#: ../../packages/chat/src/components/ReplyError.tsx
+msgid "This conversation has expired and its messages were erased. Start a new one to continue."
+msgstr "This conversation has expired and its messages were erased. Start a new one to continue."
+
 #: ../../packages/chat/src/hooks/use-attachment.ts
 msgid "This file is empty."
 msgstr "This file is empty."

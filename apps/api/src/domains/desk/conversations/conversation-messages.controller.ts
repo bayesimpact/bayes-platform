@@ -103,7 +103,7 @@ export class DeskConversationMessagesController {
    */
   @SchemaRoute(DeskConversationsRoutes.presignAttachment, {
     permission: { key: AGENT_CONVERSATION_SESSION_CREATE_PERMISSION, on: "agent" },
-    context: [...CONVERSATION_CONTEXT],
+    context: [...CONVERSATION_CONTEXT, "unpurgedAgentSession"],
     status: HttpStatus.CREATED,
   })
   async presignAttachment(

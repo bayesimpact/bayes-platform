@@ -6,6 +6,7 @@ import {
 } from "@/common/test/test-database"
 import { agentFactory } from "@/domains/agents/agent.factory"
 import type { ConversationAgentSession } from "@/domains/agents/conversation-agent-sessions/conversation-agent-session.entity"
+import { conversationAgentSessionFactory } from "@/domains/agents/conversation-agent-sessions/conversation-agent-session.factory"
 import { agentSettingsFactory } from "@/domains/agents/settings/agent.settings.factory"
 import { agentMessageAttachmentDocumentFactory } from "@/domains/agents/shared/agent-session-messages/agent-message-attachment-document.factory"
 import { agentMessageFactory } from "@/domains/agents/shared/agent-session-messages/agent-messages.factory"
@@ -65,6 +66,12 @@ describe("ConversationAgentSessionPurgeService", () => {
   const deletedDocumentPaths = () =>
     deletedStoragePaths.filter((storagePath) => !storagePath.includes("/reply-speech/")).sort()
 
+  const lastWeek = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+
+  /** Ages the messages of a session: the purge leaves one written in the last minutes. */
+  const settleMessages = (sessionId: string) =>
+    repositories.agentMessageRepository.update({ sessionId }, { updatedAt: lastWeek })
+
   const createPurgeableSession = async () => {
     const context = await createOrganizationWithAgentMessage({
       repositories,
@@ -105,6 +112,7 @@ describe("ConversationAgentSessionPurgeService", () => {
       .transient({ user, organization, project, agentMessage })
       .build({ content: "Free-text feedback" })
     await repositories.agentMessageFeedbackRepository.save(feedback)
+    await settleMessages(agentSession.id)
 
     return { ...context, assistantMessage, feedback }
   }
@@ -158,7 +166,7 @@ describe("ConversationAgentSessionPurgeService", () => {
     const messageWithAttachment = agentMessageFactory
       .user()
       .transient({ organization, project, session: agentSession, agentSettings })
-      .build({ content: "See attached", attachmentDocumentId: attachment.id })
+      .build({ content: "See attached", attachmentDocumentId: attachment.id, updatedAt: lastWeek })
     await repositories.agentMessageRepository.save(messageWithAttachment)
 
     const { purged } = await service.purgeSessionContent(agentSession.id)
@@ -188,7 +196,11 @@ describe("ConversationAgentSessionPurgeService", () => {
     const messageWithDocument = agentMessageFactory
       .assistant()
       .transient({ organization, project, session: agentSession, agentSettings })
-      .build({ content: "Here is your file", documentId: generatedDocument.id })
+      .build({
+        content: "Here is your file",
+        documentId: generatedDocument.id,
+        updatedAt: lastWeek,
+      })
     await repositories.agentMessageRepository.save(messageWithDocument)
 
     const { purged } = await service.purgeSessionContent(agentSession.id)
@@ -224,6 +236,44 @@ describe("ConversationAgentSessionPurgeService", () => {
     await service.purgeSessionContent(agentSession.id)
     const secondRun = await service.purgeSessionContent(agentSession.id)
     expect(secondRun.purged).toBe(false)
+  })
+
+  it("leaves a session with an answer in progress, then purges it once the answer is settled", async () => {
+    const { agentSession, assistantMessage } = await createPurgeableSession()
+    // The heartbeat of the stream: the write sets `updated_at`.
+    await repositories.agentMessageRepository.update(assistantMessage.id, { status: "streaming" })
+
+    expect(await service.purgeSessionContent(agentSession.id)).toEqual({ purged: false })
+
+    const untouched = await repositories.conversationAgentSessionRepository.findOneByOrFail({
+      id: agentSession.id,
+    })
+    expect(untouched.title).toBe("Sample title")
+    expect(untouched.purgedAt).toBeNull()
+    const message = await repositories.agentMessageRepository.findOneByOrFail({
+      id: assistantMessage.id,
+    })
+    expect(message.content).toBe("An assistant answer")
+
+    await settleMessages(agentSession.id)
+    expect(await service.purgeSessionContent(agentSession.id)).toEqual({ purged: true })
+  })
+
+  it("leaves the session of a sub-agent while its parent is answering", async () => {
+    const { organization, project, user, agentSession, assistantMessage } =
+      await createPurgeableSession()
+    const subSession = conversationAgentSessionFactory
+      .transient({ organization, project, agent: agentSession.agent, user })
+      .build({ parentSessionId: agentSession.id })
+    await repositories.conversationAgentSessionRepository.save(subSession)
+    await repositories.agentMessageRepository.update(assistantMessage.id, { status: "streaming" })
+
+    expect(await service.purgeSessionContent(subSession.id)).toEqual({ purged: false })
+
+    // The purge of the parent writes its messages: it must not hold the sub-session back.
+    await settleMessages(agentSession.id)
+    expect(await service.purgeSessionContent(agentSession.id)).toEqual({ purged: true })
+    expect(await service.purgeSessionContent(subSession.id)).toEqual({ purged: true })
   })
 
   it("returns purged false for an unknown session", async () => {
@@ -266,6 +316,7 @@ describe("ConversationAgentSessionPurgeService", () => {
         toolCalls: [{ id: "tool-1", name: "lookup", arguments: { query: "sample" } }],
       })
     await repositories.agentMessageRepository.save(publicMessage)
+    await settleMessages(publicSession.id)
 
     return { publicSession, publicMessage }
   }
@@ -292,6 +343,16 @@ describe("ConversationAgentSessionPurgeService", () => {
     expect(session.externalVisitorId).toBeNull()
     expect(session.purgedAt).not.toBeNull()
     expect(session.createdAt).toEqual(publicSession.createdAt)
+  })
+
+  it("leaves a public session with an answer in progress", async () => {
+    const { publicSession, publicMessage } = await createPurgeablePublicSession()
+    await repositories.agentMessageRepository.update(publicMessage.id, { status: "streaming" })
+
+    expect(await service.purgePublicSessionContent(publicSession.id)).toEqual({ purged: false })
+
+    await settleMessages(publicSession.id)
+    expect(await service.purgePublicSessionContent(publicSession.id)).toEqual({ purged: true })
   })
 
   it("public purge is idempotent: a second run does nothing", async () => {

@@ -17,6 +17,11 @@ export function ReplyError({ message }: ReplyErrorProps) {
     ended: <Trans>The reply stopped before it finished.</Trans>,
     unreachable: t(texts.agentUnreachable),
     contract: t(texts.newVersion),
+    expired: (
+      <Trans>
+        This conversation has expired and its messages were erased. Start a new one to continue.
+      </Trans>
+    ),
   }
   return (
     <div

@@ -183,6 +183,20 @@ describe("Desk conversations - streamReply", () => {
     expect(reply?.agentSettingsId).toBe(agentSettings.id)
   })
 
+  it("answers 410 once the retention purge emptied the conversation, and stores nothing", async () => {
+    await createContext()
+    await repositories.conversationAgentSessionRepository.update(agentSessionId, {
+      purgedAt: new Date(),
+    })
+
+    const response = await subject({ payload: { content: "Hello" } })
+
+    // The sweep skips a purged conversation: a text stored here would never be erased.
+    expect(await countMessages()).toBe(0)
+    expect(response.status).toBe(410)
+    expect(response.body.code).toBe("SESSION_EXPIRED")
+  })
+
   // The live route answers 200 with an SSE error frame for an empty message: the schema now
   // refuses it with a 400 before the stream starts.
   it.each([

@@ -1931,6 +1931,7 @@ msgstr "Nunca ha iniciado sesión"
 msgid "New Agent"
 msgstr "Nuevo agente"
 
+#: src/features/conversation/components/ConversationPage.tsx
 #: src/features/history/components/NewSessionLink.tsx
 #: src/features/history/components/SessionHeaderActions.tsx
 #: src/features/history/components/SessionTitle.tsx

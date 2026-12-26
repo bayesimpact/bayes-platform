@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from "@nestjs/common"
 import { InjectDataSource } from "@nestjs/typeorm"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
-import { DataSource, type EntityManager, In } from "typeorm"
+import { DataSource, type EntityManager, In, IsNull, Raw } from "typeorm"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { PdfPagesService } from "@/domains/documents/pdf-pages/pdf-pages.service"
 import {
@@ -12,6 +12,7 @@ import { SPOKEN_AUDIO_FORMAT } from "@/external/speech/speech.ports"
 import { AgentMessage } from "../../shared/agent-session-messages/agent-message.entity"
 import { AgentMessageAttachmentDocument } from "../../shared/agent-session-messages/agent-message-attachment-document.entity"
 import { AgentMessageFeedback } from "../../shared/agent-session-messages/feedback/agent-message-feedback.entity"
+import { STREAM_TIMEOUT_MS } from "../../shared/agent-session-messages/stream-recovery"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { ConversationFormsService } from "../../shared/conversation-forms/conversation-forms.service"
 import { replySpeechPath } from "../../shared/speech/reply-speech.service"
@@ -24,6 +25,9 @@ type StoredDocumentFiles = { storageRelativePath: string; pdfPageCount: number |
  * GDPR content purge: empties everything user-generated in a conversation
  * session while KEEPING every row. Analytics count session/message rows,
  * roles, timestamps and categories — none of that is touched (issue #208).
+ *
+ * A session is purged once, so one with a turn in progress is left as it is: the answer would be
+ * stored after the purge and never erased. The next nightly run takes it.
  */
 @Injectable()
 export class ConversationAgentSessionPurgeService {
@@ -44,6 +48,7 @@ export class ConversationAgentSessionPurgeService {
         where: { id: sessionId },
       })
       if (!session || session.purgedAt) return false
+      if (await this.hasTurnInProgress(entityManager, session)) return false
 
       deletedDocumentFiles.push(...(await this.purgeSessionMessages(entityManager, sessionId)))
       // The forms hold answers only: the rows go.
@@ -76,6 +81,7 @@ export class ConversationAgentSessionPurgeService {
         where: { id: sessionId },
       })) as { id: string; purgedAt: Date | null } | null
       if (!session || session.purgedAt) return false
+      if (await this.hasTurnInProgress(entityManager, session)) return false
 
       deletedDocumentFiles.push(...(await this.purgeSessionMessages(entityManager, sessionId)))
       await this.conversationFormsService.deleteForSession(entityManager, sessionId)
@@ -90,6 +96,37 @@ export class ConversationAgentSessionPurgeService {
 
     await this.deleteStoredFiles(deletedDocumentFiles, sessionId)
     return { purged }
+  }
+
+  /**
+   * Whether a message of the session was written in the last {@link STREAM_TIMEOUT_MS}. A stream
+   * touches its message while it makes progress, and the title comes just after the answer.
+   *
+   * A sub-agent writes its form in its own session during a turn of the parent's, so the parent's
+   * messages count too. Those of a purged parent do not: the purge itself wrote them last.
+   */
+  private hasTurnInProgress(
+    entityManager: EntityManager,
+    { id, parentSessionId }: { id: string; parentSessionId?: string | null },
+  ): Promise<boolean> {
+    // Compared in the database, as the sweep does: the column holds no time zone.
+    const updatedAt = Raw((column) => `${column} > now() - :window * interval '1 millisecond'`, {
+      window: STREAM_TIMEOUT_MS,
+    })
+    return entityManager.exists(AgentMessage, {
+      where: [
+        { sessionId: id, updatedAt },
+        ...(parentSessionId
+          ? [
+              {
+                sessionId: parentSessionId,
+                updatedAt,
+                conversationAgentSession: { purgedAt: IsNull() },
+              },
+            ]
+          : []),
+      ],
+    })
   }
 
   /** Empties the messages of a session; returns the stored files of the deleted documents. */

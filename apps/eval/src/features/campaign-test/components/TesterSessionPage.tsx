@@ -1,9 +1,10 @@
-import { Button } from "@bayes-platform/app-ui/components/button"
+import { Button, buttonVariants } from "@bayes-platform/app-ui/components/button"
 import { ConversationView } from "@bayes-platform/chat"
 import type { CampaignSessionParamsDto } from "@bayes-platform/eval-contracts"
 import { Trans } from "@lingui/react/macro"
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { Link, useNavigate } from "@tanstack/react-router"
+import { cn } from "cn"
 import { CheckIcon, EyeIcon } from "lucide-react"
 import { BackLink } from "@/components/shared/BackLink"
 import { HeaderBack } from "@/components/shared/HeaderBack"
@@ -63,6 +64,15 @@ export function TesterSessionPage({ sessionParams }: TesterSessionPageProps) {
         // tester cannot read: a reply that carries sources shows them.
         hasSourcesTool
         forms={session?.forms ?? []}
+        newConversationLink={
+          <Link
+            to="/o/$organizationId/p/$projectId/review-campaigns/$reviewCampaignId/test"
+            params={sessionParams}
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+          >
+            <Trans>Start a session</Trans>
+          </Link>
+        }
         headerStart={
           canGiveFeedback ? (
             <Button
