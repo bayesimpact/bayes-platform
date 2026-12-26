@@ -58,6 +58,16 @@ function readEvent(frame: ServerSentEvent): ReadEvent {
 }
 
 /**
+ * The failure of a refused request: `expired` for the 410 of a conversation the retention rule
+ * erased, else the one given. The status is read off the error's shape, since the package has the
+ * API client for its types only.
+ */
+function failureOf(error: unknown, otherwise: ReplyFailure): ReplyFailure {
+  const isGone = error instanceof Error && "status" in error && error.status === 410
+  return isGone ? "expired" : otherwise
+}
+
+/**
  * Sends a message and streams the replies into the conversation's messages: the person's message
  * and an empty reply first, then the text as it comes. Each agent that speaks sends a `start` and
  * an `end`. A stream that closes before every reply ended fails them. Leaving the conversation
@@ -99,7 +109,7 @@ export async function streamReply(
       } catch (error) {
         if (controller.signal.aborted) return
         console.error("The attachment could not be uploaded:", error)
-        update((messages) => failStreamingReplies(messages, "upload"))
+        update((messages) => failStreamingReplies(messages, failureOf(error, "upload")))
         return
       }
       const documentId = attachmentDocumentId
@@ -149,7 +159,7 @@ export async function streamReply(
   } catch (error) {
     if (controller.signal.aborted) return
     console.error("The reply could not be streamed:", error)
-    update((messages) => failStreamingReplies(messages, "unreachable"))
+    update((messages) => failStreamingReplies(messages, failureOf(error, "unreachable")))
   } finally {
     replyStreams.unregister(conversation.agentSessionId, controller)
     // The persisted messages replace the local ones. A failed reply stays as it is, with its

@@ -22,8 +22,8 @@ import { AGENT_CONVERSATION_SESSION_CREATE_PERMISSION } from "@/domains/rbac/rba
 /**
  * Sends a message to a live conversation and streams the replies, as server-sent events. A copy
  * of `StreamingController`. The schema checks the body before the stream starts: an empty
- * message answers 400. A check made in the handler comes back as an SSE error frame, as on the
- * playground route.
+ * message answers 400, and so does the context: a conversation the retention purge emptied answers
+ * 410. A check made in the handler comes back as an SSE error frame, as on the playground route.
  */
 @Controller()
 export class DeskConversationReplyController {
@@ -36,7 +36,7 @@ export class DeskConversationReplyController {
 
   @SchemaRoute(DeskConversationsRoutes.streamReply, {
     permission: { key: AGENT_CONVERSATION_SESSION_CREATE_PERMISSION, on: "agent" },
-    context: ["organization", "project", "agent", "agentSession"],
+    context: ["organization", "project", "agent", "agentSession", "unpurgedAgentSession"],
   })
   streamReply(
     @Req() request: EndpointRequestWithConversationAgentSession,

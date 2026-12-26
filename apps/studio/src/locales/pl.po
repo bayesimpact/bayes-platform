@@ -1931,6 +1931,7 @@ msgstr "Brak logowania"
 msgid "New Agent"
 msgstr "Nowy agent"
 
+#: src/features/conversation/components/ConversationPage.tsx
 #: src/features/history/components/NewSessionLink.tsx
 #: src/features/history/components/SessionHeaderActions.tsx
 #: src/features/history/components/SessionTitle.tsx

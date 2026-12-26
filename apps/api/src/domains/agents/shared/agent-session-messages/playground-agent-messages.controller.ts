@@ -4,7 +4,7 @@ import {
 } from "@bayes-platform/api-contracts"
 import { Body, Controller, HttpCode, HttpStatus, Param, Post, Req, UseGuards } from "@nestjs/common"
 import type { EndpointRequestWithAgentSession } from "@/common/context/request.interface"
-import { RequireContext } from "@/common/context/require-context.decorator"
+import { AddContext, RequireContext } from "@/common/context/require-context.decorator"
 import { ResourceContextGuard } from "@/common/context/resource-context.guard"
 import { ZodValidationPipe } from "@/common/zod-validation-pipe"
 import type { ConversationAgentSession } from "@/domains/agents/conversation-agent-sessions/conversation-agent-session.entity"
@@ -56,6 +56,7 @@ export class PlaygroundAgentMessagesController extends AgentMessagesController {
   }
 
   @Post(Routes.presignAttachmentDocument.path)
+  @AddContext("unpurgedAgentSession")
   @CheckPermission(AGENT_CONVERSATION_SESSION_PLAYGROUND_CREATE_PERMISSION, "agent")
   @HttpCode(HttpStatus.CREATED)
   presignAttachmentDocument(

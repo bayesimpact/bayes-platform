@@ -125,6 +125,23 @@ describe("AgentSessionMessagesRoutes.presignAttachmentDocument", () => {
       token: accessToken,
     })
 
+  it("answers 410 once the retention purge emptied the session, and signs no URL", async () => {
+    await createContext()
+    await repositories.conversationAgentSessionRepository.update(agentSessionId, {
+      purgedAt: new Date(),
+    })
+
+    const response = await subject({
+      fileName: "support-notes.pdf",
+      mimeType: "application/pdf",
+      size: 1234,
+    })
+
+    expect(response.status).toBe(410)
+    expect(response.body).toMatchObject({ code: "SESSION_EXPIRED" })
+    expect(await repositories.agentMessageAttachmentDocumentRepository.count()).toBe(0)
+  })
+
   it("should create an attachment document and return a signed upload URL", async () => {
     const { organization, project } = await createContext()
 

@@ -10,6 +10,7 @@ export type ContextResource =
   | "agent"
   | "agentMembership"
   | "agentSession"
+  | "unpurgedAgentSession"
   | "agentSessionReviewCampaign"
   | "agentCsvExtractionRun"
   | "document"

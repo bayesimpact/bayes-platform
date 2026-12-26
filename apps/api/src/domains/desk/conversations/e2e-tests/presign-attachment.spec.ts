@@ -143,6 +143,23 @@ describe("Desk conversations - presignAttachment and getAttachmentUrl", () => {
     })
   })
 
+  it("answers 410 once the retention purge emptied the conversation, and signs no URL", async () => {
+    await createContext()
+    await repositories.conversationAgentSessionRepository.update(agentSessionId, {
+      purgedAt: new Date(),
+    })
+
+    const response = await subject({
+      fileName: "support-notes.pdf",
+      mimeType: "application/pdf",
+      size: 1234,
+    })
+
+    expect(response.status).toBe(410)
+    expect(response.body).toMatchObject({ code: "SESSION_EXPIRED" })
+    expect(await countAttachmentDocuments()).toBe(0)
+  })
+
   it("accepts a file of the largest size", async () => {
     await createContext()
 

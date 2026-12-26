@@ -45,7 +45,7 @@ export class EvalConversationReplyController {
 
   @SchemaRoute(EvalConversationsRoutes.streamReply, {
     permission: { key: REVIEW_CAMPAIGN_TESTER_SESSION_CREATE_PERMISSION, on: "review_campaign" },
-    context: [...TESTER_SESSION_CONTEXT],
+    context: [...TESTER_SESSION_CONTEXT, "unpurgedAgentSession"],
   })
   streamReply(
     @Req() request: EndpointRequestWithTesterSession,

@@ -438,6 +438,31 @@ describe("a conversation", () => {
     expect(await screen.findByText("The reply stopped before it finished.")).toBeInTheDocument()
   })
 
+  it("says when it expired, and leads to a new one instead of trying again", async () => {
+    const world = serveDeskWorld()
+    server.use(
+      mockStreamRoute(DeskConversationsRoutes.streamReply, () => apiError(410, "Session expired")),
+    )
+    const { router } = renderApp(conversationUrlOf(world))
+
+    await writeMessage(
+      await screen.findByRole("textbox", { name: "Message to Helpful Assistant" }),
+      "Hello",
+      { send: true },
+    )
+
+    const alert = await screen.findByRole("alert")
+    expect(alert).toHaveTextContent("This conversation has expired and its messages were erased.")
+    expect(screen.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument()
+    await userEvent.click(
+      within(screen.getByRole("main")).getByRole("link", { name: "New conversation" }),
+    )
+    expect(
+      await screen.findByRole("heading", { name: "How can I help you today?" }),
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).not.toContain("/as/")
+  })
+
   it("is deleted from the history after a confirmation, and leaves for a new one", async () => {
     const world = serveDeskWorld()
     const { router } = renderApp(conversationUrlOf(world))

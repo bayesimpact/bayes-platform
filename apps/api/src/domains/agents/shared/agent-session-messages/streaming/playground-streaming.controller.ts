@@ -29,7 +29,7 @@ const Routes = AgentSessionMessagesRoutes.playground
  * Studio: `agent.conversation.session.playground.create` keeps them to project owners and admins.
  */
 @UseGuards(JwtAuthGuard, UserGuard, ResourceContextGuard, CheckPermissionGuard)
-@RequireContext("organization", "project", "agent", "agentSession")
+@RequireContext("organization", "project", "agent", "agentSession", "unpurgedAgentSession")
 @Controller()
 export class PlaygroundStreamingController extends StreamingController {
   protected readonly type = "playground"

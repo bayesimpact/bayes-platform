@@ -5,8 +5,8 @@ import type {
   McpAppHtmlOutputDto,
 } from "@bayes-platform/chat-contracts"
 import { pollWhile } from "@bayes-platform/frontend-lib"
-import { queryOptions } from "@tanstack/react-query"
-import { type ChatMessage, isBeingWritten, toChatMessages } from "../chat-messages"
+import { type Query, queryOptions } from "@tanstack/react-query"
+import { type ChatMessage, isBeingWritten, isExpired, toChatMessages } from "../chat-messages"
 import type { ChatOptions } from "./chat-options"
 import { chatKeys } from "./keys"
 import type { ReplyStreams } from "./reply-streams"
@@ -25,8 +25,12 @@ export function createChatQueries(
      * keeps writing it: the query then refetches every 2 s, while the tab is visible, until it
      * settles.
      */
-    messagesQueryOptions: (conversation: ConversationParamsDto) =>
-      queryOptions({
+    messagesQueryOptions: (conversation: ConversationParamsDto) => {
+      // A refetch would replace what only this tab holds: the reply it is streaming, or the
+      // notice that the conversation expired, whose saved messages are empty.
+      const canRefetch = (query: Pick<Query<ChatMessage[]>, "state">) =>
+        !replyStreams.isStreaming(conversation.agentSessionId) && !isExpired(query.state.data ?? [])
+      return queryOptions({
         queryKey: chatKeys.messages(conversation.agentSessionId),
         queryFn: async ({ signal }): Promise<ChatMessage[]> =>
           toChatMessages(
@@ -41,9 +45,10 @@ export function createChatQueries(
           const now = Date.now()
           return (messages ?? []).some((message) => isBeingWritten(message, now))
         }, RECOVERY_INTERVAL_IN_MILLISECONDS),
-        // A refetch would replace the reply this tab is streaming into the cache.
-        refetchOnWindowFocus: () => !replyStreams.isStreaming(conversation.agentSessionId),
-      }),
+        refetchOnWindowFocus: canRefetch,
+        refetchOnReconnect: canRefetch,
+      })
+    },
 
     /**
      * The current HTML of the MCP Apps the conversation's replies show. The API connects to each

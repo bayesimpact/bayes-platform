@@ -148,6 +148,34 @@ describe("Evaluation conversations - streamReply", () => {
     ])
   })
 
+  // A tester's session is outside the retention purge: its age never closes it.
+  it("still answers a session older than the retention period", async () => {
+    const { project } = await createContext()
+    await repositories.projectRepository.update(project.id, { conversationRetentionDays: 1 })
+    await repositories.conversationAgentSessionRepository.update(agentSessionId, {
+      createdAt: new Date("2025-01-01"),
+    })
+
+    const response = await subject({ payload: { content: "Hello" } })
+
+    expect(response.status).toBe(200)
+    expect(response.text).not.toContain("event: error")
+    expect(await countMessages()).toBeGreaterThan(0)
+  })
+
+  it("answers 410 to a session the retention purge emptied, and stores nothing", async () => {
+    await createContext()
+    await repositories.conversationAgentSessionRepository.update(agentSessionId, {
+      purgedAt: new Date(),
+    })
+
+    const response = await subject({ payload: { content: "Hello" } })
+
+    expect(await countMessages()).toBe(0)
+    expect(response.status).toBe(410)
+    expect(response.body.code).toBe("SESSION_EXPIRED")
+  })
+
   it("attaches the uploaded document to the message the tester typed", async () => {
     const { organization, project } = await createContext()
     const attachmentDocument = await repositories.agentMessageAttachmentDocumentRepository.save(

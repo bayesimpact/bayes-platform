@@ -25,6 +25,7 @@ const meta = {
     conversation: storyConversation,
     agentName: AGENT_NAME,
     forms: [buildForm()],
+    newConversationLink: null,
     hasSourcesTool: true,
   },
 } satisfies Meta<typeof ConversationView>

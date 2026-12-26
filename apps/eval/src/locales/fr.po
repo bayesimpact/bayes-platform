@@ -3139,6 +3139,7 @@ msgstr "Démarrer"
 
 #: src/features/campaign-test/components/StartSessionDialog.tsx
 #: src/features/campaign-test/components/TesterCampaignPage.tsx
+#: src/features/campaign-test/components/TesterSessionPage.tsx
 msgid "Start a session"
 msgstr "Démarrer une session"
 

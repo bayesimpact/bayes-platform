@@ -34,6 +34,11 @@ export const StreamEnded: Story = {
   args: { message: buildReply("", { status: "error", failure: "ended" }) },
 }
 
+/** The retention rule erased the conversation, which takes no message any more (`expired`). */
+export const ConversationExpired: Story = {
+  args: { message: buildReply("", { status: "error", failure: "expired" }) },
+}
+
 /** The app could not reach the agent (`unreachable`): the app's own text. */
 export const AgentUnreachable: Story = {
   args: { message: buildReply("", { status: "error", failure: "unreachable" }) },

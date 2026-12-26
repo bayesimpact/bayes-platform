@@ -28,7 +28,7 @@ import {
 } from "@/test/factories/eval-world.factory"
 import { writeMessage } from "@/test/message-box"
 import { worldHandlers } from "@/test/msw/handlers"
-import { mockRoute, mockStreamRoute, openMockStream } from "@/test/msw/mock-route"
+import { apiError, mockRoute, mockStreamRoute, openMockStream } from "@/test/msw/mock-route"
 import { server } from "@/test/msw/server"
 import { renderApp } from "@/test/render-app"
 import { required } from "@/test/required"
@@ -644,6 +644,31 @@ describe("a tester's session with the agent", () => {
 
     // The form is the page's one thing to open: the bar's button shows once it arrives.
     expect(await barMenuItems()).toContain("Form in progress")
+  })
+
+  it("says when a session expired, and leads to the campaign to start another", async () => {
+    const world = buildParticipantWorld()
+    server.use(
+      mockStreamRoute(EvalConversationsRoutes.streamReply, () => apiError(410, "Session expired")),
+      ...worldHandlers(world),
+    )
+    const { router } = renderApp(testerSessionUrlOf(world, "Support assistant pilot", 0))
+
+    await writeMessage(
+      await screen.findByRole("textbox", { name: "Message to Helpful Assistant" }),
+      "Hello",
+      { send: true },
+    )
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "This conversation has expired and its messages were erased.",
+    )
+    await userEvent.click(screen.getByRole("link", { name: "Start a session" }))
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(
+        routerPathOf(`${campaignUrlOf(world, "Support assistant pilot")}/test`),
+      ),
+    )
   })
 
   it("shows a form the agent fills in while the reply is still being written", async () => {
