@@ -84,6 +84,25 @@ describe("AppsConversationsService", () => {
     expect(reply.content).toBe("Hello, I'm the stream default mock value!")
   })
 
+  it("opens a counters-only conversation in a project that keeps counters only", async () => {
+    const { project, agent, installation, connectScope } = await createContext()
+    await repositories.projectRepository.update(project.id, {
+      conversationStorage: "counters_only",
+    })
+
+    const conversation = await service.createConversation({
+      connectScope,
+      appInstallationId: installation.id,
+      agentId: agent.id,
+      externalUserId: "hashed-sender-1",
+    })
+
+    const stored = await repositories.publicAgentSessionRepository.findOneByOrFail({
+      id: conversation.id,
+    })
+    expect(stored.countersOnly).toBe(true)
+  })
+
   it("does not find an unknown agent or another installation's conversation", async () => {
     const { agent, installation, connectScope } = await createContext()
 
