@@ -319,9 +319,12 @@ describe("PublicAgentSessionsService", () => {
       expect(await service.startTurn(session.id)).toEqual({ countersOnly: true })
     })
 
-    it("refuses to write to a counters-only conversation whose text is already erased", async () => {
+    it.each<ConversationStorageDto>([
+      "keep",
+      "counters_only",
+    ])("refuses to write to a conversation whose text is already erased (%s)", async (conversationStorage) => {
       const { embedConfig } = await buildEmbedConfig()
-      await setProjectStorage(embedConfig.projectId, "counters_only")
+      await setProjectStorage(embedConfig.projectId, conversationStorage)
       const { session } = await service.createSession(embedConfig)
       await repositories.publicAgentSessionRepository.update(session.id, { purgedAt: new Date() })
 

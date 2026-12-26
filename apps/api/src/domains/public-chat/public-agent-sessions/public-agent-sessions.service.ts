@@ -193,7 +193,8 @@ export class PublicAgentSessionsService {
 
   /**
    * Opens a turn and says which storage rule applies to it. Answers 410 SESSION_EXPIRED, like the
-   * session guard, when the text was erased between the guard and the turn.
+   * session guard, when the text is erased: an App's conversation passes no guard, and the erasure
+   * can come between the guard and the turn.
    */
   async startTurn(sessionId: string): Promise<{ countersOnly: boolean }> {
     const turn = await this.publicAgentSessionCustomRepository.startTurn(sessionId)

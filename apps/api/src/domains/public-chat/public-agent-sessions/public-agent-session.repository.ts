@@ -95,8 +95,8 @@ export class PublicAgentSessionRepository {
   /**
    * Opens a turn of the session, in one statement so that it cannot cross the erasure: the last
    * activity moves to now, and the session takes the counters-only rule when its project has it.
-   * Returns null when the text of a counters-only session is already erased: nothing may be
-   * written to it any more, since the sweep never comes back to it.
+   * Returns null when the text of the session is already erased, by the nightly retention purge or
+   * by the counters-only one: nothing may be written to it any more, since neither comes back to it.
    */
   async startTurn(sessionId: string): Promise<{ countersOnly: boolean } | null> {
     const [rows] = await this.transactionService
@@ -109,10 +109,7 @@ export class PublicAgentSessionRepository {
         FROM "project" AS p
         WHERE s."id" = $1
           AND p."id" = s."project_id"
-          AND NOT (
-            s."purged_at" IS NOT NULL
-            AND (s."counters_only" OR p."conversation_storage" = 'counters_only')
-          )
+          AND s."purged_at" IS NULL
         RETURNING s."counters_only" AS "countersOnly"`,
         [sessionId, new Date()],
       )

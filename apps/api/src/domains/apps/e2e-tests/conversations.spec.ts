@@ -243,6 +243,30 @@ describe("Apps - Conversations", () => {
     expect(messages.map((message) => message.role)).toContain("assistant")
   })
 
+  it("answers 410 once the retention purge emptied the conversation, and the App opens a new one", async () => {
+    const { project, agent, accessToken } = await installAndIssueToken()
+    const target = { projectId: project.id, agentId: agent.id, token: accessToken }
+    const purged = await openConversation(target)
+    expectResponse(purged, 201)
+    await repositories.publicAgentSessionRepository.update(purged.body.data.id, {
+      purgedAt: new Date(),
+    })
+
+    const refused = await sendMessage({ ...target, conversationId: purged.body.data.id })
+    expect(refused.status).toBe(410)
+    expect(refused.body).toEqual({
+      statusCode: 410,
+      message: "Session expired",
+      error: "Gone",
+      code: "SESSION_EXPIRED",
+    })
+
+    // Same external user: the App keeps its own id for the person.
+    const reopened = await openConversation(target)
+    expectResponse(reopened, 201)
+    expectResponse(await sendMessage({ ...target, conversationId: reopened.body.data.id }), 200)
+  })
+
   it("refuses an App without the conversation permission", async () => {
     const { project, agent, accessToken } = await installAndIssueToken([AGENT_READ_PERMISSION])
 

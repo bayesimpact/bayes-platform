@@ -322,6 +322,8 @@ A good answer starts with the plan of step 1 and no code. Check three things in 
   token. When the refresh fails too, send the installer through the authorization page.
 - **`403` on a call.** The installation lacks the permission the route needs, or the
   `projectId` in the path is not the workspace of the token.
+- **`410` when sending a message.** The retention rule of the workspace emptied the
+  conversation. Open a new conversation for the same person and send the message there.
 - **`400` when adding a document.** A required field is missing, an unknown field is
   present, or the request mixes `content` with file fields.
 - **The upload is rejected.** The body does not have the size you declared, or a header of
