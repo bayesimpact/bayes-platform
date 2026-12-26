@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { NotFoundException } from "@nestjs/common"
+import { Logger, NotFoundException } from "@nestjs/common"
 import {
   type AllRepositories,
   clearTestDatabase,
@@ -9,6 +9,7 @@ import {
 import { agentFactory } from "@/domains/agents/agent.factory"
 import { createOrganizationWithAgent } from "@/domains/organizations/organization.factory"
 import { RbacModule } from "@/domains/rbac/rbac.module"
+import { AISDKMockProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-mock.provider"
 import { ensureRbacCatalog } from "../../../../test/rbac-test.helpers"
 import { appInstallationFactory } from "../app-installation.factory"
 import { appManifestFactory } from "../app-manifest.factory"
@@ -34,6 +35,8 @@ describe("AppsConversationsService", () => {
     await clearTestDatabase(setup.dataSource)
     service = setup.module.get(AppsConversationsService)
   })
+
+  afterEach(() => jest.restoreAllMocks())
 
   const createContext = async () => {
     const context = await createOrganizationWithAgent(repositories)
@@ -101,6 +104,44 @@ describe("AppsConversationsService", () => {
       id: conversation.id,
     })
     expect(stored.countersOnly).toBe(true)
+  })
+
+  it("logs a failed reply without the words of the provider, for a counters-only conversation", async () => {
+    const { project, agent, installation, connectScope } = await createContext()
+    const logged: string[] = []
+    jest.spyOn(Logger.prototype, "error").mockImplementation((...entries: unknown[]) => {
+      logged.push(entries.map((entry) => JSON.stringify(entry)).join(" "))
+    })
+    const failReply = async () => {
+      const conversation = await service.createConversation({
+        connectScope,
+        appInstallationId: installation.id,
+        agentId: agent.id,
+        externalUserId: "hashed-sender-1",
+      })
+      const mockProvider = setup.module.get(AISDKMockProvider)
+      mockProvider.resetMock()
+      mockProvider.addErrorTurn(agent.id, new Error("cannot read: I am Zephyrine"))
+      await expect(
+        service.sendMessage({
+          connectScope,
+          appInstallationId: installation.id,
+          agentId: agent.id,
+          conversationId: conversation.id,
+          content: "I am Zephyrine",
+        }),
+      ).rejects.toThrow("The agent could not answer")
+      return logged.splice(0).join("\n")
+    }
+
+    expect(await failReply()).toContain("Zephyrine")
+
+    await repositories.projectRepository.update(project.id, {
+      conversationStorage: "counters_only",
+    })
+    const countersOnlyLog = await failReply()
+    expect(countersOnlyLog).toContain("failed")
+    expect(countersOnlyLog).not.toContain("Zephyrine")
   })
 
   it("does not find an unknown agent or another installation's conversation", async () => {

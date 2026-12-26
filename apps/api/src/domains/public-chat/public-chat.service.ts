@@ -192,7 +192,9 @@ export class PublicChatService {
     for await (const event of this.streamResponse(publicSession, userContent, () => {})) {
       const payload = JSON.parse(String(event.data)) as StreamEventPayload
       if (payload.type === "error") {
-        this.logger.error(`Reply to session ${publicSession.id} failed: ${payload.error}`)
+        // The error can be the provider's own words, which can quote the conversation.
+        const reason = publicSession.countersOnly ? "error not logged" : payload.error
+        this.logger.error(`Reply to session ${publicSession.id} failed: ${reason}`)
         throw new InternalServerErrorException("The agent could not answer")
       }
       if (payload.type === "end") {
