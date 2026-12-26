@@ -30,6 +30,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - Review campaigns: an activated campaign opens its invitations step and confirms its activation.
 - Review campaigns: testers of a closed campaign see that it is closed, with their sessions, instead of a missing page.
 - Embedded chat: the launcher's labels are in French when the page sets French.
+- Connected apps: a conversation erased by the retention rule no longer accepts messages.
 
 ### Security
 

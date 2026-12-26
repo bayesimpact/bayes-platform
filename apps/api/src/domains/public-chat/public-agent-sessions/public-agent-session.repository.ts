@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import type { Repository } from "typeorm"
+import { IsNull, type Repository } from "typeorm"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { TransactionService } from "@/common/transaction/transaction.service"
@@ -75,6 +75,19 @@ export class PublicAgentSessionRepository {
         agentId,
       },
     })
+  }
+
+  /**
+   * Opens a turn of the session: the last activity moves to now. Returns false when the retention
+   * purge already emptied the session. Nothing may be written to it any more, since the sweep never
+   * comes back to it. One statement, so that the purge cannot come between the check and the update.
+   */
+  async startTurn(sessionId: string): Promise<boolean> {
+    const { affected } = await this.repo().update(
+      { id: sessionId, purgedAt: IsNull() },
+      { lastActivityAt: new Date() },
+    )
+    return affected === 1
   }
 
   private repo(): Repository<PublicAgentSession> {

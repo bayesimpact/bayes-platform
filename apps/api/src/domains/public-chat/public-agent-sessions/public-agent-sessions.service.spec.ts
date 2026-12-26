@@ -274,13 +274,13 @@ describe("PublicAgentSessionsService", () => {
     })
   })
 
-  describe("updateLastActivity", () => {
+  describe("startTurn", () => {
     it("should update lastActivityAt to the current time", async () => {
       const { embedConfig } = await buildEmbedConfig()
       const { session } = await service.createSession(embedConfig)
 
       const before = new Date()
-      await service.updateLastActivity(session.id)
+      await service.startTurn(session.id)
       const after = new Date()
 
       const updated = await repositories.publicAgentSessionRepository.findOne({
@@ -288,6 +288,25 @@ describe("PublicAgentSessionsService", () => {
       })
       expect(updated?.lastActivityAt?.getTime()).toBeGreaterThanOrEqual(before.getTime())
       expect(updated?.lastActivityAt?.getTime()).toBeLessThanOrEqual(after.getTime())
+    })
+
+    it("refuses a session the retention purge emptied, and leaves it as it is", async () => {
+      const { embedConfig } = await buildEmbedConfig()
+      const { session } = await service.createSession(embedConfig)
+      const lastActivityAt = new Date("2026-01-01T00:00:00Z")
+      await repositories.publicAgentSessionRepository.update(session.id, {
+        lastActivityAt,
+        purgedAt: new Date("2026-02-01T00:00:00Z"),
+      })
+
+      await expect(service.startTurn(session.id)).rejects.toMatchObject({
+        response: { statusCode: 410, code: "SESSION_EXPIRED" },
+      })
+
+      const untouched = await repositories.publicAgentSessionRepository.findOneByOrFail({
+        id: session.id,
+      })
+      expect(untouched.lastActivityAt).toEqual(lastActivityAt)
     })
   })
 })

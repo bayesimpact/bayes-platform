@@ -342,6 +342,9 @@ Une bonne réponse commence par le plan de l'étape 1, sans code. Vérifiez-y tr
   page d'autorisation.
 - **`403` sur un appel.** L'installation n'a pas la permission que la route demande, ou le
   `projectId` du chemin n'est pas l'espace de travail du jeton.
+- **`410` à l'envoi d'un message.** La règle de rétention de l'espace de travail a vidé la
+  conversation. Ouvrez une nouvelle conversation pour la même personne et envoyez-y le
+  message.
 - **`400` à l'ajout d'un document.** Un champ obligatoire manque, un champ inconnu est
   présent, ou la requête mélange `content` et des champs de fichier.
 - **L'envoi du fichier est refusé.** Le corps n'a pas la taille déclarée, ou un en-tête de

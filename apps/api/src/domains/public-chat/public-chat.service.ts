@@ -106,7 +106,7 @@ export class PublicChatService {
       agentId: publicSession.agentId,
     })
 
-    await this.publicAgentSessionsService.updateLastActivity(publicSession.id)
+    await this.publicAgentSessionsService.startTurn(publicSession.id)
 
     // The agent in control answers, and a hand-over runs the next agent's turn
     // in the same response (see handoff-turn-loop.ts). The public contract is
