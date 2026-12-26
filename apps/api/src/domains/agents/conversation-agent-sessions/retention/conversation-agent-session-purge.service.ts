@@ -64,9 +64,18 @@ export class ConversationAgentSessionPurgeService {
   /**
    * Same purge for an embed (public) session: the session row, its categories
    * and timestamps stay for stats, but externalVisitorId is also cleared so
-   * the purged session no longer links to a person.
+   * the purged session no longer links to a person. So are the variables: the
+   * embedding page fills them, with a name or a case number for instance.
+   *
+   * `idleSince` is for a caller that erases on inactivity: the session is left
+   * alone when a message arrived after it was selected. The row is locked, so a
+   * turn that opens at the same moment either stops the erasure or finds the
+   * session expired.
    */
-  async purgePublicSessionContent(sessionId: string): Promise<{ purged: boolean }> {
+  async purgePublicSessionContent(
+    sessionId: string,
+    { idleSince }: { idleSince?: Date } = {},
+  ): Promise<{ purged: boolean }> {
     const deletedDocumentFiles: StoredDocumentFiles[] = []
 
     const purged = await this.dataSource.transaction(async (entityManager) => {
@@ -74,8 +83,15 @@ export class ConversationAgentSessionPurgeService {
       // would be a cross-domain entity import (no-cross-domain-entity-import).
       const session = (await entityManager.findOne("PublicAgentSession", {
         where: { id: sessionId },
-      })) as { id: string; purgedAt: Date | null } | null
+        lock: { mode: "pessimistic_write" },
+      })) as {
+        id: string
+        purgedAt: Date | null
+        lastActivityAt: Date | null
+        createdAt: Date
+      } | null
       if (!session || session.purgedAt) return false
+      if (idleSince && (session.lastActivityAt ?? session.createdAt) >= idleSince) return false
 
       deletedDocumentFiles.push(...(await this.purgeSessionMessages(entityManager, sessionId)))
       await this.conversationFormsService.deleteForSession(entityManager, sessionId)
@@ -83,7 +99,7 @@ export class ConversationAgentSessionPurgeService {
       await entityManager.update(
         "PublicAgentSession",
         { id: sessionId },
-        { title: null, externalVisitorId: null, purgedAt: new Date() },
+        { title: null, externalVisitorId: null, variables: null, purgedAt: new Date() },
       )
       return true
     })

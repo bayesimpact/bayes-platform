@@ -9,7 +9,12 @@ import {
   teardownE2eTestDatabase,
 } from "@/common/test/test-database"
 import { removeNullish } from "@/common/utils/remove-nullish"
-import { createOrganizationWithProject } from "@/domains/organizations/organization.factory"
+import {
+  createOrganizationWithAgent,
+  createOrganizationWithProject,
+} from "@/domains/organizations/organization.factory"
+import { agentEmbedConfigFactory } from "@/domains/public-chat/agent-embed-configs/agent-embed-config.factory"
+import { publicAgentSessionFactory } from "@/domains/public-chat/public-agent-sessions/public-agent-session.factory"
 import { setupUserGuardForTesting } from "../../../../test/e2e.helpers"
 import { ensureRbacCatalog } from "../../../../test/rbac-test.helpers"
 import { expectResponse, type Requester, testRequester } from "../../../../test/request"
@@ -130,6 +135,73 @@ describe("Projects - updateProject", () => {
 
     expectResponse(response, 200)
     expect(response.body.data.conversationRetentionDays).toBe(30)
+  })
+
+  describe("what is kept of the public conversations", () => {
+    const createPublicConversation = async () => {
+      const { user, organization, project, agent } = await createOrganizationWithAgent(repositories)
+      const embedConfig = agentEmbedConfigFactory
+        .transient({ organization, project, agent })
+        .build()
+      await repositories.agentEmbedConfigRepository.save(embedConfig)
+      const session = publicAgentSessionFactory.transient({ embedConfig }).build()
+      await repositories.publicAgentSessionRepository.save(session)
+      organizationId = organization.id
+      projectId = project.id
+      authSubject = user.authSubject!
+      return { project, session }
+    }
+    const keepsCountersOnly = async (sessionId: string) =>
+      (await repositories.publicAgentSessionRepository.findOneByOrFail({ id: sessionId }))
+        .countersOnly
+
+    it("keeps the text until someone chooses otherwise", async () => {
+      const { project } = await createContext()
+
+      const response = await subject({ payload: { name: project.name } })
+
+      expect(response.body.data.conversationStorage).toBe("keep")
+    })
+
+    it("switches to counters only without touching the conversations already kept", async () => {
+      const { project, session } = await createPublicConversation()
+
+      const response = await subject({
+        payload: { name: project.name, conversationStorage: "counters_only" },
+      })
+
+      expectResponse(response, 200)
+      expect(response.body.data.conversationStorage).toBe("counters_only")
+      expect(await keepsCountersOnly(session.id)).toBe(false)
+    })
+
+    it("hands the kept conversations to the erasure when the person confirms it", async () => {
+      const { project, session } = await createPublicConversation()
+
+      const response = await subject({
+        payload: {
+          name: project.name,
+          conversationStorage: "counters_only",
+          eraseKeptPublicConversations: true,
+        },
+      })
+
+      expectResponse(response, 200)
+      expect(await keepsCountersOnly(session.id)).toBe(true)
+    })
+
+    it("refuses to erase in a workspace that keeps the text, and changes nothing", async () => {
+      const { project, session } = await createPublicConversation()
+
+      const response = await subject({
+        payload: { name: "Renamed Project", eraseKeptPublicConversations: true },
+      })
+
+      expectResponse(response, 400)
+      expect(await keepsCountersOnly(session.id)).toBe(false)
+      const untouched = await repositories.projectRepository.findOneByOrFail({ id: projectId })
+      expect(untouched.name).toBe(project.name)
+    })
   })
 
   it("rejects a non-positive retention", async () => {

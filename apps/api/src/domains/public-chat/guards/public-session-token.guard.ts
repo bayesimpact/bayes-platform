@@ -2,7 +2,6 @@ import crypto from "node:crypto"
 import {
   type CanActivate,
   type ExecutionContext,
-  GoneException,
   Injectable,
   UnauthorizedException,
 } from "@nestjs/common"
@@ -10,6 +9,7 @@ import { InjectRepository } from "@nestjs/typeorm"
 import type { Repository } from "typeorm"
 import { PublicAgentSession } from "../public-agent-sessions/public-agent-session.entity"
 import type { PublicChatSessionRequest } from "../public-chat.request"
+import { sessionExpiredException } from "../session-expired.exception"
 
 @Injectable()
 export class PublicSessionTokenGuard implements CanActivate {
@@ -47,12 +47,7 @@ export class PublicSessionTokenGuard implements CanActivate {
 
     // The retention purge emptied this conversation: the client starts a new session.
     if (publicSession.purgedAt) {
-      throw new GoneException({
-        statusCode: 410,
-        message: "Session expired",
-        error: "Gone",
-        code: "SESSION_EXPIRED",
-      })
+      throw sessionExpiredException()
     }
 
     request.publicSession = publicSession

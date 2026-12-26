@@ -162,7 +162,7 @@ function toConversationReviewDto(review: ConversationReview): ConversationReview
           : {}),
         ...(review.session.title ? { title: review.session.title } : {}),
         isSubSession: false,
-        isPurged: review.session.purgedAt !== null,
+        isPurged: review.session.purgedAt !== null || review.session.countersOnly,
       }
     case "extraction":
       return {

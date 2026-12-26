@@ -87,6 +87,8 @@ export class ProjectsController {
       projectId: project.id,
       name: body.payload.name,
       conversationRetentionDays: body.payload.conversationRetentionDays,
+      conversationStorage: body.payload.conversationStorage,
+      eraseKeptPublicConversations: body.payload.eraseKeptPublicConversations,
       userId: user.id,
     })
 

@@ -5,6 +5,7 @@ import {
   context,
   type Span,
   SpanStatusCode,
+  type Tracer,
   trace,
 } from "@opentelemetry/api"
 import { toModelTools } from "@/external/llm/gateway/model-tools"
@@ -21,6 +22,7 @@ import type {
   TurnTrace,
   TurnTracer,
 } from "@/external/llm/harness"
+import { contentFreeTracer } from "./content-free-tracer"
 import {
   RAW_LLM_REQUEST_ATTR,
   RAW_LLM_RESPONSE_ATTR,
@@ -56,7 +58,12 @@ export type HarnessTracerOptions = {
   /** Names the model in the logs (the agent's model). */
   agentModel: string
   /** Defaults to the tracer named `ai`. */
-  tracer?: ReturnType<typeof trace.getTracer>
+  tracer?: Tracer
+  /**
+   * The conversation keeps counters only: the spans keep their timings, their status, their
+   * token counts and their names, and carry no text (see content-free-tracer.ts).
+   */
+  countersOnly?: boolean
 }
 
 /** Drops the attributes with no value, as the AI SDK did. */
@@ -177,10 +184,11 @@ function recordError(span: Span, error: unknown): void {
  * the model goes on the span of its step.
  */
 export class HarnessTracer implements TurnTracer {
-  private readonly tracer: ReturnType<typeof trace.getTracer>
+  private readonly tracer: Pick<Tracer, "startSpan">
 
   constructor(private readonly options: HarnessTracerOptions) {
-    this.tracer = options.tracer ?? trace.getTracer(TRACER_NAME)
+    const tracer = options.tracer ?? trace.getTracer(TRACER_NAME)
+    this.tracer = options.countersOnly ? contentFreeTracer(tracer) : tracer
   }
 
   startTurn(prompt: { system?: string; messages: readonly Message[] }): TurnTrace {

@@ -14,6 +14,10 @@ import { PublicAgentSessionCategory } from "./public-agent-session-category.enti
 @Index(["appInstallationId"])
 /** The agent's sessions, read newest first: the review list and the category analytics. */
 @Index(["agentId", "createdAt"])
+/** The sessions the counters-only sweep still has to empty. */
+@Index("IDX_public_agent_session_counters_only_due", ["lastActivityAt"], {
+  where: '"counters_only" AND "purged_at" IS NULL',
+})
 @Check(
   "CHK_public_agent_session_one_channel",
   '("embed_config_id" IS NULL) <> ("app_installation_id" IS NULL)',
@@ -58,6 +62,15 @@ export class PublicAgentSession extends Base4AllEntity {
    */
   @Column({ type: "jsonb", name: "variables", nullable: true, default: null })
   variables!: Record<string, string> | null
+
+  /**
+   * The conversation keeps counters only: its text is erased shortly after the last message
+   * (COUNTERS_ONLY_IDLE_MINUTES) and never reaches the traces. Copied from the project when
+   * the session is created and at each message, and never taken back: a person who was told
+   * that the text is not kept is not affected by a later change of the setting.
+   */
+  @Column({ type: "boolean", name: "counters_only", default: false })
+  countersOnly!: boolean
 
   // Set when the retention sweep purged this session's content (GDPR). The
   // session and message rows survive for analytics; content fields are emptied

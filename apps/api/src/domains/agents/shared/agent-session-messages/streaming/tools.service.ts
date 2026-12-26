@@ -13,6 +13,7 @@ import type {
   LLMConfig,
   LLMProvider,
 } from "@/common/interfaces/llm-provider.interface"
+import { loggableErrorMessage } from "@/common/logger/loggable-error"
 import type { Agent } from "@/domains/agents/agent.entity"
 import { ConversationAgentSessionsService } from "@/domains/agents/conversation-agent-sessions/conversation-agent-sessions.service"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -42,7 +43,7 @@ import type { McpTool } from "@/external/mcp/mcp-tool"
 import { generateMasterPrompt } from "./master-promts/generate-master-prompt"
 import { promptHelpers } from "./master-promts/helpers"
 import type { AgentSessionScope, OnExecute, StreamingSession } from "./streaming-session.types"
-import { sessionPersistsForms } from "./streaming-session.types"
+import { sessionKeepsCountersOnly, sessionPersistsForms } from "./streaming-session.types"
 import { type BuiltTools, buildSubAgentTools } from "./sub-agent-tools"
 import { concludeHandoffInstruction, concludeHandoffTool } from "./tools/conclude-handoff.tool"
 import { type ConversationFormStore, fillFormTool } from "./tools/fill-form.tool"
@@ -198,6 +199,7 @@ export class ToolsService {
       const mcpSession = await this.mcpClientService.connect({ ...server, context })
       closeFns.push(mcpSession.close)
       this.addMcpServerTools({
+        countersOnly: sessionKeepsCountersOnly(session),
         mcpSession,
         onExecute,
         server,
@@ -220,6 +222,7 @@ export class ToolsService {
   }
 
   private addMcpServerTools({
+    countersOnly,
     mcpSession,
     onExecute,
     server,
@@ -227,6 +230,7 @@ export class ToolsService {
     tools,
     validatedAppResources,
   }: {
+    countersOnly: boolean
     mcpSession: McpSession
     onExecute: OnExecute
     server: EnabledMcpServer
@@ -251,6 +255,7 @@ export class ToolsService {
         ...toolDef,
         ...(description ? { description } : {}),
         execute: this.wrapMcpExecute({
+          countersOnly,
           mcpSession,
           onExecute,
           originalExecute: (input, context) => toolDef.execute(input, context),
@@ -269,6 +274,7 @@ export class ToolsService {
    * MCP tools do not store `result`, to avoid extra PHI on the message.
    */
   private wrapMcpExecute({
+    countersOnly,
     mcpSession,
     onExecute,
     originalExecute,
@@ -277,6 +283,7 @@ export class ToolsService {
     toolName,
     validatedAppResources,
   }: {
+    countersOnly: boolean
     mcpSession: McpSession
     onExecute: OnExecute
     originalExecute: McpTool["execute"]
@@ -306,7 +313,10 @@ export class ToolsService {
         })
         return result
       } catch (error) {
-        this.logger.error(`[MCP] Tool "${toolName}" failed: ${error}`)
+        // An MCP server can quote the arguments of the call in its error.
+        this.logger.error(
+          `[MCP] Tool "${toolName}" failed: ${countersOnly ? loggableErrorMessage(error, { countersOnly }) : error}`,
+        )
         await onExecute({ arguments: toolArguments, toolName })
         throw error
       }

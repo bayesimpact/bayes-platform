@@ -20,6 +20,7 @@ export const projectFactory = ProjectFactory.define(({ sequence, params, transie
     name: params.name || `Test Project ${sequence}`,
     organizationId: transientParams.organization.id,
     conversationRetentionDays: params.conversationRetentionDays ?? 30,
+    conversationStorage: params.conversationStorage ?? "keep",
     createdAt: params.createdAt || now,
     updatedAt: params.updatedAt || now,
     deletedAt: null,

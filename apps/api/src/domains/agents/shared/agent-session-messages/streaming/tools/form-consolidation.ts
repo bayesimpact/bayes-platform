@@ -11,6 +11,7 @@ import type {
   LLMConfig,
   LLMProvider,
 } from "@/common/interfaces/llm-provider.interface"
+import { loggableErrorMessage } from "@/common/logger/loggable-error"
 import { castToolInputParameters } from "@/common/zod-helper"
 import { userMessage } from "@/external/llm/harness"
 
@@ -236,7 +237,7 @@ export async function runFormConsolidation({
     return pickMissingFields({ state, extracted })
   } catch (error) {
     logger.error(
-      `form consolidation failed (agent ${callContext.agentId}, session ${callContext.agentSessionId}): ${error instanceof Error ? error.message : error}`,
+      `form consolidation failed (agent ${callContext.agentId}, session ${callContext.agentSessionId}): ${loggableErrorMessage(error, callContext)}`,
     )
     return {}
   }

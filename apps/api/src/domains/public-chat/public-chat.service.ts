@@ -106,7 +106,9 @@ export class PublicChatService {
       agentId: publicSession.agentId,
     })
 
-    await this.publicAgentSessionsService.updateLastActivity(publicSession.id)
+    const { countersOnly } = await this.publicAgentSessionsService.startTurn(publicSession.id)
+    // The caller logs a failed turn from this same object: it must know the rule of the turn.
+    publicSession.countersOnly = countersOnly
 
     // The agent in control answers, and a hand-over runs the next agent's turn
     // in the same response (see handoff-turn-loop.ts). The public contract is
@@ -148,6 +150,7 @@ export class PublicChatService {
           // force a value into a variable the agent declared after the session
           // was created.
           promptVariableDefaults: active.agentSettings.variables ?? null,
+          countersOnly,
         }),
     })
     yield* coalesceTurnsIntoOneReply(turns)
@@ -189,7 +192,9 @@ export class PublicChatService {
     for await (const event of this.streamResponse(publicSession, userContent, () => {})) {
       const payload = JSON.parse(String(event.data)) as StreamEventPayload
       if (payload.type === "error") {
-        this.logger.error(`Reply to session ${publicSession.id} failed: ${payload.error}`)
+        // The error can be the provider's own words, which can quote the conversation.
+        const reason = publicSession.countersOnly ? "error not logged" : payload.error
+        this.logger.error(`Reply to session ${publicSession.id} failed: ${reason}`)
         throw new InternalServerErrorException("The agent could not answer")
       }
       if (payload.type === "end") {

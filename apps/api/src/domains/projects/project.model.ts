@@ -1,3 +1,4 @@
+import type { ConversationStorageDto } from "@bayes-platform/api-contracts"
 import { ModelWithPermissions } from "@/common/models/model-with-permissions"
 import type { Project } from "./project.entity"
 
@@ -17,6 +18,7 @@ type ProjectModelProps = {
   updatedAt: Date
   featureFlags: string[]
   conversationRetentionDays: number
+  conversationStorage: ConversationStorageDto
   agentSessionCategories: ProjectAgentSessionCategory[]
 }
 
@@ -30,6 +32,8 @@ export class ProjectModel extends ModelWithPermissions {
   readonly featureFlags: string[]
   /** GDPR retention in days; always set. */
   readonly conversationRetentionDays: number
+  /** What is kept of the conversations of the public. */
+  readonly conversationStorage: ConversationStorageDto
   readonly agentSessionCategories: ProjectAgentSessionCategory[]
 
   constructor(props: ProjectModelProps, permissions: readonly string[]) {
@@ -41,6 +45,7 @@ export class ProjectModel extends ModelWithPermissions {
     this.updatedAt = props.updatedAt
     this.featureFlags = props.featureFlags
     this.conversationRetentionDays = props.conversationRetentionDays
+    this.conversationStorage = props.conversationStorage
     this.agentSessionCategories = props.agentSessionCategories
   }
 
@@ -61,6 +66,7 @@ export class ProjectModel extends ModelWithPermissions {
           .filter((featureFlag) => featureFlag.enabled)
           .map((featureFlag) => featureFlag.featureFlagKey),
         conversationRetentionDays: project.conversationRetentionDays,
+        conversationStorage: project.conversationStorage,
         agentSessionCategories: (project.projectAgentSessionCategories ?? []).map((category) => ({
           id: category.id,
           name: category.name,

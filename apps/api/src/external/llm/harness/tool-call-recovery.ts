@@ -23,6 +23,8 @@ type RecoveryDependencies = {
   /** Records the usage of each call made to repair or recover (`internal` calls). */
   onUsage(usage: TokenUsage): void
   log: HarnessLog
+  /** How an error reads in the log. Defaults to its message, which can quote the model's text. */
+  describeError?: (error: unknown) => string
 }
 
 const errorMessage = (error: unknown): string =>
@@ -98,7 +100,7 @@ export class MalformedArgumentsRepair implements ToolInputRepair {
       return repaired
     } catch (error) {
       this.dependencies.log.error(
-        `could not repair the malformed arguments of "${tool.name}": ${errorMessage(error)}`,
+        `could not repair the malformed arguments of "${tool.name}": ${(this.dependencies.describeError ?? errorMessage)(error)}`,
       )
       return undefined
     }
@@ -140,7 +142,7 @@ export class LeakedToolCallRecovery {
         await this.recoverOne({ leakedCall, toolBox, trace })
       } catch (error) {
         this.dependencies.log.error(
-          `could not recover the leaked call to "${leakedCall.name}": ${errorMessage(error)}`,
+          `could not recover the leaked call to "${leakedCall.name}": ${(this.dependencies.describeError ?? errorMessage)(error)}`,
         )
       }
     }

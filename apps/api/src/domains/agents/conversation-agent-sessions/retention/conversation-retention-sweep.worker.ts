@@ -4,22 +4,34 @@ import type { Job } from "bullmq"
 import { describeFailedJob } from "@/common/logger/describe-failed-job"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { AgentMemoriesService } from "@/domains/agents/memories/agent-memories.service"
-import { CONVERSATION_RETENTION_SWEEP_QUEUE_NAME } from "./conversation-retention.constants"
+import {
+  CONVERSATION_RETENTION_SWEEP_QUEUE_NAME,
+  COUNTERS_ONLY_SWEEP_JOB_NAME,
+} from "./conversation-retention.constants"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
 import { ConversationRetentionSweepService } from "./conversation-retention-sweep.service"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { CountersOnlySweepService } from "./counters-only-sweep.service"
 
-@Processor(CONVERSATION_RETENTION_SWEEP_QUEUE_NAME)
+// Two at a time: a long nightly purge must not delay the erasure of the counters-only
+// conversations, which people are told happens within minutes.
+@Processor(CONVERSATION_RETENTION_SWEEP_QUEUE_NAME, { concurrency: 2 })
 export class ConversationRetentionSweepWorker extends WorkerHost {
   private readonly logger = new Logger(ConversationRetentionSweepWorker.name)
 
   constructor(
     private readonly retentionSweepService: ConversationRetentionSweepService,
     private readonly agentMemoriesService: AgentMemoriesService,
+    private readonly countersOnlySweepService: CountersOnlySweepService,
   ) {
     super()
   }
 
-  async process(_job: Job): Promise<void> {
+  async process(job: Job): Promise<void> {
+    if (job.name === COUNTERS_ONLY_SWEEP_JOB_NAME) {
+      await this.countersOnlySweepService.eraseIdleConversations()
+      return
+    }
     // Agent memory deliberately outlives conversations, with its own expiry
     // (ADR 0023). The two sweeps never block each other.
     let expiredMemoryCount = 0

@@ -35,6 +35,8 @@ export type PublicStreamingSessionProxy = {
    * a value into a variable the agent declared after the session was created.
    */
   variableDefaults?: Record<string, string> | null
+  /** The conversation keeps counters only: no text of it in the traces nor in the logs. */
+  countersOnly?: boolean
 }
 
 export type StreamingSession = ConversationAgentSession | PublicStreamingSessionProxy
@@ -42,6 +44,11 @@ export type StreamingSession = ConversationAgentSession | PublicStreamingSession
 /** Whether the fillForm tool can store a form for this session (see {@link PublicStreamingSessionProxy.persistsForms}). */
 export function sessionPersistsForms(session: StreamingSession): boolean {
   return "persistsForms" in session ? session.persistsForms : true
+}
+
+/** Only a public session can keep counters only: a signed-in person's conversation is kept. */
+export function sessionKeepsCountersOnly(session: StreamingSession): boolean {
+  return "countersOnly" in session && session.countersOnly === true
 }
 
 export type AgentSessionScope = {

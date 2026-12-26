@@ -19,6 +19,7 @@ export function toProjectDto(project: ProjectModel): ProjectDto {
     updatedAt: project.updatedAt.getTime() as TimeType,
     featureFlags: project.featureFlags as FeatureFlagKey[],
     conversationRetentionDays: project.conversationRetentionDays,
+    conversationStorage: project.conversationStorage,
     agentSessionCategories: project.agentSessionCategories.map(toProjectAgentSessionCategoryDto),
     permissions: project.permissions.filter(isProjectPermission),
   }

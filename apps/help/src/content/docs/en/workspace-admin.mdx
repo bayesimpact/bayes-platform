@@ -38,6 +38,18 @@ Conversations from the [embedded chat](/en/agent-embed) follow the same rule.
 Conversations that belong to a [test campaign](/en/review-campaigns) are not purged:
 they are test material, kept for review.
 
+The same tab sets what is kept of **public conversations**, those of the embedded chat,
+the public API and connected apps:
+
+- **Keep conversations** keeps their text for the number of days, as above.
+- **Counters only** erases their text 30 minutes after the last message. The number of
+  conversations and messages, the categories, the duration and the cost remain. Nobody
+  on your team can read these conversations, and their traces hold no text. The purge log
+  does not count these erasures. Database backups can hold a copy until they expire.
+
+Your team's own conversations in the Studio, the Desk and Evaluation always follow the
+number of days.
+
 ## The full flow at a glance
 
 The walkthrough below replays every step in the real interface. Use **Prev / Next**
@@ -65,6 +77,11 @@ Open the **Retention policy** tab. Edit **Conversation retention (days)** and cl
 **Save**. The help text reads: **Conversations older than this have their content
 permanently erased. Usage statistics remain. Between 1 and 3650 days.** The field is
 required — **0** and an empty value are rejected.
+
+Under **Public conversations**, choose **Keep conversations** or **Counters only**. The
+screen lists what changes before you save. Conversations already kept stay until their
+number of days, unless you tick **Also erase the public conversations kept so far** and
+confirm. This erasure cannot be undone.
 
 ### 4. Read the purge log
 

@@ -201,6 +201,7 @@ export class StreamingLlmService extends LlmServiceBase {
     externalVisitorId,
     promptVariables,
     promptVariableDefaults,
+    countersOnly = false,
     handoff,
     persistUserMessage = true,
     inlineCitations = false,
@@ -228,6 +229,8 @@ export class StreamingLlmService extends LlmServiceBase {
     promptVariables?: Record<string, string> | null
     /** Defaults of the agent's published settings, re-read at turn time. */
     promptVariableDefaults?: Record<string, string> | null
+    /** The session keeps counters only (public_agent_session.counters_only). */
+    countersOnly?: boolean
   }): AsyncGenerator<StreamEvent, void, unknown> {
     await recoverAbortedStreams({
       agentMessageConnectRepository: this.agentMessageConnectRepository,
@@ -286,6 +289,7 @@ export class StreamingLlmService extends LlmServiceBase {
       persistsForms: true,
       variables: promptVariables,
       variableDefaults: promptVariableDefaults,
+      countersOnly,
     }
 
     let mcpClose: (() => Promise<void>) | undefined

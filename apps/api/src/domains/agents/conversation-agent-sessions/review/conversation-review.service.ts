@@ -18,6 +18,22 @@ export type ReviewSessionPage = {
   limit: number
 }
 
+/**
+ * A counters-only conversation reads as erased from its first message: the few minutes its text
+ * exists serve the person who writes, nobody else.
+ */
+function withoutPublicContent(
+  review: Extract<ConversationReview, { kind: "public" }>,
+): ConversationReview {
+  return {
+    ...review,
+    session: { ...review.session, title: null, externalVisitorId: null },
+    messages: review.messages.map((message) =>
+      Object.assign(message, { content: "", toolCalls: null }),
+    ),
+  }
+}
+
 @Injectable()
 export class ConversationReviewService {
   constructor(private readonly conversationReviewRepository: ConversationReviewRepository) {}
@@ -50,6 +66,9 @@ export class ConversationReviewService {
             connectScope,
             reviewed.session.id,
           )
+    if (reviewed.kind === "public" && reviewed.session.countersOnly) {
+      return withoutPublicContent({ ...reviewed, messages })
+    }
     return { ...reviewed, messages }
   }
 

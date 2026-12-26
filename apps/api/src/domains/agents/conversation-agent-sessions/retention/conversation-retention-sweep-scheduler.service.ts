@@ -6,6 +6,9 @@ import {
   CONVERSATION_RETENTION_SWEEP_JOB_NAME,
   CONVERSATION_RETENTION_SWEEP_QUEUE_NAME,
   CONVERSATION_RETENTION_SWEEP_SCHEDULER_ID,
+  COUNTERS_ONLY_SWEEP_INTERVAL_MS,
+  COUNTERS_ONLY_SWEEP_JOB_NAME,
+  COUNTERS_ONLY_SWEEP_SCHEDULER_ID,
 } from "./conversation-retention.constants"
 
 @Injectable()
@@ -26,6 +29,17 @@ export class ConversationRetentionSweepSchedulerService implements OnModuleInit 
       {
         name: CONVERSATION_RETENTION_SWEEP_JOB_NAME,
         data: {},
+      },
+    )
+
+    await this.retentionSweepQueue.upsertJobScheduler(
+      COUNTERS_ONLY_SWEEP_SCHEDULER_ID,
+      { every: COUNTERS_ONLY_SWEEP_INTERVAL_MS },
+      {
+        name: COUNTERS_ONLY_SWEEP_JOB_NAME,
+        data: {},
+        // One run every five minutes: the finished ones do not pile up in Redis.
+        opts: { removeOnComplete: true, removeOnFail: 100 },
       },
     )
 

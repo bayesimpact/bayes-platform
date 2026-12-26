@@ -1,4 +1,4 @@
-import type { FeatureFlagKey } from "@bayes-platform/api-contracts"
+import type { ConversationStorageDto, FeatureFlagKey } from "@bayes-platform/api-contracts"
 import { Injectable } from "@nestjs/common"
 import { In, type Repository } from "typeorm"
 import { ALL_ENTITIES } from "@/common/all-entities"
@@ -18,6 +18,7 @@ export type ProjectRecord = {
   createdAt: Date
   updatedAt: Date
   conversationRetentionDays: number
+  conversationStorage: ConversationStorageDto
 }
 
 @Injectable()
@@ -84,10 +85,14 @@ export class ProjectRepository {
     return this.toRecord(saved)
   }
 
-  /** Returns null when the project does not exist. An absent retention field leaves the column untouched. */
+  /** Returns null when the project does not exist. An absent retention field leaves its column untouched. */
   async updateProject(
     projectId: string,
-    updates: { name: string; conversationRetentionDays?: number },
+    updates: {
+      name: string
+      conversationRetentionDays?: number
+      conversationStorage?: ConversationStorageDto
+    },
   ): Promise<ProjectRecord | null> {
     const project = await this.repo().findOne({ where: { id: projectId } })
     if (!project) {
@@ -98,8 +103,25 @@ export class ProjectRepository {
     if (updates.conversationRetentionDays !== undefined) {
       project.conversationRetentionDays = updates.conversationRetentionDays
     }
+    if (updates.conversationStorage !== undefined) {
+      project.conversationStorage = updates.conversationStorage
+    }
     const saved = await this.repo().save(project)
     return this.toRecord(saved)
+  }
+
+  /**
+   * Gives the counters-only rule to the public conversations the project still keeps: the next
+   * sweep erases their text. Written by table name, the PublicAgentSession entity belongs to
+   * another domain.
+   */
+  async applyCountersOnlyToKeptConversations(projectId: string): Promise<void> {
+    await this.transactionService.getManager().query(
+      `UPDATE "public_agent_session"
+      SET "counters_only" = true
+      WHERE "project_id" = $1 AND "purged_at" IS NULL AND NOT "counters_only"`,
+      [projectId],
+    )
   }
 
   async getLlmFeatures(connectScope: RequiredConnectScope): Promise<LLMFeatures> {
@@ -163,6 +185,7 @@ export class ProjectRepository {
       createdAt: project.createdAt,
       updatedAt: project.updatedAt,
       conversationRetentionDays: project.conversationRetentionDays,
+      conversationStorage: project.conversationStorage,
     }
   }
 

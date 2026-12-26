@@ -245,6 +245,7 @@ describe("ConversationAgentSessionPurgeService", () => {
     const publicSession = publicAgentSessionFactory.transient({ embedConfig }).build({
       title: "Embed session title",
       externalVisitorId: "visitor-42",
+      variables: { customerName: "Ada" },
     })
     await repositories.publicAgentSessionRepository.save(publicSession)
     await repositories.conversationFormRepository.save(
@@ -270,7 +271,7 @@ describe("ConversationAgentSessionPurgeService", () => {
     return { publicSession, publicMessage }
   }
 
-  it("purges a public session: content and visitor id go, rows and categories stay", async () => {
+  it("purges a public session: content, visitor id and variables go, rows and categories stay", async () => {
     const { publicSession, publicMessage } = await createPurgeablePublicSession()
 
     const { purged } = await service.purgePublicSessionContent(publicSession.id)
@@ -290,6 +291,7 @@ describe("ConversationAgentSessionPurgeService", () => {
       await repositories.conversationFormRepository.findBy({ sessionId: publicSession.id }),
     ).toEqual([])
     expect(session.externalVisitorId).toBeNull()
+    expect(session.variables).toBeNull()
     expect(session.purgedAt).not.toBeNull()
     expect(session.createdAt).toEqual(publicSession.createdAt)
   })
