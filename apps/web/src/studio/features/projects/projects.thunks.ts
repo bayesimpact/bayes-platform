@@ -24,7 +24,13 @@ export const createProject = createAsyncThunk<
 
 export const updateProject = createAsyncThunk<
   void,
-  { payload: Pick<Project, "name"> & Partial<Pick<Project, "conversationRetentionDays">> },
+  {
+    payload: Pick<Project, "name"> &
+      Partial<Pick<Project, "conversationRetentionDays" | "conversationStorage">> & {
+        /** Erases the text of the public conversations kept so far. It cannot be undone. */
+        eraseKeptPublicConversations?: boolean
+      }
+  },
   ThunkConfig
 >("projects/update", async ({ payload }, { extra: { services }, getState }) => {
   const state = getState()

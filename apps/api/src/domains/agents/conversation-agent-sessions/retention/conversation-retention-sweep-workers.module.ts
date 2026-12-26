@@ -11,6 +11,8 @@ import { CONVERSATION_RETENTION_SWEEP_QUEUE_NAME } from "./conversation-retentio
 import { ConversationRetentionSweepService } from "./conversation-retention-sweep.service"
 import { ConversationRetentionSweepWorker } from "./conversation-retention-sweep.worker"
 import { ConversationRetentionSweepSchedulerService } from "./conversation-retention-sweep-scheduler.service"
+import { CountersOnlySessionRepository } from "./counters-only-session.repository"
+import { CountersOnlySweepService } from "./counters-only-sweep.service"
 
 @Module({
   imports: [
@@ -28,6 +30,8 @@ import { ConversationRetentionSweepSchedulerService } from "./conversation-reten
     ConversationRetentionSweepService,
     ConversationRetentionSweepSchedulerService,
     ConversationAgentSessionPurgeService,
+    CountersOnlySessionRepository,
+    CountersOnlySweepService,
   ],
 })
 export class ConversationRetentionSweepWorkersModule {}

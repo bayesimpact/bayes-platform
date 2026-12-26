@@ -1,4 +1,9 @@
-import type { FeatureFlagsDto, ProjectPermission, TimeType } from "@bayes-platform/api-contracts"
+import type {
+  ConversationStorageDto,
+  FeatureFlagsDto,
+  ProjectPermission,
+  TimeType,
+} from "@bayes-platform/api-contracts"
 
 export type Project = {
   id: string
@@ -9,6 +14,8 @@ export type Project = {
   featureFlags: FeatureFlagsDto
   agentSessionCategories: ProjectAgentSessionCategory[]
   conversationRetentionDays: number
+  /** What is kept of the public conversations: their text, or counters only. */
+  conversationStorage: ConversationStorageDto
   permissions: ProjectPermission[]
 }
 

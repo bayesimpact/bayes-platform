@@ -185,6 +185,12 @@ export type LLMCallContext = (
    * the usage to a stored message; null/absent for a standalone call.
    */
   agentMessageId?: string
+  /**
+   * The conversation keeps counters only: the call puts no text of it in the
+   * traces nor in the logs. Set from the session row, and carried by every
+   * side call of the turn (classification, consolidation, sub-agents).
+   */
+  countersOnly?: boolean
 }
 
 export interface LLMProvider {

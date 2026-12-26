@@ -18,6 +18,7 @@ import {
   UseGuards,
 } from "@nestjs/common"
 import { Observable } from "rxjs"
+import { loggableErrorStack } from "@/common/logger/loggable-error"
 import { toMcpAppHtmlDtos } from "@/domains/agents/shared/agent-session-messages/agent-message.helpers"
 import { EmbedTokenGuard } from "../guards/embed-token.guard"
 import { PublicSessionTokenGuard } from "../guards/public-session-token.guard"
@@ -128,7 +129,11 @@ export class PublicChatV1Controller extends PublicChatController {
       const fail = (error: unknown) => {
         if (lastEventType !== "error") {
           subscriber.next(
-            toStreamEvent({ type: "error", messageId, error: this.publicErrorMessage(error) }),
+            toStreamEvent({
+              type: "error",
+              messageId,
+              error: this.publicErrorMessage(error, publicSession),
+            }),
           )
         }
         subscriber.complete()
@@ -159,9 +164,9 @@ export class PublicChatV1Controller extends PublicChatController {
   }
 
   /** Only messages meant for a caller leave the server; anything else is logged and made generic. */
-  private publicErrorMessage(error: unknown): string {
+  private publicErrorMessage(error: unknown, publicSession: PublicAgentSession): string {
     if (error instanceof HttpException) return error.message
-    this.logger.error("Public chat stream failed", error instanceof Error ? error.stack : error)
+    this.logger.error("Public chat stream failed", loggableErrorStack(error, publicSession))
     return "Internal server error"
   }
 }

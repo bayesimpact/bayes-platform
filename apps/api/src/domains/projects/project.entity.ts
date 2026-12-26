@@ -1,3 +1,4 @@
+import type { ConversationStorageDto } from "@bayes-platform/api-contracts"
 import { Column, Entity, JoinColumn, ManyToOne, OneToMany, type Relation } from "typeorm"
 import { Base4AllEntity } from "@/common/entities/base4all.entity"
 import { Agent } from "@/domains/agents/agent.entity"
@@ -23,6 +24,15 @@ export class Project extends Base4AllEntity {
   // long time sets a high value.
   @Column({ type: "int", name: "conversation_retention_days", default: 30 })
   conversationRetentionDays!: number
+
+  /**
+   * What the workspace keeps of the conversations of the public (embed and Apps): the text for
+   * `conversationRetentionDays`, or counters only. The conversations of the team (Studio, Desk,
+   * Evaluation) always follow `conversationRetentionDays`. Each public session carries its own
+   * copy of the rule (public_agent_session.counters_only).
+   */
+  @Column({ type: "varchar", name: "conversation_storage", default: "keep" })
+  conversationStorage!: ConversationStorageDto
 
   @ManyToOne(
     () => Organization,

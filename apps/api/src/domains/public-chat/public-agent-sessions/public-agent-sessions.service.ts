@@ -14,7 +14,10 @@ import { AgentSettingsService } from "@/domains/agents/settings/agent-settings.s
 import { AgentMessage } from "@/domains/agents/shared/agent-session-messages/agent-message.entity"
 import { recoverAbortedStreams } from "@/domains/agents/shared/agent-session-messages/stream-recovery"
 import type { AgentEmbedConfig } from "../agent-embed-configs/agent-embed-config.entity"
+import { sessionExpiredException } from "../session-expired.exception"
 import { PublicAgentSession } from "./public-agent-session.entity"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { PublicAgentSessionRepository } from "./public-agent-session.repository"
 import { PublicAgentSessionCategory } from "./public-agent-session-category.entity"
 
 @Injectable()
@@ -32,6 +35,7 @@ export class PublicAgentSessionsService {
     private readonly agentSessionCategoryRepository: Repository<AgentSessionCategory>,
     private readonly agentSettingsService: AgentSettingsService,
     private readonly agentSessionCategoryCustomRepository: AgentSessionCategoryRepository,
+    private readonly publicAgentSessionCustomRepository: PublicAgentSessionRepository,
   ) {
     this.agentMessageConnectRepository = new ConnectRepository(
       agentMessageRepository,
@@ -134,6 +138,9 @@ export class PublicAgentSessionsService {
       sessionTokenHash,
       externalVisitorId: externalVisitorId ?? null,
       lastActivityAt: new Date(),
+      countersOnly: await this.publicAgentSessionCustomRepository.projectKeepsCountersOnly(
+        embedConfig.projectId,
+      ),
       variables: resolveSessionStartPromptVariables(agentSettings, callerVariables),
     })
 
@@ -184,8 +191,14 @@ export class PublicAgentSessionsService {
     return { session, messages }
   }
 
-  async updateLastActivity(sessionId: string): Promise<void> {
-    await this.publicAgentSessionRepository.update(sessionId, { lastActivityAt: new Date() })
+  /**
+   * Opens a turn and says which storage rule applies to it. Answers 410 SESSION_EXPIRED, like the
+   * session guard, when the text was erased between the guard and the turn.
+   */
+  async startTurn(sessionId: string): Promise<{ countersOnly: boolean }> {
+    const turn = await this.publicAgentSessionCustomRepository.startTurn(sessionId)
+    if (!turn) throw sessionExpiredException()
+    return turn
   }
 
   /** ActiveAgentController for PUBLIC sessions, same semantics as ConversationAgentSessionsService. */

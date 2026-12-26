@@ -151,6 +151,8 @@ export type * from "./projects/projects.dto"
 export {
   CONVERSATION_RETENTION_MAX_DAYS,
   CONVERSATION_RETENTION_MIN_DAYS,
+  CONVERSATION_STORAGE_MODES,
+  COUNTERS_ONLY_IDLE_MINUTES,
   updateProjectSchema,
 } from "./projects/projects.dto"
 export { ProjectsRoutes } from "./projects/projects.routes"

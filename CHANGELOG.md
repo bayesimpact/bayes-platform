@@ -15,6 +15,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 - Embedded chat: an agent can greet in the language of its page, set in the Studio and the playground.
 - Conversation scope: each conversation of an agent picks one of the tags its settings allow, and searches only those documents.
 - Embedded chat: a page gives the widget its conversation scope and the values of the agent's prompt variables.
+- Counters only: a workspace can erase the text of public conversations 30 minutes after their last message.
 
 ### Changed
 

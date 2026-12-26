@@ -20,6 +20,7 @@ import { telemetryAdditionalMetadata, telemetryTraceUrl } from "@/external/llm/t
 import { resolveSubAgentDocumentTagFilter, subAgentPromptValues } from "./document-tag-filter"
 import { isLLMVisibleMessage } from "./llm-visible-message.helper"
 import type { AgentSessionScope, OnExecute, StreamingSession } from "./streaming-session.types"
+import { sessionKeepsCountersOnly } from "./streaming-session.types"
 import type { ActiveAgentController } from "./tools/active-agent-controller"
 import {
   type HandoffFormReader,
@@ -554,5 +555,6 @@ function buildSubAgentCallContext({
     projectId: childAgent.projectId,
     organizationId: session?.organizationId ?? connectScope.organizationId,
     currentTurn: session?.messages?.filter((message) => message.role === "user").length ?? 0,
+    ...(sessionKeepsCountersOnly(session) ? { countersOnly: true } : {}),
   }
 }

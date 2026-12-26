@@ -42,6 +42,20 @@ une valeur haute. Les conversations du [chat intégré](/fr/agent-embed) suivent
 règle. Les conversations d'une [campagne de test](/fr/review-campaigns) ne sont pas
 purgées : c'est du matériel de test, conservé pour la relecture.
 
+Le même onglet règle ce qui est gardé des **conversations du public**, celles du chat
+intégré, de l'API publique et des apps connectées :
+
+- **Conserver les conversations** garde leur texte pendant le nombre de jours, comme
+  ci-dessus.
+- **Compteurs seulement** efface leur texte 30 minutes après le dernier message. Le
+  nombre de conversations et de messages, les catégories, la durée et le coût restent.
+  Personne dans votre équipe ne peut lire ces conversations, et leurs traces ne
+  contiennent pas de texte. Le journal des purges ne compte pas ces effacements. Les
+  sauvegardes de la base peuvent garder une copie jusqu'à leur expiration.
+
+Les conversations de votre équipe dans le Studio, le Desk et Évaluation suivent toujours
+le nombre de jours.
+
 ## Le parcours complet en un coup d'œil
 
 La démonstration ci-dessous rejoue chaque étape dans l'interface réelle. Utilisez
@@ -71,6 +85,12 @@ conversations (jours)** et cliquez sur **Enregistrer**. Le texte d'aide indique 
 **Le contenu des conversations plus anciennes est effacé définitivement. Les
 statistiques d'usage restent disponibles. Entre 1 et 3650 jours.** Le champ est
 obligatoire — **0** et une valeur vide sont refusés.
+
+Sous **Conversations du public**, choisissez **Conserver les conversations** ou
+**Compteurs seulement**. L'écran liste ce qui change avant l'enregistrement. Les
+conversations déjà conservées restent jusqu'à la fin de leur nombre de jours, sauf si
+vous cochez **Effacer aussi les conversations du public déjà conservées** et confirmez.
+Cet effacement est définitif.
 
 ### 4. Lire le journal des purges
 

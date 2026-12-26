@@ -12,47 +12,73 @@ import {
 } from "@bayes-platform/ui/shad/form"
 import { Input } from "@bayes-platform/ui/shad/input"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useEffect } from "react"
-import { useForm } from "react-hook-form"
+import { useEffect, useState } from "react"
+import { useForm, useWatch } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import type { z } from "zod"
+import { ConfirmDialog } from "@/common/components/ConfirmDialog"
 import type { Project } from "@/common/features/projects/projects.models"
 import { useAppDispatch } from "@/common/store/hooks"
 import { updateProject } from "@/studio/features/projects/projects.thunks"
+import { ConversationStorageField } from "./ConversationStorageField"
 
 // The retention is always set: no empty value, no zero (#677).
-const schema = updateProjectSchema.pick({ conversationRetentionDays: true }).required()
+const schema = updateProjectSchema
+  .pick({
+    conversationRetentionDays: true,
+    conversationStorage: true,
+    eraseKeptPublicConversations: true,
+  })
+  .required()
 
-type FormValues = z.infer<typeof schema>
+export type RetentionPolicyFormValues = z.infer<typeof schema>
+
+/** The erasure is asked for each time: the saved setting never ticks its box. */
+const toFormValues = (project: Project): RetentionPolicyFormValues => ({
+  conversationRetentionDays: project.conversationRetentionDays,
+  conversationStorage: project.conversationStorage,
+  eraseKeptPublicConversations: false,
+})
 
 export function ProjectRetentionPolicyForm({ project }: { project: Project }) {
   const { t } = useTranslation()
   const dispatch = useAppDispatch()
+  const [isConfirmingErasure, setIsConfirmingErasure] = useState(false)
 
-  const form = useForm<FormValues>({
+  const form = useForm<RetentionPolicyFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { conversationRetentionDays: project.conversationRetentionDays },
+    defaultValues: toFormValues(project),
   })
 
-  useEffect(() => {
-    form.reset({ conversationRetentionDays: project.conversationRetentionDays })
-  }, [project.conversationRetentionDays, form])
+  const isCountersOnly =
+    useWatch({ control: form.control, name: "conversationStorage" }) === "counters_only"
 
-  const onSubmit = async (values: FormValues) => {
-    await dispatch(
-      updateProject({
-        payload: {
-          name: project.name,
-          conversationRetentionDays: values.conversationRetentionDays,
-        },
-      }),
-    )
+  useEffect(() => {
+    form.reset(toFormValues(project))
+  }, [project, form])
+
+  const save = async (values: RetentionPolicyFormValues) => {
+    await dispatch(updateProject({ payload: { name: project.name, ...values } }))
   }
+
+  const onSubmit = async (values: RetentionPolicyFormValues) => {
+    // The box can stay ticked behind a choice that hides it.
+    const erase =
+      values.conversationStorage === "counters_only" && values.eraseKeptPublicConversations
+    if (erase) return setIsConfirmingErasure(true)
+    await save({ ...values, eraseKeptPublicConversations: false })
+  }
+
+  const onConfirmErasure = form.handleSubmit(async (values) => {
+    await save(values)
+    setIsConfirmingErasure(false)
+  })
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
         <FieldGroup>
+          <ConversationStorageField />
           <div className="grid gap-4 md:grid-cols-2">
             <FormField
               control={form.control}
@@ -76,7 +102,10 @@ export function ProjectRetentionPolicyForm({ project }: { project: Project }) {
                       ref={field.ref}
                     />
                   </FormControl>
-                  <FormDescription>{t("projectAdmin:retention.retentionHelp")}</FormDescription>
+                  <FormDescription>
+                    {t("projectAdmin:retention.retentionHelp")}
+                    {isCountersOnly && ` ${t("projectAdmin:retention.retentionScopeHelp")}`}
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -89,6 +118,15 @@ export function ProjectRetentionPolicyForm({ project }: { project: Project }) {
           </div>
         </FieldGroup>
       </form>
+      <ConfirmDialog
+        open={isConfirmingErasure}
+        title={t("projectAdmin:retention.eraseConfirmTitle")}
+        description={t("projectAdmin:retention.eraseConfirmDescription")}
+        confirmLabel={t("projectAdmin:retention.eraseConfirmAction")}
+        isConfirming={form.formState.isSubmitting}
+        onConfirm={onConfirmErasure}
+        onCancel={() => setIsConfirmingErasure(false)}
+      />
     </Form>
   )
 }

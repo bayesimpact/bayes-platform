@@ -122,6 +122,7 @@ export const toProject = (dto: ProjectDto): Project => ({
   featureFlags: dto.featureFlags,
   agentSessionCategories: dto.agentSessionCategories.map(toProjectAgentSessionCategory),
   conversationRetentionDays: dto.conversationRetentionDays,
+  conversationStorage: dto.conversationStorage,
   permissions: dto.permissions,
 })
 

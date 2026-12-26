@@ -39,6 +39,7 @@ export const publicAgentSessionFactory = PublicAgentSessionFactory.define(
       lastActivityAt: params.lastActivityAt ?? now,
       title: params.title ?? null,
       activeAgentId: params.activeAgentId ?? null,
+      countersOnly: params.countersOnly ?? false,
       purgedAt: params.purgedAt ?? null,
       sessionCategories: [],
       createdAt: params.createdAt ?? now,

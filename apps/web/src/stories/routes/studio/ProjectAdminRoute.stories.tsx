@@ -192,6 +192,14 @@ async function openCategoriesTab(canvasElement: HTMLElement) {
   return page
 }
 
+async function openRetentionTab(canvasElement: HTMLElement) {
+  const page = body(canvasElement)
+  await userEvent.click(
+    await page.findByRole("tab", { name: i18n.t("projectAdmin:tabs.retention") }),
+  )
+  return page
+}
+
 async function dialogOpened(canvasElement: HTMLElement) {
   const dialog = await body(canvasElement).findByRole("dialog")
   await Promise.all(dialog.getAnimations().map((animation) => animation.finished))
@@ -200,6 +208,51 @@ async function dialogOpened(canvasElement: HTMLElement) {
 
 export const Default: Story = {
   decorators: [projectAdminDecorator],
+}
+
+/** The retention tab of a workspace that keeps its conversations: nothing is said of the limits. */
+export const Retention: Story = {
+  decorators: [projectAdminDecorator],
+  play: async ({ canvasElement }) => {
+    const page = await openRetentionTab(canvasElement)
+    await expect(
+      page.getByRole("radio", { name: new RegExp(i18n.t("projectAdmin:retention.keep")) }),
+    ).toBeChecked()
+    await expect(
+      page.queryByText(i18n.t("projectAdmin:retention.limitsTitle")),
+    ).not.toBeInTheDocument()
+  },
+}
+
+/** Counters only picked, before saving: what changes, and an erasure that nobody ticked. */
+export const RetentionCountersOnly: Story = {
+  decorators: [projectAdminDecorator],
+  play: async ({ canvasElement }) => {
+    const page = await openRetentionTab(canvasElement)
+    await userEvent.click(
+      page.getByRole("radio", { name: new RegExp(i18n.t("projectAdmin:retention.countersOnly")) }),
+    )
+    await expect(page.getByText(i18n.t("projectAdmin:retention.limitsTitle"))).toBeVisible()
+    await expect(
+      page.getByRole("checkbox", { name: i18n.t("projectAdmin:retention.eraseKept") }),
+    ).not.toBeChecked()
+  },
+}
+
+/** Erasing the conversations kept so far asks once more before it saves. */
+export const RetentionEraseKept: Story = {
+  decorators: [projectAdminDecorator],
+  play: async (context) => {
+    await RetentionCountersOnly.play?.(context)
+    const page = body(context.canvasElement)
+    await userEvent.click(
+      page.getByRole("checkbox", { name: i18n.t("projectAdmin:retention.eraseKept") }),
+    )
+    // The other tabs stay mounted, hidden from the roles: one Save button is left.
+    await userEvent.click(page.getByRole("button", { name: i18n.t("actions:save") }))
+    const dialog = await dialogOpened(context.canvasElement)
+    await expect(dialog.getByText(i18n.t("projectAdmin:retention.eraseConfirmTitle"))).toBeVisible()
+  },
 }
 
 /**

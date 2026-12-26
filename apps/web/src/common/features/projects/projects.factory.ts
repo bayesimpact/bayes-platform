@@ -31,6 +31,7 @@ export const projectFactory = ProjectFactory.define(({ params, transientParams }
     updatedAt: params.updatedAt ?? faker.date.recent().getTime(),
     featureFlags: params.featureFlags ?? [],
     conversationRetentionDays: params.conversationRetentionDays ?? 30,
+    conversationStorage: params.conversationStorage ?? "keep",
     agentSessionCategories: params.agentSessionCategories ?? [],
     permissions: params.permissions ?? [],
   }

@@ -9,6 +9,7 @@ import type {
   LLMConfig,
   LLMProvider,
 } from "@/common/interfaces/llm-provider.interface"
+import { loggableErrorMessage } from "@/common/logger/loggable-error"
 import { userMessage as chatUserMessage, messageText } from "@/external/llm/harness"
 import type { OnExecute } from "../streaming-session.types"
 import type { RetrievedChunksRegistry } from "./retrieved-chunks-registry"
@@ -544,8 +545,10 @@ export async function runTurnClassification({
     })
     const parsed = turnClassificationOutputSchema.safeParse(rawOutput)
     if (!parsed.success) {
+      // The output holds the title, the summary and the questions of the conversation.
+      const output = callContext.countersOnly ? "not logged" : JSON.stringify(rawOutput)
       logger.error(
-        `classification output rejected: ${parsed.error.message} (output: ${JSON.stringify(rawOutput)})`,
+        `classification output rejected: ${loggableErrorMessage(parsed.error, callContext)} (output: ${output})`,
       )
       return
     }
@@ -605,7 +608,7 @@ export async function runTurnClassification({
     }
   } catch (error) {
     logger.error(
-      `turn classification failed (agent ${callContext.agentId}, session ${callContext.agentSessionId}): ${error instanceof Error ? error.message : error}`,
+      `turn classification failed (agent ${callContext.agentId}, session ${callContext.agentSessionId}): ${loggableErrorMessage(error, callContext)}`,
     )
   }
 }

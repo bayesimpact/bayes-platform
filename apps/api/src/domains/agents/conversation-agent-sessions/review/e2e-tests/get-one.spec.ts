@@ -149,7 +149,11 @@ describe("ConversationReviewRoutes.getOne", () => {
   /** A public (embed) session of the same agent, with one visitor message. */
   const createPublicSession = async (
     context: Awaited<ReturnType<typeof createContext>>,
-    params: { externalVisitorId?: string | null; purgedAt?: Date | null } = {},
+    params: {
+      externalVisitorId?: string | null
+      purgedAt?: Date | null
+      countersOnly?: boolean
+    } = {},
   ) => {
     const { organization, project, agent, agentSession, agentSettings } = context
     const embedConfig = agentEmbedConfigFactory.transient({ organization, project, agent }).build()
@@ -158,6 +162,7 @@ describe("ConversationReviewRoutes.getOne", () => {
       title: "Opening hours",
       externalVisitorId: params.externalVisitorId ?? null,
       purgedAt: params.purgedAt ?? null,
+      countersOnly: params.countersOnly ?? false,
     })
     await repositories.publicAgentSessionRepository.save(publicSession)
 
@@ -216,6 +221,30 @@ describe("ConversationReviewRoutes.getOne", () => {
     expect(response.body.data.kind).toBe("public")
     expect(response.body.data.isPurged).toBe(true)
     expect(response.body.data.externalVisitorId).toBeUndefined()
+  })
+
+  it("shows a counters-only conversation as erased while its text still exists", async () => {
+    const context = await createContext()
+    const { visitorMessage } = await createPublicSession(context, {
+      countersOnly: true,
+      externalVisitorId: "visitor-42",
+    })
+
+    const response = await subject()
+
+    expectResponse(response, 200)
+    expect(response.body.data.isPurged).toBe(true)
+    expect(response.body.data.title).toBeUndefined()
+    expect(response.body.data.externalVisitorId).toBeUndefined()
+    expect(response.body.data.messages).toEqual([
+      {
+        id: visitorMessage.id,
+        role: "user",
+        content: "",
+        toolNames: [],
+        createdAt: visitorMessage.createdAt.getTime(),
+      },
+    ])
   })
 
   it("returns 404 for a public session of another agent of the same project", async () => {

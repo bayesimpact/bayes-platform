@@ -1,5 +1,5 @@
-import type { FeatureFlagKey } from "@bayes-platform/api-contracts"
-import { Injectable, NotFoundException } from "@nestjs/common"
+import type { ConversationStorageDto, FeatureFlagKey } from "@bayes-platform/api-contracts"
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 import type { LLMFeatures } from "@/common/interfaces/llm-provider.interface"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -89,22 +89,38 @@ export class ProjectsService {
     projectId,
     name,
     conversationRetentionDays,
+    conversationStorage,
+    eraseKeptPublicConversations = false,
     userId,
   }: {
     projectId: string
     name: string
     conversationRetentionDays?: number
+    conversationStorage?: ConversationStorageDto
+    /** The person confirmed that the public conversations already kept are erased too. */
+    eraseKeptPublicConversations?: boolean
     userId: string
   }): Promise<ProjectModel> {
-    const updates: { name: string; conversationRetentionDays?: number } = { name }
-    // undefined = do not change
-    if (conversationRetentionDays !== undefined) {
-      updates.conversationRetentionDays = conversationRetentionDays
-    }
-    const updated = await this.projectRepository.updateProject(projectId, updates)
-    if (!updated) {
-      throw new NotFoundException(`Project ${projectId} not found`)
-    }
+    const updated = await this.transactionService.run(async () => {
+      // undefined = do not change
+      const project = await this.projectRepository.updateProject(projectId, {
+        name,
+        conversationRetentionDays,
+        conversationStorage,
+      })
+      if (!project) {
+        throw new NotFoundException(`Project ${projectId} not found`)
+      }
+      if (eraseKeptPublicConversations) {
+        if (project.conversationStorage !== "counters_only") {
+          throw new BadRequestException(
+            "Kept conversations can only be erased in a project that keeps counters only",
+          )
+        }
+        await this.projectRepository.applyCountersOnlyToKeptConversations(projectId)
+      }
+      return project
+    })
 
     const permissionsByProjectId = await this.permissionService.listResourcePermissions(
       userId,

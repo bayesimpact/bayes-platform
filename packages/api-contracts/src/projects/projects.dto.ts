@@ -13,12 +13,27 @@ export type ProjectDto = {
   agentSessionCategories: ProjectAgentSessionCategoryDto[]
   /** GDPR retention: conversations older than this many days get their content purged. Always set. */
   conversationRetentionDays: number
+  /** What is kept of the conversations of the public (embed and Apps). */
+  conversationStorage: ConversationStorageDto
   /** The caller's permissions on the project, limited to `PROJECT_SCOPED_PERMISSIONS`. */
   permissions: ProjectPermission[]
 }
 
 export const CONVERSATION_RETENTION_MIN_DAYS = 1
 export const CONVERSATION_RETENTION_MAX_DAYS = 3650
+
+/**
+ * What a workspace keeps of the conversations of the public (embed and Apps).
+ * - `keep`: the text, for `conversationRetentionDays`.
+ * - `counters_only`: no text once the conversation is over. It is erased
+ *   `COUNTERS_ONLY_IDLE_MINUTES` after the last message and never reaches the traces. The number
+ *   of conversations and messages, the categories, the duration and the cost stay.
+ */
+export const CONVERSATION_STORAGE_MODES = ["keep", "counters_only"] as const
+export type ConversationStorageDto = (typeof CONVERSATION_STORAGE_MODES)[number]
+
+/** Minutes without a message before the text of a counters-only conversation is erased. */
+export const COUNTERS_ONLY_IDLE_MINUTES = 30
 
 export const updateProjectSchema = z
   .object({
@@ -29,6 +44,12 @@ export const updateProjectSchema = z
       .min(CONVERSATION_RETENTION_MIN_DAYS)
       .max(CONVERSATION_RETENTION_MAX_DAYS)
       .optional(),
+    conversationStorage: z.enum(CONVERSATION_STORAGE_MODES).optional(),
+    /**
+     * Erases the public conversations the workspace already keeps. Only with `counters_only`,
+     * and never implied by it: without this field they stay until their retention ends.
+     */
+    eraseKeptPublicConversations: z.boolean().optional(),
   })
   .strict()
 

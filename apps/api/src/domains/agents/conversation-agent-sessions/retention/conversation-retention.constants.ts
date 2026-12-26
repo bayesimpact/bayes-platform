@@ -8,6 +8,14 @@ export const CONVERSATION_RETENTION_SWEEP_JOB_NAME = "sweep-expired-conversation
 
 export const CONVERSATION_RETENTION_SWEEP_SCHEDULER_ID = "conversation-retention-sweep"
 
+/** The erasure of the counters-only conversations: same queue and worker, a job of its own. */
+export const COUNTERS_ONLY_SWEEP_JOB_NAME = "sweep-counters-only-conversations"
+
+export const COUNTERS_ONLY_SWEEP_SCHEDULER_ID = "counters-only-conversations-sweep"
+
+/** Erased at most this long after COUNTERS_ONLY_IDLE_MINUTES. */
+export const COUNTERS_ONLY_SWEEP_INTERVAL_MS = 5 * 60 * 1000
+
 /** Sessions fetched per batch; the sweep loops until drained. */
 export const CONVERSATION_RETENTION_SWEEP_BATCH_LIMIT = 200
 

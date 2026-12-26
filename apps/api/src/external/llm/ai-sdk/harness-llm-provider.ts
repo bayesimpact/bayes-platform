@@ -20,6 +20,7 @@ import type {
   SpecificProviderOptions,
   TelemetryMetadata,
 } from "@/common/interfaces/llm-provider.interface"
+import { loggableErrorMessage } from "@/common/logger/loggable-error"
 import { removeNullish } from "@/common/utils/remove-nullish"
 import { CallOrigin } from "@/external/llm/ai-sdk/ai-sdk-llm-common"
 import type { ModelInfos, ModelProfile } from "@/external/llm/ai-sdk/model-profile"
@@ -206,6 +207,7 @@ export class HarnessLlmProvider<Provider extends AgentProvider = AgentProvider>
       if (hasTokenCounts(usage))
         this.meterUsage({ callContext, config, callKind: "internal", usage })
     }
+    const describeError = (error: unknown) => loggableErrorMessage(error, callContext)
     const toolBox = new ToolBox(config.tools)
     const turn = new AgentTurn({
       gateway: new AiSdkModelGateway({
@@ -227,6 +229,7 @@ export class HarnessLlmProvider<Provider extends AgentProvider = AgentProvider>
           maxRetries: DEFAULT_MAX_RETRIES,
         },
         agentModel: config.model,
+        countersOnly: callContext.countersOnly,
       }),
       // Arguments the model broke (invalid JSON) are regenerated through
       // structured output instead of being lost.
@@ -234,11 +237,13 @@ export class HarnessLlmProvider<Provider extends AgentProvider = AgentProvider>
         gateway: sideGateway,
         onUsage: meterInternalUsage,
         log: malformedToolCallLogger,
+        describeError,
       }),
       leakedToolCallRecovery: new LeakedToolCallRecovery({
         gateway: sideGateway,
         onUsage: meterInternalUsage,
         log: leakedToolCallLogger,
+        describeError,
       }),
       maxOutputTokens: MAX_STREAM_OUTPUT_TOKENS,
     })
@@ -278,7 +283,7 @@ export class HarnessLlmProvider<Provider extends AgentProvider = AgentProvider>
     } catch (error) {
       logger.error("Stream failed", {
         model: config.model,
-        error: error instanceof Error ? error.message : String(error),
+        error: loggableErrorMessage(error, callContext),
       })
       throw error
     } finally {
@@ -461,6 +466,7 @@ export class HarnessLlmProvider<Provider extends AgentProvider = AgentProvider>
         model: { provider: target.model.provider, modelId: target.model.modelId },
         settings: { temperature: target.temperature, maxRetries },
         agentModel: config.model,
+        countersOnly: callContext.countersOnly,
       }),
     }
   }

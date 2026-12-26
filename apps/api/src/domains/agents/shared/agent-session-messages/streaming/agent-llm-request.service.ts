@@ -30,6 +30,7 @@ import { resolveDocumentTagFilter } from "./document-tag-filter"
 import { isLLMVisibleMessage } from "./llm-visible-message.helper"
 import { generateMasterPrompt } from "./master-promts/generate-master-prompt"
 import type { AgentSessionScope, OnExecute, StreamingSession } from "./streaming-session.types"
+import { sessionKeepsCountersOnly } from "./streaming-session.types"
 import type { ConversationFormStore } from "./tools/fill-form.tool"
 import {
   createInlineCitationExtractor,
@@ -269,6 +270,7 @@ export class AgentLlmRequestService {
       currentTurn: session.messages.filter((message) => message.role === "user").length,
       ...(assistantMessageId ? { agentMessageId: assistantMessageId } : {}),
       ...(spanLabel ? { spanLabel } : {}),
+      ...(sessionKeepsCountersOnly(session) ? { countersOnly: true } : {}),
     }
   }
 

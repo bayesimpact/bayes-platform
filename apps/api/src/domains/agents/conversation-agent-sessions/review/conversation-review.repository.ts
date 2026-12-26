@@ -22,6 +22,7 @@ export type PublicSessionRecord = {
   appInstallationId: string | null
   externalVisitorId: string | null
   title: string | null
+  countersOnly: boolean
   purgedAt: Date | null
   createdAt: Date
   updatedAt: Date

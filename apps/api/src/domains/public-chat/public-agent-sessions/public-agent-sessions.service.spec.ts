@@ -1,4 +1,5 @@
 import crypto, { randomUUID } from "node:crypto"
+import type { ConversationStorageDto } from "@bayes-platform/api-contracts"
 import { afterAll } from "@jest/globals"
 import {
   type AllRepositories,
@@ -50,6 +51,9 @@ describe("PublicAgentSessionsService", () => {
     await repositories.agentEmbedConfigRepository.save(embedConfig)
     return { organization, project, agent, agentSettings, embedConfig }
   }
+
+  const setProjectStorage = (projectId: string, conversationStorage: ConversationStorageDto) =>
+    repositories.projectRepository.update(projectId, { conversationStorage })
 
   describe("createSession", () => {
     it("should create a session and return a plaintext session token", async () => {
@@ -274,13 +278,13 @@ describe("PublicAgentSessionsService", () => {
     })
   })
 
-  describe("updateLastActivity", () => {
+  describe("startTurn", () => {
     it("should update lastActivityAt to the current time", async () => {
       const { embedConfig } = await buildEmbedConfig()
       const { session } = await service.createSession(embedConfig)
 
       const before = new Date()
-      await service.updateLastActivity(session.id)
+      const turn = await service.startTurn(session.id)
       const after = new Date()
 
       const updated = await repositories.publicAgentSessionRepository.findOne({
@@ -288,6 +292,42 @@ describe("PublicAgentSessionsService", () => {
       })
       expect(updated?.lastActivityAt?.getTime()).toBeGreaterThanOrEqual(before.getTime())
       expect(updated?.lastActivityAt?.getTime()).toBeLessThanOrEqual(after.getTime())
+      expect(turn).toEqual({ countersOnly: false })
+    })
+
+    it("gives a conversation in progress the counters-only rule its project has taken", async () => {
+      const { embedConfig } = await buildEmbedConfig()
+      const { session } = await service.createSession(embedConfig)
+      expect(session.countersOnly).toBe(false)
+      await setProjectStorage(embedConfig.projectId, "counters_only")
+
+      expect(await service.startTurn(session.id)).toEqual({ countersOnly: true })
+
+      const updated = await repositories.publicAgentSessionRepository.findOneByOrFail({
+        id: session.id,
+      })
+      expect(updated.countersOnly).toBe(true)
+    })
+
+    it("keeps the counters-only rule of a conversation when the project keeps text again", async () => {
+      const { embedConfig } = await buildEmbedConfig()
+      await setProjectStorage(embedConfig.projectId, "counters_only")
+      const { session } = await service.createSession(embedConfig)
+      expect(session.countersOnly).toBe(true)
+      await setProjectStorage(embedConfig.projectId, "keep")
+
+      expect(await service.startTurn(session.id)).toEqual({ countersOnly: true })
+    })
+
+    it("refuses to write to a counters-only conversation whose text is already erased", async () => {
+      const { embedConfig } = await buildEmbedConfig()
+      await setProjectStorage(embedConfig.projectId, "counters_only")
+      const { session } = await service.createSession(embedConfig)
+      await repositories.publicAgentSessionRepository.update(session.id, { purgedAt: new Date() })
+
+      await expect(service.startTurn(session.id)).rejects.toMatchObject({
+        response: { statusCode: 410, code: "SESSION_EXPIRED" },
+      })
     })
   })
 })
