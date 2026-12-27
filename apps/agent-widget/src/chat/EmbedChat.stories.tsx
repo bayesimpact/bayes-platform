@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, within } from "storybook/test"
+import { expect, fn, userEvent, within } from "storybook/test"
 import {
   buildErrorMessage,
   buildStreamingMessage,
   emptyConversation,
   failedMcpAppCardConversation,
   followUpQuestionsAfterNewMessageConversation,
+  greetingConversation,
   loadingMcpAppCardConversation,
   longConversation,
   markdownConversation,
@@ -149,6 +150,42 @@ export const FollowUpQuestionsHiddenAfterNewMessage: Story = {
   name: "Follow-up questions — hidden after a new message",
   args: {
     messages: followUpQuestionsAfterNewMessageConversation,
+  },
+}
+
+const starterSuggestions = ["Write to the team", "What do you do?", "How do I open an account?"]
+
+export const Suggestions: Story = {
+  name: "Suggestions — under the greeting",
+  args: {
+    messages: greetingConversation,
+    suggestions: starterSuggestions,
+    onSendMessage: fn(),
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole("button", { name: "Write to the team" }))
+    await expect(args.onSendMessage).toHaveBeenCalledWith("Write to the team")
+  },
+}
+
+export const SuggestionsNoGreeting: Story = {
+  name: "Suggestions — no greeting",
+  args: {
+    messages: emptyConversation,
+    suggestions: starterSuggestions,
+  },
+}
+
+export const SuggestionsHiddenOnceVisitorWrote: Story = {
+  name: "Suggestions — hidden once the visitor wrote",
+  args: {
+    messages: shortConversation,
+    suggestions: starterSuggestions,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.queryByRole("button", { name: "Write to the team" })).toBeNull()
   },
 }
 

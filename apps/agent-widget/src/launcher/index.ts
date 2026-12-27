@@ -16,6 +16,10 @@
  *   "parent"           — the chat sends each link to this script, which opens it
  *                        from the host page (see ../open-link.ts)
  *
+ * data-suggestions:
+ *   Optional short texts separated by "|", such as "Write to the team|What do you do?".
+ *   The chat shows them under the greeting until the visitor writes (see ../suggestions.ts).
+ *
  * data-hint:
  *   Optional short text shown next to the FAB for 5 seconds on page load
  *   and again whenever the user hovers the button.
@@ -26,6 +30,7 @@
  */
 import { embedVariablesFragment, parseEmbedVariables } from "../embed-variables"
 import { OPEN_LINK_MESSAGE } from "../open-link"
+import { suggestionsQuery } from "../suggestions"
 import { DEFAULT_PRIMARY_COLOR, themeColors } from "../theme"
 
 declare global {
@@ -83,8 +88,9 @@ function init() {
   const base = scriptSrc.slice(0, scriptSrc.lastIndexOf("/"))
   const localeParam = locale ? `&locale=${encodeURIComponent(locale)}` : ""
   const linkTargetParam = linkTarget ? `&linkTarget=${linkTarget}` : ""
+  const suggestionParams = suggestionsQuery(_currentScript?.getAttribute("data-suggestions"))
   // The variables go in the fragment, which no server sees: they may say who the visitor is.
-  const iframeSrc = `${base}/index.html?embedToken=${token}${localeParam}&displayMode=${displayMode}${linkTargetParam}${embedVariablesFragment(variables)}`
+  const iframeSrc = `${base}/index.html?embedToken=${token}${localeParam}&displayMode=${displayMode}${linkTargetParam}${suggestionParams}${embedVariablesFragment(variables)}`
 
   mountLauncher({ position, color, iframeSrc, hint, displayMode, locale })
 }

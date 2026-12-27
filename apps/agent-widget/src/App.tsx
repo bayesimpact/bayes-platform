@@ -16,6 +16,7 @@ import { usePublicChat } from "./hooks/usePublicChat"
 import { createEmbedI18n, type SupportedLocale } from "./i18n"
 import { readLinkTarget, sendLinksToParent } from "./open-link"
 import { latestReplyOf, previewOf } from "./preview"
+import { readSuggestions } from "./suggestions"
 import { DEFAULT_PRIMARY_COLOR } from "./theme"
 
 // ─── URL param helpers ─────────────────────────────────────────────────────
@@ -62,6 +63,7 @@ export function App() {
   const displayMode = readDisplayModeFromUrl()
   const hideHeader = readHideHeaderFromUrl()
   const linkTarget = readLinkTarget(window.location.search)
+  const suggestions = readSuggestions(window.location.search)
 
   useEffect(() => {
     if (linkTarget === "parent") return sendLinksToParent()
@@ -87,6 +89,7 @@ export function App() {
             locale={locale}
             displayMode={displayMode}
             hideHeader={hideHeader}
+            suggestions={suggestions}
             onClose={handleClose}
           />
         ) : (
@@ -94,6 +97,7 @@ export function App() {
             locale={locale}
             displayMode={displayMode}
             hideHeader={hideHeader}
+            suggestions={suggestions}
             onClose={handleClose}
           />
         )}
@@ -109,12 +113,14 @@ function LiveChat({
   locale,
   displayMode,
   hideHeader,
+  suggestions,
   onClose,
 }: {
   embedToken: string
   locale: SupportedLocale
   displayMode: EmbedDisplayMode
   hideHeader: boolean
+  suggestions: string[]
   onClose: () => void
 }) {
   const [remoteConfig, setRemoteConfig] = useState<EmbedPublicConfigDto | null>(null)
@@ -218,6 +224,7 @@ function LiveChat({
       locale={locale}
       displayMode={displayMode}
       hideHeader={hideHeader}
+      suggestions={suggestions}
       messages={messages}
       mcpAppHtml={mcpAppHtml}
       isMcpAppHtmlLoading={isMcpAppHtmlLoading}
@@ -235,11 +242,13 @@ function SimulatedChat({
   locale,
   displayMode,
   hideHeader,
+  suggestions,
   onClose,
 }: {
   locale: SupportedLocale
   displayMode: EmbedDisplayMode
   hideHeader: boolean
+  suggestions: string[]
   onClose: () => void
 }) {
   // `?demo=greeting` opens on the agent's greeting alone, so the launcher shows its preview card.
@@ -307,6 +316,7 @@ function SimulatedChat({
       locale={locale}
       displayMode={displayMode}
       hideHeader={hideHeader}
+      suggestions={suggestions}
       messages={messages}
       isStreaming={isStreaming}
       onSendMessage={handleSendMessage}

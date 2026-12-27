@@ -48,6 +48,11 @@ export function buildErrorMessage(): AgentSessionMessageDto {
 
 export const emptyConversation: AgentSessionMessageDto[] = []
 
+/** The agent's greeting alone: the visitor has not written yet. */
+export const greetingConversation: AgentSessionMessageDto[] = [
+  buildAssistantMessage("Hello, I'm your support assistant. What do you need today?"),
+]
+
 export const shortConversation: AgentSessionMessageDto[] = [
   buildUserMessage("Hello! What can you help me with?"),
   buildAssistantMessage(
