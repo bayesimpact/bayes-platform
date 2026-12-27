@@ -1,6 +1,7 @@
 import {
   cleanFollowUpQuestions,
   FOLLOW_UP_QUESTION_MAX_LENGTH,
+  SUGGESTED_ANSWERS_RULE,
   suggestFollowUpQuestionsInstruction,
   suggestFollowUpQuestionsTool,
 } from "./suggest-follow-up-questions.tool"
@@ -45,6 +46,24 @@ describe("suggestFollowUpQuestionsTool", () => {
   })
 })
 
+describe("cleanFollowUpQuestions - way out", () => {
+  it("adds the way out last, on top of the maximum", () => {
+    expect(cleanFollowUpQuestions(["Yes", "No", "Maybe"], 2, " I don't know ")).toEqual([
+      "Yes",
+      "No",
+      "I don't know",
+    ])
+  })
+
+  it("does not show the way out twice, alone or too long", () => {
+    expect(cleanFollowUpQuestions(["Yes", "Other"], 3, "other")).toEqual(["Yes", "Other"])
+    expect(cleanFollowUpQuestions([" "], 3, "Other")).toEqual([])
+    const tooLong = "a".repeat(FOLLOW_UP_QUESTION_MAX_LENGTH + 1)
+    expect(cleanFollowUpQuestions(["Yes"], 3, tooLong)).toEqual(["Yes"])
+    expect(cleanFollowUpQuestions(["Yes"], 3, null)).toEqual(["Yes"])
+  })
+})
+
 describe("suggestFollowUpQuestionsInstruction", () => {
   it("states the maximum", () => {
     const instruction = suggestFollowUpQuestionsInstruction({
@@ -53,6 +72,18 @@ describe("suggestFollowUpQuestionsInstruction", () => {
     })
     expect(instruction).toContain("at most 3 short follow-up questions")
     expect(instruction).not.toContain("Instructions for these questions")
+  })
+
+  it("asks for the answers when the reply asks the user something", () => {
+    const instruction = suggestFollowUpQuestionsInstruction({
+      followUpSuggestionsInstructions: "Only in French.",
+      followUpSuggestionsMax: 3,
+    })
+    expect(instruction).toContain(SUGGESTED_ANSWERS_RULE)
+    // The author's instructions stay last, so they can narrow the rule.
+    expect(instruction.indexOf(SUGGESTED_ANSWERS_RULE)).toBeLessThan(
+      instruction.indexOf("Only in French."),
+    )
   })
 
   it("adds the author's instructions", () => {
