@@ -27,6 +27,7 @@
     </main>
     <script type="module">
       import { mountLauncher } from "/src/launcher/index.ts"
+      import { suggestionsQuery } from "/src/suggestions.ts"
 
       const params = new URLSearchParams(window.location.search)
       const displayMode = params.get("displayMode") === "drawer" ? "drawer" : "modal"
@@ -40,7 +41,7 @@
         color: params.get("color") ?? "#000000",
         hint: params.get("hint") ?? undefined,
         locale: params.get("locale") ?? undefined,
-        iframeSrc: `/index.html?${chatParams}`,
+        iframeSrc: `/index.html?${chatParams}${suggestionsQuery(params.get("suggestions"))}`,
       })
     </script>
   </body>

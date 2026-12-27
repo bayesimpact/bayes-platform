@@ -19,6 +19,8 @@ interface LauncherStoryProps {
   position?: "bottom-right" | "bottom-left"
   hint?: string
   greeting?: boolean
+  /** The `data-suggestions` attribute: texts separated by "|". */
+  suggestions?: string
 }
 
 function LauncherDemo({ greeting = true, ...props }: LauncherStoryProps) {
@@ -48,6 +50,7 @@ const meta = {
     position: { control: "inline-radio", options: ["bottom-right", "bottom-left"] },
     hint: { control: "text" },
     greeting: { control: "boolean" },
+    suggestions: { control: "text" },
   },
 } satisfies Meta<typeof LauncherDemo>
 
@@ -63,6 +66,8 @@ export const CustomColor: Story = { args: { color: "#e5826a" } }
 export const WithHint: Story = { args: { hint: "Need help?", greeting: false } }
 
 export const NoGreetingPreview: Story = { args: { greeting: false } }
+
+export const WithSuggestions: Story = { args: { suggestions: "Write to the team|What do you do?" } }
 
 export const Drawer: Story = { args: { displayMode: "drawer" } }
 

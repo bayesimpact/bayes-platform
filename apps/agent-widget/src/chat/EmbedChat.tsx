@@ -18,7 +18,7 @@ import {
   ChatMessage,
   ChatSubmit,
 } from "./components"
-import { followUpReplyIndex } from "./components/FollowUpQuestions"
+import { FollowUpQuestions, followUpReplyIndex } from "./components/FollowUpQuestions"
 import { failedTurn } from "./failed-turn"
 import { useScrollToEnd } from "./hooks/use-scroll-to-end"
 
@@ -56,6 +56,8 @@ export type EmbedChatProps = {
   onNewConversation?: () => void
   /** Hide the branded header (agent name, logo, new conversation, close). Useful when the host already has chrome. */
   hideHeader?: boolean
+  /** Texts offered as chips under the greeting until the visitor writes. A click sends the text. */
+  suggestions?: string[]
   /** Optional notice pinned above the conversation (e.g. "Test version, staff only"). */
   bannerText?: string
   /** The previous conversation expired: say so above the new one until the next message. */
@@ -93,6 +95,7 @@ function EmbedChatInner({
   onClose,
   onNewConversation,
   hideHeader = false,
+  suggestions = [],
   bannerText,
   isPreviousSessionExpired = false,
 }: EmbedChatProps) {
@@ -211,6 +214,13 @@ function EmbedChatInner({
             }
           />
         ))}
+        {!hasVisitorWritten && suggestions.length > 0 && (
+          // The negative margin takes back the gap of the thread: the chips sit as close to the
+          // greeting as follow-up questions to their reply.
+          <div className={messages.length > 0 ? "-mt-4" : undefined}>
+            <FollowUpQuestions questions={suggestions} onSelect={handleSendMessage} />
+          </div>
+        )}
         {retry && (
           <button
             type="button"
