@@ -12,7 +12,7 @@ import type {
 import { userMessage as chatUserMessage, messageText } from "@/external/llm/harness"
 import type { OnExecute } from "../streaming-session.types"
 import type { RetrievedChunksRegistry } from "./retrieved-chunks-registry"
-import { cleanFollowUpQuestions } from "./suggest-follow-up-questions.tool"
+import { cleanFollowUpQuestions, SUGGESTED_ANSWERS_RULE } from "./suggest-follow-up-questions.tool"
 
 /**
  * Post-turn classification.
@@ -135,8 +135,9 @@ export type AnnouncedHandoffClassificationConfig = {
 /**
  * Present when the agent suggests follow-up questions. Most models call the
  * suggestFollowUpQuestions tool themselves; small ones often answer without
- * it. The classifier then writes the questions from the exchange, so the
- * chips do not depend on the model. Not asked when the tool ran in the turn.
+ * it. The classifier then writes the questions, or the answers to the question
+ * the reply asks, from the exchange, so the chips do not depend on the model.
+ * Not asked when the tool ran in the turn.
  */
 export type FollowUpQuestionsClassificationConfig = {
   maxQuestions: number
@@ -307,7 +308,7 @@ export function buildTurnClassificationSchema({
       items: { type: "string" },
       maxItems: maxFollowUpQuestions,
       description:
-        "Short questions the user could send next, each written as the user would ask it, in the conversation's language. Empty when no follow-up question is relevant.",
+        "Short questions the user could send next, or short answers when the reply ends with a question to the user, each written as the user would say it, in the conversation's language. Empty when no suggestion is relevant.",
     }
   }
   return {
@@ -438,7 +439,7 @@ export function buildTurnClassificationPrompt({
   if (followUpQuestions) {
     const authorInstructions = followUpQuestions.instructions?.trim()
     sections.push(
-      `## Follow-up questions\nThe user sees these questions as buttons under the reply and sends one with a click. When it helps the user continue the conversation, return at most ${followUpQuestions.maxQuestions} short questions the user could send next (followUpQuestions), each written as the user would ask it, in the conversation's language, on one line. Do not repeat a question the reply already answers. Return an empty array when no follow-up question is relevant.${authorInstructions ? ` Instructions for these questions: ${authorInstructions}` : ""}`,
+      `## Follow-up questions\nThe user sees these suggestions as buttons under the reply and sends one with a click. When it helps the user continue the conversation, return at most ${followUpQuestions.maxQuestions} short questions the user could send next (followUpQuestions), each written as the user would ask it, in the conversation's language, on one line. Do not repeat a question the reply already answers. ${SUGGESTED_ANSWERS_RULE} Return an empty array when no suggestion is relevant.${authorInstructions ? ` Instructions for these questions: ${authorInstructions}` : ""}`,
     )
   }
   return { systemPrompt, userContent: sections.join("\n\n") }

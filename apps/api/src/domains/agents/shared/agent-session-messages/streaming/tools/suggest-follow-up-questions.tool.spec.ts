@@ -1,6 +1,7 @@
 import {
   cleanFollowUpQuestions,
   FOLLOW_UP_QUESTION_MAX_LENGTH,
+  SUGGESTED_ANSWERS_RULE,
   suggestFollowUpQuestionsInstruction,
   suggestFollowUpQuestionsTool,
 } from "./suggest-follow-up-questions.tool"
@@ -53,6 +54,18 @@ describe("suggestFollowUpQuestionsInstruction", () => {
     })
     expect(instruction).toContain("at most 3 short follow-up questions")
     expect(instruction).not.toContain("Instructions for these questions")
+  })
+
+  it("asks for the answers when the reply asks the user something", () => {
+    const instruction = suggestFollowUpQuestionsInstruction({
+      followUpSuggestionsInstructions: "Only in French.",
+      followUpSuggestionsMax: 3,
+    })
+    expect(instruction).toContain(SUGGESTED_ANSWERS_RULE)
+    // The author's instructions stay last, so they can narrow the rule.
+    expect(instruction.indexOf(SUGGESTED_ANSWERS_RULE)).toBeLessThan(
+      instruction.indexOf("Only in French."),
+    )
   })
 
   it("adds the author's instructions", () => {

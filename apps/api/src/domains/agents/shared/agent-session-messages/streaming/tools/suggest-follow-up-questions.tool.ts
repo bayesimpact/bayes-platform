@@ -6,6 +6,14 @@ import type { ToolExecutionLog } from "./tool-execution-log"
 /** A chip holds one short line: a longer question is dropped. */
 export const FOLLOW_UP_QUESTION_MAX_LENGTH = 200
 
+/**
+ * What the buttons hold when the reply itself asks the user something: the
+ * answers to that question. Shared by the agent's tool and by the post-turn
+ * classifier, so both suggest the same thing. An answer only the user knows is
+ * never suggested: the model would have to invent it.
+ */
+export const SUGGESTED_ANSWERS_RULE = `When the reply ends with a question to the user that has a few short possible answers, suggest these answers instead of questions: one answer per button, written as the user would say it (for example "Yes", "No", "I don't know"). Suggest only answers to that question. A closing courtesy, such as "Can I help you with anything else?", is not such a question. Never suggest an answer that only the user knows, such as a name, a date or a number.`
+
 type FollowUpSuggestionsSettings = {
   followUpSuggestionsInstructions: string | null
   followUpSuggestionsMax: number
@@ -19,7 +27,7 @@ export function suggestFollowUpQuestionsInstruction({
   followUpSuggestionsInstructions,
   followUpSuggestionsMax,
 }: FollowUpSuggestionsSettings): string {
-  const base = `After your answer, when it helps the user continue the conversation, call ${ToolName.SuggestFollowUpQuestions} with at most ${followUpSuggestionsMax} short follow-up questions the user could send you next. Write each question as the user would ask it, in the user's language, on one line. The questions are shown as buttons under your answer: write your full answer as text first, and never repeat the questions in your text. Do not call the tool when no follow-up question is relevant.`
+  const base = `After your answer, when it helps the user continue the conversation, call ${ToolName.SuggestFollowUpQuestions} with at most ${followUpSuggestionsMax} short follow-up questions the user could send you next. Write each question as the user would ask it, in the user's language, on one line. ${SUGGESTED_ANSWERS_RULE} The suggestions are shown as buttons under your answer: write your full answer as text first, and never repeat the suggestions in your text. Do not call the tool when no suggestion is relevant.`
   const authorInstructions = followUpSuggestionsInstructions?.trim()
   return authorInstructions
     ? `${base} Instructions for these questions: ${authorInstructions}`
@@ -47,8 +55,9 @@ export function cleanFollowUpQuestions(questions: string[], maxQuestions: number
 }
 
 /**
- * Fire-and-forget: the questions are stored on the assistant message as a tool
- * call (`arguments.questions`) and shown as chips by the chats. The model never
+ * Fire-and-forget: the suggestions (follow-up questions, or answers to the
+ * question the reply asks) are stored on the assistant message as a tool call
+ * (`arguments.questions`) and shown as chips by the chats. The model never
  * needs the output, so the turn stops after it and no second generation is
  * paid.
  */
@@ -65,13 +74,13 @@ export function suggestFollowUpQuestionsTool({
   return defineTool({
     name: ToolName.SuggestFollowUpQuestions,
     role: "fireAndForget",
-    description: `Show the user up to ${followUpSuggestionsMax} short follow-up questions as buttons under your answer. A click sends the question as the user's next message. Call it after your answer, only when a follow-up question is relevant.`,
+    description: `Show the user up to ${followUpSuggestionsMax} short suggestions as buttons under your answer: follow-up questions, or the possible answers when your answer ends with a question to the user. A click sends the suggestion as the user's next message. Call it after your answer, only when a suggestion is relevant.`,
     inputSchema: z.object({
       questions: z
         .array(z.string())
         .min(1)
         .describe(
-          `At most ${followUpSuggestionsMax} short questions, each written as the user would ask it, in the user's language.`,
+          `At most ${followUpSuggestionsMax} short questions or answers, each written as the user would say it, in the user's language.`,
         ),
     }),
     execute: async (input) => {
@@ -85,8 +94,7 @@ export function suggestFollowUpQuestionsTool({
       }
       return {
         role: "system" as const,
-        content:
-          "Follow-up questions shown to the user as buttons. Do not repeat them in your text.",
+        content: "Suggestions shown to the user as buttons. Do not repeat them in your text.",
       }
     },
   })

@@ -33,6 +33,7 @@ import { AISDKMockProvider } from "@/external/llm/ai-sdk/providers/ai-sdk-mock.p
 import { defineTool } from "@/external/llm/harness"
 import { McpClientService } from "@/external/mcp"
 import { DEFAULT_TOP_K } from "./lookup-knowledge-base.tool"
+import { SUGGESTED_ANSWERS_RULE } from "./suggest-follow-up-questions.tool"
 
 const mockDocumentChunkRetrievalService = { retrieveTopChunks: jest.fn() }
 const mockMcpServersService = { getEnabledServersForAgent: jest.fn() }
@@ -465,6 +466,41 @@ describe("Tools execution", () => {
     expect(toolMessages).toHaveLength(1)
     expect(toolMessages[0]?.toolCalls?.[0]?.arguments).toEqual({
       questions: ["How much is my deductible?", "When do I pay it?"],
+      detectedByClassifier: true,
+    })
+  })
+
+  it("ToolName.SuggestFollowUpQuestions - the classifier suggests the answers to the question the reply asks", async () => {
+    const { connectScope, agent, agentSettings, session } = await createContextWithSession()
+    const followUpSettings = {
+      ...agentSettings,
+      followUpSuggestionsEnabled: true,
+      followUpSuggestionsMax: 3,
+    }
+    mockProvider.addTextTurn(agent.id, "Yes, you can return it. Do you still have the receipt?")
+    mockProvider.addObjectTurn(agent.id, {
+      suggestedTitle: null,
+      followUpQuestions: ["Yes", "No", "I don't know"],
+    })
+
+    await aggregateStream(
+      service.streamAgentResponse({
+        agentSessionScope: { agent, agentSettings: followUpSettings, session, connectScope },
+        userContent: "Can I return my order?",
+        notifyClient: () => undefined,
+      }),
+    )
+
+    const agentCalls = mockProvider.getCalls().filter((call) => call.agentId === agent.id)
+    expect(agentCalls).toHaveLength(2)
+    // The agent's tool and the classifier follow the same rule. The mock keeps
+    // each prompt as JSON, so the rule is compared with its quotes escaped.
+    const ruleInJson = JSON.stringify(SUGGESTED_ANSWERS_RULE).slice(1, -1)
+    expect(agentCalls[0]?.prompt).toContain(ruleInJson)
+    expect(agentCalls[1]?.prompt).toContain(ruleInJson)
+    const toolMessages = await findToolMessages(session.id, ToolName.SuggestFollowUpQuestions)
+    expect(toolMessages[0]?.toolCalls?.[0]?.arguments).toEqual({
+      questions: ["Yes", "No", "I don't know"],
       detectedByClassifier: true,
     })
   })
