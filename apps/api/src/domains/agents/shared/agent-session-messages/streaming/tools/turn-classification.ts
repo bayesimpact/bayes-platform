@@ -310,6 +310,11 @@ export function buildTurnClassificationSchema({
       description:
         "Short questions the user could send next, or short answers when the reply ends with a question to the user, each written as the user would say it, in the conversation's language. Empty when no suggestion is relevant.",
     }
+    properties.wayOut = {
+      type: ["string", "null"],
+      description:
+        'Only when followUpQuestions holds answers: the last button, for a user who fits none of them, such as "I don\'t know" or "Other", in the conversation\'s language. null otherwise.',
+    }
   }
   return {
     type: "object",
@@ -334,6 +339,7 @@ const turnClassificationOutputSchema = z.object({
   handoffSummary: z.string().trim().optional(),
   announcedHandoffTo: z.string().nullable().optional(),
   followUpQuestions: z.array(z.string()).optional(),
+  wayOut: z.string().nullish(),
 })
 
 function truncate(text: string, maxLength: number): string {
@@ -581,6 +587,7 @@ export async function runTurnClassification({
       const questions = cleanFollowUpQuestions(
         parsed.data.followUpQuestions ?? [],
         followUpQuestions.maxQuestions,
+        parsed.data.wayOut,
       )
       if (questions.length > 0) {
         // Same tool name as the agent's own call: the chats render both alike.

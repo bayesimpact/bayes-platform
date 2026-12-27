@@ -475,12 +475,13 @@ describe("Tools execution", () => {
     const followUpSettings = {
       ...agentSettings,
       followUpSuggestionsEnabled: true,
-      followUpSuggestionsMax: 3,
+      followUpSuggestionsMax: 2,
     }
     mockProvider.addTextTurn(agent.id, "Yes, you can return it. Do you still have the receipt?")
     mockProvider.addObjectTurn(agent.id, {
       suggestedTitle: null,
-      followUpQuestions: ["Yes", "No", "I don't know"],
+      followUpQuestions: ["Yes", "No"],
+      wayOut: "I don't know",
     })
 
     await aggregateStream(
@@ -498,6 +499,7 @@ describe("Tools execution", () => {
     const ruleInJson = JSON.stringify(SUGGESTED_ANSWERS_RULE).slice(1, -1)
     expect(agentCalls[0]?.prompt).toContain(ruleInJson)
     expect(agentCalls[1]?.prompt).toContain(ruleInJson)
+    // The way out comes on top of the maximum of 2.
     const toolMessages = await findToolMessages(session.id, ToolName.SuggestFollowUpQuestions)
     expect(toolMessages[0]?.toolCalls?.[0]?.arguments).toEqual({
       questions: ["Yes", "No", "I don't know"],

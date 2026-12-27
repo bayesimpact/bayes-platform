@@ -46,6 +46,24 @@ describe("suggestFollowUpQuestionsTool", () => {
   })
 })
 
+describe("cleanFollowUpQuestions - way out", () => {
+  it("adds the way out last, on top of the maximum", () => {
+    expect(cleanFollowUpQuestions(["Yes", "No", "Maybe"], 2, " I don't know ")).toEqual([
+      "Yes",
+      "No",
+      "I don't know",
+    ])
+  })
+
+  it("does not show the way out twice, alone or too long", () => {
+    expect(cleanFollowUpQuestions(["Yes", "Other"], 3, "other")).toEqual(["Yes", "Other"])
+    expect(cleanFollowUpQuestions([" "], 3, "Other")).toEqual([])
+    const tooLong = "a".repeat(FOLLOW_UP_QUESTION_MAX_LENGTH + 1)
+    expect(cleanFollowUpQuestions(["Yes"], 3, tooLong)).toEqual(["Yes"])
+    expect(cleanFollowUpQuestions(["Yes"], 3, null)).toEqual(["Yes"])
+  })
+})
+
 describe("suggestFollowUpQuestionsInstruction", () => {
   it("states the maximum", () => {
     const instruction = suggestFollowUpQuestionsInstruction({
