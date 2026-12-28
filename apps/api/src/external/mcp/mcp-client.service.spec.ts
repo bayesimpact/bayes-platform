@@ -43,6 +43,26 @@ describe("McpClientService", () => {
     mockClient.readResource.mockResolvedValue({ contents: [] })
   })
 
+  it("keeps writes out of the model's toolset even with duplicate names or conflicting annotations", async () => {
+    const inputSchema = { type: "object" }
+    mockClient.listTools.mockResolvedValue({
+      tools: [
+        { name: "search", inputSchema },
+        {
+          name: "submit",
+          inputSchema,
+          annotations: { readOnlyHint: false, destructiveHint: false },
+        },
+        { name: "submit", inputSchema },
+        { name: "cancel", inputSchema, annotations: { destructiveHint: true, readOnlyHint: true } },
+        { name: "reschedule", inputSchema, _meta: { "bayes.org/requiresConfirmation": true } },
+      ],
+    })
+    const session = await buildService().connect({ url: "https://tools.example.test/mcp" })
+    expect(session.tools.map((tool) => tool.name)).toEqual(["search"])
+    expect(mockClient.callTool).not.toHaveBeenCalled()
+  })
+
   it("should not send an authorization header when no api key is configured", async () => {
     await buildService().connect({ url: "https://tools.example.test/mcp" })
 

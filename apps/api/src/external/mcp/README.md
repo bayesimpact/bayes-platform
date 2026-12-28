@@ -31,6 +31,56 @@ Every call to an MCP server (tool calls and `resources/read`) carries the conver
 
 Static headers from a server's configuration are sent too, but the context headers always win over them.
 
+## Calls that commit a person to an action
+
+The outbound client removes tools declaring `readOnlyHint: false`, `destructiveHint: true`
+or `_meta["bayes.org/requiresConfirmation"]: true` before building any model tools.
+This applies even to idempotent writes and to every duplicate of a blocked name.
+Inspection still shows the server's full inventory. It grants no execution rights.
+
+**Before connecting a server that can write**, give the model read-only credentials and
+pin its automatic calls by server ID in `MCP_AUTOMATIC_TOOLS`. For example,
+`{"*":[],"example-server-id":["find_slots"]}` denies all other servers and names, including
+newly discovered tools. A declared write stays blocked even on that list. Check the URL,
+credentials and semantics again whenever a server changes. A name or an annotation cannot
+prove a remote tool is safe. For compatibility, servers without an entry or a wildcard
+retain unannotated tools. Inventory these before enabling the empty wildcard. Invalid
+configuration disables automatic MCP connections. This policy covers outbound MCP, not
+tools exposed by the platform to external clients or unrelated application writes.
+
+### Integrating a provider
+
+Import `McpModule` and inject `ConfirmedActionService` in a trusted server handler.
+Set a separate high-entropy `ACTION_CONFIRMATION_KEY` (at least 32 characters) across
+replicas and configure the shared Redis store. Keep the key stable across deployments.
+Do not rotate it with unresolved operations. No model tool, public chat route or MCP
+card should ever get the tickets or have access to the handler.
+
+1. Authenticate the person and check their rights. Derive tenant, actor, session, provider
+   account and operation on the server. An external visitor ID or an agent's assertion is
+   insufficient. Collect private fields in a separate form. Authorize the immutable draft
+   on every read. Use a typed adapter with a fixed destination and separate credentials.
+2. Call `prepare(scope, adapter)`. Render the returned summary as plain text in a trusted
+   view, including the destination, exact changes, data shared and any costs. A null result
+   gives no authority. The service allows ten preparations per actor and tenant per minute.
+3. On an explicit user click, a CSRF-protected POST calls `confirm(scope, adapter, ticket)`.
+   Use `dismiss` when the user declines. Tickets last five minutes. The second review must
+   check availability and bind all data through the revision. Submit only that immutable
+   revision with the supplied idempotency key. A change requires a fresh confirmation.
+4. Only a verified provider receipt means success. Treat an unrecognized response or a lost
+   connection as uncertain. Use `reconcile` with the original authorized proposal and a
+   read-only lookup. A pending result or a delayed record is unknown, never a final rejection.
+   A refused ticket says nothing about a previous submission. Never retry by changing the key.
+5. The business key identifies one intended effect across sessions. A cancellation or a
+   modification is a new operation with its own review. The Redis record lasts 24 hours.
+   Require provider-side deduplication and a durable status lookup across expiry, store
+   loss and restarts. If unavailable, keep the user on the provider's booking page.
+   Store required audit evidence in the host application's restricted audit trail.
+   Logs here contain an opaque operation identifier and status only.
+
+Run the concurrency, expiry and reconciliation tests with `ACTION_TEST_REDIS_SOCKET`
+pointing to the Unix socket of a disposable Redis instance. They use simulated providers.
+
 ## Built-in servers
 
 Some MCP servers are provided by the platform itself. They carry one of the slugs allowlisted in `BUILT_IN_PRESET_SLUGS` (`domains/mcp-servers/built-in/built-in-mcp-servers.ts`), belong to no project (`project_id` is null), are listed in every project and cannot be deleted — admins only toggle them per agent. Other preset rows (seeded by `npm run seed:mcp-preset`) are not built-in: they stay out of the listings and remain deletable.

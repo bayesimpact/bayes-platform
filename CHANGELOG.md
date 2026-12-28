@@ -33,6 +33,8 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Security
 
+- Agents can no longer call MCP tools that declare writes, destructive effects or required confirmation.
+
 ## [26.12.1] - 2026-12-17
 
 ### Added

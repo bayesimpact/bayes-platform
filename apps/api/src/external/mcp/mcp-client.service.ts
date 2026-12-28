@@ -17,6 +17,7 @@ import {
   buildMcpRequestHeaders,
   type McpConversationContext,
 } from "@/external/mcp/mcp-request-headers"
+import { automaticTools } from "./automatic-tools"
 import { MCP_APP_MIME_TYPE } from "./mcp-app-resource"
 import {
   describeMcpConnectionError,
@@ -41,6 +42,8 @@ const INSPECTION_TIMEOUT_MS = 10_000
 export type McpResourceReadResult = ReadResourceResult
 
 export type McpConnectionConfig = {
+  /** Stable server ID supplied by the platform, never a tool argument. */
+  id?: string
   url: string
   apiKey?: string
   /** Static headers from the server's configuration. */
@@ -84,7 +87,7 @@ export class McpClientService implements OnModuleDestroy {
         (await connectedClient.callTool({ name, arguments: input })) as CallToolResult
       const { tools } = await connectedClient.listTools()
       return {
-        tools: tools.map((listedTool) => mcpTool(listedTool, callTool)),
+        tools: automaticTools(tools, config.id).map((listedTool) => mcpTool(listedTool, callTool)),
         close: () => connectedClient.close(),
         readResource: (uri: string) => connectedClient.readResource({ uri }),
       }
