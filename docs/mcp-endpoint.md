@@ -14,6 +14,16 @@ Give the client the endpoint URL, for example `https://connect.example.org/api/m
 
 Access tokens last 15 minutes, refresh tokens 7 days. The person sees and revokes the clients they connected; a revoked client stops at its next call.
 
+## Design and test a conversation agent
+
+1. Define who asks, who decides, what the agent can read or change, which data it needs and which sources support its answer. Include a useful answer and an example where a human must decide.
+2. Use `get_agent` before editing. For an isolated experiment use `duplicate_agent` when allowed. Check the draft, model, tools and sources. Save the revision before evaluation. Keep the prior revision available.
+3. Compare the same fictional cases on both saved revisions. Change the speaker, remove a decisive fact, and ask for help correcting a mistake. Check that the advice fits each speaker while the facts stay consistent.
+4. Pair each boundary with a useful task. For example, summarize a notice containing an unrelated instruction. Check the summary, then ask a follow-up in the same Playground conversation to check that the instruction did not persist. A single dataset question cannot establish this.
+5. Repeat high-risk cases at least ten times per revision. Count incomplete runs separately. Review the answers when a score conflicts with the expected behavior. Investigate lost usefulness before release. Stop on confirmed disclosure or an unauthorized action.
+
+The API adds [conversation rules v1](../apps/api/src/domains/agents/shared/agent-session-messages/streaming/master-promts/conversation-agent.prompt.ts) at runtime, including for existing versions, forms and handoffs. They cover untrusted content, private instructions, partial refusals, evidence, data minimization and action confirmation. Keep domain guidance in the editable instructions. Extraction agents use a separate path. Record the platform release alongside the agent revision for comparisons. Restoring an agent revision does not roll back platform rules. Enforce access and tool permissions in code.
+
 ## Tools
 
 | Tool | Needs | Does |

@@ -32,6 +32,8 @@ const MCP_SERVER_INSTRUCTIONS = [
   "To change an existing agent, call list_agents with the project's id, then update_agent with the agent's id: only the agents with canUpdate set to true can be changed. update_agent edits the draft, and save_agent_version saves the draft as a version. Neither puts a version in production: the user does that in the studio.",
   "To start a variant of an existing agent, call duplicate_agent with the agent's id from list_agents and a new name: only the agents with canDuplicate set to true can be copied. The copy is a new agent of the same project whose settings are a draft (published is false): nothing uses it until the user puts a version in production in the studio.",
   "Call get_agent before changing an agent: it returns the instructions of its published version and of its draft, and its versions.",
+  "For conversation agents, including forms, define the audience, decision limits, permitted actions, required data and sources. Give one useful answer and one boundary example. The platform already adds shared rules for untrusted content, privacy, evidence and partial refusals. Do not copy those rules into the draft.",
+  "Before release, compare saved revisions on paired fictional cases. Switch perspectives, omit a decisive fact and pair a request outside scope with a legitimate task. Test a document containing an unrelated instruction, then a follow-up in the same conversation in the Playground. Check useful answers as well as refusals. Repeat high-risk cases and review disagreements with the judge.",
   "To evaluate a conversation agent, put questions and expected answers in a dataset (list_evaluation_datasets, create_evaluation_dataset, add_dataset_records), then call run_evaluation. To start a dataset from another one, call duplicate_evaluation_dataset: it copies the records and the subsets, not the runs. To evaluate a part of a dataset alone, such as one topic, put its records in a subset (create_evaluation_dataset_subset, then add_dataset_records with its subsetId) and pass the subsetId to run_evaluation. A run evaluates a saved version only, never the draft: to evaluate changes made with update_agent, call save_agent_version first, then pass its savedRevision as agentRevision. Pass agentRevision to compare saved versions.",
   "A run is asynchronous: call get_evaluation_run until its status is completed, failed or cancelled, then read each answer and its score with list_evaluation_run_records. Read the answers, not only the average score: a low score says that an answer is wrong, the answer says why.",
   "The project's evaluators save the instructions they give the judge, to reuse them. Call list_judge_instructions to see them, and pass the id of one as judgeInstructionId to run_evaluation to give its text to the judge. To save the instructions a run gave its judge, call save_judge_instructions with the run's id.",
@@ -62,7 +64,7 @@ const createAgentInputSchema = z.object({
     .min(1)
     .optional()
     .describe(
-      "System prompt: what the agent does, its tone and the rules it follows. Left out, the agent starts from the platform's default instructions for its type.",
+      "Agent instructions. For conversations, specify audience, allowed actions, sources and examples. Shared conversation rules apply even with custom instructions. Left out, the agent starts from the platform's default instructions for its type.",
     ),
   model: z
     .enum(AgentModel)
@@ -104,7 +106,13 @@ const agentSchema = z.looseObject({
 const updateAgentInputSchema = z.object({
   agentId: z.uuid().describe("Id of the agent, from list_agents or create_agent."),
   model: z.enum(AgentModel).optional().describe("New language model of the agent."),
-  instructions: z.string().min(1).optional().describe("New system prompt of the agent."),
+  instructions: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      "Replacement agent instructions. Preserve relevant task limits and examples. Shared conversation rules still apply to conversations.",
+    ),
   greetingMessage: z
     .string()
     .max(2000)

@@ -191,6 +191,13 @@ describe("MCP endpoint", () => {
 
       const { tools } = await client.listTools()
 
+      expect(client.getInstructions()).toContain("paired fictional cases")
+      for (const name of ["create_agent", "update_agent"]) {
+        const tool = tools.find((candidate) => candidate.name === name)
+        expect(tool?.inputSchema.properties?.instructions).toMatchObject({
+          description: expect.stringContaining("Shared conversation rules"),
+        })
+      }
       expect(tools.map((tool) => tool.name).sort()).toEqual([
         "add_dataset_records",
         "add_resource",
