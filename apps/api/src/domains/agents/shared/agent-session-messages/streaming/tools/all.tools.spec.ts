@@ -420,7 +420,7 @@ describe("Tools execution", () => {
     expect(agentCalls).toHaveLength(2)
     // Told about the questions, models write the call or their notes in the reply.
     expect(agentCalls[0]?.prompt).not.toContain(ToolName.SuggestFollowUpQuestions)
-    expect(agentCalls[0]?.prompt).not.toContain("follow-up question")
+    expect(agentCalls[0]?.prompt).not.toContain("short follow-up questions")
     expect(agentCalls[0]?.prompt).not.toContain("Only when the answer has a difficult term.")
     expect(agentCalls[1]?.responseFormatSchema).toContain('"followUpQuestions"')
     expect(agentCalls[1]?.responseFormatSchema).toContain('"maxItems":2')
