@@ -61,7 +61,6 @@ import {
 } from "./tools/memory.tools"
 import { createRetrievedChunksRegistry } from "./tools/retrieved-chunks-registry"
 import type { SessionStateTarget } from "./tools/session-state-target"
-import { suggestFollowUpQuestionsTool } from "./tools/suggest-follow-up-questions.tool"
 import { surfaceResourcesTool } from "./tools/surface-resources.tool"
 import { createSurfacedResourcesRegistry } from "./tools/surfaced-resources-registry"
 import type { ClassificationCategory, TurnClassificationContext } from "./tools/turn-classification"
@@ -575,9 +574,8 @@ export class ToolsService {
     // includeSessionMetadataTools=false: no session of their own to title.
     // Only the agent that speaks to the user suggests follow-up questions: a
     // relay sub-agent (includeSubAgentTools=false) answers its parent, which
-    // never shows chips. The classifier writes them when the model did not.
+    // never shows chips. The classifier writes them, never the answering model.
     const hasFollowUpQuestions = agentSettings.followUpSuggestionsEnabled && includeSubAgentTools
-    const followUpTurnState = { suggestedByTool: false }
 
     // Read here and not from the loaded agent: its categories come without their project category.
     const availableCategories: ClassificationCategory[] = includeSessionMetadataTools
@@ -615,7 +613,6 @@ export class ToolsService {
               ? {
                   maxQuestions: agentSettings.followUpSuggestionsMax,
                   instructions: agentSettings.followUpSuggestionsInstructions,
-                  suggestedByTool: () => followUpTurnState.suggestedByTool,
                 }
               : undefined,
             onExecute,
@@ -652,19 +649,6 @@ export class ToolsService {
                 agent.resourceLibraries ?? [],
               ),
               onExecute,
-            }),
-          ]
-        : []),
-
-      // Follow-up question chips (see hasFollowUpQuestions above).
-      ...(hasFollowUpQuestions
-        ? [
-            suggestFollowUpQuestionsTool({
-              followUpSuggestionsMax: agentSettings.followUpSuggestionsMax,
-              onExecute,
-              onSuggested: () => {
-                followUpTurnState.suggestedByTool = true
-              },
             }),
           ]
         : []),

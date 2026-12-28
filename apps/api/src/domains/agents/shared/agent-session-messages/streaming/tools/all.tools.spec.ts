@@ -393,7 +393,7 @@ describe("Tools execution", () => {
     expect(agentCalls[0]?.prompt).not.toContain("link:")
   })
 
-  it("ToolName.SuggestFollowUpQuestions - stores the questions without a second generation", async () => {
+  it("ToolName.SuggestFollowUpQuestions - written after the reply, unknown to the answering model", async () => {
     const { connectScope, agent, agentSettings, session } = await createContextWithSession()
     const followUpSettings = {
       ...agentSettings,
@@ -401,46 +401,6 @@ describe("Tools execution", () => {
       followUpSuggestionsInstructions: "Only when the answer has a difficult term.",
       followUpSuggestionsMax: 2,
     }
-    mockProvider.addTextWithToolCallTurn(
-      agent.id,
-      "A deductible is the part you pay.",
-      ToolName.SuggestFollowUpQuestions,
-      { questions: ["How much is my deductible?", "When do I pay it?", "Third one?"] },
-    )
-    mockProvider.addObjectTurn(agent.id, { suggestedTitle: null })
-
-    const { fulltextStream } = await aggregateStream(
-      service.streamAgentResponse({
-        agentSessionScope: { agent, agentSettings: followUpSettings, session, connectScope },
-        userContent: "What is a deductible?",
-        notifyClient: () => undefined,
-      }),
-    )
-
-    const agentCalls = mockProvider.getCalls().filter((call) => call.agentId === agent.id)
-    // The answer and the classification only: no follow-up generation.
-    expect(agentCalls).toHaveLength(2)
-    expect(agentCalls[0]?.prompt).toContain("at most 2 short follow-up questions")
-    expect(agentCalls[0]?.prompt).toContain("Only when the answer has a difficult term.")
-    expect(fulltextStream).toBe("A deductible is the part you pay.")
-    // The agent suggested questions itself: the classifier is not asked again.
-    expect(agentCalls[1]?.responseFormatSchema).not.toContain("followUpQuestions")
-    const toolMessages = await findToolMessages(session.id, ToolName.SuggestFollowUpQuestions)
-    expect(toolMessages).toHaveLength(1)
-    expect(toolMessages[0]?.toolCalls?.[0]?.arguments).toEqual({
-      questions: ["How much is my deductible?", "When do I pay it?"],
-    })
-  })
-
-  it("ToolName.SuggestFollowUpQuestions - the classifier writes the questions when the agent did not", async () => {
-    const { connectScope, agent, agentSettings, session } = await createContextWithSession()
-    const followUpSettings = {
-      ...agentSettings,
-      followUpSuggestionsEnabled: true,
-      followUpSuggestionsInstructions: "Only when the answer has a difficult term.",
-      followUpSuggestionsMax: 2,
-    }
-    // A small model answers without calling the tool.
     mockProvider.addTextTurn(agent.id, "A deductible is the part you pay.")
     mockProvider.addObjectTurn(agent.id, {
       suggestedTitle: null,
@@ -456,8 +416,12 @@ describe("Tools execution", () => {
     )
 
     const agentCalls = mockProvider.getCalls().filter((call) => call.agentId === agent.id)
-    // The answer and the classification only: the fallback adds no LLM call.
+    // The answer and the classification only: the questions add no LLM call.
     expect(agentCalls).toHaveLength(2)
+    // Told about the questions, models write the call or their notes in the reply.
+    expect(agentCalls[0]?.prompt).not.toContain(ToolName.SuggestFollowUpQuestions)
+    expect(agentCalls[0]?.prompt).not.toContain("short follow-up questions")
+    expect(agentCalls[0]?.prompt).not.toContain("Only when the answer has a difficult term.")
     expect(agentCalls[1]?.responseFormatSchema).toContain('"followUpQuestions"')
     expect(agentCalls[1]?.responseFormatSchema).toContain('"maxItems":2')
     expect(agentCalls[1]?.prompt).toContain("Only when the answer has a difficult term.")
@@ -487,17 +451,17 @@ describe("Tools execution", () => {
     expect(await findToolMessages(session.id, ToolName.SuggestFollowUpQuestions)).toHaveLength(0)
   })
 
-  it("ToolName.SuggestFollowUpQuestions - built only when enabled, and never for a relay sub-agent", async () => {
+  it("ToolName.SuggestFollowUpQuestions - never a tool of the answering model, and not asked for a relay sub-agent", async () => {
     const { connectScope, agent, agentSettings, session } = await createContextWithSession()
     const toolsService = setup.module.get<ToolsService>(ToolsService)
-    const buildToolNames = async ({
+    const build = ({
       followUpSuggestionsEnabled,
       includeSubAgentTools,
     }: {
       followUpSuggestionsEnabled: boolean
       includeSubAgentTools: boolean
-    }) => {
-      const { tools } = await toolsService.buildTools({
+    }) =>
+      toolsService.buildTools({
         agentSessionScope: {
           agent,
           agentSettings: { ...agentSettings, followUpSuggestionsEnabled },
@@ -509,18 +473,18 @@ describe("Tools execution", () => {
         buildLLMConfig: jest.fn().mockReturnValue({} as LLMConfig),
         includeSubAgentTools,
       })
-      return (tools ?? []).map((tool) => tool.name)
-    }
 
-    expect(
-      await buildToolNames({ followUpSuggestionsEnabled: false, includeSubAgentTools: true }),
-    ).not.toContain(ToolName.SuggestFollowUpQuestions)
-    expect(
-      await buildToolNames({ followUpSuggestionsEnabled: true, includeSubAgentTools: true }),
-    ).toContain(ToolName.SuggestFollowUpQuestions)
-    expect(
-      await buildToolNames({ followUpSuggestionsEnabled: true, includeSubAgentTools: false }),
-    ).not.toContain(ToolName.SuggestFollowUpQuestions)
+    const enabled = await build({ followUpSuggestionsEnabled: true, includeSubAgentTools: true })
+    expect((enabled.tools ?? []).map((tool) => tool.name)).not.toContain(
+      ToolName.SuggestFollowUpQuestions,
+    )
+    expect(enabled.turnClassification?.followUpQuestions).toBeDefined()
+
+    const disabled = await build({ followUpSuggestionsEnabled: false, includeSubAgentTools: true })
+    expect(disabled.turnClassification?.followUpQuestions).toBeUndefined()
+
+    const relay = await build({ followUpSuggestionsEnabled: true, includeSubAgentTools: false })
+    expect(relay.turnClassification?.followUpQuestions).toBeUndefined()
   })
 
   const fillFormOutputJsonSchema = {

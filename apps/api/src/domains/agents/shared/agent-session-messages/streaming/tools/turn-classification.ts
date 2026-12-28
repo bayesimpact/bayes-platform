@@ -11,8 +11,8 @@ import type {
 } from "@/common/interfaces/llm-provider.interface"
 import { userMessage as chatUserMessage, messageText } from "@/external/llm/harness"
 import type { OnExecute } from "../streaming-session.types"
+import { cleanFollowUpQuestions } from "./follow-up-questions"
 import type { RetrievedChunksRegistry } from "./retrieved-chunks-registry"
-import { cleanFollowUpQuestions } from "./suggest-follow-up-questions.tool"
 
 /**
  * Post-turn classification.
@@ -133,17 +133,15 @@ export type AnnouncedHandoffClassificationConfig = {
 }
 
 /**
- * Present when the agent suggests follow-up questions. Most models call the
- * suggestFollowUpQuestions tool themselves; small ones often answer without
- * it. The classifier then writes the questions from the exchange, so the
- * chips do not depend on the model. Not asked when the tool ran in the turn.
+ * Present when the agent suggests follow-up questions. The classifier writes
+ * them from the exchange, once the reply is finished. They are not a tool of
+ * the answering model: models wrote that call, or their notes about it, in the
+ * text of the reply (same fault as the tools ADR 0016 took out of the loop).
  */
 export type FollowUpQuestionsClassificationConfig = {
   maxQuestions: number
   /** The agent author's guidance on when and how to write the questions. */
   instructions: string | null
-  /** True when the agent called suggestFollowUpQuestions during this turn. */
-  suggestedByTool: () => boolean
 }
 
 export type TurnClassificationContext = {
@@ -473,18 +471,14 @@ export async function runTurnClassification({
   /** Aliases cited inline in the reply (already stripped from the text). */
   citedChunkAliases: string[]
 }): Promise<void> {
-  const { retrievedChunksRegistry, sessionMetadata, handoff, onExecute } = context
+  const { retrievedChunksRegistry, sessionMetadata, handoff, followUpQuestions, onExecute } =
+    context
   // Asked only when no hand-over tool ran: the reply may have announced one.
   const announcedHandoff =
     context.announcedHandoff &&
     context.announcedHandoff.candidates.length > 0 &&
     !context.announcedHandoff.handedOffByTool()
       ? context.announcedHandoff
-      : undefined
-  // Asked only when the agent did not suggest questions with its tool.
-  const followUpQuestions =
-    context.followUpQuestions && !context.followUpQuestions.suggestedByTool()
-      ? context.followUpQuestions
       : undefined
   try {
     let sourcesDispatched = false
@@ -582,7 +576,7 @@ export async function runTurnClassification({
         followUpQuestions.maxQuestions,
       )
       if (questions.length > 0) {
-        // Same tool name as the agent's own call: the chats render both alike.
+        // The chats and the public API read the questions under this tool name.
         await onExecute({
           toolName: ToolName.SuggestFollowUpQuestions,
           arguments: { questions, detectedByClassifier: true },
