@@ -127,7 +127,10 @@ export class HarnessLlmProvider<Provider extends AgentProvider = AgentProvider>
   }
 
   /** See {@link LLMProvider.getInternalCallModelOptions}. A temperature of 0 by default. */
-  getInternalCallModelOptions(_agentModel: AgentModel): LLMModelOptions {
+  getInternalCallModelOptions(
+    _agentModel: AgentModel,
+    _purpose?: "title-and-suggestions",
+  ): LLMModelOptions {
     return this.profile.internalCallModelOptions ?? { temperature: 0 }
   }
 

@@ -64,7 +64,7 @@ import type { SessionStateTarget } from "./tools/session-state-target"
 import { suggestFollowUpQuestionsTool } from "./tools/suggest-follow-up-questions.tool"
 import { surfaceResourcesTool } from "./tools/surface-resources.tool"
 import { createSurfacedResourcesRegistry } from "./tools/surfaced-resources-registry"
-import type { ClassificationCategory, TurnClassificationContext } from "./tools/turn-classification"
+import type { TurnClassificationContext } from "./tools/turn-classification"
 
 /**
  * The tools exposed by an agent's enabled MCP servers
@@ -77,6 +77,8 @@ type McpToolset = {
   // Descriptions for the tools exposed by the agent's enabled MCP servers.
   toolDescriptions: Record<string, string>
 }
+// Bound connection bursts per turn. Only discovery runs concurrently.
+const MCP_DISCOVERY_BATCH_SIZE = 4
 type BuildToolsParams = {
   agentSessionScope: AgentSessionScope
   getProviderForModel: (model: string) => LLMProvider
@@ -137,34 +139,39 @@ export class ToolsService {
     conversationFormStore,
   }: BuildToolsParams): Promise<BuiltTools> {
     const { agent } = agentSessionScope
-    const mcp = await this.buildMcpTools({
+    const mcp = this.buildMcpTools({
       agent,
       session: agentSessionScope.session,
       onExecute,
     })
 
-    switch (agent.type) {
-      case "conversation":
-        return this.buildConversationAgentTools({
-          agentSessionScope,
-          includeSessionMetadataTools,
-          includeSubAgentTools,
-          mcp,
-          getProviderForModel,
-          buildLLMConfig,
-          onExecute,
-          sessionState,
-          conversationFormStore,
-        })
+    if (agent.type !== "conversation") {
+      return {
+        mcpClose: (await mcp).disconnect,
+        toolDescriptions: {},
+        tools: undefined,
+        hasSubAgentTools: false,
+        promptSections: [],
+      }
+    }
 
-      default:
-        return {
-          mcpClose: mcp.disconnect,
-          toolDescriptions: {},
-          tools: undefined,
-          hasSubAgentTools: false,
-          promptSections: [],
-        }
+    try {
+      return await this.buildConversationAgentTools({
+        agentSessionScope,
+        includeSessionMetadataTools,
+        includeSubAgentTools,
+        mcp,
+        getProviderForModel,
+        buildLLMConfig,
+        onExecute,
+        sessionState,
+        conversationFormStore,
+      })
+    } catch (error) {
+      // Another part of setup can fail while these sessions are still opening.
+      const connected = await mcp.catch(() => undefined)
+      await connected?.disconnect?.()
+      throw error
     }
   }
 
@@ -194,29 +201,39 @@ export class ToolsService {
       externalVisitorId: "externalVisitorId" in session ? session.externalVisitorId : null,
     }
 
-    for (const server of await this.mcpServersService.getEnabledServersForAgent(agent.id)) {
-      const mcpSession = await this.mcpClientService.connect({ ...server, context })
-      closeFns.push(mcpSession.close)
-      this.addMcpServerTools({
-        mcpSession,
-        onExecute,
-        server,
-        toolDescriptions,
-        tools,
-        validatedAppResources,
-      })
+    const disconnect = async () => {
+      const results = await Promise.allSettled(closeFns.map(async (close) => close()))
+      const failures = results.filter((result) => result.status === "rejected").length
+      if (failures) this.logger.warn("MCP sessions failed to close", { failures })
     }
-
-    return {
-      disconnect:
-        closeFns.length > 0
-          ? async () => {
-              for (const closeFn of closeFns) await closeFn()
-            }
-          : undefined,
-      tools,
-      toolDescriptions,
+    const servers = await this.mcpServersService.getEnabledServersForAgent(agent.id)
+    try {
+      for (let offset = 0; offset < servers.length; offset += MCP_DISCOVERY_BATCH_SIZE) {
+        const batch = servers.slice(offset, offset + MCP_DISCOVERY_BATCH_SIZE)
+        const connections = await Promise.allSettled(
+          batch.map(async (server) => {
+            const mcpSession = await this.mcpClientService.connect({ ...server, context })
+            closeFns.push(mcpSession.close)
+            return { server, mcpSession }
+          }),
+        )
+        // Register in configuration order, including for duplicate tool names.
+        for (const connection of connections) {
+          if (connection.status === "rejected") throw connection.reason
+          this.addMcpServerTools({
+            ...connection.value,
+            onExecute,
+            toolDescriptions,
+            tools,
+            validatedAppResources,
+          })
+        }
+      }
+    } catch (error) {
+      await disconnect()
+      throw error
     }
+    return { disconnect: closeFns.length ? disconnect : undefined, tools, toolDescriptions }
   }
 
   private addMcpServerTools({
@@ -392,7 +409,7 @@ export class ToolsService {
     agentSessionScope,
     includeSessionMetadataTools,
     includeSubAgentTools,
-    mcp,
+    mcp: connectingMcp,
     getProviderForModel,
     buildLLMConfig,
     onExecute,
@@ -402,7 +419,7 @@ export class ToolsService {
     agentSessionScope: AgentSessionScope
     includeSessionMetadataTools: boolean
     includeSubAgentTools: boolean
-    mcp: McpToolset
+    mcp: Promise<McpToolset>
     getProviderForModel: (model: string) => LLMProvider
     buildLLMConfig: (params: BuildLLMConfigParams) => LLMConfig
     onExecute: OnExecute
@@ -416,6 +433,9 @@ export class ToolsService {
       agentSettings.outputJsonSchema != null &&
       (conversationFormStore !== undefined || sessionPersistsForms(session))
     const [
+      mcp,
+      availableCategories,
+      promptSections,
       hasSourcesTool,
       memoryEnabled,
       {
@@ -425,6 +445,19 @@ export class ToolsService {
         handoffTurnState: subAgentHandoffTurnState,
       },
     ] = await Promise.all([
+      connectingMcp,
+      // The loaded agent's categories lack the project category description.
+      includeSessionMetadataTools
+        ? this.agentSessionCategoryRepository.findAllWithDescription(agent.id)
+        : [],
+      this.buildConversationContextSections({
+        connectScope,
+        agent,
+        session,
+        handoff: agentSessionScope.handoff,
+        ownFormSchema: hasFillFormTool ? agentSettings.outputJsonSchema : null,
+        conversationFormStore,
+      }),
       // Check if the agent has the sources tool enabled
       this.projectsService.hasFeature({ connectScope, feature: "sources-tool" }),
 
@@ -546,14 +579,6 @@ export class ToolsService {
             },
           }
         : undefined
-    const promptSections = await this.buildConversationContextSections({
-      connectScope,
-      agent,
-      session,
-      handoff,
-      ownFormSchema: hasFillFormTool ? agentSettings.outputJsonSchema : null,
-      conversationFormStore,
-    })
     const memory = memoryOwner
       ? await this.buildMemoryContext({ connectScope, owner: memoryOwner })
       : null
@@ -578,11 +603,6 @@ export class ToolsService {
     // never shows chips. The classifier writes them when the model did not.
     const hasFollowUpQuestions = agentSettings.followUpSuggestionsEnabled && includeSubAgentTools
     const followUpTurnState = { suggestedByTool: false }
-
-    // Read here and not from the loaded agent: its categories come without their project category.
-    const availableCategories: ClassificationCategory[] = includeSessionMetadataTools
-      ? await this.agentSessionCategoryRepository.findAllWithDescription(agent.id)
-      : []
 
     const turnClassification: TurnClassificationContext | undefined =
       hasSourcesReporting ||

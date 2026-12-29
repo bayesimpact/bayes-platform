@@ -463,7 +463,7 @@ export async function runTurnClassification({
   context: TurnClassificationContext
   provider: LLMProvider
   /** Builds the LLM config for the classification call from its system prompt. */
-  buildConfig: (systemPrompt: string) => LLMConfig
+  buildConfig: (systemPrompt: string, purpose?: "title-and-suggestions") => LLMConfig
   callContext: LLMCallContext
   /** The replying agent's metadata, which the classification call adds its tool name to. */
   additionalMetadata: AdditionalMetadata
@@ -530,10 +530,21 @@ export async function runTurnClassification({
       maxFollowUpQuestions: followUpQuestions?.maxQuestions ?? 0,
     })
 
+    // Choose only after resolving inline citations and observing the tools.
+    // Keep the usual reasoning whenever the call can assign a source or a
+    // category, or decide who should answer next.
+    const onlyTitleAndSuggestions =
+      sessionMetadata &&
+      availableCategories.length === 0 &&
+      !needsSources &&
+      !handoff &&
+      !announcedHandoff
     const rawOutput = await provider.generateStructuredOutput({
       message: chatUserMessage(userContent),
       schema,
-      config: buildConfig(systemPrompt),
+      config: onlyTitleAndSuggestions
+        ? buildConfig(systemPrompt, "title-and-suggestions")
+        : buildConfig(systemPrompt),
       callContext: {
         ...callContext,
         spanLabel: callContext.spanLabel

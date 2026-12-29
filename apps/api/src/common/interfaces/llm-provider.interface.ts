@@ -196,9 +196,13 @@ export interface LLMProvider {
   /**
    * The options of an internal call that wants a steady answer (turn classification, the
    * evaluation judge), as a model takes them: a temperature of 0, or nothing for a model
-   * that must run on its default temperature.
+   * that must run on its default temperature. A provider can reduce reasoning
+   * when the classifier only writes a chat title and optional suggestions.
    */
-  getInternalCallModelOptions(agentModel: AgentModel): LLMModelOptions
+  getInternalCallModelOptions(
+    agentModel: AgentModel,
+    purpose?: "title-and-suggestions",
+  ): LLMModelOptions
   /** What the catalog says of a model (retirement, data residency). */
   getModelInfos(agentModel: AgentModel): {
     deprecation?: { deprecatedOn: string; recommendedReplacement: AgentModel }

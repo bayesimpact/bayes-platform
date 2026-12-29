@@ -221,12 +221,13 @@ export class AgentLlmRequestService {
       await runTurnClassification({
         context: turnClassification,
         provider: getProviderForModel(agentSettings.model),
-        buildConfig: (classifierSystemPrompt) =>
+        buildConfig: (classifierSystemPrompt, purpose) =>
           buildLLMConfig({
             systemPrompt: classifierSystemPrompt,
             model: agentSettings.model,
             modelOptions: getProviderForModel(agentSettings.model).getInternalCallModelOptions(
               agentSettings.model,
+              purpose,
             ),
             priorityCallsEnabled: agentSettings.priorityCallsEnabled,
             llmFeatures,
