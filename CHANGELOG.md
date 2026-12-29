@@ -20,6 +20,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 - Agent settings: the Studio opens the full editor in the Playground.
 - Chat loader: the Desk, Evaluation and the Playground show the Bayes Impact star while the agent works.
+- Chat replies can show their first words sooner when the model sends short fragments.
 - Agents: conversations now run on the platform's own engine, with the same models, tools and connected apps.
 
 ### Fixed
