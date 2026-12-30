@@ -8,6 +8,7 @@ import {
 } from "@bayes-platform/eval-contracts"
 import { putFileToSignedUrl } from "@bayes-platform/frontend-lib"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { scheduleKeys } from "@/features/schedules"
 import { apiRequest } from "@/lib/api-client"
 import { EXTRACTION_RUN_SERIES_QUERY_KEY, EXTRACTION_RUNS_QUERY_KEY } from "@/lib/run-query-keys"
 import { extractionDatasetKeys } from "./keys"
@@ -55,6 +56,7 @@ export function useDeleteExtractionDataset(project: ProjectParamsDto) {
         queryClient.invalidateQueries({ queryKey: extractionDatasetKeys.ofProject(project) }),
         queryClient.invalidateQueries({ queryKey: EXTRACTION_RUNS_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: EXTRACTION_RUN_SERIES_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: scheduleKeys.ofProject(project, "extraction") }),
       ]),
   })
 }

@@ -208,6 +208,18 @@ const PAGES = {
     Story: pageStories.RunOfSeries,
     loaded: () => screen.findByRole("link", { name: "delete the series" }),
   },
+  WeeklySchedules: {
+    Story: pageStories.WeeklySchedules,
+    loaded: () => screen.findByText("Skipped because production is unchanged"),
+  },
+  ScheduleListError: {
+    Story: pageStories.ScheduleListError,
+    loaded: () => screen.findByText("Could not load schedules."),
+  },
+  ScheduleEvaluation: {
+    Story: pageStories.ScheduleEvaluation,
+    loaded: () => screen.findByRole("combobox", { name: "When to run" }),
+  },
   RunEvaluationWithRepetitions: {
     Story: pageStories.RunEvaluationWithRepetitions,
     loaded: () => screen.findByRole("spinbutton", { name: "Repetitions" }),

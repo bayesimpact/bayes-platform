@@ -106,7 +106,43 @@ export class EvaluationConversationRunSeriesService {
     userId: string
     fields: ConversationRunSeriesFields
   }): Promise<EvaluationConversationRunSeries> {
+    if (fields.repetitions < 2)
+      throw new UnprocessableEntityException("A series requires multiple runs")
+    const prepared = await this.prepareRuns({ connectScope, userId, fields })
+    if (!prepared) throw new UnprocessableEntityException("The dataset has no records")
+    const { series, runs, datasetRecordIds } = prepared
+    if (!series) throw new UnprocessableEntityException("A series requires multiple runs")
+    try {
+      for (const run of runs) {
+        await this.runsService.enqueueExecuteRun({
+          evaluationConversationRun: run,
+          connectScope,
+          datasetRecordIds,
+        })
+      }
+    } catch (error) {
+      // Instructions that linking saved anew stay: saved instructions are an asset of the project.
+      await this.deleteSeriesAfterFailedCreate(connectScope, series.id)
+      throw error
+    }
+
+    return this.getSeriesOrThrow(connectScope, series.id)
+  }
+
+  /** Freeze the input rows and create pending runs without contacting Redis.
+   * The scheduler wraps this and its delivery state in one transaction. */
+  async prepareRuns({
+    connectScope,
+    userId,
+    fields,
+  }: {
+    connectScope: RequiredConnectScope
+    userId: string
+    fields: ConversationRunSeriesFields
+  }) {
     const { judgeInstructions, description, subsetId } = await this.runsService.validateRunFields({
+      // The exact selection below already checks emptiness, including for subsets.
+      requireNonEmptySubset: false,
       connectScope,
       fields,
     })
@@ -117,7 +153,7 @@ export class EvaluationConversationRunSeriesService {
       limit: fields.recordLimit,
     })
     if (datasetRecordIds.length === 0) {
-      throw new UnprocessableEntityException("The dataset has no records")
+      return null
     }
 
     const runFields = {
@@ -128,6 +164,20 @@ export class EvaluationConversationRunSeriesService {
       judgeModel: fields.judgeModel,
       judgeInstructions,
       judgeInstructionId: null,
+    }
+    if (fields.repetitions === 1) {
+      const run = await this.runRepository.createPending(connectScope, {
+        ...runFields,
+        description,
+      })
+      await this.judgeInstructionsService.linkNewRun({
+        connectScope,
+        runId: run.id,
+        startedFrom: fields.startedFrom,
+        content: judgeInstructions,
+        userId,
+      })
+      return { series: null, runs: [run], datasetRecordIds }
     }
     const { series, runs } = await this.transactionService
       .run(async () => {
@@ -164,20 +214,11 @@ export class EvaluationConversationRunSeriesService {
         startedFrom: fields.startedFrom,
         judgeInstructions,
       })
-      for (const run of runs) {
-        await this.runsService.enqueueExecuteRun({
-          evaluationConversationRun: run,
-          connectScope,
-          datasetRecordIds,
-        })
-      }
     } catch (error) {
-      // Instructions that linking saved anew stay: saved instructions are an asset of the project.
       await this.deleteSeriesAfterFailedCreate(connectScope, series.id)
       throw error
     }
-
-    return this.getSeriesOrThrow(connectScope, series.id)
+    return { series, runs, datasetRecordIds }
   }
 
   /** A series of the scope with its settings and its runs in position order, or null. */

@@ -104,6 +104,39 @@ export class EvaluationExtractionRunSeriesService {
     userId: string
     fields: ExtractionRunSeriesFields
   }): Promise<EvaluationExtractionRunSeries> {
+    if (fields.repetitions < 2)
+      throw new UnprocessableEntityException("A series requires multiple runs")
+    const prepared = await this.prepareRuns({ connectScope, userId, fields })
+    if (!prepared) throw new UnprocessableEntityException("The dataset has no records")
+    const { series, runs, datasetRecordIds } = prepared
+    if (!series) throw new UnprocessableEntityException("A series requires multiple runs")
+    try {
+      for (const run of runs) {
+        await this.runsService.enqueueExecuteRun({
+          evaluationExtractionRun: run,
+          connectScope,
+          datasetRecordIds,
+        })
+      }
+    } catch (error) {
+      await this.deleteSeriesAfterFailedCreate(connectScope, series.id)
+      throw error
+    }
+
+    return this.getSeriesOrThrow(connectScope, series.id)
+  }
+
+  /** Freeze the input rows and create pending runs without contacting Redis.
+   * The scheduler wraps this and its delivery state in one transaction. */
+  async prepareRuns({
+    connectScope,
+    userId,
+    fields,
+  }: {
+    connectScope: RequiredConnectScope
+    userId: string
+    fields: ExtractionRunSeriesFields
+  }) {
     await this.runsService.validateRunFields({ connectScope, fields })
     const description = toRunDescription(fields.description)
     const datasetRecordIds = await this.datasetRecordRepository.listRecordIdsInOrder(
@@ -112,7 +145,7 @@ export class EvaluationExtractionRunSeriesService {
       fields.recordLimit,
     )
     if (datasetRecordIds.length === 0) {
-      throw new UnprocessableEntityException("The dataset has no records")
+      return null
     }
 
     const runFields = {
@@ -120,6 +153,10 @@ export class EvaluationExtractionRunSeriesService {
       agentId: fields.agentId,
       agentSettingsId: fields.agentSettingsId,
       keyMapping: fields.keyMapping,
+    }
+    if (fields.repetitions === 1) {
+      const run = await this.runRepository.createPending(connectScope, runFields)
+      return { series: null, runs: [run], datasetRecordIds }
     }
     const { series, runs } = await this.transactionService.run(async () => {
       const createdSeries = await this.seriesRepository.createSeries(connectScope, {
@@ -139,20 +176,7 @@ export class EvaluationExtractionRunSeriesService {
       return { series: createdSeries, runs: createdRuns }
     })
 
-    try {
-      for (const run of runs) {
-        await this.runsService.enqueueExecuteRun({
-          evaluationExtractionRun: run,
-          connectScope,
-          datasetRecordIds,
-        })
-      }
-    } catch (error) {
-      await this.deleteSeriesAfterFailedCreate(connectScope, series.id)
-      throw error
-    }
-
-    return this.getSeriesOrThrow(connectScope, series.id)
+    return { series, runs, datasetRecordIds }
   }
 
   /** A series of the scope with its settings and its runs in position order, or null. */

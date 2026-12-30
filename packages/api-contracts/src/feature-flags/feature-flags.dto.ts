@@ -61,6 +61,10 @@ export const FeatureFlags = [
       "Browse the apps that can be connected to the project, from the Connected apps page.",
   }),
   featureFlag({
+    key: "eval-scheduled-runs",
+    description: "Schedule weekly evaluations when the agent version in production changes.",
+  }),
+  featureFlag({
     key: "eval-repeated-runs",
     description:
       "Start the same evaluation run up to 10 times as a series, and see how stable the agent is.",

@@ -25,6 +25,7 @@ import type { MutationLike } from "@/components/shared/mutation-like"
 import { RepetitionsField } from "@/components/shared/RepetitionsField"
 import type { EvaluationAgent } from "@/features/agents"
 import { agentVersionsQueryOptions } from "@/features/agents"
+import { ScheduleField, useRunSchedule } from "@/features/schedules"
 import { useStartRunSeries } from "@/hooks/use-start-run-series"
 import { isSubsetDeleted, subsetOf } from "@/lib/dataset-subsets"
 import { useStartConversationRun } from "../api/mutations"
@@ -78,6 +79,7 @@ export function RunEvaluationPanel({
   const form = useForm({
     resolver: zodResolver(conversationRunFormSchema),
     defaultValues: {
+      weekly: null,
       versionId: defaultVersion?.id ?? "",
       judgeModel: judge.models.some((model) => model.model === judge.defaultModel)
         ? judge.defaultModel
@@ -94,6 +96,10 @@ export function RunEvaluationPanel({
       repetitions: 1,
     },
   })
+  const weekly = useWatch({ control: form.control, name: "weekly" })
+  const schedule = useRunSchedule(agent, agentParams, onClose)
+  const selectedId = useWatch({ control: form.control, name: "versionId" })
+  const isProduction = versions.some((version) => version.id === selectedId && version.isProduction)
   const agentName = agent.name
   const datasetName = dataset.name
   const subsetId = useWatch({ control: form.control, name: "subsetId" })
@@ -120,6 +126,18 @@ export function RunEvaluationPanel({
       description: values.description || null,
     }
     const recordLimit = values.scope === "limited" ? values.limitedCount : null
+    if (values.weekly) {
+      if (isProduction && schedule.isEnabled)
+        schedule.save({
+          ...runInput,
+          ...values.weekly,
+          kind: "conversation",
+          agentSettingsRevision: null,
+          repetitions: values.repetitions,
+          recordLimit,
+        })
+      return
+    }
     if (startSeries && values.repetitions > 1) {
       startSeriesOf(startSeries, { ...runInput, repetitions: values.repetitions, recordLimit })
       return
@@ -156,9 +174,13 @@ export function RunEvaluationPanel({
           <Button type="button" variant="outline" onClick={onClose}>
             <Trans>Cancel</Trans>
           </Button>
-          <Button type="submit" form={formId} disabled={!canStart || isStarting}>
+          <Button
+            type="submit"
+            form={formId}
+            disabled={schedule.isPending || (!!weekly && !isProduction) || !canStart || isStarting}
+          >
             <PlayIcon data-icon="inline-start" aria-hidden />
-            <Trans comment="Starts an evaluation">Run</Trans>
+            {weekly ? <Trans comment="Verb">Schedule</Trans> : <Trans comment="Verb">Run</Trans>}
           </Button>
         </div>
       }
@@ -174,6 +196,7 @@ export function RunEvaluationPanel({
           name="versionId"
           render={({ field, fieldState }) => (
             <AgentVersionPicker
+              isLocked={!!weekly}
               versions={versions}
               agentName={agentName}
               selectedId={field.value}
@@ -280,6 +303,20 @@ export function RunEvaluationPanel({
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
+                isInvalid={fieldState.invalid}
+              />
+            )}
+          />
+        ) : null}
+        {schedule.isEnabled ? (
+          <Controller
+            control={form.control}
+            name="weekly"
+            render={({ field, fieldState }) => (
+              <ScheduleField
+                isProduction={isProduction}
+                value={field.value}
+                onChange={field.onChange}
                 isInvalid={fieldState.invalid}
               />
             )}

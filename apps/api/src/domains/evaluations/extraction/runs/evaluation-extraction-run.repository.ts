@@ -16,6 +16,18 @@ export type CreateEvaluationExtractionRunOfSeriesFields = Pick<
 export class EvaluationExtractionRunRepository {
   constructor(private readonly transactionService: TransactionService) {}
 
+  /** A standalone run inside the schedule's transaction. */
+  createPending(
+    connectScope: RequiredConnectScope,
+    fields: CreateEvaluationExtractionRunOfSeriesFields,
+  ) {
+    return this.connectRepo().createAndSave(connectScope, {
+      ...fields,
+      status: "pending",
+      summary: null,
+    })
+  }
+
   /** Creates the pending runs of a series, at the positions 1 to `repetitions`. */
   createRunsOfSeries(
     connectScope: RequiredConnectScope,

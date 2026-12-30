@@ -1,6 +1,7 @@
 import {
   conversationRunInputSchema,
   conversationRunUpdateInputSchema,
+  weeklyTimeSchema,
 } from "@bayes-platform/eval-contracts"
 import { z } from "zod"
 import { isRunScopeValid, runRepetitionsSchema, runScopeShape } from "@/lib/run-scope"
@@ -12,6 +13,7 @@ import { isRunScopeValid, runRepetitionsSchema, runScopeShape } from "@/lib/run-
  */
 export const conversationRunFormSchema = z
   .object({
+    weekly: weeklyTimeSchema.nullable(),
     versionId: z.uuid(),
     judgeModel: conversationRunInputSchema.shape.judgeModel,
     // The form holds a text, which the page sends as `null` when it is blank.

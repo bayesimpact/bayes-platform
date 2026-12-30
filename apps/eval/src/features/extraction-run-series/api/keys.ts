@@ -1,11 +1,13 @@
-import type { ExtractionRunSeriesParamsDto, ProjectParamsDto } from "@bayes-platform/eval-contracts"
+import type { ExtractionRunSeriesParamsDto } from "@bayes-platform/eval-contracts"
 
-import { EXTRACTION_RUN_SERIES_QUERY_KEY } from "@/lib/run-query-keys"
+import {
+  EXTRACTION_RUN_SERIES_QUERY_KEY,
+  extractionRunSeriesOfProjectKey,
+} from "@/lib/run-query-keys"
 
 export const extractionRunSeriesKeys = {
   all: EXTRACTION_RUN_SERIES_QUERY_KEY,
-  ofProject: (project: ProjectParamsDto) =>
-    [...extractionRunSeriesKeys.all, "project", project.organizationId, project.projectId] as const,
+  ofProject: extractionRunSeriesOfProjectKey,
   /** A series with its stability and its rows. */
   ofSeries: (series: ExtractionRunSeriesParamsDto) =>
     [...extractionRunSeriesKeys.all, "series", series.evaluationExtractionRunSeriesId] as const,
