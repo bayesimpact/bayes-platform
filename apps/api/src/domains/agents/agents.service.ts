@@ -128,6 +128,8 @@ export class AgentsService {
 
   /**
    * Lists the project's agents the user may read, with the user's permissions on each.
+   * Loads only their document tags: the relations are joined in one query, so each one multiplies
+   * its rows, and the usage of the session categories grows with every conversation.
    */
   async listAgents({
     userId,
@@ -150,12 +152,7 @@ export class AgentsService {
     const agents = (
       await this.agentConnectRepository.find(connectScope, {
         where: { id: In([...permissionsByAgentId.keys()]) },
-        relations: {
-          documentTags: true,
-          resourceLibraries: true,
-          sessionCategories: { conversationSessionCategories: true },
-          agentMcpServers: { mcpServer: true },
-        },
+        relations: { documentTags: true },
       })
     ).sort((agentA, agentB) => agentA.name.localeCompare(agentB.name))
     return { agents, permissionsByAgentId }
