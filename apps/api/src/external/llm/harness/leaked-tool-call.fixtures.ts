@@ -19,3 +19,21 @@ export const LEAKED_BARE_CALL =
 // and no `default_api:` at all.
 export const LEAKED_NAME_ONLY_CALL =
   "mandatory_tool{categoryNames:[greetings,QA],suggestedTitle:Horaires d'ouverture le week-end}"
+
+/**
+ * Long texts that hold no complete call, each a shape on which a pattern that scans the rest of
+ * the text again from every position takes seconds instead of milliseconds.
+ */
+export const LONG_LOOKALIKES: Array<{ shape: string; text: string }> = [
+  { shape: "a run with no space", text: "-".repeat(64_000) },
+  { shape: "a table separator", text: "|---".repeat(16_000) },
+  { shape: "a repeated namespace", text: "Lie:default_api:".repeat(300) },
+  {
+    shape: "a repeated namespace before unbalanced braces",
+    text: `${"default_api:".repeat(400)}a{b:{`,
+  },
+  { shape: "tags that never close", text: "<call:".repeat(16_000) },
+]
+
+/** Linear work on the texts above takes a few milliseconds: the margin is for a busy machine. */
+export const LONG_LOOKALIKE_BUDGET_MS = 250

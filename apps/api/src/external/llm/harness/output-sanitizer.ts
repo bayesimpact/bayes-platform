@@ -1,6 +1,6 @@
 import {
+  findOpenPseudoToolCall,
   PSEUDO_TOOL_CALL_MAX_LEN,
-  PSEUDO_TOOL_CALL_OPEN_RE,
   PSEUDO_TOOL_CALL_RE,
 } from "./leaked-tool-call-detector"
 
@@ -9,6 +9,14 @@ import {
 // bare standalone line (between two marker pairs, after the opener has been
 // stripped), we treat it as leaked-marker content and drop it too.
 const CHANNEL_KEYWORDS = "thought|analysis|reasoning|finalize|commentary|final"
+
+const PAIRED_CHANNEL_RE = new RegExp(
+  `<\\|channel>(?:${CHANNEL_KEYWORDS})[\\s\\S]*?<channel\\|>`,
+  "gi",
+)
+// Past the last closer no channel is paired: looking for one from each opener there would read the
+// rest of the text every time.
+const UP_TO_LAST_CHANNEL_CLOSER_RE = /^[\s\S]*<channel\|>/i
 
 // Composite removals that need a full self-contained match. Safe to run on a
 // partial streaming buffer because they only fire once both ends are present.
@@ -22,7 +30,7 @@ function stripPairedMarkers(text: string): string {
       .replace(/<code>\s*<\/code>/gi, "")
       .replace(/```[a-z]*\s*```/gi, "")
       // <|channel>thought<channel|> ... <channel|> (eats nested openers too)
-      .replace(new RegExp(`<\\|channel>(?:${CHANNEL_KEYWORDS})[\\s\\S]*?<channel\\|>`, "gi"), "")
+      .replace(UP_TO_LAST_CHANNEL_CLOSER_RE, (closed) => closed.replace(PAIRED_CHANNEL_RE, ""))
       // Gemma 3 legacy: <unused N>thought ... <unused N>
       .replace(/<unused\d+>thought[\s\S]*?(?=<unused\d+>)/gi, "")
       // Bare keyword lines left behind between paired markers
@@ -90,7 +98,7 @@ export class StreamingOutputSanitizer {
     // A pseudo tool-call tag can be far longer than MAX_MARKER_LEN: if
     // one is still open in the buffer, hold everything back from its
     // `<` (bounded — a never-closing lookalike must not stall the stream).
-    const pseudoOpen = this.pending.search(PSEUDO_TOOL_CALL_OPEN_RE)
+    const pseudoOpen = findOpenPseudoToolCall(this.pending)
     if (pseudoOpen !== -1 && this.pending.length - pseudoOpen < PSEUDO_TOOL_CALL_MAX_LEN) {
       safeUntil = Math.min(safeUntil, pseudoOpen)
     }

@@ -3,6 +3,8 @@ import {
   LEAKED_FUNCTION_CALL,
   LEAKED_NAME_ONLY_CALL,
   LEAKED_PSEUDO_CALL,
+  LONG_LOOKALIKE_BUDGET_MS,
+  LONG_LOOKALIKES,
 } from "./leaked-tool-call.fixtures"
 import { OutputSanitizer } from "./output-sanitizer"
 
@@ -59,6 +61,32 @@ describe("OutputSanitizer", () => {
         expect(sanitizer.sanitize("Réponse. some_made_up_tool{a:1,b:[x]}")).toBe("Réponse. ")
       })
 
+      it("removes a call with very long arguments, in both variants", () => {
+        const long = "mot ".repeat(5_000)
+        expect(sanitizer.sanitize(`a <call:default_api:notify text:${long}/> b`)).toBe("a  b")
+        expect(sanitizer.sanitize(`a <call:default_api:notify{text:${long}}/> b`)).toBe("a  b")
+      })
+
+      it("removes a tag that opens inside another one", () => {
+        expect(sanitizer.sanitize("a <call:<default_api:notify{x:1}/> b")).toBe("a  b")
+        expect(sanitizer.sanitize("a <function:<call:default_api:notify x:1/> b")).toBe("a  b")
+      })
+
+      it("removes up to 4 openers that share one closer", () => {
+        expect(sanitizer.sanitize("a <call:b <call:c <call:d <call:e x:1/> f")).toBe("a  f")
+        expect(sanitizer.sanitize("a <call:b <call:c <call:d <call:e <call:f x:1/> g")).toBe(
+          "a <call:b  g",
+        )
+      })
+
+      it("removes a call whose namespace comes twice", () => {
+        expect(sanitizer.sanitize("a default_api:notifydefault_api:notify{x:1} b")).toBe("a  b")
+      })
+
+      it("removes the garbled prefix of a call glued to the end of another one", () => {
+        expect(sanitizer.sanitize("a notify{x:1}/Lie:default_api:notify{x:2} b")).toBe("a  b")
+      })
+
       it("keeps prose with braces that do not form a key:value argument object", () => {
         const text =
           "L'outil mandatory_tool est appelé à chaque tour, function foo() {} reste, et {a, b} aussi."
@@ -86,6 +114,33 @@ describe("OutputSanitizer", () => {
       it("keeps markdown links, citations and plain bracketed words", () => {
         const text = "Voir [la fiche](https://example.org) et [1], puis [TODO] et [note]."
         expect(sanitizer.sanitize(text)).toBe(text)
+      })
+    })
+
+    describe("reasoning channels", () => {
+      it("removes each paired channel and keeps the text around them", () => {
+        expect(
+          sanitizer.sanitize(
+            "a <|channel>thought<channel|>un<channel|> b <|channel>final deux<channel|> c",
+          ),
+        ).toBe("a un b  c")
+      })
+
+      it("keeps the text of a channel that never closes", () => {
+        expect(sanitizer.sanitize("a <|channel>final un<channel|> b <|channel>final deux")).toBe(
+          "a  b final deux",
+        )
+      })
+    })
+
+    describe("long texts", () => {
+      it.each([
+        ...LONG_LOOKALIKES,
+        { shape: "channel openers that never close", text: "<|channel>final".repeat(20_000) },
+      ])("cleans $shape in linear time", ({ text }) => {
+        const startedAt = performance.now()
+        sanitizer.sanitize(text)
+        expect(performance.now() - startedAt).toBeLessThan(LONG_LOOKALIKE_BUDGET_MS)
       })
     })
 
@@ -164,6 +219,16 @@ describe("OutputSanitizer", () => {
       expect(out).toContain("Voici ma réponse complète")
     })
 
+    it("strips a long tag with no namespace even when split across stream deltas", () => {
+      const stream = sanitizer.stream()
+      const text = `Voici ma réponse. <call:notify text:${"mot ".repeat(100)}/> Merci.`
+      let out = ""
+      for (let start = 0; start < text.length; start += 7) {
+        out += stream.feed(text.slice(start, start + 7))
+      }
+      expect(out + stream.flush()).toBe("Voici ma réponse.  Merci.")
+    })
+
     it("does not stall the stream on a never-closed lookalike", () => {
       const stripper = sanitizer.stream()
       const full = `Début. <call:jamais fermé ${"x".repeat(700)} fin du texte.`
@@ -177,6 +242,25 @@ describe("OutputSanitizer", () => {
       // still deliver the surrounding text once the hold-back cap is passed.
       expect(out).toContain("Début.")
       expect(out).toContain("fin du texte.")
+    })
+
+    it.each(LONG_LOOKALIKES)("cleans $shape in linear time, in one delta", ({ text }) => {
+      const stream = sanitizer.stream()
+      const startedAt = performance.now()
+      expect(stream.feed(text) + stream.flush()).toBe(text)
+      expect(performance.now() - startedAt).toBeLessThan(LONG_LOOKALIKE_BUDGET_MS)
+    })
+
+    it("cleans a repeated namespace in linear time, in many deltas", () => {
+      const stream = sanitizer.stream()
+      const text = "Lie:default_api:".repeat(100)
+      const startedAt = performance.now()
+      let out = ""
+      for (let start = 0; start < text.length; start += 4) {
+        out += stream.feed(text.slice(start, start + 4))
+      }
+      expect(out + stream.flush()).toBe(text)
+      expect(performance.now() - startedAt).toBeLessThan(LONG_LOOKALIKE_BUDGET_MS)
     })
 
     it("strips the bracketed name even when split across stream deltas", () => {
