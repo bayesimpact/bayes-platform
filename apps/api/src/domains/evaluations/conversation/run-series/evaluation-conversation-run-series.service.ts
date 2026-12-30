@@ -170,14 +170,14 @@ export class EvaluationConversationRunSeriesService {
         ...runFields,
         description,
       })
-      await this.judgeInstructionsService.linkNewRun({
+      const judgeInstructionId = await this.judgeInstructionsService.linkNewRun({
         connectScope,
         runId: run.id,
         startedFrom: fields.startedFrom,
         content: judgeInstructions,
         userId,
       })
-      return { series: null, runs: [run], datasetRecordIds }
+      return { series: null, runs: [run], datasetRecordIds, judgeInstructionId }
     }
     const { series, runs } = await this.transactionService
       .run(async () => {
@@ -206,7 +206,7 @@ export class EvaluationConversationRunSeriesService {
       })
 
     try {
-      await this.linkJudgeInstructions({
+      const judgeInstructionId = await this.linkJudgeInstructions({
         connectScope,
         userId,
         series,
@@ -214,11 +214,11 @@ export class EvaluationConversationRunSeriesService {
         startedFrom: fields.startedFrom,
         judgeInstructions,
       })
+      return { series, runs, datasetRecordIds, judgeInstructionId }
     } catch (error) {
       await this.deleteSeriesAfterFailedCreate(connectScope, series.id)
       throw error
     }
-    return { series, runs, datasetRecordIds }
   }
 
   /** A series of the scope with its settings and its runs in position order, or null. */
@@ -376,9 +376,9 @@ export class EvaluationConversationRunSeriesService {
     runs: EvaluationConversationRun[]
     startedFrom: EvaluationJudgeInstruction | null
     judgeInstructions: string | null
-  }): Promise<void> {
+  }): Promise<string | null> {
     const [firstRun, ...otherRuns] = runs
-    if (!firstRun) return
+    if (!firstRun) return null
     const judgeInstructionId = await this.judgeInstructionsService.linkNewRun({
       connectScope,
       runId: firstRun.id,
@@ -387,11 +387,12 @@ export class EvaluationConversationRunSeriesService {
       content: judgeInstructions,
       userId,
     })
-    if (judgeInstructionId === null) return
+    if (judgeInstructionId === null) return null
     await this.seriesRepository.setJudgeInstruction(connectScope, series.id, judgeInstructionId)
     for (const run of otherRuns) {
       await this.runRepository.setJudgeInstruction(connectScope, run.id, judgeInstructionId)
     }
+    return judgeInstructionId
   }
 
   /**

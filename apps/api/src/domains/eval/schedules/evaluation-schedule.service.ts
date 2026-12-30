@@ -24,9 +24,13 @@ import { EvaluationJudgeInstructionsService } from "@/domains/evaluations/conver
 // biome-ignore lint/style/useImportType: NestJS DI
 import { EvaluationConversationRunSeriesService } from "@/domains/evaluations/conversation/run-series/evaluation-conversation-run-series.service"
 // biome-ignore lint/style/useImportType: NestJS DI
+import { EvaluationConversationRunRepository } from "@/domains/evaluations/conversation/runs/evaluation-conversation-run.repository"
+// biome-ignore lint/style/useImportType: NestJS DI
 import { EvaluationConversationRunsService } from "@/domains/evaluations/conversation/runs/evaluation-conversation-runs.service"
 // biome-ignore lint/style/useImportType: NestJS DI
 import { EvaluationExtractionRunSeriesService } from "@/domains/evaluations/extraction/run-series/evaluation-extraction-run-series.service"
+// biome-ignore lint/style/useImportType: NestJS DI
+import { EvaluationExtractionRunRepository } from "@/domains/evaluations/extraction/runs/evaluation-extraction-run.repository"
 // biome-ignore lint/style/useImportType: NestJS DI
 import { EvaluationExtractionRunsService } from "@/domains/evaluations/extraction/runs/evaluation-extraction-runs.service"
 // biome-ignore lint/style/useImportType: NestJS DI
@@ -67,8 +71,10 @@ export class EvaluationScheduleService implements OnApplicationBootstrap, OnModu
     private readonly permissions: PermissionService,
     private readonly settings: AgentSettingsService,
     private readonly instructions: EvaluationJudgeInstructionsService,
+    private readonly conversationRunRepository: EvaluationConversationRunRepository,
     private readonly conversationRuns: EvaluationConversationRunsService,
     private readonly conversationSeries: EvaluationConversationRunSeriesService,
+    private readonly extractionRunRepository: EvaluationExtractionRunRepository,
     private readonly extractionRuns: EvaluationExtractionRunsService,
     private readonly extractionSeries: EvaluationExtractionRunSeriesService,
   ) {}
@@ -116,7 +122,40 @@ export class EvaluationScheduleService implements OnApplicationBootstrap, OnModu
 
   async remove(scope: RequiredConnectScope, id: string, kind: EvaluationScheduleInputDto["kind"]) {
     if (!(await this.enabled(scope))) throw new ForbiddenException()
-    if (!(await this.schedules.remove(scope, id, kind))) throw new NotFoundException()
+    await this.transaction.run(async () => {
+      const schedule = await this.schedules.lock(scope, id)
+      if (schedule?.configuration.kind !== kind) throw new NotFoundException()
+      if (schedule.pendingDispatch) await this.cancelUnsent(scope, kind, schedule.pendingDispatch)
+      if (!(await this.schedules.remove(scope, id))) throw new NotFoundException()
+    })
+  }
+
+  private runsFor(kind: EvaluationScheduleInputDto["kind"]) {
+    return kind === "conversation" ? this.conversationRunRepository : this.extractionRunRepository
+  }
+
+  private cancelUnsent(
+    scope: RequiredConnectScope,
+    kind: EvaluationScheduleInputDto["kind"],
+    pending: PendingDispatch,
+  ) {
+    return this.runsFor(kind).cancelPending(scope, pending.runIds.slice(pending.sent))
+  }
+
+  /** Abandon the broken occurrence without consuming the production revision. */
+  private async abandon(
+    schedule: EvaluationSchedule,
+    scope: RequiredConnectScope,
+    pending: PendingDispatch,
+    leaseUntil: Date,
+    next: Date,
+  ) {
+    await this.cancelUnsent(scope, schedule.configuration.kind, pending)
+    await this.schedules.advance(schedule, leaseUntil, {
+      nextRunAt: next,
+      status: "failed",
+      pendingDispatch: null,
+    })
   }
 
   private async allowed(
@@ -243,6 +282,13 @@ export class EvaluationScheduleService implements OnApplicationBootstrap, OnModu
         fields: { ...fields, startedFrom, repetitions, recordLimit },
       })
       if (!prepared) return "empty"
+      // Edited instructions are saved once on first use. Later releases reuse that copy.
+      if (prepared.judgeInstructionId && prepared.judgeInstructionId !== input.judgeInstructionId) {
+        await this.schedules.rememberJudgeInstruction(connectScope, schedule.id, {
+          ...input,
+          judgeInstructionId: prepared.judgeInstructionId,
+        })
+      }
       return {
         scheduledAt,
         settingsId: fields.agentSettingsId,
@@ -310,6 +356,14 @@ export class EvaluationScheduleService implements OnApplicationBootstrap, OnModu
           await this.schedules.advance(schedule, leaseUntil, { nextRunAt: next, status: result })
           return
         }
+        // Include previously acknowledged jobs: a series may have been deleted during backoff.
+        if (
+          schedule.pendingDispatch &&
+          !(await this.runsFor(configuration.kind).hasDispatchRuns(connectScope, result.runIds))
+        ) {
+          await this.abandon(schedule, connectScope, result, leaseUntil, next)
+          return
+        }
         await this.schedules.advance(schedule, leaseUntil, {
           pendingDispatch: result,
           status: "dispatching",
@@ -337,7 +391,8 @@ export class EvaluationScheduleService implements OnApplicationBootstrap, OnModu
         const datasetRecordIds = pending.datasetRecordIds
         if (configuration.kind === "conversation") {
           const run = await this.conversationRuns.getRun({ connectScope, runId })
-          if (run?.status === "pending")
+          if (!run || run.status === "cancelled") break
+          if (run.status === "pending")
             await this.conversationRuns.enqueueExecuteRun({
               connectScope,
               evaluationConversationRun: run,
@@ -345,7 +400,8 @@ export class EvaluationScheduleService implements OnApplicationBootstrap, OnModu
             })
         } else {
           const run = await this.extractionRuns.getRun({ connectScope, runId })
-          if (run?.status === "pending")
+          if (!run || run.status === "cancelled") break
+          if (run.status === "pending")
             await this.extractionRuns.enqueueExecuteRun({
               connectScope,
               evaluationExtractionRun: run,
@@ -356,13 +412,25 @@ export class EvaluationScheduleService implements OnApplicationBootstrap, OnModu
         if (!(await this.schedules.advance(schedule, leaseUntil, { pendingDispatch: pending })))
           return
       }
-      await this.schedules.advance(schedule, leaseUntil, {
-        nextRunAt: next,
-        status: "launched",
-        pendingDispatch: null,
-        lastAgentSettingsId: pending.settingsId,
-        lastRevision: pending.revision,
-        lastRunAt: now,
+      await this.transaction.run(async () => {
+        const current = await this.schedules.lock(connectScope, schedule.id)
+        if (current?.nextRunAt.getTime() !== leaseUntil.getTime()) return
+        // A cancellation or deletion can also race the last enqueue.
+        if (
+          pending.sent !== pending.runIds.length ||
+          !(await this.runsFor(configuration.kind).hasDispatchRuns(connectScope, pending.runIds))
+        ) {
+          await this.abandon(schedule, connectScope, pending, leaseUntil, next)
+          return
+        }
+        await this.schedules.advance(schedule, leaseUntil, {
+          nextRunAt: next,
+          status: "launched",
+          pendingDispatch: null,
+          lastAgentSettingsId: pending.settingsId,
+          lastRevision: pending.revision,
+          lastRunAt: now,
+        })
       })
     } catch (error) {
       await this.schedules.advance(schedule, leaseUntil, { status: "retrying" })

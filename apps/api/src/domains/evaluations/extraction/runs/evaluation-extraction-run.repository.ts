@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import type { Repository } from "typeorm"
+import { In, IsNull, type Repository } from "typeorm"
 import { ConnectRepository } from "@/common/entities/connect-repository"
 import type { RequiredConnectScope } from "@/common/entities/connect-required-fields"
 // biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
@@ -15,6 +15,28 @@ export type CreateEvaluationExtractionRunOfSeriesFields = Pick<
 @Injectable()
 export class EvaluationExtractionRunRepository {
   constructor(private readonly transactionService: TransactionService) {}
+
+  /** A cancelled or deleted run cannot count towards a scheduled launch. */
+  async hasDispatchRuns(connectScope: RequiredConnectScope, ids: string[]) {
+    const runs = await this.connectRepo()
+      .newQueryBuilderWithConnectScope(connectScope)
+      .select("evaluationExtractionRun.id")
+      .andWhere("evaluationExtractionRun.id IN (:...ids)", { ids })
+      .andWhere("evaluationExtractionRun.status != :cancelled", { cancelled: "cancelled" })
+      .setLock("pessimistic_read")
+      .getMany()
+    return runs.length === ids.length
+  }
+
+  /** A worker may have started a job whose acknowledgement was lost. */
+  async cancelPending(connectScope: RequiredConnectScope, ids: string[]) {
+    if (!ids.length) return
+    await this.connectRepo().updateManyBy({
+      connectScope,
+      where: { id: In(ids), status: "pending", deletedAt: IsNull() },
+      fields: { status: "cancelled" },
+    })
+  }
 
   /** A standalone run inside the schedule's transaction. */
   createPending(

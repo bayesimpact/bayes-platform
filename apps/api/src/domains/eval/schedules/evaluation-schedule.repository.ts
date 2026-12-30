@@ -45,12 +45,26 @@ export class EvaluationScheduleRepository {
       .getMany()
   }
 
-  async remove(connectScope: RequiredConnectScope, id: string, kind: string) {
-    const schedule = await this.scoped().getOneById(connectScope, id)
-    return (
-      schedule?.configuration.kind === kind &&
-      this.scoped().deleteOneById({ connectScope, id, softDelete: false })
-    )
+  /** Serialize deletion and finalization with the scheduler's delivery checkpoints. */
+  lock(connectScope: RequiredConnectScope, id: string) {
+    return this.scoped()
+      .newQueryBuilderWithConnectScope(connectScope)
+      .andWhere("schedule.id = :id", { id })
+      .setLock("pessimistic_write")
+      .getOne()
+  }
+
+  remove(connectScope: RequiredConnectScope, id: string) {
+    return this.scoped().deleteOneById({ connectScope, id, softDelete: false })
+  }
+
+  /** The caller holds the schedule lock while preparing the first runs. */
+  async rememberJudgeInstruction(
+    connectScope: RequiredConnectScope,
+    id: string,
+    configuration: Extract<EvaluationSchedule["configuration"], { kind: "conversation" }>,
+  ) {
+    await this.scoped().updateManyBy({ connectScope, where: { id }, fields: { configuration } })
   }
 
   due(now: Date) {

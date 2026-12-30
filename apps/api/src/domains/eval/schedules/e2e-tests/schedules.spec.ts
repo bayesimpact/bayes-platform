@@ -4,6 +4,7 @@ import {
   type ConversationRunSeriesInputDto,
   EVAL_REPEATED_RUNS_FEATURE_FLAG,
   EVAL_SCHEDULED_RUNS_FEATURE_FLAG,
+  EvalConversationRunsRoutes,
   EvalConversationSchedulesRoutes,
   EvalExtractionSchedulesRoutes,
 } from "@bayes-platform/eval-contracts"
@@ -17,6 +18,7 @@ import {
 } from "@/common/test/test-database"
 import { agentSettingsFactory } from "@/domains/agents/settings/agent.settings.factory"
 import { evaluationConversationDatasetSubsetFactory } from "@/domains/evaluations/conversation/datasets/subsets/evaluation-conversation-dataset-subset.factory"
+import { evaluationJudgeInstructionFactory } from "@/domains/evaluations/conversation/judge-instructions/evaluation-judge-instruction.factory"
 import { createDatasetWithRecords } from "@/domains/evaluations/conversation/runs/e2e-tests/conversation-dataset.helpers"
 import { EVALUATION_CONVERSATION_RUN_BATCH_SERVICE } from "@/domains/evaluations/conversation/runs/evaluation-conversation-run-batch.interface"
 import { SERIES_KEY_MAPPING } from "@/domains/evaluations/extraction/run-series/e2e-tests/extraction-run-series.helpers"
@@ -576,5 +578,180 @@ describe("Evaluation schedules", () => {
         agentSettingsId: agentSettings.id,
       }),
     ).toBe(repetitions)
+  })
+
+  it.each([
+    0, 2,
+  ])("cancels only unsent runs when deleting a schedule after %i acknowledgements", async (sent) => {
+    const { validPayload } = await createContext()
+    await enable()
+    const { id, nextRunAt } = (
+      await subject({ ...validPayload, ...weekly, kind: "conversation", repetitions: 5 })
+    ).body.data
+    const service = app.get(EvaluationScheduleService)
+    for (let i = 0; i < sent; i++) mockEnqueueExecuteRun.mockResolvedValueOnce(undefined)
+    mockEnqueueExecuteRun.mockRejectedValueOnce(new Error("Queue unavailable"))
+    await service.runDue(new Date(nextRunAt))
+    expect((await list()).body.data[0]?.status).toBe("retrying")
+    const deleted = await request({
+      route: EvalConversationSchedulesRoutes.deleteOne,
+      pathParams: { organizationId, projectId, scheduleId: id },
+      token: "token",
+    })
+    expect(deleted.status).toBe(200)
+    await service.runDue(new Date(nextRunAt + week + 3600000))
+    expect(mockEnqueueExecuteRun).toHaveBeenCalledTimes(sent + 1)
+    const runs = await repositories.evaluationConversationRunRepository.find({
+      order: { seriesPosition: "ASC" },
+    })
+    expect(runs.map((run) => run.status)).toEqual([
+      ...Array(sent).fill("pending"),
+      ...Array(5 - sent).fill("cancelled"),
+    ])
+  })
+
+  it("preserves an extraction that started despite a lost acknowledgement when removing its schedule", async () => {
+    const { response } = await extraction(3)
+    const { id, nextRunAt } = response.body.data
+    mockEnqueueExecuteRun.mockImplementationOnce(async ({ evaluationExtractionRunId }) => {
+      await repositories.evaluationExtractionRunRepository.update(evaluationExtractionRunId, {
+        status: "running",
+      })
+      throw new Error("Acknowledgement lost")
+    })
+    await app.get(EvaluationScheduleService).runDue(new Date(nextRunAt))
+    const deleted = await request({
+      route: EvalExtractionSchedulesRoutes.deleteOne,
+      pathParams: { organizationId, projectId, scheduleId: id },
+      token: "token",
+    })
+    expect(deleted.status).toBe(200)
+    const runs = await repositories.evaluationExtractionRunRepository.find({
+      order: { seriesPosition: "ASC" },
+    })
+    expect(runs.map((run) => run.status)).toEqual(["running", "cancelled", "cancelled"])
+  })
+
+  it("keeps the production version eligible when the pending run was deleted before retry", async () => {
+    const { validPayload } = await createContext()
+    await enable()
+    const { nextRunAt } = (
+      await subject({ ...validPayload, ...weekly, kind: "conversation", repetitions: 1 })
+    ).body.data
+    const service = app.get(EvaluationScheduleService)
+    mockEnqueueExecuteRun.mockRejectedValueOnce(new Error("Queue unavailable"))
+    await service.runDue(new Date(nextRunAt))
+    const run = await repositories.evaluationConversationRunRepository.findOneByOrFail({
+      status: "pending",
+    })
+    const deleted = await request({
+      route: EvalConversationRunsRoutes.deleteOne,
+      pathParams: { organizationId, projectId, evaluationConversationRunId: run.id },
+      token: "token",
+    })
+    expect(deleted.status).toBe(200)
+    await service.runDue(new Date(nextRunAt + 60000))
+    expect((await list()).body.data[0]).toMatchObject({
+      status: "failed",
+      lastRevision: null,
+      lastRunAt: null,
+    })
+    expect(mockEnqueueExecuteRun).toHaveBeenCalledTimes(1)
+    await service.runDue(new Date(nextRunAt + week + 3600000))
+    expect(await repositories.evaluationConversationRunRepository.count()).toBe(1)
+    expect(mockEnqueueExecuteRun).toHaveBeenCalledTimes(2)
+    expect((await list()).body.data[0]?.status).toBe("launched")
+  })
+
+  it("preserves the previous revision when a run disappears during the last enqueue", async () => {
+    const { validPayload, organization, project, agent, agentSettings } = await createContext()
+    await enable()
+    const { nextRunAt } = (
+      await subject({ ...validPayload, ...weekly, kind: "conversation", repetitions: 1 })
+    ).body.data
+    const service = app.get(EvaluationScheduleService)
+    await service.runDue(new Date(nextRunAt))
+    await repositories.agentSettingsRepository.update(agentSettings.id, { isProduction: false })
+    await repositories.agentSettingsRepository.save(
+      agentSettingsFactory
+        .production()
+        .transient({ organization, project, agent })
+        .build({ revision: 2 }),
+    )
+    mockEnqueueExecuteRun.mockImplementationOnce(async ({ evaluationConversationRunId }) => {
+      await repositories.evaluationConversationRunRepository.delete(evaluationConversationRunId)
+    })
+    await service.runDue(new Date(nextRunAt + week + 3600000))
+    expect((await list()).body.data[0]).toMatchObject({
+      status: "failed",
+      lastRevision: agentSettings.revision,
+      lastRunAt: nextRunAt,
+    })
+    await service.runDue(new Date(nextRunAt + 2 * week + 3600000))
+    expect((await list()).body.data[0]).toMatchObject({ status: "launched", lastRevision: 2 })
+    expect(mockEnqueueExecuteRun).toHaveBeenCalledTimes(3)
+  })
+
+  it("abandons a cancelled extraction series on retry even when the first job was acknowledged", async () => {
+    const { response } = await extraction(3)
+    const { nextRunAt } = response.body.data
+    const service = app.get(EvaluationScheduleService)
+    mockEnqueueExecuteRun
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error("Queue unavailable"))
+    await service.runDue(new Date(nextRunAt))
+    const repo = repositories.evaluationExtractionRunRepository
+    await repo.update({ seriesPosition: 1 }, { status: "cancelled" })
+    await service.runDue(new Date(nextRunAt + 60000))
+    expect((await extractionList()).body.data[0]).toMatchObject({
+      status: "failed",
+      lastRevision: null,
+      lastRunAt: null,
+    })
+    expect(await repo.countBy({ status: "cancelled" })).toBe(3)
+    expect(mockEnqueueExecuteRun).toHaveBeenCalledTimes(2)
+    await service.runDue(new Date(nextRunAt + week + 3600000))
+    expect(mockEnqueueExecuteRun).toHaveBeenCalledTimes(5)
+  })
+
+  it.each([
+    1, 3,
+  ])("reuses edited judge instructions across releases with %i repetitions", async (repetitions) => {
+    const { validPayload, organization, project, agent, agentSettings } = await createContext()
+    await enable()
+    const repo = repositories.evaluationJudgeInstructionRepository
+    const instruction = await repo.save(
+      evaluationJudgeInstructionFactory
+        .transient({ organization, project })
+        .build({ content: "Original" }),
+    )
+    const { nextRunAt } = (
+      await subject({
+        ...validPayload,
+        ...weekly,
+        kind: "conversation",
+        repetitions,
+        judgeInstructionId: instruction.id,
+        judgeInstructions: "Edited",
+      })
+    ).body.data
+    const service = app.get(EvaluationScheduleService)
+    await service.runDue(new Date(nextRunAt))
+    const edited = await repo.findOneByOrFail({ content: "Edited" })
+    await repositories.agentSettingsRepository.update(agentSettings.id, { isProduction: false })
+    await repositories.agentSettingsRepository.save(
+      agentSettingsFactory
+        .production()
+        .transient({ organization, project, agent })
+        .build({ revision: 2 }),
+    )
+    await service.runDue(new Date(nextRunAt + week + 3600000))
+    expect(mockEnqueueExecuteRun).toHaveBeenCalledTimes(2 * repetitions)
+    expect(await repo.countBy({ content: "Edited" })).toBe(1)
+    expect(
+      await repositories.evaluationConversationRunRepository.countBy({
+        judgeInstructionId: edited.id,
+      }),
+    ).toBe(2 * repetitions)
   })
 })
