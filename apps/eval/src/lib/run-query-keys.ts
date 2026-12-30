@@ -59,3 +59,19 @@ export const conversationRunsOfProjectKey = (project: ProjectParamsDto) =>
   [...CONVERSATION_RUNS_QUERY_KEY, "project", project.organizationId, project.projectId] as const
 export const extractionRunsOfProjectKey = (project: ProjectParamsDto) =>
   [...EXTRACTION_RUNS_QUERY_KEY, "project", project.organizationId, project.projectId] as const
+
+export const conversationRunSeriesOfProjectKey = (project: ProjectParamsDto) =>
+  [
+    ...CONVERSATION_RUN_SERIES_QUERY_KEY,
+    "project",
+    project.organizationId,
+    project.projectId,
+  ] as const
+
+export const extractionRunSeriesOfProjectKey = (project: ProjectParamsDto) =>
+  [
+    ...EXTRACTION_RUN_SERIES_QUERY_KEY,
+    "project",
+    project.organizationId,
+    project.projectId,
+  ] as const

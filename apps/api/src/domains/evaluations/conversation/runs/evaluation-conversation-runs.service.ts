@@ -128,11 +128,13 @@ export class EvaluationConversationRunsService {
    * and the subset as they are stored.
    */
   async validateRunFields({
+    requireNonEmptySubset = true,
     connectScope,
     fields,
   }: {
     connectScope: RequiredConnectScope
     fields: Omit<ConversationRunFields, "agentSettingsId">
+    requireNonEmptySubset?: boolean
   }): Promise<{
     judgeInstructions: string | null
     description: string | null
@@ -170,7 +172,10 @@ export class EvaluationConversationRunsService {
       })
       if (!subset) throw subsetNotFound(subsetId)
       // A run of an empty subset would end at once, with no score.
-      if ((await this.datasetRecordRepository.countOfSubset(connectScope, subsetId)) === 0) {
+      if (
+        requireNonEmptySubset &&
+        (await this.datasetRecordRepository.countOfSubset(connectScope, subsetId)) === 0
+      ) {
         throw new UnprocessableEntityException(
           `Evaluation dataset subset with id ${subsetId} has no record to evaluate`,
         )

@@ -6,6 +6,7 @@ import { ConversationDatasetPage, loadConversationDataset } from "@/features/con
 import { loadConversationRuns, loadRunJudgeChoices } from "@/features/conversation-runs"
 import { ExtractionDatasetPage, loadExtractionDataset } from "@/features/extraction-datasets"
 import { loadExtractionRuns } from "@/features/extraction-runs"
+import { loadSchedules } from "@/features/schedules"
 import { datasetSearchSchema, recordsSearchOfDataset } from "@/lib/dataset-search"
 import { uuidParams } from "@/lib/not-found"
 import { NO_RECORDS_SEARCH } from "@/lib/records-search"
@@ -23,8 +24,9 @@ export const Route = createFileRoute(
   beforeLoad: ({ context }) => requireEvaluationAgent(context.agent),
   // The page of an extraction dataset's records, which its loader starts.
   loaderDeps: ({ search }) => ({ recordsSearch: recordsSearchOfDataset(search) }),
-  loader: ({ context, params, deps }) =>
-    context.agent.type === "conversation"
+  loader: ({ context, params, deps }) => {
+    loadSchedules(context.queryClient, params, context.agent)
+    return context.agent.type === "conversation"
       ? Promise.all([
           loadConversationDataset(context.queryClient, params),
           loadConversationRuns(context.queryClient, params),
@@ -35,7 +37,8 @@ export const Route = createFileRoute(
       : Promise.all([
           loadExtractionDataset(context.queryClient, params, deps.recordsSearch),
           loadExtractionRuns(context.queryClient, params),
-        ]),
+        ])
+  },
   pendingComponent: () => <EvaluationPageSkeleton isWide />,
   errorComponent: RouteErrorState,
   component: DatasetRoute,

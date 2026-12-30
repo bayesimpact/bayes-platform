@@ -495,6 +495,10 @@ msgstr "Admin"
 msgid "After each session"
 msgstr "Nach jeder Sitzung"
 
+#: src/features/schedules/components/ScheduleField.tsx
+msgid "After the first scheduled evaluation, runs only when the production version changes."
+msgstr "Nach dem ersten Start wird die Auswertung nur wiederholt, wenn sich die Produktivversion geändert hat."
+
 #. The badge of a column that holds what the agent returned, in lower case
 #: src/features/extraction-runs/components/extraction-run-record-columns.tsx
 msgid "agent"
@@ -728,6 +732,7 @@ msgstr "Kann man den Tarif später wechseln?, Ja, jederzeit über die Abrechnung
 #: src/features/conversation-runs/components/RunDescriptionForm.tsx
 #: src/features/conversation-runs/components/RunEvaluationPanel.tsx
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
+#: src/features/schedules/components/ScheduleList.tsx
 #: src/features/test-cases/components/TestCaseJudgeStep.tsx
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -802,6 +807,10 @@ msgstr "CSV-Datei auswählen"
 #: src/features/conversation-datasets/components/DeleteSubsetDialog.tsx
 msgid "Choose a subset"
 msgstr "Teilmenge wählen"
+
+#: src/features/schedules/components/ScheduleField.tsx
+msgid "Choose a time."
+msgstr "Wählen Sie eine Uhrzeit."
 
 #: src/components/shared/AgentVersionPicker.tsx
 msgid "Choose a version"
@@ -951,6 +960,22 @@ msgstr "Einladungslink kopieren"
 msgid "Copy the invitation link of {email}"
 msgstr "Einladungslink von {email} kopieren"
 
+#: src/features/schedules/components/ScheduleList.tsx
+msgid "Could not delete the schedule."
+msgstr "Der Zeitplan konnte nicht gelöscht werden."
+
+#: src/features/schedules/components/ScheduleList.tsx
+msgid "Could not load schedules."
+msgstr "Die Zeitpläne konnten nicht geladen werden."
+
+#: src/features/schedules/use-run-schedule.ts
+msgid "Could not schedule the evaluation."
+msgstr "Die Auswertung konnte nicht geplant werden."
+
+#: src/features/schedules/components/ScheduleList.tsx
+msgid "Could not start. Check the configuration."
+msgstr "Start fehlgeschlagen. Konfiguration prüfen."
+
 #. Creates a subset of a dataset
 #. Creates a subset of a dataset
 #: src/features/conversation-datasets/components/MoveRecordsActions.tsx
@@ -1018,6 +1043,10 @@ msgstr "Name des Datensatzes"
 msgid "Datasets"
 msgstr "Datensätze"
 
+#: src/features/schedules/components/ScheduleField.tsx
+msgid "Day"
+msgstr "Tag"
+
 #: src/features/invitations/components/InvitationItem.tsx
 msgid "Decline"
 msgstr "Ablehnen"
@@ -1054,6 +1083,7 @@ msgstr "Standardwert"
 #: src/features/conversation-datasets/components/RecordActionsMenu.tsx
 #: src/features/conversation-datasets/components/SubsetsBar.tsx
 #: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
+#: src/features/schedules/components/ScheduleList.tsx
 msgid "Delete"
 msgstr "Löschen"
 
@@ -1064,6 +1094,10 @@ msgstr "„{name}“ löschen?"
 #: src/components/shared/DatasetDialogs.tsx
 msgid "Delete {deletedName}?"
 msgstr "{deletedName} löschen?"
+
+#: src/features/schedules/components/ScheduleList.tsx
+msgid "Delete schedule"
+msgstr "Zeitplan löschen"
 
 #: src/features/campaigns/components/PendingInvitations.tsx
 msgid "Delete the invitation"
@@ -1344,6 +1378,10 @@ msgstr "Evaluierung darf Ihr Mikrofon nicht verwenden. Erlauben Sie den Zugriff 
 #: src/features/invitations/components/NoEvaluationAccessPage.tsx
 msgid "Evaluation opens to the evaluators and the admins of a workspace, and to the testers and reviewers of a review campaign. Ask a workspace admin to give you access."
 msgstr "Evaluierung steht den Evaluatoren und Admins eines Arbeitsbereichs sowie den Testern und Reviewern einer Review-Kampagne offen. Bitten Sie einen Admin des Arbeitsbereichs, Ihnen Zugriff zu geben."
+
+#: src/features/schedules/use-run-schedule.ts
+msgid "Evaluation scheduled."
+msgstr "Auswertung geplant."
 
 #: src/components/shared/DatasetPageFrame.tsx
 #: src/components/shared/DatasetsListPage.tsx
@@ -1763,6 +1801,10 @@ msgstr "Ihre Einträge und Läufe bleiben, wie sie sind."
 msgid "Judge"
 msgstr "Bewertungsmodell"
 
+#: src/features/schedules/components/ScheduleList.tsx
+msgid "Judge instructions"
+msgstr "Anweisungen für das Bewertungsmodell"
+
 #. The model that graded a run
 #. The model that graded a run
 #. The model that grades the answers of an evaluation
@@ -1791,6 +1833,10 @@ msgstr "Im Datensatz behalten, ohne Teilmenge"
 #: src/features/account/components/UserMenu.tsx
 msgid "Language"
 msgstr "Sprache"
+
+#: src/features/schedules/components/ScheduleList.tsx
+msgid "Last run"
+msgstr "Letzter Lauf"
 
 #. Leaves a page whose changes are not saved
 #: src/features/campaigns/components/UnsavedChangesGuard.tsx
@@ -2084,6 +2130,10 @@ msgstr "Neue Teilmenge"
 msgid "Next"
 msgstr "Weiter"
 
+#: src/features/schedules/components/ScheduleList.tsx
+msgid "Next check"
+msgstr "Nächste Prüfung"
+
 #: src/components/shared/TablePagination.tsx
 msgid "Next page"
 msgstr "Nächste Seite"
@@ -2280,6 +2330,10 @@ msgstr "Nicht festgelegt"
 msgid "Nothing to open for this agent"
 msgstr "Für diesen Agenten gibt es nichts zu öffnen"
 
+#: src/features/schedules/components/ScheduleField.tsx
+msgid "Now"
+msgstr "Jetzt"
+
 #. A setting of an agent that is turned off, in a diff
 #: src/lib/agent-version-diff.ts
 msgid "Off"
@@ -2325,6 +2379,7 @@ msgstr "Nur eine Version"
 #. Under a field of an extraction run that is shown and not compared
 #: src/features/extraction-runs/components/ExtractionRunPanel.tsx
 #: src/features/extraction-runs/components/KeyMappingField.tsx
+#: src/features/schedules/components/ScheduleList.tsx
 msgid "Only shown"
 msgstr "Nur angezeigt"
 
@@ -2461,6 +2516,10 @@ msgstr "Teilnehmer"
 msgid "Paste one record per line: the input, a comma, then the expected output. Rows copied from a spreadsheet work too."
 msgstr "Fügen Sie einen Eintrag pro Zeile ein: die Eingabe, ein Komma, dann die erwartete Antwort. Aus einer Tabellenkalkulation kopierte Zeilen funktionieren ebenfalls."
 
+#: src/features/schedules/components/ScheduleList.tsx
+msgid "Paused due to permissions or workspace settings"
+msgstr "Aufgrund von Berechtigungen oder Einstellungen des Arbeitsbereichs pausiert"
+
 #: src/features/campaigns/components/ParticipantsPanel.tsx
 msgid "Pending invitations"
 msgstr "Offene Einladungen"
@@ -2557,6 +2616,10 @@ msgstr "Eintrag"
 #: src/features/extraction-runs/components/ExtractionComparisonRecords.tsx
 msgid "Record by record"
 msgstr "Eintrag für Eintrag"
+
+#: src/features/schedules/components/ScheduleList.tsx
+msgid "Record limit {recordLimit}"
+msgstr "Maximal {recordLimit} Datensätze"
 
 #. How many records a dataset holds
 #. How many records a run asked
@@ -2692,6 +2755,10 @@ msgstr "Ergebnisse"
 msgid "Retry"
 msgstr "Erneut versuchen"
 
+#: src/features/schedules/components/ScheduleList.tsx
+msgid "Retry scheduled"
+msgstr "Neuer Versuch geplant"
+
 #. The button that opens a session to review it
 #: src/features/campaign-review/components/reviewer-session-columns.tsx
 msgid "Review"
@@ -2785,8 +2852,8 @@ msgstr "Rolle der ausgewählten Spalten"
 msgid "Rows {first}–{last} of {count}"
 msgstr "Zeilen {first}–{last} von {count}"
 
-#. Starts an evaluation
-#. Starts an evaluation
+#. Verb
+#. Verb
 #: src/features/conversation-runs/components/RunEvaluationPanel.tsx
 #: src/features/extraction-runs/components/RunExtractionPanel.tsx
 msgid "Run"
@@ -2925,6 +2992,13 @@ msgstr "Beschreiben Sie, was an dieser Antwort falsch ist."
 msgid "Say what is wrong, and an LLM drafts the answer to aim for."
 msgstr "Beschreiben Sie, was falsch ist, und ein LLM entwirft die Zielantwort."
 
+#. Verb
+#. Verb
+#: src/features/conversation-runs/components/RunEvaluationPanel.tsx
+#: src/features/extraction-runs/components/RunExtractionPanel.tsx
+msgid "Schedule"
+msgstr "Planen"
+
 #. The average score of a run
 #. The score the judge gave an answer
 #. The score the judge gave an answer
@@ -2986,6 +3060,10 @@ msgstr "Spalte {originalName} auswählen"
 #: src/features/extraction-datasets/components/ExtractionFileRow.tsx
 msgid "Select the file {fileName}"
 msgstr "Datei {fileName} auswählen"
+
+#: src/features/schedules/components/ScheduleField.tsx
+msgid "Select the production version to schedule an evaluation."
+msgstr "Wählen Sie die Produktivversion aus, um eine Auswertung zu planen."
 
 #: src/components/shared/AgentVersionCompare.tsx
 msgid "Select this version"
@@ -3106,6 +3184,18 @@ msgstr "Einfachauswahl"
 msgid "Size"
 msgstr "Größe"
 
+#: src/features/schedules/components/ScheduleList.tsx
+msgid "Skipped because production is unchanged"
+msgstr "Übersprungen wegen unveränderter Produktionsversion"
+
+#: src/features/schedules/components/ScheduleList.tsx
+msgid "Skipped because the field mapping is outdated"
+msgstr "Übersprungen wegen veralteter Feldzuordnung"
+
+#: src/features/schedules/components/ScheduleList.tsx
+msgid "Skipped because there are no records"
+msgstr "Übersprungen wegen fehlender Datensätze"
+
 #: src/features/extraction-datasets/components/ExtractionFilesSection.tsx
 msgid "Some files could not be deleted. Try again."
 msgstr "Einige Dateien konnten nicht gelöscht werden. Versuchen Sie es erneut."
@@ -3142,6 +3232,7 @@ msgstr "Starten"
 msgid "Start a session"
 msgstr "Sitzung starten"
 
+#. A scheduled evaluation started
 #. The header of the column of when a run started
 #. The header of the column of when a run started
 #. When a session started
@@ -3152,6 +3243,7 @@ msgstr "Sitzung starten"
 #: src/features/campaign-test/components/tester-session-columns.tsx
 #: src/features/conversation-runs/components/conversation-run-columns.tsx
 #: src/features/extraction-runs/components/extraction-run-columns.tsx
+#: src/features/schedules/components/ScheduleList.tsx
 msgid "Started"
 msgstr "Gestartet"
 
@@ -3159,6 +3251,11 @@ msgstr "Gestartet"
 #: src/components/shared/RunSeriesPageHeader.tsx
 msgid "Started {started}"
 msgstr "Gestartet am {started}"
+
+#. A scheduled evaluation is starting
+#: src/features/schedules/components/ScheduleList.tsx
+msgid "Starting"
+msgstr "Wird gestartet"
 
 #. A row of the comparison of runs: where each run stands
 #. A row of the comparison of runs: where each run stands
@@ -3953,6 +4050,10 @@ msgstr "Diese Version gibt kein Feld zurück: Sie hat kein Ausgabeschema."
 msgid "This version was archived: its settings no longer show."
 msgstr "Diese Version wurde archiviert: Ihre Einstellungen werden nicht mehr angezeigt."
 
+#: src/features/schedules/components/ScheduleField.tsx
+msgid "Time ({zone})"
+msgstr "Uhrzeit ({zone})"
+
 #. Between the verdict on an answer and the dataset its test case goes to
 #: src/features/test-cases/components/TestCaseReviewStep.tsx
 msgid "to"
@@ -4024,6 +4125,10 @@ msgstr "Typ"
 #: src/features/campaigns/components/QuestionEditor.tsx
 msgid "Type of question {position}"
 msgstr "Typ der Frage {position}"
+
+#: src/features/schedules/components/ScheduleList.tsx
+msgid "Unavailable subset"
+msgstr "Teilmenge nicht verfügbar"
 
 #. Puts back the text of saved instructions the person changed
 #: src/features/conversation-runs/components/JudgeInstructionsNote.tsx
@@ -4161,9 +4266,21 @@ msgstr "Sitzung vom {started} anzeigen"
 msgid "Waiting"
 msgstr "Wartet"
 
+#: src/features/schedules/components/ScheduleList.tsx
+msgid "Waiting for first run"
+msgstr "Warten auf den ersten Lauf"
+
 #: src/features/campaigns/campaign-defaults.ts
 msgid "Was the agent's answer clear?"
 msgstr "War die Antwort des Agenten klar?"
+
+#: src/features/schedules/components/ScheduleField.tsx
+msgid "Weekly"
+msgstr "Wöchentlich"
+
+#: src/features/schedules/components/ScheduleList.tsx
+msgid "Weekly schedules"
+msgstr "Wöchentliche Zeitpläne"
 
 #: src/features/campaigns/campaign-defaults.ts
 msgid "Were the agent's answers factually correct?"
@@ -4253,6 +4370,10 @@ msgstr "Was Sie mit diesem Agenten tun können."
 msgid "When an agent is created in one of your workspaces, it appears here."
 msgstr "Sobald in einem Ihrer Arbeitsbereiche ein Agent erstellt wird, erscheint er hier."
 
+#: src/features/schedules/components/ScheduleField.tsx
+msgid "When to run"
+msgstr "Startzeitpunkt"
+
 #: src/features/campaign-test/components/SurveyCard.tsx
 msgid "When you are done testing, share an overall rating of the agent. It is optional: your feedback on each session already counts. You can still start sessions afterwards."
 msgstr "Wenn Sie mit dem Testen fertig sind, geben Sie eine Gesamtbewertung des Agenten ab. Das ist optional: Ihr Feedback zu jeder Sitzung zählt bereits. Sie können danach weiterhin Sitzungen starten."
@@ -4263,6 +4384,7 @@ msgstr "Der Stand jedes Eintrags in jedem Durchlauf, mit der Anzahl seiner vergl
 
 #. A run that asked every record of its dataset, rather than those of one subset
 #: src/features/conversation-runs/components/conversation-run-columns.tsx
+#: src/features/schedules/components/ScheduleList.tsx
 msgid "Whole dataset"
 msgstr "Ganzer Datensatz"
 

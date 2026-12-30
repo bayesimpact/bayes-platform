@@ -1,4 +1,7 @@
-import { EvalExtractionRunsRoutes } from "@bayes-platform/eval-contracts"
+import {
+  EvalExtractionRunsRoutes,
+  EvalExtractionSchedulesRoutes,
+} from "@bayes-platform/eval-contracts"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { userEvent, within } from "storybook/test"
 import {
@@ -16,7 +19,9 @@ import {
   buildFileWithoutRowsWorld,
   buildSeveralProjectsWorld,
   FILE_WITHOUT_ROWS_NAME,
+  withSchedules,
 } from "@/test/factories/eval-world.factory"
+import { buildScheduledExtractionWorld } from "@/test/factories/scheduled-world.factory"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { evaluation } from "@/test/msw/story-api"
 import { required } from "@/test/required"
@@ -192,6 +197,28 @@ export const RunSeriesRecord: Story = {
 export const RunEvaluationWithRepetitions: Story = {
   parameters: evaluation({
     world: buildExtractionRunSeriesWorld,
+    url: (world) => `${extractionDatasetUrlOf(world, "Support messages")}?run=true`,
+  }),
+}
+
+export const WeeklySchedules: Story = {
+  parameters: evaluation({
+    world: buildScheduledExtractionWorld,
+    url: (world) => extractionDatasetUrlOf(world, "Support messages"),
+  }),
+}
+
+export const ScheduleListError: Story = {
+  parameters: evaluation({
+    world: () => withSchedules(buildExtractionRunSeriesWorld()),
+    handlers: () => [mockRoute(EvalExtractionSchedulesRoutes.getAll, () => apiError(500))],
+    url: (world) => extractionDatasetUrlOf(world, "Support messages"),
+  }),
+}
+
+export const ScheduleEvaluation: Story = {
+  parameters: evaluation({
+    world: () => withSchedules(buildExtractionRunSeriesWorld()),
     url: (world) => `${extractionDatasetUrlOf(world, "Support messages")}?run=true`,
   }),
 }

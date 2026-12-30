@@ -17,6 +17,7 @@ import type {
 import {
   DESK_UI_READ_PERMISSION,
   EVAL_REPEATED_RUNS_FEATURE_FLAG,
+  EVAL_SCHEDULED_RUNS_FEATURE_FLAG,
   EVALUATION_CONVERSATION_DATASET_CREATE_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_DELETE_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION,
@@ -30,6 +31,7 @@ import {
   EVALUATION_EXTRACTION_RUN_DELETE_PERMISSION,
   EVALUATION_EXTRACTION_RUN_UPDATE_PERMISSION,
   EVALUATION_UI_READ_PERMISSION,
+  type EvaluationScheduleInputDto,
   PROJECT_READ_PERMISSION,
   PROJECT_REVIEW_CAMPAIGN_CREATE_PERMISSION,
   PROJECT_REVIEW_CAMPAIGN_DELETE_PERMISSION,
@@ -39,6 +41,7 @@ import {
   PROJECT_REVIEW_CAMPAIGN_UPDATE_PERMISSION,
   REVIEW_CAMPAIGN_REPORT_READ_PERMISSION,
   REVIEWER_UI_READ_PERMISSION,
+  type ScheduleOutputDto,
   STUDIO_UI_READ_PERMISSION,
   TESTER_UI_READ_PERMISSION,
   TOOL_NAMES,
@@ -142,6 +145,8 @@ export type EvalWorld = {
   extractionDatasets: ExtractionDatasetEntry[]
   /** The extraction runs of the projects, each with its records, newest first. */
   extractionRuns: ExtractionRunEntry[]
+  /** Weekly schedules of the projects. */
+  schedules: { projectId: string; input: EvaluationScheduleInputDto; summary: ScheduleOutputDto }[]
   /** The conversation run series of the projects, newest first. */
   conversationRunSeries: ConversationRunSeriesEntry[]
   /** The extraction run series of the projects, newest first. */
@@ -190,6 +195,7 @@ const emptyCampaignData = () =>
     extractionFiles: [],
     extractionDatasets: [],
     extractionRuns: [],
+    schedules: [],
     conversationRunSeries: [],
     extractionRunSeries: [],
     invitations: {},
@@ -1026,5 +1032,10 @@ export function buildExtractionRunSeriesWorld({
   })
   world.extractionRunSeries.push(entry)
   world.extractionRuns.push(...runs)
+  return world
+}
+
+export function withSchedules(world: EvalWorld) {
+  for (const project of world.projects) project.featureFlags.push(EVAL_SCHEDULED_RUNS_FEATURE_FLAG)
   return world
 }

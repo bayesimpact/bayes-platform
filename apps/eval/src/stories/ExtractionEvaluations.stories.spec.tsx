@@ -85,6 +85,18 @@ const PAGES = {
       return within(sheet).findByText("The model did not answer in time.")
     },
   },
+  WeeklySchedules: {
+    Story: pageStories.WeeklySchedules,
+    loaded: () => screen.findByText("Skipped because the field mapping is outdated"),
+  },
+  ScheduleListError: {
+    Story: pageStories.ScheduleListError,
+    loaded: () => screen.findByText("Could not load schedules."),
+  },
+  ScheduleEvaluation: {
+    Story: pageStories.ScheduleEvaluation,
+    loaded: () => screen.findByRole("combobox", { name: "When to run" }),
+  },
   RunEvaluationWithRepetitions: {
     Story: pageStories.RunEvaluationWithRepetitions,
     loaded: () => screen.findByRole("spinbutton", { name: "Repetitions" }),

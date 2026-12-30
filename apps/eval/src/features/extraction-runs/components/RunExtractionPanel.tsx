@@ -11,7 +11,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { PlayIcon } from "lucide-react"
 import { useId } from "react"
-import { Controller, useForm } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { AgentVersionPicker } from "@/components/shared/AgentVersionPicker"
 import type { MutationLike } from "@/components/shared/mutation-like"
@@ -19,6 +19,7 @@ import { RepetitionsField } from "@/components/shared/RepetitionsField"
 import { RunScopeField } from "@/components/shared/RunScopeField"
 import type { EvaluationAgent } from "@/features/agents"
 import { agentVersionsQueryOptions } from "@/features/agents"
+import { ScheduleField, useRunSchedule } from "@/features/schedules"
 import { useStartRunSeries } from "@/hooks/use-start-run-series"
 import { columnsOfRole } from "@/lib/extraction-columns"
 import { useStartExtractionRun } from "../api/mutations"
@@ -65,6 +66,7 @@ export function RunExtractionPanel({
   const form = useForm({
     resolver: zodResolver(extractionRunFormSchema),
     defaultValues: {
+      weekly: null,
       versionId: defaultVersion?.id ?? "",
       keyMapping: defaultVersion ? defaultKeyMappingOf(defaultVersion, targetColumns) : [],
       scope: "all" as const,
@@ -72,6 +74,10 @@ export function RunExtractionPanel({
       repetitions: 1,
     },
   })
+  const weekly = useWatch({ control: form.control, name: "weekly" })
+  const schedule = useRunSchedule(agent, agentParams, onClose)
+  const selectedId = useWatch({ control: form.control, name: "versionId" })
+  const isProduction = versions.some((version) => version.id === selectedId && version.isProduction)
   const agentName = agent.name
   const datasetName = dataset.name
   const handleSubmit = form.handleSubmit((values) => {
@@ -84,6 +90,18 @@ export function RunExtractionPanel({
       keyMapping: values.keyMapping,
     }
     const recordLimit = values.scope === "limited" ? values.limitedCount : null
+    if (values.weekly) {
+      if (isProduction && schedule.isEnabled)
+        schedule.save({
+          ...runInput,
+          ...values.weekly,
+          kind: "extraction",
+          agentSettingsRevision: null,
+          repetitions: values.repetitions,
+          recordLimit,
+        })
+      return
+    }
     if (startSeries && values.repetitions > 1) {
       startSeriesOf(startSeries, { ...runInput, repetitions: values.repetitions, recordLimit })
       return
@@ -123,10 +141,15 @@ export function RunExtractionPanel({
           <Button
             type="submit"
             form={formId}
-            disabled={startRun.isPending || (startSeries?.isPending ?? false)}
+            disabled={
+              schedule.isPending ||
+              (!!weekly && !isProduction) ||
+              startRun.isPending ||
+              (startSeries?.isPending ?? false)
+            }
           >
             <PlayIcon data-icon="inline-start" aria-hidden />
-            <Trans comment="Starts an evaluation">Run</Trans>
+            {weekly ? <Trans comment="Verb">Schedule</Trans> : <Trans comment="Verb">Run</Trans>}
           </Button>
         </div>
       }
@@ -142,6 +165,7 @@ export function RunExtractionPanel({
           name="versionId"
           render={({ field, fieldState }) => (
             <AgentVersionPicker
+              isLocked={!!weekly}
               versions={versions}
               agentName={agentName}
               selectedId={field.value}
@@ -211,6 +235,20 @@ export function RunExtractionPanel({
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
+                isInvalid={fieldState.invalid}
+              />
+            )}
+          />
+        ) : null}
+        {schedule.isEnabled ? (
+          <Controller
+            control={form.control}
+            name="weekly"
+            render={({ field, fieldState }) => (
+              <ScheduleField
+                isProduction={isProduction}
+                value={field.value}
+                onChange={field.onChange}
                 isInvalid={fieldState.invalid}
               />
             )}

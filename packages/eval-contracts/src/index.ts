@@ -33,6 +33,11 @@ export { EvalExtractionRunsRoutes } from "./evaluations/extraction-runs.routes"
 export * from "./evaluations/judge-instructions.dto"
 export { EvalJudgeInstructionsRoutes } from "./evaluations/judge-instructions.routes"
 export * from "./evaluations/run-series.dto"
+export * from "./evaluations/schedules.dto"
+export {
+  EvalConversationSchedulesRoutes,
+  EvalExtractionSchedulesRoutes,
+} from "./evaluations/schedules.routes"
 // Invitations
 export * from "./invitations/invitations.dto"
 export { EvalMyInvitationsRoutes } from "./invitations/invitations.routes"

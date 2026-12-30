@@ -12,6 +12,7 @@ import {
   type ProjectParamsDto,
 } from "@bayes-platform/eval-contracts"
 import { type QueryClient, useMutation, useQueryClient } from "@tanstack/react-query"
+import { scheduleKeys } from "@/features/schedules"
 import { apiRequest } from "@/lib/api-client"
 import {
   CONVERSATION_RUN_SERIES_QUERY_KEY,
@@ -91,6 +92,9 @@ export function useDeleteConversationDataset(project: ProjectParamsDto) {
         queryClient.invalidateQueries({ queryKey: conversationDatasetKeys.ofProject(project) }),
         queryClient.invalidateQueries({ queryKey: CONVERSATION_RUNS_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: CONVERSATION_RUN_SERIES_QUERY_KEY }),
+        queryClient.invalidateQueries({
+          queryKey: scheduleKeys.ofProject(project, "conversation"),
+        }),
       ]),
   })
 }
@@ -262,6 +266,9 @@ export function useDeleteConversationDatasetSubset(dataset: ConversationDatasetP
         invalidateRecords(queryClient, dataset),
         queryClient.invalidateQueries({ queryKey: CONVERSATION_RUNS_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: CONVERSATION_RUN_SERIES_QUERY_KEY }),
+        queryClient.invalidateQueries({
+          queryKey: scheduleKeys.ofProject(dataset, "conversation"),
+        }),
       ]),
   })
 }

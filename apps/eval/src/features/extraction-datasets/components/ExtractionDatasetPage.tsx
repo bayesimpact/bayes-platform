@@ -1,6 +1,7 @@
 import {
   type AgentParamsDto,
   EVAL_REPEATED_RUNS_FEATURE_FLAG,
+  EVAL_SCHEDULED_RUNS_FEATURE_FLAG,
   EVALUATION_EXTRACTION_DATASET_DELETE_PERMISSION,
   EVALUATION_EXTRACTION_DATASET_UPDATE_PERMISSION,
   EVALUATION_EXTRACTION_RUN_CREATE_PERMISSION,
@@ -23,7 +24,8 @@ import {
   RunExtractionPanel,
   useExtractionRunEndToasts,
 } from "@/features/extraction-runs"
-import { isSetUp } from "@/lib/extraction-columns"
+import { ScheduleList } from "@/features/schedules"
+import { columnsOf, isSetUp } from "@/lib/extraction-columns"
 import type { RecordsSearch } from "@/lib/records-search"
 import { projectExtractionDatasetsQueryOptions } from "../api/queries"
 import { ExtractionDatasetDialogs } from "./ExtractionDatasetDialogs"
@@ -110,6 +112,15 @@ export function ExtractionDatasetPage({
           : null
       }
     >
+      {hasProjectFeature(agent.project, EVAL_SCHEDULED_RUNS_FEATURE_FLAG) ? (
+        <ScheduleList
+          columns={columnsOf(dataset)}
+          agent={agent}
+          params={agentParams}
+          datasetId={dataset.id}
+          kind="extraction"
+        />
+      ) : null}
       {!hasRecords ? (
         <ExtractionDatasetSetup
           dataset={dataset}
