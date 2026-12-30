@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react"
+import { render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { DotGridLoader } from "./DotGridLoader"
 
@@ -42,5 +42,15 @@ describe("DotGridLoader", () => {
 
     expect(animate).not.toHaveBeenCalled()
     expect(container.querySelectorAll("svg > circle")).toHaveLength(9)
+  })
+
+  it("names the loader to a screen reader only when given a label", () => {
+    askForReducedMotion(true)
+
+    const { container, rerender } = render(<DotGridLoader />)
+    expect(container.querySelector("svg")).toHaveAttribute("aria-hidden", "true")
+
+    rerender(<DotGridLoader label="Loading" />)
+    expect(screen.getByRole("img", { name: "Loading" })).not.toHaveAttribute("aria-hidden")
   })
 })

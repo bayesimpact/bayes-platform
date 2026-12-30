@@ -56,6 +56,9 @@ export default defineConfig({
         __dirname,
         "../../packages/api-contracts/src/index.ts",
       ),
+      // The loader of @bayes-platform/chat merges its classes with `cn`, a drop-in for clsx and
+      // tailwind-merge: the widget's own `cn` on those two keeps a second engine out of the page.
+      cn: path.resolve(__dirname, "./src/chat/lib/cn.ts"),
     },
   },
   server: {

@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@bayes-platform/api-contracts": "*",
+    "@bayes-platform/chat": "*",
     "@bayes-platform/mcp-app-host": "*",
     "@modelcontextprotocol/ext-apps": "^1.7.5",
     "@tailwindcss/vite": "^4.1.18",

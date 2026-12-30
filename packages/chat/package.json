@@ -18,6 +18,7 @@
       "types": "./src/index.ts",
       "import": "./src/index.ts"
     },
+    "./components/DotGridLoader": "./src/components/DotGridLoader.tsx",
     "./locales": "./src/locales/index.ts",
     "./chat.css": "./src/styles/chat.css"
   },

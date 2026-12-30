@@ -12,6 +12,7 @@
     },
     "message": {
       "thinking": "Thinking…",
+      "loading": "Loading",
       "loadingCard": "Loading interactive card…",
       "error": "Something went wrong. Please try again.",
       "copyAriaLabel": "Copy to clipboard",

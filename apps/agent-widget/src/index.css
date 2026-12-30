@@ -1,19 +1,8 @@
 @import "tailwindcss";
 
-/* The dot-grid loader (chat/components/DotGrid.tsx): runRandomStar() animates it. Without its
-   script, or for visitors who ask for reduced motion, the star shows still and faint. */
-.embed-star-dot {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.embed-star-link {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  opacity: 0.3;
-}
-.embed-star--js .embed-star-link {
-  opacity: 0;
-}
+/* The Bayes Impact loader comes from @bayes-platform/chat (chat/components/DotGrid.tsx wraps
+   it): Tailwind reads its file for its classes. */
+@source "../../../packages/chat/src/components/DotGridLoader.tsx";
 
 /* The label beside a loader: a light band slides across the text while the agent works. */
 .embed-shimmer {

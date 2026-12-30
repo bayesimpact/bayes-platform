@@ -22,6 +22,8 @@ const LINK = 3
 
 export type DotGridLoaderProps = {
   className?: string
+  /** What a screen reader says for the loader, when no text sits beside it. */
+  label?: string
 }
 
 /**
@@ -29,9 +31,10 @@ export type DotGridLoaderProps = {
  * in a random order, each drawn from either end, and stay; each dot lights with a small bounce as
  * a link reaches it; once the star is whole a sheen crosses it, the links withdraw and the nine
  * dots swap places before the next draw. People who ask for reduced motion see the star, still and
- * faint. It says nothing to a screen reader: the text beside it does.
+ * faint. Without a `label` it says nothing to a screen reader, since the text beside it does; with
+ * one it reads as an image of that name.
  */
-export function DotGridLoader({ className }: DotGridLoaderProps) {
+export function DotGridLoader({ className, label }: DotGridLoaderProps) {
   const ref = useRef<SVGSVGElement>(null)
   const id = useId()
   useStarAnimation(ref, SLOTS)
@@ -39,7 +42,9 @@ export function DotGridLoader({ className }: DotGridLoaderProps) {
   return (
     <svg
       ref={ref}
-      aria-hidden="true"
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
       viewBox="0 0 24 24"
       overflow="visible"
       className={cn("size-4 shrink-0 text-primary", className)}
