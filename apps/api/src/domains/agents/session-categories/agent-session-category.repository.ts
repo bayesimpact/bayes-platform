@@ -107,6 +107,23 @@ export class AgentSessionCategoryRepository {
     return new Map(rows.map((row) => [row.agentSessionCategoryId, row.revisionId]))
   }
 
+  /** Among the given categories of agents, the ones at least one conversation carries. */
+  async findIdsUsedInConversations(agentSessionCategoryIds: string[]): Promise<Set<string>> {
+    if (agentSessionCategoryIds.length === 0) return new Set()
+    const rows: { id: string }[] = await this.transactionService.getManager().query(
+      `SELECT agent_category.id
+       FROM agent_session_category agent_category
+       WHERE agent_category.id = ANY($1::uuid[])
+         AND EXISTS (
+           SELECT 1
+           FROM conversation_agent_session_category session_category
+           WHERE session_category.agent_session_category_id = agent_category.id
+         )`,
+      [agentSessionCategoryIds],
+    )
+    return new Set(rows.map((row) => row.id))
+  }
+
   private repo(): Repository<AgentSessionCategory> {
     return this.transactionService.getManager().getRepository(AgentSessionCategory)
   }

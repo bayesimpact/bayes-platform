@@ -200,23 +200,19 @@ export class ProjectAgentSessionCategoriesService {
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
     if (!uuidRegex.test(categoryId)) return
 
-    const category = await this.projectAgentSessionCategoryRepository.findOne({
-      where: { id: categoryId, projectId },
-      relations: {
-        conversationSessionCategories: true,
-        agentSessionCategories: { conversationSessionCategories: true },
-      },
+    const category = await this.projectAgentSessionCategoryCustomRepository.findOneInProject({
+      projectId,
+      categoryId,
     })
 
     if (!category) return
 
-    const isUsedInConversation =
-      category.conversationSessionCategories.length > 0 ||
-      category.agentSessionCategories.some(
-        (agentSessionCategory) => agentSessionCategory.conversationSessionCategories.length > 0,
+    const isRemovalBlocked =
+      await this.projectAgentSessionCategoryCustomRepository.isRemovalBlockedByConversation(
+        category.id,
       )
 
-    if (isUsedInConversation) {
+    if (isRemovalBlocked) {
       throw new BadRequestException(
         `Category "${category.name}" cannot be removed because it is already assigned to a conversation.`,
       )
