@@ -880,6 +880,74 @@ describe("Tools execution", () => {
     expect(agentCalls[1]?.prompt).toContain("retrievalMetadata")
   })
 
+  it("discovers MCP servers together and registers tools in configured order", async () => {
+    const scope = await createContextWithSession()
+    const servers = Array.from({ length: 5 }, (_, index) => ({ url: `https://mcp${index}.test` }))
+    mockMcpServersService.getEnabledServersForAgent.mockResolvedValue(servers)
+    const closed = jest.fn()
+    const executed = jest.fn()
+    let started!: () => void
+    let release!: () => void
+    const ready = new Promise<void>((resolve) => {
+      started = resolve
+    })
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const opened: string[] = []
+    mockMcpClientService.connect.mockImplementation(async ({ url }: { url: string }) => {
+      const index = opened.push(url) - 1
+      if (index === 0) await gate
+      if (index === 3) started()
+      return {
+        tools: [
+          defineTool({
+            name: `catalog_${index}`,
+            description: "Search the catalog",
+            inputSchema: z.object({}),
+            execute: executed,
+          }),
+        ],
+        close: async () => closed(url),
+      }
+    })
+    const pending = setup.module.get<ToolsService>(ToolsService).buildTools({
+      agentSessionScope: scope,
+      onExecute: () => undefined,
+      getProviderForModel: jest.fn(),
+      buildLLMConfig: jest.fn(),
+    })
+    await ready
+    release()
+    expect(opened).toEqual(servers.slice(0, 4).map((server) => server.url))
+    const built = await pending
+    expect(
+      built.tools?.map((tool) => tool.name).filter((name) => name.startsWith("catalog_")),
+    ).toEqual(servers.map((_, index) => `catalog_${index}`))
+    expect(executed).not.toHaveBeenCalled()
+    await built.mcpClose?.()
+    expect(closed).toHaveBeenCalledTimes(5)
+    for (const server of servers) expect(closed).toHaveBeenCalledWith(server.url)
+  })
+
+  it("closes sibling MCP sessions when discovery rejects, including late arrivals", async () => {
+    const scope = await createContextWithSession()
+    mockMcpServersService.getEnabledServersForAgent.mockResolvedValue([
+      { url: "https://first.test" },
+      { url: "https://second.test" },
+      { url: "https://third.test" },
+    ])
+    const closed = jest.fn()
+    const failedClose = jest.fn().mockRejectedValue(new Error("Close failed"))
+    mockMcpClientService.connect
+      .mockResolvedValueOnce({ tools: [], close: failedClose })
+      .mockRejectedValueOnce(new Error("Discovery failed"))
+      .mockResolvedValueOnce({ tools: [], close: closed })
+    await expect(buildToolNames(scope)).rejects.toThrow("Discovery failed")
+    expect(failedClose).toHaveBeenCalledTimes(1)
+    expect(closed).toHaveBeenCalledTimes(1)
+  })
+
   it("ToolName.McpSearchResources - should works", async () => {
     const { connectScope, agent, agentSettings, session } = await createContextWithSession()
     const searchResourcesExecute = jest.fn().mockResolvedValue({ items: ["resource-1"] })

@@ -73,6 +73,17 @@ export const VERTEX3_MODELS: Record<AgentModelOf<AgentProvider.Vertex3>, GeminiM
 /** Gemini 3.x on Vertex AI. */
 @Injectable()
 export class AISDKVertex3Provider extends HarnessLlmProvider<AgentProvider.Vertex3> {
+  override getInternalCallModelOptions(model: AgentModel, purpose?: "title-and-suggestions") {
+    if (purpose === "title-and-suggestions" && model === AgentModel.Gemini35Flash) {
+      return {
+        providerOptions: {
+          vertex: { thinkingConfig: { thinkingLevel: "minimal", includeThoughts: true } },
+        },
+      }
+    }
+    return super.getInternalCallModelOptions(model, purpose)
+  }
+
   constructor(
     @Optional()
     @Inject(VERTEX_LOCATION_RESOLVER)

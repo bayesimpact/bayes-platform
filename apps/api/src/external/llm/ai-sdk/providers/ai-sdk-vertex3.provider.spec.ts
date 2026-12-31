@@ -510,6 +510,27 @@ if (process.env.IS_TEST === "true" && process.env.VERTEX3_TEST === "true") {
 }
 
 describe("AISDKVertex3Provider internal calls", () => {
+  it("reserves minimal reasoning for Gemini 3.5 Flash titles and suggestions", () => {
+    const provider = new AISDKVertex3Provider()
+    const model = AgentModel.Gemini35Flash
+    expect(
+      provider.modelOptionsFor({
+        model,
+        modelOptions: provider.getInternalCallModelOptions(model, "title-and-suggestions"),
+        serviceTier: undefined,
+      }),
+    ).toEqual({
+      temperature: 1,
+      providerOptions: {
+        vertex: { thinkingConfig: { thinkingLevel: "minimal", includeThoughts: true } },
+      },
+    })
+    expect(provider.getInternalCallModelOptions(model)).toEqual({})
+    expect(
+      provider.getInternalCallModelOptions(AgentModel.Gemini38Flash, "title-and-suggestions"),
+    ).toEqual({})
+  })
+
   class TestableProvider extends AISDKVertex3Provider {
     public internalCallOptionsFor(model: AgentModel) {
       return this.modelOptionsFor({

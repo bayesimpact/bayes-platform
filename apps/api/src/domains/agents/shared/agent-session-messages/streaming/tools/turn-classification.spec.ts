@@ -195,6 +195,63 @@ describe("runTurnClassification", () => {
     answerText: "27 days.",
   }
 
+  it.each([
+    "title",
+    "suggestions",
+    "categories",
+    "sources",
+    "handoff",
+    "announced handoff",
+  ])("selects the classification settings for a title with %s", async (task) => {
+    const { provider } = fakeProvider({ suggestedTitle: "Leave" })
+    const config = jest.fn(buildConfig)
+    const registry = createRetrievedChunksRegistry()
+    if (task === "sources") registry.register(chunk({}))
+    await runTurnClassification({
+      additionalMetadata,
+      ...baseParams,
+      buildConfig: config,
+      context: {
+        retrievedChunksRegistry: registry,
+        sessionMetadata: {
+          connectScope,
+          sessionId: "session-1",
+          availableCategories: task === "categories" ? [{ name: "HR", description: null }] : [],
+          metadataRecalculator: fakeRecalculator(),
+        },
+        handoff:
+          task === "handoff"
+            ? {
+                childAgentName: "Form Filler",
+                parentAgentName: "Orchestrator",
+                concludedByTool: () => false,
+                conclude: jest.fn(),
+              }
+            : undefined,
+        announcedHandoff:
+          task === "announced handoff"
+            ? {
+                candidates: [{ toolName: "sendToForm", agentName: "Form Filler" }],
+                handedOffByTool: () => false,
+                handOff: jest.fn(),
+              }
+            : undefined,
+        followUpQuestions:
+          task !== "title"
+            ? { maxQuestions: 2, instructions: null, suggestedByTool: () => false }
+            : undefined,
+        onExecute: () => undefined,
+      },
+      provider,
+      citedChunkAliases: [],
+    })
+    if (task === "title" || task === "suggestions") {
+      expect(config).toHaveBeenCalledWith(expect.any(String), "title-and-suggestions")
+    } else {
+      expect(config).toHaveBeenCalledWith(expect.any(String))
+    }
+  })
+
   it("logs inline citations as sources without asking the classifier about them", async () => {
     const registry = createRetrievedChunksRegistry()
     registry.register(chunk({}))
