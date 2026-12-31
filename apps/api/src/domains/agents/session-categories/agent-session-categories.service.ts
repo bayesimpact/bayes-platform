@@ -2,6 +2,8 @@ import { BadRequestException, Injectable } from "@nestjs/common"
 import { InjectRepository } from "@nestjs/typeorm"
 import type { Repository } from "typeorm"
 import { AgentSessionCategory } from "./agent-session-category.entity"
+// biome-ignore lint/style/useImportType: Required at runtime for NestJS DI
+import { AgentSessionCategoryRepository } from "./agent-session-category.repository"
 import type { ProjectAgentSessionCategory } from "./project-agent-session-category.entity"
 
 export type ReplaceAgentSessionCategoriesResult = {
@@ -17,6 +19,7 @@ export class AgentSessionCategoriesService {
   constructor(
     @InjectRepository(AgentSessionCategory)
     private readonly agentSessionCategoryRepository: Repository<AgentSessionCategory>,
+    private readonly agentSessionCategoryCustomRepository: AgentSessionCategoryRepository,
   ) {}
 
   async addCategoryToAgent(
@@ -54,7 +57,6 @@ export class AgentSessionCategoriesService {
   async listActiveCategoriesForAgent(agentId: string): Promise<AgentSessionCategory[]> {
     return this.agentSessionCategoryRepository.find({
       where: { agentId },
-      relations: { conversationSessionCategories: true },
       order: { name: "ASC" },
     })
   }
@@ -70,7 +72,6 @@ export class AgentSessionCategoriesService {
     const existingAgentSessionCategories = await this.agentSessionCategoryRepository.find({
       where: { agentId },
       withDeleted: true,
-      relations: { conversationSessionCategories: true },
       order: { name: "ASC" },
     })
 
@@ -109,13 +110,19 @@ export class AgentSessionCategoriesService {
       }
     }
 
+    const categoryIdsInUse =
+      await this.agentSessionCategoryCustomRepository.findIdsUsedInConversations(
+        existingAgentSessionCategories.map(
+          (existingAgentSessionCategory) => existingAgentSessionCategory.id,
+        ),
+      )
+
     for (const existingAgentSessionCategory of existingAgentSessionCategories) {
       const shouldStayActive =
         existingAgentSessionCategory.projectAgentSessionCategoryId !== null &&
         desiredProjectCategoryIds.has(existingAgentSessionCategory.projectAgentSessionCategoryId)
       const isCurrentlyActive = existingAgentSessionCategory.deletedAt === null
-      const isUsedInConversation =
-        (existingAgentSessionCategory.conversationSessionCategories?.length ?? 0) > 0
+      const isUsedInConversation = categoryIdsInUse.has(existingAgentSessionCategory.id)
       if (!shouldStayActive && isCurrentlyActive && isUsedInConversation) {
         throw new BadRequestException(
           `Category "${existingAgentSessionCategory.name}" cannot be removed because it is already assigned to a conversation.`,

@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from "@nestjs/config"
 import { NestFactory } from "@nestjs/core"
 import { getRepositoryToken, TypeOrmModule } from "@nestjs/typeorm"
 import type { Repository } from "typeorm"
+import { TransactionModule } from "@/common/transaction/transaction.module"
 import typeorm from "@/config/typeorm"
 import { Agent } from "@/domains/agents/agent.entity"
 import {
@@ -11,6 +12,7 @@ import {
 } from "@/domains/agents/session-categories/agent-default-session-category-names"
 import { AgentSessionCategoriesService } from "@/domains/agents/session-categories/agent-session-categories.service"
 import { AgentSessionCategory } from "@/domains/agents/session-categories/agent-session-category.entity"
+import { AgentSessionCategoryRepository } from "@/domains/agents/session-categories/agent-session-category.repository"
 import { ProjectAgentSessionCategory } from "@/domains/agents/session-categories/project-agent-session-category.entity"
 import { Organization } from "@/domains/organizations/organization.entity"
 import { Project } from "@/domains/projects/project.entity"
@@ -40,8 +42,9 @@ type CliOptions = {
       ProjectAgentSessionCategory,
       AgentSessionCategory,
     ]),
+    TransactionModule,
   ],
-  providers: [AgentSessionCategoriesService],
+  providers: [AgentSessionCategoriesService, AgentSessionCategoryRepository],
 })
 class SetAgentSessionCategoriesCliModule {}
 

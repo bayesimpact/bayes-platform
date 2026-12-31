@@ -55,6 +55,30 @@ export class ProjectAgentSessionCategoryRepository {
   }
 
   /**
+   * True when a conversation carries the category, directly or through an agent that still has it.
+   * Unlike `isUsedInConversation`, it leaves out the public chat sessions and the agents that
+   * removed the category: this is what forbids its removal from the project.
+   */
+  async isRemovalBlockedByConversation(categoryId: string): Promise<boolean> {
+    const [row]: { isBlocked: boolean }[] = await this.transactionService.getManager().query(
+      `SELECT EXISTS (
+         SELECT 1
+         FROM conversation_agent_session_category session_category
+         WHERE session_category.project_agent_session_category_id = $1
+       ) OR EXISTS (
+         SELECT 1
+         FROM agent_session_category agent_category
+         JOIN conversation_agent_session_category session_category
+           ON session_category.agent_session_category_id = agent_category.id
+         WHERE agent_category.project_agent_session_category_id = $1
+           AND agent_category.deleted_at IS NULL
+       ) AS "isBlocked"`,
+      [categoryId],
+    )
+    return row?.isBlocked ?? false
+  }
+
+  /**
    * True when an agent that has the category also has another category with that name, removed
    * ones included: the agent could not take the new name.
    */
