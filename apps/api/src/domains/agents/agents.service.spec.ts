@@ -9,6 +9,8 @@ import {
 } from "@/common/test/test-database"
 import { agentFactory } from "@/domains/agents/agent.factory"
 import { grantConversationReview } from "@/domains/agents/conversation-reviewers/agent-conversation-reviewer.factory"
+import { DocumentTag } from "@/domains/documents/tags/document-tag.entity"
+import { documentTagFactory } from "@/domains/documents/tags/document-tag.factory"
 import {
   createOrganizationWithAgent,
   createOrganizationWithProject,
@@ -352,6 +354,32 @@ describe("AgentsService", () => {
       // Assert
       expect(result.agents.map((agent) => agent.name)).toEqual(["Template 1", "Template 2"])
       expect(result.permissionsByAgentId.get(agent1.id)).toContain("agent.read")
+    })
+
+    it("should load the document tags but not the categories of every conversation", async () => {
+      const { organization, project, user, agent, conversationAgentSession } =
+        await createOrganizationWithAgent(repositories, { withLiveConversationAgentSession: true })
+      const documentTag = documentTagFactory.transient({ organization, project }).build()
+      await setup.getRepository(DocumentTag).save(documentTag)
+      await repositories.agentRepository.save({ id: agent.id, documentTags: [documentTag] })
+      const sessionCategory = await repositories.agentSessionCategoryRepository.save({
+        agentId: agent.id,
+        name: "Support",
+      })
+      await repositories.conversationAgentSessionCategoryRepository.save({
+        conversationAgentSessionId: conversationAgentSession!.id,
+        agentSessionCategoryId: sessionCategory.id,
+      })
+
+      const result = await service.listAgents({
+        connectScope: { organizationId: organization.id, projectId: project.id },
+        userId: user.id,
+      })
+
+      const [listedAgent] = result.agents
+      expect(listedAgent?.id).toBe(agent.id)
+      expect(listedAgent?.documentTags.map((tag) => tag.id)).toEqual([documentTag.id])
+      expect(listedAgent?.sessionCategories).toBeUndefined()
     })
 
     it("should leave out agents the user only reviews conversations of", async () => {
