@@ -37,6 +37,9 @@ import { EvalMyReviewCampaignsController } from "./review-campaigns/campaigns/my
 import { EvalReviewerController } from "./review-campaigns/reviewer/reviewer.controller"
 import { EvalReviewerTestCasesController } from "./review-campaigns/reviewer/reviewer-test-cases.controller"
 import { EvalTesterController } from "./review-campaigns/tester/tester.controller"
+import { EvaluationScheduleRepository } from "./schedules/evaluation-schedule.repository"
+import { EvaluationScheduleService } from "./schedules/evaluation-schedule.service"
+import { EvaluationSchedulesController } from "./schedules/evaluation-schedules.controller"
 
 /**
  * The evaluation app's own API: the routes of `@bayes-platform/eval-contracts`, each checked with
@@ -62,7 +65,9 @@ import { EvalTesterController } from "./review-campaigns/tester/tester.controlle
     EvaluationsModule,
     ReviewCampaignsModule,
   ],
+  providers: [EvaluationScheduleRepository, EvaluationScheduleService],
   controllers: [
+    EvaluationSchedulesController,
     EvalAccountController,
     EvalInvitationsController,
     EvalOrganizationsController,

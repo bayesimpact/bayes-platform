@@ -28,6 +28,7 @@ import { DocumentParentChunk } from "@/domains/documents/embeddings/document-par
 import { ProjectEmbeddingModel } from "@/domains/documents/embeddings/project-embedding-models/project-embedding-model.entity"
 import { DocumentSource } from "@/domains/documents/sources/document-source.entity"
 import { DocumentTag } from "@/domains/documents/tags/document-tag.entity"
+import { EvaluationSchedule } from "@/domains/eval/schedules/evaluation-schedule.entity"
 import { EvaluationConversationDataset } from "@/domains/evaluations/conversation/datasets/evaluation-conversation-dataset.entity"
 import { EvaluationConversationDatasetRecord } from "@/domains/evaluations/conversation/datasets/records/evaluation-conversation-dataset-record.entity"
 import { EvaluationConversationDatasetSubset } from "@/domains/evaluations/conversation/datasets/subsets/evaluation-conversation-dataset-subset.entity"
@@ -108,6 +109,7 @@ export const ALL_ENTITIES = [
   EvaluationJudgeInstruction,
   EvaluationConversationRunRecord,
   EvaluationConversationRunSeries,
+  EvaluationSchedule,
   EvaluationExtractionDataset,
   EvaluationExtractionDatasetRecord,
   EvaluationExtractionDatasetDocument,

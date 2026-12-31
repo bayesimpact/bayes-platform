@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { conversationRunFormSchema } from "./schemas"
 
 const values = {
+  weekly: null,
   versionId: crypto.randomUUID(),
   judgeModel: "judge-model",
   judgeInstructions: "",

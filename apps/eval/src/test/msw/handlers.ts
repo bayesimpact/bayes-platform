@@ -14,6 +14,7 @@ import { extractionDatasetHandlers } from "./extraction-dataset-handlers"
 import { extractionRunHandlers } from "./extraction-run-handlers"
 import { apiError, mockRoute } from "./mock-route"
 import { conversationRunSeriesHandlers, extractionRunSeriesHandlers } from "./run-series-handlers"
+import { scheduleHandlers } from "./schedule-handlers"
 
 /** The routes that read a world, for the signed-in person: projects, agents and review campaigns. */
 export function worldHandlers(world: EvalWorld, me = buildMe()) {
@@ -30,6 +31,7 @@ export function worldHandlers(world: EvalWorld, me = buildMe()) {
     ...conversationRunHandlers(world, me),
     ...extractionDatasetHandlers(world),
     ...extractionRunHandlers(world),
+    ...scheduleHandlers(world),
     ...conversationRunSeriesHandlers(world),
     ...extractionRunSeriesHandlers(world),
     ...invitationHandlers(world),

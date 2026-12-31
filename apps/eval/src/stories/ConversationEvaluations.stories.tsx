@@ -3,6 +3,7 @@ import {
   EvalAgentsRoutes,
   EvalConversationRunSeriesRoutes,
   EvalConversationRunsRoutes,
+  EvalConversationSchedulesRoutes,
   EvalJudgeInstructionsRoutes,
 } from "@bayes-platform/eval-contracts"
 import type { Meta, StoryObj } from "@storybook/react-vite"
@@ -25,8 +26,10 @@ import {
   buildSavedJudgeInstructionWorld,
   buildSeveralProjectsWorld,
   type EvalWorld,
+  withSchedules,
 } from "@/test/factories/eval-world.factory"
 import { buildConversationRunSeriesStability } from "@/test/factories/run-series.factory"
+import { buildScheduledConversationWorld } from "@/test/factories/scheduled-world.factory"
 import { apiError, mockRoute } from "@/test/msw/mock-route"
 import { stabilityOf } from "@/test/msw/run-series-handlers"
 import { evaluation } from "@/test/msw/story-api"
@@ -554,6 +557,28 @@ function buildEndedSeriesWorld(status: "failed" | "cancelled") {
 export const RunEvaluationWithRepetitions: Story = {
   parameters: evaluation({
     world: buildConversationRunSeriesWorld,
+    url: (world) => `${conversationDatasetUrlOf(world, "Pricing questions")}?run=true`,
+  }),
+}
+
+export const WeeklySchedules: Story = {
+  parameters: evaluation({
+    world: buildScheduledConversationWorld,
+    url: (world) => conversationDatasetUrlOf(world, "Pricing questions"),
+  }),
+}
+
+export const ScheduleListError: Story = {
+  parameters: evaluation({
+    world: () => withSchedules(buildConversationRunSeriesWorld()),
+    handlers: () => [mockRoute(EvalConversationSchedulesRoutes.getAll, () => apiError(500))],
+    url: (world) => conversationDatasetUrlOf(world, "Pricing questions"),
+  }),
+}
+
+export const ScheduleEvaluation: Story = {
+  parameters: evaluation({
+    world: () => withSchedules(buildConversationRunSeriesWorld()),
     url: (world) => `${conversationDatasetUrlOf(world, "Pricing questions")}?run=true`,
   }),
 }

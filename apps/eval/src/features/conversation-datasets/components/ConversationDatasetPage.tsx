@@ -2,6 +2,7 @@ import {
   type AgentParamsDto,
   type ConversationDatasetParamsDto,
   EVAL_REPEATED_RUNS_FEATURE_FLAG,
+  EVAL_SCHEDULED_RUNS_FEATURE_FLAG,
   EVALUATION_CONVERSATION_DATASET_CREATE_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_DELETE_PERMISSION,
   EVALUATION_CONVERSATION_DATASET_UPDATE_PERMISSION,
@@ -24,6 +25,7 @@ import {
   RunEvaluationPanel,
   useConversationRunEndToasts,
 } from "@/features/conversation-runs"
+import { ScheduleList } from "@/features/schedules"
 import { NO_SUBSET } from "@/lib/dataset-subsets"
 import type { RecordStatus } from "@/lib/record-status"
 import { projectConversationDatasetsQueryOptions } from "../api/queries"
@@ -126,6 +128,15 @@ export function ConversationDatasetPage({
           : null
       }
     >
+      {hasProjectFeature(agent.project, EVAL_SCHEDULED_RUNS_FEATURE_FLAG) ? (
+        <ScheduleList
+          agent={agent}
+          params={agentParams}
+          datasetId={dataset.id}
+          kind="conversation"
+          subsets={dataset.subsets}
+        />
+      ) : null}
       {tab === "runs" ? (
         <ConversationRunsSection
           agentParams={agentParams}
