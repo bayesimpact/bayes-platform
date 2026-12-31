@@ -19,6 +19,8 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 ### Changed
 
+- Conversation agents follow shared rules for handling documents, personal data and requests they can only partly fulfill. These rules also apply to existing agents. The MCP server guides authors through testing both useful answers and refusals.
+
 - Agent settings: the Studio opens the full editor in the Playground.
 - Chat loader: the Desk, Evaluation and the Playground show the Bayes Impact star while the agent works.
 - Agents: conversations now run on the platform's own engine, with the same models, tools and connected apps.
