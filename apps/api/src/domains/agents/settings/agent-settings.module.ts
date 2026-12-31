@@ -8,6 +8,7 @@ import { WorkspaceModelsModule } from "@/external/llm/workspace-models/workspace
 import { Agent } from "../agent.entity"
 import { AgentSessionCategoriesService } from "../session-categories/agent-session-categories.service"
 import { AgentSessionCategory } from "../session-categories/agent-session-category.entity"
+import { AgentSessionCategoryRepository } from "../session-categories/agent-session-category.repository"
 import { ProjectAgentSessionCategory } from "../session-categories/project-agent-session-category.entity"
 import { AgentModelsService } from "./agent-models.service"
 import { AgentSettings } from "./agent-settings.entity"
@@ -31,6 +32,7 @@ import { AgentSettingsService } from "./agent-settings.service"
   providers: [
     AgentModelsService,
     AgentSessionCategoriesService,
+    AgentSessionCategoryRepository,
     AgentSettingsRepository,
     AgentSettingsService,
   ],

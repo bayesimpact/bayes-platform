@@ -91,5 +91,50 @@ describe("AgentSessionCategoriesService", () => {
       const names = await service.listActiveCategoryNamesForAgent(agent.id)
       expect(names).toEqual(["gone", "restored"])
     })
+
+    it("should refuse to remove a category a conversation carries, and remove an unused one", async () => {
+      const { agent, project, conversationAgentSession } = await createOrganizationWithAgent(
+        repositories,
+        { withLiveConversationAgentSession: true },
+      )
+      const [usedCategory, unusedCategory] = await setup
+        .getRepository(ProjectAgentSessionCategory)
+        .save([
+          { projectId: project.id, name: "used" },
+          { projectId: project.id, name: "unused" },
+        ])
+      await service.replaceActiveCategoriesForAgent(agent.id, [usedCategory!, unusedCategory!])
+      const usedAgentCategory = await repositories.agentSessionCategoryRepository.findOneByOrFail({
+        agentId: agent.id,
+        name: "used",
+      })
+      await repositories.conversationAgentSessionCategoryRepository.save({
+        conversationAgentSessionId: conversationAgentSession!.id,
+        agentSessionCategoryId: usedAgentCategory.id,
+      })
+
+      await expect(
+        service.replaceActiveCategoriesForAgent(agent.id, [unusedCategory!]),
+      ).rejects.toThrow('Category "used" cannot be removed')
+      const result = await service.replaceActiveCategoriesForAgent(agent.id, [usedCategory!])
+
+      expect(result.deletedCount).toBe(1)
+      expect(await service.listActiveCategoryNamesForAgent(agent.id)).toEqual(["used"])
+    })
+  })
+
+  describe("listActiveCategoriesForAgent", () => {
+    it("should not load the conversations of the categories", async () => {
+      const { agent, project } = await createOrganizationWithAgent(repositories)
+      const category = await setup
+        .getRepository(ProjectAgentSessionCategory)
+        .save({ projectId: project.id, name: "support" })
+      await service.replaceActiveCategoriesForAgent(agent.id, [category])
+
+      const [listedCategory] = await service.listActiveCategoriesForAgent(agent.id)
+
+      expect(listedCategory?.name).toBe("support")
+      expect(listedCategory?.conversationSessionCategories).toBeUndefined()
+    })
   })
 })
