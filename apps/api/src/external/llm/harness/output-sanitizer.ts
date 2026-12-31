@@ -69,6 +69,12 @@ const HOLD_TAIL = 64
 // the cut back to that `<`: otherwise we would emit a partial marker.
 const MAX_MARKER_LEN = 32
 
+// A space ends a plain word. A bare tool name still needs to touch its
+// opening brace. Leave the space in the buffer to preserve word boundaries.
+// A channel name followed by blanks may still disappear on the next newline.
+const LEADING_WORDS = /^(?:\p{L}+[ \t]+)*\p{L}+(?=[ \t])/u
+const CHANNEL_NAME = new RegExp(`^(?:${CHANNEL_KEYWORDS})(?:[ \\t]|$)`, "i")
+
 /**
  * Cleans a stream of text deltas. A marker such as
  * `<|channel>thought<channel|>` can be split across several deltas, so a delta
@@ -78,6 +84,7 @@ const MAX_MARKER_LEN = 32
  */
 export class StreamingOutputSanitizer {
   private pending = ""
+  private atStart = true
 
   /** Cleaned text that is safe to emit for this delta (empty while holding back). */
   feed(delta: string): string {
@@ -86,6 +93,14 @@ export class StreamingOutputSanitizer {
     this.pending = stripPairedMarkers(this.pending + delta)
 
     let safeUntil = this.pending.length - HOLD_TAIL
+    if (this.atStart && safeUntil <= 0) {
+      const words = LEADING_WORDS.exec(this.pending)?.[0]
+      if (!words || CHANNEL_NAME.test(words)) return ""
+      this.atStart = false
+      this.pending = this.pending.slice(words.length)
+      return words
+    }
+    this.atStart = false
     if (safeUntil <= 0) return ""
     // A pseudo tool-call tag can be far longer than MAX_MARKER_LEN: if
     // one is still open in the buffer, hold everything back from its
@@ -112,6 +127,7 @@ export class StreamingOutputSanitizer {
   flush(): string {
     const tail = stripStrayTokens(stripPairedMarkers(this.pending))
     this.pending = ""
+    this.atStart = true
     return tail
   }
 }

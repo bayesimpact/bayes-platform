@@ -107,6 +107,46 @@ describe("OutputSanitizer", () => {
   })
 
   describe("stream", () => {
+    it("releases complete leading words before the tail fills and keeps the separator", () => {
+      const stream = sanitizer.stream()
+      expect(stream.feed("Pr")).toBe("")
+      expect(stream.feed("éparez votre do")).toBe("Préparez votre")
+      expect(stream.feed("ssier.")).toBe("")
+      expect(stream.flush()).toBe(" dossier.")
+    })
+
+    it.each([
+      "analysis",
+      "Thought",
+      "REASONING",
+      "final",
+      "finalize",
+      "commentary",
+    ])("holds a possible standalone %s line until its newline arrives", (channel) => {
+      const stream = sanitizer.stream()
+      expect(stream.feed(channel + "  ")).toBe("")
+      expect(stream.feed("\nBonjour !") + stream.flush()).toBe("Bonjour !")
+    })
+
+    it.each([
+      LEAKED_NAME_ONLY_CALL,
+      LEAKED_BARE_CALL,
+      LEAKED_FUNCTION_CALL,
+      LEAKED_PSEUDO_CALL,
+      "[concludeHandoff]",
+    ])("protects a split call at the start or after the first words (%#)", (marker) => {
+      for (const prefix of ["", "Voici la réponse "]) {
+        for (let split = 0; split <= marker.length; split++) {
+          const stream = sanitizer.stream()
+          const first = stream.feed(prefix + marker.slice(0, split))
+          expect(prefix.startsWith(first)).toBe(true)
+          expect(first + stream.feed(marker.slice(split) + "OK") + stream.flush()).toBe(
+            prefix + "OK",
+          )
+        }
+      }
+    })
+
     it("strips the pseudo-call even when split across many stream deltas", () => {
       const stripper = sanitizer.stream()
       const full = `Voici ma réponse complète pour toi, avec assez de texte pour dépasser la retenue du stripper.\n\n${LEAKED_PSEUDO_CALL}`
