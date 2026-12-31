@@ -40,6 +40,7 @@ This project uses [CalVer](https://calver.org/) (YY.MM.Micro) for product versio
 
 - Agents: the list of a project's agents loads quickly when its agents have many categorized conversations.
 - Conversation categories: saving an agent's settings or removing a category stays fast with many categorized conversations.
+
 ## [26.12.1] - 2026-12-17
 
 ### Added

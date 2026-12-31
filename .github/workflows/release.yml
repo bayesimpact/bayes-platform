@@ -59,6 +59,7 @@ jobs:
             function print_release() {
               print "## [" ver "] - " date
               for (i = 1; i <= count; i++) print notes[i]
+              if (notes[count] != "") print ""
               released = 1
             }
             NR == FNR {
