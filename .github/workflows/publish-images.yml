@@ -6,6 +6,10 @@ name: Publish images
 # pass. A release tag does not run the tests again: it waits for the main run
 # of its commit and publishes once that run succeeded.
 #
+# A hotfix release is tagged on a branch hotfix/<tag> that starts at the previous
+# release, so main has no run for its commit. Start this workflow by hand on that
+# branch first: it runs the tests and publishes nothing, and the tag accepts it.
+#
 # The build pushes each image under its sha-<short sha> tag right away, a tag
 # nothing consumes. The publish step then adds the tags that deployments
 # follow, without a rebuild: main, latest and main-<run>-<sha> on main, the
@@ -88,32 +92,34 @@ jobs:
   # the main run of the same commit, often still running when the tag is
   # pushed, and fails unless that run succeeded.
   tested-on-main:
-    name: tested on main
+    name: tested on main or on the hotfix branch
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
       actions: read
     steps:
-      - name: Wait for the main run of this commit
+      - name: Wait for the run that tested this commit
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
+          HOTFIX_BRANCH: hotfix/${{ github.ref_name }}
         run: |
-          runs_url="repos/${REPO}/actions/workflows/publish-images.yml/runs?head_sha=${SHA}&branch=main&event=push"
+          runs_url="repos/${REPO}/actions/workflows/publish-images.yml/runs?head_sha=${SHA}&per_page=100"
+          tested_runs=".workflow_runs[] | select((.event == \"push\" and .head_branch == \"main\") or (.event == \"workflow_dispatch\" and .head_branch == \"${HOTFIX_BRANCH}\"))"
           while true; do
-            pending=$(gh api "$runs_url" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
-            succeeded=$(gh api "$runs_url" --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')
+            pending=$(gh api "$runs_url" --jq "[${tested_runs} | select(.status != \"completed\")] | length")
+            succeeded=$(gh api "$runs_url" --jq "[${tested_runs} | select(.conclusion == \"success\")] | length")
             if [ "$succeeded" -gt 0 ]; then
-              echo "A Publish images run on main succeeded for ${SHA}."
+              echo "A Publish images run on main or ${HOTFIX_BRANCH} succeeded for ${SHA}."
               exit 0
             fi
             if [ "$pending" -eq 0 ]; then
-              echo "::error::No successful Publish images run on main for ${SHA}. Tag a commit of main whose run is green, or rerun that run and then this one."
+              echo "::error::No successful Publish images run on main or ${HOTFIX_BRANCH} for ${SHA}. Tag a commit whose run is green, or rerun that run and then this one."
               exit 1
             fi
-            echo "Main run for ${SHA} still in progress, checking again in 60 s."
+            echo "Run for ${SHA} still in progress, checking again in 60 s."
             sleep 60
           done
 
@@ -257,9 +263,11 @@ jobs:
     needs: [ci-checks, tests, tested-on-main, images]
     # One of tests and tested-on-main is always skipped, and a skipped need
     # skips this job by default. Run when none failed or was cancelled and
-    # the one that ran succeeded.
+    # the one that ran succeeded. Never from another branch than main, such as
+    # a hotfix branch: the tag of the release publishes it.
     if: >-
       !cancelled() && !failure() &&
+      (github.ref_type == 'tag' || github.ref == 'refs/heads/main') &&
       (needs.tests.result == 'success' || needs.tested-on-main.result == 'success')
     runs-on: ubuntu-latest
     # The key of the release GitHub App, which sends the event to the
