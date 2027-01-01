@@ -1,9 +1,9 @@
 export { AgentTurn, type TurnOutcome } from "./agent-turn"
 export {
+  findOpenPseudoToolCall,
   type LeakedToolCall,
   LeakedToolCallDetector,
   PSEUDO_TOOL_CALL_MAX_LEN,
-  PSEUDO_TOOL_CALL_OPEN_RE,
   PSEUDO_TOOL_CALL_RE,
 } from "./leaked-tool-call-detector"
 export type {

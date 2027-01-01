@@ -20,22 +20,57 @@
 // glued to a preceding word char, `:` or `.` (a `default_api:` prefix stays
 // with the family above, which also removes the prefix).
 const BARE_CALL = String.raw`(?<![\w:.])[a-zA-Z_][a-zA-Z0-9_]*\{\s*(?:[a-zA-Z_][a-zA-Z0-9_]*\s*:[^{}]*)?\}\/?>?`
-const BARE_CALL_OPEN = String.raw`(?<![\w:.])[a-zA-Z_][a-zA-Z0-9_]*\{\s*(?:[a-zA-Z_][a-zA-Z0-9_]*\s*:[^}]*)?$`
 // Gemma variant: the bare tool name in square brackets, `[concludeHandoff]`,
 // written as a marker at the end of the message instead of calling the tool.
 // A camelCase identifier (one inner capital at least) keeps citations `[1]`
 // and plain words out; a following `(` or `[` is a markdown link, kept.
 const BRACKET_CALL = String.raw`\[([a-z][a-z0-9]*[A-Z][a-zA-Z0-9_]*)\](?![(\[])`
+// These patterns run on whole replies, on the thread that serves every request, so their time must
+// grow in line with the text. No part of the text may be scanned again from every position before
+// it: a prefix starts only where a run of its characters starts, and a call holds at most 4
+// openers (`<call:<default_api:tool{...}`), or a long series of openers that never close would be
+// read again from each of them.
+const TAG_OPENER = String.raw`<\/?(?:call|function|default_api)[:\s]`
+/** A tag from its opener up to one of the `closers`. */
+const tagUntil = (closers: string) =>
+  `(?:${TAG_OPENER}[^<${closers}]*(?:<(?!${TAG_OPENER.slice(1)})[^<${closers}]*)*){1,4}`
+const TAG_CALL = String.raw`${tagUntil(">{")}\{[^{}]*\}\/?>?|${tagUntil(">")}>`
+// The slash is the one a call may end with: `tool{...}/Lie:default_api:tool{...}`.
+const GLUED_PREFIX = String.raw`(?<=^|[\s<>{}]\/?)[^\s<>{}]*:`
+const NAMESPACED_CALL = String.raw`(?:${GLUED_PREFIX})?(?:default_api:(?:(?!default_api:)[^\s<>{}])*){1,4}\{[^{}]*\}\/?>?`
 export const PSEUDO_TOOL_CALL_RE = new RegExp(
-  String.raw`<\/?(?:call|function|default_api)[:\s](?:[^>{]*\{[^{}]*\}\/?>?|[^>]*\/?>)|(?:[^\s<>{}]*:)?default_api:[^\s<>{}]*\{[^{}]*\}\/?>?|${BARE_CALL}|${BRACKET_CALL}`,
+  `${TAG_CALL}|${NAMESPACED_CALL}|${BARE_CALL}|${BRACKET_CALL}`,
   "g",
 )
-// An opener of that family that has no closer yet (still streaming): no `>`
-// for the tag variants, no `}` for the brace variants.
-export const PSEUDO_TOOL_CALL_OPEN_RE = new RegExp(
-  String.raw`<\/?(?:call|function|default_api)[:\s][^>]*$|(?:[^\s<>{}]*:)?default_api:[^}]*$|${BARE_CALL_OPEN}`,
+
+const OPEN_TAG_RE = new RegExp(TAG_OPENER, "i")
+const OPEN_BRACES_RE = new RegExp(
+  String.raw`(?:${GLUED_PREFIX})?default_api:|(?<![\w:.])[a-zA-Z_][a-zA-Z0-9_]*\{\s*(?:$|[a-zA-Z_][a-zA-Z0-9_]*\s*:)`,
   "i",
 )
+
+/**
+ * Where the first call of that family that has no closer yet (still streaming) starts, or -1: no
+ * `>` after it for the tag variants, no `}` for the brace variants. So each variant is searched
+ * only after the last closer of its kind.
+ */
+export function findOpenPseudoToolCall(text: string): number {
+  const openIndexes = [
+    { openRe: OPEN_TAG_RE, from: text.lastIndexOf(">") + 1 },
+    { openRe: OPEN_BRACES_RE, from: text.lastIndexOf("}") + 1 },
+  ].flatMap(({ openRe, from }) => {
+    const index = text.slice(from).search(openRe)
+    return index === -1 ? [] : [from + index]
+  })
+  return openIndexes.length === 0 ? -1 : Math.min(...openIndexes)
+}
+
+// The name follows the last namespace of its run.
+const CALL_NAME_RE = new RegExp(
+  String.raw`(?:<\/?(?:call|function)[:\s]|(?:${GLUED_PREFIX})?default_api[:\s])([^>{(\s]+)`,
+  "i",
+)
+
 // Give up holding the stream back after this many buffered characters: a
 // legitimate `<call:`-looking text (vanishingly unlikely) must not stall the
 // stream forever.
@@ -63,8 +98,7 @@ export class LeakedToolCallDetector {
     // (`{...}`, ` attr=...`, or the closing `>`).
     for (const match of text.matchAll(PSEUDO_TOOL_CALL_RE)) {
       const raw = match[0]
-      const opener =
-        /(?:<\/?(?:call|function)[:\s]|<?\/?(?:[^\s<>{}]*:)?default_api[:\s])([^>{(\s]+)/i.exec(raw)
+      const opener = CALL_NAME_RE.exec(raw)
       // Bare `identifier{...}` variant: the identifier is the tool name.
       const bareName = opener === null ? /^[a-zA-Z_][a-zA-Z0-9_]*(?=\{)/.exec(raw)?.[0] : undefined
       // Bracketed `[identifier]` variant.
